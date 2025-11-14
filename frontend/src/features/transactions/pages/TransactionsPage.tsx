@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { transactionsApi, accountsApi, categoriesApi, tagsApi, exportApi } from '@services/api';
-import { Plus, Search, Filter, Download, Upload, Trash2, X, Copy } from 'lucide-react';
+import { Plus, Search, Filter, Download, Upload, Trash2, X, Copy, TrendingUp, TrendingDown, DollarSign } from 'lucide-react';
 import TransactionModal from '../components/TransactionModal';
 import TransactionHistoryModal from '../components/TransactionHistoryModal';
 import TransactionCards from '../components/TransactionCards';
@@ -17,6 +17,8 @@ import { toast } from 'react-hot-toast';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { UsageLimitBanner, ProtectedAction } from '@/components/feature-gate';
 import { FeatureFlag } from '@/config/features.config';
+import { StatusBar } from '@/components/ui/StatusBar';
+import { useCurrency } from '@/hooks/useCurrency';
 
 export default function TransactionsPage() {
   const navigate = useNavigate();
@@ -42,7 +44,7 @@ export default function TransactionsPage() {
 
   // Parse filters from URL using the hook
   const filters = useMemo(() => {
-    const filterKeys = ['type', 'accountId', 'categoryId', 'tagId', 'startDate', 'endDate', 'minAmount', 'maxAmount'];
+    const filterKeys = ['type', 'accountId', 'categoryId', 'tagId', 'startDate', 'endDate', 'minAmount', 'maxAmount', 'isVerified'];
     return getParams(filterKeys);
   }, [getParams]);
 
@@ -131,7 +133,7 @@ export default function TransactionsPage() {
   };
 
   const handleApplyFilters = (newFilters: any) => {
-    const filterKeys = ['type', 'accountId', 'categoryId', 'tagId', 'startDate', 'endDate', 'minAmount', 'maxAmount'];
+    const filterKeys = ['type', 'accountId', 'categoryId', 'tagId', 'startDate', 'endDate', 'minAmount', 'maxAmount', 'isVerified'];
 
     // Convert filters to the right format
     const cleanedFilters: Record<string, string | null> = {};
@@ -152,7 +154,7 @@ export default function TransactionsPage() {
   };
 
   const handleClearAllFilters = () => {
-    const filterKeys = ['type', 'accountId', 'categoryId', 'tagId', 'startDate', 'endDate', 'minAmount', 'maxAmount'];
+    const filterKeys = ['type', 'accountId', 'categoryId', 'tagId', 'startDate', 'endDate', 'minAmount', 'maxAmount', 'isVerified'];
     removeParams(filterKeys);
   };
 
@@ -268,9 +270,71 @@ export default function TransactionsPage() {
     return account?.name || 'Unknown';
   };
 
+  const { formatLocale } = useCurrency();
+
   const activeFiltersCount = Object.keys(filters).filter(
     (key) => filters[key] !== undefined && filters[key] !== ''
   ).length;
+
+  // Calculate metrics for status bar
+  const transactionData = transactions?.data || [];
+  const totalIncome = transactionData
+    .filter((t: any) => t.type === 'income')
+    .reduce((sum: number, t: any) => sum + Number(t.amount), 0);
+  const totalExpense = transactionData
+    .filter((t: any) => t.type === 'expense')
+    .reduce((sum: number, t: any) => sum + Number(t.amount), 0);
+  const netAmount = totalIncome - totalExpense;
+  const unverifiedCount = transactionData.filter((t: any) => !t.isVerified).length;
+
+  const statusBarItems = useMemo(() => [
+    {
+      id: 'count',
+      label: 'Transactions',
+      value: transactionData.length,
+      icon: DollarSign,
+      color: '#3b82f6',
+      details: [
+        { label: 'Total Transactions', value: transactionData.length },
+        { label: 'Income Count', value: transactionData.filter((t: any) => t.type === 'income').length },
+        { label: 'Expense Count', value: transactionData.filter((t: any) => t.type === 'expense').length },
+        { label: 'Unverified', value: unverifiedCount },
+      ],
+    },
+    {
+      id: 'income',
+      label: 'Income',
+      value: formatLocale(totalIncome),
+      icon: TrendingUp,
+      color: '#10b981',
+      details: [
+        { label: 'Total Income', value: formatLocale(totalIncome) },
+        { label: 'Average', value: transactionData.filter((t: any) => t.type === 'income').length > 0 ? formatLocale(totalIncome / transactionData.filter((t: any) => t.type === 'income').length) : formatLocale(0) },
+      ],
+    },
+    {
+      id: 'expense',
+      label: 'Expense',
+      value: formatLocale(totalExpense),
+      icon: TrendingDown,
+      color: '#ef4444',
+      details: [
+        { label: 'Total Expense', value: formatLocale(totalExpense) },
+        { label: 'Average', value: transactionData.filter((t: any) => t.type === 'expense').length > 0 ? formatLocale(totalExpense / transactionData.filter((t: any) => t.type === 'expense').length) : formatLocale(0) },
+      ],
+    },
+    {
+      id: 'net',
+      label: 'Net',
+      value: formatLocale(Math.abs(netAmount)),
+      icon: netAmount >= 0 ? TrendingUp : TrendingDown,
+      color: netAmount >= 0 ? '#10b981' : '#ef4444',
+      details: [
+        { label: 'Net Amount', value: formatLocale(netAmount) },
+        { label: 'Status', value: netAmount >= 0 ? 'Surplus' : 'Deficit' },
+      ],
+    },
+  ], [transactionData, totalIncome, totalExpense, netAmount, unverifiedCount, formatLocale]);
 
   const columns = getTransactionColumns(
     getCategoryName,
@@ -305,9 +369,21 @@ export default function TransactionsPage() {
             <span className="xs:hidden">Duplicates</span>
           </button>
 
+          <button
+            onClick={() => setParam('isVerified', 'false')}
+            className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            <Filter className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <span className="hidden sm:inline">Unverified</span>
+            <span className="sm:hidden">Unver.</span>
+          </button>
+
           {/* Hide Import on very small screens */}
           <ProtectedAction feature={FeatureFlag.ADVANCED_IMPORT} behavior="disable">
-            <button className="hidden sm:flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+            <button
+              onClick={() => navigate('/import')}
+              className="hidden sm:flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            >
               <Upload className="h-4 w-4" />
               Import
             </button>
@@ -473,6 +549,9 @@ export default function TransactionsPage() {
       )}
 
       <ConfirmDialog {...confirmState} onClose={closeConfirm} />
+
+      {/* Excel-style Status Bar */}
+      {transactionData.length > 0 && <StatusBar items={statusBarItems} />}
     </div>
   );
 }
