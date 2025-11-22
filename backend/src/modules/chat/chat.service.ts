@@ -7,6 +7,10 @@ import { Transaction, Category, TransactionType, TransactionSource } from '@data
 import { SendMessageDto, ProcessCommandDto, ProcessDocumentDto } from './dto/chat.dto';
 import { DocumentProcessingService } from '../document-processing/document-processing.service';
 import { DocumentProcessingProvider } from '@database/entities/document-processing-request.entity';
+import { NlpParserService } from '../nlp/nlp-parser.service';
+import { IntentClassifierService } from '../nlp/intent-classifier.service';
+import { EntityLinkerService } from '../nlp/entity-linker.service';
+import { MessageIntent, EnrichedMessageDto } from '../nlp/dto/parsed-message.dto';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -33,6 +37,9 @@ export class ChatService {
     private categoryRepository: Repository<Category>,
     private configService: ConfigService,
     private documentProcessingService: DocumentProcessingService,
+    private nlpParser: NlpParserService,
+    private intentClassifier: IntentClassifierService,
+    private entityLinker: EntityLinkerService,
   ) {
     const apiKey = this.configService.get<string>('OPENAI_API_KEY');
     if (apiKey) {
@@ -41,8 +48,6 @@ export class ChatService {
   }
 
   async sendMessage(userId: string, sendDto: SendMessageDto) {
-    this.checkOpenAIAvailability();
-
     const conversationId = sendDto.conversationId || `${userId}-${Date.now()}`;
     let context = this.conversations.get(conversationId);
 
@@ -53,78 +58,105 @@ export class ChatService {
           {
             role: 'system',
             content: `You are a helpful financial assistant. You can help users:
-1. Create transactions (e.g., "Add $50 expense for groceries")
+1. Create transactions (e.g., "Paid ₹800 for dinner with @Amit #Food")
 2. Answer questions about their finances
 3. Provide financial advice
 4. Analyze spending patterns
 
-When user wants to create a transaction, extract the details and respond in this JSON format:
-{
-  "action": "create_transaction",
-  "data": {
-    "description": "...",
-    "amount": number,
-    "type": "income" or "expense",
-    "category": "...",
-    "date": "YYYY-MM-DD"
-  }
-}
+Users can use:
+- @mentions to reference people or groups
+- #hashtags to add tags/categories
+- Natural language for amounts and dates
 
-For other queries, respond conversationally.`,
+Respond conversationally and helpfully. If creating a transaction, confirm the details back to the user.`,
           },
         ],
-        metadata: sendDto.context,
+        metadata: sendDto.context || {},
       };
       this.conversations.set(conversationId, context);
     }
 
-    // Add user message
-    context.messages.push({
-      role: 'user',
-      content: sendDto.message,
-    });
-
     try {
-      // Get AI response
-      const completion = await this.openai.chat.completions.create({
-        model: 'gpt-3.5-turbo',
-        messages: context.messages as any, // OpenAI SDK type compatibility
-        temperature: 0.7,
-        max_tokens: 500,
-      });
+      // Step 1: Parse message with NLP
+      const parsed = await this.nlpParser.parseMessage(sendDto.message, userId);
 
-      const aiResponse = completion.choices[0]?.message?.content?.trim() || '';
-
-      // Add AI response to context
-      context.messages.push({
-        role: 'assistant',
-        content: aiResponse,
-      });
-
-      // Check if response contains action
-      let action = null;
-      try {
-        if (aiResponse) {
-          const jsonMatch = aiResponse.match(/\{[\s\S]*"action"[\s\S]*\}/);
-          if (jsonMatch) {
-            action = JSON.parse(jsonMatch[0]);
-          }
-        }
-      } catch (e) {
-        // Not a JSON action, just regular text
+      // Step 2: Classify intent (if not already classified well by parser)
+      if (parsed.confidence < 0.7) {
+        const classified = this.intentClassifier.classify(sendDto.message, parsed);
+        parsed.intent = classified.intent;
+        parsed.confidence = Math.max(parsed.confidence, classified.confidence);
       }
 
-      // Execute action if present
+      // Step 3: Link entities to database
+      const enriched = await this.entityLinker.linkEntities(parsed, userId, context.metadata);
+
+      // Step 4: Handle based on intent
       let actionResult = null;
-      if (action && action.action === 'create_transaction') {
-        actionResult = await this.executeCreateTransaction(userId, action.data);
+      let aiResponse = '';
+
+      switch (enriched.intent) {
+        case MessageIntent.CREATE_TRANSACTION:
+          actionResult = await this.handleCreateTransaction(userId, enriched);
+          aiResponse = this.generateTransactionConfirmation(enriched, actionResult);
+          break;
+
+        case MessageIntent.QUERY:
+          actionResult = await this.handleQuery(userId, enriched);
+          aiResponse = actionResult.message || 'Here are the results';
+          break;
+
+        case MessageIntent.ANALYSIS:
+          actionResult = await this.handleAnalysis(userId, enriched);
+          aiResponse = actionResult.message || 'Here is the analysis';
+          break;
+
+        case MessageIntent.GROUP_OPERATION:
+          actionResult = await this.handleGroupOperation(userId, enriched);
+          aiResponse = actionResult.message || 'Group operation completed';
+          break;
+
+        case MessageIntent.HELP:
+          aiResponse = this.getHelpMessage();
+          break;
+
+        default:
+          // Fall back to OpenAI for unknown intents
+          if (this.openai) {
+            context.messages.push({ role: 'user', content: sendDto.message });
+            const completion = await this.openai.chat.completions.create({
+              model: 'gpt-3.5-turbo',
+              messages: context.messages as any,
+              temperature: 0.7,
+              max_tokens: 500,
+            });
+            aiResponse = completion.choices[0]?.message?.content?.trim() || '';
+            context.messages.push({ role: 'assistant', content: aiResponse });
+          } else {
+            aiResponse = "I'm not sure how to help with that. Try asking me to add an expense, show transactions, or analyze spending.";
+          }
       }
+
+      // Step 5: Update conversation context
+      context.metadata = await this.entityLinker.updateContext(enriched, context.metadata);
+
+      // Step 6: Get next suggestions
+      const suggestions = this.intentClassifier.suggestNextActions(enriched.intent, enriched);
 
       return {
         conversationId,
         message: aiResponse,
-        action: action?.action,
+        intent: enriched.intent,
+        parsedData: {
+          amount: enriched.amount,
+          description: enriched.description,
+          mentions: enriched.mentions,
+          hashtags: enriched.hashtags,
+          linkedEntities: enriched.linkedEntities,
+        },
+        action: enriched.intent,
         actionResult,
+        suggestions,
+        confidence: enriched.confidence,
         timestamp: new Date().toISOString(),
       };
     } catch (error) {
@@ -371,5 +403,163 @@ If a field cannot be determined, use null. Be accurate and conservative in your 
         'Chat features require OpenAI API key to be configured.',
       );
     }
+  }
+
+  private async handleCreateTransaction(userId: string, enriched: EnrichedMessageDto) {
+    if (!enriched.amount) {
+      return {
+        success: false,
+        needsMoreInfo: true,
+        message: 'Please specify the amount for the transaction.',
+      };
+    }
+
+    const transactionData: any = {
+      userId,
+      amount: enriched.amount,
+      description: enriched.description || 'Transaction',
+      type: enriched.transactionType || TransactionType.EXPENSE,
+      date: enriched.date || new Date().toISOString().split('T')[0],
+      source: TransactionSource.CHAT,
+    };
+
+    if (enriched.accountId) {
+      transactionData.accountId = enriched.accountId;
+    }
+
+    if (enriched.categoryId) {
+      transactionData.categoryId = enriched.categoryId;
+    }
+
+    try {
+      const transaction = this.transactionRepository.create(transactionData);
+      const saved = await this.transactionRepository.save(transaction);
+
+      // If there are tags, we'd need to link them (requires tag relation handling)
+      // For now, we'll include tag info in response
+
+      return {
+        success: true,
+        transaction: saved,
+        message: `Transaction created successfully!`,
+        tags: enriched.tagIds,
+        participants: enriched.participantIds,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        message: 'Failed to create transaction. Please check the details.',
+      };
+    }
+  }
+
+  private async handleQuery(userId: string, enriched: EnrichedMessageDto) {
+    // Handle simple queries based on parsed data
+    const where: any = { userId };
+
+    if (enriched.categoryId) {
+      where.categoryId = enriched.categoryId;
+    }
+
+    if (enriched.accountId) {
+      where.accountId = enriched.accountId;
+    }
+
+    if (enriched.dateExpression) {
+      // Handle date ranges
+      if (enriched.dateExpression === 'last month') {
+        const now = new Date();
+        const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+        where.date = Between(startOfLastMonth, endOfLastMonth);
+      } else if (enriched.dateExpression === 'last week') {
+        const now = new Date();
+        const lastWeek = new Date(now.setDate(now.getDate() - 7));
+        where.date = Between(lastWeek, new Date());
+      }
+    }
+
+    const transactions = await this.transactionRepository.find({
+      where,
+      take: 20,
+      order: { date: 'DESC' },
+    });
+
+    const total = transactions.reduce((sum, t) => {
+      return t.type === TransactionType.INCOME ? sum + Number(t.amount) : sum - Number(t.amount);
+    }, 0);
+
+    return {
+      transactions,
+      count: transactions.length,
+      total: Number(total.toFixed(2)),
+      message: `Found ${transactions.length} transactions. Total: ${enriched.currency || '₹'}${Math.abs(total).toFixed(2)}`,
+    };
+  }
+
+  private async handleAnalysis(userId: string, enriched: EnrichedMessageDto) {
+    // Simple analysis - could be enhanced with actual analytics service
+    return {
+      message: 'Analysis feature is being enhanced. For now, you can view your dashboard for detailed analytics.',
+      suggestion: 'Try asking "show my spending last month" for specific queries.',
+    };
+  }
+
+  private async handleGroupOperation(userId: string, enriched: EnrichedMessageDto) {
+    if (!enriched.groupId) {
+      return {
+        message: 'Please specify a group using @GroupName',
+      };
+    }
+
+    return {
+      message: 'Group operations feature is being enhanced. You can manage groups from the Groups section.',
+      groupId: enriched.groupId,
+    };
+  }
+
+  private getHelpMessage(): string {
+    return `I can help you with:
+
+💰 **Add Transactions**
+- "Paid ₹500 for groceries #Food"
+- "Received $1000 salary"
+- "Split ₹800 for dinner with @Amit equally #Food"
+
+📊 **Query Finances**
+- "How much did I spend last month?"
+- "Show my food expenses"
+- "What's my balance?"
+
+📈 **Analysis**
+- "Analyze my spending"
+- "Show budget status"
+
+Use @mentions for people/groups and #hashtags for tags!`;
+  }
+
+  private generateTransactionConfirmation(enriched: EnrichedMessageDto, result: any): string {
+    if (!result.success) {
+      return result.message || 'Failed to create transaction.';
+    }
+
+    const parts = [
+      `✅ Transaction recorded: ${enriched.currency || '₹'}${enriched.amount}`,
+    ];
+
+    if (enriched.description) {
+      parts.push(`for ${enriched.description}`);
+    }
+
+    if (enriched.hashtags && enriched.hashtags.length > 0) {
+      parts.push(`(${enriched.hashtags.map(t => '#' + t).join(', ')})`);
+    }
+
+    if (enriched.mentions && enriched.mentions.length > 0) {
+      parts.push(`with ${enriched.mentions.map(m => '@' + m).join(', ')}`);
+    }
+
+    return parts.join(' ');
   }
 }
