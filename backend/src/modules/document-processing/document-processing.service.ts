@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
 import { DocumentProcessingRequest, DocumentProcessingProvider, DocumentProcessingStatus } from '@database/entities/document-processing-request.entity';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
-import { User } from '@database/entities';
+import { User, SubscriptionTier } from '@database/entities';
 import { AiService } from '../ai/ai.service';
 import { GeminiService } from '../ai/gemini.service';
 import { OcrSpaceService } from '../ai/ocr-space.service';
@@ -43,7 +43,7 @@ export class DocumentProcessingService {
     private aiService: AiService,
     private geminiService: GeminiService,
     private ocrSpaceService: OcrSpaceService,
-  ) {}
+  ) { }
 
   /**
    * Process document with selected provider
@@ -516,11 +516,11 @@ export class DocumentProcessingService {
 
     // Auto-select based on tier
     switch (tier) {
-      case 'PREMIUM':
+      case SubscriptionTier.PREMIUM:
         // Premium users get OpenAI by default
         return DocumentProcessingProvider.OPENAI;
 
-      case 'BASIC':
+      case SubscriptionTier.BASIC:
         // Basic users get Gemini by default
         return this.geminiService.isConfigured()
           ? DocumentProcessingProvider.GEMINI

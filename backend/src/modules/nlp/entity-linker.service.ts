@@ -31,7 +31,7 @@ export class EntityLinkerService {
 
     @InjectRepository(Account)
     private readonly accountRepository: Repository<Account>,
-  ) {}
+  ) { }
 
   async linkEntities(parsed: ParsedMessageDto, userId: string, context?: Record<string, any>): Promise<EnrichedMessageDto> {
     this.logger.log(`Linking entities for user ${userId}`);
@@ -121,7 +121,8 @@ export class EntityLinkerService {
       // Try to find user by name or email
       const user = await this.userRepository.findOne({
         where: [
-          { name: ILike(`%${mention}%`) },
+          { firstName: ILike(`%${mention}%`) },
+          { lastName: ILike(`%${mention}%`) },
           { email: ILike(`%${mention}%`) },
         ],
       });
@@ -130,9 +131,9 @@ export class EntityLinkerService {
         linked.push({
           type: 'user',
           id: user.id,
-          name: user.name,
+          name: `${user.firstName} ${user.lastName}`,
           originalReference: `@${mention}`,
-          confidence: this.calculateStringMatchConfidence(mention, user.name),
+          confidence: this.calculateStringMatchConfidence(mention, `${user.firstName} ${user.lastName}`),
         });
         continue;
       }
@@ -211,7 +212,8 @@ export class EntityLinkerService {
     const account = await this.accountRepository.findOne({
       where: [
         { name: ILike(`%${cleanRef}%`), userId },
-        { type: ILike(`%${cleanRef}%`), userId },
+        // Removed type check as it requires exact enum match and cleanRef is a partial string
+        // { type: ILike(`%${cleanRef}%`), userId },
       ],
     });
 

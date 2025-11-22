@@ -6,6 +6,7 @@ import {
   ManyToOne,
   JoinColumn,
   Index,
+  UpdateDateColumn,
 } from 'typeorm';
 import { DocumentProcessingRequest } from './document-processing-request.entity';
 
@@ -65,4 +66,10 @@ export class DocumentProcessingResponse {
 
   @CreateDateColumn()
   completedAt: Date;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

@@ -158,6 +158,65 @@ If a field cannot be determined, use null.`;
   }
 
   /**
+   * Extract transaction data from image buffer (for Document Processing Service)
+   */
+  async extractTransactionData(fileBuffer: Buffer, mimeType: string) {
+    this.checkOpenAIAvailability();
+
+    const base64Image = fileBuffer.toString('base64');
+    const dataUrl = `data:${mimeType};base64,${base64Image}`;
+
+    const prompt = `Analyze this receipt/invoice image and extract the following transaction details in JSON format:
+- merchantName (string)
+- amount (number)
+- currency (string, e.g., USD)
+- date (string, YYYY-MM-DD)
+- category (string, inferred)
+- items (array of objects with name, price)
+- total (number)
+- tax (number)
+- tip (number)
+- paymentMethod (string)
+
+Return ONLY the JSON object.`;
+
+    try {
+      const completion = await this.openai.chat.completions.create({
+        model: 'gpt-4o-mini', // Use vision capable model
+        messages: [
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: prompt },
+              {
+                type: 'image_url',
+                image_url: {
+                  url: dataUrl,
+                },
+              },
+            ],
+          },
+        ],
+        max_tokens: 1000,
+      });
+
+      const responseText = completion.choices[0]?.message?.content?.trim();
+      if (!responseText) {
+        throw new Error('No response from AI');
+      }
+
+      const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        throw new Error('Could not parse receipt data');
+      }
+
+      return JSON.parse(jsonMatch[0]);
+    } catch (error) {
+      throw new BadRequestException('Failed to extract data from image: ' + error.message);
+    }
+  }
+
+  /**
    * Detect duplicate transactions with enhanced multi-factor matching
    */
   async detectDuplicates(userId: string, dto: DetectDuplicatesDto) {
@@ -499,12 +558,12 @@ Available Data Summary:
 
 Transaction Sample (last 10):
 ${recentTransactions
-  .slice(0, 10)
-  .map(
-    (t) =>
-      `- ${t.date.toISOString().split('T')[0]}: ${t.description} - $${t.amount} (${t.type}) [${t.category?.name || 'Uncategorized'}]`,
-  )
-  .join('\n')}
+        .slice(0, 10)
+        .map(
+          (t) =>
+            `- ${t.date.toISOString().split('T')[0]}: ${t.description} - $${t.amount} (${t.type}) [${t.category?.name || 'Uncategorized'}]`,
+        )
+        .join('\n')}
 
 Provide a clear, concise answer to the user's question. If you need to calculate something, show your work. If the data is insufficient, explain what additional information would be helpful.`;
 
@@ -581,12 +640,12 @@ Provide a clear, concise answer to the user's question. If you need to calculate
 
 Spending Analysis (Last 3 Months):
 ${Object.entries(categorySpending)
-  .slice(0, 10)
-  .map(
-    ([cat, data]) =>
-      `- ${cat}: $${data.total.toFixed(2)} (${data.count} transactions, avg $${(data.total / data.count).toFixed(2)})`,
-  )
-  .join('\n')}
+        .slice(0, 10)
+        .map(
+          ([cat, data]) =>
+            `- ${cat}: $${data.total.toFixed(2)} (${data.count} transactions, avg $${(data.total / data.count).toFixed(2)})`,
+        )
+        .join('\n')}
 
 Current Budgets:
 ${budgets.map((b) => `- ${b.name}: $${b.amount} ${b.period}`).join('\n')}
@@ -804,27 +863,25 @@ Use only categories and tags from the provided lists. Ensure all category names 
   }
 
   /**
-   * Helper: Levenshtein distance calculation
+   * Helper: Levenshtein distance implementation
    */
-  private levenshteinDistance(str1: string, str2: string): number {
-    const matrix = Array(str2.length + 1)
-      .fill(null)
-      .map(() => Array(str1.length + 1).fill(null));
-
-    for (let i = 0; i <= str1.length; i++) matrix[0][i] = i;
-    for (let j = 0; j <= str2.length; j++) matrix[j][0] = j;
-
-    for (let j = 1; j <= str2.length; j++) {
-      for (let i = 1; i <= str1.length; i++) {
-        const indicator = str1[i - 1] === str2[j - 1] ? 0 : 1;
-        matrix[j][i] = Math.min(
-          matrix[j][i - 1] + 1,
-          matrix[j - 1][i] + 1,
-          matrix[j - 1][i - 1] + indicator,
-        );
+  private levenshteinDistance(s1: string, s2: string): number {
+    const costs = new Array();
+    for (let i = 0; i <= s1.length; i++) {
+      let lastValue = i;
+      for (let j = 0; j <= s2.length; j++) {
+        if (i == 0) costs[j] = j;
+        else {
+          if (j > 0) {
+            let newValue = costs[j - 1];
+            if (s1.charAt(i - 1) != s2.charAt(j - 1)) newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+            costs[j - 1] = lastValue;
+            lastValue = newValue;
+          }
+        }
       }
+      if (i > 0) costs[s2.length] = lastValue;
     }
-
-    return matrix[str2.length][str1.length];
+    return costs[s2.length];
   }
 }

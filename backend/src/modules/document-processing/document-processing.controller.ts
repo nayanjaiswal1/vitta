@@ -14,7 +14,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
-import { GetUser } from '@common/decorators/get-user.decorator';
+import { CurrentUser as GetUser } from '@common/decorators/current-user.decorator';
 import { DocumentProcessingService } from './document-processing.service';
 import { DocumentProcessingProvider } from '@database/entities/document-processing-request.entity';
 import { diskStorage } from 'multer';
@@ -25,7 +25,7 @@ import { extname } from 'path';
 export class DocumentProcessingController {
   constructor(
     private readonly documentProcessingService: DocumentProcessingService,
-  ) {}
+  ) { }
 
   /**
    * Upload and process document
