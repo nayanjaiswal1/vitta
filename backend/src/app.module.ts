@@ -23,7 +23,7 @@ import { AccountsModule } from '@modules/accounts/accounts.module';
 import { TransactionsModule } from '@modules/transactions/transactions.module';
 import { CategoriesModule } from '@modules/categories/categories.module';
 import { TagsModule } from '@modules/tags/tags.module';
-// import { BudgetsModule } from '@modules/budgets/budgets.module';
+import { BudgetsModule } from '@modules/budgets/budgets.module';
 import { GroupsModule } from '@modules/groups/groups.module';
 // import { InvestmentsModule } from '@modules/investments/investments.module';
 // import { LendBorrowModule } from '@modules/lend-borrow/lend-borrow.module';
@@ -95,7 +95,7 @@ import { ReportsModule } from '@modules/reports/reports.module';
     TransactionsModule,
     CategoriesModule,
     TagsModule,
-    // BudgetsModule,
+    BudgetsModule,
     GroupsModule,
     SharedExpensesModule,
     // InvestmentsModule,
@@ -130,4 +130,4 @@ import { ReportsModule } from '@modules/reports/reports.module';
     },
   ],
 })
-export class AppModule {}
+export class AppModule { }

@@ -1,10 +1,26 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import { OpenAI } from 'openai';
-import { Transaction, Category, TransactionType, TransactionSource } from '@database/entities';
-import { SendMessageDto, ProcessCommandDto, ProcessDocumentDto } from './dto/chat.dto';
+import {
+  Transaction,
+  Category,
+  TransactionType,
+  TransactionSource,
+  ChatConversation,
+  ChatMessage,
+  ChatMessageRole,
+} from '@database/entities';
+import {
+  SendMessageDto,
+  ProcessCommandDto,
+  ProcessDocumentDto,
+  CreateConversationDto,
+  UpdateConversationDto,
+  GetConversationsDto,
+  GetMessagesDto,
+} from './dto/chat.dto';
 import { DocumentProcessingService } from '../document-processing/document-processing.service';
 import { DocumentProcessingProvider } from '@database/entities/document-processing-request.entity';
 import { NlpParserService } from '../nlp/nlp-parser.service';
@@ -14,13 +30,13 @@ import { MessageIntent, EnrichedMessageDto } from '../nlp/dto/parsed-message.dto
 import * as fs from 'fs';
 import * as path from 'path';
 
-export interface ChatMessage {
+export interface ChatMessageDto {
   role: 'system' | 'user' | 'assistant';
   content: string;
 }
 
 interface ConversationContext {
-  messages: ChatMessage[];
+  messages: ChatMessageDto[];
   userId: string;
   metadata?: Record<string, any>;
 }
@@ -35,6 +51,10 @@ export class ChatService {
     private transactionRepository: Repository<Transaction>,
     @InjectRepository(Category)
     private categoryRepository: Repository<Category>,
+    @InjectRepository(ChatConversation)
+    private conversationRepository: Repository<ChatConversation>,
+    @InjectRepository(ChatMessage)
+    private messageRepository: Repository<ChatMessage>,
     private configService: ConfigService,
     private documentProcessingService: DocumentProcessingService,
     private nlpParser: NlpParserService,
@@ -48,35 +68,55 @@ export class ChatService {
   }
 
   async sendMessage(userId: string, sendDto: SendMessageDto) {
-    const conversationId = sendDto.conversationId || `${userId}-${Date.now()}`;
-    let context = this.conversations.get(conversationId);
+    let conversationId = sendDto.conversationId;
+    let conversation: ChatConversation | null = null;
+    let isNewConversation = false;
 
+    // Get or create conversation
+    if (conversationId) {
+      conversation = await this.conversationRepository.findOne({
+        where: { id: conversationId, userId },
+      });
+
+      if (!conversation) {
+        throw new NotFoundException('Conversation not found');
+      }
+    } else {
+      // Auto-create conversation on first message
+      const newConv = await this.createConversation(userId, {
+        title: await this.generateConversationTitle(sendDto.message),
+      });
+      conversationId = newConv.id;
+      conversation = await this.conversationRepository.findOne({
+        where: { id: conversationId },
+      });
+      isNewConversation = true;
+    }
+
+    // Load conversation context for OpenAI
+    let context = this.conversations.get(conversationId);
     if (!context) {
+      // Load messages from database
+      const messages = await this.messageRepository.find({
+        where: { conversationId },
+        order: { createdAt: 'ASC' },
+      });
+
       context = {
         userId,
-        messages: [
-          {
-            role: 'system',
-            content: `You are a helpful financial assistant. You can help users:
-1. Create transactions (e.g., "Paid ₹800 for dinner with @Amit #Food")
-2. Answer questions about their finances
-3. Provide financial advice
-4. Analyze spending patterns
-
-Users can use:
-- @mentions to reference people or groups
-- #hashtags to add tags/categories
-- Natural language for amounts and dates
-
-Respond conversationally and helpfully. If creating a transaction, confirm the details back to the user.`,
-          },
-        ],
-        metadata: sendDto.context || {},
+        messages: messages.map(msg => ({
+          role: msg.role as 'system' | 'user' | 'assistant',
+          content: msg.content,
+        })),
+        metadata: conversation?.metadata || sendDto.context || {},
       };
       this.conversations.set(conversationId, context);
     }
 
     try {
+      // Save user message to database
+      await this.saveMessage(conversationId, ChatMessageRole.USER, sendDto.message);
+
       // Step 1: Parse message with NLP
       const parsed = await this.nlpParser.parseMessage(sendDto.message, userId);
 
@@ -136,8 +176,35 @@ Respond conversationally and helpfully. If creating a transaction, confirm the d
           }
       }
 
+      // Save assistant message to database
+      await this.saveMessage(
+        conversationId,
+        ChatMessageRole.ASSISTANT,
+        aiResponse,
+        {
+          intent: enriched.intent,
+          confidence: enriched.confidence,
+          parsedData: {
+            amount: enriched.amount,
+            description: enriched.description,
+            mentions: enriched.mentions,
+            hashtags: enriched.hashtags,
+            linkedEntities: enriched.linkedEntities,
+          },
+          actionResult,
+        }
+      );
+
       // Step 5: Update conversation context
       context.metadata = await this.entityLinker.updateContext(enriched, context.metadata);
+
+      // Update conversation metadata in database
+      if (conversation) {
+        await this.conversationRepository.update(
+          { id: conversationId },
+          { metadata: context.metadata }
+        );
+      }
 
       // Step 6: Get next suggestions
       const suggestions = this.intentClassifier.suggestNextActions(enriched.intent, enriched);
@@ -209,7 +276,7 @@ Respond conversationally and helpfully. If creating a transaction, confirm the d
   async getSuggestions(userId: string) {
     // Return common suggestions for quick actions
     return {
-      suggestions: [
+      data: [
         { text: 'Add an expense', command: 'Add $10 expense for coffee' },
         { text: 'Add income', command: 'Add $500 income from freelance' },
         { text: 'Check my balance', command: 'What is my total balance?' },
@@ -561,5 +628,235 @@ Use @mentions for people/groups and #hashtags for tags!`;
     }
 
     return parts.join(' ');
+  }
+
+  // ==================== Conversation Management Methods ====================
+
+  async createConversation(userId: string, dto: CreateConversationDto) {
+    const conversation = this.conversationRepository.create({
+      userId,
+      title: dto.title || 'New Conversation',
+      metadata: dto.metadata || {},
+      lastMessageAt: new Date(),
+    });
+
+    const saved = await this.conversationRepository.save(conversation);
+
+    // Add system message
+    const systemMessage = this.messageRepository.create({
+      conversationId: saved.id,
+      role: ChatMessageRole.SYSTEM,
+      content: `You are a helpful financial assistant. You can help users:
+1. Create transactions (e.g., "Paid ₹800 for dinner with @Amit #Food")
+2. Answer questions about their finances
+3. Provide financial advice
+4. Analyze spending patterns
+
+Users can use:
+- @mentions to reference people or groups
+- #hashtags to add tags/categories
+- Natural language for amounts and dates
+
+Respond conversationally and helpfully. If creating a transaction, confirm the details back to the user.`,
+    });
+
+    await this.messageRepository.save(systemMessage);
+
+    return {
+      id: saved.id,
+      title: saved.title,
+      createdAt: saved.createdAt,
+      updatedAt: saved.updatedAt,
+      lastMessageAt: saved.lastMessageAt,
+      isArchived: saved.isArchived,
+      metadata: saved.metadata,
+    };
+  }
+
+  async getConversations(userId: string, dto: GetConversationsDto) {
+    const { limit = 20, offset = 0, includeArchived = false } = dto;
+
+    const where: any = { userId };
+    if (!includeArchived) {
+      where.isArchived = false;
+    }
+
+    const [conversations, total] = await this.conversationRepository.findAndCount({
+      where,
+      order: { lastMessageAt: 'DESC' },
+      take: limit,
+      skip: offset,
+    });
+
+    return {
+      data: conversations.map(conv => ({
+        id: conv.id,
+        title: conv.title,
+        createdAt: conv.createdAt,
+        updatedAt: conv.updatedAt,
+        lastMessageAt: conv.lastMessageAt,
+        isArchived: conv.isArchived,
+        metadata: conv.metadata,
+      })),
+      total,
+      limit,
+      offset,
+    };
+  }
+
+  async getConversation(userId: string, conversationId: string) {
+    const conversation = await this.conversationRepository.findOne({
+      where: { id: conversationId, userId },
+    });
+
+    if (!conversation) {
+      throw new NotFoundException('Conversation not found');
+    }
+
+    return {
+      id: conversation.id,
+      title: conversation.title,
+      createdAt: conversation.createdAt,
+      updatedAt: conversation.updatedAt,
+      lastMessageAt: conversation.lastMessageAt,
+      isArchived: conversation.isArchived,
+      metadata: conversation.metadata,
+    };
+  }
+
+  async updateConversation(userId: string, conversationId: string, dto: UpdateConversationDto) {
+    const conversation = await this.conversationRepository.findOne({
+      where: { id: conversationId, userId },
+    });
+
+    if (!conversation) {
+      throw new NotFoundException('Conversation not found');
+    }
+
+    if (dto.title !== undefined) {
+      conversation.title = dto.title;
+    }
+
+    if (dto.isArchived !== undefined) {
+      conversation.isArchived = dto.isArchived;
+    }
+
+    if (dto.metadata !== undefined) {
+      conversation.metadata = { ...conversation.metadata, ...dto.metadata };
+    }
+
+    const updated = await this.conversationRepository.save(conversation);
+
+    return {
+      id: updated.id,
+      title: updated.title,
+      createdAt: updated.createdAt,
+      updatedAt: updated.updatedAt,
+      lastMessageAt: updated.lastMessageAt,
+      isArchived: updated.isArchived,
+      metadata: updated.metadata,
+    };
+  }
+
+  async deleteConversation(userId: string, conversationId: string) {
+    const conversation = await this.conversationRepository.findOne({
+      where: { id: conversationId, userId },
+    });
+
+    if (!conversation) {
+      throw new NotFoundException('Conversation not found');
+    }
+
+    await this.conversationRepository.remove(conversation);
+
+    return { message: 'Conversation deleted successfully' };
+  }
+
+  async getMessages(userId: string, conversationId: string, dto: GetMessagesDto) {
+    const { limit = 50, offset = 0 } = dto;
+
+    // Verify conversation belongs to user
+    const conversation = await this.conversationRepository.findOne({
+      where: { id: conversationId, userId },
+    });
+
+    if (!conversation) {
+      throw new NotFoundException('Conversation not found');
+    }
+
+    const [messages, total] = await this.messageRepository.findAndCount({
+      where: { conversationId },
+      order: { createdAt: 'ASC' },
+      take: limit,
+      skip: offset,
+    });
+
+    return {
+      data: messages
+        .filter(msg => msg.role !== ChatMessageRole.SYSTEM) // Don't return system messages
+        .map(msg => ({
+          id: msg.id,
+          role: msg.role,
+          content: msg.content,
+          intent: msg.intent,
+          confidence: msg.confidence,
+          parsedData: msg.parsedData,
+          actionResult: msg.actionResult,
+          metadata: msg.metadata,
+          createdAt: msg.createdAt,
+        })),
+      total,
+      limit,
+      offset,
+    };
+  }
+
+  private async saveMessage(
+    conversationId: string,
+    role: ChatMessageRole,
+    content: string,
+    options?: {
+      intent?: string;
+      confidence?: number;
+      parsedData?: Record<string, any>;
+      actionResult?: Record<string, any>;
+      metadata?: Record<string, any>;
+    }
+  ) {
+    const message = this.messageRepository.create({
+      conversationId,
+      role,
+      content,
+      intent: options?.intent,
+      confidence: options?.confidence,
+      parsedData: options?.parsedData,
+      actionResult: options?.actionResult,
+      metadata: options?.metadata,
+    });
+
+    const saved = await this.messageRepository.save(message);
+
+    // Update conversation's lastMessageAt
+    await this.conversationRepository.update(
+      { id: conversationId },
+      { lastMessageAt: new Date() }
+    );
+
+    return saved;
+  }
+
+  private async generateConversationTitle(firstMessage: string): Promise<string> {
+    // Extract a meaningful title from the first message
+    const words = firstMessage.split(' ').slice(0, 6);
+    let title = words.join(' ');
+
+    if (firstMessage.length > 50) {
+      title += '...';
+    }
+
+    // Capitalize first letter
+    title = title.charAt(0).toUpperCase() + title.slice(1);
+
+    return title || 'New Conversation';
   }
 }

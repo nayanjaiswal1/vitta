@@ -39,6 +39,7 @@ const TagDetailPage = lazy(() => import('@features/settings/pages/TagDetailPage'
 const ActivityLogPage = lazy(() => import('@features/audit/pages/ActivityLogPage'));
 const JobsPage = lazy(() => import('@features/admin/pages/JobsPage'));
 const GoodbyePage = lazy(() => import('../pages/GoodbyePage'));
+const AutocompleteTestPage = lazy(() => import('@components/ai-chatbot/AutocompleteTestPage'));
 
 // Settings tab components
 const AppearanceTab = lazy(() => import('@features/settings/components/AppearanceTab'));
@@ -305,6 +306,10 @@ export const protectedRoutes: RouteObject[] = [
   {
     path: '/tags/:id',
     element: <TagDetailPage />,
+  },
+  {
+    path: '/test/autocomplete',
+    element: <AutocompleteTestPage />,
   },
   {
     path: '/settings',

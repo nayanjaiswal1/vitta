@@ -1,11 +1,13 @@
 import { useState, useRef, useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { chatApi, transactionsApi, accountsApi } from '@services/api';
-import { Send, Bot, User, X, Minimize2, CheckCircle, Paperclip, Loader2 } from 'lucide-react';
+import { Send, Bot, User, X, Minimize2, CheckCircle, Paperclip, Loader2, MessageSquarePlus, Archive } from 'lucide-react';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { FeatureFlag } from '@/config/features.config';
 import DocumentUploadZone from './DocumentUploadZone';
 import ExtractedDataCard from './ExtractedDataCard';
+import ChatInputWithAutocomplete from './ChatInputWithAutocomplete';
+import type { ChatConversation, ChatMessage as ChatMessageType } from '@/types/chat.types';
 
 interface Message {
   role: 'user' | 'assistant' | 'system';
@@ -22,17 +24,12 @@ export default function AIChatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [message, setMessage] = useState('');
-  const [conversationId] = useState(() => `conv-${Date.now()}`);
+  const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
+  const [showConversationList, setShowConversationList] = useState(false);
   const [showUpload, setShowUpload] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState('ocr_space');
   const [processingStage, setProcessingStage] = useState<'idle' | 'uploading' | 'processing' | 'extracting' | 'done'>('idle');
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      role: 'assistant',
-      content: 'Hi! I\'m your AI financial assistant. I can help you:\n\n• Create transactions naturally (e.g., "I spent $50 on groceries")\n• Upload and process receipts/invoices\n• Categorize your transactions automatically\n• Answer questions about your finances\n\nWhat would you like to do?',
-      timestamp: new Date(),
-    },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const { data: suggestions } = useQuery({
@@ -264,9 +261,8 @@ export default function AIChatbot() {
       {/* Chat Window */}
       {isOpen && (
         <div
-          className={`fixed bottom-6 right-6 z-50 flex w-96 flex-col rounded-lg bg-white shadow-2xl transition-all ${
-            isMinimized ? 'h-14' : 'h-[600px]'
-          }`}
+          className={`fixed bottom-6 right-6 z-50 flex w-96 flex-col rounded-lg bg-white shadow-2xl transition-all ${isMinimized ? 'h-14' : 'h-[600px]'
+            }`}
         >
           {/* Header */}
           <div className="flex items-center justify-between rounded-t-lg bg-blue-600 px-4 py-3 text-white">
@@ -308,11 +304,10 @@ export default function AIChatbot() {
                         </div>
                       )}
                       <div
-                        className={`max-w-[75%] rounded-lg px-3 py-2 ${
-                          msg.role === 'user'
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-gray-100 text-gray-900'
-                        }`}
+                        className={`max-w-[75%] rounded-lg px-3 py-2 ${msg.role === 'user'
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-gray-100 text-gray-900'
+                          }`}
                       >
                         <p className="whitespace-pre-wrap text-sm">{msg.content}</p>
                         {msg.action && (
@@ -377,7 +372,7 @@ export default function AIChatbot() {
               )}
 
               {/* Quick Suggestions */}
-              {messages.length === 1 && !showUpload && suggestions?.data && (
+              {messages.length === 1 && !showUpload && suggestions?.data && Array.isArray(suggestions.data) && suggestions.data.length > 0 && (
                 <div className="border-t px-4 py-3">
                   <p className="mb-2 text-xs font-medium text-gray-700">Quick suggestions:</p>
                   <div className="flex flex-wrap gap-2">
@@ -399,21 +394,20 @@ export default function AIChatbot() {
                 <div className="flex gap-2">
                   <button
                     onClick={toggleUpload}
-                    className={`flex items-center justify-center rounded-lg border px-3 py-2 ${
-                      showUpload
-                        ? 'border-blue-500 bg-blue-50 text-blue-600'
-                        : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
-                    }`}
+                    className={`flex items-center justify-center rounded-lg border px-3 py-2 ${showUpload
+                      ? 'border-blue-500 bg-blue-50 text-blue-600'
+                      : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
+                      }`}
                     aria-label="Upload document"
                   >
                     <Paperclip className="h-4 w-4" />
                   </button>
-                  <input
-                    type="text"
+                  <ChatInputWithAutocomplete
                     value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
-                    placeholder="Type a message..."
+                    onChange={setMessage}
+                    onSubmit={handleSend}
+                    placeholder="Type @ or # for suggestions..."
+                    disabled={sendMessageMutation.isPending}
                     className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                   <button

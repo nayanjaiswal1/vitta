@@ -47,12 +47,12 @@ api.interceptors.response.use(
     // 3. Request is to login/register endpoints
     const isRefreshEndpoint = originalRequest.url?.includes('/auth/refresh');
     const isAuthEndpoint = originalRequest.url?.includes('/auth/login') ||
-                          originalRequest.url?.includes('/auth/register');
+      originalRequest.url?.includes('/auth/register');
 
     if (error.response?.status === 401 &&
-        !originalRequest._retry &&
-        !isRefreshEndpoint &&
-        !isAuthEndpoint) {
+      !originalRequest._retry &&
+      !isRefreshEndpoint &&
+      !isAuthEndpoint) {
 
       // If already refreshing, queue this request
       if (isRefreshing) {
@@ -325,9 +325,27 @@ export const emailApi = {
 };
 
 export const chatApi = {
+  // Conversation Management
+  createConversation: (data?: { title?: string; metadata?: Record<string, any> }) =>
+    api.post('/chat/conversations', data || {}),
+  getConversations: (params?: { limit?: number; offset?: number; includeArchived?: boolean }) =>
+    api.get('/chat/conversations', { params }),
+  getConversation: (conversationId: string) =>
+    api.get(`/chat/conversations/${conversationId}`),
+  updateConversation: (conversationId: string, data: { title?: string; isArchived?: boolean; metadata?: Record<string, any> }) =>
+    api.patch(`/chat/conversations/${conversationId}`, data),
+  deleteConversation: (conversationId: string) =>
+    api.delete(`/chat/conversations/${conversationId}`),
+  getConversationMessages: (conversationId: string, params?: { limit?: number; offset?: number }) =>
+    api.get(`/chat/conversations/${conversationId}/messages`, { params }),
+
+  // Messaging
   sendMessage: (data: any) => api.post('/chat/message', data),
-  getHistory: (conversationId: string) => api.get(`/chat/history/${conversationId}`),
-  clearHistory: (conversationId: string) => api.delete(`/chat/history/${conversationId}`),
+
+  // Legacy endpoints (kept for compatibility)
+  getHistory: (conversationId: string) => api.get(`/chat/conversations/${conversationId}/history`),
+  clearHistory: (conversationId: string) => api.delete(`/chat/conversations/${conversationId}/clear`),
+
   executeCommand: (data: any) => api.post('/chat/command', data),
   getSuggestions: () => api.get('/chat/suggestions'),
   uploadDocument: (file: File, conversationId?: string, accountId?: string, provider?: string) => {

@@ -48,3 +48,5 @@ export type { JobProgress, JobResult } from './job.entity';
 export { JobLog, JobLogLevel } from './job-log.entity';
 export { AiConfig, AIProvider, AIModel } from './ai-config.entity';
 export { EmailMessage, ParsingStatus } from './email-message.entity';
+export { ChatConversation } from './chat-conversation.entity';
+export { ChatMessage, ChatMessageRole } from './chat-message.entity';

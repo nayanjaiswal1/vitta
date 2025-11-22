@@ -1,4 +1,4 @@
-import { Module, DynamicModule, Provider } from '@nestjs/common';
+import { Module, DynamicModule, Provider, Global } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { NotificationsService } from './notifications.service';
@@ -8,6 +8,7 @@ import { RemindersController } from './reminders.controller';
 import { NotificationsGateway } from './notifications.gateway';
 import { Notification, Reminder } from '@database/entities';
 
+@Global()
 @Module({})
 export class NotificationsModule {
   static forRoot(): DynamicModule {
