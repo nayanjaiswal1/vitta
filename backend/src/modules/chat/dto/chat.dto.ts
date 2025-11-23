@@ -3,7 +3,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 
 export class SendMessageDto {
-  @ApiProperty({ example: 'Add $50 expense for groceries at Walmart' })
+  @ApiProperty({ example: 'Add 50 expense for groceries at Walmart' })
   @IsString()
   message: string;
 

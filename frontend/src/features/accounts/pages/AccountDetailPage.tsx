@@ -8,6 +8,8 @@ import { StatementsTab } from '../components/StatementsTab';
 import { TransactionsTab } from '../components/TransactionsTab';
 import { BalanceReconciliationTab } from '../components/BalanceReconciliationTab';
 import { useCurrency } from '@/hooks/useCurrency';
+import { Helmet } from 'react-helmet-async';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type TabValue = 'statements' | 'transactions' | 'balance';
 
@@ -82,68 +84,87 @@ export default function AccountDetailPage() {
   const colorClass = getAccountTypeColor(account.type);
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-white rounded-lg shadow-sm p-6">
-        <button
-          onClick={() => navigate('/accounts')}
-          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4 transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span className="text-sm font-medium">Back to Accounts</span>
-        </button>
+    // Gradient background wrapper for premium feel
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-6">
+      {/* SEO */}
+      <Helmet>
+        <title>{account?.name ?? 'Account Detail'} – Finance Management System</title>
+        <meta
+          name="description"
+          content={`View details, transactions, statements, and balance reconciliation for ${account?.name ?? 'this account'}.`}
+        />
+      </Helmet>
 
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-4">
-            <div className={`rounded-lg p-4 ${colorClass}`}>
-              <Icon className="h-8 w-8 text-white" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">{account.name}</h1>
-              <p className="text-sm text-gray-500 capitalize mt-1">{account.type} Account</p>
-              {account.accountNumber && (
-                <p className="text-xs text-gray-400 mt-1">
-                  {account.accountNumber}
+      {/* Central glassmorphism card */}
+      <div className="max-w-4xl mx-auto bg-white/70 backdrop-blur-lg border border-gray-200 rounded-xl shadow-xl p-6 space-y-6">
+        {/* Header */}
+        <div className="bg-white/80 rounded-lg shadow-sm p-6 backdrop-blur-sm">
+          <button
+            onClick={() => navigate('/accounts')}
+            className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4 transition-colors"
+          >
+            <ArrowLeft className="h-5 w-5" />
+            <span className="text-sm font-medium">Back to Accounts</span>
+          </button>
+
+          <div className="flex items-start justify-between">
+            <div className="flex items-center gap-4">
+              <div className={`rounded-lg p-4 ${colorClass} bg-opacity-20`}>
+                <Icon className="h-8 w-8 text-white" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">{account?.name ?? 'Unnamed Account'}</h1>
+                <p className="text-sm text-gray-500 capitalize mt-1">
+                  {account?.type ?? 'wallet'} Account
                 </p>
-              )}
+                {account?.accountNumber && (
+                  <p className="text-xs text-gray-400 mt-1">{account.accountNumber}</p>
+                )}
+              </div>
+            </div>
+            <div className="text-right">
+              <p className="text-sm text-gray-500">Current Balance</p>
+              <p className="text-3xl font-bold text-gray-900">
+                {formatLocale(Number(account?.balance ?? 0))}
+              </p>
             </div>
           </div>
-          <div className="text-right">
-            <p className="text-sm text-gray-500">Current Balance</p>
-            <p className="text-3xl font-bold text-gray-900">
-              {formatLocale(Number(account.balance))}
+
+          {account?.description && (
+            <p className="mt-4 text-sm text-gray-600 border-t border-gray-200 pt-4">
+              {account.description}
             </p>
-          </div>
+          )}
         </div>
 
-        {account.description && (
-          <p className="mt-4 text-sm text-gray-600 border-t border-gray-200 pt-4">
-            {account.description}
-          </p>
-        )}
-      </div>
+        {/* Tabs */}
+        <div className="bg-white/80 rounded-lg shadow-sm p-6 backdrop-blur-sm">
+          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabValue)} className="w-full">
+            <TabsList className="w-full justify-start space-x-2">
+              <TabsTrigger value="transactions" className="px-4 py-2 rounded-md transition-colors hover:bg-gray-100">
+                Transactions
+              </TabsTrigger>
+              <TabsTrigger value="statements" className="px-4 py-2 rounded-md transition-colors hover:bg-gray-100">
+                Statements
+              </TabsTrigger>
+              <TabsTrigger value="balance" className="px-4 py-2 rounded-md transition-colors hover:bg-gray-100">
+                Balance Reconciliation
+              </TabsTrigger>
+            </TabsList>
 
-      {/* Tabs */}
-      <div className="bg-white rounded-lg shadow-sm p-6">
-        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabValue)}>
-          <TabsList className="w-full justify-start">
-            <TabsTrigger value="transactions">Transactions</TabsTrigger>
-            <TabsTrigger value="statements">Statements</TabsTrigger>
-            <TabsTrigger value="balance">Balance Reconciliation</TabsTrigger>
-          </TabsList>
+            <TabsContent value="transactions" className="mt-4">
+              <TransactionsTab accountId={account?.id ?? id!} />
+            </TabsContent>
 
-          <TabsContent value="transactions">
-            <TransactionsTab accountId={id!} />
-          </TabsContent>
+            <TabsContent value="statements" className="mt-4">
+              <StatementsTab accountId={account?.id ?? id!} />
+            </TabsContent>
 
-          <TabsContent value="statements">
-            <StatementsTab accountId={id!} />
-          </TabsContent>
-
-          <TabsContent value="balance">
-            <BalanceReconciliationTab account={account} />
-          </TabsContent>
-        </Tabs>
+            <TabsContent value="balance" className="mt-4">
+              <BalanceReconciliationTab account={account!} />
+            </TabsContent>
+          </Tabs>
+        </div>
       </div>
     </div>
   );

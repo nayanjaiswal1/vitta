@@ -134,7 +134,9 @@ export default function AIBudgetWizardPage() {
       toast.error('Please enter your monthly income');
       return;
     }
-    generateMutation.mutate(financialInfo);
+    // Exclude budgetMonth from the API payload as it's not allowed by the backend DTO
+    const { budgetMonth, ...payload } = financialInfo;
+    generateMutation.mutate(payload);
   };
 
   const handleAddExpense = () => {
@@ -198,19 +200,17 @@ export default function AIBudgetWizardPage() {
           {[1, 2, 3].map((stepNum) => (
             <div key={stepNum} className="flex items-center flex-1">
               <div
-                className={`flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full font-semibold text-sm ${
-                  step >= stepNum
+                className={`flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full font-semibold text-sm ${step >= stepNum
                     ? 'bg-blue-600 text-white'
                     : 'bg-gray-200 text-gray-500'
-                }`}
+                  }`}
               >
                 {step > stepNum ? <Check className="h-4 w-4" /> : stepNum}
               </div>
               {stepNum < 3 && (
                 <div
-                  className={`flex-1 h-1 mx-2 ${
-                    step > stepNum ? 'bg-blue-600' : 'bg-gray-200'
-                  }`}
+                  className={`flex-1 h-1 mx-2 ${step > stepNum ? 'bg-blue-600' : 'bg-gray-200'
+                    }`}
                 />
               )}
             </div>
@@ -449,9 +449,8 @@ export default function AIBudgetWizardPage() {
               <div className={`${remaining >= 0 ? 'bg-green-50' : 'bg-red-50'} rounded-lg p-3`}>
                 <p className="text-xs text-gray-600 mb-1">Remaining</p>
                 <p
-                  className={`text-lg sm:text-xl font-bold ${
-                    remaining >= 0 ? 'text-green-600' : 'text-red-600'
-                  }`}
+                  className={`text-lg sm:text-xl font-bold ${remaining >= 0 ? 'text-green-600' : 'text-red-600'
+                    }`}
                 >
                   {symbol()}{remaining.toFixed(0)}
                 </p>

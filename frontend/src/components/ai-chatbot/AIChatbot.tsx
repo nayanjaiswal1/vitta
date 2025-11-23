@@ -1,22 +1,14 @@
 import { useState, useRef, useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { chatApi, transactionsApi, accountsApi } from '@services/api';
-import { Send, Bot, User, X, Minimize2, CheckCircle, Paperclip, Loader2, MessageSquarePlus, Archive } from 'lucide-react';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { FeatureFlag } from '@/config/features.config';
-import DocumentUploadZone from './DocumentUploadZone';
-import ExtractedDataCard from './ExtractedDataCard';
-import ChatInputWithAutocomplete from './ChatInputWithAutocomplete';
-import type { ChatConversation, ChatMessage as ChatMessageType } from '@/types/chat.types';
 
-interface Message {
-  role: 'user' | 'assistant' | 'system';
-  content: string;
-  timestamp: Date;
-  action?: any;
-  extractedData?: any;
-  fileInfo?: any;
-}
+// Components
+import ChatFloatingButton from './ChatFloatingButton';
+import ChatHeader from './ChatHeader';
+import ChatMessages, { Message } from './ChatMessages';
+import ChatInput from './ChatInput';
 
 export default function AIChatbot() {
   const queryClient = useQueryClient();
@@ -25,12 +17,12 @@ export default function AIChatbot() {
   const [isMinimized, setIsMinimized] = useState(false);
   const [message, setMessage] = useState('');
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
-  const [showConversationList, setShowConversationList] = useState(false);
-  const [showUpload, setShowUpload] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState('ocr_space');
   const [processingStage, setProcessingStage] = useState<'idle' | 'uploading' | 'processing' | 'extracting' | 'done'>('idle');
   const [messages, setMessages] = useState<Message[]>([]);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: suggestions } = useQuery({
     queryKey: ['chat-suggestions'],
@@ -47,7 +39,7 @@ export default function AIChatbot() {
   const uploadDocumentMutation = useMutation({
     mutationFn: ({ file, provider }: { file: File; provider?: string }) => {
       setProcessingStage('uploading');
-      return chatApi.uploadDocument(file, conversationId, undefined, provider);
+      return chatApi.uploadDocument(file, activeConversationId || undefined, undefined, provider);
     },
     onSuccess: (response) => {
       setProcessingStage('done');
@@ -69,7 +61,6 @@ export default function AIChatbot() {
       };
 
       setMessages((prev) => [...prev, userMessage, assistantMessage]);
-      setShowUpload(false);
       setProcessingStage('idle');
     },
     onError: (error: any) => {
@@ -80,7 +71,6 @@ export default function AIChatbot() {
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, errorMessage]);
-      setShowUpload(false);
     },
   });
 
@@ -118,7 +108,45 @@ export default function AIChatbot() {
     },
   });
 
+  const handlePaperclipClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      const file = files[0];
+      // Validate file type and size
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+      if (!allowedTypes.includes(file.type)) {
+        alert('Only JPG, PNG, and PDF files are allowed');
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        alert('File size must be less than 10MB');
+        return;
+      }
+      setSelectedFile(file);
+    }
+    // Reset file input
+    if (e.target) {
+      e.target.value = '';
+    }
+  };
+
+  const handleRemoveFile = () => {
+    setSelectedFile(null);
+  };
+
   const handleSend = async () => {
+    // If a file is selected, upload it instead of sending a message
+    if (selectedFile) {
+      const fileToUpload = selectedFile;
+      setSelectedFile(null);
+      await handleFileSelected(fileToUpload, selectedProvider);
+      return;
+    }
+
     if (!message.trim()) return;
 
     const userMessage: Message = {
@@ -132,7 +160,7 @@ export default function AIChatbot() {
 
     await sendMessageMutation.mutateAsync({
       message,
-      conversationId,
+      conversationId: activeConversationId || undefined,
     });
   };
 
@@ -208,10 +236,6 @@ export default function AIChatbot() {
     setMessage(suggestion);
   };
 
-  const toggleUpload = () => {
-    setShowUpload(!showUpload);
-  };
-
   useEffect(() => {
     if (isOpen && !isMinimized) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -247,179 +271,44 @@ export default function AIChatbot() {
 
   return (
     <>
-      {/* Floating Action Button */}
-      {!isOpen && (
-        <button
-          onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition-transform hover:scale-110 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-          aria-label="Open AI Assistant"
-        >
-          <Bot className="h-6 w-6" />
-        </button>
-      )}
+      {!isOpen && <ChatFloatingButton onClick={() => setIsOpen(true)} />}
 
-      {/* Chat Window */}
       {isOpen && (
-        <div
-          className={`fixed bottom-6 right-6 z-50 flex w-96 flex-col rounded-lg bg-white shadow-2xl transition-all ${isMinimized ? 'h-14' : 'h-[600px]'
-            }`}
-        >
-          {/* Header */}
-          <div className="flex items-center justify-between rounded-t-lg bg-blue-600 px-4 py-3 text-white">
-            <div className="flex items-center gap-2">
-              <Bot className="h-5 w-5" />
-              <span className="font-semibold">AI Assistant</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setIsMinimized(!isMinimized)}
-                className="rounded p-1 hover:bg-blue-700"
-                aria-label={isMinimized ? 'Expand' : 'Minimize'}
-              >
-                <Minimize2 className="h-4 w-4" />
-              </button>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="rounded p-1 hover:bg-blue-700"
-                aria-label="Close"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
+        <div className={`fixed bottom-6 right-6 z-50 flex w-96 flex-col rounded-lg bg-white shadow-2xl transition-all ${isMinimized ? 'h-14' : 'h-[600px]'}`}>
+          <ChatHeader
+            isMinimized={isMinimized}
+            onMinimize={() => setIsMinimized(!isMinimized)}
+            onClose={() => setIsOpen(false)}
+          />
 
-          {/* Chat Content */}
           {!isMinimized && (
             <>
-              {/* Messages */}
-              <div className="flex-1 space-y-4 overflow-y-auto p-4">
-                {messages.map((msg, index) => (
-                  <div key={index}>
-                    <div
-                      className={`flex gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                    >
-                      {msg.role === 'assistant' && (
-                        <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-blue-100">
-                          <Bot className="h-4 w-4 text-blue-600" />
-                        </div>
-                      )}
-                      <div
-                        className={`max-w-[75%] rounded-lg px-3 py-2 ${msg.role === 'user'
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-gray-100 text-gray-900'
-                          }`}
-                      >
-                        <p className="whitespace-pre-wrap text-sm">{msg.content}</p>
-                        {msg.action && (
-                          <div className="mt-2 rounded border-t border-gray-200 pt-2">
-                            <div className="flex items-center gap-1 text-xs text-green-600">
-                              <CheckCircle className="h-3 w-3" />
-                              <span>Action: {msg.action.action}</span>
-                            </div>
-                          </div>
-                        )}
-                        <p className="mt-1 text-xs opacity-70">
-                          {new Date(msg.timestamp).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </p>
-                      </div>
-                      {msg.role === 'user' && (
-                        <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-gray-200">
-                          <User className="h-4 w-4 text-gray-600" />
-                        </div>
-                      )}
-                    </div>
+              <ChatMessages
+                messages={messages}
+                messagesEndRef={messagesEndRef}
+                processingStage={processingStage}
+                getProcessingMessage={getProcessingMessage}
+                handleConfirmTransaction={handleConfirmTransaction}
+                handleCancelExtraction={handleCancelExtraction}
+                isSubmitting={createTransactionMutation.isPending}
+                suggestions={suggestions}
+                handleSuggestion={handleSuggestion}
+              />
 
-                    {/* Extracted Data Card */}
-                    {msg.extractedData && (
-                      <div className="ml-9 mt-2">
-                        <ExtractedDataCard
-                          data={msg.extractedData}
-                          onConfirm={handleConfirmTransaction}
-                          onCancel={handleCancelExtraction}
-                          isSubmitting={createTransactionMutation.isPending}
-                        />
-                      </div>
-                    )}
-                  </div>
-                ))}
-
-                {/* Processing Indicator */}
-                {processingStage !== 'idle' && processingStage !== 'done' && (
-                  <div className="flex items-start gap-2">
-                    <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-blue-100">
-                      <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
-                    </div>
-                    <div className="rounded-lg bg-gray-100 px-3 py-2">
-                      <p className="text-sm text-gray-900">{getProcessingMessage()}</p>
-                    </div>
-                  </div>
-                )}
-
-                <div ref={messagesEndRef} />
-              </div>
-
-              {/* Upload Zone */}
-              {showUpload && (
-                <div className="border-t px-4 py-3">
-                  <DocumentUploadZone
-                    onFileSelected={handleFileSelected}
-                    isProcessing={processingStage !== 'idle'}
-                  />
-                </div>
-              )}
-
-              {/* Quick Suggestions */}
-              {messages.length === 1 && !showUpload && suggestions?.data && Array.isArray(suggestions.data) && suggestions.data.length > 0 && (
-                <div className="border-t px-4 py-3">
-                  <p className="mb-2 text-xs font-medium text-gray-700">Quick suggestions:</p>
-                  <div className="flex flex-wrap gap-2">
-                    {suggestions.data.slice(0, 3).map((suggestion: any, index: number) => (
-                      <button
-                        key={index}
-                        onClick={() => handleSuggestion(suggestion.command || suggestion)}
-                        className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700 hover:bg-gray-200"
-                      >
-                        {suggestion.text || suggestion}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Input */}
-              <div className="border-t p-3">
-                <div className="flex gap-2">
-                  <button
-                    onClick={toggleUpload}
-                    className={`flex items-center justify-center rounded-lg border px-3 py-2 ${showUpload
-                      ? 'border-blue-500 bg-blue-50 text-blue-600'
-                      : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
-                      }`}
-                    aria-label="Upload document"
-                  >
-                    <Paperclip className="h-4 w-4" />
-                  </button>
-                  <ChatInputWithAutocomplete
-                    value={message}
-                    onChange={setMessage}
-                    onSubmit={handleSend}
-                    placeholder="Type @ or # for suggestions..."
-                    disabled={sendMessageMutation.isPending}
-                    className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  />
-                  <button
-                    onClick={handleSend}
-                    disabled={!message.trim() || sendMessageMutation.isPending}
-                    className="flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
-                    aria-label="Send message"
-                  >
-                    <Send className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
+              <ChatInput
+                message={message}
+                setMessage={setMessage}
+                handleSend={handleSend}
+                isPending={sendMessageMutation.isPending}
+                fileInputRef={fileInputRef}
+                handlePaperclipClick={handlePaperclipClick}
+                handleFileInputChange={handleFileInputChange}
+                selectedFile={selectedFile}
+                handleRemoveFile={handleRemoveFile}
+                selectedProvider={selectedProvider}
+                setSelectedProvider={setSelectedProvider}
+                processingStage={processingStage}
+              />
             </>
           )}
         </div>

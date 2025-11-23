@@ -38,7 +38,7 @@ export default function AutocompleteTest() {
                     <div className="space-y-4">
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-2">
-                                Try typing: "I spent $50 on groceries #" or "Split dinner with @"
+                                Try typing: "I spent 50 on groceries #" or "Split dinner with @"
                             </label>
                             <ChatInputWithAutocomplete
                                 value={message}

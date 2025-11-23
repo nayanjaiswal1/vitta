@@ -277,8 +277,8 @@ export class ChatService {
     // Return common suggestions for quick actions
     return {
       data: [
-        { text: 'Add an expense', command: 'Add $10 expense for coffee' },
-        { text: 'Add income', command: 'Add $500 income from freelance' },
+        { text: 'Add an expense', command: 'Add 10 expense for coffee' },
+        { text: 'Add income', command: 'Add 500 income from freelance' },
         { text: 'Check my balance', command: 'What is my total balance?' },
         { text: 'Spending this month', command: 'How much did I spend this month?' },
         { text: 'Budget status', command: 'Show my budget status' },
@@ -590,9 +590,9 @@ If a field cannot be determined, use null. Be accurate and conservative in your 
     return `I can help you with:
 
 💰 **Add Transactions**
-- "Paid ₹500 for groceries #Food"
-- "Received $1000 salary"
-- "Split ₹800 for dinner with @Amit equally #Food"
+- "Paid 500 for groceries #Food"
+- "Received 1000 salary"
+- "Split 800 for dinner with @Amit equally #Food"
 
 📊 **Query Finances**
 - "How much did I spend last month?"

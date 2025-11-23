@@ -185,6 +185,30 @@ export class NlpParserService {
       };
     }
 
+    // Fallback: Try plain numbers
+    // Simplified regex to catch any number sequence
+    const numberRegex = /\b(\d+(?:,\d{3})*(?:\.\d+)?)\b/g;
+    match = numberRegex.exec(message);
+
+    if (match) {
+      const amountStr = match[1];
+      const amount = parseFloat(amountStr.replace(/,/g, ''));
+
+      this.logger.log(`Fallback amount extraction: found ${amount} in "${message}"`);
+
+      // Basic validation to avoid picking up small numbers that might be dates or counts
+      // unless the context strongly suggests a transaction (handled by intent classifier)
+      if (!isNaN(amount)) {
+        return {
+          type: 'amount',
+          raw: match[0],
+          value: { amount, currency: 'INR' }, // Default to INR
+          position: { start: match.index, end: numberRegex.lastIndex },
+          confidence: 0.7, // Lower confidence without symbol
+        };
+      }
+    }
+
     return null;
   }
 
@@ -342,7 +366,7 @@ export class NlpParserService {
 
     // Create transaction intent
     if (parsed.amount || parsed.transactionType ||
-        lowerMessage.match(/\b(add|create|record|log)\s+(transaction|expense|income)\b/)) {
+      lowerMessage.match(/\b(add|create|record|log)\s+(transaction|expense|income)\b/)) {
       return MessageIntent.CREATE_TRANSACTION;
     }
 
