@@ -506,7 +506,7 @@ export class DocumentProcessingService {
     user: User,
     requestedProvider?: DocumentProcessingProvider,
   ): Promise<DocumentProcessingProvider> {
-    const tier = user.subscriptionTier || 'FREE';
+    const tier = user.subscriptionTier || SubscriptionTier.FREE;
 
     // If provider explicitly requested, validate permissions
     if (requestedProvider) {
@@ -516,8 +516,9 @@ export class DocumentProcessingService {
 
     // Auto-select based on tier
     switch (tier) {
+      case SubscriptionTier.ENTERPRISE:
       case SubscriptionTier.PREMIUM:
-        // Premium users get OpenAI by default
+        // Premium and Enterprise users get OpenAI by default
         return DocumentProcessingProvider.OPENAI;
 
       case SubscriptionTier.BASIC:
@@ -526,7 +527,7 @@ export class DocumentProcessingService {
           ? DocumentProcessingProvider.GEMINI
           : DocumentProcessingProvider.OCR_SPACE;
 
-      case 'FREE':
+      case SubscriptionTier.FREE:
       default:
         // Free users get OCR.space
         return DocumentProcessingProvider.OCR_SPACE;
@@ -540,25 +541,37 @@ export class DocumentProcessingService {
     user: User,
     provider: DocumentProcessingProvider,
   ): Promise<void> {
-    const tier = user.subscriptionTier || 'FREE';
+    const tier = (user.subscriptionTier || SubscriptionTier.FREE).toLowerCase();
+
+    this.logger.log(`DEBUG: Validating provider ${provider} for tier ${tier}, user.subscriptionTier=${user.subscriptionTier}`);
 
     const permissions = {
-      FREE: [DocumentProcessingProvider.OCR_SPACE],
-      BASIC: [DocumentProcessingProvider.OCR_SPACE, DocumentProcessingProvider.GEMINI],
-      PREMIUM: [
+      [SubscriptionTier.FREE]: [DocumentProcessingProvider.OCR_SPACE],
+      [SubscriptionTier.BASIC]: [DocumentProcessingProvider.OCR_SPACE, DocumentProcessingProvider.GEMINI],
+      [SubscriptionTier.PREMIUM]: [
+        DocumentProcessingProvider.OCR_SPACE,
+        DocumentProcessingProvider.GEMINI,
+        DocumentProcessingProvider.OPENAI,
+      ],
+      [SubscriptionTier.ENTERPRISE]: [
         DocumentProcessingProvider.OCR_SPACE,
         DocumentProcessingProvider.GEMINI,
         DocumentProcessingProvider.OPENAI,
       ],
     };
 
-    const allowedProviders = permissions[tier] || permissions.FREE;
+    this.logger.log(`DEBUG: Permissions object keys: ${Object.keys(permissions).join(', ')}`);
+    this.logger.log(`DEBUG: Allowed providers for tier '${tier}': ${JSON.stringify(permissions[tier])}`);
+
+    const allowedProviders = permissions[tier] || permissions[SubscriptionTier.FREE];
 
     if (!allowedProviders.includes(provider)) {
       throw new ForbiddenException(
         `Provider ${provider} is not available for ${tier} tier. Upgrade your subscription to access this provider.`,
       );
     }
+
+    this.logger.log(`DEBUG: Provider ${provider} allowed for tier ${tier}`);
   }
 
   /**
@@ -619,3 +632,4 @@ export class DocumentProcessingService {
     return request;
   }
 }
+

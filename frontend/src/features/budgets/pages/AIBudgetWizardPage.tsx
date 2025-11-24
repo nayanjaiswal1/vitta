@@ -12,6 +12,7 @@ import {
   Save,
   Loader2,
   TrendingUp,
+  Calendar,
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useCurrency } from '@/hooks/useCurrency';
@@ -90,7 +91,10 @@ export default function AIBudgetWizardPage() {
       toast.success('AI budget generated successfully!');
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to generate budget');
+      console.error('Budget generation error:', error);
+      const errorMessage = error.response?.data?.message || 'Failed to generate budget';
+      const errorDetails = error.response?.data?.error || '';
+      toast.error(`${errorMessage} ${errorDetails ? `(${errorDetails})` : ''}`);
     },
   });
 
@@ -201,8 +205,8 @@ export default function AIBudgetWizardPage() {
             <div key={stepNum} className="flex items-center flex-1">
               <div
                 className={`flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full font-semibold text-sm ${step >= stepNum
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-200 text-gray-500'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-gray-200 text-gray-500'
                   }`}
               >
                 {step > stepNum ? <Check className="h-4 w-4" /> : stepNum}

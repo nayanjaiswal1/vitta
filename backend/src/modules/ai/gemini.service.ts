@@ -26,6 +26,7 @@ export class GeminiService {
   private readonly logger = new Logger(GeminiService.name);
   private readonly apiKey: string;
   private readonly baseUrl = 'https://generativelanguage.googleapis.com/v1beta';
+  private readonly model = 'gemini-2.5-flash'; // Latest recommended model for document processing
 
   constructor(private configService: ConfigService) {
     this.apiKey = this.configService.get<string>('GEMINI_API_KEY');
@@ -40,6 +41,7 @@ export class GeminiService {
 
   /**
    * Process document using Gemini Vision API
+   * Supports images (JPG, PNG, WEBP) and PDFs (up to 1000 pages, 50MB)
    */
   async processDocument(
     filePath: string,
@@ -54,28 +56,31 @@ export class GeminiService {
 
     try {
       // Convert buffer to base64
-      const base64Image = fileBuffer.toString('base64');
+      const base64Data = fileBuffer.toString('base64');
 
       // Prepare the prompt for Gemini
       const prompt = this.buildExtractionPrompt();
 
-      // Call Gemini API
-      const response = await this.callGeminiVision(base64Image, mimeType, prompt);
+      // Call Gemini API with appropriate method
+      const response = await this.callGeminiAPI(base64Data, mimeType, prompt);
 
       const processingTimeMs = Date.now() - startTime;
 
       // Parse the response
       const extractedData = this.parseGeminiResponse(response.text);
 
-      // Calculate cost (Gemini pricing: ~$0.00025/1K tokens for vision)
-      const tokensUsed = response.usageMetadata?.totalTokenCount || 0;
-      const cost = (tokensUsed / 1000) * 0.00025;
+      // Calculate cost (Gemini 2.5 Flash pricing: input $0.15/1M tokens, output $0.60/1M tokens)
+      const inputTokens = response.usageMetadata?.promptTokenCount || 0;
+      const outputTokens = response.usageMetadata?.candidatesTokenCount || 0;
+      const cost = (inputTokens / 1000000) * 0.15 + (outputTokens / 1000000) * 0.60;
+
+      this.logger.log(`Gemini processing completed in ${processingTimeMs}ms. Tokens: ${inputTokens + outputTokens}, Cost: $${cost.toFixed(6)}`);
 
       return {
         extractedData,
         confidence: this.calculateConfidence(extractedData),
         processingTimeMs,
-        tokensUsed,
+        tokensUsed: inputTokens + outputTokens,
         cost,
       };
     } catch (error) {
@@ -85,36 +90,37 @@ export class GeminiService {
   }
 
   /**
-   * Call Gemini Vision API
+   * Call Gemini API with latest model (supports images and PDFs)
    */
-  private async callGeminiVision(
-    base64Image: string,
+  private async callGeminiAPI(
+    base64Data: string,
     mimeType: string,
     prompt: string,
   ): Promise<any> {
-    const url = `${this.baseUrl}/models/gemini-1.5-flash:generateContent?key=${this.apiKey}`;
+    const url = `${this.baseUrl}/models/${this.model}:generateContent?key=${this.apiKey}`;
 
     const payload = {
       contents: [
         {
           parts: [
             {
-              text: prompt,
-            },
-            {
               inline_data: {
                 mime_type: mimeType,
-                data: base64Image,
+                data: base64Data,
               },
+            },
+            {
+              text: prompt,
             },
           ],
         },
       ],
       generationConfig: {
-        temperature: 0.2,
-        topK: 32,
-        topP: 1,
-        maxOutputTokens: 1024,
+        temperature: 0.1, // Lower temperature for more consistent extraction
+        topK: 40,
+        topP: 0.95,
+        maxOutputTokens: 2048, // Increased for detailed document processing
+        responseMimeType: 'application/json', // Request JSON response format
       },
     };
 
@@ -123,22 +129,46 @@ export class GeminiService {
         headers: {
           'Content-Type': 'application/json',
         },
-        timeout: 30000,
+        timeout: 60000, // Increased timeout for large documents/PDFs
       });
 
       if (!response.data.candidates || response.data.candidates.length === 0) {
-        throw new Error('No response from Gemini API');
+        this.logger.error('No candidates in Gemini response', response.data);
+        throw new Error('No response from Gemini API - document may be too complex or content filtered');
+      }
+
+      const candidate = response.data.candidates[0];
+
+      // Check for content filtering or safety blocks
+      if (candidate.finishReason === 'SAFETY') {
+        throw new Error('Content was blocked by Gemini safety filters');
       }
 
       return {
-        text: response.data.candidates[0].content.parts[0].text,
+        text: candidate.content.parts[0].text,
         usageMetadata: response.data.usageMetadata,
       };
     } catch (error) {
       if (error.response) {
-        this.logger.error('Gemini API error', error.response.data);
+        const errorData = error.response.data;
+        this.logger.error('Gemini API error', {
+          status: error.response.status,
+          error: errorData,
+        });
+
+        // Handle specific error codes
+        if (error.response.status === 400) {
+          throw new Error(`Invalid request: ${errorData.error?.message || 'Bad request'}`);
+        } else if (error.response.status === 403) {
+          throw new Error('Gemini API key is invalid or access denied');
+        } else if (error.response.status === 429) {
+          throw new Error('Gemini API rate limit exceeded - please try again later');
+        } else if (error.response.status === 413) {
+          throw new Error('Document is too large - max 50MB or 1000 pages for PDFs');
+        }
+
         throw new Error(
-          `Gemini API error: ${error.response.data.error?.message || 'Unknown error'}`,
+          `Gemini API error: ${errorData.error?.message || 'Unknown error'}`,
         );
       }
       throw error;
@@ -146,41 +176,37 @@ export class GeminiService {
   }
 
   /**
-   * Build extraction prompt for Gemini
+   * Build extraction prompt for Gemini with structured output schema
    */
   private buildExtractionPrompt(): string {
-    return `You are an expert at extracting transaction data from receipts and financial documents.
+    return `Extract transaction data from this receipt or financial document.
 
-Analyze this image and extract the following information:
+Analyze the document and extract:
+- Merchant/vendor name
+- Transaction date (YYYY-MM-DD format)
+- Total amount (numeric value)
+- Currency code (USD, EUR, INR, GBP, etc.)
+- Tax amount if present
+- Tip amount if present
+- Payment method if visible (cash, card, credit, debit, etc.)
+- Transaction category (food_dining, groceries, transportation, shopping, utilities, entertainment, healthcare, education, travel, bills, other)
+- Individual line items with name, price, and quantity
 
-1. Merchant/Vendor name
-2. Transaction date (format: YYYY-MM-DD)
-3. Total amount
-4. Currency (USD, EUR, INR, etc.)
-5. Tax amount (if visible)
-6. Tip amount (if visible)
-7. Payment method (if visible)
-8. Category (food, groceries, transportation, shopping, etc.)
-9. Individual items with prices (if visible)
-
-Return ONLY a valid JSON object with this exact structure:
+Return a JSON object with this structure:
 {
-  "merchantName": "string",
-  "date": "YYYY-MM-DD",
-  "amount": number,
-  "currency": "string",
+  "merchantName": "string or null",
+  "date": "YYYY-MM-DD or null",
+  "amount": number or null,
+  "currency": "string or null",
   "tax": number or null,
   "tip": number or null,
-  "total": number,
-  "category": "string",
+  "total": number or null,
+  "category": "string or null",
   "paymentMethod": "string or null",
-  "items": [
-    { "name": "string", "price": number, "quantity": number }
-  ]
+  "items": [{"name": "string", "price": number, "quantity": number}]
 }
 
-If any field cannot be determined from the image, use null.
-Only return the JSON object, no additional text or markdown.`;
+Use null for any field that cannot be determined. Be precise with numeric values.`;
   }
 
   /**

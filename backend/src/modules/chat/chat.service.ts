@@ -289,7 +289,10 @@ export class ChatService {
   async processDocument(userId: string, file: Express.Multer.File, dto: ProcessDocumentDto) {
     try {
       // Use DocumentProcessingService for multi-provider support
-      const provider = dto.provider as DocumentProcessingProvider || undefined;
+      // Convert provider to lowercase to match enum values (gemini, openai, ocr_space)
+      const provider = dto.provider
+        ? (dto.provider.toLowerCase() as DocumentProcessingProvider)
+        : undefined;
 
       const result = await this.documentProcessingService.processDocument({
         userId,

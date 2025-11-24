@@ -46,7 +46,16 @@
       "Bash(docker restart:*)",
       "Bash(cmd /c \"C:\\Users\\nayan\\OneDrive\\Desktop\\test\\ai-based-fms\\auto-fix-auth.bat\")",
       "Bash(git checkout:*)",
-      "Bash(npm uninstall:*)"
+      "Bash(npm uninstall:*)",
+      "WebSearch",
+      "WebFetch(domain:ai.google.dev)",
+      "Bash(cmd /c \"taskkill /PID 43036 /F\")",
+      "Bash(cmd /c \"taskkill /PID 39688 /F\")",
+      "Bash(powershell -Command \"Stop-Process -Id 39688 -Force\")",
+      "Bash(cmd /c \"timeout /t 10\")",
+      "Bash(cmd /c \"timeout /t 5\")",
+      "Bash(document-processing.service.ts)",
+      "Bash(cmd /c \"timeout /t 3\")"
     ],
     "deny": [],
     "ask": []
