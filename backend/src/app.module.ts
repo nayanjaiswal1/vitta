@@ -45,6 +45,7 @@ import { InsightsModule } from '@modules/insights/insights.module';
 // import { ReconciliationModule } from '@modules/reconciliation/reconciliation.module';
 import { DashboardPreferencesModule } from '@modules/dashboard-preferences/dashboard-preferences.module';
 import { ReportsModule } from '@modules/reports/reports.module';
+import { TrainingDataModule } from '@modules/training-data/training-data.module';
 // import { JobMonitorModule } from '@modules/job-monitor/job-monitor.module';
 
 @Module({
@@ -117,6 +118,7 @@ import { ReportsModule } from '@modules/reports/reports.module';
     // ReconciliationModule,
     DashboardPreferencesModule,
     ReportsModule,
+    TrainingDataModule,
     // JobMonitorModule,
   ],
   providers: [

@@ -55,7 +55,8 @@
       "Bash(cmd /c \"timeout /t 10\")",
       "Bash(cmd /c \"timeout /t 5\")",
       "Bash(document-processing.service.ts)",
-      "Bash(cmd /c \"timeout /t 3\")"
+      "Bash(cmd /c \"timeout /t 3\")",
+      "Bash(git add:*)"
     ],
     "deny": [],
     "ask": []

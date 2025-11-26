@@ -1,0 +1,328 @@
+/**
+ * INTEGRATION CODE FOR DOCUMENT PROCESSING SERVICE
+ *
+ * Add these imports, inject dependencies in constructor, and add these methods
+ * to document-processing.service.ts
+ */
+
+// ========== IMPORTS TO ADD ==========
+import { BankStatementParserService } from '../import/bank-statement-parser.service';
+import { StatementMetadataExtractorService } from '../import/statement-metadata-extractor.service';
+import { AccountMatchingService } from '../accounts/account-matching.service';
+import { BankStatementTrainingData } from '@/database/entities/bank-statement-training-data.entity';
+import { Account } from '@/database/entities/account.entity';
+import { ProcessStatementWithPasswordDto, StatementProcessingMethod } from './dto/process-statement-with-password.dto';
+import { encrypt } from '@/common/utils/encryption.util';
+
+// ========== CONSTRUCTOR ADDITIONS ==========
+// Add to constructor parameters:
+@InjectRepository(BankStatementTrainingData)
+private trainingDataRepository: Repository<BankStatementTrainingData>,
+@InjectRepository(Account)
+private accountRepository: Repository<Account>,
+private readonly bankStatementParser: BankStatementParserService,
+private readonly statementMetadataExtractor: StatementMetadataExtractorService,
+private readonly accountMatchingService: AccountMatchingService,
+
+
+// ========== METHODS TO ADD ==========
+
+/**
+ * Process bank statement with password support and metadata extraction
+ */
+async processStatementWithPassword(
+  userId: string,
+  file: Express.Multer.File,
+  dto: ProcessStatementWithPasswordDto,
+): Promise<{
+  request: DocumentProcessingRequest;
+  response: DocumentProcessingResponse;
+  parseResult: any;
+  validationWarnings?: any[];
+}> {
+  const user = await this.userRepository.findOne({ where: { id: userId } });
+  if (!user) {
+    throw new NotFoundException('User not found');
+  }
+
+  // Get account if provided (to retrieve stored password)
+  let account: Account | null = null;
+  let storedPassword: string | undefined;
+
+  if (dto.accountId) {
+    account = await this.accountRepository.findOne({
+      where: { id: dto.accountId, userId },
+    });
+
+    if (account?.statementPassword) {
+      const { decrypt } = require('@/common/utils/encryption.util');
+      storedPassword = decrypt(account.statementPassword);
+    }
+  }
+
+  // Build password list
+  const passwords: string[] = [];
+  if (dto.password) passwords.push(dto.password);
+  if (storedPassword) passwords.push(storedPassword);
+  if (dto.passwordHints) passwords.push(...dto.passwordHints);
+
+  try {
+    // Parse statement with password attempts
+    const parseResult = await this.bankStatementParser.parseStatement({
+      userId,
+      user,
+      filePath: file.path,
+      password: dto.password,
+      passwords: dto.autoGeneratePasswords !== false ? passwords : undefined,
+      accountName: account?.name,
+      processingMethod: dto.processingMethod || StatementProcessingMethod.AUTO,
+      storeTrainingData: dto.storeTrainingData !== false,
+    });
+
+    // Extract comprehensive metadata
+    const metadata = this.statementMetadataExtractor.extractMetadata(
+      parseResult.pdfData.text,
+      parseResult.pdfData.metadata,
+    );
+
+    this.logger.log(
+      `Extracted ${Object.keys(metadata).filter(k => metadata[k]).length} metadata fields from statement`,
+    );
+
+    // Verify account match if accountId provided
+    let validationWarnings = [];
+    if (dto.accountId) {
+      const accountValidation = await this.accountMatchingService.matchAccountFromStatement(
+        userId,
+        dto.accountId,
+        {
+          accountNumber: parseResult.accountNumber,
+          bankName: parseResult.bankName,
+          accountHolderName: metadata.accountHolderName,
+          ifscCode: metadata.ifscCode,
+          branchName: metadata.branchName,
+        },
+      );
+
+      validationWarnings = accountValidation.warnings;
+
+      // If wrong account with high confidence, throw error (user can override)
+      if (!accountValidation.isCorrectAccount && accountValidation.confidence > 80) {
+        this.logger.warn(
+          `Account mismatch detected: ${accountValidation.warnings[0].message}`,
+        );
+
+        throw new BadRequestException({
+          error: 'WRONG_ACCOUNT',
+          message: accountValidation.warnings[0].message,
+          suggestedAccountId: accountValidation.suggestedAccount?.id,
+          suggestedAccountName: accountValidation.suggestedAccount?.name,
+          confidence: accountValidation.confidence,
+          allowOverride: true,
+        });
+      }
+
+      if (validationWarnings.length > 0) {
+        this.logger.warn(`Statement validation warnings: ${validationWarnings.length}`);
+      }
+    }
+
+    // Store password if requested
+    if (dto.rememberPassword && parseResult.pdfData.passwordUsed && account) {
+      account.statementPassword = encrypt(parseResult.pdfData.passwordUsed);
+      await this.accountRepository.save(account);
+
+      this.logger.log(`Saved statement password for account ${account.id}`);
+    }
+
+    // Update account metadata
+    if (account) {
+      await this.accountMatchingService.updateAccountMetadata(account.id, {
+        accountNumber: parseResult.accountNumber,
+        bankName: parseResult.bankName,
+        metadata: {
+          accountHolderName: metadata.accountHolderName,
+          branchName: metadata.branchName,
+          branchCode: metadata.branchCode,
+          ifscCode: metadata.ifscCode,
+          swiftCode: metadata.swiftCode,
+          sortCode: metadata.sortCode,
+          routingNumber: metadata.routingNumber,
+          iban: metadata.iban,
+          accountType: metadata.accountType,
+          lastKnownBalance: parseResult.closingBalance,
+          lastBalanceDate: parseResult.statementPeriod?.to ? new Date(parseResult.statementPeriod.to) : new Date(),
+          customerIdFromStatement: metadata.customerIdNumber,
+        },
+      });
+
+      this.logger.log(`Updated metadata for account ${account.id}`);
+    }
+
+    // Store training data with comprehensive metadata
+    if (dto.storeTrainingData !== false) {
+      await this.storeTrainingDataWithMetadata(userId, file, parseResult, metadata);
+    }
+
+    // Create document processing request
+    const request = this.requestRepository.create({
+      userId,
+      fileName: `${Date.now()}-${file.originalname}`,
+      originalFileName: file.originalname,
+      filePath: file.path,
+      fileSize: file.size,
+      mimeType: file.mimetype,
+      provider: parseResult.method === 'ai' ? DocumentProcessingProvider.GEMINI : DocumentProcessingProvider.OCR_SPACE,
+      status: DocumentProcessingStatus.COMPLETED,
+      subscriptionTier: user.subscriptionTier || SubscriptionTier.FREE,
+      providerHistory: [parseResult.method === 'ai' ? DocumentProcessingProvider.GEMINI : DocumentProcessingProvider.OCR_SPACE],
+    });
+
+    await this.requestRepository.save(request);
+
+    // Create document processing response
+    const response = this.responseRepository.create({
+      requestId: request.id,
+      provider: parseResult.method === 'ai' ? DocumentProcessingProvider.GEMINI : DocumentProcessingProvider.OCR_SPACE,
+      extractedData: {
+        transactions: parseResult.transactions,
+        accountNumber: parseResult.accountNumber,
+        bankName: parseResult.bankName,
+        openingBalance: parseResult.openingBalance,
+        closingBalance: parseResult.closingBalance,
+        statementPeriod: parseResult.statementPeriod,
+        metadata: metadata,
+      },
+      confidence: parseResult.confidence,
+      processingTimeMs: parseResult.processingTimeMs,
+      tokensUsed: parseResult.tokensUsed,
+      cost: parseResult.cost,
+    });
+
+    await this.responseRepository.save(response);
+
+    this.logger.log(
+      `Statement processing completed: ${parseResult.transactions.length} transactions, ` +
+      `${parseResult.method} method, ${parseResult.confidence}% confidence`,
+    );
+
+    return {
+      request,
+      response,
+      parseResult,
+      validationWarnings: validationWarnings.length > 0 ? validationWarnings : undefined,
+    };
+  } catch (error) {
+    // Handle password-related errors
+    if (error.response?.error === 'PASSWORD_REQUIRED') {
+      throw new BadRequestException({
+        error: 'PASSWORD_REQUIRED',
+        message: 'PDF is password-protected. Please provide a password.',
+        isPasswordProtected: true,
+      });
+    }
+
+    if (error.response?.error === 'INVALID_PASSWORD') {
+      throw new BadRequestException({
+        error: 'INVALID_PASSWORD',
+        message: 'Failed to unlock PDF. All password attempts failed.',
+        attemptsCount: error.response.attemptsCount,
+      });
+    }
+
+    // Re-throw WRONG_ACCOUNT error for frontend handling
+    if (error instanceof BadRequestException && error.getResponse()['error'] === 'WRONG_ACCOUNT') {
+      throw error;
+    }
+
+    this.logger.error(`Statement processing failed: ${error.message}`, error.stack);
+    throw error;
+  }
+}
+
+/**
+ * Store training data with comprehensive metadata
+ */
+private async storeTrainingDataWithMetadata(
+  userId: string,
+  file: Express.Multer.File,
+  parseResult: any,
+  metadata: any,
+): Promise<void> {
+  try {
+    const trainingData = this.trainingDataRepository.create({
+      userId,
+      rawPdfText: parseResult.pdfData.text,
+      extractedTables: parseResult.pdfData.tables,
+      pdfMetadata: parseResult.pdfData.metadata,
+      extractionMethod: parseResult.method,
+      aiExtractedData: parseResult.method === 'ai' ? parseResult.transactions : null,
+      aiConfidence: parseResult.confidence,
+      bankName: parseResult.bankName,
+      accountNumber: parseResult.accountNumber,
+      statementFormat: parseResult.pdfData.tables?.length > 0 ? 'table' : 'text',
+      statementStartDate: parseResult.statementPeriod?.from ? new Date(parseResult.statementPeriod.from) : null,
+      statementEndDate: parseResult.statementPeriod?.to ? new Date(parseResult.statementPeriod.to) : null,
+
+      // Extended metadata
+      extendedMetadata: metadata,
+
+      overallConfidence: parseResult.confidence,
+      isValidForTraining: parseResult.confidence >= 80,
+      trainingWeight: parseResult.confidence / 100,
+      qualityLevel: parseResult.confidence >= 90 ? 'high' : parseResult.confidence >= 70 ? 'medium' : 'low',
+      processingTimeMs: parseResult.processingTimeMs,
+      tokensUsed: parseResult.tokensUsed,
+      processingCost: parseResult.cost,
+      transactionCount: parseResult.transactions.length,
+      userConsentedToTraining: true,
+      dataAnonymized: false,
+    });
+
+    await this.trainingDataRepository.save(trainingData);
+
+    this.logger.log(`Stored training data with ${Object.keys(metadata).filter(k => metadata[k]).length} metadata fields`);
+  } catch (error) {
+    // Don't fail the entire process if training data storage fails
+    this.logger.error(`Failed to store training data: ${error.message}`, error.stack);
+  }
+}
+
+/**
+ * Find best matching account for email parsing
+ * Used to auto-assign expenses from emails to correct account
+ */
+async findMatchingAccountForEmail(
+  userId: string,
+  emailData: {
+    accountNumber?: string;
+    bankName?: string;
+    keywords?: string[];
+  },
+): Promise<{
+  accountId: string;
+  accountName: string;
+  confidence: number;
+  matchReason: string;
+} | null> {
+  try {
+    const matchResult = await this.accountMatchingService.findBestMatchingAccount(
+      userId,
+      emailData,
+    );
+
+    if (matchResult && matchResult.confidence >= 70) {
+      return {
+        accountId: matchResult.account.id,
+        accountName: matchResult.account.name,
+        confidence: matchResult.confidence,
+        matchReason: matchResult.matchReason,
+      };
+    }
+
+    return null;
+  } catch (error) {
+    this.logger.error(`Error finding matching account: ${error.message}`, error.stack);
+    return null;
+  }
+}

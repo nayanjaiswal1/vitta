@@ -44,10 +44,16 @@ export class Account {
   currency: string;
 
   @Column({ nullable: true })
-  accountNumber: string;
+  accountNumber: string; // Primary account number from user input
+
+  @Column({ type: 'simple-array', nullable: true })
+  alternateAccountNumbers: string[]; // Other account numbers found in statements (partial, masked)
 
   @Column({ nullable: true })
   bankName: string;
+
+  @Column({ type: 'simple-array', nullable: true })
+  alternateBankNames: string[]; // Different bank name variations found in statements
 
   @Column({ nullable: true })
   icon: string;
@@ -88,6 +94,34 @@ export class Account {
 
   @Column({ type: 'uuid', nullable: true })
   linkedToAccountId: string; // If temp account, which real account it's linked to
+
+  // Statement metadata for matching and verification
+  @Column({ type: 'jsonb', nullable: true })
+  statementMetadata: {
+    lastUploadedAt?: Date;
+    lastStatementDate?: Date;
+    totalStatementsUploaded?: number;
+    accountHolderName?: string; // From statements
+    branchName?: string;
+    branchCode?: string;
+    ifscCode?: string; // For Indian banks
+    swiftCode?: string; // For international
+    sortCode?: string; // For UK banks
+    routingNumber?: string; // For US banks
+    iban?: string; // International Bank Account Number
+    accountType?: string; // Savings, Current, Credit Card, etc. from statement
+    lastKnownBalance?: number;
+    lastBalanceDate?: Date;
+    averageMonthlyBalance?: number;
+    customerIdFromStatement?: string;
+  };
+
+  // Account matching confidence for email parsing
+  @Column({ type: 'jsonb', nullable: true })
+  matchingKeywords: string[]; // Keywords that identify this account (for email matching)
+
+  @Column({ default: 100 })
+  matchingConfidence: number; // 0-100, how confident we are in auto-matching
 
   @Column()
   userId: string;

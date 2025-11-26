@@ -484,6 +484,18 @@ export const reportsApi = {
   getTemplates: () => api.get('/reports/templates'),
   getTemplate: (type: string) => api.get(`/reports/templates/${type}`),
   createFromTemplate: (type: string, name?: string) => api.post(`/reports/templates/${type}`, { name }),
+
+  // Bank Statement Processing
+  processStatement: (formData: FormData) =>
+    api.post('/document-processing/process-statement', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }),
+  findMatchingAccount: (data: { accountNumber?: string; bankName?: string; keywords?: string[] }) =>
+    api.post('/document-processing/find-matching-account', data),
+
+  // Training Data (Admin)
+  exportTrainingData: (params?: any) => api.get('/training-data/export', { params }),
+  getTrainingDataStatistics: () => api.get('/training-data/statistics'),
 };
 
 export default api;

@@ -50,6 +50,9 @@ export class User {
   @Column()
   lastName: string;
 
+  @Column({ type: 'date', nullable: true })
+  dateOfBirth: Date;
+
   @Column({ nullable: true })
   photo: string;
 

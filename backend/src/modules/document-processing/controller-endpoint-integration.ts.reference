@@ -1,0 +1,230 @@
+/**
+ * CONTROLLER ENDPOINT INTEGRATION
+ *
+ * Add this endpoint to document-processing.controller.ts
+ */
+
+// ========== IMPORTS TO ADD ==========
+import { ProcessStatementWithPasswordDto } from './dto/process-statement-with-password.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { UseInterceptors, UploadedFile, Body, Req } from '@nestjs/common';
+import { ApiConsumes, ApiBody } from '@nestjs/swagger';
+
+// ========== ENDPOINT TO ADD ==========
+
+@Post('process-statement')
+@UseInterceptors(FileInterceptor('file', {
+  storage: diskStorage({
+    destination: './uploads',
+    filename: (req, file, cb) => {
+      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+      cb(null, uniqueSuffix + '-' + file.originalname);
+    },
+  }),
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === 'application/pdf') {
+      cb(null, true);
+    } else {
+      cb(new Error('Only PDF files are allowed'), false);
+    }
+  },
+}))
+@ApiOperation({
+  summary: 'Process bank statement PDF with password support and metadata extraction',
+  description: `
+    Upload and process a bank statement PDF with the following features:
+    - Auto-detect password protection
+    - Attempt common passwords (name, DOB combinations)
+    - Prompt for password if auto-unlock fails
+    - Remember password for future uploads
+    - Hybrid parsing (regex first, AI fallback)
+    - Extract 50+ metadata fields
+    - Validate account matching
+    - Store training data for ML
+  `,
+})
+@ApiConsumes('multipart/form-data')
+@ApiBody({
+  schema: {
+    type: 'object',
+    required: ['file'],
+    properties: {
+      file: {
+        type: 'string',
+        format: 'binary',
+        description: 'Bank statement PDF file (max 10MB)',
+      },
+      password: {
+        type: 'string',
+        description: 'Password for password-protected PDF',
+        example: 'JohnDoe1990',
+      },
+      rememberPassword: {
+        type: 'boolean',
+        description: 'Save password for future uploads on this account',
+        default: false,
+      },
+      accountId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'Account ID to associate with this statement',
+        example: '550e8400-e29b-41d4-a716-446655440000',
+      },
+      autoGeneratePasswords: {
+        type: 'boolean',
+        description: 'Auto-generate passwords from user data (name, DOB)',
+        default: true,
+      },
+      processingMethod: {
+        type: 'string',
+        enum: ['auto', 'regex', 'ai'],
+        description: 'Processing method: auto (default), regex-only, or ai-only',
+        default: 'auto',
+      },
+      storeTrainingData: {
+        type: 'boolean',
+        description: 'Store extraction data for future model training',
+        default: true,
+      },
+      passwordHints: {
+        type: 'array',
+        items: { type: 'string' },
+        description: 'Additional password hints to try',
+        example: ['MyBank123', 'Password@2024'],
+      },
+    },
+  },
+})
+@ApiResponse({
+  status: 200,
+  description: 'Statement processed successfully',
+  schema: {
+    type: 'object',
+    properties: {
+      request: { type: 'object', description: 'Document processing request details' },
+      response: { type: 'object', description: 'Processing response with extracted data' },
+      parseResult: {
+        type: 'object',
+        properties: {
+          transactions: { type: 'array', description: 'Extracted transactions' },
+          accountNumber: { type: 'string', description: 'Masked account number' },
+          bankName: { type: 'string', description: 'Bank name' },
+          openingBalance: { type: 'number' },
+          closingBalance: { type: 'number' },
+          statementPeriod: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' } } },
+          confidence: { type: 'number', description: 'Extraction confidence (0-100)' },
+          method: { type: 'string', enum: ['regex', 'ai', 'hybrid'] },
+        },
+      },
+      validationWarnings: {
+        type: 'array',
+        description: 'Account validation warnings (if any)',
+        items: {
+          type: 'object',
+          properties: {
+            severity: { type: 'string', enum: ['info', 'warning', 'error'] },
+            message: { type: 'string' },
+            suggestedAccountId: { type: 'string' },
+          },
+        },
+      },
+    },
+  },
+})
+@ApiResponse({
+  status: 400,
+  description: 'Password required, invalid password, or wrong account',
+  schema: {
+    type: 'object',
+    properties: {
+      error: {
+        type: 'string',
+        enum: ['PASSWORD_REQUIRED', 'INVALID_PASSWORD', 'WRONG_ACCOUNT'],
+      },
+      message: { type: 'string' },
+      isPasswordProtected: { type: 'boolean' },
+      attemptsCount: { type: 'number' },
+      suggestedAccountId: { type: 'string' },
+      suggestedAccountName: { type: 'string' },
+      confidence: { type: 'number' },
+      allowOverride: { type: 'boolean' },
+    },
+  },
+})
+async processStatement(
+  @Req() req: any,
+  @UploadedFile() file: Express.Multer.File,
+  @Body() dto: ProcessStatementWithPasswordDto,
+) {
+  if (!file) {
+    throw new BadRequestException('No file uploaded');
+  }
+
+  const userId = req.user.id;
+
+  this.logger.log(
+    `Processing statement: ${file.originalname} for user ${userId}, ` +
+    `accountId: ${dto.accountId || 'none'}, method: ${dto.processingMethod || 'auto'}`,
+  );
+
+  return await this.documentProcessingService.processStatementWithPassword(
+    userId,
+    file,
+    dto,
+  );
+}
+
+/**
+ * Find matching account for email expense
+ * Used by email parsing service to auto-assign expenses
+ */
+@Post('find-matching-account')
+@ApiOperation({
+  summary: 'Find best matching account for email expense',
+  description: 'Used to automatically match email expenses to correct accounts',
+})
+@ApiBody({
+  schema: {
+    type: 'object',
+    properties: {
+      accountNumber: { type: 'string', example: '****1234' },
+      bankName: { type: 'string', example: 'HDFC Bank' },
+      keywords: { type: 'array', items: { type: 'string' }, example: ['hdfc', 'savings'] },
+    },
+  },
+})
+@ApiResponse({
+  status: 200,
+  description: 'Matching account found',
+  schema: {
+    type: 'object',
+    properties: {
+      accountId: { type: 'string' },
+      accountName: { type: 'string' },
+      confidence: { type: 'number', description: 'Match confidence (0-100)' },
+      matchReason: { type: 'string', description: 'Why this account matched' },
+    },
+  },
+})
+@ApiResponse({
+  status: 200,
+  description: 'No matching account found (confidence < 70%)',
+  schema: { type: 'null' },
+})
+async findMatchingAccountForEmail(
+  @Req() req: any,
+  @Body() body: {
+    accountNumber?: string;
+    bankName?: string;
+    keywords?: string[];
+  },
+) {
+  const userId = req.user.id;
+
+  return await this.documentProcessingService.findMatchingAccountForEmail(
+    userId,
+    body,
+  );
+}
