@@ -2,7 +2,7 @@ import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { User } from '@/database/entities/user.entity';
 import { PasswordGeneratorService } from './password-generator.service';
 import * as fs from 'fs';
-import * as pdfParse from 'pdf-parse';
+import pdfParse from 'pdf-parse';
 
 export interface PasswordUnlockOptions {
   userPassword?: string;

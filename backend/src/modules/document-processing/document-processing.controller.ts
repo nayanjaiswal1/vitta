@@ -396,10 +396,22 @@ export class DocumentProcessingController {
 
     const userId = req.user.id;
 
+    // Transform string booleans from FormData to actual booleans
+    if (dto.rememberPassword === 'true' as any) dto.rememberPassword = true;
+    if (dto.rememberPassword === 'false' as any) dto.rememberPassword = false;
+    if (dto.autoGeneratePasswords === 'true' as any) dto.autoGeneratePasswords = true;
+    if (dto.autoGeneratePasswords === 'false' as any) dto.autoGeneratePasswords = false;
+    if (dto.storeTrainingData === 'true' as any) dto.storeTrainingData = true;
+    if (dto.storeTrainingData === 'false' as any) dto.storeTrainingData = false;
+
     this.logger.log(
-      `Processing statement: ${file.originalname} for user ${userId}, ` +
-      `accountId: ${dto.accountId || 'none'}, method: ${dto.processingMethod || 'auto'}`,
+      `[processStatement] Processing statement: ${file.originalname} for user ${userId}, ` +
+      `accountId: ${dto.accountId || 'none'}, method: ${dto.processingMethod || 'auto'}, ` +
+      `password provided: ${dto.password ? 'YES' : 'NO'} (length=${dto.password?.length || 0}), ` +
+      `autoGen: ${dto.autoGeneratePasswords}, rememberPassword: ${dto.rememberPassword}`,
     );
+
+    this.logger.debug(`[processStatement] Full DTO: ${JSON.stringify(dto)}`);
 
     return await this.documentProcessingService.processStatementWithPassword(
       userId,

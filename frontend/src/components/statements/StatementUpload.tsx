@@ -4,7 +4,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -37,12 +36,9 @@ interface UploadState {
   file: File | null;
   password: string;
   rememberPassword: boolean;
-  progress: number;
   status: 'idle' | 'uploading' | 'processing' | 'password_required' | 'wrong_account' | 'success' | 'error';
   result?: any;
   error?: any;
-  passwordDialogOpen: boolean;
-  passwordAttempts: number;
   processingMethod: ProcessingMethod;
 }
 
@@ -54,10 +50,7 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
     file: null,
     password: '',
     rememberPassword: false,
-    progress: 0,
     status: 'idle',
-    passwordDialogOpen: false,
-    passwordAttempts: 0,
     processingMethod: 'auto',
   });
 
@@ -65,7 +58,7 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
     mutationFn: (formData: FormData) => reportsApi.processStatement(formData),
     onSuccess: (response) => {
       const result = response.data;
-      setUploadState((prev) => ({ ...prev, status: 'success', result, progress: 100 }));
+      setUploadState((prev) => ({ ...prev, status: 'success', result }));
 
       toast({
         title: 'Statement Processed Successfully',
@@ -82,28 +75,33 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
       const errorData = error.response?.data?.error || error.response?.data || error;
       const errorCode = errorData.error || errorData;
 
-      // Handle password-protected PDF
+      // Handle password-protected PDF - keep form visible, show error inline
       if (errorCode === 'PASSWORD_REQUIRED' || errorData.error === 'PASSWORD_REQUIRED') {
         setUploadState((prev) => ({
           ...prev,
-          status: 'password_required',
-          passwordDialogOpen: true,
-          progress: 50,
+          status: 'idle', // Keep form in idle state so it stays visible
+          error: { ...errorData, message: 'PDF is password-protected. Please enter the password above.' },
         }));
+        toast({
+          title: 'Password Required',
+          description: 'This PDF is password-protected. Please enter the password and try again.',
+          variant: 'destructive',
+        });
         return;
       }
 
-      // Handle invalid password
+      // Handle invalid password - keep form visible, show error
       if (errorCode === 'INVALID_PASSWORD' || errorData.error === 'INVALID_PASSWORD') {
         setUploadState((prev) => ({
           ...prev,
-          status: 'password_required',
-          passwordDialogOpen: true,
-          passwordAttempts: errorData.attemptsCount || prev.passwordAttempts + 1,
+          status: 'idle', // Keep form visible
+          error: { ...errorData, message: uploadState.password ? 'Incorrect password. Please try again.' : 'Auto-generated passwords failed. Please enter the password manually.' },
         }));
         toast({
-          title: 'Automatic Passwords Failed',
-          description: 'Please enter the PDF password manually.',
+          title: 'Invalid Password',
+          description: uploadState.password
+            ? 'The password you entered is incorrect. Please check and try again.'
+            : 'Could not unlock PDF with auto-generated passwords. Please enter the correct password.',
           variant: 'destructive',
         });
         return;
@@ -115,17 +113,15 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
           ...prev,
           status: 'wrong_account',
           error: errorData,
-          progress: 0,
         }));
         return;
       }
 
-      // Handle other errors
+      // Handle other errors - keep form visible
       setUploadState((prev) => ({
         ...prev,
-        status: 'error',
+        status: 'idle',
         error: errorData,
-        progress: 0,
       }));
 
       toast({
@@ -163,10 +159,8 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
     setUploadState((prev) => ({
       ...prev,
       file,
-      progress: 0,
       status: 'idle',
-      passwordDialogOpen: false,
-      passwordAttempts: 0,
+      error: undefined, // Clear any previous errors
     }));
   }, [toast]);
 
@@ -180,21 +174,30 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
     const formData = new FormData();
     formData.append('file', uploadState.file);
     formData.append('accountId', accountId);
-    // Only auto-generate passwords if no manual password provided
-    formData.append('autoGeneratePasswords', passwordToUse ? 'false' : 'true');
-    formData.append('storeTrainingData', 'true');
     formData.append('processingMethod', uploadState.processingMethod);
+    formData.append('storeTrainingData', 'true');
 
-    if (passwordToUse) {
-      formData.append('password', passwordToUse);
+    // Add password if provided (check for non-empty string)
+    if (passwordToUse && passwordToUse.trim()) {
+      formData.append('password', passwordToUse.trim());
       formData.append('rememberPassword', String(rememberToUse));
+      formData.append('autoGeneratePasswords', 'false'); // Don't auto-generate if user provided password
+    } else {
+      formData.append('autoGeneratePasswords', 'true'); // Auto-generate if no password provided
     }
+
+    console.log('[StatementUpload] Form data:', {
+      file: uploadState.file.name,
+      accountId,
+      processingMethod: uploadState.processingMethod,
+      passwordProvided: !!passwordToUse,
+      passwordLength: passwordToUse?.length || 0,
+      autoGeneratePasswords: passwordToUse && passwordToUse.trim() ? 'false' : 'true',
+    });
 
     setUploadState((prev) => ({
       ...prev,
       status: 'uploading',
-      progress: 30,
-      passwordDialogOpen: false,
     }));
 
     uploadMutation.mutate(formData);
@@ -217,11 +220,10 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
       file: null,
       password: '',
       rememberPassword: false,
-      progress: 0,
       status: 'idle',
-      passwordDialogOpen: false,
-      passwordAttempts: 0,
       processingMethod: 'auto',
+      error: undefined,
+      result: undefined,
     });
   }, []);
 
@@ -377,7 +379,6 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
                   {uploadState.status === 'uploading' ? 'Uploading...' : 'Processing statement...'}
                 </span>
               </div>
-              <Progress value={uploadState.progress} />
               <p className="text-sm text-muted-foreground">
                 This may take a few moments. Parsing transactions and extracting metadata...
               </p>

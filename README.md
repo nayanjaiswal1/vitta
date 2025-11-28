@@ -24,9 +24,23 @@ The Finance Management System (FMS) helps individuals and groups manage their fi
 
 ## 📚 Documentation
 
+**[📖 Complete Documentation Index](docs/Documentation-Index.md)** - Full documentation catalog
+
+### Core Documentation
 - [🏗️ Architecture](docs/Architecture.md) - Technical architecture and design
 - [🚀 Deployment Guide](docs/Deployment-Guide.md) - Production deployment instructions
 - [💻 Development Guide](docs/Development-Guide.md) - Setup and development workflow
+- [🎨 Styling Guide](docs/Styling-Guide.md) - UI/UX styling conventions
+- [🧪 Testing Checklist](docs/Testing-Checklist.md) - Comprehensive testing guide
+- [🏛️ Frontend Architecture](docs/Frontend-Architecture.md) - Frontend structure and patterns
+
+### Feature Documentation
+See [docs/features/](docs/features/) for complete feature documentation including:
+- Admin Setup & Subscription System
+- AI Chat, NLP & Gemini Integration
+- Email Integration & Document Processing
+- WebSocket & WhatsApp Integration
+- Feature Flags & More
 
 ## ✨ Key Features
 
