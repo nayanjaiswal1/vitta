@@ -30,12 +30,7 @@ This document provides a comprehensive index of all documentation in the Finance
 - [Subscription System](./features/Subscription-System.md) - Subscription and billing system
 
 ### AI & Automation
-- [AI Chat & NLP](./features/Feature-2.1-Advanced-Chat-NLP-Implementation.md) - Natural language processing and chat implementation
 - [Gemini Setup](./features/Gemini-Setup.md) - Google Gemini AI integration guide
-
-### Document Processing
-- [Document Processing Plan](./features/Document-Processing-Plan.md) - Document parsing and processing implementation
-- [Bank Statement Password](./features/Bank-Statement-Password-Implementation.md) - Handling password-protected PDF bank statements
 
 ### Email Integration
 - [Email Integration](./features/Email-Integration.md) - Email transaction extraction system
@@ -44,7 +39,6 @@ This document provides a comprehensive index of all documentation in the Finance
 
 ### Real-time Features
 - [WebSocket Configuration](./features/WebSocket-Configuration.md) - Real-time notifications setup and configuration
-- [WhatsApp Chat](./features/WhatsApp-Chat-Implementation.md) - WhatsApp integration implementation
 
 ### Other Features
 - [Metadata & Account Matching](./features/Metadata-And-Account-Matching-Guide.md) - Smart account matching and metadata handling
@@ -83,18 +77,14 @@ docs/
 ├── Testing-Checklist.md
 └── features/
     ├── Admin-Setup-Guide.md
-    ├── Bank-Statement-Password-Implementation.md
-    ├── Document-Processing-Plan.md
     ├── Email-Integration.md
     ├── Email-Integration-Quick-Start.md
     ├── Email-Integration-Setup.md
-    ├── Feature-2.1-Advanced-Chat-NLP-Implementation.md
     ├── Feature-Flags.md
     ├── Gemini-Setup.md
     ├── Metadata-And-Account-Matching-Guide.md
     ├── Subscription-System.md
-    ├── WebSocket-Configuration.md
-    └── WhatsApp-Chat-Implementation.md
+    └── WebSocket-Configuration.md
 ```
 
 ## Finding Documentation
@@ -115,7 +105,7 @@ docs/
 - Testing before deploy: [Testing Checklist](./Testing-Checklist.md)
 
 **Features:**
-- AI features: See [Gemini Setup](./features/Gemini-Setup.md) and [AI Chat & NLP](./features/Feature-2.1-Advanced-Chat-NLP-Implementation.md)
+- AI features: See [Gemini Setup](./features/Gemini-Setup.md)
 - Email integration: See [Email Integration](./features/Email-Integration.md)
 - Real-time features: See [WebSocket Configuration](./features/WebSocket-Configuration.md)
 - Admin features: See [Admin Setup Guide](./features/Admin-Setup-Guide.md)
@@ -148,7 +138,15 @@ When adding new documentation:
 
 ## Recent Changes
 
-**2025-11-29:**
+**2025-11-29 (Second cleanup):**
+- Removed 4 completed implementation plan documents (already implemented in codebase)
+  - Document Processing Plan (✅ implemented in document-processing module)
+  - Advanced Chat NLP Implementation (✅ implemented in nlp module)
+  - WhatsApp Chat Implementation (✅ implemented in chat module)
+  - Bank Statement Password Implementation (✅ implemented in import module)
+- Updated documentation index to reflect current feature docs only
+
+**2025-11-29 (Initial cleanup):**
 - Reorganized all documentation into structured folders
 - Moved 12 feature documents to `docs/features/`
 - Removed 18 obsolete/completed documentation files

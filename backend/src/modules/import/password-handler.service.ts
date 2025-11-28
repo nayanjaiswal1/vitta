@@ -62,7 +62,7 @@ export class PasswordHandlerService {
         );
 
         const result = await pdfParse(fileBuffer, {
-          password: passwordInfo.password,
+          userPassword: passwordInfo.password,
         });
 
         this.logger.log(
