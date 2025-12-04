@@ -16,13 +16,20 @@ import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { MergeTransactionsDto, MarkNotDuplicateDto } from './dto/merge-transactions.dto';
 import { CreateTransactionDto, UpdateTransactionDto, GetStatsDto } from './dto/transaction.dto';
+import { ValidateAccountMatchDto } from './dto/validate-account-match.dto';
+import { BulkImportTransactionsDto } from './dto/bulk-import-transactions.dto';
+import { TransactionImportService } from './transaction-import.service';
+import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
 
 @ApiTags('Transactions')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('transactions')
 export class TransactionsController {
-  constructor(private readonly transactionsService: TransactionsService) {}
+  constructor(
+    private readonly transactionsService: TransactionsService,
+    private readonly transactionImportService: TransactionImportService,
+  ) {}
 
   @Post()
   create(@CurrentUser('id') userId: string, @Body() createDto: CreateTransactionDto) {
@@ -106,5 +113,35 @@ export class TransactionsController {
   @ApiOperation({ summary: 'Get transactions that were merged into this transaction' })
   getMergedTransactions(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.transactionsService.getMergedTransactions(userId, id);
+  }
+
+  @Post('validate-account-match')
+  @ApiOperation({ summary: 'Validate if parsed statement matches target account' })
+  async validateAccountMatch(
+    @CurrentUser('id') userId: string,
+    @Body() dto: ValidateAccountMatchDto,
+  ) {
+    return this.transactionImportService.validateAccountMatch(
+      dto.accountId,
+      dto.parsedAccountNumber,
+      dto.parsedBankName,
+      userId,
+    );
+  }
+
+  @Post('bulk-import')
+  @ApiOperation({ summary: 'Bulk import transactions from parsed statement' })
+  async bulkImport(
+    @CurrentUser('id') userId: string,
+    @Body() dto: BulkImportTransactionsDto,
+  ) {
+    return this.transactionImportService.bulkImport({
+      userId,
+      accountId: dto.accountId,
+      statementId: dto.statementId,
+      transactions: dto.transactions,
+      createStatementTag: dto.createStatementTag,
+      statementTagName: dto.statementTagName,
+    });
   }
 }

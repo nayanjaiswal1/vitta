@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { accountsApi } from '@services/api';
 import { ArrowLeft, Wallet, CreditCard, DollarSign, Banknote, Edit2, X, Save } from 'lucide-react';
@@ -14,9 +14,27 @@ type TabValue = 'transactions' | 'statements';
 export default function AccountDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const { formatLocale } = useCurrency();
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState<TabValue>('transactions');
+
+  // Determine initial tab from URL path
+  const getInitialTab = (): TabValue => {
+    if (location.pathname.endsWith('/statements')) {
+      return 'statements';
+    }
+    return 'transactions';
+  };
+
+  const [activeTab, setActiveTab] = useState<TabValue>(getInitialTab());
+
+  // Update tab when URL changes
+  useEffect(() => {
+    const newTab = getInitialTab();
+    if (newTab !== activeTab) {
+      setActiveTab(newTab);
+    }
+  }, [location.pathname]);
   const [isEditingBalance, setIsEditingBalance] = useState(false);
   const [editedBalance, setEditedBalance] = useState('');
 
@@ -212,7 +230,10 @@ export default function AccountDetailPage() {
         <div className="bg-white rounded-lg border border-gray-200">
           <div className="flex border-b border-gray-200">
             <button
-              onClick={() => setActiveTab('transactions')}
+              onClick={() => {
+                setActiveTab('transactions');
+                navigate(`/accounts/${id}`);
+              }}
               className={`px-6 py-3 font-medium text-sm transition-colors relative ${
                 activeTab === 'transactions'
                   ? 'text-blue-600 bg-blue-50'
@@ -225,7 +246,10 @@ export default function AccountDetailPage() {
               )}
             </button>
             <button
-              onClick={() => setActiveTab('statements')}
+              onClick={() => {
+                setActiveTab('statements');
+                navigate(`/accounts/${id}/statements`);
+              }}
               className={`px-6 py-3 font-medium text-sm transition-colors relative ${
                 activeTab === 'statements'
                   ? 'text-blue-600 bg-blue-50'

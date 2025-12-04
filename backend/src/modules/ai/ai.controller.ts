@@ -38,6 +38,27 @@ export class AiController {
     return this.aiService.autoCategorize(userId, dto);
   }
 
+  @Post('categorize-bulk')
+  @ApiOperation({ summary: 'Auto-categorize multiple transactions using AI' })
+  @ApiResponse({ status: 200, description: 'Returns suggested categories for all transactions' })
+  @ApiResponse({ status: 400, description: 'AI service unavailable or error' })
+  async autoCategorBulk(
+    @CurrentUser('id') userId: string,
+    @Body() dto: { transactions: AutoCategorizeDto[] },
+  ) {
+    const results = await Promise.all(
+      dto.transactions.map(async (tx) => {
+        try {
+          const result = await this.aiService.autoCategorize(userId, tx);
+          return { success: true, ...result };
+        } catch (error) {
+          return { success: false, error: error.message };
+        }
+      }),
+    );
+    return { results };
+  }
+
   @Post('parse-receipt')
   @ApiOperation({ summary: 'Parse receipt and extract transaction details' })
   @ApiResponse({ status: 200, description: 'Returns extracted transaction data' })

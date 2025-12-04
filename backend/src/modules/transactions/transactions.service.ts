@@ -81,6 +81,13 @@ export class TransactionsService {
     if (filters?.type) where.type = filters.type;
     if (filters?.categoryId) where.categoryId = filters.categoryId;
     if (filters?.accountId) where.accountId = filters.accountId;
+    if (filters?.statementId) where.statementId = filters.statementId;
+    if (filters?.source) where.source = filters.source;
+
+    // Filter to hide self-transfers
+    if (filters?.hideSelfTransfers === 'true' || filters?.hideSelfTransfers === true) {
+      where.isSelfTransfer = false;
+    }
 
     const MAX_LIMIT = 1000;
     const DEFAULT_LIMIT = 50;

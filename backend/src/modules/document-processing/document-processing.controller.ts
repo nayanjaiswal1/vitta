@@ -3,6 +3,7 @@ import {
   Post,
   Get,
   Patch,
+  Delete,
   Param,
   Body,
   UseGuards,
@@ -16,6 +17,8 @@ import {
   Logger,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { InjectQueue } from '@nestjs/bull';
+import { Queue } from 'bull';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser as GetUser } from '@common/decorators/current-user.decorator';
 import { DocumentProcessingService } from './document-processing.service';
@@ -24,6 +27,7 @@ import { ProcessStatementWithPasswordDto } from './dto/process-statement-with-pa
 import { ApiOperation, ApiResponse, ApiConsumes, ApiBody } from '@nestjs/swagger';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
+import { StatementProcessingJobData } from './document-processing.processor';
 
 @Controller('document-processing')
 @UseGuards(JwtAuthGuard)
@@ -32,6 +36,8 @@ export class DocumentProcessingController {
 
   constructor(
     private readonly documentProcessingService: DocumentProcessingService,
+    @InjectQueue('statement-processing')
+    private readonly statementQueue: Queue<StatementProcessingJobData>,
   ) { }
 
   /**
@@ -208,11 +214,13 @@ export class DocumentProcessingController {
     @GetUser('id') userId: string,
     @Query('limit') limit?: string,
     @Query('offset') offset?: string,
+    @Query('accountId') accountId?: string,
   ) {
     const requests = await this.documentProcessingService.getUserHistory(
       userId,
       limit ? parseInt(limit, 10) : 50,
       offset ? parseInt(offset, 10) : 0,
+      accountId,
     );
 
     return {
@@ -405,7 +413,7 @@ export class DocumentProcessingController {
     if (dto.storeTrainingData === 'false' as any) dto.storeTrainingData = false;
 
     this.logger.log(
-      `[processStatement] Processing statement: ${file.originalname} for user ${userId}, ` +
+      `[processStatement] Queueing statement: ${file.originalname} for user ${userId}, ` +
       `accountId: ${dto.accountId || 'none'}, method: ${dto.processingMethod || 'auto'}, ` +
       `password provided: ${dto.password ? 'YES' : 'NO'} (length=${dto.password?.length || 0}), ` +
       `autoGen: ${dto.autoGeneratePasswords}, rememberPassword: ${dto.rememberPassword}`,
@@ -413,11 +421,74 @@ export class DocumentProcessingController {
 
     this.logger.debug(`[processStatement] Full DTO: ${JSON.stringify(dto)}`);
 
-    return await this.documentProcessingService.processStatementWithPassword(
+    // Queue the job for background processing
+    const job = await this.statementQueue.add('process-statement', {
       userId,
-      file,
+      filePath: file.path,
+      fileName: file.originalname,
+      fileSize: file.size,
+      mimeType: file.mimetype,
       dto,
+    });
+
+    this.logger.log(
+      `[processStatement] ✅ Statement queued successfully. Job ID: ${job.id}`,
     );
+
+    // Return job details immediately
+    return {
+      success: true,
+      message: 'Statement processing started',
+      jobId: job.id,
+      status: 'queued',
+      fileName: file.originalname,
+      // Frontend can poll /api/document-processing/job/:jobId for status
+    };
+  }
+
+  /**
+   * Get job status
+   * GET /api/document-processing/job/:jobId
+   */
+  @Get('job/:jobId')
+  @ApiOperation({ summary: 'Get statement processing job status' })
+  @ApiResponse({
+    status: 200,
+    description: 'Job status retrieved',
+    schema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        status: { type: 'string', enum: ['waiting', 'active', 'completed', 'failed'] },
+        progress: { type: 'number' },
+        result: { type: 'object' },
+        failedReason: { type: 'string' },
+      },
+    },
+  })
+  async getJobStatus(@Param('jobId') jobId: string) {
+    const job = await this.statementQueue.getJob(jobId);
+
+    if (!job) {
+      throw new BadRequestException('Job not found');
+    }
+
+    const state = await job.getState();
+    const progress = job.progress();
+    const result = job.returnvalue;
+    const failedReason = job.failedReason;
+
+    return {
+      id: job.id,
+      status: state,
+      progress,
+      result,
+      failedReason,
+      data: {
+        fileName: job.data.fileName,
+        userId: job.data.userId,
+      },
+    };
   }
 
   /**
@@ -472,5 +543,36 @@ export class DocumentProcessingController {
       userId,
       body,
     );
+  }
+
+  /**
+   * Delete a statement and optionally its associated transactions
+   * DELETE /api/document-processing/:id
+   */
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Delete a statement',
+    description: 'Delete a statement and optionally remove all associated transactions',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Statement deleted successfully',
+  })
+  async deleteStatement(
+    @GetUser('id') userId: string,
+    @Param('id') statementId: string,
+    @Query('deleteTransactions') deleteTransactions?: string,
+  ) {
+    const result = await this.documentProcessingService.deleteStatement(
+      userId,
+      statementId,
+      deleteTransactions === 'true',
+    );
+
+    return {
+      success: true,
+      data: result,
+    };
   }
 }

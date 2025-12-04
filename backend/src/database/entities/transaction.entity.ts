@@ -122,6 +122,16 @@ export class Transaction {
   @Column({ nullable: true })
   sourceId: string;
 
+  // Statement import tracking
+  @Column({ nullable: true })
+  statementId: string; // Reference to document_processing_request.id
+
+  @Column({ default: false })
+  isSelfTransfer: boolean; // Flag for transfers between own accounts
+
+  @Column({ nullable: true })
+  linkedTransactionId: string; // For self-transfers, links to the corresponding transaction
+
   @Column()
   userId: string;
 

@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { BullModule } from '@nestjs/bull';
 import { DocumentProcessingController } from './document-processing.controller';
 import { DocumentProcessingService } from './document-processing.service';
+import { DocumentProcessingProcessor } from './document-processing.processor';
 import { DocumentProcessingRequest } from '@database/entities/document-processing-request.entity';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
 import { BankStatementTrainingData } from '@database/entities/bank-statement-training-data.entity';
@@ -19,12 +21,24 @@ import { AccountsModule } from '../accounts/accounts.module';
       User,
       Account,
     ]),
+    BullModule.registerQueue({
+      name: 'statement-processing',
+      defaultJobOptions: {
+        attempts: 3, // Retry failed jobs up to 3 times
+        backoff: {
+          type: 'exponential',
+          delay: 5000, // Start with 5 second delay
+        },
+        removeOnComplete: 100, // Keep last 100 completed jobs
+        removeOnFail: 200, // Keep last 200 failed jobs
+      },
+    }),
     AiModule,
     ImportModule, // Import for bank statement parsers
     AccountsModule, // Import for AccountMatchingService
   ],
   controllers: [DocumentProcessingController],
-  providers: [DocumentProcessingService],
+  providers: [DocumentProcessingService, DocumentProcessingProcessor],
   exports: [DocumentProcessingService],
 })
 export class DocumentProcessingModule {}

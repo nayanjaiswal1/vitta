@@ -37,7 +37,17 @@ export class BankStatementParserService {
   private readonly logger = new Logger(BankStatementParserService.name);
 
   // Confidence threshold for regex parser (if below, fallback to AI)
-  private readonly REGEX_CONFIDENCE_THRESHOLD = 70;
+  // Can be configured via environment variable
+  private readonly REGEX_CONFIDENCE_THRESHOLD = parseInt(
+    process.env.REGEX_CONFIDENCE_THRESHOLD || '70',
+    10,
+  );
+
+  // Minimum AI confidence to accept results
+  private readonly MIN_AI_CONFIDENCE = parseInt(
+    process.env.MIN_AI_CONFIDENCE || '60',
+    10,
+  );
 
   constructor(
     private readonly pdfParserService: PdfParserService,
@@ -232,19 +242,38 @@ export class BankStatementParserService {
     let methodChosen: string;
     let reason: string;
 
-    if (validatedAiResult.confidence > regexResult.confidence + 10) {
+    // Reject low confidence AI results
+    if (validatedAiResult.confidence < this.MIN_AI_CONFIDENCE && regexResult.transactions.length > 0) {
+      this.logger.warn(
+        `AI confidence too low (${validatedAiResult.confidence}%), using regex results instead`,
+      );
+      chosenResult = regexResult;
+      methodChosen = 'regex';
+      reason = `AI confidence below minimum threshold (${this.MIN_AI_CONFIDENCE}%), falling back to regex`;
+    }
+    // AI significantly better
+    else if (validatedAiResult.confidence > regexResult.confidence + 15) {
       chosenResult = validatedAiResult;
       methodChosen = 'ai';
       reason = `AI confidence (${validatedAiResult.confidence}%) significantly higher than regex (${regexResult.confidence}%)`;
-    } else if (validatedAiResult.transactions.length > regexResult.transactions.length * 1.5) {
+    }
+    // AI extracted many more transactions
+    else if (validatedAiResult.transactions.length > regexResult.transactions.length * 1.5) {
       chosenResult = validatedAiResult;
       methodChosen = 'ai';
       reason = `AI extracted significantly more transactions (${validatedAiResult.transactions.length} vs ${regexResult.transactions.length})`;
-    } else {
-      // Merge results (take AI as base, add missing transactions from regex)
+    }
+    // Both have similar confidence and transaction count - merge for best coverage
+    else if (Math.abs(validatedAiResult.confidence - regexResult.confidence) < 15) {
       chosenResult = this.mergeResults(validatedAiResult, regexResult);
       methodChosen = 'hybrid';
-      reason = 'Merged AI and regex results for best coverage';
+      reason = `Similar confidence (AI: ${validatedAiResult.confidence}%, Regex: ${regexResult.confidence}%) - merged for best coverage`;
+    }
+    // Regex is better
+    else {
+      chosenResult = regexResult;
+      methodChosen = 'regex';
+      reason = `Regex confidence (${regexResult.confidence}%) more reliable than AI (${validatedAiResult.confidence}%)`;
     }
 
     return {

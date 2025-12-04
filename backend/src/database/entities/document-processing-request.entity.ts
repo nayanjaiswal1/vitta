@@ -70,6 +70,9 @@ export class DocumentProcessingRequest {
   @Column({ nullable: true })
   subscriptionTier: string;
 
+  @Column({ nullable: true })
+  accountId: string;
+
   @Column({ type: 'jsonb', nullable: true })
   requestPayload: Record<string, any>;
 

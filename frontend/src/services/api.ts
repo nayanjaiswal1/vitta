@@ -498,4 +498,7 @@ export const reportsApi = {
   getTrainingDataStatistics: () => api.get('/training-data/statistics'),
 };
 
+// Alias for backwards compatibility
+export const apiClient = api;
+
 export default api;

@@ -1,7 +1,6 @@
 import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import * as fs from 'fs';
-
-const pdfParse = require('pdf-parse');
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 export interface PdfParseResult {
   text: string;
@@ -24,22 +23,64 @@ export class PdfParserService {
   async parsePdf(filePath: string): Promise<PdfParseResult> {
     try {
       const dataBuffer = await fs.promises.readFile(filePath);
-      const data = await pdfParse(dataBuffer);
+      // Convert Buffer to Uint8Array for pdfjs-dist
+      const uint8Array = new Uint8Array(dataBuffer.buffer, dataBuffer.byteOffset, dataBuffer.byteLength);
+
+      const loadingTask = getDocument({
+        data: uint8Array,
+      });
+
+      const pdfDocument = await loadingTask.promise;
+
+      // Extract text from all pages
+      let fullText = '';
+      for (let i = 1; i <= pdfDocument.numPages; i++) {
+        const page = await pdfDocument.getPage(i);
+        const textContent = await page.getTextContent();
+
+        const items = textContent.items as any[];
+        let pageText = '';
+        let lastY = -1;
+
+        for (const item of items) {
+          const y = item.transform[5];
+
+          // Add newline if Y position changed significantly
+          if (lastY !== -1 && Math.abs(y - lastY) > 5) {
+            pageText += '\n';
+          }
+
+          pageText += item.str + ' ';
+          lastY = y;
+        }
+
+        fullText += pageText.trim() + '\n\n';
+      }
+
+      // Get metadata
+      const metadata = await pdfDocument.getMetadata().catch(() => null);
+
+      // Clean up
+      await pdfDocument.destroy();
 
       return {
-        text: data.text,
-        numPages: data.numpages,
-        metadata: data.info,
+        text: fullText,
+        numPages: pdfDocument.numPages,
+        metadata: metadata?.info || null,
         isPasswordProtected: false,
-        tables: this.extractTables(data.text),
+        tables: this.extractTables(fullText),
         confidence: 90, // High confidence for non-encrypted PDFs
       };
     } catch (error: any) {
       // Check if it's a password error
       const isPasswordError =
-        error.message?.includes('password') ||
-        error.message?.includes('encrypted') ||
-        error.message?.includes('PasswordException');
+        error.message?.toLowerCase().includes('password') ||
+        error.message?.toLowerCase().includes('encrypted') ||
+        error.message?.toLowerCase().includes('incorrectpassword') ||
+        error.message?.toLowerCase().includes('needpassword') ||
+        error.name?.toLowerCase() === 'passwordexception' ||
+        error?.code === 1 || // PDFJS error code for password required
+        error?.code === 2;   // PDFJS error code for incorrect password
 
       if (isPasswordError) {
         throw new BadRequestException({
@@ -66,18 +107,54 @@ export class PdfParserService {
   ): Promise<PdfParseResult> {
     try {
       const dataBuffer = await fs.promises.readFile(filePath);
+      // Convert Buffer to Uint8Array for pdfjs-dist
+      const uint8Array = new Uint8Array(dataBuffer.buffer, dataBuffer.byteOffset, dataBuffer.byteLength);
 
-      const data = await pdfParse(dataBuffer, {
+      const loadingTask = getDocument({
+        data: uint8Array,
         password: password,
       });
 
+      const pdfDocument = await loadingTask.promise;
+
+      // Extract text from all pages
+      let fullText = '';
+      for (let i = 1; i <= pdfDocument.numPages; i++) {
+        const page = await pdfDocument.getPage(i);
+        const textContent = await page.getTextContent();
+
+        const items = textContent.items as any[];
+        let pageText = '';
+        let lastY = -1;
+
+        for (const item of items) {
+          const y = item.transform[5];
+
+          // Add newline if Y position changed significantly
+          if (lastY !== -1 && Math.abs(y - lastY) > 5) {
+            pageText += '\n';
+          }
+
+          pageText += item.str + ' ';
+          lastY = y;
+        }
+
+        fullText += pageText.trim() + '\n\n';
+      }
+
+      // Get metadata
+      const metadata = await pdfDocument.getMetadata().catch(() => null);
+
+      // Clean up
+      await pdfDocument.destroy();
+
       return {
-        text: data.text,
-        numPages: data.numpages,
-        metadata: data.info,
+        text: fullText,
+        numPages: pdfDocument.numPages,
+        metadata: metadata?.info || null,
         isPasswordProtected: true,
         passwordUsed: password,
-        tables: this.extractTables(data.text),
+        tables: this.extractTables(fullText),
         confidence: 85, // Good confidence since we successfully parsed
       };
     } catch (error: any) {

@@ -1,62 +1,177 @@
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { reconciliationApi } from '@services/api';
-import { FileText, Calendar, CheckCircle, Clock, XCircle, Upload } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiClient } from '@services/api';
+import {
+  FileText,
+  Calendar,
+  CheckCircle,
+  Clock,
+  XCircle,
+  Upload,
+  Eye,
+  RefreshCw,
+  TrendingUp,
+  AlertCircle,
+  Download,
+  RotateCcw
+} from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { StatementUpload } from '@/components/statements/StatementUpload';
+import { useJobStatus } from '@/hooks/useJobStatus';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
 
 interface StatementsTabProps {
   accountId: string;
   accountName?: string;
 }
 
-type StatusFilter = 'all' | 'completed' | 'in_progress' | 'cancelled';
+interface StatementItem {
+  id: string;
+  fileName: string;
+  originalFileName: string;
+  fileSize: number;
+  provider: string;
+  status: string;
+  createdAt: string;
+  responses?: Array<{
+    id: string;
+    provider: string;
+    extractedData: {
+      transactions?: any[];
+      accountNumber?: string;
+      bankName?: string;
+      openingBalance?: number;
+      closingBalance?: number;
+      statementPeriod?: {
+        from: string;
+        to: string;
+      };
+    };
+    confidence: number;
+    processingTimeMs: number;
+  }>;
+}
+
+type StatusFilter = 'all' | 'completed' | 'processing' | 'failed';
 
 export const StatementsTab = ({ accountId, accountName = 'Account' }: StatementsTabProps) => {
   const { formatLocale } = useCurrency();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [showUpload, setShowUpload] = useState(false);
+  const [processingJobs, setProcessingJobs] = useState<Set<string>>(new Set());
 
-  // Fetch reconciliation history
-  const { data: historyResponse, isLoading } = useQuery({
-    queryKey: ['reconciliation-history', accountId],
-    queryFn: () => reconciliationApi.getHistory(accountId),
-    enabled: !!accountId,
+  // Fetch all statements
+  const { data: statementsResponse, isLoading, refetch } = useQuery({
+    queryKey: ['statements', accountId],
+    queryFn: async () => {
+      console.log('[StatementsTab] Fetching statements for accountId:', accountId);
+      const response = await apiClient.get('/document-processing/history', {
+        params: { accountId },
+      });
+      console.log('[StatementsTab] Full response:', response);
+      console.log('[StatementsTab] response.data:', response.data);
+      console.log('[StatementsTab] response.data.data:', response.data?.data);
+
+      // Handle different response structures
+      const statements = response.data?.data || response.data || [];
+      console.log('[StatementsTab] Returning statements:', statements);
+      return statements;
+    },
+    refetchInterval: (data) => {
+      // Auto-refresh every 2 seconds if there are processing statements
+      if (!Array.isArray(data)) return false;
+      const hasProcessing = data.some((s: StatementItem) =>
+        s.status === 'PROCESSING' || s.status === 'WAITING' || s.status === 'ACTIVE'
+      );
+      return hasProcessing ? 2000 : false;
+    },
   });
 
-  const allHistory = historyResponse?.data || [];
+  const allStatements: StatementItem[] = statementsResponse || [];
+
+  console.log('[StatementsTab] allStatements:', allStatements);
+  console.log('[StatementsTab] allStatements.length:', allStatements.length);
 
   // Filter by status
-  const history = allHistory.filter((item: any) =>
-    statusFilter === 'all' || item.status === statusFilter
-  );
+  const statements = allStatements.filter((item) => {
+    const itemStatus = item.status.toUpperCase();
+    if (statusFilter === 'all') return true;
+    if (statusFilter === 'completed') return itemStatus === 'COMPLETED';
+    if (statusFilter === 'processing') return ['PROCESSING', 'WAITING', 'ACTIVE'].includes(itemStatus);
+    if (statusFilter === 'failed') return itemStatus === 'FAILED';
+    return true;
+  });
+
+  // Retry/reprocess mutation
+  const reprocessMutation = useMutation({
+    mutationFn: async ({ statementId, provider }: { statementId: string; provider: string }) => {
+      const response = await apiClient.post(`/document-processing/${statementId}/reprocess`, {
+        provider,
+      });
+      return response.data;
+    },
+    onSuccess: () => {
+      toast.success('Statement reprocessing started');
+      refetch();
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Failed to reprocess statement');
+    },
+  });
 
   const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'completed':
+    const statusUpper = status.toUpperCase();
+    switch (statusUpper) {
+      case 'COMPLETED':
         return (
           <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-700">
             <CheckCircle className="w-3 h-3" />
             Completed
           </span>
         );
-      case 'in_progress':
+      case 'PROCESSING':
+      case 'WAITING':
+      case 'ACTIVE':
         return (
           <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-blue-100 text-blue-700">
-            <Clock className="w-3 h-3" />
-            In Progress
+            <RefreshCw className="w-3 h-3 animate-spin" />
+            Processing
           </span>
         );
-      case 'cancelled':
+      case 'FAILED':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-700">
+          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-red-100 text-red-700">
             <XCircle className="w-3 h-3" />
-            Cancelled
+            Failed
           </span>
         );
       default:
-        return null;
+        return (
+          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-700">
+            {status}
+          </span>
+        );
     }
+  };
+
+  const getMethodBadge = (method?: string) => {
+    if (!method) return null;
+    const colors = {
+      gemini: 'bg-purple-100 text-purple-700',
+      ai: 'bg-purple-100 text-purple-700',
+      regex: 'bg-blue-100 text-blue-700',
+      hybrid: 'bg-green-100 text-green-700',
+      ocr_space: 'bg-orange-100 text-orange-700',
+    };
+    const methodLower = method.toLowerCase();
+    return (
+      <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded ${colors[methodLower] || 'bg-gray-100 text-gray-700'}`}>
+        {method.toUpperCase()}
+      </span>
+    );
   };
 
   const formatDate = (date: string | Date) => {
@@ -64,20 +179,28 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
       year: 'numeric',
       month: 'short',
       day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
     });
+  };
+
+  const formatPeriod = (period: { from: string; to: string }) => {
+    const from = new Date(period.from).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const to = new Date(period.to).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return `${from} - ${to}`;
   };
 
   if (isLoading) {
     return (
       <div className="space-y-3">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="animate-pulse bg-gray-100 h-24 rounded-lg"></div>
+          <div key={i} className="animate-pulse bg-gray-100 h-32 rounded-lg"></div>
         ))}
       </div>
     );
   }
 
-  if (!allHistory || allHistory.length === 0) {
+  if (!allStatements || allStatements.length === 0) {
     return (
       <>
         {showUpload ? (
@@ -85,15 +208,24 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
             <StatementUpload
               accountId={accountId}
               accountName={accountName}
-              onSuccess={() => setShowUpload(false)}
+              onSuccess={() => {
+                setShowUpload(false);
+                refetch();
+              }}
             />
+            <button
+              onClick={() => setShowUpload(false)}
+              className="mt-4 text-sm text-gray-600 hover:text-gray-900"
+            >
+              ← Back to Statements
+            </button>
           </div>
         ) : (
           <div className="py-16 text-center bg-gray-50 rounded-lg">
             <FileText className="mx-auto h-12 w-12 text-gray-400 mb-3" />
             <p className="text-gray-900 font-medium mb-1">No statements uploaded</p>
             <p className="text-sm text-gray-500 mb-4">
-              Upload bank statements to track reconciliation history
+              Upload bank statements to start processing and view transactions
             </p>
             <button
               onClick={() => setShowUpload(true)}
@@ -116,7 +248,10 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
           <StatementUpload
             accountId={accountId}
             accountName={accountName}
-            onSuccess={() => setShowUpload(false)}
+            onSuccess={() => {
+              setShowUpload(false);
+              refetch();
+            }}
           />
           <button
             onClick={() => setShowUpload(false)}
@@ -129,10 +264,10 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
 
       {!showUpload && (
         <>
-          {/* Filter Buttons and Upload */}
-          <div className="flex items-center justify-between gap-3">
+          {/* Header with Filter and Actions */}
+          <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex gap-2 overflow-x-auto">
-              {(['all', 'completed', 'in_progress', 'cancelled'] as StatusFilter[]).map((status) => (
+              {(['all', 'completed', 'processing', 'failed'] as StatusFilter[]).map((status) => (
                 <button
                   key={status}
                   onClick={() => setStatusFilter(status)}
@@ -142,95 +277,182 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                       : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                   }`}
                 >
-                  {status === 'all' ? 'All' : status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                  {status === 'all' ? 'All' : status.charAt(0).toUpperCase() + status.slice(1)}
+                  {status !== 'all' && (
+                    <span className="ml-1 text-xs opacity-75">
+                      ({allStatements.filter(s => {
+                        const st = s.status.toUpperCase();
+                        if (status === 'completed') return st === 'COMPLETED';
+                        if (status === 'processing') return ['PROCESSING', 'WAITING', 'ACTIVE'].includes(st);
+                        if (status === 'failed') return st === 'FAILED';
+                        return true;
+                      }).length})
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
-            <button
-              onClick={() => setShowUpload(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium whitespace-nowrap"
-            >
-              <Upload className="w-4 h-4" />
-              Upload Statement
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => refetch()}
+                className="flex items-center gap-2 px-3 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium"
+              >
+                <RefreshCw className="w-4 h-4" />
+                Refresh
+              </button>
+              <button
+                onClick={() => setShowUpload(true)}
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium whitespace-nowrap"
+              >
+                <Upload className="w-4 h-4" />
+                Upload Statement
+              </button>
+            </div>
           </div>
 
           {/* Statement Count */}
           <div className="text-sm text-gray-600">
-            {history.length} statement{history.length !== 1 ? 's' : ''}
+            {statements.length} statement{statements.length !== 1 ? 's' : ''}
+            {statusFilter !== 'all' && ` (filtered)`}
           </div>
 
           {/* Statements List */}
-          {history.length === 0 ? (
+          {statements.length === 0 ? (
             <div className="py-12 text-center bg-gray-50 rounded-lg">
               <p className="text-gray-500">No statements match your filter</p>
             </div>
           ) : (
             <div className="space-y-3">
-              {history.map((reconciliation: any) => {
-                const difference = Number(reconciliation.difference || 0);
-                const isBalanced = Math.abs(difference) < 0.01;
+              {statements.map((statement) => {
+                const response = statement.responses?.[0];
+                const extractedData = response?.extractedData;
+                const isProcessing = ['PROCESSING', 'WAITING', 'ACTIVE'].includes(statement.status.toUpperCase());
+                const isFailed = statement.status.toUpperCase() === 'FAILED';
 
                 return (
                   <div
-                    key={reconciliation.id}
+                    key={statement.id}
                     className="p-4 bg-white border border-gray-200 rounded-lg hover:border-gray-300 hover:shadow-sm transition-all"
                   >
+                    {/* Header */}
                     <div className="flex items-start justify-between mb-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <FileText className="h-5 w-5 text-blue-600" />
+                      <div className="flex items-start gap-3 flex-1 min-w-0">
+                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                          isProcessing ? 'bg-blue-100' : isFailed ? 'bg-red-100' : 'bg-green-100'
+                        }`}>
+                          <FileText className={`h-5 w-5 ${
+                            isProcessing ? 'text-blue-600' : isFailed ? 'text-red-600' : 'text-green-600'
+                          }`} />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1 flex-wrap">
+                            <p className="font-medium text-gray-900 truncate">{statement.originalFileName}</p>
+                            {getStatusBadge(statement.status)}
+                            {response && getMethodBadge(response.provider)}
+                          </div>
+                          <div className="flex items-center gap-3 text-xs text-gray-500 flex-wrap">
+                            <div className="flex items-center gap-1">
+                              <Clock className="h-3 w-3" />
+                              <span>{formatDate(statement.createdAt)}</span>
+                            </div>
+                            <span>•</span>
+                            <span>{(statement.fileSize / 1024).toFixed(1)} KB</span>
+                            {extractedData?.statementPeriod && (
+                              <>
+                                <span>•</span>
+                                <div className="flex items-center gap-1">
+                                  <Calendar className="h-3 w-3" />
+                                  <span>{formatPeriod(extractedData.statementPeriod)}</span>
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Details Grid - Only show if completed */}
+                    {extractedData && (
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3 border-t border-gray-200">
+                        <div>
+                          <p className="text-xs text-gray-500">Bank</p>
+                          <p className="text-sm font-medium text-gray-900 truncate">
+                            {extractedData.bankName || '-'}
+                          </p>
                         </div>
                         <div>
-                          <div className="flex items-center gap-2 mb-1">
-                            <p className="font-medium text-gray-900">Statement Period</p>
-                            {getStatusBadge(reconciliation.status)}
-                          </div>
-                          <div className="flex items-center gap-1 text-sm text-gray-500">
-                            <Calendar className="h-3 w-3" />
-                            <span>
-                              {formatDate(reconciliation.startDate)} - {formatDate(reconciliation.endDate)}
-                            </span>
+                          <p className="text-xs text-gray-500">Account</p>
+                          <p className="text-sm font-medium text-gray-900">
+                            {extractedData.accountNumber || '-'}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-gray-500">Transactions</p>
+                          <p className="text-sm font-medium text-green-600 flex items-center gap-1">
+                            <TrendingUp className="h-3 w-3" />
+                            {extractedData.transactions?.length || 0}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-gray-500">Confidence</p>
+                          <div className="flex items-center gap-2">
+                            <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                              <div
+                                className={`h-full ${
+                                  (response?.confidence || 0) >= 80
+                                    ? 'bg-green-500'
+                                    : (response?.confidence || 0) >= 60
+                                    ? 'bg-yellow-500'
+                                    : 'bg-red-500'
+                                }`}
+                                style={{ width: `${response?.confidence || 0}%` }}
+                              />
+                            </div>
+                            <span className="text-xs font-medium">{response?.confidence || 0}%</span>
                           </div>
                         </div>
                       </div>
-                    </div>
+                    )}
 
-                    {/* Stats Grid */}
-                    <div className="grid grid-cols-4 gap-3 py-3 border-t border-gray-200">
-                      <div>
-                        <p className="text-xs text-gray-500">Balance</p>
-                        <p className="text-sm font-medium text-gray-900">
-                          {formatLocale(Number(reconciliation.statementBalance))}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-gray-500">Matched</p>
-                        <p className="text-sm font-medium text-green-600">
-                          {reconciliation.matchedCount || 0}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-gray-500">Unmatched</p>
-                        <p className="text-sm font-medium text-amber-600">
-                          {reconciliation.unmatchedCount || 0}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-gray-500">Difference</p>
-                        <p className={`text-sm font-medium ${
-                          isBalanced ? 'text-green-600' : difference > 0 ? 'text-blue-600' : 'text-red-600'
-                        }`}>
-                          {difference >= 0 ? '+' : ''}{formatLocale(difference)}
-                        </p>
-                      </div>
-                    </div>
-
-                    {reconciliation.notes && (
+                    {/* Processing Message */}
+                    {isProcessing && (
                       <div className="mt-3 pt-3 border-t border-gray-200">
-                        <p className="text-sm text-gray-600">{reconciliation.notes}</p>
+                        <div className="flex items-center gap-2 text-sm text-blue-600">
+                          <RefreshCw className="h-4 w-4 animate-spin" />
+                          <span>Processing statement... This may take a few moments.</span>
+                        </div>
                       </div>
                     )}
+
+                    {/* Actions */}
+                    <div className="mt-3 pt-3 border-t border-gray-200 flex items-center justify-between flex-wrap gap-2">
+                      <div className="flex items-center gap-2">
+                        {!isProcessing && (
+                          <button
+                            onClick={() => navigate(`/statements/${statement.id}`)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-100 rounded hover:bg-gray-200 transition-colors"
+                          >
+                            <Eye className="w-4 h-4" />
+                            View Details
+                          </button>
+                        )}
+                        {isFailed && (
+                          <button
+                            onClick={() => reprocessMutation.mutate({ statementId: statement.id, provider: 'gemini' })}
+                            disabled={reprocessMutation.isPending}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-100 rounded hover:bg-blue-200 transition-colors disabled:opacity-50"
+                          >
+                            <RotateCcw className="w-4 h-4" />
+                            Retry
+                          </button>
+                        )}
+                      </div>
+                      {response?.processingTimeMs && (
+                        <span className="text-xs text-gray-500">
+                          Processed in {(response.processingTimeMs / 1000).toFixed(1)}s
+                        </span>
+                      )}
+                    </div>
                   </div>
                 );
               })}

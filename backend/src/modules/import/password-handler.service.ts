@@ -2,7 +2,7 @@ import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { User } from '@/database/entities/user.entity';
 import { PasswordGeneratorService } from './password-generator.service';
 import * as fs from 'fs';
-import pdfParse from 'pdf-parse';
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 export interface PasswordUnlockOptions {
   userPassword?: string;
@@ -47,7 +47,9 @@ export class PasswordHandlerService {
     );
 
     // Cache file buffer to avoid reading file multiple times
+    // Convert Buffer to Uint8Array for pdfjs-dist
     const fileBuffer = await fs.promises.readFile(filePath);
+    const uint8Array = new Uint8Array(fileBuffer.buffer, fileBuffer.byteOffset, fileBuffer.byteLength);
 
     let lastError: any;
     let attemptsCount = 0;
@@ -61,24 +63,73 @@ export class PasswordHandlerService {
           `Password attempt ${attemptsCount}/${passwords.length}: ${passwordInfo.source}`,
         );
 
-        const result = await pdfParse(fileBuffer, {
-          userPassword: passwordInfo.password,
+        // Load PDF with password using pdfjs-dist
+        const loadingTask = getDocument({
+          data: uint8Array,
+          password: passwordInfo.password,
         });
+
+        const pdfDocument = await loadingTask.promise;
+
+        // Extract text from all pages with better formatting
+        let fullText = '';
+        const tables = [];
+
+        for (let i = 1; i <= pdfDocument.numPages; i++) {
+          const page = await pdfDocument.getPage(i);
+          const textContent = await page.getTextContent();
+
+          // Extract text with positioning for better table detection
+          const items = textContent.items as any[];
+          let pageText = '';
+          let lastY = -1;
+
+          for (const item of items) {
+            const y = item.transform[5];
+
+            // Add newline if Y position changed significantly (new line)
+            if (lastY !== -1 && Math.abs(y - lastY) > 5) {
+              pageText += '\n';
+            }
+
+            pageText += item.str + ' ';
+            lastY = y;
+          }
+
+          fullText += pageText.trim() + '\n\n';
+
+          // Try to extract table-like structures
+          const pageTable = this.extractTableFromStructuredText(items);
+          if (pageTable.length > 0) {
+            tables.push({ page: i, rows: pageTable });
+          }
+        }
+
+        // Get metadata
+        const metadata = await pdfDocument.getMetadata().catch(() => null);
+
+        // Clean up
+        await pdfDocument.destroy();
 
         this.logger.log(
           `✅ PDF unlocked successfully with password from: ${passwordInfo.source} (attempt ${attemptsCount})`,
         );
 
         return {
-          text: result.text,
-          tables: this.extractTablesFromText(result.text),
-          numPages: result.numpages,
+          text: fullText,
+          tables: tables.length > 0 ? tables : this.extractTablesFromText(fullText),
+          numPages: pdfDocument.numPages,
           passwordUsed: passwordInfo.password,
           attemptsCount,
-          metadata: result.metadata,
+          metadata: metadata?.info || null,
         };
       } catch (error) {
         lastError = error;
+
+        // Log the error details for debugging
+        this.logger.debug(
+          `Error details - Type: ${error?.name}, Code: ${error?.code}, Message: ${error?.message}`,
+        );
 
         // Check if error is password-related
         if (!this.isPasswordError(error)) {
@@ -91,7 +142,7 @@ export class PasswordHandlerService {
 
         // Continue to next password
         this.logger.debug(
-          `Password attempt failed: ${passwordInfo.source}`,
+          `Password-related error, trying next password. Source: ${passwordInfo.source}`,
         );
       }
     }
@@ -196,16 +247,69 @@ export class PasswordHandlerService {
 
   /**
    * Check if error is password-related
+   * Updated for pdfjs-dist error messages
    */
   private isPasswordError(error: any): boolean {
     const errorMessage = error?.message?.toLowerCase() || '';
+    const errorName = error?.name?.toLowerCase() || '';
 
+    // pdfjs-dist specific error patterns
     return (
       errorMessage.includes('password') ||
       errorMessage.includes('encrypted') ||
       errorMessage.includes('invalid password') ||
-      errorMessage.includes('no password given')
+      errorMessage.includes('no password given') ||
+      errorMessage.includes('incorrectpassword') ||
+      errorMessage.includes('needpassword') ||
+      errorMessage.includes('passwordprotected') ||
+      errorName === 'passwordexception' ||
+      error?.code === 1 || // PDFJS error code for password required
+      error?.code === 2    // PDFJS error code for incorrect password
     );
+  }
+
+  /**
+   * Extract table from structured PDF text using positioning
+   */
+  private extractTableFromStructuredText(items: any[]): string[][] {
+    const table: string[][] = [];
+    const rows = new Map<number, Map<number, string>>();
+
+    // Group items by Y position (rows) and X position (columns)
+    for (const item of items) {
+      const x = Math.round(item.transform[4] / 10) * 10; // Round X to nearest 10
+      const y = Math.round(item.transform[5] / 10) * 10; // Round Y to nearest 10
+      const text = item.str.trim();
+
+      if (!text) continue;
+
+      if (!rows.has(y)) {
+        rows.set(y, new Map());
+      }
+
+      const row = rows.get(y);
+      if (row.has(x)) {
+        row.set(x, row.get(x) + ' ' + text);
+      } else {
+        row.set(x, text);
+      }
+    }
+
+    // Convert to array and sort by Y (top to bottom)
+    const sortedRows = Array.from(rows.entries()).sort((a, b) => b[0] - a[0]);
+
+    // Convert each row to array and sort columns by X (left to right)
+    for (const [, rowMap] of sortedRows) {
+      const sortedCols = Array.from(rowMap.entries()).sort((a, b) => a[0] - b[0]);
+      const rowArray = sortedCols.map(([, text]) => text);
+
+      // Only include rows with multiple columns (likely part of a table)
+      if (rowArray.length >= 2) {
+        table.push(rowArray);
+      }
+    }
+
+    return table;
   }
 
   /**

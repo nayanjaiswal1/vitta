@@ -109,6 +109,34 @@ export class BankStatementRegexParserService {
       });
     }
 
+    // Pattern 1.5: Indian bank format with separate Debit/Credit columns
+    // Example: 01/12/2024  UPI-Payment  1000.00  -  5000.00
+    const pattern1_5 = /(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\s+(.+?)\s+([\d,]+\.\d{2}|-)\s+([\d,]+\.\d{2}|-)\s+([\d,]+\.\d{2})/g;
+
+    while ((match = pattern1_5.exec(text)) !== null) {
+      const [, date, description, debit, credit, balance] = match;
+
+      if (debit !== '-') {
+        transactions.push({
+          date: this.normalizeDate(date),
+          description: description.trim(),
+          amount: this.parseAmount(debit),
+          type: 'debit',
+          balance: this.parseAmount(balance),
+        });
+      }
+
+      if (credit !== '-') {
+        transactions.push({
+          date: this.normalizeDate(date),
+          description: description.trim(),
+          amount: this.parseAmount(credit),
+          type: 'credit',
+          balance: this.parseAmount(balance),
+        });
+      }
+    }
+
     // Pattern 2: Date followed by description on next line, then amounts
     // Example:
     // 01/12/2024
@@ -282,9 +310,16 @@ export class BankStatementRegexParserService {
    */
   private detectBankName(text: string): string | undefined {
     const bankPatterns = [
-      /(?:HDFC|ICICI|SBI|Axis|Kotak|IDFC|Yes Bank|Bank of Baroda|Punjab National Bank|Canara Bank)/i,
-      /(?:Chase|Bank of America|Wells Fargo|Citibank|Capital One|US Bank)/i,
-      /(?:Barclays|HSBC|Lloyds|NatWest|Santander)/i,
+      // Indian Banks
+      /(?:HDFC Bank|HDFC|ICICI Bank|ICICI|State Bank of India|SBI|Axis Bank|Axis|Kotak Mahindra Bank|Kotak|IDFC First Bank|IDFC|Yes Bank|Bank of Baroda|BOB|Punjab National Bank|PNB|Canara Bank|Union Bank of India|Bank of India|BOI|Indian Bank|Central Bank of India|Indian Overseas Bank|IOB|UCO Bank|Bank of Maharashtra)/i,
+      // US Banks
+      /(?:JPMorgan Chase|Chase Bank|Chase|Bank of America|BofA|Wells Fargo|Citibank|Citi|Capital One|US Bank|PNC Bank|PNC|TD Bank|Truist|Goldman Sachs|Morgan Stanley)/i,
+      // UK Banks
+      /(?:Barclays|HSBC|Lloyds Banking Group|Lloyds Bank|Lloyds|NatWest|Royal Bank of Scotland|RBS|Santander UK|Santander|Standard Chartered|Nationwide Building Society)/i,
+      // European Banks
+      /(?:Deutsche Bank|BNP Paribas|Credit Suisse|UBS|ING Bank|ING|Societe Generale|UniCredit|Commerzbank)/i,
+      // Asian Banks
+      /(?:DBS Bank|DBS|OCBC Bank|OCBC|UOB|United Overseas Bank|Maybank|CIMB Bank|Standard Chartered)/i,
     ];
 
     for (const pattern of bankPatterns) {
@@ -341,23 +376,24 @@ export class BankStatementRegexParserService {
 
   /**
    * Normalize date to YYYY-MM-DD format
+   * Intelligently handles DD/MM vs MM/DD ambiguity
    */
   private normalizeDate(dateStr: string): string {
     // Try to parse various date formats
     const formats = [
-      /(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/,  // DD/MM/YYYY or MM/DD/YYYY
-      /(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})/,  // DD/MM/YY
-      /(\d{1,2})[\-\/](\w{3})[\-\/](\d{2,4})/,  // DD-MMM-YYYY
+      { regex: /(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/, order: 'YMD' },  // YYYY-MM-DD
+      { regex: /(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/, order: 'DMY' },  // DD/MM/YYYY or MM/DD/YYYY
+      { regex: /(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})/, order: 'DMY' },  // DD/MM/YY
+      { regex: /(\d{1,2})[\-\/](\w{3})[\-\/](\d{2,4})/, order: 'DMY_TEXT' },  // DD-MMM-YYYY
     ];
 
     for (const format of formats) {
-      const match = dateStr.match(format);
+      const match = dateStr.match(format.regex);
       if (match) {
-        // Simple normalization (may need locale-specific logic)
         const [, part1, part2, part3] = match;
 
         // Handle month abbreviations
-        if (isNaN(Number(part2))) {
+        if (format.order === 'DMY_TEXT') {
           const monthMap: { [key: string]: string } = {
             jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06',
             jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12',
@@ -367,12 +403,53 @@ export class BankStatementRegexParserService {
           return `${year}-${month}-${part1.padStart(2, '0')}`;
         }
 
-        // Assume DD/MM/YYYY format (adjust based on locale)
-        const day = part1.padStart(2, '0');
-        const month = part2.padStart(2, '0');
-        const year = part3.length === 2 ? `20${part3}` : part3;
+        // Handle YYYY-MM-DD
+        if (format.order === 'YMD') {
+          return `${part1}-${part2.padStart(2, '0')}-${part3.padStart(2, '0')}`;
+        }
+
+        // Handle DD/MM vs MM/DD ambiguity intelligently
+        if (format.order === 'DMY') {
+          const num1 = parseInt(part1);
+          const num2 = parseInt(part2);
+
+          let day: string;
+          let month: string;
+
+          // If first number > 12, it must be day
+          if (num1 > 12) {
+            day = part1.padStart(2, '0');
+            month = part2.padStart(2, '0');
+          }
+          // If second number > 12, it must be day
+          else if (num2 > 12) {
+            day = part2.padStart(2, '0');
+            month = part1.padStart(2, '0');
+          }
+          // Both <= 12: assume DD/MM (common in India, UK, Europe)
+          // If you need MM/DD for US, change this logic or add a config parameter
+          else {
+            day = part1.padStart(2, '0');
+            month = part2.padStart(2, '0');
+          }
+
+          const year = part3.length === 2 ? `20${part3}` : part3;
+          return `${year}-${month}-${day}`;
+        }
+      }
+    }
+
+    // Fallback: try to use native Date parser
+    try {
+      const parsed = new Date(dateStr);
+      if (!isNaN(parsed.getTime())) {
+        const year = parsed.getFullYear();
+        const month = String(parsed.getMonth() + 1).padStart(2, '0');
+        const day = String(parsed.getDate()).padStart(2, '0');
         return `${year}-${month}-${day}`;
       }
+    } catch (e) {
+      // Ignore
     }
 
     return dateStr; // Return as-is if can't parse

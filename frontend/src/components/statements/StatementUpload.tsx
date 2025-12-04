@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Progress } from '@/components/ui/progress';
 import {
   Upload,
   FileText,
@@ -20,9 +21,11 @@ import {
   Zap,
   Brain,
   RefreshCw,
+  Clock,
 } from 'lucide-react';
 import { reportsApi } from '@/services/api';
 import { useToast } from '@/hooks/use-toast';
+import { useJobStatus } from '@/hooks/useJobStatus';
 
 interface StatementUploadProps {
   accountId: string;
@@ -36,10 +39,11 @@ interface UploadState {
   file: File | null;
   password: string;
   rememberPassword: boolean;
-  status: 'idle' | 'uploading' | 'processing' | 'password_required' | 'wrong_account' | 'success' | 'error';
+  status: 'idle' | 'uploading' | 'queued' | 'processing' | 'password_required' | 'wrong_account' | 'success' | 'error';
   result?: any;
   error?: any;
   processingMethod: ProcessingMethod;
+  jobId?: string | null;
 }
 
 export function StatementUpload({ accountId, accountName, onSuccess }: StatementUploadProps) {
@@ -52,24 +56,92 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
     rememberPassword: false,
     status: 'idle',
     processingMethod: 'auto',
+    jobId: null,
   });
 
-  const uploadMutation = useMutation({
-    mutationFn: (formData: FormData) => reportsApi.processStatement(formData),
-    onSuccess: (response) => {
-      const result = response.data;
-      setUploadState((prev) => ({ ...prev, status: 'success', result }));
+  // Use job status hook to poll background job
+  const { status: jobStatus, progress, result: jobResult, error: jobError, isPolling } = useJobStatus({
+    jobId: uploadState.jobId,
+    enabled: !!uploadState.jobId && (uploadState.status === 'queued' || uploadState.status === 'processing'),
+    pollInterval: 2000,
+    onProgress: (progress) => {
+      console.log('[StatementUpload] Job progress:', progress);
+    },
+    onCompleted: (result) => {
+      console.log('[StatementUpload] Job completed:', result);
+      setUploadState((prev) => ({ ...prev, status: 'success', result: result.result }));
 
       toast({
         title: 'Statement Processed Successfully',
-        description: `Extracted ${result.parseResult?.transactions?.length || 0} transactions`,
+        description: `Extracted ${result.result?.parseResult?.transactions?.length || 0} transactions`,
       });
 
       // Invalidate related queries
       queryClient.invalidateQueries({ queryKey: ['accounts', accountId] });
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['statements'] });
 
-      onSuccess?.(result);
+      onSuccess?.(result.result);
+    },
+    onFailed: (reason) => {
+      console.error('[StatementUpload] Job failed:', reason);
+      setUploadState((prev) => ({
+        ...prev,
+        status: 'error',
+        error: { message: reason }
+      }));
+
+      toast({
+        title: 'Processing Failed',
+        description: reason || 'Failed to process statement',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  // Update component status based on job status
+  useEffect(() => {
+    if (jobStatus && uploadState.jobId) {
+      if (jobStatus === 'active' && uploadState.status !== 'processing') {
+        setUploadState((prev) => ({ ...prev, status: 'processing' }));
+      }
+    }
+  }, [jobStatus, uploadState.jobId, uploadState.status]);
+
+  const uploadMutation = useMutation({
+    mutationFn: (formData: FormData) => reportsApi.processStatement(formData),
+    onSuccess: (response) => {
+      const result = response.data;
+
+      // Check if this is a background job response (has jobId)
+      if (result.jobId) {
+        console.log('[StatementUpload] Job queued:', result.jobId);
+        setUploadState((prev) => ({
+          ...prev,
+          status: 'queued',
+          jobId: result.jobId,
+        }));
+
+        toast({
+          title: 'Statement Queued for Processing',
+          description: 'Your statement is being processed in the background...',
+        });
+      } else {
+        // Legacy synchronous response (fallback)
+        setUploadState((prev) => ({ ...prev, status: 'success', result }));
+
+        toast({
+          title: 'Statement Processed Successfully',
+          description: `Extracted ${result.parseResult?.transactions?.length || 0} transactions`,
+        });
+
+        // Invalidate related queries
+        queryClient.invalidateQueries({ queryKey: ['accounts', accountId] });
+        queryClient.invalidateQueries({ queryKey: ['transactions'] });
+        queryClient.invalidateQueries({ queryKey: ['statements'] });
+
+        onSuccess?.(result);
+      }
     },
     onError: (error: any) => {
       const errorData = error.response?.data?.error || error.response?.data || error;
@@ -370,18 +442,45 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
             </div>
           )}
 
-          {/* Uploading/Processing */}
-          {(uploadState.status === 'uploading' || uploadState.status === 'processing') && (
-            <div className="space-y-3">
+          {/* Uploading/Processing/Queued */}
+          {(uploadState.status === 'uploading' || uploadState.status === 'queued' || uploadState.status === 'processing') && (
+            <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <Loader2 className="h-5 w-5 animate-spin" />
+                {uploadState.status === 'uploading' ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : uploadState.status === 'queued' ? (
+                  <Clock className="h-5 w-5 text-blue-600 animate-pulse" />
+                ) : (
+                  <RefreshCw className="h-5 w-5 text-blue-600 animate-spin" />
+                )}
                 <span className="font-medium">
-                  {uploadState.status === 'uploading' ? 'Uploading...' : 'Processing statement...'}
+                  {uploadState.status === 'uploading' && 'Uploading file...'}
+                  {uploadState.status === 'queued' && 'Queued for processing...'}
+                  {uploadState.status === 'processing' && 'Processing statement...'}
                 </span>
               </div>
-              <p className="text-sm text-muted-foreground">
-                This may take a few moments. Parsing transactions and extracting metadata...
-              </p>
+
+              {/* Show job status if available */}
+              {(uploadState.status === 'queued' || uploadState.status === 'processing') && (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">Progress</span>
+                    <span className="font-medium">{progress}%</span>
+                  </div>
+                  <Progress value={progress} className="h-2" />
+                  <p className="text-xs text-muted-foreground">
+                    {jobStatus === 'waiting' && 'Waiting in queue...'}
+                    {jobStatus === 'active' && 'Processing transactions and extracting metadata...'}
+                    {jobStatus === 'delayed' && 'Processing delayed, will retry soon...'}
+                  </p>
+                </div>
+              )}
+
+              {uploadState.status === 'uploading' && (
+                <p className="text-sm text-muted-foreground">
+                  Uploading your statement...
+                </p>
+              )}
             </div>
           )}
 

@@ -246,6 +246,13 @@ INSTRUCTIONS:
    - Type: "debit" for withdrawals/payments, "credit" for deposits/receipts
    - Balance after transaction (if available)
    - Reference number (if available)
+   - Category: Intelligently categorize based on description (food_dining, groceries, transportation, shopping, utilities, entertainment, healthcare, education, travel, bills, salary, business, other)
+   - Transaction Type: Determine if this is expense, income, transfer, lend, or borrow based on description keywords
+     * Use "lend" if description contains: lent, loan given, advanced to, paid on behalf
+     * Use "borrow" if description contains: borrowed, loan taken, loan from, received from
+     * Use "transfer" if description contains: transfer, neft, imps, rtgs, upi, fund transfer
+     * Use "income" for credits/deposits (salary, refunds, interest)
+     * Use "expense" for debits/payments
 
 7. Provide confidence score (0-100) for the extraction quality
 
@@ -257,6 +264,8 @@ IMPORTANT:
 - Handle multi-page statements
 - If amounts are in two columns (debit/credit), create separate transactions
 - Transactions should be chronologically ordered
+- Categorize transactions intelligently based on merchant/description
+- Detect transaction types accurately by analyzing description keywords
 
 Return the data in JSON format according to the schema.`;
   }
@@ -302,6 +311,16 @@ Return the data in JSON format according to the schema.`;
               type: { type: 'string', enum: ['debit', 'credit'], description: 'Transaction type' },
               balance: { type: 'number', description: 'Balance after transaction (optional)' },
               reference: { type: 'string', description: 'Reference/cheque number (optional)' },
+              category: {
+                type: 'string',
+                enum: ['food_dining', 'groceries', 'transportation', 'shopping', 'utilities', 'entertainment', 'healthcare', 'education', 'travel', 'bills', 'salary', 'business', 'other'],
+                description: 'Intelligent category based on description'
+              },
+              transactionType: {
+                type: 'string',
+                enum: ['expense', 'income', 'transfer', 'lend', 'borrow'],
+                description: 'Detected transaction type based on keywords'
+              },
             },
             required: ['date', 'description', 'amount', 'type'],
           },
@@ -337,6 +356,7 @@ Return the data in JSON format according to the schema.`;
       balance: txn.balance ? parseFloat(txn.balance) : undefined,
       reference: txn.reference || txn.refNumber || undefined,
       category: txn.category || undefined,
+      transactionType: txn.transactionType || undefined,
     }));
 
     // Extract period

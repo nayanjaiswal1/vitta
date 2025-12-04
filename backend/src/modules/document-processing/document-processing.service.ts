@@ -616,9 +616,15 @@ export class DocumentProcessingService {
     userId: string,
     limit: number = 50,
     offset: number = 0,
+    accountId?: string,
   ): Promise<DocumentProcessingRequest[]> {
+    const where: any = { userId };
+    if (accountId) {
+      where.accountId = accountId;
+    }
+
     return this.requestRepository.find({
-      where: { userId },
+      where,
       relations: ['responses'],
       order: { createdAt: 'DESC' },
       take: limit,
@@ -674,7 +680,7 @@ export class DocumentProcessingService {
       });
 
       if (account?.statementPassword) {
-        const { decrypt } = require('@/common/utils/encryption.util');
+        const { decrypt } = require('../../common/utils/encryption.util');
         storedPassword = decrypt(account.statementPassword);
       }
     }
@@ -789,12 +795,18 @@ export class DocumentProcessingService {
 
       // Store training data with comprehensive metadata
       if (dto.storeTrainingData !== false) {
-        await this.storeTrainingDataWithMetadata(userId, file, parseResult, metadata);
+        try {
+          await this.storeTrainingDataWithMetadata(userId, file, parseResult, metadata);
+        } catch (error) {
+          this.logger.error(`Failed to store training data: ${error.message}`);
+          // Don't fail the entire job if training data storage fails
+        }
       }
 
       // Create document processing request
       const request = this.requestRepository.create({
         userId,
+        accountId: dto.accountId,
         fileName: `${Date.now()}-${file.originalname}`,
         originalFileName: file.originalname,
         filePath: file.path,
@@ -812,6 +824,7 @@ export class DocumentProcessingService {
       const response = this.responseRepository.create({
         requestId: request.id,
         provider: parseResult.method === 'ai' ? DocumentProcessingProvider.GEMINI : DocumentProcessingProvider.OCR_SPACE,
+        responsePayload: {}, // Required field - empty object for bank statements
         extractedData: {
           transactions: parseResult.transactions,
           accountNumber: parseResult.accountNumber,
@@ -953,6 +966,70 @@ export class DocumentProcessingService {
       this.logger.error(`Error finding matching account: ${error.message}`, error.stack);
       return null;
     }
+  }
+
+  /**
+   * Delete a statement and optionally its associated transactions
+   */
+  async deleteStatement(
+    userId: string,
+    statementId: string,
+    deleteTransactions: boolean = false,
+  ): Promise<{
+    deletedStatement: boolean;
+    deletedTransactionsCount: number;
+    deletedFile: boolean;
+  }> {
+    // Get the statement
+    const statement = await this.requestRepository.findOne({
+      where: { id: statementId, userId },
+    });
+
+    if (!statement) {
+      throw new NotFoundException('Statement not found');
+    }
+
+    let deletedTransactionsCount = 0;
+
+    // Delete associated transactions if requested
+    if (deleteTransactions) {
+      const { Transaction } = await import('@database/entities/transaction.entity');
+      const transactionRepository = this.dataSource.getRepository(Transaction);
+
+      const result = await transactionRepository.delete({
+        statementId,
+        userId,
+      });
+
+      deletedTransactionsCount = result.affected || 0;
+      this.logger.log(`Deleted ${deletedTransactionsCount} transactions for statement ${statementId}`);
+    }
+
+    // Delete the file from disk if it exists
+    let deletedFile = false;
+    if (statement.filePath && fs.existsSync(statement.filePath)) {
+      try {
+        fs.unlinkSync(statement.filePath);
+        deletedFile = true;
+        this.logger.log(`Deleted file: ${statement.filePath}`);
+      } catch (error) {
+        this.logger.warn(`Failed to delete file ${statement.filePath}: ${error.message}`);
+      }
+    }
+
+    // Delete associated responses
+    await this.responseRepository.delete({ requestId: statementId });
+
+    // Delete the statement record
+    await this.requestRepository.delete({ id: statementId, userId });
+
+    this.logger.log(`Deleted statement ${statementId} and ${deletedTransactionsCount} transactions`);
+
+    return {
+      deletedStatement: true,
+      deletedTransactionsCount,
+      deletedFile,
+    };
   }
 }
 

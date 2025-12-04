@@ -40,6 +40,8 @@ const ActivityLogPage = lazy(() => import('@features/audit/pages/ActivityLogPage
 const JobsPage = lazy(() => import('@features/admin/pages/JobsPage'));
 const GoodbyePage = lazy(() => import('../pages/GoodbyePage'));
 const AutocompleteTestPage = lazy(() => import('@components/ai-chatbot/AutocompleteTestPage'));
+const StatementsPage = lazy(() => import('../pages/StatementsPage').then(module => ({ default: module.StatementsPage })));
+const StatementDetailPage = lazy(() => import('../pages/StatementDetailPage').then(module => ({ default: module.StatementDetailPage })));
 
 // Settings tab components
 const AppearanceTab = lazy(() => import('@features/settings/components/AppearanceTab'));
@@ -92,6 +94,18 @@ export const protectedRoutes: RouteObject[] = [
   {
     path: '/accounts/:id',
     element: <AccountDetailPage />,
+  },
+  {
+    path: '/accounts/:id/statements',
+    element: <AccountDetailPage />,
+  },
+  {
+    path: '/statements',
+    element: <StatementsPage />,
+  },
+  {
+    path: '/statements/:id',
+    element: <StatementDetailPage />,
   },
   {
     path: '/reconciliation',
