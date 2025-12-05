@@ -11,11 +11,13 @@ import { BankStatementAiParserService } from './bank-statement-ai-parser.service
 import { BankStatementParserService } from './bank-statement-parser.service';
 import { StatementMetadataExtractorService } from './statement-metadata-extractor.service';
 import { AiModule } from '../ai/ai.module';
+import { AccountsModule } from '../accounts/accounts.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([ImportLog, Transaction]),
     AiModule, // Import AiModule for GeminiService
+    AccountsModule,
   ],
   controllers: [ImportController],
   providers: [
@@ -37,4 +39,4 @@ import { AiModule } from '../ai/ai.module';
     StatementMetadataExtractorService,
   ],
 })
-export class ImportModule {}
+export class ImportModule { }

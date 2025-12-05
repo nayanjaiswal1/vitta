@@ -9,14 +9,14 @@ import {
 } from './dto/import.dto';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
-import { ImportStatus, ImportType } from '@database/entities';
+import { ImportStatus, ImportType, User } from '@database/entities';
 
 @ApiTags('Import')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('import')
 export class ImportController {
-  constructor(private readonly importService: ImportService) {}
+  constructor(private readonly importService: ImportService) { }
 
   @Post('create')
   @ApiOperation({ summary: 'Create import log entry' })
@@ -32,8 +32,8 @@ export class ImportController {
     description: 'File parsed successfully, returns transaction preview',
   })
   @ApiResponse({ status: 400, description: 'File parsing failed' })
-  parseFile(@CurrentUser('id') userId: string, @Body() parseDto: ParseFileDto) {
-    return this.importService.parseFile(userId, parseDto);
+  parseFile(@CurrentUser() user: User, @Body() parseDto: ParseFileDto) {
+    return this.importService.parseFile(user, parseDto);
   }
 
   @Post('confirm')

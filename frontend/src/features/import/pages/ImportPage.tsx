@@ -1,23 +1,23 @@
 import { useState, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Upload, FileText, CheckCircle, ChevronRight } from 'lucide-react';
-import { useImportSession } from '../hooks/useImportSession';
+import { Upload, FileText, CheckCircle, ChevronRight, Sparkles, AlertCircle, X, Building2 } from 'lucide-react';
+import { useImportSession, FileSession } from '../hooks/useImportSession';
 import { importApi } from '@services/api';
 import { DataTable } from '@components/table';
 import { getImportPreviewColumns } from '../config/importTable.config';
 
 export default function ImportPage() {
   const [dragActive, setDragActive] = useState(false);
-  const [step, setStep] = useState<'upload' | 'preview' | 'mapping' | 'confirm'>('upload');
   const {
-    sessionId,
-    preview,
+    sessions,
+    step,
     uploadMutation,
     confirmMutation,
     cancelMutation,
     handleUpload,
     handleConfirm,
     handleCancel,
+    removeSession,
   } = useImportSession();
 
   const handleDrag = useCallback((e: React.DragEvent) => {
@@ -35,22 +35,19 @@ export default function ImportPage() {
     e.stopPropagation();
     setDragActive(false);
 
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFile(e.dataTransfer.files[0]);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      handleFiles(Array.from(e.dataTransfer.files));
     }
   }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      handleFile(e.target.files[0]);
+    if (e.target.files && e.target.files.length > 0) {
+      handleFiles(Array.from(e.target.files));
     }
   };
 
-  const handleFile = async (file: File) => {
-    const result = await handleUpload(file);
-    if (result) {
-      setStep('preview');
-    }
+  const handleFiles = async (files: File[]) => {
+    await handleUpload(files);
   };
 
   const previewColumns = getImportPreviewColumns();
@@ -68,7 +65,7 @@ export default function ImportPage() {
         <ChevronRight className="h-5 w-5 text-gray-400" />
         <StepIndicator
           number={2}
-          title="Preview"
+          title="Preview & Verify"
           active={step === 'preview'}
           completed={step === 'mapping' || step === 'confirm'}
         />
@@ -88,21 +85,21 @@ export default function ImportPage() {
           onDragLeave={handleDrag}
           onDragOver={handleDrag}
           onDrop={handleDrop}
-          className={`rounded-lg border-2 border-dashed bg-white p-12 text-center shadow transition-colors ${
-            dragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300'
-          }`}
+          className={`rounded-lg border-2 border-dashed bg-white p-12 text-center shadow transition-colors ${dragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300'
+            }`}
         >
           <Upload className="mx-auto h-12 w-12 text-gray-400" />
           <h3 className="mt-4 text-lg font-semibold text-gray-900">
-            Drop your file here, or click to browse
+            Drop your files here, or click to browse
           </h3>
           <p className="mt-2 text-sm text-gray-600">
-            Supports CSV, Excel (.xlsx), and PDF files
+            Supports CSV, Excel (.xlsx), and PDF files. You can upload multiple files at once.
           </p>
           <input
             type="file"
             id="file-upload"
             accept=".csv,.xlsx,.xls,.pdf"
+            multiple
             onChange={handleChange}
             className="hidden"
           />
@@ -110,25 +107,22 @@ export default function ImportPage() {
             htmlFor="file-upload"
             className="mt-6 inline-block cursor-pointer rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
           >
-            Choose File
+            Choose Files
           </label>
 
           {uploadMutation.isPending && (
-            <p className="mt-4 text-sm text-blue-600">Uploading...</p>
+            <p className="mt-4 text-sm text-blue-600">Uploading and processing files...</p>
           )}
         </div>
       )}
 
       {/* Preview Step */}
-      {step === 'preview' && preview?.data && (
-        <div className="rounded-lg bg-white p-6 shadow">
-          <div className="mb-6 flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900">Preview Transactions</h2>
-              <p className="text-sm text-gray-600">
-                Found {preview.data.transactions?.length || 0} transactions
-              </p>
-            </div>
+      {step === 'preview' && sessions.length > 0 && (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-gray-900">
+              Processed {sessions.length} File{sessions.length !== 1 ? 's' : ''}
+            </h2>
             <div className="flex gap-3">
               <button
                 onClick={handleCancel}
@@ -137,73 +131,23 @@ export default function ImportPage() {
                 Cancel
               </button>
               <button
-                onClick={() => setStep('confirm')}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                onClick={() => handleConfirm()} // Direct confirm for now, or move to confirm step
+                disabled={confirmMutation.isPending || sessions.some(s => s.status === 'uploading')}
+                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
               >
-                Continue
+                {confirmMutation.isPending ? 'Importing...' : 'Import All'}
               </button>
             </div>
           </div>
 
-          <DataTable
-            columns={previewColumns}
-            data={preview.data.transactions?.slice(0, 10) || []}
-            keyExtractor={(_, index) => `preview-${index}`}
-            loading={false}
-            emptyMessage="No transactions found in preview"
-          />
-          {preview.data.transactions?.length > 10 && (
-            <p className="mt-4 text-center text-sm text-gray-500">
-              ... and {preview.data.transactions.length - 10} more transactions
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* Confirm Step */}
-      {step === 'confirm' && preview?.data && (
-        <div className="rounded-lg bg-white p-6 shadow">
-          <div className="mb-6">
-            <h2 className="text-lg font-semibold text-gray-900">Confirm Import</h2>
-            <p className="text-sm text-gray-600">
-              Ready to import {preview.data.transactions?.length || 0} transactions
-            </p>
-          </div>
-
-          <div className="rounded-lg bg-blue-50 p-4">
-            <div className="flex gap-3">
-              <CheckCircle className="h-6 w-6 flex-shrink-0 text-blue-600" />
-              <div>
-                <p className="font-medium text-blue-900">Import Summary</p>
-                <ul className="mt-2 space-y-1 text-sm text-blue-800">
-                  <li>• {preview.data.transactions?.length || 0} transactions will be created</li>
-                  <li>• Duplicate detection will be applied</li>
-                  <li>• AI categorization will be attempted</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-6 flex justify-end gap-3">
-            <button
-              onClick={() => setStep('preview')}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-            >
-              Back
-            </button>
-            <button
-              onClick={handleCancel}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={handleConfirm}
-              disabled={confirmMutation.isPending}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-            >
-              {confirmMutation.isPending ? 'Importing...' : 'Confirm Import'}
-            </button>
+          <div className="grid gap-4">
+            {sessions.map((session) => (
+              <FileSessionCard
+                key={session.id}
+                session={session}
+                onRemove={() => removeSession(session.id)}
+              />
+            ))}
           </div>
         </div>
       )}
@@ -212,6 +156,96 @@ export default function ImportPage() {
       <div className="rounded-lg bg-white p-6 shadow">
         <h2 className="mb-4 text-lg font-semibold text-gray-900">Recent Imports</h2>
         <ImportHistory />
+      </div>
+    </div>
+  );
+}
+
+function FileSessionCard({ session, onRemove }: { session: FileSession; onRemove: () => void }) {
+  const isParsed = session.status === 'parsed';
+  const isError = session.status === 'error';
+  const isUploading = session.status === 'uploading';
+  const isConfirmed = session.status === 'confirmed';
+
+  const data = session.preview?.data;
+  const suggestedAccount = data?.suggestedAccount;
+
+  return (
+    <div className={`rounded-lg border bg-white p-4 shadow-sm transition-all ${isError ? 'border-red-200 bg-red-50' :
+        isConfirmed ? 'border-green-200 bg-green-50' :
+          'border-gray-200'
+      }`}>
+      <div className="flex items-start justify-between">
+        <div className="flex items-start gap-4">
+          <div className={`rounded-full p-2 ${isError ? 'bg-red-100 text-red-600' :
+              isConfirmed ? 'bg-green-100 text-green-600' :
+                'bg-blue-100 text-blue-600'
+            }`}>
+            <FileText className="h-6 w-6" />
+          </div>
+
+          <div>
+            <h3 className="font-medium text-gray-900">{session.file.name}</h3>
+            <p className="text-sm text-gray-500">
+              {(session.file.size / 1024).toFixed(1)} KB • {session.file.type || 'Unknown Type'}
+            </p>
+
+            {isUploading && (
+              <div className="mt-2 flex items-center gap-2 text-sm text-blue-600">
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                Processing... {session.progress}%
+              </div>
+            )}
+
+            {isError && (
+              <div className="mt-2 flex items-center gap-2 text-sm text-red-600">
+                <AlertCircle className="h-4 w-4" />
+                {session.error}
+              </div>
+            )}
+
+            {isParsed && (
+              <div className="mt-3 space-y-2">
+                <div className="flex items-center gap-3 text-sm">
+                  <span className="flex items-center gap-1 text-green-700 font-medium">
+                    <CheckCircle className="h-4 w-4" />
+                    {data.transactionCount} transactions found
+                  </span>
+                  {data.method && data.method !== 'basic' && (
+                    <span className="inline-flex items-center rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-800">
+                      <Sparkles className="mr-1 h-3 w-3" />
+                      {data.method === 'ai' ? 'AI Parsed' : 'AI Enhanced'}
+                    </span>
+                  )}
+                </div>
+
+                {/* Account Suggestion */}
+                {suggestedAccount && (
+                  <div className="flex items-center gap-2 rounded-md bg-blue-50 p-2 text-sm text-blue-800 border border-blue-100">
+                    <Building2 className="h-4 w-4" />
+                    {suggestedAccount.isNew ? (
+                      <span>
+                        New account detected: <strong>{suggestedAccount.bankName}</strong> ({suggestedAccount.accountNumber})
+                        {/* TODO: Add button to create account */}
+                      </span>
+                    ) : (
+                      <span>
+                        Matched account: <strong>{suggestedAccount.name}</strong> ({suggestedAccount.accountNumber})
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <button
+          onClick={onRemove}
+          className="text-gray-400 hover:text-gray-600"
+        >
+          <X className="h-5 w-5" />
+        </button>
       </div>
     </div>
   );
@@ -231,13 +265,12 @@ function StepIndicator({
   return (
     <div className="flex items-center gap-3">
       <div
-        className={`flex h-10 w-10 items-center justify-center rounded-full ${
-          completed
+        className={`flex h-10 w-10 items-center justify-center rounded-full ${completed
             ? 'bg-green-600 text-white'
             : active
               ? 'bg-blue-600 text-white'
               : 'bg-gray-200 text-gray-600'
-        }`}
+          }`}
       >
         {completed ? <CheckCircle className="h-5 w-5" /> : number}
       </div>
@@ -271,13 +304,12 @@ function ImportHistory() {
               </div>
             </div>
             <span
-              className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
-                item.status === 'completed'
+              className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${item.status === 'completed'
                   ? 'bg-green-100 text-green-800'
                   : item.status === 'failed'
                     ? 'bg-red-100 text-red-800'
                     : 'bg-yellow-100 text-yellow-800'
-              }`}
+                }`}
             >
               {item.status}
             </span>

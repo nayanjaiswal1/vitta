@@ -1,12 +1,17 @@
 import { Injectable, BadRequestException, NotFoundException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ImportLog, Transaction, ImportStatus, ImportType } from '@database/entities';
+import { ImportLog, Transaction, ImportStatus, ImportType, User } from '@database/entities';
 import { CreateImportDto, ParseFileDto, ConfirmImportDto } from './dto/import.dto';
 import csvParser from 'csv-parser';
 import * as xlsx from 'xlsx';
-import pdfParse from 'pdf-parse';
 import { Readable } from 'stream';
+import * as fs from 'fs';
+import * as path from 'path';
+import * as os from 'os';
+import { v4 as uuidv4 } from 'uuid';
+import { BankStatementParserService } from './bank-statement-parser.service';
+import { AccountMatchingService } from '../accounts/account-matching.service';
 
 @Injectable()
 export class ImportService {
@@ -17,7 +22,9 @@ export class ImportService {
     private importLogRepository: Repository<ImportLog>,
     @InjectRepository(Transaction)
     private transactionRepository: Repository<Transaction>,
-  ) {}
+    private readonly bankStatementParserService: BankStatementParserService,
+    private readonly accountMatchingService: AccountMatchingService,
+  ) { }
 
   /**
    * Create import log entry
@@ -38,13 +45,15 @@ export class ImportService {
   /**
    * Parse file and extract transactions
    */
-  async parseFile(userId: string, parseDto: ParseFileDto) {
+  async parseFile(user: User, parseDto: ParseFileDto) {
     try {
       // Decode base64 content
       const base64Data = parseDto.fileContent.split(',')[1] || parseDto.fileContent;
       const buffer = Buffer.from(base64Data, 'base64');
 
       let transactions: any[] = [];
+      let method = 'basic';
+      let suggestedAccount = null;
 
       switch (parseDto.fileType) {
         case ImportType.CSV:
@@ -54,7 +63,10 @@ export class ImportService {
           transactions = await this.parseExcel(buffer, parseDto.mappingConfig);
           break;
         case ImportType.PDF:
-          transactions = await this.parsePDF(buffer);
+          const result = await this.parsePDF(buffer, user);
+          transactions = result.transactions;
+          method = result.method;
+          suggestedAccount = result.suggestedAccount;
           break;
         default:
           throw new BadRequestException('Unsupported file type');
@@ -65,6 +77,8 @@ export class ImportService {
         transactionCount: transactions.length,
         transactions,
         preview: transactions.slice(0, 10),
+        method,
+        suggestedAccount,
       };
     } catch (error) {
       this.logger.error('File parsing failed', error.stack);
@@ -246,81 +260,201 @@ export class ImportService {
     const workbook = xlsx.read(buffer, { type: 'buffer' });
     const firstSheetName = workbook.SheetNames[0];
     const worksheet = workbook.Sheets[firstSheetName];
-    const data = xlsx.utils.sheet_to_json(worksheet);
 
-    return data
-      .map((row) => {
-        try {
-          return this.mapRowToTransaction(row, mappingConfig || {});
-        } catch (error) {
-          console.error('Error parsing row:', error);
-          return null;
-        }
-      })
-      .filter((tx) => tx !== null);
-  }
+    // Convert to JSON with header: 1 to get raw array of arrays first to find header
+    const rawData = xlsx.utils.sheet_to_json(worksheet, { header: 1 }) as any[][];
 
-  /**
-   * Parse PDF file (bank statements)
-   */
-  private async parsePDF(buffer: Buffer): Promise<any[]> {
-    const pdfData = await pdfParse(buffer);
-    const text = pdfData.text;
+    // Find header row
+    const { headerRowIndex, columnMap } = this.findHeaderRow(rawData);
 
-    // This is a basic parser - may need customization per bank format
+    if (headerRowIndex === -1) {
+      this.logger.warn('Could not find valid header row in Excel file');
+      return [];
+    }
+
+    // Parse data starting from the row after header
     const transactions: any[] = [];
-    const lines = text.split('\n');
 
-    // Look for transaction patterns (date, description, amount)
-    const transactionPattern = /(\d{1,2}\/\d{1,2}\/\d{2,4})\s+(.+?)\s+([-]?\$?[\d,]+\.\d{2})/g;
-    let match;
+    for (let i = headerRowIndex + 1; i < rawData.length; i++) {
+      const row = rawData[i];
+      if (!row || row.length === 0) continue;
 
-    while ((match = transactionPattern.exec(text)) !== null) {
-      const [, date, description, amount] = match;
-
-      const cleanedAmount = amount.replace(/[$,]/g, '');
-      const parsedAmount = parseFloat(cleanedAmount);
-
-      if (isNaN(parsedAmount)) {
-        this.logger.warn(`Invalid amount format in PDF: ${amount}`);
-        continue; // Skip invalid transactions
-      }
-
-      transactions.push({
-        date: this.parseDate(date),
-        description: description.trim(),
-        amount: Math.abs(parsedAmount),
-        type: amount.includes('-') ? 'expense' : 'income',
+      // Create a row object based on the found headers
+      const rowObj: any = {};
+      Object.entries(columnMap).forEach(([key, index]) => {
+        if (index !== undefined && row[index] !== undefined) {
+          rowObj[key] = row[index];
+        }
       });
+
+      try {
+        const transaction = this.mapRowToTransaction(rowObj, mappingConfig || {});
+        if (transaction) {
+          transactions.push(transaction);
+        }
+      } catch (error) {
+        console.error(`Error parsing row ${i}:`, error);
+      }
     }
 
     return transactions;
   }
 
   /**
+   * Find header row in raw data
+   */
+  private findHeaderRow(data: any[][]): { headerRowIndex: number; columnMap: Record<string, number> } {
+    // Common column names to look for
+    const dateTerms = ['date', 'transaction date', 'posted date', 'post date', 'txn date'];
+    const amountTerms = ['amount', 'debit', 'credit', 'value', 'transaction amount', 'amt'];
+    const descTerms = ['description', 'memo', 'details', 'narration', 'desc', 'transaction description'];
+
+    for (let i = 0; i < Math.min(data.length, 20); i++) {
+      const row = data[i];
+      if (!Array.isArray(row)) continue;
+
+      const rowStr = row.map(cell => String(cell).toLowerCase().trim());
+
+      const hasDate = rowStr.some(cell => dateTerms.some(term => cell === term || cell.includes(term)));
+      const hasAmount = rowStr.some(cell => amountTerms.some(term => cell === term || cell.includes(term)));
+
+      // If we found a row with both Date and Amount-like columns, assume it's the header
+      if (hasDate && hasAmount) {
+        const columnMap: Record<string, number> = {};
+        row.forEach((cell, index) => {
+          if (cell) {
+            columnMap[String(cell).trim()] = index;
+          }
+        });
+        return { headerRowIndex: i, columnMap };
+      }
+    }
+
+    return { headerRowIndex: -1, columnMap: {} };
+  }
+
+  /**
+   * Parse PDF file (bank statements) using BankStatementParserService
+   */
+  private async parsePDF(buffer: Buffer, user: User): Promise<{ transactions: any[]; method: string; suggestedAccount: any }> {
+    const tempFilePath = path.join(os.tmpdir(), `${uuidv4()}.pdf`);
+
+    try {
+      // Write buffer to temp file
+      await fs.promises.writeFile(tempFilePath, buffer);
+
+      // Parse using BankStatementParserService
+      const result = await this.bankStatementParserService.parseStatement({
+        userId: user.id,
+        user,
+        filePath: tempFilePath,
+        processingMethod: undefined, // Use auto/hybrid
+      });
+
+      // Try to match account
+      let suggestedAccount = null;
+      if (result.accountNumber || result.bankName) {
+        const match = await this.accountMatchingService.findBestMatchingAccount(user.id, {
+          accountNumber: result.accountNumber,
+          bankName: result.bankName,
+        });
+
+        if (match) {
+          suggestedAccount = match.account;
+        } else if (result.accountNumber || result.bankName) {
+          // No match found, but we have info to suggest creating one
+          suggestedAccount = {
+            isNew: true,
+            accountNumber: result.accountNumber,
+            bankName: result.bankName,
+            confidence: result.confidence,
+          };
+        }
+      }
+
+      // Map transactions to format expected by ImportService
+      const transactions = result.transactions.map(tx => ({
+        date: tx.date,
+        description: tx.description,
+        amount: tx.amount,
+        type: tx.type === 'debit' ? 'expense' : 'income',
+      }));
+
+      return {
+        transactions,
+        method: result.method,
+        suggestedAccount,
+      };
+    } catch (error) {
+      this.logger.error('PDF parsing failed', error);
+      throw error;
+    } finally {
+      // Clean up temp file
+      try {
+        if (fs.existsSync(tempFilePath)) {
+          await fs.promises.unlink(tempFilePath);
+        }
+      } catch (e) {
+        this.logger.warn(`Failed to delete temp file: ${tempFilePath}`, e);
+      }
+    }
+  }
+
+  /**
    * Map CSV/Excel row to transaction object
    */
   private mapRowToTransaction(row: any, mappingConfig: any) {
-    const dateCol = mappingConfig.dateColumn || 'Date' || 'date' || 'Transaction Date';
-    const descCol = mappingConfig.descriptionColumn || 'Description' || 'description' || 'Memo';
-    const amountCol = mappingConfig.amountColumn || 'Amount' || 'amount';
-    const typeCol = mappingConfig.typeColumn || 'Type' || 'type';
+    const dateCol = mappingConfig.dateColumn;
+    const descCol = mappingConfig.descriptionColumn;
+    const amountCol = mappingConfig.amountColumn;
+    const typeCol = mappingConfig.typeColumn;
 
-    // Find the actual column name (case-insensitive)
+    // Helper to find column value with flexible matching
     const findColumn = (possibleNames: string[]) => {
+      // First try exact match from config
+      if (possibleNames[0] && row[possibleNames[0]] !== undefined) return row[possibleNames[0]];
+
+      // Then try case-insensitive match
       for (const name of possibleNames) {
-        const key = Object.keys(row).find((k) => k.toLowerCase() === name.toLowerCase());
-        if (key) return row[key];
+        if (!name) continue;
+        const key = Object.keys(row).find((k) => k.toLowerCase().trim() === name.toLowerCase().trim());
+        if (key && row[key] !== undefined) return row[key];
       }
+
+      // Then try partial match
+      for (const name of possibleNames) {
+        if (!name) continue;
+        const key = Object.keys(row).find((k) => k.toLowerCase().includes(name.toLowerCase()));
+        if (key && row[key] !== undefined) return row[key];
+      }
+
       return null;
     };
 
-    const date = findColumn([dateCol, 'Date', 'date', 'Transaction Date', 'Posted Date']);
-    const description = findColumn([descCol, 'Description', 'description', 'Memo', 'Details']);
-    const amount = findColumn([amountCol, 'Amount', 'amount', 'Debit', 'Credit']);
-    const type = findColumn([typeCol, 'Type', 'type', 'Transaction Type']);
+    const date = findColumn([dateCol, 'Date', 'Transaction Date', 'Posted Date', 'Post Date', 'Txn Date']);
+    const description = findColumn([descCol, 'Description', 'Memo', 'Details', 'Narration', 'Desc', 'Transaction Description']);
 
-    if (!date || !description || !amount) {
+    let amount = findColumn([amountCol, 'Amount', 'Transaction Amount', 'Value', 'Amt']);
+    let isCredit = false;
+    let isDebit = false;
+
+    // If explicit amount column not found, try Debit/Credit
+    if (amount === null || amount === undefined || amount === '') {
+      const debit = findColumn(['Debit', 'Dr']);
+      const credit = findColumn(['Credit', 'Cr', 'Deposit']);
+
+      if (debit !== null && debit !== undefined && debit !== '') {
+        amount = debit;
+        isDebit = true;
+      } else if (credit !== null && credit !== undefined && credit !== '') {
+        amount = credit;
+        isCredit = true;
+      }
+    }
+
+    const type = findColumn([typeCol, 'Type', 'Transaction Type', 'CR/DR']);
+
+    if (!date || !description || (amount === null || amount === undefined || amount === '')) {
       return null;
     }
 
@@ -337,14 +471,27 @@ export class ImportService {
       if (typeStr.includes('income') || typeStr.includes('credit') || typeStr.includes('deposit')) {
         txType = 'income';
       }
-    } else if (parsedAmount > 0) {
-      txType = 'income';
     } else {
-      parsedAmount = Math.abs(parsedAmount);
+      if (isCredit) {
+        txType = 'income';
+      } else if (isDebit) {
+        txType = 'expense';
+      } else {
+        // Fallback to sign-based logic
+        if (parsedAmount < 0) {
+          txType = 'expense';
+          parsedAmount = Math.abs(parsedAmount);
+        } else {
+          // Default positive to income (original behavior), 
+          // though this is often wrong for credit cards.
+          // But without more info, it's a guess.
+          txType = 'income';
+        }
+      }
     }
 
     return {
-      date: this.parseDate(date),
+      date: this.parseDate(String(date)),
       description: String(description).trim(),
       amount: parsedAmount,
       type: txType,
