@@ -17,7 +17,7 @@ interface Props {
 export function CashFlowWidget({ data = [], config }: Props) {
   const { symbol } = useCurrency();
   const latestMonth = data[data.length - 1];
-  const netCashFlow = latestMonth?.net || 0;
+  const netCashFlow = Number(latestMonth?.net) || 0;
   const isPositive = netCashFlow >= 0;
 
   return (
@@ -36,7 +36,7 @@ export function CashFlowWidget({ data = [], config }: Props) {
             <span className="text-xs text-gray-600">Income</span>
           </div>
           <p className="text-lg font-bold text-green-600">
-            {symbol()}{latestMonth?.income?.toFixed(2) || '0.00'}
+            {symbol()}{(Number(latestMonth?.income) || 0).toFixed(2)}
           </p>
         </div>
 
@@ -46,7 +46,7 @@ export function CashFlowWidget({ data = [], config }: Props) {
             <span className="text-xs text-gray-600">Expenses</span>
           </div>
           <p className="text-lg font-bold text-red-600">
-            {symbol()}{latestMonth?.expenses?.toFixed(2) || '0.00'}
+            {symbol()}{(Number(latestMonth?.expenses) || 0).toFixed(2)}
           </p>
         </div>
       </div>

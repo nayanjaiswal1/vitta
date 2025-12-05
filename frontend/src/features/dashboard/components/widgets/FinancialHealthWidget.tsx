@@ -1,4 +1,5 @@
-import { Activity, CheckCircle, AlertTriangle, XCircle } from 'lucide-react';
+import { Activity, CheckCircle, AlertTriangle, XCircle, ArrowRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 interface HealthMetrics {
   score: number;
@@ -14,18 +15,19 @@ interface Props {
 }
 
 export function FinancialHealthWidget({ metrics, config }: Props) {
-  const score = metrics?.score || 0;
+  const navigate = useNavigate();
+  const score = Number(metrics?.score) || 0;
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return 'text-green-600';
-    if (score >= 60) return 'text-yellow-600';
-    return 'text-red-600';
+    if (score >= 80) return 'text-success';
+    if (score >= 60) return 'text-warning';
+    return 'text-destructive';
   };
 
   const getScoreIcon = (score: number) => {
-    if (score >= 80) return <CheckCircle className="h-8 w-8 text-green-600" />;
-    if (score >= 60) return <AlertTriangle className="h-8 w-8 text-yellow-600" />;
-    return <XCircle className="h-8 w-8 text-red-600" />;
+    if (score >= 80) return <CheckCircle className="h-6 w-6 text-success" />;
+    if (score >= 60) return <AlertTriangle className="h-6 w-6 text-warning" />;
+    return <XCircle className="h-6 w-6 text-destructive" />;
   };
 
   const getScoreLabel = (score: number) => {
@@ -36,56 +38,67 @@ export function FinancialHealthWidget({ metrics, config }: Props) {
   };
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+    <div className="flex flex-col h-full bg-card p-4">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-base font-semibold text-gray-900">
-          {config?.title || 'Financial Health Score'}
-        </h3>
-        <Activity className="h-5 w-5 text-purple-500" />
-      </div>
-
-      <div className="flex items-center gap-4 mb-4">
-        {getScoreIcon(score)}
         <div>
-          <p className={`text-3xl font-bold ${getScoreColor(score)}`}>{score}/100</p>
-          <p className="text-sm text-gray-600">{getScoreLabel(score)}</p>
+          <h3 className="text-sm font-semibold text-foreground">
+            {config?.title || 'Financial Health'}
+          </h3>
+          <p className="text-xs text-muted-foreground mt-0.5">Overall score</p>
+        </div>
+        <div className="p-1.5 bg-primary/10 rounded-lg">
+          <Activity className="h-4 w-4 text-primary" />
         </div>
       </div>
 
-      <div className="space-y-2 text-sm">
-        <div className="flex items-center justify-between">
-          <span className="text-gray-600">Savings Rate</span>
-          <span className="font-semibold text-gray-900">
-            {metrics?.savingsRate?.toFixed(1) || 0}%
+      <div className="flex items-center gap-4 mb-4 p-3 bg-muted/30 rounded-xl border border-border/50">
+        <div className="relative">
+          <div className="absolute inset-0 bg-background rounded-full opacity-50 blur-sm" />
+          {getScoreIcon(score)}
+        </div>
+        <div>
+          <div className="flex items-baseline gap-1.5">
+            <p className={`text-3xl font-bold tracking-tight ${getScoreColor(score)}`}>{score}</p>
+            <span className="text-xs text-muted-foreground font-medium">/100</span>
+          </div>
+          <p className="text-xs font-medium text-foreground">{getScoreLabel(score)}</p>
+        </div>
+      </div>
+
+      <div className="flex-1 space-y-2">
+        <div className="flex items-center justify-between p-2 rounded-lg bg-muted/20 hover:bg-muted/40 transition-colors">
+          <span className="text-xs text-muted-foreground font-medium">Savings Rate</span>
+          <span className="text-xs font-semibold text-foreground font-mono">
+            {(Number(metrics?.savingsRate) || 0).toFixed(1)}%
           </span>
         </div>
-        <div className="flex items-center justify-between">
-          <span className="text-gray-600">Debt to Income</span>
-          <span className="font-semibold text-gray-900">
-            {metrics?.debtToIncomeRatio?.toFixed(1) || 0}%
+        <div className="flex items-center justify-between p-2 rounded-lg bg-muted/20 hover:bg-muted/40 transition-colors">
+          <span className="text-xs text-muted-foreground font-medium">Debt to Income</span>
+          <span className="text-xs font-semibold text-foreground font-mono">
+            {(Number(metrics?.debtToIncomeRatio) || 0).toFixed(1)}%
           </span>
         </div>
-        <div className="flex items-center justify-between">
-          <span className="text-gray-600">Emergency Fund</span>
-          <span className="font-semibold text-gray-900">
-            {metrics?.emergencyFundMonths?.toFixed(1) || 0} months
+        <div className="flex items-center justify-between p-2 rounded-lg bg-muted/20 hover:bg-muted/40 transition-colors">
+          <span className="text-xs text-muted-foreground font-medium">Emergency Fund</span>
+          <span className="text-xs font-semibold text-foreground font-mono">
+            {(Number(metrics?.emergencyFundMonths) || 0).toFixed(1)} mo
           </span>
         </div>
-        <div className="flex items-center justify-between">
-          <span className="text-gray-600">Budget Adherence</span>
-          <span className="font-semibold text-gray-900">
-            {metrics?.budgetAdherence?.toFixed(0) || 0}%
+        <div className="flex items-center justify-between p-2 rounded-lg bg-muted/20 hover:bg-muted/40 transition-colors">
+          <span className="text-xs text-muted-foreground font-medium">Budget Adherence</span>
+          <span className="text-xs font-semibold text-foreground font-mono">
+            {(Number(metrics?.budgetAdherence) || 0).toFixed(0)}%
           </span>
         </div>
       </div>
 
-      <div className="mt-4 p-3 bg-gray-50 rounded-lg">
-        <p className="text-xs text-gray-600">
-          {score >= 80 && "Great job! Your finances are in excellent shape."}
-          {score >= 60 && score < 80 && "You're doing well. Consider increasing savings."}
-          {score < 60 && "Focus on building emergency savings and reducing debt."}
-        </p>
-      </div>
+      <button
+        onClick={() => navigate('/analytics')}
+        className="mt-3 w-full flex items-center justify-center gap-1.5 text-xs text-primary hover:text-primary/80 font-medium py-1.5 rounded-md hover:bg-primary/5 transition-colors"
+      >
+        View Analysis
+        <ArrowRight className="h-3.5 w-3.5" />
+      </button>
     </div>
   );
 }

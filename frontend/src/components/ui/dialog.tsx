@@ -99,7 +99,7 @@ const DialogTitle = React.forwardRef<
 >(({ className = '', ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={`font-serif text-2xl font-bold leading-tight tracking-tight ${className}`}
+    className={`font-sans text-2xl font-bold leading-tight tracking-tight ${className}`}
     {...props}
   />
 ));

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Edit, Trash2, Upload, ChevronDown, ChevronUp, TrendingUp, TrendingDown, Calendar, FileText, CheckCircle, Clock, XCircle } from 'lucide-react';
+import { Edit, Trash2, Upload, TrendingUp, TrendingDown, Calendar, FileText, CheckCircle, Clock, XCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { transactionsApi, reconciliationApi } from '@services/api';
@@ -64,150 +64,105 @@ export function AccountCardsView({
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 py-8">
       <div className="max-w-7xl mx-auto px-4">
-        {/* Stacked Cards Container */}
-        <div className="relative flex items-center justify-center min-h-[500px] mb-8">
+        {/* Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
           {accounts.map((account, index) => {
             const Icon = getAccountIcon(account.type);
             const gradient = getCardGradient(account.type, index);
             const isSelected = selectedAccountId === account.id;
-            const totalCards = accounts.length;
-
-            // Calculate stacking position
-            let transform = '';
-            let zIndex = totalCards - index;
-
-            if (isSelected) {
-              // Selected card: center and larger
-              transform = 'translateX(0%) translateY(0%) scale(1.05)';
-              zIndex = 100;
-            } else if (selectedAccountId) {
-              // When another card is selected, stack others to the side
-              const selectedIndex = accounts.findIndex(a => a.id === selectedAccountId);
-              if (index < selectedIndex) {
-                transform = `translateX(-${(selectedIndex - index) * 120}%) translateY(${(selectedIndex - index) * 10}px) scale(0.85) rotate(-3deg)`;
-              } else {
-                transform = `translateX(${(index - selectedIndex) * 120}%) translateY(${(index - selectedIndex) * 10}px) scale(0.85) rotate(3deg)`;
-              }
-              zIndex = index < selectedIndex ? index : totalCards - index;
-            } else {
-              // Default stacked position
-              const offset = (index - Math.floor(totalCards / 2)) * 40;
-              transform = `translateX(${offset}px) translateY(${index * 15}px) rotate(${(index - Math.floor(totalCards / 2)) * 2}deg)`;
-            }
 
             return (
               <div
                 key={account.id}
-                className={`absolute w-96 cursor-pointer transition-all duration-500 ease-out ${
-                  isSelected ? 'cursor-default' : 'hover:scale-105'
-                }`}
-                style={{
-                  transform,
-                  zIndex,
-                }}
-                onClick={() => !isSelected && handleCardClick(account.id)}
+                className={`relative group cursor-pointer transition-all duration-300 ${isSelected ? 'ring-4 ring-blue-400/50 rounded-3xl transform scale-[1.02]' : 'hover:scale-[1.02]'
+                  }`}
+                onClick={() => handleCardClick(account.id)}
               >
                 {/* Glass Card */}
                 <div
-                  className={`relative rounded-3xl overflow-hidden shadow-2xl backdrop-blur-xl border border-white/20 ${
-                    isSelected ? 'ring-4 ring-white/50' : ''
-                  }`}
+                  className="relative rounded-3xl overflow-hidden shadow-xl backdrop-blur-xl border border-white/20 aspect-[1.586/1]"
                   style={{
                     background: `linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05))`,
                   }}
                 >
                   {/* Gradient Background */}
-                  <div className={`absolute inset-0 bg-gradient-to-br ${gradient} opacity-80`} />
+                  <div className={`absolute inset-0 bg-gradient-to-br ${gradient} opacity-90`} />
 
                   {/* Glass Effect Overlay */}
                   <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/10" />
 
                   {/* Decorative Blur Circles */}
-                  <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/20 rounded-full blur-3xl" />
-                  <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-black/10 rounded-full blur-3xl" />
+                  <div className="absolute -top-10 -right-10 w-32 h-32 bg-white/20 rounded-full blur-3xl" />
+                  <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-black/10 rounded-full blur-3xl" />
 
                   {/* Card Content */}
-                  <div className="relative p-8 text-white">
+                  <div className="relative h-full p-6 flex flex-col justify-between text-white">
                     {/* Top Section */}
-                    <div className="flex items-start justify-between mb-6">
+                    <div className="flex items-start justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="p-3 bg-white/20 backdrop-blur-sm rounded-2xl">
-                          <Icon className="h-7 w-7 text-white" />
+                        <div className="p-2.5 bg-white/20 backdrop-blur-sm rounded-xl">
+                          <Icon className="h-5 w-5 text-white" />
                         </div>
-                        <div>
-                          <p className="text-xs font-medium opacity-80 uppercase tracking-wider">
-                            {account.type}
-                          </p>
-                        </div>
+                        <p className="text-[10px] font-bold opacity-80 uppercase tracking-widest">
+                          {account.type}
+                        </p>
                       </div>
 
-                      {isSelected && (
-                        <div className="flex gap-2">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onEdit(account);
-                            }}
-                            className="p-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-xl transition-all"
-                          >
-                            <Edit className="h-4 w-4" />
-                          </button>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onDelete(account.id, account.name);
-                            }}
-                            className="p-2 bg-white/20 hover:bg-red-500/30 backdrop-blur-sm rounded-xl transition-all"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedAccountId(null);
-                            }}
-                            className="p-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-xl transition-all"
-                          >
-                            <ChevronUp className="h-4 w-4" />
-                          </button>
-                        </div>
-                      )}
+                      <div className={`flex gap-2 transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onEdit(account);
+                          }}
+                          className="p-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-lg transition-all"
+                          title="Edit"
+                        >
+                          <Edit className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDelete(account.id, account.name);
+                          }}
+                          className="p-2 bg-white/20 hover:bg-red-500/30 backdrop-blur-sm rounded-lg transition-all"
+                          title="Delete"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
 
-                    {/* Account Name */}
-                    <h3 className="text-2xl font-bold mb-4 drop-shadow-lg">
-                      {account.name}
-                    </h3>
-
-                    {/* Balance */}
-                    <div className="mb-4">
-                      <p className="text-sm opacity-80 mb-1">Current Balance</p>
-                      <p className="text-4xl font-bold drop-shadow-lg">
+                    {/* Account Name & Balance */}
+                    <div>
+                      <h3 className="text-lg font-bold mb-1 drop-shadow-md truncate pr-4">
+                        {account.name}
+                      </h3>
+                      <p className="text-3xl font-bold drop-shadow-md tracking-tight">
                         {formatLocale(account.balance)}
                       </p>
                     </div>
 
-                    {/* Card Number */}
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm font-mono tracking-wider opacity-80">
-                        •••• •••• •••• {account.id.slice(-4)}
-                      </p>
-                      {account.currency && account.currency !== 'USD' && (
-                        <p className="text-sm font-bold opacity-90">{account.currency}</p>
-                      )}
-                    </div>
-
-                    {/* Tap to expand hint */}
-                    {!isSelected && (
-                      <div className="mt-4 text-center">
-                        <p className="text-xs opacity-60 flex items-center justify-center gap-1">
-                          <ChevronDown className="h-3 w-3" />
-                          Tap to view details
+                    {/* Footer Info */}
+                    <div className="flex items-end justify-between">
+                      <div className="flex flex-col">
+                        <p className="text-[10px] opacity-70 mb-0.5">Account Number</p>
+                        <p className="text-sm font-mono tracking-wider opacity-90">
+                          •••• {account.id.slice(-4)}
                         </p>
                       </div>
-                    )}
+                      {account.currency && account.currency !== 'USD' && (
+                        <span className="px-2 py-1 rounded-md bg-white/20 text-xs font-bold backdrop-blur-md">
+                          {account.currency}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
+
+                {/* Selection Indicator Arrow */}
+                {isSelected && (
+                  <div className="absolute -bottom-3 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[10px] border-t-blue-400/50" />
+                )}
               </div>
             );
           })}
@@ -222,21 +177,19 @@ export function AccountCardsView({
               <div className="flex border-b border-white/20 bg-gradient-to-r from-white/40 to-white/20">
                 <button
                   onClick={() => setActiveTab('transactions')}
-                  className={`flex-1 px-6 py-4 text-sm font-semibold transition-colors ${
-                    activeTab === 'transactions'
-                      ? 'text-slate-700 bg-white/50 border-b-2 border-blue-500'
-                      : 'text-slate-600 hover:bg-white/30'
-                  }`}
+                  className={`flex-1 px-6 py-4 text-sm font-semibold transition-colors ${activeTab === 'transactions'
+                    ? 'text-slate-700 bg-white/50 border-b-2 border-blue-500'
+                    : 'text-slate-600 hover:bg-white/30'
+                    }`}
                 >
                   Transactions
                 </button>
                 <button
                   onClick={() => setActiveTab('statements')}
-                  className={`flex-1 px-6 py-4 text-sm font-semibold transition-colors ${
-                    activeTab === 'statements'
-                      ? 'text-slate-700 bg-white/50 border-b-2 border-blue-500'
-                      : 'text-slate-600 hover:bg-white/30'
-                  }`}
+                  className={`flex-1 px-6 py-4 text-sm font-semibold transition-colors ${activeTab === 'statements'
+                    ? 'text-slate-700 bg-white/50 border-b-2 border-blue-500'
+                    : 'text-slate-600 hover:bg-white/30'
+                    }`}
                 >
                   Statements
                 </button>
@@ -271,11 +224,10 @@ export function AccountCardsView({
                           className="flex items-center justify-between p-4 rounded-2xl bg-white/60 backdrop-blur-sm hover:bg-white/80 transition-all cursor-pointer border border-white/20"
                         >
                           <div className="flex items-center gap-3 flex-1">
-                            <div className={`p-2 rounded-xl ${
-                              transaction.type === 'income'
-                                ? 'bg-green-100 text-green-600'
-                                : 'bg-red-100 text-red-600'
-                            }`}>
+                            <div className={`p-2 rounded-xl ${transaction.type === 'income'
+                              ? 'bg-green-100 text-green-600'
+                              : 'bg-red-100 text-red-600'
+                              }`}>
                               {transaction.type === 'income' ? (
                                 <TrendingUp className="h-4 w-4" />
                               ) : (
@@ -295,11 +247,10 @@ export function AccountCardsView({
                               </div>
                             </div>
                           </div>
-                          <p className={`text-lg font-bold ${
-                            transaction.type === 'income'
-                              ? 'text-green-600'
-                              : 'text-red-600'
-                          }`}>
+                          <p className={`text-lg font-bold ${transaction.type === 'income'
+                            ? 'text-green-600'
+                            : 'text-red-600'
+                            }`}>
                             {transaction.type === 'income' ? '+' : '-'}
                             {formatLocale(transaction.amount)}
                           </p>
@@ -360,9 +311,8 @@ export function AccountCardsView({
                           <div
                             key={reconciliation.id}
                             onClick={() => reconciliation.status === 'in_progress' && navigate(`/reconciliation/${reconciliation.id}`)}
-                            className={`p-4 rounded-2xl bg-white/60 backdrop-blur-sm hover:bg-white/80 transition-all border border-white/20 ${
-                              reconciliation.status === 'in_progress' ? 'cursor-pointer' : 'cursor-default'
-                            }`}
+                            className={`p-4 rounded-2xl bg-white/60 backdrop-blur-sm hover:bg-white/80 transition-all border border-white/20 ${reconciliation.status === 'in_progress' ? 'cursor-pointer' : 'cursor-default'
+                              }`}
                           >
                             <div className="flex items-center justify-between mb-3">
                               <div className="flex items-center gap-3">

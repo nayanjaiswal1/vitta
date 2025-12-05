@@ -134,7 +134,7 @@ export default function RegisterPage() {
           <div className="absolute inset-0 bg-gradient-to-bl from-primary/50 to-accent/30" />
           <div className="flex h-full items-center justify-center p-12">
             <div className="max-w-lg text-center space-y-8">
-              <h1 className="text-4xl font-bold tracking-tight text-primary-foreground sm:text-5xl font-serif">
+              <h1 className="text-4xl font-bold tracking-tight text-primary-foreground sm:text-5xl font-sans">
                 Join FMS Today
               </h1>
               <p className="text-lg text-primary-foreground/80">

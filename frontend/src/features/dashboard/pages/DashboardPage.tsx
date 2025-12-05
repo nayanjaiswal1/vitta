@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { accountsApi, transactionsApi, budgetsApi, investmentsApi, groupsApi, analyticsApi } from '@services/api';
+import { accountsApi, transactionsApi, budgetsApi, investmentsApi, groupsApi, analyticsApi, exportApi } from '@services/api';
 import { ArrowUpRight, ArrowDownRight, Wallet, TrendingUp } from 'lucide-react';
 import { startOfMonth, endOfMonth, format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
@@ -32,6 +32,8 @@ import { NetWorthTrackerWidget } from '../components/widgets/NetWorthTrackerWidg
 import { StatCards } from '../components/StatCards';
 import { RecentTransactionsWidget } from '../components/RecentTransactionsWidget';
 import { BudgetProgressWidget } from '../components/BudgetProgressWidget';
+
+type ExportFormat = 'pdf' | 'csv' | 'excel';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -102,7 +104,7 @@ export default function DashboardPage() {
     queryFn: analyticsApi.getNetWorth,
   });
 
-  const handleExport = async (format: ExportFormat) => {
+  const handleExport = async (exportFormat: ExportFormat) => {
     try {
       const startDate = format(startOfMonth(new Date()), 'yyyy-MM-dd');
       const endDate = format(endOfMonth(new Date()), 'yyyy-MM-dd');
@@ -110,11 +112,11 @@ export default function DashboardPage() {
       const exportFilters = {
         startDate,
         endDate,
-        includeCharts: format === 'pdf',
+        includeCharts: exportFormat === 'pdf',
       };
 
       let response;
-      if (format === 'pdf') {
+      if (exportFormat === 'pdf') {
         response = await exportApi.exportAnalyticsPDF(exportFilters);
       }
 
@@ -151,7 +153,7 @@ export default function DashboardPage() {
     categoryStats: [], // TODO: Add category stats API
     healthMetrics: {
       score: 75,
-      savingsRate: stats?.data?.savings ? (stats.data.savings / (stats.data.income || 1)) * 100 : 0,
+      savingsRate: ((Number(stats?.data?.savings) || 0) / (Number(stats?.data?.income) || 1)) * 100,
       debtToIncomeRatio: 20,
       emergencyFundMonths: 3.5,
       budgetAdherence: 85,
@@ -215,19 +217,37 @@ export default function DashboardPage() {
     }
   };
 
+  const currentHour = new Date().getHours();
+  const greeting = currentHour < 12 ? 'Good morning' : currentHour < 18 ? 'Good afternoon' : 'Good evening';
+
   return (
-    <div className="space-y-6 sm:space-y-8">
-      {/* Header with staggered animation */}
-      <div className="flex justify-end animate-fade-in-down">
-        <div className="flex gap-3 items-center flex-shrink-0 animate-fade-in-left" style={{ animationDelay: '0.1s' }}>
-          <DashboardCustomizer
-            isCustomizing={isCustomizing}
-            onToggleCustomizing={() => setIsCustomizing(!isCustomizing)}
-          />
+    <div className="space-y-8 pb-8">
+      {/* Hero Section */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary/10 via-primary/5 to-background p-6 border border-primary/10 shadow-sm">
+        <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground mb-1">
+              {greeting}, <span className="text-gradient">User</span>
+            </h1>
+            <p className="text-muted-foreground text-sm max-w-2xl">
+              Here's your financial overview for {format(new Date(), 'MMMM yyyy')}.
+              You're on track with your budget goals this month.
+            </p>
+          </div>
+          <div className="flex gap-3">
+            <DashboardCustomizer
+              isCustomizing={isCustomizing}
+              onToggleCustomizing={() => setIsCustomizing(!isCustomizing)}
+            />
+          </div>
         </div>
+
+        {/* Decorative background elements */}
+        <div className="absolute top-0 right-0 -mt-20 -mr-20 w-96 h-96 bg-primary/10 rounded-full blur-3xl opacity-50 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 -mb-20 -ml-20 w-72 h-72 bg-accent/10 rounded-full blur-3xl opacity-50 pointer-events-none" />
       </div>
 
-      {/* Customizable Widget Grid with staggered animations */}
+      {/* Customizable Widget Grid */}
       {isCustomizing ? (
         <DndContext
           sensors={sensors}
@@ -238,16 +258,11 @@ export default function DashboardPage() {
         >
           <SortableContext items={visibleWidgets.map((w) => w.id)} strategy={rectSortingStrategy}>
             <div
-              className={`grid gap-5 sm:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ${
-                isDragging ? 'cursor-grabbing' : ''
-              }`}
+              className={`grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ${isDragging ? 'cursor-grabbing' : ''
+                }`}
             >
-              {visibleWidgets.map((widget, index) => (
-                <div
-                  key={widget.id}
-                  className="animate-fade-in-up"
-                  style={{ animationDelay: `${0.1 + index * 0.05}s`, animationFillMode: 'backwards' }}
-                >
+              {visibleWidgets.map((widget) => (
+                <div key={widget.id} className="h-full">
                   <WidgetWrapper
                     widget={widget}
                     isCustomizing={isCustomizing}
@@ -263,13 +278,9 @@ export default function DashboardPage() {
           </SortableContext>
         </DndContext>
       ) : (
-        <div className="grid gap-5 sm:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-          {visibleWidgets.map((widget, index) => (
-            <div
-              key={widget.id}
-              className="animate-fade-in-up"
-              style={{ animationDelay: `${0.1 + index * 0.05}s`, animationFillMode: 'backwards' }}
-            >
+        <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+          {visibleWidgets.map((widget) => (
+            <div key={widget.id} className="h-full">
               <WidgetWrapper
                 widget={widget}
                 isCustomizing={isCustomizing}
@@ -284,22 +295,22 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Empty State with modern styling */}
+      {/* Empty State */}
       {visibleWidgets.length === 0 && (
-        <div className="text-center py-20 bg-card/50 backdrop-blur-sm rounded-xl border-2 border-dashed border-border animate-scale-in">
-          <div className="relative inline-block">
-            <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full" />
-            <Wallet className="relative h-16 w-16 text-primary mx-auto mb-4 animate-float" />
+        <div className="text-center py-24 bg-card/50 backdrop-blur-sm rounded-3xl border border-dashed border-border">
+          <div className="relative inline-block mb-6">
+            <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full" />
+            <Wallet className="relative h-20 w-20 text-primary mx-auto animate-float" />
           </div>
-          <h3 className="font-serif text-2xl font-bold text-foreground mb-2">No Widgets Yet</h3>
-          <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-            Click "Customize Dashboard" to add widgets and personalize your financial view.
+          <h3 className="text-2xl font-bold text-foreground mb-3">Your Dashboard is Empty</h3>
+          <p className="text-muted-foreground mb-8 max-w-md mx-auto text-lg">
+            Customize your dashboard to see the metrics that matter most to you.
           </p>
           <button
             onClick={() => setIsCustomizing(true)}
-            className="px-6 py-3 bg-gradient-primary text-primary-foreground rounded-lg font-medium shadow-glow-sm hover:shadow-glow-md transition-all duration-200 active:scale-95"
+            className="btn-primary px-8 py-3 text-base shadow-lg hover:shadow-primary/25"
           >
-            Customize Dashboard
+            Add Widgets
           </button>
         </div>
       )}

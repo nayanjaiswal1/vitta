@@ -40,7 +40,7 @@ export const CardTitle = ({
   className?: string;
 }) => {
   return (
-    <h3 className={`font-serif text-2xl font-bold leading-tight tracking-tight ${className}`}>
+    <h3 className={`font-sans text-2xl font-bold leading-tight tracking-tight ${className}`}>
       {children}
     </h3>
   );

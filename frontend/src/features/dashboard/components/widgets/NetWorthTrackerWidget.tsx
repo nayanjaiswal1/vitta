@@ -22,8 +22,8 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
   const latestData = data[data.length - 1];
   const previousData = data[data.length - 2];
 
-  const currentNetWorth = latestData?.netWorth || 0;
-  const previousNetWorth = previousData?.netWorth || 0;
+  const currentNetWorth = Number(latestData?.netWorth) || 0;
+  const previousNetWorth = Number(previousData?.netWorth) || 0;
   const change = currentNetWorth - previousNetWorth;
   const changePercentage = previousNetWorth !== 0
     ? ((change / previousNetWorth) * 100)
@@ -56,13 +56,13 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
         <div className="p-2 bg-blue-50 rounded">
           <p className="text-xs text-gray-600">Assets</p>
           <p className="text-sm font-semibold text-blue-600">
-            {symbol()}{latestData?.assets?.toFixed(2) || '0.00'}
+            {symbol()}{(Number(latestData?.assets) || 0).toFixed(2)}
           </p>
         </div>
         <div className="p-2 bg-red-50 rounded">
           <p className="text-xs text-gray-600">Liabilities</p>
           <p className="text-sm font-semibold text-red-600">
-            {symbol()}{latestData?.liabilities?.toFixed(2) || '0.00'}
+            {symbol()}{(Number(latestData?.liabilities) || 0).toFixed(2)}
           </p>
         </div>
       </div>

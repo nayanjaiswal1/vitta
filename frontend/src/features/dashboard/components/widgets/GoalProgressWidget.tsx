@@ -37,7 +37,10 @@ export function GoalProgressWidget({ goals = [], config }: Props) {
 
       <div className="space-y-4">
         {activeGoals.map((goal) => {
-          const progress = getProgress(goal.currentAmount, goal.targetAmount);
+          const current = Number(goal.currentAmount) || 0;
+          const target = Number(goal.targetAmount) || 0;
+          const progress = target > 0 ? Math.min((current / target) * 100, 100) : 0;
+
           return (
             <div key={goal.id} className="space-y-2">
               <div className="flex items-center justify-between">
@@ -52,18 +55,17 @@ export function GoalProgressWidget({ goals = [], config }: Props) {
               <div className="relative">
                 <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
                   <div
-                    className={`h-full rounded-full transition-all ${
-                      progress >= 100 ? 'bg-green-500' :
-                      progress >= 75 ? 'bg-blue-500' :
-                      progress >= 50 ? 'bg-yellow-500' : 'bg-orange-500'
-                    }`}
+                    className={`h-full rounded-full transition-all ${progress >= 100 ? 'bg-green-500' :
+                        progress >= 75 ? 'bg-blue-500' :
+                          progress >= 50 ? 'bg-yellow-500' : 'bg-orange-500'
+                      }`}
                     style={{ width: `${progress}%` }}
                   />
                 </div>
               </div>
               <div className="flex items-center justify-between text-xs text-gray-600">
-                <span>{symbol()}{goal.currentAmount.toFixed(2)}</span>
-                <span>of {symbol()}{goal.targetAmount.toFixed(2)}</span>
+                <span>{symbol()}{current.toFixed(2)}</span>
+                <span>of {symbol()}{target.toFixed(2)}</span>
               </div>
             </div>
           );

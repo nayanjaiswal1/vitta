@@ -115,7 +115,7 @@ export default function ForgotPasswordPage() {
           <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20 mix-blend-overlay" />
           <div className="flex h-full items-center justify-center p-12">
             <div className="max-w-lg text-center space-y-8">
-              <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl font-serif">
+              <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl font-sans">
                 Secure by Design
               </h1>
               <p className="text-lg text-zinc-400">

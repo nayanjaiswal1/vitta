@@ -37,73 +37,73 @@ export function WidgetWrapper({
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.5 : 1,
+    opacity: isDragging ? 0.8 : 1,
+    zIndex: isDragging ? 50 : 'auto',
   };
 
   return (
     <div
       ref={setNodeRef}
       style={style}
-      className={`${getSizeClass(widget.size)} ${isDragging ? 'z-50' : ''}`}
+      className={`${getSizeClass(widget.size)} h-full transition-all duration-200`}
     >
       <div
-        className={`relative h-full ${
-          isCustomizing ? 'ring-2 ring-blue-500 ring-opacity-50' : ''
-        }`}
+        className={`relative h-full rounded-2xl bg-card border border-border/50 shadow-sm overflow-hidden transition-all duration-200 ${isCustomizing ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' : 'hover:shadow-md'
+          }`}
       >
         {/* Customization Overlay */}
         {isCustomizing && (
-          <div className="absolute inset-0 bg-black bg-opacity-5 rounded-lg z-10 pointer-events-none" />
+          <div className="absolute inset-0 bg-background/50 backdrop-blur-[1px] z-10 pointer-events-none" />
         )}
 
         {/* Control Bar */}
         {isCustomizing && (
-          <div className="absolute top-2 right-2 z-20 flex items-center gap-1 bg-white rounded-lg shadow-lg p-1 pointer-events-auto">
+          <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5 bg-background/90 backdrop-blur-md rounded-lg shadow-lg border border-border/50 p-1.5 pointer-events-auto animate-in fade-in zoom-in duration-200">
             {/* Drag Handle */}
             <button
               {...attributes}
               {...listeners}
-              className="p-1.5 hover:bg-gray-100 rounded cursor-move transition-colors"
+              className="p-1.5 hover:bg-accent hover:text-accent-foreground rounded-md cursor-move transition-colors"
               title="Drag to reorder"
             >
-              <GripVertical className="h-4 w-4 text-gray-600" />
+              <GripVertical className="h-4 w-4 text-muted-foreground" />
             </button>
 
             {/* Visibility Toggle */}
             <button
               onClick={onToggleVisibility}
-              className="p-1.5 hover:bg-gray-100 rounded transition-colors"
+              className="p-1.5 hover:bg-accent hover:text-accent-foreground rounded-md transition-colors"
               title={widget.visible ? 'Hide widget' : 'Show widget'}
             >
               {widget.visible ? (
-                <Eye className="h-4 w-4 text-gray-600" />
+                <Eye className="h-4 w-4 text-muted-foreground" />
               ) : (
-                <EyeOff className="h-4 w-4 text-gray-600" />
+                <EyeOff className="h-4 w-4 text-muted-foreground" />
               )}
             </button>
 
             {/* Configure */}
             <button
               onClick={onConfigure}
-              className="p-1.5 hover:bg-gray-100 rounded transition-colors"
+              className="p-1.5 hover:bg-accent hover:text-accent-foreground rounded-md transition-colors"
               title="Configure widget"
             >
-              <Settings className="h-4 w-4 text-gray-600" />
+              <Settings className="h-4 w-4 text-muted-foreground" />
             </button>
 
             {/* Remove */}
             <button
               onClick={onRemove}
-              className="p-1.5 hover:bg-red-100 rounded transition-colors"
+              className="p-1.5 hover:bg-destructive/10 hover:text-destructive rounded-md transition-colors"
               title="Remove widget"
             >
-              <X className="h-4 w-4 text-red-600" />
+              <X className="h-4 w-4 text-destructive" />
             </button>
           </div>
         )}
 
         {/* Widget Content */}
-        <div className={`h-full ${!widget.visible && isCustomizing ? 'opacity-50' : ''}`}>
+        <div className={`h-full ${!widget.visible && isCustomizing ? 'opacity-40 grayscale' : ''}`}>
           {children}
         </div>
       </div>

@@ -3,6 +3,7 @@ import { Plus, Edit, Trash2, Wallet, CreditCard, DollarSign, Banknote, CheckCirc
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import AccountModal from '../components/AccountModal';
 import { AccountCardsView } from '../components/AccountCardsView';
+import { AccountGridCard } from '../components/AccountGridCard';
 import { useAccounts } from '../hooks/useAccounts';
 import { ConfirmDialog } from '@components/ui/ConfirmDialog';
 import { useConfirm } from '@hooks/useConfirm';
@@ -196,25 +197,7 @@ export default function AccountsPage() {
     },
   ], [totalBalance, accounts, reconciledCount, inProgressCount, formatLocale]);
 
-  const getReconciliationBadge = (status: string, lastReconciledAt?: string) => {
-    if (status === 'in_progress') {
-      return (
-        <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-blue-100 text-blue-800">
-          <Clock className="w-3 h-3" />
-          In Progress
-        </span>
-      );
-    }
-    if (status === 'reconciled' && lastReconciledAt) {
-      return (
-        <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-800">
-          <CheckCircle className="w-3 h-3" />
-          Reconciled
-        </span>
-      );
-    }
-    return null;
-  };
+
 
   const handleReconcile = (account: any) => {
     navigate(`/reconciliation?accountId=${account.id}&accountName=${encodeURIComponent(account.name)}`);
@@ -242,21 +225,21 @@ export default function AccountsPage() {
             buttons={[
               ...(accounts && accounts.length > 0
                 ? [
-                    {
-                      label: 'Grid',
-                      icon: LayoutGrid,
-                      onClick: () => setViewMode('grid'),
-                      variant: viewMode === 'grid' ? 'primary' : ('outline' as const),
-                      className: 'hidden sm:flex',
-                    },
-                    {
-                      label: 'Cards',
-                      icon: Layers,
-                      onClick: () => setViewMode('cards'),
-                      variant: viewMode === 'cards' ? 'primary' : ('outline' as const),
-                      className: 'hidden sm:flex',
-                    },
-                  ]
+                  {
+                    label: 'Grid',
+                    icon: LayoutGrid,
+                    onClick: () => setViewMode('grid'),
+                    variant: viewMode === 'grid' ? 'primary' : ('outline' as const),
+                    className: 'hidden sm:flex',
+                  },
+                  {
+                    label: 'Cards',
+                    icon: Layers,
+                    onClick: () => setViewMode('cards'),
+                    variant: viewMode === 'cards' ? 'primary' : ('outline' as const),
+                    className: 'hidden sm:flex',
+                  },
+                ]
                 : []),
               {
                 label: 'Add Account',
@@ -357,94 +340,17 @@ export default function AccountsPage() {
         />
       ) : (
         <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {accounts?.map((account: any) => {
-            const Icon = getAccountIcon(account.type);
-            const colorClass = getAccountTypeColor(account.type);
-
-            return (
-              <div
-                key={account.id}
-                onClick={() => navigate(`/accounts/${account.id}`)}
-                className="rounded-lg bg-white p-4 sm:p-6 shadow-sm transition-shadow hover:shadow-md cursor-pointer"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
-                    <div className={`rounded-lg p-2 sm:p-3 flex-shrink-0 ${colorClass}`}>
-                      <Icon className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="font-semibold text-sm sm:text-base text-gray-900 truncate">
-                        {account.name}
-                      </h3>
-                      <p className="text-xs sm:text-sm capitalize text-gray-500">{account.type}</p>
-                    </div>
-                  </div>
-                  <div className="flex gap-1 sm:gap-2 flex-shrink-0">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleEdit(account);
-                      }}
-                      className="rounded-lg p-2 text-gray-400 hover:bg-blue-50 hover:text-blue-600 transition-colors"
-                      aria-label="Edit account"
-                    >
-                      <Edit className="h-4 w-4" />
-                    </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDelete(account.id, account.name);
-                      }}
-                      className="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600 transition-colors"
-                      aria-label="Delete account"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="mt-4">
-                  <p className="text-xl sm:text-2xl font-bold text-gray-900">
-                    {symbol()}{Number(account.balance).toFixed(2)}
-                  </p>
-                  <p className="mt-1 text-xs text-gray-500">Current Balance</p>
-                </div>
-
-                {account.description && (
-                  <p className="mt-3 text-xs sm:text-sm text-gray-600 line-clamp-2">
-                    {account.description}
-                  </p>
-                )}
-
-                <div className="mt-3 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {account.currency && account.currency !== 'USD' && (
-                      <span className="inline-block rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600">
-                        {account.currency}
-                      </span>
-                    )}
-                    {getReconciliationBadge(account.reconciliationStatus, account.lastReconciledAt)}
-                  </div>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleReconcile(account);
-                    }}
-                    className="flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline"
-                  >
-                    <GitCompare className="w-3 h-3" />
-                    Reconcile
-                  </button>
-                </div>
-
-                {account.lastReconciledAt && (
-                  <p className="mt-2 text-xs text-gray-500">
-                    Last reconciled: {new Date(account.lastReconciledAt).toLocaleDateString()}
-                  </p>
-                )}
-              </div>
-            );
-          })}
+          {accounts?.map((account: any) => (
+            <AccountGridCard
+              key={account.id}
+              account={account}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+              onReconcile={handleReconcile}
+              getAccountIcon={getAccountIcon}
+              getAccountTypeColor={getAccountTypeColor}
+            />
+          ))}
         </div>
       )}
 

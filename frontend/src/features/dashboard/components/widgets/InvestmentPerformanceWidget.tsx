@@ -17,12 +17,12 @@ interface Props {
 
 export function InvestmentPerformanceWidget({ data, config }: Props) {
   const { symbol } = useCurrency();
-  const invested = data?.totalInvested || 0;
-  const currentValue = data?.currentValue || 0;
-  const totalReturn = data?.totalReturn || 0;
-  const returnPercentage = data?.returnPercentage || 0;
-  const dayChange = data?.dayChange || 0;
-  const dayChangePercentage = data?.dayChangePercentage || 0;
+  const invested = Number(data?.totalInvested) || 0;
+  const currentValue = Number(data?.currentValue) || 0;
+  const totalReturn = Number(data?.totalReturn) || 0;
+  const returnPercentage = Number(data?.returnPercentage) || 0;
+  const dayChange = Number(data?.dayChange) || 0;
+  const dayChangePercentage = Number(data?.dayChangePercentage) || 0;
 
   const isPositive = totalReturn >= 0;
   const isDayPositive = dayChange >= 0;

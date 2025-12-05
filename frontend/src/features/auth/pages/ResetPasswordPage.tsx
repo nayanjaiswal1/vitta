@@ -141,8 +141,8 @@ export default function ResetPasswordPage() {
                             <div className="flex items-center justify-between">
                               <span className="text-xs text-muted-foreground">Strength</span>
                               <span className={`text-xs font-medium ${passwordStrength.score >= 75 ? 'text-green-600' :
-                                  passwordStrength.score >= 50 ? 'text-yellow-600' :
-                                    'text-destructive'
+                                passwordStrength.score >= 50 ? 'text-yellow-600' :
+                                  'text-destructive'
                                 }`}>
                                 {passwordStrength.label}
                               </span>
@@ -241,7 +241,7 @@ export default function ResetPasswordPage() {
           <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20 mix-blend-overlay" />
           <div className="flex h-full items-center justify-center p-12">
             <div className="max-w-lg text-center space-y-8">
-              <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl font-serif">
+              <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl font-sans">
                 Account Recovery
               </h1>
               <p className="text-lg text-zinc-400">

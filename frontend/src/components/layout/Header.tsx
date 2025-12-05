@@ -56,7 +56,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
           <Menu className="h-5 w-5 transition-transform group-hover:scale-110" aria-hidden="true" />
         </button>
 
-        <h1 className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-foreground" aria-label={pageTitle}>
+        <h1 className="font-sans text-xl sm:text-2xl font-bold tracking-tight text-foreground" aria-label={pageTitle}>
           {pageTitle}
         </h1>
       </div>
