@@ -154,6 +154,10 @@ export default function InvestmentsPage() {
     <div className="space-y-6">
       {/* Page Header */}
       <PageHeader
+        breadcrumbs={[
+          { label: 'Home', href: '/' },
+          { label: 'Investments' },
+        ]}
         showSearch={true}
         searchValue={searchTerm}
         onSearchChange={setSearchTerm}

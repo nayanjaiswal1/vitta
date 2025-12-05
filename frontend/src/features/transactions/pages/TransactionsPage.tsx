@@ -245,8 +245,8 @@ export default function TransactionsPage() {
             format === 'csv'
               ? 'text/csv'
               : format === 'excel'
-              ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-              : 'application/pdf',
+                ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                : 'application/pdf',
         });
 
         const url = window.URL.createObjectURL(blob);
@@ -361,6 +361,10 @@ export default function TransactionsPage() {
 
       {/* Page Header - Single Row */}
       <PageHeader
+        breadcrumbs={[
+          { label: 'Home', href: '/' },
+          { label: 'Transactions' },
+        ]}
         showSearch={true}
         searchValue={searchTerm || ''}
         onSearchChange={handleSearchChange}

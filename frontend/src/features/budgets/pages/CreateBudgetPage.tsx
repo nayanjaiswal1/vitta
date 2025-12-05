@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { budgetsApi, categoriesApi, aiApi } from '@services/api';
-import { ArrowLeft, Save, Sparkles, X, Loader2, Plus, TrendingUp, Calendar, DollarSign, PieChart, Lightbulb, Info, Tag } from 'lucide-react';
+import { Save, Sparkles, X, Loader2, Plus, TrendingUp, Calendar, DollarSign, PieChart, Lightbulb, Info, Tag } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 interface CategoryBudget {
   categoryId: string;
@@ -171,25 +172,15 @@ export default function CreateBudgetPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-8">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-8">
-          <button
-            onClick={() => navigate('/budgets')}
-            className="mb-4 flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors group"
-          >
-            <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
-            <span className="font-medium">Back to Budgets</span>
-          </button>
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg">
-              <Calendar className="h-6 w-6 text-white" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Create Budget</h1>
-              <p className="text-gray-600 mt-1">{selectedMonth}</p>
-            </div>
-          </div>
-        </div>
+        {/* Page Title with Breadcrumbs */}
+        <PageTitle
+          title="Create Budget"
+          breadcrumbs={[
+            { label: 'Budgets', href: '/budgets' },
+            { label: 'Create Budget' }
+          ]}
+          description={selectedMonth}
+        />
 
         {/* Month & AI Section */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-6">

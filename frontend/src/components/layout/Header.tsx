@@ -33,7 +33,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
   }, []);
 
   return (
-    <div className="fixed top-4 right-4 z-50 flex items-center gap-2" role="toolbar" aria-label="User actions">
+    <div className="absolute top-6 right-6 z-40 flex items-center gap-3" role="toolbar" aria-label="User actions">
       <ThemeToggleButton />
 
       {/* Notification bell */}

@@ -215,6 +215,10 @@ export default function AccountsPage() {
 
           {/* Page Header */}
           <PageHeader
+            breadcrumbs={[
+              { label: 'Home', href: '/' },
+              { label: 'Accounts' },
+            ]}
             showSearch={true}
             searchValue={searchTerm}
             onSearchChange={setSearchTerm}

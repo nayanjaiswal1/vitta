@@ -1,5 +1,11 @@
 import { ReactNode } from 'react';
-import { Search, Filter } from 'lucide-react';
+import { Search, Filter, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+interface Breadcrumb {
+  label: string;
+  href?: string;
+}
 
 interface PageHeaderButton {
   label: string;
@@ -11,6 +17,11 @@ interface PageHeaderButton {
 }
 
 interface PageHeaderProps {
+  // Title and breadcrumbs
+  title?: string;
+  breadcrumbs?: Breadcrumb[];
+  description?: string;
+
   // Search functionality
   searchValue?: string;
   onSearchChange?: (value: string) => void;
@@ -34,6 +45,9 @@ interface PageHeaderProps {
 }
 
 export function PageHeader({
+  title,
+  breadcrumbs,
+  description,
   searchValue = '',
   onSearchChange,
   searchPlaceholder = 'Search...',
@@ -61,68 +75,103 @@ export function PageHeader({
   };
 
   return (
-    <div className={`flex flex-col gap-3 sm:gap-0 sm:flex-row sm:items-center sm:justify-between ${className}`}>
-      {/* Left side: Search or custom content */}
-      <div className="flex-1 min-w-0">
-        {customLeft ? (
-          customLeft
-        ) : showSearch ? (
-          <div className="relative max-w-md">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 sm:h-5 sm:w-5 -translate-y-1/2 text-gray-400" />
-            <input
-              type="text"
-              placeholder={searchPlaceholder}
-              value={searchValue}
-              onChange={(e) => onSearchChange?.(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 py-2 pl-9 sm:pl-10 pr-3 sm:pr-4 text-sm sm:text-base focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            />
-          </div>
-        ) : (
-          <div /> // Empty placeholder to maintain layout
-        )}
-      </div>
-
-      {/* Right side: Filter + Buttons or custom content */}
-      <div className="flex flex-wrap items-center gap-2">
-        {customRight ? (
-          customRight
-        ) : (
-          <>
-            {/* Filter button */}
-            {showFilter && (
-              <button
-                onClick={onFilterClick}
-                className="flex items-center gap-1.5 sm:gap-2 rounded-lg border border-gray-300 bg-white px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 whitespace-nowrap"
-              >
-                <Filter className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span className="hidden xs:inline">Filters</span>
-                {activeFiltersCount > 0 && (
-                  <span className="rounded-full bg-blue-600 px-1.5 sm:px-2 py-0.5 text-xs text-white">
-                    {activeFiltersCount}
-                  </span>
-                )}
-              </button>
-            )}
-
-            {/* Action buttons */}
-            {buttons.map((button, index) => {
-              const Icon = button.icon;
-              return (
-                <button
-                  key={index}
-                  onClick={button.onClick}
-                  disabled={button.disabled}
-                  className={`${getButtonClasses(button.variant)} ${button.className || ''} ${
-                    button.disabled ? 'opacity-50 cursor-not-allowed' : ''
-                  }`}
+    <div className={`pr-40 ${className}`}>
+      {/* Breadcrumbs */}
+      {breadcrumbs && breadcrumbs.length > 0 && (
+        <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-2" aria-label="Breadcrumb">
+          {breadcrumbs.map((crumb, index) => (
+            <div key={index} className="flex items-center gap-2">
+              {index > 0 && <ChevronRight className="h-4 w-4" />}
+              {crumb.href ? (
+                <Link
+                  to={crumb.href}
+                  className="hover:text-foreground transition-colors"
                 >
-                  {Icon && <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
-                  {button.label}
+                  {crumb.label}
+                </Link>
+              ) : (
+                <span className={index === breadcrumbs.length - 1 ? 'text-foreground font-medium' : ''}>
+                  {crumb.label}
+                </span>
+              )}
+            </div>
+          ))}
+        </nav>
+      )}
+
+      {/* Title */}
+      {title && (
+        <div className="mb-4">
+          <h1 className="text-3xl font-bold text-foreground tracking-tight">{title}</h1>
+          {description && (
+            <p className="text-muted-foreground mt-1">{description}</p>
+          )}
+        </div>
+      )}
+
+      {/* Search and Actions Row */}
+      <div className="flex flex-col gap-3 sm:gap-0 sm:flex-row sm:items-center sm:justify-between">
+        {/* Left side: Search or custom content */}
+        <div className="flex-1 min-w-0">
+          {customLeft ? (
+            customLeft
+          ) : showSearch ? (
+            <div className="relative max-w-md">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 sm:h-5 sm:w-5 -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                placeholder={searchPlaceholder}
+                value={searchValue}
+                onChange={(e) => onSearchChange?.(e.target.value)}
+                className="w-full rounded-lg border border-gray-300 py-2 pl-9 sm:pl-10 pr-3 sm:pr-4 text-sm sm:text-base focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              />
+            </div>
+          ) : (
+            <div /> // Empty placeholder to maintain layout
+          )}
+        </div>
+
+        {/* Right side: Filter + Buttons or custom content */}
+        <div className="flex flex-wrap items-center gap-2">
+          {customRight ? (
+            customRight
+          ) : (
+            <>
+              {/* Filter button */}
+              {showFilter && (
+                <button
+                  onClick={onFilterClick}
+                  className="flex items-center gap-1.5 sm:gap-2 rounded-lg border border-gray-300 bg-white px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 whitespace-nowrap"
+                >
+                  <Filter className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                  <span className="hidden xs:inline">Filters</span>
+                  {activeFiltersCount > 0 && (
+                    <span className="rounded-full bg-blue-600 px-1.5 sm:px-2 py-0.5 text-xs text-white">
+                      {activeFiltersCount}
+                    </span>
+                  )}
                 </button>
-              );
-            })}
-          </>
-        )}
+              )}
+
+              {/* Action buttons */}
+              {buttons.map((button, index) => {
+                const Icon = button.icon;
+                return (
+                  <button
+                    key={index}
+                    onClick={button.onClick}
+                    disabled={button.disabled}
+                    className={`${getButtonClasses(button.variant)} ${button.className || ''} ${button.disabled ? 'opacity-50 cursor-not-allowed' : ''
+                      }`}
+                  >
+                    {Icon && <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
+                    {button.label}
+                  </button>
+                );
+              })}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -8,6 +8,7 @@ import { useCurrency } from '@/hooks/useCurrency';
 import { useSubscriptionStatus } from '@/hooks/useFeatureAccess';
 import { UsageLimitBanner } from '@/components/feature-gate';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 
 export default function BudgetsPage() {
@@ -53,42 +54,41 @@ export default function BudgetsPage() {
     <div className="space-y-8 pb-10">
       <UsageLimitBanner resource="maxBudgets" />
 
-      {/* Header Section */}
-      <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Budgets</h1>
-          <p className="text-gray-500 mt-1">Track and manage your monthly spending goals</p>
-        </div>
+      {/* Page Title */}
+      <PageTitle
+        title="Budgets"
+        description="Track and manage your monthly spending goals"
+        actions={
+          <>
+            <div className="flex items-center bg-white rounded-full shadow-sm border border-gray-200 p-1">
+              <button
+                onClick={prevYear}
+                className="p-2 hover:bg-gray-100 rounded-full transition-colors text-gray-600"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <span className="px-4 font-semibold text-gray-700 min-w-[80px] text-center">
+                {selectedYear}
+              </span>
+              <button
+                onClick={nextYear}
+                className="p-2 hover:bg-gray-100 rounded-full transition-colors text-gray-600"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center bg-white rounded-full shadow-sm border border-gray-200 p-1">
             <button
-              onClick={prevYear}
-              className="p-2 hover:bg-gray-100 rounded-full transition-colors text-gray-600"
+              onClick={handleCreateClick}
+              disabled={isLimitReached}
+              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-full font-medium transition-all shadow-lg shadow-blue-600/20 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <Plus className="w-5 h-5" />
+              <span>New Budget</span>
             </button>
-            <span className="px-4 font-semibold text-gray-700 min-w-[80px] text-center">
-              {selectedYear}
-            </span>
-            <button
-              onClick={nextYear}
-              className="p-2 hover:bg-gray-100 rounded-full transition-colors text-gray-600"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </div>
-
-          <button
-            onClick={handleCreateClick}
-            disabled={isLimitReached}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-full font-medium transition-all shadow-lg shadow-blue-600/20 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <Plus className="w-5 h-5" />
-            <span>New Budget</span>
-          </button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Main Content */}
       {isLoading ? (

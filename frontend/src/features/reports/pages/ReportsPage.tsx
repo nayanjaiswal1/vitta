@@ -156,6 +156,10 @@ export default function ReportsPage() {
     <div className="space-y-6 p-6">
       {/* Page Header with Search and Buttons */}
       <PageHeader
+        breadcrumbs={[
+          { label: 'Home', href: '/' },
+          { label: 'Reports' },
+        ]}
         showSearch={true}
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
@@ -307,8 +311,8 @@ export default function ReportsPage() {
                           genReport.status === 'completed'
                             ? 'default'
                             : genReport.status === 'failed'
-                            ? 'destructive'
-                            : 'secondary'
+                              ? 'destructive'
+                              : 'secondary'
                         }
                       >
                         {genReport.status}

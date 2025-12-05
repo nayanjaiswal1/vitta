@@ -5,11 +5,9 @@ import { budgetsApi, categoriesApi } from '@services/api';
 import { useCurrency } from '@/hooks/useCurrency';
 import { format } from 'date-fns';
 import {
-    ArrowLeft,
     AlertTriangle,
     Edit2,
     Trash2,
-    Calendar,
     TrendingUp,
     TrendingDown,
     Wallet,
@@ -23,6 +21,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'react-hot-toast';
 import { DynamicIcon } from '@/components/ui/DynamicIcon';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 export default function BudgetMonthDetailsPage() {
     const { year, month } = useParams<{ year: string; month: string }>();
@@ -110,32 +109,15 @@ export default function BudgetMonthDetailsPage() {
 
     return (
         <div className="max-w-7xl mx-auto space-y-6 pb-10 animate-in fade-in duration-500">
-            {/* Header Section */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                    <button
-                        onClick={() => navigate('/budgets')}
-                        className="group flex items-center justify-center w-9 h-9 rounded-full bg-white border border-gray-200 shadow-sm hover:bg-gray-50 hover:border-gray-300 transition-all duration-200"
-                    >
-                        <ArrowLeft className="h-4 w-4 text-gray-600 group-hover:text-gray-900" />
-                    </button>
-                    <div>
-                        <h1 className="text-2xl font-bold text-gray-900 tracking-tight">{monthName}</h1>
-                        <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">
-                                {budgets?.length || 0} Budgets
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                    <div className="px-3 py-1.5 bg-white rounded-md border border-gray-200 shadow-sm flex items-center gap-2">
-                        <Calendar className="h-3.5 w-3.5 text-gray-500" />
-                        <span className="text-sm font-medium text-gray-700">{year}</span>
-                    </div>
-                </div>
-            </div>
+            {/* Page Title with Breadcrumbs */}
+            <PageTitle
+                title={monthName}
+                breadcrumbs={[
+                    { label: 'Budgets', href: '/budgets' },
+                    { label: monthName }
+                ]}
+                description={`${budgets?.length || 0} budget ${budgets?.length === 1 ? 'category' : 'categories'} for this month`}
+            />
 
             {/* Overview Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

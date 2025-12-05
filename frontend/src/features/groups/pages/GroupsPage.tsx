@@ -56,6 +56,11 @@ export default function GroupsPage() {
     <div className="space-y-6">
       {/* Page Header */}
       <PageHeader
+        breadcrumbs={[
+          { label: 'Home', href: '/' },
+          { label: 'Shared Finance', href: '/shared-finance' },
+          { label: 'Groups' },
+        ]}
         showSearch={true}
         searchValue={searchTerm}
         onSearchChange={setSearchTerm}
@@ -145,21 +150,18 @@ export default function GroupsPage() {
 
                   <div className="flex items-center gap-3 text-sm">
                     <div
-                      className={`flex h-8 w-8 items-center justify-center rounded-lg ${
-                        yourBalance >= 0 ? 'bg-green-100' : 'bg-red-100'
-                      }`}
+                      className={`flex h-8 w-8 items-center justify-center rounded-lg ${yourBalance >= 0 ? 'bg-green-100' : 'bg-red-100'
+                        }`}
                     >
                       <TrendingUp
-                        className={`h-4 w-4 ${
-                          yourBalance >= 0 ? 'text-green-600' : 'text-red-600'
-                        }`}
+                        className={`h-4 w-4 ${yourBalance >= 0 ? 'text-green-600' : 'text-red-600'
+                          }`}
                       />
                     </div>
                     <div>
                       <p
-                        className={`font-medium ${
-                          yourBalance >= 0 ? 'text-green-600' : 'text-red-600'
-                        }`}
+                        className={`font-medium ${yourBalance >= 0 ? 'text-green-600' : 'text-red-600'
+                          }`}
                       >
                         {yourBalance >= 0 ? 'You are owed' : 'You owe'} {symbol()}
                         {Math.abs(yourBalance).toFixed(2)}
