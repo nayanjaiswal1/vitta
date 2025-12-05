@@ -7,13 +7,14 @@ import { format } from 'date-fns';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useSubscriptionStatus } from '@/hooks/useFeatureAccess';
 import { UsageLimitBanner } from '@/components/feature-gate';
-import BudgetModal from '../components/BudgetModal';
+import { useSetPageTitle } from '@/contexts/PageTitleContext';
+
 
 export default function BudgetsPage() {
+  useSetPageTitle('Budgets');
   const { symbol } = useCurrency();
   const navigate = useNavigate();
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const { hasReachedLimit } = useSubscriptionStatus();
 
   const { data: monthlySummaries, isLoading } = useQuery({
@@ -33,7 +34,7 @@ export default function BudgetsPage() {
       navigate('/settings/subscription');
       return;
     }
-    setIsCreateModalOpen(true);
+    navigate('/budgets/new');
   };
 
   const handleMonthClick = (month: number) => {
@@ -114,7 +115,6 @@ export default function BudgetsPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {console.log('Rendering monthlySummaries:', monthlySummaries)}
           {Array.isArray(monthlySummaries) && monthlySummaries.map((summary: any) => {
             const percentage = summary.totalBudget > 0
               ? (summary.totalSpent / summary.totalBudget) * 100
@@ -184,12 +184,6 @@ export default function BudgetsPage() {
           })}
         </div>
       )}
-
-      <BudgetModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-        budget={null}
-      />
     </div>
   );
 }

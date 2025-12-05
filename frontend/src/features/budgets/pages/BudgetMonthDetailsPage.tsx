@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { budgetsApi, categoriesApi } from '@services/api';
@@ -13,18 +13,16 @@ import {
     TrendingUp,
     TrendingDown,
     Wallet,
-    PieChart,
-    MoreVertical,
     CheckCircle2,
-    AlertCircle
+    AlertCircle,
 } from 'lucide-react';
-import { getBudgetProgressColor, getBudgetProgressTextColor } from '../config/budgets.config';
+import { getBudgetProgressColor } from '../config/budgets.config';
 import BudgetModal from '../components/BudgetModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'react-hot-toast';
-import { Menu, Transition } from '@headlessui/react';
-import { Fragment } from 'react';
+import { DynamicIcon } from '@/components/ui/DynamicIcon';
+import { useSetPageTitle } from '@/contexts/PageTitleContext';
 
 export default function BudgetMonthDetailsPage() {
     const { year, month } = useParams<{ year: string; month: string }>();
@@ -34,6 +32,11 @@ export default function BudgetMonthDetailsPage() {
     const { confirmState, confirm, closeConfirm } = useConfirm();
     const [selectedBudget, setSelectedBudget] = useState<any>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
+
+    // Set page title dynamically
+    const monthDate = new Date(Number(year), Number(month));
+    const monthName = format(monthDate, 'MMMM yyyy');
+    useSetPageTitle(`Budgets / ${monthName}`);
 
     const { data: budgets, isLoading } = useQuery({
         queryKey: ['budgets', year, month],
@@ -99,9 +102,6 @@ export default function BudgetMonthDetailsPage() {
         );
     }
 
-    const monthDate = new Date(Number(year), Number(month));
-    const monthName = format(monthDate, 'MMMM yyyy');
-
     // Calculate totals
     const totalBudget = budgets?.reduce((sum: number, b: any) => sum + Number(b.amount), 0) || 0;
     const totalSpent = budgets?.reduce((sum: number, b: any) => sum + b.spent, 0) || 0;
@@ -150,7 +150,7 @@ export default function BudgetMonthDetailsPage() {
                             <span className="text-gray-300 font-medium text-xs uppercase tracking-wide">Total Budgeted</span>
                         </div>
                         <div className="space-y-0.5">
-                            <h3 className="text-2xl font-bold tracking-tight">{symbol()}{totalBudget.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</h3>
+                            <h3 className="text-2xl font-bold tracking-tight text-white">{symbol()}{totalBudget.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</h3>
                             <p className="text-gray-400 text-xs">Allocated for this month</p>
                         </div>
                     </div>
@@ -221,8 +221,11 @@ export default function BudgetMonthDetailsPage() {
                                 >
                                     <div className="flex justify-between items-start mb-3">
                                         <div className="flex items-center gap-3">
-                                            <div className={`p-1.5 rounded-lg ${isOverBudget ? 'bg-red-50' : 'bg-blue-50'}`}>
-                                                <PieChart className={`h-4 w-4 ${isOverBudget ? 'text-red-500' : 'text-blue-500'}`} />
+                                            <div className={`p-2 rounded-lg ${isOverBudget ? 'bg-red-50' : 'bg-blue-50'}`}>
+                                                <DynamicIcon
+                                                    name={budget.category?.icon || 'PieChart'}
+                                                    className={`h-5 w-5 ${isOverBudget ? 'text-red-500' : 'text-blue-500'}`}
+                                                />
                                             </div>
                                             <div className="min-w-0">
                                                 <h3 className="font-semibold text-sm text-gray-900 group-hover:text-blue-600 transition-colors truncate">
@@ -234,47 +237,22 @@ export default function BudgetMonthDetailsPage() {
                                             </div>
                                         </div>
 
-                                        <Menu as="div" className="relative flex-shrink-0">
-                                            <Menu.Button className="p-1 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-50 transition-colors">
-                                                <MoreVertical className="h-4 w-4" />
-                                            </Menu.Button>
-                                            <Transition
-                                                as={Fragment}
-                                                enter="transition ease-out duration-100"
-                                                enterFrom="transform opacity-0 scale-95"
-                                                enterTo="transform opacity-100 scale-100"
-                                                leave="transition ease-in duration-75"
-                                                leaveFrom="transform opacity-100 scale-100"
-                                                leaveTo="transform opacity-0 scale-95"
+                                        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <button
+                                                onClick={() => handleEdit(budget)}
+                                                className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                                                title="Edit Budget"
                                             >
-                                                <Menu.Items className="absolute right-0 mt-1 w-32 origin-top-right rounded-lg bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none z-10 p-1">
-                                                    <Menu.Item>
-                                                        {({ active }) => (
-                                                            <button
-                                                                onClick={() => handleEdit(budget)}
-                                                                className={`${active ? 'bg-blue-50 text-blue-600' : 'text-gray-700'
-                                                                    } group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium transition-colors`}
-                                                            >
-                                                                <Edit2 className="h-3.5 w-3.5" />
-                                                                Edit
-                                                            </button>
-                                                        )}
-                                                    </Menu.Item>
-                                                    <Menu.Item>
-                                                        {({ active }) => (
-                                                            <button
-                                                                onClick={() => handleDelete(budget.id)}
-                                                                className={`${active ? 'bg-red-50 text-red-600' : 'text-gray-700'
-                                                                    } group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium transition-colors`}
-                                                            >
-                                                                <Trash2 className="h-3.5 w-3.5" />
-                                                                Delete
-                                                            </button>
-                                                        )}
-                                                    </Menu.Item>
-                                                </Menu.Items>
-                                            </Transition>
-                                        </Menu>
+                                                <Edit2 className="h-4 w-4" />
+                                            </button>
+                                            <button
+                                                onClick={() => handleDelete(budget.id)}
+                                                className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                                                title="Delete Budget"
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                            </button>
+                                        </div>
                                     </div>
 
                                     <div className="space-y-3">

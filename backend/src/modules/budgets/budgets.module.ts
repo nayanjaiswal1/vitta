@@ -2,14 +2,14 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BudgetsService } from './budgets.service';
 import { BudgetsController } from './budgets.controller';
-import { Budget, Transaction } from '@database/entities';
+import { Budget, Transaction, Category } from '@database/entities';
 import { NotificationsModule } from '@modules/notifications/notifications.module';
 import { SubscriptionsModule } from '@modules/subscriptions/subscriptions.module';
 import { AuditModule } from '../audit/audit.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Budget, Transaction]),
+    TypeOrmModule.forFeature([Budget, Transaction, Category]),
     NotificationsModule,
     SubscriptionsModule,
     AuditModule,
@@ -18,4 +18,4 @@ import { AuditModule } from '../audit/audit.module';
   providers: [BudgetsService],
   exports: [BudgetsService],
 })
-export class BudgetsModule {}
+export class BudgetsModule { }

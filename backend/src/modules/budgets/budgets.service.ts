@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, ForbiddenException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between, LessThanOrEqual, MoreThanOrEqual } from 'typeorm';
-import { Budget, Transaction, NotificationType, TransactionType } from '@database/entities';
+import { Repository, Between, LessThanOrEqual, MoreThanOrEqual, In } from 'typeorm';
+import { Budget, Transaction, NotificationType, TransactionType, Category } from '@database/entities';
 import { CreateBudgetDto, UpdateBudgetDto } from './dto/budget.dto';
 import { NotificationsGateway } from '@modules/notifications/notifications.gateway';
 import { SubscriptionsService } from '@modules/subscriptions/subscriptions.service';
@@ -18,6 +18,8 @@ export class BudgetsService {
     private budgetRepository: Repository<Budget>,
     @InjectRepository(Transaction)
     private transactionRepository: Repository<Transaction>,
+    @InjectRepository(Category)
+    private categoryRepository: Repository<Category>,
     @Optional() private notificationsGateway: NotificationsGateway,
     @Optional() private subscriptionsService: SubscriptionsService,
     private auditService: AuditService,
@@ -328,7 +330,26 @@ export class BudgetsService {
       }),
     );
 
-    return budgetsWithSpent;
+    // Fetch categories for icons
+    const categoryIds = budgetsWithSpent
+      .filter(b => b.type === 'category' && b.categoryId)
+      .map(b => b.categoryId);
+
+    let categoriesMap = new Map<string, Category>();
+    if (categoryIds.length > 0) {
+      const categories = await this.categoryRepository.find({
+        where: { id: In(categoryIds) }
+      });
+      categories.forEach(c => categoriesMap.set(c.id, c));
+    }
+
+    return budgetsWithSpent.map(budget => {
+      const category = budget.categoryId ? categoriesMap.get(budget.categoryId) : null;
+      return {
+        ...budget,
+        category: category ? { name: category.name, icon: category.icon, color: category.color } : null
+      };
+    });
   }
 
   async getBudgetsByYear(userId: string, year: number) {

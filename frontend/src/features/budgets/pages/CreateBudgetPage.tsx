@@ -5,6 +5,7 @@ import { budgetsApi, categoriesApi, aiApi } from '@services/api';
 import { ArrowLeft, Save, Sparkles, X, Loader2, Plus, TrendingUp, Calendar, DollarSign, PieChart, Lightbulb, Info, Tag } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useCurrency } from '@/hooks/useCurrency';
+import { useSetPageTitle } from '@/contexts/PageTitleContext';
 
 interface CategoryBudget {
   categoryId: string;
@@ -37,6 +38,7 @@ interface AIResponse {
 }
 
 export default function CreateBudgetPage() {
+  useSetPageTitle('Create Budget');
   const { symbol } = useCurrency();
   const navigate = useNavigate();
   const queryClient = useQueryClient();

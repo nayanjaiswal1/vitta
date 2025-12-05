@@ -6,6 +6,7 @@ import { useAuthInit } from '@/hooks/useAuthInit';
 import { ErrorBoundary } from '@/components/error-boundary';
 import Layout from '@components/layout/Layout';
 import { protectedRoutes, publicRoutes } from '@config/routes.config';
+import { PageTitleProvider } from '@/contexts/PageTitleContext';
 
 // Eager load critical auth pages (no code splitting for auth flow)
 import LoginPage from '@features/auth/pages/LoginPage';
@@ -81,42 +82,18 @@ function App() {
   const wrappedPublicRoutes = publicRoutes.map(wrapRouteWithProtection);
 
   return (
-    <Routes>
-      {/* Public auth routes - No lazy loading for auth flows */}
-      <Route path="/login" element={!isAuthenticated ? <LoginPage /> : <Navigate to="/" />} />
-      <Route path="/register" element={!isAuthenticated ? <RegisterPage /> : <Navigate to="/" />} />
-      <Route path="/forgot-password" element={!isAuthenticated ? <ForgotPasswordPage /> : <Navigate to="/" />} />
-      <Route path="/reset-password" element={!isAuthenticated ? <ResetPasswordPage /> : <Navigate to="/" />} />
-      <Route path="/auth/callback/google" element={<GoogleCallbackPage />} />
+    <PageTitleProvider>
+      <Routes>
+        {/* Public auth routes - No lazy loading for auth flows */}
+        <Route path="/login" element={!isAuthenticated ? <LoginPage /> : <Navigate to="/" />} />
+        <Route path="/register" element={!isAuthenticated ? <RegisterPage /> : <Navigate to="/" />} />
+        <Route path="/forgot-password" element={!isAuthenticated ? <ForgotPasswordPage /> : <Navigate to="/" />} />
+        <Route path="/reset-password" element={!isAuthenticated ? <ResetPasswordPage /> : <Navigate to="/" />} />
+        <Route path="/auth/callback/google" element={<GoogleCallbackPage />} />
 
-      {/* Public routes from config */}
-      {wrappedPublicRoutes.map((route, index) => {
-        const key = route.path || `public-${index}`;
-        if (route.children) {
-          return (
-            <Route key={key} path={route.path} element={route.element}>
-              {route.children.map((child, childIndex) => (
-                <Route
-                  key={child.path || `child-${childIndex}`}
-                  path={child.path}
-                  index={child.index}
-                  element={child.element}
-                />
-              ))}
-            </Route>
-          );
-        }
-        return <Route key={key} path={route.path} index={route.index} element={route.element} />;
-      })}
-
-      {/* Protected routes - All lazy loaded with suspense and error boundaries */}
-      <Route element={isAuthenticated ? (
-        <SubscriptionInitializer>
-          <Layout />
-        </SubscriptionInitializer>
-      ) : <Navigate to="/login" />}>
-        {wrappedProtectedRoutes.map((route, index) => {
-          const key = route.path || `protected-${index}`;
+        {/* Public routes from config */}
+        {wrappedPublicRoutes.map((route, index) => {
+          const key = route.path || `public-${index}`;
           if (route.children) {
             return (
               <Route key={key} path={route.path} element={route.element}>
@@ -133,11 +110,37 @@ function App() {
           }
           return <Route key={key} path={route.path} index={route.index} element={route.element} />;
         })}
-      </Route>
 
-      {/* Fallback */}
-      <Route path="*" element={<Navigate to="/" />} />
-    </Routes>
+        {/* Protected routes - All lazy loaded with suspense and error boundaries */}
+        <Route element={isAuthenticated ? (
+          <SubscriptionInitializer>
+            <Layout />
+          </SubscriptionInitializer>
+        ) : <Navigate to="/login" />}>
+          {wrappedProtectedRoutes.map((route, index) => {
+            const key = route.path || `protected-${index}`;
+            if (route.children) {
+              return (
+                <Route key={key} path={route.path} element={route.element}>
+                  {route.children.map((child, childIndex) => (
+                    <Route
+                      key={child.path || `child-${childIndex}`}
+                      path={child.path}
+                      index={child.index}
+                      element={child.element}
+                    />
+                  ))}
+                </Route>
+              );
+            }
+            return <Route key={key} path={route.path} index={route.index} element={route.element} />;
+          })}
+        </Route>
+
+        {/* Fallback */}
+        <Route path="*" element={<Navigate to="/" />} />
+      </Routes>
+    </PageTitleProvider>
   );
 }
 

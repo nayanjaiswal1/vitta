@@ -6,7 +6,7 @@ export const defaultCategories = [
   {
     name: 'Salary',
     type: CategoryType.INCOME,
-    icon: '💰',
+    icon: 'Wallet',
     color: '#10B981',
     isDefault: true,
     description: 'Monthly salary or wages',
@@ -14,7 +14,7 @@ export const defaultCategories = [
   {
     name: 'Freelance',
     type: CategoryType.INCOME,
-    icon: '💼',
+    icon: 'Briefcase',
     color: '#3B82F6',
     isDefault: true,
     description: 'Freelance or contract work',
@@ -22,7 +22,7 @@ export const defaultCategories = [
   {
     name: 'Business',
     type: CategoryType.INCOME,
-    icon: '🏢',
+    icon: 'Building2',
     color: '#8B5CF6',
     isDefault: true,
     description: 'Business income',
@@ -30,7 +30,7 @@ export const defaultCategories = [
   {
     name: 'Investments',
     type: CategoryType.INCOME,
-    icon: '📈',
+    icon: 'TrendingUp',
     color: '#06B6D4',
     isDefault: true,
     description: 'Investment returns and dividends',
@@ -38,7 +38,7 @@ export const defaultCategories = [
   {
     name: 'Gifts',
     type: CategoryType.INCOME,
-    icon: '🎁',
+    icon: 'Gift',
     color: '#F59E0B',
     isDefault: true,
     description: 'Money received as gifts',
@@ -46,7 +46,7 @@ export const defaultCategories = [
   {
     name: 'Other Income',
     type: CategoryType.INCOME,
-    icon: '💵',
+    icon: 'Banknote',
     color: '#6366F1',
     isDefault: true,
     description: 'Other sources of income',
@@ -56,145 +56,145 @@ export const defaultCategories = [
   {
     name: 'Food & Dining',
     type: CategoryType.EXPENSE,
-    icon: '🍔',
+    icon: 'Utensils',
     color: '#EF4444',
     isDefault: true,
     description: 'Food, groceries, and dining out',
     children: [
-      { name: 'Groceries', icon: '🛒', color: '#DC2626' },
-      { name: 'Restaurants', icon: '🍽️', color: '#F87171' },
-      { name: 'Coffee & Tea', icon: '☕', color: '#FCA5A5' },
-      { name: 'Fast Food', icon: '🍕', color: '#FEE2E2' },
+      { name: 'Groceries', icon: 'ShoppingCart', color: '#DC2626' },
+      { name: 'Restaurants', icon: 'UtensilsCrossed', color: '#F87171' },
+      { name: 'Coffee & Tea', icon: 'Coffee', color: '#FCA5A5' },
+      { name: 'Fast Food', icon: 'Pizza', color: '#FEE2E2' },
     ],
   },
   {
     name: 'Transportation',
     type: CategoryType.EXPENSE,
-    icon: '🚗',
+    icon: 'Car',
     color: '#F59E0B',
     isDefault: true,
     description: 'Transport and vehicle expenses',
     children: [
-      { name: 'Fuel', icon: '⛽', color: '#D97706' },
-      { name: 'Public Transport', icon: '🚌', color: '#F59E0B' },
-      { name: 'Taxi & Rideshare', icon: '🚕', color: '#FBBF24' },
-      { name: 'Maintenance', icon: '🔧', color: '#FCD34D' },
+      { name: 'Fuel', icon: 'Fuel', color: '#D97706' },
+      { name: 'Public Transport', icon: 'Bus', color: '#F59E0B' },
+      { name: 'Taxi & Rideshare', icon: 'CarTaxiFront', color: '#FBBF24' },
+      { name: 'Maintenance', icon: 'Wrench', color: '#FCD34D' },
     ],
   },
   {
     name: 'Shopping',
     type: CategoryType.EXPENSE,
-    icon: '🛍️',
+    icon: 'ShoppingBag',
     color: '#EC4899',
     isDefault: true,
     description: 'Shopping and retail purchases',
     children: [
-      { name: 'Clothing', icon: '👕', color: '#DB2777' },
-      { name: 'Electronics', icon: '💻', color: '#F472B6' },
-      { name: 'Home & Garden', icon: '🏠', color: '#F9A8D4' },
-      { name: 'Gifts', icon: '🎁', color: '#FBE7F3' },
+      { name: 'Clothing', icon: 'Shirt', color: '#DB2777' },
+      { name: 'Electronics', icon: 'Laptop', color: '#F472B6' },
+      { name: 'Home & Garden', icon: 'Home', color: '#F9A8D4' },
+      { name: 'Gifts', icon: 'Gift', color: '#FBE7F3' },
     ],
   },
   {
     name: 'Entertainment',
     type: CategoryType.EXPENSE,
-    icon: '🎬',
+    icon: 'Film',
     color: '#8B5CF6',
     isDefault: true,
     description: 'Entertainment and leisure',
     children: [
-      { name: 'Movies & Shows', icon: '🎭', color: '#7C3AED' },
-      { name: 'Games', icon: '🎮', color: '#A78BFA' },
-      { name: 'Sports', icon: '⚽', color: '#C4B5FD' },
-      { name: 'Hobbies', icon: '🎨', color: '#EDE9FE' },
+      { name: 'Movies & Shows', icon: 'Clapperboard', color: '#7C3AED' },
+      { name: 'Games', icon: 'Gamepad2', color: '#A78BFA' },
+      { name: 'Sports', icon: 'Trophy', color: '#C4B5FD' },
+      { name: 'Hobbies', icon: 'Palette', color: '#EDE9FE' },
     ],
   },
   {
     name: 'Healthcare',
     type: CategoryType.EXPENSE,
-    icon: '⚕️',
+    icon: 'HeartPulse',
     color: '#14B8A6',
     isDefault: true,
     description: 'Health and medical expenses',
     children: [
-      { name: 'Doctor', icon: '👨‍⚕️', color: '#0D9488' },
-      { name: 'Pharmacy', icon: '💊', color: '#2DD4BF' },
-      { name: 'Insurance', icon: '🏥', color: '#5EEAD4' },
-      { name: 'Fitness', icon: '💪', color: '#99F6E4' },
+      { name: 'Doctor', icon: 'Stethoscope', color: '#0D9488' },
+      { name: 'Pharmacy', icon: 'Pill', color: '#2DD4BF' },
+      { name: 'Insurance', icon: 'ShieldPlus', color: '#5EEAD4' },
+      { name: 'Fitness', icon: 'Dumbbell', color: '#99F6E4' },
     ],
   },
   {
     name: 'Bills & Utilities',
     type: CategoryType.EXPENSE,
-    icon: '📄',
+    icon: 'Receipt',
     color: '#06B6D4',
     isDefault: true,
     description: 'Regular bills and utilities',
     children: [
-      { name: 'Electricity', icon: '💡', color: '#0891B2' },
-      { name: 'Water', icon: '💧', color: '#22D3EE' },
-      { name: 'Internet', icon: '🌐', color: '#67E8F9' },
-      { name: 'Phone', icon: '📱', color: '#A5F3FC' },
+      { name: 'Electricity', icon: 'Zap', color: '#0891B2' },
+      { name: 'Water', icon: 'Droplets', color: '#22D3EE' },
+      { name: 'Internet', icon: 'Wifi', color: '#67E8F9' },
+      { name: 'Phone', icon: 'Smartphone', color: '#A5F3FC' },
     ],
   },
   {
     name: 'Housing',
     type: CategoryType.EXPENSE,
-    icon: '🏠',
+    icon: 'Home',
     color: '#F97316',
     isDefault: true,
     description: 'Rent, mortgage, and housing costs',
     children: [
-      { name: 'Rent', icon: '🔑', color: '#EA580C' },
-      { name: 'Mortgage', icon: '🏦', color: '#FB923C' },
-      { name: 'Maintenance', icon: '🔨', color: '#FDBA74' },
-      { name: 'Property Tax', icon: '📋', color: '#FED7AA' },
+      { name: 'Rent', icon: 'Key', color: '#EA580C' },
+      { name: 'Mortgage', icon: 'Landmark', color: '#FB923C' },
+      { name: 'Maintenance', icon: 'Hammer', color: '#FDBA74' },
+      { name: 'Property Tax', icon: 'FileText', color: '#FED7AA' },
     ],
   },
   {
     name: 'Education',
     type: CategoryType.EXPENSE,
-    icon: '📚',
+    icon: 'GraduationCap',
     color: '#3B82F6',
     isDefault: true,
     description: 'Education and learning expenses',
     children: [
-      { name: 'Tuition', icon: '🎓', color: '#2563EB' },
-      { name: 'Books', icon: '📖', color: '#60A5FA' },
-      { name: 'Courses', icon: '💻', color: '#93C5FD' },
-      { name: 'Supplies', icon: '✏️', color: '#DBEAFE' },
+      { name: 'Tuition', icon: 'School', color: '#2563EB' },
+      { name: 'Books', icon: 'BookOpen', color: '#60A5FA' },
+      { name: 'Courses', icon: 'MonitorPlay', color: '#93C5FD' },
+      { name: 'Supplies', icon: 'Pencil', color: '#DBEAFE' },
     ],
   },
   {
     name: 'Personal Care',
     type: CategoryType.EXPENSE,
-    icon: '💅',
+    icon: 'Sparkles',
     color: '#A855F7',
     isDefault: true,
     description: 'Personal care and beauty',
     children: [
-      { name: 'Haircut', icon: '💇', color: '#9333EA' },
-      { name: 'Spa', icon: '🧖', color: '#C084FC' },
-      { name: 'Cosmetics', icon: '💄', color: '#D8B4FE' },
+      { name: 'Haircut', icon: 'Scissors', color: '#9333EA' },
+      { name: 'Spa', icon: 'Flower2', color: '#C084FC' },
+      { name: 'Cosmetics', icon: 'SprayCan', color: '#D8B4FE' },
     ],
   },
   {
     name: 'Travel',
     type: CategoryType.EXPENSE,
-    icon: '✈️',
+    icon: 'Plane',
     color: '#10B981',
     isDefault: true,
     description: 'Travel and vacation expenses',
     children: [
-      { name: 'Flights', icon: '🛫', color: '#059669' },
-      { name: 'Hotels', icon: '🏨', color: '#34D399' },
-      { name: 'Activities', icon: '🎢', color: '#6EE7B7' },
+      { name: 'Flights', icon: 'PlaneTakeoff', color: '#059669' },
+      { name: 'Hotels', icon: 'Hotel', color: '#34D399' },
+      { name: 'Activities', icon: 'Ticket', color: '#6EE7B7' },
     ],
   },
   {
     name: 'Insurance',
     type: CategoryType.EXPENSE,
-    icon: '🛡️',
+    icon: 'Shield',
     color: '#6366F1',
     isDefault: true,
     description: 'Insurance premiums',
@@ -202,7 +202,7 @@ export const defaultCategories = [
   {
     name: 'Taxes',
     type: CategoryType.EXPENSE,
-    icon: '📊',
+    icon: 'Percent',
     color: '#EF4444',
     isDefault: true,
     description: 'Tax payments',
@@ -210,7 +210,7 @@ export const defaultCategories = [
   {
     name: 'Savings',
     type: CategoryType.EXPENSE,
-    icon: '🏦',
+    icon: 'PiggyBank',
     color: '#10B981',
     isDefault: true,
     description: 'Savings and investments',
@@ -218,7 +218,7 @@ export const defaultCategories = [
   {
     name: 'Debt Payment',
     type: CategoryType.EXPENSE,
-    icon: '💳',
+    icon: 'CreditCard',
     color: '#F59E0B',
     isDefault: true,
     description: 'Loan and credit card payments',
@@ -226,7 +226,7 @@ export const defaultCategories = [
   {
     name: 'Charity',
     type: CategoryType.EXPENSE,
-    icon: '❤️',
+    icon: 'Heart',
     color: '#EC4899',
     isDefault: true,
     description: 'Charitable donations',
@@ -234,7 +234,7 @@ export const defaultCategories = [
   {
     name: 'Other Expenses',
     type: CategoryType.EXPENSE,
-    icon: '📝',
+    icon: 'MoreHorizontal',
     color: '#6B7280',
     isDefault: true,
     description: 'Miscellaneous expenses',
@@ -247,7 +247,38 @@ export async function seedDefaultCategories(dataSource: DataSource) {
   // Check if categories already exist
   const existingCount = await categoryRepository.count({ where: { isDefault: true } });
   if (existingCount > 0) {
-    console.log('Default categories already exist, skipping seed');
+    console.log('Default categories already exist. Updating icons...');
+
+    for (const categoryData of defaultCategories) {
+      const { children, ...parentData } = categoryData as any;
+
+      // Update parent category
+      const existingParent = await categoryRepository.findOne({
+        where: { name: parentData.name, isDefault: true }
+      });
+
+      if (existingParent) {
+        existingParent.icon = parentData.icon;
+        existingParent.color = parentData.color;
+        const savedParent = await categoryRepository.save(existingParent);
+
+        // Update children if they exist
+        if (children && children.length > 0) {
+          for (const childData of children) {
+            const existingChild = await categoryRepository.findOne({
+              where: { name: childData.name, isDefault: true, parent: { id: savedParent.id } }
+            });
+
+            if (existingChild) {
+              existingChild.icon = childData.icon;
+              existingChild.color = childData.color;
+              await categoryRepository.save(existingChild);
+            }
+          }
+        }
+      }
+    }
+    console.log('Default categories updated successfully');
     return;
   }
 
