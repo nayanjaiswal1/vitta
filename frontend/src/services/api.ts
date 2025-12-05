@@ -200,6 +200,8 @@ export const budgetsApi = {
   delete: (id: string) => api.delete(`/budgets/${id}`),
   getProgress: (id: string) => api.get(`/budgets/${id}/progress`),
   checkAlerts: () => api.get('/budgets/alerts'),
+  getMonthlySummaries: (year?: number) => api.get('/budgets/monthly-summaries', { params: { year } }),
+  getBudgetsByMonth: (year: number, month: number) => api.get('/budgets/by-month', { params: { year, month } }),
 };
 
 export const groupsApi = {

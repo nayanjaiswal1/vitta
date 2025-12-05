@@ -21,7 +21,7 @@ export class BudgetsService {
     @Optional() private notificationsGateway: NotificationsGateway,
     @Optional() private subscriptionsService: SubscriptionsService,
     private auditService: AuditService,
-  ) {}
+  ) { }
 
   async create(userId: string, createDto: CreateBudgetDto) {
     // Check usage limit
@@ -245,13 +245,120 @@ export class BudgetsService {
     };
   }
 
-  /**
-   * Check if budget threshold is exceeded and send real-time notification
-   * Only sends notification if:
-   * 1. Alerts are enabled for this budget
-   * 2. Spending percentage >= alert threshold
-   * 3. This percentage hasn't been alerted before (to avoid spam)
-   */
+  async getMonthlySummaries(userId: string, year: number = new Date().getFullYear()) {
+    const startOfYear = new Date(year, 0, 1);
+    const endOfYear = new Date(year, 11, 31, 23, 59, 59);
+
+    const budgets = await this.budgetRepository.find({
+      where: {
+        userId,
+        startDate: Between(startOfYear, endOfYear),
+      },
+      order: { startDate: 'ASC' },
+    });
+
+    const budgetsWithSpent = await Promise.all(
+      budgets.map(async (budget) => ({
+        ...budget,
+        spent: await this.calculateBudgetSpent(budget),
+      })),
+    );
+
+    const monthlyGroups = new Map<string, {
+      month: number;
+      year: number;
+      totalBudget: number;
+      totalSpent: number;
+      budgetCount: number;
+      overBudgetCount: number;
+    }>();
+
+    budgetsWithSpent.forEach((budget) => {
+      const date = new Date(budget.startDate);
+      const key = `${date.getFullYear()}-${date.getMonth()}`;
+
+      if (!monthlyGroups.has(key)) {
+        monthlyGroups.set(key, {
+          month: date.getMonth(),
+          year: date.getFullYear(),
+          totalBudget: 0,
+          totalSpent: 0,
+          budgetCount: 0,
+          overBudgetCount: 0,
+        });
+      }
+
+      const group = monthlyGroups.get(key);
+      group.totalBudget += Number(budget.amount);
+      group.totalSpent += budget.spent;
+      group.budgetCount++;
+      if (budget.spent > Number(budget.amount)) {
+        group.overBudgetCount++;
+      }
+    });
+
+    return Array.from(monthlyGroups.values()).sort((a, b) => {
+      if (a.year !== b.year) return b.year - a.year;
+      return b.month - a.month; // Descending order
+    });
+  }
+
+  async getBudgetsByMonth(userId: string, year: number, month: number) {
+    const startOfMonth = new Date(year, month, 1);
+    const endOfMonth = new Date(year, month + 1, 0, 23, 59, 59);
+
+    const budgets = await this.budgetRepository.find({
+      where: {
+        userId,
+        startDate: Between(startOfMonth, endOfMonth),
+      },
+      order: { amount: 'DESC' },
+    });
+
+    const budgetsWithSpent = await Promise.all(
+      budgets.map(async (budget) => {
+        const spent = await this.calculateBudgetSpent(budget);
+        return {
+          ...budget,
+          spent,
+          percentage: ((spent / Number(budget.amount)) * 100),
+          remaining: Number(budget.amount) - spent,
+          isOverBudget: spent > Number(budget.amount),
+        };
+      }),
+    );
+
+    return budgetsWithSpent;
+  }
+
+  async getBudgetsByYear(userId: string, year: number) {
+    const startOfYear = new Date(year, 0, 1);
+    const endOfYear = new Date(year, 11, 31, 23, 59, 59);
+
+    const budgets = await this.budgetRepository.find({
+      where: {
+        userId,
+        startDate: Between(startOfYear, endOfYear),
+      },
+      order: { startDate: 'DESC' },
+    });
+
+    const budgetsWithSpent = await Promise.all(
+      budgets.map(async (budget) => {
+        const spent = await this.calculateBudgetSpent(budget);
+        return {
+          ...budget,
+          spent,
+          percentage: ((spent / Number(budget.amount)) * 100),
+          remaining: Number(budget.amount) - spent,
+          isOverBudget: spent > Number(budget.amount),
+        };
+      }),
+    );
+
+    return budgetsWithSpent;
+  }
+
   private async checkAndSendBudgetAlert(budget: Budget, spent: number) {
     if (!budget.alertEnabled) {
       return;
@@ -295,9 +402,6 @@ export class BudgetsService {
     }
   }
 
-  /**
-   * Calculate total spent amount for a budget based on its type and date range
-   */
   private async calculateBudgetSpent(budget: Budget): Promise<number> {
     const baseWhere: any = {
       userId: budget.userId,

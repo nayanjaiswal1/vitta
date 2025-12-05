@@ -22,7 +22,7 @@ import { CheckUsageLimit } from '@common/decorators/usage-limit.decorator';
 @UseGuards(JwtAuthGuard)
 @Controller('budgets')
 export class BudgetsController {
-  constructor(private readonly budgetsService: BudgetsService) {}
+  constructor(private readonly budgetsService: BudgetsService) { }
 
   @Post()
   @ApiOperation({ summary: 'Create a new budget' })
@@ -49,10 +49,38 @@ export class BudgetsController {
     return this.budgetsService.getBudgetSummary(userId);
   }
 
+  @Get('monthly-summaries')
+  @ApiOperation({ summary: 'Get monthly budget summaries' })
+  getMonthlySummaries(
+    @CurrentUser('id') userId: string,
+    @Query('year') year?: number,
+  ) {
+    return this.budgetsService.getMonthlySummaries(userId, year);
+  }
+
+  @Get('by-month')
+  @ApiOperation({ summary: 'Get budgets for a specific month' })
+  getBudgetsByMonth(
+    @CurrentUser('id') userId: string,
+    @Query('year') year: number,
+    @Query('month') month: number,
+  ) {
+    return this.budgetsService.getBudgetsByMonth(userId, year, month);
+  }
+
   @Get('alerts')
   @ApiOperation({ summary: 'Check budget alerts' })
   checkAlerts(@CurrentUser('id') userId: string) {
     return this.budgetsService.checkBudgetAlerts(userId);
+  }
+
+  @Get('by-year')
+  @ApiOperation({ summary: 'Get all budgets for a specific year' })
+  getBudgetsByYear(
+    @CurrentUser('id') userId: string,
+    @Query('year') year: number,
+  ) {
+    return this.budgetsService.getBudgetsByYear(userId, year);
   }
 
   @Get(':id')
