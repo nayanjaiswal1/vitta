@@ -5,14 +5,15 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { JobMonitorController } from './job-monitor.controller';
 import { JobMonitorService } from './job-monitor.service';
 import { JobSchedulerService } from './schedulers/job-scheduler.service';
-import { Job, JobLog, User } from '@database/entities';
+import { Job, JobLog, User, EmailConnection } from '@database/entities';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Job, JobLog, User]),
+    TypeOrmModule.forFeature([Job, JobLog, User, EmailConnection]),
     BullModule.registerQueue(
       { name: 'reports' },
       { name: 'insights' },
+      { name: 'email' },
     ),
     ScheduleModule.forRoot(),
   ],

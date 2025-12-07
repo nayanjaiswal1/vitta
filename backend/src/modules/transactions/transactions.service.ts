@@ -1,10 +1,11 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Inject, forwardRef } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between, FindOptionsWhere, In, DataSource } from 'typeorm';
 import { Transaction, Account, TransactionLineItem, TransactionSourceType } from '@database/entities';
 import { AccountsService } from '../accounts/accounts.service';
 import { AuditService } from '../audit/audit.service';
 import { AuditAction } from '@database/entities/audit-log.entity';
+import { TransactionPatternService } from './transaction-pattern.service';
 
 @Injectable()
 export class TransactionsService {
@@ -16,6 +17,8 @@ export class TransactionsService {
     private accountsService: AccountsService,
     private auditService: AuditService,
     private dataSource: DataSource,
+    @Inject(forwardRef(() => TransactionPatternService))
+    private patternService: TransactionPatternService,
   ) {}
 
   async create(userId: string, createDto: any): Promise<Transaction> {
@@ -63,6 +66,22 @@ export class TransactionsService {
         this.serializeTransaction(saved),
         `Created transaction: ${saved.description || 'Untitled'}`,
       );
+
+      // Learn from transaction for pattern detection (async, don't block)
+      setImmediate(async () => {
+        try {
+          const fullTransaction = await this.transactionRepository.findOne({
+            where: { id: saved.id },
+            relations: ['tags', 'category', 'account'],
+          });
+          if (fullTransaction) {
+            await this.patternService.learnFromTransaction(fullTransaction);
+          }
+        } catch (error) {
+          // Silently fail pattern learning, don't affect transaction creation
+          console.error('Failed to learn pattern:', error);
+        }
+      });
 
       return saved;
     });

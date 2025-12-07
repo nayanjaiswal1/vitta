@@ -5,6 +5,7 @@ import { Plus, Mail, RefreshCw, Trash2, CheckCircle, XCircle, AlertCircle } from
 import EmailModal from '../components/EmailModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { toast } from 'sonner';
 
 export default function EmailPage() {
   const queryClient = useQueryClient();
@@ -25,9 +26,39 @@ export default function EmailPage() {
 
   const syncMutation = useMutation({
     mutationFn: emailApi.sync,
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['email-connections'] });
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
+
+      // Show success notification with details
+      const responseData = data?.data;
+      const transactionsSaved = responseData?.transactionsSaved || responseData?.totalTransactionsSaved || 0;
+      const emailsProcessed = responseData?.emailsProcessed || responseData?.totalEmailsProcessed || 0;
+      const connectionsProcessed = responseData?.connectionsProcessed || 0;
+
+      if (transactionsSaved > 0) {
+        const description = connectionsProcessed > 1
+          ? `Found ${transactionsSaved} new transaction${transactionsSaved > 1 ? 's' : ''} from ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''} across ${connectionsProcessed} account${connectionsProcessed > 1 ? 's' : ''}`
+          : `Found ${transactionsSaved} new transaction${transactionsSaved > 1 ? 's' : ''} from ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''}`;
+
+        toast.success('Email Sync Complete', {
+          description,
+          duration: 5000,
+        });
+      } else if (emailsProcessed > 0) {
+        toast.info('Email Sync Complete', {
+          description: `Scanned ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''}, but no new transactions found`,
+        });
+      } else {
+        toast.info('Email Sync Complete', {
+          description: connectionsProcessed > 0 ? `No new emails to process in ${connectionsProcessed} account${connectionsProcessed > 1 ? 's' : ''}` : 'No new emails to process',
+        });
+      }
+    },
+    onError: (error: any) => {
+      toast.error('Email Sync Failed', {
+        description: error?.response?.data?.message || 'Failed to sync emails. Please try again.',
+      });
     },
   });
 
@@ -43,8 +74,12 @@ export default function EmailPage() {
     });
   };
 
-  const handleSync = async (id: string) => {
+  const handleSync = async (id?: string) => {
     await syncMutation.mutateAsync(id);
+  };
+
+  const handleSyncAll = async () => {
+    await syncMutation.mutateAsync(undefined);
   };
 
   const getStatusIcon = (status: string) => {
@@ -83,8 +118,18 @@ export default function EmailPage() {
         </p>
       </div>
 
-      {/* Connect Email Button */}
-      <div className="flex justify-end">
+      {/* Action Buttons */}
+      <div className="flex justify-end gap-3">
+        {connections?.data?.length > 0 && (
+          <button
+            onClick={handleSyncAll}
+            disabled={syncMutation.isPending}
+            className="flex items-center gap-2 rounded-lg border border-blue-300 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-50"
+          >
+            <RefreshCw className={`h-4 w-4 ${syncMutation.isPending ? 'animate-spin' : ''}`} />
+            Sync All Accounts
+          </button>
+        )}
         <button
           onClick={() => setIsModalOpen(true)}
           className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"

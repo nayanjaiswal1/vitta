@@ -8,6 +8,7 @@ import {
   MaxLength,
   IsUUID,
   IsObject,
+  ValidateIf,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -89,7 +90,6 @@ export class UpdateTransactionDto {
 
   @ApiPropertyOptional({ description: 'Transaction date' })
   @IsOptional()
-  @IsDate({ message: 'Date must be a valid date' })
   @Type(() => Date)
   date?: Date;
 
@@ -100,8 +100,9 @@ export class UpdateTransactionDto {
 
   @ApiPropertyOptional({ description: 'Category ID', format: 'uuid' })
   @IsOptional()
+  @ValidateIf((o) => o.categoryId !== null && o.categoryId !== undefined)
   @IsUUID('4', { message: 'Category ID must be a valid UUID' })
-  categoryId?: string;
+  categoryId?: string | null;
 
   @ApiPropertyOptional({ description: 'Transaction notes' })
   @IsOptional()

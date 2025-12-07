@@ -1,21 +1,19 @@
 import { useState, useMemo } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { transactionsApi, accountsApi, categoriesApi, tagsApi, exportApi } from '@services/api';
-import { Plus, Search, Filter, Download, Upload, Trash2, X, Copy, TrendingUp, TrendingDown, DollarSign } from 'lucide-react';
+import { transactionsApi, accountsApi, categoriesApi, tagsApi, exportApi, emailApi } from '@services/api';
+import { Plus, Search, Filter, Download, Upload, Trash2, X, Copy, TrendingUp, TrendingDown, DollarSign, Mail, RefreshCw } from 'lucide-react';
 import TransactionModal from '../components/TransactionModal';
 import TransactionHistoryModal from '../components/TransactionHistoryModal';
 import TransactionCards from '../components/TransactionCards';
 import FilterModal from '../components/FilterModal';
 import FileUploadModal from '../components/FileUploadModal';
-import { InlineEditableTransactionTable } from '../components/InlineEditableTransactionTable';
+import { ElegantTransactionTable } from '../components/ElegantTransactionTable';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { DataTable } from '@components/table';
-import { VirtualTable } from '@/components/virtual';
-import { getTransactionColumns } from '../config/transactionTable.config';
 import { useUrlParams } from '@/hooks/useUrlParams';
 import { toast } from 'react-hot-toast';
+import { toast as sonnerToast } from 'sonner';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { UsageLimitBanner, ProtectedAction } from '@/components/feature-gate';
 import { FeatureFlag } from '@/config/features.config';
@@ -23,6 +21,8 @@ import { StatusBar } from '@/components/ui/StatusBar';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useTransactionNavigation } from '../hooks/useTransactionNavigation';
 import { PageHeader } from '@/components/ui/PageHeader';
+
+type ExportFormat = 'csv' | 'excel' | 'pdf';
 
 export default function TransactionsPage() {
   const navigate = useNavigate();
@@ -85,6 +85,44 @@ export default function TransactionsPage() {
     queryFn: tagsApi.getAll,
   });
 
+  // Check if user has email connections
+  const { data: emailConnections } = useQuery({
+    queryKey: ['email-connections'],
+    queryFn: emailApi.getConnections,
+  });
+
+  const hasEmailConnections = (emailConnections?.data?.length || 0) > 0;
+
+  // Email sync mutation
+  const emailSyncMutation = useMutation({
+    mutationFn: () => emailApi.syncAll(),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['email-connections'] });
+
+      const responseData = data?.data;
+      const transactionsSaved = responseData?.totalTransactionsSaved || 0;
+      const emailsProcessed = responseData?.totalEmailsProcessed || 0;
+      const connectionsProcessed = responseData?.connectionsProcessed || 0;
+
+      if (transactionsSaved > 0) {
+        sonnerToast.success('Email Sync Complete', {
+          description: `Found ${transactionsSaved} new transaction${transactionsSaved > 1 ? 's' : ''} from ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''} across ${connectionsProcessed} account${connectionsProcessed > 1 ? 's' : ''}`,
+          duration: 5000,
+        });
+      } else {
+        sonnerToast.info('Email Sync Complete', {
+          description: `No new transactions found in ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''}`,
+        });
+      }
+    },
+    onError: (error: any) => {
+      sonnerToast.error('Email Sync Failed', {
+        description: error?.response?.data?.message || 'Failed to sync emails. Please try again.',
+      });
+    },
+  });
+
   // Fetch selected transaction for edit mode
   const { data: selectedTransactionData } = useQuery({
     queryKey: ['transaction', transactionId],
@@ -122,8 +160,45 @@ export default function TransactionsPage() {
     },
   });
 
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: any }) => transactionsApi.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      toast.success('Transaction updated successfully');
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Failed to update transaction');
+    },
+  });
+
+  const addAttachmentMutation = useMutation({
+    mutationFn: ({ id, files }: { id: string; files: FileList }) => {
+      const formData = new FormData();
+      Array.from(files).forEach((file) => {
+        formData.append('files', file);
+      });
+      return transactionsApi.addAttachments(id, formData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      toast.success('Attachments uploaded successfully');
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Failed to upload attachments');
+    },
+  });
+
   const handleEdit = (transaction: any) => {
     navigate(`/transactions/edit/${transaction.id}`);
+  };
+
+  const handleRowClick = (transaction: any) => {
+    // Use the navigation hook to handle click - navigates to source if available
+    handleTransactionClick(transaction.id, () => {
+      // Fallback: open edit modal if no source link
+      handleEdit(transaction);
+    });
   };
 
   const handleCloseModal = () => {
@@ -206,6 +281,24 @@ export default function TransactionsPage() {
 
   const handleCloseHistory = () => {
     setHistoryTransaction(null);
+  };
+
+  const handleBulkUpdate = async (changes: { id: string; data: Record<string, any> }[]) => {
+    try {
+      await Promise.all(
+        changes.map(({ id, data }) => transactionsApi.update(id, data))
+      );
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      toast.success(`${changes.length} transaction${changes.length > 1 ? 's' : ''} updated successfully`);
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || 'Failed to update transactions');
+      throw error;
+    }
+  };
+
+  const handleAddAttachment = async (id: string, files: FileList) => {
+    await addAttachmentMutation.mutateAsync({ id, files });
   };
 
   const handleSelectAll = () => {
@@ -342,18 +435,6 @@ export default function TransactionsPage() {
     },
   ], [transactionData, totalIncome, totalExpense, netAmount, unverifiedCount, formatLocale]);
 
-  const columns = getTransactionColumns(
-    getCategoryName,
-    getAccountName,
-    handleEdit,
-    handleDelete,
-    handleHistory,
-    handleUnmerge
-  );
-
-  // Use virtual scrolling for large datasets (>100 items)
-  const useVirtualScrolling = (transactions?.data?.length || 0) > 100;
-
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Usage Limit Warning */}
@@ -373,6 +454,14 @@ export default function TransactionsPage() {
         onFilterClick={handleOpenFilterModal}
         activeFiltersCount={activeFiltersCount}
         buttons={[
+          ...(hasEmailConnections ? [{
+            label: 'Sync Emails',
+            icon: emailSyncMutation.isPending ? RefreshCw : Mail,
+            onClick: () => emailSyncMutation.mutate(),
+            variant: 'secondary' as const,
+            disabled: emailSyncMutation.isPending,
+            className: emailSyncMutation.isPending ? 'animate-spin' : '',
+          }] : []),
           {
             label: 'Add Transaction',
             icon: Plus,
@@ -449,19 +538,24 @@ export default function TransactionsPage() {
           onDelete={handleDelete}
           onHistory={handleHistory}
           onUnmerge={handleUnmerge}
-          onRowClick={(row) => handleTransactionClick(row.id, () => handleEdit(row))}
+          onRowClick={handleRowClick}
           selectable
           selectedIds={selectedIds}
           onSelectOne={handleSelectOne}
         />
       ) : (
-        <InlineEditableTransactionTable
+        <ElegantTransactionTable
           transactions={transactions?.data || []}
           accounts={accounts?.data || []}
           categories={categories?.data || []}
           tags={tags?.data || []}
           onEdit={handleEdit}
           onDelete={handleDelete}
+          onHistory={handleHistory}
+          onUnmerge={handleUnmerge}
+          onBulkUpdate={handleBulkUpdate}
+          onAddAttachment={handleAddAttachment}
+          onRowClick={handleRowClick}
           loading={isLoading}
         />
       )}

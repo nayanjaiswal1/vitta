@@ -172,6 +172,21 @@ export const transactionsApi = {
   markNotDuplicate: (id: string, comparedWithId: string) =>
     api.post(`/transactions/${id}/mark-not-duplicate`, { comparedWithId }),
   getMergedTransactions: (id: string) => api.get(`/transactions/${id}/merged`),
+  addAttachments: (id: string, formData: FormData) =>
+    api.post(`/transactions/${id}/attachments`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }),
+  // Transaction suggestions/patterns
+  getSuggestions: (description: string, limit?: number) =>
+    api.get('/transactions/suggestions/search', { params: { q: description, limit } }),
+  getPatterns: (activeOnly: boolean = true) =>
+    api.get('/transactions/patterns', { params: { activeOnly } }),
+  markPatternUsed: (patternId: string) =>
+    api.post(`/transactions/patterns/${patternId}/use`),
+  disablePattern: (patternId: string) =>
+    api.post(`/transactions/patterns/${patternId}/disable`),
+  deletePattern: (patternId: string) =>
+    api.delete(`/transactions/patterns/${patternId}`),
 };
 
 export const categoriesApi = {
@@ -321,7 +336,8 @@ export const emailApi = {
   handleGmailCallback: (code: string) => api.post('/email/gmail/callback', { code }),
   connect: (data: any) => api.post('/email/connect', data),
   disconnect: (id: string) => api.delete(`/email/connections/${id}`),
-  sync: (connectionId: string) => api.post('/email/sync', { connectionId }),
+  sync: (connectionId?: string) => api.post('/email/sync', connectionId ? { connectionId } : {}),
+  syncAll: () => api.post('/email/sync', {}), // Sync all connections
   getPreferences: () => api.get('/email/preferences'),
   updatePreferences: (data: any) => api.patch('/email/preferences', data),
 };

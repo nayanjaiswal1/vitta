@@ -26,9 +26,10 @@ export class ConnectEmailDto {
 }
 
 export class SyncEmailDto {
-  @ApiProperty({ example: 'uuid' })
+  @ApiPropertyOptional({ example: 'uuid', description: 'Connection ID to sync. If not provided, syncs all active connections.' })
+  @IsOptional()
   @IsString()
-  connectionId: string;
+  connectionId?: string;
 
   @ApiPropertyOptional({ example: 7 })
   @IsOptional()

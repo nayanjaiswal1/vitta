@@ -26,6 +26,7 @@ interface TransactionCardsProps {
   onDelete: (id: string) => void;
   onHistory: (transaction: Transaction) => void;
   onUnmerge?: (id: string) => void;
+  onRowClick?: (transaction: Transaction) => void;
   selectable?: boolean;
   selectedIds?: string[];
   onSelectOne?: (id: string) => void;
@@ -39,6 +40,7 @@ export default function TransactionCards({
   onDelete,
   onHistory,
   onUnmerge,
+  onRowClick,
   selectable,
   selectedIds = [],
   onSelectOne,
@@ -103,7 +105,10 @@ export default function TransactionCards({
             </div>
 
             {/* Transaction Info */}
-            <div className="flex-1 min-w-0">
+            <div
+              className="flex-1 min-w-0 cursor-pointer"
+              onClick={() => onRowClick?.(transaction)}
+            >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
                   <h3 className="font-medium text-gray-900 truncate">

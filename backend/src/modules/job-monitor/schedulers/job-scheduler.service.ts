@@ -4,7 +4,7 @@ import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User, JobPriority } from '@database/entities';
+import { User, JobPriority, EmailConnection, ConnectionStatus } from '@database/entities';
 import { JobMonitorService } from '../job-monitor.service';
 
 @Injectable()
@@ -14,8 +14,11 @@ export class JobSchedulerService {
   constructor(
     @InjectRepository(User)
     private userRepository: Repository<User>,
+    @InjectRepository(EmailConnection)
+    private emailConnectionRepository: Repository<EmailConnection>,
     @InjectQueue('reports') private reportsQueue: Queue,
     @InjectQueue('insights') private insightsQueue: Queue,
+    @InjectQueue('email') private emailQueue: Queue,
     private readonly jobMonitorService: JobMonitorService,
   ) {}
 
@@ -63,22 +66,77 @@ export class JobSchedulerService {
     this.logger.log('Starting daily email sync...');
 
     try {
-      // Get users with email connections
-      const users = await this.userRepository.find({
-        select: ['id'],
+      // Get users with active email connections
+      const connections = await this.emailConnectionRepository.find({
+        where: {
+          isActive: true,
+          status: ConnectionStatus.CONNECTED,
+        },
+        select: ['id', 'userId', 'email', 'preferences'],
       });
+
+      if (connections.length === 0) {
+        this.logger.log('No active email connections found');
+        return;
+      }
+
+      // Group connections by user
+      const userConnections = new Map<string, typeof connections>();
+      for (const connection of connections) {
+        // Only sync connections with autoSync enabled
+        if (!connection.preferences?.autoSync) {
+          this.logger.debug(
+            `Skipping connection ${connection.id} - autoSync disabled`,
+          );
+          continue;
+        }
+
+        if (!userConnections.has(connection.userId)) {
+          userConnections.set(connection.userId, []);
+        }
+        userConnections.get(connection.userId).push(connection);
+      }
 
       let scheduledCount = 0;
 
-      for (const user of users) {
-        // Schedule email sync job for each user
-        // This would be handled by an email sync processor
-        this.logger.debug(`Email sync scheduled for user ${user.id}`);
-        scheduledCount++;
+      for (const [userId, userConns] of userConnections) {
+        try {
+          // Schedule email sync job for user (syncs all their connections)
+          await this.emailQueue.add(
+            'sync-emails',
+            {
+              userId,
+              notifyUser: true,
+            },
+            {
+              priority: JobPriority.NORMAL,
+              attempts: 3,
+              backoff: {
+                type: 'exponential',
+                delay: 10000, // 10 seconds
+              },
+              removeOnComplete: {
+                age: 86400, // Keep for 24 hours
+                count: 100,
+              },
+              removeOnFail: false, // Keep failed jobs for debugging
+            },
+          );
+
+          scheduledCount++;
+          this.logger.debug(
+            `Email sync scheduled for user ${userId} (${userConns.length} connections)`,
+          );
+        } catch (error) {
+          this.logger.error(
+            `Failed to schedule email sync for user ${userId}`,
+            error.stack,
+          );
+        }
       }
 
       this.logger.log(
-        `Daily email sync completed. Scheduled for ${scheduledCount} users`,
+        `Daily email sync completed. Scheduled for ${scheduledCount} users (${connections.length} total connections)`,
       );
     } catch (error) {
       this.logger.error('Failed to run daily email sync', error.stack);

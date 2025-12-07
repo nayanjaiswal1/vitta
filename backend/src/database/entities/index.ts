@@ -50,3 +50,4 @@ export { AiConfig, AIProvider, AIModel } from './ai-config.entity';
 export { EmailMessage, ParsingStatus } from './email-message.entity';
 export { ChatConversation } from './chat-conversation.entity';
 export { ChatMessage, ChatMessageRole } from './chat-message.entity';
+export { TransactionPattern } from './transaction-pattern.entity';

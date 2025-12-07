@@ -1,16 +1,28 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { accountsApi, categoriesApi, tagsApi, transactionsApi } from '@services/api';
+import { useNavigate } from 'react-router-dom';
+import {
+  accountsApi,
+  categoriesApi,
+  tagsApi,
+  transactionsApi,
+  investmentsApi,
+  lendBorrowApi,
+  groupsApi,
+  sharedExpensesApi
+} from '@services/api';
 import Modal from '@components/ui/Modal';
 import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { useEntityForm } from '@hooks/useEntityForm';
 import { useFormProtection } from '@hooks/useFormProtection';
 import { getTransactionFormConfig, TransactionFormData } from '../config/transactionFormConfig';
 import { MultiItemTransactionForm } from './MultiItemTransactionForm';
+import { SourceLinkSelector } from './SourceLinkSelector';
+import { TransactionSuggestions } from './TransactionSuggestions';
 import { Checkbox } from '@components/ui/checkbox';
 import { Label } from '@components/ui/label';
 import { toast } from 'sonner';
-import { Upload } from 'lucide-react';
+import { Upload, Mail, ExternalLink } from 'lucide-react';
 
 interface TransactionModalProps {
   transaction?: any;
@@ -27,8 +39,12 @@ interface LineItem {
 
 export default function TransactionModal({ transaction, isOpen, onClose, onImportClick }: TransactionModalProps) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [isMultiItem, setIsMultiItem] = useState(false);
   const [lineItems, setLineItems] = useState<LineItem[]>([]);
+  const [descriptionInput, setDescriptionInput] = useState('');
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [formValues, setFormValues] = useState<Partial<TransactionFormData>>({});
 
   // Form protection to prevent accidental data loss
   const { setIsDirty, checkBeforeClose, reset } = useFormProtection({
@@ -66,6 +82,27 @@ export default function TransactionModal({ transaction, isOpen, onClose, onImpor
   const { data: tags } = useQuery({
     queryKey: ['tags'],
     queryFn: tagsApi.getAll,
+  });
+
+  // Fetch source data for linking
+  const { data: investments } = useQuery({
+    queryKey: ['investments'],
+    queryFn: investmentsApi.getAll,
+  });
+
+  const { data: lendBorrowRecords } = useQuery({
+    queryKey: ['lend-borrow'],
+    queryFn: () => lendBorrowApi.getAll(),
+  });
+
+  const { data: groups } = useQuery({
+    queryKey: ['groups'],
+    queryFn: groupsApi.getAll,
+  });
+
+  const { data: sharedExpenses } = useQuery({
+    queryKey: ['shared-expenses'],
+    queryFn: () => sharedExpensesApi.getAll(),
   });
 
   // Handler to create new category
@@ -109,8 +146,40 @@ export default function TransactionModal({ transaction, isOpen, onClose, onImpor
     tags?.data || [],
     handleCreateCategory,
     handleCreateTag,
-    isMultiItem // Pass multi-item mode to config
+    isMultiItem, // Pass multi-item mode to config
+    investments?.data || [],
+    lendBorrowRecords?.data || [],
+    groups?.data || [],
+    sharedExpenses?.data || []
   );
+
+  // Handle suggestion selection
+  const handleSelectSuggestion = (suggestion: any) => {
+    const suggestedValues: Partial<TransactionFormData> = {
+      type: suggestion.type,
+      description: suggestion.description,
+    };
+
+    if (suggestion.categoryId) suggestedValues.categoryId = suggestion.categoryId;
+    if (suggestion.accountId) suggestedValues.accountId = suggestion.accountId;
+    if (suggestion.amount) suggestedValues.amount = suggestion.amount;
+    if (suggestion.tagIds?.length) suggestedValues.tagIds = suggestion.tagIds;
+    if (suggestion.notes) suggestedValues.notes = suggestion.notes;
+
+    setFormValues(suggestedValues);
+    setShowSuggestions(false);
+    setIsDirty(true);
+
+    toast.success(`Applied suggestion: ${suggestion.description}`, {
+      description: `Based on ${suggestion.usageCount} previous transaction${suggestion.usageCount > 1 ? 's' : ''}`,
+    });
+  };
+
+  // Track description changes for suggestions
+  const handleDescriptionChange = (value: string) => {
+    setDescriptionInput(value);
+    setShowSuggestions(value.length >= 2 && !transaction); // Only show for new transactions
+  };
 
   // Validate line items
   const validateLineItems = (): boolean => {
@@ -167,6 +236,43 @@ export default function TransactionModal({ transaction, isOpen, onClose, onImpor
       onBeforeClose={checkBeforeClose}
     >
       <div className="space-y-4">
+        {/* Email Source Info - Show if transaction came from email */}
+        {transaction?.source === 'email' && transaction?.metadata && (
+          <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <div className="flex items-start gap-3">
+              <Mail className="h-5 w-5 text-blue-600 mt-0.5" />
+              <div className="flex-1">
+                <h4 className="text-sm font-semibold text-blue-900 mb-1">Extracted from Email</h4>
+                <div className="text-sm text-blue-700 space-y-1">
+                  {transaction.metadata.from && (
+                    <p><span className="font-medium">From:</span> {transaction.metadata.from}</p>
+                  )}
+                  {transaction.metadata.subject && (
+                    <p><span className="font-medium">Subject:</span> {transaction.metadata.subject}</p>
+                  )}
+                  {transaction.metadata.merchant && (
+                    <p><span className="font-medium">Merchant:</span> {transaction.metadata.merchant}</p>
+                  )}
+                  {transaction.metadata.confidence && (
+                    <p><span className="font-medium">Confidence:</span> {Math.round(transaction.metadata.confidence * 100)}%</p>
+                  )}
+                </div>
+                {transaction.metadata.emailMessageId && (
+                  <button
+                    onClick={() => {
+                      navigate(`/email/messages/${transaction.metadata.emailMessageId}`);
+                      onClose();
+                    }}
+                    className="mt-2 text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1"
+                  >
+                    View original email <ExternalLink className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Import from File button - Only show when creating new transaction */}
         {!transaction && onImportClick && (
           <div className="flex justify-end">
@@ -213,14 +319,47 @@ export default function TransactionModal({ transaction, isOpen, onClose, onImpor
           </div>
         ) : null}
 
-        <ConfigurableForm
-          config={formConfig}
-          onSubmit={handleSubmit}
-          isLoading={isLoading}
-          onCancel={onClose}
-          submitLabel={transaction ? 'Update Transaction' : 'Add Transaction'}
-          onDirtyChange={setIsDirty}
-        />
+        {/* Suggestions container */}
+        <div className="relative">
+          <ConfigurableForm
+            config={formConfig}
+            onSubmit={handleSubmit}
+            isLoading={isLoading}
+            onCancel={onClose}
+            submitLabel={transaction ? 'Update Transaction' : 'Add Transaction'}
+            onDirtyChange={setIsDirty}
+            initialValues={formValues}
+            onFieldChange={(fieldName, value) => {
+              if (fieldName === 'description') {
+                handleDescriptionChange(value as string);
+              }
+            }}
+            renderFieldExtra={(fieldName) => {
+              if (fieldName === 'description' && showSuggestions && !transaction) {
+                return (
+                  <TransactionSuggestions
+                    description={descriptionInput}
+                    onSelectSuggestion={handleSelectSuggestion}
+                    onClose={() => setShowSuggestions(false)}
+                    categories={categories?.data || []}
+                    accounts={accounts?.data || []}
+                  />
+                );
+              }
+              if (fieldName === 'sourceType') {
+                return (
+                  <SourceLinkSelector
+                    investments={investments?.data || []}
+                    lendBorrowRecords={lendBorrowRecords?.data || []}
+                    groups={groups?.data || []}
+                    sharedExpenses={sharedExpenses?.data || []}
+                  />
+                );
+              }
+              return null;
+            }}
+          />
+        </div>
       </div>
     </Modal>
   );

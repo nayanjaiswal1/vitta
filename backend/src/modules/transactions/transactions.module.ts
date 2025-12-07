@@ -3,7 +3,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { TransactionsService } from './transactions.service';
 import { TransactionsController } from './transactions.controller';
 import { TransactionImportService } from './transaction-import.service';
-import { Transaction, TransactionLineItem, Account, Tag, Category } from '@database/entities';
+import { TransactionPatternService } from './transaction-pattern.service';
+import { Transaction, TransactionLineItem, Account, Tag, Category, TransactionPattern } from '@database/entities';
 import { DocumentProcessingRequest } from '@database/entities/document-processing-request.entity';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
 import { AccountsModule } from '../accounts/accounts.module';
@@ -14,6 +15,7 @@ import { AuditModule } from '../audit/audit.module';
     TypeOrmModule.forFeature([
       Transaction,
       TransactionLineItem,
+      TransactionPattern,
       Account,
       Tag,
       Category,
@@ -24,7 +26,7 @@ import { AuditModule } from '../audit/audit.module';
     AuditModule,
   ],
   controllers: [TransactionsController],
-  providers: [TransactionsService, TransactionImportService],
-  exports: [TransactionsService, TransactionImportService],
+  providers: [TransactionsService, TransactionImportService, TransactionPatternService],
+  exports: [TransactionsService, TransactionImportService, TransactionPatternService],
 })
 export class TransactionsModule {}

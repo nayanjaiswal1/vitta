@@ -16,6 +16,8 @@ export const transactionSchema = z.object({
   categoryId: z.string().optional(),
   tagIds: z.array(z.string()).optional(),
   notes: z.string().optional(),
+  sourceType: z.enum(['manual', 'investment', 'shared_expense', 'lend_borrow', 'group', 'recurring']).optional(),
+  sourceId: z.string().optional().nullable(),
 });
 
 export type TransactionFormData = z.infer<typeof transactionSchema>;
@@ -27,7 +29,11 @@ export function getTransactionFormConfig(
   tags?: any[],
   onCreateCategory?: (name: string) => Promise<string>,
   onCreateTag?: (name: string) => Promise<string>,
-  isMultiItem?: boolean
+  isMultiItem?: boolean,
+  investments?: any[],
+  lendBorrowRecords?: any[],
+  groups?: any[],
+  sharedExpenses?: any[]
 ): FormConfig<TransactionFormData> {
   return {
     title: transaction ? 'Edit Transaction' : 'Add Transaction',
@@ -117,6 +123,25 @@ export function getTransactionFormConfig(
         ],
       },
       {
+        title: 'Link to Source (Optional)',
+        description: 'Link this transaction to an investment, group expense, person, or recurring transaction',
+        fields: [
+          {
+            name: 'sourceType',
+            label: 'Source Type',
+            type: 'select',
+            placeholder: 'Select source type...',
+            options: [
+              { value: 'manual', label: 'None (Manual Transaction)' },
+              { value: 'investment', label: 'Investment' },
+              { value: 'shared_expense', label: 'Shared Expense' },
+              { value: 'lend_borrow', label: 'Lend/Borrow (Person)' },
+              { value: 'group', label: 'Group Expense' },
+            ],
+          },
+        ],
+      },
+      {
         fields: [
           {
             name: 'notes',
@@ -140,6 +165,8 @@ export function getTransactionFormConfig(
       categoryId: transaction?.categoryId || '',
       tagIds: transaction?.tags?.map((t: any) => t.id) || [],
       notes: transaction?.notes || '',
+      sourceType: transaction?.sourceType || 'manual',
+      sourceId: transaction?.sourceId || null,
     },
   };
 }

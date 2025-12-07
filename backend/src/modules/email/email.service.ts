@@ -1,10 +1,11 @@
 import { Injectable, BadRequestException, NotFoundException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
-import { EmailConnection, EmailProvider, Transaction, ConnectionStatus, TransactionType, Account, EmailMessage, ParsingStatus } from '@database/entities';
+import { EmailConnection, EmailProvider, Transaction, ConnectionStatus, TransactionType, Account, EmailMessage, ParsingStatus, TransactionSource } from '@database/entities';
 import { ConnectEmailDto, SyncEmailDto, EmailPreferencesDto } from './dto/email.dto';
 import { GmailOAuthService } from './gmail-oauth.service';
 import { EmailParserService } from './email-parser.service';
+import { EmailCategorizationService } from './email-categorization.service';
 import { AiProviderService } from '@modules/ai/ai-provider.service';
 
 @Injectable()
@@ -22,6 +23,7 @@ export class EmailService {
     private emailMessageRepository: Repository<EmailMessage>,
     private gmailOAuthService: GmailOAuthService,
     private emailParserService: EmailParserService,
+    private emailCategorizationService: EmailCategorizationService,
     private aiProviderService: AiProviderService,
     private dataSource: DataSource,
   ) {}
@@ -139,6 +141,11 @@ export class EmailService {
    * Sync emails and extract transactions/orders
    */
   async syncEmails(userId: string, syncDto: SyncEmailDto) {
+    // If no connectionId provided, sync all active connections
+    if (!syncDto.connectionId) {
+      return this.syncAllConnections(userId);
+    }
+
     const connection = await this.findConnection(userId, syncDto.connectionId);
 
     if (!connection.isActive) {
@@ -282,6 +289,67 @@ export class EmailService {
       await this.emailConnectionRepository.save(connection);
       throw new BadRequestException('Email sync failed: ' + error.message);
     }
+  }
+
+  /**
+   * Sync all active email connections for a user
+   */
+  private async syncAllConnections(userId: string) {
+    const connections = await this.emailConnectionRepository.find({
+      where: {
+        userId,
+        isActive: true,
+        status: ConnectionStatus.CONNECTED,
+      },
+    });
+
+    if (connections.length === 0) {
+      return {
+        success: true,
+        message: 'No active email connections to sync',
+        connectionsProcessed: 0,
+        totalEmailsProcessed: 0,
+        totalTransactionsSaved: 0,
+        results: [],
+      };
+    }
+
+    const results = [];
+    let totalEmailsProcessed = 0;
+    let totalTransactionsSaved = 0;
+
+    for (const connection of connections) {
+      try {
+        this.logger.log(`Syncing connection: ${connection.email}`);
+        const result = await this.syncEmails(userId, { connectionId: connection.id });
+
+        results.push({
+          connectionId: connection.id,
+          email: connection.email,
+          ...result,
+        });
+
+        totalEmailsProcessed += result.emailsProcessed || 0;
+        totalTransactionsSaved += result.transactionsSaved || 0;
+      } catch (error) {
+        this.logger.error(`Failed to sync connection ${connection.id}`, error.stack);
+        results.push({
+          connectionId: connection.id,
+          email: connection.email,
+          success: false,
+          error: error.message,
+        });
+      }
+    }
+
+    return {
+      success: true,
+      message: `Synced ${connections.length} connection(s)`,
+      connectionsProcessed: connections.length,
+      totalEmailsProcessed,
+      totalTransactionsSaved,
+      results,
+    };
   }
 
   /**
@@ -454,20 +522,66 @@ export class EmailService {
 
     for (const extracted of extractedTransactions) {
       try {
-        // Check if transaction already exists (avoid duplicates)
-        const exists = await this.transactionRepository.findOne({
+        // Enhanced duplicate detection across all sources
+        const transactionDate = new Date(extracted.date);
+
+        // Check for exact duplicates (same amount, description, and date)
+        const exactMatch = await this.transactionRepository.findOne({
           where: {
             userId,
             description: extracted.description,
             amount: extracted.amount,
-            date: new Date(extracted.date),
+            date: transactionDate,
           },
         });
 
-        if (exists) {
-          this.logger.log(`Transaction already exists, skipping: ${extracted.description}`);
+        if (exactMatch) {
+          this.logger.log(`Exact duplicate transaction found, skipping: ${extracted.description}`);
           continue;
         }
+
+        // Check for fuzzy duplicates (same amount and similar date ±2 days)
+        const dateStart = new Date(transactionDate);
+        dateStart.setDate(dateStart.getDate() - 2);
+        const dateEnd = new Date(transactionDate);
+        dateEnd.setDate(dateEnd.getDate() + 2);
+
+        const similarTransactions = await this.transactionRepository
+          .createQueryBuilder('transaction')
+          .where('transaction.userId = :userId', { userId })
+          .andWhere('transaction.amount = :amount', { amount: extracted.amount })
+          .andWhere('transaction.date BETWEEN :dateStart AND :dateEnd', {
+            dateStart: dateStart.toISOString().split('T')[0],
+            dateEnd: dateEnd.toISOString().split('T')[0],
+          })
+          .getMany();
+
+        if (similarTransactions.length > 0) {
+          // Check if description is similar (fuzzy match)
+          const isSimilar = similarTransactions.some(tx => {
+            const similarity = this.calculateStringSimilarity(
+              tx.description.toLowerCase(),
+              extracted.description.toLowerCase(),
+            );
+            return similarity > 0.7; // 70% similarity threshold
+          });
+
+          if (isSimilar) {
+            this.logger.log(
+              `Fuzzy duplicate transaction found, skipping: ${extracted.description} (similar to existing transaction within ±2 days)`,
+            );
+            continue;
+          }
+        }
+
+        // Auto-categorize transaction
+        const categorization = await this.emailCategorizationService.categorizeTransaction(
+          userId,
+          extracted.merchant,
+          extracted.description,
+          extracted.amount,
+          extracted.type,
+        );
 
         // Create new transaction
         const transaction = this.transactionRepository.create({
@@ -478,12 +592,15 @@ export class EmailService {
           description: extracted.description,
           date: new Date(extracted.date),
           notes: `Auto-imported from email. Merchant: ${extracted.merchant || 'Unknown'}. Confidence: ${extracted.confidence}`,
+          categoryId: categorization.categoryId, // Auto-assigned category
+          source: TransactionSource.EMAIL,
           metadata: {
             source: 'email',
             emailMessageId: extracted.emailMessageId, // Link to email message
             ...extracted.metadata,
             merchant: extracted.merchant,
             confidence: extracted.confidence,
+            categoryConfidence: categorization.confidence, // Store categorization confidence
           },
           isVerified: extracted.confidence >= 0.85, // Auto-verify high confidence transactions
         });
@@ -762,6 +879,54 @@ export class EmailService {
       success: true,
       message: 'Email deleted successfully',
     };
+  }
+
+  /**
+   * Calculate Levenshtein distance-based similarity between two strings
+   * Returns a value between 0 (completely different) and 1 (identical)
+   */
+  private calculateStringSimilarity(str1: string, str2: string): number {
+    if (str1 === str2) return 1;
+    if (!str1 || !str2) return 0;
+
+    const longer = str1.length > str2.length ? str1 : str2;
+    const shorter = str1.length > str2.length ? str2 : str1;
+
+    if (longer.length === 0) return 1;
+
+    const distance = this.levenshteinDistance(longer, shorter);
+    return (longer.length - distance) / longer.length;
+  }
+
+  /**
+   * Calculate Levenshtein distance between two strings
+   */
+  private levenshteinDistance(str1: string, str2: string): number {
+    const matrix: number[][] = [];
+
+    for (let i = 0; i <= str2.length; i++) {
+      matrix[i] = [i];
+    }
+
+    for (let j = 0; j <= str1.length; j++) {
+      matrix[0][j] = j;
+    }
+
+    for (let i = 1; i <= str2.length; i++) {
+      for (let j = 1; j <= str1.length; j++) {
+        if (str2.charAt(i - 1) === str1.charAt(j - 1)) {
+          matrix[i][j] = matrix[i - 1][j - 1];
+        } else {
+          matrix[i][j] = Math.min(
+            matrix[i - 1][j - 1] + 1, // substitution
+            matrix[i][j - 1] + 1,     // insertion
+            matrix[i - 1][j] + 1,     // deletion
+          );
+        }
+      }
+    }
+
+    return matrix[str2.length][str1.length];
   }
 
 }

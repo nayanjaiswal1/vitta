@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { TransactionsService } from './transactions.service';
+import { TransactionPatternService } from './transaction-pattern.service';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { MergeTransactionsDto, MarkNotDuplicateDto } from './dto/merge-transactions.dto';
@@ -29,6 +30,7 @@ export class TransactionsController {
   constructor(
     private readonly transactionsService: TransactionsService,
     private readonly transactionImportService: TransactionImportService,
+    private readonly patternService: TransactionPatternService,
   ) {}
 
   @Post()
@@ -143,5 +145,58 @@ export class TransactionsController {
       createStatementTag: dto.createStatementTag,
       statementTagName: dto.statementTagName,
     });
+  }
+
+  // Transaction Pattern/Suggestion endpoints
+  @Get('suggestions/search')
+  @ApiOperation({ summary: 'Get transaction suggestions based on description' })
+  async getSuggestions(
+    @CurrentUser('id') userId: string,
+    @Query('q') description: string,
+    @Query('limit') limit?: number,
+  ) {
+    if (!description) {
+      return [];
+    }
+    return this.patternService.getSuggestions(userId, description, limit ? +limit : 5);
+  }
+
+  @Get('patterns')
+  @ApiOperation({ summary: 'Get all transaction patterns for the user' })
+  async getPatterns(
+    @CurrentUser('id') userId: string,
+    @Query('activeOnly') activeOnly?: string,
+  ) {
+    return this.patternService.getUserPatterns(userId, activeOnly !== 'false');
+  }
+
+  @Post('patterns/:patternId/use')
+  @ApiOperation({ summary: 'Mark a pattern as used (when user accepts suggestion)' })
+  async markPatternUsed(
+    @Param('patternId') patternId: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    await this.patternService.markPatternUsed(patternId, userId);
+    return { success: true };
+  }
+
+  @Post('patterns/:patternId/disable')
+  @ApiOperation({ summary: 'Disable a pattern' })
+  async disablePattern(
+    @Param('patternId') patternId: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    await this.patternService.disablePattern(patternId, userId);
+    return { success: true };
+  }
+
+  @Delete('patterns/:patternId')
+  @ApiOperation({ summary: 'Delete a pattern' })
+  async deletePattern(
+    @Param('patternId') patternId: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    await this.patternService.deletePattern(patternId, userId);
+    return { success: true };
   }
 }
