@@ -157,7 +157,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
           </button>
         </div>
 
-        <div className="px-5 py-4">
+        <div className="px-5 pt-4 pb-4">
           {/* Step indicator */}
           <div className="mb-6 flex items-center justify-center gap-2">
             <div className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${

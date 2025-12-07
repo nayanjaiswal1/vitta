@@ -54,7 +54,7 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
           </div>
 
           {/* Content */}
-          <div className="px-5 py-4 space-y-4">
+          <div className="px-5 pt-4 pb-4 space-y-4">
             {/* Widget Name */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">

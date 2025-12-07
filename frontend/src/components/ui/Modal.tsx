@@ -11,10 +11,10 @@ import {
 export interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
-  title: string;
+  title: ReactNode;
   description?: string;
   children: ReactNode;
-  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
+  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | 'full';
   footer?: ReactNode;
   closeOnOverlayClick?: boolean;
   fullScreenOnMobile?: boolean;
@@ -31,6 +31,10 @@ const sizeClasses = {
   lg: 'max-w-lg',
   xl: 'max-w-xl',
   '2xl': 'max-w-2xl',
+  '3xl': 'max-w-3xl',
+  '4xl': 'max-w-4xl',
+  '5xl': 'max-w-5xl',
+  '6xl': 'max-w-6xl',
   full: 'max-w-7xl',
 };
 
@@ -56,7 +60,7 @@ export default function Modal({
           }
         }}
       >
-        <DialogHeader className="flex-shrink-0 px-5 pt-4 pb-2">
+        <DialogHeader className="flex-shrink-0 px-5 pt-4">
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
@@ -65,7 +69,7 @@ export default function Modal({
         <div className="border-t border-border/50 flex-shrink-0" />
 
         {/* Scrollable content area */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 min-h-0">
+        <div className="flex-1 overflow-y-auto px-5 min-h-0">
           {children}
         </div>
 

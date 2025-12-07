@@ -4,12 +4,7 @@ import { Report, ReportFormat, CreateReportDto, UpdateReportDto } from '../types
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import Modal from '@/components/ui/Modal';
 import {
   Select,
   SelectContent,
@@ -198,159 +193,148 @@ export default function ReportsPage() {
       />
 
       {/* Report Builder Dialog */}
-      <Dialog open={showBuilder} onOpenChange={setShowBuilder}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>
-              {selectedReport ? 'Edit Report' : 'Create New Report'}
-            </DialogTitle>
-            <DialogDescription>
-              Configure your report settings and filters
-            </DialogDescription>
-          </DialogHeader>
-          <ReportBuilder
-            report={selectedReport || undefined}
-            onSave={selectedReport ? handleUpdateReport : handleCreateReport}
-            onCancel={() => {
-              setShowBuilder(false);
-              setSelectedReport(null);
-            }}
-            isLoading={isCreating || isUpdating}
-          />
-        </DialogContent>
-      </Dialog>
+      <Modal
+        isOpen={showBuilder}
+        onClose={() => setShowBuilder(false)}
+        title={selectedReport ? 'Edit Report' : 'Create New Report'}
+        description="Configure your report settings and filters"
+        size="4xl"
+      >
+        <ReportBuilder
+          report={selectedReport || undefined}
+          onSave={selectedReport ? handleUpdateReport : handleCreateReport}
+          onCancel={() => {
+            setShowBuilder(false);
+            setSelectedReport(null);
+          }}
+          isLoading={isCreating || isUpdating}
+        />
+      </Modal>
 
       {/* Templates Dialog */}
-      <Dialog open={showTemplates} onOpenChange={setShowTemplates}>
-        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Report Templates</DialogTitle>
-            <DialogDescription>
-              Choose from pre-built report templates to get started quickly
-            </DialogDescription>
-          </DialogHeader>
-          <ReportTemplates onClose={() => setShowTemplates(false)} />
-        </DialogContent>
-      </Dialog>
+      <Modal
+        isOpen={showTemplates}
+        onClose={() => setShowTemplates(false)}
+        title="Report Templates"
+        description="Choose from pre-built report templates to get started quickly"
+        size="6xl"
+      >
+        <ReportTemplates onClose={() => setShowTemplates(false)} />
+      </Modal>
 
       {/* Preview Dialog */}
-      <Dialog open={showPreview} onOpenChange={setShowPreview}>
-        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Report Preview</DialogTitle>
-            <DialogDescription>
-              {selectedReport?.name}
-            </DialogDescription>
-          </DialogHeader>
-          {selectedReport && <ReportPreview reportId={selectedReport.id} />}
-        </DialogContent>
-      </Dialog>
+      <Modal
+        isOpen={showPreview}
+        onClose={() => setShowPreview(false)}
+        title="Report Preview"
+        description={selectedReport?.name}
+        size="6xl"
+      >
+        {selectedReport && <ReportPreview reportId={selectedReport.id} />}
+      </Modal>
 
       {/* Generate Report Dialog */}
-      <Dialog open={showGenerateDialog} onOpenChange={setShowGenerateDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Generate Report</DialogTitle>
-            <DialogDescription>
-              Choose the export format for {selectedReport?.name}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Export Format</label>
-              <Select
-                value={selectedFormat}
-                onValueChange={(value) => setSelectedFormat(value as ReportFormat)}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ReportFormat.PDF}>PDF</SelectItem>
-                  <SelectItem value={ReportFormat.EXCEL}>Excel</SelectItem>
-                  <SelectItem value={ReportFormat.CSV}>CSV</SelectItem>
-                  <SelectItem value={ReportFormat.JSON}>JSON</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="flex justify-end gap-2">
+      <Modal
+        isOpen={showGenerateDialog}
+        onClose={() => setShowGenerateDialog(false)}
+        title="Generate Report"
+        description={`Choose the export format for ${selectedReport?.name}`}
+        footer={
+          <div className="flex justify-end gap-2 w-full">
             <Button variant="outline" onClick={() => setShowGenerateDialog(false)}>
               Cancel
             </Button>
             <Button onClick={confirmGenerate}>Generate</Button>
           </div>
-        </DialogContent>
-      </Dialog>
+        }
+      >
+        <div className="space-y-4 py-4">
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Export Format</label>
+            <Select
+              value={selectedFormat}
+              onValueChange={(value) => setSelectedFormat(value as ReportFormat)}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ReportFormat.PDF}>PDF</SelectItem>
+                <SelectItem value={ReportFormat.EXCEL}>Excel</SelectItem>
+                <SelectItem value={ReportFormat.CSV}>CSV</SelectItem>
+                <SelectItem value={ReportFormat.JSON}>JSON</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </Modal>
 
       {/* Generated Reports Dialog */}
-      <Dialog open={showGeneratedReports} onOpenChange={setShowGeneratedReports}>
-        <DialogContent className="max-w-4xl max-h-[90vh]">
-          <DialogHeader>
-            <DialogTitle>Generated Reports</DialogTitle>
-            <DialogDescription>
-              View and download previously generated reports for {selectedReport?.name}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 overflow-y-auto max-h-[60vh]">
-            {generatedReports.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">
-                No generated reports yet
-              </div>
-            ) : (
-              generatedReports.map((genReport) => (
-                <div
-                  key={genReport.id}
-                  className="flex items-center justify-between p-4 border rounded-lg"
-                >
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <p className="font-medium">{genReport.fileName}</p>
-                      <Badge
-                        variant={
-                          genReport.status === 'completed'
-                            ? 'default'
-                            : genReport.status === 'failed'
-                              ? 'destructive'
-                              : 'secondary'
-                        }
-                      >
-                        {genReport.status}
-                      </Badge>
-                    </div>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Generated {format(new Date(genReport.createdAt), 'PPp')}
-                      {genReport.fileSize && (
-                        <> · {(genReport.fileSize / 1024).toFixed(2)} KB</>
-                      )}
-                    </p>
+      <Modal
+        isOpen={showGeneratedReports}
+        onClose={() => setShowGeneratedReports(false)}
+        title="Generated Reports"
+        description={`View and download previously generated reports for ${selectedReport?.name}`}
+        size="4xl"
+      >
+        <div className="space-y-4 overflow-y-auto max-h-[60vh]">
+          {generatedReports.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              No generated reports yet
+            </div>
+          ) : (
+            generatedReports.map((genReport) => (
+              <div
+                key={genReport.id}
+                className="flex items-center justify-between p-4 border rounded-lg"
+              >
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <p className="font-medium">{genReport.fileName}</p>
+                    <Badge
+                      variant={
+                        genReport.status === 'completed'
+                          ? 'default'
+                          : genReport.status === 'failed'
+                            ? 'destructive'
+                            : 'secondary'
+                      }
+                    >
+                      {genReport.status}
+                    </Badge>
                   </div>
-                  <div className="flex gap-2">
-                    {genReport.status === 'completed' && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() =>
-                          downloadReport(genReport.id, genReport.fileName || 'report')
-                        }
-                      >
-                        <Download className="h-4 w-4" />
-                      </Button>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Generated {format(new Date(genReport.createdAt), 'PPp')}
+                    {genReport.fileSize && (
+                      <> · {(genReport.fileSize / 1024).toFixed(2)} KB</>
                     )}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  {genReport.status === 'completed' && (
                     <Button
                       size="sm"
-                      variant="ghost"
-                      onClick={() => deleteGeneratedReport(genReport.id)}
+                      variant="outline"
+                      onClick={() =>
+                        downloadReport(genReport.id, genReport.fileName || 'report')
+                      }
                     >
-                      <Trash2 className="h-4 w-4 text-destructive" />
+                      <Download className="h-4 w-4" />
                     </Button>
-                  </div>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => deleteGeneratedReport(genReport.id)}
+                  >
+                    <Trash2 className="h-4 w-4 text-destructive" />
+                  </Button>
                 </div>
-              ))
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
+              </div>
+            ))
+          )}
+        </div>
+      </Modal>
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>

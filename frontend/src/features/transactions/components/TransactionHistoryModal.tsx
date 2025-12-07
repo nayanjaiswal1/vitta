@@ -67,7 +67,7 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
           </div>
 
           {/* Transaction Summary */}
-          <div className="px-5 py-4 bg-gray-50 border-b border-gray-200">
+          <div className="px-5 pt-4 pb-4 bg-gray-50 border-b border-gray-200">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div>
                 <p className="text-xs text-gray-500 mb-1">Current Amount</p>

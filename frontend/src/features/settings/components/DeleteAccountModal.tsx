@@ -84,7 +84,7 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
 
         {/* Step 1: Warning */}
         {step === 1 && (
-          <div className="px-5 py-4 space-y-4">
+          <div className="px-5 pt-4 pb-4 space-y-4">
             <div className="rounded-lg bg-red-50 p-4">
               <h3 className="mb-2 font-semibold text-red-900">
                 Warning: This action is permanent and cannot be undone!

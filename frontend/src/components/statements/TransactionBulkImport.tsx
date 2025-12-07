@@ -21,14 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import Modal from '@/components/ui/Modal';
 import {
   AlertCircle,
   CheckCircle2,
@@ -652,93 +645,90 @@ export function TransactionBulkImport({
       </Card>
 
       {/* Import Results Dialog */}
-      <Dialog open={showResultsDialog} onOpenChange={setShowResultsDialog}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Import Results</DialogTitle>
-            <DialogDescription>
-              Summary of the transaction import process
-            </DialogDescription>
-          </DialogHeader>
-
-          {importResults && (
-            <div className="space-y-4">
-              {/* Summary Cards */}
-              <div className="grid grid-cols-4 gap-4">
-                <Card>
-                  <CardContent className="pt-6">
-                    <div className="text-center">
-                      <CheckCircle2 className="h-8 w-8 text-green-600 mx-auto mb-2" />
-                      <div className="text-2xl font-bold">{importResults.imported}</div>
-                      <div className="text-xs text-muted-foreground">Imported</div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="pt-6">
-                    <div className="text-center">
-                      <AlertCircle className="h-8 w-8 text-orange-600 mx-auto mb-2" />
-                      <div className="text-2xl font-bold">{importResults.duplicates}</div>
-                      <div className="text-xs text-muted-foreground">Duplicates</div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="pt-6">
-                    <div className="text-center">
-                      <X className="h-8 w-8 text-gray-600 mx-auto mb-2" />
-                      <div className="text-2xl font-bold">{importResults.skipped}</div>
-                      <div className="text-xs text-muted-foreground">Skipped</div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="pt-6">
-                    <div className="text-center">
-                      <AlertTriangle className="h-8 w-8 text-red-600 mx-auto mb-2" />
-                      <div className="text-2xl font-bold">{importResults.errors}</div>
-                      <div className="text-xs text-muted-foreground">Errors</div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Self-Transfer Pairs */}
-              {importResults.selfTransferPairs?.length > 0 && (
-                <div>
-                  <h4 className="font-medium mb-2">Self-Transfers Detected:</h4>
-                  <p className="text-sm text-muted-foreground">
-                    {importResults.selfTransferPairs.length} pair(s) of self-transfers were linked together
-                  </p>
-                </div>
-              )}
-
-              {/* Warnings/Details */}
-              {importResults.warnings?.length > 0 && (
-                <div>
-                  <h4 className="font-medium mb-2">Details:</h4>
-                  <div className="space-y-1 max-h-60 overflow-y-auto">
-                    {importResults.warnings.map((warning: string, i: number) => (
-                      <div key={i} className="text-sm text-muted-foreground bg-gray-50 p-2 rounded">
-                        {warning}
-                      </div>
-                    ))}
+      {/* Import Results Dialog */}
+      <Modal
+        isOpen={showResultsDialog}
+        onClose={() => setShowResultsDialog(false)}
+        title="Import Results"
+        description="Summary of the transaction import process"
+        size="2xl"
+        footer={
+          <Button onClick={() => setShowResultsDialog(false)}>
+            Close
+          </Button>
+        }
+      >
+        {importResults && (
+          <div className="space-y-4">
+            {/* Summary Cards */}
+            <div className="grid grid-cols-4 gap-4">
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="text-center">
+                    <CheckCircle2 className="h-8 w-8 text-green-600 mx-auto mb-2" />
+                    <div className="text-2xl font-bold">{importResults.imported}</div>
+                    <div className="text-xs text-muted-foreground">Imported</div>
                   </div>
-                </div>
-              )}
-            </div>
-          )}
+                </CardContent>
+              </Card>
 
-          <DialogFooter>
-            <Button onClick={() => setShowResultsDialog(false)}>
-              Close
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="text-center">
+                    <AlertCircle className="h-8 w-8 text-orange-600 mx-auto mb-2" />
+                    <div className="text-2xl font-bold">{importResults.duplicates}</div>
+                    <div className="text-xs text-muted-foreground">Duplicates</div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="text-center">
+                    <X className="h-8 w-8 text-gray-600 mx-auto mb-2" />
+                    <div className="text-2xl font-bold">{importResults.skipped}</div>
+                    <div className="text-xs text-muted-foreground">Skipped</div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="text-center">
+                    <AlertTriangle className="h-8 w-8 text-red-600 mx-auto mb-2" />
+                    <div className="text-2xl font-bold">{importResults.errors}</div>
+                    <div className="text-xs text-muted-foreground">Errors</div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Self-Transfer Pairs */}
+            {importResults.selfTransferPairs?.length > 0 && (
+              <div>
+                <h4 className="font-medium mb-2">Self-Transfers Detected:</h4>
+                <p className="text-sm text-muted-foreground">
+                  {importResults.selfTransferPairs.length} pair(s) of self-transfers were linked together
+                </p>
+              </div>
+            )}
+
+            {/* Warnings/Details */}
+            {importResults.warnings?.length > 0 && (
+              <div>
+                <h4 className="font-medium mb-2">Details:</h4>
+                <div className="space-y-1 max-h-60 overflow-y-auto">
+                  {importResults.warnings.map((warning: string, i: number) => (
+                    <div key={i} className="text-sm text-muted-foreground bg-gray-50 p-2 rounded">
+                      {warning}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }
