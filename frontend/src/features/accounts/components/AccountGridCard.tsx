@@ -3,39 +3,84 @@ import { useCurrency } from '@/hooks/useCurrency';
 
 interface AccountGridCardProps {
     account: any;
+    index: number;
     onEdit: (account: any) => void;
     onDelete: (id: string, name: string) => void;
     onReconcile: (account: any) => void;
     getAccountIcon: (type: string) => any;
-    getAccountTypeColor: (type: string) => string;
 }
 
 export function AccountGridCard({
     account,
+    index,
     onEdit,
     onDelete,
     onReconcile,
     getAccountIcon,
-    getAccountTypeColor,
 }: AccountGridCardProps) {
-    const { symbol } = useCurrency();
+
+
+
+    const { symbol, formatLocale } = useCurrency();
     const Icon = getAccountIcon(account.type);
-    const colorClass = getAccountTypeColor(account.type);
+
+    const getCardStyle = (idx: number) => {
+        const styles = [
+            // Black/Dark (Center card in image)
+            {
+                bg: 'bg-gradient-to-br from-gray-800 via-gray-900 to-black',
+                text: 'text-white',
+                subtext: 'text-gray-400',
+                decoration: 'from-white/5 to-transparent'
+            },
+            // Pink/Rose (Left card in image)
+            {
+                bg: 'bg-gradient-to-br from-pink-400 via-rose-400 to-rose-500',
+                text: 'text-white',
+                subtext: 'text-rose-100',
+                decoration: 'from-white/10 to-transparent'
+            },
+            // Teal/Emerald (Right card in image)
+            {
+                bg: 'bg-gradient-to-br from-teal-500 via-emerald-500 to-emerald-600',
+                text: 'text-white',
+                subtext: 'text-emerald-100',
+                decoration: 'from-white/10 to-transparent'
+            },
+            // Blue/Indigo
+            {
+                bg: 'bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-700',
+                text: 'text-white',
+                subtext: 'text-blue-100',
+                decoration: 'from-white/10 to-transparent'
+            },
+            // Purple/Violet
+            {
+                bg: 'bg-gradient-to-br from-violet-500 via-purple-500 to-purple-600',
+                text: 'text-white',
+                subtext: 'text-purple-100',
+                decoration: 'from-white/10 to-transparent'
+            }
+        ];
+        return styles[idx % styles.length];
+    };
+
+    const style = getCardStyle(index);
 
     const getReconciliationBadge = (status: string, lastReconciledAt?: string) => {
         if (status === 'in_progress') {
             return (
-                <span className="inline-flex items-center gap-1.5 px-2 py-1 text-[10px] font-medium rounded-full bg-primary/10 text-primary border border-primary/20">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium rounded-full bg-white/20 text-white backdrop-blur-md border border-white/10">
                     <Clock className="w-3 h-3" />
-                    In Progress
+                    Pending
                 </span>
             );
         }
         if (status === 'reconciled' && lastReconciledAt) {
             return (
-                <span className="inline-flex items-center gap-1.5 px-2 py-1 text-[10px] font-medium rounded-full bg-success/10 text-success border border-success/20">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium rounded-full bg-emerald-400/20 text-emerald-100 backdrop-blur-md border border-emerald-400/20">
                     <CheckCircle className="w-3 h-3" />
-                    Reconciled
+                    Done
                 </span>
             );
         }
@@ -45,89 +90,99 @@ export function AccountGridCard({
     return (
         <div
             onClick={() => onEdit(account)}
-            className="group relative flex flex-col justify-between rounded-2xl bg-card border border-border/50 p-4 shadow-sm transition-all duration-300 hover:shadow-md hover:border-primary/20 cursor-pointer h-full overflow-hidden"
+            className="group relative w-full aspect-[1.586/1] rounded-2xl transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl cursor-pointer perspective-1000"
         >
-            {/* Hover Gradient Background */}
-            <div className="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-primary/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 pointer-events-none" />
+            {/* Card Container */}
+            <div className={`absolute inset-0 ${style.bg} rounded-2xl shadow-xl overflow-hidden`}>
 
-            {/* Header: Icon + Name + Actions */}
-            <div className="relative flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                    <div className={`rounded-xl p-2 flex-shrink-0 ${colorClass} bg-opacity-10 transition-transform duration-300 group-hover:scale-110`}>
-                        <Icon className={`h-4.5 w-4.5 ${colorClass.replace('bg-', 'text-')}`} />
-                    </div>
-                    <div className="min-w-0">
-                        <h3 className="font-semibold text-sm text-foreground truncate leading-tight group-hover:text-primary transition-colors">
-                            {account.name}
-                        </h3>
-                        <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium mt-0.5">
+                {/* Decorative Curves/Circles */}
+                <div className={`absolute -top-[50%] -right-[50%] w-[100%] h-[100%] rounded-full bg-gradient-to-b ${style.decoration} blur-2xl opacity-40`} />
+                <div className={`absolute top-[20%] -left-[20%] w-[80%] h-[80%] rounded-full bg-gradient-to-t ${style.decoration} blur-2xl opacity-30`} />
+
+                {/* Glass Texture */}
+                <div className="absolute inset-0 bg-white/5 mix-blend-overlay" />
+
+                {/* Content */}
+                <div className="relative h-full p-6 flex flex-col justify-between z-10">
+
+                    {/* Top Row: Type & Icon */}
+                    <div className="flex justify-between items-start">
+                        <span className={`text-sm font-medium tracking-wider uppercase opacity-80 ${style.text}`}>
                             {account.type}
-                        </p>
+                        </span>
+                        <div className="flex gap-2">
+                            {/* Action Buttons (Hidden by default) */}
+                            <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                <button
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onEdit(account);
+                                    }}
+                                    className="p-1.5 bg-white/20 hover:bg-white/30 rounded-lg transition-colors"
+                                >
+                                    <Edit className="h-3.5 w-3.5 text-white" />
+                                </button>
+                                <button
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onDelete(account.id, account.name);
+                                    }}
+                                    className="p-1.5 bg-white/20 hover:bg-red-500/40 rounded-lg transition-colors"
+                                >
+                                    <Trash2 className="h-3.5 w-3.5 text-white" />
+                                </button>
+                            </div>
+                            <Icon className={`h-6 w-6 ${style.text} opacity-90`} />
+                        </div>
+                    </div>
+
+                    {/* Middle: Chip & Balance */}
+                    <div className="flex flex-col gap-4">
+                        {/* EMV Chip Simulation */}
+                        <div className="w-10 h-8 rounded-md bg-gradient-to-br from-yellow-200 via-yellow-400 to-yellow-600 shadow-sm border border-yellow-300/50 flex items-center justify-center overflow-hidden relative">
+                            <div className="absolute inset-0 border-[0.5px] border-black/10 rounded-md" />
+                            <div className="w-full h-[1px] bg-black/10 absolute top-1/2 -translate-y-1/2" />
+                            <div className="h-full w-[1px] bg-black/10 absolute left-1/2 -translate-x-1/2" />
+                        </div>
+
+                        {/* Balance (Prominent) */}
+                        <div>
+                            <p className={`text-3xl font-bold tracking-tight ${style.text} drop-shadow-md`}>
+                                {formatLocale(account.balance)}
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Bottom Row: Details */}
+                    <div className="flex justify-between items-end">
+                        <div className="flex flex-col gap-0.5">
+                            <p className={`text-xs font-medium uppercase tracking-widest opacity-70 ${style.text}`}>
+                                {account.name}
+                            </p>
+                            <p className={`font-mono text-sm tracking-widest opacity-90 ${style.text} flex items-center gap-2`}>
+                                <span>••••</span>
+                                <span>••••</span>
+                                <span>••••</span>
+                                <span>{account.id.slice(-4) || '0000'}</span>
+                            </p>
+                        </div>
+
+                        <div className="flex flex-col items-end gap-2">
+                            {/* Reconcile Button/Badge */}
+                            {getReconciliationBadge(account.reconciliationStatus, account.lastReconciledAt)}
+
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onReconcile(account);
+                                }}
+                                className="opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 text-[10px] font-bold uppercase tracking-wider bg-white/20 hover:bg-white/30 px-3 py-1 rounded-md text-white backdrop-blur-sm"
+                            >
+                                Reconcile
+                            </button>
+                        </div>
                     </div>
                 </div>
-
-                {/* Actions */}
-                <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-all duration-200 transform translate-x-2 group-hover:translate-x-0">
-                    <button
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onEdit(account);
-                        }}
-                        className="rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary transition-colors"
-                        title="Edit"
-                    >
-                        <Edit className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onDelete(account.id, account.name);
-                        }}
-                        className="rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
-                        title="Delete"
-                    >
-                        <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                </div>
-            </div>
-
-            {/* Balance */}
-            <div className="relative mt-4">
-                <p className="text-xl font-bold text-foreground tracking-tight font-mono">
-                    {symbol()}{Number(account.balance).toFixed(2)}
-                </p>
-                <div className="flex items-center justify-between mt-1.5">
-                    <p className="text-xs text-muted-foreground font-medium">Current Balance</p>
-                    {account.currency && account.currency !== 'USD' && (
-                        <span className="text-xs font-bold text-muted-foreground bg-muted px-2 py-0.5 rounded-md border border-border/50">
-                            {account.currency}
-                        </span>
-                    )}
-                </div>
-            </div>
-
-            {/* Footer: Reconcile Status & Action */}
-            <div className="relative mt-4 pt-4 border-t border-border/50 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                    {getReconciliationBadge(account.reconciliationStatus, account.lastReconciledAt)}
-                    {!account.reconciliationStatus && account.lastReconciledAt && (
-                        <span className="text-xs text-muted-foreground flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
-                            {new Date(account.lastReconciledAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                        </span>
-                    )}
-                </div>
-
-                <button
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onReconcile(account);
-                    }}
-                    className="flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary/80 hover:bg-primary/5 px-3 py-1.5 rounded-lg transition-colors"
-                >
-                    <GitCompare className="w-3.5 h-3.5" />
-                    Reconcile
-                </button>
             </div>
         </div>
     );

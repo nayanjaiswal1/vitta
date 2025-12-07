@@ -344,7 +344,7 @@ export default function BudgetMonthDetailsPage() {
                                             <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Category</th>
                                             <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Amount</th>
                                             <th className="px-4 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">Progress</th>
-                                            <th className="px-4 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
+                                            <th className="pl-4 pr-2 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-100">
@@ -365,11 +365,11 @@ export default function BudgetMonthDetailsPage() {
                                                 tagColor = 'bg-red-50 text-red-700 border border-red-200';
                                                 tagLabel = 'Need';
                                             } else if (nameLower.includes('want') || nameLower.includes('entertainment') ||
-                                                       nameLower.includes('shopping') || nameLower.includes('dining')) {
+                                                nameLower.includes('shopping') || nameLower.includes('dining')) {
                                                 tagColor = 'bg-blue-50 text-blue-700 border border-blue-200';
                                                 tagLabel = 'Want';
                                             } else if (nameLower.includes('saving') || nameLower.includes('investment') ||
-                                                       nameLower.includes('emergency')) {
+                                                nameLower.includes('emergency')) {
                                                 tagColor = 'bg-green-50 text-green-700 border border-green-200';
                                                 tagLabel = 'Savings';
                                             }
@@ -426,7 +426,7 @@ export default function BudgetMonthDetailsPage() {
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td className="px-4 py-4">
+                                                    <td className="pl-4 pr-2 py-4">
                                                         <div className="flex items-center justify-end gap-1">
                                                             <button
                                                                 onClick={() => handleEdit(budget)}

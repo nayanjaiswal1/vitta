@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react';
-import { Plus, Edit, Trash2, Wallet, CreditCard, DollarSign, Banknote, CheckCircle, Clock, GitCompare, LayoutGrid, Layers, TrendingUp } from 'lucide-react';
+import { Plus, Edit, Trash2, Wallet, CreditCard, DollarSign, Banknote, CheckCircle, Clock, GitCompare, LayoutGrid, Layers, TrendingUp, Table } from 'lucide-react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import AccountModal from '../components/AccountModal';
-import { AccountCardsView } from '../components/AccountCardsView';
+import { AccountStackedView } from '../components/AccountStackedView';
 import { AccountGridCard } from '../components/AccountGridCard';
 import { useAccounts } from '../hooks/useAccounts';
 import { ConfirmDialog } from '@components/ui/ConfirmDialog';
@@ -16,7 +16,7 @@ import { StatusBar } from '@/components/ui/StatusBar';
 import { useCurrency } from '@/hooks/useCurrency';
 import { PageHeader } from '@/components/ui/PageHeader';
 
-type ViewMode = 'grid' | 'cards';
+type ViewMode = 'table' | 'stacked';
 type ExportFormat = 'csv' | 'pdf';
 
 export default function AccountsPage() {
@@ -24,35 +24,35 @@ export default function AccountsPage() {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const { symbol } = useCurrency();
-  const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  const [viewMode, setViewMode] = useState<ViewMode>('table');
   const [searchTerm, setSearchTerm] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [typeFilter, setTypeFilter] = useState<string>('');
 
-  // Detect modal state from URL path
-  const isNewModal = location.pathname === '/accounts/new';
-  const isEditModal = location.pathname.startsWith('/accounts/edit/');
-  const modalMode = isNewModal ? 'new' : isEditModal ? 'edit' : null;
-  const accountId = id;
+  const {
+    data: allAccounts,
+    isLoading,
+    create: createAccount,
+    update: updateAccount,
+    delete: deleteAccount,
+    isCreating,
+    isUpdating,
+    isDeleting
+  } = useAccounts();
 
-  // Use the clean hook - all API logic is abstracted away
-  const { data: allAccounts, isLoading, delete: deleteAccount, isDeleting } = useAccounts();
-
-  // Filter accounts based on search and filters
   const accounts = useMemo(() => {
-    if (!allAccounts) return allAccounts;
+    if (!allAccounts) return [];
 
     let filtered = allAccounts;
 
-    // Apply search filter
     if (searchTerm) {
+      const lowerTerm = searchTerm.toLowerCase();
       filtered = filtered.filter((acc: any) =>
-        acc.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        acc.type.toLowerCase().includes(searchTerm.toLowerCase())
+        acc.name.toLowerCase().includes(lowerTerm) ||
+        acc.type.toLowerCase().includes(lowerTerm)
       );
     }
 
-    // Apply type filter
     if (typeFilter) {
       filtered = filtered.filter((acc: any) => acc.type === typeFilter);
     }
@@ -60,66 +60,43 @@ export default function AccountsPage() {
     return filtered;
   }, [allAccounts, searchTerm, typeFilter]);
 
-  // Fetch selected account for edit mode
+  const [modalMode, setModalMode] = useState<'create' | 'edit' | null>(null);
+  const [selectedAccountForEdit, setSelectedAccountForEdit] = useState<any>(null);
+
+  const { confirm, confirmState, closeConfirm } = useConfirm();
+
+  // Fetch single account data when in edit mode
   const { data: selectedAccountData } = useQuery({
-    queryKey: ['account', accountId],
-    queryFn: () => accountsApi.getById(accountId!),
-    enabled: !!accountId && modalMode === 'edit',
+    queryKey: ['account', selectedAccountForEdit?.id],
+    queryFn: () => accountsApi.getOne(selectedAccountForEdit.id),
+    enabled: !!selectedAccountForEdit?.id && modalMode === 'edit',
   });
 
-  // Confirmation dialog hook
-  const { confirmState, confirm, closeConfirm } = useConfirm();
-
   const handleEdit = (account: any) => {
-    navigate(`/accounts/edit/${account.id}`);
+    setSelectedAccountForEdit(account);
+    setModalMode('edit');
   };
 
-  const handleCloseModal = () => {
-    navigate('/accounts');
-  };
-
-  const handleDelete = (id: string, accountName: string) => {
+  const handleDelete = async (id: string, name: string) => {
     confirm({
       title: 'Delete Account',
-      message: `Are you sure you want to delete "${accountName}"? This action cannot be undone.`,
+      message: `Are you sure you want to delete "${name}"? This action cannot be undone.`,
       confirmLabel: 'Delete',
       variant: 'danger',
       onConfirm: async () => {
-        await deleteAccount(id);
+        try {
+          await deleteAccount(id);
+          toast.success('Account deleted successfully');
+        } catch (error) {
+          toast.error('Failed to delete account');
+        }
       },
     });
   };
 
-  const handleExport = async (format: ExportFormat) => {
-    try {
-      let response;
-      if (format === 'csv') {
-        response = await exportApi.exportAccountsCSV();
-      } else if (format === 'pdf') {
-        response = await exportApi.exportAccountsPDF();
-      }
-
-      // Download the file
-      if (response) {
-        const blob = new Blob([response as any], {
-          type: format === 'csv' ? 'text/csv' : 'application/pdf',
-        });
-
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `accounts_${new Date().toISOString().split('T')[0]}.${format}`;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
-
-        toast.success(`Accounts exported as ${format.toUpperCase()} successfully!`);
-      }
-    } catch (error: any) {
-      console.error('Export error:', error);
-      toast.error(error.message || 'Failed to export accounts');
-    }
+  const handleCloseModal = () => {
+    setModalMode(null);
+    setSelectedAccountForEdit(null);
   };
 
   const getAccountIcon = (type: string) => {
@@ -134,21 +111,6 @@ export default function AccountsPage() {
         return DollarSign;
       default:
         return Wallet;
-    }
-  };
-
-  const getAccountTypeColor = (type: string) => {
-    switch (type) {
-      case 'bank':
-        return 'bg-blue-500';
-      case 'card':
-        return 'bg-purple-500';
-      case 'wallet':
-        return 'bg-green-500';
-      case 'cash':
-        return 'bg-yellow-500';
-      default:
-        return 'bg-gray-500';
     }
   };
 
@@ -197,8 +159,6 @@ export default function AccountsPage() {
     },
   ], [totalBalance, accounts, reconciledCount, inProgressCount, formatLocale]);
 
-
-
   const handleReconcile = (account: any) => {
     navigate(`/reconciliation?accountId=${account.id}&accountName=${encodeURIComponent(account.name)}`);
   };
@@ -206,9 +166,9 @@ export default function AccountsPage() {
   const activeFiltersCount = typeFilter ? 1 : 0;
 
   return (
-    <div className={viewMode === 'cards' ? '' : 'space-y-4 sm:space-y-6'}>
+    <div className={viewMode === 'stacked' ? '' : 'space-y-4 sm:space-y-6'}>
       {/* Only show header and banner in grid view */}
-      {viewMode === 'grid' && (
+      {viewMode === 'table' && (
         <>
           {/* Usage Limit Warning */}
           <UsageLimitBanner resource="maxAccounts" />
@@ -230,17 +190,17 @@ export default function AccountsPage() {
               ...(accounts && accounts.length > 0
                 ? [
                   {
-                    label: 'Grid',
-                    icon: LayoutGrid,
-                    onClick: () => setViewMode('grid'),
-                    variant: viewMode === 'grid' ? 'primary' : ('outline' as const),
+                    label: 'Table',
+                    icon: Table,
+                    onClick: () => setViewMode('table'),
+                    variant: (viewMode === 'table' ? 'primary' : 'outline') as 'primary' | 'outline',
                     className: 'hidden sm:flex',
                   },
                   {
-                    label: 'Cards',
+                    label: 'Stacked',
                     icon: Layers,
-                    onClick: () => setViewMode('cards'),
-                    variant: viewMode === 'cards' ? 'primary' : ('outline' as const),
+                    onClick: () => setViewMode('stacked'),
+                    variant: (viewMode === 'stacked' ? 'primary' : 'outline') as 'primary' | 'outline',
                     className: 'hidden sm:flex',
                   },
                 ]
@@ -249,7 +209,7 @@ export default function AccountsPage() {
                 label: 'Add Account',
                 icon: Plus,
                 onClick: () => navigate('/accounts/new'),
-                variant: 'primary' as const,
+                variant: 'primary' as 'primary',
               },
             ]}
           />
@@ -291,25 +251,25 @@ export default function AccountsPage() {
         </>
       )}
 
-      {/* View toggle for cards view */}
-      {viewMode === 'cards' && accounts && accounts.length > 0 && (
+      {/* View toggle for stacked view */}
+      {viewMode === 'stacked' && accounts && accounts.length > 0 && (
         <div className="mb-4 flex justify-end">
           <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
             <button
-              onClick={() => setViewMode('grid')}
+              onClick={() => setViewMode('table')}
               className="flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-white transition-colors"
-              aria-label="Grid view"
+              aria-label="Table view"
             >
-              <LayoutGrid className="h-4 w-4" />
-              <span className="hidden sm:inline">Grid</span>
+              <Table className="h-4 w-4" />
+              <span className="hidden sm:inline">Table</span>
             </button>
             <button
-              onClick={() => setViewMode('cards')}
+              onClick={() => setViewMode('stacked')}
               className="flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium bg-white text-gray-900 shadow-sm"
-              aria-label="Cards view"
+              aria-label="Stacked view"
             >
               <Layers className="h-4 w-4" />
-              <span className="hidden sm:inline">Cards</span>
+              <span className="hidden sm:inline">Stacked</span>
             </button>
           </div>
         </div>
@@ -334,28 +294,111 @@ export default function AccountsPage() {
             Add Your First Account
           </button>
         </div>
-      ) : viewMode === 'cards' ? (
-        <AccountCardsView
-          accounts={accounts}
+      ) : viewMode === 'table' ? (
+        <div className="bg-white rounded-lg shadow overflow-hidden border border-gray-200">
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Name
+                  </th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Type
+                  </th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Balance
+                  </th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Status
+                  </th>
+                  <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {accounts?.map((account: any) => {
+                  const Icon = getAccountIcon(account.type);
+                  return (
+                    <tr key={account.id} className="hover:bg-gray-50 transition-colors">
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="flex items-center">
+                          <div className="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-full bg-gray-100 text-gray-500">
+                            <Icon className="h-5 w-5" />
+                          </div>
+                          <div className="ml-4">
+                            <div className="text-sm font-medium text-gray-900">{account.name}</div>
+                            <div className="text-sm text-gray-500 font-mono">•••• {account.id.slice(-4)}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800 uppercase">
+                          {account.type}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm font-bold text-gray-900">{formatLocale(account.balance)}</div>
+                        {account.currency && account.currency !== 'USD' && (
+                          <div className="text-xs text-gray-500">{account.currency}</div>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        {account.reconciliationStatus === 'reconciled' ? (
+                          <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                            Reconciled
+                          </span>
+                        ) : account.reconciliationStatus === 'in_progress' ? (
+                          <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                            In Progress
+                          </span>
+                        ) : (
+                          <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                            Pending
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            onClick={() => handleReconcile(account)}
+                            className="text-indigo-600 hover:text-indigo-900 p-1 hover:bg-indigo-50 rounded"
+                            title="Reconcile"
+                          >
+                            <CheckCircle className="h-4 w-4" />
+                          </button>
+                          <button
+                            onClick={() => handleEdit(account)}
+                            className="text-blue-600 hover:text-blue-900 p-1 hover:bg-blue-50 rounded"
+                            title="Edit"
+                          >
+                            <Edit className="h-4 w-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(account.id, account.name)}
+                            className="text-red-600 hover:text-red-900 p-1 hover:bg-red-50 rounded"
+                            title="Delete"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
+        <AccountStackedView
+          accounts={accounts || []}
           onEdit={handleEdit}
           onDelete={handleDelete}
           onReconcile={handleReconcile}
           getAccountIcon={getAccountIcon}
         />
-      ) : (
-        <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {accounts?.map((account: any) => (
-            <AccountGridCard
-              key={account.id}
-              account={account}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-              onReconcile={handleReconcile}
-              getAccountIcon={getAccountIcon}
-              getAccountTypeColor={getAccountTypeColor}
-            />
-          ))}
-        </div>
       )}
 
       {/* Modal */}

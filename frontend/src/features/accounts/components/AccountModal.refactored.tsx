@@ -32,6 +32,7 @@ export default function AccountModal({ account, isOpen, onClose }: AccountModalP
       size="lg"
     >
       <ConfigurableForm
+        className="py-4"
         config={formConfig}
         onSubmit={handleSubmit}
         isLoading={isLoading}
