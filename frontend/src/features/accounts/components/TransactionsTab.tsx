@@ -176,6 +176,7 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
         onDelete={handleDelete}
         onBulkUpdate={handleBulkUpdate}
         loading={isLoadingTransactions}
+        hiddenColumns={['accountId']}
       />
     </div>
   );

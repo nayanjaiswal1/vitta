@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { accountsApi } from '@services/api';
-import { Wallet, CreditCard, DollarSign, Banknote, Edit2, X, Save, ArrowLeftRight, FileText } from 'lucide-react';
+import { Wallet, CreditCard, DollarSign, Banknote, Edit2, X, Save, ArrowLeftRight, FileText, ChevronRight } from 'lucide-react';
 import { StatementsTab } from '../components/StatementsTab';
 import { TransactionsTab } from '../components/TransactionsTab';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Helmet } from 'react-helmet-async';
 import { toast } from 'react-hot-toast';
-import { PageTitle } from '@/components/ui/PageTitle';
+
 
 type TabValue = 'transactions' | 'statements';
 
@@ -137,34 +137,32 @@ export default function AccountDetailPage() {
       </Helmet>
 
       {/* Page Title & Breadcrumbs */}
-      <PageTitle
-        title={account.name}
-        breadcrumbs={[
-          { label: 'Accounts', href: '/accounts' },
-          { label: account.name }
-        ]}
-        description={`${account.type.charAt(0).toUpperCase() + account.type.slice(1)} Account Details`}
-      />
+      {/* Breadcrumbs */}
+      <nav className="flex items-center gap-2 text-sm text-gray-500 mb-4">
+        <Link to="/accounts" className="hover:text-gray-900 transition-colors">Accounts</Link>
+        <ChevronRight className="h-4 w-4" />
+        <span className="font-medium text-gray-900">{account.name}</span>
+      </nav>
 
       {/* Account Overview Card */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-gray-900 to-gray-800 text-white shadow-xl">
+      <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 to-gray-800 text-white shadow-lg">
         <div className="absolute top-0 right-0 -mt-16 -mr-16 h-64 w-64 rounded-full bg-white/5 blur-3xl"></div>
         <div className="absolute bottom-0 left-0 -mb-16 -ml-16 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl"></div>
 
-        <div className="relative z-10 p-6 md:p-8">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-            <div className="flex items-center gap-5">
-              <div className="h-16 w-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center shadow-inner border border-white/10">
-                <Icon className="w-8 h-8 text-blue-300" />
+        <div className="relative z-10 p-4 md:p-5">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div className="flex items-center gap-4">
+              <div className="h-12 w-12 bg-white/10 backdrop-blur-md rounded-xl flex items-center justify-center shadow-inner border border-white/10">
+                <Icon className="w-6 h-6 text-blue-300" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold tracking-tight text-white">{account.name}</h1>
-                <div className="flex items-center gap-3 mt-1 text-gray-400">
-                  <span className="capitalize px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-xs font-medium">
+                <h1 className="text-xl font-bold tracking-tight text-white">{account.name}</h1>
+                <div className="flex items-center gap-2 mt-0.5 text-gray-400">
+                  <span className="capitalize px-1.5 py-0.5 rounded bg-white/5 border border-white/5 text-[10px] font-medium">
                     {account.type}
                   </span>
                   {account.accountNumber && (
-                    <span className="text-sm font-mono opacity-70">
+                    <span className="text-xs font-mono opacity-70">
                       •••• {account.accountNumber.slice(-4)}
                     </span>
                   )}
@@ -173,58 +171,58 @@ export default function AccountDetailPage() {
             </div>
 
             <div className="flex flex-col items-end">
-              <p className="text-sm text-gray-400 font-medium mb-1 uppercase tracking-wider">Current Balance</p>
+              <p className="text-xs text-gray-400 font-medium mb-0.5 uppercase tracking-wider">Current Balance</p>
 
               {isEditingBalance ? (
-                <div className="flex items-center gap-2 bg-white/10 p-1.5 rounded-lg backdrop-blur-sm">
+                <div className="flex items-center gap-2 bg-white/10 p-1 rounded-lg backdrop-blur-sm">
                   <input
                     type="number"
                     step="0.01"
                     value={editedBalance}
                     onChange={(e) => setEditedBalance(e.target.value)}
-                    className="w-40 px-3 py-1.5 bg-gray-900/50 text-white border border-gray-600 rounded-md focus:outline-none focus:border-blue-400 text-xl font-bold font-mono"
+                    className="w-32 px-2 py-1 bg-gray-900/50 text-white border border-gray-600 rounded focus:outline-none focus:border-blue-400 text-lg font-bold font-mono"
                     autoFocus
                   />
                   <button
                     onClick={handleSaveBalance}
                     disabled={updateBalanceMutation.isPending}
-                    className="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md transition-colors"
+                    className="p-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded transition-colors"
                   >
-                    <Save className="w-4 h-4" />
+                    <Save className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={handleCancelEdit}
-                    className="p-2 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded-md transition-colors"
+                    className="p-1.5 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded transition-colors"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
               ) : (
-                <div className="group flex items-center gap-3">
-                  <span className="text-4xl font-bold text-white tracking-tight">
+                <div className="group flex items-center gap-2">
+                  <span className="text-2xl font-bold text-white tracking-tight">
                     {formatLocale(Number(account.balance ?? 0))}
                   </span>
                   <button
                     onClick={handleEditBalance}
-                    className="opacity-0 group-hover:opacity-100 p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-all"
+                    className="opacity-0 group-hover:opacity-100 p-1.5 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-all"
                     title="Edit Balance"
                   >
-                    <Edit2 className="w-4 h-4" />
+                    <Edit2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               )}
 
               {account.lastReconciledAt && !isEditingBalance && (
-                <p className="text-xs text-gray-500 mt-2">
-                  Last updated: {new Date(account.lastReconciledAt).toLocaleDateString()}
+                <p className="text-[10px] text-gray-500 mt-1">
+                  Updated: {new Date(account.lastReconciledAt).toLocaleDateString()}
                 </p>
               )}
             </div>
           </div>
 
           {account.description && (
-            <div className="mt-6 pt-6 border-t border-white/10">
-              <p className="text-gray-400 text-sm leading-relaxed max-w-2xl">
+            <div className="mt-4 pt-3 border-t border-white/10">
+              <p className="text-gray-400 text-xs leading-relaxed max-w-2xl">
                 {account.description}
               </p>
             </div>
@@ -242,8 +240,8 @@ export default function AccountDetailPage() {
                 navigate(`/accounts/${id}`);
               }}
               className={`group flex items-center gap-2 py-4 text-sm font-medium border-b-2 transition-all ${activeTab === 'transactions'
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-200'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-200'
                 }`}
             >
               <ArrowLeftRight className={`w-4 h-4 ${activeTab === 'transactions' ? 'text-blue-600' : 'text-gray-400 group-hover:text-gray-600'}`} />
@@ -255,8 +253,8 @@ export default function AccountDetailPage() {
                 navigate(`/accounts/${id}/statements`);
               }}
               className={`group flex items-center gap-2 py-4 text-sm font-medium border-b-2 transition-all ${activeTab === 'statements'
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-200'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-200'
                 }`}
             >
               <FileText className={`w-4 h-4 ${activeTab === 'statements' ? 'text-blue-600' : 'text-gray-400 group-hover:text-gray-600'}`} />

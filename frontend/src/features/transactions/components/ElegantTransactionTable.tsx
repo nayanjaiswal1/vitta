@@ -65,6 +65,7 @@ interface ElegantTransactionTableProps {
     onAddAttachment?: (id: string, files: FileList) => void;
     onRowClick?: (transaction: Transaction) => void;
     loading?: boolean;
+    hiddenColumns?: string[];
 }
 
 const categoryIconMap: Record<string, any> = {
@@ -130,6 +131,7 @@ export function ElegantTransactionTable({
     onAddAttachment,
     onRowClick,
     loading,
+    hiddenColumns = [],
 }: ElegantTransactionTableProps) {
     const { formatLocale } = useCurrency();
     const [editingCell, setEditingCell] = useState<{ id: string; field: string; rowIndex: number } | null>(null);
@@ -548,7 +550,7 @@ export function ElegantTransactionTable({
             },
         ],
         [categories, accounts, formatLocale, editingCell, currentYear, pendingChanges, getFieldValue, handleBlur, handleKeyDown, startEditing, navigateCell]
-    );
+    ).filter(col => !hiddenColumns.includes((col as any).accessorKey));
 
     const rowActions = useMemo(() => {
         const actions = [
