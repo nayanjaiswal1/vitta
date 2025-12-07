@@ -30,7 +30,7 @@ export class AnalyticsService {
     private lendBorrowRepository: Repository<LendBorrow>,
     @InjectRepository(Group)
     private groupRepository: Repository<Group>,
-  ) {}
+  ) { }
 
   /**
    * Get comprehensive financial overview for dashboard
@@ -550,104 +550,177 @@ export class AnalyticsService {
   /**
    * Get net worth over time (assets - liabilities)
    */
+  /**
+   * Get net worth over time (assets - liabilities)
+   */
   async getNetWorth(userId: string, months: number = 12) {
     const endDate = new Date();
     const startDate = new Date();
     startDate.setMonth(startDate.getMonth() - months);
 
-    // Get all accounts
-    const accounts = await this.accountRepository.find({
-      where: { userId, isActive: true },
-    });
+    // 1. Fetch all current state data
+    const [accounts, investments, lendBorrowRecords] = await Promise.all([
+      this.accountRepository.find({ where: { userId, isActive: true } }),
+      this.investmentRepository.find({ where: { userId, isActive: true } }),
+      this.lendBorrowRepository.find({ where: { userId } }),
+    ]);
 
-    // Calculate current net worth
-    const currentNetWorth = accounts.reduce((sum, account) => sum + Number(account.balance), 0);
+    // 2. Calculate Current Totals
+    let currentAssets = 0;
+    let currentLiabilities = 0;
 
-    // Get all transactions in the period to calculate historical net worth
+    // Accounts
+    const accountBalances = new Map<string, number>();
+    for (const account of accounts) {
+      const balance = Number(account.balance);
+      accountBalances.set(account.id, balance);
+      if (balance >= 0) {
+        currentAssets += balance;
+      } else {
+        currentLiabilities += Math.abs(balance);
+      }
+    }
+
+    // Investments (Assets)
+    const totalInvestmentValue = investments.reduce(
+      (sum, inv) => sum + Number(inv.currentValue || 0),
+      0,
+    );
+    currentAssets += totalInvestmentValue;
+
+    // Lend/Borrow
+    let totalLent = 0;
+    let totalBorrowed = 0;
+    for (const record of lendBorrowRecords) {
+      const remaining = Number(record.amount) - Number(record.amountPaid);
+      if (record.type === 'lend') {
+        totalLent += remaining;
+      } else if (record.type === 'borrow') {
+        totalBorrowed += remaining;
+      }
+    }
+    currentAssets += totalLent;
+    currentLiabilities += totalBorrowed;
+
+    const currentNetWorth = currentAssets - currentLiabilities;
+
+    // 3. Calculate Historical Trends
+    // We need transactions to reverse-engineer account balances
     const transactions = await this.transactionRepository.find({
       where: {
         userId,
         date: Between(startDate, endDate),
         isDeleted: false,
       },
-      order: { date: 'ASC' },
+      order: { date: 'DESC' }, // Reverse order for backtracking
     });
 
-    // Get investments
-    const investments = await this.investmentRepository.find({
-      where: { userId, isActive: true },
-    });
-    const investmentsValue = investments.reduce(
-      (sum, inv) => sum + Number(inv.currentValue || 0),
-      0,
-    );
+    const trends = [];
 
-    // Get lend/borrow balances
-    const lendBorrowRecords = await this.lendBorrowRepository.find({
-      where: { userId },
-    });
-    const lendBorrowBalance = lendBorrowRecords.reduce((sum, record) => {
-      const remaining = Number(record.amount) - Number(record.amountPaid);
-      return sum + (record.type === 'lend' ? remaining : -remaining);
-    }, 0);
+    // Helper to get month key
+    const getMonthKey = (date: Date) =>
+      `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 
-    // Group by month for trend
-    const monthlyNetWorth = new Map<string, number>();
-    let runningBalance = currentNetWorth;
+    // Initialize running values with current state
+    let runningAssets = currentAssets;
+    let runningLiabilities = currentLiabilities;
+    // We also need running balances for each account to correctly switch between asset/liability
+    const runningAccountBalances = new Map(accountBalances);
 
-    // Work backwards from current date
+    // Group transactions by month
+    const transactionsByMonth = new Map<string, Transaction[]>();
+    for (const t of transactions) {
+      const key = getMonthKey(new Date(t.date));
+      if (!transactionsByMonth.has(key)) transactionsByMonth.set(key, []);
+      transactionsByMonth.get(key)?.push(t);
+    }
+
+    // Generate list of months to return (newest to oldest)
+    const monthsList = [];
     for (let i = 0; i < months; i++) {
-      const date = new Date(endDate);
-      date.setMonth(date.getMonth() - i);
-      const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      const d = new Date();
+      d.setMonth(d.getMonth() - i);
+      monthsList.push(getMonthKey(d));
+    }
 
-      // Get transactions for this month
-      const monthTransactions = transactions.filter((t) => {
-        const tDate = new Date(t.date);
-        return tDate.getFullYear() === date.getFullYear() && tDate.getMonth() === date.getMonth();
+    // Iterate months from newest to oldest
+    for (const monthKey of monthsList) {
+      // 1. Record the state at the END of this month
+      trends.push({
+        month: monthKey,
+        assets: Math.round(runningAssets * 100) / 100,
+        liabilities: Math.round(runningLiabilities * 100) / 100,
+        netWorth: Math.round((runningAssets - runningLiabilities) * 100) / 100,
       });
 
-      // Calculate net cash flow for the month
-      const monthIncome = monthTransactions
-        .filter((t) => t.type === TransactionType.INCOME)
-        .reduce((sum, t) => sum + Number(t.amount), 0);
+      // 2. Apply transactions of this month in reverse to get to the START of this month
+      const monthTransactions = transactionsByMonth.get(monthKey) || [];
 
-      const monthExpenses = monthTransactions
-        .filter((t) => t.type === TransactionType.EXPENSE)
-        .reduce((sum, t) => sum + Number(t.amount), 0);
+      for (const t of monthTransactions) {
+        const accId = t.accountId;
+        // If account doesn't exist in our map (maybe deleted?), skip
+        if (!runningAccountBalances.has(accId)) continue;
 
-      const netChange = monthIncome - monthExpenses;
+        const oldBalance = runningAccountBalances.get(accId) || 0;
+        let newBalance = oldBalance;
 
-      if (i === 0) {
-        monthlyNetWorth.set(monthKey, currentNetWorth);
-      } else {
-        const prevMonth = Array.from(monthlyNetWorth.values())[0];
-        runningBalance = prevMonth - netChange;
-        monthlyNetWorth.set(monthKey, runningBalance);
+        // Reverse logic:
+        // INCOME/BORROW -> increased balance -> subtract
+        // EXPENSE/LEND/TRANSFER -> decreased balance -> add
+        if (
+          t.type === TransactionType.INCOME ||
+          t.type === TransactionType.BORROW
+        ) {
+          newBalance -= Number(t.amount);
+        } else if (
+          t.type === TransactionType.EXPENSE ||
+          t.type === TransactionType.TRANSFER ||
+          t.type === TransactionType.LEND
+        ) {
+          newBalance += Number(t.amount);
+        }
+
+        // Update running totals
+        // Remove old balance contribution
+        if (oldBalance >= 0) {
+          runningAssets -= oldBalance;
+        } else {
+          runningLiabilities -= Math.abs(oldBalance);
+        }
+
+        // Add new balance contribution
+        if (newBalance >= 0) {
+          runningAssets += newBalance;
+        } else {
+          runningLiabilities += Math.abs(newBalance);
+        }
+
+        runningAccountBalances.set(accId, newBalance);
       }
     }
 
-    // Convert to array and reverse to chronological order
-    const trends = Array.from(monthlyNetWorth.entries())
-      .reverse()
-      .map(([month, netWorth]) => ({
-        month,
-        netWorth: Math.round(netWorth * 100) / 100,
-      }));
+    // Reverse trends to be chronological
+    trends.reverse();
 
-    // Calculate change
-    const firstMonthNetWorth = trends[0]?.netWorth || 0;
-    const lastMonthNetWorth = trends[trends.length - 1]?.netWorth || 0;
-    const totalChange = lastMonthNetWorth - firstMonthNetWorth;
-    const percentageChange = firstMonthNetWorth > 0 ? (totalChange / firstMonthNetWorth) * 100 : 0;
+    // Calculate change stats
+    const firstMonth = trends[0];
+    const lastMonth = trends[trends.length - 1];
+    const totalChange = (lastMonth?.netWorth || 0) - (firstMonth?.netWorth || 0);
+    const percentageChange = firstMonth?.netWorth
+      ? (totalChange / Math.abs(firstMonth.netWorth)) * 100
+      : 0;
 
     return {
       current: {
         netWorth: Math.round(currentNetWorth * 100) / 100,
-        accounts: Math.round(currentNetWorth * 100) / 100,
-        investments: Math.round(investmentsValue * 100) / 100,
-        lendBorrow: Math.round(lendBorrowBalance * 100) / 100,
-        total: Number((currentNetWorth + investmentsValue + lendBorrowBalance).toFixed(2)),
+        assets: Math.round(currentAssets * 100) / 100,
+        liabilities: Math.round(currentLiabilities * 100) / 100,
+        accounts: Math.round(
+          Array.from(accountBalances.values()).reduce((a, b) => a + b, 0) * 100,
+        ) / 100,
+        investments: Math.round(totalInvestmentValue * 100) / 100,
+        lendBorrow: Math.round((totalLent - totalBorrowed) * 100) / 100,
+        total: Math.round(currentNetWorth * 100) / 100,
       },
       change: {
         amount: Math.round(totalChange * 100) / 100,

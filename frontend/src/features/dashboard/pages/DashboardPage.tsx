@@ -149,7 +149,7 @@ export default function DashboardPage() {
     transactions: recentTransactions?.data || [],
     budgets: budgets?.data || [],
     portfolio: portfolio?.data || {},
-    netWorth: netWorth?.data || [],
+    netWorth: netWorth?.data?.trends || [],
     categoryStats: [], // TODO: Add category stats API
     healthMetrics: {
       score: 75,
