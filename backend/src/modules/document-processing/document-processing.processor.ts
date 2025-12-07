@@ -17,13 +17,13 @@ export interface StatementProcessingJobData {
 export class DocumentProcessingProcessor {
   private readonly logger = new Logger(DocumentProcessingProcessor.name);
 
-  constructor(
-    private readonly documentProcessingService: DocumentProcessingService,
-  ) {}
+  constructor(private readonly documentProcessingService: DocumentProcessingService) {}
 
   @Process('process-statement')
   async handleStatementProcessing(job: Job<StatementProcessingJobData>) {
-    this.logger.log(`[Job ${job.id}] Processing statement: ${job.data.fileName} for user ${job.data.userId}`);
+    this.logger.log(
+      `[Job ${job.id}] Processing statement: ${job.data.fileName} for user ${job.data.userId}`,
+    );
 
     const startTime = Date.now();
 
@@ -52,8 +52,8 @@ export class DocumentProcessingProcessor {
       const processingTime = Date.now() - startTime;
       this.logger.log(
         `[Job ${job.id}] ✅ Statement processed successfully in ${processingTime}ms. ` +
-        `Transactions: ${result.parseResult?.transactions?.length || 0}, ` +
-        `Confidence: ${result.parseResult?.confidence}%`,
+          `Transactions: ${result.parseResult?.transactions?.length || 0}, ` +
+          `Confidence: ${result.parseResult?.confidence}%`,
       );
 
       // Update job progress to 100%
@@ -76,16 +76,14 @@ export class DocumentProcessingProcessor {
 
   @OnQueueActive()
   onActive(job: Job<StatementProcessingJobData>) {
-    this.logger.log(
-      `[Job ${job.id}] Started processing statement: ${job.data.fileName}`,
-    );
+    this.logger.log(`[Job ${job.id}] Started processing statement: ${job.data.fileName}`);
   }
 
   @OnQueueCompleted()
   onCompleted(job: Job<StatementProcessingJobData>, result: any) {
     this.logger.log(
       `[Job ${job.id}] ✅ Completed processing statement: ${job.data.fileName}. ` +
-      `Transactions extracted: ${result.result?.parseResult?.transactions?.length || 0}`,
+        `Transactions extracted: ${result.result?.parseResult?.transactions?.length || 0}`,
     );
   }
 

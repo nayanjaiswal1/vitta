@@ -35,10 +35,7 @@ export class BankStatementRegexParserService {
    * @param tables Optional table data from PDF
    * @returns Parsed statement data with confidence score
    */
-  async parseStatement(
-    pdfText: string,
-    tables?: any[],
-  ): Promise<BankStatementParseResult> {
+  async parseStatement(pdfText: string, tables?: any[]): Promise<BankStatementParseResult> {
     const notes: string[] = [];
 
     // Extract account details
@@ -83,15 +80,13 @@ export class BankStatementRegexParserService {
   /**
    * Extract transactions from text using multiple regex patterns
    */
-  private extractTransactions(
-    text: string,
-    tables?: any[],
-  ): ParsedTransaction[] {
+  private extractTransactions(text: string, tables?: any[]): ParsedTransaction[] {
     const transactions: ParsedTransaction[] = [];
 
     // Pattern 1: Standard format with date, description, debit/credit, balance
     // Example: 01/12/2024  Payment received  +1000.00  5000.00
-    const pattern1 = /(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\s+(.+?)\s+([\+\-]?\$?[\d,]+\.\d{2})(?:\s+([\d,]+\.\d{2}))?/g;
+    const pattern1 =
+      /(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\s+(.+?)\s+([\+\-]?\$?[\d,]+\.\d{2})(?:\s+([\d,]+\.\d{2}))?/g;
 
     let match;
     while ((match = pattern1.exec(text)) !== null) {
@@ -111,7 +106,8 @@ export class BankStatementRegexParserService {
 
     // Pattern 1.5: Indian bank format with separate Debit/Credit columns
     // Example: 01/12/2024  UPI-Payment  1000.00  -  5000.00
-    const pattern1_5 = /(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\s+(.+?)\s+([\d,]+\.\d{2}|-)\s+([\d,]+\.\d{2}|-)\s+([\d,]+\.\d{2})/g;
+    const pattern1_5 =
+      /(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\s+(.+?)\s+([\d,]+\.\d{2}|-)\s+([\d,]+\.\d{2}|-)\s+([\d,]+\.\d{2})/g;
 
     while ((match = pattern1_5.exec(text)) !== null) {
       const [, date, description, debit, credit, balance] = match;
@@ -142,7 +138,8 @@ export class BankStatementRegexParserService {
     // 01/12/2024
     // Payment received
     // Debit: 0.00    Credit: 1000.00    Balance: 5000.00
-    const pattern2 = /(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\s*\n\s*(.+?)\s*\n\s*(?:Debit|Dr)?[:\s]*([\d,]+\.\d{2})?\s*(?:Credit|Cr)?[:\s]*([\d,]+\.\d{2})?/gi;
+    const pattern2 =
+      /(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\s*\n\s*(.+?)\s*\n\s*(?:Debit|Dr)?[:\s]*([\d,]+\.\d{2})?\s*(?:Credit|Cr)?[:\s]*([\d,]+\.\d{2})?/gi;
 
     while ((match = pattern2.exec(text)) !== null) {
       const [, date, description, debit, credit] = match;
@@ -209,7 +206,12 @@ export class BankStatementRegexParserService {
       // Find header row to identify columns
       const headerRow = table.data[0].cells;
       const dateColIndex = this.findColumnIndex(headerRow, ['date', 'trans date', 'posting date']);
-      const descColIndex = this.findColumnIndex(headerRow, ['description', 'particulars', 'details', 'narration']);
+      const descColIndex = this.findColumnIndex(headerRow, [
+        'description',
+        'particulars',
+        'details',
+        'narration',
+      ]);
       const amountColIndex = this.findColumnIndex(headerRow, ['amount', 'withdrawal', 'deposit']);
       const debitColIndex = this.findColumnIndex(headerRow, ['debit', 'dr', 'withdrawal']);
       const creditColIndex = this.findColumnIndex(headerRow, ['credit', 'cr', 'deposit']);
@@ -274,7 +276,7 @@ export class BankStatementRegexParserService {
   private findColumnIndex(headers: string[], keywords: string[]): number {
     for (let i = 0; i < headers.length; i++) {
       const header = headers[i].toLowerCase().trim();
-      if (keywords.some(keyword => header.includes(keyword))) {
+      if (keywords.some((keyword) => header.includes(keyword))) {
         return i;
       }
     }
@@ -296,9 +298,7 @@ export class BankStatementRegexParserService {
       if (match) {
         // Mask for privacy (show last 4 digits)
         const accountNum = match[1];
-        return accountNum.length > 4
-          ? '****' + accountNum.slice(-4)
-          : accountNum;
+        return accountNum.length > 4 ? '****' + accountNum.slice(-4) : accountNum;
       }
     }
 
@@ -336,7 +336,8 @@ export class BankStatementRegexParserService {
    * Extract statement period (from and to dates)
    */
   private extractStatementPeriod(text: string): { from: string; to: string } | undefined {
-    const periodPattern = /(?:Statement Period|Period)[:\s]+(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\s*(?:to|-)\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/i;
+    const periodPattern =
+      /(?:Statement Period|Period)[:\s]+(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\s*(?:to|-)\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/i;
     const match = text.match(periodPattern);
 
     if (match) {
@@ -354,7 +355,8 @@ export class BankStatementRegexParserService {
    */
   private extractBalances(text: string): { opening?: number; closing?: number } {
     const openingPattern = /(?:Opening Balance|Previous Balance)[:\s]+([\d,]+\.\d{2})/i;
-    const closingPattern = /(?:Closing Balance|Current Balance|Total Balance)[:\s]+([\d,]+\.\d{2})/i;
+    const closingPattern =
+      /(?:Closing Balance|Current Balance|Total Balance)[:\s]+([\d,]+\.\d{2})/i;
 
     const openingMatch = text.match(openingPattern);
     const closingMatch = text.match(closingPattern);
@@ -381,10 +383,10 @@ export class BankStatementRegexParserService {
   private normalizeDate(dateStr: string): string {
     // Try to parse various date formats
     const formats = [
-      { regex: /(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/, order: 'YMD' },  // YYYY-MM-DD
-      { regex: /(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/, order: 'DMY' },  // DD/MM/YYYY or MM/DD/YYYY
-      { regex: /(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})/, order: 'DMY' },  // DD/MM/YY
-      { regex: /(\d{1,2})[\-\/](\w{3})[\-\/](\d{2,4})/, order: 'DMY_TEXT' },  // DD-MMM-YYYY
+      { regex: /(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/, order: 'YMD' }, // YYYY-MM-DD
+      { regex: /(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/, order: 'DMY' }, // DD/MM/YYYY or MM/DD/YYYY
+      { regex: /(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})/, order: 'DMY' }, // DD/MM/YY
+      { regex: /(\d{1,2})[\-\/](\w{3})[\-\/](\d{2,4})/, order: 'DMY_TEXT' }, // DD-MMM-YYYY
     ];
 
     for (const format of formats) {
@@ -395,8 +397,18 @@ export class BankStatementRegexParserService {
         // Handle month abbreviations
         if (format.order === 'DMY_TEXT') {
           const monthMap: { [key: string]: string } = {
-            jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06',
-            jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12',
+            jan: '01',
+            feb: '02',
+            mar: '03',
+            apr: '04',
+            may: '05',
+            jun: '06',
+            jul: '07',
+            aug: '08',
+            sep: '09',
+            oct: '10',
+            nov: '11',
+            dec: '12',
           };
           const month = monthMap[part2.toLowerCase()];
           const year = part3.length === 2 ? `20${part3}` : part3;
@@ -460,7 +472,7 @@ export class BankStatementRegexParserService {
    */
   private removeDuplicates(transactions: ParsedTransaction[]): ParsedTransaction[] {
     const seen = new Set<string>();
-    return transactions.filter(txn => {
+    return transactions.filter((txn) => {
       const key = `${txn.date}-${txn.description}-${txn.amount}-${txn.type}`;
       if (seen.has(key)) {
         return false;

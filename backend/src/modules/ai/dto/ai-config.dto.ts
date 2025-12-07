@@ -1,4 +1,13 @@
-import { IsEnum, IsString, IsOptional, IsBoolean, IsNumber, IsObject, ValidateNested, Min } from 'class-validator';
+import {
+  IsEnum,
+  IsString,
+  IsOptional,
+  IsBoolean,
+  IsNumber,
+  IsObject,
+  ValidateNested,
+  Min,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { AIProvider } from '@database/entities';
 

@@ -21,7 +21,13 @@ import { AiModule } from '@modules/ai/ai.module';
     AiModule,
   ],
   controllers: [EmailController],
-  providers: [EmailService, GmailOAuthService, EmailParserService, EmailCategorizationService, EmailSyncProcessor],
+  providers: [
+    EmailService,
+    GmailOAuthService,
+    EmailParserService,
+    EmailCategorizationService,
+    EmailSyncProcessor,
+  ],
   exports: [EmailService],
 })
 export class EmailModule {}

@@ -4,7 +4,7 @@ import {
   ExtractedEntity,
   MessageIntent,
   TransactionType,
-  SplitMethod
+  SplitMethod,
 } from './dto/parsed-message.dto';
 
 @Injectable()
@@ -20,7 +20,8 @@ export class NlpParserService {
     hashtag: /#([a-zA-Z0-9_]+)/g,
 
     // Amount with currency symbols: ₹800, $50, 500rs, 1,500.50
-    amount: /(?:₹|Rs\.?|INR|USD|\$|EUR|€)\s*(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)|(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)\s*(?:rs|rupees?|dollars?|euros?)/gi,
+    amount:
+      /(?:₹|Rs\.?|INR|USD|\$|EUR|€)\s*(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)|(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)\s*(?:rs|rupees?|dollars?|euros?)/gi,
 
     // Numbers (fallback for amount detection)
     number: /\b(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)\b/g,
@@ -61,14 +62,14 @@ export class NlpParserService {
     // Step 1: Extract mentions
     const mentions = this.extractMentions(message);
     if (mentions.length > 0) {
-      parsed.mentions = mentions.map(m => m.value);
+      parsed.mentions = mentions.map((m) => m.value);
       parsed.entities.push(...mentions);
     }
 
     // Step 2: Extract hashtags
     const hashtags = this.extractHashtags(message);
     if (hashtags.length > 0) {
-      parsed.hashtags = hashtags.map(h => h.value);
+      parsed.hashtags = hashtags.map((h) => h.value);
       parsed.entities.push(...hashtags);
     }
 
@@ -114,7 +115,9 @@ export class NlpParserService {
     // Step 10: Calculate confidence
     parsed.confidence = this.calculateConfidence(parsed);
 
-    this.logger.log(`Parsed result: Intent=${parsed.intent}, Amount=${parsed.amount}, Mentions=${parsed.mentions?.length || 0}`);
+    this.logger.log(
+      `Parsed result: Intent=${parsed.intent}, Amount=${parsed.amount}, Mentions=${parsed.mentions?.length || 0}`,
+    );
 
     return parsed;
   }
@@ -168,7 +171,11 @@ export class NlpParserService {
 
       // Detect currency
       let currency = 'INR'; // default
-      if (match[0].includes('₹') || match[0].toLowerCase().includes('rs') || match[0].toLowerCase().includes('rupee')) {
+      if (
+        match[0].includes('₹') ||
+        match[0].toLowerCase().includes('rs') ||
+        match[0].toLowerCase().includes('rupee')
+      ) {
         currency = 'INR';
       } else if (match[0].includes('$') || match[0].toLowerCase().includes('dollar')) {
         currency = 'USD';
@@ -355,7 +362,10 @@ export class NlpParserService {
     }
 
     // Group operation intent
-    if (lowerMessage.match(/\b(settle|settlement|balance|owe|owed)\b/) && parsed.mentions?.length > 0) {
+    if (
+      lowerMessage.match(/\b(settle|settlement|balance|owe|owed)\b/) &&
+      parsed.mentions?.length > 0
+    ) {
       return MessageIntent.GROUP_OPERATION;
     }
 
@@ -365,8 +375,11 @@ export class NlpParserService {
     }
 
     // Create transaction intent
-    if (parsed.amount || parsed.transactionType ||
-      lowerMessage.match(/\b(add|create|record|log)\s+(transaction|expense|income)\b/)) {
+    if (
+      parsed.amount ||
+      parsed.transactionType ||
+      lowerMessage.match(/\b(add|create|record|log)\s+(transaction|expense|income)\b/)
+    ) {
       return MessageIntent.CREATE_TRANSACTION;
     }
 
@@ -386,7 +399,10 @@ export class NlpParserService {
     }
 
     // Remove common action words
-    description = description.replace(/\b(paid|spent|received|got|add|create|record|for|on|at|in|using|via|from|to|with)\b/gi, '');
+    description = description.replace(
+      /\b(paid|spent|received|got|add|create|record|for|on|at|in|using|via|from|to|with)\b/gi,
+      '',
+    );
 
     // Clean up whitespace
     description = description.replace(/\s+/g, ' ').trim();

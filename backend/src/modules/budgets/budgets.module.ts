@@ -18,4 +18,4 @@ import { AuditModule } from '../audit/audit.module';
   providers: [BudgetsService],
   exports: [BudgetsService],
 })
-export class BudgetsModule { }
+export class BudgetsModule {}

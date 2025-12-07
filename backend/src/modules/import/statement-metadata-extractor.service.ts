@@ -144,7 +144,9 @@ export class StatementMetadataExtractorService {
       metadata.statementGeneratedDate = pdfMetadata.creationDate;
     }
 
-    this.logger.log('Extracted metadata fields: ' + Object.keys(metadata).filter(k => metadata[k]).length);
+    this.logger.log(
+      'Extracted metadata fields: ' + Object.keys(metadata).filter((k) => metadata[k]).length,
+    );
 
     return metadata;
   }
@@ -252,15 +254,15 @@ export class StatementMetadataExtractorService {
   private extractCurrency(text: string): string | undefined {
     const currencySymbols = {
       '₹': 'INR',
-      '$': 'USD',
+      $: 'USD',
       '€': 'EUR',
       '£': 'GBP',
       '¥': 'JPY',
-      'Rs': 'INR',
-      'USD': 'USD',
-      'INR': 'INR',
-      'EUR': 'EUR',
-      'GBP': 'GBP',
+      Rs: 'INR',
+      USD: 'USD',
+      INR: 'INR',
+      EUR: 'EUR',
+      GBP: 'GBP',
     };
 
     for (const [symbol, code] of Object.entries(currencySymbols)) {
@@ -395,7 +397,8 @@ export class StatementMetadataExtractorService {
     }
 
     // Website
-    const websitePattern = /(www\.[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}|https?:\/\/[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/;
+    const websitePattern =
+      /(www\.[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}|https?:\/\/[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/;
     const websiteMatch = text.match(websitePattern);
     if (websiteMatch) {
       contactInfo.website = websiteMatch[1];

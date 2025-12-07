@@ -1,7 +1,17 @@
 import { Injectable, BadRequestException, NotFoundException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
-import { EmailConnection, EmailProvider, Transaction, ConnectionStatus, TransactionType, Account, EmailMessage, ParsingStatus, TransactionSource } from '@database/entities';
+import {
+  EmailConnection,
+  EmailProvider,
+  Transaction,
+  ConnectionStatus,
+  TransactionType,
+  Account,
+  EmailMessage,
+  ParsingStatus,
+  TransactionSource,
+} from '@database/entities';
 import { ConnectEmailDto, SyncEmailDto, EmailPreferencesDto } from './dto/email.dto';
 import { GmailOAuthService } from './gmail-oauth.service';
 import { EmailParserService } from './email-parser.service';
@@ -143,7 +153,16 @@ export class EmailService {
   async syncEmails(userId: string, syncDto: SyncEmailDto) {
     // If no connectionId provided, sync all active connections
     if (!syncDto.connectionId) {
-      return this.syncAllConnections(userId);
+      const result = await this.syncAllConnections(userId);
+      // Return with consistent property names
+      return {
+        success: result.success,
+        emailsProcessed: result.totalEmailsProcessed,
+        transactionsSaved: result.totalTransactionsSaved,
+        message: result.message,
+        connectionsProcessed: result.connectionsProcessed,
+        results: result.results,
+      };
     }
 
     const connection = await this.findConnection(userId, syncDto.connectionId);
@@ -211,7 +230,9 @@ export class EmailService {
               body.text,
               body.html,
             );
-            extractedTransactions.push(...transactions.map(t => ({ ...t, emailMessageId: emailMessage.id })));
+            extractedTransactions.push(
+              ...transactions.map((t) => ({ ...t, emailMessageId: emailMessage.id })),
+            );
 
             // Update email message with parsed data
             await this.updateEmailMessageWithParsedData(
@@ -233,11 +254,7 @@ export class EmailService {
             extractedOrders.push(...orders);
 
             // Update email message with order data
-            await this.updateEmailMessageWithParsedData(
-              emailMessage.id,
-              { orders },
-              aiConfig,
-            );
+            await this.updateEmailMessageWithParsedData(emailMessage.id, { orders }, aiConfig);
           }
 
           // Mark parsing as successful
@@ -255,10 +272,7 @@ export class EmailService {
       }
 
       // Save extracted transactions to database
-      const savedTransactions = await this.saveExtractedTransactions(
-        userId,
-        extractedTransactions,
-      );
+      const savedTransactions = await this.saveExtractedTransactions(userId, extractedTransactions);
 
       // Update connection status
       connection.status = ConnectionStatus.CONNECTED;
@@ -268,7 +282,8 @@ export class EmailService {
       }
       connection.syncStats = {
         totalEmailsProcessed: (connection.syncStats?.totalEmailsProcessed || 0) + messages.length,
-        transactionsExtracted: (connection.syncStats?.transactionsExtracted || 0) + extractedTransactions.length,
+        transactionsExtracted:
+          (connection.syncStats?.transactionsExtracted || 0) + extractedTransactions.length,
         ordersExtracted: (connection.syncStats?.ordersExtracted || 0) + extractedOrders.length,
       };
       await this.emailConnectionRepository.save(connection);
@@ -420,10 +435,7 @@ export class EmailService {
         ...(existingParsedData.transactions || []),
         ...(parsedData.transactions || []),
       ],
-      orders: [
-        ...(existingParsedData.orders || []),
-        ...(parsedData.orders || []),
-      ],
+      orders: [...(existingParsedData.orders || []), ...(parsedData.orders || [])],
       aiProvider: aiConfig.provider,
       aiModel: aiConfig.model,
     };
@@ -558,7 +570,7 @@ export class EmailService {
 
         if (similarTransactions.length > 0) {
           // Check if description is similar (fuzzy match)
-          const isSimilar = similarTransactions.some(tx => {
+          const isSimilar = similarTransactions.some((tx) => {
             const similarity = this.calculateStringSimilarity(
               tx.description.toLowerCase(),
               extracted.description.toLowerCase(),
@@ -633,20 +645,24 @@ export class EmailService {
 
     // Filter by labels
     if (preferences?.filterLabels && preferences.filterLabels.length > 0) {
-      const labels = preferences.filterLabels.map(l => `label:${l}`).join(' OR ');
+      const labels = preferences.filterLabels.map((l) => `label:${l}`).join(' OR ');
       queries.push(`(${labels})`);
     }
 
     // Filter by senders
     if (preferences?.filterSenders && preferences.filterSenders.length > 0) {
-      const senders = preferences.filterSenders.map(s => `from:${s}`).join(' OR ');
+      const senders = preferences.filterSenders.map((s) => `from:${s}`).join(' OR ');
       queries.push(`(${senders})`);
     }
 
     return queries.join(' ');
   }
 
-  async updatePreferences(userId: string, connectionId: string, preferencesDto: EmailPreferencesDto) {
+  async updatePreferences(
+    userId: string,
+    connectionId: string,
+    preferencesDto: EmailPreferencesDto,
+  ) {
     const connection = await this.findConnection(userId, connectionId);
 
     connection.preferences = {
@@ -685,13 +701,16 @@ export class EmailService {
   /**
    * List emails with parsed data
    */
-  async listEmails(userId: string, options?: {
-    connectionId?: string;
-    parsingStatus?: ParsingStatus;
-    hasTransactions?: boolean;
-    limit?: number;
-    offset?: number;
-  }) {
+  async listEmails(
+    userId: string,
+    options?: {
+      connectionId?: string;
+      parsingStatus?: ParsingStatus;
+      hasTransactions?: boolean;
+      limit?: number;
+      offset?: number;
+    },
+  ) {
     const query = this.emailMessageRepository
       .createQueryBuilder('email')
       .where('email.userId = :userId', { userId })
@@ -770,11 +789,7 @@ export class EmailService {
         );
 
         // Update parsed data
-        await this.updateEmailMessageWithParsedData(
-          emailMessage.id,
-          { transactions },
-          aiConfig,
-        );
+        await this.updateEmailMessageWithParsedData(emailMessage.id, { transactions }, aiConfig);
       }
 
       // Re-parse orders
@@ -787,11 +802,7 @@ export class EmailService {
           emailMessage.htmlContent,
         );
 
-        await this.updateEmailMessageWithParsedData(
-          emailMessage.id,
-          { orders },
-          aiConfig,
-        );
+        await this.updateEmailMessageWithParsedData(emailMessage.id, { orders }, aiConfig);
       }
 
       emailMessage.parsingStatus = ParsingStatus.SUCCESS;
@@ -919,8 +930,8 @@ export class EmailService {
         } else {
           matrix[i][j] = Math.min(
             matrix[i - 1][j - 1] + 1, // substitution
-            matrix[i][j - 1] + 1,     // insertion
-            matrix[i - 1][j] + 1,     // deletion
+            matrix[i][j - 1] + 1, // insertion
+            matrix[i - 1][j] + 1, // deletion
           );
         }
       }
@@ -928,5 +939,4 @@ export class EmailService {
 
     return matrix[str2.length][str1.length];
   }
-
 }

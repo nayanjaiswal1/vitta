@@ -100,7 +100,10 @@ export class AiController {
 
   @Post('generate-budget')
   @ApiOperation({ summary: 'Generate AI-powered budget distribution with auto-tagging' })
-  @ApiResponse({ status: 200, description: 'Returns personalized budget plan with categories and tags' })
+  @ApiResponse({
+    status: 200,
+    description: 'Returns personalized budget plan with categories and tags',
+  })
   @ApiResponse({ status: 400, description: 'AI service unavailable or invalid input' })
   generateBudget(@CurrentUser('id') userId: string, @Body() dto: GenerateBudgetDto) {
     return this.aiService.generateBudget(userId, dto);

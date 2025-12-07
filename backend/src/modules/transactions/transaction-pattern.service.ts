@@ -4,7 +4,7 @@ import { Repository, Like, In } from 'typeorm';
 import { TransactionPattern, Transaction, TransactionType } from '@database/entities';
 import { Cron, CronExpression } from '@nestjs/schedule';
 
-interface TransactionSuggestion {
+export interface TransactionSuggestion {
   patternId: string;
   description: string;
   merchantName?: string;
@@ -96,7 +96,7 @@ export class TransactionPatternService {
     const merchantName = this.extractMerchantName(transaction.description);
 
     // Look for existing pattern
-    let pattern = await this.findMatchingPattern(userId, transaction.description, merchantName);
+    const pattern = await this.findMatchingPattern(userId, transaction.description, merchantName);
 
     if (pattern) {
       // Update existing pattern
@@ -127,10 +127,7 @@ export class TransactionPatternService {
    * Disable a pattern (when user doesn't want suggestions)
    */
   async disablePattern(patternId: string, userId: string): Promise<void> {
-    await this.patternRepository.update(
-      { id: patternId, userId },
-      { isActive: false },
-    );
+    await this.patternRepository.update({ id: patternId, userId }, { isActive: false });
   }
 
   /**
@@ -185,10 +182,7 @@ export class TransactionPatternService {
 
     const descLower = description.toLowerCase();
     for (const pattern of patterns) {
-      const similarity = this.calculateSimilarity(
-        descLower,
-        pattern.description.toLowerCase(),
-      );
+      const similarity = this.calculateSimilarity(descLower, pattern.description.toLowerCase());
 
       if (similarity > 0.7) {
         return pattern;
@@ -241,8 +235,7 @@ export class TransactionPatternService {
   ): Promise<void> {
     // Update average amount
     const newAverage =
-      (pattern.averageAmount * pattern.usageCount + transaction.amount) /
-      (pattern.usageCount + 1);
+      (pattern.averageAmount * pattern.usageCount + transaction.amount) / (pattern.usageCount + 1);
 
     pattern.averageAmount = newAverage;
     pattern.lastAmount = transaction.amount;
@@ -331,9 +324,7 @@ export class TransactionPatternService {
 
     // Keyword matches
     const inputKeywords = this.extractKeywords(input);
-    const matchingKeywords = inputKeywords.filter((kw) =>
-      pattern.keywords?.includes(kw),
-    );
+    const matchingKeywords = inputKeywords.filter((kw) => pattern.keywords?.includes(kw));
     score += matchingKeywords.length * 5;
 
     // Substring match

@@ -38,18 +38,20 @@ export class AccountsService {
     const saved = await this.accountRepository.save(account);
 
     // Audit log (fire and forget)
-    this.auditService.createAuditLog({
-      userId,
-      action: AuditAction.CREATE,
-      entityType: 'Account',
-      entityId: saved['id'] || (saved as any).id,
-      newValues: {
-        name: saved['name'] || (saved as any).name,
-        type: saved['type'] || (saved as any).type,
-        balance: saved['balance'] || (saved as any).balance,
-      },
-      description: `Created account: ${saved['name'] || (saved as any).name}`,
-    }).catch(err => this.logger.error('Failed to create audit log', err));
+    this.auditService
+      .createAuditLog({
+        userId,
+        action: AuditAction.CREATE,
+        entityType: 'Account',
+        entityId: saved['id'] || (saved as any).id,
+        newValues: {
+          name: saved['name'] || (saved as any).name,
+          type: saved['type'] || (saved as any).type,
+          balance: saved['balance'] || (saved as any).balance,
+        },
+        description: `Created account: ${saved['name'] || (saved as any).name}`,
+      })
+      .catch((err) => this.logger.error('Failed to create audit log', err));
 
     return saved;
   }
@@ -68,7 +70,7 @@ export class AccountsService {
     });
 
     // Decrypt passwords for client (they will be re-encrypted when saving)
-    return accounts.map(account => ({
+    return accounts.map((account) => ({
       ...account,
       statementPassword: account.statementPassword ? decrypt(account.statementPassword) : null,
     }));
@@ -210,7 +212,9 @@ export class AccountsService {
     account.statementPassword = password ? encrypt(password) : null;
     await this.accountRepository.save(account);
 
-    this.logger.log(`Statement password ${password ? 'saved' : 'removed'} for account ${accountId}`);
+    this.logger.log(
+      `Statement password ${password ? 'saved' : 'removed'} for account ${accountId}`,
+    );
   }
 
   /**

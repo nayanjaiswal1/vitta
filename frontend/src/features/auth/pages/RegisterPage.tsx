@@ -2,10 +2,11 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { useAuthStore } from '@stores/authStore';
 import { authApi } from '@services/api';
-import { API_CONFIG } from '@config/api.config';
 import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { registerFormConfig, RegisterFormData } from '../config/authFormConfigs';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Loader2, CheckCircle2, ShieldCheck, Zap, ArrowRight } from 'lucide-react';
+import { AuthLayout } from '../components/AuthLayout';
+import { SocialAuth } from '../components/SocialAuth';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -32,127 +33,88 @@ export default function RegisterPage() {
     await registerMutation.mutateAsync(registerData);
   };
 
-  const handleGoogleSignup = () => {
-    const { clientId, redirectUri, scope, authUrl } = API_CONFIG.oauth.google;
-
-    if (!clientId) {
-      alert('Google OAuth is not configured. Please add VITE_GOOGLE_CLIENT_ID to your environment variables.');
-      return;
+  const visualProps = {
+    title: (
+      <>
+        Join the financial <br />
+        <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 to-yellow-400">
+          revolution today.
+        </span>
+      </>
+    ),
+    description: "Start your journey towards financial freedom. Create an account in minutes and take control of your wealth.",
+    features: [
+      {
+        icon: <CheckCircle2 className="w-4 h-4 text-emerald-300" />,
+        title: "Free Forever",
+        description: "No hidden fees or premium tiers. All features included."
+      },
+      {
+        icon: <Zap className="w-4 h-4 text-yellow-300" />,
+        title: "Quick Setup",
+        description: "Get started in under 2 minutes with our simple onboarding."
+      },
+      {
+        icon: <ShieldCheck className="w-4 h-4 text-blue-300" />,
+        title: "Privacy First",
+        description: "Your data is encrypted and never shared with third parties."
+      }
+    ],
+    testimonial: {
+      quote: "FMS transformed how I manage my finances. It's intuitive, powerful, and completely free!",
+      author: "John Doe",
+      role: "Product Designer"
     }
-
-    const params = new URLSearchParams({
-      client_id: clientId,
-      redirect_uri: redirectUri,
-      response_type: 'code',
-      scope: scope,
-      access_type: 'offline',
-      prompt: 'consent',
-    });
-
-    window.location.href = `${authUrl}?${params.toString()}`;
   };
 
   return (
-    <div className="flex min-h-screen bg-background">
-      {/* Left Side - Form */}
-      <div className="flex w-full flex-col justify-center px-4 py-12 sm:px-6 lg:flex-none lg:px-20 xl:px-24 bg-background border-r border-border/50">
-        <div className="mx-auto w-full max-w-sm lg:w-96 space-y-8">
-          <div className="space-y-2">
-            <h2 className="text-3xl font-bold tracking-tight text-foreground">
-              Create an account
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Start managing your finances today
-            </p>
-          </div>
-
-          <div className="space-y-6">
-            <ConfigurableForm
-              config={registerFormConfig}
-              onSubmit={handleRegisterSubmit}
-              isLoading={registerMutation.isPending}
-              submitLabel="Create account"
-            >
-              {registerMutation.error && (
-                <div className="rounded-lg bg-destructive/10 border border-destructive/30 p-3.5 mb-4 animate-in slide-in-from-top-2 duration-300">
-                  <div className="flex items-center gap-2.5">
-                    <AlertCircle className="h-4 w-4 text-destructive flex-shrink-0" />
-                    <p className="text-sm text-destructive font-medium">Registration failed. Please try again.</p>
-                  </div>
-                </div>
-              )}
-
-              <div className="relative my-6">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-border"></div>
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleGoogleSignup}
-                className="btn-outline w-full"
-              >
-                <svg className="h-4 w-4" viewBox="0 0 24 24">
-                  <path
-                    fill="#4285F4"
-                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                  />
-                </svg>
-                Google
-              </button>
-            </ConfigurableForm>
-
-            <p className="text-center text-sm text-muted-foreground">
-              Already have an account?{' '}
-              <Link to="/login" className="font-medium text-primary hover:text-primary/80 transition-colors">
-                Sign in
-              </Link>
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Right Side - Visual */}
-      <div className="relative hidden w-0 flex-1 lg:block">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary to-primary/80">
-          <div className="absolute inset-0 bg-gradient-to-bl from-primary/50 to-accent/30" />
-          <div className="flex h-full items-center justify-center p-12">
-            <div className="max-w-lg text-center space-y-8">
-              <h1 className="text-4xl font-bold tracking-tight text-primary-foreground sm:text-5xl font-sans">
-                Join FMS Today
-              </h1>
-              <p className="text-lg text-primary-foreground/80">
-                Experience the next generation of financial management. Simple, powerful, and secure.
-              </p>
-
-              {/* Abstract Visual Element */}
-              <div className="relative mx-auto w-64 h-64 mt-12">
-                <div className="absolute inset-0 rotate-45 border border-primary-foreground/10 animate-[spin_15s_linear_infinite]" />
-                <div className="absolute inset-8 -rotate-45 border border-primary-foreground/20 animate-[spin_20s_linear_infinite_reverse]" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-32 h-32 bg-gradient-to-tr from-primary-foreground/10 to-primary-foreground/20 rounded-full blur-3xl animate-pulse" />
-                </div>
-              </div>
+    <AuthLayout
+      visualProps={visualProps}
+      title="Create an account"
+      subtitle="Enter your details to get started"
+    >
+      <ConfigurableForm
+        config={registerFormConfig}
+        onSubmit={handleRegisterSubmit}
+        isLoading={registerMutation.isPending}
+        submitLabel="Create account"
+        hideButtons
+      >
+        {registerMutation.error && (
+          <div className="rounded-lg bg-destructive/10 border border-destructive/20 p-4 mb-6 animate-in slide-in-from-top-2">
+            <div className="flex items-center gap-3">
+              <AlertCircle className="h-5 w-5 text-destructive flex-shrink-0" />
+              <p className="text-sm text-destructive font-medium">Registration failed. Please try again.</p>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={registerMutation.isPending}
+          className="inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-11 px-8 w-full shadow-lg shadow-primary/20 group"
+        >
+          {registerMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {registerMutation.isPending ? 'Creating account...' : (
+            <>
+              Create account
+              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </>
+          )}
+        </button>
+      </ConfigurableForm>
+
+      <SocialAuth mode="signup" />
+
+      <p className="px-8 text-center text-sm text-muted-foreground">
+        Already have an account?{' '}
+        <Link
+          to="/login"
+          className="font-semibold text-primary hover:text-primary/80 underline-offset-4 hover:underline transition-all"
+        >
+          Sign in
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }

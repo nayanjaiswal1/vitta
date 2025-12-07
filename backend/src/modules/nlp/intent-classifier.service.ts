@@ -49,7 +49,10 @@ export class IntentClassifierService {
     ],
   };
 
-  classify(message: string, parsedData?: Partial<ParsedMessageDto>): { intent: MessageIntent; confidence: number } {
+  classify(
+    message: string,
+    parsedData?: Partial<ParsedMessageDto>,
+  ): { intent: MessageIntent; confidence: number } {
     this.logger.log(`Classifying intent for message: "${message}"`);
 
     const scores: Record<MessageIntent, number> = {
@@ -122,7 +125,10 @@ export class IntentClassifierService {
     return { intent: maxIntent, confidence };
   }
 
-  detectTransactionSubtype(message: string, intent: MessageIntent): { type: TransactionType | null; confidence: number } {
+  detectTransactionSubtype(
+    message: string,
+    intent: MessageIntent,
+  ): { type: TransactionType | null; confidence: number } {
     if (intent !== MessageIntent.CREATE_TRANSACTION) {
       return { type: null, confidence: 0 };
     }
@@ -174,7 +180,9 @@ export class IntentClassifierService {
 
     const confidence = Math.min(1.0, maxScore);
 
-    this.logger.log(`Detected transaction subtype: ${maxType} with confidence ${confidence.toFixed(2)}`);
+    this.logger.log(
+      `Detected transaction subtype: ${maxType} with confidence ${confidence.toFixed(2)}`,
+    );
 
     return { type: maxType, confidence };
   }

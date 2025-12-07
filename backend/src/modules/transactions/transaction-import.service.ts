@@ -1,7 +1,11 @@
 import { Injectable, Logger, BadRequestException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In } from 'typeorm';
-import { Transaction, TransactionType, TransactionSource } from '@database/entities/transaction.entity';
+import {
+  Transaction,
+  TransactionType,
+  TransactionSource,
+} from '@database/entities/transaction.entity';
 import { Account } from '@database/entities/account.entity';
 import { Tag } from '@database/entities/tag.entity';
 import { Category } from '@database/entities/category.entity';
@@ -124,14 +128,14 @@ export class TransactionImportService {
         accountNumberMatch = true;
       } else if (account.alternateAccountNumbers?.length > 0) {
         // Check alternate account numbers
-        accountNumberMatch = account.alternateAccountNumbers.some(altNum =>
-          normalizedParsed.includes(this.normalizeAccountNumber(altNum))
+        accountNumberMatch = account.alternateAccountNumbers.some((altNum) =>
+          normalizedParsed.includes(this.normalizeAccountNumber(altNum)),
         );
       }
 
       if (!accountNumberMatch) {
         warnings.push(
-          `Account number mismatch: Statement shows ${parsedAccountNumber}, but account ${account.name} has ${account.accountNumber || 'no account number'}`
+          `Account number mismatch: Statement shows ${parsedAccountNumber}, but account ${account.name} has ${account.accountNumber || 'no account number'}`,
         );
         confidence -= 50;
       }
@@ -142,18 +146,20 @@ export class TransactionImportService {
       const normalizedParsedBank = parsedBankName.toLowerCase().trim();
       const normalizedAccountBank = account.bankName.toLowerCase().trim();
 
-      if (normalizedParsedBank.includes(normalizedAccountBank) ||
-          normalizedAccountBank.includes(normalizedParsedBank)) {
+      if (
+        normalizedParsedBank.includes(normalizedAccountBank) ||
+        normalizedAccountBank.includes(normalizedParsedBank)
+      ) {
         bankNameMatch = true;
       } else if (account.alternateBankNames?.length > 0) {
-        bankNameMatch = account.alternateBankNames.some(altBank =>
-          normalizedParsedBank.includes(altBank.toLowerCase())
+        bankNameMatch = account.alternateBankNames.some((altBank) =>
+          normalizedParsedBank.includes(altBank.toLowerCase()),
         );
       }
 
       if (!bankNameMatch) {
         warnings.push(
-          `Bank name mismatch: Statement shows ${parsedBankName}, but account is set to ${account.bankName}`
+          `Bank name mismatch: Statement shows ${parsedBankName}, but account is set to ${account.bankName}`,
         );
         confidence -= 30;
       }
@@ -164,8 +170,8 @@ export class TransactionImportService {
     if (confidence < 70 && parsedAccountNumber) {
       const allAccounts = await this.accountRepository.find({ where: { userId } });
       suggestions = allAccounts
-        .filter(acc => acc.id !== accountId)
-        .map(acc => ({
+        .filter((acc) => acc.id !== accountId)
+        .map((acc) => ({
           accountId: acc.id,
           accountName: acc.name,
           confidence: this.calculateAccountMatchConfidence(
@@ -174,7 +180,7 @@ export class TransactionImportService {
             parsedBankName,
           ),
         }))
-        .filter(s => s.confidence > confidence)
+        .filter((s) => s.confidence > confidence)
         .sort((a, b) => b.confidence - a.confidence)
         .slice(0, 3);
     }
@@ -223,7 +229,8 @@ export class TransactionImportService {
 
       // Ensure date is a Date object
       const existingDate = existing.date instanceof Date ? existing.date : new Date(existing.date);
-      const dateMatch = existingDate.toISOString().split('T')[0] === txDate.toISOString().split('T')[0];
+      const dateMatch =
+        existingDate.toISOString().split('T')[0] === txDate.toISOString().split('T')[0];
 
       const descriptionSimilarity = this.calculateStringSimilarity(
         existing.description,
@@ -330,7 +337,8 @@ export class TransactionImportService {
    * Bulk import transactions
    */
   async bulkImport(request: BulkImportRequest): Promise<BulkImportResult> {
-    const { userId, accountId, statementId, transactions, createStatementTag, statementTagName } = request;
+    const { userId, accountId, statementId, transactions, createStatementTag, statementTagName } =
+      request;
 
     // Verify account exists
     const account = await this.accountRepository.findOne({
@@ -401,7 +409,7 @@ export class TransactionImportService {
         if (duplicateCheck.isDuplicate) {
           result.duplicates++;
           result.warnings.push(
-            `Transaction on ${tx.date} for ${tx.amount} skipped: ${duplicateCheck.reason}`
+            `Transaction on ${tx.date} for ${tx.amount} skipped: ${duplicateCheck.reason}`,
           );
           continue;
         }
@@ -449,7 +457,6 @@ export class TransactionImportService {
           savedTransaction.tags = tags;
           await this.transactionRepository.save(savedTransaction);
         }
-
       } catch (error) {
         this.logger.error(`Error importing transaction ${i}:`, error);
         result.errors++;
@@ -481,7 +488,7 @@ export class TransactionImportService {
     }
 
     this.logger.log(
-      `Bulk import completed: ${result.imported} imported, ${result.skipped} skipped, ${result.duplicates} duplicates, ${result.errors} errors`
+      `Bulk import completed: ${result.imported} imported, ${result.skipped} skipped, ${result.duplicates} duplicates, ${result.errors} errors`,
     );
 
     return result;
@@ -507,9 +514,11 @@ export class TransactionImportService {
 
       if (normalizedParsed.includes(normalizedAccount)) {
         confidence += 60;
-      } else if (account.alternateAccountNumbers?.some(altNum =>
-        normalizedParsed.includes(this.normalizeAccountNumber(altNum))
-      )) {
+      } else if (
+        account.alternateAccountNumbers?.some((altNum) =>
+          normalizedParsed.includes(this.normalizeAccountNumber(altNum)),
+        )
+      ) {
         confidence += 50;
       }
     }
@@ -518,8 +527,10 @@ export class TransactionImportService {
       const normalizedParsedBank = parsedBankName.toLowerCase().trim();
       const normalizedAccountBank = account.bankName.toLowerCase().trim();
 
-      if (normalizedParsedBank.includes(normalizedAccountBank) ||
-          normalizedAccountBank.includes(normalizedParsedBank)) {
+      if (
+        normalizedParsedBank.includes(normalizedAccountBank) ||
+        normalizedAccountBank.includes(normalizedParsedBank)
+      ) {
         confidence += 40;
       }
     }
@@ -572,13 +583,23 @@ export class TransactionImportService {
 
   private isTransferDescription(description: string): boolean {
     const transferKeywords = [
-      'transfer', 'trf', 'txfr', 'neft', 'rtgs', 'imps', 'upi',
-      'fund transfer', 'account transfer', 'internal transfer',
-      'to account', 'from account', 'self transfer'
+      'transfer',
+      'trf',
+      'txfr',
+      'neft',
+      'rtgs',
+      'imps',
+      'upi',
+      'fund transfer',
+      'account transfer',
+      'internal transfer',
+      'to account',
+      'from account',
+      'self transfer',
     ];
 
     const lowerDesc = description.toLowerCase();
-    return transferKeywords.some(keyword => lowerDesc.includes(keyword));
+    return transferKeywords.some((keyword) => lowerDesc.includes(keyword));
   }
 
   private descriptionsMatchTransfer(
@@ -586,19 +607,18 @@ export class TransactionImportService {
     desc2: string,
     userAccounts: Account[],
   ): boolean {
-    const accountNames = userAccounts.map(acc => acc.name.toLowerCase());
+    const accountNames = userAccounts.map((acc) => acc.name.toLowerCase());
     const accountNumbers = userAccounts
-      .filter(acc => acc.accountNumber)
-      .map(acc => this.normalizeAccountNumber(acc.accountNumber));
+      .filter((acc) => acc.accountNumber)
+      .map((acc) => this.normalizeAccountNumber(acc.accountNumber));
 
     const lowerDesc1 = desc1.toLowerCase();
     const lowerDesc2 = desc2.toLowerCase();
 
     // Check if either description mentions any of the user's accounts
-    return accountNames.some(name =>
-      lowerDesc1.includes(name) || lowerDesc2.includes(name)
-    ) || accountNumbers.some(num =>
-      lowerDesc1.includes(num) || lowerDesc2.includes(num)
+    return (
+      accountNames.some((name) => lowerDesc1.includes(name) || lowerDesc2.includes(name)) ||
+      accountNumbers.some((num) => lowerDesc1.includes(num) || lowerDesc2.includes(num))
     );
   }
 
@@ -623,8 +643,16 @@ export class TransactionImportService {
 
   private generateRandomColor(): string {
     const colors = [
-      '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6',
-      '#EC4899', '#14B8A6', '#F97316', '#6366F1', '#84CC16'
+      '#3B82F6',
+      '#10B981',
+      '#F59E0B',
+      '#EF4444',
+      '#8B5CF6',
+      '#EC4899',
+      '#14B8A6',
+      '#F97316',
+      '#6366F1',
+      '#84CC16',
     ];
     return colors[Math.floor(Math.random() * colors.length)];
   }

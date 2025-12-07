@@ -39,4 +39,4 @@ import { AccountsModule } from '../accounts/accounts.module';
     StatementMetadataExtractorService,
   ],
 })
-export class ImportModule { }
+export class ImportModule {}

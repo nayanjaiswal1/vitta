@@ -24,7 +24,11 @@ export class PdfParserService {
     try {
       const dataBuffer = await fs.promises.readFile(filePath);
       // Convert Buffer to Uint8Array for pdfjs-dist
-      const uint8Array = new Uint8Array(dataBuffer.buffer, dataBuffer.byteOffset, dataBuffer.byteLength);
+      const uint8Array = new Uint8Array(
+        dataBuffer.buffer,
+        dataBuffer.byteOffset,
+        dataBuffer.byteLength,
+      );
 
       const loadingTask = getDocument({
         data: uint8Array,
@@ -80,7 +84,7 @@ export class PdfParserService {
         error.message?.toLowerCase().includes('needpassword') ||
         error.name?.toLowerCase() === 'passwordexception' ||
         error?.code === 1 || // PDFJS error code for password required
-        error?.code === 2;   // PDFJS error code for incorrect password
+        error?.code === 2; // PDFJS error code for incorrect password
 
       if (isPasswordError) {
         throw new BadRequestException({
@@ -101,14 +105,15 @@ export class PdfParserService {
   /**
    * Parse PDF with specific password
    */
-  async parsePdfWithPassword(
-    filePath: string,
-    password: string,
-  ): Promise<PdfParseResult> {
+  async parsePdfWithPassword(filePath: string, password: string): Promise<PdfParseResult> {
     try {
       const dataBuffer = await fs.promises.readFile(filePath);
       // Convert Buffer to Uint8Array for pdfjs-dist
-      const uint8Array = new Uint8Array(dataBuffer.buffer, dataBuffer.byteOffset, dataBuffer.byteLength);
+      const uint8Array = new Uint8Array(
+        dataBuffer.buffer,
+        dataBuffer.byteOffset,
+        dataBuffer.byteLength,
+      );
 
       const loadingTask = getDocument({
         data: uint8Array,

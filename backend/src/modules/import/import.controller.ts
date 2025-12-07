@@ -16,7 +16,7 @@ import { ImportStatus, ImportType, User } from '@database/entities';
 @UseGuards(JwtAuthGuard)
 @Controller('import')
 export class ImportController {
-  constructor(private readonly importService: ImportService) { }
+  constructor(private readonly importService: ImportService) {}
 
   @Post('create')
   @ApiOperation({ summary: 'Create import log entry' })

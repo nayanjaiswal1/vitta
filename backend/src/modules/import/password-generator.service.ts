@@ -225,8 +225,10 @@ export class PasswordGeneratorService {
     candidates.forEach((candidate) => {
       // Filter out empty or invalid passwords
       if (candidate.password && candidate.password.trim().length > 0) {
-        if (!uniquePasswords.has(candidate.password) ||
-            uniquePasswords.get(candidate.password)!.likelihood < candidate.likelihood) {
+        if (
+          !uniquePasswords.has(candidate.password) ||
+          uniquePasswords.get(candidate.password)!.likelihood < candidate.likelihood
+        ) {
           uniquePasswords.set(candidate.password, candidate);
         }
       }
@@ -236,9 +238,7 @@ export class PasswordGeneratorService {
       .sort((a, b) => b.likelihood - a.likelihood)
       .slice(0, 50); // Limit to top 50 candidates
 
-    this.logger.log(
-      `Generated ${sortedCandidates.length} password candidates for user ${user.id}`,
-    );
+    this.logger.log(`Generated ${sortedCandidates.length} password candidates for user ${user.id}`);
 
     return sortedCandidates;
   }
@@ -256,16 +256,16 @@ export class PasswordGeneratorService {
 
     // Most common formats (order matters - most common first)
     variations.push(
-      `${day}${month}${year}`,     // DDMMYYYY - most common in many countries
-      `${month}${day}${year}`,     // MMDDYYYY - common in US
+      `${day}${month}${year}`, // DDMMYYYY - most common in many countries
+      `${month}${day}${year}`, // MMDDYYYY - common in US
       `${day}${month}${shortYear}`, // DDMMYY
       `${month}${day}${shortYear}`, // MMDDYY
-      `${year}${month}${day}`,     // YYYYMMDD - ISO format
-      `${day}${month}`,            // DDMM
-      `${month}${day}`,            // MMDD
-      year,                        // YYYY - just year
-      shortYear,                   // YY - just short year
-      `${year}`,                   // Year as string
+      `${year}${month}${day}`, // YYYYMMDD - ISO format
+      `${day}${month}`, // DDMM
+      `${month}${day}`, // MMDD
+      year, // YYYY - just year
+      shortYear, // YY - just short year
+      `${year}`, // Year as string
     );
 
     return variations;

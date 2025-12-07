@@ -7,10 +7,7 @@ import { Account, Transaction } from '@database/entities';
 import { AuditModule } from '../audit/audit.module';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Account, Transaction]),
-    AuditModule,
-  ],
+  imports: [TypeOrmModule.forFeature([Account, Transaction]), AuditModule],
   controllers: [AccountsController],
   providers: [AccountsService, AccountMatchingService],
   exports: [AccountsService, AccountMatchingService],

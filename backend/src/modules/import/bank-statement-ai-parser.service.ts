@@ -313,13 +313,27 @@ Return the data in JSON format according to the schema.`;
               reference: { type: 'string', description: 'Reference/cheque number (optional)' },
               category: {
                 type: 'string',
-                enum: ['food_dining', 'groceries', 'transportation', 'shopping', 'utilities', 'entertainment', 'healthcare', 'education', 'travel', 'bills', 'salary', 'business', 'other'],
-                description: 'Intelligent category based on description'
+                enum: [
+                  'food_dining',
+                  'groceries',
+                  'transportation',
+                  'shopping',
+                  'utilities',
+                  'entertainment',
+                  'healthcare',
+                  'education',
+                  'travel',
+                  'bills',
+                  'salary',
+                  'business',
+                  'other',
+                ],
+                description: 'Intelligent category based on description',
               },
               transactionType: {
                 type: 'string',
                 enum: ['expense', 'income', 'transfer', 'lend', 'borrow'],
-                description: 'Detected transaction type based on keywords'
+                description: 'Detected transaction type based on keywords',
               },
             },
             required: ['date', 'description', 'amount', 'type'],
@@ -386,7 +400,7 @@ Return the data in JSON format according to the schema.`;
     const notes: string[] = result.parserNotes || [];
 
     // Validate transactions
-    const validTransactions = (result.transactions || []).filter(txn => {
+    const validTransactions = (result.transactions || []).filter((txn) => {
       if (!txn.date || !txn.description || txn.amount === undefined) {
         notes.push(`Invalid transaction skipped: ${JSON.stringify(txn)}`);
         return false;
@@ -396,10 +410,7 @@ Return the data in JSON format according to the schema.`;
 
     // Check for balance consistency
     if (result.openingBalance && result.closingBalance && validTransactions.length > 0) {
-      const calculatedBalance = this.calculateBalance(
-        result.openingBalance,
-        validTransactions,
-      );
+      const calculatedBalance = this.calculateBalance(result.openingBalance, validTransactions);
 
       const balanceDiff = Math.abs(calculatedBalance - result.closingBalance);
       if (balanceDiff > 0.01) {
@@ -432,10 +443,7 @@ Return the data in JSON format according to the schema.`;
   /**
    * Calculate closing balance from transactions
    */
-  private calculateBalance(
-    openingBalance: number,
-    transactions: ParsedTransaction[],
-  ): number {
+  private calculateBalance(openingBalance: number, transactions: ParsedTransaction[]): number {
     let balance = openingBalance;
 
     for (const txn of transactions) {
@@ -483,11 +491,9 @@ Return the data in JSON format according to the schema.`;
     }
 
     // Compare transactions (sample matching)
-    const aiDates = new Set(aiResult.transactions.map(t => t.date));
-    const regexDates = new Set(regexResult.transactions.map(t => t.date));
-    const commonDates = new Set(
-      [...aiDates].filter(date => regexDates.has(date)),
-    );
+    const aiDates = new Set(aiResult.transactions.map((t) => t.date));
+    const regexDates = new Set(regexResult.transactions.map((t) => t.date));
+    const commonDates = new Set([...aiDates].filter((date) => regexDates.has(date)));
 
     const matchRate = commonDates.size / Math.max(aiDates.size, regexDates.size);
 

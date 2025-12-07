@@ -1,7 +1,17 @@
-import { Injectable, Logger, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  BadRequestException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
-import { DocumentProcessingRequest, DocumentProcessingProvider, DocumentProcessingStatus } from '@database/entities/document-processing-request.entity';
+import {
+  DocumentProcessingRequest,
+  DocumentProcessingProvider,
+  DocumentProcessingStatus,
+} from '@database/entities/document-processing-request.entity';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
 import { User, SubscriptionTier } from '@database/entities';
 import { AiService } from '../ai/ai.service';
@@ -12,7 +22,10 @@ import { StatementMetadataExtractorService } from '../import/statement-metadata-
 import { AccountMatchingService } from '../accounts/account-matching.service';
 import { BankStatementTrainingData } from '@/database/entities/bank-statement-training-data.entity';
 import { Account } from '@/database/entities/account.entity';
-import { ProcessStatementWithPasswordDto, StatementProcessingMethod } from './dto/process-statement-with-password.dto';
+import {
+  ProcessStatementWithPasswordDto,
+  StatementProcessingMethod,
+} from './dto/process-statement-with-password.dto';
 import { encrypt } from '@/common/utils/encryption.util';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -57,7 +70,7 @@ export class DocumentProcessingService {
     private readonly bankStatementParser: BankStatementParserService,
     private readonly statementMetadataExtractor: StatementMetadataExtractorService,
     private readonly accountMatchingService: AccountMatchingService,
-  ) { }
+  ) {}
 
   /**
    * Process document with selected provider
@@ -233,10 +246,12 @@ export class DocumentProcessingService {
       await this.requestRepository.save(newRequest);
 
       // Get original response for comparison
-      const originalResponse = originalRequest.responses?.[0] || await this.responseRepository.findOne({
-        where: { requestId: originalRequestId },
-        order: { completedAt: 'DESC' },
-      });
+      const originalResponse =
+        originalRequest.responses?.[0] ||
+        (await this.responseRepository.findOne({
+          where: { requestId: originalRequestId },
+          order: { completedAt: 'DESC' },
+        }));
 
       if (!originalResponse) {
         throw new NotFoundException('Original response not found');
@@ -278,10 +293,7 @@ export class DocumentProcessingService {
     }
 
     // Calculate which fields were edited
-    const editedFields = this.calculateEditedFields(
-      response.extractedData,
-      editedData,
-    );
+    const editedFields = this.calculateEditedFields(response.extractedData, editedData);
 
     // Update response
     response.userEditedData = editedData;
@@ -298,7 +310,10 @@ export class DocumentProcessingService {
   /**
    * Get processing history for a request (including all retries)
    */
-  async getProcessingHistory(userId: string, requestId: string): Promise<{
+  async getProcessingHistory(
+    userId: string,
+    requestId: string,
+  ): Promise<{
     original: DocumentProcessingRequest;
     attempts: Array<{
       request: DocumentProcessingRequest;
@@ -325,15 +340,12 @@ export class DocumentProcessingService {
 
     // Fetch all retry attempts
     const allAttempts = await this.requestRepository.find({
-      where: [
-        { id: rootRequest.id },
-        { originalRequestId: rootRequest.id },
-      ],
+      where: [{ id: rootRequest.id }, { originalRequestId: rootRequest.id }],
       relations: ['responses'],
       order: { createdAt: 'ASC' },
     });
 
-    const attempts = allAttempts.map(req => ({
+    const attempts = allAttempts.map((req) => ({
       request: req,
       response: req.responses?.[0] || null,
     }));
@@ -356,7 +368,7 @@ export class DocumentProcessingService {
     confidence: number;
   }> {
     const responses = await this.responseRepository.find({
-      where: responseIds.map(id => ({ id })),
+      where: responseIds.map((id) => ({ id })),
       relations: ['request'],
     });
 
@@ -557,11 +569,16 @@ export class DocumentProcessingService {
   ): Promise<void> {
     const tier = (user.subscriptionTier || SubscriptionTier.FREE).toLowerCase();
 
-    this.logger.log(`DEBUG: Validating provider ${provider} for tier ${tier}, user.subscriptionTier=${user.subscriptionTier}`);
+    this.logger.log(
+      `DEBUG: Validating provider ${provider} for tier ${tier}, user.subscriptionTier=${user.subscriptionTier}`,
+    );
 
     const permissions = {
       [SubscriptionTier.FREE]: [DocumentProcessingProvider.OCR_SPACE],
-      [SubscriptionTier.BASIC]: [DocumentProcessingProvider.OCR_SPACE, DocumentProcessingProvider.GEMINI],
+      [SubscriptionTier.BASIC]: [
+        DocumentProcessingProvider.OCR_SPACE,
+        DocumentProcessingProvider.GEMINI,
+      ],
       [SubscriptionTier.PREMIUM]: [
         DocumentProcessingProvider.OCR_SPACE,
         DocumentProcessingProvider.GEMINI,
@@ -575,7 +592,9 @@ export class DocumentProcessingService {
     };
 
     this.logger.log(`DEBUG: Permissions object keys: ${Object.keys(permissions).join(', ')}`);
-    this.logger.log(`DEBUG: Allowed providers for tier '${tier}': ${JSON.stringify(permissions[tier])}`);
+    this.logger.log(
+      `DEBUG: Allowed providers for tier '${tier}': ${JSON.stringify(permissions[tier])}`,
+    );
 
     const allowedProviders = permissions[tier] || permissions[SubscriptionTier.FREE];
 
@@ -720,7 +739,7 @@ export class DocumentProcessingService {
       );
 
       this.logger.log(
-        `Extracted ${Object.keys(metadata).filter(k => metadata[k]).length} metadata fields from statement`,
+        `Extracted ${Object.keys(metadata).filter((k) => metadata[k]).length} metadata fields from statement`,
       );
 
       // Verify account match if accountId provided
@@ -742,9 +761,7 @@ export class DocumentProcessingService {
 
         // If wrong account with high confidence, throw error (user can override)
         if (!accountValidation.isCorrectAccount && accountValidation.confidence > 80) {
-          this.logger.warn(
-            `Account mismatch detected: ${accountValidation.warnings[0].message}`,
-          );
+          this.logger.warn(`Account mismatch detected: ${accountValidation.warnings[0].message}`);
 
           throw new BadRequestException({
             error: 'WRONG_ACCOUNT',
@@ -785,7 +802,9 @@ export class DocumentProcessingService {
             iban: metadata.iban,
             accountType: metadata.accountType,
             lastKnownBalance: parseResult.closingBalance,
-            lastBalanceDate: parseResult.statementPeriod?.to ? new Date(parseResult.statementPeriod.to) : new Date(),
+            lastBalanceDate: parseResult.statementPeriod?.to
+              ? new Date(parseResult.statementPeriod.to)
+              : new Date(),
             customerIdFromStatement: metadata.customerIdNumber,
           },
         });
@@ -812,10 +831,17 @@ export class DocumentProcessingService {
         filePath: file.path,
         fileSize: file.size,
         mimeType: file.mimetype,
-        provider: parseResult.method === 'ai' ? DocumentProcessingProvider.GEMINI : DocumentProcessingProvider.OCR_SPACE,
+        provider:
+          parseResult.method === 'ai'
+            ? DocumentProcessingProvider.GEMINI
+            : DocumentProcessingProvider.OCR_SPACE,
         status: DocumentProcessingStatus.COMPLETED,
         subscriptionTier: user.subscriptionTier || SubscriptionTier.FREE,
-        providerHistory: [parseResult.method === 'ai' ? DocumentProcessingProvider.GEMINI : DocumentProcessingProvider.OCR_SPACE],
+        providerHistory: [
+          parseResult.method === 'ai'
+            ? DocumentProcessingProvider.GEMINI
+            : DocumentProcessingProvider.OCR_SPACE,
+        ],
       });
 
       await this.requestRepository.save(request);
@@ -823,7 +849,10 @@ export class DocumentProcessingService {
       // Create document processing response
       const response = this.responseRepository.create({
         requestId: request.id,
-        provider: parseResult.method === 'ai' ? DocumentProcessingProvider.GEMINI : DocumentProcessingProvider.OCR_SPACE,
+        provider:
+          parseResult.method === 'ai'
+            ? DocumentProcessingProvider.GEMINI
+            : DocumentProcessingProvider.OCR_SPACE,
         responsePayload: {}, // Required field - empty object for bank statements
         extractedData: {
           transactions: parseResult.transactions,
@@ -844,7 +873,7 @@ export class DocumentProcessingService {
 
       this.logger.log(
         `Statement processing completed: ${parseResult.transactions.length} transactions, ` +
-        `${parseResult.method} method, ${parseResult.confidence}% confidence`,
+          `${parseResult.method} method, ${parseResult.confidence}% confidence`,
       );
 
       return {
@@ -872,7 +901,10 @@ export class DocumentProcessingService {
       }
 
       // Re-throw WRONG_ACCOUNT error for frontend handling
-      if (error instanceof BadRequestException && error.getResponse()['error'] === 'WRONG_ACCOUNT') {
+      if (
+        error instanceof BadRequestException &&
+        error.getResponse()['error'] === 'WRONG_ACCOUNT'
+      ) {
         throw error;
       }
 
@@ -902,8 +934,12 @@ export class DocumentProcessingService {
         bankName: parseResult.bankName,
         accountNumber: parseResult.accountNumber,
         statementFormat: parseResult.pdfData.tables?.length > 0 ? 'table' : 'text',
-        statementStartDate: parseResult.statementPeriod?.from ? new Date(parseResult.statementPeriod.from) : null,
-        statementEndDate: parseResult.statementPeriod?.to ? new Date(parseResult.statementPeriod.to) : null,
+        statementStartDate: parseResult.statementPeriod?.from
+          ? new Date(parseResult.statementPeriod.from)
+          : null,
+        statementEndDate: parseResult.statementPeriod?.to
+          ? new Date(parseResult.statementPeriod.to)
+          : null,
 
         // Extended metadata
         extendedMetadata: metadata,
@@ -911,7 +947,8 @@ export class DocumentProcessingService {
         overallConfidence: parseResult.confidence,
         isValidForTraining: parseResult.confidence >= 80,
         trainingWeight: parseResult.confidence / 100,
-        qualityLevel: parseResult.confidence >= 90 ? 'high' : parseResult.confidence >= 70 ? 'medium' : 'low',
+        qualityLevel:
+          parseResult.confidence >= 90 ? 'high' : parseResult.confidence >= 70 ? 'medium' : 'low',
         processingTimeMs: parseResult.processingTimeMs,
         tokensUsed: parseResult.tokensUsed,
         processingCost: parseResult.cost,
@@ -922,7 +959,9 @@ export class DocumentProcessingService {
 
       await this.trainingDataRepository.save(trainingData);
 
-      this.logger.log(`Stored training data with ${Object.keys(metadata).filter(k => metadata[k]).length} metadata fields`);
+      this.logger.log(
+        `Stored training data with ${Object.keys(metadata).filter((k) => metadata[k]).length} metadata fields`,
+      );
     } catch (error) {
       // Don't fail the entire process if training data storage fails
       this.logger.error(`Failed to store training data: ${error.message}`, error.stack);
@@ -1002,7 +1041,9 @@ export class DocumentProcessingService {
       });
 
       deletedTransactionsCount = result.affected || 0;
-      this.logger.log(`Deleted ${deletedTransactionsCount} transactions for statement ${statementId}`);
+      this.logger.log(
+        `Deleted ${deletedTransactionsCount} transactions for statement ${statementId}`,
+      );
     }
 
     // Delete the file from disk if it exists
@@ -1023,7 +1064,9 @@ export class DocumentProcessingService {
     // Delete the statement record
     await this.requestRepository.delete({ id: statementId, userId });
 
-    this.logger.log(`Deleted statement ${statementId} and ${deletedTransactionsCount} transactions`);
+    this.logger.log(
+      `Deleted statement ${statementId} and ${deletedTransactionsCount} transactions`,
+    );
 
     return {
       deletedStatement: true,
@@ -1032,4 +1075,3 @@ export class DocumentProcessingService {
     };
   }
 }
-

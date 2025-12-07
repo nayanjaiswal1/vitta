@@ -33,10 +33,7 @@ export class EmailController {
   @Post('gmail/callback')
   @ApiOperation({ summary: 'Handle Gmail OAuth callback' })
   @ApiResponse({ status: 201, description: 'Gmail connection created' })
-  handleGmailCallback(
-    @CurrentUser('id') userId: string,
-    @Body('code') code: string,
-  ) {
+  handleGmailCallback(@CurrentUser('id') userId: string, @Body('code') code: string) {
     return this.emailService.handleOAuthCallback(userId, code);
   }
 
@@ -57,10 +54,7 @@ export class EmailController {
   @Delete('connections/:connectionId')
   @ApiOperation({ summary: 'Disconnect email account' })
   @ApiResponse({ status: 200, description: 'Email connection disconnected' })
-  disconnectEmail(
-    @CurrentUser('id') userId: string,
-    @Param('connectionId') connectionId: string,
-  ) {
+  disconnectEmail(@CurrentUser('id') userId: string, @Param('connectionId') connectionId: string) {
     return this.emailService.disconnectEmail(userId, connectionId);
   }
 
@@ -85,10 +79,7 @@ export class EmailController {
   @Get('connections/:connectionId/status')
   @ApiOperation({ summary: 'Get sync status' })
   @ApiResponse({ status: 200, description: 'Returns sync status' })
-  getSyncStatus(
-    @CurrentUser('id') userId: string,
-    @Param('connectionId') connectionId: string,
-  ) {
+  getSyncStatus(@CurrentUser('id') userId: string, @Param('connectionId') connectionId: string) {
     return this.emailService.getSyncStatus(userId, connectionId);
   }
 
@@ -117,20 +108,14 @@ export class EmailController {
   @Get('messages/:emailId')
   @ApiOperation({ summary: 'Get email details with parsed data' })
   @ApiResponse({ status: 200, description: 'Returns email with full details' })
-  getEmail(
-    @CurrentUser('id') userId: string,
-    @Param('emailId') emailId: string,
-  ) {
+  getEmail(@CurrentUser('id') userId: string, @Param('emailId') emailId: string) {
     return this.emailService.getEmail(userId, emailId);
   }
 
   @Post('messages/:emailId/reparse')
   @ApiOperation({ summary: 'Retrigger parsing for a specific email' })
   @ApiResponse({ status: 200, description: 'Email reparsed successfully' })
-  reparseEmail(
-    @CurrentUser('id') userId: string,
-    @Param('emailId') emailId: string,
-  ) {
+  reparseEmail(@CurrentUser('id') userId: string, @Param('emailId') emailId: string) {
     return this.emailService.reparseEmail(userId, emailId);
   }
 
@@ -148,10 +133,7 @@ export class EmailController {
   @Delete('messages/:emailId')
   @ApiOperation({ summary: 'Delete email message' })
   @ApiResponse({ status: 200, description: 'Email deleted successfully' })
-  deleteEmail(
-    @CurrentUser('id') userId: string,
-    @Param('emailId') emailId: string,
-  ) {
+  deleteEmail(@CurrentUser('id') userId: string, @Param('emailId') emailId: string) {
     return this.emailService.deleteEmail(userId, emailId);
   }
 }

@@ -72,9 +72,11 @@ export class GeminiService {
       // Calculate cost (Gemini 2.5 Flash pricing: input $0.15/1M tokens, output $0.60/1M tokens)
       const inputTokens = response.usageMetadata?.promptTokenCount || 0;
       const outputTokens = response.usageMetadata?.candidatesTokenCount || 0;
-      const cost = (inputTokens / 1000000) * 0.15 + (outputTokens / 1000000) * 0.60;
+      const cost = (inputTokens / 1000000) * 0.15 + (outputTokens / 1000000) * 0.6;
 
-      this.logger.log(`Gemini processing completed in ${processingTimeMs}ms. Tokens: ${inputTokens + outputTokens}, Cost: $${cost.toFixed(6)}`);
+      this.logger.log(
+        `Gemini processing completed in ${processingTimeMs}ms. Tokens: ${inputTokens + outputTokens}, Cost: $${cost.toFixed(6)}`,
+      );
 
       return {
         extractedData,
@@ -92,11 +94,7 @@ export class GeminiService {
   /**
    * Call Gemini API with latest model (supports images and PDFs)
    */
-  private async callGeminiAPI(
-    base64Data: string,
-    mimeType: string,
-    prompt: string,
-  ): Promise<any> {
+  private async callGeminiAPI(base64Data: string, mimeType: string, prompt: string): Promise<any> {
     const url = `${this.baseUrl}/models/${this.model}:generateContent?key=${this.apiKey}`;
 
     const payload = {
@@ -134,7 +132,9 @@ export class GeminiService {
 
       if (!response.data.candidates || response.data.candidates.length === 0) {
         this.logger.error('No candidates in Gemini response', response.data);
-        throw new Error('No response from Gemini API - document may be too complex or content filtered');
+        throw new Error(
+          'No response from Gemini API - document may be too complex or content filtered',
+        );
       }
 
       const candidate = response.data.candidates[0];
@@ -167,9 +167,7 @@ export class GeminiService {
           throw new Error('Document is too large - max 50MB or 1000 pages for PDFs');
         }
 
-        throw new Error(
-          `Gemini API error: ${errorData.error?.message || 'Unknown error'}`,
-        );
+        throw new Error(`Gemini API error: ${errorData.error?.message || 'Unknown error'}`);
       }
       throw error;
     }

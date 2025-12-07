@@ -43,7 +43,12 @@ export class TrainingDataController {
   @ApiQuery({ name: 'bankName', required: false, type: String, example: 'HDFC' })
   @ApiQuery({ name: 'extractionMethod', required: false, enum: ['regex', 'ai', 'gemini', 'ocr'] })
   @ApiQuery({ name: 'isValidForTraining', required: false, type: Boolean })
-  @ApiQuery({ name: 'wasEdited', required: false, type: Boolean, description: 'Only user-corrected data' })
+  @ApiQuery({
+    name: 'wasEdited',
+    required: false,
+    type: Boolean,
+    description: 'Only user-corrected data',
+  })
   @ApiResponse({
     status: 200,
     description: 'Training data exported successfully',
@@ -145,12 +150,7 @@ export class TrainingDataController {
     status: 200,
     description: 'Records updated successfully',
   })
-  async updateTrainingValidity(
-    @Body() body: {
-      ids: string[];
-      isValid: boolean;
-    },
-  ) {
+  async updateTrainingValidity(@Body() body: { ids: string[]; isValid: boolean }) {
     await this.trainingDataService.updateTrainingValidity(body.ids, body.isValid);
 
     return {

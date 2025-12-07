@@ -1,4 +1,13 @@
-import { IsArray, IsNumber, IsOptional, ValidateNested, IsString, IsBoolean, IsIn, IsObject } from 'class-validator';
+import {
+  IsArray,
+  IsNumber,
+  IsOptional,
+  ValidateNested,
+  IsString,
+  IsBoolean,
+  IsIn,
+  IsObject,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { WidgetConfig } from '../../../database/entities/user-dashboard-preference.entity';
 

@@ -31,9 +31,13 @@ export class EntityLinkerService {
 
     @InjectRepository(Account)
     private readonly accountRepository: Repository<Account>,
-  ) { }
+  ) {}
 
-  async linkEntities(parsed: ParsedMessageDto, userId: string, context?: Record<string, any>): Promise<EnrichedMessageDto> {
+  async linkEntities(
+    parsed: ParsedMessageDto,
+    userId: string,
+    context?: Record<string, any>,
+  ): Promise<EnrichedMessageDto> {
     this.logger.log(`Linking entities for user ${userId}`);
 
     const enriched: EnrichedMessageDto = {
@@ -48,8 +52,8 @@ export class EntityLinkerService {
       enriched.linkedEntities.push(...linkedMentions);
 
       // Extract user IDs and group ID
-      const userIds = linkedMentions.filter(e => e.type === 'user').map(e => e.id);
-      const groupIds = linkedMentions.filter(e => e.type === 'group').map(e => e.id);
+      const userIds = linkedMentions.filter((e) => e.type === 'user').map((e) => e.id);
+      const groupIds = linkedMentions.filter((e) => e.type === 'group').map((e) => e.id);
 
       if (userIds.length > 0) {
         enriched.participantIds = userIds;
@@ -64,7 +68,7 @@ export class EntityLinkerService {
     if (parsed.hashtags && parsed.hashtags.length > 0) {
       const linkedTags = await this.linkHashtags(parsed.hashtags, userId);
       enriched.linkedEntities.push(...linkedTags);
-      enriched.tagIds = linkedTags.map(t => t.id);
+      enriched.tagIds = linkedTags.map((t) => t.id);
 
       // Try to infer category from tags
       if (!enriched.categoryId && linkedTags.length > 0) {
@@ -133,7 +137,10 @@ export class EntityLinkerService {
           id: user.id,
           name: `${user.firstName} ${user.lastName}`,
           originalReference: `@${mention}`,
-          confidence: this.calculateStringMatchConfidence(mention, `${user.firstName} ${user.lastName}`),
+          confidence: this.calculateStringMatchConfidence(
+            mention,
+            `${user.firstName} ${user.lastName}`,
+          ),
         });
         continue;
       }
@@ -197,7 +204,10 @@ export class EntityLinkerService {
         id: tag.id,
         name: tag.name,
         originalReference: `#${hashtag}`,
-        confidence: this.calculateStringMatchConfidence(hashtag.toLowerCase(), tag.name.toLowerCase()),
+        confidence: this.calculateStringMatchConfidence(
+          hashtag.toLowerCase(),
+          tag.name.toLowerCase(),
+        ),
       });
     }
 
@@ -206,7 +216,10 @@ export class EntityLinkerService {
 
   private async linkAccount(accountRef: string, userId: string): Promise<LinkedEntityDto | null> {
     // Clean account reference
-    const cleanRef = accountRef.toLowerCase().replace(/\b(my|account|wallet|card|bank)\b/g, '').trim();
+    const cleanRef = accountRef
+      .toLowerCase()
+      .replace(/\b(my|account|wallet|card|bank)\b/g, '')
+      .trim();
 
     // Try to find account by name or type
     const account = await this.accountRepository.findOne({
@@ -292,9 +305,9 @@ export class EntityLinkerService {
           dp[i][j] = dp[i - 1][j - 1];
         } else {
           dp[i][j] = Math.min(
-            dp[i - 1][j] + 1,     // deletion
-            dp[i][j - 1] + 1,     // insertion
-            dp[i - 1][j - 1] + 1  // substitution
+            dp[i - 1][j] + 1, // deletion
+            dp[i][j - 1] + 1, // insertion
+            dp[i - 1][j - 1] + 1, // substitution
           );
         }
       }
@@ -303,7 +316,10 @@ export class EntityLinkerService {
     return dp[m][n];
   }
 
-  async updateContext(enriched: EnrichedMessageDto, context: Record<string, any>): Promise<Record<string, any>> {
+  async updateContext(
+    enriched: EnrichedMessageDto,
+    context: Record<string, any>,
+  ): Promise<Record<string, any>> {
     const updatedContext = { ...context };
 
     // Update last used account
@@ -337,7 +353,8 @@ export class EntityLinkerService {
         updatedContext.commonParticipants = {};
       }
       for (const userId of enriched.participantIds) {
-        updatedContext.commonParticipants[userId] = (updatedContext.commonParticipants[userId] || 0) + 1;
+        updatedContext.commonParticipants[userId] =
+          (updatedContext.commonParticipants[userId] || 0) + 1;
       }
     }
 

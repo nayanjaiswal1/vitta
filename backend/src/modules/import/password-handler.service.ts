@@ -27,9 +27,7 @@ export interface PasswordUnlockResult {
 export class PasswordHandlerService {
   private readonly logger = new Logger(PasswordHandlerService.name);
 
-  constructor(
-    private readonly passwordGeneratorService: PasswordGeneratorService,
-  ) {}
+  constructor(private readonly passwordGeneratorService: PasswordGeneratorService) {}
 
   /**
    * Attempt to unlock and parse a password-protected PDF
@@ -49,7 +47,11 @@ export class PasswordHandlerService {
     // Cache file buffer to avoid reading file multiple times
     // Convert Buffer to Uint8Array for pdfjs-dist
     const fileBuffer = await fs.promises.readFile(filePath);
-    const uint8Array = new Uint8Array(fileBuffer.buffer, fileBuffer.byteOffset, fileBuffer.byteLength);
+    const uint8Array = new Uint8Array(
+      fileBuffer.buffer,
+      fileBuffer.byteOffset,
+      fileBuffer.byteLength,
+    );
 
     let lastError: any;
     let attemptsCount = 0;
@@ -148,16 +150,13 @@ export class PasswordHandlerService {
     }
 
     // All passwords failed
-    this.logger.warn(
-      `Failed to unlock PDF after ${attemptsCount} attempts`,
-    );
+    this.logger.warn(`Failed to unlock PDF after ${attemptsCount} attempts`);
 
     throw new BadRequestException({
       error: 'INVALID_PASSWORD',
-      message:
-        options.userPassword
-          ? 'The provided password is incorrect. Please verify and try again.'
-          : `Failed to unlock PDF with ${attemptsCount} auto-generated password attempts. Please provide the correct password manually.`,
+      message: options.userPassword
+        ? 'The provided password is incorrect. Please verify and try again.'
+        : `Failed to unlock PDF with ${attemptsCount} auto-generated password attempts. Please provide the correct password manually.`,
       attemptsCount,
       isPasswordProtected: true,
     });
@@ -206,25 +205,22 @@ export class PasswordHandlerService {
 
     // Priority 4: Auto-generated passwords (only if enabled and no user password)
     if (options.enableAutoGeneration && !options.userPassword && options.user) {
-      const generatedPasswords =
-        this.passwordGeneratorService.generateCommonPasswords(
-          options.user,
-          options.accountName,
-          options.user.dateOfBirth,
-        );
+      const generatedPasswords = this.passwordGeneratorService.generateCommonPasswords(
+        options.user,
+        options.accountName,
+        options.user.dateOfBirth,
+      );
 
       // Calculate how many auto-generated passwords to include
       const remainingSlots = maxAttempts - passwords.length;
       const autoGenCount = Math.min(remainingSlots, generatedPasswords.length);
 
-      generatedPasswords
-        .slice(0, autoGenCount)
-        .forEach((candidate) => {
-          passwords.push({
-            password: candidate.password,
-            source: candidate.source,
-          });
+      generatedPasswords.slice(0, autoGenCount).forEach((candidate) => {
+        passwords.push({
+          password: candidate.password,
+          source: candidate.source,
         });
+      });
 
       this.logger.debug(
         `Added ${autoGenCount} auto-generated passwords (${generatedPasswords.length} total available)`,
@@ -264,7 +260,7 @@ export class PasswordHandlerService {
       errorMessage.includes('passwordprotected') ||
       errorName === 'passwordexception' ||
       error?.code === 1 || // PDFJS error code for password required
-      error?.code === 2    // PDFJS error code for incorrect password
+      error?.code === 2 // PDFJS error code for incorrect password
     );
   }
 

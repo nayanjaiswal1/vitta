@@ -70,8 +70,7 @@ export class SharedExpensesService {
     dto: CreatePersonalDebtDto,
   ): Promise<SharedExpenseGroup> {
     // Check for duplicate
-    const identifier =
-      dto.otherPersonEmail || dto.otherPersonPhone || dto.otherPersonName;
+    const identifier = dto.otherPersonEmail || dto.otherPersonPhone || dto.otherPersonName;
     const existing = await this.findExistingOneToOne(userId, identifier);
 
     if (existing) {
@@ -126,13 +125,9 @@ export class SharedExpensesService {
 
       // 3. Create initial transaction
       const paidBy =
-        dto.debtDirection === DebtDirection.LEND
-          ? userParticipant.id
-          : otherParticipant.id;
+        dto.debtDirection === DebtDirection.LEND ? userParticipant.id : otherParticipant.id;
       const owedBy =
-        dto.debtDirection === DebtDirection.LEND
-          ? otherParticipant.id
-          : userParticipant.id;
+        dto.debtDirection === DebtDirection.LEND ? otherParticipant.id : userParticipant.id;
 
       const transaction = manager.create(SharedExpenseTransaction, {
         groupId: savedGroup.id,
@@ -178,7 +173,8 @@ export class SharedExpensesService {
         description: dto.description,
         type: dto.type,
         isOneToOne: false,
-        participantCount: 1 + (dto.participantUserIds?.length || 0) + (dto.participantEmails?.length || 0),
+        participantCount:
+          1 + (dto.participantUserIds?.length || 0) + (dto.participantEmails?.length || 0),
         icon: dto.icon,
         color: dto.color,
         currency: dto.currency || 'USD',
@@ -255,9 +251,7 @@ export class SharedExpensesService {
     });
 
     if (!participant) {
-      throw new NotFoundException(
-        'Group not found or you are not a participant',
-      );
+      throw new NotFoundException('Group not found or you are not a participant');
     }
 
     const group = await this.groupRepository.findOne({
@@ -297,10 +291,7 @@ export class SharedExpensesService {
   }
 
   // Recalculate participant balances
-  private async recalculateBalances(
-    groupId: string,
-    manager: any,
-  ): Promise<void> {
+  private async recalculateBalances(groupId: string, manager: any): Promise<void> {
     const transactions = await manager.find(SharedExpenseTransaction, {
       where: { groupId, deletedAt: null },
     });
@@ -324,8 +315,7 @@ export class SharedExpensesService {
 
       // People who owe get negative balance
       Object.entries(tx.splits).forEach(([participantId, amount]) => {
-        balances[participantId] =
-          (balances[participantId] || 0) - (amount as number);
+        balances[participantId] = (balances[participantId] || 0) - (amount as number);
       });
     });
 
@@ -387,8 +377,7 @@ export class SharedExpensesService {
     const consolidated = new Map<string, any>();
 
     for (const debt of debts) {
-      const key =
-        debt.otherPersonEmail || debt.otherPersonPhone || debt.otherPersonName;
+      const key = debt.otherPersonEmail || debt.otherPersonPhone || debt.otherPersonName;
 
       if (!consolidated.has(key)) {
         consolidated.set(key, {

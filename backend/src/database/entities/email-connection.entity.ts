@@ -63,7 +63,7 @@ export class EmailConnection {
   @Column({
     type: 'enum',
     enum: ConnectionStatus,
-    default: ConnectionStatus.DISCONNECTED
+    default: ConnectionStatus.DISCONNECTED,
   })
   status: ConnectionStatus;
 

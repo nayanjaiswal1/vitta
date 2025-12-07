@@ -68,7 +68,7 @@ export class CategoriesService {
         'category.userId',
         'category.parentId',
         'category.createdAt',
-        'category.updatedAt'
+        'category.updatedAt',
       ])
       .where('category.isActive = :isActive', { isActive: true })
       .andWhere('category.isDefault = :isDefault', { isDefault: true })
@@ -94,7 +94,7 @@ export class CategoriesService {
         'category.userId',
         'category.parentId',
         'category.createdAt',
-        'category.updatedAt'
+        'category.updatedAt',
       ])
       .where('category.isActive = :isActive', { isActive: true })
       .andWhere('category.userId = :userId', { userId })
@@ -118,7 +118,7 @@ export class CategoriesService {
     }));
 
     console.log('✅ Returning categories count:', result.length);
-    console.log('📊 Root categories:', result.filter(c => c.parentId === null).length);
+    console.log('📊 Root categories:', result.filter((c) => c.parentId === null).length);
     console.log('🔍 First category:', result[0]);
 
     return result;
@@ -324,7 +324,9 @@ export class CategoriesService {
     const category = await this.findOne(categoryId, userId);
 
     if (!category.isDefault) {
-      throw new BadRequestException('Can only hide default categories. Delete custom categories instead.');
+      throw new BadRequestException(
+        'Can only hide default categories. Delete custom categories instead.',
+      );
     }
 
     // Create or update preference

@@ -1,7 +1,13 @@
 import { Injectable, NotFoundException, ForbiddenException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between, LessThanOrEqual, MoreThanOrEqual, In } from 'typeorm';
-import { Budget, Transaction, NotificationType, TransactionType, Category } from '@database/entities';
+import {
+  Budget,
+  Transaction,
+  NotificationType,
+  TransactionType,
+  Category,
+} from '@database/entities';
 import { CreateBudgetDto, UpdateBudgetDto } from './dto/budget.dto';
 import { NotificationsGateway } from '@modules/notifications/notifications.gateway';
 import { SubscriptionsService } from '@modules/subscriptions/subscriptions.service';
@@ -23,7 +29,7 @@ export class BudgetsService {
     @Optional() private notificationsGateway: NotificationsGateway,
     @Optional() private subscriptionsService: SubscriptionsService,
     private auditService: AuditService,
-  ) { }
+  ) {}
 
   async create(userId: string, createDto: CreateBudgetDto) {
     // Check usage limit
@@ -76,10 +82,12 @@ export class BudgetsService {
     });
 
     // Attach calculated spent amounts
-    return Promise.all(budgets.map(async (budget) => ({
-      ...budget,
-      spent: await this.calculateBudgetSpent(budget),
-    })));
+    return Promise.all(
+      budgets.map(async (budget) => ({
+        ...budget,
+        spent: await this.calculateBudgetSpent(budget),
+      })),
+    );
   }
 
   async findActive(userId: string) {
@@ -95,10 +103,12 @@ export class BudgetsService {
     });
 
     // Attach calculated spent amounts
-    return Promise.all(budgets.map(async (budget) => ({
-      ...budget,
-      spent: await this.calculateBudgetSpent(budget),
-    })));
+    return Promise.all(
+      budgets.map(async (budget) => ({
+        ...budget,
+        spent: await this.calculateBudgetSpent(budget),
+      })),
+    );
   }
 
   async findOne(id: string, userId: string) {
@@ -266,14 +276,17 @@ export class BudgetsService {
       })),
     );
 
-    const monthlyGroups = new Map<string, {
-      month: number;
-      year: number;
-      totalBudget: number;
-      totalSpent: number;
-      budgetCount: number;
-      overBudgetCount: number;
-    }>();
+    const monthlyGroups = new Map<
+      string,
+      {
+        month: number;
+        year: number;
+        totalBudget: number;
+        totalSpent: number;
+        budgetCount: number;
+        overBudgetCount: number;
+      }
+    >();
 
     budgetsWithSpent.forEach((budget) => {
       const date = new Date(budget.startDate);
@@ -323,7 +336,7 @@ export class BudgetsService {
         return {
           ...budget,
           spent,
-          percentage: ((spent / Number(budget.amount)) * 100),
+          percentage: (spent / Number(budget.amount)) * 100,
           remaining: Number(budget.amount) - spent,
           isOverBudget: spent > Number(budget.amount),
         };
@@ -332,22 +345,24 @@ export class BudgetsService {
 
     // Fetch categories for icons
     const categoryIds = budgetsWithSpent
-      .filter(b => b.type === 'category' && b.categoryId)
-      .map(b => b.categoryId);
+      .filter((b) => b.type === 'category' && b.categoryId)
+      .map((b) => b.categoryId);
 
-    let categoriesMap = new Map<string, Category>();
+    const categoriesMap = new Map<string, Category>();
     if (categoryIds.length > 0) {
       const categories = await this.categoryRepository.find({
-        where: { id: In(categoryIds) }
+        where: { id: In(categoryIds) },
       });
-      categories.forEach(c => categoriesMap.set(c.id, c));
+      categories.forEach((c) => categoriesMap.set(c.id, c));
     }
 
-    return budgetsWithSpent.map(budget => {
+    return budgetsWithSpent.map((budget) => {
       const category = budget.categoryId ? categoriesMap.get(budget.categoryId) : null;
       return {
         ...budget,
-        category: category ? { name: category.name, icon: category.icon, color: category.color } : null
+        category: category
+          ? { name: category.name, icon: category.icon, color: category.color }
+          : null,
       };
     });
   }
@@ -370,7 +385,7 @@ export class BudgetsService {
         return {
           ...budget,
           spent,
-          percentage: ((spent / Number(budget.amount)) * 100),
+          percentage: (spent / Number(budget.amount)) * 100,
           remaining: Number(budget.amount) - spent,
           isOverBudget: spent > Number(budget.amount),
         };

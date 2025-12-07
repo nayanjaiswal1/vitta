@@ -72,15 +72,13 @@ export class EmailSyncProcessor {
         try {
           // Check if autoSync is enabled
           if (!connection.preferences?.autoSync && !connectionId) {
-            this.logger.debug(
-              `Skipping connection ${connection.id} - autoSync disabled`,
-            );
+            this.logger.debug(`Skipping connection ${connection.id} - autoSync disabled`);
             continue;
           }
 
           this.logger.log(`Syncing connection ${connection.id} (${connection.email})`);
 
-          const result = await this.emailService.syncEmails(userId, connection.id);
+          const result = await this.emailService.syncEmails(userId, { connectionId: connection.id });
 
           results.push({
             connectionId: connection.id,
@@ -95,10 +93,7 @@ export class EmailSyncProcessor {
             `Sync completed for ${connection.email}: ${result.emailsProcessed} emails, ${result.transactionsSaved} transactions`,
           );
         } catch (error) {
-          this.logger.error(
-            `Failed to sync connection ${connection.id}`,
-            error.stack,
-          );
+          this.logger.error(`Failed to sync connection ${connection.id}`, error.stack);
           results.push({
             connectionId: connection.id,
             email: connection.email,
@@ -153,7 +148,7 @@ export class EmailSyncProcessor {
     this.logger.log(`Processing single connection sync: ${connectionId}`);
 
     try {
-      const result = await this.emailService.syncEmails(userId, connectionId);
+      const result = await this.emailService.syncEmails(userId, { connectionId });
 
       this.logger.log(
         `Single connection sync completed: ${result.emailsProcessed} emails, ${result.transactionsSaved} transactions`,
@@ -164,10 +159,7 @@ export class EmailSyncProcessor {
         ...result,
       };
     } catch (error) {
-      this.logger.error(
-        `Single connection sync failed for ${connectionId}`,
-        error.stack,
-      );
+      this.logger.error(`Single connection sync failed for ${connectionId}`, error.stack);
       throw error;
     }
   }

@@ -40,7 +40,10 @@ export class CreateAccountDto {
   @MaxLength(500)
   description?: string;
 
-  @ApiPropertyOptional({ description: 'Password for password-protected bank statements', maxLength: 200 })
+  @ApiPropertyOptional({
+    description: 'Password for password-protected bank statements',
+    maxLength: 200,
+  })
   @IsOptional()
   @IsString()
   @MaxLength(200)
@@ -88,7 +91,10 @@ export class UpdateAccountDto {
   @MaxLength(500)
   description?: string;
 
-  @ApiPropertyOptional({ description: 'Password for password-protected bank statements', maxLength: 200 })
+  @ApiPropertyOptional({
+    description: 'Password for password-protected bank statements',
+    maxLength: 200,
+  })
   @IsOptional()
   @IsString()
   @MaxLength(200)

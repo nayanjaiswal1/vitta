@@ -10,25 +10,26 @@ export class GmailOAuthService {
 
   constructor(private configService: ConfigService) {
     // Use Gmail-specific OAuth credentials if available, otherwise fall back to Google OAuth
-    const clientId = this.configService.get<string>('GMAIL_CLIENT_ID') ||
-                     this.configService.get<string>('GOOGLE_CLIENT_ID');
-    const clientSecret = this.configService.get<string>('GMAIL_CLIENT_SECRET') ||
-                        this.configService.get<string>('GOOGLE_CLIENT_SECRET');
-    const redirectUri = this.configService.get<string>('GMAIL_REDIRECT_URI') ||
-                       this.configService.get<string>('GOOGLE_REDIRECT_URI') ||
-                       `${this.configService.get<string>('FRONTEND_URL')}/email/callback`;
+    const clientId =
+      this.configService.get<string>('GMAIL_CLIENT_ID') ||
+      this.configService.get<string>('GOOGLE_CLIENT_ID');
+    const clientSecret =
+      this.configService.get<string>('GMAIL_CLIENT_SECRET') ||
+      this.configService.get<string>('GOOGLE_CLIENT_SECRET');
+    const redirectUri =
+      this.configService.get<string>('GMAIL_REDIRECT_URI') ||
+      this.configService.get<string>('GOOGLE_REDIRECT_URI') ||
+      `${this.configService.get<string>('FRONTEND_URL')}/email/callback`;
 
     if (!clientId || !clientSecret) {
-      this.logger.warn('Gmail OAuth credentials not configured. Please set GMAIL_CLIENT_ID and GMAIL_CLIENT_SECRET in .env');
+      this.logger.warn(
+        'Gmail OAuth credentials not configured. Please set GMAIL_CLIENT_ID and GMAIL_CLIENT_SECRET in .env',
+      );
     }
 
     this.logger.log(`Gmail OAuth initialized with redirect URI: ${redirectUri}`);
 
-    this.oauth2Client = new google.auth.OAuth2(
-      clientId,
-      clientSecret,
-      redirectUri,
-    );
+    this.oauth2Client = new google.auth.OAuth2(clientId, clientSecret, redirectUri);
   }
 
   /**
@@ -150,7 +151,8 @@ export class GmailOAuthService {
       const detailedMessages = [];
 
       // Batch fetch message details
-      for (const message of messages.slice(0, 50)) { // Limit to 50 to avoid quota issues
+      for (const message of messages.slice(0, 50)) {
+        // Limit to 50 to avoid quota issues
         try {
           const detail = await gmail.users.messages.get({
             userId: 'me',
@@ -264,7 +266,7 @@ export class GmailOAuthService {
     const headers = message.payload?.headers || [];
 
     const getHeader = (name: string) => {
-      const header = headers.find(h => h.name?.toLowerCase() === name.toLowerCase());
+      const header = headers.find((h) => h.name?.toLowerCase() === name.toLowerCase());
       return header?.value || '';
     };
 

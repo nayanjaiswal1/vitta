@@ -1,4 +1,12 @@
-import { IsArray, IsEnum, IsNotEmpty, IsNumber, IsObject, IsOptional, IsString } from 'class-validator';
+import {
+  IsArray,
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsObject,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export enum MessageIntent {
@@ -53,7 +61,10 @@ export class ParsedMessageDto {
   @IsEnum(MessageIntent)
   intent: MessageIntent;
 
-  @ApiProperty({ description: 'Transaction type if intent is create_transaction', enum: TransactionType })
+  @ApiProperty({
+    description: 'Transaction type if intent is create_transaction',
+    enum: TransactionType,
+  })
   @IsOptional()
   @IsEnum(TransactionType)
   transactionType?: TransactionType;

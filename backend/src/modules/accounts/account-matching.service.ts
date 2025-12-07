@@ -285,10 +285,8 @@ export class AccountMatchingService {
 
     // 5. Keywords match (bonus 10 points)
     if (data.keywords && account.matchingKeywords) {
-      const keywordMatches = data.keywords.filter(kw =>
-        account.matchingKeywords?.some(
-          accKw => accKw.toLowerCase() === kw.toLowerCase(),
-        ),
+      const keywordMatches = data.keywords.filter((kw) =>
+        account.matchingKeywords?.some((accKw) => accKw.toLowerCase() === kw.toLowerCase()),
       );
 
       if (keywordMatches.length > 0) {
@@ -372,8 +370,14 @@ export class AccountMatchingService {
    * Compare person names (handles different formats)
    */
   private compareNames(name1: string, name2: string): number {
-    const clean1 = name1.toLowerCase().replace(/[^a-z\s]/g, '').trim();
-    const clean2 = name2.toLowerCase().replace(/[^a-z\s]/g, '').trim();
+    const clean1 = name1
+      .toLowerCase()
+      .replace(/[^a-z\s]/g, '')
+      .trim();
+    const clean2 = name2
+      .toLowerCase()
+      .replace(/[^a-z\s]/g, '')
+      .trim();
 
     if (clean1 === clean2) return 1.0;
 
@@ -385,7 +389,7 @@ export class AccountMatchingService {
     const shortParts = parts1.length < parts2.length ? parts1 : parts2;
     const longParts = parts1.length >= parts2.length ? parts1 : parts2;
 
-    const matches = shortParts.filter(part => longParts.includes(part));
+    const matches = shortParts.filter((part) => longParts.includes(part));
 
     return matches.length / shortParts.length;
   }
@@ -466,10 +470,7 @@ export class AccountMatchingService {
     let updated = false;
 
     // Add to alternate account numbers if different
-    if (
-      statementData.accountNumber &&
-      statementData.accountNumber !== account.accountNumber
-    ) {
+    if (statementData.accountNumber && statementData.accountNumber !== account.accountNumber) {
       const alternates = account.alternateAccountNumbers || [];
       if (!alternates.includes(statementData.accountNumber)) {
         alternates.push(statementData.accountNumber);
@@ -494,8 +495,7 @@ export class AccountMatchingService {
         ...account.statementMetadata,
         ...statementData.metadata,
         lastUploadedAt: new Date(),
-        totalStatementsUploaded:
-          (account.statementMetadata?.totalStatementsUploaded || 0) + 1,
+        totalStatementsUploaded: (account.statementMetadata?.totalStatementsUploaded || 0) + 1,
       };
       updated = true;
     }

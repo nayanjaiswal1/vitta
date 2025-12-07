@@ -22,7 +22,7 @@ import { CheckUsageLimit } from '@common/decorators/usage-limit.decorator';
 @UseGuards(JwtAuthGuard)
 @Controller('budgets')
 export class BudgetsController {
-  constructor(private readonly budgetsService: BudgetsService) { }
+  constructor(private readonly budgetsService: BudgetsService) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a new budget' })
@@ -51,10 +51,7 @@ export class BudgetsController {
 
   @Get('monthly-summaries')
   @ApiOperation({ summary: 'Get monthly budget summaries' })
-  getMonthlySummaries(
-    @CurrentUser('id') userId: string,
-    @Query('year') year?: number,
-  ) {
+  getMonthlySummaries(@CurrentUser('id') userId: string, @Query('year') year?: number) {
     return this.budgetsService.getMonthlySummaries(userId, year);
   }
 
@@ -76,10 +73,7 @@ export class BudgetsController {
 
   @Get('by-year')
   @ApiOperation({ summary: 'Get all budgets for a specific year' })
-  getBudgetsByYear(
-    @CurrentUser('id') userId: string,
-    @Query('year') year: number,
-  ) {
+  getBudgetsByYear(@CurrentUser('id') userId: string, @Query('year') year: number) {
     return this.budgetsService.getBudgetsByYear(userId, year);
   }
 

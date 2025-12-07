@@ -132,4 +132,4 @@ import { TrainingDataModule } from '@modules/training-data/training-data.module'
     },
   ],
 })
-export class AppModule { }
+export class AppModule {}

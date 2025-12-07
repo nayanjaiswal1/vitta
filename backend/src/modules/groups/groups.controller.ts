@@ -46,7 +46,10 @@ export class GroupsController {
 
   @Get('unified-balances')
   @ApiOperation({ summary: 'Get unified balances across all groups and lend/borrow' })
-  @ApiResponse({ status: 200, description: 'Returns combined balances from groups and lend/borrow' })
+  @ApiResponse({
+    status: 200,
+    description: 'Returns combined balances from groups and lend/borrow',
+  })
   getUnifiedBalances(@CurrentUser('id') userId: string) {
     return this.groupsService.getUnifiedBalances(userId);
   }

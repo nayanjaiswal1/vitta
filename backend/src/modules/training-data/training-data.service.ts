@@ -46,9 +46,7 @@ export class TrainingDataService {
   /**
    * Export training data in JSONL format for ML training
    */
-  async exportTrainingData(
-    filters?: TrainingDataFilters,
-  ): Promise<TrainingDataExportFormat[]> {
+  async exportTrainingData(filters?: TrainingDataFilters): Promise<TrainingDataExportFormat[]> {
     const query = this.trainingDataRepository.createQueryBuilder('td');
 
     // Apply filters
@@ -106,7 +104,7 @@ export class TrainingDataService {
     this.logger.log(`Exporting ${data.length} training data records`);
 
     // Format for JSONL export
-    return data.map(item => ({
+    return data.map((item) => ({
       input: {
         rawText: item.rawPdfText,
         tables: item.extractedTables,
@@ -168,31 +166,23 @@ export class TrainingDataService {
       .getRawMany();
 
     // Average confidence
-    const avgConfidenceResult = await query
-      .select('AVG(td.overallConfidence)', 'avg')
-      .getRawOne();
+    const avgConfidenceResult = await query.select('AVG(td.overallConfidence)', 'avg').getRawOne();
 
     // Edited records count
-    const editedRecords = await query
-      .where('td.wasEdited = true')
-      .getCount();
+    const editedRecords = await query.where('td.wasEdited = true').getCount();
 
     // Valid for training count
-    const validForTraining = await query
-      .where('td.isValidForTraining = true')
-      .getCount();
+    const validForTraining = await query.where('td.isValidForTraining = true').getCount();
 
     return {
       totalRecords,
       byQuality: Object.fromEntries(
-        byQuality.map(item => [item.quality || 'unknown', parseInt(item.count)]),
+        byQuality.map((item) => [item.quality || 'unknown', parseInt(item.count)]),
       ),
       byMethod: Object.fromEntries(
-        byMethod.map(item => [item.method || 'unknown', parseInt(item.count)]),
+        byMethod.map((item) => [item.method || 'unknown', parseInt(item.count)]),
       ),
-      byBank: Object.fromEntries(
-        byBank.map(item => [item.bank, parseInt(item.count)]),
-      ),
+      byBank: Object.fromEntries(byBank.map((item) => [item.bank, parseInt(item.count)])),
       averageConfidence: parseFloat(avgConfidenceResult.avg) || 0,
       editedRecords,
       validForTraining,
@@ -202,10 +192,7 @@ export class TrainingDataService {
   /**
    * Mark specific records as valid/invalid for training
    */
-  async updateTrainingValidity(
-    ids: string[],
-    isValid: boolean,
-  ): Promise<void> {
+  async updateTrainingValidity(ids: string[], isValid: boolean): Promise<void> {
     await this.trainingDataRepository
       .createQueryBuilder()
       .update()
@@ -213,9 +200,7 @@ export class TrainingDataService {
       .whereInIds(ids)
       .execute();
 
-    this.logger.log(
-      `Updated ${ids.length} records, isValidForTraining=${isValid}`,
-    );
+    this.logger.log(`Updated ${ids.length} records, isValidForTraining=${isValid}`);
   }
 
   /**

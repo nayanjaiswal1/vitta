@@ -38,7 +38,7 @@ export class DocumentProcessingController {
     private readonly documentProcessingService: DocumentProcessingService,
     @InjectQueue('statement-processing')
     private readonly statementQueue: Queue<StatementProcessingJobData>,
-  ) { }
+  ) {}
 
   /**
    * Upload and process document
@@ -165,14 +165,8 @@ export class DocumentProcessingController {
    * GET /api/document-processing/:id/retry-history
    */
   @Get(':id/retry-history')
-  async getRetryHistory(
-    @GetUser('id') userId: string,
-    @Param('id') requestId: string,
-  ) {
-    const history = await this.documentProcessingService.getProcessingHistory(
-      userId,
-      requestId,
-    );
+  async getRetryHistory(@GetUser('id') userId: string, @Param('id') requestId: string) {
+    const history = await this.documentProcessingService.getProcessingHistory(userId, requestId);
 
     return {
       success: true,
@@ -186,18 +180,12 @@ export class DocumentProcessingController {
    */
   @Post('merge')
   @HttpCode(HttpStatus.OK)
-  async mergeResults(
-    @GetUser('id') userId: string,
-    @Body('responseIds') responseIds: string[],
-  ) {
+  async mergeResults(@GetUser('id') userId: string, @Body('responseIds') responseIds: string[]) {
     if (!responseIds || responseIds.length < 2) {
       throw new Error('At least 2 response IDs are required for merging');
     }
 
-    const merged = await this.documentProcessingService.mergeProviderResults(
-      userId,
-      responseIds,
-    );
+    const merged = await this.documentProcessingService.mergeProviderResults(userId, responseIds);
 
     return {
       success: true,
@@ -234,14 +222,8 @@ export class DocumentProcessingController {
    * GET /api/document-processing/:id
    */
   @Get(':id')
-  async getRequest(
-    @GetUser('id') userId: string,
-    @Param('id') requestId: string,
-  ) {
-    const request = await this.documentProcessingService.getRequest(
-      userId,
-      requestId,
-    );
+  async getRequest(@GetUser('id') userId: string, @Param('id') requestId: string) {
+    const request = await this.documentProcessingService.getRequest(userId, requestId);
 
     return {
       success: true,
@@ -254,23 +236,25 @@ export class DocumentProcessingController {
    * POST /api/document-processing/process-statement
    */
   @Post('process-statement')
-  @UseInterceptors(FileInterceptor('file', {
-    storage: diskStorage({
-      destination: './uploads',
-      filename: (req, file, cb) => {
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, uniqueSuffix + '-' + file.originalname);
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: './uploads',
+        filename: (req, file, cb) => {
+          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+          cb(null, uniqueSuffix + '-' + file.originalname);
+        },
+      }),
+      limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
+      fileFilter: (req, file, cb) => {
+        if (file.mimetype === 'application/pdf') {
+          cb(null, true);
+        } else {
+          cb(new Error('Only PDF files are allowed'), false);
+        }
       },
     }),
-    limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
-    fileFilter: (req, file, cb) => {
-      if (file.mimetype === 'application/pdf') {
-        cb(null, true);
-      } else {
-        cb(new Error('Only PDF files are allowed'), false);
-      }
-    },
-  }))
+  )
   @ApiOperation({
     summary: 'Process bank statement PDF with password support and metadata extraction',
     description: `
@@ -353,7 +337,10 @@ export class DocumentProcessingController {
             bankName: { type: 'string', description: 'Bank name' },
             openingBalance: { type: 'number' },
             closingBalance: { type: 'number' },
-            statementPeriod: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' } } },
+            statementPeriod: {
+              type: 'object',
+              properties: { from: { type: 'string' }, to: { type: 'string' } },
+            },
             confidence: { type: 'number', description: 'Extraction confidence (0-100)' },
             method: { type: 'string', enum: ['regex', 'ai', 'hybrid'] },
           },
@@ -405,18 +392,18 @@ export class DocumentProcessingController {
     const userId = req.user.id;
 
     // Transform string booleans from FormData to actual booleans
-    if (dto.rememberPassword === 'true' as any) dto.rememberPassword = true;
-    if (dto.rememberPassword === 'false' as any) dto.rememberPassword = false;
-    if (dto.autoGeneratePasswords === 'true' as any) dto.autoGeneratePasswords = true;
-    if (dto.autoGeneratePasswords === 'false' as any) dto.autoGeneratePasswords = false;
-    if (dto.storeTrainingData === 'true' as any) dto.storeTrainingData = true;
-    if (dto.storeTrainingData === 'false' as any) dto.storeTrainingData = false;
+    if (dto.rememberPassword === ('true' as any)) dto.rememberPassword = true;
+    if (dto.rememberPassword === ('false' as any)) dto.rememberPassword = false;
+    if (dto.autoGeneratePasswords === ('true' as any)) dto.autoGeneratePasswords = true;
+    if (dto.autoGeneratePasswords === ('false' as any)) dto.autoGeneratePasswords = false;
+    if (dto.storeTrainingData === ('true' as any)) dto.storeTrainingData = true;
+    if (dto.storeTrainingData === ('false' as any)) dto.storeTrainingData = false;
 
     this.logger.log(
       `[processStatement] Queueing statement: ${file.originalname} for user ${userId}, ` +
-      `accountId: ${dto.accountId || 'none'}, method: ${dto.processingMethod || 'auto'}, ` +
-      `password provided: ${dto.password ? 'YES' : 'NO'} (length=${dto.password?.length || 0}), ` +
-      `autoGen: ${dto.autoGeneratePasswords}, rememberPassword: ${dto.rememberPassword}`,
+        `accountId: ${dto.accountId || 'none'}, method: ${dto.processingMethod || 'auto'}, ` +
+        `password provided: ${dto.password ? 'YES' : 'NO'} (length=${dto.password?.length || 0}), ` +
+        `autoGen: ${dto.autoGeneratePasswords}, rememberPassword: ${dto.rememberPassword}`,
     );
 
     this.logger.debug(`[processStatement] Full DTO: ${JSON.stringify(dto)}`);
@@ -431,9 +418,7 @@ export class DocumentProcessingController {
       dto,
     });
 
-    this.logger.log(
-      `[processStatement] ✅ Statement queued successfully. Job ID: ${job.id}`,
-    );
+    this.logger.log(`[processStatement] ✅ Statement queued successfully. Job ID: ${job.id}`);
 
     // Return job details immediately
     return {
@@ -531,7 +516,8 @@ export class DocumentProcessingController {
   })
   async findMatchingAccountForEmail(
     @Req() req: any,
-    @Body() body: {
+    @Body()
+    body: {
       accountNumber?: string;
       bankName?: string;
       keywords?: string[];
@@ -539,10 +525,7 @@ export class DocumentProcessingController {
   ) {
     const userId = req.user.id;
 
-    return await this.documentProcessingService.findMatchingAccountForEmail(
-      userId,
-      body,
-    );
+    return await this.documentProcessingService.findMatchingAccountForEmail(userId, body);
   }
 
   /**

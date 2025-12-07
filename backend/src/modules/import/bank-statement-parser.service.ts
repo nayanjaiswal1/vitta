@@ -1,5 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { BankStatementRegexParserService, BankStatementParseResult } from './bank-statement-regex-parser.service';
+import {
+  BankStatementRegexParserService,
+  BankStatementParseResult,
+} from './bank-statement-regex-parser.service';
 import { BankStatementAiParserService } from './bank-statement-ai-parser.service';
 import { PdfParserService, PdfParseResult } from './pdf-parser.service';
 import { PasswordHandlerService } from './password-handler.service';
@@ -44,10 +47,7 @@ export class BankStatementParserService {
   );
 
   // Minimum AI confidence to accept results
-  private readonly MIN_AI_CONFIDENCE = parseInt(
-    process.env.MIN_AI_CONFIDENCE || '60',
-    10,
-  );
+  private readonly MIN_AI_CONFIDENCE = parseInt(process.env.MIN_AI_CONFIDENCE || '60', 10);
 
   constructor(
     private readonly pdfParserService: PdfParserService,
@@ -60,9 +60,7 @@ export class BankStatementParserService {
    * Main entry point for bank statement parsing
    * Handles password attempts and chooses parsing strategy
    */
-  async parseStatement(
-    options: BankStatementParseOptions,
-  ): Promise<BankStatementFullResult> {
+  async parseStatement(options: BankStatementParseOptions): Promise<BankStatementFullResult> {
     const startTime = Date.now();
 
     this.logger.log(
@@ -97,8 +95,8 @@ export class BankStatementParserService {
 
     this.logger.log(
       `Statement parsing completed in ${processingTimeMs}ms. ` +
-      `Method: ${result.method}, Transactions: ${result.transactions.length}, ` +
-      `Confidence: ${result.confidence}%`,
+        `Method: ${result.method}, Transactions: ${result.transactions.length}, ` +
+        `Confidence: ${result.confidence}%`,
     );
 
     return {
@@ -127,18 +125,15 @@ export class BankStatementParserService {
       // PDF is password-protected, use PasswordHandlerService
       this.logger.log('PDF is password-protected, attempting to unlock...');
 
-      const result = await this.passwordHandlerService.attemptUnlock(
-        options.filePath,
-        {
-          userPassword: options.password,
-          storedPassword: options.passwords?.[0], // First password is typically stored
-          passwordHints: options.passwords?.slice(1), // Rest are hints
-          user: options.user,
-          accountName: options.accountName,
-          enableAutoGeneration: options.useAutoGeneration !== false,
-          maxAttempts: 20, // User requirement: 20 attempts
-        },
-      );
+      const result = await this.passwordHandlerService.attemptUnlock(options.filePath, {
+        userPassword: options.password,
+        storedPassword: options.passwords?.[0], // First password is typically stored
+        passwordHints: options.passwords?.slice(1), // Rest are hints
+        user: options.user,
+        accountName: options.accountName,
+        enableAutoGeneration: options.useAutoGeneration !== false,
+        maxAttempts: 20, // User requirement: 20 attempts
+      });
 
       return {
         text: result.text,
@@ -190,14 +185,11 @@ export class BankStatementParserService {
     this.logger.log('Using hybrid parsing strategy (regex → AI fallback)');
 
     // Step 1: Try regex parser
-    const regexResult = await this.regexParserService.parseStatement(
-      pdfData.text,
-      pdfData.tables,
-    );
+    const regexResult = await this.regexParserService.parseStatement(pdfData.text, pdfData.tables);
 
     this.logger.log(
       `Regex parser: ${regexResult.transactions.length} transactions, ` +
-      `confidence: ${regexResult.confidence}%`,
+        `confidence: ${regexResult.confidence}%`,
     );
 
     // Step 2: Check if regex confidence is acceptable
@@ -217,7 +209,7 @@ export class BankStatementParserService {
     // Step 3: Fallback to AI parser
     this.logger.log(
       `Regex confidence (${regexResult.confidence}%) below threshold (${this.REGEX_CONFIDENCE_THRESHOLD}%), ` +
-      `falling back to AI parser`,
+        `falling back to AI parser`,
     );
 
     const aiResult = await this.aiParserService.parseStatement({
@@ -229,21 +221,21 @@ export class BankStatementParserService {
 
     this.logger.log(
       `AI parser: ${validatedAiResult.transactions.length} transactions, ` +
-      `confidence: ${validatedAiResult.confidence}%`,
+        `confidence: ${validatedAiResult.confidence}%`,
     );
 
     // Step 4: Compare results and choose the best one
-    const comparison = this.aiParserService.compareWithRegexResults(
-      validatedAiResult,
-      regexResult,
-    );
+    const comparison = this.aiParserService.compareWithRegexResults(validatedAiResult, regexResult);
 
     let chosenResult: BankStatementParseResult;
     let methodChosen: string;
     let reason: string;
 
     // Reject low confidence AI results
-    if (validatedAiResult.confidence < this.MIN_AI_CONFIDENCE && regexResult.transactions.length > 0) {
+    if (
+      validatedAiResult.confidence < this.MIN_AI_CONFIDENCE &&
+      regexResult.transactions.length > 0
+    ) {
       this.logger.warn(
         `AI confidence too low (${validatedAiResult.confidence}%), using regex results instead`,
       );
@@ -308,8 +300,8 @@ export class BankStatementParserService {
 
     // Create a set of AI transaction signatures for comparison
     const aiSignatures = new Set(
-      aiResult.transactions.map(t =>
-        `${t.date}-${t.description.toLowerCase().trim()}-${t.amount}-${t.type}`,
+      aiResult.transactions.map(
+        (t) => `${t.date}-${t.description.toLowerCase().trim()}-${t.amount}-${t.type}`,
       ),
     );
 
@@ -324,9 +316,7 @@ export class BankStatementParserService {
     }
 
     // Sort by date
-    mergedTransactions.sort((a, b) =>
-      new Date(a.date).getTime() - new Date(b.date).getTime(),
-    );
+    mergedTransactions.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
     // Use AI data for account details (usually more accurate)
     return {
@@ -345,5 +335,4 @@ export class BankStatementParserService {
       ],
     };
   }
-
 }

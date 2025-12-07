@@ -111,10 +111,7 @@ export class AiProviderService {
 
       return result;
     } catch (error) {
-      this.logger.error(
-        `Failed to extract transaction data for user ${userId}`,
-        error,
-      );
+      this.logger.error(`Failed to extract transaction data for user ${userId}`, error);
 
       // Update error message
       config.errorMessage = error.message;
@@ -192,10 +189,7 @@ Return a JSON object with this structure:
       this.ollamaService.configureClient(config.apiEndpoint, config.timeout);
     }
 
-    const result = await this.ollamaService.extractTransactionData(
-      config.model,
-      emailContent,
-    );
+    const result = await this.ollamaService.extractTransactionData(config.model, emailContent);
 
     return result;
   }
@@ -227,7 +221,7 @@ Return a JSON object with this structure:
       },
       {
         headers: {
-          'Authorization': `Bearer ${config.apiKey}`,
+          Authorization: `Bearer ${config.apiKey}`,
           'Content-Type': 'application/json',
         },
         timeout: config.timeout || 30000,
@@ -264,11 +258,7 @@ Return a JSON object with this structure:
    * Update usage statistics
    */
   private async updateUsageStats(configId: string): Promise<void> {
-    await this.aiConfigRepository.increment(
-      { id: configId },
-      'requestCount',
-      1,
-    );
+    await this.aiConfigRepository.increment({ id: configId }, 'requestCount', 1);
 
     await this.aiConfigRepository.update(configId, {
       lastUsedAt: new Date(),
@@ -339,10 +329,7 @@ Return a JSON object with this structure:
         case AIProvider.OLLAMA:
           // Test Ollama connection
           if (config.apiEndpoint) {
-            this.ollamaService.configureClient(
-              config.apiEndpoint,
-              config.timeout,
-            );
+            this.ollamaService.configureClient(config.apiEndpoint, config.timeout);
           }
 
           const isHealthy = await this.ollamaService.healthCheck();

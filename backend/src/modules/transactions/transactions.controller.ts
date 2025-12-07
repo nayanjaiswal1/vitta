@@ -133,10 +133,7 @@ export class TransactionsController {
 
   @Post('bulk-import')
   @ApiOperation({ summary: 'Bulk import transactions from parsed statement' })
-  async bulkImport(
-    @CurrentUser('id') userId: string,
-    @Body() dto: BulkImportTransactionsDto,
-  ) {
+  async bulkImport(@CurrentUser('id') userId: string, @Body() dto: BulkImportTransactionsDto) {
     return this.transactionImportService.bulkImport({
       userId,
       accountId: dto.accountId,
@@ -163,39 +160,27 @@ export class TransactionsController {
 
   @Get('patterns')
   @ApiOperation({ summary: 'Get all transaction patterns for the user' })
-  async getPatterns(
-    @CurrentUser('id') userId: string,
-    @Query('activeOnly') activeOnly?: string,
-  ) {
+  async getPatterns(@CurrentUser('id') userId: string, @Query('activeOnly') activeOnly?: string) {
     return this.patternService.getUserPatterns(userId, activeOnly !== 'false');
   }
 
   @Post('patterns/:patternId/use')
   @ApiOperation({ summary: 'Mark a pattern as used (when user accepts suggestion)' })
-  async markPatternUsed(
-    @Param('patternId') patternId: string,
-    @CurrentUser('id') userId: string,
-  ) {
+  async markPatternUsed(@Param('patternId') patternId: string, @CurrentUser('id') userId: string) {
     await this.patternService.markPatternUsed(patternId, userId);
     return { success: true };
   }
 
   @Post('patterns/:patternId/disable')
   @ApiOperation({ summary: 'Disable a pattern' })
-  async disablePattern(
-    @Param('patternId') patternId: string,
-    @CurrentUser('id') userId: string,
-  ) {
+  async disablePattern(@Param('patternId') patternId: string, @CurrentUser('id') userId: string) {
     await this.patternService.disablePattern(patternId, userId);
     return { success: true };
   }
 
   @Delete('patterns/:patternId')
   @ApiOperation({ summary: 'Delete a pattern' })
-  async deletePattern(
-    @Param('patternId') patternId: string,
-    @CurrentUser('id') userId: string,
-  ) {
+  async deletePattern(@Param('patternId') patternId: string, @CurrentUser('id') userId: string) {
     await this.patternService.deletePattern(patternId, userId);
     return { success: true };
   }

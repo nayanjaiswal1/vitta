@@ -16,7 +16,7 @@ export class SessionsService {
   constructor(
     @InjectRepository(Session)
     private sessionRepository: Repository<Session>,
-  ) { }
+  ) {}
 
   /**
    * Create a new session on login

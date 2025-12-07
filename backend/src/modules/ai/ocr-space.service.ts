@@ -104,9 +104,7 @@ export class OcrSpaceService {
       if (!response.data.IsErroredOnProcessing) {
         return response.data;
       } else {
-        throw new Error(
-          response.data.ErrorMessage?.[0] || 'OCR processing error',
-        );
+        throw new Error(response.data.ErrorMessage?.[0] || 'OCR processing error');
       }
     } catch (error) {
       if (error.response) {
@@ -152,7 +150,10 @@ export class OcrSpaceService {
 
     if (!text) return data;
 
-    const lines = text.split('\n').map(line => line.trim()).filter(Boolean);
+    const lines = text
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
 
     // Extract merchant name (usually first line or after certain keywords)
     data.merchantName = this.extractMerchantName(lines);
@@ -197,9 +198,7 @@ export class OcrSpaceService {
     const firstLine = lines[0];
 
     // Remove common receipt headers
-    const cleanedName = firstLine
-      .replace(/RECEIPT|INVOICE|TAX INVOICE|BILL/gi, '')
-      .trim();
+    const cleanedName = firstLine.replace(/RECEIPT|INVOICE|TAX INVOICE|BILL/gi, '').trim();
 
     return cleanedName.length > 0 ? cleanedName : null;
   }
@@ -210,9 +209,9 @@ export class OcrSpaceService {
   private extractDate(text: string): string | null {
     // Common date patterns
     const datePatterns = [
-      /(\d{1,2}[-/]\d{1,2}[-/]\d{2,4})/,           // MM-DD-YYYY or DD-MM-YYYY
-      /(\d{4}[-/]\d{1,2}[-/]\d{1,2})/,             // YYYY-MM-DD
-      /(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{2,4})/i,  // DD Mon YYYY
+      /(\d{1,2}[-/]\d{1,2}[-/]\d{2,4})/, // MM-DD-YYYY or DD-MM-YYYY
+      /(\d{4}[-/]\d{1,2}[-/]\d{1,2})/, // YYYY-MM-DD
+      /(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{2,4})/i, // DD Mon YYYY
       /((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+\d{2,4})/i, // Mon DD, YYYY
     ];
 
@@ -281,7 +280,7 @@ export class OcrSpaceService {
     if (result.amount === null) {
       const allNumbers = text.match(/\$?\s*([\d,]+\.\d{2})/g);
       if (allNumbers && allNumbers.length > 0) {
-        const amounts = allNumbers.map(num => this.parseAmount(num)).filter(n => n !== null);
+        const amounts = allNumbers.map((num) => this.parseAmount(num)).filter((n) => n !== null);
         if (amounts.length > 0) {
           result.amount = Math.max(...amounts);
           result.total = result.amount;
@@ -297,7 +296,7 @@ export class OcrSpaceService {
    */
   private extractCurrency(text: string): string {
     const currencySymbols: Record<string, string> = {
-      '$': 'USD',
+      $: 'USD',
       '€': 'EUR',
       '£': 'GBP',
       '₹': 'INR',
@@ -336,7 +335,7 @@ export class OcrSpaceService {
     const lowerText = (text + ' ' + (merchantName || '')).toLowerCase();
 
     for (const [category, keywords] of Object.entries(categoryKeywords)) {
-      if (keywords.some(keyword => lowerText.includes(keyword))) {
+      if (keywords.some((keyword) => lowerText.includes(keyword))) {
         return category;
       }
     }
@@ -363,7 +362,9 @@ export class OcrSpaceService {
   /**
    * Extract line items from receipt
    */
-  private extractLineItems(lines: string[]): Array<{ name: string; price: number; quantity?: number }> {
+  private extractLineItems(
+    lines: string[],
+  ): Array<{ name: string; price: number; quantity?: number }> {
     const items: Array<{ name: string; price: number; quantity?: number }> = [];
 
     // Pattern: Item name followed by price
@@ -404,8 +405,11 @@ export class OcrSpaceService {
     let score = 0;
 
     // Base score from OCR confidence
-    const ocrConfidence = ocrResult.ParsedResults?.[0]?.TextOverlay?.Lines
-      ?.reduce((acc: number, line: any) => acc + (line.MaxHeight || 0), 0) || 0;
+    const ocrConfidence =
+      ocrResult.ParsedResults?.[0]?.TextOverlay?.Lines?.reduce(
+        (acc: number, line: any) => acc + (line.MaxHeight || 0),
+        0,
+      ) || 0;
 
     // Data completeness score
     if (data.merchantName) score += 20;

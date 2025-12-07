@@ -457,24 +457,27 @@ export class GroupsService {
     return member;
   }
 
-  async createWithExternalContact(userId: string, data: {
-    name: string;
-    description?: string;
-    currency?: string;
-    externalContact: {
+  async createWithExternalContact(
+    userId: string,
+    data: {
       name: string;
-      email?: string;
-      phone?: string;
-    };
-    initialTransaction?: {
-      description: string;
-      amount: number;
-      date: Date;
-      paidBy: string;
-      notes?: string;
-      attachments?: string[];
-    };
-  }) {
+      description?: string;
+      currency?: string;
+      externalContact: {
+        name: string;
+        email?: string;
+        phone?: string;
+      };
+      initialTransaction?: {
+        description: string;
+        amount: number;
+        date: Date;
+        paidBy: string;
+        notes?: string;
+        attachments?: string[];
+      };
+    },
+  ) {
     // Create group
     const group = this.groupRepository.create({
       name: data.name,
@@ -506,9 +509,10 @@ export class GroupsService {
 
     // Create initial transaction if provided
     if (data.initialTransaction) {
-      const paidBy = data.initialTransaction.paidBy === 'external'
-        ? externalMember.id
-        : data.initialTransaction.paidBy;
+      const paidBy =
+        data.initialTransaction.paidBy === 'external'
+          ? externalMember.id
+          : data.initialTransaction.paidBy;
 
       const transaction = this.transactionRepository.create({
         groupId: savedGroup.id,
@@ -554,7 +558,7 @@ export class GroupsService {
           isOwed: userBalance?.isOwed || 0,
           memberCount: membership.group.members.filter((m) => m.isActive).length,
         };
-      })
+      }),
     );
 
     const totalOwed = groupBalances.reduce((sum, g) => sum + g.isOwed, 0);

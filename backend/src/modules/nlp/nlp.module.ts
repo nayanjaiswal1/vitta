@@ -11,25 +11,8 @@ import { Category } from '@database/entities/category.entity';
 import { Account } from '@database/entities/account.entity';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([
-      User,
-      Group,
-      GroupMember,
-      Tag,
-      Category,
-      Account,
-    ]),
-  ],
-  providers: [
-    NlpParserService,
-    IntentClassifierService,
-    EntityLinkerService,
-  ],
-  exports: [
-    NlpParserService,
-    IntentClassifierService,
-    EntityLinkerService,
-  ],
+  imports: [TypeOrmModule.forFeature([User, Group, GroupMember, Tag, Category, Account])],
+  providers: [NlpParserService, IntentClassifierService, EntityLinkerService],
+  exports: [NlpParserService, IntentClassifierService, EntityLinkerService],
 })
 export class NlpModule {}

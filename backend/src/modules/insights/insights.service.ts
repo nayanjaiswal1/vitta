@@ -344,7 +344,9 @@ export class InsightsService {
     }
 
     // Check for consistent budget adherence
-    const budgetsOverLimit = budgets.filter((b) => Number(budgetSpentMap.get(b.id) || 0) > Number(b.amount)).length;
+    const budgetsOverLimit = budgets.filter(
+      (b) => Number(budgetSpentMap.get(b.id) || 0) > Number(b.amount),
+    ).length;
 
     if (budgets.length >= 3 && budgetsOverLimit === 0) {
       insights.push({
@@ -605,7 +607,9 @@ export class InsightsService {
     // 2. Budget Adherence (0-25 points)
     let budgetAdherenceScore = 0;
     if (budgets.length > 0) {
-      const budgetsOnTrack = budgets.filter((b) => Number(budgetSpentMap.get(b.id) || 0) <= Number(b.amount)).length;
+      const budgetsOnTrack = budgets.filter(
+        (b) => Number(budgetSpentMap.get(b.id) || 0) <= Number(b.amount),
+      ).length;
       budgetAdherenceScore = (budgetsOnTrack / budgets.length) * 25;
     } else {
       budgetAdherenceScore = 15; // Default score if no budgets set
@@ -672,7 +676,8 @@ export class InsightsService {
           score: Math.round(budgetAdherenceScore),
           value:
             budgets.length > 0
-              ? (budgets.filter((b) => Number(budgetSpentMap.get(b.id) || 0) <= Number(b.amount)).length /
+              ? (budgets.filter((b) => Number(budgetSpentMap.get(b.id) || 0) <= Number(b.amount))
+                  .length /
                   budgets.length) *
                 100
               : 0,

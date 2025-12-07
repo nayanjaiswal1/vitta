@@ -24,7 +24,7 @@ export class ImportService {
     private transactionRepository: Repository<Transaction>,
     private readonly bankStatementParserService: BankStatementParserService,
     private readonly accountMatchingService: AccountMatchingService,
-  ) { }
+  ) {}
 
   /**
    * Create import log entry
@@ -303,20 +303,34 @@ export class ImportService {
   /**
    * Find header row in raw data
    */
-  private findHeaderRow(data: any[][]): { headerRowIndex: number; columnMap: Record<string, number> } {
+  private findHeaderRow(data: any[][]): {
+    headerRowIndex: number;
+    columnMap: Record<string, number>;
+  } {
     // Common column names to look for
     const dateTerms = ['date', 'transaction date', 'posted date', 'post date', 'txn date'];
     const amountTerms = ['amount', 'debit', 'credit', 'value', 'transaction amount', 'amt'];
-    const descTerms = ['description', 'memo', 'details', 'narration', 'desc', 'transaction description'];
+    const descTerms = [
+      'description',
+      'memo',
+      'details',
+      'narration',
+      'desc',
+      'transaction description',
+    ];
 
     for (let i = 0; i < Math.min(data.length, 20); i++) {
       const row = data[i];
       if (!Array.isArray(row)) continue;
 
-      const rowStr = row.map(cell => String(cell).toLowerCase().trim());
+      const rowStr = row.map((cell) => String(cell).toLowerCase().trim());
 
-      const hasDate = rowStr.some(cell => dateTerms.some(term => cell === term || cell.includes(term)));
-      const hasAmount = rowStr.some(cell => amountTerms.some(term => cell === term || cell.includes(term)));
+      const hasDate = rowStr.some((cell) =>
+        dateTerms.some((term) => cell === term || cell.includes(term)),
+      );
+      const hasAmount = rowStr.some((cell) =>
+        amountTerms.some((term) => cell === term || cell.includes(term)),
+      );
 
       // If we found a row with both Date and Amount-like columns, assume it's the header
       if (hasDate && hasAmount) {
@@ -336,7 +350,10 @@ export class ImportService {
   /**
    * Parse PDF file (bank statements) using BankStatementParserService
    */
-  private async parsePDF(buffer: Buffer, user: User): Promise<{ transactions: any[]; method: string; suggestedAccount: any }> {
+  private async parsePDF(
+    buffer: Buffer,
+    user: User,
+  ): Promise<{ transactions: any[]; method: string; suggestedAccount: any }> {
     const tempFilePath = path.join(os.tmpdir(), `${uuidv4()}.pdf`);
 
     try {
@@ -373,7 +390,7 @@ export class ImportService {
       }
 
       // Map transactions to format expected by ImportService
-      const transactions = result.transactions.map(tx => ({
+      const transactions = result.transactions.map((tx) => ({
         date: tx.date,
         description: tx.description,
         amount: tx.amount,
@@ -417,7 +434,9 @@ export class ImportService {
       // Then try case-insensitive match
       for (const name of possibleNames) {
         if (!name) continue;
-        const key = Object.keys(row).find((k) => k.toLowerCase().trim() === name.toLowerCase().trim());
+        const key = Object.keys(row).find(
+          (k) => k.toLowerCase().trim() === name.toLowerCase().trim(),
+        );
         if (key && row[key] !== undefined) return row[key];
       }
 
@@ -431,8 +450,23 @@ export class ImportService {
       return null;
     };
 
-    const date = findColumn([dateCol, 'Date', 'Transaction Date', 'Posted Date', 'Post Date', 'Txn Date']);
-    const description = findColumn([descCol, 'Description', 'Memo', 'Details', 'Narration', 'Desc', 'Transaction Description']);
+    const date = findColumn([
+      dateCol,
+      'Date',
+      'Transaction Date',
+      'Posted Date',
+      'Post Date',
+      'Txn Date',
+    ]);
+    const description = findColumn([
+      descCol,
+      'Description',
+      'Memo',
+      'Details',
+      'Narration',
+      'Desc',
+      'Transaction Description',
+    ]);
 
     let amount = findColumn([amountCol, 'Amount', 'Transaction Amount', 'Value', 'Amt']);
     let isCredit = false;
@@ -454,7 +488,7 @@ export class ImportService {
 
     const type = findColumn([typeCol, 'Type', 'Transaction Type', 'CR/DR']);
 
-    if (!date || !description || (amount === null || amount === undefined || amount === '')) {
+    if (!date || !description || amount === null || amount === undefined || amount === '') {
       return null;
     }
 
@@ -482,7 +516,7 @@ export class ImportService {
           txType = 'expense';
           parsedAmount = Math.abs(parsedAmount);
         } else {
-          // Default positive to income (original behavior), 
+          // Default positive to income (original behavior),
           // though this is often wrong for credit cards.
           // But without more info, it's a guess.
           txType = 'income';

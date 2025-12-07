@@ -83,11 +83,7 @@ export class EmailParserService {
     }
 
     // Try pattern-based extraction first (faster)
-    const patternBasedTransactions = this.extractTransactionsByPattern(
-      from,
-      subject,
-      cleanText,
-    );
+    const patternBasedTransactions = this.extractTransactionsByPattern(from, subject, cleanText);
 
     if (patternBasedTransactions.length > 0) {
       transactions.push(...patternBasedTransactions);
@@ -128,11 +124,7 @@ export class EmailParserService {
     }
 
     // Try pattern-based extraction
-    const patternBasedOrders = this.extractOrdersByPattern(
-      from,
-      subject,
-      cleanText,
-    );
+    const patternBasedOrders = this.extractOrdersByPattern(from, subject, cleanText);
 
     if (patternBasedOrders.length > 0) {
       orders.push(...patternBasedOrders);
@@ -180,7 +172,7 @@ export class EmailParserService {
     ];
 
     const text = (subject + ' ' + body).toLowerCase();
-    return transactionKeywords.some(keyword => text.includes(keyword));
+    return transactionKeywords.some((keyword) => text.includes(keyword));
   }
 
   /**
@@ -199,7 +191,7 @@ export class EmailParserService {
     ];
 
     const text = (subject + ' ' + body).toLowerCase();
-    return orderKeywords.some(keyword => text.includes(keyword));
+    return orderKeywords.some((keyword) => text.includes(keyword));
   }
 
   /**
@@ -250,11 +242,7 @@ export class EmailParserService {
   /**
    * Extract orders using pattern matching
    */
-  private extractOrdersByPattern(
-    from: string,
-    subject: string,
-    body: string,
-  ): ParsedOrder[] {
+  private extractOrdersByPattern(from: string, subject: string, body: string): ParsedOrder[] {
     const orders: ParsedOrder[] = [];
 
     const merchant = this.extractMerchant(from);
@@ -317,10 +305,7 @@ export class EmailParserService {
     ];
 
     // USD patterns
-    const usdPatterns = [
-      /\$\s*([\d,]+(?:\.\d{2})?)/g,
-      /USD\s*([\d,]+(?:\.\d{2})?)/g,
-    ];
+    const usdPatterns = [/\$\s*([\d,]+(?:\.\d{2})?)/g, /USD\s*([\d,]+(?:\.\d{2})?)/g];
 
     const allPatterns = [...rupeePatterns, ...usdPatterns];
 
@@ -376,8 +361,8 @@ export class EmailParserService {
     const incomeKeywords = ['received', 'credited', 'refund', 'cashback', 'deposit'];
     const expenseKeywords = ['paid', 'debited', 'charged', 'purchase', 'withdrawal'];
 
-    const hasIncome = incomeKeywords.some(keyword => text.includes(keyword));
-    const hasExpense = expenseKeywords.some(keyword => text.includes(keyword));
+    const hasIncome = incomeKeywords.some((keyword) => text.includes(keyword));
+    const hasExpense = expenseKeywords.some((keyword) => text.includes(keyword));
 
     if (hasIncome && !hasExpense) return 'income';
     if (hasExpense && !hasIncome) return 'expense';

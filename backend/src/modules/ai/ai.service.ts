@@ -558,12 +558,12 @@ Available Data Summary:
 
 Transaction Sample (last 10):
 ${recentTransactions
-        .slice(0, 10)
-        .map(
-          (t) =>
-            `- ${t.date.toISOString().split('T')[0]}: ${t.description} - $${t.amount} (${t.type}) [${t.category?.name || 'Uncategorized'}]`,
-        )
-        .join('\n')}
+  .slice(0, 10)
+  .map(
+    (t) =>
+      `- ${t.date.toISOString().split('T')[0]}: ${t.description} - $${t.amount} (${t.type}) [${t.category?.name || 'Uncategorized'}]`,
+  )
+  .join('\n')}
 
 Provide a clear, concise answer to the user's question. If you need to calculate something, show your work. If the data is insufficient, explain what additional information would be helpful.`;
 
@@ -640,12 +640,12 @@ Provide a clear, concise answer to the user's question. If you need to calculate
 
 Spending Analysis (Last 3 Months):
 ${Object.entries(categorySpending)
-        .slice(0, 10)
-        .map(
-          ([cat, data]) =>
-            `- ${cat}: $${data.total.toFixed(2)} (${data.count} transactions, avg $${(data.total / data.count).toFixed(2)})`,
-        )
-        .join('\n')}
+  .slice(0, 10)
+  .map(
+    ([cat, data]) =>
+      `- ${cat}: $${data.total.toFixed(2)} (${data.count} transactions, avg $${(data.total / data.count).toFixed(2)})`,
+  )
+  .join('\n')}
 
 Current Budgets:
 ${budgets.map((b) => `- ${b.name}: $${b.amount} ${b.period}`).join('\n')}
@@ -703,10 +703,11 @@ Focus on high-impact, realistic changes.`;
 
     // Calculate available budget after fixed expenses
     const fixedExpenses = (dto.savingsGoal || 0) + (dto.debtPayments || 0);
-    const regularExpensesTotal = dto.regularExpenses?.reduce((sum, exp) => {
-      const match = exp.match(/\$?(\d+\.?\d*)/);
-      return sum + (match ? parseFloat(match[1]) : 0);
-    }, 0) || 0;
+    const regularExpensesTotal =
+      dto.regularExpenses?.reduce((sum, exp) => {
+        const match = exp.match(/\$?(\d+\.?\d*)/);
+        return sum + (match ? parseFloat(match[1]) : 0);
+      }, 0) || 0;
 
     const availableForBudgets = dto.monthlyIncome - fixedExpenses - regularExpensesTotal;
 
@@ -716,7 +717,9 @@ Focus on high-impact, realistic changes.`;
       .map((c) => `- ${c.name}${c.description ? `: ${c.description}` : ''}`)
       .join('\n');
 
-    const tagList = tags.map((t) => `- ${t.name}${t.description ? `: ${t.description}` : ''}`).join('\n');
+    const tagList = tags
+      .map((t) => `- ${t.name}${t.description ? `: ${t.description}` : ''}`)
+      .join('\n');
 
     const prompt = `You are a financial planning AI. Based on the user's financial information, create a detailed monthly budget distribution across expense categories.
 
@@ -866,7 +869,7 @@ Use only categories and tags from the provided lists. Ensure all category names 
    * Helper: Levenshtein distance implementation
    */
   private levenshteinDistance(s1: string, s2: string): number {
-    const costs = new Array();
+    const costs = [];
     for (let i = 0; i <= s1.length; i++) {
       let lastValue = i;
       for (let j = 0; j <= s2.length; j++) {
@@ -874,7 +877,8 @@ Use only categories and tags from the provided lists. Ensure all category names 
         else {
           if (j > 0) {
             let newValue = costs[j - 1];
-            if (s1.charAt(i - 1) != s2.charAt(j - 1)) newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+            if (s1.charAt(i - 1) != s2.charAt(j - 1))
+              newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
             costs[j - 1] = lastValue;
             lastValue = newValue;
           }

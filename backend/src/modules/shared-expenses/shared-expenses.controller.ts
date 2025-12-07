@@ -35,11 +35,7 @@ export class SharedExpensesController {
   }
 
   @Get()
-  findAll(
-    @Request() req,
-    @Query('isOneToOne') isOneToOne?: string,
-    @Query('type') type?: string,
-  ) {
+  findAll(@Request() req, @Query('isOneToOne') isOneToOne?: string, @Query('type') type?: string) {
     const filters: any = {};
     if (isOneToOne !== undefined) {
       filters.isOneToOne = isOneToOne === 'true';
@@ -61,11 +57,7 @@ export class SharedExpensesController {
   }
 
   @Put(':id')
-  update(
-    @Request() req,
-    @Param('id') id: string,
-    @Body() dto: UpdateSharedExpenseGroupDto,
-  ) {
+  update(@Request() req, @Param('id') id: string, @Body() dto: UpdateSharedExpenseGroupDto) {
     return this.sharedExpensesService.update(id, req.user.userId, dto);
   }
 
@@ -75,19 +67,12 @@ export class SharedExpensesController {
   }
 
   @Post(':id/transactions')
-  addTransaction(
-    @Request() req,
-    @Param('id') id: string,
-    @Body() dto: AddTransactionDto,
-  ) {
+  addTransaction(@Request() req, @Param('id') id: string, @Body() dto: AddTransactionDto) {
     return this.sharedExpensesService.addTransaction(id, req.user.userId, dto);
   }
 
   @Get(':id/check-duplicate')
-  async checkDuplicate(
-    @Request() req,
-    @Query('identifier') identifier: string,
-  ) {
+  async checkDuplicate(@Request() req, @Query('identifier') identifier: string) {
     const existing = await this.sharedExpensesService.findExistingOneToOne(
       req.user.userId,
       identifier,

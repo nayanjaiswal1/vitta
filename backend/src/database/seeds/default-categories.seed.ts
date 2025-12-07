@@ -254,7 +254,7 @@ export async function seedDefaultCategories(dataSource: DataSource) {
 
       // Update parent category
       const existingParent = await categoryRepository.findOne({
-        where: { name: parentData.name, isDefault: true }
+        where: { name: parentData.name, isDefault: true },
       });
 
       if (existingParent) {
@@ -266,7 +266,7 @@ export async function seedDefaultCategories(dataSource: DataSource) {
         if (children && children.length > 0) {
           for (const childData of children) {
             const existingChild = await categoryRepository.findOne({
-              where: { name: childData.name, isDefault: true, parent: { id: savedParent.id } }
+              where: { name: childData.name, isDefault: true, parent: { id: savedParent.id } },
             });
 
             if (existingChild) {

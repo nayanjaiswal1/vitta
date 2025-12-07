@@ -6,8 +6,7 @@ import * as crypto from 'crypto';
  */
 
 // Get encryption key from environment or generate a default (in production, MUST be in env)
-const ENCRYPTION_KEY =
-  process.env.ENCRYPTION_KEY || '12345678901234567890123456789012'; // 32 bytes for AES-256
+const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || '12345678901234567890123456789012'; // 32 bytes for AES-256
 
 if (!process.env.ENCRYPTION_KEY) {
   console.warn(

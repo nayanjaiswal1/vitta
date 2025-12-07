@@ -85,7 +85,7 @@ export class GenerateBudgetDto {
 
   @ApiPropertyOptional({
     example: ['Rent: $1200', 'Car Payment: $350'],
-    description: 'List of regular monthly expenses'
+    description: 'List of regular monthly expenses',
   })
   @IsOptional()
   @IsArray()
@@ -94,7 +94,7 @@ export class GenerateBudgetDto {
 
   @ApiPropertyOptional({
     example: 'I have a family of 4 and want to save for a vacation',
-    description: 'Additional context about financial situation'
+    description: 'Additional context about financial situation',
   })
   @IsOptional()
   @IsString()
