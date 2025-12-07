@@ -344,7 +344,7 @@ export default function BudgetMonthDetailsPage() {
                                             <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Category</th>
                                             <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Amount</th>
                                             <th className="px-4 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">Progress</th>
-                                            <th className="pl-4 pr-2 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
+                                            <th className="w-[1%] whitespace-nowrap pl-4 pr-2 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-100">
@@ -426,7 +426,7 @@ export default function BudgetMonthDetailsPage() {
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td className="pl-4 pr-2 py-4">
+                                                    <td className="pl-4 pr-2 py-4 whitespace-nowrap">
                                                         <div className="flex items-center justify-end gap-1">
                                                             <button
                                                                 onClick={() => handleEdit(budget)}

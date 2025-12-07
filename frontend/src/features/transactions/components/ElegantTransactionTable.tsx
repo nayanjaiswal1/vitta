@@ -611,6 +611,8 @@ export function ElegantTransactionTable({
                 estimatedRowHeight={36}
                 tableLayout="auto"
                 useFixedWidth={false}
+                actionsHeader="Actions"
+                actionsColumnWidth={80}
             />
 
             <input

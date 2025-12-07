@@ -2,12 +2,13 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { accountsApi } from '@services/api';
-import { ArrowLeft, Wallet, CreditCard, DollarSign, Banknote, Edit2, X, Save } from 'lucide-react';
+import { Wallet, CreditCard, DollarSign, Banknote, Edit2, X, Save, ArrowLeftRight, FileText } from 'lucide-react';
 import { StatementsTab } from '../components/StatementsTab';
 import { TransactionsTab } from '../components/TransactionsTab';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Helmet } from 'react-helmet-async';
 import { toast } from 'react-hot-toast';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 type TabValue = 'transactions' | 'statements';
 
@@ -35,6 +36,7 @@ export default function AccountDetailPage() {
       setActiveTab(newTab);
     }
   }, [location.pathname]);
+
   const [isEditingBalance, setIsEditingBalance] = useState(false);
   const [editedBalance, setEditedBalance] = useState('');
 
@@ -87,26 +89,20 @@ export default function AccountDetailPage() {
 
   const getAccountIcon = (type: string) => {
     switch (type) {
-      case 'bank':
-        return Banknote;
-      case 'card':
-        return CreditCard;
-      case 'wallet':
-        return Wallet;
-      case 'cash':
-        return DollarSign;
-      default:
-        return Wallet;
+      case 'bank': return Banknote;
+      case 'card': return CreditCard;
+      case 'wallet': return Wallet;
+      case 'cash': return DollarSign;
+      default: return Wallet;
     }
   };
 
   if (isLoading) {
     return (
-      <div className="p-6">
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-gray-200 rounded w-32"></div>
-          <div className="h-40 bg-gray-200 rounded"></div>
-          <div className="h-96 bg-gray-200 rounded"></div>
+      <div className="flex h-[50vh] items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"></div>
+          <p className="text-gray-500 font-medium animate-pulse">Loading account details...</p>
         </div>
       </div>
     );
@@ -114,14 +110,18 @@ export default function AccountDetailPage() {
 
   if (!account) {
     return (
-      <div className="p-6">
-        <div className="bg-white rounded-lg shadow p-8 text-center">
-          <p className="text-gray-600 mb-4">Account not found</p>
+      <div className="p-6 max-w-7xl mx-auto">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
+          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Wallet className="w-8 h-8 text-gray-400" />
+          </div>
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">Account Not Found</h2>
+          <p className="text-gray-500 mb-6">The account you are looking for does not exist or has been deleted.</p>
           <button
             onClick={() => navigate('/accounts')}
-            className="text-blue-600 hover:text-blue-700 font-medium"
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors"
           >
-            ← Back to Accounts
+            Back to Accounts
           </button>
         </div>
       </div>
@@ -131,148 +131,148 @@ export default function AccountDetailPage() {
   const Icon = getAccountIcon(account.type);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="max-w-7xl mx-auto space-y-6 pb-10 animate-in fade-in duration-500">
       <Helmet>
         <title>{account.name} – Finance Management System</title>
-        <meta name="description" content={`View details and transactions for ${account.name}`} />
       </Helmet>
 
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <button
-            onClick={() => navigate('/accounts')}
-            className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Accounts</span>
-          </button>
+      {/* Page Title & Breadcrumbs */}
+      <PageTitle
+        title={account.name}
+        breadcrumbs={[
+          { label: 'Accounts', href: '/accounts' },
+          { label: account.name }
+        ]}
+        description={`${account.type.charAt(0).toUpperCase() + account.type.slice(1)} Account Details`}
+      />
 
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center">
-                <Icon className="w-7 h-7 text-blue-600" />
+      {/* Account Overview Card */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-gray-900 to-gray-800 text-white shadow-xl">
+        <div className="absolute top-0 right-0 -mt-16 -mr-16 h-64 w-64 rounded-full bg-white/5 blur-3xl"></div>
+        <div className="absolute bottom-0 left-0 -mb-16 -ml-16 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl"></div>
+
+        <div className="relative z-10 p-6 md:p-8">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div className="flex items-center gap-5">
+              <div className="h-16 w-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center shadow-inner border border-white/10">
+                <Icon className="w-8 h-8 text-blue-300" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">{account.name}</h1>
-                <p className="text-sm text-gray-500 capitalize mt-0.5">{account.type} Account</p>
+                <h1 className="text-3xl font-bold tracking-tight text-white">{account.name}</h1>
+                <div className="flex items-center gap-3 mt-1 text-gray-400">
+                  <span className="capitalize px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-xs font-medium">
+                    {account.type}
+                  </span>
+                  {account.accountNumber && (
+                    <span className="text-sm font-mono opacity-70">
+                      •••• {account.accountNumber.slice(-4)}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* Balance Section with Edit */}
-            <div className="text-right">
-              <p className="text-sm text-gray-500 mb-1">Current Balance</p>
+            <div className="flex flex-col items-end">
+              <p className="text-sm text-gray-400 font-medium mb-1 uppercase tracking-wider">Current Balance</p>
 
               {isEditingBalance ? (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 bg-white/10 p-1.5 rounded-lg backdrop-blur-sm">
                   <input
                     type="number"
                     step="0.01"
                     value={editedBalance}
                     onChange={(e) => setEditedBalance(e.target.value)}
-                    placeholder="Enter balance"
-                    className="w-48 px-3 py-2 text-2xl font-bold text-gray-900 border-2 border-blue-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-40 px-3 py-1.5 bg-gray-900/50 text-white border border-gray-600 rounded-md focus:outline-none focus:border-blue-400 text-xl font-bold font-mono"
                     autoFocus
                   />
                   <button
                     onClick={handleSaveBalance}
                     disabled={updateBalanceMutation.isPending}
-                    className="p-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
-                    title="Save"
+                    className="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md transition-colors"
                   >
-                    <Save className="w-5 h-5" />
+                    <Save className="w-4 h-4" />
                   </button>
                   <button
                     onClick={handleCancelEdit}
-                    className="p-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
-                    title="Cancel"
+                    className="p-2 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded-md transition-colors"
                   >
-                    <X className="w-5 h-5" />
+                    <X className="w-4 h-4" />
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center gap-3">
-                  <p className="text-3xl font-bold text-gray-900">
+                <div className="group flex items-center gap-3">
+                  <span className="text-4xl font-bold text-white tracking-tight">
                     {formatLocale(Number(account.balance ?? 0))}
-                  </p>
+                  </span>
                   <button
                     onClick={handleEditBalance}
-                    className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                    className="opacity-0 group-hover:opacity-100 p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-all"
                     title="Edit Balance"
                   >
-                    <Edit2 className="w-5 h-5" />
+                    <Edit2 className="w-4 h-4" />
                   </button>
                 </div>
               )}
 
               {account.lastReconciledAt && !isEditingBalance && (
-                <p className="text-xs text-gray-400 mt-1">
+                <p className="text-xs text-gray-500 mt-2">
                   Last updated: {new Date(account.lastReconciledAt).toLocaleDateString()}
                 </p>
               )}
             </div>
           </div>
 
-          {(account.accountNumber || account.description) && (
-            <div className="mt-4 pt-4 border-t border-gray-100">
-              {account.accountNumber && (
-                <p className="text-sm text-gray-600">Account Number: {account.accountNumber}</p>
-              )}
-              {account.description && (
-                <p className="text-sm text-gray-600 mt-1">{account.description}</p>
-              )}
+          {account.description && (
+            <div className="mt-6 pt-6 border-t border-white/10">
+              <p className="text-gray-400 text-sm leading-relaxed max-w-2xl">
+                {account.description}
+              </p>
             </div>
           )}
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-6">
-        {/* Tab Navigation */}
-        <div className="bg-white rounded-lg border border-gray-200">
-          <div className="flex border-b border-gray-200">
+      {/* Tabs & Content */}
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="border-b border-gray-100 px-6">
+          <div className="flex gap-8">
             <button
               onClick={() => {
                 setActiveTab('transactions');
                 navigate(`/accounts/${id}`);
               }}
-              className={`px-6 py-3 font-medium text-sm transition-colors relative ${
-                activeTab === 'transactions'
-                  ? 'text-blue-600 bg-blue-50'
-                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-              }`}
+              className={`group flex items-center gap-2 py-4 text-sm font-medium border-b-2 transition-all ${activeTab === 'transactions'
+                  ? 'border-blue-600 text-blue-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-200'
+                }`}
             >
+              <ArrowLeftRight className={`w-4 h-4 ${activeTab === 'transactions' ? 'text-blue-600' : 'text-gray-400 group-hover:text-gray-600'}`} />
               Transactions
-              {activeTab === 'transactions' && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"></div>
-              )}
             </button>
             <button
               onClick={() => {
                 setActiveTab('statements');
                 navigate(`/accounts/${id}/statements`);
               }}
-              className={`px-6 py-3 font-medium text-sm transition-colors relative ${
-                activeTab === 'statements'
-                  ? 'text-blue-600 bg-blue-50'
-                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-              }`}
+              className={`group flex items-center gap-2 py-4 text-sm font-medium border-b-2 transition-all ${activeTab === 'statements'
+                  ? 'border-blue-600 text-blue-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-200'
+                }`}
             >
+              <FileText className={`w-4 h-4 ${activeTab === 'statements' ? 'text-blue-600' : 'text-gray-400 group-hover:text-gray-600'}`} />
               Statements
-              {activeTab === 'statements' && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"></div>
-              )}
             </button>
           </div>
+        </div>
 
-          {/* Tab Content */}
-          <div className="p-6">
-            {activeTab === 'transactions' && <TransactionsTab accountId={account.id ?? id!} />}
-            {activeTab === 'statements' && (
-              <StatementsTab
-                accountId={account.id ?? id!}
-                accountName={account.name}
-              />
-            )}
-          </div>
+        <div className="p-6 bg-gray-50/50 min-h-[500px]">
+          {activeTab === 'transactions' && <TransactionsTab accountId={account.id ?? id!} />}
+          {activeTab === 'statements' && (
+            <StatementsTab
+              accountId={account.id ?? id!}
+              accountName={account.name}
+            />
+          )}
         </div>
       </div>
     </div>

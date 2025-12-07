@@ -75,7 +75,7 @@ export function PageHeader({
   };
 
   return (
-    <div className={`pr-40 ${className}`}>
+    <div className={`${className}`}>
       {/* Breadcrumbs */}
       {breadcrumbs && breadcrumbs.length > 0 && (
         <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-2" aria-label="Breadcrumb">

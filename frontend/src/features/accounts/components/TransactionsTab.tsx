@@ -1,8 +1,10 @@
 import { useState, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { transactionsApi } from '@services/api';
-import { ArrowUpRight, ArrowDownLeft, Calendar, Search, Filter, X } from 'lucide-react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { transactionsApi, accountsApi, categoriesApi, tagsApi } from '@services/api';
+import { Search, X } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
+import { ElegantTransactionTable } from '@/features/transactions/components/ElegantTransactionTable';
+import { toast } from 'react-hot-toast';
 
 interface TransactionsTabProps {
   accountId: string;
@@ -12,17 +14,60 @@ type FilterType = 'all' | 'income' | 'expense';
 
 export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
   const { formatLocale } = useCurrency();
+  const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<FilterType>('all');
 
-  // Fetch transactions for this account
-  const { data: transactionsResponse, isLoading } = useQuery({
+  // Fetch transactions
+  const { data: transactionsResponse, isLoading: isLoadingTransactions } = useQuery({
     queryKey: ['transactions', { accountId }],
     queryFn: () => transactionsApi.getAll({ accountId }),
     enabled: !!accountId,
   });
 
+  // Fetch accounts
+  const { data: accountsResponse } = useQuery({
+    queryKey: ['accounts'],
+    queryFn: () => accountsApi.getAll(),
+  });
+
+  // Fetch categories
+  const { data: categoriesResponse } = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => categoriesApi.getAll(),
+  });
+
+  // Fetch tags
+  const { data: tagsResponse } = useQuery({
+    queryKey: ['tags'],
+    queryFn: () => tagsApi.getAll(),
+  });
+
   const allTransactions = transactionsResponse?.data || [];
+  const accounts = accountsResponse?.data || [];
+  const categories = categoriesResponse?.data || [];
+  const tags = tagsResponse?.data || [];
+
+  // Mutations
+  const updateTransactionMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: any }) => transactionsApi.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['account', accountId] });
+      toast.success('Transaction updated');
+    },
+    onError: () => toast.error('Failed to update transaction'),
+  });
+
+  const deleteTransactionMutation = useMutation({
+    mutationFn: (id: string) => transactionsApi.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['account', accountId] });
+      toast.success('Transaction deleted');
+    },
+    onError: () => toast.error('Failed to delete transaction'),
+  });
 
   // Filter transactions
   const transactions = useMemo(() => {
@@ -39,19 +84,37 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
       );
     }
 
-    return filtered.sort((a: any, b: any) =>
-      new Date(b.date).getTime() - new Date(a.date).getTime()
-    );
+    return filtered;
   }, [allTransactions, searchTerm, filterType]);
 
-  const formatDate = (date: string | Date) => {
-    return new Date(date).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-    });
+  const handleEdit = (transaction: any) => {
+    // This is handled by inline editing in the table usually, 
+    // but if the table triggers this for a full edit modal:
+    console.log('Edit transaction', transaction);
   };
 
-  if (isLoading) {
+  const handleDelete = (id: string) => {
+    if (window.confirm('Are you sure you want to delete this transaction?')) {
+      deleteTransactionMutation.mutate(id);
+    }
+  };
+
+  const handleBulkUpdate = async (changes: { id: string; data: any }[]) => {
+    try {
+      await Promise.all(
+        changes.map(({ id, data }) => transactionsApi.update(id, data))
+      );
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['account', accountId] });
+      toast.success('Transactions updated successfully');
+    } catch (error) {
+      console.error('Bulk update failed', error);
+      toast.error('Failed to update some transactions');
+      throw error;
+    }
+  };
+
+  if (isLoadingTransactions) {
     return (
       <div className="space-y-3">
         {[1, 2, 3].map((i) => (
@@ -64,36 +127,36 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
   return (
     <div className="space-y-4">
       {/* Search and Filter */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
+      {/* Search and Filter */}
+      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+        <div className="relative flex-1 w-full sm:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search transactions..."
-            className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full pl-10 pr-10 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
           />
           {searchTerm && (
             <button
               onClick={() => setSearchTerm('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1 hover:bg-gray-200 rounded-full transition-colors"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-2 sm:pb-0">
           {(['all', 'income', 'expense'] as FilterType[]).map((type) => (
             <button
               key={type}
               onClick={() => setFilterType(type)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                filterType === type
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${filterType === type
+                ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300'
+                }`}
             >
               {type.charAt(0).toUpperCase() + type.slice(1)}
             </button>
@@ -101,60 +164,19 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
         </div>
       </div>
 
-      {/* Transaction Count */}
-      <div className="text-sm text-gray-600">
-        {transactions.length} transaction{transactions.length !== 1 ? 's' : ''}
-      </div>
 
-      {/* Transactions List */}
-      {transactions.length === 0 ? (
-        <div className="py-12 text-center bg-gray-50 rounded-lg">
-          <p className="text-gray-500">No transactions found</p>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          {transactions.map((transaction: any) => (
-            <div
-              key={transaction.id}
-              className="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-lg hover:border-gray-300 hover:shadow-sm transition-all"
-            >
-              <div className="flex items-center gap-3 flex-1 min-w-0">
-                <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                  transaction.type === 'income' ? 'bg-green-100' : 'bg-red-100'
-                }`}>
-                  {transaction.type === 'income' ? (
-                    <ArrowDownLeft className="h-5 w-5 text-green-600" />
-                  ) : (
-                    <ArrowUpRight className="h-5 w-5 text-red-600" />
-                  )}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-gray-900 truncate">
-                    {transaction.description || 'Untitled'}
-                  </p>
-                  <div className="flex items-center gap-2 text-xs text-gray-500 mt-1">
-                    <span>{formatDate(transaction.date)}</span>
-                    {transaction.category && (
-                      <>
-                        <span>•</span>
-                        <span>{transaction.category.name}</span>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-              <div className="text-right flex-shrink-0 ml-4">
-                <p className={`text-lg font-semibold ${
-                  transaction.type === 'income' ? 'text-green-600' : 'text-red-600'
-                }`}>
-                  {transaction.type === 'income' ? '+' : '-'}
-                  {formatLocale(Math.abs(Number(transaction.amount)))}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+
+      {/* Elegant Table */}
+      <ElegantTransactionTable
+        transactions={transactions}
+        accounts={accounts}
+        categories={categories}
+        tags={tags}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+        onBulkUpdate={handleBulkUpdate}
+        loading={isLoadingTransactions}
+      />
     </div>
   );
 };

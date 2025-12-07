@@ -312,7 +312,7 @@ export default function AccountsPage() {
                   <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Status
                   </th>
-                  <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="w-[1%] whitespace-nowrap pl-4 pr-2 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Actions
                   </th>
                 </tr>
@@ -321,7 +321,7 @@ export default function AccountsPage() {
                 {accounts?.map((account: any) => {
                   const Icon = getAccountIcon(account.type);
                   return (
-                    <tr key={account.id} className="hover:bg-gray-50 transition-colors">
+                    <tr key={account.id} className="hover:bg-gray-50 transition-colors cursor-pointer" onClick={() => navigate(`/accounts/${account.id}`)}>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
                           <div className="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-full bg-gray-100 text-gray-500">
@@ -359,7 +359,7 @@ export default function AccountsPage() {
                           </span>
                         )}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                      <td className="pl-4 pr-2 py-4 whitespace-nowrap text-right text-sm font-medium" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => handleReconcile(account)}
