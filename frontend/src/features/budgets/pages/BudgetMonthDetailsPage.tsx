@@ -13,6 +13,9 @@ import {
     Wallet,
     CheckCircle2,
     AlertCircle,
+    LayoutGrid,
+    Table,
+    Target,
 } from 'lucide-react';
 import { getBudgetProgressColor } from '../config/budgets.config';
 import BudgetModal from '../components/BudgetModal';
@@ -31,6 +34,7 @@ export default function BudgetMonthDetailsPage() {
     const { confirmState, confirm, closeConfirm } = useConfirm();
     const [selectedBudget, setSelectedBudget] = useState<any>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [viewMode, setViewMode] = useState<'card' | 'table'>('card');
 
     // Set page title dynamically
     const monthDate = new Date(Number(year), Number(month));
@@ -107,6 +111,16 @@ export default function BudgetMonthDetailsPage() {
     const remainingTotal = totalBudget - totalSpent;
     const overallPercentage = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
 
+    // Calculate days in month
+    const today = new Date();
+    const currentMonth = Number(month);
+    const currentYear = Number(year);
+    const lastDayOfMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const currentDay = today.getMonth() === currentMonth && today.getFullYear() === currentYear ? today.getDate() : 1;
+    const daysRemaining = lastDayOfMonth - currentDay + 1;
+    const totalDaysInMonth = lastDayOfMonth;
+    const daysElapsed = currentDay > 0 ? currentDay : 1;
+
     return (
         <div className="max-w-7xl mx-auto space-y-6 pb-10 animate-in fade-in duration-500">
             {/* Page Title with Breadcrumbs */}
@@ -179,110 +193,265 @@ export default function BudgetMonthDetailsPage() {
                         </p>
                     </div>
                 </div>
+
             </div>
 
             {/* Budgets List */}
             <div className="space-y-3">
                 <div className="flex items-center justify-between px-1">
                     <h2 className="text-base font-semibold text-gray-900">Budget Categories</h2>
+                    <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg">
+                        <button
+                            onClick={() => setViewMode('card')}
+                            className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${viewMode === 'card'
+                                ? 'bg-white text-gray-900 shadow-sm'
+                                : 'text-gray-500 hover:text-gray-900 hover:bg-white/50'
+                                }`}
+                        >
+                            <LayoutGrid className="h-3.5 w-3.5" />
+                            Grid
+                        </button>
+                        <button
+                            onClick={() => setViewMode('table')}
+                            className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${viewMode === 'table'
+                                ? 'bg-white text-gray-900 shadow-sm'
+                                : 'text-gray-500 hover:text-gray-900 hover:bg-white/50'
+                                }`}
+                        >
+                            <Table className="h-3.5 w-3.5" />
+                            Table
+                        </button>
+                    </div>
                 </div>
 
                 {budgets && budgets.length > 0 ? (
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                        {budgets.map((budget: any) => {
-                            const amount = Number(budget.amount) || 0;
-                            const spent = Number(budget.spent) || 0;
-                            const percentage = amount > 0 ? (spent / amount) * 100 : 0;
-                            const remaining = amount - spent;
-                            const isOverBudget = percentage > 100;
+                    viewMode === 'card' ? (
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                            {budgets.map((budget: any) => {
+                                const amount = Number(budget.amount) || 0;
+                                const spent = Number(budget.spent) || 0;
+                                const percentage = amount > 0 ? (spent / amount) * 100 : 0;
+                                const remaining = amount - spent;
+                                const isOverBudget = percentage > 100;
+                                const needToSpend = daysRemaining > 0 ? remaining / daysRemaining : 0;
 
-                            return (
-                                <div
-                                    key={budget.id}
-                                    className="group relative bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md hover:border-blue-100 transition-all duration-300"
-                                >
-                                    <div className="flex justify-between items-start mb-3">
-                                        <div className="flex items-center gap-3">
-                                            <div className={`p-2 rounded-lg ${isOverBudget ? 'bg-red-50' : 'bg-blue-50'}`}>
-                                                <DynamicIcon
-                                                    name={budget.category?.icon || 'PieChart'}
-                                                    className={`h-5 w-5 ${isOverBudget ? 'text-red-500' : 'text-blue-500'}`}
+                                return (
+                                    <div
+                                        key={budget.id}
+                                        className="group relative bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md hover:border-blue-100 transition-all duration-300"
+                                    >
+                                        <div className="flex justify-between items-start mb-3">
+                                            <div className="flex items-center gap-3">
+                                                <div className={`p-2 rounded-lg ${isOverBudget ? 'bg-red-50' : 'bg-blue-50'}`}>
+                                                    <DynamicIcon
+                                                        name={budget.category?.icon || 'PieChart'}
+                                                        className={`h-5 w-5 ${isOverBudget ? 'text-red-500' : 'text-blue-500'}`}
+                                                    />
+                                                </div>
+                                                <div className="min-w-0">
+                                                    <h3 className="font-semibold text-sm text-gray-900 group-hover:text-blue-600 transition-colors truncate">
+                                                        {budget.name}
+                                                    </h3>
+                                                    <p className="text-xs text-gray-500 truncate">
+                                                        {getCategoryName(budget.categoryId)}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <button
+                                                    onClick={() => handleEdit(budget)}
+                                                    className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                                                    title="Edit Budget"
+                                                >
+                                                    <Edit2 className="h-4 w-4" />
+                                                </button>
+                                                <button
+                                                    onClick={() => handleDelete(budget.id)}
+                                                    className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                                                    title="Delete Budget"
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div className="space-y-3">
+                                            <div className="flex items-end justify-between">
+                                                <div>
+                                                    <p className="text-[10px] text-gray-500 font-medium mb-0.5 uppercase">Spent</p>
+                                                    <p className="text-base font-bold text-gray-900">{symbol()}{spent.toLocaleString()}</p>
+                                                </div>
+                                                <div className="text-right">
+                                                    <p className="text-[10px] text-gray-500 font-medium mb-0.5 uppercase">Limit</p>
+                                                    <p className="text-sm font-semibold text-gray-600">{symbol()}{amount.toLocaleString()}</p>
+                                                </div>
+                                            </div>
+
+                                            <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
+                                                <div
+                                                    className={`h-full rounded-full transition-all duration-500 ${getBudgetProgressColor(percentage)}`}
+                                                    style={{ width: `${Math.min(percentage, 100)}%` }}
                                                 />
                                             </div>
-                                            <div className="min-w-0">
-                                                <h3 className="font-semibold text-sm text-gray-900 group-hover:text-blue-600 transition-colors truncate">
-                                                    {budget.name}
-                                                </h3>
-                                                <p className="text-xs text-gray-500 truncate">
-                                                    {getCategoryName(budget.categoryId)}
-                                                </p>
-                                            </div>
-                                        </div>
 
-                                        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <button
-                                                onClick={() => handleEdit(budget)}
-                                                className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
-                                                title="Edit Budget"
-                                            >
-                                                <Edit2 className="h-4 w-4" />
-                                            </button>
-                                            <button
-                                                onClick={() => handleDelete(budget.id)}
-                                                className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
-                                                title="Delete Budget"
-                                            >
-                                                <Trash2 className="h-4 w-4" />
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <div className="space-y-3">
-                                        <div className="flex items-end justify-between">
-                                            <div>
-                                                <p className="text-[10px] text-gray-500 font-medium mb-0.5 uppercase">Spent</p>
-                                                <p className="text-base font-bold text-gray-900">{symbol()}{spent.toLocaleString()}</p>
-                                            </div>
-                                            <div className="text-right">
-                                                <p className="text-[10px] text-gray-500 font-medium mb-0.5 uppercase">Limit</p>
-                                                <p className="text-sm font-semibold text-gray-600">{symbol()}{amount.toLocaleString()}</p>
-                                            </div>
-                                        </div>
-
-                                        <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
-                                            <div
-                                                className={`h-full rounded-full transition-all duration-500 ${getBudgetProgressColor(percentage)}`}
-                                                style={{ width: `${Math.min(percentage, 100)}%` }}
-                                            />
-                                        </div>
-
-                                        <div className="flex items-center justify-between pt-0.5">
-                                            <div className="flex items-center gap-1">
-                                                {isOverBudget ? (
-                                                    <AlertCircle className="h-3 w-3 text-red-500" />
-                                                ) : (
-                                                    <CheckCircle2 className="h-3 w-3 text-green-500" />
-                                                )}
-                                                <span className={`text-[10px] font-medium ${isOverBudget ? 'text-red-600' : 'text-green-600'}`}>
-                                                    {isOverBudget ? 'Over' : 'Good'}
+                                            <div className="flex items-center justify-between pt-0.5">
+                                                <div className="flex items-center gap-1">
+                                                    {isOverBudget ? (
+                                                        <AlertCircle className="h-3 w-3 text-red-500" />
+                                                    ) : (
+                                                        <CheckCircle2 className="h-3 w-3 text-green-500" />
+                                                    )}
+                                                    <span className={`text-[10px] font-medium ${isOverBudget ? 'text-red-600' : 'text-green-600'}`}>
+                                                        {isOverBudget ? 'Over' : 'Good'}
+                                                    </span>
+                                                </div>
+                                                <span className="text-[10px] font-medium text-gray-500">
+                                                    {percentage.toFixed(0)}%
                                                 </span>
                                             </div>
-                                            <span className="text-[10px] font-medium text-gray-500">
-                                                {percentage.toFixed(0)}%
-                                            </span>
-                                        </div>
-                                    </div>
 
-                                    {budget.alertThreshold && (
-                                        <div className="mt-3 pt-2 border-t border-gray-50 flex items-center gap-1.5">
-                                            <AlertTriangle className="h-3 w-3 text-amber-500" />
-                                            <span className="text-[10px] text-gray-400 font-medium">Alert: {budget.alertThreshold}%</span>
+                                            {/* Need to spend per day for this budget */}
+                                            {needToSpend > 0 && (
+                                                <div className="mt-2 pt-2 border-t border-gray-50">
+                                                    <div className="flex items-center gap-1.5">
+                                                        <Target className="h-3 w-3 text-purple-500" />
+                                                        <span className="text-[10px] text-gray-500 font-medium">
+                                                            Need: {symbol()}{needToSpend.toFixed(2)}/day
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
-                                    )}
-                                </div>
-                            );
-                        })}
-                    </div>
+
+                                        {budget.alertThreshold && (
+                                            <div className="mt-3 pt-2 border-t border-gray-50 flex items-center gap-1.5">
+                                                <AlertTriangle className="h-3 w-3 text-amber-500" />
+                                                <span className="text-[10px] text-gray-400 font-medium">Alert: {budget.alertThreshold}%</span>
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        /* Table View */
+                        <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+                            <div className="overflow-x-auto">
+                                <table className="w-full">
+                                    <thead className="bg-gray-50 border-b border-gray-200">
+                                        <tr>
+                                            <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Category</th>
+                                            <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Amount</th>
+                                            <th className="px-4 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">Progress</th>
+                                            <th className="px-4 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-gray-100">
+                                        {budgets.map((budget: any) => {
+                                            const amount = Number(budget.amount) || 0;
+                                            const spent = Number(budget.spent) || 0;
+                                            const percentage = amount > 0 ? (spent / amount) * 100 : 0;
+                                            const remaining = amount - spent;
+                                            const isOverBudget = percentage > 100;
+
+                                            // Determine tag color based on name keywords
+                                            let tagColor = 'bg-gray-100 text-gray-700';
+                                            let tagLabel = 'Other';
+                                            const nameLower = budget.name.toLowerCase();
+
+                                            if (nameLower.includes('need') || nameLower.includes('essential') || nameLower.includes('rent') ||
+                                                nameLower.includes('food') || nameLower.includes('utilities') || nameLower.includes('groceries')) {
+                                                tagColor = 'bg-red-50 text-red-700 border border-red-200';
+                                                tagLabel = 'Need';
+                                            } else if (nameLower.includes('want') || nameLower.includes('entertainment') ||
+                                                       nameLower.includes('shopping') || nameLower.includes('dining')) {
+                                                tagColor = 'bg-blue-50 text-blue-700 border border-blue-200';
+                                                tagLabel = 'Want';
+                                            } else if (nameLower.includes('saving') || nameLower.includes('investment') ||
+                                                       nameLower.includes('emergency')) {
+                                                tagColor = 'bg-green-50 text-green-700 border border-green-200';
+                                                tagLabel = 'Savings';
+                                            }
+
+                                            return (
+                                                <tr key={budget.id} className="hover:bg-gray-50 transition-colors">
+                                                    <td className="px-4 py-4">
+                                                        <div className="flex items-center gap-3">
+                                                            <div className={`p-2 rounded-lg ${isOverBudget ? 'bg-red-50' : 'bg-blue-50'}`}>
+                                                                <DynamicIcon
+                                                                    name={budget.category?.icon || 'PieChart'}
+                                                                    className={`h-4 w-4 ${isOverBudget ? 'text-red-500' : 'text-blue-500'}`}
+                                                                />
+                                                            </div>
+                                                            <div>
+                                                                <p className="text-sm font-semibold text-gray-900 mb-1">{budget.name}</p>
+                                                                <div className="flex items-center gap-2">
+                                                                    <p className="text-xs text-gray-500">{getCategoryName(budget.categoryId)}</p>
+                                                                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${tagColor}`}>
+                                                                        {tagLabel}
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-4 py-4">
+                                                        <div className="text-sm font-semibold text-gray-900">
+                                                            {symbol()}{spent.toLocaleString()} / {symbol()}{amount.toLocaleString()}
+                                                        </div>
+                                                        <div className={`text-xs font-medium mt-0.5 ${remaining < 0 ? 'text-red-600' : 'text-green-600'}`}>
+                                                            {remaining < 0 ? 'Over by ' : 'Left: '}{symbol()}{Math.abs(remaining).toLocaleString()}
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-4 py-4">
+                                                        <div className="flex flex-col items-center gap-2">
+                                                            <div className="w-full max-w-[120px] h-2 bg-gray-100 rounded-full overflow-hidden">
+                                                                <div
+                                                                    className={`h-full rounded-full transition-all ${getBudgetProgressColor(percentage)}`}
+                                                                    style={{ width: `${Math.min(percentage, 100)}%` }}
+                                                                />
+                                                            </div>
+                                                            <div className="flex items-center gap-1.5">
+                                                                {isOverBudget ? (
+                                                                    <>
+                                                                        <AlertCircle className="h-3.5 w-3.5 text-red-500" />
+                                                                        <span className="text-xs font-semibold text-red-600">{percentage.toFixed(0)}%</span>
+                                                                    </>
+                                                                ) : (
+                                                                    <>
+                                                                        <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
+                                                                        <span className="text-xs font-semibold text-gray-700">{percentage.toFixed(0)}%</span>
+                                                                    </>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-4 py-4">
+                                                        <div className="flex items-center justify-end gap-1">
+                                                            <button
+                                                                onClick={() => handleEdit(budget)}
+                                                                className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                                                                title="Edit Budget"
+                                                            >
+                                                                <Edit2 className="h-4 w-4" />
+                                                            </button>
+                                                            <button
+                                                                onClick={() => handleDelete(budget.id)}
+                                                                className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                                                                title="Delete Budget"
+                                                            >
+                                                                <Trash2 className="h-4 w-4" />
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    )
                 ) : (
                     <div className="flex flex-col items-center justify-center py-16 bg-white rounded-2xl border border-gray-100 border-dashed">
                         <div className="p-3 bg-gray-50 rounded-full mb-3">
