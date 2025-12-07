@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useAuthStore } from '@stores/authStore';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, User, Settings, CreditCard } from 'lucide-react';
+import { LogOut, User, Settings, CreditCard, Menu } from 'lucide-react';
 import ThemeToggleButton from '@/components/theme/ThemeToggleButton';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 
@@ -33,73 +33,89 @@ export default function Header({ onMenuClick }: HeaderProps) {
   }, []);
 
   return (
-    <div className="absolute top-6 right-6 z-40 flex items-center gap-3" role="toolbar" aria-label="User actions">
-      <ThemeToggleButton />
+    <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 z-40 bg-background/80 backdrop-blur-sm border-b border-border/50" role="toolbar" aria-label="User actions">
+      {/* Mobile menu button */}
+      <button
+        onClick={onMenuClick}
+        className="lg:hidden flex h-10 w-10 items-center justify-center rounded-lg hover:bg-accent/20 transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+        aria-label="Open navigation menu"
+        type="button"
+      >
+        <Menu className="h-5 w-5 text-foreground" aria-hidden="true" />
+      </button>
 
-      {/* Notification bell */}
-      <NotificationBell />
+      {/* Spacer for desktop - keeps right side aligned */}
+      <div className="hidden lg:block flex-1" />
 
-      {/* Profile dropdown */}
-      <div className="relative" ref={dropdownRef}>
-        <button
-          onClick={() => setIsProfileOpen(!isProfileOpen)}
-          className="group relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-primary shadow-lg transition-all duration-200 hover:shadow-glow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-          aria-label={`${user?.firstName} ${user?.lastName} - Profile menu`}
-          aria-expanded={isProfileOpen}
-          type="button"
-        >
-          <User className="h-5 w-5 text-primary-foreground transition-transform group-hover:scale-110" aria-hidden="true" />
-        </button>
+      {/* Right side controls */}
+      <div className="flex items-center gap-3">
+        <ThemeToggleButton />
 
-        {/* Dropdown menu */}
-        {isProfileOpen && (
-          <div className="absolute right-0 mt-2 w-56 rounded-lg border border-border/50 bg-card/95 backdrop-blur-md shadow-xl animate-scale-in overflow-hidden">
-            {/* Subtle gradient border effect */}
-            <div className="absolute inset-0 rounded-lg bg-gradient-to-br from-primary/20 via-transparent to-accent/20 opacity-50 pointer-events-none" />
+        {/* Notification bell */}
+        <NotificationBell />
 
-            <div className="relative px-4 py-3 border-b border-border/50">
-              <p className="font-medium text-foreground">{user?.firstName} {user?.lastName}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{user?.email}</p>
+        {/* Profile dropdown */}
+        <div className="relative" ref={dropdownRef}>
+          <button
+            onClick={() => setIsProfileOpen(!isProfileOpen)}
+            className="group relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-primary shadow-lg transition-all duration-200 hover:shadow-glow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            aria-label={`${user?.firstName} ${user?.lastName} - Profile menu`}
+            aria-expanded={isProfileOpen}
+            type="button"
+          >
+            <User className="h-5 w-5 text-primary-foreground transition-transform group-hover:scale-110" aria-hidden="true" />
+          </button>
+
+          {/* Dropdown menu */}
+          {isProfileOpen && (
+            <div className="absolute right-0 mt-2 w-56 rounded-lg border border-border/50 bg-card/95 backdrop-blur-md shadow-xl animate-scale-in overflow-hidden">
+              {/* Subtle gradient border effect */}
+              <div className="absolute inset-0 rounded-lg bg-gradient-to-br from-primary/20 via-transparent to-accent/20 opacity-50 pointer-events-none" />
+
+              <div className="relative px-4 py-3 border-b border-border/50">
+                <p className="font-medium text-foreground">{user?.firstName} {user?.lastName}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{user?.email}</p>
+              </div>
+              <div className="relative py-2">
+                <button
+                  onClick={() => {
+                    setIsProfileOpen(false);
+                    navigate('/settings/profile');
+                  }}
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-accent/20 transition-all duration-200 group"
+                  type="button"
+                >
+                  <Settings className="h-4 w-4 transition-transform group-hover:rotate-90" aria-hidden="true" />
+                  <span>Settings</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setIsProfileOpen(false);
+                    navigate('/settings/subscription');
+                  }}
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-accent/20 transition-all duration-200 group"
+                  type="button"
+                >
+                  <CreditCard className="h-4 w-4 transition-transform group-hover:scale-110" aria-hidden="true" />
+                  <span>Subscription</span>
+                </button>
+              </div>
+              <div className="relative border-t border-border/50 py-2">
+                <button
+                  onClick={() => {
+                    setIsProfileOpen(false);
+                    handleLogout();
+                  }}
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-destructive hover:bg-destructive/10 transition-all duration-200 group"
+                  type="button"
+                >
+                  <LogOut className="h-4 w-4 transition-transform group-hover:-translate-x-1" aria-hidden="true" />
+                  <span>Logout</span>
+                </button>
+              </div>
             </div>
-            <div className="relative py-2">
-              <button
-                onClick={() => {
-                  setIsProfileOpen(false);
-                  navigate('/settings/profile');
-                }}
-                className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-accent/20 transition-all duration-200 group"
-                type="button"
-              >
-                <Settings className="h-4 w-4 transition-transform group-hover:rotate-90" aria-hidden="true" />
-                <span>Settings</span>
-              </button>
-              <button
-                onClick={() => {
-                  setIsProfileOpen(false);
-                  navigate('/settings/subscription');
-                }}
-                className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-accent/20 transition-all duration-200 group"
-                type="button"
-              >
-                <CreditCard className="h-4 w-4 transition-transform group-hover:scale-110" aria-hidden="true" />
-                <span>Subscription</span>
-              </button>
-            </div>
-            <div className="relative border-t border-border/50 py-2">
-              <button
-                onClick={() => {
-                  setIsProfileOpen(false);
-                  handleLogout();
-                }}
-                className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-destructive hover:bg-destructive/10 transition-all duration-200 group"
-                type="button"
-              >
-                <LogOut className="h-4 w-4 transition-transform group-hover:-translate-x-1" aria-hidden="true" />
-                <span>Logout</span>
-              </button>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );

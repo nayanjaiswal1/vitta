@@ -63,7 +63,7 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
-      <div className="relative w-full max-w-lg rounded-lg bg-white p-6 shadow-xl">
+      <div className="relative w-full max-w-lg rounded-lg bg-white shadow-xl">
         {/* Close button */}
         {!isDeleting && (
           <button
@@ -75,16 +75,16 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
         )}
 
         {/* Header */}
-        <div className="mb-6 flex items-center space-x-3">
+        <div className="px-5 pt-4 pb-2 border-b border-gray-200 flex items-center space-x-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
             <AlertTriangle className="h-6 w-6 text-red-600" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-900">Delete Account</h2>
+          <h2 className="text-lg font-semibold text-gray-900">Delete Account</h2>
         </div>
 
         {/* Step 1: Warning */}
         {step === 1 && (
-          <div className="space-y-4">
+          <div className="px-5 py-4 space-y-4">
             <div className="rounded-lg bg-red-50 p-4">
               <h3 className="mb-2 font-semibold text-red-900">
                 Warning: This action is permanent and cannot be undone!

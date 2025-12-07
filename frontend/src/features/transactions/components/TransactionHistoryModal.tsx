@@ -46,13 +46,13 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
       <div className="flex min-h-screen items-center justify-center p-4">
         <div className="relative bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden">
           {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-gray-200">
+          <div className="flex items-center justify-between px-5 pt-4 pb-2 border-b border-gray-200">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
                 <History className="w-5 h-5 text-blue-600" />
               </div>
               <div>
-                <h2 className="text-xl font-semibold text-gray-900">Transaction History</h2>
+                <h2 className="text-lg font-semibold text-gray-900">Transaction History</h2>
                 <p className="text-sm text-gray-500 mt-1">
                   {transaction.description || 'Untitled Transaction'}
                 </p>
@@ -67,7 +67,7 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
           </div>
 
           {/* Transaction Summary */}
-          <div className="p-6 bg-gray-50 border-b border-gray-200">
+          <div className="px-5 py-4 bg-gray-50 border-b border-gray-200">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div>
                 <p className="text-xs text-gray-500 mb-1">Current Amount</p>

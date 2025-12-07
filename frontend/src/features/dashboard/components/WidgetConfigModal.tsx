@@ -41,9 +41,9 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
         {/* Modal */}
         <div className="relative bg-white rounded-lg shadow-xl max-w-md w-full">
           {/* Header */}
-          <div className="border-b border-gray-200 px-6 py-4">
+          <div className="border-b border-gray-200 px-5 pt-4 pb-2">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-gray-900">Configure Widget</h2>
+              <h2 className="text-lg font-semibold text-gray-900">Configure Widget</h2>
               <button
                 onClick={onClose}
                 className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
@@ -54,7 +54,7 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
           </div>
 
           {/* Content */}
-          <div className="p-6 space-y-4">
+          <div className="px-5 py-4 space-y-4">
             {/* Widget Name */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -145,7 +145,7 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
           </div>
 
           {/* Footer */}
-          <div className="border-t border-gray-200 px-6 py-4 flex justify-end gap-3">
+          <div className="border-t border-gray-200 px-5 py-4 flex justify-end gap-3">
             <button
               onClick={onClose}
               className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"

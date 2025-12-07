@@ -72,7 +72,7 @@ export default function Layout() {
         <Header onMenuClick={handleOpenMobileNav} />
         <main
           id="main-content"
-          className="flex-1 overflow-y-auto bg-background p-4 sm:p-6"
+          className="flex-1 overflow-y-auto bg-background p-4 sm:p-6 lg:p-8"
           role="main"
           tabIndex={-1}
         >

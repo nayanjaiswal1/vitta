@@ -142,7 +142,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
       <div className="w-full max-w-md rounded-lg bg-white shadow-xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200 p-4">
+        <div className="flex items-center justify-between border-b border-gray-200 px-5 pt-4 pb-2">
           <div className="flex items-center gap-2">
             <Zap className="h-5 w-5 text-yellow-500" />
             <h2 className="text-lg font-semibold text-gray-900">
@@ -157,7 +157,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="px-5 py-4">
           {/* Step indicator */}
           <div className="mb-6 flex items-center justify-center gap-2">
             <div className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${

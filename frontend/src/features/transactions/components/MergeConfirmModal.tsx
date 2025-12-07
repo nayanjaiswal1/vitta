@@ -47,10 +47,10 @@ export default function MergeConfirmModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
       <div className="mx-4 w-full max-w-2xl rounded-lg bg-white shadow-xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200 p-6">
+        <div className="flex items-center justify-between border-b border-gray-200 px-5 pt-4 pb-2">
           <div className="flex items-center gap-3">
             <AlertTriangle className="h-6 w-6 text-orange-500" />
-            <h2 className="text-xl font-semibold text-gray-900">Confirm Merge</h2>
+            <h2 className="text-lg font-semibold text-gray-900">Confirm Merge</h2>
           </div>
           <button
             onClick={onClose}
@@ -62,7 +62,7 @@ export default function MergeConfirmModal({
         </div>
 
         {/* Content */}
-        <div className="max-h-[70vh] overflow-y-auto p-6">
+        <div className="max-h-[70vh] overflow-y-auto px-5 py-4">
           {/* Warning Message */}
           <div className="mb-6 rounded-lg bg-orange-50 border border-orange-200 p-4">
             <div className="flex gap-3">
