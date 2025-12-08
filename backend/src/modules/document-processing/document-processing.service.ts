@@ -46,20 +46,26 @@ export interface ReprocessDocumentDto {
 export interface SaveEditedDataDto {
   userId: string;
   responseId: string;
-  editedData: Record<string, any>;
+  editedData: Record<string, unknown>;
 }
 
 export interface ParseResult {
-  transactions?: any[];
+  transactions?: unknown[];
   confidence?: number;
   pdfData?: {
     text?: string;
-    metadata?: any;
+    metadata?: unknown;
     passwordUsed?: string;
+    tables?: unknown[];
   };
   accountNumber?: string;
   bankName?: string;
-  [key: string]: any;
+  method?: string;
+  statementPeriod?: {
+    from?: string | Date;
+    to?: string | Date;
+  };
+  [key: string]: unknown;
 }
 
 @Injectable()
@@ -239,7 +245,14 @@ export class DocumentProcessingService {
       newRequest.status = DocumentProcessingStatus.PROCESSING;
       await this.requestRepository.save(newRequest);
 
-      const result = await this.processWithProvider(newProvider, file);
+      const result = (await this.processWithProvider(newProvider, file)) as {
+        responsePayload?: Record<string, unknown>;
+        extractedData: Record<string, unknown>;
+        confidence: number;
+        processingTimeMs: number;
+        tokensUsed?: number;
+        cost: number;
+      };
 
       // Create new response
       const newResponse = this.responseRepository.create({
@@ -932,8 +945,8 @@ export class DocumentProcessingService {
   private async storeTrainingDataWithMetadata(
     userId: string,
     file: Express.Multer.File,
-    parseResult: any,
-    metadata: any,
+    parseResult: ParseResult,
+    metadata: Record<string, unknown>,
   ): Promise<void> {
     try {
       const trainingData = this.trainingDataRepository.create({
