@@ -81,9 +81,10 @@ export default function RegisterPage() {
         isLoading={registerMutation.isPending}
         submitLabel="Create account"
         hideButtons
+        className="space-y-3"
       >
         {registerMutation.error && (
-          <div className="rounded-lg bg-destructive/10 border border-destructive/20 p-4 mb-6 animate-in slide-in-from-top-2">
+          <div className="rounded-lg bg-destructive/10 border border-destructive/20 p-4 mb-4 animate-in slide-in-from-top-2">
             <div className="flex items-center gap-3">
               <AlertCircle className="h-5 w-5 text-destructive flex-shrink-0" />
               <p className="text-sm text-destructive font-medium">

@@ -28,14 +28,14 @@ export function AuthLayout({ children, visualProps, title, subtitle }: AuthLayou
       <AuthVisuals {...visualProps} />
 
       {/* Right Side - Form */}
-      <div className="flex w-full flex-col justify-center px-4 py-12 sm:px-6 lg:flex-none lg:w-1/2 lg:px-20 xl:px-24 bg-background">
+      <div className="flex w-full flex-col justify-center px-4 py-6 sm:px-6 lg:flex-none lg:w-1/2 lg:px-20 xl:px-24 bg-background">
         <div className="mx-auto w-full max-w-sm lg:max-w-md">
-          <div className="flex flex-col space-y-2 text-center mb-10">
+          <div className="flex flex-col space-y-2 text-center mb-4">
             <h1 className="text-3xl font-bold tracking-tight text-foreground">{title}</h1>
             <p className="text-sm text-muted-foreground">{subtitle}</p>
           </div>
 
-          <div className="grid gap-6">{children}</div>
+          <div className="grid gap-3">{children}</div>
         </div>
       </div>
     </div>

@@ -6,6 +6,8 @@ import {
   IsOptional,
   IsArray,
   Min,
+  IsUUID,
+  IsBoolean,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LendBorrowType } from '@database/entities';
@@ -14,6 +16,11 @@ export class CreateLendBorrowDto {
   @ApiProperty({ enum: LendBorrowType, example: LendBorrowType.LEND })
   @IsEnum(LendBorrowType)
   type: LendBorrowType;
+
+  @ApiPropertyOptional({ example: 'uuid-123', description: 'Linked user ID if registered user' })
+  @IsOptional()
+  @IsUUID()
+  linkedUserId?: string;
 
   @ApiProperty({ example: 'John Doe' })
   @IsString()
@@ -28,6 +35,16 @@ export class CreateLendBorrowDto {
   @IsOptional()
   @IsString()
   personPhone?: string;
+
+  @ApiPropertyOptional({ example: false, description: 'Mark as placeholder if user not registered' })
+  @IsOptional()
+  @IsBoolean()
+  isPlaceholder?: boolean;
+
+  @ApiPropertyOptional({ example: true, description: 'Send invitation to unregistered user' })
+  @IsOptional()
+  @IsBoolean()
+  sendInvitation?: boolean;
 
   @ApiProperty({ example: 500 })
   @IsNumber()

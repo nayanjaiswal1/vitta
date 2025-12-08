@@ -72,6 +72,9 @@ export interface ExtractedStatementMetadata {
   footerText?: string;
   noticesAndAlerts?: string[];
   advertisementsFound?: boolean;
+
+  // Index signature for compatibility with Record<string, unknown>
+  [key: string]: unknown;
 }
 
 @Injectable()

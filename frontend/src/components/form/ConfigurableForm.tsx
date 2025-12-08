@@ -5,6 +5,8 @@ import { FormConfig } from '../../lib/form/types';
 import { FormField } from './FormField';
 import { Loader2 } from 'lucide-react';
 
+import { cn } from '../../lib/utils';
+
 interface ConfigurableFormProps<TFieldValues extends FieldValues> {
   config: FormConfig<TFieldValues>;
   onSubmit: (data: TFieldValues) => Promise<void> | void;
@@ -71,7 +73,7 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={onFormSubmit} className={`space-y-6 ${className}`}>
+      <form onSubmit={onFormSubmit} className={cn('space-y-4', className)}>
         {config.sections.map((section, sectionIndex) => {
           // Check section condition
           if (section.condition) {
@@ -123,7 +125,7 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
 
         {/* Form Actions - only render if not hidden */}
         {!hideButtons && (
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-border mt-6">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-border mt-4">
             {onCancel && (
               <button
                 type="button"

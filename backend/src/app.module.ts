@@ -26,7 +26,9 @@ import { TagsModule } from '@modules/tags/tags.module';
 import { BudgetsModule } from '@modules/budgets/budgets.module';
 import { GroupsModule } from '@modules/groups/groups.module';
 // import { InvestmentsModule } from '@modules/investments/investments.module';
-// import { LendBorrowModule } from '@modules/lend-borrow/lend-borrow.module';
+import { LendBorrowModule } from '@modules/lend-borrow/lend-borrow.module';
+import { UserSearchModule } from '@modules/user-search/user-search.module';
+import { InvitationsModule } from '@modules/invitations/invitations.module';
 import { SharedExpensesModule } from '@modules/shared-expenses/shared-expenses.module';
 import { NotificationsModule } from '@modules/notifications/notifications.module';
 // import { AnalyticsModule } from '@modules/analytics/analytics.module';
@@ -100,7 +102,9 @@ import { TrainingDataModule } from '@modules/training-data/training-data.module'
     GroupsModule,
     SharedExpensesModule,
     // InvestmentsModule,
-    // LendBorrowModule,
+    LendBorrowModule,
+    UserSearchModule,
+    InvitationsModule,
     NotificationsModule.forRoot(),
     // AnalyticsModule,
     AiModule,

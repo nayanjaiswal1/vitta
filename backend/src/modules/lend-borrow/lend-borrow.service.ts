@@ -7,26 +7,86 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { LendBorrow, LendBorrowStatus } from '@database/entities';
+import {
+  LendBorrow,
+  LendBorrowStatus,
+  User,
+  Notification,
+  NotificationType,
+  InvitationType,
+} from '@database/entities';
 import { CreateLendBorrowDto, UpdateLendBorrowDto, RecordPaymentDto } from './dto/lend-borrow.dto';
 import { GroupsService } from '../groups/groups.service';
+import { InvitationsService } from '../invitations/invitations.service';
 
 @Injectable()
 export class LendBorrowService {
   constructor(
     @InjectRepository(LendBorrow)
     private lendBorrowRepository: Repository<LendBorrow>,
+    @InjectRepository(User)
+    private userRepository: Repository<User>,
+    @InjectRepository(Notification)
+    private notificationRepository: Repository<Notification>,
     @Inject(forwardRef(() => GroupsService))
     private groupsService: GroupsService,
+    @Inject(forwardRef(() => InvitationsService))
+    private invitationsService: InvitationsService,
   ) {}
 
   async create(userId: string, createDto: CreateLendBorrowDto) {
+    let invitationId: string | undefined;
+
+    // If linkedUserId is provided, fetch user details
+    if (createDto.linkedUserId) {
+      const linkedUser = await this.userRepository.findOne({
+        where: { id: createDto.linkedUserId },
+      });
+
+      if (!linkedUser) {
+        throw new NotFoundException('Linked user not found');
+      }
+
+      // Auto-fill person details from linked user if not provided
+      if (!createDto.personName) {
+        createDto.personName = `${linkedUser.firstName} ${linkedUser.lastName}`;
+      }
+      if (!createDto.personEmail) {
+        createDto.personEmail = linkedUser.email;
+      }
+    }
+
+    // Send invitation if user is placeholder and sendInvitation is true
+    if (createDto.isPlaceholder && createDto.sendInvitation && createDto.personEmail) {
+      const invitation = await this.invitationsService.create(userId, {
+        email: createDto.personEmail,
+        phone: createDto.personPhone,
+        invitedName: createDto.personName,
+        type: InvitationType.LEND_BORROW,
+        metadata: {
+          amount: createDto.amount,
+          description: createDto.description,
+          type: createDto.type,
+        },
+      });
+      invitationId = invitation.id;
+    }
+
     const lendBorrow = this.lendBorrowRepository.create({
       ...createDto,
       userId,
+      invitationId,
+      isPlaceholder: createDto.isPlaceholder || !createDto.linkedUserId,
     });
 
-    return this.lendBorrowRepository.save(lendBorrow);
+    const saved = await this.lendBorrowRepository.save(lendBorrow);
+
+    // Send notification to linked user if registered
+    if (createDto.linkedUserId) {
+      await this.sendLendBorrowNotification(userId, createDto.linkedUserId, saved);
+    }
+
+    return saved;
   }
 
   async findAll(userId: string, status?: LendBorrowStatus) {
@@ -237,5 +297,49 @@ export class LendBorrowService {
       groupId: group.id,
       message: 'Successfully converted to shared expense group',
     };
+  }
+
+  private async sendLendBorrowNotification(
+    fromUserId: string,
+    toUserId: string,
+    lendBorrow: LendBorrow,
+  ): Promise<void> {
+    const fromUser = await this.userRepository.findOne({ where: { id: fromUserId } });
+    if (!fromUser) return;
+
+    const notificationMessage =
+      lendBorrow.type === 'lend'
+        ? `${fromUser.firstName} ${fromUser.lastName} recorded that they lent you $${lendBorrow.amount}`
+        : `${fromUser.firstName} ${fromUser.lastName} recorded that they borrowed $${lendBorrow.amount} from you`;
+
+    const notification = this.notificationRepository.create({
+      userId: toUserId,
+      type: NotificationType.DUE_REPAYMENT,
+      title: 'New Lend/Borrow Record',
+      message: notificationMessage,
+      data: {
+        lendBorrowId: lendBorrow.id,
+        fromUserId,
+        fromUserName: `${fromUser.firstName} ${fromUser.lastName}`,
+        amount: lendBorrow.amount,
+        type: lendBorrow.type,
+        description: lendBorrow.description,
+      },
+      link: `/shared-finance/lend-borrow/${lendBorrow.id}`,
+    });
+
+    await this.notificationRepository.save(notification);
+  }
+
+  async linkInvitationToRecord(invitationId: string, linkedUserId: string): Promise<void> {
+    const records = await this.lendBorrowRepository.find({
+      where: { invitationId },
+    });
+
+    for (const record of records) {
+      record.linkedUserId = linkedUserId;
+      record.isPlaceholder = false;
+      await this.lendBorrowRepository.save(record);
+    }
   }
 }

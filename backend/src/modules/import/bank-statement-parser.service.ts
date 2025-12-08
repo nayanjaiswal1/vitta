@@ -33,6 +33,7 @@ export interface BankStatementFullResult extends BankStatementParseResult {
     methodChosen: string;
     reason: string;
   };
+  [key: string]: unknown; // Index signature for compatibility with ParseResult
 }
 
 @Injectable()

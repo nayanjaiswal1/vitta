@@ -7,13 +7,13 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, FindOptionsWhere } from 'typeorm';
-import { DocumentProcessingRequest } from '@database/entities/document-processing-request.entity';
 import {
+  DocumentProcessingRequest,
   DocumentProcessingProvider,
   DocumentProcessingStatus,
-  SubscriptionTier,
-} from '@common/enums';
+} from '@database/entities/document-processing-request.entity';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
+import { SubscriptionTier } from '@database/entities/user.entity';
 import { User } from '@database/entities';
 import { AiService } from '../ai/ai.service';
 import { GeminiService } from '../ai/gemini.service';
@@ -951,34 +951,38 @@ export class DocumentProcessingService {
     try {
       const trainingData = this.trainingDataRepository.create({
         userId,
-        rawPdfText: parseResult.pdfData.text,
-        extractedTables: parseResult.pdfData.tables,
-        pdfMetadata: parseResult.pdfData.metadata,
-        extractionMethod: parseResult.method,
+        rawPdfText: (parseResult.pdfData?.text as string) || '',
+        extractedTables: parseResult.pdfData?.tables || null,
+        pdfMetadata: parseResult.pdfData?.metadata || null,
+        extractionMethod: (parseResult.method as string) || 'unknown',
         aiExtractedData: parseResult.method === 'ai' ? parseResult.transactions : null,
-        aiConfidence: parseResult.confidence,
-        bankName: parseResult.bankName,
-        accountNumber: parseResult.accountNumber,
-        statementFormat: parseResult.pdfData.tables?.length > 0 ? 'table' : 'text',
+        aiConfidence: (parseResult.confidence as number) || 0,
+        bankName: (parseResult.bankName as string) || null,
+        accountNumber: (parseResult.accountNumber as string) || null,
+        statementFormat: (parseResult.pdfData?.tables as any[])?.length > 0 ? 'table' : 'text',
         statementStartDate: parseResult.statementPeriod?.from
-          ? new Date(parseResult.statementPeriod.from)
+          ? new Date(parseResult.statementPeriod.from as string | Date)
           : null,
         statementEndDate: parseResult.statementPeriod?.to
-          ? new Date(parseResult.statementPeriod.to)
+          ? new Date(parseResult.statementPeriod.to as string | Date)
           : null,
 
         // Extended metadata
         extendedMetadata: metadata,
 
-        overallConfidence: parseResult.confidence,
-        isValidForTraining: parseResult.confidence >= 80,
-        trainingWeight: parseResult.confidence / 100,
+        overallConfidence: (parseResult.confidence as number) || 0,
+        isValidForTraining: ((parseResult.confidence as number) || 0) >= 80,
+        trainingWeight: ((parseResult.confidence as number) || 0) / 100,
         qualityLevel:
-          parseResult.confidence >= 90 ? 'high' : parseResult.confidence >= 70 ? 'medium' : 'low',
-        processingTimeMs: parseResult.processingTimeMs,
-        tokensUsed: parseResult.tokensUsed,
-        processingCost: parseResult.cost,
-        transactionCount: parseResult.transactions.length,
+          ((parseResult.confidence as number) || 0) >= 90
+            ? 'high'
+            : ((parseResult.confidence as number) || 0) >= 70
+              ? 'medium'
+              : 'low',
+        processingTimeMs: (parseResult.processingTimeMs as number) || null,
+        tokensUsed: (parseResult.tokensUsed as number) || null,
+        processingCost: (parseResult.cost as number) || null,
+        transactionCount: (parseResult.transactions as any[])?.length || 0,
         userConsentedToTraining: true,
         dataAnonymized: false,
       });

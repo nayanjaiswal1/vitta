@@ -6,9 +6,11 @@ import {
   UpdateDateColumn,
   ManyToOne,
   JoinColumn,
+  Index,
 } from 'typeorm';
 import { User } from './user.entity';
 import { Group } from './group.entity';
+import { Invitation } from './invitation.entity';
 
 export enum LendBorrowType {
   LEND = 'lend',
@@ -22,6 +24,8 @@ export enum LendBorrowStatus {
 }
 
 @Entity('lend_borrow')
+@Index(['userId', 'linkedUserId'])
+@Index(['userId', 'status'])
 export class LendBorrow {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -29,6 +33,15 @@ export class LendBorrow {
   @Column({ type: 'enum', enum: LendBorrowType })
   type: LendBorrowType;
 
+  // Linked user (if registered)
+  @Column({ nullable: true })
+  linkedUserId: string;
+
+  @ManyToOne(() => User, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'linkedUserId' })
+  linkedUser: User;
+
+  // Placeholder fields (for unregistered users)
   @Column()
   personName: string;
 
@@ -37,6 +50,17 @@ export class LendBorrow {
 
   @Column({ nullable: true })
   personPhone: string;
+
+  @Column({ default: false })
+  isPlaceholder: boolean;
+
+  // Invitation (if sent)
+  @Column({ nullable: true })
+  invitationId: string;
+
+  @ManyToOne(() => Invitation, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'invitationId' })
+  invitation: Invitation;
 
   @Column({ type: 'decimal', precision: 15, scale: 2 })
   amount: number;

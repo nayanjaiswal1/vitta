@@ -26,17 +26,17 @@ export function FieldWrapper({
   const childrenWithAria =
     typeof children === 'object' && children !== null
       ? {
-          ...children,
-          props: {
-            ...(children as any).props,
-            'aria-describedby': createAriaDescribedBy(
-              description ? descriptionId : undefined,
-              error ? errorId : undefined,
-            ),
-            'aria-invalid': error ? 'true' : undefined,
-            'aria-required': required ? 'true' : undefined,
-          },
-        }
+        ...children,
+        props: {
+          ...(children as any).props,
+          'aria-describedby': createAriaDescribedBy(
+            description ? descriptionId : undefined,
+            error ? errorId : undefined,
+          ),
+          'aria-invalid': error ? 'true' : undefined,
+          'aria-required': required ? 'true' : undefined,
+        },
+      }
       : children;
 
   return (
@@ -50,14 +50,11 @@ export function FieldWrapper({
         )}
       </label>
 
-      {/* Always reserve space for description to maintain alignment */}
-      <div className="min-h-[16px]">
-        {description && (
-          <p id={descriptionId} className="text-xs text-muted-foreground">
-            {description}
-          </p>
-        )}
-      </div>
+      {description && (
+        <p id={descriptionId} className="text-xs text-muted-foreground">
+          {description}
+        </p>
+      )}
 
       {childrenWithAria}
 
