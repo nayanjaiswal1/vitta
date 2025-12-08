@@ -81,7 +81,10 @@ export class DocumentProcessingProcessor {
   }
 
   @OnQueueCompleted()
-  onCompleted(job: Job<StatementProcessingJobData>, result: any) {
+  onCompleted(
+    job: Job<StatementProcessingJobData>,
+    result: { result?: { parseResult?: { transactions?: unknown[] } } },
+  ) {
     this.logger.log(
       `[Job ${job.id}] ✅ Completed processing statement: ${job.data.fileName}. ` +
         `Transactions extracted: ${result.result?.parseResult?.transactions?.length || 0}`,

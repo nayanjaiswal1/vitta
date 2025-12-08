@@ -6,7 +6,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource } from 'typeorm';
+import { Repository, DataSource, FindOptionsWhere } from 'typeorm';
 import { DocumentProcessingRequest } from '@database/entities/document-processing-request.entity';
 import {
   DocumentProcessingProvider,
@@ -47,6 +47,19 @@ export interface SaveEditedDataDto {
   userId: string;
   responseId: string;
   editedData: Record<string, any>;
+}
+
+export interface ParseResult {
+  transactions?: any[];
+  confidence?: number;
+  pdfData?: {
+    text?: string;
+    metadata?: any;
+    passwordUsed?: string;
+  };
+  accountNumber?: string;
+  bankName?: string;
+  [key: string]: any;
 }
 
 @Injectable()
@@ -364,7 +377,7 @@ export class DocumentProcessingService {
     userId: string,
     responseIds: string[],
   ): Promise<{
-    merged: Record<string, any>;
+    merged: Record<string, unknown>;
     sources: Record<string, string>;
     confidence: number;
   }> {
@@ -385,7 +398,7 @@ export class DocumentProcessingService {
     }
 
     // Merge data by selecting highest confidence value for each field
-    const merged: Record<string, any> = {};
+    const merged: Record<string, unknown> = {};
     const sources: Record<string, string> = {};
     let totalConfidence = 0;
 
@@ -444,12 +457,12 @@ export class DocumentProcessingService {
     provider: DocumentProcessingProvider,
     file: Express.Multer.File,
   ): Promise<{
-    extractedData: Record<string, any>;
+    extractedData: Record<string, unknown>;
     confidence: number;
     processingTimeMs: number;
     tokensUsed?: number;
     cost: number;
-    responsePayload?: Record<string, any>;
+    responsePayload?: Record<string, unknown>;
   }> {
     const fileBuffer = file.buffer || fs.readFileSync(file.path);
 
@@ -498,12 +511,12 @@ export class DocumentProcessingService {
     fileBuffer: Buffer,
     mimeType: string,
   ): Promise<{
-    extractedData: Record<string, any>;
+    extractedData: Record<string, unknown>;
     confidence: number;
     processingTimeMs: number;
     tokensUsed?: number;
     cost: number;
-    responsePayload?: Record<string, any>;
+    responsePayload?: Record<string, unknown>;
   }> {
     const startTime = Date.now();
 
@@ -612,8 +625,8 @@ export class DocumentProcessingService {
    * Calculate which fields were edited
    */
   private calculateEditedFields(
-    original: Record<string, any>,
-    edited: Record<string, any>,
+    original: Record<string, unknown>,
+    edited: Record<string, unknown>,
   ): string[] {
     const editedFields: string[] = [];
 
@@ -638,13 +651,13 @@ export class DocumentProcessingService {
     offset: number = 0,
     accountId?: string,
   ): Promise<DocumentProcessingRequest[]> {
-    const where: any = { userId };
+    const where: Record<string, unknown> = { userId };
     if (accountId) {
       where.accountId = accountId;
     }
 
     return this.requestRepository.find({
-      where,
+      where: where as FindOptionsWhere<DocumentProcessingRequest>,
       relations: ['responses'],
       order: { createdAt: 'DESC' },
       take: limit,
@@ -682,8 +695,8 @@ export class DocumentProcessingService {
   ): Promise<{
     request: DocumentProcessingRequest;
     response: DocumentProcessingResponse;
-    parseResult: any;
-    validationWarnings?: any[];
+    parseResult: ParseResult;
+    validationWarnings?: unknown[];
   }> {
     const user = await this.userRepository.findOne({ where: { id: userId } });
     if (!user) {
