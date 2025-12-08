@@ -123,7 +123,8 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
             <>
               <div className="text-sm text-gray-600">
                 <p className="mb-4">
-                  Scan the QR code below with your authenticator app (Google Authenticator, Authy, etc.)
+                  Scan the QR code below with your authenticator app (Google Authenticator, Authy,
+                  etc.)
                 </p>
               </div>
 
@@ -219,9 +220,7 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
               Save these backup codes in a secure location. You can use them to access your account
               if you lose access to your authenticator app.
             </p>
-            <p className="font-medium text-amber-600">
-              Each backup code can only be used once.
-            </p>
+            <p className="font-medium text-amber-600">Each backup code can only be used once.</p>
           </div>
 
           {/* Backup Codes */}

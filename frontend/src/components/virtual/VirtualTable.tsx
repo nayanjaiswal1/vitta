@@ -134,11 +134,7 @@ export function VirtualTable<T = any>({
   const captionId = useId();
 
   // Setup virtual scrolling
-  const {
-    parentRef,
-    virtualItems,
-    totalSize,
-  } = useVirtualScroll({
+  const { parentRef, virtualItems, totalSize } = useVirtualScroll({
     items: data,
     estimateSize: rowHeight,
     overscan,
@@ -156,7 +152,7 @@ export function VirtualTable<T = any>({
       const id = keyExtractor(row, index);
       onSelectOne?.(id);
     },
-    [keyExtractor, onSelectOne]
+    [keyExtractor, onSelectOne],
   );
 
   // Handle row click
@@ -164,7 +160,7 @@ export function VirtualTable<T = any>({
     (row: T, index: number) => {
       onRowClick?.(row, index);
     },
-    [onRowClick]
+    [onRowClick],
   );
 
   // Render loading state
@@ -205,11 +201,7 @@ export function VirtualTable<T = any>({
           <thead role="rowgroup">
             <tr role="row">
               {selectable && onSelectAll && (
-                <th
-                  scope="col"
-                  className="px-6 py-3 text-left w-12"
-                  role="columnheader"
-                >
+                <th scope="col" className="px-6 py-3 text-left w-12" role="columnheader">
                   <input
                     type="checkbox"
                     checked={isAllSelected}
@@ -228,8 +220,8 @@ export function VirtualTable<T = any>({
                     column.align === 'right'
                       ? 'text-right'
                       : column.align === 'center'
-                      ? 'text-center'
-                      : 'text-left'
+                        ? 'text-center'
+                        : 'text-left'
                   } ${column.className || ''}`}
                   style={{ width: column.width }}
                   aria-label={column.ariaLabel || column.label}
@@ -252,14 +244,12 @@ export function VirtualTable<T = any>({
       </div>
 
       {/* Virtual Scrolling Area */}
-      <div
-        ref={parentRef}
-        className="overflow-auto relative"
-        style={{ height }}
-        role="rowgroup"
-      >
+      <div ref={parentRef} className="overflow-auto relative" style={{ height }} role="rowgroup">
         <table className="min-w-full">
-          <tbody className="divide-y divide-gray-200 bg-white relative" style={{ height: `${totalSize}px` }}>
+          <tbody
+            className="divide-y divide-gray-200 bg-white relative"
+            style={{ height: `${totalSize}px` }}
+          >
             {virtualItems.map((virtualItem) => {
               const item = data[virtualItem.index];
               const id = keyExtractor(item, virtualItem.index);

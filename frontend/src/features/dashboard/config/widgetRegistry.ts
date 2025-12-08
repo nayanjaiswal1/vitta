@@ -228,7 +228,7 @@ export const widgetRegistry: Record<string, WidgetDefinition> = {
 };
 
 export const getWidgetsByCategory = (category: WidgetCategory) => {
-  return Object.values(widgetRegistry).filter(widget => widget.category === category);
+  return Object.values(widgetRegistry).filter((widget) => widget.category === category);
 };
 
 export const getAllWidgets = () => {

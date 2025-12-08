@@ -131,10 +131,7 @@ const EmailDetailPage: React.FC = () => {
 
         <div className="flex space-x-2">
           {(email.parsingStatus === 'failed' || email.parsingStatus === 'skipped') && (
-            <Button
-              onClick={() => reparseMutation.mutate()}
-              disabled={reparseMutation.isPending}
-            >
+            <Button onClick={() => reparseMutation.mutate()} disabled={reparseMutation.isPending}>
               {reparseMutation.isPending ? 'Reparsing...' : 'Reparse Email'}
             </Button>
           )}
@@ -163,9 +160,7 @@ const EmailDetailPage: React.FC = () => {
 
           <div>
             <span className="text-sm font-medium text-gray-600">Date:</span>
-            <p className="text-gray-900">
-              {new Date(email.emailDate).toLocaleString()}
-            </p>
+            <p className="text-gray-900">{new Date(email.emailDate).toLocaleString()}</p>
           </div>
 
           {email.parsedData?.aiProvider && (
@@ -181,9 +176,7 @@ const EmailDetailPage: React.FC = () => {
           {email.parsedAt && (
             <div>
               <span className="text-sm font-medium text-gray-600">Parsed at:</span>
-              <p className="text-gray-900">
-                {new Date(email.parsedAt).toLocaleString()}
-              </p>
+              <p className="text-gray-900">{new Date(email.parsedAt).toLocaleString()}</p>
             </div>
           )}
 
@@ -286,9 +279,7 @@ const EmailDetailPage: React.FC = () => {
                     <input
                       type="text"
                       value={tx.description}
-                      onChange={(e) =>
-                        handleUpdateTransaction(idx, 'description', e.target.value)
-                      }
+                      onChange={(e) => handleUpdateTransaction(idx, 'description', e.target.value)}
                       className="w-full p-2 border rounded"
                     />
                   </div>
@@ -339,9 +330,7 @@ const EmailDetailPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium mb-1">
-                      Confidence (0-1)
-                    </label>
+                    <label className="block text-sm font-medium mb-1">Confidence (0-1)</label>
                     <input
                       type="number"
                       step="0.01"

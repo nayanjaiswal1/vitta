@@ -27,7 +27,8 @@ export function InvestmentsWidget({ portfolioStats, onClick }: InvestmentsWidget
         <div className="flex items-center justify-between">
           <span className="text-sm text-gray-600">Portfolio Value</span>
           <span className="font-semibold text-gray-900">
-            {symbol()}{portfolioStats.totalCurrentValue.toFixed(2)}
+            {symbol()}
+            {portfolioStats.totalCurrentValue.toFixed(2)}
           </span>
         </div>
         <div className="flex items-center justify-between">
@@ -37,7 +38,9 @@ export function InvestmentsWidget({ portfolioStats, onClick }: InvestmentsWidget
               portfolioStats.totalROI >= 0 ? 'text-green-600' : 'text-red-600'
             }`}
           >
-            {portfolioStats.totalROI >= 0 ? '+' : ''}{symbol()}{portfolioStats.totalROI.toFixed(2)}
+            {portfolioStats.totalROI >= 0 ? '+' : ''}
+            {symbol()}
+            {portfolioStats.totalROI.toFixed(2)}
           </span>
         </div>
         <div className="flex items-center justify-between">

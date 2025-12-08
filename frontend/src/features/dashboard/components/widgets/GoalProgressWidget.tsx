@@ -48,24 +48,33 @@ export function GoalProgressWidget({ goals = [], config }: Props) {
                   <p className="text-sm font-medium text-gray-900 truncate">{goal.name}</p>
                   <p className="text-xs text-gray-500">{goal.category}</p>
                 </div>
-                <p className="text-sm font-semibold text-gray-900 ml-2">
-                  {progress.toFixed(0)}%
-                </p>
+                <p className="text-sm font-semibold text-gray-900 ml-2">{progress.toFixed(0)}%</p>
               </div>
               <div className="relative">
                 <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
                   <div
-                    className={`h-full rounded-full transition-all ${progress >= 100 ? 'bg-green-500' :
-                        progress >= 75 ? 'bg-blue-500' :
-                          progress >= 50 ? 'bg-yellow-500' : 'bg-orange-500'
-                      }`}
+                    className={`h-full rounded-full transition-all ${
+                      progress >= 100
+                        ? 'bg-green-500'
+                        : progress >= 75
+                          ? 'bg-blue-500'
+                          : progress >= 50
+                            ? 'bg-yellow-500'
+                            : 'bg-orange-500'
+                    }`}
                     style={{ width: `${progress}%` }}
                   />
                 </div>
               </div>
               <div className="flex items-center justify-between text-xs text-gray-600">
-                <span>{symbol()}{current.toFixed(2)}</span>
-                <span>of {symbol()}{target.toFixed(2)}</span>
+                <span>
+                  {symbol()}
+                  {current.toFixed(2)}
+                </span>
+                <span>
+                  of {symbol()}
+                  {target.toFixed(2)}
+                </span>
               </div>
             </div>
           );

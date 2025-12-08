@@ -55,11 +55,7 @@ export function MultiSelectField<TFieldValues extends FieldValues>({
                   }
                   ${field.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
                 `}
-                style={
-                  isSelected && option.color
-                    ? { backgroundColor: option.color }
-                    : undefined
-                }
+                style={isSelected && option.color ? { backgroundColor: option.color } : undefined}
               >
                 {option.icon}
                 {option.label}

@@ -67,9 +67,11 @@ export function DataTable<T = any>({
   const shouldUseVirtual = enableVirtualScrolling || data.length > 100;
 
   // Convert ColumnConfig to VirtualTableColumn format
-  const virtualColumns = columns.map(col => ({
+  const virtualColumns = columns.map((col) => ({
     ...col,
-    render: col.render ? (value: any, row: T, _index: number) => col.render!(value, row) : undefined,
+    render: col.render
+      ? (value: any, row: T, _index: number) => col.render!(value, row)
+      : undefined,
   }));
 
   if (shouldUseVirtual) {
@@ -130,7 +132,11 @@ export function DataTable<T = any>({
                 scope="col"
                 role="columnheader"
                 className={`px-6 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground ${
-                  column.align === 'right' ? 'text-right' : column.align === 'center' ? 'text-center' : 'text-left'
+                  column.align === 'right'
+                    ? 'text-right'
+                    : column.align === 'center'
+                      ? 'text-center'
+                      : 'text-left'
                 } ${column.className || ''}`}
                 style={{ width: column.width }}
                 aria-label={column.ariaLabel || column.label}
@@ -226,8 +232,8 @@ export function DataTable<T = any>({
                           column.align === 'right'
                             ? 'text-right'
                             : column.align === 'center'
-                            ? 'text-center'
-                            : 'text-left'
+                              ? 'text-center'
+                              : 'text-left'
                         } ${column.className || ''}`}
                       >
                         {content}

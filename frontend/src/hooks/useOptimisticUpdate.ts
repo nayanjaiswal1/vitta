@@ -113,9 +113,7 @@ export function useOptimisticModify<TItem extends { id: string }, TVariables>(
       return {
         ...oldData,
         data: oldData.data.map((item) =>
-          item.id === variables.id
-            ? { ...item, ...variables, __optimistic: true }
-            : item,
+          item.id === variables.id ? { ...item, ...variables, __optimistic: true } : item,
         ),
       };
     },
@@ -167,9 +165,7 @@ export function useOptimisticList<TItem extends { id: string }, TCreateVars, TUp
 
         return {
           ...oldData,
-          data: oldData.data.map((item) =>
-            item.id === tempId ? realItem : item,
-          ),
+          data: oldData.data.map((item) => (item.id === tempId ? realItem : item)),
         };
       });
     },

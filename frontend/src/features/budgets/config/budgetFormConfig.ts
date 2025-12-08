@@ -4,10 +4,12 @@ import { format, addDays, endOfMonth, endOfYear, addMonths } from 'date-fns';
 
 export const budgetSchema = z.object({
   name: z.string().min(1, 'Budget name is required').max(100),
-  amount: z.number({
-    required_error: 'Amount is required',
-    invalid_type_error: 'Amount must be a number',
-  }).positive('Amount must be positive'),
+  amount: z
+    .number({
+      required_error: 'Amount is required',
+      invalid_type_error: 'Amount must be a number',
+    })
+    .positive('Amount must be positive'),
   period: z.enum(['weekly', 'monthly', 'quarterly', 'yearly', 'custom'], {
     required_error: 'Period is required',
   }),
@@ -150,7 +152,7 @@ export function getBudgetFormConfig(budget?: any, categories?: any[]): FormConfi
             label: 'Category',
             type: 'select',
             description: 'Optional: Limit budget to a specific category',
-            options: categories?.map(c => ({ value: c.id, label: c.name })) || [],
+            options: categories?.map((c) => ({ value: c.id, label: c.name })) || [],
           },
           {
             name: 'tagId',

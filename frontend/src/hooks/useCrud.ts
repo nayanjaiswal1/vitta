@@ -90,9 +90,7 @@ export function useCrud<T extends { id?: string }>({
         const previousData = context.previousData;
         queryClient.setQueryData<ApiResponse<T[]>>([queryKey, queryParams], {
           ...previousData,
-          data: previousData.data.map((item: any) =>
-            item.__optimistic ? result.data : item
-          ),
+          data: previousData.data.map((item: any) => (item.__optimistic ? result.data : item)),
         });
       }
 
@@ -122,7 +120,7 @@ export function useCrud<T extends { id?: string }>({
         queryClient.setQueryData<ApiResponse<T[]>>([queryKey, queryParams], {
           ...previousData,
           data: previousData.data.map((item) =>
-            item.id === id ? { ...item, ...updateData, __optimistic: true } : item
+            item.id === id ? { ...item, ...updateData, __optimistic: true } : item,
           ),
         });
       }

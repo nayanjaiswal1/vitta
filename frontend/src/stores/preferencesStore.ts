@@ -89,10 +89,7 @@ export const usePreferencesStore = create<PreferencesState>()(
 
       getCurrencyInfo: (): CurrencyInfo => {
         const { preferences } = get();
-        return (
-          SUPPORTED_CURRENCIES[preferences.currency] ||
-          SUPPORTED_CURRENCIES['INR']
-        );
+        return SUPPORTED_CURRENCIES[preferences.currency] || SUPPORTED_CURRENCIES['INR'];
       },
 
       reset: () => set({ preferences: defaultPreferences }),
@@ -100,8 +97,8 @@ export const usePreferencesStore = create<PreferencesState>()(
     {
       name: 'user-preferences',
       version: 1,
-    }
-  )
+    },
+  ),
 );
 
 // Helper function to get currency symbol
@@ -116,10 +113,7 @@ export function getCurrencySymbol(currencyCode?: string): string {
 }
 
 // Helper function to format currency with user preference
-export function formatCurrencyWithPreference(
-  amount: number,
-  currencyCode?: string
-): string {
+export function formatCurrencyWithPreference(amount: number, currencyCode?: string): string {
   const preferences = usePreferencesStore.getState().preferences;
   const currency = currencyCode || preferences.currency;
   const locale = SUPPORTED_CURRENCIES[currency]?.locale || preferences.locale;

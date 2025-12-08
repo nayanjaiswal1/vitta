@@ -111,9 +111,9 @@ export class InvestmentsService {
     }));
 
     // Calculate returns for sorting
-    const investmentsWithReturns = investments.map(inv => ({
+    const investmentsWithReturns = investments.map((inv) => ({
       ...inv,
-      ...this.calculateReturns(inv)
+      ...this.calculateReturns(inv),
     }));
 
     return {
@@ -142,9 +142,9 @@ export class InvestmentsService {
     const investments = await this.findAll(userId, true);
 
     // Calculate returns for all investments
-    const investmentsWithReturns = investments.map(inv => ({
+    const investmentsWithReturns = investments.map((inv) => ({
       ...inv,
-      ...this.calculateReturns(inv)
+      ...this.calculateReturns(inv),
     }));
 
     const profitable = investmentsWithReturns.filter((inv) => inv.returns > 0);
@@ -157,7 +157,8 @@ export class InvestmentsService {
         investmentsWithReturns.length > 0
           ? Number(
               (
-                investmentsWithReturns.reduce((sum, inv) => sum + inv.returnPercentage, 0) / investmentsWithReturns.length
+                investmentsWithReturns.reduce((sum, inv) => sum + inv.returnPercentage, 0) /
+                investmentsWithReturns.length
               ).toFixed(2),
             )
           : 0,

@@ -78,9 +78,10 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
     }
 
     if (searchTerm) {
-      filtered = filtered.filter((txn: any) =>
-        txn.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        txn.category?.name?.toLowerCase().includes(searchTerm.toLowerCase())
+      filtered = filtered.filter(
+        (txn: any) =>
+          txn.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          txn.category?.name?.toLowerCase().includes(searchTerm.toLowerCase()),
       );
     }
 
@@ -88,7 +89,7 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
   }, [allTransactions, searchTerm, filterType]);
 
   const handleEdit = (transaction: any) => {
-    // This is handled by inline editing in the table usually, 
+    // This is handled by inline editing in the table usually,
     // but if the table triggers this for a full edit modal:
     console.log('Edit transaction', transaction);
   };
@@ -101,9 +102,7 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
 
   const handleBulkUpdate = async (changes: { id: string; data: any }[]) => {
     try {
-      await Promise.all(
-        changes.map(({ id, data }) => transactionsApi.update(id, data))
-      );
+      await Promise.all(changes.map(({ id, data }) => transactionsApi.update(id, data)));
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({ queryKey: ['account', accountId] });
       toast.success('Transactions updated successfully');
@@ -153,18 +152,17 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
             <button
               key={type}
               onClick={() => setFilterType(type)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${filterType === type
-                ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
-                : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300'
-                }`}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
+                filterType === type
+                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                  : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300'
+              }`}
             >
               {type.charAt(0).toUpperCase() + type.slice(1)}
             </button>
           ))}
         </div>
       </div>
-
-
 
       {/* Elegant Table */}
       <ElegantTransactionTable

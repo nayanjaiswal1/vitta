@@ -13,7 +13,7 @@ import {
   TrendingUp,
   AlertCircle,
   Download,
-  RotateCcw
+  RotateCcw,
 } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { StatementUpload } from '@/components/statements/StatementUpload';
@@ -64,7 +64,11 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
   const [processingJobs, setProcessingJobs] = useState<Set<string>>(new Set());
 
   // Fetch all statements
-  const { data: statementsResponse, isLoading, refetch } = useQuery({
+  const {
+    data: statementsResponse,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ['statements', accountId],
     queryFn: async () => {
       console.log('[StatementsTab] Fetching statements for accountId:', accountId);
@@ -83,8 +87,9 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
     refetchInterval: (data) => {
       // Auto-refresh every 2 seconds if there are processing statements
       if (!Array.isArray(data)) return false;
-      const hasProcessing = data.some((s: StatementItem) =>
-        s.status === 'PROCESSING' || s.status === 'WAITING' || s.status === 'ACTIVE'
+      const hasProcessing = data.some(
+        (s: StatementItem) =>
+          s.status === 'PROCESSING' || s.status === 'WAITING' || s.status === 'ACTIVE',
       );
       return hasProcessing ? 2000 : false;
     },
@@ -100,7 +105,8 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
     const itemStatus = item.status.toUpperCase();
     if (statusFilter === 'all') return true;
     if (statusFilter === 'completed') return itemStatus === 'COMPLETED';
-    if (statusFilter === 'processing') return ['PROCESSING', 'WAITING', 'ACTIVE'].includes(itemStatus);
+    if (statusFilter === 'processing')
+      return ['PROCESSING', 'WAITING', 'ACTIVE'].includes(itemStatus);
     if (statusFilter === 'failed') return itemStatus === 'FAILED';
     return true;
   });
@@ -168,7 +174,9 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
     };
     const methodLower = method.toLowerCase();
     return (
-      <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded ${colors[methodLower] || 'bg-gray-100 text-gray-700'}`}>
+      <span
+        className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded ${colors[methodLower] || 'bg-gray-100 text-gray-700'}`}
+      >
         {method.toUpperCase()}
       </span>
     );
@@ -185,8 +193,15 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
   };
 
   const formatPeriod = (period: { from: string; to: string }) => {
-    const from = new Date(period.from).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    const to = new Date(period.to).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const from = new Date(period.from).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+    });
+    const to = new Date(period.to).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
     return `${from} - ${to}`;
   };
 
@@ -280,13 +295,18 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                   {status === 'all' ? 'All' : status.charAt(0).toUpperCase() + status.slice(1)}
                   {status !== 'all' && (
                     <span className="ml-1 text-xs opacity-75">
-                      ({allStatements.filter(s => {
-                        const st = s.status.toUpperCase();
-                        if (status === 'completed') return st === 'COMPLETED';
-                        if (status === 'processing') return ['PROCESSING', 'WAITING', 'ACTIVE'].includes(st);
-                        if (status === 'failed') return st === 'FAILED';
-                        return true;
-                      }).length})
+                      (
+                      {
+                        allStatements.filter((s) => {
+                          const st = s.status.toUpperCase();
+                          if (status === 'completed') return st === 'COMPLETED';
+                          if (status === 'processing')
+                            return ['PROCESSING', 'WAITING', 'ACTIVE'].includes(st);
+                          if (status === 'failed') return st === 'FAILED';
+                          return true;
+                        }).length
+                      }
+                      )
                     </span>
                   )}
                 </button>
@@ -326,7 +346,9 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
               {statements.map((statement) => {
                 const response = statement.responses?.[0];
                 const extractedData = response?.extractedData;
-                const isProcessing = ['PROCESSING', 'WAITING', 'ACTIVE'].includes(statement.status.toUpperCase());
+                const isProcessing = ['PROCESSING', 'WAITING', 'ACTIVE'].includes(
+                  statement.status.toUpperCase(),
+                );
                 const isFailed = statement.status.toUpperCase() === 'FAILED';
 
                 return (
@@ -337,16 +359,26 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                     {/* Header */}
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-start gap-3 flex-1 min-w-0">
-                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                          isProcessing ? 'bg-blue-100' : isFailed ? 'bg-red-100' : 'bg-green-100'
-                        }`}>
-                          <FileText className={`h-5 w-5 ${
-                            isProcessing ? 'text-blue-600' : isFailed ? 'text-red-600' : 'text-green-600'
-                          }`} />
+                        <div
+                          className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                            isProcessing ? 'bg-blue-100' : isFailed ? 'bg-red-100' : 'bg-green-100'
+                          }`}
+                        >
+                          <FileText
+                            className={`h-5 w-5 ${
+                              isProcessing
+                                ? 'text-blue-600'
+                                : isFailed
+                                  ? 'text-red-600'
+                                  : 'text-green-600'
+                            }`}
+                          />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
-                            <p className="font-medium text-gray-900 truncate">{statement.originalFileName}</p>
+                            <p className="font-medium text-gray-900 truncate">
+                              {statement.originalFileName}
+                            </p>
                             {getStatusBadge(statement.status)}
                             {response && getMethodBadge(response.provider)}
                           </div>
@@ -402,13 +434,15 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                                   (response?.confidence || 0) >= 80
                                     ? 'bg-green-500'
                                     : (response?.confidence || 0) >= 60
-                                    ? 'bg-yellow-500'
-                                    : 'bg-red-500'
+                                      ? 'bg-yellow-500'
+                                      : 'bg-red-500'
                                 }`}
                                 style={{ width: `${response?.confidence || 0}%` }}
                               />
                             </div>
-                            <span className="text-xs font-medium">{response?.confidence || 0}%</span>
+                            <span className="text-xs font-medium">
+                              {response?.confidence || 0}%
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -438,7 +472,12 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                         )}
                         {isFailed && (
                           <button
-                            onClick={() => reprocessMutation.mutate({ statementId: statement.id, provider: 'gemini' })}
+                            onClick={() =>
+                              reprocessMutation.mutate({
+                                statementId: statement.id,
+                                provider: 'gemini',
+                              })
+                            }
                             disabled={reprocessMutation.isPending}
                             className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-100 rounded hover:bg-blue-200 transition-colors disabled:opacity-50"
                           >

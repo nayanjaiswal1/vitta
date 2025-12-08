@@ -62,9 +62,7 @@ export function ProtectedAction({
         className={cn('relative group cursor-pointer', className)}
         onClick={() => navigate('/settings/subscription')}
       >
-        <div className="pointer-events-none opacity-60">
-          {children}
-        </div>
+        <div className="pointer-events-none opacity-60">{children}</div>
         <div className="absolute inset-0 flex items-center justify-center">
           <Lock className="h-4 w-4 text-muted-foreground" />
         </div>
@@ -81,9 +79,7 @@ export function ProtectedAction({
   // Clone the children and add disabled prop if it's a button or input element
   const disabledChildren = (
     <div className={cn('relative group', className)}>
-      <div className="pointer-events-none opacity-50 cursor-not-allowed">
-        {children}
-      </div>
+      <div className="pointer-events-none opacity-50 cursor-not-allowed">{children}</div>
       {showTooltip && (
         <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 hidden group-hover:block z-50 px-3 py-2 bg-popover text-popover-foreground text-xs rounded shadow-lg whitespace-nowrap">
           Requires {requiredTier} plan

@@ -1,5 +1,13 @@
 import { useState, useEffect } from 'react';
-import { Report, CreateReportDto, UpdateReportDto, ReportType, ReportDataSource, ReportMetric, ReportGroupBy } from '../types';
+import {
+  Report,
+  CreateReportDto,
+  UpdateReportDto,
+  ReportType,
+  ReportDataSource,
+  ReportMetric,
+  ReportGroupBy,
+} from '../types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -58,12 +66,13 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
         ...formData.config,
         filters: {
           ...formData.config.filters,
-          dateRange: startDate && endDate
-            ? {
-                start: startDate.toISOString(),
-                end: endDate.toISOString(),
-              }
-            : undefined,
+          dateRange:
+            startDate && endDate
+              ? {
+                  start: startDate.toISOString(),
+                  end: endDate.toISOString(),
+                }
+              : undefined,
         },
       },
     };
@@ -145,7 +154,10 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
               <SelectContent>
                 {Object.values(ReportType).map((type) => (
                   <SelectItem key={type} value={type}>
-                    {type.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                    {type
+                      .split('_')
+                      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+                      .join(' ')}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -215,7 +227,7 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
                     variant="outline"
                     className={cn(
                       'w-full justify-start text-left font-normal',
-                      !startDate && 'text-muted-foreground'
+                      !startDate && 'text-muted-foreground',
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
@@ -233,7 +245,7 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
                     variant="outline"
                     className={cn(
                       'w-full justify-start text-left font-normal',
-                      !endDate && 'text-muted-foreground'
+                      !endDate && 'text-muted-foreground',
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />

@@ -41,7 +41,9 @@ export const API_CONFIG = {
   oauth: {
     google: {
       clientId: import.meta.env.VITE_GOOGLE_CLIENT_ID || '',
-      redirectUri: import.meta.env.VITE_GOOGLE_REDIRECT_URI || `${window.location.origin}/auth/callback/google`,
+      redirectUri:
+        import.meta.env.VITE_GOOGLE_REDIRECT_URI ||
+        `${window.location.origin}/auth/callback/google`,
       scope: 'openid profile email',
       authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
     },

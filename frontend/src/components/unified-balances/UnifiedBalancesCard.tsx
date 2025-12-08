@@ -18,7 +18,11 @@ export function UnifiedBalancesCard() {
     queryFn: lendBorrowApi.getSummary,
   });
 
-  const groupsData = unifiedBalances?.data?.summary || { totalOwed: 0, totalOwing: 0, netPosition: 0 };
+  const groupsData = unifiedBalances?.data?.summary || {
+    totalOwed: 0,
+    totalOwing: 0,
+    netPosition: 0,
+  };
   const lendBorrowData = lendBorrowSummary?.data || { totalOwed: 0, totalOwing: 0 };
 
   // Combined totals
@@ -53,12 +57,18 @@ export function UnifiedBalancesCard() {
 
         <div className={`rounded-lg p-4 ${netPosition >= 0 ? 'bg-blue-50' : 'bg-orange-50'}`}>
           <div className="flex items-center gap-2 mb-2">
-            <DollarSign className={`h-4 w-4 ${netPosition >= 0 ? 'text-blue-600' : 'text-orange-600'}`} />
-            <span className={`text-sm font-medium ${netPosition >= 0 ? 'text-blue-900' : 'text-orange-900'}`}>
+            <DollarSign
+              className={`h-4 w-4 ${netPosition >= 0 ? 'text-blue-600' : 'text-orange-600'}`}
+            />
+            <span
+              className={`text-sm font-medium ${netPosition >= 0 ? 'text-blue-900' : 'text-orange-900'}`}
+            >
               Net Position
             </span>
           </div>
-          <p className={`text-2xl font-bold ${netPosition >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>
+          <p
+            className={`text-2xl font-bold ${netPosition >= 0 ? 'text-blue-600' : 'text-orange-600'}`}
+          >
             {formatLocale(Math.abs(netPosition))}
           </p>
         </div>
@@ -94,9 +104,7 @@ export function UnifiedBalancesCard() {
         >
           <div>
             <p className="text-sm font-medium text-gray-900">Lend & Borrow</p>
-            <p className="text-xs text-gray-500">
-              Individual debt tracking
-            </p>
+            <p className="text-xs text-gray-500">Individual debt tracking</p>
           </div>
           <div className="text-right">
             <p className="text-sm font-semibold text-green-600">

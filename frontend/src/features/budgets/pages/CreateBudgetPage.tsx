@@ -2,7 +2,20 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { budgetsApi, categoriesApi, aiApi } from '@services/api';
-import { Save, Sparkles, X, Loader2, Plus, TrendingUp, Calendar, DollarSign, PieChart, Lightbulb, Info, Tag } from 'lucide-react';
+import {
+  Save,
+  Sparkles,
+  X,
+  Loader2,
+  Plus,
+  TrendingUp,
+  Calendar,
+  DollarSign,
+  PieChart,
+  Lightbulb,
+  Info,
+  Tag,
+} from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
@@ -105,7 +118,7 @@ export default function CreateBudgetPage() {
           endDate: endDate.toISOString().split('T')[0],
           alertEnabled: true,
           alertThreshold: 80,
-        })
+        }),
       );
 
       return Promise.all(promises);
@@ -124,25 +137,25 @@ export default function CreateBudgetPage() {
     const category = categories?.data?.find((c: any) => c.id === categoryId);
     if (!category) return;
 
-    if (categoryBudgets.find(cb => cb.categoryId === categoryId)) {
+    if (categoryBudgets.find((cb) => cb.categoryId === categoryId)) {
       toast.error('Category already added');
       return;
     }
 
     setCategoryBudgets([
       ...categoryBudgets,
-      { categoryId, categoryName: category.name, amount: 0 }
+      { categoryId, categoryName: category.name, amount: 0 },
     ]);
   };
 
   const removeCategoryBudget = (categoryId: string) => {
-    setCategoryBudgets(categoryBudgets.filter(cb => cb.categoryId !== categoryId));
+    setCategoryBudgets(categoryBudgets.filter((cb) => cb.categoryId !== categoryId));
   };
 
   const updateAmount = (categoryId: string, amount: number) => {
-    setCategoryBudgets(categoryBudgets.map(cb =>
-      cb.categoryId === categoryId ? { ...cb, amount } : cb
-    ));
+    setCategoryBudgets(
+      categoryBudgets.map((cb) => (cb.categoryId === categoryId ? { ...cb, amount } : cb)),
+    );
   };
 
   const handleSave = () => {
@@ -151,7 +164,7 @@ export default function CreateBudgetPage() {
       return;
     }
 
-    if (categoryBudgets.some(cb => cb.amount <= 0)) {
+    if (categoryBudgets.some((cb) => cb.amount <= 0)) {
       toast.error('All amounts must be greater than 0');
       return;
     }
@@ -165,9 +178,9 @@ export default function CreateBudgetPage() {
     year: 'numeric',
   });
 
-  const availableCategories = categories?.data?.filter(
-    (c: any) => !categoryBudgets.find(cb => cb.categoryId === c.id)
-  ) || [];
+  const availableCategories =
+    categories?.data?.filter((c: any) => !categoryBudgets.find((cb) => cb.categoryId === c.id)) ||
+    [];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-8">
@@ -175,10 +188,7 @@ export default function CreateBudgetPage() {
         {/* Page Title with Breadcrumbs */}
         <PageTitle
           title="Create Budget"
-          breadcrumbs={[
-            { label: 'Budgets', href: '/budgets' },
-            { label: 'Create Budget' }
-          ]}
+          breadcrumbs={[{ label: 'Budgets', href: '/budgets' }, { label: 'Create Budget' }]}
           description={selectedMonth}
         />
 
@@ -274,15 +284,24 @@ export default function CreateBudgetPage() {
                 <div className="space-y-2">
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-blue-800">Needs</span>
-                    <span className="font-bold text-blue-900">{symbol()}{aiResponse.summary.distribution.needs.toLocaleString()}</span>
+                    <span className="font-bold text-blue-900">
+                      {symbol()}
+                      {aiResponse.summary.distribution.needs.toLocaleString()}
+                    </span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-blue-800">Wants</span>
-                    <span className="font-bold text-blue-900">{symbol()}{aiResponse.summary.distribution.wants.toLocaleString()}</span>
+                    <span className="font-bold text-blue-900">
+                      {symbol()}
+                      {aiResponse.summary.distribution.wants.toLocaleString()}
+                    </span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-blue-800">Savings</span>
-                    <span className="font-bold text-blue-900">{symbol()}{aiResponse.summary.distribution.savings.toLocaleString()}</span>
+                    <span className="font-bold text-blue-900">
+                      {symbol()}
+                      {aiResponse.summary.distribution.savings.toLocaleString()}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -297,24 +316,36 @@ export default function CreateBudgetPage() {
                   {aiResponse.fixedExpenses.savings > 0 && (
                     <div className="flex justify-between items-center">
                       <span className="text-sm text-orange-800">Savings</span>
-                      <span className="font-bold text-orange-900">{symbol()}{aiResponse.fixedExpenses.savings.toLocaleString()}</span>
+                      <span className="font-bold text-orange-900">
+                        {symbol()}
+                        {aiResponse.fixedExpenses.savings.toLocaleString()}
+                      </span>
                     </div>
                   )}
                   {aiResponse.fixedExpenses.debt > 0 && (
                     <div className="flex justify-between items-center">
                       <span className="text-sm text-orange-800">Debt</span>
-                      <span className="font-bold text-orange-900">{symbol()}{aiResponse.fixedExpenses.debt.toLocaleString()}</span>
+                      <span className="font-bold text-orange-900">
+                        {symbol()}
+                        {aiResponse.fixedExpenses.debt.toLocaleString()}
+                      </span>
                     </div>
                   )}
                   {aiResponse.fixedExpenses.regular > 0 && (
                     <div className="flex justify-between items-center">
                       <span className="text-sm text-orange-800">Regular</span>
-                      <span className="font-bold text-orange-900">{symbol()}{aiResponse.fixedExpenses.regular.toLocaleString()}</span>
+                      <span className="font-bold text-orange-900">
+                        {symbol()}
+                        {aiResponse.fixedExpenses.regular.toLocaleString()}
+                      </span>
                     </div>
                   )}
                   <div className="flex justify-between items-center pt-2 border-t-2 border-orange-200">
                     <span className="text-sm font-bold text-orange-800">Total</span>
-                    <span className="font-bold text-orange-900">{symbol()}{aiResponse.fixedExpenses.total.toLocaleString()}</span>
+                    <span className="font-bold text-orange-900">
+                      {symbol()}
+                      {aiResponse.fixedExpenses.total.toLocaleString()}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -328,15 +359,24 @@ export default function CreateBudgetPage() {
                 <div className="space-y-2">
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-green-800">Income</span>
-                    <span className="font-bold text-green-900">{symbol()}{aiResponse.income.toLocaleString()}</span>
+                    <span className="font-bold text-green-900">
+                      {symbol()}
+                      {aiResponse.income.toLocaleString()}
+                    </span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-green-800">Allocated</span>
-                    <span className="font-bold text-green-900">{symbol()}{aiResponse.summary.totalAllocated.toLocaleString()}</span>
+                    <span className="font-bold text-green-900">
+                      {symbol()}
+                      {aiResponse.summary.totalAllocated.toLocaleString()}
+                    </span>
                   </div>
                   <div className="flex justify-between items-center pt-2 border-t-2 border-green-200">
                     <span className="text-sm font-bold text-green-800">Remaining</span>
-                    <span className="font-bold text-green-900">{symbol()}{aiResponse.summary.remaining.toLocaleString()}</span>
+                    <span className="font-bold text-green-900">
+                      {symbol()}
+                      {aiResponse.summary.remaining.toLocaleString()}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -376,7 +416,10 @@ export default function CreateBudgetPage() {
             </div>
             <div className="text-right">
               <p className="text-sm text-gray-600 font-medium">Total Budget</p>
-              <p className="text-2xl font-bold text-blue-600">{symbol()}{totalBudget.toLocaleString()}</p>
+              <p className="text-2xl font-bold text-blue-600">
+                {symbol()}
+                {totalBudget.toLocaleString()}
+              </p>
             </div>
           </div>
 
@@ -417,7 +460,9 @@ export default function CreateBudgetPage() {
                       <input
                         type="number"
                         value={cb.amount || ''}
-                        onChange={(e) => updateAmount(cb.categoryId, parseFloat(e.target.value) || 0)}
+                        onChange={(e) =>
+                          updateAmount(cb.categoryId, parseFloat(e.target.value) || 0)
+                        }
                         placeholder="0"
                         step="0.01"
                         className="w-32 pl-8 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium"

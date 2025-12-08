@@ -61,7 +61,9 @@ export function PDFViewer({ fileUrl, fileName }: PDFViewerProps) {
               className="w-full h-full"
               style={{ transform: `scale(${zoom / 100})`, transformOrigin: 'top left' }}
               title={fileName}
-              onError={() => setError('Failed to load PDF. The file may be corrupted or unavailable.')}
+              onError={() =>
+                setError('Failed to load PDF. The file may be corrupted or unavailable.')
+              }
             />
           </div>
         )}

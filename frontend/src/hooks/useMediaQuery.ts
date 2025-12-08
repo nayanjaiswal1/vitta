@@ -91,10 +91,7 @@ export function useIsTouchDevice(): boolean {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      setIsTouch(
-        'ontouchstart' in window ||
-        navigator.maxTouchPoints > 0
-      );
+      setIsTouch('ontouchstart' in window || navigator.maxTouchPoints > 0);
     }
   }, []);
 

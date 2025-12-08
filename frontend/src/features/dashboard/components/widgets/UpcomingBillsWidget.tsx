@@ -21,7 +21,7 @@ export function UpcomingBillsWidget({ bills = [], config }: Props) {
   const navigate = useNavigate();
   const { symbol } = useCurrency();
   const upcomingBills = bills
-    .filter(bill => !bill.isPaid)
+    .filter((bill) => !bill.isPaid)
     .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime())
     .slice(0, 5);
 
@@ -54,7 +54,10 @@ export function UpcomingBillsWidget({ bills = [], config }: Props) {
 
       <div className="mb-4 p-3 bg-primary/5 rounded-xl border border-primary/10">
         <p className="text-xs text-muted-foreground font-medium mb-0.5">Total Due</p>
-        <p className="text-2xl font-bold text-foreground tracking-tight">{symbol()}{totalAmount.toFixed(2)}</p>
+        <p className="text-2xl font-bold text-foreground tracking-tight">
+          {symbol()}
+          {totalAmount.toFixed(2)}
+        </p>
       </div>
 
       <div className="flex-1 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
@@ -66,12 +69,15 @@ export function UpcomingBillsWidget({ bills = [], config }: Props) {
               className="group flex items-center justify-between p-2.5 rounded-lg hover:bg-muted/50 transition-colors border border-transparent hover:border-border/50"
             >
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium text-foreground truncate group-hover:text-primary transition-colors">{bill.name}</p>
+                <p className="text-xs font-medium text-foreground truncate group-hover:text-primary transition-colors">
+                  {bill.name}
+                </p>
                 <p className="text-xs text-muted-foreground">{bill.category}</p>
               </div>
               <div className="text-right ml-3">
                 <p className="text-xs font-semibold text-foreground font-mono">
-                  {symbol()}{(Number(bill.amount) || 0).toFixed(2)}
+                  {symbol()}
+                  {(Number(bill.amount) || 0).toFixed(2)}
                 </p>
                 <div className="flex items-center justify-end gap-1 mt-0.5">
                   <Clock className={`h-3 w-3 ${getDueDateColor(bill.dueDate)}`} />

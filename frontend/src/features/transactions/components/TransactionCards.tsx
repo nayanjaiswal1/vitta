@@ -55,7 +55,9 @@ export default function TransactionCards({
   if (transactions.length === 0) {
     return (
       <div className="rounded-lg border border-gray-200 bg-white p-8 text-center">
-        <p className="text-gray-500">No transactions found. Add your first transaction to get started.</p>
+        <p className="text-gray-500">
+          No transactions found. Add your first transaction to get started.
+        </p>
       </div>
     );
   }
@@ -111,9 +113,7 @@ export default function TransactionCards({
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-medium text-gray-900 truncate">
-                    {transaction.description}
-                  </h3>
+                  <h3 className="font-medium text-gray-900 truncate">{transaction.description}</h3>
                   <p className="text-sm text-gray-600 truncate">
                     {getCategoryName(transaction.categoryId || '')}
                   </p>
@@ -126,7 +126,9 @@ export default function TransactionCards({
                       isIncome ? 'text-green-600' : 'text-red-600'
                     }`}
                   >
-                    {isIncome ? '+' : '-'}{symbol()}{Math.abs(transaction.amount).toFixed(2)}
+                    {isIncome ? '+' : '-'}
+                    {symbol()}
+                    {Math.abs(transaction.amount).toFixed(2)}
                   </p>
                 </div>
               </div>
@@ -227,9 +229,7 @@ export default function TransactionCards({
   return (
     <div className="space-y-3">
       {transactions.map((transaction) => (
-        <div key={transaction.id}>
-          {renderCard(transaction, transactions.indexOf(transaction))}
-        </div>
+        <div key={transaction.id}>{renderCard(transaction, transactions.indexOf(transaction))}</div>
       ))}
     </div>
   );

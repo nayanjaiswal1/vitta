@@ -23,7 +23,7 @@ export const NO_REFRESH_ENDPOINTS = [
  */
 export const shouldSkipRefresh = (url?: string): boolean => {
   if (!url) return false;
-  return NO_REFRESH_ENDPOINTS.some(endpoint => url.includes(endpoint));
+  return NO_REFRESH_ENDPOINTS.some((endpoint) => url.includes(endpoint));
 };
 
 /**
@@ -47,11 +47,14 @@ export const clearAuthState = async (): Promise<void> => {
       {
         withCredentials: true,
         timeout: 3000, // Short timeout for cleanup
-      }
+      },
     );
   } catch (error) {
     // Ignore network errors - cookies might already be cleared
-    console.debug('Cookie cleanup attempted:', error instanceof Error ? error.message : 'Unknown error');
+    console.debug(
+      'Cookie cleanup attempted:',
+      error instanceof Error ? error.message : 'Unknown error',
+    );
   } finally {
     // Always clear sessionStorage, even if backend call fails
     try {
@@ -71,7 +74,7 @@ export const clearAuthState = async (): Promise<void> => {
  */
 export const handleAuthFailure = async (
   logout: () => void,
-  isAuthenticated: boolean
+  isAuthenticated: boolean,
 ): Promise<void> => {
   // Clear all auth state
   await clearAuthState();

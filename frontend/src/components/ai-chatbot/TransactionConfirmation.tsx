@@ -84,7 +84,8 @@ export default function TransactionConfirmation({
             />
           ) : (
             <span className="font-semibold text-lg text-gray-900 dark:text-white">
-              {parsedData.currency || '₹'}{parsedData.amount?.toFixed(2) || '0.00'}
+              {parsedData.currency || '₹'}
+              {parsedData.amount?.toFixed(2) || '0.00'}
             </span>
           )}
         </div>
@@ -96,10 +97,7 @@ export default function TransactionConfirmation({
             >
               <CheckCircle className="w-4 h-4" />
             </button>
-            <button
-              onClick={handleCancelEdit}
-              className="text-red-600 hover:text-red-700"
-            >
+            <button onClick={handleCancelEdit} className="text-red-600 hover:text-red-700">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -144,10 +142,7 @@ export default function TransactionConfirmation({
               >
                 <CheckCircle className="w-4 h-4" />
               </button>
-              <button
-                onClick={handleCancelEdit}
-                className="text-red-600 hover:text-red-700"
-              >
+              <button onClick={handleCancelEdit} className="text-red-600 hover:text-red-700">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -210,7 +205,10 @@ export default function TransactionConfirmation({
           <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Detected:</p>
           <div className="space-y-1">
             {parsedData.linkedEntities.map((entity, index) => (
-              <div key={index} className="text-xs text-gray-600 dark:text-gray-400 flex items-center gap-2">
+              <div
+                key={index}
+                className="text-xs text-gray-600 dark:text-gray-400 flex items-center gap-2"
+              >
                 <span className="capitalize">{entity.type}:</span>
                 <span className="font-medium">{entity.name}</span>
               </div>

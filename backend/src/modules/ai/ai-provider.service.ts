@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { AiConfig, AIProvider } from '@database/entities';
 import { AiService } from './ai.service';
 import { OllamaService } from './ollama.service';
+import axios from 'axios';
 
 export interface ExtractedTransactionData {
   transactions: Array<{
@@ -198,8 +199,6 @@ Return a JSON object with this structure:
    * Call OpenAI API with user's API key
    */
   private async callOpenAI(config: AiConfig, prompt: string): Promise<string> {
-    const axios = require('axios');
-
     const response = await axios.post(
       'https://api.openai.com/v1/chat/completions',
       {

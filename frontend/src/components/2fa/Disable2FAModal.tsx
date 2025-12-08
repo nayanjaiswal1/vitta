@@ -54,8 +54,8 @@ export default function Disable2FAModal({ isOpen, onClose, onSuccess }: Disable2
 
         <div className="text-sm text-gray-600">
           <p>
-            To confirm you want to disable two-factor authentication, please enter the 6-digit
-            code from your authenticator app:
+            To confirm you want to disable two-factor authentication, please enter the 6-digit code
+            from your authenticator app:
           </p>
         </div>
 
@@ -75,9 +75,7 @@ export default function Disable2FAModal({ isOpen, onClose, onSuccess }: Disable2
             <div className="flex">
               <AlertCircle className="h-5 w-5 text-red-400" />
               <div className="ml-3">
-                <p className="text-sm text-red-800">
-                  Invalid verification code. Please try again.
-                </p>
+                <p className="text-sm text-red-800">Invalid verification code. Please try again.</p>
               </div>
             </div>
           </div>

@@ -195,11 +195,7 @@ export default function MentionAutocomplete({
               : 'hover:bg-gray-50 dark:hover:bg-gray-700/50 text-gray-700 dark:text-gray-300'
           }`}
         >
-          {trigger === '@' ? (
-            <Users className="w-4 h-4" />
-          ) : (
-            <Hash className="w-4 h-4" />
-          )}
+          {trigger === '@' ? <Users className="w-4 h-4" /> : <Hash className="w-4 h-4" />}
           <span className="flex-1 font-medium">{suggestion.name}</span>
           {suggestion.type === 'group' && (
             <span className="text-xs px-2 py-0.5 rounded bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400">

@@ -110,7 +110,10 @@ export default function RemindersTab() {
                     {reminder.amount && (
                       <>
                         <span>•</span>
-                        <span>{symbol()}{Number(reminder.amount).toFixed(2)}</span>
+                        <span>
+                          {symbol()}
+                          {Number(reminder.amount).toFixed(2)}
+                        </span>
                       </>
                     )}
                   </div>

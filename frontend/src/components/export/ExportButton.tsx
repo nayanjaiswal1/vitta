@@ -8,12 +8,7 @@ import {
   CircularProgress,
   Tooltip,
 } from '@mui/material';
-import {
-  FileDownload,
-  Description,
-  TableChart,
-  PictureAsPdf,
-} from '@mui/icons-material';
+import { FileDownload, Description, TableChart, PictureAsPdf } from '@mui/icons-material';
 import { toast } from 'react-hot-toast';
 
 export type ExportFormat = 'csv' | 'excel' | 'pdf';
@@ -117,11 +112,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({
               borderColor: 'divider',
             }}
           >
-            {loading ? (
-              <CircularProgress size={20} />
-            ) : (
-              <FileDownload fontSize="small" />
-            )}
+            {loading ? <CircularProgress size={20} /> : <FileDownload fontSize="small" />}
           </IconButton>
         </Tooltip>
       ) : (

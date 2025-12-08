@@ -16,7 +16,7 @@ export function SavingsRateWidget({ income = 0, expenses = 0, savings = 0, confi
   const numExpenses = Number(expenses) || 0;
   const numSavings = Number(savings) || 0;
 
-  const savingsRate = numIncome > 0 ? ((numSavings / numIncome) * 100) : 0;
+  const savingsRate = numIncome > 0 ? (numSavings / numIncome) * 100 : 0;
   const targetRate = config?.targetRate || 20;
   const isTargetMet = savingsRate >= targetRate;
 
@@ -60,7 +60,9 @@ export function SavingsRateWidget({ income = 0, expenses = 0, savings = 0, confi
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className={`text-3xl font-bold tracking-tight ${isTargetMet ? 'text-success' : 'text-warning'}`}>
+            <span
+              className={`text-3xl font-bold tracking-tight ${isTargetMet ? 'text-success' : 'text-warning'}`}
+            >
               {savingsRate.toFixed(1)}%
             </span>
             <span className="text-xs text-muted-foreground font-medium mt-0.5">of income</span>
@@ -71,17 +73,26 @@ export function SavingsRateWidget({ income = 0, expenses = 0, savings = 0, confi
       <div className="space-y-2">
         <div className="flex justify-between items-center p-2 rounded-lg bg-muted/20">
           <span className="text-xs text-muted-foreground font-medium">Saved</span>
-          <span className="text-xs font-semibold text-success font-mono">{symbol()}{numSavings.toFixed(2)}</span>
+          <span className="text-xs font-semibold text-success font-mono">
+            {symbol()}
+            {numSavings.toFixed(2)}
+          </span>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <div className="p-2 rounded-lg bg-muted/20">
             <p className="text-xs text-muted-foreground font-medium mb-0.5">Income</p>
-            <p className="text-xs font-semibold text-foreground font-mono">{symbol()}{numIncome.toFixed(0)}</p>
+            <p className="text-xs font-semibold text-foreground font-mono">
+              {symbol()}
+              {numIncome.toFixed(0)}
+            </p>
           </div>
           <div className="p-2 rounded-lg bg-muted/20">
             <p className="text-xs text-muted-foreground font-medium mb-0.5">Expenses</p>
-            <p className="text-xs font-semibold text-foreground font-mono">{symbol()}{numExpenses.toFixed(0)}</p>
+            <p className="text-xs font-semibold text-foreground font-mono">
+              {symbol()}
+              {numExpenses.toFixed(0)}
+            </p>
           </div>
         </div>
       </div>

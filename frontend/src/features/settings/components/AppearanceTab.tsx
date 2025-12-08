@@ -19,7 +19,9 @@ export default function AppearanceTab() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-foreground">{t('appearance.title', 'Appearance Settings')}</h2>
+        <h2 className="text-lg font-semibold text-foreground">
+          {t('appearance.title', 'Appearance Settings')}
+        </h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Choose how the application looks to you. Select a theme and language preference.
         </p>
@@ -70,12 +72,11 @@ export default function AppearanceTab() {
               <p className="text-sm font-medium text-foreground">
                 Current: {theme.charAt(0).toUpperCase() + theme.slice(1)} theme
               </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {themeDescriptions[theme]}
-              </p>
+              <p className="mt-1 text-sm text-muted-foreground">{themeDescriptions[theme]}</p>
               {theme === 'system' && (
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Currently displaying: <span className="font-medium text-foreground">{actualTheme}</span> mode
+                  Currently displaying:{' '}
+                  <span className="font-medium text-foreground">{actualTheme}</span> mode
                 </p>
               )}
             </div>
@@ -109,11 +110,15 @@ export default function AppearanceTab() {
           </li>
           <li className="flex items-start gap-2">
             <span className="text-primary">•</span>
-            <span>System theme automatically adjusts based on your operating system's dark mode setting</span>
+            <span>
+              System theme automatically adjusts based on your operating system's dark mode setting
+            </span>
           </li>
           <li className="flex items-start gap-2">
             <span className="text-primary">•</span>
-            <span>You can also toggle the theme quickly using the button in the top navigation bar</span>
+            <span>
+              You can also toggle the theme quickly using the button in the top navigation bar
+            </span>
           </li>
         </ul>
       </div>

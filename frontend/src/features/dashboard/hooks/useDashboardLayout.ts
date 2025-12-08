@@ -28,7 +28,7 @@ export function useDashboardLayout() {
         reorderWidgets(oldIndex, newIndex);
       }
     },
-    [visibleWidgets, reorderWidgets]
+    [visibleWidgets, reorderWidgets],
   );
 
   const handleDragCancel = useCallback(() => {

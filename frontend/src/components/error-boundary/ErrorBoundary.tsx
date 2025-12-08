@@ -66,7 +66,8 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       const { error, errorInfo } = this.state;
-      const { showDetails = process.env.NODE_ENV === 'development', level = 'component' } = this.props;
+      const { showDetails = process.env.NODE_ENV === 'development', level = 'component' } =
+        this.props;
 
       // Different UI based on error level
       if (level === 'app') {
@@ -77,9 +78,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 <div className="mb-4 rounded-full bg-destructive/10 p-3">
                   <AlertTriangle className="h-8 w-8 text-destructive" />
                 </div>
-                <h1 className="text-2xl font-bold text-foreground">
-                  Application Error
-                </h1>
+                <h1 className="text-2xl font-bold text-foreground">Application Error</h1>
                 <p className="mt-2 text-sm text-muted-foreground">
                   Something went wrong. The application encountered an unexpected error.
                 </p>
@@ -87,9 +86,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
               {showDetails && error && (
                 <div className="rounded-md bg-destructive/5 p-4">
-                  <p className="text-xs font-mono text-destructive">
-                    {error.toString()}
-                  </p>
+                  <p className="text-xs font-mono text-destructive">{error.toString()}</p>
                   {errorInfo && (
                     <details className="mt-2">
                       <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">
@@ -108,11 +105,7 @@ export class ErrorBoundary extends Component<Props, State> {
                   <RefreshCw className="mr-2 h-4 w-4" />
                   Try Again
                 </Button>
-                <Button
-                  onClick={this.handleGoHome}
-                  variant="outline"
-                  className="w-full"
-                >
+                <Button onClick={this.handleGoHome} variant="outline" className="w-full">
                   <Home className="mr-2 h-4 w-4" />
                   Go to Dashboard
                 </Button>
@@ -131,9 +124,7 @@ export class ErrorBoundary extends Component<Props, State> {
                   <AlertTriangle className="h-5 w-5 text-destructive" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-semibold text-foreground">
-                    Page Error
-                  </h3>
+                  <h3 className="font-semibold text-foreground">Page Error</h3>
                   <p className="mt-1 text-sm text-muted-foreground">
                     This page encountered an error and cannot be displayed.
                   </p>
@@ -142,9 +133,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
               {showDetails && error && (
                 <div className="rounded-md bg-destructive/5 p-3">
-                  <p className="text-xs font-mono text-destructive">
-                    {error.toString()}
-                  </p>
+                  <p className="text-xs font-mono text-destructive">{error.toString()}</p>
                 </div>
               )}
 
@@ -153,11 +142,7 @@ export class ErrorBoundary extends Component<Props, State> {
                   <RefreshCw className="mr-2 h-3 w-3" />
                   Retry
                 </Button>
-                <Button
-                  onClick={this.handleGoHome}
-                  variant="outline"
-                  size="sm"
-                >
+                <Button onClick={this.handleGoHome} variant="outline" size="sm">
                   <Home className="mr-2 h-3 w-3" />
                   Dashboard
                 </Button>
@@ -174,20 +159,11 @@ export class ErrorBoundary extends Component<Props, State> {
             <AlertTriangle className="h-5 w-5 text-destructive" />
             <div className="flex-1">
               <h4 className="font-medium text-destructive">Component Error</h4>
-              <p className="mt-1 text-sm text-muted-foreground">
-                This component failed to render.
-              </p>
+              <p className="mt-1 text-sm text-muted-foreground">This component failed to render.</p>
               {showDetails && error && (
-                <p className="mt-2 text-xs font-mono text-destructive">
-                  {error.message}
-                </p>
+                <p className="mt-2 text-xs font-mono text-destructive">{error.message}</p>
               )}
-              <Button
-                onClick={this.handleReset}
-                variant="outline"
-                size="sm"
-                className="mt-3"
-              >
+              <Button onClick={this.handleReset} variant="outline" size="sm" className="mt-3">
                 <RefreshCw className="mr-2 h-3 w-3" />
                 Try Again
               </Button>

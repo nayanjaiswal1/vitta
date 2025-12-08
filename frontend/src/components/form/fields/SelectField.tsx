@@ -49,7 +49,11 @@ export function SelectField<TFieldValues extends FieldValues>({
             {field.placeholder || `Select ${field.label}`}
           </option>
           {field.options?.map((option) => (
-            <option key={option.value} value={option.value} className="bg-background text-foreground">
+            <option
+              key={option.value}
+              value={option.value}
+              className="bg-background text-foreground"
+            >
               {option.label}
             </option>
           ))}

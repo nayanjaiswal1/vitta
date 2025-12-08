@@ -41,7 +41,7 @@ export function CreatableMultiSelect({
           option.label
             .toLowerCase()
             .replace(/\s+/g, '')
-            .includes(query.toLowerCase().replace(/\s+/g, ''))
+            .includes(query.toLowerCase().replace(/\s+/g, '')),
         );
 
   const showCreateOption =
@@ -146,9 +146,7 @@ export function CreatableMultiSelect({
                 >
                   <div className="flex items-center gap-2">
                     <Plus className="h-4 w-4 absolute left-3" />
-                    <span className="block truncate font-medium ml-7">
-                      Create "{query}"
-                    </span>
+                    <span className="block truncate font-medium ml-7">Create "{query}"</span>
                   </div>
                 </div>
               )}

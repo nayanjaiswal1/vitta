@@ -46,14 +46,16 @@ export default function SecurityTab() {
       <div className="rounded-lg border border-gray-200 bg-white p-6">
         <div className="flex items-start justify-between">
           <div className="flex items-start gap-4">
-            <div className={`flex h-12 w-12 items-center justify-center rounded-full ${is2FAEnabled ? 'bg-green-100' : 'bg-gray-100'}`}>
+            <div
+              className={`flex h-12 w-12 items-center justify-center rounded-full ${is2FAEnabled ? 'bg-green-100' : 'bg-gray-100'}`}
+            >
               <Shield className={`h-6 w-6 ${is2FAEnabled ? 'text-green-600' : 'text-gray-600'}`} />
             </div>
             <div>
               <h4 className="font-semibold text-gray-900">Two-Factor Authentication (2FA)</h4>
               <p className="mt-1 text-sm text-gray-600">
-                Add an extra layer of security to your account by requiring a verification code
-                from your authenticator app when signing in.
+                Add an extra layer of security to your account by requiring a verification code from
+                your authenticator app when signing in.
               </p>
 
               <div className="mt-3 flex items-center gap-2">
@@ -100,8 +102,8 @@ export default function SecurityTab() {
             <h4 className="font-medium text-blue-900">About Two-Factor Authentication</h4>
             <p className="mt-1 text-sm text-blue-800">
               Two-factor authentication (2FA) significantly improves your account security by
-              requiring both your password and a verification code from your phone to sign in.
-              We recommend using apps like Google Authenticator, Authy, or Microsoft Authenticator.
+              requiring both your password and a verification code from your phone to sign in. We
+              recommend using apps like Google Authenticator, Authy, or Microsoft Authenticator.
             </p>
           </div>
         </div>

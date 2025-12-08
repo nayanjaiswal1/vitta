@@ -39,7 +39,15 @@ interface UploadState {
   file: File | null;
   password: string;
   rememberPassword: boolean;
-  status: 'idle' | 'uploading' | 'queued' | 'processing' | 'password_required' | 'wrong_account' | 'success' | 'error';
+  status:
+    | 'idle'
+    | 'uploading'
+    | 'queued'
+    | 'processing'
+    | 'password_required'
+    | 'wrong_account'
+    | 'success'
+    | 'error';
   result?: any;
   error?: any;
   processingMethod: ProcessingMethod;
@@ -60,9 +68,17 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
   });
 
   // Use job status hook to poll background job
-  const { status: jobStatus, progress, result: jobResult, error: jobError, isPolling } = useJobStatus({
+  const {
+    status: jobStatus,
+    progress,
+    result: jobResult,
+    error: jobError,
+    isPolling,
+  } = useJobStatus({
     jobId: uploadState.jobId,
-    enabled: !!uploadState.jobId && (uploadState.status === 'queued' || uploadState.status === 'processing'),
+    enabled:
+      !!uploadState.jobId &&
+      (uploadState.status === 'queued' || uploadState.status === 'processing'),
     pollInterval: 2000,
     onProgress: (progress) => {
       console.log('[StatementUpload] Job progress:', progress);
@@ -88,7 +104,7 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
       setUploadState((prev) => ({
         ...prev,
         status: 'error',
-        error: { message: reason }
+        error: { message: reason },
       }));
 
       toast({
@@ -152,7 +168,10 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
         setUploadState((prev) => ({
           ...prev,
           status: 'idle', // Keep form in idle state so it stays visible
-          error: { ...errorData, message: 'PDF is password-protected. Please enter the password above.' },
+          error: {
+            ...errorData,
+            message: 'PDF is password-protected. Please enter the password above.',
+          },
         }));
         toast({
           title: 'Password Required',
@@ -167,7 +186,12 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
         setUploadState((prev) => ({
           ...prev,
           status: 'idle', // Keep form visible
-          error: { ...errorData, message: uploadState.password ? 'Incorrect password. Please try again.' : 'Auto-generated passwords failed. Please enter the password manually.' },
+          error: {
+            ...errorData,
+            message: uploadState.password
+              ? 'Incorrect password. Please try again.'
+              : 'Auto-generated passwords failed. Please enter the password manually.',
+          },
         }));
         toast({
           title: 'Invalid Password',
@@ -204,80 +228,100 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
     },
   });
 
-  const handleFileSelect = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const handleFileSelect = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
 
-    // Validate file type
-    if (file.type !== 'application/pdf') {
-      toast({
-        title: 'Invalid File Type',
-        description: 'Please select a PDF file',
-        variant: 'destructive',
+      // Validate file type
+      if (file.type !== 'application/pdf') {
+        toast({
+          title: 'Invalid File Type',
+          description: 'Please select a PDF file',
+          variant: 'destructive',
+        });
+        return;
+      }
+
+      // Validate file size (10MB limit)
+      if (file.size > 10 * 1024 * 1024) {
+        toast({
+          title: 'File Too Large',
+          description: 'Please select a file smaller than 10MB',
+          variant: 'destructive',
+        });
+        return;
+      }
+
+      setUploadState((prev) => ({
+        ...prev,
+        file,
+        status: 'idle',
+        error: undefined, // Clear any previous errors
+      }));
+    },
+    [toast],
+  );
+
+  const handleUpload = useCallback(
+    (overridePassword?: string, overrideRememberPassword?: boolean) => {
+      if (!uploadState.file) return;
+
+      // Use override password (from PasswordDialog) or state password (from form)
+      const passwordToUse =
+        overridePassword !== undefined ? overridePassword : uploadState.password;
+      const rememberToUse =
+        overrideRememberPassword !== undefined
+          ? overrideRememberPassword
+          : uploadState.rememberPassword;
+
+      const formData = new FormData();
+      formData.append('file', uploadState.file);
+      formData.append('accountId', accountId);
+      formData.append('processingMethod', uploadState.processingMethod);
+      formData.append('storeTrainingData', 'true');
+
+      // Add password if provided (check for non-empty string)
+      if (passwordToUse && passwordToUse.trim()) {
+        formData.append('password', passwordToUse.trim());
+        formData.append('rememberPassword', String(rememberToUse));
+        formData.append('autoGeneratePasswords', 'false'); // Don't auto-generate if user provided password
+      } else {
+        formData.append('autoGeneratePasswords', 'true'); // Auto-generate if no password provided
+      }
+
+      console.log('[StatementUpload] Form data:', {
+        file: uploadState.file.name,
+        accountId,
+        processingMethod: uploadState.processingMethod,
+        passwordProvided: !!passwordToUse,
+        passwordLength: passwordToUse?.length || 0,
+        autoGeneratePasswords: passwordToUse && passwordToUse.trim() ? 'false' : 'true',
       });
-      return;
-    }
 
-    // Validate file size (10MB limit)
-    if (file.size > 10 * 1024 * 1024) {
-      toast({
-        title: 'File Too Large',
-        description: 'Please select a file smaller than 10MB',
-        variant: 'destructive',
-      });
-      return;
-    }
+      setUploadState((prev) => ({
+        ...prev,
+        status: 'uploading',
+      }));
 
-    setUploadState((prev) => ({
-      ...prev,
-      file,
-      status: 'idle',
-      error: undefined, // Clear any previous errors
-    }));
-  }, [toast]);
-
-  const handleUpload = useCallback((overridePassword?: string, overrideRememberPassword?: boolean) => {
-    if (!uploadState.file) return;
-
-    // Use override password (from PasswordDialog) or state password (from form)
-    const passwordToUse = overridePassword !== undefined ? overridePassword : uploadState.password;
-    const rememberToUse = overrideRememberPassword !== undefined ? overrideRememberPassword : uploadState.rememberPassword;
-
-    const formData = new FormData();
-    formData.append('file', uploadState.file);
-    formData.append('accountId', accountId);
-    formData.append('processingMethod', uploadState.processingMethod);
-    formData.append('storeTrainingData', 'true');
-
-    // Add password if provided (check for non-empty string)
-    if (passwordToUse && passwordToUse.trim()) {
-      formData.append('password', passwordToUse.trim());
-      formData.append('rememberPassword', String(rememberToUse));
-      formData.append('autoGeneratePasswords', 'false'); // Don't auto-generate if user provided password
-    } else {
-      formData.append('autoGeneratePasswords', 'true'); // Auto-generate if no password provided
-    }
-
-    console.log('[StatementUpload] Form data:', {
-      file: uploadState.file.name,
+      uploadMutation.mutate(formData);
+    },
+    [
+      uploadState.file,
+      uploadState.password,
+      uploadState.rememberPassword,
+      uploadState.processingMethod,
       accountId,
-      processingMethod: uploadState.processingMethod,
-      passwordProvided: !!passwordToUse,
-      passwordLength: passwordToUse?.length || 0,
-      autoGeneratePasswords: passwordToUse && passwordToUse.trim() ? 'false' : 'true',
-    });
+      uploadMutation,
+    ],
+  );
 
-    setUploadState((prev) => ({
-      ...prev,
-      status: 'uploading',
-    }));
-
-    uploadMutation.mutate(formData);
-  }, [uploadState.file, uploadState.password, uploadState.rememberPassword, uploadState.processingMethod, accountId, uploadMutation]);
-
-  const handlePasswordSubmit = useCallback((password: string, rememberPassword: boolean) => {
-    handleUpload(password, rememberPassword);
-  }, [handleUpload]);
+  const handlePasswordSubmit = useCallback(
+    (password: string, rememberPassword: boolean) => {
+      handleUpload(password, rememberPassword);
+    },
+    [handleUpload],
+  );
 
   const handleOverrideWrongAccount = useCallback(() => {
     // TODO: Implement account override logic if needed
@@ -318,7 +362,10 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
             <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-12 text-center hover:border-muted-foreground/50 transition-colors">
               <Upload className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
               <label htmlFor="file-upload" className="cursor-pointer">
-                <Button type="button" onClick={() => document.getElementById('file-upload')?.click()}>
+                <Button
+                  type="button"
+                  onClick={() => document.getElementById('file-upload')?.click()}
+                >
                   Select PDF File
                 </Button>
                 <input
@@ -357,13 +404,19 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
                 <RadioGroup
                   value={uploadState.processingMethod}
                   onValueChange={(value) =>
-                    setUploadState((prev) => ({ ...prev, processingMethod: value as ProcessingMethod }))
+                    setUploadState((prev) => ({
+                      ...prev,
+                      processingMethod: value as ProcessingMethod,
+                    }))
                   }
                 >
                   <div className="flex items-start space-x-3 space-y-0">
                     <RadioGroupItem value="auto" id="auto" />
                     <div className="flex-1">
-                      <Label htmlFor="auto" className="font-medium cursor-pointer flex items-center gap-2">
+                      <Label
+                        htmlFor="auto"
+                        className="font-medium cursor-pointer flex items-center gap-2"
+                      >
                         <RefreshCw className="h-4 w-4" />
                         Auto (Recommended)
                       </Label>
@@ -375,7 +428,10 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
                   <div className="flex items-start space-x-3 space-y-0">
                     <RadioGroupItem value="regex" id="regex" />
                     <div className="flex-1">
-                      <Label htmlFor="regex" className="font-medium cursor-pointer flex items-center gap-2">
+                      <Label
+                        htmlFor="regex"
+                        className="font-medium cursor-pointer flex items-center gap-2"
+                      >
                         <Zap className="h-4 w-4" />
                         Regex Only
                       </Label>
@@ -387,7 +443,10 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
                   <div className="flex items-start space-x-3 space-y-0">
                     <RadioGroupItem value="ai" id="ai" />
                     <div className="flex-1">
-                      <Label htmlFor="ai" className="font-medium cursor-pointer flex items-center gap-2">
+                      <Label
+                        htmlFor="ai"
+                        className="font-medium cursor-pointer flex items-center gap-2"
+                      >
                         <Brain className="h-4 w-4" />
                         AI Only
                       </Label>
@@ -413,7 +472,9 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
                     type="password"
                     placeholder="Enter PDF password (if protected)"
                     value={uploadState.password}
-                    onChange={(e) => setUploadState((prev) => ({ ...prev, password: e.target.value }))}
+                    onChange={(e) =>
+                      setUploadState((prev) => ({ ...prev, password: e.target.value }))
+                    }
                   />
                   <div className="flex items-center space-x-2">
                     <Checkbox
@@ -443,7 +504,9 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
           )}
 
           {/* Uploading/Processing/Queued */}
-          {(uploadState.status === 'uploading' || uploadState.status === 'queued' || uploadState.status === 'processing') && (
+          {(uploadState.status === 'uploading' ||
+            uploadState.status === 'queued' ||
+            uploadState.status === 'processing') && (
             <div className="space-y-4">
               <div className="flex items-center gap-3">
                 {uploadState.status === 'uploading' ? (
@@ -477,9 +540,7 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
               )}
 
               {uploadState.status === 'uploading' && (
-                <p className="text-sm text-muted-foreground">
-                  Uploading your statement...
-                </p>
+                <p className="text-sm text-muted-foreground">Uploading your statement...</p>
               )}
             </div>
           )}
@@ -492,7 +553,9 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
                 <p className="font-semibold">{uploadState.error.message}</p>
                 {uploadState.error.suggestedAccountName && (
                   <div className="text-sm">
-                    <p>Suggested account: <strong>{uploadState.error.suggestedAccountName}</strong></p>
+                    <p>
+                      Suggested account: <strong>{uploadState.error.suggestedAccountName}</strong>
+                    </p>
                     <p className="text-xs mt-1">Confidence: {uploadState.error.confidence}%</p>
                   </div>
                 )}
@@ -519,10 +582,18 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
                 <div className="text-sm text-green-800 space-y-1">
                   <div className="flex items-center gap-2">
                     <TrendingUp className="h-4 w-4" />
-                    <span><strong>{uploadState.result.parseResult?.transactions?.length || 0}</strong> transactions extracted</span>
+                    <span>
+                      <strong>{uploadState.result.parseResult?.transactions?.length || 0}</strong>{' '}
+                      transactions extracted
+                    </span>
                   </div>
-                  <p>Method: <Badge variant="outline">{uploadState.result.parseResult?.method}</Badge></p>
-                  <p>Confidence: <strong>{uploadState.result.parseResult?.confidence}%</strong></p>
+                  <p>
+                    Method:{' '}
+                    <Badge variant="outline">{uploadState.result.parseResult?.method}</Badge>
+                  </p>
+                  <p>
+                    Confidence: <strong>{uploadState.result.parseResult?.confidence}%</strong>
+                  </p>
                 </div>
                 <Button size="sm" onClick={handleReset} className="mt-2">
                   Upload Another
@@ -547,7 +618,9 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
 
           {/* Info */}
           <div className="text-xs text-muted-foreground space-y-1">
-            <p><strong>Features:</strong></p>
+            <p>
+              <strong>Features:</strong>
+            </p>
             <ul className="list-disc list-inside space-y-1 ml-2">
               <li>Automatic password unlock with common patterns</li>
               <li>Intelligent account matching and validation</li>
@@ -557,7 +630,6 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
           </div>
         </CardContent>
       </Card>
-
     </>
   );
 }

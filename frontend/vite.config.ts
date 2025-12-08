@@ -181,13 +181,7 @@ export default defineConfig({
   },
   // Dependency optimization
   optimizeDeps: {
-    include: [
-      'react',
-      'react-dom',
-      'react-router-dom',
-      '@tanstack/react-query',
-      'recharts',
-    ],
+    include: ['react', 'react-dom', 'react-router-dom', '@tanstack/react-query', 'recharts'],
     exclude: ['@tanstack/react-query-devtools'],
   },
   // Performance optimizations

@@ -30,7 +30,7 @@ export class AnalyticsService {
     private lendBorrowRepository: Repository<LendBorrow>,
     @InjectRepository(Group)
     private groupRepository: Repository<Group>,
-  ) { }
+  ) {}
 
   /**
    * Get comprehensive financial overview for dashboard
@@ -667,10 +667,7 @@ export class AnalyticsService {
         // Reverse logic:
         // INCOME/BORROW -> increased balance -> subtract
         // EXPENSE/LEND/TRANSFER -> decreased balance -> add
-        if (
-          t.type === TransactionType.INCOME ||
-          t.type === TransactionType.BORROW
-        ) {
+        if (t.type === TransactionType.INCOME || t.type === TransactionType.BORROW) {
           newBalance -= Number(t.amount);
         } else if (
           t.type === TransactionType.EXPENSE ||
@@ -715,9 +712,8 @@ export class AnalyticsService {
         netWorth: Math.round(currentNetWorth * 100) / 100,
         assets: Math.round(currentAssets * 100) / 100,
         liabilities: Math.round(currentLiabilities * 100) / 100,
-        accounts: Math.round(
-          Array.from(accountBalances.values()).reduce((a, b) => a + b, 0) * 100,
-        ) / 100,
+        accounts:
+          Math.round(Array.from(accountBalances.values()).reduce((a, b) => a + b, 0) * 100) / 100,
         investments: Math.round(totalInvestmentValue * 100) / 100,
         lendBorrow: Math.round((totalLent - totalBorrowed) * 100) / 100,
         total: Math.round(currentNetWorth * 100) / 100,

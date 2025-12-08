@@ -3,7 +3,7 @@
  */
 export const BUDGET_THRESHOLDS = {
   WARNING: 75, // Show yellow color at 75%
-  DANGER: 90,  // Show red color at 90%
+  DANGER: 90, // Show red color at 90%
 } as const;
 
 /**

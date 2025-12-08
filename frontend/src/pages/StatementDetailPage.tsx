@@ -97,7 +97,7 @@ export function StatementDetailPage() {
   const deleteMutation = useMutation({
     mutationFn: async () => {
       const response = await apiClient.delete(
-        `/document-processing/${id}?deleteTransactions=${deleteTransactions}`
+        `/document-processing/${id}?deleteTransactions=${deleteTransactions}`,
       );
       return response.data;
     },
@@ -232,9 +232,7 @@ export function StatementDetailPage() {
           <CardContent className="pb-3">
             <div className="flex items-center gap-2">
               <TrendingDown className="h-4 w-4 text-red-600" />
-              <span className="text-xl font-bold text-red-600">
-                {formatCurrency(totalDebit)}
-              </span>
+              <span className="text-xl font-bold text-red-600">{formatCurrency(totalDebit)}</span>
             </div>
           </CardContent>
         </Card>
@@ -264,8 +262,8 @@ export function StatementDetailPage() {
                   response?.confidence >= 80
                     ? 'text-green-600'
                     : response?.confidence >= 60
-                    ? 'text-yellow-600'
-                    : 'text-red-600'
+                      ? 'text-yellow-600'
+                      : 'text-red-600'
                 }`}
               />
               <span className="text-xl font-bold">{response?.confidence || 0}%</span>
@@ -347,12 +345,8 @@ export function StatementDetailPage() {
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="import">
-            Import Transactions
-          </TabsTrigger>
-          <TabsTrigger value="transactions">
-            Parsed ({transactions.length})
-          </TabsTrigger>
+          <TabsTrigger value="import">Import Transactions</TabsTrigger>
+          <TabsTrigger value="transactions">Parsed ({transactions.length})</TabsTrigger>
           <TabsTrigger value="metadata">Metadata</TabsTrigger>
           <TabsTrigger value="pdf">View PDF</TabsTrigger>
           <TabsTrigger value="raw-data">Raw Data</TabsTrigger>
@@ -437,7 +431,8 @@ export function StatementDetailPage() {
                                 txn.type === 'debit' ? 'text-red-600' : 'text-green-600'
                               }`}
                             >
-                              {txn.type === 'debit' ? '-' : '+'}{formatCurrency(txn.amount).replace(/^[^\d-]+/, '')}
+                              {txn.type === 'debit' ? '-' : '+'}
+                              {formatCurrency(txn.amount).replace(/^[^\d-]+/, '')}
                             </span>
                           </TableCell>
                           <TableCell className="text-right">
@@ -445,15 +440,9 @@ export function StatementDetailPage() {
                           </TableCell>
                           <TableCell>
                             <div className="text-xs text-muted-foreground space-y-0.5">
-                              {txn.referenceNumber && (
-                                <div>Ref: {txn.referenceNumber}</div>
-                              )}
-                              {txn.checkNumber && (
-                                <div>Chk: {txn.checkNumber}</div>
-                              )}
-                              {txn.category && (
-                                <div>Cat: {txn.category}</div>
-                              )}
+                              {txn.referenceNumber && <div>Ref: {txn.referenceNumber}</div>}
+                              {txn.checkNumber && <div>Chk: {txn.checkNumber}</div>}
+                              {txn.category && <div>Cat: {txn.category}</div>}
                             </div>
                           </TableCell>
                         </TableRow>
@@ -519,8 +508,8 @@ export function StatementDetailPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Reprocess Statement</AlertDialogTitle>
             <AlertDialogDescription>
-              Reprocess this statement with a different AI provider or parsing method. This
-              will create a new processing record.
+              Reprocess this statement with a different AI provider or parsing method. This will
+              create a new processing record.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="grid grid-cols-2 gap-4 py-4">
@@ -564,7 +553,8 @@ export function StatementDetailPage() {
                   Delete associated transactions?
                 </p>
                 <p className="text-xs text-orange-700 mt-1">
-                  If you've already imported transactions from this statement, you can choose to delete them as well.
+                  If you've already imported transactions from this statement, you can choose to
+                  delete them as well.
                 </p>
                 <div className="flex items-center gap-2 mt-3">
                   <input
@@ -574,7 +564,10 @@ export function StatementDetailPage() {
                     onChange={(e) => setDeleteTransactions(e.target.checked)}
                     className="rounded border-orange-300"
                   />
-                  <label htmlFor="deleteTransactions" className="text-sm text-orange-900 cursor-pointer">
+                  <label
+                    htmlFor="deleteTransactions"
+                    className="text-sm text-orange-900 cursor-pointer"
+                  >
                     Also delete all imported transactions
                   </label>
                 </div>

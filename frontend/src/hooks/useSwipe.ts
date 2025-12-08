@@ -19,9 +19,7 @@ interface TouchPosition {
  * @param config - Configuration object with swipe callbacks
  * @returns ref to attach to the element you want to detect swipes on
  */
-export function useSwipe<T extends HTMLElement = HTMLDivElement>(
-  config: SwipeConfig
-) {
+export function useSwipe<T extends HTMLElement = HTMLDivElement>(config: SwipeConfig) {
   const {
     onSwipeLeft,
     onSwipeRight,
@@ -181,13 +179,7 @@ export function useSwipeHandlers(config: SwipeConfig) {
   const touchStart = useRef<TouchPosition | null>(null);
   const touchEnd = useRef<TouchPosition | null>(null);
 
-  const {
-    onSwipeLeft,
-    onSwipeRight,
-    onSwipeUp,
-    onSwipeDown,
-    minSwipeDistance = 50,
-  } = config;
+  const { onSwipeLeft, onSwipeRight, onSwipeUp, onSwipeDown, minSwipeDistance = 50 } = config;
 
   const handleTouchStart = (e: TouchEvent) => {
     touchEnd.current = null;

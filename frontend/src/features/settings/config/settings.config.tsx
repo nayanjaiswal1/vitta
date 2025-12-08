@@ -1,7 +1,27 @@
-import { Folder, Tag, Bell, Key, Shield, Monitor, ShieldCheck, Palette, Download, Mail } from 'lucide-react';
+import {
+  Folder,
+  Tag,
+  Bell,
+  Key,
+  Shield,
+  Monitor,
+  ShieldCheck,
+  Palette,
+  Download,
+  Mail,
+} from 'lucide-react';
 import { TabConfig } from '@components/tabs';
 
-export type SettingsTab = 'appearance' | 'categories' | 'tags' | 'reminders' | 'email' | 'security' | 'sessions' | 'privacy' | 'export';
+export type SettingsTab =
+  | 'appearance'
+  | 'categories'
+  | 'tags'
+  | 'reminders'
+  | 'email'
+  | 'security'
+  | 'sessions'
+  | 'privacy'
+  | 'export';
 
 export const getSettingsTabs = (): TabConfig[] => [
   {

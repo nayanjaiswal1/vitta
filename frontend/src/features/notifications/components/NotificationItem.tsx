@@ -29,13 +29,11 @@ export function NotificationItem({
     <div
       className={`flex items-start gap-4 rounded-lg p-4 shadow transition-colors ${getNotificationBgColor(
         notification.type,
-        notification.isRead
+        notification.isRead,
       )}`}
     >
       {/* Icon */}
-      <div className="flex-shrink-0 pt-1">
-        {getNotificationIcon(notification.type)}
-      </div>
+      <div className="flex-shrink-0 pt-1">{getNotificationIcon(notification.type)}</div>
 
       {/* Content */}
       <div className="flex-1">

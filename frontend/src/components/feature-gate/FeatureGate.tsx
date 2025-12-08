@@ -40,13 +40,7 @@ export function FeatureGate({
   }
 
   if (showUpgradePrompt) {
-    return (
-      <UpgradePrompt
-        feature={feature}
-        requiredTier={requiredTier}
-        reason={reason}
-      />
-    );
+    return <UpgradePrompt feature={feature} requiredTier={requiredTier} reason={reason} />;
   }
 
   return null;

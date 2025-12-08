@@ -1,12 +1,5 @@
 import api from '@/services/api';
-import {
-  Job,
-  JobLog,
-  JobStatistics,
-  QueueStatus,
-  JobQuery,
-  QueueAction,
-} from '../types';
+import { Job, JobLog, JobStatistics, QueueStatus, JobQuery, QueueAction } from '../types';
 
 export const jobsApi = {
   // Get jobs with filtering and pagination
@@ -54,11 +47,7 @@ export const jobsApi = {
   },
 
   // Control queue
-  controlQueue: async (
-    queueName: string,
-    action: QueueAction,
-    grace?: number,
-  ) => {
+  controlQueue: async (queueName: string, action: QueueAction, grace?: number) => {
     const response = await api.post(`/job-monitor/queues/${queueName}/control`, {
       action,
       grace,

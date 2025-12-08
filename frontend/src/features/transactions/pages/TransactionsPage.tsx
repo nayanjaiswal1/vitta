@@ -1,8 +1,29 @@
 import { useState, useMemo } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { transactionsApi, accountsApi, categoriesApi, tagsApi, exportApi, emailApi } from '@services/api';
-import { Plus, Search, Filter, Download, Upload, Trash2, X, Copy, TrendingUp, TrendingDown, DollarSign, Mail, RefreshCw } from 'lucide-react';
+import {
+  transactionsApi,
+  accountsApi,
+  categoriesApi,
+  tagsApi,
+  exportApi,
+  emailApi,
+} from '@services/api';
+import {
+  Plus,
+  Search,
+  Filter,
+  Download,
+  Upload,
+  Trash2,
+  X,
+  Copy,
+  TrendingUp,
+  TrendingDown,
+  DollarSign,
+  Mail,
+  RefreshCw,
+} from 'lucide-react';
 import TransactionModal from '../components/TransactionModal';
 import TransactionHistoryModal from '../components/TransactionHistoryModal';
 import TransactionCards from '../components/TransactionCards';
@@ -50,7 +71,17 @@ export default function TransactionsPage() {
 
   // Parse filters from URL using the hook
   const filters = useMemo(() => {
-    const filterKeys = ['type', 'accountId', 'categoryId', 'tagId', 'startDate', 'endDate', 'minAmount', 'maxAmount', 'isVerified'];
+    const filterKeys = [
+      'type',
+      'accountId',
+      'categoryId',
+      'tagId',
+      'startDate',
+      'endDate',
+      'minAmount',
+      'maxAmount',
+      'isVerified',
+    ];
     return getParams(filterKeys);
   }, [getParams]);
 
@@ -214,7 +245,17 @@ export default function TransactionsPage() {
   };
 
   const handleApplyFilters = (newFilters: any) => {
-    const filterKeys = ['type', 'accountId', 'categoryId', 'tagId', 'startDate', 'endDate', 'minAmount', 'maxAmount', 'isVerified'];
+    const filterKeys = [
+      'type',
+      'accountId',
+      'categoryId',
+      'tagId',
+      'startDate',
+      'endDate',
+      'minAmount',
+      'maxAmount',
+      'isVerified',
+    ];
 
     // Convert filters to the right format
     const cleanedFilters: Record<string, string | null> = {};
@@ -235,7 +276,17 @@ export default function TransactionsPage() {
   };
 
   const handleClearAllFilters = () => {
-    const filterKeys = ['type', 'accountId', 'categoryId', 'tagId', 'startDate', 'endDate', 'minAmount', 'maxAmount', 'isVerified'];
+    const filterKeys = [
+      'type',
+      'accountId',
+      'categoryId',
+      'tagId',
+      'startDate',
+      'endDate',
+      'minAmount',
+      'maxAmount',
+      'isVerified',
+    ];
     removeParams(filterKeys);
   };
 
@@ -266,7 +317,8 @@ export default function TransactionsPage() {
   const handleUnmerge = async (id: string) => {
     confirm({
       title: 'Unmerge Transaction',
-      message: 'Are you sure you want to unmerge this transaction? It will be restored to your transaction list.',
+      message:
+        'Are you sure you want to unmerge this transaction? It will be restored to your transaction list.',
       variant: 'warning',
       confirmLabel: 'Unmerge',
       onConfirm: async () => {
@@ -285,12 +337,12 @@ export default function TransactionsPage() {
 
   const handleBulkUpdate = async (changes: { id: string; data: Record<string, any> }[]) => {
     try {
-      await Promise.all(
-        changes.map(({ id, data }) => transactionsApi.update(id, data))
-      );
+      await Promise.all(changes.map(({ id, data }) => transactionsApi.update(id, data)));
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({ queryKey: ['accounts'] });
-      toast.success(`${changes.length} transaction${changes.length > 1 ? 's' : ''} updated successfully`);
+      toast.success(
+        `${changes.length} transaction${changes.length > 1 ? 's' : ''} updated successfully`,
+      );
     } catch (error: any) {
       toast.error(error.response?.data?.message || 'Failed to update transactions');
       throw error;
@@ -310,9 +362,7 @@ export default function TransactionsPage() {
   };
 
   const handleSelectOne = (id: string) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
-    );
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
   };
 
   const handleExport = async (format: ExportFormat) => {
@@ -372,7 +422,7 @@ export default function TransactionsPage() {
   const { formatLocale } = useCurrency();
 
   const activeFiltersCount = Object.keys(filters).filter(
-    (key) => filters[key] !== undefined && filters[key] !== ''
+    (key) => filters[key] !== undefined && filters[key] !== '',
   ).length;
 
   // Calculate metrics for status bar
@@ -386,54 +436,79 @@ export default function TransactionsPage() {
   const netAmount = totalIncome - totalExpense;
   const unverifiedCount = transactionData.filter((t: any) => !t.isVerified).length;
 
-  const statusBarItems = useMemo(() => [
-    {
-      id: 'count',
-      label: 'Transactions',
-      value: transactionData.length,
-      icon: DollarSign,
-      color: '#3b82f6',
-      details: [
-        { label: 'Total Transactions', value: transactionData.length },
-        { label: 'Income Count', value: transactionData.filter((t: any) => t.type === 'income').length },
-        { label: 'Expense Count', value: transactionData.filter((t: any) => t.type === 'expense').length },
-        { label: 'Unverified', value: unverifiedCount },
-      ],
-    },
-    {
-      id: 'income',
-      label: 'Income',
-      value: formatLocale(totalIncome),
-      icon: TrendingUp,
-      color: '#10b981',
-      details: [
-        { label: 'Total Income', value: formatLocale(totalIncome) },
-        { label: 'Average', value: transactionData.filter((t: any) => t.type === 'income').length > 0 ? formatLocale(totalIncome / transactionData.filter((t: any) => t.type === 'income').length) : formatLocale(0) },
-      ],
-    },
-    {
-      id: 'expense',
-      label: 'Expense',
-      value: formatLocale(totalExpense),
-      icon: TrendingDown,
-      color: '#ef4444',
-      details: [
-        { label: 'Total Expense', value: formatLocale(totalExpense) },
-        { label: 'Average', value: transactionData.filter((t: any) => t.type === 'expense').length > 0 ? formatLocale(totalExpense / transactionData.filter((t: any) => t.type === 'expense').length) : formatLocale(0) },
-      ],
-    },
-    {
-      id: 'net',
-      label: 'Net',
-      value: formatLocale(Math.abs(netAmount)),
-      icon: netAmount >= 0 ? TrendingUp : TrendingDown,
-      color: netAmount >= 0 ? '#10b981' : '#ef4444',
-      details: [
-        { label: 'Net Amount', value: formatLocale(netAmount) },
-        { label: 'Status', value: netAmount >= 0 ? 'Surplus' : 'Deficit' },
-      ],
-    },
-  ], [transactionData, totalIncome, totalExpense, netAmount, unverifiedCount, formatLocale]);
+  const statusBarItems = useMemo(
+    () => [
+      {
+        id: 'count',
+        label: 'Transactions',
+        value: transactionData.length,
+        icon: DollarSign,
+        color: '#3b82f6',
+        details: [
+          { label: 'Total Transactions', value: transactionData.length },
+          {
+            label: 'Income Count',
+            value: transactionData.filter((t: any) => t.type === 'income').length,
+          },
+          {
+            label: 'Expense Count',
+            value: transactionData.filter((t: any) => t.type === 'expense').length,
+          },
+          { label: 'Unverified', value: unverifiedCount },
+        ],
+      },
+      {
+        id: 'income',
+        label: 'Income',
+        value: formatLocale(totalIncome),
+        icon: TrendingUp,
+        color: '#10b981',
+        details: [
+          { label: 'Total Income', value: formatLocale(totalIncome) },
+          {
+            label: 'Average',
+            value:
+              transactionData.filter((t: any) => t.type === 'income').length > 0
+                ? formatLocale(
+                    totalIncome / transactionData.filter((t: any) => t.type === 'income').length,
+                  )
+                : formatLocale(0),
+          },
+        ],
+      },
+      {
+        id: 'expense',
+        label: 'Expense',
+        value: formatLocale(totalExpense),
+        icon: TrendingDown,
+        color: '#ef4444',
+        details: [
+          { label: 'Total Expense', value: formatLocale(totalExpense) },
+          {
+            label: 'Average',
+            value:
+              transactionData.filter((t: any) => t.type === 'expense').length > 0
+                ? formatLocale(
+                    totalExpense / transactionData.filter((t: any) => t.type === 'expense').length,
+                  )
+                : formatLocale(0),
+          },
+        ],
+      },
+      {
+        id: 'net',
+        label: 'Net',
+        value: formatLocale(Math.abs(netAmount)),
+        icon: netAmount >= 0 ? TrendingUp : TrendingDown,
+        color: netAmount >= 0 ? '#10b981' : '#ef4444',
+        details: [
+          { label: 'Net Amount', value: formatLocale(netAmount) },
+          { label: 'Status', value: netAmount >= 0 ? 'Surplus' : 'Deficit' },
+        ],
+      },
+    ],
+    [transactionData, totalIncome, totalExpense, netAmount, unverifiedCount, formatLocale],
+  );
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -442,10 +517,7 @@ export default function TransactionsPage() {
 
       {/* Page Header - Single Row */}
       <PageHeader
-        breadcrumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'Transactions' },
-        ]}
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Transactions' }]}
         showSearch={true}
         searchValue={searchTerm || ''}
         onSearchChange={handleSearchChange}
@@ -454,14 +526,18 @@ export default function TransactionsPage() {
         onFilterClick={handleOpenFilterModal}
         activeFiltersCount={activeFiltersCount}
         buttons={[
-          ...(hasEmailConnections ? [{
-            label: 'Sync Emails',
-            icon: emailSyncMutation.isPending ? RefreshCw : Mail,
-            onClick: () => emailSyncMutation.mutate(),
-            variant: 'secondary' as const,
-            disabled: emailSyncMutation.isPending,
-            className: emailSyncMutation.isPending ? 'animate-spin' : '',
-          }] : []),
+          ...(hasEmailConnections
+            ? [
+                {
+                  label: 'Sync Emails',
+                  icon: emailSyncMutation.isPending ? RefreshCw : Mail,
+                  onClick: () => emailSyncMutation.mutate(),
+                  variant: 'secondary' as const,
+                  disabled: emailSyncMutation.isPending,
+                  className: emailSyncMutation.isPending ? 'animate-spin' : '',
+                },
+              ]
+            : []),
           {
             label: 'Add Transaction',
             icon: Plus,

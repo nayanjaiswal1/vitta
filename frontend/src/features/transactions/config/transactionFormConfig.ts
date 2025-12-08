@@ -6,17 +6,22 @@ export const transactionSchema = z.object({
   type: z.enum(['expense', 'income'], {
     required_error: 'Transaction type is required',
   }),
-  amount: z.number({
-    required_error: 'Amount is required',
-    invalid_type_error: 'Amount must be a number',
-  }).positive('Amount must be positive').optional(),
+  amount: z
+    .number({
+      required_error: 'Amount is required',
+      invalid_type_error: 'Amount must be a number',
+    })
+    .positive('Amount must be positive')
+    .optional(),
   description: z.string().min(1, 'Description is required').max(200),
   date: z.string().min(1, 'Date is required'),
   accountId: z.string().min(1, 'Account is required'),
   categoryId: z.string().optional(),
   tagIds: z.array(z.string()).optional(),
   notes: z.string().optional(),
-  sourceType: z.enum(['manual', 'investment', 'shared_expense', 'lend_borrow', 'group', 'recurring']).optional(),
+  sourceType: z
+    .enum(['manual', 'investment', 'shared_expense', 'lend_borrow', 'group', 'recurring'])
+    .optional(),
   sourceId: z.string().optional().nullable(),
 });
 
@@ -33,7 +38,7 @@ export function getTransactionFormConfig(
   investments?: any[],
   lendBorrowRecords?: any[],
   groups?: any[],
-  sharedExpenses?: any[]
+  sharedExpenses?: any[],
 ): FormConfig<TransactionFormData> {
   return {
     title: transaction ? 'Edit Transaction' : 'Add Transaction',
@@ -56,14 +61,18 @@ export function getTransactionFormConfig(
       },
       {
         fields: [
-          ...(!isMultiItem ? [{
-            name: 'amount',
-            label: 'Amount',
-            type: 'currency',
-            required: true,
-            step: 0.01,
-            placeholder: '0.00',
-          }] : []),
+          ...(!isMultiItem
+            ? [
+                {
+                  name: 'amount',
+                  label: 'Amount',
+                  type: 'currency',
+                  required: true,
+                  step: 0.01,
+                  placeholder: '0.00',
+                },
+              ]
+            : []),
           {
             name: 'date',
             label: 'Date',
@@ -91,17 +100,23 @@ export function getTransactionFormConfig(
             label: 'Account',
             type: 'select',
             required: true,
-            options: accounts?.map(a => ({ value: a.id, label: a.name })) || [],
+            options: accounts?.map((a) => ({ value: a.id, label: a.name })) || [],
           },
-          ...(!isMultiItem ? [{
-            name: 'categoryId',
-            label: 'Category',
-            type: 'searchable-select',
-            required: true,
-            placeholder: 'Search or create category...',
-            options: categories?.map((c: any) => ({ value: c.id, label: c.name, color: c.color })) || [],
-            onCreateNew: onCreateCategory,
-          }] : []),
+          ...(!isMultiItem
+            ? [
+                {
+                  name: 'categoryId',
+                  label: 'Category',
+                  type: 'searchable-select',
+                  required: true,
+                  placeholder: 'Search or create category...',
+                  options:
+                    categories?.map((c: any) => ({ value: c.id, label: c.name, color: c.color })) ||
+                    [],
+                  onCreateNew: onCreateCategory,
+                },
+              ]
+            : []),
         ],
         columns: isMultiItem ? 1 : 2,
       },
@@ -113,18 +128,20 @@ export function getTransactionFormConfig(
             type: 'creatable-multiselect',
             description: 'Search, select or create tags (optional)',
             placeholder: 'Search or create tags...',
-            options: tags?.map(t => ({
-              value: t.id,
-              label: t.name,
-              color: t.color,
-            })) || [],
+            options:
+              tags?.map((t) => ({
+                value: t.id,
+                label: t.name,
+                color: t.color,
+              })) || [],
             onCreateNew: onCreateTag,
           },
         ],
       },
       {
         title: 'Link to Source (Optional)',
-        description: 'Link this transaction to an investment, group expense, person, or recurring transaction',
+        description:
+          'Link this transaction to an investment, group expense, person, or recurring transaction',
         fields: [
           {
             name: 'sourceType',

@@ -45,8 +45,7 @@ export const ProviderSelector: React.FC<ProviderSelectorProps> = ({
 
   const getAvailableProviders = () => {
     return Object.entries(PROVIDERS).filter(([_, provider]) => {
-      const providerTierLevel =
-        TIER_HIERARCHY[provider.tier as keyof typeof TIER_HIERARCHY];
+      const providerTierLevel = TIER_HIERARCHY[provider.tier as keyof typeof TIER_HIERARCHY];
       return providerTierLevel <= userTierLevel;
     });
   };
@@ -79,8 +78,7 @@ export const ProviderSelector: React.FC<ProviderSelectorProps> = ({
         <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
           {userTier === 'FREE' && (
             <p>
-              🔒 Upgrade to <strong>BASIC</strong> for Gemini or{' '}
-              <strong>PREMIUM</strong> for OpenAI
+              🔒 Upgrade to <strong>BASIC</strong> for Gemini or <strong>PREMIUM</strong> for OpenAI
             </p>
           )}
           {userTier === 'BASIC' && (

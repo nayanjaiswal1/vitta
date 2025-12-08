@@ -78,7 +78,9 @@ export class EmailSyncProcessor {
 
           this.logger.log(`Syncing connection ${connection.id} (${connection.email})`);
 
-          const result = await this.emailService.syncEmails(userId, { connectionId: connection.id });
+          const result = await this.emailService.syncEmails(userId, {
+            connectionId: connection.id,
+          });
 
           results.push({
             connectionId: connection.id,

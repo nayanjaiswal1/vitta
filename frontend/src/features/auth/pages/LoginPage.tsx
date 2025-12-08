@@ -97,25 +97,33 @@ export default function LoginPage() {
         </span>
       </>
     ),
-    description: "Experience the next generation of financial management. AI-driven insights, automated tracking, and bank-level security.",
+    description:
+      'Experience the next generation of financial management. AI-driven insights, automated tracking, and bank-level security.',
     features: [
       {
         icon: <CheckCircle2 className="w-6 h-6 text-emerald-300" />,
-        title: "Smart Analytics",
-        description: "Real-time spending insights"
+        title: 'Smart Analytics',
+        description: 'Real-time spending insights',
       },
       {
         icon: <ShieldCheck className="w-6 h-6 text-blue-300" />,
-        title: "Bank Security",
-        description: "256-bit encryption"
-      }
+        title: 'Bank Security',
+        description: '256-bit encryption',
+      },
     ],
     stats: (
       <>
         <div className="flex -space-x-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="w-10 h-10 rounded-full border-2 border-indigo-500 bg-slate-800 flex items-center justify-center overflow-hidden">
-              <img src={`https://i.pravatar.cc/100?img=${i + 10}`} alt="User" className="w-full h-full object-cover" />
+            <div
+              key={i}
+              className="w-10 h-10 rounded-full border-2 border-indigo-500 bg-slate-800 flex items-center justify-center overflow-hidden"
+            >
+              <img
+                src={`https://i.pravatar.cc/100?img=${i + 10}`}
+                alt="User"
+                className="w-full h-full object-cover"
+              />
             </div>
           ))}
         </div>
@@ -133,7 +141,7 @@ export default function LoginPage() {
           <p className="text-xs text-white/60">Trusted by 10,000+ users</p>
         </div>
       </>
-    )
+    ),
   };
 
   return (

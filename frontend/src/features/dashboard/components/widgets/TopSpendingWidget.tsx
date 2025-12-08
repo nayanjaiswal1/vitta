@@ -40,7 +40,8 @@ export function TopSpendingWidget({ data = [], config }: Props) {
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-foreground">{item.category}</span>
               <span className="font-mono font-semibold text-foreground">
-                {symbol()}{(Number(item.amount) || 0).toFixed(2)}
+                {symbol()}
+                {(Number(item.amount) || 0).toFixed(2)}
               </span>
             </div>
             <div className="relative h-2 w-full bg-muted rounded-full overflow-hidden">

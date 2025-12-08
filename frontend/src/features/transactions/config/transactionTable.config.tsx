@@ -10,7 +10,7 @@ export const getTransactionColumns = (
   onDelete: (id: string) => void,
   onHistory?: (transaction: any) => void,
   onUnmerge?: (id: string) => void,
-  getMergedCount?: (id: string) => Promise<number>
+  getMergedCount?: (id: string) => Promise<number>,
 ): ColumnConfig[] => [
   {
     key: 'date',
@@ -28,10 +28,7 @@ export const getTransactionColumns = (
         <div className="flex items-center gap-2">
           <div className="text-sm font-medium text-gray-900">{value}</div>
           {row.sourceType && row.sourceType !== 'manual' && row.sourceId && (
-            <ExternalLink
-              className="w-3 h-3 text-blue-500"
-              title="Click to view source"
-            />
+            <ExternalLink className="w-3 h-3 text-blue-500" title="Click to view source" />
           )}
           {row.lineItems && row.lineItems.length > 0 && (
             <span
@@ -66,18 +63,14 @@ export const getTransactionColumns = (
     key: 'categoryId',
     label: 'Category',
     sortable: true,
-    render: (value) => (
-      <span className="text-sm text-gray-500">{getCategoryName(value)}</span>
-    ),
+    render: (value) => <span className="text-sm text-gray-500">{getCategoryName(value)}</span>,
     width: '150px',
   },
   {
     key: 'accountId',
     label: 'Account',
     sortable: true,
-    render: (value) => (
-      <span className="text-sm text-gray-500">{getAccountName(value)}</span>
-    ),
+    render: (value) => <span className="text-sm text-gray-500">{getAccountName(value)}</span>,
     width: '150px',
   },
   {
@@ -91,7 +84,9 @@ export const getTransactionColumns = (
           row.type === 'income' ? 'text-green-600' : 'text-red-600'
         }`}
       >
-        {row.type === 'income' ? '+' : '-'}{getCurrencySymbol()}{Number(value).toFixed(2)}
+        {row.type === 'income' ? '+' : '-'}
+        {getCurrencySymbol()}
+        {Number(value).toFixed(2)}
       </span>
     ),
     width: '120px',
@@ -120,16 +115,10 @@ export const getTransactionColumns = (
             <History className="h-4 w-4" />
           </button>
         )}
-        <button
-          onClick={() => onEdit(row)}
-          className="text-blue-600 hover:text-blue-900"
-        >
+        <button onClick={() => onEdit(row)} className="text-blue-600 hover:text-blue-900">
           <Edit className="h-4 w-4" />
         </button>
-        <button
-          onClick={() => onDelete(row.id)}
-          className="text-red-600 hover:text-red-900"
-        >
+        <button onClick={() => onDelete(row.id)} className="text-red-600 hover:text-red-900">
           <Trash2 className="h-4 w-4" />
         </button>
       </div>

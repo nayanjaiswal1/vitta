@@ -16,11 +16,7 @@ export interface CacheEntry<T> {
 /**
  * Set item in cache with expiration
  */
-export function setCacheItem<T>(
-  key: string,
-  data: T,
-  storage: Storage = localStorage,
-): void {
+export function setCacheItem<T>(key: string, data: T, storage: Storage = localStorage): void {
   try {
     const entry: CacheEntry<T> = {
       data,
@@ -74,10 +70,7 @@ export function getCacheItem<T>(
 /**
  * Remove item from cache
  */
-export function removeCacheItem(
-  key: string,
-  storage: Storage = localStorage,
-): void {
+export function removeCacheItem(key: string, storage: Storage = localStorage): void {
   try {
     storage.removeItem(`${CACHE_PREFIX}:${key}`);
   } catch (error) {
@@ -284,9 +277,7 @@ export function isOnline(): boolean {
 /**
  * Listen for online/offline events
  */
-export function onNetworkChange(
-  callback: (isOnline: boolean) => void,
-): () => void {
+export function onNetworkChange(callback: (isOnline: boolean) => void): () => void {
   const handleOnline = () => callback(true);
   const handleOffline = () => callback(false);
 

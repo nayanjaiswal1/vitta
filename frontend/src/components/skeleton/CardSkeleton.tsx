@@ -67,9 +67,7 @@ export const CardSkeleton = memo(({ count = 3, variant = 'default' }: CardSkelet
   };
 
   return (
-    <div className="space-y-3">
-      {Array.from({ length: count }).map((_, i) => renderCard(i))}
-    </div>
+    <div className="space-y-3">{Array.from({ length: count }).map((_, i) => renderCard(i))}</div>
   );
 });
 

@@ -63,16 +63,10 @@ export function QuickAddFAB() {
         <button
           onClick={() => setIsOpen(!isOpen)}
           className={`flex h-14 w-14 items-center justify-center rounded-full shadow-lg transition-all hover:shadow-xl ${
-            isOpen
-              ? 'bg-gray-700 rotate-45'
-              : 'bg-gradient-to-r from-blue-600 to-purple-600'
+            isOpen ? 'bg-gray-700 rotate-45' : 'bg-gradient-to-r from-blue-600 to-purple-600'
           }`}
         >
-          {isOpen ? (
-            <X className="h-6 w-6 text-white" />
-          ) : (
-            <Zap className="h-6 w-6 text-white" />
-          )}
+          {isOpen ? <X className="h-6 w-6 text-white" /> : <Zap className="h-6 w-6 text-white" />}
         </button>
       </div>
 

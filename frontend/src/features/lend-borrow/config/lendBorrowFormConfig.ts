@@ -76,9 +76,7 @@ export function getLendBorrowFormConfig(record?: any): FormConfig<LendBorrowForm
       date: record?.date
         ? format(new Date(record.date), 'yyyy-MM-dd')
         : format(new Date(), 'yyyy-MM-dd'),
-      dueDate: record?.dueDate
-        ? format(new Date(record.dueDate), 'yyyy-MM-dd')
-        : '',
+      dueDate: record?.dueDate ? format(new Date(record.dueDate), 'yyyy-MM-dd') : '',
       description: record?.description || '',
     },
   };

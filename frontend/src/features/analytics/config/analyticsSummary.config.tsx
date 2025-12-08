@@ -9,13 +9,8 @@ export interface AnalyticsSummaryData {
   transactionCount: number;
 }
 
-export const getAnalyticsSummaryCards = (
-  data: AnalyticsSummaryData
-): SummaryCardConfig[] => {
-  const savingsRate =
-    data.totalIncome > 0
-      ? (data.netSavings / data.totalIncome) * 100
-      : 0;
+export const getAnalyticsSummaryCards = (data: AnalyticsSummaryData): SummaryCardConfig[] => {
+  const savingsRate = data.totalIncome > 0 ? (data.netSavings / data.totalIncome) * 100 : 0;
 
   return [
     {

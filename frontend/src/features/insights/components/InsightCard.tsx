@@ -12,7 +12,7 @@ import {
   BarChart3,
   ChevronDown,
   ChevronUp,
-  ArrowRight
+  ArrowRight,
 } from 'lucide-react';
 import { Insight, InsightSeverity } from '../types/insights.types';
 import { useCurrency } from '@/hooks/useCurrency';
@@ -107,25 +107,26 @@ export const InsightCard: React.FC<InsightCardProps> = ({ insight, onActionClick
 
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <h3 className="font-semibold text-gray-900 dark:text-white">
-                {insight.title}
-              </h3>
+              <h3 className="font-semibold text-gray-900 dark:text-white">{insight.title}</h3>
               <SeverityIcon className={`w-4 h-4 ${styles.icon}`} />
             </div>
 
-            <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
-              {insight.description}
-            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">{insight.description}</p>
 
             {insight.category && (
-              <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${styles.badge} mr-2`}>
+              <span
+                className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${styles.badge} mr-2`}
+              >
                 {insight.category}
               </span>
             )}
 
             {insight.amount !== undefined && (
-              <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${styles.badge}`}>
-                {symbol()}{Math.abs(insight.amount).toFixed(2)}
+              <span
+                className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${styles.badge}`}
+              >
+                {symbol()}
+                {Math.abs(insight.amount).toFixed(2)}
                 {insight.percentage !== undefined && (
                   <span className="ml-1">({Math.abs(insight.percentage).toFixed(1)}%)</span>
                 )}
@@ -139,9 +140,7 @@ export const InsightCard: React.FC<InsightCardProps> = ({ insight, onActionClick
                     <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
                       Recommended Action:
                     </p>
-                    <p className="text-sm text-gray-700 dark:text-gray-300">
-                      {insight.actionable}
-                    </p>
+                    <p className="text-sm text-gray-700 dark:text-gray-300">{insight.actionable}</p>
                   </div>
                 )}
 

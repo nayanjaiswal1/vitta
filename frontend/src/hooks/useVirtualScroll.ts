@@ -94,8 +94,7 @@ export function useVirtualScroll<T = any>(options: UseVirtualScrollOptions<T>) {
     enabled: items.length > 0,
     ...(enableDynamicSize && {
       measureElement:
-        typeof window !== 'undefined' &&
-        navigator.userAgent.indexOf('Firefox') === -1
+        typeof window !== 'undefined' && navigator.userAgent.indexOf('Firefox') === -1
           ? (element) => element?.getBoundingClientRect().height ?? 0
           : undefined,
     }),
@@ -126,13 +125,16 @@ export function useVirtualScroll<T = any>(options: UseVirtualScrollOptions<T>) {
 
   // Scroll to index helper
   const scrollToIndex = useCallback(
-    (index: number, options?: { align?: 'start' | 'center' | 'end' | 'auto'; smooth?: boolean }) => {
+    (
+      index: number,
+      options?: { align?: 'start' | 'center' | 'end' | 'auto'; smooth?: boolean },
+    ) => {
       virtualizer.scrollToIndex(index, {
         align: options?.align || 'start',
         behavior: options?.smooth !== false && smooth ? 'smooth' : 'auto',
       });
     },
-    [virtualizer, smooth]
+    [virtualizer, smooth],
   );
 
   // Scroll to offset helper
@@ -142,7 +144,7 @@ export function useVirtualScroll<T = any>(options: UseVirtualScrollOptions<T>) {
         behavior: options?.smooth !== false && smooth ? 'smooth' : 'auto',
       });
     },
-    [virtualizer, smooth]
+    [virtualizer, smooth],
   );
 
   // Get item by index
@@ -150,7 +152,7 @@ export function useVirtualScroll<T = any>(options: UseVirtualScrollOptions<T>) {
     (index: number): T | undefined => {
       return items[index];
     },
-    [items]
+    [items],
   );
 
   // Check if index is visible
@@ -158,7 +160,7 @@ export function useVirtualScroll<T = any>(options: UseVirtualScrollOptions<T>) {
     (index: number): boolean => {
       return virtualItems.some((item) => item.index === index);
     },
-    [virtualItems]
+    [virtualItems],
   );
 
   // Get visible range
@@ -175,11 +177,9 @@ export function useVirtualScroll<T = any>(options: UseVirtualScrollOptions<T>) {
   // Measure item (for dynamic sizing)
   const measureItem = useCallback(
     (index: number) => {
-      virtualizer.measureElement(
-        document.querySelector(`[data-index="${index}"]`) as HTMLElement
-      );
+      virtualizer.measureElement(document.querySelector(`[data-index="${index}"]`) as HTMLElement);
     },
-    [virtualizer]
+    [virtualizer],
   );
 
   // Get scroll progress (0-1)
@@ -235,7 +235,7 @@ export function useVirtualScroll<T = any>(options: UseVirtualScrollOptions<T>) {
 export function useVariableSizeVirtualScroll<T = any>(
   options: UseVirtualScrollOptions<T> & {
     getItemSize: (index: number) => number;
-  }
+  },
 ) {
   const { getItemSize, ...restOptions } = options;
 

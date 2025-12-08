@@ -14,10 +14,8 @@ export function I18nTestComponent() {
   return (
     <div dir={direction} className="p-8 space-y-6">
       <div className="bg-card p-6 rounded-lg border">
-        <h1 className="text-2xl font-bold mb-4">
-          {t('common:appName')} - i18n Test
-        </h1>
-        
+        <h1 className="text-2xl font-bold mb-4">{t('common:appName')} - i18n Test</h1>
+
         <div className="space-y-4">
           <div>
             <p className="text-sm text-muted-foreground">Current Language:</p>
@@ -26,7 +24,9 @@ export function I18nTestComponent() {
 
           <div>
             <p className="text-sm text-muted-foreground">Text Direction:</p>
-            <p className="font-semibold">{direction} {isRTL && '(RTL Mode Active)'}</p>
+            <p className="font-semibold">
+              {direction} {isRTL && '(RTL Mode Active)'}
+            </p>
           </div>
 
           <div>
@@ -43,7 +43,7 @@ export function I18nTestComponent() {
 
       <div className="bg-card p-6 rounded-lg border">
         <h2 className="text-xl font-semibold mb-4">Formatting Examples</h2>
-        
+
         <div className="space-y-3">
           <div>
             <p className="text-sm text-muted-foreground">Currency:</p>

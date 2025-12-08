@@ -39,7 +39,10 @@ interface EmailMessage {
   };
 }
 
-const STATUS_VARIANTS: Record<string, 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning'> = {
+const STATUS_VARIANTS: Record<
+  string,
+  'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning'
+> = {
   pending: 'secondary',
   processing: 'default',
   success: 'success',
@@ -119,9 +122,7 @@ const EmailMessagesPage: React.FC = () => {
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-3xl font-bold">Email Messages</h1>
-        <p className="text-gray-600 mt-2">
-          View all synced emails with parsed transaction data
-        </p>
+        <p className="text-gray-600 mt-2">View all synced emails with parsed transaction data</p>
       </div>
 
       {/* Filters */}
@@ -174,9 +175,7 @@ const EmailMessagesPage: React.FC = () => {
       ) : !data?.emails || data.emails.length === 0 ? (
         <Card className="p-12 text-center">
           <p className="text-gray-500">No emails found</p>
-          <p className="text-sm text-gray-400 mt-2">
-            Sync your email to see messages here
-          </p>
+          <p className="text-sm text-gray-400 mt-2">Sync your email to see messages here</p>
         </Card>
       ) : (
         <div className="space-y-4">
@@ -203,10 +202,7 @@ const EmailMessagesPage: React.FC = () => {
                   </div>
 
                   {/* Email Info */}
-                  <Link
-                    to={`/email/messages/${email.id}`}
-                    className="block hover:text-blue-600"
-                  >
+                  <Link to={`/email/messages/${email.id}`} className="block hover:text-blue-600">
                     <h3 className="font-semibold text-lg">{email.subject}</h3>
                     <p className="text-sm text-gray-600 mt-1">{email.from}</p>
                   </Link>
@@ -229,11 +225,7 @@ const EmailMessagesPage: React.FC = () => {
                               >
                                 {tx.type === 'expense' ? '-' : '+'}${tx.amount.toFixed(2)}
                               </span>
-                              {tx.saved && (
-                                <Badge variant="success">
-                                  Saved
-                                </Badge>
-                              )}
+                              {tx.saved && <Badge variant="success">Saved</Badge>}
                               <span className="text-xs text-gray-500">
                                 {(tx.confidence * 100).toFixed(0)}% confident
                               </span>

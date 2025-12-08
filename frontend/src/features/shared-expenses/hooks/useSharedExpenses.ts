@@ -1,18 +1,15 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { sharedExpensesApi } from '@/services/api';
-import {
-  SharedExpenseGroup,
-  SharedExpenseDisplayData,
-  DebtDirection,
-} from '../types';
+import { SharedExpenseGroup, SharedExpenseDisplayData, DebtDirection } from '../types';
 import { getCurrencySymbol } from '@/stores/preferencesStore';
 
-export function useSharedExpenses(filters?: {
-  isOneToOne?: boolean;
-  type?: string;
-}) {
-  const { data: expenses, isLoading, error } = useQuery({
+export function useSharedExpenses(filters?: { isOneToOne?: boolean; type?: string }) {
+  const {
+    data: expenses,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['shared-expenses', filters],
     queryFn: () => sharedExpensesApi.getAll(filters),
   });
@@ -23,9 +20,7 @@ export function useSharedExpenses(filters?: {
 
     return expenses.map((expense: SharedExpenseGroup) => {
       if (expense.isOneToOne) {
-        const userParticipant = expense.participants?.find(
-          (p) => p.userId !== null,
-        );
+        const userParticipant = expense.participants?.find((p) => p.userId !== null);
         const balance = userParticipant?.balance || 0;
 
         return {

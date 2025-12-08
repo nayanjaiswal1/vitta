@@ -70,11 +70,7 @@ export const Calendar: React.FC<CalendarProps> = ({
         <div className="font-semibold">
           {currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
         </div>
-        <button
-          onClick={nextMonth}
-          className="px-3 py-1 hover:bg-accent rounded-md"
-          type="button"
-        >
+        <button onClick={nextMonth} className="px-3 py-1 hover:bg-accent rounded-md" type="button">
           →
         </button>
       </div>

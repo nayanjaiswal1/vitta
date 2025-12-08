@@ -46,14 +46,16 @@ api.interceptors.response.use(
     // 2. Request is to the refresh endpoint itself (prevent infinite loop)
     // 3. Request is to login/register endpoints
     const isRefreshEndpoint = originalRequest.url?.includes('/auth/refresh');
-    const isAuthEndpoint = originalRequest.url?.includes('/auth/login') ||
+    const isAuthEndpoint =
+      originalRequest.url?.includes('/auth/login') ||
       originalRequest.url?.includes('/auth/register');
 
-    if (error.response?.status === 401 &&
+    if (
+      error.response?.status === 401 &&
       !originalRequest._retry &&
       !isRefreshEndpoint &&
-      !isAuthEndpoint) {
-
+      !isAuthEndpoint
+    ) {
       // If already refreshing, queue this request
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
@@ -74,7 +76,7 @@ api.interceptors.response.use(
         await axios.post(
           `${API_CONFIG.baseURL}${API_CONFIG.endpoints.auth.refresh}`,
           {},
-          { withCredentials: true }
+          { withCredentials: true },
         );
 
         // Refresh succeeded, process queued requests
@@ -125,7 +127,8 @@ export const authApi = {
   verify2FASetup: (code: string) => api.post('/auth/2fa/verify-setup', { code }),
   disable2FA: (code: string) => api.post('/auth/2fa/disable', { code }),
   requestPasswordReset: (email: string) => api.post('/auth/password/reset-request', { email }),
-  resetPassword: (token: string, newPassword: string) => api.post('/auth/password/reset', { token, newPassword }),
+  resetPassword: (token: string, newPassword: string) =>
+    api.post('/auth/password/reset', { token, newPassword }),
 };
 
 export const sessionsApi = {
@@ -146,10 +149,12 @@ export const reconciliationApi = {
   startReconciliation: (data: any) => api.post('/reconciliations/start', data),
   getReconciliation: (id: string) => api.get(`/reconciliations/${id}`),
   getHistory: (accountId: string) => api.get(`/reconciliations/history/${accountId}`),
-  uploadStatement: (id: string, data: any) => api.post(`/reconciliations/${id}/upload-statement`, data),
+  uploadStatement: (id: string, data: any) =>
+    api.post(`/reconciliations/${id}/upload-statement`, data),
   matchTransaction: (id: string, data: any) => api.post(`/reconciliations/${id}/match`, data),
   unmatchTransaction: (id: string, data: any) => api.post(`/reconciliations/${id}/unmatch`, data),
-  completeReconciliation: (id: string, data: any) => api.post(`/reconciliations/${id}/complete`, data),
+  completeReconciliation: (id: string, data: any) =>
+    api.post(`/reconciliations/${id}/complete`, data),
   cancelReconciliation: (id: string) => api.delete(`/reconciliations/${id}/cancel`),
   adjustBalance: (id: string, data: any) => api.post(`/reconciliations/${id}/adjust-balance`, data),
 };
@@ -181,12 +186,9 @@ export const transactionsApi = {
     api.get('/transactions/suggestions/search', { params: { q: description, limit } }),
   getPatterns: (activeOnly: boolean = true) =>
     api.get('/transactions/patterns', { params: { activeOnly } }),
-  markPatternUsed: (patternId: string) =>
-    api.post(`/transactions/patterns/${patternId}/use`),
-  disablePattern: (patternId: string) =>
-    api.post(`/transactions/patterns/${patternId}/disable`),
-  deletePattern: (patternId: string) =>
-    api.delete(`/transactions/patterns/${patternId}`),
+  markPatternUsed: (patternId: string) => api.post(`/transactions/patterns/${patternId}/use`),
+  disablePattern: (patternId: string) => api.post(`/transactions/patterns/${patternId}/disable`),
+  deletePattern: (patternId: string) => api.delete(`/transactions/patterns/${patternId}`),
 };
 
 export const categoriesApi = {
@@ -215,8 +217,10 @@ export const budgetsApi = {
   delete: (id: string) => api.delete(`/budgets/${id}`),
   getProgress: (id: string) => api.get(`/budgets/${id}/progress`),
   checkAlerts: () => api.get('/budgets/alerts'),
-  getMonthlySummaries: (year?: number) => api.get('/budgets/monthly-summaries', { params: { year } }),
-  getBudgetsByMonth: (year: number, month: number) => api.get('/budgets/by-month', { params: { year, month } }),
+  getMonthlySummaries: (year?: number) =>
+    api.get('/budgets/monthly-summaries', { params: { year } }),
+  getBudgetsByMonth: (year: number, month: number) =>
+    api.get('/budgets/by-month', { params: { year, month } }),
 };
 
 export const groupsApi = {
@@ -268,7 +272,8 @@ export const sharedExpensesApi = {
   delete: (id: string) => api.delete(`/shared-expenses/${id}`),
   addTransaction: (id: string, data: any) => api.post(`/shared-expenses/${id}/transactions`, data),
   getConsolidatedDebts: () => api.get('/shared-expenses/consolidated-debts'),
-  checkDuplicate: (identifier: string) => api.get(`/shared-expenses/check-duplicate`, { params: { identifier } }),
+  checkDuplicate: (identifier: string) =>
+    api.get(`/shared-expenses/check-duplicate`, { params: { identifier } }),
 };
 
 export const notificationsApi = {
@@ -305,12 +310,16 @@ export const aiApi = {
   categorize: (data: any) => api.post('/ai/categorize', data),
   categorizeTransactions: (transactionIds: string[]) =>
     api.post('/ai/categorize-transactions', { transactionIds }),
-  parseReceipt: (data: FormData) => api.post('/ai/parse-receipt', data, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  }),
+  parseReceipt: (data: FormData) =>
+    api.post('/ai/parse-receipt', data, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }),
   getInsights: (params: any) => api.get('/ai/insights', { params }),
-  detectDuplicates: (params?: { threshold?: number; timeWindow?: number; includeCategories?: boolean }) =>
-    api.get('/ai/detect-duplicates', { params }),
+  detectDuplicates: (params?: {
+    threshold?: number;
+    timeWindow?: number;
+    includeCategories?: boolean;
+  }) => api.get('/ai/detect-duplicates', { params }),
   generateBudget: (data: {
     monthlyIncome: number;
     savingsGoal?: number;
@@ -325,8 +334,12 @@ export const importApi = {
     api.post('/import/create', data),
   parse: (data: { fileContent: string; fileType: string; mappingConfig?: Record<string, any> }) =>
     api.post('/import/parse', data),
-  confirm: (data: { importId: string; transactions: any[]; defaultAccountId?: string; autoCategorize?: boolean }) =>
-    api.post('/import/confirm', data),
+  confirm: (data: {
+    importId: string;
+    transactions: any[];
+    defaultAccountId?: string;
+    autoCategorize?: boolean;
+  }) => api.post('/import/confirm', data),
   getHistory: () => api.get('/import/history'),
 };
 
@@ -348,10 +361,11 @@ export const chatApi = {
     api.post('/chat/conversations', data || {}),
   getConversations: (params?: { limit?: number; offset?: number; includeArchived?: boolean }) =>
     api.get('/chat/conversations', { params }),
-  getConversation: (conversationId: string) =>
-    api.get(`/chat/conversations/${conversationId}`),
-  updateConversation: (conversationId: string, data: { title?: string; isArchived?: boolean; metadata?: Record<string, any> }) =>
-    api.patch(`/chat/conversations/${conversationId}`, data),
+  getConversation: (conversationId: string) => api.get(`/chat/conversations/${conversationId}`),
+  updateConversation: (
+    conversationId: string,
+    data: { title?: string; isArchived?: boolean; metadata?: Record<string, any> },
+  ) => api.patch(`/chat/conversations/${conversationId}`, data),
   deleteConversation: (conversationId: string) =>
     api.delete(`/chat/conversations/${conversationId}`),
   getConversationMessages: (conversationId: string, params?: { limit?: number; offset?: number }) =>
@@ -362,7 +376,8 @@ export const chatApi = {
 
   // Legacy endpoints (kept for compatibility)
   getHistory: (conversationId: string) => api.get(`/chat/conversations/${conversationId}/history`),
-  clearHistory: (conversationId: string) => api.delete(`/chat/conversations/${conversationId}/clear`),
+  clearHistory: (conversationId: string) =>
+    api.delete(`/chat/conversations/${conversationId}/clear`),
 
   executeCommand: (data: any) => api.post('/chat/command', data),
   getSuggestions: () => api.get('/chat/suggestions'),
@@ -395,12 +410,10 @@ export const documentProcessingApi = {
     api.patch(`/document-processing/response/${responseId}/edit`, { editedData }),
   getRetryHistory: (requestId: string) =>
     api.get(`/document-processing/${requestId}/retry-history`),
-  mergeResults: (responseIds: string[]) =>
-    api.post('/document-processing/merge', { responseIds }),
+  mergeResults: (responseIds: string[]) => api.post('/document-processing/merge', { responseIds }),
   getHistory: (limit?: number, offset?: number) =>
     api.get('/document-processing/history', { params: { limit, offset } }),
-  getRequest: (requestId: string) =>
-    api.get(`/document-processing/${requestId}`),
+  getRequest: (requestId: string) => api.get(`/document-processing/${requestId}`),
 };
 
 export const adminApi = {
@@ -421,11 +434,8 @@ export const gdprApi = {
 
 export const exportApi = {
   // Email-based export (new centralized method)
-  requestEmailExport: (data: {
-    entities: string[];
-    format: string;
-    includeFilters?: boolean;
-  }) => api.post('/export/email', data),
+  requestEmailExport: (data: { entities: string[]; format: string; includeFilters?: boolean }) =>
+    api.post('/export/email', data),
 
   // Transaction exports (legacy - kept for backward compatibility)
   exportTransactionsCSV: (filters: any) =>
@@ -450,10 +460,8 @@ export const exportApi = {
     api.post('/export/analytics/pdf', filters, { responseType: 'blob' }),
 
   // Account exports
-  exportAccountsCSV: () =>
-    api.post('/export/accounts/csv', {}, { responseType: 'blob' }),
-  exportAccountsPDF: () =>
-    api.post('/export/accounts/pdf', {}, { responseType: 'blob' }),
+  exportAccountsCSV: () => api.post('/export/accounts/csv', {}, { responseType: 'blob' }),
+  exportAccountsPDF: () => api.post('/export/accounts/pdf', {}, { responseType: 'blob' }),
 };
 
 export const auditApi = {
@@ -495,13 +503,15 @@ export const reportsApi = {
   // Generated reports
   getGeneratedReports: (reportId: string) => api.get(`/reports/${reportId}/generated`),
   getGeneratedReport: (id: string) => api.get(`/reports/generated/${id}`),
-  downloadGeneratedReport: (id: string) => api.get(`/reports/generated/${id}/download`, { responseType: 'blob' }),
+  downloadGeneratedReport: (id: string) =>
+    api.get(`/reports/generated/${id}/download`, { responseType: 'blob' }),
   deleteGeneratedReport: (id: string) => api.delete(`/reports/generated/${id}`),
 
   // Templates
   getTemplates: () => api.get('/reports/templates'),
   getTemplate: (type: string) => api.get(`/reports/templates/${type}`),
-  createFromTemplate: (type: string, name?: string) => api.post(`/reports/templates/${type}`, { name }),
+  createFromTemplate: (type: string, name?: string) =>
+    api.post(`/reports/templates/${type}`, { name }),
 
   // Bank Statement Processing
   processStatement: (formData: FormData) =>

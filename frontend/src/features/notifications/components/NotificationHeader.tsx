@@ -6,7 +6,11 @@ interface NotificationHeaderProps {
   isMarkingAllRead: boolean;
 }
 
-export function NotificationHeader({ unreadCount, onMarkAllRead, isMarkingAllRead }: NotificationHeaderProps) {
+export function NotificationHeader({
+  unreadCount,
+  onMarkAllRead,
+  isMarkingAllRead,
+}: NotificationHeaderProps) {
   return (
     <div className="flex items-center justify-between">
       {unreadCount && unreadCount > 0 && (

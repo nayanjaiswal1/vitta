@@ -29,50 +29,59 @@ export default function TagDetailPage() {
   const transactionsList = transactions?.data || [];
   const transactionCount = transactionsList.length;
   const totalIncome = transactionsList
-    .filter(t => t.type === 'income')
+    .filter((t) => t.type === 'income')
     .reduce((sum, t) => sum + Number(t.amount), 0);
   const totalExpense = transactionsList
-    .filter(t => t.type === 'expense')
+    .filter((t) => t.type === 'expense')
     .reduce((sum, t) => sum + Number(t.amount), 0);
 
-  const statusBarItems = useMemo(() => [
-    {
-      id: 'count',
-      label: 'Transactions',
-      value: transactionCount,
-      icon: Calendar,
-      color: '#3b82f6',
-    },
-    {
-      id: 'income',
-      label: 'Income',
-      value: formatLocale(totalIncome),
-      icon: TrendingUp,
-      color: '#10b981',
-      details: [
-        { label: 'Total Income', value: formatLocale(totalIncome) },
-        { label: 'Income Count', value: transactionsList.filter(t => t.type === 'income').length },
-      ],
-    },
-    {
-      id: 'expense',
-      label: 'Expense',
-      value: formatLocale(totalExpense),
-      icon: TrendingDown,
-      color: '#ef4444',
-      details: [
-        { label: 'Total Expense', value: formatLocale(totalExpense) },
-        { label: 'Expense Count', value: transactionsList.filter(t => t.type === 'expense').length },
-      ],
-    },
-    {
-      id: 'net',
-      label: 'Net',
-      value: formatLocale(Math.abs(totalIncome - totalExpense)),
-      icon: (totalIncome - totalExpense) >= 0 ? TrendingUp : TrendingDown,
-      color: (totalIncome - totalExpense) >= 0 ? '#10b981' : '#ef4444',
-    },
-  ], [transactionCount, totalIncome, totalExpense, transactionsList, formatLocale]);
+  const statusBarItems = useMemo(
+    () => [
+      {
+        id: 'count',
+        label: 'Transactions',
+        value: transactionCount,
+        icon: Calendar,
+        color: '#3b82f6',
+      },
+      {
+        id: 'income',
+        label: 'Income',
+        value: formatLocale(totalIncome),
+        icon: TrendingUp,
+        color: '#10b981',
+        details: [
+          { label: 'Total Income', value: formatLocale(totalIncome) },
+          {
+            label: 'Income Count',
+            value: transactionsList.filter((t) => t.type === 'income').length,
+          },
+        ],
+      },
+      {
+        id: 'expense',
+        label: 'Expense',
+        value: formatLocale(totalExpense),
+        icon: TrendingDown,
+        color: '#ef4444',
+        details: [
+          { label: 'Total Expense', value: formatLocale(totalExpense) },
+          {
+            label: 'Expense Count',
+            value: transactionsList.filter((t) => t.type === 'expense').length,
+          },
+        ],
+      },
+      {
+        id: 'net',
+        label: 'Net',
+        value: formatLocale(Math.abs(totalIncome - totalExpense)),
+        icon: totalIncome - totalExpense >= 0 ? TrendingUp : TrendingDown,
+        color: totalIncome - totalExpense >= 0 ? '#10b981' : '#ef4444',
+      },
+    ],
+    [transactionCount, totalIncome, totalExpense, transactionsList, formatLocale],
+  );
 
   // NOW conditional returns are safe (all hooks called above)
   if (tagLoading) {
@@ -90,10 +99,7 @@ export default function TagDetailPage() {
     return (
       <div className="text-center py-12">
         <p className="text-muted-foreground">Tag not found</p>
-        <button
-          onClick={() => navigate(-1)}
-          className="mt-4 text-primary hover:underline"
-        >
+        <button onClick={() => navigate(-1)} className="mt-4 text-primary hover:underline">
           Go Back
         </button>
       </div>
@@ -122,7 +128,6 @@ export default function TagDetailPage() {
           </div>
         </div>
       </div>
-
 
       {/* Transactions List */}
       <div className="space-y-4">
@@ -159,12 +164,8 @@ export default function TagDetailPage() {
                         <h4 className="font-medium text-foreground">{transaction.description}</h4>
                         <div className="mt-1 flex items-center gap-4 text-sm text-muted-foreground">
                           <span>{new Date(transaction.date).toLocaleDateString()}</span>
-                          {transaction.category && (
-                            <span>• {transaction.category.name}</span>
-                          )}
-                          {transaction.account && (
-                            <span>• {transaction.account.name}</span>
-                          )}
+                          {transaction.category && <span>• {transaction.category.name}</span>}
+                          {transaction.account && <span>• {transaction.account.name}</span>}
                         </div>
                       </div>
                     </div>

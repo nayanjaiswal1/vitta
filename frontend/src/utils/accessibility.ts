@@ -26,8 +26,8 @@ export function getFocusableElements(container: HTMLElement | null): HTMLElement
     '[contenteditable="true"]',
   ].join(', ');
 
-  return Array.from(container.querySelectorAll<HTMLElement>(focusableSelectors))
-    .filter((element) => {
+  return Array.from(container.querySelectorAll<HTMLElement>(focusableSelectors)).filter(
+    (element) => {
       // Check if element is visible
       const style = window.getComputedStyle(element);
       return (
@@ -36,7 +36,8 @@ export function getFocusableElements(container: HTMLElement | null): HTMLElement
         element.offsetWidth > 0 &&
         element.offsetHeight > 0
       );
-    });
+    },
+  );
 }
 
 /**
@@ -70,7 +71,10 @@ export function trapFocus(container: HTMLElement, event: KeyboardEvent): void {
 /**
  * Announce message to screen readers
  */
-export function announceToScreenReader(message: string, priority: 'polite' | 'assertive' = 'polite'): void {
+export function announceToScreenReader(
+  message: string,
+  priority: 'polite' | 'assertive' = 'polite',
+): void {
   const announcement = document.createElement('div');
   announcement.setAttribute('role', 'status');
   announcement.setAttribute('aria-live', priority);
@@ -125,9 +129,7 @@ export function getContrastRatio(color1: number[], color2: number[]): number {
 function getRelativeLuminance(rgb: number[]): number {
   const [r, g, b] = rgb.map((val) => {
     const normalized = val / 255;
-    return normalized <= 0.03928
-      ? normalized / 12.92
-      : Math.pow((normalized + 0.055) / 1.055, 2.4);
+    return normalized <= 0.03928 ? normalized / 12.92 : Math.pow((normalized + 0.055) / 1.055, 2.4);
   });
 
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -148,11 +150,7 @@ export function meetsWCAGAA(ratio: number, isLargeText = false): boolean {
 export function hexToRgb(hex: string): number[] | null {
   const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
   return result
-    ? [
-        parseInt(result[1], 16),
-        parseInt(result[2], 16),
-        parseInt(result[3], 16),
-      ]
+    ? [parseInt(result[1], 16), parseInt(result[2], 16), parseInt(result[3], 16)]
     : null;
 }
 
@@ -216,7 +214,7 @@ export function formatDateForScreenReader(date: Date | string): string {
  */
 export function debounce<T extends (...args: any[]) => any>(
   func: T,
-  wait: number
+  wait: number,
 ): (...args: Parameters<T>) => void {
   let timeout: NodeJS.Timeout | null = null;
 

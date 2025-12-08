@@ -17,7 +17,11 @@ export default function InsightsDashboardPage() {
   const endDate = format(new Date(), 'yyyy-MM-dd');
   const startDate = format(subMonths(new Date(), 1), 'yyyy-MM-dd');
 
-  const { data: insights, isLoading, error } = useInsights({
+  const {
+    data: insights,
+    isLoading,
+    error,
+  } = useInsights({
     startDate,
     endDate,
     types: selectedTypes.length > 0 ? selectedTypes : undefined,
@@ -158,36 +162,28 @@ export default function InsightsDashboardPage() {
       {insights && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-              Total Insights
-            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Total Insights</p>
             <p className="text-3xl font-bold text-gray-900 dark:text-white">
               {insights.summary.totalInsights}
             </p>
           </div>
 
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-              Success
-            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Success</p>
             <p className="text-3xl font-bold text-green-600 dark:text-green-400">
               {insights.summary.bySeverity.success || 0}
             </p>
           </div>
 
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-              Warnings
-            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Warnings</p>
             <p className="text-3xl font-bold text-yellow-600 dark:text-yellow-400">
               {insights.summary.bySeverity.warning || 0}
             </p>
           </div>
 
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-              Errors
-            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Errors</p>
             <p className="text-3xl font-bold text-red-600 dark:text-red-400">
               {insights.summary.bySeverity.error || 0}
             </p>
@@ -214,7 +210,8 @@ export default function InsightsDashboardPage() {
               <div className="text-center py-12">
                 <Lightbulb className="w-16 h-16 text-gray-400 mx-auto mb-4" />
                 <p className="text-gray-600 dark:text-gray-400">
-                  No insights available. Try adjusting your filters or refresh to generate new insights.
+                  No insights available. Try adjusting your filters or refresh to generate new
+                  insights.
                 </p>
               </div>
             ) : (
@@ -239,9 +236,7 @@ export default function InsightsDashboardPage() {
       )}
 
       {/* Predictions */}
-      {insights?.predictions && (
-        <Predictions predictions={insights.predictions} />
-      )}
+      {insights?.predictions && <Predictions predictions={insights.predictions} />}
 
       {/* Period Info */}
       {insights && (

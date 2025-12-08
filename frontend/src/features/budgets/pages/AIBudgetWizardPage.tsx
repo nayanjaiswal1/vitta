@@ -119,7 +119,7 @@ export default function AIBudgetWizardPage() {
           alertThreshold: 80,
           aiGenerated: true,
           notes: budget.reasoning,
-        })
+        }),
       );
       return Promise.all(promises);
     },
@@ -204,17 +204,15 @@ export default function AIBudgetWizardPage() {
           {[1, 2, 3].map((stepNum) => (
             <div key={stepNum} className="flex items-center flex-1">
               <div
-                className={`flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full font-semibold text-sm ${step >= stepNum
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-200 text-gray-500'
-                  }`}
+                className={`flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full font-semibold text-sm ${
+                  step >= stepNum ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-500'
+                }`}
               >
                 {step > stepNum ? <Check className="h-4 w-4" /> : stepNum}
               </div>
               {stepNum < 3 && (
                 <div
-                  className={`flex-1 h-1 mx-2 ${step > stepNum ? 'bg-blue-600' : 'bg-gray-200'
-                    }`}
+                  className={`flex-1 h-1 mx-2 ${step > stepNum ? 'bg-blue-600' : 'bg-gray-200'}`}
                 />
               )}
             </div>
@@ -236,9 +234,7 @@ export default function AIBudgetWizardPage() {
       {/* Step 1: Financial Information */}
       {step === 1 && (
         <div className="bg-white rounded-lg shadow p-4 sm:p-5 space-y-4 sm:space-y-5">
-          <h2 className="text-lg font-semibold text-gray-900">
-            Tell us about your finances
-          </h2>
+          <h2 className="text-lg font-semibold text-gray-900">Tell us about your finances</h2>
 
           <div className="space-y-3.5">
             {/* Budget Month */}
@@ -420,7 +416,7 @@ export default function AIBudgetWizardPage() {
                 <h2 className="text-xl font-bold">
                   {new Date(financialInfo.budgetMonth + '-01').toLocaleDateString('en-US', {
                     month: 'long',
-                    year: 'numeric'
+                    year: 'numeric',
                   })}
                 </h2>
               </div>
@@ -435,28 +431,33 @@ export default function AIBudgetWizardPage() {
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600 mb-1">Monthly Income</p>
                 <p className="text-lg sm:text-xl font-bold text-gray-900">
-                  {symbol()}{generatedBudgets.income.toFixed(0)}
+                  {symbol()}
+                  {generatedBudgets.income.toFixed(0)}
                 </p>
               </div>
               <div className="bg-orange-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600 mb-1">Fixed Expenses</p>
                 <p className="text-lg sm:text-xl font-bold text-orange-600">
-                  {symbol()}{generatedBudgets.fixedExpenses.total.toFixed(0)}
+                  {symbol()}
+                  {generatedBudgets.fixedExpenses.total.toFixed(0)}
                 </p>
               </div>
               <div className="bg-blue-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600 mb-1">Total Allocated</p>
                 <p className="text-lg sm:text-xl font-bold text-blue-600">
-                  {symbol()}{totalAllocated.toFixed(0)}
+                  {symbol()}
+                  {totalAllocated.toFixed(0)}
                 </p>
               </div>
               <div className={`${remaining >= 0 ? 'bg-green-50' : 'bg-red-50'} rounded-lg p-3`}>
                 <p className="text-xs text-gray-600 mb-1">Remaining</p>
                 <p
-                  className={`text-lg sm:text-xl font-bold ${remaining >= 0 ? 'text-green-600' : 'text-red-600'
-                    }`}
+                  className={`text-lg sm:text-xl font-bold ${
+                    remaining >= 0 ? 'text-green-600' : 'text-red-600'
+                  }`}
                 >
-                  {symbol()}{remaining.toFixed(0)}
+                  {symbol()}
+                  {remaining.toFixed(0)}
                 </p>
               </div>
             </div>

@@ -39,20 +39,23 @@ const TIER_CONFIG = {
 /**
  * Display subscription tier and usage information
  */
-export function SubscriptionStatus({ variant = 'compact', showUpgrade = true }: SubscriptionStatusProps) {
+export function SubscriptionStatus({
+  variant = 'compact',
+  showUpgrade = true,
+}: SubscriptionStatusProps) {
   const { tier, isActive, usage, limits } = useSubscriptionStatus();
   const navigate = useNavigate();
   const config = TIER_CONFIG[tier];
   const Icon = config.icon;
 
   // Calculate usage percentages
-  const transactionUsage = limits.maxTransactions === Infinity
-    ? 0
-    : (usage.transactionsCount / limits.maxTransactions) * 100;
+  const transactionUsage =
+    limits.maxTransactions === Infinity
+      ? 0
+      : (usage.transactionsCount / limits.maxTransactions) * 100;
 
-  const accountUsage = limits.maxAccounts === Infinity
-    ? 0
-    : (usage.accountsCount / limits.maxAccounts) * 100;
+  const accountUsage =
+    limits.maxAccounts === Infinity ? 0 : (usage.accountsCount / limits.maxAccounts) * 100;
 
   // Determine if any usage is high (>80%)
   const hasHighUsage = transactionUsage > 80 || accountUsage > 80;
@@ -64,16 +67,14 @@ export function SubscriptionStatus({ variant = 'compact', showUpgrade = true }: 
         className={cn(
           'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium cursor-pointer transition-colors hover:opacity-80',
           config.bgColor,
-          config.color
+          config.color,
         )}
         onClick={() => navigate('/settings/subscription')}
         title="View subscription details"
       >
         {Icon && <Icon className="h-4 w-4" />}
         <span>{config.label}</span>
-        {hasWarning && (
-          <AlertCircle className="h-3 w-3 text-orange-500" />
-        )}
+        {hasWarning && <AlertCircle className="h-3 w-3 text-orange-500" />}
       </div>
     );
   }
@@ -112,10 +113,16 @@ export function SubscriptionStatus({ variant = 'compact', showUpgrade = true }: 
             <div className="space-y-1">
               <div className="flex justify-between text-xs">
                 <span className="text-muted-foreground">Transactions</span>
-                <span className={cn(
-                  'font-medium',
-                  transactionUsage > 90 ? 'text-red-600' : transactionUsage > 80 ? 'text-orange-600' : 'text-muted-foreground'
-                )}>
+                <span
+                  className={cn(
+                    'font-medium',
+                    transactionUsage > 90
+                      ? 'text-red-600'
+                      : transactionUsage > 80
+                        ? 'text-orange-600'
+                        : 'text-muted-foreground',
+                  )}
+                >
                   {usage.transactionsCount} / {limits.maxTransactions}
                 </span>
               </div>
@@ -123,7 +130,11 @@ export function SubscriptionStatus({ variant = 'compact', showUpgrade = true }: 
                 <div
                   className={cn(
                     'h-full transition-all',
-                    transactionUsage > 90 ? 'bg-red-500' : transactionUsage > 80 ? 'bg-orange-500' : 'bg-primary'
+                    transactionUsage > 90
+                      ? 'bg-red-500'
+                      : transactionUsage > 80
+                        ? 'bg-orange-500'
+                        : 'bg-primary',
                   )}
                   style={{ width: `${Math.min(transactionUsage, 100)}%` }}
                 />
@@ -136,10 +147,16 @@ export function SubscriptionStatus({ variant = 'compact', showUpgrade = true }: 
             <div className="space-y-1">
               <div className="flex justify-between text-xs">
                 <span className="text-muted-foreground">Accounts</span>
-                <span className={cn(
-                  'font-medium',
-                  accountUsage > 90 ? 'text-red-600' : accountUsage > 80 ? 'text-orange-600' : 'text-muted-foreground'
-                )}>
+                <span
+                  className={cn(
+                    'font-medium',
+                    accountUsage > 90
+                      ? 'text-red-600'
+                      : accountUsage > 80
+                        ? 'text-orange-600'
+                        : 'text-muted-foreground',
+                  )}
+                >
                   {usage.accountsCount} / {limits.maxAccounts}
                 </span>
               </div>
@@ -147,7 +164,11 @@ export function SubscriptionStatus({ variant = 'compact', showUpgrade = true }: 
                 <div
                   className={cn(
                     'h-full transition-all',
-                    accountUsage > 90 ? 'bg-red-500' : accountUsage > 80 ? 'bg-orange-500' : 'bg-primary'
+                    accountUsage > 90
+                      ? 'bg-red-500'
+                      : accountUsage > 80
+                        ? 'bg-orange-500'
+                        : 'bg-primary',
                   )}
                   style={{ width: `${Math.min(accountUsage, 100)}%` }}
                 />
@@ -157,9 +178,7 @@ export function SubscriptionStatus({ variant = 'compact', showUpgrade = true }: 
 
           {/* Unlimited indicator */}
           {limits.maxTransactions === Infinity && (
-            <div className="text-xs text-muted-foreground">
-              Unlimited usage
-            </div>
+            <div className="text-xs text-muted-foreground">Unlimited usage</div>
           )}
         </div>
       )}

@@ -203,9 +203,7 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
                   )}
                 </div>
 
-                {log.description && (
-                  <p className="text-gray-700 text-sm mb-3">{log.description}</p>
-                )}
+                {log.description && <p className="text-gray-700 text-sm mb-3">{log.description}</p>}
 
                 {log.action === 'create' && log.newValues && (
                   <div className="bg-green-50 border border-green-200 rounded p-3 text-sm">
@@ -242,12 +240,14 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
                   </div>
                 )}
 
-                {log.changes && Object.keys(log.changes).length > 0 && !expandedLogs.has(log.id) && (
-                  <div className="mt-2 text-sm text-gray-500">
-                    {Object.keys(log.changes).length} field
-                    {Object.keys(log.changes).length > 1 ? 's' : ''} changed
-                  </div>
-                )}
+                {log.changes &&
+                  Object.keys(log.changes).length > 0 &&
+                  !expandedLogs.has(log.id) && (
+                    <div className="mt-2 text-sm text-gray-500">
+                      {Object.keys(log.changes).length} field
+                      {Object.keys(log.changes).length > 1 ? 's' : ''} changed
+                    </div>
+                  )}
 
                 <div className="mt-3 text-xs text-gray-400">
                   {new Date(log.createdAt).toLocaleString()}

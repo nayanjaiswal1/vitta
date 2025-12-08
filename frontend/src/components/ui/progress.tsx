@@ -1,13 +1,13 @@
-import * as React from "react"
+import * as React from 'react';
 
 export interface ProgressProps extends React.HTMLAttributes<HTMLDivElement> {
-  value?: number
-  max?: number
+  value?: number;
+  max?: number;
 }
 
 const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
-  ({ className = "", value = 0, max = 100, ...props }, ref) => {
-    const percentage = Math.min(Math.max((value / max) * 100, 0), 100)
+  ({ className = '', value = 0, max = 100, ...props }, ref) => {
+    const percentage = Math.min(Math.max((value / max) * 100, 0), 100);
 
     return (
       <div
@@ -20,10 +20,10 @@ const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
           style={{ width: `${percentage}%` }}
         />
       </div>
-    )
-  }
-)
+    );
+  },
+);
 
-Progress.displayName = "Progress"
+Progress.displayName = 'Progress';
 
-export { Progress }
+export { Progress };

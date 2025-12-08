@@ -42,9 +42,7 @@ export function RadioField<TFieldValues extends FieldValues>({
               className="h-4 w-4 cursor-pointer border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed"
             />
             <div className="flex-1">
-              <span className="text-sm font-medium text-gray-900">
-                {option.label}
-              </span>
+              <span className="text-sm font-medium text-gray-900">{option.label}</span>
             </div>
           </label>
         ))}

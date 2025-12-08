@@ -10,16 +10,13 @@ export const Card = ({
   variant?: 'default' | 'elevated' | 'gradient';
 }) => {
   const variantStyles = {
-    default: 'rounded-lg border border-border/50 bg-card text-card-foreground shadow-sm transition-all duration-200 hover:shadow-md hover:border-border',
+    default:
+      'rounded-lg border border-border/50 bg-card text-card-foreground shadow-sm transition-all duration-200 hover:shadow-md hover:border-border',
     elevated: 'surface-elevated rounded-lg transition-all duration-200 hover:shadow-lg',
     gradient: 'card-gradient transition-all duration-200 hover:shadow-lg',
   };
 
-  return (
-    <div className={`${variantStyles[variant]} ${className}`}>
-      {children}
-    </div>
-  );
+  return <div className={`${variantStyles[variant]} ${className}`}>{children}</div>;
 };
 
 export const CardHeader = ({

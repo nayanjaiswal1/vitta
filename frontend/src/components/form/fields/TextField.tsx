@@ -45,9 +45,10 @@ export function TextField<TFieldValues extends FieldValues>({
           step={field.step}
           className={`
             w-full rounded-md border bg-transparent px-3 py-2 text-sm transition-colors
-            ${error
-              ? 'border-destructive text-destructive placeholder:text-destructive/60 focus:border-destructive focus:ring-1 focus:ring-destructive'
-              : 'border-border text-foreground placeholder:text-muted-foreground hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary'
+            ${
+              error
+                ? 'border-destructive text-destructive placeholder:text-destructive/60 focus:border-destructive focus:ring-1 focus:ring-destructive'
+                : 'border-border text-foreground placeholder:text-muted-foreground hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary'
             }
             ${field.disabled || field.readonly ? 'cursor-not-allowed opacity-50' : ''}
             ${isPassword ? 'pr-10' : ''}
@@ -63,11 +64,7 @@ export function TextField<TFieldValues extends FieldValues>({
             className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors focus:outline-none"
             tabIndex={-1}
           >
-            {showPassword ? (
-              <EyeOff className="h-4 w-4" />
-            ) : (
-              <Eye className="h-4 w-4" />
-            )}
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         )}
       </div>

@@ -1,6 +1,12 @@
 import { format, subDays, startOfMonth, endOfMonth, startOfYear } from 'date-fns';
 
-export type DatePreset = 'last7days' | 'last30days' | 'thisMonth' | 'lastMonth' | 'thisYear' | 'custom';
+export type DatePreset =
+  | 'last7days'
+  | 'last30days'
+  | 'thisMonth'
+  | 'lastMonth'
+  | 'thisYear'
+  | 'custom';
 
 export interface DateRange {
   start: string;
@@ -33,11 +39,12 @@ export function getDateRangeFromPreset(preset: DatePreset): DateRange {
       start = format(startOfMonth(today), 'yyyy-MM-dd');
       end = format(endOfMonth(today), 'yyyy-MM-dd');
       break;
-    case 'lastMonth':
+    case 'lastMonth': {
       const lastMonth = subDays(startOfMonth(today), 1);
       start = format(startOfMonth(lastMonth), 'yyyy-MM-dd');
       end = format(endOfMonth(lastMonth), 'yyyy-MM-dd');
       break;
+    }
     case 'thisYear':
       start = format(startOfYear(today), 'yyyy-MM-dd');
       end = format(today, 'yyyy-MM-dd');

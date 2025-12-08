@@ -69,17 +69,13 @@ export default function Modal({
         <div className="border-t border-border/50 flex-shrink-0" />
 
         {/* Scrollable content area */}
-        <div className="flex-1 overflow-y-auto px-5 min-h-0">
-          {children}
-        </div>
+        <div className="flex-1 overflow-y-auto px-5 min-h-0">{children}</div>
 
         {/* Fixed footer at bottom */}
         {footer && (
           <>
             <div className="border-t border-border/50 flex-shrink-0" />
-            <DialogFooter className="flex-shrink-0 px-5 py-4 bg-muted/30">
-              {footer}
-            </DialogFooter>
+            <DialogFooter className="flex-shrink-0 px-5 py-4 bg-muted/30">{footer}</DialogFooter>
           </>
         )}
       </DialogContent>

@@ -1,5 +1,14 @@
 import { TrendingUp, AlertTriangle, Target, DollarSign } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from 'recharts';
 import { useCurrency } from '@/hooks/useCurrency';
 
 interface PredictionsProps {
@@ -56,7 +65,9 @@ export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
           </div>
         </div>
 
-        <div className={`px-3 py-1 rounded-full text-sm font-medium ${getConfidenceBg(predictions.confidence)} ${getConfidenceColor(predictions.confidence)}`}>
+        <div
+          className={`px-3 py-1 rounded-full text-sm font-medium ${getConfidenceBg(predictions.confidence)} ${getConfidenceColor(predictions.confidence)}`}
+        >
           {predictions.confidence}% Confidence
         </div>
       </div>
@@ -66,11 +77,10 @@ export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
         <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-                Projected Expenses
-              </p>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Projected Expenses</p>
               <p className="text-3xl font-bold text-gray-900 dark:text-white">
-                {symbol()}{predictions.nextMonthExpenses.toFixed(2)}
+                {symbol()}
+                {predictions.nextMonthExpenses.toFixed(2)}
               </p>
             </div>
             <div className="p-3 bg-blue-100 dark:bg-blue-900 rounded-full">
@@ -82,11 +92,10 @@ export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
         <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-                Expected Savings
-              </p>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Expected Savings</p>
               <p className="text-3xl font-bold text-gray-900 dark:text-white">
-                {symbol()}{predictions.expectedSavings.toFixed(2)}
+                {symbol()}
+                {predictions.expectedSavings.toFixed(2)}
               </p>
             </div>
             <div className="p-3 bg-green-100 dark:bg-green-900 rounded-full">
@@ -125,11 +134,7 @@ export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" stroke="#374151" opacity={0.3} />
-            <XAxis
-              dataKey="category"
-              stroke="#9ca3af"
-              style={{ fontSize: '12px' }}
-            />
+            <XAxis dataKey="category" stroke="#9ca3af" style={{ fontSize: '12px' }} />
             <YAxis stroke="#9ca3af" style={{ fontSize: '12px' }} />
             <Tooltip
               contentStyle={{
@@ -141,34 +146,21 @@ export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
               formatter={(value: number) => `${symbol()}${value.toFixed(2)}`}
             />
             <Legend />
-            <Bar
-              dataKey="predicted"
-              fill="#8b5cf6"
-              name="Predicted"
-              radius={[8, 8, 0, 0]}
-            />
-            <Bar
-              dataKey="historical"
-              fill="#6366f1"
-              name="Historical Avg"
-              radius={[8, 8, 0, 0]}
-            />
+            <Bar dataKey="predicted" fill="#8b5cf6" name="Predicted" radius={[8, 8, 0, 0]} />
+            <Bar dataKey="historical" fill="#6366f1" name="Historical Avg" radius={[8, 8, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
 
       {/* Detailed Predictions */}
       <div className="space-y-3">
-        <h3 className="font-semibold text-gray-900 dark:text-white mb-3">
-          Detailed Breakdown
-        </h3>
+        <h3 className="font-semibold text-gray-900 dark:text-white mb-3">Detailed Breakdown</h3>
 
         <div className="grid grid-cols-1 gap-3">
           {predictions.byCategory.slice(0, 6).map((pred, index) => {
             const difference = pred.predictedAmount - pred.historicalAverage;
-            const percentChange = pred.historicalAverage > 0
-              ? (difference / pred.historicalAverage) * 100
-              : 0;
+            const percentChange =
+              pred.historicalAverage > 0 ? (difference / pred.historicalAverage) * 100 : 0;
 
             return (
               <div
@@ -181,11 +173,15 @@ export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
                       {pred.category}
                     </h4>
                     <div className="flex items-center gap-2">
-                      <span className={`text-xs font-medium px-2 py-0.5 rounded ${getConfidenceBg(pred.confidence)} ${getConfidenceColor(pred.confidence)}`}>
+                      <span
+                        className={`text-xs font-medium px-2 py-0.5 rounded ${getConfidenceBg(pred.confidence)} ${getConfidenceColor(pred.confidence)}`}
+                      >
                         {pred.confidence}% confidence
                       </span>
                       {percentChange !== 0 && (
-                        <span className={`text-xs ${percentChange > 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
+                        <span
+                          className={`text-xs ${percentChange > 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}
+                        >
                           {percentChange > 0 ? '↑' : '↓'} {Math.abs(percentChange).toFixed(1)}%
                         </span>
                       )}
@@ -193,16 +189,16 @@ export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-bold text-gray-900 dark:text-white">
-                      {symbol()}{pred.predictedAmount.toFixed(2)}
+                      {symbol()}
+                      {pred.predictedAmount.toFixed(2)}
                     </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      predicted
-                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">predicted</p>
                   </div>
                 </div>
 
                 <div className="text-xs text-gray-600 dark:text-gray-400">
-                  Historical avg: {symbol()}{pred.historicalAverage.toFixed(2)}
+                  Historical avg: {symbol()}
+                  {pred.historicalAverage.toFixed(2)}
                 </div>
               </div>
             );
@@ -212,8 +208,9 @@ export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
 
       <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
         <p className="text-xs text-blue-900 dark:text-blue-200">
-          <strong>Note:</strong> Predictions are based on your spending patterns from the last 3 months.
-          Actual expenses may vary based on seasonal changes, one-time purchases, and lifestyle adjustments.
+          <strong>Note:</strong> Predictions are based on your spending patterns from the last 3
+          months. Actual expenses may vary based on seasonal changes, one-time purchases, and
+          lifestyle adjustments.
         </p>
       </div>
     </div>

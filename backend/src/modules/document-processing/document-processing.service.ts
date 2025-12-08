@@ -7,13 +7,14 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
+import { DocumentProcessingRequest } from '@database/entities/document-processing-request.entity';
 import {
-  DocumentProcessingRequest,
   DocumentProcessingProvider,
   DocumentProcessingStatus,
-} from '@database/entities/document-processing-request.entity';
+  SubscriptionTier,
+} from '@common/enums';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
-import { User, SubscriptionTier } from '@database/entities';
+import { User } from '@database/entities';
 import { AiService } from '../ai/ai.service';
 import { GeminiService } from '../ai/gemini.service';
 import { OcrSpaceService } from '../ai/ocr-space.service';
@@ -26,7 +27,7 @@ import {
   ProcessStatementWithPasswordDto,
   StatementProcessingMethod,
 } from './dto/process-statement-with-password.dto';
-import { encrypt } from '@/common/utils/encryption.util';
+import { encrypt, decrypt } from '@/common/utils/encryption.util';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -699,7 +700,6 @@ export class DocumentProcessingService {
       });
 
       if (account?.statementPassword) {
-        const { decrypt } = require('../../common/utils/encryption.util');
         storedPassword = decrypt(account.statementPassword);
       }
     }

@@ -157,10 +157,12 @@ export function getCacheConfig(queryKey: string) {
   const baseKey = Array.isArray(queryKey) ? queryKey[0] : queryKey;
 
   // Return specific config or default
-  return CACHE_CONFIG[baseKey as keyof typeof CACHE_CONFIG] || {
-    staleTime: 1000 * 60 * 5,
-    cacheTime: 1000 * 60 * 30,
-  };
+  return (
+    CACHE_CONFIG[baseKey as keyof typeof CACHE_CONFIG] || {
+      staleTime: 1000 * 60 * 5,
+      cacheTime: 1000 * 60 * 30,
+    }
+  );
 }
 
 /**

@@ -23,7 +23,9 @@ export default function OAuthTab() {
     const { clientId, redirectUri, scope, authUrl } = API_CONFIG.oauth.google;
 
     if (!clientId) {
-      alert('Google OAuth is not configured. Please add VITE_GOOGLE_CLIENT_ID to your environment variables.');
+      alert(
+        'Google OAuth is not configured. Please add VITE_GOOGLE_CLIENT_ID to your environment variables.',
+      );
       return;
     }
 
@@ -50,7 +52,7 @@ export default function OAuthTab() {
     const popup = window.open(
       oauthUrl,
       'Google OAuth',
-      `width=${width},height=${height},left=${left},top=${top}`
+      `width=${width},height=${height},left=${left},top=${top}`,
     );
 
     // Listen for OAuth callback
@@ -114,8 +116,9 @@ export default function OAuthTab() {
           <div>
             <h4 className="font-semibold text-blue-900">This is NOT for signing in</h4>
             <p className="mt-1 text-sm text-blue-800">
-              This section is for linking external accounts (like Google) to your <strong>existing</strong> FMS account
-              for future features like Gmail transaction import. To log in, use the regular email/password on the login page.
+              This section is for linking external accounts (like Google) to your{' '}
+              <strong>existing</strong> FMS account for future features like Gmail transaction
+              import. To log in, use the regular email/password on the login page.
             </p>
           </div>
         </div>
@@ -137,7 +140,9 @@ export default function OAuthTab() {
               {!isGoogleConfigured && (
                 <div className="mt-2 rounded-md bg-yellow-50 p-3">
                   <p className="text-sm text-yellow-800">
-                    Google OAuth is not configured. Add <code className="font-mono text-xs">VITE_GOOGLE_CLIENT_ID</code> to your environment variables.
+                    Google OAuth is not configured. Add{' '}
+                    <code className="font-mono text-xs">VITE_GOOGLE_CLIENT_ID</code> to your
+                    environment variables.
                   </p>
                   <a
                     href="https://console.cloud.google.com/apis/credentials"
@@ -187,8 +192,16 @@ export default function OAuthTab() {
           <li>1. Create a project in Google Cloud Console</li>
           <li>2. Enable Google+ API</li>
           <li>3. Create OAuth 2.0 credentials</li>
-          <li>4. Add authorized redirect URI: <code className="rounded bg-blue-100 px-1 font-mono text-xs">{API_CONFIG.oauth.google.redirectUri}</code></li>
-          <li>5. Add Client ID to your <code className="rounded bg-blue-100 px-1 font-mono text-xs">.env</code> file</li>
+          <li>
+            4. Add authorized redirect URI:{' '}
+            <code className="rounded bg-blue-100 px-1 font-mono text-xs">
+              {API_CONFIG.oauth.google.redirectUri}
+            </code>
+          </li>
+          <li>
+            5. Add Client ID to your{' '}
+            <code className="rounded bg-blue-100 px-1 font-mono text-xs">.env</code> file
+          </li>
         </ol>
       </div>
 

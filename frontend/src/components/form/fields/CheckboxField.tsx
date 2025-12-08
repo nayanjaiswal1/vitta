@@ -37,12 +37,8 @@ export function CheckboxField<TFieldValues extends FieldValues>({
           {field.label}
           {field.required && <span className="ml-1 text-red-500">*</span>}
         </label>
-        {field.description && (
-          <p className="mt-0.5 text-xs text-gray-500">{field.description}</p>
-        )}
-        {error && (
-          <p className="mt-1 text-xs text-red-600">{error}</p>
-        )}
+        {field.description && <p className="mt-0.5 text-xs text-gray-500">{field.description}</p>}
+        {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
       </div>
     </div>
   );

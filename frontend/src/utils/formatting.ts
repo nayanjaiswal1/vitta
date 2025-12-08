@@ -10,7 +10,7 @@ import { usePreferencesStore, SUPPORTED_CURRENCIES } from '../stores/preferences
 export function formatNumber(
   value: number,
   locale?: string,
-  options?: Intl.NumberFormatOptions
+  options?: Intl.NumberFormatOptions,
 ): string {
   const userLocale = locale || usePreferencesStore.getState().preferences.locale;
   return new Intl.NumberFormat(userLocale, options).format(value);
@@ -24,7 +24,7 @@ export function formatCurrency(
   amount: number,
   currency?: string,
   locale?: string,
-  options?: Intl.NumberFormatOptions
+  options?: Intl.NumberFormatOptions,
 ): string {
   // Get user preferences if not explicitly provided
   const preferences = usePreferencesStore.getState().preferences;
@@ -45,7 +45,7 @@ export function formatCurrency(
 export function formatDate(
   date: Date | string | number,
   locale: string = 'en-US',
-  options?: Intl.DateTimeFormatOptions
+  options?: Intl.DateTimeFormatOptions,
 ): string {
   const dateObj = typeof date === 'string' || typeof date === 'number' ? new Date(date) : date;
 
@@ -63,7 +63,7 @@ export function formatDate(
 export function formatTime(
   date: Date | string | number,
   locale: string = 'en-US',
-  options?: Intl.DateTimeFormatOptions
+  options?: Intl.DateTimeFormatOptions,
 ): string {
   const dateObj = typeof date === 'string' || typeof date === 'number' ? new Date(date) : date;
 
@@ -80,7 +80,7 @@ export function formatTime(
 export function formatDateTime(
   date: Date | string | number,
   locale: string = 'en-US',
-  options?: Intl.DateTimeFormatOptions
+  options?: Intl.DateTimeFormatOptions,
 ): string {
   const dateObj = typeof date === 'string' || typeof date === 'number' ? new Date(date) : date;
 
@@ -100,7 +100,7 @@ export function formatDateTime(
 export function formatRelativeTime(
   date: Date | string | number,
   locale: string = 'en-US',
-  baseDate: Date = new Date()
+  baseDate: Date = new Date(),
 ): string {
   const dateObj = typeof date === 'string' || typeof date === 'number' ? new Date(date) : date;
   const diffMs = dateObj.getTime() - baseDate.getTime();
@@ -137,7 +137,7 @@ export function formatRelativeTime(
 export function formatPercentage(
   value: number,
   locale: string = 'en-US',
-  options?: Intl.NumberFormatOptions
+  options?: Intl.NumberFormatOptions,
 ): string {
   return new Intl.NumberFormat(locale, {
     style: 'percent',
@@ -153,7 +153,7 @@ export function formatPercentage(
 export function formatCompactNumber(
   value: number,
   locale: string = 'en-US',
-  options?: Intl.NumberFormatOptions
+  options?: Intl.NumberFormatOptions,
 ): string {
   return new Intl.NumberFormat(locale, {
     notation: 'compact',
@@ -165,13 +165,10 @@ export function formatCompactNumber(
 /**
  * Parse localized number string to number
  */
-export function parseLocalizedNumber(
-  value: string,
-  locale: string = 'en-US'
-): number {
+export function parseLocalizedNumber(value: string, locale: string = 'en-US'): number {
   const parts = new Intl.NumberFormat(locale).formatToParts(1234.5);
-  const decimalSeparator = parts.find(part => part.type === 'decimal')?.value || '.';
-  const groupSeparator = parts.find(part => part.type === 'group')?.value || ',';
+  const decimalSeparator = parts.find((part) => part.type === 'decimal')?.value || '.';
+  const groupSeparator = parts.find((part) => part.type === 'group')?.value || ',';
 
   const normalizedValue = value
     .replace(new RegExp(`\\${groupSeparator}`, 'g'), '')
@@ -188,7 +185,7 @@ export function getDateFormatPattern(locale: string = 'en-US'): string {
   const parts = formatObj.formatToParts(new Date('2023-12-31'));
 
   return parts
-    .map(part => {
+    .map((part) => {
       switch (part.type) {
         case 'day':
           return 'DD';
@@ -211,7 +208,7 @@ export function getDateFormatPattern(locale: string = 'en-US'): string {
 export function formatList(
   items: string[],
   locale: string = 'en-US',
-  options?: Intl.ListFormatOptions
+  options?: Intl.ListFormatOptions,
 ): string {
   return new Intl.ListFormat(locale, {
     style: 'long',
@@ -223,10 +220,7 @@ export function formatList(
 /**
  * Get currency symbol for a currency code
  */
-export function getCurrencySymbol(
-  currency: string = 'USD',
-  locale: string = 'en-US'
-): string {
+export function getCurrencySymbol(currency: string = 'USD', locale: string = 'en-US'): string {
   return (0)
     .toLocaleString(locale, {
       style: 'currency',

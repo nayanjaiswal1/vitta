@@ -33,7 +33,9 @@ export default function FileUploadModal({ isOpen, onClose }: FileUploadModalProp
       return response.json();
     },
     onSuccess: (data) => {
-      toast.success(`Successfully parsed file! Found ${data.data?.transactions?.length || 0} transactions.`);
+      toast.success(
+        `Successfully parsed file! Found ${data.data?.transactions?.length || 0} transactions.`,
+      );
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       onClose();
       setFile(null);

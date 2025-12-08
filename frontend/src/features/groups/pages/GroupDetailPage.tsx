@@ -24,16 +24,23 @@ export default function GroupDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
-  const { symbol } = useCurrency();
+  const { symbol, formatLocale } = useCurrency();
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const [activeTab, setActiveTab] = useState<'expenses' | 'balances' | 'members'>('expenses');
   const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false);
   const [isAddExpenseModalOpen, setIsAddExpenseModalOpen] = useState(false);
   const [newMemberEmail, setNewMemberEmail] = useState('');
-  const [newExpense, setNewExpense] = useState({ description: '', amount: '', date: new Date().toISOString().split('T')[0], splitType: 'equal' });
+  const [newExpense, setNewExpense] = useState({
+    description: '',
+    amount: '',
+    date: new Date().toISOString().split('T')[0],
+    splitType: 'equal',
+  });
 
   // Determine base path for navigation
-  const basePath = location.pathname.includes('/shared-finance') ? '/shared-finance/groups' : '/groups';
+  const basePath = location.pathname.includes('/shared-finance')
+    ? '/shared-finance/groups'
+    : '/groups';
 
   const { data: group, isLoading } = useQuery({
     queryKey: ['group', id],
@@ -86,7 +93,12 @@ export default function GroupDetailPage() {
       queryClient.invalidateQueries({ queryKey: ['group-balances', id] });
       toast.success('Expense added successfully');
       setIsAddExpenseModalOpen(false);
-      setNewExpense({ description: '', amount: '', date: new Date().toISOString().split('T')[0], splitType: 'equal' });
+      setNewExpense({
+        description: '',
+        amount: '',
+        date: new Date().toISOString().split('T')[0],
+        splitType: 'equal',
+      });
     },
     onError: (error: any) => {
       toast.error(error.response?.data?.message || 'Failed to add expense');
@@ -114,6 +126,53 @@ export default function GroupDetailPage() {
     });
   };
 
+  const groupData = group?.data;
+  const totalMembers = groupData?.members?.length || 0;
+  const totalExpenses = groupData?.totalExpenses || 0;
+  const yourBalance = groupData?.yourBalance || 0;
+
+  const statusBarItems = useMemo(() => {
+    if (!groupData) return [];
+    return [
+      {
+        id: 'members',
+        label: 'Members',
+        value: totalMembers.toString(),
+        icon: Users,
+        color: '#3b82f6',
+        details: [
+          { label: 'Total Members', value: totalMembers },
+          {
+            label: 'Active Members',
+            value: groupData.members?.filter((m: any) => m.isActive)?.length || 0,
+          },
+        ],
+      },
+      {
+        id: 'expenses',
+        label: 'Total Expenses',
+        value: formatLocale(totalExpenses),
+        icon: DollarSign,
+        color: '#10b981',
+        details: [
+          { label: 'Total Amount', value: formatLocale(totalExpenses) },
+          { label: 'Number of Expenses', value: groupData.expenseCount || 0 },
+        ],
+      },
+      {
+        id: 'balance',
+        label: yourBalance >= 0 ? 'You are owed' : 'You owe',
+        value: formatLocale(Math.abs(yourBalance)),
+        icon: TrendingUp,
+        color: yourBalance >= 0 ? '#10b981' : '#ef4444',
+        details: [
+          { label: 'Your Balance', value: formatLocale(yourBalance) },
+          { label: 'Status', value: yourBalance >= 0 ? 'Owed to you' : 'You owe' },
+        ],
+      },
+    ];
+  }, [totalMembers, totalExpenses, yourBalance, groupData, formatLocale, symbol]);
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -129,58 +188,12 @@ export default function GroupDetailPage() {
     return (
       <div className="text-center py-12">
         <p className="text-muted-foreground">Group not found</p>
-        <button
-          onClick={() => navigate(basePath)}
-          className="mt-4 text-primary hover:underline"
-        >
+        <button onClick={() => navigate(basePath)} className="mt-4 text-primary hover:underline">
           Back to Groups
         </button>
       </div>
     );
   }
-
-  const { formatLocale } = useCurrency();
-
-  const groupData = group.data;
-  const totalMembers = groupData.members?.length || 0;
-  const totalExpenses = groupData.totalExpenses || 0;
-  const yourBalance = groupData.yourBalance || 0;
-
-  const statusBarItems = useMemo(() => [
-    {
-      id: 'members',
-      label: 'Members',
-      value: totalMembers.toString(),
-      icon: Users,
-      color: '#3b82f6',
-      details: [
-        { label: 'Total Members', value: totalMembers },
-        { label: 'Active Members', value: groupData.members?.filter((m: any) => m.isActive)?.length || 0 },
-      ],
-    },
-    {
-      id: 'expenses',
-      label: 'Total Expenses',
-      value: formatLocale(totalExpenses),
-      icon: DollarSign,
-      color: '#10b981',
-      details: [
-        { label: 'Total Amount', value: formatLocale(totalExpenses) },
-        { label: 'Number of Expenses', value: groupData.expenseCount || 0 },
-      ],
-    },
-    {
-      id: 'balance',
-      label: yourBalance >= 0 ? 'You are owed' : 'You owe',
-      value: formatLocale(Math.abs(yourBalance)),
-      icon: TrendingUp,
-      color: yourBalance >= 0 ? '#10b981' : '#ef4444',
-      details: [
-        { label: 'Your Balance', value: formatLocale(yourBalance) },
-        { label: 'Status', value: yourBalance >= 0 ? 'Owed to you' : 'You owe' },
-      ],
-    },
-  ], [totalMembers, totalExpenses, yourBalance, groupData, formatLocale]);
 
   return (
     <div className="space-y-6">
@@ -216,7 +229,6 @@ export default function GroupDetailPage() {
           </button>
         </div>
       </div>
-
 
       {/* Tabs */}
       <div className="border-b border-border">
@@ -289,11 +301,10 @@ export default function GroupDetailPage() {
                       </div>
                       <div className="text-right">
                         <p className="text-lg font-semibold text-foreground">
-                          {symbol()}{Number(expense.amount).toFixed(2)}
+                          {symbol()}
+                          {Number(expense.amount).toFixed(2)}
                         </p>
-                        <p className="text-xs text-muted-foreground">
-                          Split {expense.splitType}
-                        </p>
+                        <p className="text-xs text-muted-foreground">Split {expense.splitType}</p>
                       </div>
                     </div>
                   </div>
@@ -312,10 +323,7 @@ export default function GroupDetailPage() {
             ) : (
               <div className="space-y-3">
                 {balances?.data?.map((balance: any, index: number) => (
-                  <div
-                    key={index}
-                    className="rounded-lg border border-border bg-card p-4"
-                  >
+                  <div key={index} className="rounded-lg border border-border bg-card p-4">
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="font-medium text-foreground">
@@ -327,7 +335,8 @@ export default function GroupDetailPage() {
                       </div>
                       <div className="text-right">
                         <p className="text-lg font-semibold text-foreground">
-                          {symbol()}{Number(balance.amount).toFixed(2)}
+                          {symbol()}
+                          {Number(balance.amount).toFixed(2)}
                         </p>
                         <button
                           onClick={() => {
@@ -371,19 +380,14 @@ export default function GroupDetailPage() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {groupData.members?.map((member: any) => (
-                <div
-                  key={member.id}
-                  className="rounded-lg border border-border bg-card p-4"
-                >
+                <div key={member.id} className="rounded-lg border border-border bg-card p-4">
                   <div className="flex items-center gap-3">
                     <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                       <User className="h-6 w-6 text-primary" />
                     </div>
                     <div className="flex-1">
                       <p className="font-medium text-foreground">{member.name}</p>
-                      <p className="text-sm text-muted-foreground capitalize">
-                        {member.role}
-                      </p>
+                      <p className="text-sm text-muted-foreground capitalize">{member.role}</p>
                     </div>
                   </div>
                 </div>
@@ -444,9 +448,7 @@ export default function GroupDetailPage() {
             <p className="text-sm text-gray-600 mb-4">Split equally among all members</p>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Description
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
                 <input
                   type="text"
                   value={newExpense.description}
@@ -456,9 +458,7 @@ export default function GroupDetailPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Amount
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Amount</label>
                 <input
                   type="number"
                   step="0.01"
@@ -469,9 +469,7 @@ export default function GroupDetailPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Date
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
                 <input
                   type="date"
                   value={newExpense.date}
@@ -483,7 +481,12 @@ export default function GroupDetailPage() {
                 <button
                   onClick={() => {
                     setIsAddExpenseModalOpen(false);
-                    setNewExpense({ description: '', amount: '', date: new Date().toISOString().split('T')[0], splitType: 'equal' });
+                    setNewExpense({
+                      description: '',
+                      amount: '',
+                      date: new Date().toISOString().split('T')[0],
+                      splitType: 'equal',
+                    });
                   }}
                   className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
                 >

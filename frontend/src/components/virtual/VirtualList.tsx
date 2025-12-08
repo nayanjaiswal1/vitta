@@ -95,13 +95,7 @@ export function VirtualList<T = any>({
   showScrollToTop = true,
   ariaLabel,
 }: VirtualListProps<T>) {
-  const {
-    parentRef,
-    virtualItems,
-    totalSize,
-    scrollToOffset,
-    isAtTop,
-  } = useVirtualScroll({
+  const { parentRef, virtualItems, totalSize, scrollToOffset, isAtTop } = useVirtualScroll({
     items,
     estimateSize: itemHeight,
     overscan,
@@ -117,7 +111,7 @@ export function VirtualList<T = any>({
     (item: T, index: number) => {
       onItemClick?.(item, index);
     },
-    [onItemClick]
+    [onItemClick],
   );
 
   // Render loading state
@@ -172,9 +166,7 @@ export function VirtualList<T = any>({
       </VirtualScrollContainer>
 
       {/* Scroll to top button */}
-      {showScrollToTop && (
-        <ScrollToTopButton onClick={scrollToTop} show={!isAtTop} />
-      )}
+      {showScrollToTop && <ScrollToTopButton onClick={scrollToTop} show={!isAtTop} />}
     </>
   );
 }
@@ -327,7 +319,7 @@ export function InfiniteVirtualList<T = any>({
     (item: T, index: number) => {
       onItemClick?.(item, index);
     },
-    [onItemClick]
+    [onItemClick],
   );
 
   // Render loading state
@@ -391,9 +383,7 @@ export function InfiniteVirtualList<T = any>({
       </VirtualScrollContainer>
 
       {/* Scroll to top button */}
-      {showScrollToTop && (
-        <ScrollToTopButton onClick={scrollToTop} show={!isAtTop} />
-      )}
+      {showScrollToTop && <ScrollToTopButton onClick={scrollToTop} show={!isAtTop} />}
     </>
   );
 }

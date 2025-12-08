@@ -62,7 +62,11 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
 
   const getDifferenceIcon = () => {
     if (Math.abs(difference) < 0.01) return <CheckCircle className="h-5 w-5" />;
-    return difference > 0 ? <TrendingUp className="h-5 w-5" /> : <TrendingDown className="h-5 w-5" />;
+    return difference > 0 ? (
+      <TrendingUp className="h-5 w-5" />
+    ) : (
+      <TrendingDown className="h-5 w-5" />
+    );
   };
 
   return (
@@ -72,12 +76,10 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
         <div className="flex items-start gap-3">
           <AlertCircle className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h4 className="text-sm font-medium text-blue-900 mb-1">
-              Balance Reconciliation
-            </h4>
+            <h4 className="text-sm font-medium text-blue-900 mb-1">Balance Reconciliation</h4>
             <p className="text-sm text-blue-700">
-              Enter your actual account balance from your bank statement or online banking.
-              The system will calculate the difference and help you identify missing transactions.
+              Enter your actual account balance from your bank statement or online banking. The
+              system will calculate the difference and help you identify missing transactions.
             </p>
           </div>
         </div>
@@ -90,12 +92,8 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
             <DollarSign className="h-4 w-4 text-gray-600" />
             <p className="text-sm font-medium text-gray-600">System Balance</p>
           </div>
-          <p className="text-2xl font-bold text-gray-900">
-            {formatLocale(systemBalance)}
-          </p>
-          <p className="text-xs text-gray-500 mt-1">
-            Based on recorded transactions
-          </p>
+          <p className="text-2xl font-bold text-gray-900">{formatLocale(systemBalance)}</p>
+          <p className="text-xs text-gray-500 mt-1">Based on recorded transactions</p>
         </div>
 
         <div className="bg-white border-2 border-blue-500 rounded-lg p-4">
@@ -111,17 +109,15 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
             placeholder="Enter actual balance"
             className="w-full text-2xl font-bold text-gray-900 bg-transparent border-none outline-none p-0"
           />
-          <p className="text-xs text-gray-500 mt-1">
-            From your bank statement
-          </p>
+          <p className="text-xs text-gray-500 mt-1">From your bank statement</p>
         </div>
 
-        <div className={`rounded-lg p-4 ${Math.abs(difference) < 0.01 ? 'bg-green-50' : 'bg-orange-50'}`}>
+        <div
+          className={`rounded-lg p-4 ${Math.abs(difference) < 0.01 ? 'bg-green-50' : 'bg-orange-50'}`}
+        >
           <div className="flex items-center gap-2 mb-2">
             {getDifferenceIcon()}
-            <p className={`text-sm font-medium ${getDifferenceColor()}`}>
-              Difference
-            </p>
+            <p className={`text-sm font-medium ${getDifferenceColor()}`}>Difference</p>
           </div>
           <p className={`text-2xl font-bold ${getDifferenceColor()}`}>
             {difference >= 0 ? '+' : ''}
@@ -131,8 +127,8 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
             {Math.abs(difference) < 0.01
               ? 'Balances match perfectly!'
               : difference > 0
-              ? 'Missing expense transactions'
-              : 'Missing income transactions'}
+                ? 'Missing expense transactions'
+                : 'Missing income transactions'}
           </p>
         </div>
       </div>
@@ -140,9 +136,7 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
       {/* Notes Section */}
       {Math.abs(difference) >= 0.01 && (
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Notes (Optional)
-          </label>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Notes (Optional)</label>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
@@ -209,7 +203,8 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
       {account.lastReconciledAt && (
         <div className="text-sm text-gray-500 border-t border-gray-200 pt-4">
           <p>
-            Last reconciled: {new Date(account.lastReconciledAt).toLocaleDateString('en-US', {
+            Last reconciled:{' '}
+            {new Date(account.lastReconciledAt).toLocaleDateString('en-US', {
               year: 'numeric',
               month: 'long',
               day: 'numeric',

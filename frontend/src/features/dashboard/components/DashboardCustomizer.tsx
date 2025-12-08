@@ -82,7 +82,10 @@ export function DashboardCustomizer({ isCustomizing, onToggleCustomizing }: Prop
       {showResetConfirm && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div className="flex min-h-screen items-center justify-center p-4">
-            <div className="fixed inset-0 bg-black bg-opacity-50" onClick={() => setShowResetConfirm(false)} />
+            <div
+              className="fixed inset-0 bg-black bg-opacity-50"
+              onClick={() => setShowResetConfirm(false)}
+            />
 
             <div className="relative bg-white rounded-lg shadow-xl max-w-md w-full p-6">
               <div className="flex items-start gap-4">
@@ -94,7 +97,8 @@ export function DashboardCustomizer({ isCustomizing, onToggleCustomizing }: Prop
                     Reset Dashboard Layout?
                   </h3>
                   <p className="text-sm text-gray-600 mb-4">
-                    This will reset your dashboard to the default layout and remove all customizations. This action cannot be undone.
+                    This will reset your dashboard to the default layout and remove all
+                    customizations. This action cannot be undone.
                   </p>
                   <div className="flex gap-3">
                     <button

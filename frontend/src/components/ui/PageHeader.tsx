@@ -61,7 +61,8 @@ export function PageHeader({
   className = '',
 }: PageHeaderProps) {
   const getButtonClasses = (variant: PageHeaderButton['variant'] = 'secondary') => {
-    const baseClasses = 'flex items-center gap-2 rounded-lg px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap';
+    const baseClasses =
+      'flex items-center gap-2 rounded-lg px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap';
 
     switch (variant) {
       case 'primary':
@@ -78,19 +79,21 @@ export function PageHeader({
     <div className={`${className}`}>
       {/* Breadcrumbs */}
       {breadcrumbs && breadcrumbs.length > 0 && (
-        <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-2" aria-label="Breadcrumb">
+        <nav
+          className="flex items-center gap-2 text-sm text-muted-foreground mb-2"
+          aria-label="Breadcrumb"
+        >
           {breadcrumbs.map((crumb, index) => (
             <div key={index} className="flex items-center gap-2">
               {index > 0 && <ChevronRight className="h-4 w-4" />}
               {crumb.href ? (
-                <Link
-                  to={crumb.href}
-                  className="hover:text-foreground transition-colors"
-                >
+                <Link to={crumb.href} className="hover:text-foreground transition-colors">
                   {crumb.label}
                 </Link>
               ) : (
-                <span className={index === breadcrumbs.length - 1 ? 'text-foreground font-medium' : ''}>
+                <span
+                  className={index === breadcrumbs.length - 1 ? 'text-foreground font-medium' : ''}
+                >
                   {crumb.label}
                 </span>
               )}
@@ -103,9 +106,7 @@ export function PageHeader({
       {title && (
         <div className="mb-4">
           <h1 className="text-3xl font-bold text-foreground tracking-tight">{title}</h1>
-          {description && (
-            <p className="text-muted-foreground mt-1">{description}</p>
-          )}
+          {description && <p className="text-muted-foreground mt-1">{description}</p>}
         </div>
       )}
 
@@ -161,8 +162,9 @@ export function PageHeader({
                     key={index}
                     onClick={button.onClick}
                     disabled={button.disabled}
-                    className={`${getButtonClasses(button.variant)} ${button.className || ''} ${button.disabled ? 'opacity-50 cursor-not-allowed' : ''
-                      }`}
+                    className={`${getButtonClasses(button.variant)} ${button.className || ''} ${
+                      button.disabled ? 'opacity-50 cursor-not-allowed' : ''
+                    }`}
                   >
                     {Icon && <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
                     {button.label}

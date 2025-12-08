@@ -66,11 +66,14 @@ export function useMultipleFeatureAccess(features: FeatureFlag[]): Record<Featur
   const { subscription } = useSubscriptionStore();
 
   return useMemo(() => {
-    return features.reduce((acc, feature) => {
-      const allowedTiers = FEATURE_ACCESS[feature];
-      acc[feature] = allowedTiers.includes(subscription.tier);
-      return acc;
-    }, {} as Record<FeatureFlag, boolean>);
+    return features.reduce(
+      (acc, feature) => {
+        const allowedTiers = FEATURE_ACCESS[feature];
+        acc[feature] = allowedTiers.includes(subscription.tier);
+        return acc;
+      },
+      {} as Record<FeatureFlag, boolean>,
+    );
   }, [features, subscription.tier]);
 }
 
@@ -94,7 +97,7 @@ export function useSubscriptionStatus() {
       hasReachedLimit,
       getRemainingUsage,
     }),
-    [subscription, usage, isTrialActive, hasReachedLimit, getRemainingUsage]
+    [subscription, usage, isTrialActive, hasReachedLimit, getRemainingUsage],
   );
 }
 

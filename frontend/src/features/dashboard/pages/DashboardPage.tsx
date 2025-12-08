@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { accountsApi, transactionsApi, budgetsApi, investmentsApi, groupsApi, analyticsApi, exportApi } from '@services/api';
+import {
+  accountsApi,
+  transactionsApi,
+  budgetsApi,
+  investmentsApi,
+  groupsApi,
+  analyticsApi,
+  exportApi,
+} from '@services/api';
 import { ArrowUpRight, ArrowDownRight, Wallet, TrendingUp } from 'lucide-react';
 import { startOfMonth, endOfMonth, format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
@@ -41,7 +49,8 @@ export default function DashboardPage() {
   const [configWidget, setConfigWidget] = useState<WidgetConfig | null>(null);
 
   const { removeWidget, toggleWidgetVisibility } = useWidgetPreferences();
-  const { visibleWidgets, isDragging, handleDragStart, handleDragEnd, handleDragCancel } = useDashboardLayout();
+  const { visibleWidgets, isDragging, handleDragStart, handleDragEnd, handleDragCancel } =
+    useDashboardLayout();
 
   // Only enable drag sensors when in customizing mode
   const sensors = useSensors(
@@ -49,18 +58,18 @@ export default function DashboardPage() {
       activationConstraint: {
         distance: 8,
       },
-    })
+    }),
   );
 
   const handleRemoveWidget = (widgetId: string) => {
-    const widget = visibleWidgets.find(w => w.id === widgetId);
+    const widget = visibleWidgets.find((w) => w.id === widgetId);
     removeWidget(widgetId);
     const widgetDef = widget ? getWidgetDefinition(widget.type) : null;
     toast.success(widgetDef ? `${widgetDef.name} removed from dashboard` : 'Widget removed');
   };
 
   const handleToggleVisibility = (widgetId: string) => {
-    const widget = visibleWidgets.find(w => w.id === widgetId);
+    const widget = visibleWidgets.find((w) => w.id === widgetId);
     toggleWidgetVisibility(widgetId);
     const widgetDef = widget ? getWidgetDefinition(widget.type) : null;
     const action = widget?.visible ? 'hidden' : 'shown';
@@ -218,7 +227,8 @@ export default function DashboardPage() {
   };
 
   const currentHour = new Date().getHours();
-  const greeting = currentHour < 12 ? 'Good morning' : currentHour < 18 ? 'Good afternoon' : 'Good evening';
+  const greeting =
+    currentHour < 12 ? 'Good morning' : currentHour < 18 ? 'Good afternoon' : 'Good evening';
 
   return (
     <div className="space-y-8 pb-8">
@@ -230,8 +240,8 @@ export default function DashboardPage() {
               {greeting}, <span className="text-gradient">User</span>
             </h1>
             <p className="text-muted-foreground text-sm max-w-2xl">
-              Here's your financial overview for {format(new Date(), 'MMMM yyyy')}.
-              You're on track with your budget goals this month.
+              Here's your financial overview for {format(new Date(), 'MMMM yyyy')}. You're on track
+              with your budget goals this month.
             </p>
           </div>
           <div className="flex gap-3">
@@ -258,8 +268,9 @@ export default function DashboardPage() {
         >
           <SortableContext items={visibleWidgets.map((w) => w.id)} strategy={rectSortingStrategy}>
             <div
-              className={`grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ${isDragging ? 'cursor-grabbing' : ''
-                }`}
+              className={`grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ${
+                isDragging ? 'cursor-grabbing' : ''
+              }`}
             >
               {visibleWidgets.map((widget) => (
                 <div key={widget.id} className="h-full">

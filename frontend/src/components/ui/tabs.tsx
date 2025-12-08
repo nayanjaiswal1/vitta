@@ -33,7 +33,9 @@ export const TabsList = ({
   className?: string;
 }) => {
   return (
-    <div className={`inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground ${className}`}>
+    <div
+      className={`inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground ${className}`}
+    >
       {children}
     </div>
   );
@@ -80,7 +82,9 @@ export const TabsContent = ({
   if (context.value !== value) return null;
 
   return (
-    <div className={`mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 ${className}`}>
+    <div
+      className={`mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 ${className}`}
+    >
       {children}
     </div>
   );

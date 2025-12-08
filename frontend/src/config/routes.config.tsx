@@ -11,9 +11,9 @@ const DuplicatesPage = lazy(() => import('@features/transactions/pages/Duplicate
 const AccountsPage = lazy(() => import('@features/accounts/pages/AccountsPage'));
 const AccountDetailPage = lazy(() => import('@features/accounts/pages/AccountDetailPage'));
 const ReconciliationPage = lazy(() =>
-  import('@features/reconciliation/pages/ReconciliationPage').then(module => ({
-    default: module.ReconciliationPage
-  }))
+  import('@features/reconciliation/pages/ReconciliationPage').then((module) => ({
+    default: module.ReconciliationPage,
+  })),
 );
 const BudgetsPage = lazy(() => import('@features/budgets/pages/BudgetsPage'));
 const CreateBudgetPage = lazy(() => import('@features/budgets/pages/CreateBudgetPage'));
@@ -41,8 +41,14 @@ const ActivityLogPage = lazy(() => import('@features/audit/pages/ActivityLogPage
 const JobsPage = lazy(() => import('@features/admin/pages/JobsPage'));
 const GoodbyePage = lazy(() => import('../pages/GoodbyePage'));
 const AutocompleteTestPage = lazy(() => import('@components/ai-chatbot/AutocompleteTestPage'));
-const StatementsPage = lazy(() => import('../pages/StatementsPage').then(module => ({ default: module.StatementsPage })));
-const StatementDetailPage = lazy(() => import('../pages/StatementDetailPage').then(module => ({ default: module.StatementDetailPage })));
+const StatementsPage = lazy(() =>
+  import('../pages/StatementsPage').then((module) => ({ default: module.StatementsPage })),
+);
+const StatementDetailPage = lazy(() =>
+  import('../pages/StatementDetailPage').then((module) => ({
+    default: module.StatementDetailPage,
+  })),
+);
 
 // Settings tab components
 const AppearanceTab = lazy(() => import('@features/settings/components/AppearanceTab'));

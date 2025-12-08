@@ -31,9 +31,7 @@ export const AlertDialogContent = ({
 }) => {
   return (
     <div className={`fixed inset-0 z-50 flex items-center justify-center bg-black/50 ${className}`}>
-      <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4 shadow-lg">
-        {children}
-      </div>
+      <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4 shadow-lg">{children}</div>
     </div>
   );
 };
@@ -45,7 +43,11 @@ export const AlertDialogHeader = ({
   children: React.ReactNode;
   className?: string;
 }) => {
-  return <div className={`flex flex-col space-y-2 text-center sm:text-left ${className}`}>{children}</div>;
+  return (
+    <div className={`flex flex-col space-y-2 text-center sm:text-left ${className}`}>
+      {children}
+    </div>
+  );
 };
 
 export const AlertDialogFooter = ({
@@ -56,7 +58,9 @@ export const AlertDialogFooter = ({
   className?: string;
 }) => {
   return (
-    <div className={`flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 mt-4 ${className}`}>
+    <div
+      className={`flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 mt-4 ${className}`}
+    >
       {children}
     </div>
   );

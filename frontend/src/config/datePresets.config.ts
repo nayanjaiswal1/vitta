@@ -47,11 +47,12 @@ export function getTransactionDateRange(preset: TransactionDatePreset): DateRang
       startDate = format(startOfMonth(today), 'yyyy-MM-dd');
       endDate = format(endOfMonth(today), 'yyyy-MM-dd');
       break;
-    case 'lastMonth':
+    case 'lastMonth': {
       const lastMonth = subDays(startOfMonth(today), 1);
       startDate = format(startOfMonth(lastMonth), 'yyyy-MM-dd');
       endDate = format(endOfMonth(lastMonth), 'yyyy-MM-dd');
       break;
+    }
     case 'thisYear':
       startDate = format(startOfYear(today), 'yyyy-MM-dd');
       endDate = format(endOfYear(today), 'yyyy-MM-dd');

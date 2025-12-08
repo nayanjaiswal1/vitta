@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Edit, Trash2, List, FileText, TrendingUp, Plus } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Edit,
+  Trash2,
+  List,
+  FileText,
+  TrendingUp,
+  Plus,
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 interface AccountCardsViewProps {
@@ -17,7 +26,7 @@ export function AccountCardsView({
   onEdit,
   onDelete,
   onReconcile,
-  getAccountIcon
+  getAccountIcon,
 }: AccountCardsViewProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [activeTab, setActiveTab] = useState<TabType>('transactions');
@@ -52,14 +61,13 @@ export function AccountCardsView({
   return (
     <div className="w-full min-h-[calc(100vh-8rem)] bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200 rounded-xl p-4 md:p-8">
       <div className="flex flex-col items-center justify-center">
-
         {/* Main Card Display */}
         <div className="relative w-full max-w-5xl">
-
           {/* Large Featured Card */}
           <div className="relative mb-8">
-            <div className={`w-full h-[280px] md:h-[340px] rounded-2xl shadow-2xl p-8 md:p-10 bg-gradient-to-br ${gradient} text-white relative overflow-hidden transform hover:scale-[1.02] transition-transform duration-300`}>
-
+            <div
+              className={`w-full h-[280px] md:h-[340px] rounded-2xl shadow-2xl p-8 md:p-10 bg-gradient-to-br ${gradient} text-white relative overflow-hidden transform hover:scale-[1.02] transition-transform duration-300`}
+            >
               {/* Background Decorative Elements */}
               <div className="absolute inset-0 opacity-10">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-1/2 translate-x-1/2" />
@@ -69,15 +77,18 @@ export function AccountCardsView({
 
               {/* Card Content */}
               <div className="relative z-10 h-full flex flex-col justify-between">
-
                 {/* Top Section */}
                 <div className="flex items-start justify-between">
                   <div>
                     <div className="flex items-center gap-2 mb-2">
                       <Icon className="h-8 w-8 opacity-90" />
-                      <span className="text-sm font-medium opacity-90 uppercase tracking-wider">{currentAccount?.type}</span>
+                      <span className="text-sm font-medium opacity-90 uppercase tracking-wider">
+                        {currentAccount?.type}
+                      </span>
                     </div>
-                    <h2 className="text-3xl md:text-4xl font-bold tracking-tight">{currentAccount?.name}</h2>
+                    <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
+                      {currentAccount?.name}
+                    </h2>
                   </div>
 
                   {/* Action Buttons */}
@@ -103,9 +114,10 @@ export function AccountCardsView({
                 <div className="my-6">
                   <p className="text-sm md:text-base opacity-80 mb-2">Current Balance</p>
                   <p className="text-5xl md:text-6xl font-bold tracking-tight">
-                    ${Number(currentAccount?.balance).toLocaleString('en-US', {
+                    $
+                    {Number(currentAccount?.balance).toLocaleString('en-US', {
                       minimumFractionDigits: 2,
-                      maximumFractionDigits: 2
+                      maximumFractionDigits: 2,
                     })}
                   </p>
                 </div>
@@ -114,7 +126,9 @@ export function AccountCardsView({
                 <div className="flex items-end justify-between">
                   <div>
                     <p className="text-sm opacity-70 mb-1">Account Number</p>
-                    <p className="text-lg font-mono tracking-wider">•••• •••• •••• {currentAccount?.id.slice(-4)}</p>
+                    <p className="text-lg font-mono tracking-wider">
+                      •••• •••• •••• {currentAccount?.id.slice(-4)}
+                    </p>
                   </div>
                   {currentAccount?.currency && currentAccount.currency !== 'USD' && (
                     <div className="text-right">
@@ -161,7 +175,6 @@ export function AccountCardsView({
 
           {/* Detail Panel */}
           <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
-
             {/* Tabs */}
             <div className="flex border-b border-gray-200 bg-gray-50">
               <button
@@ -208,7 +221,8 @@ export function AccountCardsView({
                   </div>
                   <h3 className="text-xl font-bold text-gray-900 mb-2">All Transactions</h3>
                   <p className="text-gray-600 mb-6 max-w-md mx-auto">
-                    View all transactions for <span className="font-semibold">{currentAccount?.name}</span>
+                    View all transactions for{' '}
+                    <span className="font-semibold">{currentAccount?.name}</span>
                   </p>
                   {currentAccount?.description && (
                     <p className="text-sm text-gray-500 mb-6 max-w-md mx-auto">
@@ -231,7 +245,8 @@ export function AccountCardsView({
                   </div>
                   <h3 className="text-xl font-bold text-gray-900 mb-2">Account Statement</h3>
                   <p className="text-gray-600 mb-6 max-w-md mx-auto">
-                    Generate or download statement for <span className="font-semibold">{currentAccount?.name}</span>
+                    Generate or download statement for{' '}
+                    <span className="font-semibold">{currentAccount?.name}</span>
                   </p>
                   <div className="flex gap-3 justify-center">
                     <button
@@ -251,7 +266,8 @@ export function AccountCardsView({
                   </div>
                   <h3 className="text-xl font-bold text-gray-900 mb-2">Balance History</h3>
                   <p className="text-gray-600 mb-6 max-w-md mx-auto">
-                    Track balance changes for <span className="font-semibold">{currentAccount?.name}</span>
+                    Track balance changes for{' '}
+                    <span className="font-semibold">{currentAccount?.name}</span>
                   </p>
                   <div className="bg-gray-50 rounded-lg p-6 max-w-md mx-auto">
                     <div className="space-y-3 text-left">
@@ -292,7 +308,6 @@ export function AccountCardsView({
               Add New Account
             </button>
           </div>
-
         </div>
       </div>
     </div>

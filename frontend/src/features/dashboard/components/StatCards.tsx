@@ -28,7 +28,9 @@ export function StatCards({ cards }: StatCardsProps) {
               <p className="text-xs font-medium text-muted-foreground">{stat.title}</p>
               <p className="mt-1 text-2xl font-bold text-foreground tracking-tight">{stat.value}</p>
             </div>
-            <div className={`rounded-xl p-2.5 ${stat.color} bg-opacity-10 transition-transform duration-300 group-hover:scale-110`}>
+            <div
+              className={`rounded-xl p-2.5 ${stat.color} bg-opacity-10 transition-transform duration-300 group-hover:scale-110`}
+            >
               <stat.icon className={`h-5 w-5 ${stat.color.replace('bg-', 'text-')}`} />
             </div>
           </div>

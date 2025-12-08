@@ -64,10 +64,7 @@ export function StatusBar({ items, className = '' }: StatusBarProps) {
           {items.map((item) => {
             const Icon = item.icon;
             return (
-              <div
-                key={item.id}
-                className="flex items-center gap-1.5 flex-shrink-0"
-              >
+              <div key={item.id} className="flex items-center gap-1.5 flex-shrink-0">
                 {Icon && (
                   <Icon
                     className="h-3.5 w-3.5 text-muted-foreground"
@@ -117,9 +114,7 @@ export function StatusBar({ items, className = '' }: StatusBarProps) {
                           style={{ color: item.color }}
                         />
                       )}
-                      <span className="text-xs font-medium text-foreground">
-                        {item.label}
-                      </span>
+                      <span className="text-xs font-medium text-foreground">{item.label}</span>
                     </div>
                     <span
                       className="text-sm font-bold text-foreground"
@@ -133,13 +128,8 @@ export function StatusBar({ items, className = '' }: StatusBarProps) {
                   {item.details && item.details.length > 0 && (
                     <div className="ml-6 space-y-0.5">
                       {item.details.map((detail, idx) => (
-                        <div
-                          key={idx}
-                          className="flex items-center justify-between py-0.5"
-                        >
-                          <span className="text-xs text-muted-foreground">
-                            {detail.label}
-                          </span>
+                        <div key={idx} className="flex items-center justify-between py-0.5">
+                          <span className="text-xs text-muted-foreground">{detail.label}</span>
                           <span className="text-xs font-medium text-foreground">
                             {detail.value}
                           </span>
@@ -152,9 +142,7 @@ export function StatusBar({ items, className = '' }: StatusBarProps) {
             })}
           </div>
           <div className="bg-muted/30 px-4 py-2 border-t border-border">
-            <p className="text-xs text-muted-foreground text-center">
-              Press Ctrl again to close
-            </p>
+            <p className="text-xs text-muted-foreground text-center">Press Ctrl again to close</p>
           </div>
         </div>
       )}

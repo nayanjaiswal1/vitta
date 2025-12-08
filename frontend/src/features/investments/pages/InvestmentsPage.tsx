@@ -41,10 +41,11 @@ export default function InvestmentsPage() {
 
     // Apply search filter
     if (searchTerm) {
-      filtered = filtered.filter((inv: any) =>
-        inv.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        inv.symbol?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        inv.type?.toLowerCase().includes(searchTerm.toLowerCase())
+      filtered = filtered.filter(
+        (inv: any) =>
+          inv.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          inv.symbol?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          inv.type?.toLowerCase().includes(searchTerm.toLowerCase()),
       );
     }
 
@@ -105,48 +106,54 @@ export default function InvestmentsPage() {
     totalROIPercentage: 0,
   };
 
-  const statusBarItems = useMemo(() => [
-    {
-      id: 'invested',
-      label: 'Invested',
-      value: formatLocale(portfolioStats.totalInvested),
-      icon: DollarSign,
-      color: '#3b82f6',
-      details: [
-        { label: 'Total Invested', value: formatLocale(portfolioStats.totalInvested) },
-        { label: 'Number of Investments', value: investments?.data?.length || 0 },
-      ],
-    },
-    {
-      id: 'current',
-      label: 'Current Value',
-      value: formatLocale(portfolioStats.totalCurrentValue),
-      icon: TrendingUp,
-      color: '#10b981',
-      details: [
-        { label: 'Current Value', value: formatLocale(portfolioStats.totalCurrentValue) },
-        { label: 'Profit/Loss', value: formatLocale(portfolioStats.totalROI) },
-      ],
-    },
-    {
-      id: 'roi',
-      label: 'ROI',
-      value: formatLocale(portfolioStats.totalROI),
-      icon: portfolioStats.totalROI >= 0 ? TrendingUp : TrendingDown,
-      color: portfolioStats.totalROI >= 0 ? '#10b981' : '#ef4444',
-      details: [
-        { label: 'Total ROI', value: formatLocale(portfolioStats.totalROI) },
-        { label: 'ROI Percentage', value: Number(portfolioStats.totalROIPercentage).toFixed(2) + '%' },
-      ],
-    },
-    {
-      id: 'percentage',
-      label: 'ROI %',
-      value: Number(portfolioStats.totalROIPercentage).toFixed(2) + '%',
-      icon: Percent,
-      color: portfolioStats.totalROIPercentage >= 0 ? '#10b981' : '#ef4444',
-    },
-  ], [portfolioStats, investments, formatLocale]);
+  const statusBarItems = useMemo(
+    () => [
+      {
+        id: 'invested',
+        label: 'Invested',
+        value: formatLocale(portfolioStats.totalInvested),
+        icon: DollarSign,
+        color: '#3b82f6',
+        details: [
+          { label: 'Total Invested', value: formatLocale(portfolioStats.totalInvested) },
+          { label: 'Number of Investments', value: investments?.data?.length || 0 },
+        ],
+      },
+      {
+        id: 'current',
+        label: 'Current Value',
+        value: formatLocale(portfolioStats.totalCurrentValue),
+        icon: TrendingUp,
+        color: '#10b981',
+        details: [
+          { label: 'Current Value', value: formatLocale(portfolioStats.totalCurrentValue) },
+          { label: 'Profit/Loss', value: formatLocale(portfolioStats.totalROI) },
+        ],
+      },
+      {
+        id: 'roi',
+        label: 'ROI',
+        value: formatLocale(portfolioStats.totalROI),
+        icon: portfolioStats.totalROI >= 0 ? TrendingUp : TrendingDown,
+        color: portfolioStats.totalROI >= 0 ? '#10b981' : '#ef4444',
+        details: [
+          { label: 'Total ROI', value: formatLocale(portfolioStats.totalROI) },
+          {
+            label: 'ROI Percentage',
+            value: Number(portfolioStats.totalROIPercentage).toFixed(2) + '%',
+          },
+        ],
+      },
+      {
+        id: 'percentage',
+        label: 'ROI %',
+        value: Number(portfolioStats.totalROIPercentage).toFixed(2) + '%',
+        icon: Percent,
+        color: portfolioStats.totalROIPercentage >= 0 ? '#10b981' : '#ef4444',
+      },
+    ],
+    [portfolioStats, investments, formatLocale],
+  );
 
   const activeFiltersCount = typeFilter ? 1 : 0;
 
@@ -154,10 +161,7 @@ export default function InvestmentsPage() {
     <div className="space-y-6">
       {/* Page Header */}
       <PageHeader
-        breadcrumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'Investments' },
-        ]}
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Investments' }]}
         showSearch={true}
         searchValue={searchTerm}
         onSearchChange={setSearchTerm}

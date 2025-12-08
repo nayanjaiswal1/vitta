@@ -9,7 +9,7 @@ interface SubscriptionData {
   endDate?: string;
   trialEndsAt?: string;
   features: string[];
-  limits: typeof FEATURE_LIMITS[SubscriptionTier];
+  limits: (typeof FEATURE_LIMITS)[SubscriptionTier];
 }
 
 interface UsageStats {
@@ -26,8 +26,8 @@ interface SubscriptionState {
   setUsage: (usage: Partial<UsageStats>) => void;
   upgradeTier: (tier: SubscriptionTier) => void;
   isTrialActive: () => boolean;
-  hasReachedLimit: (resource: keyof typeof FEATURE_LIMITS[SubscriptionTier]) => boolean;
-  getRemainingUsage: (resource: keyof typeof FEATURE_LIMITS[SubscriptionTier]) => number;
+  hasReachedLimit: (resource: keyof (typeof FEATURE_LIMITS)[SubscriptionTier]) => boolean;
+  getRemainingUsage: (resource: keyof (typeof FEATURE_LIMITS)[SubscriptionTier]) => number;
 }
 
 /**
@@ -107,6 +107,6 @@ export const useSubscriptionStore = create<SubscriptionState>()(
     }),
     {
       name: 'fms-subscription',
-    }
-  )
+    },
+  ),
 );

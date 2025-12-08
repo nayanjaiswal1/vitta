@@ -4,7 +4,16 @@
  * This file demonstrates how to use the upgraded Radix UI dropdown menu component
  */
 
-import { MoreVertical, User, Settings, LogOut, Mail, MessageSquare, Plus, Cloud } from 'lucide-react';
+import {
+  MoreVertical,
+  User,
+  Settings,
+  LogOut,
+  Mail,
+  MessageSquare,
+  Plus,
+  Cloud,
+} from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -63,15 +72,9 @@ export function CheckboxDropdownExample() {
       <DropdownMenuContent>
         <DropdownMenuLabel>Display Settings</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuCheckboxItem checked>
-          Show Status Bar
-        </DropdownMenuCheckboxItem>
-        <DropdownMenuCheckboxItem checked>
-          Show Activity Bar
-        </DropdownMenuCheckboxItem>
-        <DropdownMenuCheckboxItem>
-          Show Panel
-        </DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem checked>Show Status Bar</DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem checked>Show Activity Bar</DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem>Show Panel</DropdownMenuCheckboxItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -164,12 +167,8 @@ export function ActionsMenuExample() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={handleEdit}>
-          Edit
-        </DropdownMenuItem>
-        <DropdownMenuItem>
-          Duplicate
-        </DropdownMenuItem>
+        <DropdownMenuItem onClick={handleEdit}>Edit</DropdownMenuItem>
+        <DropdownMenuItem>Duplicate</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleDelete} className="text-red-600">
           Delete

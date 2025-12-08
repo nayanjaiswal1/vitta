@@ -25,9 +25,7 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
   const currentNetWorth = Number(latestData?.netWorth) || 0;
   const previousNetWorth = Number(previousData?.netWorth) || 0;
   const change = currentNetWorth - previousNetWorth;
-  const changePercentage = previousNetWorth !== 0
-    ? ((change / previousNetWorth) * 100)
-    : 0;
+  const changePercentage = previousNetWorth !== 0 ? (change / previousNetWorth) * 100 : 0;
 
   const isPositive = change >= 0;
 
@@ -43,11 +41,15 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
       <div className="mb-4">
         <p className="text-sm text-gray-600">Current Net Worth</p>
         <p className="text-2xl font-bold text-gray-900">
-          {symbol()}{currentNetWorth.toFixed(2)}
+          {symbol()}
+          {currentNetWorth.toFixed(2)}
         </p>
         {previousData && (
           <p className={`text-sm ${isPositive ? 'text-green-600' : 'text-red-600'}`}>
-            {isPositive ? '+' : ''}{symbol()}{change.toFixed(2)} ({isPositive ? '+' : ''}{changePercentage.toFixed(2)}%)
+            {isPositive ? '+' : ''}
+            {symbol()}
+            {change.toFixed(2)} ({isPositive ? '+' : ''}
+            {changePercentage.toFixed(2)}%)
           </p>
         )}
       </div>
@@ -56,13 +58,15 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
         <div className="p-2 bg-blue-50 rounded">
           <p className="text-xs text-gray-600">Assets</p>
           <p className="text-sm font-semibold text-blue-600">
-            {symbol()}{(Number(latestData?.assets) || 0).toFixed(2)}
+            {symbol()}
+            {(Number(latestData?.assets) || 0).toFixed(2)}
           </p>
         </div>
         <div className="p-2 bg-red-50 rounded">
           <p className="text-xs text-gray-600">Liabilities</p>
           <p className="text-sm font-semibold text-red-600">
-            {symbol()}{(Number(latestData?.liabilities) || 0).toFixed(2)}
+            {symbol()}
+            {(Number(latestData?.liabilities) || 0).toFixed(2)}
           </p>
         </div>
       </div>

@@ -90,10 +90,7 @@ export function getCurrentBreakpoint(): keyof typeof breakpoints {
  */
 export function isTouchDevice(): boolean {
   if (typeof window === 'undefined') return false;
-  return (
-    'ontouchstart' in window ||
-    navigator.maxTouchPoints > 0
-  );
+  return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 }
 
 /**
@@ -167,7 +164,7 @@ export function formatResponsiveNumber(value: number, maxDecimals: number = 2): 
 export function truncateResponsive(
   text: string,
   desktopLength: number,
-  mobileLength: number
+  mobileLength: number,
 ): string {
   const maxLength = isMobileViewport() ? mobileLength : desktopLength;
   if (text.length <= maxLength) return text;
@@ -183,7 +180,7 @@ export function truncateResponsive(
 export function getResponsiveColumns(
   desktop: number,
   tablet: number = Math.ceil(desktop / 2),
-  mobile: number = 1
+  mobile: number = 1,
 ): number {
   if (isMobileViewport()) return mobile;
   if (isTabletViewport()) return tablet;
@@ -216,7 +213,7 @@ export function getResponsiveChartHeight(): number {
  */
 export function debounce<T extends (...args: any[]) => any>(
   func: T,
-  wait: number
+  wait: number,
 ): (...args: Parameters<T>) => void {
   let timeout: NodeJS.Timeout | null = null;
 
@@ -236,7 +233,7 @@ export function debounce<T extends (...args: any[]) => any>(
  */
 export function throttle<T extends (...args: any[]) => any>(
   func: T,
-  limit: number
+  limit: number,
 ): (...args: Parameters<T>) => void {
   let inThrottle: boolean;
 

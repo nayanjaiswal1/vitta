@@ -4,7 +4,10 @@ import Modal from '@components/ui/Modal';
 import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { useEntityForm } from '@hooks/useEntityForm';
 import { useFormProtection } from '@hooks/useFormProtection';
-import { getCategoryFormConfig, CategoryFormData } from '../../categories/config/categoryFormConfig';
+import {
+  getCategoryFormConfig,
+  CategoryFormData,
+} from '../../categories/config/categoryFormConfig';
 
 interface CategoryModalProps {
   category?: any;

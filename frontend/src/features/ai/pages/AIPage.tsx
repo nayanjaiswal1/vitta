@@ -9,7 +9,8 @@ export default function AIPage() {
   const [messages, setMessages] = useState<any[]>([
     {
       role: 'assistant',
-      content: 'Hi! I\'m your AI financial assistant. I can help you:\n\n• Create transactions naturally (e.g., "I spent $50 on groceries")\n• Categorize your transactions automatically\n• Parse receipts and extract transaction details\n• Answer questions about your finances\n\nWhat would you like to do?',
+      content:
+        'Hi! I\'m your AI financial assistant. I can help you:\n\n• Create transactions naturally (e.g., "I spent $50 on groceries")\n• Categorize your transactions automatically\n• Parse receipts and extract transaction details\n• Answer questions about your finances\n\nWhat would you like to do?',
       timestamp: new Date(),
     },
   ]);
@@ -77,9 +78,7 @@ export default function AIPage() {
               )}
               <div
                 className={`max-w-[70%] rounded-lg px-4 py-3 ${
-                  msg.role === 'user'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-900'
+                  msg.role === 'user' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-900'
                 }`}
               >
                 <p className="whitespace-pre-wrap text-sm">{msg.content}</p>

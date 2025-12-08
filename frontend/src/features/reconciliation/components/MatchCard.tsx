@@ -38,14 +38,18 @@ export const MatchCard: React.FC<MatchCardProps> = ({
     };
 
     return (
-      <span className={`px-2 py-1 text-xs font-medium rounded ${colors[confidence] || 'bg-gray-100 text-gray-800'}`}>
+      <span
+        className={`px-2 py-1 text-xs font-medium rounded ${colors[confidence] || 'bg-gray-100 text-gray-800'}`}
+      >
         {confidence.toUpperCase()} {score ? `(${score.toFixed(0)}%)` : ''}
       </span>
     );
   };
 
   return (
-    <div className={`p-4 border rounded-lg ${statementTransaction.matched ? 'border-green-300 bg-green-50' : 'border-gray-300 bg-white'}`}>
+    <div
+      className={`p-4 border rounded-lg ${statementTransaction.matched ? 'border-green-300 bg-green-50' : 'border-gray-300 bg-white'}`}
+    >
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-2">
@@ -74,7 +78,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({
             <div className="mb-2">
               {getConfidenceBadge(
                 statementTransaction.matchConfidence,
-                statementTransaction.confidenceScore
+                statementTransaction.confidenceScore,
               )}
             </div>
           )}
@@ -85,7 +89,8 @@ export const MatchCard: React.FC<MatchCardProps> = ({
               <div className="text-sm">
                 <div className="font-medium">{statementTransaction.transaction.description}</div>
                 <div className="text-gray-600">
-                  {symbol()}{Math.abs(statementTransaction.transaction.amount).toFixed(2)} on{' '}
+                  {symbol()}
+                  {Math.abs(statementTransaction.transaction.amount).toFixed(2)} on{' '}
                   {new Date(statementTransaction.transaction.date).toLocaleDateString()}
                 </div>
               </div>
@@ -109,7 +114,8 @@ export const MatchCard: React.FC<MatchCardProps> = ({
                 <option value="">Select a transaction...</option>
                 {availableTransactions.map((tx) => (
                   <option key={tx.id} value={tx.id}>
-                    {tx.description} - {symbol()}{Math.abs(tx.amount).toFixed(2)} ({new Date(tx.date).toLocaleDateString()})
+                    {tx.description} - {symbol()}
+                    {Math.abs(tx.amount).toFixed(2)} ({new Date(tx.date).toLocaleDateString()})
                   </option>
                 ))}
               </select>

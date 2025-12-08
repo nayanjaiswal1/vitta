@@ -15,12 +15,7 @@ import { toast } from 'sonner';
 export const useReports = (query?: QueryReportsDto) => {
   const queryClient = useQueryClient();
 
-  const {
-    data,
-    isLoading,
-    error,
-    refetch,
-  } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['reports', query],
     queryFn: () => reportsApi.getReports(query),
   });
@@ -156,7 +151,7 @@ export const useGeneratedReports = (reportId: string) => {
     refetchInterval: (query) => {
       // Auto-refresh if there are pending/generating reports
       const hasPending = query.state.data?.some(
-        (r: GeneratedReport) => r.status === 'pending' || r.status === 'generating'
+        (r: GeneratedReport) => r.status === 'pending' || r.status === 'generating',
       );
       return hasPending ? 3000 : false;
     },
@@ -202,7 +197,11 @@ export const useGeneratedReports = (reportId: string) => {
 };
 
 export const useReportTemplates = () => {
-  const { data: templates, isLoading, error } = useQuery({
+  const {
+    data: templates,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['reportTemplates'],
     queryFn: () => reportsApi.getTemplates(),
   });

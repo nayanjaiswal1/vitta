@@ -134,7 +134,9 @@ export const ActivityLogPage: React.FC = () => {
         .join('; '),
     ]);
 
-    const csv = [headers, ...rows].map((row) => row.map((cell) => `"${cell}"`).join(',')).join('\n');
+    const csv = [headers, ...rows]
+      .map((row) => row.map((cell) => `"${cell}"`).join(','))
+      .join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -196,9 +198,7 @@ export const ActivityLogPage: React.FC = () => {
             </span>
           </div>
 
-          {log.description && (
-            <p className="text-gray-900 mb-2">{log.description}</p>
-          )}
+          {log.description && <p className="text-gray-900 mb-2">{log.description}</p>}
 
           {log.changes && Object.keys(log.changes).length > 0 && (
             <>
@@ -207,7 +207,8 @@ export const ActivityLogPage: React.FC = () => {
                   onClick={() => toggleExpanded(log.id)}
                   className="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"
                 >
-                  View {Object.keys(log.changes).length} change{Object.keys(log.changes).length > 1 ? 's' : ''}
+                  View {Object.keys(log.changes).length} change
+                  {Object.keys(log.changes).length > 1 ? 's' : ''}
                   <ChevronDown className="w-4 h-4" />
                 </button>
               ) : (
@@ -234,9 +235,7 @@ export const ActivityLogPage: React.FC = () => {
             </>
           )}
 
-          <p className="text-xs text-gray-400 mt-2">
-            {new Date(log.createdAt).toLocaleString()}
-          </p>
+          <p className="text-xs text-gray-400 mt-2">{new Date(log.createdAt).toLocaleString()}</p>
         </div>
       </div>
     </div>
@@ -247,10 +246,7 @@ export const ActivityLogPage: React.FC = () => {
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Page Header */}
         <PageHeader
-          breadcrumbs={[
-            { label: 'Home', href: '/' },
-            { label: 'Activity Log' },
-          ]}
+          breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Activity Log' }]}
           showSearch={true}
           searchValue={searchQuery}
           onSearchChange={(value) => {
@@ -277,9 +273,7 @@ export const ActivityLogPage: React.FC = () => {
           <div className="rounded-lg border border-gray-300 bg-white p-4 shadow-sm">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Action Type
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Action Type</label>
                 <select
                   value={selectedAction}
                   onChange={(e) => {
@@ -300,9 +294,7 @@ export const ActivityLogPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Entity Type
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Entity Type</label>
                 <select
                   value={selectedEntityType}
                   onChange={(e) => {
@@ -321,9 +313,7 @@ export const ActivityLogPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Start Date
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
                 <input
                   type="date"
                   value={startDate}
@@ -336,9 +326,7 @@ export const ActivityLogPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  End Date
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">End Date</label>
                 <input
                   type="date"
                   value={endDate}
@@ -401,9 +389,7 @@ export const ActivityLogPage: React.FC = () => {
         ) : (
           <div className="space-y-3">
             {logs.map((log) => (
-              <div key={log.id}>
-                {renderLogItem(log, logs.indexOf(log))}
-              </div>
+              <div key={log.id}>{renderLogItem(log, logs.indexOf(log))}</div>
             ))}
           </div>
         )}

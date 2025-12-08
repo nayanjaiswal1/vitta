@@ -28,9 +28,7 @@ const PageLoader = () => (
 // Helper component to wrap pages with ErrorBoundary and Suspense
 const ProtectedPage = ({ children }: { children: React.ReactNode }) => (
   <ErrorBoundary level="page">
-    <Suspense fallback={<PageLoader />}>
-      {children}
-    </Suspense>
+    <Suspense fallback={<PageLoader />}>{children}</Suspense>
   </ErrorBoundary>
 );
 
@@ -86,9 +84,18 @@ function App() {
       <Routes>
         {/* Public auth routes - No lazy loading for auth flows */}
         <Route path="/login" element={!isAuthenticated ? <LoginPage /> : <Navigate to="/" />} />
-        <Route path="/register" element={!isAuthenticated ? <RegisterPage /> : <Navigate to="/" />} />
-        <Route path="/forgot-password" element={!isAuthenticated ? <ForgotPasswordPage /> : <Navigate to="/" />} />
-        <Route path="/reset-password" element={!isAuthenticated ? <ResetPasswordPage /> : <Navigate to="/" />} />
+        <Route
+          path="/register"
+          element={!isAuthenticated ? <RegisterPage /> : <Navigate to="/" />}
+        />
+        <Route
+          path="/forgot-password"
+          element={!isAuthenticated ? <ForgotPasswordPage /> : <Navigate to="/" />}
+        />
+        <Route
+          path="/reset-password"
+          element={!isAuthenticated ? <ResetPasswordPage /> : <Navigate to="/" />}
+        />
         <Route path="/auth/callback/google" element={<GoogleCallbackPage />} />
 
         {/* Public routes from config */}
@@ -112,11 +119,17 @@ function App() {
         })}
 
         {/* Protected routes - All lazy loaded with suspense and error boundaries */}
-        <Route element={isAuthenticated ? (
-          <SubscriptionInitializer>
-            <Layout />
-          </SubscriptionInitializer>
-        ) : <Navigate to="/login" />}>
+        <Route
+          element={
+            isAuthenticated ? (
+              <SubscriptionInitializer>
+                <Layout />
+              </SubscriptionInitializer>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        >
           {wrappedProtectedRoutes.map((route, index) => {
             const key = route.path || `protected-${index}`;
             if (route.children) {
@@ -133,7 +146,9 @@ function App() {
                 </Route>
               );
             }
-            return <Route key={key} path={route.path} index={route.index} element={route.element} />;
+            return (
+              <Route key={key} path={route.path} index={route.index} element={route.element} />
+            );
           })}
         </Route>
 

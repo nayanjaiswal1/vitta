@@ -97,7 +97,11 @@ export function AccountStatementsPage() {
   });
 
   // Fetch statements for this account
-  const { data: statementsData, isLoading: statementsLoading, refetch } = useQuery({
+  const {
+    data: statementsData,
+    isLoading: statementsLoading,
+    refetch,
+  } = useQuery({
     queryKey: ['account-statements', accountId],
     queryFn: async () => {
       const response = await apiClient.get('/document-processing/history', {
@@ -224,11 +228,7 @@ export function AccountStatementsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate('/accounts')}
-          >
+          <Button variant="ghost" size="sm" onClick={() => navigate('/accounts')}>
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Accounts
           </Button>
@@ -329,7 +329,9 @@ export function AccountStatementsPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {/* Search */}
             <div className="space-y-1.5">
-              <Label htmlFor="search" className="text-xs">Search</Label>
+              <Label htmlFor="search" className="text-xs">
+                Search
+              </Label>
               <div className="relative">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                 <Input
@@ -344,7 +346,9 @@ export function AccountStatementsPage() {
 
             {/* Status Filter */}
             <div className="space-y-1.5">
-              <Label htmlFor="status" className="text-xs">Status</Label>
+              <Label htmlFor="status" className="text-xs">
+                Status
+              </Label>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger id="status" className="h-9 text-sm">
                   <SelectValue />
@@ -360,7 +364,9 @@ export function AccountStatementsPage() {
 
             {/* Sort */}
             <div className="space-y-1.5">
-              <Label htmlFor="sort" className="text-xs">Sort By</Label>
+              <Label htmlFor="sort" className="text-xs">
+                Sort By
+              </Label>
               <Select value={sortBy} onValueChange={setSortBy}>
                 <SelectTrigger id="sort" className="h-9 text-sm">
                   <SelectValue />
@@ -432,9 +438,7 @@ export function AccountStatementsPage() {
                           <div className="flex items-center gap-2">
                             <FileText className="h-4 w-4 text-muted-foreground" />
                             <div>
-                              <p className="font-medium text-sm">
-                                {statement.originalFileName}
-                              </p>
+                              <p className="font-medium text-sm">{statement.originalFileName}</p>
                               <p className="text-xs text-muted-foreground">
                                 {(statement.fileSize / 1024).toFixed(1)} KB
                               </p>
@@ -475,16 +479,14 @@ export function AccountStatementsPage() {
                         <TableCell>
                           {response?.confidence !== undefined ? (
                             <div className="flex items-center gap-1">
-                              <div
-                                className={`h-2 w-16 rounded-full bg-gray-200 overflow-hidden`}
-                              >
+                              <div className={`h-2 w-16 rounded-full bg-gray-200 overflow-hidden`}>
                                 <div
                                   className={`h-full ${
                                     response.confidence >= 80
                                       ? 'bg-green-500'
                                       : response.confidence >= 60
-                                      ? 'bg-yellow-500'
-                                      : 'bg-red-500'
+                                        ? 'bg-yellow-500'
+                                        : 'bg-red-500'
                                   }`}
                                   style={{ width: `${response.confidence}%` }}
                                 />

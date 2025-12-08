@@ -20,7 +20,10 @@ export const getImportPreviewColumns = (): ColumnConfig[] => [
     sortable: true,
     align: 'right',
     render: (value) => (
-      <span className="text-sm text-gray-900">{getCurrencySymbol()}{Number(value).toFixed(2)}</span>
+      <span className="text-sm text-gray-900">
+        {getCurrencySymbol()}
+        {Number(value).toFixed(2)}
+      </span>
     ),
   },
   {
@@ -30,9 +33,7 @@ export const getImportPreviewColumns = (): ColumnConfig[] => [
     render: (value) => (
       <span
         className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
-          value === 'income'
-            ? 'bg-green-100 text-green-800'
-            : 'bg-red-100 text-red-800'
+          value === 'income' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
         }`}
       >
         {value}

@@ -38,7 +38,9 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
     const Icon = config.icon;
 
     return (
-      <span className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded ${config.color}`}>
+      <span
+        className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded ${config.color}`}
+      >
         <Icon className="w-3 h-3" />
         {config.label}
       </span>
@@ -112,7 +114,8 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
                     <div>
                       <div className="text-xs text-gray-500">Statement Balance</div>
                       <div className="font-medium text-gray-900">
-                        {symbol()}{reconciliation.statementBalance.toFixed(2)}
+                        {symbol()}
+                        {reconciliation.statementBalance.toFixed(2)}
                       </div>
                     </div>
                   </div>
@@ -140,7 +143,8 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
                                 : 'text-red-600'
                             }`}
                           >
-                            {symbol()}{Math.abs(reconciliation.difference).toFixed(2)}
+                            {symbol()}
+                            {Math.abs(reconciliation.difference).toFixed(2)}
                           </div>
                         </div>
                       </div>

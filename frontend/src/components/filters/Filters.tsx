@@ -51,9 +51,15 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
             onChange={(e) => onChange(filter.key, e.target.value || undefined)}
             className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
           >
-            <option value="" className="bg-background text-foreground">{filter.placeholder || 'All'}</option>
+            <option value="" className="bg-background text-foreground">
+              {filter.placeholder || 'All'}
+            </option>
             {filter.options?.map((option) => (
-              <option key={option.value} value={option.value} className="bg-background text-foreground">
+              <option
+                key={option.value}
+                value={option.value}
+                className="bg-background text-foreground"
+              >
                 {option.label}
               </option>
             ))}
@@ -90,7 +96,9 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
             <input
               type="date"
               value={value?.start || ''}
-              onChange={(e) => onChange(filter.key, { ...value, start: e.target.value || undefined })}
+              onChange={(e) =>
+                onChange(filter.key, { ...value, start: e.target.value || undefined })
+              }
               placeholder="Start date"
               className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
             />

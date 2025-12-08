@@ -6,9 +6,7 @@ interface SavingsOpportunitiesProps {
   opportunities: SavingsOpportunity[];
 }
 
-export const SavingsOpportunities: React.FC<SavingsOpportunitiesProps> = ({
-  opportunities,
-}) => {
+export const SavingsOpportunities: React.FC<SavingsOpportunitiesProps> = ({ opportunities }) => {
   const { symbol } = useCurrency();
 
   const getDifficultyBadge = (difficulty: string) => {
@@ -73,10 +71,7 @@ export const SavingsOpportunities: React.FC<SavingsOpportunitiesProps> = ({
     }
   };
 
-  const totalPotentialSavings = opportunities.reduce(
-    (sum, opp) => sum + opp.potentialSavings,
-    0,
-  );
+  const totalPotentialSavings = opportunities.reduce((sum, opp) => sum + opp.potentialSavings, 0);
 
   if (opportunities.length === 0) {
     return (
@@ -85,9 +80,7 @@ export const SavingsOpportunities: React.FC<SavingsOpportunitiesProps> = ({
           <div className="p-2 bg-green-100 dark:bg-green-900 rounded-lg">
             <PiggyBank className="w-6 h-6 text-green-600 dark:text-green-400" />
           </div>
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-            Savings Opportunities
-          </h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Savings Opportunities</h2>
         </div>
         <p className="text-gray-600 dark:text-gray-400">
           Great job! No significant savings opportunities identified. Keep up the good work!
@@ -114,11 +107,10 @@ export const SavingsOpportunities: React.FC<SavingsOpportunitiesProps> = ({
         </div>
 
         <div className="text-right">
-          <p className="text-sm text-gray-600 dark:text-gray-400">
-            Potential Monthly Savings
-          </p>
+          <p className="text-sm text-gray-600 dark:text-gray-400">Potential Monthly Savings</p>
           <p className="text-2xl font-bold text-green-600 dark:text-green-400">
-            {symbol()}{totalPotentialSavings.toFixed(2)}
+            {symbol()}
+            {totalPotentialSavings.toFixed(2)}
           </p>
         </div>
       </div>
@@ -167,7 +159,8 @@ export const SavingsOpportunities: React.FC<SavingsOpportunitiesProps> = ({
                 <div className="ml-4 text-right">
                   <p className="text-sm text-gray-600 dark:text-gray-400">Save</p>
                   <p className="text-xl font-bold text-green-600 dark:text-green-400">
-                    {symbol()}{opportunity.potentialSavings.toFixed(2)}
+                    {symbol()}
+                    {opportunity.potentialSavings.toFixed(2)}
                   </p>
                   <p className="text-xs text-gray-500 dark:text-gray-400">/month</p>
                 </div>
@@ -186,7 +179,8 @@ export const SavingsOpportunities: React.FC<SavingsOpportunitiesProps> = ({
                 Annual Savings Potential
               </p>
               <p className="text-2xl font-bold text-green-600 dark:text-green-400">
-                {symbol()}{(totalPotentialSavings * 12).toFixed(2)}
+                {symbol()}
+                {(totalPotentialSavings * 12).toFixed(2)}
               </p>
               <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
                 If you implement all recommendations

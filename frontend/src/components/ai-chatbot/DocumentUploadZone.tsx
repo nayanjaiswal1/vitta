@@ -44,47 +44,56 @@ export default function DocumentUploadZone({
     return null;
   };
 
-  const handleProviderChange = useCallback((newProvider: string) => {
-    setProvider(newProvider);
-    if (onProviderChange) {
-      onProviderChange(newProvider);
-    }
-  }, [onProviderChange]);
-
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-
-    const files = Array.from(e.dataTransfer.files);
-    if (files.length > 0) {
-      const file = files[0];
-      const error = validateFile(file);
-
-      if (error) {
-        alert(error);
-        return;
+  const handleProviderChange = useCallback(
+    (newProvider: string) => {
+      setProvider(newProvider);
+      if (onProviderChange) {
+        onProviderChange(newProvider);
       }
+    },
+    [onProviderChange],
+  );
 
-      setSelectedFile(file);
-      onFileSelected(file, provider);
-    }
-  }, [onFileSelected, provider]);
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      setIsDragging(false);
 
-  const handleFileInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (files && files.length > 0) {
-      const file = files[0];
-      const error = validateFile(file);
+      const files = Array.from(e.dataTransfer.files);
+      if (files.length > 0) {
+        const file = files[0];
+        const error = validateFile(file);
 
-      if (error) {
-        alert(error);
-        return;
+        if (error) {
+          alert(error);
+          return;
+        }
+
+        setSelectedFile(file);
+        onFileSelected(file, provider);
       }
+    },
+    [onFileSelected, provider],
+  );
 
-      setSelectedFile(file);
-      onFileSelected(file, provider);
-    }
-  }, [onFileSelected, provider]);
+  const handleFileInput = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const files = e.target.files;
+      if (files && files.length > 0) {
+        const file = files[0];
+        const error = validateFile(file);
+
+        if (error) {
+          alert(error);
+          return;
+        }
+
+        setSelectedFile(file);
+        onFileSelected(file, provider);
+      }
+    },
+    [onFileSelected, provider],
+  );
 
   const handleRemoveFile = useCallback(() => {
     setSelectedFile(null);
@@ -102,7 +111,7 @@ export default function DocumentUploadZone({
     const k = 1024;
     const sizes = ['Bytes', 'KB', 'MB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+    return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
   };
 
   if (selectedFile) {
@@ -137,11 +146,7 @@ export default function DocumentUploadZone({
   return (
     <div className="space-y-4">
       {/* Provider Selector */}
-      <ProviderSelector
-        value={provider}
-        onChange={handleProviderChange}
-        disabled={isProcessing}
-      />
+      <ProviderSelector value={provider} onChange={handleProviderChange} disabled={isProcessing} />
 
       {/* Upload Zone */}
       <div
@@ -164,15 +169,9 @@ export default function DocumentUploadZone({
         />
         <label htmlFor="document-upload" className="cursor-pointer">
           <Upload className="mx-auto h-10 w-10 text-gray-400" />
-          <p className="mt-2 text-sm font-medium text-gray-700">
-            Drop invoice or receipt here
-          </p>
-          <p className="mt-1 text-xs text-gray-500">
-            or click to browse
-          </p>
-          <p className="mt-2 text-xs text-gray-400">
-            JPG, PNG, PDF • Max 10MB
-          </p>
+          <p className="mt-2 text-sm font-medium text-gray-700">Drop invoice or receipt here</p>
+          <p className="mt-1 text-xs text-gray-500">or click to browse</p>
+          <p className="mt-2 text-xs text-gray-400">JPG, PNG, PDF • Max 10MB</p>
         </label>
       </div>
     </div>

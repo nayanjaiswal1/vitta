@@ -1,5 +1,4 @@
 /// <reference lib="webworker" />
-/* eslint-disable no-restricted-globals */
 
 import { clientsClaim } from 'workbox-core';
 import { ExpirationPlugin } from 'workbox-expiration';
@@ -98,8 +97,7 @@ registerRoute(
 // Cache Google Fonts
 registerRoute(
   ({ url }) =>
-    url.origin === 'https://fonts.googleapis.com' ||
-    url.origin === 'https://fonts.gstatic.com',
+    url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com',
   new StaleWhileRevalidate({
     cacheName: 'google-fonts',
     plugins: [
@@ -173,12 +171,7 @@ self.addEventListener('message', (event) => {
 
 // Clean up old caches on activation
 self.addEventListener('activate', (event) => {
-  const currentCaches = [
-    'static-assets',
-    'images',
-    'api-cache',
-    'google-fonts',
-  ];
+  const currentCaches = ['static-assets', 'images', 'api-cache', 'google-fonts'];
 
   event.waitUntil(
     caches.keys().then((cacheNames) => {

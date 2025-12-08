@@ -22,14 +22,7 @@ export function WidgetWrapper({
   onConfigure,
   onToggleVisibility,
 }: Props) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: widget.id,
     disabled: !isCustomizing,
   });
@@ -48,8 +41,11 @@ export function WidgetWrapper({
       className={`${getSizeClass(widget.size)} h-full transition-all duration-200`}
     >
       <div
-        className={`relative h-full rounded-2xl bg-card border border-border/50 shadow-sm overflow-hidden transition-all duration-200 ${isCustomizing ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' : 'hover:shadow-md'
-          }`}
+        className={`relative h-full rounded-2xl bg-card border border-border/50 shadow-sm overflow-hidden transition-all duration-200 ${
+          isCustomizing
+            ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
+            : 'hover:shadow-md'
+        }`}
       >
         {/* Customization Overlay */}
         {isCustomizing && (

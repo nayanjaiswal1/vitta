@@ -61,9 +61,7 @@ export const FinancialHealthScore: React.FC<FinancialHealthScoreProps> = ({ heal
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-          Financial Health Score
-        </h2>
+        <h2 className="text-xl font-bold text-gray-900 dark:text-white">Financial Health Score</h2>
         <button
           onClick={() => setShowBreakdown(!showBreakdown)}
           className="text-sm text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
@@ -110,9 +108,7 @@ export const FinancialHealthScore: React.FC<FinancialHealthScoreProps> = ({ heal
 
           {/* Score display */}
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <div className="text-4xl font-bold text-gray-900 dark:text-white">
-              {health.score}
-            </div>
+            <div className="text-4xl font-bold text-gray-900 dark:text-white">{health.score}</div>
             <div className="text-sm text-gray-500 dark:text-gray-400">out of 100</div>
           </div>
         </div>
@@ -130,9 +126,7 @@ export const FinancialHealthScore: React.FC<FinancialHealthScoreProps> = ({ heal
 
       {showBreakdown && (
         <div className="space-y-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-          <h3 className="font-semibold text-gray-900 dark:text-white mb-3">
-            Score Breakdown
-          </h3>
+          <h3 className="font-semibold text-gray-900 dark:text-white mb-3">Score Breakdown</h3>
 
           {/* Savings Rate */}
           <div className="space-y-2">

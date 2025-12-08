@@ -23,27 +23,25 @@ export function FieldWrapper({
   const errorId = useId();
 
   // Pass aria-describedby to children if they accept it
-  const childrenWithAria = typeof children === 'object' && children !== null
-    ? {
-        ...children,
-        props: {
-          ...(children as any).props,
-          'aria-describedby': createAriaDescribedBy(
-            description ? descriptionId : undefined,
-            error ? errorId : undefined
-          ),
-          'aria-invalid': error ? 'true' : undefined,
-          'aria-required': required ? 'true' : undefined,
-        },
-      }
-    : children;
+  const childrenWithAria =
+    typeof children === 'object' && children !== null
+      ? {
+          ...children,
+          props: {
+            ...(children as any).props,
+            'aria-describedby': createAriaDescribedBy(
+              description ? descriptionId : undefined,
+              error ? errorId : undefined,
+            ),
+            'aria-invalid': error ? 'true' : undefined,
+            'aria-required': required ? 'true' : undefined,
+          },
+        }
+      : children;
 
   return (
     <div className="space-y-1.5">
-      <label
-        htmlFor={htmlFor}
-        className="block text-sm font-medium text-foreground"
-      >
+      <label htmlFor={htmlFor} className="block text-sm font-medium text-foreground">
         {label}
         {required && (
           <span className="ml-1 text-destructive" aria-label="required">

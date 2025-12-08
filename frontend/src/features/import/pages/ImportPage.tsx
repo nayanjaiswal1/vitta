@@ -1,6 +1,15 @@
 import { useState, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Upload, FileText, CheckCircle, ChevronRight, Sparkles, AlertCircle, X, Building2 } from 'lucide-react';
+import {
+  Upload,
+  FileText,
+  CheckCircle,
+  ChevronRight,
+  Sparkles,
+  AlertCircle,
+  X,
+  Building2,
+} from 'lucide-react';
 import { useImportSession, FileSession } from '../hooks/useImportSession';
 import { importApi } from '@services/api';
 import { DataTable } from '@components/table';
@@ -70,12 +79,7 @@ export default function ImportPage() {
           completed={step === 'mapping' || step === 'confirm'}
         />
         <ChevronRight className="h-5 w-5 text-gray-400" />
-        <StepIndicator
-          number={3}
-          title="Confirm"
-          active={step === 'confirm'}
-          completed={false}
-        />
+        <StepIndicator number={3} title="Confirm" active={step === 'confirm'} completed={false} />
       </div>
 
       {/* Upload Step */}
@@ -85,8 +89,9 @@ export default function ImportPage() {
           onDragLeave={handleDrag}
           onDragOver={handleDrag}
           onDrop={handleDrop}
-          className={`rounded-lg border-2 border-dashed bg-white p-12 text-center shadow transition-colors ${dragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300'
-            }`}
+          className={`rounded-lg border-2 border-dashed bg-white p-12 text-center shadow transition-colors ${
+            dragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300'
+          }`}
         >
           <Upload className="mx-auto h-12 w-12 text-gray-400" />
           <h3 className="mt-4 text-lg font-semibold text-gray-900">
@@ -132,7 +137,9 @@ export default function ImportPage() {
               </button>
               <button
                 onClick={() => handleConfirm()} // Direct confirm for now, or move to confirm step
-                disabled={confirmMutation.isPending || sessions.some(s => s.status === 'uploading')}
+                disabled={
+                  confirmMutation.isPending || sessions.some((s) => s.status === 'uploading')
+                }
                 className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 {confirmMutation.isPending ? 'Importing...' : 'Import All'}
@@ -171,16 +178,26 @@ function FileSessionCard({ session, onRemove }: { session: FileSession; onRemove
   const suggestedAccount = data?.suggestedAccount;
 
   return (
-    <div className={`rounded-lg border bg-white p-4 shadow-sm transition-all ${isError ? 'border-red-200 bg-red-50' :
-        isConfirmed ? 'border-green-200 bg-green-50' :
-          'border-gray-200'
-      }`}>
+    <div
+      className={`rounded-lg border bg-white p-4 shadow-sm transition-all ${
+        isError
+          ? 'border-red-200 bg-red-50'
+          : isConfirmed
+            ? 'border-green-200 bg-green-50'
+            : 'border-gray-200'
+      }`}
+    >
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-4">
-          <div className={`rounded-full p-2 ${isError ? 'bg-red-100 text-red-600' :
-              isConfirmed ? 'bg-green-100 text-green-600' :
-                'bg-blue-100 text-blue-600'
-            }`}>
+          <div
+            className={`rounded-full p-2 ${
+              isError
+                ? 'bg-red-100 text-red-600'
+                : isConfirmed
+                  ? 'bg-green-100 text-green-600'
+                  : 'bg-blue-100 text-blue-600'
+            }`}
+          >
             <FileText className="h-6 w-6" />
           </div>
 
@@ -225,12 +242,13 @@ function FileSessionCard({ session, onRemove }: { session: FileSession; onRemove
                     <Building2 className="h-4 w-4" />
                     {suggestedAccount.isNew ? (
                       <span>
-                        New account detected: <strong>{suggestedAccount.bankName}</strong> ({suggestedAccount.accountNumber})
-                        {/* TODO: Add button to create account */}
+                        New account detected: <strong>{suggestedAccount.bankName}</strong> (
+                        {suggestedAccount.accountNumber}){/* TODO: Add button to create account */}
                       </span>
                     ) : (
                       <span>
-                        Matched account: <strong>{suggestedAccount.name}</strong> ({suggestedAccount.accountNumber})
+                        Matched account: <strong>{suggestedAccount.name}</strong> (
+                        {suggestedAccount.accountNumber})
                       </span>
                     )}
                   </div>
@@ -240,10 +258,7 @@ function FileSessionCard({ session, onRemove }: { session: FileSession; onRemove
           </div>
         </div>
 
-        <button
-          onClick={onRemove}
-          className="text-gray-400 hover:text-gray-600"
-        >
+        <button onClick={onRemove} className="text-gray-400 hover:text-gray-600">
           <X className="h-5 w-5" />
         </button>
       </div>
@@ -265,18 +280,17 @@ function StepIndicator({
   return (
     <div className="flex items-center gap-3">
       <div
-        className={`flex h-10 w-10 items-center justify-center rounded-full ${completed
+        className={`flex h-10 w-10 items-center justify-center rounded-full ${
+          completed
             ? 'bg-green-600 text-white'
             : active
               ? 'bg-blue-600 text-white'
               : 'bg-gray-200 text-gray-600'
-          }`}
+        }`}
       >
         {completed ? <CheckCircle className="h-5 w-5" /> : number}
       </div>
-      <span className={`font-medium ${active ? 'text-gray-900' : 'text-gray-500'}`}>
-        {title}
-      </span>
+      <span className={`font-medium ${active ? 'text-gray-900' : 'text-gray-500'}`}>{title}</span>
     </div>
   );
 }
@@ -299,17 +313,19 @@ function ImportHistory() {
               <div>
                 <p className="font-medium text-gray-900">{item.fileName}</p>
                 <p className="text-sm text-gray-500">
-                  {item.transactionCount} transactions • {new Date(item.createdAt).toLocaleDateString()}
+                  {item.transactionCount} transactions •{' '}
+                  {new Date(item.createdAt).toLocaleDateString()}
                 </p>
               </div>
             </div>
             <span
-              className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${item.status === 'completed'
+              className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
+                item.status === 'completed'
                   ? 'bg-green-100 text-green-800'
                   : item.status === 'failed'
                     ? 'bg-red-100 text-red-800'
                     : 'bg-yellow-100 text-yellow-800'
-                }`}
+              }`}
             >
               {item.status}
             </span>

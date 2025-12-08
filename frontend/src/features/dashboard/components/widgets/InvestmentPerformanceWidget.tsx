@@ -42,25 +42,34 @@ export function InvestmentPerformanceWidget({ data, config }: Props) {
 
       <div className="mb-4">
         <p className="text-sm text-gray-600">Portfolio Value</p>
-        <p className="text-2xl font-bold text-gray-900">{symbol()}{currentValue.toFixed(2)}</p>
+        <p className="text-2xl font-bold text-gray-900">
+          {symbol()}
+          {currentValue.toFixed(2)}
+        </p>
       </div>
 
       <div className="space-y-3 mb-4">
         <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
           <span className="text-sm text-gray-600">Total Invested</span>
           <span className="text-sm font-semibold text-gray-900">
-            {symbol()}{invested.toFixed(2)}
+            {symbol()}
+            {invested.toFixed(2)}
           </span>
         </div>
 
         <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
           <span className="text-sm text-gray-600">Total Return</span>
           <div className="text-right">
-            <p className={`text-sm font-semibold ${isPositive ? 'text-green-600' : 'text-red-600'}`}>
-              {isPositive ? '+' : ''}{symbol()}{totalReturn.toFixed(2)}
+            <p
+              className={`text-sm font-semibold ${isPositive ? 'text-green-600' : 'text-red-600'}`}
+            >
+              {isPositive ? '+' : ''}
+              {symbol()}
+              {totalReturn.toFixed(2)}
             </p>
             <p className={`text-xs ${isPositive ? 'text-green-600' : 'text-red-600'}`}>
-              {isPositive ? '+' : ''}{returnPercentage.toFixed(2)}%
+              {isPositive ? '+' : ''}
+              {returnPercentage.toFixed(2)}%
             </p>
           </div>
         </div>
@@ -68,11 +77,16 @@ export function InvestmentPerformanceWidget({ data, config }: Props) {
         <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
           <span className="text-sm text-gray-600">Today's Change</span>
           <div className="text-right">
-            <p className={`text-sm font-semibold ${isDayPositive ? 'text-green-600' : 'text-red-600'}`}>
-              {isDayPositive ? '+' : ''}{symbol()}{dayChange.toFixed(2)}
+            <p
+              className={`text-sm font-semibold ${isDayPositive ? 'text-green-600' : 'text-red-600'}`}
+            >
+              {isDayPositive ? '+' : ''}
+              {symbol()}
+              {dayChange.toFixed(2)}
             </p>
             <p className={`text-xs ${isDayPositive ? 'text-green-600' : 'text-red-600'}`}>
-              {isDayPositive ? '+' : ''}{dayChangePercentage.toFixed(2)}%
+              {isDayPositive ? '+' : ''}
+              {dayChangePercentage.toFixed(2)}%
             </p>
           </div>
         </div>

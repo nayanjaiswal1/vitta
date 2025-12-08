@@ -30,8 +30,13 @@ export function useSubscriptionSync() {
 
   // Upgrade mutation
   const upgradeMutation = useMutation({
-    mutationFn: ({ tier, billingCycle }: { tier: SubscriptionTier; billingCycle?: 'monthly' | 'yearly' }) =>
-      subscriptionApi.upgrade(tier, billingCycle),
+    mutationFn: ({
+      tier,
+      billingCycle,
+    }: {
+      tier: SubscriptionTier;
+      billingCycle?: 'monthly' | 'yearly';
+    }) => subscriptionApi.upgrade(tier, billingCycle),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['subscription'] });
       queryClient.invalidateQueries({ queryKey: ['subscription-usage'] });

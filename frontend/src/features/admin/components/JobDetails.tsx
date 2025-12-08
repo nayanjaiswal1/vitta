@@ -234,11 +234,12 @@ export default function JobDetails({ job, open, onClose }: JobDetailsProps) {
                             </div>
                           </div>
                         ))}
-                        {!logs || logs.length === 0 && (
-                          <p className="text-sm text-muted-foreground text-center py-4">
-                            No logs available
-                          </p>
-                        )}
+                        {!logs ||
+                          (logs.length === 0 && (
+                            <p className="text-sm text-muted-foreground text-center py-4">
+                              No logs available
+                            </p>
+                          ))}
                       </div>
                     )}
                   </CardContent>

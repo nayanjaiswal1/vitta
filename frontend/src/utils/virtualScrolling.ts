@@ -17,7 +17,7 @@ export function calculateOverscan(viewportSize: number, itemSize: number): numbe
  */
 export function debounceScrollEvent<T extends (...args: any[]) => any>(
   func: T,
-  wait: number
+  wait: number,
 ): (...args: Parameters<T>) => void {
   let timeout: NodeJS.Timeout | null = null;
   return (...args: Parameters<T>) => {
@@ -31,7 +31,7 @@ export function debounceScrollEvent<T extends (...args: any[]) => any>(
  */
 export function throttleScrollEvent<T extends (...args: any[]) => any>(
   func: T,
-  limit: number = 16
+  limit: number = 16,
 ): (...args: Parameters<T>) => void {
   let inThrottle = false;
   return (...args: Parameters<T>) => {
@@ -49,7 +49,7 @@ export function throttleScrollEvent<T extends (...args: any[]) => any>(
 export function estimateSize(
   index: number,
   baseSize: number,
-  sizeMap?: Map<number, number>
+  sizeMap?: Map<number, number>,
 ): number {
   if (sizeMap?.has(index)) {
     return sizeMap.get(index)!;
@@ -72,7 +72,7 @@ export function calculateVisibleRange(
   viewportHeight: number,
   itemHeight: number,
   totalItems: number,
-  overscan: number = 5
+  overscan: number = 5,
 ): VisibleRange {
   const start = Math.floor(scrollTop / itemHeight);
   const end = Math.ceil((scrollTop + viewportHeight) / itemHeight);
@@ -103,13 +103,8 @@ export function createVirtualKey(id: string | number, index: number): string {
 /**
  * Check if an index is in the visible range
  */
-export function isInVisibleRange(
-  index: number,
-  visibleRange: VisibleRange
-): boolean {
-  return (
-    index >= visibleRange.overscanStart && index <= visibleRange.overscanEnd
-  );
+export function isInVisibleRange(index: number, visibleRange: VisibleRange): boolean {
+  return index >= visibleRange.overscanStart && index <= visibleRange.overscanEnd;
 }
 
 /**
@@ -191,7 +186,7 @@ export function scrollToIndex(
   index: number,
   itemHeight: number,
   container: HTMLElement | null,
-  behavior: ScrollBehavior = 'smooth'
+  behavior: ScrollBehavior = 'smooth',
 ): void {
   if (!container) return;
 
@@ -208,7 +203,7 @@ export function scrollToIndex(
 export function getScrollProgress(
   scrollTop: number,
   scrollHeight: number,
-  clientHeight: number
+  clientHeight: number,
 ): number {
   const maxScroll = scrollHeight - clientHeight;
   if (maxScroll <= 0) return 1;
@@ -222,7 +217,7 @@ export function isNearBottom(
   scrollTop: number,
   scrollHeight: number,
   clientHeight: number,
-  threshold: number = 100
+  threshold: number = 100,
 ): boolean {
   const scrollBottom = scrollTop + clientHeight;
   return scrollHeight - scrollBottom < threshold;

@@ -111,12 +111,7 @@ export const StatementUpload: React.FC<StatementUploadProps> = ({ onUpload, isLo
                   Drop CSV file here or click to browse
                 </span>
               </span>
-              <input
-                type="file"
-                accept=".csv"
-                className="hidden"
-                onChange={handleFileUpload}
-              />
+              <input type="file" accept=".csv" className="hidden" onChange={handleFileUpload} />
             </div>
           </label>
         </div>
@@ -225,11 +220,10 @@ export const StatementUpload: React.FC<StatementUploadProps> = ({ onUpload, isLo
                       {new Date(tx.date).toLocaleDateString()}
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-900">{tx.description}</td>
-                    <td className="px-4 py-3 text-sm text-gray-500">
-                      {tx.referenceNumber || '-'}
-                    </td>
+                    <td className="px-4 py-3 text-sm text-gray-500">{tx.referenceNumber || '-'}</td>
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-gray-900">
-                      {symbol()}{Math.abs(tx.amount).toFixed(2)}
+                      {symbol()}
+                      {Math.abs(tx.amount).toFixed(2)}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-right text-sm">
                       <button

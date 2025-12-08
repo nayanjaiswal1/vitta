@@ -2,13 +2,23 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { accountsApi } from '@services/api';
-import { Wallet, CreditCard, DollarSign, Banknote, Edit2, X, Save, ArrowLeftRight, FileText, ChevronRight } from 'lucide-react';
+import {
+  Wallet,
+  CreditCard,
+  DollarSign,
+  Banknote,
+  Edit2,
+  X,
+  Save,
+  ArrowLeftRight,
+  FileText,
+  ChevronRight,
+} from 'lucide-react';
 import { StatementsTab } from '../components/StatementsTab';
 import { TransactionsTab } from '../components/TransactionsTab';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Helmet } from 'react-helmet-async';
 import { toast } from 'react-hot-toast';
-
 
 type TabValue = 'transactions' | 'statements';
 
@@ -89,11 +99,16 @@ export default function AccountDetailPage() {
 
   const getAccountIcon = (type: string) => {
     switch (type) {
-      case 'bank': return Banknote;
-      case 'card': return CreditCard;
-      case 'wallet': return Wallet;
-      case 'cash': return DollarSign;
-      default: return Wallet;
+      case 'bank':
+        return Banknote;
+      case 'card':
+        return CreditCard;
+      case 'wallet':
+        return Wallet;
+      case 'cash':
+        return DollarSign;
+      default:
+        return Wallet;
     }
   };
 
@@ -116,7 +131,9 @@ export default function AccountDetailPage() {
             <Wallet className="w-8 h-8 text-gray-400" />
           </div>
           <h2 className="text-xl font-semibold text-gray-900 mb-2">Account Not Found</h2>
-          <p className="text-gray-500 mb-6">The account you are looking for does not exist or has been deleted.</p>
+          <p className="text-gray-500 mb-6">
+            The account you are looking for does not exist or has been deleted.
+          </p>
           <button
             onClick={() => navigate('/accounts')}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors"
@@ -139,7 +156,9 @@ export default function AccountDetailPage() {
       {/* Page Title & Breadcrumbs */}
       {/* Breadcrumbs */}
       <nav className="flex items-center gap-2 text-sm text-gray-500 mb-4">
-        <Link to="/accounts" className="hover:text-gray-900 transition-colors">Accounts</Link>
+        <Link to="/accounts" className="hover:text-gray-900 transition-colors">
+          Accounts
+        </Link>
         <ChevronRight className="h-4 w-4" />
         <span className="font-medium text-gray-900">{account.name}</span>
       </nav>
@@ -171,7 +190,9 @@ export default function AccountDetailPage() {
             </div>
 
             <div className="flex flex-col items-end">
-              <p className="text-xs text-gray-400 font-medium mb-0.5 uppercase tracking-wider">Current Balance</p>
+              <p className="text-xs text-gray-400 font-medium mb-0.5 uppercase tracking-wider">
+                Current Balance
+              </p>
 
               {isEditingBalance ? (
                 <div className="flex items-center gap-2 bg-white/10 p-1 rounded-lg backdrop-blur-sm">
@@ -239,12 +260,15 @@ export default function AccountDetailPage() {
                 setActiveTab('transactions');
                 navigate(`/accounts/${id}`);
               }}
-              className={`group flex items-center gap-2 py-4 text-sm font-medium border-b-2 transition-all ${activeTab === 'transactions'
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-200'
-                }`}
+              className={`group flex items-center gap-2 py-4 text-sm font-medium border-b-2 transition-all ${
+                activeTab === 'transactions'
+                  ? 'border-blue-600 text-blue-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-200'
+              }`}
             >
-              <ArrowLeftRight className={`w-4 h-4 ${activeTab === 'transactions' ? 'text-blue-600' : 'text-gray-400 group-hover:text-gray-600'}`} />
+              <ArrowLeftRight
+                className={`w-4 h-4 ${activeTab === 'transactions' ? 'text-blue-600' : 'text-gray-400 group-hover:text-gray-600'}`}
+              />
               Transactions
             </button>
             <button
@@ -252,12 +276,15 @@ export default function AccountDetailPage() {
                 setActiveTab('statements');
                 navigate(`/accounts/${id}/statements`);
               }}
-              className={`group flex items-center gap-2 py-4 text-sm font-medium border-b-2 transition-all ${activeTab === 'statements'
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-200'
-                }`}
+              className={`group flex items-center gap-2 py-4 text-sm font-medium border-b-2 transition-all ${
+                activeTab === 'statements'
+                  ? 'border-blue-600 text-blue-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-200'
+              }`}
             >
-              <FileText className={`w-4 h-4 ${activeTab === 'statements' ? 'text-blue-600' : 'text-gray-400 group-hover:text-gray-600'}`} />
+              <FileText
+                className={`w-4 h-4 ${activeTab === 'statements' ? 'text-blue-600' : 'text-gray-400 group-hover:text-gray-600'}`}
+              />
               Statements
             </button>
           </div>
@@ -266,10 +293,7 @@ export default function AccountDetailPage() {
         <div className="p-6 bg-gray-50/50 min-h-[500px]">
           {activeTab === 'transactions' && <TransactionsTab accountId={account.id ?? id!} />}
           {activeTab === 'statements' && (
-            <StatementsTab
-              accountId={account.id ?? id!}
-              accountName={account.name}
-            />
+            <StatementsTab accountId={account.id ?? id!} accountName={account.name} />
           )}
         </div>
       </div>

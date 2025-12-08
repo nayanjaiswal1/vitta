@@ -1,15 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { sessionsApi } from '@services/api';
-import {
-  Monitor,
-  Smartphone,
-  Tablet,
-  MapPin,
-  Clock,
-  AlertTriangle,
-  LogOut,
-} from 'lucide-react';
+import { Monitor, Smartphone, Tablet, MapPin, Clock, AlertTriangle, LogOut } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import toast from 'react-hot-toast';
 
@@ -155,81 +147,83 @@ export default function SessionsTab() {
       {/* Sessions List */}
       {!isLoading && !error && (
         <div className="space-y-4">
-          {Array.isArray(sessions) && sessions.map((session) => (
-            <div
-              key={session.id}
-              className={`rounded-lg border p-4 ${
-                session.isCurrent
-                  ? 'border-blue-300 bg-blue-50'
-                  : 'border-gray-200 bg-white'
-              }`}
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex gap-4">
-                  <div
-                    className={`flex h-12 w-12 items-center justify-center rounded-full ${
-                      session.isCurrent ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-600'
-                    }`}
-                  >
-                    {getDeviceIcon(session.deviceInfo.deviceType)}
-                  </div>
-
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <h4 className="font-semibold text-gray-900">
-                        {getDeviceName(session.deviceInfo)}
-                      </h4>
-                      {session.isCurrent && (
-                        <span className="rounded-full bg-blue-600 px-2 py-0.5 text-xs font-medium text-white">
-                          Current Session
-                        </span>
-                      )}
+          {Array.isArray(sessions) &&
+            sessions.map((session) => (
+              <div
+                key={session.id}
+                className={`rounded-lg border p-4 ${
+                  session.isCurrent ? 'border-blue-300 bg-blue-50' : 'border-gray-200 bg-white'
+                }`}
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex gap-4">
+                    <div
+                      className={`flex h-12 w-12 items-center justify-center rounded-full ${
+                        session.isCurrent
+                          ? 'bg-blue-100 text-blue-600'
+                          : 'bg-gray-100 text-gray-600'
+                      }`}
+                    >
+                      {getDeviceIcon(session.deviceInfo.deviceType)}
                     </div>
 
-                    <div className="mt-2 space-y-1 text-sm text-gray-600">
+                    <div className="flex-1">
                       <div className="flex items-center gap-2">
-                        <Monitor className="h-4 w-4" />
-                        <span>
-                          {session.deviceInfo.browser} {session.deviceInfo.browserVersion}
-                        </span>
+                        <h4 className="font-semibold text-gray-900">
+                          {getDeviceName(session.deviceInfo)}
+                        </h4>
+                        {session.isCurrent && (
+                          <span className="rounded-full bg-blue-600 px-2 py-0.5 text-xs font-medium text-white">
+                            Current Session
+                          </span>
+                        )}
                       </div>
 
-                      <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4" />
-                        <span>{session.ipAddress}</span>
-                        {session.location && <span> • {session.location}</span>}
-                      </div>
+                      <div className="mt-2 space-y-1 text-sm text-gray-600">
+                        <div className="flex items-center gap-2">
+                          <Monitor className="h-4 w-4" />
+                          <span>
+                            {session.deviceInfo.browser} {session.deviceInfo.browserVersion}
+                          </span>
+                        </div>
 
-                      <div className="flex items-center gap-2">
-                        <Clock className="h-4 w-4" />
-                        <span>
-                          Last active{' '}
-                          {formatDistanceToNow(new Date(session.lastActive), {
-                            addSuffix: true,
-                          })}
-                        </span>
-                      </div>
+                        <div className="flex items-center gap-2">
+                          <MapPin className="h-4 w-4" />
+                          <span>{session.ipAddress}</span>
+                          {session.location && <span> • {session.location}</span>}
+                        </div>
 
-                      <div className="text-xs text-gray-500">
-                        Signed in {formatDistanceToNow(new Date(session.createdAt), { addSuffix: true })}
+                        <div className="flex items-center gap-2">
+                          <Clock className="h-4 w-4" />
+                          <span>
+                            Last active{' '}
+                            {formatDistanceToNow(new Date(session.lastActive), {
+                              addSuffix: true,
+                            })}
+                          </span>
+                        </div>
+
+                        <div className="text-xs text-gray-500">
+                          Signed in{' '}
+                          {formatDistanceToNow(new Date(session.createdAt), { addSuffix: true })}
+                        </div>
                       </div>
                     </div>
                   </div>
+
+                  {!session.isCurrent && (
+                    <button
+                      onClick={() => setRevokeSessionId(session.id)}
+                      disabled={revokeMutation.isPending}
+                      className="flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Revoke
+                    </button>
+                  )}
                 </div>
-
-                {!session.isCurrent && (
-                  <button
-                    onClick={() => setRevokeSessionId(session.id)}
-                    disabled={revokeMutation.isPending}
-                    className="flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    Revoke
-                  </button>
-                )}
               </div>
-            </div>
-          ))}
+            ))}
 
           {(!Array.isArray(sessions) || sessions.length === 0) && (
             <div className="rounded-lg border border-gray-200 bg-white p-8 text-center">
@@ -277,9 +271,7 @@ export default function SessionsTab() {
       {showRevokeAllConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
           <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
-            <h3 className="text-lg font-semibold text-gray-900">
-              Logout All Other Devices
-            </h3>
+            <h3 className="text-lg font-semibold text-gray-900">Logout All Other Devices</h3>
             <p className="mt-2 text-sm text-gray-600">
               This will log you out from all other devices. You will remain logged in on this
               device. Are you sure you want to continue?

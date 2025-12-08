@@ -18,21 +18,21 @@ export function useCurrency() {
     () => (amount: number, customCurrency?: CurrencyCode, options?: any) => {
       return formatCurrency(amount, customCurrency || currency, options);
     },
-    [currency]
+    [currency],
   );
 
   const formatLocale = useMemo(
     () => (amount: number, customCurrency?: CurrencyCode, options?: any) => {
       return formatCurrencyLocale(amount, customCurrency || currency, options);
     },
-    [currency]
+    [currency],
   );
 
   const symbol = useMemo(
     () => (customCurrency?: CurrencyCode) => {
       return getCurrencySymbol(customCurrency || currency);
     },
-    [currency]
+    [currency],
   );
 
   return {

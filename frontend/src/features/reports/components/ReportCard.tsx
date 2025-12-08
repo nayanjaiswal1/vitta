@@ -74,9 +74,7 @@ export default function ReportCard({
           <div className="flex-1">
             <div className="flex items-center gap-2">
               <CardTitle className="text-lg">{report.name}</CardTitle>
-              {report.isFavorite && (
-                <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-              )}
+              {report.isFavorite && <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />}
             </div>
             <CardDescription className="mt-1">{report.description}</CardDescription>
           </div>

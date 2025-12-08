@@ -34,7 +34,8 @@ export default function EmailTab() {
   const handleDisconnect = async (id: string) => {
     confirm({
       title: 'Disconnect Email',
-      message: 'Are you sure you want to disconnect this email account? You can reconnect it later.',
+      message:
+        'Are you sure you want to disconnect this email account? You can reconnect it later.',
       variant: 'warning',
       confirmLabel: 'Disconnect',
       onConfirm: async () => {
@@ -149,7 +150,9 @@ export default function EmailTab() {
                   </div>
                   <div className="mt-1 flex items-center gap-2">
                     {getStatusIcon(connection.status)}
-                    <span className={`text-sm font-medium capitalize ${getStatusColor(connection.status)}`}>
+                    <span
+                      className={`text-sm font-medium capitalize ${getStatusColor(connection.status)}`}
+                    >
                       {connection.status}
                     </span>
                     {connection.lastSyncedAt && (
@@ -173,9 +176,7 @@ export default function EmailTab() {
                   className="flex items-center gap-2 rounded-lg border border-input bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
                 >
                   <RefreshCw
-                    className={`h-4 w-4 ${
-                      connection.status === 'syncing' ? 'animate-spin' : ''
-                    }`}
+                    className={`h-4 w-4 ${connection.status === 'syncing' ? 'animate-spin' : ''}`}
                   />
                   Sync Now
                 </button>

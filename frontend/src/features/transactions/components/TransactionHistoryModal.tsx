@@ -68,16 +68,18 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
           <div>
             <p className="text-xs text-gray-500 mb-1">Current Amount</p>
             <p className="text-lg font-semibold text-gray-900">
-              {symbol()}{transaction.amount.toFixed(2)}
+              {symbol()}
+              {transaction.amount.toFixed(2)}
             </p>
           </div>
           <div>
             <p className="text-xs text-gray-500 mb-1">Type</p>
             <span
-              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${transaction.type === 'income'
-                ? 'bg-green-100 text-green-800'
-                : 'bg-red-100 text-red-800'
-                }`}
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                transaction.type === 'income'
+                  ? 'bg-green-100 text-green-800'
+                  : 'bg-red-100 text-red-800'
+              }`}
             >
               {transaction.type}
             </span>

@@ -33,7 +33,11 @@ export default function Header({ onMenuClick }: HeaderProps) {
   }, []);
 
   return (
-    <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 z-40 bg-background/80 backdrop-blur-sm border-b border-border/50" role="toolbar" aria-label="User actions">
+    <div
+      className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 z-40 bg-background/80 backdrop-blur-sm border-b border-border/50"
+      role="toolbar"
+      aria-label="User actions"
+    >
       {/* Mobile menu button */}
       <button
         onClick={onMenuClick}
@@ -63,7 +67,10 @@ export default function Header({ onMenuClick }: HeaderProps) {
             aria-expanded={isProfileOpen}
             type="button"
           >
-            <User className="h-5 w-5 text-primary-foreground transition-transform group-hover:scale-110" aria-hidden="true" />
+            <User
+              className="h-5 w-5 text-primary-foreground transition-transform group-hover:scale-110"
+              aria-hidden="true"
+            />
           </button>
 
           {/* Dropdown menu */}
@@ -73,7 +80,9 @@ export default function Header({ onMenuClick }: HeaderProps) {
               <div className="absolute inset-0 rounded-lg bg-gradient-to-br from-primary/20 via-transparent to-accent/20 opacity-50 pointer-events-none" />
 
               <div className="relative px-4 py-3 border-b border-border/50">
-                <p className="font-medium text-foreground">{user?.firstName} {user?.lastName}</p>
+                <p className="font-medium text-foreground">
+                  {user?.firstName} {user?.lastName}
+                </p>
                 <p className="text-xs text-muted-foreground mt-0.5">{user?.email}</p>
               </div>
               <div className="relative py-2">
@@ -85,7 +94,10 @@ export default function Header({ onMenuClick }: HeaderProps) {
                   className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-accent/20 transition-all duration-200 group"
                   type="button"
                 >
-                  <Settings className="h-4 w-4 transition-transform group-hover:rotate-90" aria-hidden="true" />
+                  <Settings
+                    className="h-4 w-4 transition-transform group-hover:rotate-90"
+                    aria-hidden="true"
+                  />
                   <span>Settings</span>
                 </button>
                 <button
@@ -96,7 +108,10 @@ export default function Header({ onMenuClick }: HeaderProps) {
                   className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-accent/20 transition-all duration-200 group"
                   type="button"
                 >
-                  <CreditCard className="h-4 w-4 transition-transform group-hover:scale-110" aria-hidden="true" />
+                  <CreditCard
+                    className="h-4 w-4 transition-transform group-hover:scale-110"
+                    aria-hidden="true"
+                  />
                   <span>Subscription</span>
                 </button>
               </div>
@@ -109,7 +124,10 @@ export default function Header({ onMenuClick }: HeaderProps) {
                   className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-destructive hover:bg-destructive/10 transition-all duration-200 group"
                   type="button"
                 >
-                  <LogOut className="h-4 w-4 transition-transform group-hover:-translate-x-1" aria-hidden="true" />
+                  <LogOut
+                    className="h-4 w-4 transition-transform group-hover:-translate-x-1"
+                    aria-hidden="true"
+                  />
                   <span>Logout</span>
                 </button>
               </div>

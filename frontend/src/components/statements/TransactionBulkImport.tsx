@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -13,14 +13,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import Modal from '@/components/ui/Modal';
 import {
   AlertCircle,
@@ -34,7 +26,8 @@ import {
 } from 'lucide-react';
 import { apiClient } from '@/services/api';
 import { useToast } from '@/hooks/use-toast';
-import { format } from 'date-fns';
+import { ElegantTable } from 'react-elegant-table';
+import { ColumnDef } from '@tanstack/react-table';
 
 interface ParsedTransaction {
   date: string;
@@ -47,6 +40,8 @@ interface ParsedTransaction {
 }
 
 interface EditableTransaction extends ParsedTransaction {
+  id: string; // Added for table key
+  originalIndex: number; // To track original array index
   editedDescription?: string;
   editedAmount?: number;
   editedDate?: string;
@@ -90,13 +85,14 @@ export function TransactionBulkImport({
   const [statementTagName, setStatementTagName] = useState('');
   const [showResultsDialog, setShowResultsDialog] = useState(false);
   const [importResults, setImportResults] = useState<any>(null);
+  const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({});
 
   // Fetch user accounts for transfer selection
   const { data: accounts = [] } = useQuery({
     queryKey: ['accounts'],
     queryFn: async () => {
       const response = await apiClient.get('/accounts');
-      return Array.isArray(response) ? response : (response.data || []);
+      return Array.isArray(response) ? response : response.data || [];
     },
   });
 
@@ -105,7 +101,7 @@ export function TransactionBulkImport({
     queryKey: ['categories'],
     queryFn: async () => {
       const response = await apiClient.get('/categories');
-      return Array.isArray(response) ? response : (response.data || []);
+      return Array.isArray(response) ? response : response.data || [];
     },
   });
 
@@ -114,7 +110,7 @@ export function TransactionBulkImport({
     queryKey: ['groups'],
     queryFn: async () => {
       const response = await apiClient.get('/groups');
-      return Array.isArray(response) ? response : (response.data || []);
+      return Array.isArray(response) ? response : response.data || [];
     },
   });
 
@@ -123,21 +119,30 @@ export function TransactionBulkImport({
     queryKey: ['lend-borrow'],
     queryFn: async () => {
       const response = await apiClient.get('/lend-borrow');
-      return Array.isArray(response) ? response : (response.data || []);
+      return Array.isArray(response) ? response : response.data || [];
     },
   });
 
   // Initialize transactions with AI suggestions
   useEffect(() => {
-    setTransactions(
-      parsedTransactions.map((tx) => ({
-        ...tx,
-        // Use AI-suggested transaction type if available, otherwise default based on debit/credit
-        transactionType: (tx as any).transactionType || (tx.type === 'credit' ? 'income' : 'expense'),
-        // Use AI-suggested category if available
-        categoryId: (tx as any).suggestedCategory || undefined,
-      }))
-    );
+    const initialTransactions = parsedTransactions.map((tx, index) => ({
+      ...tx,
+      // Use AI-suggested transaction type if available, otherwise default based on debit/credit
+      transactionType: (tx as any).transactionType || (tx.type === 'credit' ? 'income' : 'expense'),
+      // Use AI-suggested category if available
+      categoryId: (tx as any).suggestedCategory || undefined,
+      // Add a unique ID for the table if not present
+      id: `tx-${index}`,
+      originalIndex: index,
+    }));
+    setTransactions(initialTransactions);
+
+    // Initialize selection (all selected by default)
+    const initialSelection: Record<string, boolean> = {};
+    initialTransactions.forEach((tx) => {
+      initialSelection[tx.id] = true;
+    });
+    setRowSelection(initialSelection);
   }, [parsedTransactions]);
 
   // Validate account match on mount
@@ -169,10 +174,13 @@ export function TransactionBulkImport({
 
   const bulkImportMutation = useMutation({
     mutationFn: async () => {
+      // Filter transactions based on row selection
+      const selectedTransactions = transactions.filter((tx) => rowSelection[tx.id]);
+
       const response = await apiClient.post('/transactions/bulk-import', {
         accountId,
         statementId,
-        transactions: transactions.filter((tx) => !tx.skip),
+        transactions: selectedTransactions,
         createStatementTag,
         statementTagName: statementTagName || undefined,
       });
@@ -201,25 +209,15 @@ export function TransactionBulkImport({
   });
 
   const updateTransaction = (index: number, updates: Partial<EditableTransaction>) => {
-    setTransactions((prev) =>
-      prev.map((tx, i) => (i === index ? { ...tx, ...updates } : tx))
-    );
-  };
-
-  const toggleSkip = (index: number) => {
-    updateTransaction(index, { skip: !transactions[index].skip });
-  };
-
-  const toggleSelectAll = () => {
-    const allSelected = transactions.every((tx) => !tx.skip);
-    setTransactions((prev) => prev.map((tx) => ({ ...tx, skip: allSelected })));
+    setTransactions((prev) => prev.map((tx, i) => (i === index ? { ...tx, ...updates } : tx)));
   };
 
   const detectSelfTransfers = () => {
     const dateAmountMap = new Map<string, number[]>();
 
+    // Only consider selected transactions
     transactions.forEach((tx, index) => {
-      if (tx.skip) return;
+      if (!rowSelection[tx.id]) return;
 
       const dateKey = tx.editedDate || tx.date;
       const amount = Math.abs(tx.editedAmount || tx.amount);
@@ -271,7 +269,7 @@ export function TransactionBulkImport({
     setIsAiCategorizing(true);
     try {
       const transactionsToProcess = transactions
-        .filter((tx) => !tx.skip)
+        .filter((tx) => rowSelection[tx.id])
         .map((tx) => ({
           description: tx.editedDescription || tx.description,
           amount: tx.editedAmount || tx.amount,
@@ -284,11 +282,12 @@ export function TransactionBulkImport({
       if (response.results) {
         const updates = [...transactions];
         let successCount = 0;
+        let resultIndex = 0;
 
         transactions.forEach((tx, index) => {
-          if (!tx.skip) {
-            const resultIndex = successCount;
+          if (rowSelection[tx.id]) {
             const result = response.results[resultIndex];
+            resultIndex++;
 
             if (result?.success && result.suggestedCategory) {
               updates[index] = {
@@ -317,22 +316,272 @@ export function TransactionBulkImport({
     }
   };
 
-  const getTransactionTypeColor = (type: string) => {
-    const colors: Record<string, string> = {
-      income: 'bg-green-100 text-green-800',
-      expense: 'bg-red-100 text-red-800',
-      transfer: 'bg-blue-100 text-blue-800',
-      lend: 'bg-purple-100 text-purple-800',
-      borrow: 'bg-orange-100 text-orange-800',
-      group: 'bg-yellow-100 text-yellow-800',
-    };
-    return colors[type] || 'bg-gray-100 text-gray-800';
-  };
-
-  const selectedCount = transactions.filter((tx) => !tx.skip).length;
+  const selectedCount = Object.keys(rowSelection).length;
   const totalAmount = transactions
-    .filter((tx) => !tx.skip)
+    .filter((tx) => rowSelection[tx.id])
     .reduce((sum, tx) => sum + (tx.editedAmount || tx.amount), 0);
+
+  // Column Definitions
+  const columns = useMemo<ColumnDef<EditableTransaction>[]>(
+    () => [
+      {
+        accessorKey: 'date',
+        header: 'Date',
+        cell: ({ row }) => {
+          const tx = row.original;
+          const index = (tx as any).originalIndex;
+          return (
+            <div className="h-full flex items-center px-1">
+              <input
+                type="date"
+                value={tx.editedDate || tx.date}
+                onChange={(e) => updateTransaction(index, { editedDate: e.target.value })}
+                className="w-full bg-transparent border-none focus:ring-0 p-0 text-sm h-8"
+              />
+            </div>
+          );
+        },
+        size: 130,
+      },
+      {
+        accessorKey: 'description',
+        header: 'Description',
+        cell: ({ row }) => {
+          const tx = row.original;
+          const index = (tx as any).originalIndex;
+          return (
+            <div className="h-full flex flex-col justify-center px-1 py-1">
+              <input
+                value={tx.editedDescription || tx.description}
+                onChange={(e) => updateTransaction(index, { editedDescription: e.target.value })}
+                className="w-full bg-transparent border-none focus:ring-0 p-0 text-sm font-medium h-6"
+              />
+              <div className="flex gap-1 mt-0.5">
+                {tx.isSelfTransfer && (
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] px-1 py-0 h-4 border-blue-200 text-blue-700 bg-blue-50"
+                  >
+                    <ArrowRightLeft className="h-2 w-2 mr-1" />
+                    Self-Transfer
+                  </Badge>
+                )}
+                {tx.isDuplicate && (
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] px-1 py-0 h-4 border-orange-200 text-orange-700 bg-orange-50"
+                  >
+                    <AlertCircle className="h-2 w-2 mr-1" />
+                    Duplicate
+                  </Badge>
+                )}
+              </div>
+            </div>
+          );
+        },
+        size: 280,
+      },
+      {
+        accessorKey: 'transactionType',
+        header: 'Type',
+        cell: ({ row }) => {
+          const tx = row.original;
+          const index = (tx as any).originalIndex;
+          return (
+            <div className="h-full flex items-center px-1">
+              <Select
+                value={tx.transactionType}
+                onValueChange={(value) =>
+                  updateTransaction(index, { transactionType: value as any })
+                }
+              >
+                <SelectTrigger className="w-full h-8 border-none bg-transparent focus:ring-0 px-2 shadow-none">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="income">Income</SelectItem>
+                  <SelectItem value="expense">Expense</SelectItem>
+                  <SelectItem value="transfer">Transfer</SelectItem>
+                  <SelectItem value="lend">Lend</SelectItem>
+                  <SelectItem value="borrow">Borrow</SelectItem>
+                  <SelectItem value="group">Group</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          );
+        },
+        size: 110,
+      },
+      {
+        accessorKey: 'amount',
+        header: 'Amount',
+        cell: ({ row }) => {
+          const tx = row.original;
+          const index = (tx as any).originalIndex;
+          return (
+            <div className="h-full flex items-center px-1">
+              <input
+                type="number"
+                step="0.01"
+                value={tx.editedAmount || tx.amount}
+                onChange={(e) =>
+                  updateTransaction(index, {
+                    editedAmount: parseFloat(e.target.value),
+                  })
+                }
+                className="w-full bg-transparent border-none focus:ring-0 p-0 text-sm text-right h-8 font-mono"
+              />
+            </div>
+          );
+        },
+        size: 100,
+      },
+      {
+        accessorKey: 'categoryId',
+        header: 'Category',
+        cell: ({ row }) => {
+          const tx = row.original;
+          const index = (tx as any).originalIndex;
+          return (
+            <div className="h-full flex items-center px-1">
+              <Select
+                value={tx.categoryId || ''}
+                onValueChange={(value) => updateTransaction(index, { categoryId: value })}
+              >
+                <SelectTrigger className="w-full h-8 border-none bg-transparent focus:ring-0 px-2 shadow-none text-muted-foreground">
+                  <SelectValue placeholder="Select category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {Array.isArray(categories) &&
+                    categories.map((cat: any) => (
+                      <SelectItem key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </div>
+          );
+        },
+        size: 160,
+      },
+      {
+        id: 'linkTo',
+        header: 'Link To',
+        cell: ({ row }) => {
+          const tx = row.original;
+          const index = (tx as any).originalIndex;
+
+          if (tx.transactionType === 'transfer') {
+            return (
+              <div className="h-full flex items-center px-1">
+                <Select
+                  value={tx.transferToAccountId || ''}
+                  onValueChange={(value) =>
+                    updateTransaction(index, { transferToAccountId: value })
+                  }
+                >
+                  <SelectTrigger className="w-full h-8 border-none bg-transparent focus:ring-0 px-2 shadow-none">
+                    <SelectValue placeholder="Transfer to..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Array.isArray(accounts) &&
+                      accounts
+                        .filter((acc: any) => acc.id !== accountId)
+                        .map((acc: any) => (
+                          <SelectItem key={acc.id} value={acc.id}>
+                            {acc.name}
+                          </SelectItem>
+                        ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            );
+          }
+
+          if (tx.transactionType === 'group') {
+            return (
+              <div className="h-full flex items-center px-1">
+                <Select
+                  value={tx.groupTransactionId || ''}
+                  onValueChange={(value) => updateTransaction(index, { groupTransactionId: value })}
+                >
+                  <SelectTrigger className="w-full h-8 border-none bg-transparent focus:ring-0 px-2 shadow-none">
+                    <SelectValue placeholder="Select group..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Array.isArray(groups) &&
+                      groups.map((group: any) => (
+                        <SelectItem key={group.id} value={group.id}>
+                          {group.name}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            );
+          }
+
+          if (tx.transactionType === 'lend' || tx.transactionType === 'borrow') {
+            return (
+              <div className="h-full flex items-center px-1">
+                <Select
+                  value={tx.lendBorrowId || ''}
+                  onValueChange={(value) => updateTransaction(index, { lendBorrowId: value })}
+                >
+                  <SelectTrigger className="w-full h-8 border-none bg-transparent focus:ring-0 px-2 shadow-none">
+                    <SelectValue
+                      placeholder={`Select ${tx.transactionType === 'lend' ? 'lent to' : 'borrowed from'}...`}
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Array.isArray(lendBorrowRecords) &&
+                      lendBorrowRecords
+                        .filter((record: any) => record.type === tx.transactionType)
+                        .map((record: any) => (
+                          <SelectItem key={record.id} value={record.id}>
+                            {record.personName} - ₹{record.amount} ({record.status})
+                          </SelectItem>
+                        ))}
+                    {(!Array.isArray(lendBorrowRecords) ||
+                      lendBorrowRecords.filter((r: any) => r.type === tx.transactionType).length ===
+                        0) && (
+                      <SelectItem value="" disabled>
+                        No {tx.transactionType} records found
+                      </SelectItem>
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+            );
+          }
+
+          return null;
+        },
+        size: 160,
+      },
+      {
+        accessorKey: 'notes',
+        header: 'Notes',
+        cell: ({ row }) => {
+          const tx = row.original;
+          const index = (tx as any).originalIndex;
+          return (
+            <div className="h-full flex items-center px-1">
+              <input
+                value={tx.notes || ''}
+                onChange={(e) => updateTransaction(index, { notes: e.target.value })}
+                placeholder="Add notes..."
+                className="w-full bg-transparent border-none focus:ring-0 p-0 text-sm h-8 placeholder:text-muted-foreground/50"
+              />
+            </div>
+          );
+        },
+        size: 150,
+      },
+    ],
+    [transactions, categories, accounts, groups, lendBorrowRecords, accountId],
+  );
 
   return (
     <div className="space-y-4">
@@ -351,9 +600,7 @@ export function TransactionBulkImport({
                 </CardDescription>
                 {accountValidation.suggestions?.length > 0 && (
                   <div className="mt-3">
-                    <p className="text-sm font-medium text-orange-900">
-                      Suggested accounts:
-                    </p>
+                    <p className="text-sm font-medium text-orange-900">Suggested accounts:</p>
                     <div className="space-y-1 mt-2">
                       {accountValidation.suggestions.map((suggestion: any) => (
                         <div key={suggestion.accountId} className="text-sm">
@@ -364,11 +611,7 @@ export function TransactionBulkImport({
                   </div>
                 )}
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowAccountWarning(false)}
-              >
+              <Button variant="ghost" size="sm" onClick={() => setShowAccountWarning(false)}>
                 <X className="h-4 w-4" />
               </Button>
             </div>
@@ -400,9 +643,6 @@ export function TransactionBulkImport({
                 <ArrowRightLeft className="h-4 w-4 mr-2" />
                 Detect Self-Transfers
               </Button>
-              <Button variant="outline" size="sm" onClick={toggleSelectAll}>
-                {transactions.every((tx) => !tx.skip) ? 'Deselect All' : 'Select All'}
-              </Button>
               <Button
                 onClick={() => bulkImportMutation.mutate()}
                 disabled={selectedCount === 0 || bulkImportMutation.isPending}
@@ -423,228 +663,58 @@ export function TransactionBulkImport({
           </div>
 
           {/* Statement Tag Option */}
-          <div className="flex items-center gap-4 mt-4 pt-4 border-t">
-            <div className="flex items-center space-x-2">
+          <div className="mt-6 rounded-lg border border-border bg-muted/30 p-4">
+            <div className="flex items-center gap-2 mb-2">
               <Checkbox
                 id="createTag"
                 checked={createStatementTag}
                 onCheckedChange={(checked) => setCreateStatementTag(checked as boolean)}
+                className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
               />
-              <Label htmlFor="createTag" className="text-sm">
+              <Label htmlFor="createTag" className="text-sm font-medium cursor-pointer">
                 Create statement tag
               </Label>
             </div>
-            {createStatementTag && (
-              <Input
-                placeholder="Tag name (optional)"
-                value={statementTagName}
-                onChange={(e) => setStatementTagName(e.target.value)}
-                className="max-w-xs"
-              />
-            )}
+
+            <div className="pl-6">
+              <p className="text-xs text-muted-foreground mb-3">
+                Automatically tag all imported transactions with a unique statement identifier for
+                easy filtering later.
+              </p>
+              {createStatementTag && (
+                <div className="flex items-center gap-2">
+                  <Input
+                    placeholder="Tag name (optional)"
+                    value={statementTagName}
+                    onChange={(e) => setStatementTagName(e.target.value)}
+                    className="max-w-md bg-background"
+                  />
+                  <span className="text-xs text-muted-foreground">
+                    Leave empty to use default tag format
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
         </CardHeader>
       </Card>
 
-      {/* Transactions Table - All Editable */}
-      <Card>
-        <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-12"></TableHead>
-                  <TableHead className="w-32">Date</TableHead>
-                  <TableHead className="min-w-[200px]">Description</TableHead>
-                  <TableHead className="w-32">Type</TableHead>
-                  <TableHead className="w-32 text-right">Amount</TableHead>
-                  <TableHead className="w-48">Category</TableHead>
-                  <TableHead className="w-48">Link To</TableHead>
-                  <TableHead className="w-40">Notes</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {transactions.map((tx, index) => (
-                  <TableRow
-                    key={index}
-                    className={tx.skip ? 'opacity-50 bg-gray-50' : ''}
-                  >
-                    <TableCell>
-                      <Checkbox
-                        checked={!tx.skip}
-                        onCheckedChange={() => toggleSkip(index)}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        type="date"
-                        value={tx.editedDate || tx.date}
-                        onChange={(e) =>
-                          updateTransaction(index, { editedDate: e.target.value })
-                        }
-                        className="w-full"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <div className="space-y-1">
-                        <Input
-                          value={tx.editedDescription || tx.description}
-                          onChange={(e) =>
-                            updateTransaction(index, { editedDescription: e.target.value })
-                          }
-                          className="w-full"
-                        />
-                        {tx.isSelfTransfer && (
-                          <Badge variant="outline" className="text-xs">
-                            <ArrowRightLeft className="h-3 w-3 mr-1" />
-                            Self-Transfer
-                          </Badge>
-                        )}
-                        {tx.isDuplicate && (
-                          <Badge variant="outline" className="text-xs text-orange-600">
-                            <AlertCircle className="h-3 w-3 mr-1" />
-                            Possible Duplicate
-                          </Badge>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Select
-                        value={tx.transactionType}
-                        onValueChange={(value) =>
-                          updateTransaction(index, { transactionType: value as any })
-                        }
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="income">Income</SelectItem>
-                          <SelectItem value="expense">Expense</SelectItem>
-                          <SelectItem value="transfer">Transfer</SelectItem>
-                          <SelectItem value="lend">Lend</SelectItem>
-                          <SelectItem value="borrow">Borrow</SelectItem>
-                          <SelectItem value="group">Group</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Input
-                        type="number"
-                        step="0.01"
-                        value={tx.editedAmount || tx.amount}
-                        onChange={(e) =>
-                          updateTransaction(index, {
-                            editedAmount: parseFloat(e.target.value),
-                          })
-                        }
-                        className="w-full text-right"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Select
-                        value={tx.categoryId || ''}
-                        onValueChange={(value) =>
-                          updateTransaction(index, { categoryId: value })
-                        }
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select category" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {Array.isArray(categories) && categories.map((cat: any) => (
-                            <SelectItem key={cat.id} value={cat.id}>
-                              {cat.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </TableCell>
-                    <TableCell>
-                      {tx.transactionType === 'transfer' && (
-                        <Select
-                          value={tx.transferToAccountId || ''}
-                          onValueChange={(value) =>
-                            updateTransaction(index, { transferToAccountId: value })
-                          }
-                        >
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Transfer to..." />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {Array.isArray(accounts) && accounts.filter((acc: any) => acc.id !== accountId).map((acc: any) => (
-                              <SelectItem key={acc.id} value={acc.id}>
-                                {acc.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      )}
-                      {tx.transactionType === 'group' && (
-                        <Select
-                          value={tx.groupTransactionId || ''}
-                          onValueChange={(value) =>
-                            updateTransaction(index, { groupTransactionId: value })
-                          }
-                        >
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select group..." />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {Array.isArray(groups) && groups.map((group: any) => (
-                              <SelectItem key={group.id} value={group.id}>
-                                {group.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      )}
-                      {(tx.transactionType === 'lend' || tx.transactionType === 'borrow') && (
-                        <Select
-                          value={tx.lendBorrowId || ''}
-                          onValueChange={(value) =>
-                            updateTransaction(index, { lendBorrowId: value })
-                          }
-                        >
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder={`Select ${tx.transactionType === 'lend' ? 'lent to' : 'borrowed from'}...`} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {Array.isArray(lendBorrowRecords) && lendBorrowRecords
-                              .filter((record: any) => record.type === tx.transactionType)
-                              .map((record: any) => (
-                                <SelectItem key={record.id} value={record.id}>
-                                  {record.personName} - ₹{record.amount} ({record.status})
-                                </SelectItem>
-                              ))}
-                            {(!Array.isArray(lendBorrowRecords) || lendBorrowRecords.filter((r: any) => r.type === tx.transactionType).length === 0) && (
-                              <SelectItem value="" disabled>
-                                No {tx.transactionType} records found
-                              </SelectItem>
-                            )}
-                          </SelectContent>
-                        </Select>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        value={tx.notes || ''}
-                        onChange={(e) =>
-                          updateTransaction(index, { notes: e.target.value })
-                        }
-                        placeholder="Add notes..."
-                        className="w-full"
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
-      </Card>
+      {/* Transactions Table - Elegant Table */}
+      <div className="rounded-lg border bg-card text-card-foreground shadow-sm overflow-hidden h-[600px] flex flex-col">
+        <ElegantTable
+          data={transactions}
+          columns={columns}
+          enableRowSelection={true}
+          rowSelection={rowSelection}
+          onSelectionChange={setRowSelection}
+          virtualize={true}
+          estimatedRowHeight={48}
+          tableLayout="fixed"
+          useFixedWidth={false}
+          emptyMessage="No transactions to import"
+        />
+      </div>
 
-      {/* Import Results Dialog */}
       {/* Import Results Dialog */}
       <Modal
         isOpen={showResultsDialog}
@@ -652,11 +722,7 @@ export function TransactionBulkImport({
         title="Import Results"
         description="Summary of the transaction import process"
         size="2xl"
-        footer={
-          <Button onClick={() => setShowResultsDialog(false)}>
-            Close
-          </Button>
-        }
+        footer={<Button onClick={() => setShowResultsDialog(false)}>Close</Button>}
       >
         {importResults && (
           <div className="space-y-4">
@@ -708,7 +774,8 @@ export function TransactionBulkImport({
               <div>
                 <h4 className="font-medium mb-2">Self-Transfers Detected:</h4>
                 <p className="text-sm text-muted-foreground">
-                  {importResults.selfTransferPairs.length} pair(s) of self-transfers were linked together
+                  {importResults.selfTransferPairs.length} pair(s) of self-transfers were linked
+                  together
                 </p>
               </div>
             )}

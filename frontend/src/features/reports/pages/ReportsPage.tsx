@@ -59,11 +59,9 @@ export default function ReportsPage() {
     isFavorite: filterType === 'favorites' ? true : undefined,
   });
 
-  const {
-    generatedReports,
-    downloadReport,
-    deleteGeneratedReport,
-  } = useGeneratedReports(selectedReport?.id || '');
+  const { generatedReports, downloadReport, deleteGeneratedReport } = useGeneratedReports(
+    selectedReport?.id || '',
+  );
 
   const handleCreateReport = (data: CreateReportDto) => {
     createReport(data, {
@@ -83,7 +81,7 @@ export default function ReportsPage() {
             setShowBuilder(false);
             setSelectedReport(null);
           },
-        }
+        },
       );
     }
   };
@@ -150,10 +148,7 @@ export default function ReportsPage() {
     <div className="space-y-6 p-6">
       {/* Page Header with Search and Buttons */}
       <PageHeader
-        breadcrumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'Reports' },
-        ]}
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Reports' }]}
         showSearch={true}
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
@@ -278,9 +273,7 @@ export default function ReportsPage() {
       >
         <div className="space-y-4 overflow-y-auto max-h-[60vh]">
           {generatedReports.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              No generated reports yet
-            </div>
+            <div className="text-center py-8 text-muted-foreground">No generated reports yet</div>
           ) : (
             generatedReports.map((genReport) => (
               <div
@@ -304,9 +297,7 @@ export default function ReportsPage() {
                   </div>
                   <p className="text-sm text-muted-foreground mt-1">
                     Generated {format(new Date(genReport.createdAt), 'PPp')}
-                    {genReport.fileSize && (
-                      <> · {(genReport.fileSize / 1024).toFixed(2)} KB</>
-                    )}
+                    {genReport.fileSize && <> · {(genReport.fileSize / 1024).toFixed(2)} KB</>}
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -314,9 +305,7 @@ export default function ReportsPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() =>
-                        downloadReport(genReport.id, genReport.fileName || 'report')
-                      }
+                      onClick={() => downloadReport(genReport.id, genReport.fileName || 'report')}
                     >
                       <Download className="h-4 w-4" />
                     </Button>
@@ -341,8 +330,8 @@ export default function ReportsPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Report</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete "{selectedReport?.name}"? This action cannot be
-              undone and will also delete all generated reports.
+              Are you sure you want to delete "{selectedReport?.name}"? This action cannot be undone
+              and will also delete all generated reports.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -23,7 +23,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const [currentStep, setCurrentStep] = useState(1);
   const [reconciliationId, setReconciliationId] = useState<string | undefined>(
-    initialReconciliationId
+    initialReconciliationId,
   );
   const [startData, setStartData] = useState({
     startDate: '',
@@ -175,15 +175,11 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
                     currentStep > step.number
                       ? 'bg-green-600 text-white'
                       : currentStep === step.number
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-200 text-gray-500'
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-gray-200 text-gray-500'
                   }`}
                 >
-                  {currentStep > step.number ? (
-                    <CheckCircle className="w-6 h-6" />
-                  ) : (
-                    step.number
-                  )}
+                  {currentStep > step.number ? <CheckCircle className="w-6 h-6" /> : step.number}
                 </div>
                 <div className="mt-2 text-center">
                   <div className="text-sm font-medium text-gray-900">{step.title}</div>

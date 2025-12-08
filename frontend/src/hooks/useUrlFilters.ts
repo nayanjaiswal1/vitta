@@ -37,14 +37,13 @@ export function useUrlFilters<T extends Record<string, unknown>>() {
       if (value === null || value === undefined || value === '') {
         newParams.delete(String(key));
       } else {
-        const serialized =
-          typeof value === 'object' ? JSON.stringify(value) : String(value);
+        const serialized = typeof value === 'object' ? JSON.stringify(value) : String(value);
         newParams.set(String(key), serialized);
       }
 
       setSearchParams(newParams, { replace: true });
     },
-    [searchParams, setSearchParams]
+    [searchParams, setSearchParams],
   );
 
   // Update multiple filters
@@ -56,15 +55,14 @@ export function useUrlFilters<T extends Record<string, unknown>>() {
         if (value === null || value === undefined || value === '') {
           newParams.delete(key);
         } else {
-          const serialized =
-            typeof value === 'object' ? JSON.stringify(value) : String(value);
+          const serialized = typeof value === 'object' ? JSON.stringify(value) : String(value);
           newParams.set(key, serialized);
         }
       });
 
       setSearchParams(newParams, { replace: true });
     },
-    [searchParams, setSearchParams]
+    [searchParams, setSearchParams],
   );
 
   // Clear single filter
@@ -74,7 +72,7 @@ export function useUrlFilters<T extends Record<string, unknown>>() {
       newParams.delete(String(key));
       setSearchParams(newParams, { replace: true });
     },
-    [searchParams, setSearchParams]
+    [searchParams, setSearchParams],
   );
 
   // Clear all filters

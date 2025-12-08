@@ -37,12 +37,7 @@ export default function CombinedAnalyticsPage() {
   return (
     <div className="space-y-6">
       {/* Tabs */}
-      <Tabs
-        tabs={tabs}
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-        variant="underline"
-      />
+      <Tabs tabs={tabs} activeTab={activeTab} onTabChange={handleTabChange} variant="underline" />
 
       {/* Tab Content */}
       <div className="rounded-lg bg-card transition-colors">

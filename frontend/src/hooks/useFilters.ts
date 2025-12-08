@@ -84,7 +84,7 @@ export function useFilters<T>({
             }
             break;
 
-          case 'dateRange':
+          case 'dateRange': {
             const rangeValue = value as DateRangeFilter;
             if (rangeValue.startDate && itemValue < rangeValue.startDate) {
               return false;
@@ -93,6 +93,7 @@ export function useFilters<T>({
               return false;
             }
             break;
+          }
 
           case 'date':
             if (itemValue !== value) {

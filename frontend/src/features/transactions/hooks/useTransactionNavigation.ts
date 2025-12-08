@@ -19,10 +19,7 @@ export interface TransactionSource {
 export function useTransactionNavigation() {
   const navigate = useNavigate();
 
-  const handleTransactionClick = async (
-    transactionId: string,
-    fallbackCallback?: () => void,
-  ) => {
+  const handleTransactionClick = async (transactionId: string, fallbackCallback?: () => void) => {
     try {
       const source: TransactionSource = await transactionsApi.getSource(transactionId);
 

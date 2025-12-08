@@ -51,7 +51,7 @@ registerServiceWorker({
       {
         duration: Infinity,
         position: 'bottom-right',
-      }
+      },
     );
   },
 });

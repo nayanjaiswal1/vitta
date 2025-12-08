@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { reconciliationApi, StartReconciliationDto, UploadStatementDto, MatchTransactionDto, UnmatchTransactionDto, CompleteReconciliationDto, AdjustBalanceDto } from '../api/reconciliation.api';
+import {
+  reconciliationApi,
+  StartReconciliationDto,
+  UploadStatementDto,
+  MatchTransactionDto,
+  UnmatchTransactionDto,
+  CompleteReconciliationDto,
+  AdjustBalanceDto,
+} from '../api/reconciliation.api';
 import { toast } from 'react-hot-toast';
 
 export const useReconciliation = (reconciliationId?: string) => {
@@ -28,8 +36,13 @@ export const useReconciliation = (reconciliationId?: string) => {
 
   // Upload statement
   const uploadStatementMutation = useMutation({
-    mutationFn: ({ reconciliationId, data }: { reconciliationId: string; data: UploadStatementDto }) =>
-      reconciliationApi.uploadStatement(reconciliationId, data),
+    mutationFn: ({
+      reconciliationId,
+      data,
+    }: {
+      reconciliationId: string;
+      data: UploadStatementDto;
+    }) => reconciliationApi.uploadStatement(reconciliationId, data),
     onSuccess: () => {
       toast.success('Statement uploaded and transactions matched');
       queryClient.invalidateQueries({ queryKey: ['reconciliation', reconciliationId] });
@@ -41,8 +54,13 @@ export const useReconciliation = (reconciliationId?: string) => {
 
   // Match transaction
   const matchTransactionMutation = useMutation({
-    mutationFn: ({ reconciliationId, data }: { reconciliationId: string; data: MatchTransactionDto }) =>
-      reconciliationApi.matchTransaction(reconciliationId, data),
+    mutationFn: ({
+      reconciliationId,
+      data,
+    }: {
+      reconciliationId: string;
+      data: MatchTransactionDto;
+    }) => reconciliationApi.matchTransaction(reconciliationId, data),
     onSuccess: () => {
       toast.success('Transaction matched successfully');
       queryClient.invalidateQueries({ queryKey: ['reconciliation', reconciliationId] });
@@ -54,8 +72,13 @@ export const useReconciliation = (reconciliationId?: string) => {
 
   // Unmatch transaction
   const unmatchTransactionMutation = useMutation({
-    mutationFn: ({ reconciliationId, data }: { reconciliationId: string; data: UnmatchTransactionDto }) =>
-      reconciliationApi.unmatchTransaction(reconciliationId, data),
+    mutationFn: ({
+      reconciliationId,
+      data,
+    }: {
+      reconciliationId: string;
+      data: UnmatchTransactionDto;
+    }) => reconciliationApi.unmatchTransaction(reconciliationId, data),
     onSuccess: () => {
       toast.success('Transaction unmatched successfully');
       queryClient.invalidateQueries({ queryKey: ['reconciliation', reconciliationId] });
@@ -67,8 +90,13 @@ export const useReconciliation = (reconciliationId?: string) => {
 
   // Complete reconciliation
   const completeReconciliationMutation = useMutation({
-    mutationFn: ({ reconciliationId, data }: { reconciliationId: string; data: CompleteReconciliationDto }) =>
-      reconciliationApi.completeReconciliation(reconciliationId, data),
+    mutationFn: ({
+      reconciliationId,
+      data,
+    }: {
+      reconciliationId: string;
+      data: CompleteReconciliationDto;
+    }) => reconciliationApi.completeReconciliation(reconciliationId, data),
     onSuccess: () => {
       toast.success('Reconciliation completed successfully');
       queryClient.invalidateQueries({ queryKey: ['reconciliation', reconciliationId] });
@@ -82,7 +110,8 @@ export const useReconciliation = (reconciliationId?: string) => {
 
   // Cancel reconciliation
   const cancelReconciliationMutation = useMutation({
-    mutationFn: (reconciliationId: string) => reconciliationApi.cancelReconciliation(reconciliationId),
+    mutationFn: (reconciliationId: string) =>
+      reconciliationApi.cancelReconciliation(reconciliationId),
     onSuccess: () => {
       toast.success('Reconciliation cancelled');
       queryClient.invalidateQueries({ queryKey: ['reconciliation', reconciliationId] });
@@ -95,8 +124,13 @@ export const useReconciliation = (reconciliationId?: string) => {
 
   // Adjust balance
   const adjustBalanceMutation = useMutation({
-    mutationFn: ({ reconciliationId, data }: { reconciliationId: string; data: AdjustBalanceDto }) =>
-      reconciliationApi.adjustBalance(reconciliationId, data),
+    mutationFn: ({
+      reconciliationId,
+      data,
+    }: {
+      reconciliationId: string;
+      data: AdjustBalanceDto;
+    }) => reconciliationApi.adjustBalance(reconciliationId, data),
     onSuccess: () => {
       toast.success('Balance adjusted successfully');
       queryClient.invalidateQueries({ queryKey: ['reconciliation', reconciliationId] });

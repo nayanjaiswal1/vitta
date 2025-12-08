@@ -3,6 +3,7 @@ import { Job } from 'bull';
 import { Logger } from '@nestjs/common';
 import { DocumentProcessingService } from './document-processing.service';
 import { ProcessStatementWithPasswordDto } from './dto/process-statement-with-password.dto';
+import { dirname } from 'path';
 
 export interface StatementProcessingJobData {
   userId: string;
@@ -37,7 +38,7 @@ export class DocumentProcessingProcessor {
         size: job.data.fileSize,
         path: job.data.filePath,
         filename: job.data.fileName,
-        destination: require('path').dirname(job.data.filePath),
+        destination: dirname(job.data.filePath),
         buffer: null,
         stream: null,
       } as Express.Multer.File;

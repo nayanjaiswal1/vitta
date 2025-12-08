@@ -7,7 +7,12 @@ interface NotificationTypeCardProps {
   color: string;
 }
 
-function NotificationTypeCard({ icon: Icon, title, description, color }: NotificationTypeCardProps) {
+function NotificationTypeCard({
+  icon: Icon,
+  title,
+  description,
+  color,
+}: NotificationTypeCardProps) {
   return (
     <div className="flex gap-3">
       <div className={`flex-shrink-0 ${color}`}>
@@ -24,9 +29,7 @@ function NotificationTypeCard({ icon: Icon, title, description, color }: Notific
 export function NotificationTypesInfo() {
   return (
     <div className="rounded-lg bg-white p-6 shadow">
-      <h2 className="mb-4 text-lg font-semibold text-gray-900">
-        Notification Types
-      </h2>
+      <h2 className="mb-4 text-lg font-semibold text-gray-900">Notification Types</h2>
       <div className="grid gap-4 md:grid-cols-2">
         <NotificationTypeCard
           icon={Target}

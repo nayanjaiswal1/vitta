@@ -97,7 +97,10 @@ export default function Sidebar() {
       </div>
 
       {/* Scrollable navigation */}
-      <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 min-h-0" aria-label="Main navigation">
+      <nav
+        className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 min-h-0"
+        aria-label="Main navigation"
+      >
         {/* Core Navigation (always visible) */}
         <div className="space-y-1 mb-4">
           {coreMenuItems.map((item) => (

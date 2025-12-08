@@ -1,5 +1,10 @@
 import { Lock, Crown, Zap, TrendingUp } from 'lucide-react';
-import { SubscriptionTier, FeatureFlag, TIER_INFO, getTierDisplayName } from '@/config/features.config';
+import {
+  SubscriptionTier,
+  FeatureFlag,
+  TIER_INFO,
+  getTierDisplayName,
+} from '@/config/features.config';
 import { Button } from '@/components/ui/button';
 
 interface UpgradePromptProps {
@@ -59,7 +64,12 @@ export function UpgradePrompt({
         <span className="text-sm text-muted-foreground">
           {getTierDisplayName(requiredTier)} required
         </span>
-        <Button size="sm" variant="link" onClick={handleUpgrade} className="h-auto p-0 text-primary">
+        <Button
+          size="sm"
+          variant="link"
+          onClick={handleUpgrade}
+          className="h-auto p-0 text-primary"
+        >
           Upgrade
         </Button>
       </div>
@@ -72,9 +82,7 @@ export function UpgradePrompt({
         <div className={`rounded-full p-4 mb-4 ${colorClass}`}>
           <TierIcon className="h-8 w-8" />
         </div>
-        <h3 className="text-lg font-semibold text-foreground mb-2">
-          Upgrade to {tierInfo.name}
-        </h3>
+        <h3 className="text-lg font-semibold text-foreground mb-2">Upgrade to {tierInfo.name}</h3>
         <p className="text-sm text-muted-foreground mb-6 max-w-sm">
           {reason || `This feature is only available in the ${tierInfo.name} plan and above.`}
         </p>
@@ -82,9 +90,7 @@ export function UpgradePrompt({
           <Button variant="outline" onClick={() => window.history.back()}>
             Go Back
           </Button>
-          <Button onClick={handleUpgrade}>
-            View Plans
-          </Button>
+          <Button onClick={handleUpgrade}>View Plans</Button>
         </div>
       </div>
     );

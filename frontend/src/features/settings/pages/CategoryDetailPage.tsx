@@ -29,33 +29,40 @@ export default function CategoryDetailPage() {
   const totalAmount = transactionsList.reduce((sum, t) => sum + Number(t.amount), 0);
   const transactionCount = transactionsList.length;
 
-  const statusBarItems = useMemo(() => [
-    {
-      id: 'count',
-      label: 'Transactions',
-      value: transactionCount,
-      icon: Calendar,
-      color: '#3b82f6',
-    },
-    {
-      id: 'total',
-      label: 'Total Amount',
-      value: formatLocale(totalAmount),
-      icon: DollarSign,
-      color: categoryData?.type === 'income' ? '#10b981' : '#ef4444',
-      details: [
-        { label: 'Total Amount', value: formatLocale(totalAmount) },
-        { label: 'Average per Transaction', value: transactionCount > 0 ? formatLocale(totalAmount / transactionCount) : formatLocale(0) },
-      ],
-    },
-    {
-      id: 'type',
-      label: 'Type',
-      value: categoryData?.type === 'income' ? 'Income' : 'Expense',
-      icon: categoryData?.type === 'income' ? TrendingUp : TrendingDown,
-      color: categoryData?.type === 'income' ? '#10b981' : '#ef4444',
-    },
-  ], [transactionCount, totalAmount, categoryData, formatLocale]);
+  const statusBarItems = useMemo(
+    () => [
+      {
+        id: 'count',
+        label: 'Transactions',
+        value: transactionCount,
+        icon: Calendar,
+        color: '#3b82f6',
+      },
+      {
+        id: 'total',
+        label: 'Total Amount',
+        value: formatLocale(totalAmount),
+        icon: DollarSign,
+        color: categoryData?.type === 'income' ? '#10b981' : '#ef4444',
+        details: [
+          { label: 'Total Amount', value: formatLocale(totalAmount) },
+          {
+            label: 'Average per Transaction',
+            value:
+              transactionCount > 0 ? formatLocale(totalAmount / transactionCount) : formatLocale(0),
+          },
+        ],
+      },
+      {
+        id: 'type',
+        label: 'Type',
+        value: categoryData?.type === 'income' ? 'Income' : 'Expense',
+        icon: categoryData?.type === 'income' ? TrendingUp : TrendingDown,
+        color: categoryData?.type === 'income' ? '#10b981' : '#ef4444',
+      },
+    ],
+    [transactionCount, totalAmount, categoryData, formatLocale],
+  );
 
   // NOW conditional returns are safe (all hooks called above)
   if (categoryLoading) {
@@ -73,10 +80,7 @@ export default function CategoryDetailPage() {
     return (
       <div className="text-center py-12">
         <p className="text-muted-foreground">Category not found</p>
-        <button
-          onClick={() => navigate(-1)}
-          className="mt-4 text-primary hover:underline"
-        >
+        <button onClick={() => navigate(-1)} className="mt-4 text-primary hover:underline">
           Go Back
         </button>
       </div>
@@ -98,18 +102,13 @@ export default function CategoryDetailPage() {
             className="h-12 w-12 rounded-full flex items-center justify-center"
             style={{ backgroundColor: categoryData.color || '#3B82F6' }}
           >
-            {categoryData.icon && (
-              <span className="text-2xl">{categoryData.icon}</span>
-            )}
+            {categoryData.icon && <span className="text-2xl">{categoryData.icon}</span>}
           </div>
           <div>
-            <p className="text-sm text-muted-foreground capitalize">
-              {categoryData.type} Category
-            </p>
+            <p className="text-sm text-muted-foreground capitalize">{categoryData.type} Category</p>
           </div>
         </div>
       </div>
-
 
       {/* Transactions List */}
       <div className="space-y-4">
@@ -146,9 +145,7 @@ export default function CategoryDetailPage() {
                         <h4 className="font-medium text-foreground">{transaction.description}</h4>
                         <div className="mt-1 flex items-center gap-4 text-sm text-muted-foreground">
                           <span>{new Date(transaction.date).toLocaleDateString()}</span>
-                          {transaction.account && (
-                            <span>• {transaction.account.name}</span>
-                          )}
+                          {transaction.account && <span>• {transaction.account.name}</span>}
                         </div>
                       </div>
                     </div>

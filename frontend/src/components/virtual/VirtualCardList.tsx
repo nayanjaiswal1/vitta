@@ -110,11 +110,7 @@ export function VirtualCardList<T = any>({
   selectedIds = [],
   ariaLabel,
 }: VirtualCardListProps<T>) {
-  const {
-    parentRef,
-    virtualItems,
-    totalSize,
-  } = useVirtualScroll({
+  const { parentRef, virtualItems, totalSize } = useVirtualScroll({
     items,
     estimateSize: cardHeight + gap,
     overscan,
@@ -125,7 +121,7 @@ export function VirtualCardList<T = any>({
     (item: T, index: number) => {
       onCardClick?.(item, index);
     },
-    [onCardClick]
+    [onCardClick],
   );
 
   // Render loading state
@@ -266,11 +262,7 @@ export function VirtualCardGrid<T = any>({
     rows.push(items.slice(i, i + itemsPerRow));
   }
 
-  const {
-    parentRef,
-    virtualItems,
-    totalSize,
-  } = useVirtualScroll({
+  const { parentRef, virtualItems, totalSize } = useVirtualScroll({
     items: rows,
     estimateSize: rowHeight,
     overscan,
@@ -281,7 +273,7 @@ export function VirtualCardGrid<T = any>({
     (item: T, index: number) => {
       onCardClick?.(item, index);
     },
-    [onCardClick]
+    [onCardClick],
   );
 
   // Render loading state

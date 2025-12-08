@@ -70,7 +70,7 @@ const AIConfigPage: React.FC = () => {
   const testConfigMutation = useMutation({
     mutationFn: async () => {
       const response = await api.post<{ success: boolean; message: string; models?: string[] }>(
-        '/ai/config/test'
+        '/ai/config/test',
       );
       return response.data;
     },
@@ -343,11 +343,7 @@ const AIConfigPage: React.FC = () => {
 
         {/* Actions */}
         <div className="flex space-x-4">
-          <Button
-            type="submit"
-            disabled={updateConfigMutation.isPending}
-            className="flex-1"
-          >
+          <Button type="submit" disabled={updateConfigMutation.isPending} className="flex-1">
             {updateConfigMutation.isPending ? 'Saving...' : 'Save Configuration'}
           </Button>
 

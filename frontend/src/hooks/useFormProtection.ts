@@ -23,7 +23,7 @@ export interface FormProtectionOptions {
 export function useFormProtection(options: FormProtectionOptions = {}) {
   const [isDirty, setIsDirty] = useState(false);
   const confirmMessageRef = useRef(
-    options.confirmMessage || 'You have unsaved changes. Are you sure you want to close?'
+    options.confirmMessage || 'You have unsaved changes. Are you sure you want to close?',
   );
 
   // Browser navigation protection

@@ -33,7 +33,7 @@ export const getLendBorrowColumns = (
   onEdit: (record: any) => void,
   onDelete: (id: string) => void,
   onRecordPayment: (record: any) => void,
-  onConvertToGroup?: (record: any) => void
+  onConvertToGroup?: (record: any) => void,
 ): ColumnConfig[] => [
   {
     key: 'type',
@@ -42,9 +42,7 @@ export const getLendBorrowColumns = (
     render: (value) => (
       <span
         className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
-          value === 'lend'
-            ? 'bg-green-100 text-green-800'
-            : 'bg-red-100 text-red-800'
+          value === 'lend' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
         }`}
       >
         {value === 'lend' ? 'Lend' : 'Borrow'}
@@ -68,7 +66,10 @@ export const getLendBorrowColumns = (
     label: 'Amount',
     sortable: true,
     render: (value) => (
-      <span className="text-sm text-gray-900">{getCurrencySymbol()}{Number(value).toFixed(2)}</span>
+      <span className="text-sm text-gray-900">
+        {getCurrencySymbol()}
+        {Number(value).toFixed(2)}
+      </span>
     ),
     width: '120px',
   },
@@ -77,7 +78,10 @@ export const getLendBorrowColumns = (
     label: 'Paid',
     sortable: true,
     render: (value) => (
-      <span className="text-sm text-gray-900">{getCurrencySymbol()}{Number(value || 0).toFixed(2)}</span>
+      <span className="text-sm text-gray-900">
+        {getCurrencySymbol()}
+        {Number(value || 0).toFixed(2)}
+      </span>
     ),
     width: '120px',
   },
@@ -86,7 +90,10 @@ export const getLendBorrowColumns = (
     label: 'Remaining',
     sortable: true,
     render: (value) => (
-      <span className="text-sm font-semibold text-gray-900">{getCurrencySymbol()}{Number(value || 0).toFixed(2)}</span>
+      <span className="text-sm font-semibold text-gray-900">
+        {getCurrencySymbol()}
+        {Number(value || 0).toFixed(2)}
+      </span>
     ),
     width: '120px',
   },
@@ -97,9 +104,7 @@ export const getLendBorrowColumns = (
     render: (value) => (
       <div className="flex items-center gap-2">
         {getStatusIcon(value)}
-        <span className={`text-sm font-medium capitalize ${getStatusColor(value)}`}>
-          {value}
-        </span>
+        <span className={`text-sm font-medium capitalize ${getStatusColor(value)}`}>{value}</span>
       </div>
     ),
     width: '120px',

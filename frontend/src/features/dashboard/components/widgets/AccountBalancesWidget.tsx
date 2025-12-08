@@ -54,7 +54,8 @@ export function AccountBalancesWidget({ accounts = [], config }: Props) {
       <div className="mb-2">
         <p className="text-xs text-muted-foreground mt-0.5">Total Balance</p>
         <p className="text-large font-bold text-foreground tracking-tight mt-0.5">
-          {symbol()}{totalBalance.toFixed(2)}
+          {symbol()}
+          {totalBalance.toFixed(2)}
         </p>
       </div>
 
@@ -76,16 +77,15 @@ export function AccountBalancesWidget({ accounts = [], config }: Props) {
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-foreground truncate">
-                    {account.name}
-                  </p>
+                  <p className="text-sm font-medium text-foreground truncate">{account.name}</p>
                   <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mt-0.5">
                     {account.type}
                   </p>
                 </div>
 
                 <p className="text-sm font-semibold text-foreground font-mono">
-                  {symbol()}{(Number(account.balance) || 0).toFixed(2)}
+                  {symbol()}
+                  {(Number(account.balance) || 0).toFixed(2)}
                 </p>
               </div>
             </Fragment>

@@ -6,10 +6,7 @@ import { LendBorrow } from '@database/entities';
 import { GroupsModule } from '../groups/groups.module';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([LendBorrow]),
-    forwardRef(() => GroupsModule),
-  ],
+  imports: [TypeOrmModule.forFeature([LendBorrow]), forwardRef(() => GroupsModule)],
   controllers: [LendBorrowController],
   providers: [LendBorrowService],
   exports: [LendBorrowService],

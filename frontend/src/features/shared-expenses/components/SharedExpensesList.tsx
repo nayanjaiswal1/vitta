@@ -83,18 +83,13 @@ export function SharedExpensesList({ filter = 'all' }: SharedExpensesListProps) 
             {/* Name & Subtitle */}
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold truncate">{expense.displayName}</h3>
-              <p className="text-sm text-gray-500 truncate">
-                {expense.displaySubtitle}
-              </p>
+              <p className="text-sm text-gray-500 truncate">{expense.displaySubtitle}</p>
             </div>
 
             {/* Balance/Status Badge */}
             <div className="flex items-center gap-2">
               {expense.isOneToOne && (
-                <Badge
-                  variant="outline"
-                  className="text-xs whitespace-nowrap"
-                >
+                <Badge variant="outline" className="text-xs whitespace-nowrap">
                   1-to-1
                 </Badge>
               )}

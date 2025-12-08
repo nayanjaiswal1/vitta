@@ -16,7 +16,13 @@ export interface TabsProps {
   className?: string;
 }
 
-export function Tabs({ tabs, activeTab, onTabChange, variant = 'default', className = '' }: TabsProps) {
+export function Tabs({
+  tabs,
+  activeTab,
+  onTabChange,
+  variant = 'default',
+  className = '',
+}: TabsProps) {
   const getTabClasses = (tab: TabConfig) => {
     const isActive = activeTab === tab.id;
     const baseClasses = 'flex items-center gap-2 px-4 py-2 text-sm font-medium transition-colors';
@@ -28,9 +34,7 @@ export function Tabs({ tabs, activeTab, onTabChange, variant = 'default', classN
     switch (variant) {
       case 'pills':
         return `${baseClasses} rounded-lg ${
-          isActive
-            ? 'bg-primary text-primary-foreground'
-            : 'text-foreground hover:bg-accent'
+          isActive ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-accent'
         }`;
       case 'underline':
         return `${baseClasses} border-b-2 ${
@@ -48,7 +52,9 @@ export function Tabs({ tabs, activeTab, onTabChange, variant = 'default', classN
   };
 
   return (
-    <div className={`flex gap-1 ${variant === 'underline' ? 'border-b border-border' : ''} ${className}`}>
+    <div
+      className={`flex gap-1 ${variant === 'underline' ? 'border-b border-border' : ''} ${className}`}
+    >
       {tabs.map((tab) => (
         <button
           key={tab.id}
@@ -59,11 +65,13 @@ export function Tabs({ tabs, activeTab, onTabChange, variant = 'default', classN
           {tab.icon}
           <span>{tab.label}</span>
           {tab.count !== undefined && (
-            <span className={`ml-1 rounded-full px-2 py-0.5 text-xs ${
-              activeTab === tab.id
-                ? 'bg-primary/20 text-primary-foreground'
-                : 'bg-muted text-muted-foreground'
-            }`}>
+            <span
+              className={`ml-1 rounded-full px-2 py-0.5 text-xs ${
+                activeTab === tab.id
+                  ? 'bg-primary/20 text-primary-foreground'
+                  : 'bg-muted text-muted-foreground'
+              }`}
+            >
               {tab.count}
             </span>
           )}

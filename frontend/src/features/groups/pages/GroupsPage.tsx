@@ -15,7 +15,8 @@ export default function GroupsPage() {
   const [searchTerm, setSearchTerm] = useState('');
 
   // Detect modal state from URL path
-  const isNewModal = location.pathname === '/groups/new' || location.pathname === '/shared-finance/groups/new';
+  const isNewModal =
+    location.pathname === '/groups/new' || location.pathname === '/shared-finance/groups/new';
   const modalMode = isNewModal ? 'new' : null;
 
   const { data: allGroups, isLoading } = useQuery({
@@ -31,9 +32,10 @@ export default function GroupsPage() {
 
     // Apply search filter
     if (searchTerm) {
-      filtered = filtered.filter((group: any) =>
-        group.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        group.description?.toLowerCase().includes(searchTerm.toLowerCase())
+      filtered = filtered.filter(
+        (group: any) =>
+          group.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          group.description?.toLowerCase().includes(searchTerm.toLowerCase()),
       );
     }
 
@@ -42,13 +44,17 @@ export default function GroupsPage() {
 
   const handleGroupClick = (groupId: string) => {
     // Use new route structure
-    const basePath = location.pathname.includes('/shared-finance') ? '/shared-finance/groups' : '/groups';
+    const basePath = location.pathname.includes('/shared-finance')
+      ? '/shared-finance/groups'
+      : '/groups';
     navigate(`${basePath}/${groupId}`);
   };
 
   const handleCloseModal = () => {
     // Return to correct base path
-    const basePath = location.pathname.includes('/shared-finance') ? '/shared-finance/groups' : '/groups';
+    const basePath = location.pathname.includes('/shared-finance')
+      ? '/shared-finance/groups'
+      : '/groups';
     navigate(basePath);
   };
 
@@ -70,7 +76,9 @@ export default function GroupsPage() {
             label: 'Create Group',
             icon: Plus,
             onClick: () => {
-              const basePath = location.pathname.includes('/shared-finance') ? '/shared-finance/groups' : '/groups';
+              const basePath = location.pathname.includes('/shared-finance')
+                ? '/shared-finance/groups'
+                : '/groups';
               navigate(`${basePath}/new`);
             },
             variant: 'primary' as const,
@@ -92,7 +100,9 @@ export default function GroupsPage() {
           </p>
           <button
             onClick={() => {
-              const basePath = location.pathname.includes('/shared-finance') ? '/shared-finance/groups' : '/groups';
+              const basePath = location.pathname.includes('/shared-finance')
+                ? '/shared-finance/groups'
+                : '/groups';
               navigate(`${basePath}/new`);
             }}
             className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
@@ -142,7 +152,8 @@ export default function GroupsPage() {
                     </div>
                     <div>
                       <p className="font-medium text-gray-900">
-                        {symbol()}{Number(totalExpenses).toFixed(2)}
+                        {symbol()}
+                        {Number(totalExpenses).toFixed(2)}
                       </p>
                       <p className="text-xs text-gray-500">Total expenses</p>
                     </div>
@@ -150,18 +161,21 @@ export default function GroupsPage() {
 
                   <div className="flex items-center gap-3 text-sm">
                     <div
-                      className={`flex h-8 w-8 items-center justify-center rounded-lg ${yourBalance >= 0 ? 'bg-green-100' : 'bg-red-100'
-                        }`}
+                      className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+                        yourBalance >= 0 ? 'bg-green-100' : 'bg-red-100'
+                      }`}
                     >
                       <TrendingUp
-                        className={`h-4 w-4 ${yourBalance >= 0 ? 'text-green-600' : 'text-red-600'
-                          }`}
+                        className={`h-4 w-4 ${
+                          yourBalance >= 0 ? 'text-green-600' : 'text-red-600'
+                        }`}
                       />
                     </div>
                     <div>
                       <p
-                        className={`font-medium ${yourBalance >= 0 ? 'text-green-600' : 'text-red-600'
-                          }`}
+                        className={`font-medium ${
+                          yourBalance >= 0 ? 'text-green-600' : 'text-red-600'
+                        }`}
                       >
                         {yourBalance >= 0 ? 'You are owed' : 'You owe'} {symbol()}
                         {Math.abs(yourBalance).toFixed(2)}
@@ -186,7 +200,9 @@ export default function GroupsPage() {
         isOpen={!!modalMode}
         onClose={handleCloseModal}
         onSuccess={(groupId) => {
-          const basePath = location.pathname.includes('/shared-finance') ? '/shared-finance/groups' : '/groups';
+          const basePath = location.pathname.includes('/shared-finance')
+            ? '/shared-finance/groups'
+            : '/groups';
           navigate(`${basePath}/${groupId}`);
         }}
       />

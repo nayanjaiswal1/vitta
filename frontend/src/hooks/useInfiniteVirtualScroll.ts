@@ -37,9 +37,7 @@ export interface UseInfiniteVirtualScrollOptions<T = any> extends UseVirtualScro
  * Custom hook combining virtual scrolling with infinite scroll
  * Perfect for large datasets that need pagination
  */
-export function useInfiniteVirtualScroll<T = any>(
-  options: UseInfiniteVirtualScrollOptions<T>
-) {
+export function useInfiniteVirtualScroll<T = any>(options: UseInfiniteVirtualScrollOptions<T>) {
   const {
     onLoadMore,
     hasMore,
@@ -149,14 +147,7 @@ export function useInfiniteVirtualScroll<T = any>(
     return () => {
       container.removeEventListener('scroll', throttledScroll);
     };
-  }, [
-    parentRef,
-    autoLoad,
-    checkShouldLoad,
-    checkShouldPrefetch,
-    loadMore,
-    isPrefetching,
-  ]);
+  }, [parentRef, autoLoad, checkShouldLoad, checkShouldPrefetch, loadMore, isPrefetching]);
 
   /**
    * Check if at bottom on initial render or item changes
@@ -216,7 +207,7 @@ export function useCursorVirtualScroll<T = any>(
       items: T[];
       nextCursor: string | null;
     }>;
-  }
+  },
 ) {
   const [cursor, setCursor] = useState<string | null>(null);
   const [allItems, setAllItems] = useState<T[]>(options.items || []);

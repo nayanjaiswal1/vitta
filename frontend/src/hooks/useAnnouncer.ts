@@ -56,10 +56,7 @@ export function useAnnouncer() {
    * Announce a message to screen readers
    */
   const announce = useCallback(
-    (
-      message: string,
-      options: AnnouncementOptions = {}
-    ) => {
+    (message: string, options: AnnouncementOptions = {}) => {
       const {
         politeness = 'polite',
         timeout = ANNOUNCEMENT_TIMEOUT.MEDIUM,
@@ -93,7 +90,7 @@ export function useAnnouncer() {
         }, timeout);
       }
     },
-    [ensureAnnouncer]
+    [ensureAnnouncer],
   );
 
   /**
@@ -103,7 +100,7 @@ export function useAnnouncer() {
     (message = 'Loading, please wait') => {
       announce(message, { politeness: 'polite' });
     },
-    [announce]
+    [announce],
   );
 
   /**
@@ -113,7 +110,7 @@ export function useAnnouncer() {
     (message: string) => {
       announce(message, { politeness: 'polite', timeout: ANNOUNCEMENT_TIMEOUT.SHORT });
     },
-    [announce]
+    [announce],
   );
 
   /**
@@ -123,7 +120,7 @@ export function useAnnouncer() {
     (message: string) => {
       announce(message, { politeness: 'assertive', timeout: ANNOUNCEMENT_TIMEOUT.LONG });
     },
-    [announce]
+    [announce],
   );
 
   /**
@@ -136,7 +133,7 @@ export function useAnnouncer() {
         timeout: ANNOUNCEMENT_TIMEOUT.SHORT,
       });
     },
-    [announce]
+    [announce],
   );
 
   /**

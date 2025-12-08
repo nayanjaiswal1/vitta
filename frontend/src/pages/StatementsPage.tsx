@@ -98,7 +98,11 @@ export function StatementsPage() {
   const [deleteTransactions, setDeleteTransactions] = useState(false);
 
   // Fetch statements history
-  const { data: statementsData, isLoading, refetch } = useQuery({
+  const {
+    data: statementsData,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ['statements-history'],
     queryFn: async () => {
       const response = await apiClient.get('/document-processing/history');
@@ -112,7 +116,7 @@ export function StatementsPage() {
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       const response = await apiClient.delete(
-        `/document-processing/${id}?deleteTransactions=${deleteTransactions}`
+        `/document-processing/${id}?deleteTransactions=${deleteTransactions}`,
       );
       return response.data;
     },
@@ -230,9 +234,7 @@ export function StatementsPage() {
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold">Statement History</h1>
-          <p className="text-muted-foreground">
-            View and manage all your uploaded bank statements
-          </p>
+          <p className="text-muted-foreground">View and manage all your uploaded bank statements</p>
         </div>
         <Button onClick={() => refetch()} variant="outline">
           <RefreshCw className="h-4 w-4 mr-2" />
@@ -304,9 +306,7 @@ export function StatementsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Statements ({filteredStatements.length})</CardTitle>
-          <CardDescription>
-            All uploaded statements with processing details
-          </CardDescription>
+          <CardDescription>All uploaded statements with processing details</CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -345,9 +345,7 @@ export function StatementsPage() {
                           <div className="flex items-center gap-2">
                             <FileText className="h-4 w-4 text-muted-foreground" />
                             <div>
-                              <p className="font-medium text-sm">
-                                {statement.originalFileName}
-                              </p>
+                              <p className="font-medium text-sm">{statement.originalFileName}</p>
                               <p className="text-xs text-muted-foreground">
                                 {(statement.fileSize / 1024).toFixed(1)} KB
                               </p>
@@ -390,16 +388,14 @@ export function StatementsPage() {
                         <TableCell>
                           {response?.confidence !== undefined ? (
                             <div className="flex items-center gap-1">
-                              <div
-                                className={`h-2 w-16 rounded-full bg-gray-200 overflow-hidden`}
-                              >
+                              <div className={`h-2 w-16 rounded-full bg-gray-200 overflow-hidden`}>
                                 <div
                                   className={`h-full ${
                                     response.confidence >= 80
                                       ? 'bg-green-500'
                                       : response.confidence >= 60
-                                      ? 'bg-yellow-500'
-                                      : 'bg-red-500'
+                                        ? 'bg-yellow-500'
+                                        : 'bg-red-500'
                                   }`}
                                   style={{ width: `${response.confidence}%` }}
                                 />
@@ -480,7 +476,8 @@ export function StatementsPage() {
                   Delete associated transactions?
                 </p>
                 <p className="text-xs text-orange-700 mt-1">
-                  If you've already imported transactions from this statement, you can choose to delete them as well.
+                  If you've already imported transactions from this statement, you can choose to
+                  delete them as well.
                 </p>
                 <div className="flex items-center gap-2 mt-3">
                   <input
@@ -490,7 +487,10 @@ export function StatementsPage() {
                     onChange={(e) => setDeleteTransactions(e.target.checked)}
                     className="rounded border-orange-300"
                   />
-                  <label htmlFor="deleteTransactionsCheckbox" className="text-sm text-orange-900 cursor-pointer">
+                  <label
+                    htmlFor="deleteTransactionsCheckbox"
+                    className="text-sm text-orange-900 cursor-pointer"
+                  >
                     Also delete all imported transactions
                   </label>
                 </div>

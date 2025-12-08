@@ -57,9 +57,7 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
           <div className="px-5 pt-4 pb-4 space-y-4">
             {/* Widget Name */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Widget Type
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Widget Type</label>
               <p className="text-gray-900 font-semibold">{definition.name}</p>
               <p className="text-sm text-gray-600">{definition.description}</p>
             </div>
@@ -80,9 +78,7 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
 
             {/* Size Selection */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Widget Size
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Widget Size</label>
               <div className="grid grid-cols-2 gap-2">
                 {definition.allowedSizes.map((sizeOption) => (
                   <button
@@ -104,24 +100,23 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
             </div>
 
             {/* Date Range (if applicable) */}
-            {widget.type.includes('trend') || widget.type.includes('flow') && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Date Range
-                </label>
-                <select
-                  value={config.dateRange || '30days'}
-                  onChange={(e) => setConfig({ ...config, dateRange: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                >
-                  <option value="7days">Last 7 Days</option>
-                  <option value="30days">Last 30 Days</option>
-                  <option value="3months">Last 3 Months</option>
-                  <option value="6months">Last 6 Months</option>
-                  <option value="1year">Last Year</option>
-                </select>
-              </div>
-            )}
+            {widget.type.includes('trend') ||
+              (widget.type.includes('flow') && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Date Range</label>
+                  <select
+                    value={config.dateRange || '30days'}
+                    onChange={(e) => setConfig({ ...config, dateRange: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  >
+                    <option value="7days">Last 7 Days</option>
+                    <option value="30days">Last 30 Days</option>
+                    <option value="3months">Last 3 Months</option>
+                    <option value="6months">Last 6 Months</option>
+                    <option value="1year">Last Year</option>
+                  </select>
+                </div>
+              ))}
 
             {/* Refresh Interval */}
             <div>
@@ -130,9 +125,7 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
               </label>
               <select
                 value={config.refreshInterval || 0}
-                onChange={(e) =>
-                  setConfig({ ...config, refreshInterval: Number(e.target.value) })
-                }
+                onChange={(e) => setConfig({ ...config, refreshInterval: Number(e.target.value) })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value={0}>Manual Only</option>

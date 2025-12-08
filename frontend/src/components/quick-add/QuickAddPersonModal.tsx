@@ -160,15 +160,19 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
         <div className="px-5 pt-4 pb-4">
           {/* Step indicator */}
           <div className="mb-6 flex items-center justify-center gap-2">
-            <div className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
-              step === 'person' ? 'bg-blue-600 text-white' : 'bg-green-600 text-white'
-            }`}>
+            <div
+              className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
+                step === 'person' ? 'bg-blue-600 text-white' : 'bg-green-600 text-white'
+              }`}
+            >
               1
             </div>
             <div className={`h-1 w-16 ${step === 'amount' ? 'bg-blue-600' : 'bg-gray-200'}`} />
-            <div className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
-              step === 'amount' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-400'
-            }`}>
+            <div
+              className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
+                step === 'amount' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-400'
+              }`}
+            >
               2
             </div>
           </div>
@@ -256,7 +260,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
 
                 {/* Quick presets */}
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {presets.map(preset => (
+                  {presets.map((preset) => (
                     <button
                       key={preset}
                       type="button"
@@ -292,10 +296,12 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
                 </button>
                 <button
                   type="submit"
-                  disabled={createLendBorrowMutation.isPending || createGroupWithExpenseMutation.isPending}
+                  disabled={
+                    createLendBorrowMutation.isPending || createGroupWithExpenseMutation.isPending
+                  }
                   className="flex-1 rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
                 >
-                  {(createLendBorrowMutation.isPending || createGroupWithExpenseMutation.isPending)
+                  {createLendBorrowMutation.isPending || createGroupWithExpenseMutation.isPending
                     ? 'Creating...'
                     : 'Create'}
                 </button>

@@ -22,7 +22,10 @@ export function NetWorthBanner({ data, onClick }: NetWorthBannerProps) {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm opacity-90">Net Worth</p>
-          <p className="mt-2 text-4xl font-bold">{symbol()}{data.netWorth.toFixed(2)}</p>
+          <p className="mt-2 text-4xl font-bold">
+            {symbol()}
+            {data.netWorth.toFixed(2)}
+          </p>
         </div>
         <ArrowRight className="h-6 w-6 opacity-75" />
       </div>

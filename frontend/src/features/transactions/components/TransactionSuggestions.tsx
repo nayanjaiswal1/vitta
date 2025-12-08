@@ -179,7 +179,7 @@ export function TransactionSuggestions({
                       </p>
                       <span
                         className={`text-xs px-2 py-0.5 rounded-full font-medium ${getConfidenceColor(
-                          suggestion.confidence
+                          suggestion.confidence,
                         )}`}
                       >
                         {suggestion.confidence}%

@@ -173,7 +173,9 @@ export const subscriptionApi = {
   /**
    * Validate feature access (server-side validation)
    */
-  validateFeatureAccess: async (feature: string): Promise<{ hasAccess: boolean; reason?: string }> => {
+  validateFeatureAccess: async (
+    feature: string,
+  ): Promise<{ hasAccess: boolean; reason?: string }> => {
     const response = await api.get(`/subscriptions/validate/${feature}`);
     return response.data;
   },

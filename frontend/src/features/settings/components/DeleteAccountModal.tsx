@@ -150,9 +150,7 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
             </p>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">
-                Password
-              </label>
+              <label className="mb-1 block text-sm font-medium text-gray-700">Password</label>
               <input
                 type="password"
                 value={password}

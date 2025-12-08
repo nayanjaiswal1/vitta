@@ -7,9 +7,7 @@ export function WebSocketStatus() {
           <span className="relative inline-flex h-3 w-3 rounded-full bg-blue-500"></span>
         </div>
         <div>
-          <p className="text-sm font-medium text-blue-900">
-            Real-time notifications enabled
-          </p>
+          <p className="text-sm font-medium text-blue-900">Real-time notifications enabled</p>
           <p className="text-xs text-blue-700">
             You'll receive instant updates for budget alerts, reminders, and more
           </p>

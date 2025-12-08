@@ -1,6 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { GeminiService } from '../ai/gemini.service';
 import { ParsedTransaction, BankStatementParseResult } from './bank-statement-regex-parser.service';
+import * as fs from 'fs';
+import axios from 'axios';
 
 export interface AIParseOptions {
   filePath?: string;
@@ -79,7 +81,6 @@ export class BankStatementAiParserService {
    * Parse PDF file using Gemini
    */
   private async parsePdfFile(filePath: string): Promise<Partial<BankStatementParseResult>> {
-    const fs = require('fs');
     const fileBuffer = fs.readFileSync(filePath);
     const mimeType = 'application/pdf';
 
@@ -123,7 +124,6 @@ export class BankStatementAiParserService {
     mimeType: string,
     prompt: string,
   ): Promise<any> {
-    const axios = require('axios');
     const apiKey = this.geminiService['apiKey'];
     const baseUrl = this.geminiService['baseUrl'];
     const model = this.geminiService['model'];
@@ -184,7 +184,6 @@ export class BankStatementAiParserService {
    * Call Gemini API with text only
    */
   private async callGeminiWithText(text: string, prompt: string): Promise<any> {
-    const axios = require('axios');
     const apiKey = this.geminiService['apiKey'];
     const baseUrl = this.geminiService['baseUrl'];
     const model = this.geminiService['model'];

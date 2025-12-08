@@ -75,8 +75,8 @@ export default function EmailModal({ isOpen, onClose }: EmailModalProps) {
             <div className="text-sm text-blue-900">
               <p className="font-medium">Secure OAuth Connection</p>
               <p className="mt-1 text-blue-800">
-                We'll securely access your Gmail inbox to scan for transaction receipts.
-                You can revoke access at any time from your Google account settings.
+                We'll securely access your Gmail inbox to scan for transaction receipts. You can
+                revoke access at any time from your Google account settings.
               </p>
             </div>
           </div>

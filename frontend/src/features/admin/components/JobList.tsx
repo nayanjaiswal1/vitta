@@ -128,13 +128,9 @@ export default function JobList({ onViewDetails, onRetryJob, onCancelJob }: JobL
               <TableBody>
                 {data?.jobs.map((job: Job) => (
                   <TableRow key={job.id}>
-                    <TableCell className="font-medium">
-                      {job.type.replace(/_/g, ' ')}
-                    </TableCell>
+                    <TableCell className="font-medium">{job.type.replace(/_/g, ' ')}</TableCell>
                     <TableCell>
-                      <Badge className={getStatusColor(job.status)}>
-                        {job.status}
-                      </Badge>
+                      <Badge className={getStatusColor(job.status)}>{job.status}</Badge>
                     </TableCell>
                     <TableCell>
                       {job.progress ? (
@@ -153,36 +149,20 @@ export default function JobList({ onViewDetails, onRetryJob, onCancelJob }: JobL
                         '-'
                       )}
                     </TableCell>
-                    <TableCell>
-                      {job.duration > 0 ? formatDuration(job.duration) : '-'}
-                    </TableCell>
-                    <TableCell>
-                      {format(new Date(job.createdAt), 'MMM dd, HH:mm')}
-                    </TableCell>
+                    <TableCell>{job.duration > 0 ? formatDuration(job.duration) : '-'}</TableCell>
+                    <TableCell>{format(new Date(job.createdAt), 'MMM dd, HH:mm')}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => onViewDetails(job)}
-                        >
+                        <Button variant="ghost" size="sm" onClick={() => onViewDetails(job)}>
                           <Eye className="h-4 w-4" />
                         </Button>
                         {job.status === JobStatus.FAILED && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => onRetryJob(job)}
-                          >
+                          <Button variant="ghost" size="sm" onClick={() => onRetryJob(job)}>
                             <RefreshCw className="h-4 w-4" />
                           </Button>
                         )}
                         {(job.status === JobStatus.WAITING || job.status === JobStatus.ACTIVE) && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => onCancelJob(job)}
-                          >
+                          <Button variant="ghost" size="sm" onClick={() => onCancelJob(job)}>
                             <X className="h-4 w-4" />
                           </Button>
                         )}

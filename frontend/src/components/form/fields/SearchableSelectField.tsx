@@ -19,11 +19,12 @@ export function SearchableSelectField<TFieldValues extends FieldValues>({
   const { watch, setValue } = form;
   const value = watch(field.name) as string;
 
-  const options: SearchableSelectOption[] = field.options?.map((opt) => ({
-    value: opt.value,
-    label: opt.label,
-    color: opt.color,
-  })) || [];
+  const options: SearchableSelectOption[] =
+    field.options?.map((opt) => ({
+      value: opt.value,
+      label: opt.label,
+      color: opt.color,
+    })) || [];
 
   const handleChange = (newValue: string) => {
     setValue(field.name, newValue as any, { shouldValidate: true });

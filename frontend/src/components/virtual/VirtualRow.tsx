@@ -137,20 +137,17 @@ function VirtualRowComponent<T = any>({
 /**
  * Export memoized version with custom comparison
  */
-export const VirtualRow = memo(
-  VirtualRowComponent,
-  (prevProps, nextProps) => {
-    // Custom comparison to prevent unnecessary re-renders
-    return (
-      prevProps.virtualItem.key === nextProps.virtualItem.key &&
-      prevProps.virtualItem.start === nextProps.virtualItem.start &&
-      prevProps.virtualItem.size === nextProps.virtualItem.size &&
-      prevProps.item === nextProps.item &&
-      prevProps.isSelected === nextProps.isSelected &&
-      prevProps.className === nextProps.className
-    );
-  }
-) as typeof VirtualRowComponent;
+export const VirtualRow = memo(VirtualRowComponent, (prevProps, nextProps) => {
+  // Custom comparison to prevent unnecessary re-renders
+  return (
+    prevProps.virtualItem.key === nextProps.virtualItem.key &&
+    prevProps.virtualItem.start === nextProps.virtualItem.start &&
+    prevProps.virtualItem.size === nextProps.virtualItem.size &&
+    prevProps.item === nextProps.item &&
+    prevProps.isSelected === nextProps.isSelected &&
+    prevProps.className === nextProps.className
+  );
+}) as typeof VirtualRowComponent;
 
 /**
  * Table-specific virtual row
@@ -283,9 +280,7 @@ function VirtualTableRowComponent<T = any>({
 
       {columns.map((column) => {
         const value = (item as any)[column.key];
-        const content = column.render
-          ? column.render(value, item, index)
-          : value;
+        const content = column.render ? column.render(value, item, index) : value;
 
         return (
           <td
@@ -295,8 +290,8 @@ function VirtualTableRowComponent<T = any>({
               column.align === 'right'
                 ? 'text-right'
                 : column.align === 'center'
-                ? 'text-center'
-                : 'text-left'
+                  ? 'text-center'
+                  : 'text-left'
             } ${column.className || ''}`}
           >
             {content}
@@ -306,10 +301,7 @@ function VirtualTableRowComponent<T = any>({
 
       {actions && (
         <td className="px-6 py-4 text-right" role="cell">
-          <div
-            className="flex items-center justify-end gap-2"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
             {actions(item, index)}
           </div>
         </td>
@@ -321,16 +313,13 @@ function VirtualTableRowComponent<T = any>({
 /**
  * Export memoized table row
  */
-export const VirtualTableRow = memo(
-  VirtualTableRowComponent,
-  (prevProps, nextProps) => {
-    return (
-      prevProps.virtualItem.key === nextProps.virtualItem.key &&
-      prevProps.virtualItem.start === nextProps.virtualItem.start &&
-      prevProps.virtualItem.size === nextProps.virtualItem.size &&
-      prevProps.item === nextProps.item &&
-      prevProps.isSelected === nextProps.isSelected &&
-      prevProps.columns === nextProps.columns
-    );
-  }
-) as typeof VirtualTableRowComponent;
+export const VirtualTableRow = memo(VirtualTableRowComponent, (prevProps, nextProps) => {
+  return (
+    prevProps.virtualItem.key === nextProps.virtualItem.key &&
+    prevProps.virtualItem.start === nextProps.virtualItem.start &&
+    prevProps.virtualItem.size === nextProps.virtualItem.size &&
+    prevProps.item === nextProps.item &&
+    prevProps.isSelected === nextProps.isSelected &&
+    prevProps.columns === nextProps.columns
+  );
+}) as typeof VirtualTableRowComponent;

@@ -1,4 +1,10 @@
-import { Injectable, NotFoundException, BadRequestException, Inject, forwardRef } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  Inject,
+  forwardRef,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { LendBorrow, LendBorrowStatus } from '@database/entities';
@@ -196,9 +202,10 @@ export class LendBorrowService {
     }
 
     // Create a 2-person group
-    const groupName = lendBorrow.type === 'lend'
-      ? `Lent to ${lendBorrow.personName}`
-      : `Borrowed from ${lendBorrow.personName}`;
+    const groupName =
+      lendBorrow.type === 'lend'
+        ? `Lent to ${lendBorrow.personName}`
+        : `Borrowed from ${lendBorrow.personName}`;
 
     const group = await this.groupsService.createWithExternalContact(userId, {
       name: groupName,
@@ -210,7 +217,8 @@ export class LendBorrowService {
         phone: lendBorrow.personPhone,
       },
       initialTransaction: {
-        description: lendBorrow.description || `${lendBorrow.type === 'lend' ? 'Lent' : 'Borrowed'} amount`,
+        description:
+          lendBorrow.description || `${lendBorrow.type === 'lend' ? 'Lent' : 'Borrowed'} amount`,
         amount: Number(lendBorrow.amount),
         date: lendBorrow.date,
         paidBy: lendBorrow.type === 'lend' ? userId : 'external',

@@ -17,8 +17,7 @@ export default function NotificationsPage() {
 
   const { data: notifications, isLoading } = useQuery({
     queryKey: ['notifications', filter],
-    queryFn: () =>
-      notificationsApi.getAll(filter === 'unread' ? { isRead: false } : undefined),
+    queryFn: () => notificationsApi.getAll(filter === 'unread' ? { isRead: false } : undefined),
     refetchInterval: 30000, // Refetch every 30 seconds
   });
 

@@ -47,9 +47,12 @@ export default function ExportTab() {
       return response;
     },
     onSuccess: () => {
-      toast.success(`Export request submitted! Check your email (${user?.email}) in a few minutes.`, {
-        duration: 5000,
-      });
+      toast.success(
+        `Export request submitted! Check your email (${user?.email}) in a few minutes.`,
+        {
+          duration: 5000,
+        },
+      );
       // Reset selection
       setConfig({
         entities: [],
@@ -85,8 +88,8 @@ export default function ExportTab() {
       <div>
         <h3 className="text-lg font-semibold text-gray-900">Data Export</h3>
         <p className="mt-1 text-sm text-gray-600">
-          Export your financial data and receive it via email. Select what you want to export and the
-          format.
+          Export your financial data and receive it via email. Select what you want to export and
+          the format.
         </p>
       </div>
 
@@ -97,8 +100,8 @@ export default function ExportTab() {
           <div>
             <h4 className="text-sm font-medium text-blue-900">Email Delivery</h4>
             <p className="mt-1 text-sm text-blue-700">
-              Exports will be sent to <strong>{user?.email}</strong>. The file will be attached to the
-              email.
+              Exports will be sent to <strong>{user?.email}</strong>. The file will be attached to
+              the email.
             </p>
           </div>
         </div>
@@ -127,9 +130,7 @@ export default function ExportTab() {
                       <span className="font-medium text-gray-900">{entityLabels[entity]}</span>
                     </div>
                   </div>
-                  {isSelected && (
-                    <CheckCircle2 className="h-5 w-5 text-blue-600 flex-shrink-0" />
-                  )}
+                  {isSelected && <CheckCircle2 className="h-5 w-5 text-blue-600 flex-shrink-0" />}
                 </div>
               </button>
             );
@@ -177,9 +178,7 @@ export default function ExportTab() {
           <input
             type="checkbox"
             checked={config.includeFilters}
-            onChange={(e) =>
-              setConfig((prev) => ({ ...prev, includeFilters: e.target.checked }))
-            }
+            onChange={(e) => setConfig((prev) => ({ ...prev, includeFilters: e.target.checked }))}
             className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
           />
           <div>
@@ -227,8 +226,8 @@ export default function ExportTab() {
         <div className="flex items-start gap-3">
           <FileText className="h-5 w-5 text-yellow-600 flex-shrink-0 mt-0.5" />
           <div className="text-sm text-yellow-800">
-            <strong>Note:</strong> Large exports may take a few minutes to generate. You'll receive an
-            email once your export is ready. The download link will be valid for 24 hours.
+            <strong>Note:</strong> Large exports may take a few minutes to generate. You'll receive
+            an email once your export is ready. The download link will be valid for 24 hours.
           </div>
         </div>
       </div>

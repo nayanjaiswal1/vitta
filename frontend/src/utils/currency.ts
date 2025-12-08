@@ -59,13 +59,9 @@ export function formatCurrency(
     showSymbol?: boolean;
     showCode?: boolean;
     decimals?: number;
-  } = {}
+  } = {},
 ): string {
-  const {
-    showSymbol = true,
-    showCode = false,
-    decimals = 2,
-  } = options;
+  const { showSymbol = true, showCode = false, decimals = 2 } = options;
 
   const config = getCurrencyConfig(currency);
   const formattedAmount = amount.toFixed(decimals);
@@ -87,7 +83,7 @@ export function formatCurrency(
 export function formatCurrencyLocale(
   amount: number,
   currency?: CurrencyCode,
-  options: Intl.NumberFormatOptions = {}
+  options: Intl.NumberFormatOptions = {},
 ): string {
   const config = getCurrencyConfig(currency);
 

@@ -28,9 +28,17 @@ export default function DuplicatesPage() {
   const [timeWindow, setTimeWindow] = useState(3);
   const [selectedPrimary, setSelectedPrimary] = useState<{ [groupIndex: number]: string }>({});
   const [showMergeModal, setShowMergeModal] = useState(false);
-  const [mergeData, setMergeData] = useState<{ primaryId: string; duplicateIds: string[]; group: DuplicateGroup } | null>(null);
+  const [mergeData, setMergeData] = useState<{
+    primaryId: string;
+    duplicateIds: string[];
+    group: DuplicateGroup;
+  } | null>(null);
 
-  const { data: duplicatesData, isLoading, refetch } = useQuery({
+  const {
+    data: duplicatesData,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ['duplicates', threshold, timeWindow],
     queryFn: () => aiApi.detectDuplicates({ threshold, timeWindow, includeCategories: true }),
   });
@@ -68,9 +76,7 @@ export default function DuplicatesPage() {
 
   const handleMerge = (groupIndex: number, group: DuplicateGroup) => {
     const primaryId = selectedPrimary[groupIndex] || group.transactions[0].id;
-    const duplicateIds = group.transactions
-      .filter(t => t.id !== primaryId)
-      .map(t => t.id);
+    const duplicateIds = group.transactions.filter((t) => t.id !== primaryId).map((t) => t.id);
 
     setMergeData({ primaryId, duplicateIds, group });
     setShowMergeModal(true);
@@ -98,7 +104,7 @@ export default function DuplicatesPage() {
     const primaryId = transactions[0].id;
 
     // Mark each duplicate with the primary
-    transactions.slice(1).forEach(t => {
+    transactions.slice(1).forEach((t) => {
       markNotDuplicateMutation.mutate({ id: primaryId, comparedWithId: t.id });
     });
   };
@@ -106,7 +112,9 @@ export default function DuplicatesPage() {
   const handleAutoMergeAll = () => {
     if (!duplicatesData?.data) return;
 
-    const highConfidenceGroups = duplicatesData.data.groups.filter((g: DuplicateGroup) => g.confidence >= 90);
+    const highConfidenceGroups = duplicatesData.data.groups.filter(
+      (g: DuplicateGroup) => g.confidence >= 90,
+    );
 
     if (highConfidenceGroups.length === 0) {
       toast.error('No high confidence duplicates found (90%+)');
@@ -116,7 +124,7 @@ export default function DuplicatesPage() {
     let merged = 0;
     highConfidenceGroups.forEach((group: DuplicateGroup) => {
       const primaryId = group.transactions[0].id;
-      const duplicateIds = group.transactions.slice(1).map(t => t.id);
+      const duplicateIds = group.transactions.slice(1).map((t) => t.id);
 
       mergeMutation.mutate(
         { primaryId, duplicateIds },
@@ -127,7 +135,7 @@ export default function DuplicatesPage() {
               toast.success(`Auto-merged ${merged} duplicate groups`);
             }
           },
-        }
+        },
       );
     });
   };
@@ -247,7 +255,8 @@ export default function DuplicatesPage() {
           <CheckCircle className="mx-auto h-12 w-12 text-green-500" />
           <h3 className="mt-4 text-lg font-medium text-gray-900">No Duplicates Found</h3>
           <p className="mt-2 text-sm text-gray-600">
-            Your transactions look clean! Try adjusting the threshold if you think there might be duplicates.
+            Your transactions look clean! Try adjusting the threshold if you think there might be
+            duplicates.
           </p>
         </div>
       )}
@@ -267,7 +276,7 @@ export default function DuplicatesPage() {
                 <div className="flex items-center gap-3">
                   <span
                     className={`rounded-full border px-3 py-1 text-xs font-semibold ${getConfidenceBadgeColor(
-                      group.confidence
+                      group.confidence,
                     )}`}
                   >
                     {group.confidence}% Match
@@ -370,8 +379,12 @@ export default function DuplicatesPage() {
             setMergeData(null);
           }}
           onConfirm={confirmMerge}
-          primaryTransaction={mergeData.group.transactions.find(t => t.id === mergeData.primaryId)!}
-          duplicateTransactions={mergeData.group.transactions.filter(t => t.id !== mergeData.primaryId)}
+          primaryTransaction={
+            mergeData.group.transactions.find((t) => t.id === mergeData.primaryId)!
+          }
+          duplicateTransactions={mergeData.group.transactions.filter(
+            (t) => t.id !== mergeData.primaryId,
+          )}
           isLoading={mergeMutation.isPending}
         />
       )}

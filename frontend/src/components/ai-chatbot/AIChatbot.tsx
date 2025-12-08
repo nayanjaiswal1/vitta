@@ -18,7 +18,9 @@ export default function AIChatbot() {
   const [message, setMessage] = useState('');
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [selectedProvider, setSelectedProvider] = useState('ocr_space');
-  const [processingStage, setProcessingStage] = useState<'idle' | 'uploading' | 'processing' | 'extracting' | 'done'>('idle');
+  const [processingStage, setProcessingStage] = useState<
+    'idle' | 'uploading' | 'processing' | 'extracting' | 'done'
+  >('idle');
   const [messages, setMessages] = useState<Message[]>([]);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -55,7 +57,8 @@ export default function AIChatbot() {
       // Add assistant message with extracted data
       const assistantMessage: Message = {
         role: 'assistant',
-        content: 'I\'ve extracted the transaction details from your document. Please review and confirm:',
+        content:
+          "I've extracted the transaction details from your document. Please review and confirm:",
         timestamp: new Date(),
         extractedData: response.data.extractedData,
       };
@@ -184,7 +187,7 @@ export default function AIChatbot() {
     setMessages(updatedMessages);
 
     // Find the file info from the previous message
-    const fileMessage = messages.find(msg => msg.fileInfo);
+    const fileMessage = messages.find((msg) => msg.fileInfo);
     const filePath = fileMessage?.fileInfo?.filePath;
 
     // Get default account (first account)
@@ -222,7 +225,9 @@ export default function AIChatbot() {
 
   const handleCancelExtraction = () => {
     // Remove the last message with extracted data
-    setMessages((prev) => prev.filter((msg, index) => index !== prev.length - 1 || !msg.extractedData));
+    setMessages((prev) =>
+      prev.filter((msg, index) => index !== prev.length - 1 || !msg.extractedData),
+    );
 
     const cancelMessage: Message = {
       role: 'assistant',
@@ -274,7 +279,9 @@ export default function AIChatbot() {
       {!isOpen && <ChatFloatingButton onClick={() => setIsOpen(true)} />}
 
       {isOpen && (
-        <div className={`fixed bottom-6 right-6 z-50 flex w-96 flex-col rounded-lg bg-white shadow-2xl transition-all ${isMinimized ? 'h-14' : 'h-[600px]'}`}>
+        <div
+          className={`fixed bottom-6 right-6 z-50 flex w-96 flex-col rounded-lg bg-white shadow-2xl transition-all ${isMinimized ? 'h-14' : 'h-[600px]'}`}
+        >
           <ChatHeader
             isMinimized={isMinimized}
             onMinimize={() => setIsMinimized(!isMinimized)}

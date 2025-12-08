@@ -26,9 +26,7 @@ export default function ForgotPasswordPage() {
       <div className="flex w-full flex-col justify-center px-4 py-12 sm:px-6 lg:flex-none lg:px-20 xl:px-24 bg-background border-r border-border/50">
         <div className="mx-auto w-full max-w-sm lg:w-96 space-y-8">
           <div className="space-y-2">
-            <h2 className="text-3xl font-bold tracking-tight text-foreground">
-              Reset password
-            </h2>
+            <h2 className="text-3xl font-bold tracking-tight text-foreground">Reset password</h2>
             <p className="text-sm text-muted-foreground">
               {isSubmitted
                 ? 'Check your email for reset instructions'

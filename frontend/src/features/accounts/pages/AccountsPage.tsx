@@ -1,5 +1,20 @@
 import { useState, useMemo } from 'react';
-import { Plus, Edit, Trash2, Wallet, CreditCard, DollarSign, Banknote, CheckCircle, Clock, GitCompare, LayoutGrid, Layers, TrendingUp, Table } from 'lucide-react';
+import {
+  Plus,
+  Edit,
+  Trash2,
+  Wallet,
+  CreditCard,
+  DollarSign,
+  Banknote,
+  CheckCircle,
+  Clock,
+  GitCompare,
+  LayoutGrid,
+  Layers,
+  TrendingUp,
+  Table,
+} from 'lucide-react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import AccountModal from '../components/AccountModal';
 import { AccountStackedView } from '../components/AccountStackedView';
@@ -37,7 +52,7 @@ export default function AccountsPage() {
     delete: deleteAccount,
     isCreating,
     isUpdating,
-    isDeleting
+    isDeleting,
   } = useAccounts();
 
   const accounts = useMemo(() => {
@@ -47,9 +62,9 @@ export default function AccountsPage() {
 
     if (searchTerm) {
       const lowerTerm = searchTerm.toLowerCase();
-      filtered = filtered.filter((acc: any) =>
-        acc.name.toLowerCase().includes(lowerTerm) ||
-        acc.type.toLowerCase().includes(lowerTerm)
+      filtered = filtered.filter(
+        (acc: any) =>
+          acc.name.toLowerCase().includes(lowerTerm) || acc.type.toLowerCase().includes(lowerTerm),
       );
     }
 
@@ -116,51 +131,68 @@ export default function AccountsPage() {
 
   const { formatLocale } = useCurrency();
 
-  const totalBalance = accounts?.reduce((sum: number, acc: any) => sum + Number(acc.balance), 0) || 0;
-  const reconciledCount = accounts?.filter((acc: any) => acc.reconciliationStatus === 'reconciled').length || 0;
-  const inProgressCount = accounts?.filter((acc: any) => acc.reconciliationStatus === 'in_progress').length || 0;
+  const totalBalance =
+    accounts?.reduce((sum: number, acc: any) => sum + Number(acc.balance), 0) || 0;
+  const reconciledCount =
+    accounts?.filter((acc: any) => acc.reconciliationStatus === 'reconciled').length || 0;
+  const inProgressCount =
+    accounts?.filter((acc: any) => acc.reconciliationStatus === 'in_progress').length || 0;
 
-  const statusBarItems = useMemo(() => [
-    {
-      id: 'total',
-      label: 'Total Balance',
-      value: formatLocale(totalBalance),
-      icon: TrendingUp,
-      color: '#10b981',
-      details: [
-        { label: 'Total Balance', value: formatLocale(totalBalance) },
-        { label: 'Total Accounts', value: accounts?.length || 0 },
-      ],
-    },
-    {
-      id: 'accounts',
-      label: 'Accounts',
-      value: accounts?.length || 0,
-      icon: Wallet,
-      color: '#3b82f6',
-      details: [
-        { label: 'Bank Accounts', value: accounts?.filter((a: any) => a.type === 'bank').length || 0 },
-        { label: 'Cards', value: accounts?.filter((a: any) => a.type === 'card').length || 0 },
-        { label: 'Wallets', value: accounts?.filter((a: any) => a.type === 'wallet').length || 0 },
-        { label: 'Cash', value: accounts?.filter((a: any) => a.type === 'cash').length || 0 },
-      ],
-    },
-    {
-      id: 'reconciled',
-      label: 'Reconciled',
-      value: reconciledCount,
-      icon: CheckCircle,
-      color: '#10b981',
-      details: [
-        { label: 'Reconciled', value: reconciledCount },
-        { label: 'In Progress', value: inProgressCount },
-        { label: 'Not Reconciled', value: (accounts?.length || 0) - reconciledCount - inProgressCount },
-      ],
-    },
-  ], [totalBalance, accounts, reconciledCount, inProgressCount, formatLocale]);
+  const statusBarItems = useMemo(
+    () => [
+      {
+        id: 'total',
+        label: 'Total Balance',
+        value: formatLocale(totalBalance),
+        icon: TrendingUp,
+        color: '#10b981',
+        details: [
+          { label: 'Total Balance', value: formatLocale(totalBalance) },
+          { label: 'Total Accounts', value: accounts?.length || 0 },
+        ],
+      },
+      {
+        id: 'accounts',
+        label: 'Accounts',
+        value: accounts?.length || 0,
+        icon: Wallet,
+        color: '#3b82f6',
+        details: [
+          {
+            label: 'Bank Accounts',
+            value: accounts?.filter((a: any) => a.type === 'bank').length || 0,
+          },
+          { label: 'Cards', value: accounts?.filter((a: any) => a.type === 'card').length || 0 },
+          {
+            label: 'Wallets',
+            value: accounts?.filter((a: any) => a.type === 'wallet').length || 0,
+          },
+          { label: 'Cash', value: accounts?.filter((a: any) => a.type === 'cash').length || 0 },
+        ],
+      },
+      {
+        id: 'reconciled',
+        label: 'Reconciled',
+        value: reconciledCount,
+        icon: CheckCircle,
+        color: '#10b981',
+        details: [
+          { label: 'Reconciled', value: reconciledCount },
+          { label: 'In Progress', value: inProgressCount },
+          {
+            label: 'Not Reconciled',
+            value: (accounts?.length || 0) - reconciledCount - inProgressCount,
+          },
+        ],
+      },
+    ],
+    [totalBalance, accounts, reconciledCount, inProgressCount, formatLocale],
+  );
 
   const handleReconcile = (account: any) => {
-    navigate(`/reconciliation?accountId=${account.id}&accountName=${encodeURIComponent(account.name)}`);
+    navigate(
+      `/reconciliation?accountId=${account.id}&accountName=${encodeURIComponent(account.name)}`,
+    );
   };
 
   const activeFiltersCount = typeFilter ? 1 : 0;
@@ -175,10 +207,7 @@ export default function AccountsPage() {
 
           {/* Page Header */}
           <PageHeader
-            breadcrumbs={[
-              { label: 'Home', href: '/' },
-              { label: 'Accounts' },
-            ]}
+            breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Accounts' }]}
             showSearch={true}
             searchValue={searchTerm}
             onSearchChange={setSearchTerm}
@@ -189,27 +218,31 @@ export default function AccountsPage() {
             buttons={[
               ...(accounts && accounts.length > 0
                 ? [
-                  {
-                    label: 'Table',
-                    icon: Table,
-                    onClick: () => setViewMode('table'),
-                    variant: (viewMode === 'table' ? 'primary' : 'outline') as 'primary' | 'outline',
-                    className: 'hidden sm:flex',
-                  },
-                  {
-                    label: 'Stacked',
-                    icon: Layers,
-                    onClick: () => setViewMode('stacked'),
-                    variant: (viewMode === 'stacked' ? 'primary' : 'outline') as 'primary' | 'outline',
-                    className: 'hidden sm:flex',
-                  },
-                ]
+                    {
+                      label: 'Table',
+                      icon: Table,
+                      onClick: () => setViewMode('table'),
+                      variant: (viewMode === 'table' ? 'primary' : 'outline') as
+                        | 'primary'
+                        | 'outline',
+                      className: 'hidden sm:flex',
+                    },
+                    {
+                      label: 'Stacked',
+                      icon: Layers,
+                      onClick: () => setViewMode('stacked'),
+                      variant: (viewMode === 'stacked' ? 'primary' : 'outline') as
+                        | 'primary'
+                        | 'outline',
+                      className: 'hidden sm:flex',
+                    },
+                  ]
                 : []),
               {
                 label: 'Add Account',
                 icon: Plus,
                 onClick: () => navigate('/accounts/new'),
-                variant: 'primary' as 'primary',
+                variant: 'primary' as const,
               },
             ]}
           />
@@ -284,9 +317,7 @@ export default function AccountsPage() {
         <div className="rounded-lg bg-white p-12 text-center shadow">
           <Wallet className="mx-auto h-12 w-12 text-gray-400" />
           <p className="mt-4 text-lg font-medium text-gray-900">No accounts yet</p>
-          <p className="mt-2 text-sm text-gray-500">
-            Get started by creating your first account
-          </p>
+          <p className="mt-2 text-sm text-gray-500">Get started by creating your first account</p>
           <button
             onClick={() => navigate('/accounts/new')}
             className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
@@ -300,19 +331,34 @@ export default function AccountsPage() {
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Name
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Type
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Balance
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Status
                   </th>
-                  <th scope="col" className="w-[1%] whitespace-nowrap pl-4 pr-2 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="w-[1%] whitespace-nowrap pl-4 pr-2 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Actions
                   </th>
                 </tr>
@@ -321,7 +367,11 @@ export default function AccountsPage() {
                 {accounts?.map((account: any) => {
                   const Icon = getAccountIcon(account.type);
                   return (
-                    <tr key={account.id} className="hover:bg-gray-50 transition-colors cursor-pointer" onClick={() => navigate(`/accounts/${account.id}`)}>
+                    <tr
+                      key={account.id}
+                      className="hover:bg-gray-50 transition-colors cursor-pointer"
+                      onClick={() => navigate(`/accounts/${account.id}`)}
+                    >
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
                           <div className="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-full bg-gray-100 text-gray-500">
@@ -329,7 +379,9 @@ export default function AccountsPage() {
                           </div>
                           <div className="ml-4">
                             <div className="text-sm font-medium text-gray-900">{account.name}</div>
-                            <div className="text-sm text-gray-500 font-mono">•••• {account.id.slice(-4)}</div>
+                            <div className="text-sm text-gray-500 font-mono">
+                              •••• {account.id.slice(-4)}
+                            </div>
                           </div>
                         </div>
                       </td>
@@ -339,7 +391,9 @@ export default function AccountsPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-bold text-gray-900">{formatLocale(account.balance)}</div>
+                        <div className="text-sm font-bold text-gray-900">
+                          {formatLocale(account.balance)}
+                        </div>
                         {account.currency && account.currency !== 'USD' && (
                           <div className="text-xs text-gray-500">{account.currency}</div>
                         )}
@@ -359,7 +413,10 @@ export default function AccountsPage() {
                           </span>
                         )}
                       </td>
-                      <td className="pl-4 pr-2 py-4 whitespace-nowrap text-right text-sm font-medium" onClick={(e) => e.stopPropagation()}>
+                      <td
+                        className="pl-4 pr-2 py-4 whitespace-nowrap text-right text-sm font-medium"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => handleReconcile(account)}
@@ -409,11 +466,7 @@ export default function AccountsPage() {
       />
 
       {/* Confirmation Dialog */}
-      <ConfirmDialog
-        {...confirmState}
-        onClose={closeConfirm}
-        isLoading={isDeleting}
-      />
+      <ConfirmDialog {...confirmState} onClose={closeConfirm} isLoading={isDeleting} />
 
       {/* Excel-style Status Bar */}
       {accounts && accounts.length > 0 && <StatusBar items={statusBarItems} />}

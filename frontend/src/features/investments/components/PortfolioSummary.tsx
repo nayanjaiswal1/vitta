@@ -17,7 +17,14 @@ interface StatCardProps {
   valueColor?: string;
 }
 
-function StatCard({ label, value, icon: Icon, bgColor, iconColor, valueColor = 'text-gray-900' }: StatCardProps) {
+function StatCard({
+  label,
+  value,
+  icon: Icon,
+  bgColor,
+  iconColor,
+  valueColor = 'text-gray-900',
+}: StatCardProps) {
   return (
     <div className="rounded-lg bg-white p-6 shadow">
       <div className="flex items-center gap-3">

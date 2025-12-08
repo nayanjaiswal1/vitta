@@ -1,5 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { dashboardPreferencesApi, UpdatePreferencesDto, WidgetConfig } from '../api/dashboard-preferences.api';
+import {
+  dashboardPreferencesApi,
+  UpdatePreferencesDto,
+  WidgetConfig,
+} from '../api/dashboard-preferences.api';
 import { toast } from 'react-hot-toast';
 import { useCallback, useEffect } from 'react';
 
@@ -10,7 +14,11 @@ export function useWidgetPreferences() {
   const queryClient = useQueryClient();
 
   // Load preferences from backend
-  const { data: preferences, isLoading, error } = useQuery({
+  const {
+    data: preferences,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: [PREFERENCES_KEY],
     queryFn: () => dashboardPreferencesApi.getPreferences(),
     staleTime: 5 * 60 * 1000, // 5 minutes
@@ -54,7 +62,7 @@ export function useWidgetPreferences() {
             ...parsedData,
             widgets: newPreferences.widgets,
             gridColumns: newPreferences.gridColumns ?? parsedData?.gridColumns ?? 3,
-          })
+          }),
         );
       }
 
@@ -89,7 +97,7 @@ export function useWidgetPreferences() {
     (widgets: WidgetConfig[]) => {
       updateMutation.mutate({ widgets });
     },
-    [updateMutation]
+    [updateMutation],
   );
 
   const getWidgets = useCallback(() => {
@@ -101,12 +109,12 @@ export function useWidgetPreferences() {
     (widgetId: string, updates: Partial<WidgetConfig>) => {
       const currentWidgets = getWidgets();
       const updatedWidgets = currentWidgets.map((widget) =>
-        widget.id === widgetId ? { ...widget, ...updates } : widget
+        widget.id === widgetId ? { ...widget, ...updates } : widget,
       );
 
       updateMutation.mutate({ widgets: updatedWidgets });
     },
-    [getWidgets, updateMutation]
+    [getWidgets, updateMutation],
   );
 
   const addWidget = useCallback(
@@ -115,7 +123,7 @@ export function useWidgetPreferences() {
       const updatedWidgets = [...currentWidgets, widget];
       updateMutation.mutate({ widgets: updatedWidgets });
     },
-    [getWidgets, updateMutation]
+    [getWidgets, updateMutation],
   );
 
   const removeWidget = useCallback(
@@ -124,19 +132,19 @@ export function useWidgetPreferences() {
       const updatedWidgets = currentWidgets.filter((w) => w.id !== widgetId);
       updateMutation.mutate({ widgets: updatedWidgets });
     },
-    [getWidgets, updateMutation]
+    [getWidgets, updateMutation],
   );
 
   const toggleWidgetVisibility = useCallback(
     (widgetId: string) => {
       const currentWidgets = getWidgets();
       const updatedWidgets = currentWidgets.map((widget) =>
-        widget.id === widgetId ? { ...widget, visible: !widget.visible } : widget
+        widget.id === widgetId ? { ...widget, visible: !widget.visible } : widget,
       );
 
       updateMutation.mutate({ widgets: updatedWidgets });
     },
-    [getWidgets, updateMutation]
+    [getWidgets, updateMutation],
   );
 
   const reorderWidgets = useCallback(
@@ -154,7 +162,7 @@ export function useWidgetPreferences() {
 
       updateMutation.mutate({ widgets: reorderedWidgets });
     },
-    [getWidgets, updateMutation]
+    [getWidgets, updateMutation],
   );
 
   const resetToDefault = useCallback(() => {

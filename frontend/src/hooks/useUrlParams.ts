@@ -15,7 +15,7 @@ export function useUrlParams() {
     (key: string, defaultValue?: string): string => {
       return searchParams.get(key) || defaultValue || '';
     },
-    [searchParams]
+    [searchParams],
   );
 
   /**
@@ -31,7 +31,7 @@ export function useUrlParams() {
       });
       return params;
     },
-    [searchParams]
+    [searchParams],
   );
 
   /**
@@ -50,7 +50,7 @@ export function useUrlParams() {
 
       setSearchParams(params);
     },
-    [searchParams, setSearchParams]
+    [searchParams, setSearchParams],
   );
 
   /**
@@ -61,7 +61,7 @@ export function useUrlParams() {
   const setParams = useCallback(
     (
       newParams: Record<string, string | null>,
-      options?: { replace?: boolean; removeKeys?: string[] }
+      options?: { replace?: boolean; removeKeys?: string[] },
     ) => {
       const params = options?.replace ? new URLSearchParams() : new URLSearchParams(searchParams);
 
@@ -81,7 +81,7 @@ export function useUrlParams() {
 
       setSearchParams(params);
     },
-    [searchParams, setSearchParams]
+    [searchParams, setSearchParams],
   );
 
   /**
@@ -93,7 +93,7 @@ export function useUrlParams() {
       params.delete(key);
       setSearchParams(params);
     },
-    [searchParams, setSearchParams]
+    [searchParams, setSearchParams],
   );
 
   /**
@@ -105,7 +105,7 @@ export function useUrlParams() {
       keys.forEach((key) => params.delete(key));
       setSearchParams(params);
     },
-    [searchParams, setSearchParams]
+    [searchParams, setSearchParams],
   );
 
   /**

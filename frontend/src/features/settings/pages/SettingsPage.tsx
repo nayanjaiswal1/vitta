@@ -20,12 +20,7 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       {/* Tabs */}
-      <Tabs
-        tabs={tabs}
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-        variant="underline"
-      />
+      <Tabs tabs={tabs} activeTab={activeTab} onTabChange={handleTabChange} variant="underline" />
 
       {/* Tab Content - Rendered via nested routes with Outlet */}
       <div className="rounded-lg bg-card p-6 shadow transition-colors">

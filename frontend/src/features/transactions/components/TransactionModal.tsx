@@ -9,7 +9,7 @@ import {
   investmentsApi,
   lendBorrowApi,
   groupsApi,
-  sharedExpensesApi
+  sharedExpensesApi,
 } from '@services/api';
 import Modal from '@components/ui/Modal';
 import { ConfigurableForm } from '@components/form/ConfigurableForm';
@@ -37,7 +37,12 @@ interface LineItem {
   amount: number;
 }
 
-export default function TransactionModal({ transaction, isOpen, onClose, onImportClick }: TransactionModalProps) {
+export default function TransactionModal({
+  transaction,
+  isOpen,
+  onClose,
+  onImportClick,
+}: TransactionModalProps) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [isMultiItem, setIsMultiItem] = useState(false);
@@ -60,7 +65,7 @@ export default function TransactionModal({ transaction, isOpen, onClose, onImpor
           categoryId: item.categoryId,
           description: item.description,
           amount: Number(item.amount),
-        }))
+        })),
       );
     } else {
       setIsMultiItem(false);
@@ -111,7 +116,7 @@ export default function TransactionModal({ transaction, isOpen, onClose, onImpor
       const response = await categoriesApi.create({
         name,
         type: 'expense', // Default to expense, user can change later
-        color: '#' + Math.floor(Math.random()*16777215).toString(16), // Random color
+        color: '#' + Math.floor(Math.random() * 16777215).toString(16), // Random color
       });
       // Invalidate categories query to refetch
       queryClient.invalidateQueries({ queryKey: ['categories'] });
@@ -127,7 +132,7 @@ export default function TransactionModal({ transaction, isOpen, onClose, onImpor
     try {
       const response = await tagsApi.create({
         name,
-        color: '#' + Math.floor(Math.random()*16777215).toString(16), // Random color
+        color: '#' + Math.floor(Math.random() * 16777215).toString(16), // Random color
       });
       // Invalidate tags query to refetch
       queryClient.invalidateQueries({ queryKey: ['tags'] });
@@ -150,7 +155,7 @@ export default function TransactionModal({ transaction, isOpen, onClose, onImpor
     investments?.data || [],
     lendBorrowRecords?.data || [],
     groups?.data || [],
-    sharedExpenses?.data || []
+    sharedExpenses?.data || [],
   );
 
   // Handle suggestion selection
@@ -188,7 +193,7 @@ export default function TransactionModal({ transaction, isOpen, onClose, onImpor
       return false;
     }
 
-    if (isMultiItem && lineItems.some(item => !item.categoryId || !item.amount)) {
+    if (isMultiItem && lineItems.some((item) => !item.categoryId || !item.amount)) {
       toast.error('All items must have a category and amount');
       return false;
     }
@@ -245,16 +250,25 @@ export default function TransactionModal({ transaction, isOpen, onClose, onImpor
                 <h4 className="text-sm font-semibold text-blue-900 mb-1">Extracted from Email</h4>
                 <div className="text-sm text-blue-700 space-y-1">
                   {transaction.metadata.from && (
-                    <p><span className="font-medium">From:</span> {transaction.metadata.from}</p>
+                    <p>
+                      <span className="font-medium">From:</span> {transaction.metadata.from}
+                    </p>
                   )}
                   {transaction.metadata.subject && (
-                    <p><span className="font-medium">Subject:</span> {transaction.metadata.subject}</p>
+                    <p>
+                      <span className="font-medium">Subject:</span> {transaction.metadata.subject}
+                    </p>
                   )}
                   {transaction.metadata.merchant && (
-                    <p><span className="font-medium">Merchant:</span> {transaction.metadata.merchant}</p>
+                    <p>
+                      <span className="font-medium">Merchant:</span> {transaction.metadata.merchant}
+                    </p>
                   )}
                   {transaction.metadata.confidence && (
-                    <p><span className="font-medium">Confidence:</span> {Math.round(transaction.metadata.confidence * 100)}%</p>
+                    <p>
+                      <span className="font-medium">Confidence:</span>{' '}
+                      {Math.round(transaction.metadata.confidence * 100)}%
+                    </p>
                   )}
                 </div>
                 {transaction.metadata.emailMessageId && (

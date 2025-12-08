@@ -109,7 +109,10 @@ export function NotificationBell() {
           aria-label={`Notifications ${unreadCount > 0 ? `(${unreadCount} unread)` : ''}`}
           type="button"
         >
-          <Bell className="h-5 w-5 transition-transform group-hover:scale-110 group-hover:rotate-12" aria-hidden="true" />
+          <Bell
+            className="h-5 w-5 transition-transform group-hover:scale-110 group-hover:rotate-12"
+            aria-hidden="true"
+          />
           {unreadCount > 0 && (
             <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground animate-pulse">
               {unreadCount > 9 ? '9+' : unreadCount}
@@ -165,7 +168,9 @@ export function NotificationBell() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
-                        <p className={`text-sm font-medium ${!notification.isRead ? 'text-foreground' : 'text-muted-foreground'}`}>
+                        <p
+                          className={`text-sm font-medium ${!notification.isRead ? 'text-foreground' : 'text-muted-foreground'}`}
+                        >
                           {notification.title}
                         </p>
                         {!notification.isRead && (
@@ -177,7 +182,9 @@ export function NotificationBell() {
                       </p>
                       <div className="mt-2 flex items-center gap-2">
                         <span className="text-xs text-muted-foreground">
-                          {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
+                          {formatDistanceToNow(new Date(notification.createdAt), {
+                            addSuffix: true,
+                          })}
                         </span>
                         <div className="flex gap-1">
                           {!notification.isRead && (

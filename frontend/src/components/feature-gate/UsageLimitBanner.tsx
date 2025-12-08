@@ -4,7 +4,7 @@ import { FEATURE_LIMITS, SubscriptionTier } from '@/config/features.config';
 import { Button } from '@/components/ui/button';
 
 interface UsageLimitBannerProps {
-  resource: keyof typeof FEATURE_LIMITS[SubscriptionTier];
+  resource: keyof (typeof FEATURE_LIMITS)[SubscriptionTier];
   onUpgrade?: () => void;
 }
 
@@ -41,8 +41,8 @@ export function UsageLimitBanner({ resource, onUpgrade }: UsageLimitBannerProps)
         isAtLimit
           ? 'border-destructive bg-destructive/5'
           : isNearLimit
-          ? 'border-orange-500 bg-orange-50 dark:bg-orange-950'
-          : 'border-yellow-500 bg-yellow-50 dark:bg-yellow-950'
+            ? 'border-orange-500 bg-orange-50 dark:bg-orange-950'
+            : 'border-yellow-500 bg-yellow-50 dark:bg-yellow-950'
       }`}
     >
       <div className="flex items-start gap-3">
@@ -59,15 +59,10 @@ export function UsageLimitBanner({ resource, onUpgrade }: UsageLimitBannerProps)
             {isAtLimit
               ? `You've reached your ${resource.replace('max', '').toLowerCase()} limit of ${limit}.`
               : `You've used ${current} of ${limit} ${resource.replace('max', '').toLowerCase()} (${percentage.toFixed(0)}%). `}
-            {remaining > 0
-              ? `You have ${remaining} remaining.`
-              : 'Upgrade your plan to add more.'}
+            {remaining > 0 ? `You have ${remaining} remaining.` : 'Upgrade your plan to add more.'}
           </p>
           {isAtLimit && (
-            <Button
-              size="sm"
-              onClick={onUpgrade || (() => (window.location.href = '/pricing'))}
-            >
+            <Button size="sm" onClick={onUpgrade || (() => (window.location.href = '/pricing'))}>
               <TrendingUp className="mr-2 h-4 w-4" />
               Upgrade Plan
             </Button>
@@ -79,9 +74,7 @@ export function UsageLimitBanner({ resource, onUpgrade }: UsageLimitBannerProps)
       {!isAtLimit && (
         <div className="mt-3 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
           <div
-            className={`h-full transition-all ${
-              isNearLimit ? 'bg-orange-500' : 'bg-yellow-500'
-            }`}
+            className={`h-full transition-all ${isNearLimit ? 'bg-orange-500' : 'bg-yellow-500'}`}
             style={{ width: `${Math.min(percentage, 100)}%` }}
           />
         </div>

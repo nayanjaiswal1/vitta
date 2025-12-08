@@ -3,7 +3,7 @@ import { FilterConfig } from '@components/filters';
 export const getTransactionFilters = (
   accounts: any[],
   categories: any[],
-  tags: any[]
+  tags: any[],
 ): FilterConfig[] => [
   {
     key: 'type',

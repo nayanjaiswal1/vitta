@@ -42,29 +42,31 @@ export default function RegisterPage() {
         </span>
       </>
     ),
-    description: "Start your journey towards financial freedom. Create an account in minutes and take control of your wealth.",
+    description:
+      'Start your journey towards financial freedom. Create an account in minutes and take control of your wealth.',
     features: [
       {
         icon: <CheckCircle2 className="w-4 h-4 text-emerald-300" />,
-        title: "Free Forever",
-        description: "No hidden fees or premium tiers. All features included."
+        title: 'Free Forever',
+        description: 'No hidden fees or premium tiers. All features included.',
       },
       {
         icon: <Zap className="w-4 h-4 text-yellow-300" />,
-        title: "Quick Setup",
-        description: "Get started in under 2 minutes with our simple onboarding."
+        title: 'Quick Setup',
+        description: 'Get started in under 2 minutes with our simple onboarding.',
       },
       {
         icon: <ShieldCheck className="w-4 h-4 text-blue-300" />,
-        title: "Privacy First",
-        description: "Your data is encrypted and never shared with third parties."
-      }
+        title: 'Privacy First',
+        description: 'Your data is encrypted and never shared with third parties.',
+      },
     ],
     testimonial: {
-      quote: "FMS transformed how I manage my finances. It's intuitive, powerful, and completely free!",
-      author: "John Doe",
-      role: "Product Designer"
-    }
+      quote:
+        "FMS transformed how I manage my finances. It's intuitive, powerful, and completely free!",
+      author: 'John Doe',
+      role: 'Product Designer',
+    },
   };
 
   return (
@@ -84,7 +86,9 @@ export default function RegisterPage() {
           <div className="rounded-lg bg-destructive/10 border border-destructive/20 p-4 mb-6 animate-in slide-in-from-top-2">
             <div className="flex items-center gap-3">
               <AlertCircle className="h-5 w-5 text-destructive flex-shrink-0" />
-              <p className="text-sm text-destructive font-medium">Registration failed. Please try again.</p>
+              <p className="text-sm text-destructive font-medium">
+                Registration failed. Please try again.
+              </p>
             </div>
           </div>
         )}
@@ -95,7 +99,9 @@ export default function RegisterPage() {
           className="inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-11 px-8 w-full shadow-lg shadow-primary/20 group"
         >
           {registerMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {registerMutation.isPending ? 'Creating account...' : (
+          {registerMutation.isPending ? (
+            'Creating account...'
+          ) : (
             <>
               Create account
               <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />

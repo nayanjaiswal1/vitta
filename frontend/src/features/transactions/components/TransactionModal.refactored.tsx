@@ -41,7 +41,10 @@ export default function TransactionModal({ transaction, onClose }: TransactionMo
 
   // Fetch dropdown options
   const { data: accounts } = useQuery({ queryKey: ['accounts'], queryFn: accountsApi.getAll });
-  const { data: categories } = useQuery({ queryKey: ['categories'], queryFn: categoriesApi.getAll });
+  const { data: categories } = useQuery({
+    queryKey: ['categories'],
+    queryFn: categoriesApi.getAll,
+  });
   const { data: tags } = useQuery({ queryKey: ['tags'], queryFn: tagsApi.getAll });
 
   const handleSubmit = async (data: TransactionFormData) => {

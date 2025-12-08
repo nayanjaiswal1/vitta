@@ -48,9 +48,7 @@ export default function EmailCallbackPage() {
       } catch (error: any) {
         console.error('OAuth callback error:', error);
         setStatus('error');
-        setErrorMessage(
-          error?.response?.data?.message || 'Failed to connect email account'
-        );
+        setErrorMessage(error?.response?.data?.message || 'Failed to connect email account');
         setTimeout(() => {
           navigate('/email');
         }, 3000);
@@ -66,9 +64,7 @@ export default function EmailCallbackPage() {
         {status === 'loading' && (
           <div className="text-center">
             <Loader2 className="mx-auto h-12 w-12 animate-spin text-blue-600" />
-            <h2 className="mt-4 text-xl font-semibold text-gray-900">
-              Connecting your email...
-            </h2>
+            <h2 className="mt-4 text-xl font-semibold text-gray-900">Connecting your email...</h2>
             <p className="mt-2 text-sm text-gray-600">
               Please wait while we complete the connection
             </p>
@@ -80,9 +76,7 @@ export default function EmailCallbackPage() {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
               <CheckCircle className="h-8 w-8 text-green-600" />
             </div>
-            <h2 className="mt-4 text-xl font-semibold text-gray-900">
-              Successfully Connected!
-            </h2>
+            <h2 className="mt-4 text-xl font-semibold text-gray-900">Successfully Connected!</h2>
             <p className="mt-2 text-sm text-gray-600">
               Your Gmail account has been connected. Redirecting...
             </p>
@@ -94,9 +88,7 @@ export default function EmailCallbackPage() {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
               <XCircle className="h-8 w-8 text-red-600" />
             </div>
-            <h2 className="mt-4 text-xl font-semibold text-gray-900">
-              Connection Failed
-            </h2>
+            <h2 className="mt-4 text-xl font-semibold text-gray-900">Connection Failed</h2>
             <p className="mt-2 text-sm text-gray-600">{errorMessage}</p>
             <p className="mt-1 text-xs text-gray-500">Redirecting back...</p>
           </div>

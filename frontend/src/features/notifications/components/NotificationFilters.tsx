@@ -4,15 +4,17 @@ interface NotificationFiltersProps {
   unreadCount: number | undefined;
 }
 
-export function NotificationFilters({ filter, onFilterChange, unreadCount }: NotificationFiltersProps) {
+export function NotificationFilters({
+  filter,
+  onFilterChange,
+  unreadCount,
+}: NotificationFiltersProps) {
   return (
     <div className="flex gap-2">
       <button
         onClick={() => onFilterChange('all')}
         className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-          filter === 'all'
-            ? 'bg-blue-600 text-white'
-            : 'bg-white text-gray-700 hover:bg-gray-50'
+          filter === 'all' ? 'bg-blue-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
         }`}
       >
         All
@@ -20,9 +22,7 @@ export function NotificationFilters({ filter, onFilterChange, unreadCount }: Not
       <button
         onClick={() => onFilterChange('unread')}
         className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-          filter === 'unread'
-            ? 'bg-blue-600 text-white'
-            : 'bg-white text-gray-700 hover:bg-gray-50'
+          filter === 'unread' ? 'bg-blue-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
         }`}
       >
         Unread

@@ -22,13 +22,13 @@ interface ReportSchedulerProps {
 export default function ReportScheduler({ schedule, onChange }: ReportSchedulerProps) {
   const [enabled, setEnabled] = useState(schedule?.enabled || false);
   const [frequency, setFrequency] = useState<ReportScheduleFrequency>(
-    schedule?.frequency || ReportScheduleFrequency.MONTHLY
+    schedule?.frequency || ReportScheduleFrequency.MONTHLY,
   );
   const [dayOfWeek, setDayOfWeek] = useState(schedule?.dayOfWeek || 1);
   const [dayOfMonth, setDayOfMonth] = useState(schedule?.dayOfMonth || 1);
   const [time, setTime] = useState(schedule?.time || '09:00');
   const [emailRecipients, setEmailRecipients] = useState<string>(
-    schedule?.emailRecipients?.join(', ') || ''
+    schedule?.emailRecipients?.join(', ') || '',
   );
 
   useEffect(() => {
@@ -73,15 +73,9 @@ export default function ReportScheduler({ schedule, onChange }: ReportSchedulerP
             <Label htmlFor="schedule-enabled" className="text-base">
               Enable Schedule
             </Label>
-            <p className="text-sm text-muted-foreground">
-              Turn on automatic report generation
-            </p>
+            <p className="text-sm text-muted-foreground">Turn on automatic report generation</p>
           </div>
-          <Switch
-            id="schedule-enabled"
-            checked={enabled}
-            onCheckedChange={setEnabled}
-          />
+          <Switch id="schedule-enabled" checked={enabled} onCheckedChange={setEnabled} />
         </div>
 
         {enabled && (
@@ -99,9 +93,7 @@ export default function ReportScheduler({ schedule, onChange }: ReportSchedulerP
                   <SelectItem value={ReportScheduleFrequency.DAILY}>Daily</SelectItem>
                   <SelectItem value={ReportScheduleFrequency.WEEKLY}>Weekly</SelectItem>
                   <SelectItem value={ReportScheduleFrequency.MONTHLY}>Monthly</SelectItem>
-                  <SelectItem value={ReportScheduleFrequency.QUARTERLY}>
-                    Quarterly
-                  </SelectItem>
+                  <SelectItem value={ReportScheduleFrequency.QUARTERLY}>Quarterly</SelectItem>
                   <SelectItem value={ReportScheduleFrequency.YEARLY}>Yearly</SelectItem>
                 </SelectContent>
               </Select>
@@ -157,12 +149,7 @@ export default function ReportScheduler({ schedule, onChange }: ReportSchedulerP
                 <Clock className="h-4 w-4" />
                 Time
               </Label>
-              <Input
-                id="time"
-                type="time"
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
-              />
+              <Input id="time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
             </div>
 
             <div className="space-y-2">

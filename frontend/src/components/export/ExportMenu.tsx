@@ -96,8 +96,7 @@ const ExportMenu: React.FC<ExportMenuProps> = ({
     if (endDate) filters.push(`To: ${format(new Date(endDate), 'MMM dd, yyyy')}`);
     if (currentFilters.categoryIds?.length > 0)
       filters.push(`${currentFilters.categoryIds.length} categories`);
-    if (currentFilters.tagIds?.length > 0)
-      filters.push(`${currentFilters.tagIds.length} tags`);
+    if (currentFilters.tagIds?.length > 0) filters.push(`${currentFilters.tagIds.length} tags`);
     if (currentFilters.accountIds?.length > 0)
       filters.push(`${currentFilters.accountIds.length} accounts`);
     if (currentFilters.type) filters.push(`Type: ${currentFilters.type}`);

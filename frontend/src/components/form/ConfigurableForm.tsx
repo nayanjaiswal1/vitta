@@ -85,13 +85,9 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
             <div key={sectionIndex} className="space-y-4">
               {section.title && (
                 <div className="border-b border-border pb-2">
-                  <h3 className="text-lg font-semibold text-foreground">
-                    {section.title}
-                  </h3>
+                  <h3 className="text-lg font-semibold text-foreground">{section.title}</h3>
                   {section.description && (
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {section.description}
-                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">{section.description}</p>
                   )}
                 </div>
               )}
@@ -111,19 +107,11 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
                   <div
                     key={`${sectionIndex}-${fieldIndex}`}
                     style={{
-                      gridColumn: field.grid?.colSpan
-                        ? `span ${field.grid.colSpan}`
-                        : undefined,
-                      gridRow: field.grid?.rowSpan
-                        ? `span ${field.grid.rowSpan}`
-                        : undefined,
+                      gridColumn: field.grid?.colSpan ? `span ${field.grid.colSpan}` : undefined,
+                      gridRow: field.grid?.rowSpan ? `span ${field.grid.rowSpan}` : undefined,
                     }}
                   >
-                    <FormField
-                      field={field}
-                      form={form}
-                      renderFieldExtra={renderFieldExtra}
-                    />
+                    <FormField field={field} form={form} renderFieldExtra={renderFieldExtra} />
                   </div>
                 ))}
               </div>

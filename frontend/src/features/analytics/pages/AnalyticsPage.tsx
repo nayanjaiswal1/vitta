@@ -158,19 +158,31 @@ export default function AnalyticsPage() {
       {netWorth?.data && (
         <div className="rounded-lg bg-gradient-to-r from-blue-600 to-blue-800 p-6 text-white shadow-lg">
           <h2 className="text-lg font-semibold">Net Worth</h2>
-          <p className="mt-2 text-4xl font-bold">{symbol()}{(netWorth.data.netWorth ?? 0).toFixed(2)}</p>
+          <p className="mt-2 text-4xl font-bold">
+            {symbol()}
+            {(netWorth.data.netWorth ?? 0).toFixed(2)}
+          </p>
           <div className="mt-4 grid grid-cols-3 gap-4">
             <div>
               <p className="text-sm opacity-75">Assets</p>
-              <p className="text-xl font-semibold">{symbol()}{(netWorth.data.totalAssets ?? 0).toFixed(2)}</p>
+              <p className="text-xl font-semibold">
+                {symbol()}
+                {(netWorth.data.totalAssets ?? 0).toFixed(2)}
+              </p>
             </div>
             <div>
               <p className="text-sm opacity-75">Liabilities</p>
-              <p className="text-xl font-semibold">{symbol()}{(netWorth.data.totalLiabilities ?? 0).toFixed(2)}</p>
+              <p className="text-xl font-semibold">
+                {symbol()}
+                {(netWorth.data.totalLiabilities ?? 0).toFixed(2)}
+              </p>
             </div>
             <div>
               <p className="text-sm opacity-75">Investments</p>
-              <p className="text-xl font-semibold">{symbol()}{(netWorth.data.totalInvestments ?? 0).toFixed(2)}</p>
+              <p className="text-xl font-semibold">
+                {symbol()}
+                {(netWorth.data.totalInvestments ?? 0).toFixed(2)}
+              </p>
             </div>
           </div>
         </div>
@@ -178,14 +190,19 @@ export default function AnalyticsPage() {
 
       {/* Category Breakdown */}
       <div className="rounded-lg bg-white dark:bg-gray-800 p-6 shadow">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Spending by Category</h2>
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+          Spending by Category
+        </h2>
         <div className="mt-4 space-y-4">
           {categoryBreakdown?.data?.expenses?.map((category: any) => (
             <div key={category.categoryId}>
               <div className="flex items-center justify-between text-sm">
-                <span className="font-medium text-gray-900 dark:text-white">{category.categoryName}</span>
+                <span className="font-medium text-gray-900 dark:text-white">
+                  {category.categoryName}
+                </span>
                 <span className="text-gray-600 dark:text-gray-400">
-                  {symbol()}{(category.amount ?? 0).toFixed(2)} ({(category.percentage ?? 0).toFixed(1)}%)
+                  {symbol()}
+                  {(category.amount ?? 0).toFixed(2)} ({(category.percentage ?? 0).toFixed(1)}%)
                 </span>
               </div>
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
@@ -196,9 +213,10 @@ export default function AnalyticsPage() {
               </div>
             </div>
           ))}
-          {(!categoryBreakdown?.data?.expenses ||
-            categoryBreakdown.data.expenses.length === 0) && (
-            <p className="text-center text-gray-500 dark:text-gray-400">No expense data for this period</p>
+          {(!categoryBreakdown?.data?.expenses || categoryBreakdown.data.expenses.length === 0) && (
+            <p className="text-center text-gray-500 dark:text-gray-400">
+              No expense data for this period
+            </p>
           )}
         </div>
       </div>
@@ -214,20 +232,27 @@ export default function AnalyticsPage() {
                   key={month.month}
                   className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 pb-3"
                 >
-                  <span className="text-sm font-medium text-gray-900 dark:text-white">{month.month}</span>
+                  <span className="text-sm font-medium text-gray-900 dark:text-white">
+                    {month.month}
+                  </span>
                   <div className="flex gap-4 text-sm">
                     <span className="text-green-600 dark:text-green-400">
-                      Income: {symbol()}{(month.income ?? 0).toFixed(2)}
+                      Income: {symbol()}
+                      {(month.income ?? 0).toFixed(2)}
                     </span>
                     <span className="text-red-600 dark:text-red-400">
-                      Expenses: {symbol()}{(month.expense ?? 0).toFixed(2)}
+                      Expenses: {symbol()}
+                      {(month.expense ?? 0).toFixed(2)}
                     </span>
                     <span
                       className={`font-semibold ${
-                        (month.savings ?? 0) >= 0 ? 'text-blue-600 dark:text-blue-400' : 'text-yellow-600 dark:text-yellow-400'
+                        (month.savings ?? 0) >= 0
+                          ? 'text-blue-600 dark:text-blue-400'
+                          : 'text-yellow-600 dark:text-yellow-400'
                       }`}
                     >
-                      Savings: {symbol()}{(month.savings ?? 0).toFixed(2)}
+                      Savings: {symbol()}
+                      {(month.savings ?? 0).toFixed(2)}
                     </span>
                   </div>
                 </div>
@@ -242,7 +267,9 @@ export default function AnalyticsPage() {
       {/* Transaction Stats */}
       <div className="grid gap-6 md:grid-cols-2">
         <div className="rounded-lg bg-white dark:bg-gray-800 p-6 shadow">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Transaction Summary</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            Transaction Summary
+          </h3>
           <div className="mt-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm text-gray-600 dark:text-gray-400">Total Transactions</span>
@@ -266,7 +293,9 @@ export default function AnalyticsPage() {
         </div>
 
         <div className="rounded-lg bg-white dark:bg-gray-800 p-6 shadow">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Income vs Expenses</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            Income vs Expenses
+          </h3>
           <div className="mt-4">
             <div className="flex items-center gap-4">
               <div className="flex-1">

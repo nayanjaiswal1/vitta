@@ -65,9 +65,7 @@ export default function ResetPasswordPage() {
       <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
         <div className="w-full max-w-md space-y-8 text-center">
           <div className="space-y-2">
-            <h2 className="text-3xl font-bold tracking-tight text-foreground">
-              Invalid Link
-            </h2>
+            <h2 className="text-3xl font-bold tracking-tight text-foreground">Invalid Link</h2>
             <p className="text-sm text-muted-foreground">
               This password reset link is invalid or has expired
             </p>
@@ -108,9 +106,7 @@ export default function ResetPasswordPage() {
       <div className="flex w-full flex-col justify-center px-4 py-12 sm:px-6 lg:flex-none lg:px-20 xl:px-24 bg-background border-r border-border/50">
         <div className="mx-auto w-full max-w-sm lg:w-96 space-y-8">
           <div className="space-y-2">
-            <h2 className="text-3xl font-bold tracking-tight text-foreground">
-              Set new password
-            </h2>
+            <h2 className="text-3xl font-bold tracking-tight text-foreground">Set new password</h2>
             <p className="text-sm text-muted-foreground">
               {isSuccess
                 ? 'Your password has been successfully reset'
@@ -140,10 +136,15 @@ export default function ResetPasswordPage() {
                           <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
                               <span className="text-xs text-muted-foreground">Strength</span>
-                              <span className={`text-xs font-medium ${passwordStrength.score >= 75 ? 'text-green-600' :
-                                passwordStrength.score >= 50 ? 'text-yellow-600' :
-                                  'text-destructive'
-                                }`}>
+                              <span
+                                className={`text-xs font-medium ${
+                                  passwordStrength.score >= 75
+                                    ? 'text-green-600'
+                                    : passwordStrength.score >= 50
+                                      ? 'text-yellow-600'
+                                      : 'text-destructive'
+                                }`}
+                              >
                                 {passwordStrength.label}
                               </span>
                             </div>
@@ -159,7 +160,9 @@ export default function ResetPasswordPage() {
                         {/* Password Requirements */}
                         {password && (
                           <div className="rounded-lg bg-secondary/50 p-3 space-y-2 border border-border/50">
-                            <p className="text-xs font-medium text-muted-foreground">Requirements:</p>
+                            <p className="text-xs font-medium text-muted-foreground">
+                              Requirements:
+                            </p>
                             <div className="space-y-1">
                               <ValidationItem
                                 isValid={passwordValidation.minLength}
@@ -218,7 +221,8 @@ export default function ResetPasswordPage() {
                   <div className="space-y-1">
                     <h3 className="font-medium text-foreground">Password Reset Complete</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                      Your password has been successfully updated. You can now use your new password to sign in.
+                      Your password has been successfully updated. You can now use your new password
+                      to sign in.
                     </p>
                   </div>
                 </div>

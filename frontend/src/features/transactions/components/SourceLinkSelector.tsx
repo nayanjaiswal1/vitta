@@ -74,7 +74,14 @@ export function SourceLinkSelector({
   return (
     <div className="space-y-2">
       <Label htmlFor="sourceId">
-        Link To {sourceType === 'investment' ? 'Investment' : sourceType === 'lend_borrow' ? 'Person' : sourceType === 'group' ? 'Group' : 'Shared Expense'}
+        Link To{' '}
+        {sourceType === 'investment'
+          ? 'Investment'
+          : sourceType === 'lend_borrow'
+            ? 'Person'
+            : sourceType === 'group'
+              ? 'Group'
+              : 'Shared Expense'}
       </Label>
       <select
         id="sourceId"

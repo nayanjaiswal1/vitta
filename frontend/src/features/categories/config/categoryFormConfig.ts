@@ -14,14 +14,19 @@ export const categorySchema = z.object({
 
 export type CategoryFormData = z.infer<typeof categorySchema>;
 
-export function getCategoryFormConfig(category?: any, categories?: any[]): FormConfig<CategoryFormData> {
+export function getCategoryFormConfig(
+  category?: any,
+  categories?: any[],
+): FormConfig<CategoryFormData> {
   // Filter parent categories: only root categories of same type, excluding current category
-  const parentCategories = categories?.filter(c =>
-    !c.parentId &&
-    c.id !== category?.id &&
-    (!category || c.type === category.type || c.type === 'both') &&
-    !c.isReadOnly // Cannot create subcategories under default categories
-  ) || [];
+  const parentCategories =
+    categories?.filter(
+      (c) =>
+        !c.parentId &&
+        c.id !== category?.id &&
+        (!category || c.type === category.type || c.type === 'both') &&
+        !c.isReadOnly, // Cannot create subcategories under default categories
+    ) || [];
   const isEditing = !!category;
 
   return {
@@ -39,17 +44,21 @@ export function getCategoryFormConfig(category?: any, categories?: any[]): FormC
             required: true,
             placeholder: 'e.g., Groceries, Salary',
           },
-          ...(!isEditing ? [{
-            name: 'type',
-            label: 'Type',
-            type: 'select' as const,
-            required: true,
-            options: [
-              { value: 'expense', label: 'Expense' },
-              { value: 'income', label: 'Income' },
-              { value: 'both', label: 'Both' },
-            ],
-          }] : []),
+          ...(!isEditing
+            ? [
+                {
+                  name: 'type',
+                  label: 'Type',
+                  type: 'select' as const,
+                  required: true,
+                  options: [
+                    { value: 'expense', label: 'Expense' },
+                    { value: 'income', label: 'Income' },
+                    { value: 'both', label: 'Both' },
+                  ],
+                },
+              ]
+            : []),
         ],
         columns: isEditing ? 1 : 2,
       },
@@ -78,7 +87,7 @@ export function getCategoryFormConfig(category?: any, categories?: any[]): FormC
             label: 'Parent Category',
             type: 'select',
             description: 'Optional: Create a subcategory',
-            options: parentCategories.map(c => ({ value: c.id, label: c.name })),
+            options: parentCategories.map((c) => ({ value: c.id, label: c.name })),
           },
         ],
       },

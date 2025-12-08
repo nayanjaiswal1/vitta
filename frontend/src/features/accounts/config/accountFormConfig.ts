@@ -3,7 +3,10 @@ import { FormConfig } from '../../../lib/form/types';
 import { usePreferencesStore } from '../../../stores/preferencesStore';
 
 export const accountSchema = z.object({
-  name: z.string().min(1, 'Account name is required').max(100, 'Name must be less than 100 characters'),
+  name: z
+    .string()
+    .min(1, 'Account name is required')
+    .max(100, 'Name must be less than 100 characters'),
   type: z.enum(['bank', 'wallet', 'cash', 'card', 'investment', 'other'], {
     required_error: 'Account type is required',
   }),

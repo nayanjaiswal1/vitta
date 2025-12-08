@@ -41,11 +41,14 @@ export function SearchableSelect({
           option.label
             .toLowerCase()
             .replace(/\s+/g, '')
-            .includes(query.toLowerCase().replace(/\s+/g, ''))
+            .includes(query.toLowerCase().replace(/\s+/g, '')),
         );
 
   const showCreateOption =
-    allowCreate && onCreateNew && query !== '' && !filteredOptions.some((option) => option.label.toLowerCase() === query.toLowerCase());
+    allowCreate &&
+    onCreateNew &&
+    query !== '' &&
+    !filteredOptions.some((option) => option.label.toLowerCase() === query.toLowerCase());
 
   const handleCreate = async () => {
     if (!onCreateNew || !query.trim()) return;
@@ -113,9 +116,7 @@ export function SearchableSelect({
               >
                 <div className="flex items-center gap-2">
                   <Plus className="h-4 w-4" />
-                  <span className="block truncate font-medium">
-                    Create "{query}"
-                  </span>
+                  <span className="block truncate font-medium">Create "{query}"</span>
                 </div>
               </Combobox.Option>
             )}
@@ -138,9 +139,7 @@ export function SearchableSelect({
                   {({ selected, active }) => (
                     <>
                       <span
-                        className={`block truncate ${
-                          selected ? 'font-medium' : 'font-normal'
-                        }`}
+                        className={`block truncate ${selected ? 'font-medium' : 'font-normal'}`}
                       >
                         {option.label}
                       </span>

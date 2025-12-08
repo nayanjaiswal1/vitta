@@ -44,18 +44,18 @@ export function QuickExpenseModal({ isOpen, onClose, groupId, members }: QuickEx
     if (!amount || !paidBy) return;
 
     const amountNum = parseFloat(amount);
-    let splits: Record<string, number> = {};
+    const splits: Record<string, number> = {};
 
     // Calculate splits based on type
     if (splitType === 'equal') {
       const perPerson = amountNum / members.length;
-      members.forEach(member => {
+      members.forEach((member) => {
         const memberId = member.userId || member.id;
         splits[memberId] = perPerson;
       });
     } else if (splitType === 'you-paid') {
       // You paid, other person owes all
-      const otherMember = members.find(m => (m.userId || m.id) !== paidBy);
+      const otherMember = members.find((m) => (m.userId || m.id) !== paidBy);
       if (otherMember) {
         splits[otherMember.userId || otherMember.id] = amountNum;
       }
@@ -78,18 +78,11 @@ export function QuickExpenseModal({ isOpen, onClose, groupId, members }: QuickEx
   const presets = [10, 20, 50, 100, 200, 500];
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={handleClose}
-      title="Quick Expense"
-      size="md"
-    >
+    <Modal isOpen={isOpen} onClose={handleClose} title="Quick Expense" size="md">
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Amount Input */}
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">
-            Amount
-          </label>
+          <label className="mb-2 block text-sm font-medium text-gray-700">Amount</label>
           <div className="relative">
             <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
             <input
@@ -105,14 +98,15 @@ export function QuickExpenseModal({ isOpen, onClose, groupId, members }: QuickEx
 
           {/* Quick Amount Presets */}
           <div className="mt-2 flex flex-wrap gap-2">
-            {presets.map(preset => (
+            {presets.map((preset) => (
               <button
                 key={preset}
                 type="button"
                 onClick={() => setAmount(preset.toString())}
                 className="rounded-lg border border-gray-300 px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-50"
               >
-                {getCurrencySymbol()}{preset}
+                {getCurrencySymbol()}
+                {preset}
               </button>
             ))}
           </div>
@@ -134,11 +128,9 @@ export function QuickExpenseModal({ isOpen, onClose, groupId, members }: QuickEx
 
         {/* Who Paid */}
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">
-            Who paid?
-          </label>
+          <label className="mb-2 block text-sm font-medium text-gray-700">Who paid?</label>
           <div className="space-y-2">
-            {members.map(member => (
+            {members.map((member) => (
               <button
                 key={member.id}
                 type="button"
@@ -164,9 +156,7 @@ export function QuickExpenseModal({ isOpen, onClose, groupId, members }: QuickEx
 
         {/* Split Type (Simple Options) */}
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">
-            How to split?
-          </label>
+          <label className="mb-2 block text-sm font-medium text-gray-700">How to split?</label>
           <div className="space-y-2">
             <button
               type="button"

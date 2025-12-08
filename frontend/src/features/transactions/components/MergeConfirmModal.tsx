@@ -44,7 +44,6 @@ export default function MergeConfirmModal({
     });
   };
 
-
   const title = (
     <div className="flex items-center gap-3">
       <AlertTriangle className="h-6 w-6 text-orange-500" />
@@ -72,22 +71,19 @@ export default function MergeConfirmModal({
   );
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={title}
-      footer={footer}
-      size="2xl"
-    >
+    <Modal isOpen={isOpen} onClose={onClose} title={title} footer={footer} size="2xl">
       {/* Warning Message */}
       <div className="mb-6 rounded-lg bg-orange-50 border border-orange-200 p-4">
         <div className="flex gap-3">
           <AlertTriangle className="h-5 w-5 text-orange-600 flex-shrink-0 mt-0.5" />
           <div className="text-sm text-orange-800">
-            <p className="font-medium">You are about to merge {duplicateTransactions.length} transaction{duplicateTransactions.length !== 1 ? 's' : ''}</p>
+            <p className="font-medium">
+              You are about to merge {duplicateTransactions.length} transaction
+              {duplicateTransactions.length !== 1 ? 's' : ''}
+            </p>
             <p className="mt-1">
-              The duplicate transactions will be marked as merged and removed from your transaction list.
-              The primary transaction will remain. You can unmerge within 30 days if needed.
+              The duplicate transactions will be marked as merged and removed from your transaction
+              list. The primary transaction will remain. You can unmerge within 30 days if needed.
             </p>
           </div>
         </div>
@@ -103,9 +99,7 @@ export default function MergeConfirmModal({
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <CheckCircle className="h-5 w-5 text-green-600" />
-                <h4 className="font-semibold text-gray-900">
-                  {primaryTransaction.description}
-                </h4>
+                <h4 className="font-semibold text-gray-900">{primaryTransaction.description}</h4>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
                 <div>
@@ -145,10 +139,7 @@ export default function MergeConfirmModal({
         </h3>
         <div className="space-y-3">
           {duplicateTransactions.map((transaction) => (
-            <div
-              key={transaction.id}
-              className="rounded-lg border border-gray-200 bg-gray-50 p-4"
-            >
+            <div key={transaction.id} className="rounded-lg border border-gray-200 bg-gray-50 p-4">
               <h4 className="font-medium text-gray-900">{transaction.description}</h4>
               <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
                 <div>
@@ -159,21 +150,15 @@ export default function MergeConfirmModal({
                 </div>
                 <div>
                   <span className="text-gray-600">Date:</span>{' '}
-                  <span className="font-medium text-gray-900">
-                    {formatDate(transaction.date)}
-                  </span>
+                  <span className="font-medium text-gray-900">{formatDate(transaction.date)}</span>
                 </div>
                 <div>
                   <span className="text-gray-600">Account:</span>{' '}
-                  <span className="font-medium text-gray-900">
-                    {transaction.accountName}
-                  </span>
+                  <span className="font-medium text-gray-900">{transaction.accountName}</span>
                 </div>
                 <div>
                   <span className="text-gray-600">Category:</span>{' '}
-                  <span className="font-medium text-gray-900">
-                    {transaction.categoryName}
-                  </span>
+                  <span className="font-medium text-gray-900">{transaction.categoryName}</span>
                 </div>
               </div>
             </div>
@@ -189,7 +174,10 @@ export default function MergeConfirmModal({
             <p className="font-medium">What happens next:</p>
             <ul className="mt-2 space-y-1 list-disc list-inside">
               <li>The primary transaction will remain in your transaction list</li>
-              <li>{duplicateTransactions.length} duplicate transaction{duplicateTransactions.length !== 1 ? 's' : ''} will be marked as merged</li>
+              <li>
+                {duplicateTransactions.length} duplicate transaction
+                {duplicateTransactions.length !== 1 ? 's' : ''} will be marked as merged
+              </li>
               <li>Account balances will be adjusted to remove duplicates</li>
               <li>You can unmerge within 30 days if this was a mistake</li>
             </ul>
@@ -198,5 +186,4 @@ export default function MergeConfirmModal({
       </div>
     </Modal>
   );
-
 }

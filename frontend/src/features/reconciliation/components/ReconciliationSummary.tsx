@@ -66,7 +66,8 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
             <div>
               <p className="text-xs text-gray-600">Statement Balance</p>
               <p className="text-lg font-bold text-gray-900">
-                {symbol()}{reconciliation.statementBalance.toFixed(2)}
+                {symbol()}
+                {reconciliation.statementBalance.toFixed(2)}
               </p>
             </div>
           </div>
@@ -80,7 +81,8 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
             <div>
               <p className="text-xs text-gray-600">Reconciled Balance</p>
               <p className="text-lg font-bold text-gray-900">
-                {symbol()}{(reconciliation.reconciledBalance || 0).toFixed(2)}
+                {symbol()}
+                {(reconciliation.reconciledBalance || 0).toFixed(2)}
               </p>
             </div>
           </div>
@@ -95,10 +97,9 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
             </div>
             <div>
               <p className="text-xs text-gray-600">Difference</p>
-              <p
-                className={`text-lg font-bold ${isBalanced ? 'text-green-600' : 'text-red-600'}`}
-              >
-                {symbol()}{Math.abs(difference).toFixed(2)}
+              <p className={`text-lg font-bold ${isBalanced ? 'text-green-600' : 'text-red-600'}`}>
+                {symbol()}
+                {Math.abs(difference).toFixed(2)}
               </p>
             </div>
           </div>
@@ -135,9 +136,7 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
               <p className="text-sm text-gray-600 mt-1">Matched</p>
             </div>
             <div className="text-center p-4 bg-orange-50 rounded-lg">
-              <p className="text-3xl font-bold text-orange-600">
-                {reconciliation.unmatchedCount}
-              </p>
+              <p className="text-3xl font-bold text-orange-600">{reconciliation.unmatchedCount}</p>
               <p className="text-sm text-gray-600 mt-1">Unmatched</p>
             </div>
           </div>
@@ -183,8 +182,7 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
           <div className="flex items-center gap-2 text-green-800">
             <CheckCircle className="w-5 h-5" />
             <span className="text-sm font-medium">
-              Reconciliation completed on{' '}
-              {new Date(reconciliation.completedAt).toLocaleString()}
+              Reconciliation completed on {new Date(reconciliation.completedAt).toLocaleString()}
             </span>
           </div>
         </div>

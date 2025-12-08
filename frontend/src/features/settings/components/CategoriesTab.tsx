@@ -19,7 +19,6 @@ export default function CategoriesTab() {
     queryFn: categoriesApi.getAll,
   });
 
-
   const deleteMutation = useMutation({
     mutationFn: categoriesApi.delete,
     onSuccess: () => {
@@ -45,13 +44,13 @@ export default function CategoriesTab() {
   };
 
   const renderCategories = (parentId: string | null = null, level: number = 0) => {
-    const filtered = categories?.data?.filter((c: any) => {
-      // Handle null, undefined, and empty string as "no parent"
-      const categoryParentId = c.parentId || null;
-      const searchParentId = parentId || null;
-      return categoryParentId === searchParentId;
-    }) || [];
-
+    const filtered =
+      categories?.data?.filter((c: any) => {
+        // Handle null, undefined, and empty string as "no parent"
+        const categoryParentId = c.parentId || null;
+        const searchParentId = parentId || null;
+        return categoryParentId === searchParentId;
+      }) || [];
 
     return filtered.map((category: any) => (
       <div key={category.id}>

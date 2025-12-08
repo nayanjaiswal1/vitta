@@ -57,7 +57,7 @@ export const reconciliationApi = {
   uploadStatement: async (reconciliationId: string, data: UploadStatementDto) => {
     const response = await axios.post(
       `${API_URL}/reconciliations/${reconciliationId}/upload-statement`,
-      data
+      data,
     );
     return response.data;
   },
@@ -68,17 +68,14 @@ export const reconciliationApi = {
   },
 
   matchTransaction: async (reconciliationId: string, data: MatchTransactionDto) => {
-    const response = await axios.post(
-      `${API_URL}/reconciliations/${reconciliationId}/match`,
-      data
-    );
+    const response = await axios.post(`${API_URL}/reconciliations/${reconciliationId}/match`, data);
     return response.data;
   },
 
   unmatchTransaction: async (reconciliationId: string, data: UnmatchTransactionDto) => {
     const response = await axios.post(
       `${API_URL}/reconciliations/${reconciliationId}/unmatch`,
-      data
+      data,
     );
     return response.data;
   },
@@ -86,7 +83,7 @@ export const reconciliationApi = {
   completeReconciliation: async (reconciliationId: string, data: CompleteReconciliationDto) => {
     const response = await axios.post(
       `${API_URL}/reconciliations/${reconciliationId}/complete`,
-      data
+      data,
     );
     return response.data;
   },
@@ -104,7 +101,7 @@ export const reconciliationApi = {
   adjustBalance: async (reconciliationId: string, data: AdjustBalanceDto) => {
     const response = await axios.post(
       `${API_URL}/reconciliations/${reconciliationId}/adjust-balance`,
-      data
+      data,
     );
     return response.data;
   },

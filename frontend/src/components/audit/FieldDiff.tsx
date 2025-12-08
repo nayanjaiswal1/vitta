@@ -9,7 +9,12 @@ interface FieldDiffProps {
   type?: 'text' | 'number' | 'date' | 'object' | 'array';
 }
 
-export const FieldDiff: React.FC<FieldDiffProps> = ({ fieldName, before, after, type = 'text' }) => {
+export const FieldDiff: React.FC<FieldDiffProps> = ({
+  fieldName,
+  before,
+  after,
+  type = 'text',
+}) => {
   // Auto-detect type if not provided
   const detectedType = type || detectType(before, after);
 
@@ -52,8 +57,23 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({ fieldName, before, after, 
     const isDecrease = difference < 0;
 
     // Check if this is a currency field based on field name
-    const currencyFields = ['amount', 'price', 'cost', 'balance', 'total', 'spent', 'income', 'expense', 'savings', 'invested', 'value', 'payment', 'deposit', 'withdrawal'];
-    const isCurrency = currencyFields.some(field => fieldName.toLowerCase().includes(field));
+    const currencyFields = [
+      'amount',
+      'price',
+      'cost',
+      'balance',
+      'total',
+      'spent',
+      'income',
+      'expense',
+      'savings',
+      'invested',
+      'value',
+      'payment',
+      'deposit',
+      'withdrawal',
+    ];
+    const isCurrency = currencyFields.some((field) => fieldName.toLowerCase().includes(field));
 
     return (
       <span
@@ -61,13 +81,17 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({ fieldName, before, after, 
           isOld
             ? 'text-red-600 line-through'
             : isIncrease
-            ? 'text-green-600'
-            : isDecrease
-            ? 'text-red-600'
-            : 'text-blue-600'
+              ? 'text-green-600'
+              : isDecrease
+                ? 'text-red-600'
+                : 'text-blue-600'
         }`}
       >
-        {typeof value === 'number' ? (isCurrency ? `${getCurrencySymbol()}${value.toFixed(2)}` : value) : value}
+        {typeof value === 'number'
+          ? isCurrency
+            ? `${getCurrencySymbol()}${value.toFixed(2)}`
+            : value
+          : value}
       </span>
     );
   };

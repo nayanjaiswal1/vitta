@@ -14,9 +14,7 @@ export default function GoodbyePage() {
 
         {/* Main Message */}
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-gray-900">
-            Your Account Has Been Deleted
-          </h1>
+          <h1 className="text-3xl font-bold text-gray-900">Your Account Has Been Deleted</h1>
           <p className="mt-4 text-gray-600">
             We've successfully deleted your account and all associated data from our systems.
           </p>
@@ -24,9 +22,7 @@ export default function GoodbyePage() {
 
         {/* What Was Deleted */}
         <div className="rounded-lg border border-gray-200 bg-white p-6">
-          <h2 className="mb-4 text-lg font-semibold text-gray-900">
-            What was deleted:
-          </h2>
+          <h2 className="mb-4 text-lg font-semibold text-gray-900">What was deleted:</h2>
           <ul className="space-y-2 text-sm text-gray-600">
             <li className="flex items-center space-x-2">
               <span className="text-green-500">✓</span>
@@ -88,9 +84,7 @@ export default function GoodbyePage() {
         {/* Support Contact */}
         <div className="rounded-lg border border-gray-200 bg-white p-4 text-center">
           <Mail className="mx-auto mb-2 h-6 w-6 text-gray-400" />
-          <p className="text-sm text-gray-600">
-            Have questions or feedback?
-          </p>
+          <p className="text-sm text-gray-600">Have questions or feedback?</p>
           <p className="mt-1 text-sm text-gray-900">
             Contact us at{' '}
             <a

@@ -40,9 +40,7 @@ const navigation = [
   { name: 'Settings', href: '/settings', icon: Settings },
 ];
 
-const adminNavigation = [
-  { name: 'Job Monitoring', href: '/admin/jobs', icon: Server },
-];
+const adminNavigation = [{ name: 'Job Monitoring', href: '/admin/jobs', icon: Server }];
 
 interface MobileNavProps {
   isOpen: boolean;
@@ -154,9 +152,7 @@ export default function MobileNav({ isOpen, onClose }: MobileNavProps) {
 
         {/* Footer (optional) */}
         <div className="border-t p-4 flex-shrink-0">
-          <p className="text-xs text-muted-foreground text-center">
-            Finance Management System
-          </p>
+          <p className="text-xs text-muted-foreground text-center">Finance Management System</p>
         </div>
       </div>
     </>

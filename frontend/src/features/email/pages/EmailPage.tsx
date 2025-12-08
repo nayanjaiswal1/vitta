@@ -32,14 +32,17 @@ export default function EmailPage() {
 
       // Show success notification with details
       const responseData = data?.data;
-      const transactionsSaved = responseData?.transactionsSaved || responseData?.totalTransactionsSaved || 0;
-      const emailsProcessed = responseData?.emailsProcessed || responseData?.totalEmailsProcessed || 0;
+      const transactionsSaved =
+        responseData?.transactionsSaved || responseData?.totalTransactionsSaved || 0;
+      const emailsProcessed =
+        responseData?.emailsProcessed || responseData?.totalEmailsProcessed || 0;
       const connectionsProcessed = responseData?.connectionsProcessed || 0;
 
       if (transactionsSaved > 0) {
-        const description = connectionsProcessed > 1
-          ? `Found ${transactionsSaved} new transaction${transactionsSaved > 1 ? 's' : ''} from ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''} across ${connectionsProcessed} account${connectionsProcessed > 1 ? 's' : ''}`
-          : `Found ${transactionsSaved} new transaction${transactionsSaved > 1 ? 's' : ''} from ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''}`;
+        const description =
+          connectionsProcessed > 1
+            ? `Found ${transactionsSaved} new transaction${transactionsSaved > 1 ? 's' : ''} from ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''} across ${connectionsProcessed} account${connectionsProcessed > 1 ? 's' : ''}`
+            : `Found ${transactionsSaved} new transaction${transactionsSaved > 1 ? 's' : ''} from ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''}`;
 
         toast.success('Email Sync Complete', {
           description,
@@ -51,7 +54,10 @@ export default function EmailPage() {
         });
       } else {
         toast.info('Email Sync Complete', {
-          description: connectionsProcessed > 0 ? `No new emails to process in ${connectionsProcessed} account${connectionsProcessed > 1 ? 's' : ''}` : 'No new emails to process',
+          description:
+            connectionsProcessed > 0
+              ? `No new emails to process in ${connectionsProcessed} account${connectionsProcessed > 1 ? 's' : ''}`
+              : 'No new emails to process',
         });
       }
     },
@@ -65,7 +71,8 @@ export default function EmailPage() {
   const handleDisconnect = async (id: string) => {
     confirm({
       title: 'Disconnect Email',
-      message: 'Are you sure you want to disconnect this email account? You can reconnect it later.',
+      message:
+        'Are you sure you want to disconnect this email account? You can reconnect it later.',
       variant: 'warning',
       confirmLabel: 'Disconnect',
       onConfirm: async () => {
@@ -194,7 +201,9 @@ export default function EmailPage() {
                   </div>
                   <div className="mt-1 flex items-center gap-2">
                     {getStatusIcon(connection.status)}
-                    <span className={`text-sm font-medium capitalize ${getStatusColor(connection.status)}`}>
+                    <span
+                      className={`text-sm font-medium capitalize ${getStatusColor(connection.status)}`}
+                    >
                       {connection.status}
                     </span>
                     {connection.lastSyncedAt && (
@@ -218,9 +227,7 @@ export default function EmailPage() {
                   className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                 >
                   <RefreshCw
-                    className={`h-4 w-4 ${
-                      connection.status === 'syncing' ? 'animate-spin' : ''
-                    }`}
+                    className={`h-4 w-4 ${connection.status === 'syncing' ? 'animate-spin' : ''}`}
                   />
                   Sync Now
                 </button>

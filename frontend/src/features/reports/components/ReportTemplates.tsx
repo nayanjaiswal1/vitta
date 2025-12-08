@@ -55,7 +55,7 @@ export default function ReportTemplates({ onClose }: { onClose?: () => void }) {
             setCustomName('');
             onClose?.();
           },
-        }
+        },
       );
     }
   };
@@ -99,10 +99,7 @@ export default function ReportTemplates({ onClose }: { onClose?: () => void }) {
                             <Icon className="h-5 w-5 text-primary" />
                           </div>
                         </div>
-                        <Badge
-                          variant="secondary"
-                          className={categoryColors[template.category]}
-                        >
+                        <Badge variant="secondary" className={categoryColors[template.category]}>
                           {template.category}
                         </Badge>
                       </div>
@@ -127,9 +124,7 @@ export default function ReportTemplates({ onClose }: { onClose?: () => void }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Create Report from Template</DialogTitle>
-            <DialogDescription>
-              {selectedTemplate?.description}
-            </DialogDescription>
+            <DialogDescription>{selectedTemplate?.description}</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
@@ -141,9 +136,7 @@ export default function ReportTemplates({ onClose }: { onClose?: () => void }) {
                 value={customName}
                 onChange={(e) => setCustomName(e.target.value)}
               />
-              <p className="text-sm text-muted-foreground">
-                Leave blank to use template name
-              </p>
+              <p className="text-sm text-muted-foreground">Leave blank to use template name</p>
             </div>
           </div>
 

@@ -42,9 +42,7 @@ export function InvestmentsTable({
       <div className="rounded-lg bg-white p-12 text-center shadow">
         <TrendingUp className="mx-auto h-12 w-12 text-gray-400" />
         <p className="mt-4 text-lg font-medium text-gray-900">No investments yet</p>
-        <p className="mt-2 text-sm text-gray-500">
-          Start tracking your investment portfolio
-        </p>
+        <p className="mt-2 text-sm text-gray-500">Start tracking your investment portfolio</p>
         <button
           onClick={onAddFirst}
           className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
@@ -103,10 +101,12 @@ export function InvestmentsTable({
                   {investment.type}
                 </td>
                 <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-900">
-                  {symbol()}{Number(investment.investedAmount).toFixed(2)}
+                  {symbol()}
+                  {Number(investment.investedAmount).toFixed(2)}
                 </td>
                 <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-900">
-                  {symbol()}{Number(investment.currentValue).toFixed(2)}
+                  {symbol()}
+                  {Number(investment.currentValue).toFixed(2)}
                 </td>
                 <td className="whitespace-nowrap px-6 py-4">
                   <span
@@ -114,7 +114,9 @@ export function InvestmentsTable({
                       roi >= 0 ? 'text-green-600' : 'text-red-600'
                     }`}
                   >
-                    {roi >= 0 ? '+' : ''}{symbol()}{roi.toFixed(2)}
+                    {roi >= 0 ? '+' : ''}
+                    {symbol()}
+                    {roi.toFixed(2)}
                   </span>
                 </td>
                 <td className="whitespace-nowrap px-6 py-4">

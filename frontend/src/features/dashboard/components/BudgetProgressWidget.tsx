@@ -45,11 +45,15 @@ export function BudgetProgressWidget({ budgets, onViewAll }: Props) {
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-foreground">{budget.name}</span>
                 <span className="font-mono text-muted-foreground">
-                  <span className={`font-semibold ${isOverBudget ? 'text-destructive' : 'text-foreground'}`}>
-                    {symbol()}{(Number(budget.spent) || 0).toFixed(0)}
+                  <span
+                    className={`font-semibold ${isOverBudget ? 'text-destructive' : 'text-foreground'}`}
+                  >
+                    {symbol()}
+                    {(Number(budget.spent) || 0).toFixed(0)}
                   </span>
                   <span className="text-xs mx-1">/</span>
-                  {symbol()}{(Number(budget.amount) || 0).toFixed(0)}
+                  {symbol()}
+                  {(Number(budget.amount) || 0).toFixed(0)}
                 </span>
               </div>
 
@@ -61,11 +65,17 @@ export function BudgetProgressWidget({ budgets, onViewAll }: Props) {
               </div>
 
               <div className="flex justify-between items-center text-xs">
-                <span className={`${isOverBudget ? 'text-destructive font-medium' : 'text-muted-foreground'}`}>
+                <span
+                  className={`${isOverBudget ? 'text-destructive font-medium' : 'text-muted-foreground'}`}
+                >
                   {percentage.toFixed(0)}% used
                 </span>
                 <span className="text-muted-foreground">
-                  {symbol()}{Math.max((Number(budget.amount) || 0) - (Number(budget.spent) || 0), 0).toFixed(0)} left
+                  {symbol()}
+                  {Math.max((Number(budget.amount) || 0) - (Number(budget.spent) || 0), 0).toFixed(
+                    0,
+                  )}{' '}
+                  left
                 </span>
               </div>
             </div>

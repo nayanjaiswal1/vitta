@@ -5,6 +5,6 @@ export const ScrollArea = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
     <div ref={ref} className={`relative overflow-auto ${className}`} {...props}>
       {children}
     </div>
-  )
+  ),
 );
 ScrollArea.displayName = 'ScrollArea';

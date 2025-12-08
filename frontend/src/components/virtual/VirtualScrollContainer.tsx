@@ -56,10 +56,7 @@ export interface VirtualScrollContainerProps {
  * Container component for virtual scrolling
  * Provides the scrollable area and proper styling
  */
-export const VirtualScrollContainer = forwardRef<
-  HTMLDivElement,
-  VirtualScrollContainerProps
->(
+export const VirtualScrollContainer = forwardRef<HTMLDivElement, VirtualScrollContainerProps>(
   (
     {
       children,
@@ -73,7 +70,7 @@ export const VirtualScrollContainer = forwardRef<
       role = 'list',
       onScroll,
     },
-    ref
+    ref,
   ) => {
     const containerStyle: CSSProperties = {
       height: horizontal ? height : height,
@@ -105,7 +102,7 @@ export const VirtualScrollContainer = forwardRef<
         </div>
       </div>
     );
-  }
+  },
 );
 
 VirtualScrollContainer.displayName = 'VirtualScrollContainer';

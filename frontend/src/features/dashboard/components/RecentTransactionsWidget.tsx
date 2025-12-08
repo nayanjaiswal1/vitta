@@ -39,10 +39,11 @@ export function RecentTransactionsWidget({ transactions, onViewAll }: Props) {
           >
             <div className="flex items-center gap-3">
               <div
-                className={`p-2 rounded-full ${transaction.type === 'income'
-                  ? 'bg-success/10 text-success'
-                  : 'bg-destructive/10 text-destructive'
-                  }`}
+                className={`p-2 rounded-full ${
+                  transaction.type === 'income'
+                    ? 'bg-success/10 text-success'
+                    : 'bg-destructive/10 text-destructive'
+                }`}
               >
                 {transaction.type === 'income' ? (
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -66,8 +67,9 @@ export function RecentTransactionsWidget({ transactions, onViewAll }: Props) {
               </div>
             </div>
             <p
-              className={`text-sm font-semibold font-mono ${transaction.type === 'income' ? 'text-success' : 'text-foreground'
-                }`}
+              className={`text-sm font-semibold font-mono ${
+                transaction.type === 'income' ? 'text-success' : 'text-foreground'
+              }`}
             >
               {transaction.type === 'income' ? '+' : '-'}
               {symbol()}

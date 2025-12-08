@@ -20,9 +20,7 @@ export function useImportSession() {
 
   // Helper to update a session
   const updateSession = (id: string, updates: Partial<FileSession>) => {
-    setSessions((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, ...updates } : s))
-    );
+    setSessions((prev) => prev.map((s) => (s.id === id ? { ...s, ...updates } : s)));
   };
 
   const processFile = async (session: FileSession) => {
@@ -52,7 +50,7 @@ export function useImportSession() {
       updateSession(session.id, {
         status: 'parsed',
         preview: { data: parseResp.data },
-        progress: 100
+        progress: 100,
       });
 
       return parseResp;
@@ -61,7 +59,7 @@ export function useImportSession() {
       updateSession(session.id, {
         status: 'error',
         error: error.message || 'Failed to process file',
-        progress: 0
+        progress: 0,
       });
       throw error;
     }
@@ -69,26 +67,28 @@ export function useImportSession() {
 
   const uploadMutation = useMutation({
     mutationFn: async (files: File[]) => {
-      const newSessions = files.map(file => ({
+      const newSessions = files.map((file) => ({
         id: uuidv4(),
         file,
         status: 'pending' as const,
-        progress: 0
+        progress: 0,
       }));
 
-      setSessions(prev => [...prev, ...newSessions]);
+      setSessions((prev) => [...prev, ...newSessions]);
       setStep('preview');
 
       // Process files sequentially (or parallel if preferred)
       for (const session of newSessions) {
-        await processFile(session).catch(() => { }); // Catch error to continue processing others
+        await processFile(session).catch(() => {}); // Catch error to continue processing others
       }
     },
   });
 
   const confirmMutation = useMutation({
     mutationFn: async () => {
-      const parsedSessions = sessions.filter(s => s.status === 'parsed' && s.importId && s.preview?.data?.transactions);
+      const parsedSessions = sessions.filter(
+        (s) => s.status === 'parsed' && s.importId && s.preview?.data?.transactions,
+      );
 
       for (const session of parsedSessions) {
         if (!session.importId || !session.preview?.data?.transactions) continue;
@@ -104,7 +104,7 @@ export function useImportSession() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       // Don't reset immediately, let user see success state
-      // resetSession(); 
+      // resetSession();
     },
   });
 
@@ -128,7 +128,7 @@ export function useImportSession() {
   };
 
   const removeSession = (id: string) => {
-    setSessions(prev => prev.filter(s => s.id !== id));
+    setSessions((prev) => prev.filter((s) => s.id !== id));
     if (sessions.length <= 1) {
       resetSession();
     }

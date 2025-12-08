@@ -119,8 +119,8 @@ export default function JobsPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Retry Job</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to retry this job? This will reset the attempt count and
-              requeue the job for processing.
+              Are you sure you want to retry this job? This will reset the attempt count and requeue
+              the job for processing.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

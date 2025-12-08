@@ -20,7 +20,12 @@ interface ExtractedDataCardProps {
   isSubmitting?: boolean;
 }
 
-export default function ExtractedDataCard({ data, onConfirm, onCancel, isSubmitting }: ExtractedDataCardProps) {
+export default function ExtractedDataCard({
+  data,
+  onConfirm,
+  onCancel,
+  isSubmitting,
+}: ExtractedDataCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editedData, setEditedData] = useState<ExtractedData>(data);
 
@@ -59,7 +64,9 @@ export default function ExtractedDataCard({ data, onConfirm, onCancel, isSubmitt
           <h3 className="font-semibold text-blue-900">Data Extracted</h3>
         </div>
         <div className="flex items-center gap-2">
-          <span className={`rounded-full px-2 py-1 text-xs font-medium ${getConfidenceBadge(editedData.confidence)}`}>
+          <span
+            className={`rounded-full px-2 py-1 text-xs font-medium ${getConfidenceBadge(editedData.confidence)}`}
+          >
             {editedData.confidence} confidence
           </span>
           {!isEditing && (
@@ -90,7 +97,9 @@ export default function ExtractedDataCard({ data, onConfirm, onCancel, isSubmitt
                 placeholder="Merchant name"
               />
             ) : (
-              <p className="font-medium text-gray-900">{editedData.merchantName || 'Not specified'}</p>
+              <p className="font-medium text-gray-900">
+                {editedData.merchantName || 'Not specified'}
+              </p>
             )}
           </div>
         </div>
@@ -105,7 +114,9 @@ export default function ExtractedDataCard({ data, onConfirm, onCancel, isSubmitt
                 type="number"
                 step="0.01"
                 value={editedData.amount}
-                onChange={(e) => setEditedData({ ...editedData, amount: parseFloat(e.target.value) })}
+                onChange={(e) =>
+                  setEditedData({ ...editedData, amount: parseFloat(e.target.value) })
+                }
                 className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
               />
             ) : (

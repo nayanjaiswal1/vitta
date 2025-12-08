@@ -99,21 +99,14 @@ export function getNamespaceTranslations(namespace: string): Record<string, any>
 /**
  * Pluralization helper
  */
-export function pluralize(
-  key: string,
-  count: number,
-  options?: Record<string, any>
-): string {
+export function pluralize(key: string, count: number, options?: Record<string, any>): string {
   return i18n.t(key, { count, ...options });
 }
 
 /**
  * Interpolation helper
  */
-export function interpolate(
-  key: string,
-  values: Record<string, any>
-): string {
+export function interpolate(key: string, values: Record<string, any>): string {
   return i18n.t(key, values);
 }
 
@@ -129,9 +122,9 @@ export function formatKey(namespace: string, key: string): string {
  */
 export function getBrowserLanguage(): SupportedLanguage {
   const browserLang = navigator.language.split('-')[0];
-  return (Object.keys(supportedLanguages).includes(browserLang)
-    ? browserLang
-    : 'en') as SupportedLanguage;
+  return (
+    Object.keys(supportedLanguages).includes(browserLang) ? browserLang : 'en'
+  ) as SupportedLanguage;
 }
 
 /**

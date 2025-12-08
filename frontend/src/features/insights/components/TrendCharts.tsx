@@ -62,11 +62,7 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({ trends }) => {
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" stroke="#374151" opacity={0.3} />
-            <XAxis
-              dataKey="category"
-              stroke="#9ca3af"
-              style={{ fontSize: '12px' }}
-            />
+            <XAxis dataKey="category" stroke="#9ca3af" style={{ fontSize: '12px' }} />
             <YAxis stroke="#9ca3af" style={{ fontSize: '12px' }} />
             <Tooltip
               contentStyle={{
@@ -78,33 +74,16 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({ trends }) => {
               formatter={(value: number) => `${symbol()}${value.toFixed(2)}`}
             />
             <Legend />
-            <Bar
-              dataKey="currentMonth"
-              fill="#3b82f6"
-              name="Current Month"
-              radius={[8, 8, 0, 0]}
-            />
-            <Bar
-              dataKey="lastMonth"
-              fill="#8b5cf6"
-              name="Last Month"
-              radius={[8, 8, 0, 0]}
-            />
-            <Bar
-              dataKey="threeMonthAvg"
-              fill="#10b981"
-              name="3-Month Avg"
-              radius={[8, 8, 0, 0]}
-            />
+            <Bar dataKey="currentMonth" fill="#3b82f6" name="Current Month" radius={[8, 8, 0, 0]} />
+            <Bar dataKey="lastMonth" fill="#8b5cf6" name="Last Month" radius={[8, 8, 0, 0]} />
+            <Bar dataKey="threeMonthAvg" fill="#10b981" name="3-Month Avg" radius={[8, 8, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
 
       {/* Trend Details */}
       <div className="space-y-3">
-        <h3 className="font-semibold text-gray-900 dark:text-white mb-3">
-          Trend Analysis
-        </h3>
+        <h3 className="font-semibold text-gray-900 dark:text-white mb-3">Trend Analysis</h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {trends.slice(0, 6).map((trend) => (
@@ -115,9 +94,7 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({ trends }) => {
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <h4 className="font-medium text-gray-900 dark:text-white">
-                      {trend.category}
-                    </h4>
+                    <h4 className="font-medium text-gray-900 dark:text-white">{trend.category}</h4>
                     {getTrendIcon(trend.trend)}
                   </div>
                   <p className={`text-xs font-medium ${getTrendColor(trend.trend)}`}>
@@ -132,17 +109,22 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({ trends }) => {
                 </div>
                 <div className="text-right">
                   <p className="text-sm font-bold text-gray-900 dark:text-white">
-                    {symbol()}{trend.currentMonth.toFixed(0)}
+                    {symbol()}
+                    {trend.currentMonth.toFixed(0)}
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    this month
-                  </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">this month</p>
                 </div>
               </div>
 
               <div className="flex justify-between text-xs text-gray-600 dark:text-gray-400">
-                <span>Last month: {symbol()}{trend.lastMonth.toFixed(0)}</span>
-                <span>3mo avg: {symbol()}{trend.threeMonthAvg.toFixed(0)}</span>
+                <span>
+                  Last month: {symbol()}
+                  {trend.lastMonth.toFixed(0)}
+                </span>
+                <span>
+                  3mo avg: {symbol()}
+                  {trend.threeMonthAvg.toFixed(0)}
+                </span>
               </div>
             </div>
           ))}
@@ -153,25 +135,19 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({ trends }) => {
       <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
         <div className="grid grid-cols-3 gap-4 text-center">
           <div>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-              Increasing
-            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Increasing</p>
             <p className="text-2xl font-bold text-red-600 dark:text-red-400">
               {trends.filter((t) => t.trend === 'increasing').length}
             </p>
           </div>
           <div>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-              Stable
-            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Stable</p>
             <p className="text-2xl font-bold text-gray-600 dark:text-gray-400">
               {trends.filter((t) => t.trend === 'stable').length}
             </p>
           </div>
           <div>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-              Decreasing
-            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Decreasing</p>
             <p className="text-2xl font-bold text-green-600 dark:text-green-400">
               {trends.filter((t) => t.trend === 'decreasing').length}
             </p>
