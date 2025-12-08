@@ -8,6 +8,7 @@ import {
   GetImportHistoryDto,
 } from './dto/import.dto';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
+import { BlockDemo } from '@common/decorators/block-demo.decorator';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { ImportStatus, ImportType, User } from '@database/entities';
 
@@ -19,6 +20,7 @@ export class ImportController {
   constructor(private readonly importService: ImportService) {}
 
   @Post('create')
+  @BlockDemo()
   @ApiOperation({ summary: 'Create import log entry' })
   @ApiResponse({ status: 201, description: 'Import log created' })
   createImportLog(@CurrentUser('id') userId: string, @Body() createDto: CreateImportDto) {
@@ -26,6 +28,7 @@ export class ImportController {
   }
 
   @Post('parse')
+  @BlockDemo()
   @ApiOperation({ summary: 'Parse file and extract transactions' })
   @ApiResponse({
     status: 200,
@@ -37,6 +40,7 @@ export class ImportController {
   }
 
   @Post('confirm')
+  @BlockDemo()
   @ApiOperation({ summary: 'Confirm and execute import' })
   @ApiResponse({ status: 200, description: 'Import completed successfully' })
   @ApiResponse({ status: 400, description: 'Import failed' })
@@ -60,6 +64,7 @@ export class ImportController {
   }
 
   @Delete(':importId')
+  @BlockDemo()
   @ApiOperation({ summary: 'Delete import and associated transactions' })
   @ApiResponse({ status: 200, description: 'Import deleted successfully' })
   deleteImport(@CurrentUser('id') userId: string, @Param('importId') importId: string) {

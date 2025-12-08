@@ -13,6 +13,7 @@ import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagg
 import { EmailService } from './email.service';
 import { ConnectEmailDto, SyncEmailDto, EmailPreferencesDto } from './dto/email.dto';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
+import { BlockDemo } from '@common/decorators/block-demo.decorator';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { ParsingStatus } from '@database/entities';
 
@@ -24,6 +25,7 @@ export class EmailController {
   constructor(private readonly emailService: EmailService) {}
 
   @Get('gmail/auth-url')
+  @BlockDemo()
   @ApiOperation({ summary: 'Get Gmail OAuth authorization URL' })
   @ApiResponse({ status: 200, description: 'Returns OAuth URL' })
   getGmailAuthUrl() {
@@ -31,6 +33,7 @@ export class EmailController {
   }
 
   @Post('gmail/callback')
+  @BlockDemo()
   @ApiOperation({ summary: 'Handle Gmail OAuth callback' })
   @ApiResponse({ status: 201, description: 'Gmail connection created' })
   handleGmailCallback(@CurrentUser('id') userId: string, @Body('code') code: string) {
@@ -38,6 +41,7 @@ export class EmailController {
   }
 
   @Post('connect')
+  @BlockDemo()
   @ApiOperation({ summary: 'Connect email account' })
   @ApiResponse({ status: 201, description: 'Email connection created' })
   connectEmail(@CurrentUser('id') userId: string, @Body() connectDto: ConnectEmailDto) {
@@ -52,6 +56,7 @@ export class EmailController {
   }
 
   @Delete('connections/:connectionId')
+  @BlockDemo()
   @ApiOperation({ summary: 'Disconnect email account' })
   @ApiResponse({ status: 200, description: 'Email connection disconnected' })
   disconnectEmail(@CurrentUser('id') userId: string, @Param('connectionId') connectionId: string) {
@@ -59,6 +64,7 @@ export class EmailController {
   }
 
   @Post('sync')
+  @BlockDemo()
   @ApiOperation({ summary: 'Sync emails and extract transactions' })
   @ApiResponse({ status: 200, description: 'Email sync completed' })
   syncEmails(@CurrentUser('id') userId: string, @Body() syncDto: SyncEmailDto) {
@@ -66,6 +72,7 @@ export class EmailController {
   }
 
   @Patch('connections/:connectionId/preferences')
+  @BlockDemo()
   @ApiOperation({ summary: 'Update email sync preferences' })
   @ApiResponse({ status: 200, description: 'Preferences updated' })
   updatePreferences(
@@ -113,6 +120,7 @@ export class EmailController {
   }
 
   @Post('messages/:emailId/reparse')
+  @BlockDemo()
   @ApiOperation({ summary: 'Retrigger parsing for a specific email' })
   @ApiResponse({ status: 200, description: 'Email reparsed successfully' })
   reparseEmail(@CurrentUser('id') userId: string, @Param('emailId') emailId: string) {
@@ -120,6 +128,7 @@ export class EmailController {
   }
 
   @Patch('messages/:emailId/parsed-data')
+  @BlockDemo()
   @ApiOperation({ summary: 'Manually update parsed transaction data' })
   @ApiResponse({ status: 200, description: 'Parsed data updated successfully' })
   updateParsedData(
@@ -131,6 +140,7 @@ export class EmailController {
   }
 
   @Delete('messages/:emailId')
+  @BlockDemo()
   @ApiOperation({ summary: 'Delete email message' })
   @ApiResponse({ status: 200, description: 'Email deleted successfully' })
   deleteEmail(@CurrentUser('id') userId: string, @Param('emailId') emailId: string) {

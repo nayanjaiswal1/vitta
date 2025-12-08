@@ -48,6 +48,7 @@ export default function LoginPage() {
     },
   });
 
+
   const handleLoginSubmit = async (data: LoginFormData) => {
     setEmailFor2FA(data.email);
     setPasswordFor2FA(data.password);
@@ -184,22 +185,27 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loginMutation.isPending}
-          className="inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-11 px-8 w-full shadow-lg shadow-primary/20"
+          className="group relative inline-flex items-center justify-center whitespace-nowrap rounded-xl text-sm font-semibold ring-offset-background transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-gradient-to-r from-primary via-primary to-primary/90 text-primary-foreground hover:shadow-xl hover:shadow-primary/30 hover:scale-[1.02] active:scale-[0.98] h-12 px-8 w-full shadow-lg shadow-primary/20 overflow-hidden"
         >
-          {loginMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {loginMutation.isPending ? 'Signing in...' : 'Sign in'}
+          {/* Shine effect on hover */}
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700" />
+          <span className="relative flex items-center gap-2">
+            {loginMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+            {loginMutation.isPending ? 'Signing in...' : 'Sign in'}
+          </span>
         </button>
       </ConfigurableForm>
 
       <SocialAuth mode="signin" />
 
-      <p className="px-8 text-center text-sm text-muted-foreground">
+      <p className="text-center text-sm text-muted-foreground pt-2">
         Don't have an account?{' '}
         <Link
           to="/register"
-          className="font-semibold text-primary hover:text-primary/80 underline-offset-4 hover:underline transition-all"
+          className="font-semibold text-primary hover:text-primary/80 underline-offset-4 hover:underline transition-all duration-200 inline-flex items-center gap-1 group"
         >
           Sign up
+          <span className="inline-block transition-transform group-hover:translate-x-0.5">→</span>
         </Link>
       </p>
     </AuthLayout>

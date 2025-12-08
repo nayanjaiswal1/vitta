@@ -21,6 +21,7 @@ import { Verify2FADto } from './dto/verify-2fa.dto';
 import { PasswordResetRequestDto } from './dto/password-reset-request.dto';
 import { PasswordResetDto } from './dto/password-reset.dto';
 import { Public } from '@common/decorators/public.decorator';
+import { BlockDemo } from '@common/decorators/block-demo.decorator';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 
@@ -111,6 +112,27 @@ export class AuthController {
   }
 
   @Public()
+  @Post('demo-login')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Login as demo user' })
+  @ApiResponse({ status: 200, description: 'Demo user successfully logged in' })
+  @ApiResponse({ status: 503, description: 'Demo mode not available' })
+  async demoLogin(@Req() req: any, @Res({ passthrough: true }) res: Response) {
+    const userAgent = req.headers['user-agent'] || 'Unknown';
+    const ipAddress = req.ip || req.connection.remoteAddress || 'Unknown';
+    const result = await this.authService.demoLogin(userAgent, ipAddress);
+
+    // Set httpOnly cookies for tokens
+    this.setAuthCookies(res, result.accessToken, result.refreshToken);
+
+    // Return user data without tokens
+    return {
+      user: result.user,
+      message: 'Logged in as demo user. Some features are restricted.',
+    };
+  }
+
+  @Public()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Refresh access token' })
@@ -171,6 +193,7 @@ export class AuthController {
 
   @Post('2fa/enable')
   @UseGuards(JwtAuthGuard)
+  @BlockDemo()
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Enable 2FA for user account' })
   @ApiResponse({ status: 200, description: 'Returns QR code and secret for 2FA setup' })
@@ -182,6 +205,7 @@ export class AuthController {
 
   @Post('2fa/verify-setup')
   @UseGuards(JwtAuthGuard)
+  @BlockDemo()
   @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Verify 2FA setup with code from authenticator app' })
@@ -194,6 +218,7 @@ export class AuthController {
 
   @Post('2fa/disable')
   @UseGuards(JwtAuthGuard)
+  @BlockDemo()
   @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Disable 2FA for user account' })

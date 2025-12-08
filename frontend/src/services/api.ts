@@ -119,6 +119,7 @@ export const authApi = {
   register: (data: any) => api.post('/auth/register', data),
   login: (data: any) => api.post('/auth/login', data),
   login2FA: (data: any) => api.post('/auth/login/2fa', data),
+  demoLogin: () => api.post('/auth/demo-login', {}),
   googleOAuth: (code: string) => api.post('/auth/oauth/google', { code }),
   getCurrentUser: () => api.get('/auth/me'),
   refresh: () => api.post('/auth/refresh', {}),

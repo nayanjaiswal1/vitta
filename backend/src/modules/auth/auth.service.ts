@@ -100,6 +100,32 @@ export class AuthService {
     };
   }
 
+  async demoLogin(userAgent?: string, ipAddress?: string) {
+    const demoUser = await this.userRepository.findOne({
+      where: { email: 'demo@fms.app', isDemo: true },
+    });
+
+    if (!demoUser) {
+      throw new NotFoundException(
+        'Demo account not available. Please contact support.',
+      );
+    }
+
+    if (!demoUser.isActive) {
+      throw new UnauthorizedException('Demo account is currently inactive');
+    }
+
+    demoUser.lastLoginAt = new Date();
+    await this.userRepository.save(demoUser);
+
+    const tokens = await this.generateTokens(demoUser, userAgent, ipAddress);
+
+    return {
+      user: this.sanitizeUser(demoUser),
+      ...tokens,
+    };
+  }
+
   async refreshToken(refreshToken: string) {
     try {
       const payload = this.jwtService.verify(refreshToken, {

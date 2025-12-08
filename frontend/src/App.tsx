@@ -14,6 +14,7 @@ import RegisterPage from '@features/auth/pages/RegisterPage';
 import ForgotPasswordPage from '@features/auth/pages/ForgotPasswordPage';
 import ResetPasswordPage from '@features/auth/pages/ResetPasswordPage';
 import GoogleCallbackPage from '@features/auth/pages/GoogleCallbackPage';
+import DemoPage from '@features/auth/pages/DemoPage';
 
 // Loading fallback component
 const PageLoader = () => (
@@ -97,6 +98,7 @@ function App() {
           element={!isAuthenticated ? <ResetPasswordPage /> : <Navigate to="/" />}
         />
         <Route path="/auth/callback/google" element={<GoogleCallbackPage />} />
+        <Route path="/demo" element={<DemoPage />} />
 
         {/* Public routes from config */}
         {wrappedPublicRoutes.map((route, index) => {

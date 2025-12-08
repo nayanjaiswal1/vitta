@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import MobileNav from './MobileNav';
+import DemoBanner from './DemoBanner';
 import { SkipNav } from '@/components/a11y';
 import { useWebSocket } from '@/hooks/useWebSocket';
 import { API_CONFIG } from '@/config/api.config';
@@ -69,6 +70,7 @@ export default function Layout() {
       <MobileNav isOpen={isMobileNavOpen} onClose={handleCloseMobileNav} />
 
       <div className="flex flex-1 flex-col overflow-hidden">
+        <DemoBanner />
         <Header onMenuClick={handleOpenMobileNav} />
         <main
           id="main-content"

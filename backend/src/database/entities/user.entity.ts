@@ -78,6 +78,9 @@ export class User {
   isActive: boolean;
 
   @Column({ default: false })
+  isDemo: boolean;
+
+  @Column({ default: false })
   emailVerified: boolean;
 
   @Column({ nullable: true })
