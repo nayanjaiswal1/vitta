@@ -21,8 +21,9 @@ import { PasswordResetRequestDto } from './dto/password-reset-request.dto';
 import { PasswordResetDto } from './dto/password-reset.dto';
 import axios from 'axios';
 import { Response } from 'express';
-import { randomBytes } from 'crypto';
+import { randomBytes, createHash } from 'crypto';
 import { SessionsService } from '@modules/sessions/sessions.service';
+import { MailService } from '@modules/mail/mail.service';
 
 @Injectable()
 export class AuthService {
@@ -32,6 +33,7 @@ export class AuthService {
     private jwtService: JwtService,
     private configService: ConfigService,
     private sessionsService: SessionsService,
+    private mailService: MailService,
   ) {}
 
   async register(registerDto: RegisterDto, userAgent?: string, ipAddress?: string) {
@@ -511,22 +513,32 @@ export class AuthService {
       };
     }
 
-    // Generate reset token
+    // Generate reset token (32 random bytes = 256 bits of entropy)
     const resetToken = randomBytes(32).toString('hex');
-    const hashedToken = await bcrypt.hash(resetToken, 10);
+
+    // Use SHA-256 instead of bcrypt for deterministic hashing (allows direct DB queries)
+    // This is secure because the token itself has high entropy (256 bits)
+    const hashedToken = createHash('sha256').update(resetToken).digest('hex');
 
     user.passwordResetToken = hashedToken;
     user.passwordResetExpiry = new Date(Date.now() + 3600000); // 1 hour from now
     await this.userRepository.save(user);
 
-    // TODO: Send email with reset link
-    // For now, we'll return the token (in production, this should be sent via email)
-    const resetUrl = `${this.configService.get<string>('FRONTEND_URL')}/reset-password?token=${resetToken}`;
+    // Send password reset email
+    try {
+      await this.mailService.sendPasswordResetEmail(
+        user.email,
+        resetToken,
+        user.firstName
+      );
+    } catch (error) {
+      // Log error but don't fail the request (for security, don't reveal if email sending failed)
+      console.error('Failed to send password reset email:', error);
+    }
 
-    console.log(`Password reset link: ${resetUrl}`);
-
-    // Only expose sensitive data in development mode
+    // In development mode, return the reset URL for testing
     if (process.env.NODE_ENV !== 'production') {
+      const resetUrl = `${this.configService.get<string>('FRONTEND_URL')}/reset-password?token=${resetToken}`;
       return {
         message: 'If an account with that email exists, a password reset link has been sent',
         resetToken, // DEV ONLY
@@ -540,35 +552,19 @@ export class AuthService {
   }
 
   async resetPassword(passwordResetDto: PasswordResetDto) {
-    const startTime = Date.now();
+    // Hash the provided token to query directly (prevents timing attacks)
+    const hashedToken = createHash('sha256').update(passwordResetDto.token).digest('hex');
 
-    // Find users with non-expired reset tokens
-    const users = await this.userRepository
-      .createQueryBuilder('user')
-      .where('user.passwordResetExpiry > :now', { now: new Date() })
-      .andWhere('user.passwordResetToken IS NOT NULL')
-      .getMany();
+    // Direct O(1) query instead of O(n) loop - prevents timing attack
+    const matchedUser = await this.userRepository.findOne({
+      where: {
+        passwordResetToken: hashedToken,
+      },
+    });
 
-    let matchedUser: User | null = null;
-
-    // Check if token matches any user
-    for (const user of users) {
-      const isTokenValid = await bcrypt.compare(passwordResetDto.token, user.passwordResetToken);
-
-      if (isTokenValid) {
-        matchedUser = user;
-        break;
-      }
-    }
-
-    // Add constant-time delay to prevent timing attacks
-    const elapsedTime = Date.now() - startTime;
-    const minDelay = 1000; // 1 second minimum response time
-    if (elapsedTime < minDelay) {
-      await new Promise((resolve) => setTimeout(resolve, minDelay - elapsedTime));
-    }
-
-    if (!matchedUser) {
+    // Check if user exists and token is not expired
+    if (!matchedUser || !matchedUser.passwordResetExpiry ||
+        matchedUser.passwordResetExpiry < new Date()) {
       throw new BadRequestException('Invalid or expired reset token');
     }
 

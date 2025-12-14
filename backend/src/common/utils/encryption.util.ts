@@ -5,21 +5,37 @@ import * as crypto from 'crypto';
  * Uses AES-256-GCM for encryption
  */
 
-// Get encryption key from environment or generate a default (in production, MUST be in env)
+// Validate encryption key is set
+if (!process.env.ENCRYPTION_KEY) {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'ENCRYPTION_KEY environment variable is required in production. ' +
+      'Generate a secure 32-byte key using: openssl rand -hex 32'
+    );
+  }
+  // Allow default only in development (with warning logged once at startup)
+  console.warn(
+    '⚠️  WARNING: Using default ENCRYPTION_KEY for development. ' +
+    'This is INSECURE for production! Set ENCRYPTION_KEY environment variable.'
+  );
+}
+
 const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || '12345678901234567890123456789012'; // 32 bytes for AES-256
 
-if (!process.env.ENCRYPTION_KEY) {
-  console.warn(
-    'WARNING: Using default ENCRYPTION_KEY. Set ENCRYPTION_KEY in environment variables for production!',
+// Validate key length
+if (ENCRYPTION_KEY.length !== 32) {
+  throw new Error(
+    `ENCRYPTION_KEY must be exactly 32 bytes (characters). Current length: ${ENCRYPTION_KEY.length}. ` +
+    'Generate a secure key using: openssl rand -hex 32'
   );
 }
 
 /**
  * Encrypt a string value
  * @param text The text to encrypt
- * @returns Encrypted text in format: iv:authTag:encrypted
+ * @returns Encrypted text in format: iv:authTag:encrypted, or null if input is null/empty
  */
-export function encrypt(text: string): string {
+export function encrypt(text: string): string | null {
   if (!text) return null;
 
   const iv = crypto.randomBytes(16);
@@ -37,9 +53,9 @@ export function encrypt(text: string): string {
 /**
  * Decrypt an encrypted string
  * @param encryptedText The encrypted text in format: iv:authTag:encrypted
- * @returns Decrypted text
+ * @returns Decrypted text, or null if input is null/empty or decryption fails
  */
-export function decrypt(encryptedText: string): string {
+export function decrypt(encryptedText: string): string | null {
   if (!encryptedText) return null;
 
   try {

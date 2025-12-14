@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useWebSocket } from './useWebSocket';
 import { API_CONFIG } from '@/config/api.config';
@@ -9,6 +9,15 @@ export function useGroupWebSocket(groupId: string) {
     namespace: `/groups/${groupId}`,
     autoConnect: API_CONFIG.websocket.enabled,
   });
+
+  // Store on/off functions in refs to prevent effect re-runs
+  const onRef = useRef(on);
+  const offRef = useRef(off);
+
+  useEffect(() => {
+    onRef.current = on;
+    offRef.current = off;
+  }, [on, off]);
 
   // Create stable handlers using useCallback
   const handleTransactionCreated = useCallback(
@@ -93,29 +102,32 @@ export function useGroupWebSocket(groupId: string) {
   useEffect(() => {
     if (!connected || !API_CONFIG.websocket.enabled) return;
 
+    // Use ref.current to access stable on/off functions
+    const onFn = onRef.current;
+    const offFn = offRef.current;
+
     // Register event listeners
-    on('transaction:created', handleTransactionCreated);
-    on('transaction:updated', handleTransactionUpdated);
-    on('transaction:deleted', handleTransactionDeleted);
-    on('member:joined', handleMemberJoined);
-    on('member:left', handleMemberLeft);
-    on('settlement:recorded', handleSettlementRecorded);
-    on('presence:update', handlePresenceUpdate);
+    onFn('transaction:created', handleTransactionCreated);
+    onFn('transaction:updated', handleTransactionUpdated);
+    onFn('transaction:deleted', handleTransactionDeleted);
+    onFn('member:joined', handleMemberJoined);
+    onFn('member:left', handleMemberLeft);
+    onFn('settlement:recorded', handleSettlementRecorded);
+    onFn('presence:update', handlePresenceUpdate);
 
     // Cleanup function - remove all event listeners
     return () => {
-      off('transaction:created', handleTransactionCreated);
-      off('transaction:updated', handleTransactionUpdated);
-      off('transaction:deleted', handleTransactionDeleted);
-      off('member:joined', handleMemberJoined);
-      off('member:left', handleMemberLeft);
-      off('settlement:recorded', handleSettlementRecorded);
-      off('presence:update', handlePresenceUpdate);
+      offFn('transaction:created', handleTransactionCreated);
+      offFn('transaction:updated', handleTransactionUpdated);
+      offFn('transaction:deleted', handleTransactionDeleted);
+      offFn('member:joined', handleMemberJoined);
+      offFn('member:left', handleMemberLeft);
+      offFn('settlement:recorded', handleSettlementRecorded);
+      offFn('presence:update', handlePresenceUpdate);
     };
   }, [
     connected,
-    on,
-    off,
+    // Removed 'on' and 'off' from dependencies - using refs instead
     handleTransactionCreated,
     handleTransactionUpdated,
     handleTransactionDeleted,

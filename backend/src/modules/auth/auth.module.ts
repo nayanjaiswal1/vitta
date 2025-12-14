@@ -8,6 +8,7 @@ import { AuthService } from './auth.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { User } from '@database/entities';
 import { SessionsModule } from '@modules/sessions/sessions.module';
+import { MailModule } from '@modules/mail/mail.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { SessionsModule } from '@modules/sessions/sessions.module';
       inject: [ConfigService],
     }),
     SessionsModule,
+    MailModule,
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy],

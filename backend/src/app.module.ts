@@ -17,6 +17,7 @@ import { uploadConfig } from '@config/upload.config';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { RolesGuard } from '@common/guards/roles.guard';
 import { DemoRestrictionGuard } from '@common/guards/demo-restriction.guard';
+import { ThrottlerGuard } from '@nestjs/throttler';
 
 // Modules
 import { AuthModule } from '@modules/auth/auth.module';
@@ -127,6 +128,10 @@ import { TrainingDataModule } from '@modules/training-data/training-data.module'
     // JobMonitorModule,
   ],
   providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
