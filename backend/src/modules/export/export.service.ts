@@ -841,36 +841,50 @@ export class ExportService {
   }
 
   private async getAnalyticsData(userId: string, filters: ExportAnalyticsDto) {
-    const where: any = { userId, isDeleted: false };
+    // Use SQL aggregation instead of loading all transactions into memory
+    // This prevents memory issues when exporting large datasets (100k+ transactions)
+
+    // Build base query
+    let query = this.transactionRepository
+      .createQueryBuilder('t')
+      .where('t.userId = :userId', { userId })
+      .andWhere('t.isDeleted = :isDeleted', { isDeleted: false });
 
     if (filters.startDate && filters.endDate) {
-      where.date = Between(filters.startDate, filters.endDate);
+      query = query.andWhere('t.date BETWEEN :startDate AND :endDate', {
+        startDate: filters.startDate,
+        endDate: filters.endDate,
+      });
     }
 
     if (filters.accountId) {
-      where.accountId = filters.accountId;
+      query = query.andWhere('t.accountId = :accountId', { accountId: filters.accountId });
     }
 
-    const transactions = await this.transactionRepository.find({
-      where,
-      relations: ['category'],
-      order: { date: 'ASC' },
-    });
+    // 1. Calculate monthly summary using SQL aggregation
+    const monthlyResults = await query
+      .clone()
+      .select("TO_CHAR(t.date, 'YYYY-MM')", 'month')
+      .addSelect('t.type', 'type')
+      .addSelect('SUM(CAST(t.amount AS DECIMAL))', 'total')
+      .groupBy("TO_CHAR(t.date, 'YYYY-MM')")
+      .addGroupBy('t.type')
+      .orderBy("TO_CHAR(t.date, 'YYYY-MM')", 'ASC')
+      .getRawMany();
 
-    // Calculate monthly summary
+    // Transform monthly results into summary format
     const monthlyMap = new Map<string, { income: number; expense: number }>();
+    monthlyResults.forEach((row: { month: string; type: TransactionType; total: string }) => {
+      const existing = monthlyMap.get(row.month) || { income: 0, expense: 0 };
+      const amount = parseFloat(row.total);
 
-    transactions.forEach((t) => {
-      const monthKey = format(new Date(t.date), 'yyyy-MM');
-      const existing = monthlyMap.get(monthKey) || { income: 0, expense: 0 };
-
-      if (t.type === TransactionType.INCOME) {
-        existing.income += Number(t.amount);
-      } else if (t.type === TransactionType.EXPENSE) {
-        existing.expense += Number(t.amount);
+      if (row.type === TransactionType.INCOME) {
+        existing.income = amount;
+      } else if (row.type === TransactionType.EXPENSE) {
+        existing.expense = amount;
       }
 
-      monthlyMap.set(monthKey, existing);
+      monthlyMap.set(row.month, existing);
     });
 
     const monthlySummary = Array.from(monthlyMap.entries()).map(([month, data]) => ({
@@ -880,42 +894,49 @@ export class ExportService {
       net: data.income - data.expense,
     }));
 
-    // Calculate category breakdown
-    const categoryMap = new Map<string, { amount: number; count: number }>();
+    // 2. Calculate category breakdown using SQL aggregation (only expenses)
+    const categoryResults = await query
+      .clone()
+      .leftJoin('t.category', 'c')
+      .andWhere('t.type = :type', { type: TransactionType.EXPENSE })
+      .select('COALESCE(c.name, :uncategorized)', 'name')
+      .addSelect('SUM(CAST(t.amount AS DECIMAL))', 'amount')
+      .addSelect('COUNT(*)', 'count')
+      .setParameter('uncategorized', 'Uncategorized')
+      .groupBy('c.name')
+      .getRawMany();
 
-    transactions
-      .filter((t) => t.type === TransactionType.EXPENSE)
-      .forEach((t) => {
-        const catName = t.category?.name || 'Uncategorized';
-        const existing = categoryMap.get(catName) || { amount: 0, count: 0 };
-        existing.amount += Number(t.amount);
-        existing.count += 1;
-        categoryMap.set(catName, existing);
-      });
-
-    const totalExpense = Array.from(categoryMap.values()).reduce(
-      (sum, cat) => sum + cat.amount,
+    const totalExpense = categoryResults.reduce(
+      (sum, cat: { amount: string }) => sum + parseFloat(cat.amount),
       0,
     );
 
-    const categoryBreakdown = Array.from(categoryMap.entries())
-      .map(([name, data]) => ({
-        name,
-        amount: data.amount,
-        count: data.count,
-        percentage: (data.amount / totalExpense) * 100,
+    const categoryBreakdown = categoryResults
+      .map((cat: { name: string; amount: string; count: string }) => ({
+        name: cat.name,
+        amount: parseFloat(cat.amount),
+        count: parseInt(cat.count),
+        percentage: totalExpense > 0 ? (parseFloat(cat.amount) / totalExpense) * 100 : 0,
       }))
       .sort((a, b) => b.amount - a.amount);
 
-    const totalIncome = transactions
-      .filter((t) => t.type === TransactionType.INCOME)
-      .reduce((sum, t) => sum + Number(t.amount), 0);
+    // 3. Calculate overall totals using SQL aggregation
+    const totalsResult = await query
+      .clone()
+      .select('t.type', 'type')
+      .addSelect('SUM(CAST(t.amount AS DECIMAL))', 'total')
+      .groupBy('t.type')
+      .getRawMany();
 
-    const totalExpenseCalc = transactions
-      .filter((t) => t.type === TransactionType.EXPENSE)
-      .reduce((sum, t) => sum + Number(t.amount), 0);
+    const totalIncome =
+      totalsResult.find((r: { type: TransactionType }) => r.type === TransactionType.INCOME)
+        ?.total || 0;
+    const totalExpenseCalc =
+      totalsResult.find((r: { type: TransactionType }) => r.type === TransactionType.EXPENSE)
+        ?.total || 0;
 
-    const savingsRate = totalIncome > 0 ? ((totalIncome - totalExpenseCalc) / totalIncome) * 100 : 0;
+    const savingsRate =
+      totalIncome > 0 ? ((parseFloat(totalIncome) - parseFloat(totalExpenseCalc)) / parseFloat(totalIncome)) * 100 : 0;
 
     return {
       totalIncome,
