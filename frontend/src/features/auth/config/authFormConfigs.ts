@@ -1,157 +1,100 @@
 import { z } from 'zod';
 import { FormConfig } from '../../../lib/form/types';
+import { FormBuilder, commonFields, validators, withPasswordConfirmation } from '../../../lib/form/formBuilder';
 
 // Login Schema
 export const loginSchema = z.object({
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  email: validators.email(),
+  password: validators.password(),
 });
 
 export type LoginFormData = z.infer<typeof loginSchema>;
 
-export const loginFormConfig: FormConfig<LoginFormData> = {
-  title: 'Welcome Back',
-  description: 'Sign in to your account to continue',
-  sections: [
-    {
-      fields: [
-        {
-          name: 'email',
-          label: 'Email Address',
-          type: 'email',
-          required: true,
-          placeholder: 'you@example.com',
-        },
-        {
-          name: 'password',
-          label: 'Password',
-          type: 'password',
-          required: true,
-          placeholder: '••••••••',
-        },
-      ],
-    },
-  ],
-  schema: loginSchema,
-  defaultValues: {
+export const loginFormConfig: FormConfig<LoginFormData> = FormBuilder
+  .create(loginSchema)
+  .title('Welcome Back')
+  .description('Sign in to your account to continue')
+  .section({
+    fields: [
+      commonFields.email(),
+      commonFields.password(),
+    ],
+  })
+  .defaults({
     email: '',
     password: '',
-  },
-};
+  })
+  .build();
 
 // Register Schema
-export const registerSchema = z
-  .object({
-    firstName: z.string().min(1, 'First name is required').max(50),
-    lastName: z.string().min(1, 'Last name is required').max(50),
-    email: z.string().email('Invalid email address'),
-    password: z.string().min(6, 'Password must be at least 6 characters'),
+export const registerSchema = withPasswordConfirmation(
+  z.object({
+    firstName: validators.required('First name is required'),
+    lastName: validators.required('Last name is required'),
+    email: validators.email(),
+    password: validators.password(),
     confirmPassword: z.string().min(6, 'Please confirm your password'),
   })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords don't match",
-    path: ['confirmPassword'],
-  });
+);
 
 export type RegisterFormData = z.infer<typeof registerSchema>;
 
-export const registerFormConfig: FormConfig<RegisterFormData> = {
-  title: 'Create Account',
-  description: 'Sign up to start managing your finances',
-  sections: [
-    {
-      fields: [
-        {
-          name: 'firstName',
-          label: 'First Name',
-          type: 'text',
-          required: true,
-          placeholder: 'John',
-        },
-        {
-          name: 'lastName',
-          label: 'Last Name',
-          type: 'text',
-          required: true,
-          placeholder: 'Doe',
-        },
-      ],
-      columns: 2,
-    },
-    {
-      fields: [
-        {
-          name: 'email',
-          label: 'Email Address',
-          type: 'email',
-          required: true,
-          placeholder: 'you@example.com',
-        },
-      ],
-    },
-    {
-      fields: [
-        {
-          name: 'password',
-          label: 'Password',
-          type: 'password',
-          required: true,
-          placeholder: '••••••••',
-          description: 'At least 6 characters',
-        },
-        {
-          name: 'confirmPassword',
-          label: 'Confirm Password',
-          type: 'password',
-          required: true,
-          placeholder: '••••••••',
-        },
-      ],
-      columns: 2,
-    },
-  ],
-  schema: registerSchema,
-  defaultValues: {
+export const registerFormConfig: FormConfig<RegisterFormData> = FormBuilder
+  .create(registerSchema)
+  .title('Create Account')
+  .description('Sign up to start managing your finances')
+  .section({
+    fields: [
+      commonFields.name({ name: 'firstName', label: 'First Name', placeholder: 'John' }),
+      commonFields.name({ name: 'lastName', label: 'Last Name', placeholder: 'Doe' }),
+    ],
+    columns: 2,
+  })
+  .section({
+    fields: [
+      commonFields.email(),
+    ],
+  })
+  .section({
+    fields: [
+      commonFields.password(),
+      commonFields.confirmPassword(),
+    ],
+    columns: 2,
+  })
+  .defaults({
     firstName: '',
     lastName: '',
     email: '',
     password: '',
     confirmPassword: '',
-  },
-};
+  })
+  .build();
 
 // Forgot Password Schema
 export const forgotPasswordSchema = z.object({
-  email: z.string().email('Invalid email address'),
+  email: validators.email(),
 });
 
 export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 
-export const forgotPasswordFormConfig: FormConfig<ForgotPasswordFormData> = {
-  title: 'Reset Password',
-  description: 'Enter your email to receive reset instructions',
-  sections: [
-    {
-      fields: [
-        {
-          name: 'email',
-          label: 'Email Address',
-          type: 'email',
-          required: true,
-          placeholder: 'you@example.com',
-        },
-      ],
-    },
-  ],
-  schema: forgotPasswordSchema,
-  defaultValues: {
+export const forgotPasswordFormConfig: FormConfig<ForgotPasswordFormData> = FormBuilder
+  .create(forgotPasswordSchema)
+  .title('Reset Password')
+  .description('Enter your email to receive reset instructions')
+  .section({
+    fields: [
+      commonFields.email(),
+    ],
+  })
+  .defaults({
     email: '',
-  },
-};
+  })
+  .build();
 
 // Reset Password Schema
-export const resetPasswordSchema = z
-  .object({
+export const resetPasswordSchema = withPasswordConfirmation(
+  z.object({
     password: z
       .string()
       .min(8, 'Password must be at least 8 characters')
@@ -160,40 +103,26 @@ export const resetPasswordSchema = z
       .regex(/[\d!@#$%^&*(),.?":{}|<>]/, 'Must contain a number or special character'),
     confirmPassword: z.string(),
   })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords don't match",
-    path: ['confirmPassword'],
-  });
+);
 
 export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
 
-export const resetPasswordFormConfig: FormConfig<ResetPasswordFormData> = {
-  title: 'Set New Password',
-  description: 'Create a strong password for your account',
-  sections: [
-    {
-      fields: [
-        {
-          name: 'password',
-          label: 'New Password',
-          type: 'password',
-          required: true,
-          placeholder: '••••••••',
-          description: 'Min 8 chars, uppercase, lowercase, & number/special',
-        },
-        {
-          name: 'confirmPassword',
-          label: 'Confirm Password',
-          type: 'password',
-          required: true,
-          placeholder: '••••••••',
-        },
-      ],
-    },
-  ],
-  schema: resetPasswordSchema,
-  defaultValues: {
+export const resetPasswordFormConfig: FormConfig<ResetPasswordFormData> = FormBuilder
+  .create(resetPasswordSchema)
+  .title('Set New Password')
+  .description('Create a strong password for your account')
+  .section({
+    fields: [
+      commonFields.password({
+        name: 'password',
+        label: 'New Password',
+        description: 'Min 8 chars, uppercase, lowercase, & number/special',
+      }),
+      commonFields.confirmPassword(),
+    ],
+  })
+  .defaults({
     password: '',
     confirmPassword: '',
-  },
-};
+  })
+  .build();
