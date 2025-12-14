@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException, Inject } from '@nestjs/common';
+import { Injectable, BadRequestException, Inject, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between, MoreThanOrEqual } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
@@ -20,6 +20,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class InsightsService {
+  private readonly logger = new Logger(InsightsService.name);
   private openai: OpenAI;
 
   constructor(
@@ -1034,7 +1035,7 @@ Focus on unique insights not covered in existing analysis. Be specific and actio
         createdAt: new Date(),
       }));
     } catch (error) {
-      console.error('Failed to generate AI insights:', error);
+      this.logger.error('Failed to generate AI insights', error instanceof Error ? error.stack : error);
       return [];
     }
   }

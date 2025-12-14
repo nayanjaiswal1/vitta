@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Invitation, InvitationStatus, InvitationType, User } from '@database/entities';
@@ -6,6 +6,8 @@ import { InviteUserDto } from '../user-search/dto/user-search.dto';
 
 @Injectable()
 export class InvitationsService {
+  private readonly logger = new Logger(InvitationsService.name);
+
   constructor(
     @InjectRepository(Invitation)
     private invitationRepository: Repository<Invitation>,
@@ -140,11 +142,11 @@ export class InvitationsService {
   }
 
   private async sendInvitationEmail(invitation: Invitation): Promise<void> {
-    // TODO: Implement email sending
-    // For now, just log
-    console.log(`Sending invitation email to ${invitation.email}`);
-    console.log(`Invitation type: ${invitation.type}`);
-    console.log(`Invitation link: https://app.example.com/invite/${invitation.id}`);
+    // TODO: Implement email sending via MailService
+    // For now, log the invitation details for development
+    this.logger.debug(`Sending invitation email to ${invitation.email}`);
+    this.logger.debug(`Invitation type: ${invitation.type}`);
+    this.logger.debug(`Invitation link: https://app.example.com/invite/${invitation.id}`);
 
     // In production, use a proper email service like SendGrid, AWS SES, etc.
     // Example:

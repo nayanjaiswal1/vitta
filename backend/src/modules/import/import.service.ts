@@ -245,7 +245,7 @@ export class ImportService {
               transactions.push(transaction);
             }
           } catch (error) {
-            console.error('Error parsing row:', error);
+            this.logger.error('Error parsing CSV row', error instanceof Error ? error.stack : error);
           }
         })
         .on('end', () => resolve(transactions))
@@ -293,7 +293,7 @@ export class ImportService {
           transactions.push(transaction);
         }
       } catch (error) {
-        console.error(`Error parsing row ${i}:`, error);
+        this.logger.error(`Error parsing Excel row ${i}`, error instanceof Error ? error.stack : error);
       }
     }
 

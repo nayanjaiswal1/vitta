@@ -48,8 +48,6 @@ export class CategoriesService {
   }
 
   async findAll(userId: string, includeDefault = true) {
-    console.log('🔍 findAll called for userId:', userId);
-
     // Get all default categories (shared across all users)
     // Use getRawMany to get parentId directly from database
     const defaultCategories = await this.categoryRepository
@@ -74,8 +72,6 @@ export class CategoriesService {
       .andWhere('category.isDefault = :isDefault', { isDefault: true })
       .andWhere('category.userId IS NULL')
       .getMany();
-
-    console.log('📊 Default categories found:', defaultCategories.length);
 
     // Get user's custom categories
     const customCategories = await this.categoryRepository
@@ -116,10 +112,6 @@ export class CategoriesService {
       ...cat,
       isReadOnly: cat.isDefault && cat.userId === null, // Default categories are read-only
     }));
-
-    console.log('✅ Returning categories count:', result.length);
-    console.log('📊 Root categories:', result.filter((c) => c.parentId === null).length);
-    console.log('🔍 First category:', result[0]);
 
     return result;
   }

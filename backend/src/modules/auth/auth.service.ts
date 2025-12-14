@@ -4,6 +4,7 @@ import {
   UnauthorizedException,
   BadRequestException,
   NotFoundException,
+  Logger,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -27,6 +28,8 @@ import { MailService } from '@modules/mail/mail.service';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     @InjectRepository(User)
     private userRepository: Repository<User>,
@@ -108,9 +111,7 @@ export class AuthService {
     });
 
     if (!demoUser) {
-      throw new NotFoundException(
-        'Demo account not available. Please contact support.',
-      );
+      throw new NotFoundException('Demo account not available. Please contact support.');
     }
 
     if (!demoUser.isActive) {
@@ -526,14 +527,10 @@ export class AuthService {
 
     // Send password reset email
     try {
-      await this.mailService.sendPasswordResetEmail(
-        user.email,
-        resetToken,
-        user.firstName
-      );
+      await this.mailService.sendPasswordResetEmail(user.email, resetToken, user.firstName);
     } catch (error) {
       // Log error but don't fail the request (for security, don't reveal if email sending failed)
-      console.error('Failed to send password reset email:', error);
+      this.logger.error('Failed to send password reset email', error instanceof Error ? error.stack : error);
     }
 
     // In development mode, return the reset URL for testing
@@ -563,8 +560,11 @@ export class AuthService {
     });
 
     // Check if user exists and token is not expired
-    if (!matchedUser || !matchedUser.passwordResetExpiry ||
-        matchedUser.passwordResetExpiry < new Date()) {
+    if (
+      !matchedUser ||
+      !matchedUser.passwordResetExpiry ||
+      matchedUser.passwordResetExpiry < new Date()
+    ) {
       throw new BadRequestException('Invalid or expired reset token');
     }
 

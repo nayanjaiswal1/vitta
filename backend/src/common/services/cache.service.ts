@@ -1,4 +1,4 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, Inject, Logger } from '@nestjs/common';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
 
@@ -8,6 +8,8 @@ import { Cache } from 'cache-manager';
  */
 @Injectable()
 export class CacheService {
+  private readonly logger = new Logger(CacheService.name);
+
   constructor(@Inject(CACHE_MANAGER) private cacheManager: Cache) {}
 
   /**
@@ -18,7 +20,7 @@ export class CacheService {
       const result = await this.cacheManager.get<T>(key);
       return result !== undefined ? result : null;
     } catch (error) {
-      console.error(`Cache get error for key ${key}:`, error);
+      this.logger.error(`Cache get error for key ${key}`, error instanceof Error ? error.stack : error);
       return null;
     }
   }
@@ -34,7 +36,7 @@ export class CacheService {
         await this.cacheManager.set(key, value);
       }
     } catch (error) {
-      console.error(`Cache set error for key ${key}:`, error);
+      this.logger.error(`Cache set error for key ${key}`, error instanceof Error ? error.stack : error);
     }
   }
 
@@ -45,7 +47,7 @@ export class CacheService {
     try {
       await this.cacheManager.del(key);
     } catch (error) {
-      console.error(`Cache delete error for key ${key}:`, error);
+      this.logger.error(`Cache delete error for key ${key}`, error instanceof Error ? error.stack : error);
     }
   }
 

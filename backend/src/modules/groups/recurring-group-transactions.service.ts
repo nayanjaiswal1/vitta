@@ -3,6 +3,7 @@ import {
   NotFoundException,
   ForbiddenException,
   BadRequestException,
+  Logger,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, LessThanOrEqual } from 'typeorm';
@@ -21,6 +22,8 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 
 @Injectable()
 export class RecurringGroupTransactionsService {
+  private readonly logger = new Logger(RecurringGroupTransactionsService.name);
+
   constructor(
     @InjectRepository(RecurringGroupTransaction)
     private recurringRepository: Repository<RecurringGroupTransaction>,
@@ -167,11 +170,14 @@ export class RecurringGroupTransactionsService {
 
         await this.recurringRepository.save(recurring);
 
-        console.log(
-          `✅ Processed recurring transaction ${recurring.id} for group ${recurring.groupId}`,
+        this.logger.log(
+          `Processed recurring transaction ${recurring.id} for group ${recurring.groupId}`,
         );
       } catch (error) {
-        console.error(`❌ Failed to process recurring transaction ${recurring.id}:`, error);
+        this.logger.error(
+          `Failed to process recurring transaction ${recurring.id}`,
+          error instanceof Error ? error.stack : error,
+        );
       }
     }
   }
