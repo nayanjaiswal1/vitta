@@ -4,8 +4,11 @@ import {
   BadRequestException,
   Inject,
   forwardRef,
+  Logger,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { InjectQueue } from '@nestjs/bull';
+import { Queue } from 'bull';
 import { Repository, Between, FindOptionsWhere, In, DataSource } from 'typeorm';
 import {
   Transaction,
@@ -17,9 +20,16 @@ import { AccountsService } from '../accounts/accounts.service';
 import { AuditService } from '../audit/audit.service';
 import { AuditAction } from '@database/entities/audit-log.entity';
 import { TransactionPatternService } from './transaction-pattern.service';
+import {
+  TRANSACTION_JOBS_QUEUE,
+  PatternLearningJob,
+  AuditLogJob,
+} from './transaction-jobs.processor';
 
 @Injectable()
 export class TransactionsService {
+  private readonly logger = new Logger(TransactionsService.name);
+
   constructor(
     @InjectRepository(Transaction)
     private transactionRepository: Repository<Transaction>,
@@ -30,6 +40,8 @@ export class TransactionsService {
     private dataSource: DataSource,
     @Inject(forwardRef(() => TransactionPatternService))
     private patternService: TransactionPatternService,
+    @InjectQueue(TRANSACTION_JOBS_QUEUE)
+    private transactionJobsQueue: Queue,
   ) {}
 
   async create(userId: string, createDto: any): Promise<Transaction> {
@@ -78,21 +90,16 @@ export class TransactionsService {
         `Created transaction: ${saved.description || 'Untitled'}`,
       );
 
-      // Learn from transaction for pattern detection (async, don't block)
-      setImmediate(async () => {
-        try {
-          const fullTransaction = await this.transactionRepository.findOne({
-            where: { id: saved.id },
-            relations: ['tags', 'category', 'account'],
-          });
-          if (fullTransaction) {
-            await this.patternService.learnFromTransaction(fullTransaction);
-          }
-        } catch (error) {
-          // Silently fail pattern learning, don't affect transaction creation
-          console.error('Failed to learn pattern:', error);
-        }
-      });
+      // Queue pattern learning job (async, don't block response)
+      await this.transactionJobsQueue.add(
+        'pattern-learning',
+        { transactionId: saved.id } as PatternLearningJob,
+        {
+          attempts: 1, // Pattern learning is non-critical, don't retry
+          removeOnComplete: true,
+          removeOnFail: true,
+        },
+      );
 
       return saved;
     });
@@ -210,19 +217,26 @@ export class TransactionsService {
       Object.assign(transaction, { ...updateDto, updatedBy: userId });
       const updated = await transactionRepo.save(transaction);
 
-      // Create audit log (outside transaction to avoid deadlocks)
+      // Queue audit log job (outside transaction to avoid deadlocks)
       const newValues = this.serializeTransaction(updated);
-      // Note: Audit log will be created after transaction commits
-      setImmediate(async () => {
-        await this.auditService.logTransactionChange(
+      await this.transactionJobsQueue.add(
+        'audit-log',
+        {
           userId,
-          AuditAction.UPDATE,
-          updated.id,
+          action: AuditAction.UPDATE,
+          transactionId: updated.id,
           oldValues,
           newValues,
-          `Updated transaction: ${updated.description || 'Untitled'}`,
-        );
-      });
+          description: `Updated transaction: ${updated.description || 'Untitled'}`,
+        } as AuditLogJob,
+        {
+          attempts: 3, // Audit logs are important, retry on failure
+          backoff: {
+            type: 'exponential',
+            delay: 2000,
+          },
+        },
+      );
 
       return updated;
     });
@@ -339,24 +353,31 @@ export class TransactionsService {
 
       await transactionRepo.save(duplicateTransactions);
 
-      // Create audit logs after transaction commits
-      setImmediate(async () => {
-        for (const duplicate of duplicateTransactions) {
-          await this.auditService.createAuditLog({
-            userId,
-            action: AuditAction.UPDATE,
-            entityType: 'Transaction',
-            entityId: duplicate.id,
-            oldValues: this.serializeTransaction(duplicate),
-            newValues: {
-              ...this.serializeTransaction(duplicate),
-              isMerged: true,
-              mergedIntoId: primaryTransactionId,
-            },
-            description: `Merged transaction into ${primaryTransaction.description || primaryTransactionId}`,
-          });
-        }
-      });
+      // Queue batch audit logs (after transaction commits)
+      const auditLogs: AuditLogJob[] = duplicateTransactions.map((duplicate) => ({
+        userId,
+        action: AuditAction.UPDATE,
+        transactionId: duplicate.id,
+        oldValues: this.serializeTransaction(duplicate),
+        newValues: {
+          ...this.serializeTransaction(duplicate),
+          isMerged: true,
+          mergedIntoId: primaryTransactionId,
+        },
+        description: `Merged transaction into ${primaryTransaction.description || primaryTransactionId}`,
+      }));
+
+      await this.transactionJobsQueue.add(
+        'batch-audit-log',
+        { logs: auditLogs },
+        {
+          attempts: 3, // Audit logs are important, retry on failure
+          backoff: {
+            type: 'exponential',
+            delay: 2000,
+          },
+        },
+      );
 
       // Return the primary transaction with merge info
       return {

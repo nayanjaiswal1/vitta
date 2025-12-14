@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { BullModule } from '@nestjs/bull';
 import { TransactionsService } from './transactions.service';
 import { TransactionsController } from './transactions.controller';
 import { TransactionImportService } from './transaction-import.service';
 import { TransactionPatternService } from './transaction-pattern.service';
+import { TransactionJobsProcessor, TRANSACTION_JOBS_QUEUE } from './transaction-jobs.processor';
 import {
   Transaction,
   TransactionLineItem,
@@ -29,11 +31,28 @@ import { AuditModule } from '../audit/audit.module';
       DocumentProcessingRequest,
       DocumentProcessingResponse,
     ]),
+    BullModule.registerQueue({
+      name: TRANSACTION_JOBS_QUEUE,
+      defaultJobOptions: {
+        attempts: 3,
+        backoff: {
+          type: 'exponential',
+          delay: 2000,
+        },
+        removeOnComplete: true,
+        removeOnFail: false,
+      },
+    }),
     AccountsModule,
     AuditModule,
   ],
   controllers: [TransactionsController],
-  providers: [TransactionsService, TransactionImportService, TransactionPatternService],
+  providers: [
+    TransactionsService,
+    TransactionImportService,
+    TransactionPatternService,
+    TransactionJobsProcessor,
+  ],
   exports: [TransactionsService, TransactionImportService, TransactionPatternService],
 })
 export class TransactionsModule {}
