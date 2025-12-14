@@ -13,12 +13,10 @@ import { NotificationsGateway } from '@modules/notifications/notifications.gatew
 import { SubscriptionsService } from '@modules/subscriptions/subscriptions.service';
 import { AuditService } from '../audit/audit.service';
 import { AuditAction } from '@database/entities/audit-log.entity';
+import { CacheService } from '@common/services/cache.service';
 
 @Injectable()
 export class BudgetsService {
-  // Track which budgets have been alerted at which percentage to avoid duplicate notifications
-  private alertedBudgets: Map<string, number> = new Map();
-
   constructor(
     @InjectRepository(Budget)
     private budgetRepository: Repository<Budget>,
@@ -29,6 +27,7 @@ export class BudgetsService {
     @Optional() private notificationsGateway: NotificationsGateway,
     @Optional() private subscriptionsService: SubscriptionsService,
     private auditService: AuditService,
+    private cacheService: CacheService,
   ) {}
 
   async create(userId: string, createDto: CreateBudgetDto) {
@@ -402,12 +401,14 @@ export class BudgetsService {
     const percentage = (spent / Number(budget.amount)) * 100;
     const roundedPercentage = Math.floor(percentage);
 
-    // Check if we've already alerted at this percentage level
-    const lastAlertedPercentage = this.alertedBudgets.get(budget.id) || 0;
+    // Check if we've already alerted at this percentage level (from Redis)
+    // Use Redis to track alert state across multiple server instances
+    const cacheKey = `budget:alert:${budget.id}`;
+    const lastAlertedPercentage = (await this.cacheService.get<number>(cacheKey)) || 0;
 
     if (roundedPercentage >= budget.alertThreshold && roundedPercentage > lastAlertedPercentage) {
-      // Update tracking
-      this.alertedBudgets.set(budget.id, roundedPercentage);
+      // Update tracking in Redis with 90-day TTL (budgets are typically monthly/quarterly)
+      await this.cacheService.set(cacheKey, roundedPercentage, 60 * 60 * 24 * 90);
 
       // Determine alert message based on severity
       let message: string;
@@ -450,13 +451,13 @@ export class BudgetsService {
     const userId = budgets[0].userId;
 
     // Group budgets by type for efficient querying
-    const categoryBudgets = budgets.filter(b => b.type === 'category' && b.categoryId);
-    const tagBudgets = budgets.filter(b => b.type === 'tag' && b.tagId);
-    const overallBudgets = budgets.filter(b => b.type !== 'category' && b.type !== 'tag');
+    const categoryBudgets = budgets.filter((b) => b.type === 'category' && b.categoryId);
+    const tagBudgets = budgets.filter((b) => b.type === 'tag' && b.tagId);
+    const overallBudgets = budgets.filter((b) => b.type !== 'category' && b.type !== 'tag');
 
     // Query category-based budgets in batch
     if (categoryBudgets.length > 0) {
-      const categoryIds = categoryBudgets.map(b => b.categoryId);
+      const categoryIds = categoryBudgets.map((b) => b.categoryId);
 
       const categoryResults = await this.transactionRepository
         .createQueryBuilder('t')
@@ -471,7 +472,7 @@ export class BudgetsService {
 
       // Map results to budgets
       for (const budget of categoryBudgets) {
-        const result = categoryResults.find(r => r.categoryId === budget.categoryId);
+        const result = categoryResults.find((r) => r.categoryId === budget.categoryId);
         const total = result ? Number(result.total) : 0;
 
         // Filter by date range in-memory (could be optimized further with date conditions)
@@ -482,7 +483,7 @@ export class BudgetsService {
 
     // Query tag-based budgets in batch
     if (tagBudgets.length > 0) {
-      const tagIds = tagBudgets.map(b => b.tagId);
+      const tagIds = tagBudgets.map((b) => b.tagId);
 
       const tagResults = await this.transactionRepository
         .createQueryBuilder('t')
@@ -498,7 +499,7 @@ export class BudgetsService {
 
       // Map results to budgets
       for (const budget of tagBudgets) {
-        const result = tagResults.find(r => r.tagId === budget.tagId);
+        const result = tagResults.find((r) => r.tagId === budget.tagId);
         const total = result ? Number(result.total) : 0;
 
         const spent = await this.getSpentForBudget(budget, total);
