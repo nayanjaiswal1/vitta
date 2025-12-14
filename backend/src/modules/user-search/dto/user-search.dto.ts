@@ -16,11 +16,7 @@ export class UserSearchDto {
 }
 
 export class UserSearchResultDto {
-  status:
-    | 'EXISTING_FRIEND'
-    | 'USER_EXISTS_NOT_FRIEND'
-    | 'USER_NOT_FOUND_INVITED'
-    | 'USER_INACTIVE';
+  status: 'EXISTING_FRIEND' | 'USER_EXISTS_NOT_FRIEND' | 'USER_NOT_FOUND_INVITED' | 'USER_INACTIVE';
   user?: {
     id: string;
     firstName: string;

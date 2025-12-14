@@ -39,45 +39,45 @@ export default function DemoPage() {
   }, []);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800 px-4 py-12">
-      <div className="w-full max-w-2xl space-y-8">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800 px-4 py-8">
+      <div className="w-full max-w-lg space-y-6">
         {/* Header */}
-        <div className="text-center space-y-4">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-primary to-primary/80 shadow-lg shadow-primary/30 mb-4">
-            <Play className="h-8 w-8 text-white" />
+        <div className="text-center space-y-2">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary/80 shadow-lg shadow-primary/30 mb-2">
+            <Play className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-4xl font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
             Welcome to Demo Mode
           </h1>
-          <p className="text-lg text-muted-foreground max-w-md mx-auto">
+          <p className="text-sm text-muted-foreground max-w-sm mx-auto">
             Exploring the Financial Management System with sample data
           </p>
         </div>
 
         {/* Status Card */}
-        <div className="bg-card border border-border rounded-2xl shadow-xl overflow-hidden">
-          <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-6 border-b border-border">
-            <div className="flex items-center justify-center gap-3">
+        <div className="bg-card border border-border rounded-xl shadow-lg overflow-hidden">
+          <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-4 border-b border-border">
+            <div className="flex items-center justify-center gap-2">
               {demoLoginMutation.isPending && (
                 <>
-                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                  <span className="text-lg font-semibold text-foreground">
+                  <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                  <span className="text-sm font-semibold text-foreground">
                     Preparing your demo environment...
                   </span>
                 </>
               )}
               {demoLoginMutation.isSuccess && (
                 <>
-                  <CheckCircle2 className="h-6 w-6 text-green-500" />
-                  <span className="text-lg font-semibold text-foreground">
+                  <CheckCircle2 className="h-5 w-5 text-green-500" />
+                  <span className="text-sm font-semibold text-foreground">
                     Demo loaded! Redirecting...
                   </span>
                 </>
               )}
               {demoLoginMutation.isError && (
                 <>
-                  <AlertCircle className="h-6 w-6 text-destructive" />
-                  <span className="text-lg font-semibold text-foreground">
+                  <AlertCircle className="h-5 w-5 text-destructive" />
+                  <span className="text-sm font-semibold text-foreground">
                     Unable to load demo
                   </span>
                 </>
@@ -85,19 +85,19 @@ export default function DemoPage() {
             </div>
           </div>
 
-          <div className="p-8 space-y-6">
+          <div className="p-6 space-y-4">
             {demoLoginMutation.isPending && (
-              <div className="space-y-3">
-                <div className="flex items-center gap-3 text-muted-foreground">
-                  <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                  <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
                   <span>Loading demo account...</span>
                 </div>
-                <div className="flex items-center gap-3 text-muted-foreground">
-                  <div className="h-2 w-2 rounded-full bg-primary animate-pulse animation-delay-200" />
+                <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                  <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse animation-delay-200" />
                   <span>Setting up sample transactions...</span>
                 </div>
-                <div className="flex items-center gap-3 text-muted-foreground">
-                  <div className="h-2 w-2 rounded-full bg-primary animate-pulse animation-delay-400" />
+                <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                  <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse animation-delay-400" />
                   <span>Preparing dashboard...</span>
                 </div>
               </div>
@@ -140,34 +140,34 @@ export default function DemoPage() {
 
             {/* Features List */}
             {!demoLoginMutation.isError && (
-              <div className="space-y-4 pt-4">
-                <h3 className="text-sm font-semibold text-foreground uppercase tracking-wide">
+              <div className="space-y-3 pt-2">
+                <h3 className="text-xs font-semibold text-foreground uppercase tracking-wide">
                   Demo Features
                 </h3>
-                <div className="grid gap-3">
-                  <div className="flex items-start gap-3 p-3 rounded-lg bg-accent/50">
-                    <TrendingUp className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                <div className="grid gap-2">
+                  <div className="flex items-start gap-2 p-2.5 rounded-lg bg-accent/50">
+                    <TrendingUp className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-sm font-medium text-foreground">Sample Data</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs font-medium text-foreground">Sample Data</p>
+                      <p className="text-[11px] text-muted-foreground">
                         Pre-loaded transactions, budgets, and accounts
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-start gap-3 p-3 rounded-lg bg-accent/50">
-                    <Users className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                  <div className="flex items-start gap-2 p-2.5 rounded-lg bg-accent/50">
+                    <Users className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-sm font-medium text-foreground">Full Access</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs font-medium text-foreground">Full Access</p>
+                      <p className="text-[11px] text-muted-foreground">
                         Explore all features (some actions restricted)
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-start gap-3 p-3 rounded-lg bg-accent/50">
-                    <Shield className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                  <div className="flex items-start gap-2 p-2.5 rounded-lg bg-accent/50">
+                    <Shield className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-sm font-medium text-foreground">Safe Environment</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs font-medium text-foreground">Safe Environment</p>
+                      <p className="text-[11px] text-muted-foreground">
                         No real data - perfect for testing
                       </p>
                     </div>

@@ -10,13 +10,13 @@ if (!process.env.ENCRYPTION_KEY) {
   if (process.env.NODE_ENV === 'production') {
     throw new Error(
       'ENCRYPTION_KEY environment variable is required in production. ' +
-      'Generate a secure 32-byte key using: openssl rand -hex 32'
+        'Generate a secure 32-byte key using: openssl rand -hex 32',
     );
   }
   // Allow default only in development (with warning logged once at startup)
   console.warn(
     '⚠️  WARNING: Using default ENCRYPTION_KEY for development. ' +
-    'This is INSECURE for production! Set ENCRYPTION_KEY environment variable.'
+      'This is INSECURE for production! Set ENCRYPTION_KEY environment variable.',
   );
 }
 
@@ -26,7 +26,7 @@ const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || '12345678901234567890123456
 if (ENCRYPTION_KEY.length !== 32) {
   throw new Error(
     `ENCRYPTION_KEY must be exactly 32 bytes (characters). Current length: ${ENCRYPTION_KEY.length}. ` +
-    'Generate a secure key using: openssl rand -hex 32'
+      'Generate a secure key using: openssl rand -hex 32',
   );
 }
 

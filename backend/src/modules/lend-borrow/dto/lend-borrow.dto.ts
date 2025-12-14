@@ -36,7 +36,10 @@ export class CreateLendBorrowDto {
   @IsString()
   personPhone?: string;
 
-  @ApiPropertyOptional({ example: false, description: 'Mark as placeholder if user not registered' })
+  @ApiPropertyOptional({
+    example: false,
+    description: 'Mark as placeholder if user not registered',
+  })
   @IsOptional()
   @IsBoolean()
   isPlaceholder?: boolean;

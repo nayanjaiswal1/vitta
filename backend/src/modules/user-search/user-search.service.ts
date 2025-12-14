@@ -51,7 +51,7 @@ export class UserSearchService {
       const users = await this.userRepository
         .createQueryBuilder('user')
         .where(
-          'LOWER(user.firstName) LIKE :term OR LOWER(user.lastName) LIKE :term OR LOWER(CONCAT(user.firstName, \' \', user.lastName)) LIKE :term',
+          "LOWER(user.firstName) LIKE :term OR LOWER(user.lastName) LIKE :term OR LOWER(CONCAT(user.firstName, ' ', user.lastName)) LIKE :term",
           { term: `%${searchTerm.toLowerCase()}%` },
         )
         .andWhere('user.id != :userId', { userId })

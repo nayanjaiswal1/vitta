@@ -23,7 +23,11 @@ export {
 export { GroupBudget, GroupBudgetPeriod } from './group-budget.entity';
 export { Investment, InvestmentType } from './investment.entity';
 export { LendBorrow, LendBorrowType, LendBorrowStatus } from './lend-borrow.entity';
-export { UserConnection, ConnectionStatus as UserConnectionStatus, ConnectionType } from './user-connection.entity';
+export {
+  UserConnection,
+  ConnectionStatus as UserConnectionStatus,
+  ConnectionType,
+} from './user-connection.entity';
 export { Invitation, InvitationStatus, InvitationType } from './invitation.entity';
 export {
   SharedExpenseGroup,

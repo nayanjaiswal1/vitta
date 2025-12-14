@@ -1,7 +1,7 @@
 import { config } from 'dotenv';
 import { resolve } from 'path';
-import { seedDemoUser } from '../database/seeds/demo-user.seed';
 import dataSource from '../config/database.config';
+import * as bcrypt from 'bcrypt';
 
 // Load environment variables
 config({ path: resolve(__dirname, '../../.env') });
@@ -12,9 +12,35 @@ async function runDemoSeed() {
     await dataSource.initialize();
     console.log('Database connection established');
 
-    await seedDemoUser(dataSource);
+    // Create demo user directly
+    const hashedPassword = await bcrypt.hash('demo123', 10);
 
-    console.log('Demo user seed completed successfully!');
+    await dataSource.query(
+      `
+      INSERT INTO users (email, password, "firstName", "lastName", "isDemo", "isActive", "emailVerified", role, "subscriptionTier", currency, language, region, "createdAt", "updatedAt")
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NOW(), NOW())
+      ON CONFLICT (email) DO NOTHING
+    `,
+      [
+        'demo@fms.app',
+        hashedPassword,
+        'Demo',
+        'User',
+        true,
+        true,
+        true,
+        'user',
+        'premium',
+        'USD',
+        'en',
+        'US',
+      ],
+    );
+
+    console.log('Demo user created successfully!');
+    console.log('\nDemo Account Credentials:');
+    console.log('Email: demo@fms.app');
+    console.log('Password: demo123');
   } catch (error) {
     console.error('Error seeding demo user:', error);
     process.exit(1);

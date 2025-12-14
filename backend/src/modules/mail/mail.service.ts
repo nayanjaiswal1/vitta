@@ -23,13 +23,13 @@ export class MailService {
       if (process.env.NODE_ENV !== 'production') {
         this.logger.warn(
           'Mail configuration not found. Using console logging for development. ' +
-          'Set MAIL_HOST, MAIL_USER, and MAIL_PASSWORD to enable email sending.'
+            'Set MAIL_HOST, MAIL_USER, and MAIL_PASSWORD to enable email sending.',
         );
         return;
       } else {
         throw new Error(
           'Mail configuration is required in production. ' +
-          'Please set MAIL_HOST, MAIL_USER, and MAIL_PASSWORD environment variables.'
+            'Please set MAIL_HOST, MAIL_USER, and MAIL_PASSWORD environment variables.',
         );
       }
     }
@@ -64,8 +64,7 @@ export class MailService {
       if (!this.transporter) {
         // Development mode without mail config - just log
         this.logger.log(
-          `[DEV] Password reset email would be sent to: ${to}\n` +
-          `Reset URL: ${resetUrl}`
+          `[DEV] Password reset email would be sent to: ${to}\n` + `Reset URL: ${resetUrl}`,
         );
         return { messageId: 'dev-mode', resetUrl }; // Return URL for development
       }
