@@ -12,30 +12,17 @@ import {
   Save,
   X,
   Check,
-  ShoppingCart,
-  Home,
-  Car,
-  Utensils,
-  Coffee,
-  Smartphone,
-  Heart,
-  Briefcase,
-  Gift,
-  Zap,
-  DollarSign,
-  CreditCard,
-  Wallet,
-  Building2,
   Link2,
-  TrendingUp,
-  Users,
-  Repeat,
-  Mail,
-  FileText,
-  MessageSquare,
-  Database,
 } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
+import {
+  getCategoryIcon,
+  getAccountIcon,
+  sourceTypeIconMap,
+  sourceIconMap,
+  sourceLabels,
+  sourceTypeLabels,
+} from '../utils/transactionIcons';
 
 interface Transaction {
   id: string;
@@ -93,56 +80,7 @@ interface ElegantTransactionTableProps {
   hiddenColumns?: string[];
 }
 
-const categoryIconMap: Record<string, any> = {
-  shopping: ShoppingCart,
-  home: Home,
-  transport: Car,
-  food: Utensils,
-  coffee: Coffee,
-  phone: Smartphone,
-  health: Heart,
-  work: Briefcase,
-  gift: Gift,
-  utilities: Zap,
-  salary: DollarSign,
-};
-
-const accountIconMap: Record<string, any> = {
-  bank: Building2,
-  card: CreditCard,
-  wallet: Wallet,
-  cash: DollarSign,
-  default: Wallet,
-};
-
 const EDITABLE_FIELDS = ['date', 'description', 'categoryId', 'accountId', 'amount'];
-
-const sourceTypeIconMap: Record<string, any> = {
-  investment: TrendingUp,
-  shared_expense: Users,
-  recurring: Repeat,
-};
-
-const sourceIconMap: Record<string, any> = {
-  email: Mail,
-  file_import: FileText,
-  chat: MessageSquare,
-  api: Database,
-};
-
-const sourceLabels: Record<string, string> = {
-  email: 'From Email',
-  file_import: 'Imported',
-  chat: 'From Chat',
-  api: 'From API',
-};
-
-const sourceTypeLabels: Record<string, string> = {
-  investment: 'Investment',
-  shared_expense: 'Shared Expense',
-  recurring: 'Recurring',
-  manual: 'Manual',
-};
 
 export function ElegantTransactionTable({
   transactions,
@@ -182,18 +120,6 @@ export function ElegantTransactionTable({
     const account = accounts?.find((a: any) => a.id === accountId);
     if (account) return account;
     return { id: '', name: 'Unknown', icon: null, type: 'default' };
-  };
-
-  const getCategoryIcon = (iconName: string | null) => {
-    if (!iconName) return null;
-    return categoryIconMap[iconName.toLowerCase()] || null;
-  };
-
-  const getAccountIcon = (account: Account) => {
-    if (account.icon) {
-      return accountIconMap[account.icon.toLowerCase()] || accountIconMap['default'];
-    }
-    return accountIconMap[account.type?.toLowerCase() || 'default'] || accountIconMap['default'];
   };
 
   const sortedTransactions = useMemo(() => {
