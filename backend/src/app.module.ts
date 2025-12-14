@@ -50,6 +50,7 @@ import { InsightsModule } from '@modules/insights/insights.module';
 import { DashboardPreferencesModule } from '@modules/dashboard-preferences/dashboard-preferences.module';
 import { ReportsModule } from '@modules/reports/reports.module';
 import { TrainingDataModule } from '@modules/training-data/training-data.module';
+import { HealthModule } from '@modules/health/health.module';
 // import { JobMonitorModule } from '@modules/job-monitor/job-monitor.module';
 
 @Module({
@@ -125,6 +126,7 @@ import { TrainingDataModule } from '@modules/training-data/training-data.module'
     DashboardPreferencesModule,
     ReportsModule,
     TrainingDataModule,
+    HealthModule,
     // JobMonitorModule,
   ],
   providers: [
