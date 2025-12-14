@@ -6,7 +6,7 @@ import { Plus, DollarSign, TrendingUp, TrendingDown, AlertCircle } from 'lucide-
 import { StatusBar } from '@/components/ui/StatusBar';
 import { useCurrency } from '@/hooks/useCurrency';
 import { PageHeader } from '@/components/ui/PageHeader';
-import LendBorrowModalV2 from '../components/LendBorrowModal.v2';
+import LendBorrowModal from '../components/LendBorrowModal';
 import PaymentModal from '../components/PaymentModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -244,7 +244,7 @@ export default function LendBorrowPage() {
       />
 
       {/* Modals */}
-      <LendBorrowModalV2
+      <LendBorrowModal
         isOpen={!!modalMode}
         record={modalMode === 'edit' ? selectedRecordData?.data : null}
         onClose={handleCloseModal}
