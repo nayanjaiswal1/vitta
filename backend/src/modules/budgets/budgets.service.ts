@@ -71,7 +71,7 @@ export class BudgetsService {
   }
 
   async findAll(userId: string, isActive = true) {
-    const where: any = { userId };
+    const where: { userId: string; isActive?: boolean } = { userId };
     if (isActive !== undefined) {
       where.isActive = isActive;
     }
@@ -522,7 +522,7 @@ export class BudgetsService {
     // If we have a precomputed total (from batch query), filter by date range
     if (precomputedTotal !== undefined) {
       // Re-query with date filter (optimization: could batch this too)
-      const baseWhere: any = {
+      const baseWhere = {
         userId: budget.userId,
         type: TransactionType.EXPENSE,
         date: Between(budget.startDate, budget.endDate),
@@ -554,7 +554,7 @@ export class BudgetsService {
   }
 
   private async calculateBudgetSpent(budget: Budget): Promise<number> {
-    const baseWhere: any = {
+    const baseWhere = {
       userId: budget.userId,
       type: TransactionType.EXPENSE,
       date: Between(budget.startDate, budget.endDate),

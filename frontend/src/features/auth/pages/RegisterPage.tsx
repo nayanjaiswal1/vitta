@@ -14,7 +14,7 @@ export default function RegisterPage() {
 
   const registerMutation = useMutation({
     mutationFn: authApi.register,
-    onSuccess: (data: any) => {
+    onSuccess: (data: { data?: { user?: unknown }; user?: unknown }) => {
       if (data?.data?.user || data?.user) {
         const user = data?.data?.user || data?.user;
         setAuth(user);
@@ -23,7 +23,7 @@ export default function RegisterPage() {
         console.error('Registration response missing required data:', data);
       }
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       console.error('Registration failed:', error);
     },
   });
@@ -97,28 +97,33 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={registerMutation.isPending}
-          className="inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-11 px-8 w-full shadow-lg shadow-primary/20 group"
+          className="group relative inline-flex items-center justify-center whitespace-nowrap rounded-xl text-sm font-semibold ring-offset-background transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-gradient-to-r from-primary via-primary to-primary/90 text-primary-foreground hover:shadow-xl hover:shadow-primary/30 hover:scale-[1.02] active:scale-[0.98] h-12 px-8 w-full shadow-lg shadow-primary/20 overflow-hidden"
         >
-          {registerMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {registerMutation.isPending ? (
-            'Creating account...'
-          ) : (
-            <>
-              Create account
-              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </>
-          )}
+          {/* Shine effect on hover */}
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700" />
+          <span className="relative flex items-center gap-2">
+            {registerMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+            {registerMutation.isPending ? (
+              'Creating account...'
+            ) : (
+              <>
+                Create account
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </>
+            )}
+          </span>
         </button>
       </ConfigurableForm>
 
       <SocialAuth mode="signup" />
 
-      <p className="px-8 text-center text-sm text-muted-foreground">
+      <p className="text-center text-sm text-muted-foreground pt-2">
         Already have an account?{' '}
         <Link
           to="/login"
-          className="font-semibold text-primary hover:text-primary/80 underline-offset-4 hover:underline transition-all"
+          className="font-semibold text-primary hover:text-primary/80 underline-offset-4 hover:underline transition-all duration-200 inline-flex items-center gap-1 group"
         >
+          <span className="inline-block transition-transform group-hover:-translate-x-0.5">←</span>
           Sign in
         </Link>
       </p>

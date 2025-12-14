@@ -1,13 +1,33 @@
 import { Bot, User, CheckCircle, Loader2 } from 'lucide-react';
 import ExtractedDataCard from './ExtractedDataCard';
 
+export interface FileInfo {
+  name: string;
+  size: number;
+  type: string;
+}
+
+export interface ExtractedData {
+  description?: string;
+  amount?: number;
+  date?: string;
+  category?: string;
+  type?: string;
+  [key: string]: unknown;
+}
+
 export interface Message {
   role: 'user' | 'assistant' | 'system';
   content: string;
   timestamp: Date;
-  action?: any;
-  extractedData?: any;
-  fileInfo?: any;
+  action?: 'confirm_transaction' | 'cancel_extraction' | string;
+  extractedData?: ExtractedData;
+  fileInfo?: FileInfo;
+}
+
+export interface Suggestion {
+  text: string;
+  category?: string;
 }
 
 interface ChatMessagesProps {
@@ -15,10 +35,10 @@ interface ChatMessagesProps {
   messagesEndRef: React.RefObject<HTMLDivElement>;
   processingStage: string;
   getProcessingMessage: () => string;
-  handleConfirmTransaction: (data: any) => void;
+  handleConfirmTransaction: (data: ExtractedData) => void;
   handleCancelExtraction: () => void;
   isSubmitting: boolean;
-  suggestions?: any;
+  suggestions?: Suggestion[];
   handleSuggestion: (suggestion: string) => void;
 }
 
