@@ -15,6 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, rectSortingStrategy } from '@dnd-kit/sortable';
+import { queryKeys } from '@/lib/queryKeys';
 
 // Hooks
 import { useWidgetPreferences } from '../hooks/useWidgetPreferences';
@@ -80,36 +81,35 @@ export default function DashboardPage() {
 
   // Data queries
   const { data: accounts } = useQuery({
-    queryKey: ['accounts'],
+    queryKey: queryKeys.accounts.list(),
     queryFn: accountsApi.getAll,
   });
 
+  const startDate = format(startOfMonth(new Date()), 'yyyy-MM-dd');
+  const endDate = format(endOfMonth(new Date()), 'yyyy-MM-dd');
+
   const { data: stats } = useQuery({
-    queryKey: ['transaction-stats', format(new Date(), 'yyyy-MM')],
-    queryFn: () =>
-      transactionsApi.getStats(
-        format(startOfMonth(new Date()), 'yyyy-MM-dd'),
-        format(endOfMonth(new Date()), 'yyyy-MM-dd'),
-      ),
+    queryKey: queryKeys.transactions.stats(startDate, endDate),
+    queryFn: () => transactionsApi.getStats(startDate, endDate),
   });
 
   const { data: recentTransactions } = useQuery({
-    queryKey: ['recent-transactions'],
+    queryKey: queryKeys.dashboard.recentTransactions(5),
     queryFn: () => transactionsApi.getAll({ limit: 5 }),
   });
 
   const { data: budgets } = useQuery({
-    queryKey: ['budgets'],
+    queryKey: queryKeys.budgets.list(),
     queryFn: () => budgetsApi.getAll(),
   });
 
   const { data: portfolio } = useQuery({
-    queryKey: ['portfolio'],
+    queryKey: queryKeys.dashboard.portfolio(),
     queryFn: investmentsApi.getPortfolio,
   });
 
   const { data: netWorth } = useQuery({
-    queryKey: ['net-worth'],
+    queryKey: queryKeys.dashboard.netWorth(),
     queryFn: analyticsApi.getNetWorth,
   });
 

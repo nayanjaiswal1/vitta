@@ -6,7 +6,7 @@ import { Plus, DollarSign, TrendingUp, TrendingDown, AlertCircle } from 'lucide-
 import { StatusBar } from '@/components/ui/StatusBar';
 import { useCurrency } from '@/hooks/useCurrency';
 import { PageHeader } from '@/components/ui/PageHeader';
-import LendBorrowModal from '../components/LendBorrowModal';
+import LendBorrowModalV2 from '../components/LendBorrowModal.v2';
 import PaymentModal from '../components/PaymentModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -14,6 +14,7 @@ import { DataTable } from '@components/table';
 import { Filters } from '@components/filters';
 import { getLendBorrowColumns } from '../config/lendBorrowTable.config';
 import { getLendBorrowFilters } from '../config/lendBorrowFilters.config';
+import { queryKeys } from '@/lib/queryKeys';
 
 export default function LendBorrowPage() {
   const navigate = useNavigate();
@@ -38,18 +39,18 @@ export default function LendBorrowPage() {
   const recordId = id;
 
   const { data: records, isLoading } = useQuery({
-    queryKey: ['lend-borrow', filters, searchTerm],
+    queryKey: queryKeys.lendBorrow.list(filters, searchTerm),
     queryFn: () => lendBorrowApi.getAll({ ...filters, search: searchTerm || undefined }),
   });
 
   const { data: summary } = useQuery({
-    queryKey: ['lend-borrow-summary'],
+    queryKey: queryKeys.lendBorrow.summary(),
     queryFn: lendBorrowApi.getSummary,
   });
 
   // Fetch selected record for edit mode
   const { data: selectedRecordData } = useQuery({
-    queryKey: ['lend-borrow-record', recordId],
+    queryKey: queryKeys.lendBorrow.detail(recordId!),
     queryFn: () => lendBorrowApi.getOne(recordId!),
     enabled: !!recordId && modalMode === 'edit',
   });
@@ -57,16 +58,16 @@ export default function LendBorrowPage() {
   const deleteMutation = useMutation({
     mutationFn: lendBorrowApi.delete,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['lend-borrow'] });
-      queryClient.invalidateQueries({ queryKey: ['lend-borrow-summary'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.lendBorrow.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.lendBorrow.summary() });
     },
   });
 
   const convertToGroupMutation = useMutation({
     mutationFn: lendBorrowApi.convertToGroup,
     onSuccess: (response: any) => {
-      queryClient.invalidateQueries({ queryKey: ['lend-borrow'] });
-      queryClient.invalidateQueries({ queryKey: ['groups'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.lendBorrow.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.groups.all });
       // Navigate to the new group
       if (response.data?.groupId) {
         navigate(`/groups/${response.data.groupId}`);
@@ -243,7 +244,7 @@ export default function LendBorrowPage() {
       />
 
       {/* Modals */}
-      <LendBorrowModal
+      <LendBorrowModalV2
         isOpen={!!modalMode}
         record={modalMode === 'edit' ? selectedRecordData?.data : null}
         onClose={handleCloseModal}
