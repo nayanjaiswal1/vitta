@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { FieldValues, UseFormReturn } from 'react-hook-form';
 import { FieldConfig } from '../../../lib/form/types';
 import { FieldWrapper } from './FieldWrapper';
@@ -9,7 +10,7 @@ interface DateFieldProps<TFieldValues extends FieldValues> {
   error?: string;
 }
 
-export function DateField<TFieldValues extends FieldValues>({
+function DateFieldComponent<TFieldValues extends FieldValues>({
   field,
   form,
   error,
@@ -54,3 +55,5 @@ export function DateField<TFieldValues extends FieldValues>({
     </FieldWrapper>
   );
 }
+
+export const DateField = memo(DateFieldComponent) as typeof DateFieldComponent;

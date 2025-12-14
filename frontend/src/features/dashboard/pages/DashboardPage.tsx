@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   accountsApi,
@@ -61,14 +61,14 @@ export default function DashboardPage() {
     }),
   );
 
-  const handleRemoveWidget = (widgetId: string) => {
+  const handleRemoveWidget = useCallback((widgetId: string) => {
     const widget = visibleWidgets.find((w) => w.id === widgetId);
     removeWidget(widgetId);
     const widgetDef = widget ? getWidgetDefinition(widget.type) : null;
     toast.success(widgetDef ? `${widgetDef.name} removed from dashboard` : 'Widget removed');
-  };
+  }, [visibleWidgets, removeWidget]);
 
-  const handleToggleVisibility = (widgetId: string) => {
+  const handleToggleVisibility = useCallback((widgetId: string) => {
     const widget = visibleWidgets.find((w) => w.id === widgetId);
     toggleWidgetVisibility(widgetId);
     const widgetDef = widget ? getWidgetDefinition(widget.type) : null;
@@ -76,7 +76,7 @@ export default function DashboardPage() {
     if (widgetDef) {
       toast.success(`${widgetDef.name} ${action}`);
     }
-  };
+  }, [visibleWidgets, toggleWidgetVisibility]);
 
   // Data queries
   const { data: accounts } = useQuery({
@@ -151,8 +151,8 @@ export default function DashboardPage() {
     }
   };
 
-  // Prepare widget data
-  const widgetData = {
+  // Prepare widget data (memoized to prevent unnecessary recalculations)
+  const widgetData = useMemo(() => ({
     accounts: accounts?.data || [],
     stats: stats?.data || {},
     transactions: recentTransactions?.data || [],
@@ -162,7 +162,9 @@ export default function DashboardPage() {
     categoryStats: [], // TODO: Add category stats API
     healthMetrics: {
       score: 75,
-      savingsRate: ((Number(stats?.data?.savings) || 0) / (Number(stats?.data?.income) || 1)) * 100,
+      savingsRate: stats?.data?.income
+        ? ((Number(stats.data.savings) || 0) / Number(stats.data.income)) * 100
+        : 0,
       debtToIncomeRatio: 20,
       emergencyFundMonths: 3.5,
       budgetAdherence: 85,
@@ -170,7 +172,7 @@ export default function DashboardPage() {
     bills: [], // TODO: Add bills API
     goals: [], // TODO: Add goals API
     cashFlow: [], // TODO: Add cash flow API
-  };
+  }), [accounts?.data, stats?.data, recentTransactions?.data, budgets?.data, portfolio?.data, netWorth?.data]);
 
   // Render widget based on type
   const renderWidget = (widget: WidgetConfig) => {

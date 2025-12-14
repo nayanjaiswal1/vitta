@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { FieldValues, UseFormReturn } from 'react-hook-form';
 import { FieldConfig } from '../../../lib/form/types';
 import { FieldWrapper } from './FieldWrapper';
@@ -9,7 +10,7 @@ interface SelectFieldProps<TFieldValues extends FieldValues> {
   error?: string;
 }
 
-export function SelectField<TFieldValues extends FieldValues>({
+function SelectFieldComponent<TFieldValues extends FieldValues>({
   field,
   form,
   error,
@@ -63,3 +64,5 @@ export function SelectField<TFieldValues extends FieldValues>({
     </FieldWrapper>
   );
 }
+
+export const SelectField = memo(SelectFieldComponent) as typeof SelectFieldComponent;

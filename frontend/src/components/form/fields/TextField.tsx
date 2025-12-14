@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import { FieldValues, UseFormReturn } from 'react-hook-form';
 import { FieldConfig } from '../../../lib/form/types';
 import { FieldWrapper } from './FieldWrapper';
@@ -10,7 +10,7 @@ interface TextFieldProps<TFieldValues extends FieldValues> {
   error?: string;
 }
 
-export function TextField<TFieldValues extends FieldValues>({
+function TextFieldComponent<TFieldValues extends FieldValues>({
   field,
   form,
   error,
@@ -44,14 +44,13 @@ export function TextField<TFieldValues extends FieldValues>({
           max={field.max}
           step={field.step}
           className={`
-            w-full rounded-md border bg-transparent px-3 py-2 text-sm transition-colors
-            ${
-              error
-                ? 'border-destructive text-destructive placeholder:text-destructive/60 focus:border-destructive focus:ring-1 focus:ring-destructive'
-                : 'border-border text-foreground placeholder:text-muted-foreground hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary'
+            w-full h-11 rounded-lg border bg-background/50 px-4 py-2.5 text-sm transition-all duration-200
+            ${error
+              ? 'border-destructive text-destructive placeholder:text-destructive/50 focus:border-destructive focus:ring-2 focus:ring-destructive/20'
+              : 'border-input text-foreground placeholder:text-muted-foreground/70 hover:border-primary/40 focus:border-primary focus:ring-2 focus:ring-primary/20'
             }
-            ${field.disabled || field.readonly ? 'cursor-not-allowed opacity-50' : ''}
-            ${isPassword ? 'pr-10' : ''}
+            ${field.disabled || field.readonly ? 'cursor-not-allowed opacity-50 bg-muted/30' : ''}
+            ${isPassword ? 'pr-11' : ''}
             focus:outline-none
             disabled:cursor-not-allowed
             ${field.className || ''}
@@ -61,8 +60,9 @@ export function TextField<TFieldValues extends FieldValues>({
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors focus:outline-none"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/20"
             tabIndex={-1}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
@@ -71,3 +71,6 @@ export function TextField<TFieldValues extends FieldValues>({
     </FieldWrapper>
   );
 }
+
+// Memoized to prevent unnecessary re-renders when parent form re-renders
+export const TextField = memo(TextFieldComponent) as typeof TextFieldComponent;
