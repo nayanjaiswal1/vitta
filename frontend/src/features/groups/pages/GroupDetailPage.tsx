@@ -14,6 +14,7 @@ import {
   Calendar,
 } from 'lucide-react';
 import { StatusBar } from '@/components/ui/StatusBar';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -174,14 +175,7 @@ export default function GroupDetailPage() {
   }, [totalMembers, totalExpenses, yourBalance, groupData, formatLocale, symbol]);
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-muted-foreground">Loading group details...</p>
-        </div>
-      </div>
-    );
+    return <LoadingSpinner size="lg" centered message="Loading group details..." />;
   }
 
   if (!group?.data) {

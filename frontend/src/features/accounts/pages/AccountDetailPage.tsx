@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { StatementsTab } from '../components/StatementsTab';
 import { TransactionsTab } from '../components/TransactionsTab';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Helmet } from 'react-helmet-async';
 import { toast } from 'react-hot-toast';
@@ -113,14 +114,7 @@ export default function AccountDetailPage() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-12 w-12 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"></div>
-          <p className="text-gray-500 font-medium animate-pulse">Loading account details...</p>
-        </div>
-      </div>
-    );
+    return <LoadingSpinner size="lg" centered message="Loading account details..." />;
   }
 
   if (!account) {
