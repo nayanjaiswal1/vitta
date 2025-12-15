@@ -3,7 +3,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { CacheService } from '@common/services/cache.service';
 
-interface HealthStatus {
+export interface HealthStatus {
   status: 'healthy' | 'degraded' | 'unhealthy';
   timestamp: string;
   checks: {
@@ -23,11 +23,11 @@ interface HealthStatus {
   };
 }
 
-interface HealthCheck {
+export interface HealthCheck {
   status: 'up' | 'down';
   responseTime?: number;
   error?: string;
-  details?: Record<string, any>;
+  details?: Record<string, unknown>;
 }
 
 @Injectable()

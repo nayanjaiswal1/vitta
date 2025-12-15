@@ -58,7 +58,7 @@ export class CacheService {
     try {
       await Promise.all(keys.map((key) => this.cacheManager.del(key)));
     } catch (error) {
-      console.error('Cache delete many error:', error);
+      this.logger.error('Cache delete many error', error instanceof Error ? error.stack : error);
     }
   }
 
@@ -69,7 +69,7 @@ export class CacheService {
     try {
       await this.cacheManager.reset();
     } catch (error) {
-      console.error('Cache reset error:', error);
+      this.logger.error('Cache reset error', error instanceof Error ? error.stack : error);
     }
   }
 
@@ -107,9 +107,9 @@ export class CacheService {
     try {
       const data = await fn();
       await this.set(key, data, ttl);
-      console.log(`Cache warmed: ${key}`);
+      this.logger.log(`Cache warmed: ${key}`);
     } catch (error) {
-      console.error(`Cache warming error for key ${key}:`, error);
+      this.logger.error(`Cache warming error for key ${key}`, error instanceof Error ? error.stack : error);
     }
   }
 

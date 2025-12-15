@@ -25,6 +25,7 @@ import {
   PatternLearningJob,
   AuditLogJob,
 } from './transaction-jobs.processor';
+import { CreateTransactionDto, UpdateTransactionDto, TransactionFilters } from './dto/transaction.dto';
 
 @Injectable()
 export class TransactionsService {
@@ -44,11 +45,21 @@ export class TransactionsService {
     private transactionJobsQueue: Queue,
   ) {}
 
-  async create(userId: string, createDto: any): Promise<Transaction> {
+  async create(userId: string, createDto: CreateTransactionDto): Promise<Transaction> {
+    // Validate account ownership BEFORE starting transaction
+    const accountRepository = this.dataSource.getRepository(Account);
+    const account = await accountRepository.findOne({
+      where: { id: createDto.accountId, userId },
+    });
+
+    if (!account) {
+      throw new BadRequestException('Account not found or access denied');
+    }
+
     return this.dataSource.transaction(async (manager) => {
       // Calculate total amount from line items if provided
-      const totalAmount = createDto.lineItems?.length
-        ? createDto.lineItems.reduce((sum: number, item: any) => sum + Number(item.amount), 0)
+      const totalAmount = (createDto as any).lineItems?.length
+        ? (createDto as any).lineItems.reduce((sum: number, item: any) => sum + Number(item.amount), 0)
         : createDto.amount;
 
       const transaction = manager.create(Transaction, {
@@ -56,15 +67,15 @@ export class TransactionsService {
         amount: totalAmount,
         userId,
         createdBy: userId,
-        sourceType: createDto.sourceType || TransactionSourceType.MANUAL,
-        sourceId: createDto.sourceId || null,
+        sourceType: (createDto as any).sourceType || TransactionSourceType.MANUAL,
+        sourceId: (createDto as any).sourceId || null,
       } as unknown as Transaction);
 
       const saved = await manager.save(transaction);
 
       // Create line items if provided
-      if (createDto.lineItems?.length) {
-        const lineItems = createDto.lineItems.map((item: any, index: number) =>
+      if ((createDto as any).lineItems?.length) {
+        const lineItems = (createDto as any).lineItems.map((item: any, index: number) =>
           manager.create(TransactionLineItem, {
             transactionId: saved.id,
             categoryId: item.categoryId,
@@ -76,9 +87,9 @@ export class TransactionsService {
         await manager.save(lineItems);
       }
 
-      // Update account balance
+      // Update account balance (account ownership already validated)
       const balanceChange = createDto.type === 'expense' ? -totalAmount : totalAmount;
-      await this.accountsService.updateBalance(createDto.accountId, balanceChange);
+      await this.accountsService.updateBalance(createDto.accountId, balanceChange, userId);
 
       // Create audit log
       await this.auditService.logTransactionChange(
@@ -105,7 +116,7 @@ export class TransactionsService {
     });
   }
 
-  async findAll(userId: string, filters?: any) {
+  async findAll(userId: string, filters?: TransactionFilters) {
     const where: FindOptionsWhere<Transaction> = {
       userId,
       isDeleted: false,
@@ -119,7 +130,7 @@ export class TransactionsService {
     if (filters?.categoryId) where.categoryId = filters.categoryId;
     if (filters?.accountId) where.accountId = filters.accountId;
     if (filters?.statementId) where.statementId = filters.statementId;
-    if (filters?.source) where.source = filters.source;
+    if (filters?.source) where.source = filters.source as any; // Query param string needs type assertion
 
     // Filter to hide self-transfers
     if (filters?.hideSelfTransfers === 'true' || filters?.hideSelfTransfers === true) {
@@ -171,7 +182,7 @@ export class TransactionsService {
     };
   }
 
-  async update(id: string, userId: string, updateDto: any) {
+  async update(id: string, userId: string, updateDto: UpdateTransactionDto) {
     return await this.dataSource.transaction(async (manager) => {
       const transactionRepo = manager.getRepository(Transaction);
       const accountRepo = manager.getRepository(Account);
@@ -250,7 +261,7 @@ export class TransactionsService {
 
     // Reverse balance change
     const balanceChange = transaction.type === 'expense' ? -transaction.amount : transaction.amount;
-    await this.accountsService.updateBalance(transaction.accountId, -balanceChange);
+    await this.accountsService.updateBalance(transaction.accountId, -balanceChange, userId);
 
     transaction.isDeleted = true;
     const deleted = await this.transactionRepository.save(transaction);
@@ -420,7 +431,7 @@ export class TransactionsService {
 
     // Restore balance
     const balanceChange = transaction.type === 'expense' ? -transaction.amount : transaction.amount;
-    await this.accountsService.updateBalance(transaction.accountId, balanceChange);
+    await this.accountsService.updateBalance(transaction.accountId, balanceChange, userId);
 
     const restored = await this.transactionRepository.save(transaction);
 

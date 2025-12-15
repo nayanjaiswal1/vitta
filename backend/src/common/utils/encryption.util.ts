@@ -53,7 +53,8 @@ export function encrypt(text: string): string | null {
 /**
  * Decrypt an encrypted string
  * @param encryptedText The encrypted text in format: iv:authTag:encrypted
- * @returns Decrypted text, or null if input is null/empty or decryption fails
+ * @returns Decrypted text, or null if input is null/empty
+ * @throws Error if decryption fails (e.g., wrong key, tampered data)
  */
 export function decrypt(encryptedText: string): string | null {
   if (!encryptedText) return null;
@@ -76,7 +77,8 @@ export function decrypt(encryptedText: string): string | null {
 
     return decrypted;
   } catch (error) {
-    console.error('Decryption failed:', error.message);
-    return null;
+    // Log error with more context for debugging
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    throw new Error(`Decryption failed: ${errorMessage}. This may indicate wrong encryption key or corrupted data.`);
   }
 }

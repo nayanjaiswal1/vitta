@@ -266,12 +266,13 @@ export class BudgetsService {
       order: { startDate: 'ASC' },
     });
 
-    const budgetsWithSpent = await Promise.all(
-      budgets.map(async (budget) => ({
-        ...budget,
-        spent: await this.calculateBudgetSpent(budget),
-      })),
-    );
+    // Batch calculate spent amounts (optimized to prevent N+1 queries)
+    const spentMap = await this.calculateBudgetsSpentBatch(budgets);
+
+    const budgetsWithSpent = budgets.map((budget) => ({
+      ...budget,
+      spent: spentMap.get(budget.id) || 0,
+    }));
 
     const monthlyGroups = new Map<
       string,
@@ -450,68 +451,58 @@ export class BudgetsService {
 
     const userId = budgets[0].userId;
 
-    // Group budgets by type for efficient querying
+    // Calculate individually for each budget type to properly handle date ranges
+    // This approach trades some efficiency for correctness, as each budget can have different date ranges
     const categoryBudgets = budgets.filter((b) => b.type === 'category' && b.categoryId);
     const tagBudgets = budgets.filter((b) => b.type === 'tag' && b.tagId);
     const overallBudgets = budgets.filter((b) => b.type !== 'category' && b.type !== 'tag');
 
-    // Query category-based budgets in batch
-    if (categoryBudgets.length > 0) {
-      const categoryIds = categoryBudgets.map((b) => b.categoryId);
-
-      const categoryResults = await this.transactionRepository
+    // Process category budgets in parallel with proper date filtering
+    const categoryPromises = categoryBudgets.map(async (budget) => {
+      const result = await this.transactionRepository
         .createQueryBuilder('t')
-        .select('t.categoryId', 'categoryId')
-        .addSelect('SUM(CAST(t.amount AS DECIMAL))', 'total')
+        .select('SUM(CAST(t.amount AS DECIMAL))', 'total')
         .where('t.userId = :userId', { userId })
         .andWhere('t.type = :type', { type: TransactionType.EXPENSE })
-        .andWhere('t.categoryId IN (:...categoryIds)', { categoryIds })
+        .andWhere('t.categoryId = :categoryId', { categoryId: budget.categoryId })
+        .andWhere('t.date >= :startDate', { startDate: budget.startDate })
+        .andWhere('t.date <= :endDate', { endDate: budget.endDate })
         .andWhere('t.isDeleted = :isDeleted', { isDeleted: false })
-        .groupBy('t.categoryId')
-        .getRawMany();
+        .getRawOne();
 
-      // Map results to budgets
-      for (const budget of categoryBudgets) {
-        const result = categoryResults.find((r) => r.categoryId === budget.categoryId);
-        const total = result ? Number(result.total) : 0;
+      return { budgetId: budget.id, spent: result?.total ? Number(result.total) : 0 };
+    });
 
-        // Filter by date range in-memory (could be optimized further with date conditions)
-        const spent = await this.getSpentForBudget(budget, total);
-        spentMap.set(budget.id, spent);
-      }
-    }
-
-    // Query tag-based budgets in batch
-    if (tagBudgets.length > 0) {
-      const tagIds = tagBudgets.map((b) => b.tagId);
-
-      const tagResults = await this.transactionRepository
+    // Process tag budgets in parallel with proper date filtering
+    const tagPromises = tagBudgets.map(async (budget) => {
+      const result = await this.transactionRepository
         .createQueryBuilder('t')
         .innerJoin('t.tags', 'tag')
-        .select('tag.id', 'tagId')
-        .addSelect('SUM(CAST(t.amount AS DECIMAL))', 'total')
+        .select('SUM(CAST(t.amount AS DECIMAL))', 'total')
         .where('t.userId = :userId', { userId })
         .andWhere('t.type = :type', { type: TransactionType.EXPENSE })
-        .andWhere('tag.id IN (:...tagIds)', { tagIds })
+        .andWhere('tag.id = :tagId', { tagId: budget.tagId })
+        .andWhere('t.date >= :startDate', { startDate: budget.startDate })
+        .andWhere('t.date <= :endDate', { endDate: budget.endDate })
         .andWhere('t.isDeleted = :isDeleted', { isDeleted: false })
-        .groupBy('tag.id')
-        .getRawMany();
+        .getRawOne();
 
-      // Map results to budgets
-      for (const budget of tagBudgets) {
-        const result = tagResults.find((r) => r.tagId === budget.tagId);
-        const total = result ? Number(result.total) : 0;
+      return { budgetId: budget.id, spent: result?.total ? Number(result.total) : 0 };
+    });
 
-        const spent = await this.getSpentForBudget(budget, total);
-        spentMap.set(budget.id, spent);
-      }
-    }
-
-    // Query overall budgets
-    for (const budget of overallBudgets) {
+    // Process overall budgets in parallel
+    const overallPromises = overallBudgets.map(async (budget) => {
       const spent = await this.calculateBudgetSpent(budget);
-      spentMap.set(budget.id, spent);
-    }
+      return { budgetId: budget.id, spent };
+    });
+
+    // Wait for all queries to complete in parallel
+    const allResults = await Promise.all([...categoryPromises, ...tagPromises, ...overallPromises]);
+
+    // Populate the map with results
+    allResults.forEach((result) => {
+      spentMap.set(result.budgetId, result.spent);
+    });
 
     return spentMap;
   }

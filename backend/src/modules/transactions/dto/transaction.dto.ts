@@ -135,3 +135,16 @@ export class GetStatsDto {
   @IsString({ message: 'End date must be a string in ISO format' })
   endDate: string;
 }
+
+export interface TransactionFilters {
+  startDate?: string;
+  endDate?: string;
+  type?: TransactionType;
+  categoryId?: string;
+  accountId?: string;
+  statementId?: string;
+  source?: string; // Can be string from query params, will be validated/converted as needed
+  hideSelfTransfers?: boolean | string;
+  limit?: number;
+  offset?: number;
+}

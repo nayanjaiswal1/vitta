@@ -12,6 +12,7 @@ import { Account, Transaction } from '@database/entities';
 import { encrypt, decrypt } from '@common/utils/encryption.util';
 import { AuditService } from '../audit/audit.service';
 import { AuditAction } from '@database/entities/audit-log.entity';
+import { CreateAccountDto, UpdateAccountDto } from './dto/account.dto';
 
 @Injectable()
 export class AccountsService {
@@ -26,7 +27,7 @@ export class AccountsService {
     private auditService: AuditService,
   ) {}
 
-  async create(userId: string, createDto: any) {
+  async create(userId: string, createDto: CreateAccountDto) {
     const accountData = { ...createDto, userId };
 
     // Encrypt statement password if provided
@@ -70,10 +71,21 @@ export class AccountsService {
     });
 
     // Decrypt passwords for client (they will be re-encrypted when saving)
-    return accounts.map((account) => ({
-      ...account,
-      statementPassword: account.statementPassword ? decrypt(account.statementPassword) : null,
-    }));
+    return accounts.map((account) => {
+      let decryptedPassword = null;
+      if (account.statementPassword) {
+        try {
+          decryptedPassword = decrypt(account.statementPassword);
+        } catch (error) {
+          this.logger.error(`Failed to decrypt password for account ${account.id}`, error);
+          // Keep password as null if decryption fails
+        }
+      }
+      return {
+        ...account,
+        statementPassword: decryptedPassword,
+      };
+    });
   }
 
   async findOne(id: string, userId: string) {
@@ -83,13 +95,23 @@ export class AccountsService {
     if (!account) throw new NotFoundException('Account not found');
 
     // Decrypt password for client
+    let decryptedPassword = null;
+    if (account.statementPassword) {
+      try {
+        decryptedPassword = decrypt(account.statementPassword);
+      } catch (error) {
+        this.logger.error(`Failed to decrypt password for account ${account.id}`, error);
+        throw new InternalServerErrorException('Failed to retrieve account password. The encryption key may have changed.');
+      }
+    }
+
     return {
       ...account,
-      statementPassword: account.statementPassword ? decrypt(account.statementPassword) : null,
+      statementPassword: decryptedPassword,
     };
   }
 
-  async update(id: string, userId: string, updateDto: any) {
+  async update(id: string, userId: string, updateDto: UpdateAccountDto) {
     const account = await this.accountRepository.findOne({
       where: { id, userId },
     });
@@ -156,16 +178,14 @@ export class AccountsService {
     return saved;
   }
 
-  async updateBalance(accountId: string, amount: number, userId?: string) {
-    // If userId is provided, validate account belongs to user
-    if (userId) {
-      const account = await this.accountRepository.findOne({
-        where: { id: accountId, userId },
-      });
+  async updateBalance(accountId: string, amount: number, userId: string) {
+    // Validate account belongs to user (REQUIRED for security)
+    const account = await this.accountRepository.findOne({
+      where: { id: accountId, userId },
+    });
 
-      if (!account) {
-        throw new ForbiddenException('Account not found or access denied');
-      }
+    if (!account) {
+      throw new ForbiddenException('Account not found or access denied');
     }
 
     // Update balance atomically
@@ -194,7 +214,12 @@ export class AccountsService {
       return null;
     }
 
-    return decrypt(account.statementPassword);
+    try {
+      return decrypt(account.statementPassword);
+    } catch (error) {
+      this.logger.error(`Failed to decrypt password for account ${accountId}`, error);
+      throw new InternalServerErrorException('Failed to retrieve account password. The encryption key may have changed.');
+    }
   }
 
   /**

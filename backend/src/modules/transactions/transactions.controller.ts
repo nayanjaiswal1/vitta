@@ -16,7 +16,7 @@ import { TransactionPatternService } from './transaction-pattern.service';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { MergeTransactionsDto, MarkNotDuplicateDto } from './dto/merge-transactions.dto';
-import { CreateTransactionDto, UpdateTransactionDto, GetStatsDto } from './dto/transaction.dto';
+import { CreateTransactionDto, UpdateTransactionDto, GetStatsDto, TransactionFilters } from './dto/transaction.dto';
 import { ValidateAccountMatchDto } from './dto/validate-account-match.dto';
 import { BulkImportTransactionsDto } from './dto/bulk-import-transactions.dto';
 import { TransactionImportService } from './transaction-import.service';
@@ -39,7 +39,7 @@ export class TransactionsController {
   }
 
   @Get()
-  findAll(@CurrentUser('id') userId: string, @Query() filters: any) {
+  findAll(@CurrentUser('id') userId: string, @Query() filters: TransactionFilters) {
     return this.transactionsService.findAll(userId, filters);
   }
 
