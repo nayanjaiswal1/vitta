@@ -14,7 +14,7 @@ import { ExportService } from './export.service';
 import { ExportTransactionsDto } from './dto/export-transactions.dto';
 import { ExportBudgetsDto } from './dto/export-budgets.dto';
 import { ExportAnalyticsDto } from './dto/export-analytics.dto';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { Throttle } from '@nestjs/throttler';
 
 @ApiTags('Export')
@@ -23,7 +23,7 @@ import { Throttle } from '@nestjs/throttler';
 @ApiBearerAuth()
 @Throttle({ default: { limit: 10, ttl: 3600000 } }) // 10 exports per hour
 export class ExportController {
-  constructor(private readonly exportService: ExportService) {}
+  constructor(private readonly exportService: ExportService) { }
 
   // ==================== Transaction Exports ====================
 

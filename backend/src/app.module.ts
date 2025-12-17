@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { CacheModule } from '@nestjs/cache-manager';
 import { BullModule } from '@nestjs/bull';
+import { ScheduleModule } from '@nestjs/schedule';
 import { APP_GUARD } from '@nestjs/core';
 
 // Config
@@ -27,7 +28,7 @@ import { CategoriesModule } from '@modules/categories/categories.module';
 import { TagsModule } from '@modules/tags/tags.module';
 import { BudgetsModule } from '@modules/budgets/budgets.module';
 import { GroupsModule } from '@modules/groups/groups.module';
-// import { InvestmentsModule } from '@modules/investments/investments.module';
+import { InvestmentsModule } from '@modules/investments/investments.module';
 import { LendBorrowModule } from '@modules/lend-borrow/lend-borrow.module';
 import { UserSearchModule } from '@modules/user-search/user-search.module';
 import { InvitationsModule } from '@modules/invitations/invitations.module';
@@ -42,8 +43,8 @@ import { DocumentProcessingModule } from '@modules/document-processing/document-
 import { AdminModule } from '@modules/admin/admin.module';
 import { SessionsModule } from '@modules/sessions/sessions.module';
 import { SubscriptionsModule } from '@modules/subscriptions/subscriptions.module';
-// import { GdprModule } from '@modules/gdpr/gdpr.module';
-// import { ExportModule } from '@modules/export/export.module';
+import { GdprModule } from '@modules/gdpr/gdpr.module';
+import { ExportModule } from '@modules/export/export.module';
 import { AuditModule } from '@modules/audit/audit.module';
 import { InsightsModule } from '@modules/insights/insights.module';
 // import { ReconciliationModule } from '@modules/reconciliation/reconciliation.module';
@@ -95,6 +96,9 @@ import { HealthModule } from '@modules/health/health.module';
       inject: [ConfigService],
     }),
 
+    // Scheduling
+    ScheduleModule.forRoot(),
+
     // Feature Modules
     AuthModule,
     AccountsModule,
@@ -104,7 +108,7 @@ import { HealthModule } from '@modules/health/health.module';
     BudgetsModule,
     GroupsModule,
     SharedExpensesModule,
-    // InvestmentsModule,
+    InvestmentsModule,
     LendBorrowModule,
     UserSearchModule,
     InvitationsModule,
@@ -119,8 +123,8 @@ import { HealthModule } from '@modules/health/health.module';
     AdminModule,
     SessionsModule,
     SubscriptionsModule,
-    // GdprModule,
-    // ExportModule,
+    GdprModule,
+    ExportModule,
     AuditModule,
     // ReconciliationModule,
     DashboardPreferencesModule,
@@ -148,4 +152,4 @@ import { HealthModule } from '@modules/health/health.module';
     },
   ],
 })
-export class AppModule {}
+export class AppModule { }

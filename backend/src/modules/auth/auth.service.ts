@@ -13,7 +13,9 @@ import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
 import * as speakeasy from 'speakeasy';
 import * as QRCode from 'qrcode';
-import { User } from '@database/entities';
+import { Cron, CronExpression } from '@nestjs/schedule';
+import { User, Account, Transaction, Category } from '@database/entities';
+import { LessThan } from 'typeorm';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { Login2FADto } from './dto/login-2fa.dto';
@@ -33,11 +35,17 @@ export class AuthService {
   constructor(
     @InjectRepository(User)
     private userRepository: Repository<User>,
+    @InjectRepository(Account)
+    private accountRepository: Repository<Account>,
+    @InjectRepository(Category)
+    private categoryRepository: Repository<Category>,
+    @InjectRepository(Transaction)
+    private transactionRepository: Repository<Transaction>,
     private jwtService: JwtService,
     private configService: ConfigService,
     private sessionsService: SessionsService,
     private mailService: MailService,
-  ) {}
+  ) { }
 
   async register(registerDto: RegisterDto, userAgent?: string, ipAddress?: string) {
     const existingUser = await this.userRepository.findOne({
@@ -106,20 +114,40 @@ export class AuthService {
   }
 
   async demoLogin(userAgent?: string, ipAddress?: string) {
-    const demoUser = await this.userRepository.findOne({
-      where: { email: 'demo@fms.app', isDemo: true },
-    });
+    // OLD STATIC DEMO USER LOGIC REMOVED
+    // We now create a fresh ephemeral user for every demo session
+    // to handle concurrent users without data conflict.
 
-    if (!demoUser) {
-      throw new NotFoundException('Demo account not available. Please contact support.');
-    }
+    const timestamp = Date.now();
+    const randomSuffix = Math.floor(Math.random() * 10000);
+    const demoEmail = `demo_${timestamp}_${randomSuffix}@fms.app`;
 
-    if (!demoUser.isActive) {
-      throw new UnauthorizedException('Demo account is currently inactive');
-    }
+    // Create ephemeral demo user
+    const demoUser = this.userRepository.create({
+      email: demoEmail,
+      password: await bcrypt.hash('demo123', 10), // Standard password, though they won't need it
+      firstName: 'Demo',
+      lastName: 'User',
+      isDemo: true, // This flag can be used for cleanup jobs later
+      isActive: true,
+      emailVerified: true,
+      role: 'user', // Use string literal or enum if imported
+      currency: 'USD',
+      language: 'en',
+      region: 'US',
+      subscriptionTier: 'premium', // Give them premium to see all features
+      lastLoginAt: new Date(),
+    } as any) as unknown as User;
 
-    demoUser.lastLoginAt = new Date();
     await this.userRepository.save(demoUser);
+
+    // Seed data for this specific user
+    try {
+      await this.seedDemoData(demoUser);
+    } catch (error) {
+      this.logger.error(`Failed to seed demo data for user ${demoUser.id}`, error);
+      // We continue even if seeding fails, so they can at least log in
+    }
 
     const tokens = await this.generateTokens(demoUser, userAgent, ipAddress);
 
@@ -127,6 +155,112 @@ export class AuthService {
       user: this.sanitizeUser(demoUser),
       ...tokens,
     };
+  }
+
+  private async seedDemoData(user: User) {
+    // 1. Create Categories (if no defaults exist, or just map to standard types)
+    // We'll create a few custom ones to ensure they appear
+    const categories = [];
+    const catData = [
+      { name: 'Salary', type: 'income', icon: 'wallet', color: '#10B981' },
+      { name: 'Housing', type: 'expense', icon: 'home', color: '#F59E0B' },
+      { name: 'Food & Dining', type: 'expense', icon: 'utensils', color: '#EF4444' },
+      { name: 'Transportation', type: 'expense', icon: 'car', color: '#3B82F6' },
+      { name: 'Shopping', type: 'expense', icon: 'shopping-bag', color: '#8B5CF6' },
+    ];
+
+    for (const cat of catData) {
+      const category = this.categoryRepository.create({
+        ...cat,
+        user, // Link to this user
+        userId: user.id,
+      } as any);
+      categories.push(await this.categoryRepository.save(category));
+    }
+
+    const salaryCat = categories.find(c => c.name === 'Salary');
+    const foodCat = categories.find(c => c.name === 'Food & Dining');
+    const housingCat = categories.find(c => c.name === 'Housing');
+
+    // 2. Create Accounts
+    const checkingAccount = this.accountRepository.create({
+      name: 'Main Checking',
+      type: 'bank', // AccountType.BANK
+      balance: 15450.50,
+      currency: 'USD',
+      color: '#3B82F6',
+      icon: 'landmark',
+      user,
+      userId: user.id,
+      isActive: true, // removed item_type
+    } as any);
+
+    const savingsAccount = this.accountRepository.create({
+      name: 'Emergency Fund',
+      type: 'bank', // AccountType.BANK
+      balance: 25000.00,
+      currency: 'USD',
+      color: '#10B981',
+      icon: 'piggy-bank',
+      user,
+      userId: user.id,
+      isActive: true,
+    } as any);
+
+    // Save accounts individually to avoid array inference issues
+    const savedChecking = await this.accountRepository.save(checkingAccount);
+    const savedSavings = await this.accountRepository.save(savingsAccount);
+    const mainAccount = savedChecking;
+
+    // 3. Create Recent Transactions
+    const today = new Date();
+    const transactions = [
+      {
+        description: 'Monthly Salary',
+        amount: 5200.00,
+        type: 'income',
+        date: new Date(today.getFullYear(), today.getMonth(), 1), // 1st of month
+        category: salaryCat,
+        account: mainAccount,
+      },
+      {
+        description: 'Rent Payment',
+        amount: -1800.00,
+        type: 'expense',
+        date: new Date(today.getFullYear(), today.getMonth(), 2),
+        category: housingCat,
+        account: mainAccount,
+      },
+      {
+        description: 'Grocery Store',
+        amount: -145.32,
+        type: 'expense',
+        date: new Date(today.getFullYear(), today.getMonth(), 5),
+        category: foodCat,
+        account: mainAccount,
+      },
+      {
+        description: 'Uber Ride',
+        amount: -24.50,
+        type: 'expense',
+        date: new Date(today.getFullYear(), today.getMonth(), 6),
+        category: categories.find(c => c.name === 'Transportation'),
+        account: mainAccount,
+      },
+    ];
+
+    for (const tx of transactions) {
+      await this.transactionRepository.save(
+        this.transactionRepository.create({
+          ...tx,
+          user,
+          userId: user.id,
+          source: 'manual',
+          currency: 'USD',
+          sourceType: 'manual', // Fix enum logic if needed, treating string as safe for now with cast
+        } as any)
+      );
+    }
   }
 
   async refreshToken(refreshToken: string) {
@@ -589,5 +723,26 @@ export class AuthService {
    */
   async revokeSession(sessionId: string, userId: string): Promise<void> {
     await this.sessionsService.revokeSession(sessionId, userId);
+  }
+
+  // ==================== Scheduled Maintenance ====================
+
+  @Cron(CronExpression.EVERY_HOUR)
+  async cleanupDemoUsers() {
+    this.logger.log('Running demo user cleanup...');
+    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+    try {
+      const result = await this.userRepository.delete({
+        isDemo: true,
+        createdAt: LessThan(oneDayAgo),
+      });
+
+      if (result.affected && result.affected > 0) {
+        this.logger.log(`Cleaned up ${result.affected} expired demo users`);
+      }
+    } catch (error) {
+      this.logger.error('Failed to cleanup demo users', error);
+    }
   }
 }
