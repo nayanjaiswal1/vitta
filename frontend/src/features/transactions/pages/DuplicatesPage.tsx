@@ -22,6 +22,11 @@ interface DuplicateGroup {
   confidence: number;
 }
 
+interface DuplicatesResponse {
+  groups: DuplicateGroup[];
+  totalGroups: number;
+}
+
 export default function DuplicatesPage() {
   const queryClient = useQueryClient();
   const [threshold, setThreshold] = useState(60);
@@ -38,7 +43,7 @@ export default function DuplicatesPage() {
     data: duplicatesData,
     isLoading,
     refetch,
-  } = useQuery({
+  } = useQuery<DuplicatesResponse>({
     queryKey: ['duplicates', threshold, timeWindow],
     queryFn: () => aiApi.detectDuplicates({ threshold, timeWindow, includeCategories: true }),
   });
@@ -110,9 +115,9 @@ export default function DuplicatesPage() {
   };
 
   const handleAutoMergeAll = () => {
-    if (!duplicatesData?.data) return;
+    if (!duplicatesData) return;
 
-    const highConfidenceGroups = duplicatesData.data.groups.filter(
+    const highConfidenceGroups = duplicatesData.groups.filter(
       (g: DuplicateGroup) => g.confidence >= 90,
     );
 
@@ -162,8 +167,8 @@ export default function DuplicatesPage() {
     });
   };
 
-  const groups = duplicatesData?.data?.groups || [];
-  const totalGroups = duplicatesData?.data?.totalGroups || 0;
+  const groups = duplicatesData?.groups || [];
+  const totalGroups = duplicatesData?.totalGroups || 0;
 
   return (
     <div className="space-y-6">

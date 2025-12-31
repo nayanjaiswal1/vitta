@@ -127,7 +127,7 @@ export default function GroupDetailPage() {
     });
   };
 
-  const groupData = group?.data;
+  const groupData = group;
   const totalMembers = groupData?.members?.length || 0;
   const totalExpenses = groupData?.totalExpenses || 0;
   const yourBalance = groupData?.yourBalance || 0;
@@ -178,7 +178,7 @@ export default function GroupDetailPage() {
     return <LoadingSpinner size="lg" centered message="Loading group details..." />;
   }
 
-  if (!group?.data) {
+  if (!group) {
     return (
       <div className="text-center py-12">
         <p className="text-muted-foreground">Group not found</p>
@@ -264,7 +264,7 @@ export default function GroupDetailPage() {
       <div className="min-h-[400px]">
         {activeTab === 'expenses' && (
           <div className="space-y-4">
-            {expenses?.data?.length === 0 ? (
+            {expenses?.length === 0 ? (
               <div className="rounded-lg border border-dashed border-border bg-muted/50 p-12 text-center">
                 <Receipt className="mx-auto h-12 w-12 text-muted-foreground" />
                 <p className="mt-4 font-medium text-foreground">No expenses yet</p>
@@ -274,7 +274,7 @@ export default function GroupDetailPage() {
               </div>
             ) : (
               <div className="space-y-3">
-                {expenses?.data?.map((expense: any) => (
+                {expenses?.map((expense: any) => (
                   <div
                     key={expense.id}
                     className="rounded-lg border border-border bg-card p-4 hover:bg-accent/50 transition-colors"
@@ -310,13 +310,13 @@ export default function GroupDetailPage() {
 
         {activeTab === 'balances' && (
           <div className="space-y-4">
-            {balances?.data?.length === 0 ? (
+            {balances?.length === 0 ? (
               <div className="rounded-lg border border-dashed border-border bg-muted/50 p-12 text-center">
                 <p className="text-muted-foreground">All settled up!</p>
               </div>
             ) : (
               <div className="space-y-3">
-                {balances?.data?.map((balance: any, index: number) => (
+                {balances?.map((balance: any, index: number) => (
                   <div key={index} className="rounded-lg border border-border bg-card p-4">
                     <div className="flex items-center justify-between">
                       <div>

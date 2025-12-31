@@ -25,8 +25,8 @@ export default function TagDetailPage() {
   });
 
   // Calculate stats BEFORE any conditional returns
-  const tagData = tag?.data;
-  const transactionsList = transactions?.data || [];
+  const tagData = tag;
+  const transactionsList = transactions || [];
   const transactionCount = transactionsList.length;
   const totalIncome = transactionsList
     .filter((t) => t.type === 'income')

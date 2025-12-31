@@ -16,6 +16,7 @@ import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { Public } from '@common/decorators/public.decorator';
 import { SubscriptionsService } from './subscriptions.service';
 import { AddonsService, PurchaseAddonDto } from './addons.service';
+import { PromoCodeService } from './promo-code.service';
 import {
   UpgradeSubscriptionDto,
   CancelSubscriptionDto,
@@ -32,6 +33,7 @@ export class SubscriptionsController {
   constructor(
     private readonly subscriptionsService: SubscriptionsService,
     private readonly addonsService: AddonsService,
+    private readonly promoCodeService: PromoCodeService,
   ) {}
 
   /**
@@ -105,8 +107,7 @@ export class SubscriptionsController {
   @Get('invoices/:id')
   async getInvoice(@Request() req: any, @Param('id') invoiceId: string) {
     const userId = req.user?.id || req.user?.userId;
-    // Implementation would fetch invoice by ID and verify ownership
-    return { message: 'Not implemented yet' };
+    return this.subscriptionsService.getInvoice(userId, invoiceId);
   }
 
   /**
@@ -127,8 +128,41 @@ export class SubscriptionsController {
   @Post('promo-code')
   async applyPromoCode(@Request() req: any, @Body() promoDto: ApplyPromoCodeDto) {
     const userId = req.user?.id || req.user?.userId;
-    // TODO: Implement promo code validation and application
-    return { message: 'Promo code applied successfully' };
+
+    // Validate promo code
+    const validation = await this.promoCodeService.validatePromoCode({
+      code: promoDto.code,
+      userId,
+      amount: promoDto.amount || 0,
+      subscriptionTier: promoDto.subscriptionTier,
+    });
+
+    if (!validation.isValid) {
+      return {
+        success: false,
+        error: validation.error,
+      };
+    }
+
+    // Apply promo code (record usage)
+    const usage = await this.promoCodeService.applyPromoCode({
+      code: promoDto.code,
+      userId,
+      amount: promoDto.amount || 0,
+      subscriptionTier: promoDto.subscriptionTier,
+    });
+
+    return {
+      success: true,
+      message: 'Promo code applied successfully',
+      discount: validation.discountAmount,
+      finalAmount: validation.finalAmount,
+      promoCode: {
+        code: validation.promoCode.code,
+        type: validation.promoCode.type,
+        freeTrialDays: validation.promoCode.freeTrialDays,
+      },
+    };
   }
 
   /**

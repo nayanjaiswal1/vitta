@@ -107,6 +107,9 @@ export class User {
   @Column({ nullable: true })
   lastLoginAt: Date;
 
+  @Column({ nullable: true })
+  stripeCustomerId: string;
+
   @CreateDateColumn()
   createdAt: Date;
 

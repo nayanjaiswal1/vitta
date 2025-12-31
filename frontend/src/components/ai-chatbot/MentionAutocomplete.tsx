@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { usersApi, groupsApi } from '@services/api';
+import { groupsApi } from '@services/api';
+import { userApi } from '@services/user.api';
 import { Users, Hash } from 'lucide-react';
 
 interface MentionAutocompleteProps {
@@ -31,13 +32,9 @@ export default function MentionAutocomplete({
 
   // Fetch users for @ mentions
   const { data: users } = useQuery({
-    queryKey: ['users-for-mentions'],
-    queryFn: async () => {
-      // This would ideally call a specific endpoint for user search
-      // For now, we'll use a mock implementation
-      return { data: [] as any[] };
-    },
-    enabled: trigger === '@',
+    queryKey: ['user-search', searchQuery],
+    queryFn: () => userApi.search({ query: searchQuery, limit: 10 }),
+    enabled: trigger === '@' && searchQuery.length >= 1,
   });
 
   // Fetch groups for @ mentions
@@ -98,8 +95,8 @@ export default function MentionAutocomplete({
 
     if (trigger === '@') {
       // Add groups
-      if (groups?.data) {
-        newSuggestions = groups.data
+      if (groups) {
+        newSuggestions = groups
           .filter((group: any) => group.name.toLowerCase().includes(query))
           .slice(0, 5)
           .map((group: any) => ({

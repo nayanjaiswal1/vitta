@@ -45,7 +45,7 @@ export default function CategoriesTab() {
 
   const renderCategories = (parentId: string | null = null, level: number = 0) => {
     const filtered =
-      categories?.data?.filter((c: any) => {
+      categories?.filter((c: any) => {
         // Handle null, undefined, and empty string as "no parent"
         const categoryParentId = c.parentId || null;
         const searchParentId = parentId || null;
@@ -138,7 +138,7 @@ export default function CategoriesTab() {
             <p className="mt-4 text-muted-foreground">Loading categories...</p>
           </div>
         </div>
-      ) : !categories?.data || categories?.data?.length === 0 ? (
+      ) : !categories || categories?.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border bg-muted/50 p-12 text-center">
           <p className="text-muted-foreground">No categories yet. Add your first category!</p>
         </div>

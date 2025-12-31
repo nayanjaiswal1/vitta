@@ -69,13 +69,13 @@ export default function TagsTab() {
             <p className="mt-4 text-muted-foreground">Loading tags...</p>
           </div>
         </div>
-      ) : tags?.data?.length === 0 ? (
+      ) : tags?.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border bg-muted/50 p-12 text-center">
           <p className="text-muted-foreground">No tags yet. Add your first tag!</p>
         </div>
       ) : (
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {tags?.data?.map((tag: any) => (
+          {tags?.map((tag: any) => (
             <div
               key={tag.id}
               onClick={() => navigate(`/tags/${tag.id}`)}

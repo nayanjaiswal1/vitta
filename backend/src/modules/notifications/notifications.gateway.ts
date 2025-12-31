@@ -6,7 +6,7 @@ import {
   OnGatewayDisconnect,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { UseGuards } from '@nestjs/common';
+import { UseGuards, Logger } from '@nestjs/common';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { NotificationsService } from './notifications.service';
 import { CreateNotificationDto } from './dto/notification.dto';
@@ -27,16 +27,17 @@ export class NotificationsGateway implements OnGatewayConnection, OnGatewayDisco
   @WebSocketServer()
   server: Server;
 
+  private readonly logger = new Logger(NotificationsGateway.name);
   private userSockets: Map<string, string[]> = new Map();
 
   constructor(private readonly notificationsService: NotificationsService) {}
 
   handleConnection(client: AuthenticatedSocket) {
-    console.log(`Client connected: ${client.id}`);
+    this.logger.log(`Client connected: ${client.id}`);
   }
 
   handleDisconnect(client: AuthenticatedSocket) {
-    console.log(`Client disconnected: ${client.id}`);
+    this.logger.log(`Client disconnected: ${client.id}`);
 
     // Remove client from user sockets map
     if (client.userId) {
@@ -60,7 +61,7 @@ export class NotificationsGateway implements OnGatewayConnection, OnGatewayDisco
     sockets.push(client.id);
     this.userSockets.set(userId, sockets);
 
-    console.log(`Client ${client.id} authenticated as user ${userId}`);
+    this.logger.log(`Client ${client.id} authenticated as user ${userId}`);
 
     return { success: true, message: 'Authenticated successfully' };
   }
@@ -117,7 +118,7 @@ export class NotificationsGateway implements OnGatewayConnection, OnGatewayDisco
   @SubscribeMessage('joinGroup')
   handleJoinGroup(client: AuthenticatedSocket, groupId: string) {
     client.join(`group:${groupId}`);
-    console.log(`Client ${client.id} joined group ${groupId}`);
+    this.logger.log(`Client ${client.id} joined group ${groupId}`);
     return { success: true, message: `Joined group ${groupId}` };
   }
 
@@ -125,7 +126,7 @@ export class NotificationsGateway implements OnGatewayConnection, OnGatewayDisco
   @SubscribeMessage('leaveGroup')
   handleLeaveGroup(client: AuthenticatedSocket, groupId: string) {
     client.leave(`group:${groupId}`);
-    console.log(`Client ${client.id} left group ${groupId}`);
+    this.logger.log(`Client ${client.id} left group ${groupId}`);
     return { success: true, message: `Left group ${groupId}` };
   }
 }

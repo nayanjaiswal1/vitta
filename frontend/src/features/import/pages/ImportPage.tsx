@@ -303,10 +303,10 @@ function ImportHistory() {
 
   return (
     <div className="space-y-3">
-      {history?.data?.length === 0 ? (
+      {history?.length === 0 ? (
         <p className="py-8 text-center text-gray-500">No import history yet</p>
       ) : (
-        history?.data?.map((item: any) => (
+        history?.map((item: any) => (
           <div key={item.id} className="flex items-center justify-between border-b pb-3">
             <div className="flex items-center gap-3">
               <FileText className="h-5 w-5 text-gray-400" />

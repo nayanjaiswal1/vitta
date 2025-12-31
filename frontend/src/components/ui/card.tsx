@@ -4,10 +4,12 @@ export const Card = ({
   children,
   className = '',
   variant = 'default',
+  onClick,
 }: {
   children: React.ReactNode;
   className?: string;
   variant?: 'default' | 'elevated' | 'gradient';
+  onClick?: () => void;
 }) => {
   const variantStyles = {
     default:
@@ -16,7 +18,7 @@ export const Card = ({
     gradient: 'card-gradient transition-all duration-200 hover:shadow-lg',
   };
 
-  return <div className={`${variantStyles[variant]} ${className}`}>{children}</div>;
+  return <div className={`${variantStyles[variant]} ${className}`} onClick={onClick}>{children}</div>;
 };
 
 export const CardHeader = ({

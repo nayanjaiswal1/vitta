@@ -108,7 +108,7 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
               className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="">All Accounts</option>
-              {accounts?.data?.map((account: any) => (
+              {accounts?.map((account: any) => (
                 <option key={account.id} value={account.id}>
                   {account.name}
                 </option>
@@ -127,7 +127,7 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
               className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="">All Categories</option>
-              {categories?.data?.map((category: any) => (
+              {categories?.map((category: any) => (
                 <option key={category.id} value={category.id}>
                   {category.name}
                 </option>
@@ -146,7 +146,7 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
               className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="">All Tags</option>
-              {tags?.data?.map((tag: any) => (
+              {tags?.map((tag: any) => (
                 <option key={tag.id} value={tag.id}>
                   {tag.name}
                 </option>

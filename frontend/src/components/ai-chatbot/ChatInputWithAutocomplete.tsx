@@ -58,9 +58,9 @@ export default function ChatInputWithAutocomplete({
   // Debug logging
   useEffect(() => {
     console.log('Autocomplete data:', {
-      categories: categories?.data?.length || 0,
-      tags: tags?.data?.length || 0,
-      groups: groups?.data?.length || 0,
+      categories: categories?.length || 0,
+      tags: tags?.length || 0,
+      groups: groups?.length || 0,
       showAutocomplete,
       autocompleteType,
       query: autocompleteQuery,
@@ -75,10 +75,10 @@ export default function ChatInputWithAutocomplete({
 
     if (autocompleteType === 'hash') {
       // Add categories
-      if (categories?.data && Array.isArray(categories.data)) {
+      if (categories && Array.isArray(categories)) {
         options = [
           ...options,
-          ...categories.data.map((cat: any) => ({
+          ...categories.map((cat: any) => ({
             id: cat.id,
             name: cat.name,
             type: 'category' as const,
@@ -89,10 +89,10 @@ export default function ChatInputWithAutocomplete({
       }
 
       // Add tags
-      if (tags?.data && Array.isArray(tags.data)) {
+      if (tags && Array.isArray(tags)) {
         options = [
           ...options,
-          ...tags.data.map((tag: any) => ({
+          ...tags.map((tag: any) => ({
             id: tag.id,
             name: tag.name,
             type: 'tag' as const,
@@ -102,10 +102,10 @@ export default function ChatInputWithAutocomplete({
       }
     } else if (autocompleteType === 'mention') {
       // Add groups
-      if (groups?.data && Array.isArray(groups.data)) {
+      if (groups && Array.isArray(groups)) {
         options = [
           ...options,
-          ...groups.data.map((group: any) => ({
+          ...groups.map((group: any) => ({
             id: group.id,
             name: group.name,
             type: 'group' as const,

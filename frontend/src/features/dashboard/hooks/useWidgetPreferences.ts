@@ -101,7 +101,7 @@ export function useWidgetPreferences() {
   );
 
   const getWidgets = useCallback(() => {
-    const preferencesData = preferences?.data || preferences;
+    const preferencesData = preferences;
     return Array.isArray(preferencesData?.widgets) ? preferencesData.widgets : [];
   }, [preferences]);
 
@@ -170,7 +170,7 @@ export function useWidgetPreferences() {
   }, [resetMutation]);
 
   // Extract widgets array - handle both direct and nested data structures
-  const preferencesData = preferences?.data || preferences;
+  const preferencesData = preferences;
   const widgetsArray = Array.isArray(preferencesData?.widgets) ? preferencesData.widgets : [];
 
   return {

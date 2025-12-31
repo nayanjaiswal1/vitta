@@ -24,8 +24,8 @@ export default function CategoryDetailPage() {
   });
 
   // Calculate stats BEFORE any conditional returns (React hooks must be called in same order)
-  const categoryData = category?.data;
-  const transactionsList = transactions?.data || [];
+  const categoryData = category;
+  const transactionsList = transactions || [];
   const totalAmount = transactionsList.reduce((sum, t) => sum + Number(t.amount), 0);
   const transactionCount = transactionsList.length;
 

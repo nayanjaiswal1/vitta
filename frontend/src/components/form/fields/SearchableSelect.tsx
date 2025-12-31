@@ -3,7 +3,7 @@ import { Combobox, Transition } from '@headlessui/react';
 import { Check, ChevronDown, Plus, Search } from 'lucide-react';
 
 export interface SearchableSelectOption {
-  value: string;
+  value: string | number;
   label: string;
   color?: string;
 }

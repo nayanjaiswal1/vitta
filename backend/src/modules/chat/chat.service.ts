@@ -393,11 +393,56 @@ If a field cannot be determined, use null. Be accurate and conservative in your 
   }
 
   private async processPDFDocument(file: Express.Multer.File, categories: Category[]) {
-    // For PDF processing, we could use pdf-parse or similar library
-    // For now, we'll return a placeholder that indicates PDF processing needs additional setup
-    throw new BadRequestException(
-      'PDF processing requires additional setup. Please use image files (JPG, PNG) for now.',
-    );
+    try {
+      // Note: For full PDF processing, install pdf-parse: npm install pdf-parse
+      // For now, we'll use the AI provider to extract text from PDF if available
+
+      // Convert PDF buffer to base64 for AI processing
+      const base64PDF = file.buffer.toString('base64');
+
+      // Use AI provider to extract transaction data from PDF
+      const extractionPrompt = `Extract financial transaction information from this PDF document.
+      Return a JSON object with: merchant, amount, date (YYYY-MM-DD), description, category.
+      Available categories: ${categories.map(c => c.name).join(', ')}`;
+
+      const response = await this.aiProviderService.generateText({
+        provider: 'gemini', // Gemini supports PDF processing
+        prompt: extractionPrompt,
+        fileData: {
+          mimeType: 'application/pdf',
+          data: base64PDF,
+        },
+        maxTokens: 1000,
+        temperature: 0.1,
+      });
+
+      // Parse the AI response
+      const jsonMatch = response.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        throw new Error('Could not extract transaction data from PDF');
+      }
+
+      const extracted = JSON.parse(jsonMatch[0]);
+
+      // Find matching category
+      const matchedCategory = categories.find(
+        c => c.name.toLowerCase() === extracted.category?.toLowerCase()
+      );
+
+      return {
+        merchant: extracted.merchant || 'Unknown',
+        amount: parseFloat(extracted.amount) || 0,
+        date: extracted.date || new Date().toISOString().split('T')[0],
+        description: extracted.description || '',
+        categoryId: matchedCategory?.id,
+        categoryName: matchedCategory?.name || extracted.category,
+      };
+    } catch (error) {
+      this.logger.error(`PDF processing error: ${error.message}`);
+      throw new BadRequestException(
+        `PDF processing failed: ${error.message}. Please ensure the PDF contains clear transaction information or use image files (JPG, PNG) instead.`,
+      );
+    }
   }
 
   private async executeCreateTransaction(userId: string, data: any) {

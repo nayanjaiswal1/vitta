@@ -9,6 +9,7 @@ import {
   analyticsApi,
   exportApi,
 } from '@services/api';
+import { dashboardApi } from '@services/dashboard.api';
 import { ArrowUpRight, ArrowDownRight, Wallet, TrendingUp } from 'lucide-react';
 import { startOfMonth, endOfMonth, format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
@@ -151,28 +152,52 @@ export default function DashboardPage() {
     }
   };
 
+  // Fetch dashboard widget data
+  const { data: categoryStats } = useQuery({
+    queryKey: ['dashboard-category-stats', dateRange],
+    queryFn: () => dashboardApi.getCategoryStats({
+      startDate: dateRange?.startDate,
+      endDate: dateRange?.endDate,
+    }),
+  });
+
+  const { data: bills } = useQuery({
+    queryKey: ['dashboard-bills'],
+    queryFn: () => dashboardApi.getBills(),
+  });
+
+  const { data: goals } = useQuery({
+    queryKey: ['dashboard-goals'],
+    queryFn: () => dashboardApi.getGoals(),
+  });
+
+  const { data: cashFlow } = useQuery({
+    queryKey: ['dashboard-cashflow', 'month'],
+    queryFn: () => dashboardApi.getCashFlow('month'),
+  });
+
   // Prepare widget data (memoized to prevent unnecessary recalculations)
   const widgetData = useMemo(() => ({
-    accounts: accounts?.data || [],
-    stats: stats?.data || {},
-    transactions: recentTransactions?.data || [],
-    budgets: budgets?.data || [],
-    portfolio: portfolio?.data || {},
-    netWorth: netWorth?.data?.trends || [],
-    categoryStats: [], // TODO: Add category stats API
+    accounts: accounts || [],
+    stats: stats || {},
+    transactions: recentTransactions || [],
+    budgets: budgets || [],
+    portfolio: portfolio || {},
+    netWorth: netWorth?.trends || [],
+    categoryStats: categoryStats || [],
     healthMetrics: {
       score: 75,
-      savingsRate: stats?.data?.income
-        ? ((Number(stats.data.savings) || 0) / Number(stats.data.income)) * 100
+      savingsRate: stats?.income
+        ? ((Number(stats.savings) || 0) / Number(stats.income)) * 100
         : 0,
       debtToIncomeRatio: 20,
       emergencyFundMonths: 3.5,
       budgetAdherence: 85,
     },
-    bills: [], // TODO: Add bills API
-    goals: [], // TODO: Add goals API
-    cashFlow: [], // TODO: Add cash flow API
-  }), [accounts?.data, stats?.data, recentTransactions?.data, budgets?.data, portfolio?.data, netWorth?.data]);
+    bills: bills || [],
+    goals: goals || [],
+    cashFlow: cashFlow || [],
+  }), [accounts, stats, recentTransactions, budgets, portfolio, netWorth, categoryStats, bills, goals, cashFlow]);
 
   // Render widget based on type
   const renderWidget = (widget: WidgetConfig) => {

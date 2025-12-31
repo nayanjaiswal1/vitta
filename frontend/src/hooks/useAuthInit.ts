@@ -25,7 +25,7 @@ export const useAuthInit = () => {
 
     // Handle successful user fetch
     if (data && !isError) {
-      const user = data?.data?.user || data?.user;
+      const user = data?.user || data;
       if (user) {
         setAuth(user);
       } else {

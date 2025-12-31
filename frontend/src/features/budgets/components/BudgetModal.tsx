@@ -20,7 +20,7 @@ export default function BudgetModal({ budget, isOpen, onClose }: BudgetModalProp
   });
 
   // Get form config
-  const formConfig = getBudgetFormConfig(budget, categories?.data || []);
+  const formConfig = getBudgetFormConfig(budget, categories || []);
 
   // Form protection to prevent accidental data loss
   const { setIsDirty, checkBeforeClose, reset } = useFormProtection({

@@ -1,4 +1,4 @@
-import { Injectable, NestInterceptor, ExecutionContext, CallHandler, Inject } from '@nestjs/common';
+import { Injectable, NestInterceptor, ExecutionContext, CallHandler, Inject, Logger } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Observable, of } from 'rxjs';
 import { tap } from 'rxjs/operators';
@@ -17,6 +17,8 @@ import {
  */
 @Injectable()
 export class CacheInterceptor implements NestInterceptor {
+  private readonly logger = new Logger(CacheInterceptor.name);
+
   constructor(
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
     private reflector: Reflector,
@@ -54,25 +56,25 @@ export class CacheInterceptor implements NestInterceptor {
     try {
       const cachedResponse = await this.cacheManager.get(cacheKey);
       if (cachedResponse) {
-        console.log(`Cache hit: ${cacheKey}`);
+        this.logger.debug(`Cache hit: ${cacheKey}`);
         return of(cachedResponse);
       }
     } catch (error) {
-      console.error('Cache get error:', error);
+      this.logger.error(`Cache get error: ${error.message}`, error.stack);
     }
 
     // Cache miss - execute handler and cache result
-    console.log(`Cache miss: ${cacheKey}`);
+    this.logger.debug(`Cache miss: ${cacheKey}`);
     return next.handle().pipe(
       tap(async (response) => {
         try {
           // Only cache successful responses
           if (response && response.success !== false) {
             await this.cacheManager.set(cacheKey, response, cacheTTL * 1000);
-            console.log(`Cached: ${cacheKey} (TTL: ${cacheTTL}s)`);
+            this.logger.debug(`Cached: ${cacheKey} (TTL: ${cacheTTL}s)`);
           }
         } catch (error) {
-          console.error('Cache set error:', error);
+          this.logger.error(`Cache set error: ${error.message}`, error.stack);
         }
       }),
     );
@@ -117,15 +119,15 @@ export class CacheInterceptor implements NestInterceptor {
         if (key.includes('*')) {
           // Note: This requires Redis SCAN or similar for pattern matching
           // For now, we'll delete the specific key
-          console.log(`Cache invalidation (pattern): ${key}`);
+          this.logger.debug(`Cache invalidation (pattern): ${key}`);
           // await this.deletePattern(key);
         } else {
           await this.cacheManager.del(key);
-          console.log(`Cache invalidated: ${key}`);
+          this.logger.debug(`Cache invalidated: ${key}`);
         }
       }
     } catch (error) {
-      console.error('Cache invalidation error:', error);
+      this.logger.error(`Cache invalidation error: ${error.message}`, error.stack);
     }
   }
 
@@ -136,6 +138,6 @@ export class CacheInterceptor implements NestInterceptor {
   private async deletePattern(pattern: string): Promise<void> {
     // Implementation would depend on cache-manager-redis-store
     // For now, just log
-    console.log(`Would delete pattern: ${pattern}`);
+    this.logger.debug(`Would delete pattern: ${pattern}`);
   }
 }

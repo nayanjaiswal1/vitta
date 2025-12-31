@@ -22,7 +22,7 @@ export interface ModalProps {
    * Callback to check before closing. Return false to prevent close.
    * Use with useFormProtection hook for unsaved changes protection.
    */
-  onBeforeClose?: () => boolean;
+  onBeforeClose?: () => boolean | Promise<boolean>;
 }
 
 const sizeClasses = {

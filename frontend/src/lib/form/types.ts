@@ -18,7 +18,8 @@ export type FieldType =
   | 'radio'
   | 'switch'
   | 'currency'
-  | 'percentage';
+  | 'percentage'
+  | 'custom';
 
 export interface SelectOption {
   value: string | number;
@@ -46,6 +47,8 @@ export interface FieldConfig<TFieldValues extends FieldValues = FieldValues> {
   onChange?: (value: any, form: UseFormReturn<TFieldValues>) => void;
   onCreateNew?: (searchQuery: string) => Promise<string> | string;
   condition?: (values: Partial<TFieldValues>) => boolean;
+  component?: string; // Component name for custom fields
+  props?: Record<string, any>; // Props to pass to custom component
   grid?: {
     col?: number;
     row?: number;

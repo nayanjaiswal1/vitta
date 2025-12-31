@@ -8,6 +8,7 @@ import { Report, ReportScheduleFrequency } from '@database/entities/report.entit
 import { GeneratedReport, ReportFormat, GeneratedReportStatus } from '@database/entities/generated-report.entity';
 import { ReportGeneratorService } from './report-generator.service';
 import { ReportExportService } from './report-export.service';
+import { MailService } from '../../mail/mail.service';
 
 @Injectable()
 export class ReportSchedulerService {
@@ -22,6 +23,7 @@ export class ReportSchedulerService {
     private reportQueue: Queue,
     private reportGeneratorService: ReportGeneratorService,
     private reportExportService: ReportExportService,
+    private readonly mailService: MailService,
   ) {}
 
   // Check for scheduled reports every hour
@@ -204,7 +206,24 @@ export class ReportSchedulerService {
       // Send email if configured
       if (report.schedule?.emailRecipients?.length > 0) {
         this.logger.log(`Sending report to ${report.schedule.emailRecipients.length} recipients`);
-        // TODO: Integrate with email service to send report
+
+        try {
+          await this.mailService.sendScheduledReport(
+            report.schedule.emailRecipients,
+            report.name,
+            generatedReport.fileUrl,
+            generatedReport.format,
+            {
+              reportId: report.id,
+              generatedAt: generatedReport.generatedAt.toISOString(),
+              period: `${generatedReport.startDate.toLocaleDateString()} - ${generatedReport.endDate.toLocaleDateString()}`,
+            },
+          );
+          this.logger.log(`Successfully sent report to ${report.schedule.emailRecipients.length} recipients`);
+        } catch (error) {
+          this.logger.error(`Failed to send scheduled report email: ${error.message}`);
+          // Don't throw - report is still generated even if email fails
+        }
       }
 
       this.logger.log(`Successfully generated scheduled report: ${reportId}`);

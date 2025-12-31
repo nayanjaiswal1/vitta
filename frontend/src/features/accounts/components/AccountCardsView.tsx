@@ -55,8 +55,8 @@ export function AccountCardsView({
     enabled: !!selectedAccountId,
   });
 
-  const transactionsList = transactions?.data || [];
-  const statementsList = reconciliationHistory?.data || [];
+  const transactionsList = transactions || [];
+  const statementsList = reconciliationHistory || [];
 
   const getCardGradient = (type: string, index: number) => {
     const gradients = [

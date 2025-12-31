@@ -4,7 +4,7 @@
  */
 
 import { z } from 'zod';
-import { FormConfig, FormField, FormSection } from './types';
+import { FormConfig, FieldConfig, FormSection } from './types';
 
 /**
  * Common field validators
@@ -31,7 +31,7 @@ export const validators = {
  * Common field configurations
  */
 export const commonFields = {
-  email: (overrides?: Partial<FormField<any>>): FormField<any> => ({
+  email: (overrides?: Partial<FieldConfig<any>>): FieldConfig<any> => ({
     name: 'email',
     label: 'Email Address',
     type: 'email',
@@ -40,7 +40,7 @@ export const commonFields = {
     ...overrides,
   }),
 
-  password: (overrides?: Partial<FormField<any>>): FormField<any> => ({
+  password: (overrides?: Partial<FieldConfig<any>>): FieldConfig<any> => ({
     name: 'password',
     label: 'Password',
     type: 'password',
@@ -49,7 +49,7 @@ export const commonFields = {
     ...overrides,
   }),
 
-  confirmPassword: (overrides?: Partial<FormField<any>>): FormField<any> => ({
+  confirmPassword: (overrides?: Partial<FieldConfig<any>>): FieldConfig<any> => ({
     name: 'confirmPassword',
     label: 'Confirm Password',
     type: 'password',
@@ -58,7 +58,7 @@ export const commonFields = {
     ...overrides,
   }),
 
-  name: (overrides?: Partial<FormField<any>>): FormField<any> => ({
+  name: (overrides?: Partial<FieldConfig<any>>): FieldConfig<any> => ({
     name: 'name',
     label: 'Name',
     type: 'text',
@@ -67,7 +67,7 @@ export const commonFields = {
     ...overrides,
   }),
 
-  description: (overrides?: Partial<FormField<any>>): FormField<any> => ({
+  description: (overrides?: Partial<FieldConfig<any>>): FieldConfig<any> => ({
     name: 'description',
     label: 'Description',
     type: 'textarea',
@@ -76,7 +76,7 @@ export const commonFields = {
     ...overrides,
   }),
 
-  amount: (overrides?: Partial<FormField<any>>): FormField<any> => ({
+  amount: (overrides?: Partial<FieldConfig<any>>): FieldConfig<any> => ({
     name: 'amount',
     label: 'Amount',
     type: 'number',
@@ -85,7 +85,7 @@ export const commonFields = {
     ...overrides,
   }),
 
-  date: (overrides?: Partial<FormField<any>>): FormField<any> => ({
+  date: (overrides?: Partial<FieldConfig<any>>): FieldConfig<any> => ({
     name: 'date',
     label: 'Date',
     type: 'date',
@@ -93,7 +93,7 @@ export const commonFields = {
     ...overrides,
   }),
 
-  category: (categories: Array<{ label: string; value: string }>, overrides?: Partial<FormField<any>>): FormField<any> => ({
+  category: (categories: Array<{ label: string; value: string }>, overrides?: Partial<FieldConfig<any>>): FieldConfig<any> => ({
     name: 'categoryId',
     label: 'Category',
     type: 'select',
@@ -103,7 +103,7 @@ export const commonFields = {
     ...overrides,
   }),
 
-  account: (accounts: Array<{ label: string; value: string }>, overrides?: Partial<FormField<any>>): FormField<any> => ({
+  account: (accounts: Array<{ label: string; value: string }>, overrides?: Partial<FieldConfig<any>>): FieldConfig<any> => ({
     name: 'accountId',
     label: 'Account',
     type: 'select',
@@ -113,7 +113,7 @@ export const commonFields = {
     ...overrides,
   }),
 
-  notes: (overrides?: Partial<FormField<any>>): FormField<any> => ({
+  notes: (overrides?: Partial<FieldConfig<any>>): FieldConfig<any> => ({
     name: 'notes',
     label: 'Notes',
     type: 'textarea',
@@ -154,7 +154,7 @@ export class FormBuilder<T extends z.ZodType> {
   /**
    * Add a section to the form
    */
-  section(config: FormSection<z.infer<T>> | ((fields: typeof commonFields) => FormSection<z.infer<T>>>): this {
+  section(config: FormSection<z.infer<T>> | ((fields: typeof commonFields) => FormSection<z.infer<T>>)): this {
     const section = typeof config === 'function' ? config(commonFields) : config;
     this.config.sections!.push(section);
     return this;
@@ -191,7 +191,7 @@ export class FormBuilder<T extends z.ZodType> {
  */
 export function createSimpleForm<T extends z.ZodType>(
   schema: T,
-  fields: FormField<z.infer<T>>[],
+  fields: FieldConfig<z.infer<T>>[],
   options?: {
     title?: string;
     description?: string;

@@ -107,7 +107,7 @@ export function pluralize(key: string, count: number, options?: Record<string, a
  * Interpolation helper
  */
 export function interpolate(key: string, values: Record<string, any>): string {
-  return i18n.t(key, values);
+  return String(i18n.t(key, values));
 }
 
 /**

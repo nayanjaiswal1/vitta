@@ -5,10 +5,10 @@ import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { useEntityForm } from '@hooks/useEntityForm';
 import { useFormProtection } from '@hooks/useFormProtection';
 import {
-  getLendBorrowFormConfigV2,
-  LendBorrowFormDataV2,
+  getLendBorrowFormConfig,
+  LendBorrowFormData,
   transformLendBorrowFormData,
-} from '../config/lendBorrowFormConfig.v2';
+} from '../config/lendBorrowFormConfig';
 import { UserSearchDropdown } from '@components/form/UserSearchDropdown';
 
 interface LendBorrowModalProps {
@@ -17,16 +17,16 @@ interface LendBorrowModalProps {
   onClose: () => void;
 }
 
-export default function LendBorrowModalV2({ record, isOpen, onClose }: LendBorrowModalProps) {
+export default function LendBorrowModal({ record, isOpen, onClose }: LendBorrowModalProps) {
   const queryClient = useQueryClient();
-  const formConfig = getLendBorrowFormConfigV2(record);
+  const formConfig = getLendBorrowFormConfig(record);
 
   // Form protection to prevent accidental data loss
   const { setIsDirty, checkBeforeClose, reset } = useFormProtection({
     confirmMessage: 'You have unsaved changes. Are you sure you want to close this form?',
   });
 
-  const { handleSubmit, isLoading } = useEntityForm<LendBorrowFormDataV2>({
+  const { handleSubmit, isLoading } = useEntityForm<LendBorrowFormData>({
     api: {
       create: lendBorrowApi.create,
       update: (id, data) => lendBorrowApi.update(String(id), data),

@@ -9,6 +9,8 @@ import { useUrlParams } from '@/hooks/useUrlParams';
 import { toast } from 'react-hot-toast';
 import { useCurrency } from '@/hooks/useCurrency';
 
+type ExportFormat = 'csv' | 'pdf';
+
 export default function AnalyticsPage() {
   const { symbol } = useCurrency();
   const { getParam, setParams } = useUrlParams();
@@ -99,7 +101,7 @@ export default function AnalyticsPage() {
     }
   };
 
-  const overviewData = overview?.data || {
+  const overviewData = overview || {
     totalIncome: 0,
     totalExpense: 0,
     netSavings: 0,
@@ -118,7 +120,7 @@ export default function AnalyticsPage() {
             {['last7days', 'last30days', 'thisMonth', 'lastMonth', 'thisYear'].map((preset) => (
               <button
                 key={preset}
-                onClick={() => handleDatePreset(preset)}
+                onClick={() => handleDatePreset(preset as DatePreset)}
                 className={`rounded-lg px-3 py-1 text-sm transition-colors ${
                   dateRange === preset
                     ? 'bg-blue-600 text-white'
@@ -155,33 +157,33 @@ export default function AnalyticsPage() {
       <SummaryCards cards={summaryCards} />
 
       {/* Net Worth Card */}
-      {netWorth?.data && (
+      {netWorth && (
         <div className="rounded-lg bg-gradient-to-r from-blue-600 to-blue-800 p-6 text-white shadow-lg">
           <h2 className="text-lg font-semibold">Net Worth</h2>
           <p className="mt-2 text-4xl font-bold">
             {symbol()}
-            {(netWorth.data.netWorth ?? 0).toFixed(2)}
+            {(netWorth.netWorth ?? 0).toFixed(2)}
           </p>
           <div className="mt-4 grid grid-cols-3 gap-4">
             <div>
               <p className="text-sm opacity-75">Assets</p>
               <p className="text-xl font-semibold">
                 {symbol()}
-                {(netWorth.data.totalAssets ?? 0).toFixed(2)}
+                {(netWorth.totalAssets ?? 0).toFixed(2)}
               </p>
             </div>
             <div>
               <p className="text-sm opacity-75">Liabilities</p>
               <p className="text-xl font-semibold">
                 {symbol()}
-                {(netWorth.data.totalLiabilities ?? 0).toFixed(2)}
+                {(netWorth.totalLiabilities ?? 0).toFixed(2)}
               </p>
             </div>
             <div>
               <p className="text-sm opacity-75">Investments</p>
               <p className="text-xl font-semibold">
                 {symbol()}
-                {(netWorth.data.totalInvestments ?? 0).toFixed(2)}
+                {(netWorth.totalInvestments ?? 0).toFixed(2)}
               </p>
             </div>
           </div>
@@ -194,7 +196,7 @@ export default function AnalyticsPage() {
           Spending by Category
         </h2>
         <div className="mt-4 space-y-4">
-          {categoryBreakdown?.data?.expenses?.map((category: any) => (
+          {(categoryBreakdown as any)?.expenses?.map((category: any) => (
             <div key={category.categoryId}>
               <div className="flex items-center justify-between text-sm">
                 <span className="font-medium text-gray-900 dark:text-white">
@@ -213,7 +215,7 @@ export default function AnalyticsPage() {
               </div>
             </div>
           ))}
-          {(!categoryBreakdown?.data?.expenses || categoryBreakdown.data.expenses.length === 0) && (
+          {(!(categoryBreakdown as any)?.expenses || (categoryBreakdown as any).expenses.length === 0) && (
             <p className="text-center text-gray-500 dark:text-gray-400">
               No expense data for this period
             </p>
@@ -225,9 +227,9 @@ export default function AnalyticsPage() {
       <div className="rounded-lg bg-white dark:bg-gray-800 p-6 shadow">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Monthly Trends</h2>
         <div className="mt-4">
-          {trends?.data && trends.data.length > 0 ? (
+          {trends && trends.length > 0 ? (
             <div className="space-y-3">
-              {trends.data.map((month: any) => (
+              {trends.map((month: any) => (
                 <div
                   key={month.month}
                   className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 pb-3"

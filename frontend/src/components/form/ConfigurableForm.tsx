@@ -21,6 +21,14 @@ interface ConfigurableFormProps<TFieldValues extends FieldValues> {
    */
   onDirtyChange?: (isDirty: boolean) => void;
   /**
+   * Callback that fires when form changes (alias for onDirtyChange)
+   */
+  onFormChange?: () => void;
+  /**
+   * Show cancel button
+   */
+  showCancel?: boolean;
+  /**
    * If true, buttons will not be rendered (useful when modal footer handles them)
    */
   hideButtons?: boolean;
@@ -28,6 +36,10 @@ interface ConfigurableFormProps<TFieldValues extends FieldValues> {
    * Function to render extra content for a specific field
    */
   renderFieldExtra?: (name: string) => React.ReactNode;
+  /**
+   * Custom components to use for specific field types
+   */
+  customComponents?: Record<string, React.ComponentType<any>>;
   children?: React.ReactNode;
 }
 
@@ -40,8 +52,11 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
   onCancel,
   className = '',
   onDirtyChange,
+  onFormChange,
+  showCancel = true,
   hideButtons = false,
   renderFieldExtra,
+  customComponents,
   children,
 }: ConfigurableFormProps<TFieldValues>) {
   const form = useForm<TFieldValues>({
@@ -61,7 +76,10 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
     if (onDirtyChange) {
       onDirtyChange(isDirty);
     }
-  }, [isDirty, onDirtyChange]);
+    if (onFormChange && isDirty) {
+      onFormChange();
+    }
+  }, [isDirty, onDirtyChange, onFormChange]);
 
   const onFormSubmit = handleSubmit(async (data) => {
     try {
@@ -126,7 +144,7 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
         {/* Form Actions - only render if not hidden */}
         {!hideButtons && (
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-border mt-4">
-            {onCancel && (
+            {showCancel && onCancel && (
               <button
                 type="button"
                 onClick={onCancel}

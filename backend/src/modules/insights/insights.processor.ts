@@ -1,8 +1,9 @@
 import { Processor, Process, OnQueueActive, OnQueueCompleted, OnQueueFailed } from '@nestjs/bull';
 import { Job } from 'bull';
-import { Logger } from '@nestjs/common';
+import { Logger, Inject, forwardRef } from '@nestjs/common';
 import { InsightsService } from './insights.service';
 import { InsightType } from './dto/insights-options.dto';
+import { NotificationsService } from '../notifications/notifications.service';
 
 export interface InsightsJobData {
   userId: string;
@@ -14,7 +15,11 @@ export interface InsightsJobData {
 export class InsightsProcessor {
   private readonly logger = new Logger(InsightsProcessor.name);
 
-  constructor(private readonly insightsService: InsightsService) {}
+  constructor(
+    private readonly insightsService: InsightsService,
+    @Inject(forwardRef(() => NotificationsService))
+    private readonly notificationsService: NotificationsService,
+  ) {}
 
   @Process('generate-daily-insights')
   async handleDailyInsights(job: Job<InsightsJobData>) {
@@ -38,11 +43,38 @@ export class InsightsProcessor {
         (i) => i.severity === 'warning' || i.severity === 'error',
       );
 
-      if (importantInsights.length > 0) {
+      if (importantInsights.length > 0 && job.data.notifyUser !== false) {
         this.logger.log(
           `Found ${importantInsights.length} important insights for user ${job.data.userId}`,
         );
-        // TODO: Integrate with notifications module to send alerts
+
+        // Send notification about important insights
+        try {
+          await this.notificationsService.create({
+            userId: job.data.userId,
+            type: 'insight',
+            title: 'Important Financial Alerts',
+            message: `We found ${importantInsights.length} important insight${importantInsights.length > 1 ? 's' : ''} that need your attention`,
+            data: {
+              insightCount: importantInsights.length,
+              insights: importantInsights.map(i => ({
+                type: i.type,
+                message: i.message,
+                severity: i.severity,
+              })),
+              period: {
+                startDate: startDate.toISOString(),
+                endDate: endDate.toISOString(),
+              },
+            },
+            priority: 'high',
+          });
+
+          this.logger.log(`Notification sent for ${importantInsights.length} insights`);
+        } catch (error) {
+          this.logger.error(`Failed to create insight notification: ${error.message}`);
+          // Don't throw - notification failure shouldn't stop insight generation
+        }
       }
 
       return {

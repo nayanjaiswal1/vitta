@@ -23,7 +23,7 @@ export default function EmailModal({ isOpen, onClose }: EmailModalProps) {
       sessionStorage.setItem('emailOAuthReturn', window.location.pathname);
 
       // Redirect to Google OAuth consent page
-      window.location.href = response.data.authUrl;
+      window.location.href = (response as any).url;
     } catch (error) {
       console.error('Failed to initiate Google OAuth:', error);
       setIsConnecting(false);

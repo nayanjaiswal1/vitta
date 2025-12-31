@@ -84,11 +84,11 @@ export default function RemindersTab() {
 
       {isLoading ? (
         <p className="py-8 text-center text-gray-500">Loading reminders...</p>
-      ) : reminders?.data?.length === 0 ? (
+      ) : reminders?.length === 0 ? (
         <p className="py-8 text-center text-gray-500">No reminders yet. Add your first reminder!</p>
       ) : (
         <div className="mt-4 space-y-3">
-          {reminders?.data?.map((reminder: any) => (
+          {reminders?.map((reminder: any) => (
             <div
               key={reminder.id}
               className="flex items-center justify-between rounded-lg border p-4 hover:bg-gray-50"

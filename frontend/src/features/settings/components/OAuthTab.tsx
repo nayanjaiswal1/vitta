@@ -4,19 +4,16 @@ import { API_CONFIG } from '@config/api.config';
 import { Chrome, CheckCircle, ExternalLink, Info } from 'lucide-react';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { oauthApi } from '@services/oauth.api';
 
 export default function OAuthTab() {
   const queryClient = useQueryClient();
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const [isConnecting, setIsConnecting] = useState(false);
 
-  // Mock query for OAuth connections - replace with actual API call
-  const { data: connections } = useQuery({
+  const { data: connections, isLoading } = useQuery({
     queryKey: ['oauth-connections'],
-    queryFn: async () => {
-      // Replace with actual API call
-      return { data: [] };
-    },
+    queryFn: () => oauthApi.getConnections(),
   });
 
   const handleGoogleLogin = () => {

@@ -25,10 +25,8 @@ export function NotificationBell() {
     refetchInterval: 30000, // Refetch every 30 seconds
   });
 
-  // Extract notifications array from response
-  const notifications = Array.isArray(notificationsData)
-    ? notificationsData
-    : notificationsData?.data || notificationsData?.notifications || [];
+  // Extract notifications array from response (already unwrapped by interceptor)
+  const notifications = notificationsData?.notifications || [];
 
   // Fetch unread count
   const { data: unreadCountData } = useQuery({

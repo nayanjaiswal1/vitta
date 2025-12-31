@@ -52,7 +52,7 @@ export function TransactionSuggestions({
       setIsLoading(true);
       try {
         const response = await transactionsApi.getSuggestions(debouncedDescription, 5);
-        setSuggestions(response.data || []);
+        setSuggestions(response || []);
         setSelectedIndex(0);
       } catch (error) {
         console.error('Failed to fetch suggestions:', error);

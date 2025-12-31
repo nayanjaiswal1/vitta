@@ -1,25 +1,21 @@
 import { useQuery, useMutation, useQueryClient, UseQueryOptions } from '@tanstack/react-query';
 import { getCacheConfig, invalidateRelatedQueries } from '@config/queryClient';
 
-interface ApiResponse<T> {
-  data: T;
-  message?: string;
-  success?: boolean;
-}
-
-interface CrudApi<T> {
-  getAll: (params?: Record<string, unknown>) => Promise<ApiResponse<T[]>>;
-  getOne?: (id: string) => Promise<ApiResponse<T>>;
-  create: (data: Partial<T>) => Promise<ApiResponse<T>>;
-  update: (id: string, data: Partial<T>) => Promise<ApiResponse<T>>;
-  delete: (id: string) => Promise<ApiResponse<void>>;
+// Note: Our API responses are unwrapped by the axios interceptor
+// So we receive T directly, not { data: T }
+export interface CrudApi<T> {
+  getAll: (params?: Record<string, unknown>) => Promise<T[]>;
+  getOne?: (id: string) => Promise<T>;
+  create: (data: Partial<T>) => Promise<T>;
+  update: (id: string, data: Partial<T>) => Promise<T>;
+  delete: (id: string) => Promise<void>;
 }
 
 interface UseCrudOptions<T> {
   queryKey: string;
   api: CrudApi<T>;
   queryParams?: Record<string, unknown>;
-  queryOptions?: Omit<UseQueryOptions<ApiResponse<T[]>>, 'queryKey' | 'queryFn'>;
+  queryOptions?: Omit<UseQueryOptions<T[]>, 'queryKey' | 'queryFn'>;
   enableOptimistic?: boolean;
   relatedQueryType?: 'transaction' | 'account' | 'budget' | 'category';
 }
@@ -59,7 +55,7 @@ export function useCrud<T extends { id?: string }>({
       await queryClient.cancelQueries({ queryKey: [queryKey] });
 
       // Snapshot previous value
-      const previousData = queryClient.getQueryData<ApiResponse<T[]>>([queryKey, queryParams]);
+      const previousData = queryClient.getQueryData<T[]>([queryKey, queryParams]);
 
       // Optimistically update
       if (previousData) {
@@ -67,12 +63,9 @@ export function useCrud<T extends { id?: string }>({
           ...newItem,
           id: `temp-${Date.now()}`,
           __optimistic: true,
-        } as T;
+        } as unknown as T;
 
-        queryClient.setQueryData<ApiResponse<T[]>>([queryKey, queryParams], {
-          ...previousData,
-          data: [optimisticItem, ...previousData.data],
-        });
+        queryClient.setQueryData<T[]>([queryKey, queryParams], [optimisticItem, ...previousData]);
       }
 
       return { previousData };
@@ -88,10 +81,9 @@ export function useCrud<T extends { id?: string }>({
       if (enableOptimistic && context?.previousData) {
         // Replace optimistic item with real data
         const previousData = context.previousData;
-        queryClient.setQueryData<ApiResponse<T[]>>([queryKey, queryParams], {
-          ...previousData,
-          data: previousData.data.map((item: any) => (item.__optimistic ? result.data : item)),
-        });
+        queryClient.setQueryData<T[]>([queryKey, queryParams],
+          previousData.map((item: any) => (item.__optimistic ? result : item))
+        );
       }
 
       // Invalidate related queries
@@ -113,16 +105,15 @@ export function useCrud<T extends { id?: string }>({
       await queryClient.cancelQueries({ queryKey: [queryKey] });
 
       // Snapshot previous value
-      const previousData = queryClient.getQueryData<ApiResponse<T[]>>([queryKey, queryParams]);
+      const previousData = queryClient.getQueryData<T[]>([queryKey, queryParams]);
 
       // Optimistically update
       if (previousData) {
-        queryClient.setQueryData<ApiResponse<T[]>>([queryKey, queryParams], {
-          ...previousData,
-          data: previousData.data.map((item) =>
-            item.id === id ? { ...item, ...updateData, __optimistic: true } : item,
-          ),
-        });
+        queryClient.setQueryData<T[]>([queryKey, queryParams],
+          previousData.map((item) =>
+            item.id === id ? { ...item, ...updateData, __optimistic: true } : item
+          )
+        );
       }
 
       return { previousData };
@@ -154,14 +145,13 @@ export function useCrud<T extends { id?: string }>({
       await queryClient.cancelQueries({ queryKey: [queryKey] });
 
       // Snapshot previous value
-      const previousData = queryClient.getQueryData<ApiResponse<T[]>>([queryKey, queryParams]);
+      const previousData = queryClient.getQueryData<T[]>([queryKey, queryParams]);
 
       // Optimistically update
       if (previousData) {
-        queryClient.setQueryData<ApiResponse<T[]>>([queryKey, queryParams], {
-          ...previousData,
-          data: previousData.data.filter((item) => item.id !== id),
-        });
+        queryClient.setQueryData<T[]>([queryKey, queryParams],
+          previousData.filter((item) => item.id !== id)
+        );
       }
 
       return { previousData };
@@ -184,8 +174,8 @@ export function useCrud<T extends { id?: string }>({
   });
 
   return {
-    // Data
-    data: data?.data,
+    // Data - API responses are already unwrapped
+    data,
     isLoading,
     error,
     refetch,

@@ -4,6 +4,7 @@ import {
   ExecutionContext,
   CallHandler,
   BadRequestException,
+  Logger,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Observable } from 'rxjs';
@@ -16,6 +17,8 @@ import { SubscriptionsService } from '../../modules/subscriptions/subscriptions.
  */
 @Injectable()
 export class UsageTrackingInterceptor implements NestInterceptor {
+  private readonly logger = new Logger(UsageTrackingInterceptor.name);
+
   constructor(
     private reflector: Reflector,
     private subscriptionsService: SubscriptionsService,
@@ -54,7 +57,7 @@ export class UsageTrackingInterceptor implements NestInterceptor {
           const resourceName = resource.replace('max', '').toLowerCase();
           await this.subscriptionsService.incrementUsage(userId, resourceName);
         } catch (error) {
-          console.error('Failed to track usage:', error);
+          this.logger.error(`Failed to track usage: ${error.message}`, error.stack);
           // Don't fail the request if usage tracking fails
         }
       }),

@@ -134,7 +134,7 @@ export default function CreateBudgetPage() {
   });
 
   const addCategoryBudget = (categoryId: string) => {
-    const category = categories?.data?.find((c: any) => c.id === categoryId);
+    const category = categories?.find((c: any) => c.id === categoryId);
     if (!category) return;
 
     if (categoryBudgets.find((cb) => cb.categoryId === categoryId)) {
@@ -179,7 +179,7 @@ export default function CreateBudgetPage() {
   });
 
   const availableCategories =
-    categories?.data?.filter((c: any) => !categoryBudgets.find((cb) => cb.categoryId === c.id)) ||
+    categories?.filter((c: any) => !categoryBudgets.find((cb) => cb.categoryId === c.id)) ||
     [];
 
   return (

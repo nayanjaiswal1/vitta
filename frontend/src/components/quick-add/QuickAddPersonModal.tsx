@@ -45,7 +45,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
         currency: 'USD',
       });
 
-      const groupId = response.data.id;
+      const groupId = response.id;
 
       // Add external member
       await groupsApi.addMember(groupId, {
@@ -57,11 +57,11 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
       });
 
       // Add initial expense
-      const members = await groupsApi.getMembers(groupId);
-      const externalMember = members.data.find((m: any) => m.isExternalContact);
-      const currentMember = members.data.find((m: any) => !m.isExternalContact);
+      const group = await groupsApi.getOne(groupId);
+      const externalMember = group.members?.find((m: any) => m.isExternalContact);
+      const currentMember = group.members?.find((m: any) => !m.isExternalContact);
 
-      await groupsApi.addTransaction(groupId, {
+      await groupsApi.createExpense(groupId, {
         description: data.description || 'Quick expense',
         amount: parseFloat(data.amount),
         date: new Date().toISOString().split('T')[0],
@@ -69,7 +69,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
         splitType: 'equal',
         splits: {
           [currentMember?.userId || currentMember?.id]: parseFloat(data.amount) / 2,
-          [externalMember.id]: parseFloat(data.amount) / 2,
+          [externalMember?.id]: parseFloat(data.amount) / 2,
         },
       });
 

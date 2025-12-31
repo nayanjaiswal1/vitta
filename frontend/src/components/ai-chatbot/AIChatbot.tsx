@@ -49,9 +49,9 @@ export default function AIChatbot() {
       // Add user message showing file uploaded
       const userMessage: Message = {
         role: 'user',
-        content: `📎 Uploaded: ${response.data.fileInfo.fileName}`,
+        content: `📎 Uploaded: ${response.fileInfo.fileName}`,
         timestamp: new Date(),
-        fileInfo: response.data.fileInfo,
+        fileInfo: response.fileInfo,
       };
 
       // Add assistant message with extracted data
@@ -60,7 +60,7 @@ export default function AIChatbot() {
         content:
           "I've extracted the transaction details from your document. Please review and confirm:",
         timestamp: new Date(),
-        extractedData: response.data.extractedData,
+        extractedData: response.extractedData,
       };
 
       setMessages((prev) => [...prev, userMessage, assistantMessage]);
@@ -191,7 +191,7 @@ export default function AIChatbot() {
     const filePath = fileMessage?.fileInfo?.filePath;
 
     // Get default account (first account)
-    const defaultAccount = accounts?.data?.[0];
+    const defaultAccount = accounts?.[0];
 
     if (!defaultAccount) {
       const errorMessage: Message = {

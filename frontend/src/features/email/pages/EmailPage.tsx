@@ -127,7 +127,7 @@ export default function EmailPage() {
 
       {/* Action Buttons */}
       <div className="flex justify-end gap-3">
-        {connections?.data?.length > 0 && (
+        {connections?.length > 0 && (
           <button
             onClick={handleSyncAll}
             disabled={syncMutation.isPending}
@@ -167,7 +167,7 @@ export default function EmailPage() {
         <div className="rounded-lg bg-white p-12 text-center shadow">
           <p className="text-gray-500">Loading email connections...</p>
         </div>
-      ) : connections?.data?.length === 0 ? (
+      ) : connections?.length === 0 ? (
         <div className="rounded-lg bg-white p-12 text-center shadow">
           <Mail className="mx-auto h-12 w-12 text-gray-400" />
           <p className="mt-4 text-lg font-medium text-gray-900">No email accounts connected</p>
@@ -183,7 +183,7 @@ export default function EmailPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {connections?.data?.map((connection: any) => (
+          {connections?.map((connection: any) => (
             <div
               key={connection.id}
               className="flex items-center justify-between rounded-lg bg-white p-6 shadow"

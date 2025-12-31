@@ -122,7 +122,7 @@ export default function TransactionsPage() {
     queryFn: emailApi.getConnections,
   });
 
-  const hasEmailConnections = (emailConnections?.data?.length || 0) > 0;
+  const hasEmailConnections = (emailConnections?.length || 0) > 0;
 
   // Email sync mutation
   const emailSyncMutation = useMutation({
@@ -354,10 +354,10 @@ export default function TransactionsPage() {
   };
 
   const handleSelectAll = () => {
-    if (selectedIds.length === transactions?.data?.length) {
+    if (selectedIds.length === transactions?.length) {
       setSelectedIds([]);
     } else {
-      setSelectedIds(transactions?.data?.map((t: any) => t.id) || []);
+      setSelectedIds(transactions?.map((t: any) => t.id) || []);
     }
   };
 
@@ -410,12 +410,12 @@ export default function TransactionsPage() {
   };
 
   const getCategoryName = (categoryId: string) => {
-    const category = categories?.data?.find((c: any) => c.id === categoryId);
+    const category = categories?.find((c: any) => c.id === categoryId);
     return category?.name || 'Uncategorized';
   };
 
   const getAccountName = (accountId: string) => {
-    const account = accounts?.data?.find((a: any) => a.id === accountId);
+    const account = accounts?.find((a: any) => a.id === accountId);
     return account?.name || 'Unknown';
   };
 
@@ -426,7 +426,7 @@ export default function TransactionsPage() {
   ).length;
 
   // Calculate metrics for status bar
-  const transactionData = transactions?.data || [];
+  const transactionData = transactions || [];
   const totalIncome = transactionData
     .filter((t: any) => t.type === 'income')
     .reduce((sum: number, t: any) => sum + Number(t.amount), 0);
@@ -607,7 +607,7 @@ export default function TransactionsPage() {
       {/* Transactions - Switch between Inline Table (desktop) and Cards (mobile) */}
       {isMobile ? (
         <TransactionCards
-          transactions={transactions?.data || []}
+          transactions={transactions || []}
           getCategoryName={getCategoryName}
           getAccountName={getAccountName}
           onEdit={handleEdit}
@@ -621,10 +621,10 @@ export default function TransactionsPage() {
         />
       ) : (
         <ElegantTransactionTable
-          transactions={transactions?.data || []}
-          accounts={accounts?.data || []}
-          categories={categories?.data || []}
-          tags={tags?.data || []}
+          transactions={transactions || []}
+          accounts={accounts || []}
+          categories={categories || []}
+          tags={tags || []}
           onEdit={handleEdit}
           onDelete={handleDelete}
           onHistory={handleHistory}
@@ -638,7 +638,7 @@ export default function TransactionsPage() {
 
       {/* Modals */}
       <TransactionModal
-        transaction={modalMode === 'edit' ? selectedTransactionData?.data : null}
+        transaction={modalMode === 'edit' ? selectedTransactionData : null}
         isOpen={!!modalMode}
         onClose={handleCloseModal}
         onImportClick={() => setIsFileUploadModalOpen(true)}

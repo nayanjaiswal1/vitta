@@ -1,6 +1,6 @@
 import { useUrlFilters } from '@hooks/useUrlFilters';
 
-export interface BudgetFilters {
+export interface BudgetFilters extends Record<string, unknown> {
   period?: 'weekly' | 'monthly' | 'quarterly' | 'yearly';
   categoryId?: string;
   status?: 'active' | 'exceeded' | 'warning'; // <75%, >=100%, 75-99%

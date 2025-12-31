@@ -10,6 +10,7 @@ import {
   UseGuards,
   Req,
   UnauthorizedException,
+  Logger,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
@@ -29,6 +30,8 @@ import { CurrentUser } from '@common/decorators/current-user.decorator';
 @ApiTags('Authentication')
 @Controller('auth')
 export class AuthController {
+  private readonly logger = new Logger(AuthController.name);
+
   constructor(private readonly authService: AuthService) {}
 
   private setAuthCookies(res: Response, accessToken: string, refreshToken: string): void {
@@ -309,7 +312,7 @@ export class AuthController {
         await this.authService.revokeSession(user.sessionId, user.id);
       } catch (error) {
         // Session might already be revoked or not found, continue with logout
-        console.error('Error revoking session during logout:', error);
+        this.logger.warn(`Error revoking session during logout: ${error.message}`);
       }
     }
 

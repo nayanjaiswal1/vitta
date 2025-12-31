@@ -2,17 +2,22 @@ import { Bot, User, CheckCircle, Loader2 } from 'lucide-react';
 import ExtractedDataCard from './ExtractedDataCard';
 
 export interface FileInfo {
+  fileName: string;
   name: string;
   size: number;
   type: string;
+  filePath?: string;
 }
 
 export interface ExtractedData {
   description?: string;
+  merchantName?: string;
   amount?: number;
   date?: string;
   category?: string;
+  categoryId?: string;
   type?: string;
+  confidence?: number;
   [key: string]: unknown;
 }
 
@@ -73,7 +78,7 @@ export default function ChatMessages({
                 <div className="mt-2 rounded border-t border-gray-200 pt-2">
                   <div className="flex items-center gap-1 text-xs text-green-600">
                     <CheckCircle className="h-3 w-3" />
-                    <span>Action: {msg.action.action}</span>
+                    <span>Action: {typeof msg.action === 'string' ? msg.action : msg.action}</span>
                   </div>
                 </div>
               )}
@@ -121,16 +126,16 @@ export default function ChatMessages({
 
       {/* Quick Suggestions */}
       {messages.length === 1 &&
-        suggestions?.data &&
-        Array.isArray(suggestions.data) &&
-        suggestions.data.length > 0 && (
+        suggestions &&
+        Array.isArray(suggestions) &&
+        suggestions.length > 0 && (
           <div className="border-t px-4 py-3">
             <p className="mb-2 text-xs font-medium text-gray-700">Quick suggestions:</p>
             <div className="flex flex-wrap gap-2">
-              {suggestions.data.slice(0, 3).map((suggestion: any, index: number) => (
+              {suggestions.slice(0, 3).map((suggestion: any, index: number) => (
                 <button
                   key={index}
-                  onClick={() => handleSuggestion(suggestion.command || suggestion)}
+                  onClick={() => handleSuggestion(suggestion.command || suggestion.text || suggestion)}
                   className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700 hover:bg-gray-200"
                 >
                   {suggestion.text || suggestion}

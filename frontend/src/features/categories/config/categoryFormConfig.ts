@@ -47,7 +47,7 @@ export function getCategoryFormConfig(
           ...(!isEditing
             ? [
                 {
-                  name: 'type',
+                  name: 'type' as const,
                   label: 'Type',
                   type: 'select' as const,
                   required: true,

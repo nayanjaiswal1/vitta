@@ -23,7 +23,7 @@ export default function CategoryModal({ category, isOpen, onClose }: CategoryMod
   });
 
   // Get form config
-  const formConfig = getCategoryFormConfig(category, categories?.data || []);
+  const formConfig = getCategoryFormConfig(category, categories || []);
 
   // Form protection to prevent accidental data loss
   const { setIsDirty, checkBeforeClose, reset } = useFormProtection({

@@ -208,13 +208,17 @@ export function getDateFormatPattern(locale: string = 'en-US'): string {
 export function formatList(
   items: string[],
   locale: string = 'en-US',
-  options?: Intl.ListFormatOptions,
+  options?: { style?: 'long' | 'short' | 'narrow'; type?: 'conjunction' | 'disjunction' | 'unit' },
 ): string {
-  return new Intl.ListFormat(locale, {
-    style: 'long',
-    type: 'conjunction',
-    ...options,
-  }).format(items);
+  if (typeof Intl !== 'undefined' && 'ListFormat' in Intl) {
+    return new (Intl as any).ListFormat(locale, {
+      style: 'long',
+      type: 'conjunction',
+      ...options,
+    }).format(items);
+  }
+  // Fallback for environments without ListFormat
+  return items.join(', ');
 }
 
 /**

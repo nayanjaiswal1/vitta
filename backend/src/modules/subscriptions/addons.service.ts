@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Addon, AddonType, AddonStatus } from '../../database/entities/addon.entity';
+import { AddonCatalog } from '../../database/entities/addon-catalog.entity';
 import { User } from '../../database/entities/user.entity';
 
 export interface PurchaseAddonDto {
@@ -26,6 +27,8 @@ export class AddonsService {
   constructor(
     @InjectRepository(Addon)
     private addonRepository: Repository<Addon>,
+    @InjectRepository(AddonCatalog)
+    private addonCatalogRepository: Repository<AddonCatalog>,
     @InjectRepository(User)
     private userRepository: Repository<User>,
   ) {}
@@ -33,64 +36,11 @@ export class AddonsService {
   /**
    * Get available addons that can be purchased
    */
-  async getAvailableAddons(): Promise<any[]> {
-    return [
-      {
-        id: 'storage-10gb',
-        name: 'Additional Storage - 10GB',
-        description: 'Add 10GB of storage space',
-        type: AddonType.STORAGE,
-        price: 4.99,
-        quantity: 10,
-        unit: 'GB',
-        isRecurring: true,
-        billingCycle: 'monthly',
-      },
-      {
-        id: 'transactions-1000',
-        name: 'Additional Transactions',
-        description: 'Add 1,000 transactions to your monthly limit',
-        type: AddonType.TRANSACTIONS,
-        price: 9.99,
-        quantity: 1000,
-        unit: 'transactions',
-        isRecurring: true,
-        billingCycle: 'monthly',
-      },
-      {
-        id: 'api-calls-10000',
-        name: 'API Calls Package',
-        description: 'Add 10,000 API calls per month',
-        type: AddonType.API_CALLS,
-        price: 19.99,
-        quantity: 10000,
-        unit: 'API calls',
-        isRecurring: true,
-        billingCycle: 'monthly',
-      },
-      {
-        id: 'users-5',
-        name: 'Additional Users',
-        description: 'Add 5 more users to your team',
-        type: AddonType.USERS,
-        price: 24.99,
-        quantity: 5,
-        unit: 'users',
-        isRecurring: true,
-        billingCycle: 'monthly',
-      },
-      {
-        id: 'reports-unlimited',
-        name: 'Unlimited Reports',
-        description: 'Generate unlimited custom reports',
-        type: AddonType.REPORTS,
-        price: 14.99,
-        quantity: null,
-        unit: 'unlimited',
-        isRecurring: true,
-        billingCycle: 'monthly',
-      },
-    ];
+  async getAvailableAddons(): Promise<AddonCatalog[]> {
+    return this.addonCatalogRepository.find({
+      where: { isActive: true },
+      order: { sortOrder: 'ASC', createdAt: 'DESC' },
+    });
   }
 
   /**
@@ -112,15 +62,28 @@ export class AddonsService {
       throw new NotFoundException('User not found');
     }
 
-    // Get addon details from available addons
-    const availableAddons = await this.getAvailableAddons();
-    const addonDetails = availableAddons.find((a) => a.id === dto.addonId);
+    // Get addon details from catalog
+    const addonDetails = await this.addonCatalogRepository.findOne({
+      where: { id: dto.addonId, isActive: true },
+    });
 
     if (!addonDetails) {
       throw new NotFoundException('Addon not found');
     }
 
     // TODO: Process payment via Stripe
+    // Example:
+    // const paymentIntent = await this.stripeService.createPaymentIntent({
+    //   amount: Math.round(addonDetails.price * 100), // Convert to cents
+    //   currency: addonDetails.currency.toLowerCase(),
+    //   customer: user.stripeCustomerId,
+    //   paymentMethod: dto.paymentMethodId,
+    //   metadata: { addonId: dto.addonId, userId },
+    // });
+    //
+    // if (paymentIntent.status !== 'succeeded') {
+    //   throw new BadRequestException('Payment failed');
+    // }
 
     // Create addon record
     const now = new Date();

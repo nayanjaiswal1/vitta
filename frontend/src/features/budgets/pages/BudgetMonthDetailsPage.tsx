@@ -90,7 +90,7 @@ export default function BudgetMonthDetailsPage() {
   };
 
   const getCategoryName = (categoryId: string) => {
-    const category = categories?.data?.find((c: any) => c.id === categoryId);
+    const category = categories?.find((c: any) => c.id === categoryId);
     return category?.name || 'General';
   };
 

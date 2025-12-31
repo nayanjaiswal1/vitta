@@ -318,6 +318,38 @@ export class SubscriptionsService {
   }
 
   /**
+   * Get specific invoice by ID
+   */
+  async getInvoice(userId: string, invoiceId: string): Promise<Invoice> {
+    const invoice = await this.invoiceRepository.findOne({
+      where: { id: invoiceId },
+      relations: ['user', 'subscription'],
+    });
+
+    if (!invoice) {
+      throw new NotFoundException('Invoice not found');
+    }
+
+    // Verify ownership
+    if (invoice.userId !== userId) {
+      throw new ForbiddenException('You do not have access to this invoice');
+    }
+
+    return invoice;
+  }
+
+  /**
+   * Get all invoices for a user
+   */
+  async getUserInvoices(userId: string, limit: number = 50): Promise<Invoice[]> {
+    return this.invoiceRepository.find({
+      where: { userId },
+      order: { createdAt: 'DESC' },
+      take: limit,
+    });
+  }
+
+  /**
    * Create default FREE subscription for new users
    */
   private async createDefaultSubscription(userId: string): Promise<Subscription> {

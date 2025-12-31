@@ -8,18 +8,31 @@ interface TabsContextType {
 const TabsContext = React.createContext<TabsContextType | undefined>(undefined);
 
 export const Tabs = ({
-  value,
+  value: controlledValue,
+  defaultValue,
   onValueChange,
   children,
   className = '',
 }: {
-  value: string;
-  onValueChange: (value: string) => void;
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
   children: React.ReactNode;
   className?: string;
 }) => {
+  const [internalValue, setInternalValue] = React.useState(defaultValue || '');
+  const isControlled = controlledValue !== undefined;
+  const value = isControlled ? controlledValue : internalValue;
+
+  const handleValueChange = (newValue: string) => {
+    if (!isControlled) {
+      setInternalValue(newValue);
+    }
+    onValueChange?.(newValue);
+  };
+
   return (
-    <TabsContext.Provider value={{ value, onValueChange }}>
+    <TabsContext.Provider value={{ value, onValueChange: handleValueChange }}>
       <div className={className}>{children}</div>
     </TabsContext.Provider>
   );

@@ -35,9 +35,9 @@ export default function InvestmentsPage() {
 
   // Filter investments based on search and filters
   const investments = useMemo(() => {
-    if (!allInvestments?.data) return allInvestments;
+    if (!allInvestments) return allInvestments;
 
-    let filtered = allInvestments.data;
+    let filtered = allInvestments;
 
     // Apply search filter
     if (searchTerm) {
@@ -54,7 +54,7 @@ export default function InvestmentsPage() {
       filtered = filtered.filter((inv: any) => inv.type === typeFilter);
     }
 
-    return { ...allInvestments, data: filtered };
+    return filtered;
   }, [allInvestments, searchTerm, typeFilter]);
 
   const { data: portfolio } = useQuery({
@@ -99,7 +99,7 @@ export default function InvestmentsPage() {
 
   const { formatLocale } = useCurrency();
 
-  const portfolioStats = portfolio?.data || {
+  const portfolioStats = portfolio || {
     totalInvested: 0,
     totalCurrentValue: 0,
     totalROI: 0,
@@ -116,7 +116,7 @@ export default function InvestmentsPage() {
         color: '#3b82f6',
         details: [
           { label: 'Total Invested', value: formatLocale(portfolioStats.totalInvested) },
-          { label: 'Number of Investments', value: investments?.data?.length || 0 },
+          { label: 'Number of Investments', value: investments?.length || 0 },
         ],
       },
       {
@@ -219,7 +219,7 @@ export default function InvestmentsPage() {
 
       {/* Investments List */}
       <InvestmentsTable
-        investments={investments?.data}
+        investments={investments}
         isLoading={isLoading}
         onEdit={handleEdit}
         onDelete={handleDelete}
@@ -229,14 +229,14 @@ export default function InvestmentsPage() {
       {/* Modal */}
       <InvestmentModal
         isOpen={!!modalMode}
-        investment={modalMode === 'edit' ? selectedInvestmentData?.data : null}
+        investment={modalMode === 'edit' ? selectedInvestmentData : null}
         onClose={handleCloseModal}
       />
 
       <ConfirmDialog {...confirmState} onClose={closeConfirm} />
 
       {/* Excel-style Status Bar */}
-      {investments?.data && investments.data.length > 0 && <StatusBar items={statusBarItems} />}
+      {investments && investments.length > 0 && <StatusBar items={statusBarItems} />}
     </div>
   );
 }

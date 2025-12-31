@@ -1,6 +1,6 @@
 import { useUrlFilters } from '@hooks/useUrlFilters';
 
-export interface AnalyticsFilters {
+export interface AnalyticsFilters extends Record<string, unknown> {
   startDate?: string;
   endDate?: string;
   accountId?: string;

@@ -120,7 +120,7 @@ export default function LendBorrowPage() {
 
   const { formatLocale } = useCurrency();
 
-  const rawSummary = summary?.data || {};
+  const rawSummary = summary || {};
   const summaryData = {
     totalLent: Number(rawSummary.totalLent ?? 0),
     totalBorrowed: Number(rawSummary.totalBorrowed ?? 0),
@@ -237,7 +237,7 @@ export default function LendBorrowPage() {
       {/* Records Table */}
       <DataTable
         columns={columns}
-        data={records?.data || []}
+        data={records || []}
         keyExtractor={(row) => row.id}
         loading={isLoading}
         emptyMessage="No records yet"
@@ -246,7 +246,7 @@ export default function LendBorrowPage() {
       {/* Modals */}
       <LendBorrowModal
         isOpen={!!modalMode}
-        record={modalMode === 'edit' ? selectedRecordData?.data : null}
+        record={modalMode === 'edit' ? selectedRecordData : null}
         onClose={handleCloseModal}
       />
 

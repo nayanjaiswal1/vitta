@@ -46,7 +46,7 @@ export function FocusTrap({
   onActivate,
   onDeactivate,
 }: FocusTrapProps) {
-  const containerRef = useFocusTrap({
+  const containerRef = useFocusTrap<HTMLDivElement>({
     isActive,
     autoFocus,
     restoreFocus,

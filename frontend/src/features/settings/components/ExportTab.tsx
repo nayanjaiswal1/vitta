@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { Mail, Download, FileText, FileSpreadsheet, FilePdf, CheckCircle2 } from 'lucide-react';
+import { Mail, Download, FileText, FileSpreadsheet, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { exportApi } from '@services/api';
 import { useAuthStore } from '@stores/authStore';
@@ -24,7 +24,7 @@ const entityLabels: Record<ExportEntity, string> = {
 const formatIcons = {
   csv: FileText,
   excel: FileSpreadsheet,
-  pdf: FilePdf,
+  pdf: FileText,
 };
 
 export default function ExportTab() {

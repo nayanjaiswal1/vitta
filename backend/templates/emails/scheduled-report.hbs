@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Scheduled Report</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f4;
+    }
+    .container {
+      max-width: 600px;
+      margin: 20px auto;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .header {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      color: white;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+    .content {
+      padding: 40px 30px;
+    }
+    .content p {
+      font-size: 16px;
+      margin: 16px 0;
+    }
+    .report-info {
+      background: #f0fdf4;
+      padding: 20px;
+      border-left: 4px solid #10b981;
+      margin: 20px 0;
+      border-radius: 4px;
+    }
+    .attachment-box {
+      background: #f8f9fa;
+      border: 2px dashed #dee2e6;
+      padding: 20px;
+      text-align: center;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    .attachment-icon {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+    .footer {
+      background: #f8f8f8;
+      padding: 20px;
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📊 Your Report is Ready!</h1>
+    </div>
+
+    <div class="content">
+      <p>Hello!</p>
+
+      <p>Your scheduled <strong>{{reportName}}</strong> report for <strong>{{reportPeriod}}</strong> has been generated and is attached to this email.</p>
+
+      <div class="report-info">
+        <p style="margin: 0;"><strong>Report Details:</strong></p>
+        <ul style="margin: 10px 0; padding-left: 20px;">
+          <li>Report Name: {{reportName}}</li>
+          <li>Period: {{reportPeriod}}</li>
+          <li>Generated: {{formatDate (new Date)}}</li>
+          <li>Format: PDF</li>
+        </ul>
+      </div>
+
+      <div class="attachment-box">
+        <div class="attachment-icon">📎</div>
+        <p style="margin: 0; font-weight: 600;">{{reportName}}-{{reportPeriod}}.pdf</p>
+        <p style="margin: 5px 0 0; font-size: 14px; color: #666;">Attached to this email</p>
+      </div>
+
+      <p>You can open the PDF attachment to view your detailed financial report.</p>
+
+      <p style="font-size: 14px; color: #666; margin-top: 30px;">
+        <strong>Tip:</strong> You can manage your scheduled reports in your account settings.
+      </p>
+    </div>
+
+    <div class="footer">
+      <p>© 2025 FMS - Financial Management System. All rights reserved.</p>
+      <p>
+        <a href="#" style="color: #10b981; text-decoration: none;">Manage Reports</a> |
+        <a href="#" style="color: #10b981; text-decoration: none;">Unsubscribe</a>
+      </p>
+    </div>
+  </div>
+</body>
+</html>

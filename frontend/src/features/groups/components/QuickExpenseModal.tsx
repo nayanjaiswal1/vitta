@@ -14,7 +14,7 @@ interface QuickExpenseModalProps {
 
 export function QuickExpenseModal({ isOpen, onClose, groupId, members }: QuickExpenseModalProps) {
   const queryClient = useQueryClient();
-  const { getCurrencySymbol } = useCurrency();
+  const { symbol } = useCurrency();
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [paidBy, setPaidBy] = useState('');
@@ -105,7 +105,7 @@ export function QuickExpenseModal({ isOpen, onClose, groupId, members }: QuickEx
                 onClick={() => setAmount(preset.toString())}
                 className="rounded-lg border border-gray-300 px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-50"
               >
-                {getCurrencySymbol()}
+                {symbol()}
                 {preset}
               </button>
             ))}

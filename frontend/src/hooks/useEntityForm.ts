@@ -50,11 +50,11 @@ export function useEntityForm<TData extends FieldValues>({
     onError,
   });
 
-  const handleSubmit = async (data: TData) => {
+  const handleSubmit = async (data: TData): Promise<void> => {
     if (isEditMode) {
-      return updateMutation.mutateAsync(data);
+      await updateMutation.mutateAsync(data);
     } else {
-      return createMutation.mutateAsync(data);
+      await createMutation.mutateAsync(data);
     }
   };
 

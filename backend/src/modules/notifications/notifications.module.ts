@@ -1,4 +1,4 @@
-import { Module, DynamicModule, Provider, Global } from '@nestjs/common';
+import { Module, DynamicModule, Provider, Global, Logger } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { NotificationsService } from './notifications.service';
@@ -11,6 +11,8 @@ import { Notification, Reminder } from '@database/entities';
 @Global()
 @Module({})
 export class NotificationsModule {
+  private static readonly logger = new Logger(NotificationsModule.name);
+
   static forRoot(): DynamicModule {
     const isWebSocketEnabled = process.env.ENABLE_WEBSOCKET === 'true';
 
@@ -21,9 +23,9 @@ export class NotificationsModule {
     if (isWebSocketEnabled) {
       providers.push(NotificationsGateway);
       exports.push(NotificationsGateway);
-      console.log('✅ WebSocket Gateway enabled');
+      this.logger.log('✅ WebSocket Gateway enabled');
     } else {
-      console.log('⚠️  WebSocket Gateway disabled - using polling mode');
+      this.logger.warn('⚠️  WebSocket Gateway disabled - using polling mode');
     }
 
     return {

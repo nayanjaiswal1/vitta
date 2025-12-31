@@ -18,12 +18,12 @@ export function UnifiedBalancesCard() {
     queryFn: lendBorrowApi.getSummary,
   });
 
-  const groupsData = unifiedBalances?.data?.summary || {
+  const groupsData = (unifiedBalances as any)?.summary || {
     totalOwed: 0,
     totalOwing: 0,
     netPosition: 0,
   };
-  const lendBorrowData = lendBorrowSummary?.data || { totalOwed: 0, totalOwing: 0 };
+  const lendBorrowData = lendBorrowSummary || { totalOwed: 0, totalOwing: 0 };
 
   // Combined totals
   const totalOwed = Number(groupsData.totalOwed || 0) + Number(lendBorrowData.totalOwed || 0);
@@ -85,7 +85,7 @@ export function UnifiedBalancesCard() {
           <div>
             <p className="text-sm font-medium text-gray-900">Shared Expense Groups</p>
             <p className="text-xs text-gray-500">
-              {unifiedBalances?.data?.groups?.length || 0} active groups
+              {(unifiedBalances as any)?.groups?.length || 0} active groups
             </p>
           </div>
           <div className="text-right">

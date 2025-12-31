@@ -3,7 +3,7 @@ import { Combobox, Transition } from '@headlessui/react';
 import { Check, X, Plus, Search } from 'lucide-react';
 
 export interface MultiSelectOption {
-  value: string;
+  value: string | number;
   label: string;
   color?: string;
 }
@@ -32,7 +32,7 @@ export function CreatableMultiSelect({
   const [query, setQuery] = useState('');
   const [isCreating, setIsCreating] = useState(false);
 
-  const selectedOptions = options.filter((option) => value.includes(option.value));
+  const selectedOptions = options.filter((option) => value.includes(String(option.value)));
 
   const filteredOptions =
     query === ''
@@ -98,7 +98,7 @@ export function CreatableMultiSelect({
               {option.label}
               <button
                 type="button"
-                onClick={() => handleRemove(option.value)}
+                onClick={() => handleRemove(String(option.value))}
                 className="rounded-full hover:bg-primary/20 p-0.5 transition-colors"
                 disabled={disabled}
               >
@@ -165,10 +165,10 @@ export function CreatableMultiSelect({
                       }`
                     }
                     value={option.value}
-                    onClick={() => handleSelect(option.value)}
+                    onClick={() => handleSelect(String(option.value))}
                   >
                     {({ active }) => {
-                      const isSelected = value.includes(option.value);
+                      const isSelected = value.includes(String(option.value));
                       return (
                         <>
                           <span

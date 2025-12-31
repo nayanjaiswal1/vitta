@@ -192,7 +192,7 @@ export interface GroupTransactionSplit {
   user?: User;
 }
 
-export type SplitType = 'equal' | 'percentage' | 'exact';
+// NOTE: SplitType is defined in features/shared-expenses/types/index.ts
 
 // ==================== Lend/Borrow Types ====================
 
@@ -250,6 +250,7 @@ export interface User {
   timezone?: string;
   language?: string;
   isActive?: boolean;
+  isDemo?: boolean;
   emailVerified?: boolean;
   twoFactorEnabled?: boolean;
   createdAt?: string;

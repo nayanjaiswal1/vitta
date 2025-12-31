@@ -120,7 +120,7 @@ export default function TransactionModal({
       });
       // Invalidate categories query to refetch
       queryClient.invalidateQueries({ queryKey: ['categories'] });
-      return response.data.id;
+      return response.id;
     } catch (error) {
       console.error('Failed to create category:', error);
       throw error;
@@ -136,7 +136,7 @@ export default function TransactionModal({
       });
       // Invalidate tags query to refetch
       queryClient.invalidateQueries({ queryKey: ['tags'] });
-      return response.data.id;
+      return response.id;
     } catch (error) {
       console.error('Failed to create tag:', error);
       throw error;
@@ -146,16 +146,16 @@ export default function TransactionModal({
   // Get form config with dynamic data and create handlers
   const formConfig = getTransactionFormConfig(
     transaction,
-    accounts?.data || [],
-    categories?.data || [],
-    tags?.data || [],
+    accounts || [],
+    categories || [],
+    tags || [],
     handleCreateCategory,
     handleCreateTag,
     isMultiItem, // Pass multi-item mode to config
-    investments?.data || [],
-    lendBorrowRecords?.data || [],
-    groups?.data || [],
-    sharedExpenses?.data || [],
+    investments || [],
+    lendBorrowRecords || [],
+    groups || [],
+    sharedExpenses || [],
   );
 
   // Handle suggestion selection
@@ -326,7 +326,7 @@ export default function TransactionModal({
         {isMultiItem ? (
           <div className="space-y-4">
             <MultiItemTransactionForm
-              categories={categories?.data || []}
+              categories={categories || []}
               value={lineItems}
               onChange={setLineItems}
             />
@@ -355,18 +355,18 @@ export default function TransactionModal({
                     description={descriptionInput}
                     onSelectSuggestion={handleSelectSuggestion}
                     onClose={() => setShowSuggestions(false)}
-                    categories={categories?.data || []}
-                    accounts={accounts?.data || []}
+                    categories={categories || []}
+                    accounts={accounts || []}
                   />
                 );
               }
               if (fieldName === 'sourceType') {
                 return (
                   <SourceLinkSelector
-                    investments={investments?.data || []}
-                    lendBorrowRecords={lendBorrowRecords?.data || []}
-                    groups={groups?.data || []}
-                    sharedExpenses={sharedExpenses?.data || []}
+                    investments={investments || []}
+                    lendBorrowRecords={lendBorrowRecords || []}
+                    groups={groups || []}
+                    sharedExpenses={sharedExpenses || []}
                   />
                 );
               }

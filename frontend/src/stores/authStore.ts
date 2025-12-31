@@ -7,6 +7,7 @@ interface User {
   lastName: string;
   role: string;
   subscriptionTier: string;
+  isDemo?: boolean;
   twoFactorEnabled?: boolean;
 }
 

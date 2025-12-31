@@ -62,14 +62,18 @@ export function useSubscriptionSync() {
   // Sync subscription data to store
   useEffect(() => {
     if (subscriptionData) {
+      // Map backend status to store status type
+      const status = subscriptionData.status === 'trialing' ? 'trial' : subscriptionData.status;
+
       setSubscription({
         tier: subscriptionData.tier,
-        status: subscriptionData.status,
+        status: status as 'active' | 'expired' | 'trial' | 'cancelled',
         startDate: subscriptionData.startDate || subscriptionData.currentPeriodStart,
         endDate: subscriptionData.endDate || subscriptionData.currentPeriodEnd,
         trialEndsAt: subscriptionData.trialEndsAt,
         features: subscriptionData.features || [],
-        limits: subscriptionData.limits, // Store limits from backend
+        // Backend limits might not match our frontend limits structure
+        // We'll use the frontend FEATURE_LIMITS as source of truth
       });
     }
   }, [subscriptionData, setSubscription]);

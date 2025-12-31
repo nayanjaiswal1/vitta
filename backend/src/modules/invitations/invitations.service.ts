@@ -1,8 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { ConfigService } from '@nestjs/config';
 import { Repository } from 'typeorm';
-import { Invitation, InvitationStatus, InvitationType, User } from '@database/entities';
+import { Invitation, InvitationStatus, InvitationType, User, Group } from '@database/entities';
 import { InviteUserDto } from '../user-search/dto/user-search.dto';
+import { MailService } from '../mail/mail.service';
 
 @Injectable()
 export class InvitationsService {
@@ -13,6 +15,10 @@ export class InvitationsService {
     private invitationRepository: Repository<Invitation>,
     @InjectRepository(User)
     private userRepository: Repository<User>,
+    @InjectRepository(Group)
+    private groupRepository: Repository<Group>,
+    private readonly configService: ConfigService,
+    private readonly mailService: MailService,
   ) {}
 
   async create(invitedBy: string, inviteDto: InviteUserDto): Promise<Invitation> {
@@ -142,21 +148,34 @@ export class InvitationsService {
   }
 
   private async sendInvitationEmail(invitation: Invitation): Promise<void> {
-    // TODO: Implement email sending via MailService
-    // For now, log the invitation details for development
-    this.logger.debug(`Sending invitation email to ${invitation.email}`);
-    this.logger.debug(`Invitation type: ${invitation.type}`);
-    this.logger.debug(`Invitation link: https://app.example.com/invite/${invitation.id}`);
+    try {
+      const inviteUrl = `${this.configService.get('FRONTEND_URL', 'http://localhost:3001')}/invite/${invitation.id}`;
 
-    // In production, use a proper email service like SendGrid, AWS SES, etc.
-    // Example:
-    // await this.emailService.sendInvitation({
-    //   to: invitation.email,
-    //   inviterName: invitation.inviter.firstName,
-    //   type: invitation.type,
-    //   invitationLink: `https://app.example.com/invite/${invitation.id}`,
-    //   message: invitation.message,
-    // });
+      // Get inviter name
+      const inviterName = invitation.inviter
+        ? `${invitation.inviter.firstName} ${invitation.inviter.lastName}`.trim()
+        : 'Someone';
+
+      // Get group name if applicable
+      let groupName: string | undefined;
+      if (invitation.type === InvitationType.GROUP && invitation.groupId) {
+        const group = await this.groupRepository.findOne({ where: { id: invitation.groupId } });
+        groupName = group?.name;
+      }
+
+      // Send invitation email
+      await this.mailService.sendInvitation(
+        invitation.email,
+        inviterName,
+        inviteUrl,
+        groupName,
+      );
+
+      this.logger.log(`Invitation email sent to ${invitation.email}`);
+    } catch (error) {
+      this.logger.error(`Failed to send invitation email: ${error.message}`);
+      // Don't throw - invitation is still created even if email fails
+    }
   }
 
   async checkExpiredInvitations(): Promise<void> {

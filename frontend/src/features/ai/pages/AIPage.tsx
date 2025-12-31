@@ -105,11 +105,11 @@ export default function AIPage() {
         </div>
 
         {/* Quick Suggestions */}
-        {messages.length === 1 && suggestions?.data && (
+        {messages.length === 1 && suggestions && (
           <div className="border-t p-4">
             <p className="mb-3 text-sm font-medium text-gray-700">Quick suggestions:</p>
             <div className="flex flex-wrap gap-2">
-              {suggestions.data.slice(0, 4).map((suggestion: string, index: number) => (
+              {suggestions.slice(0, 4).map((suggestion: string, index: number) => (
                 <button
                   key={index}
                   onClick={() => handleSuggestion(suggestion)}
