@@ -1,8 +1,29 @@
 # Claude Agent Development Guide
 
+## 🚨 CRITICAL: Code Quality Requirements
+
+**BEFORE reading this guide, ALL AI agents MUST read and follow:**
+
+📋 **[Linting Rules (MANDATORY)](./.claude/linting-rules.md)** - ESLint & Prettier enforcement
+
+### Pre-Code Generation Requirements
+
+AI agents MUST verify compliance with:
+1. ✅ ESLint rules (no-explicit-any, no-unused-vars, etc.)
+2. ✅ Prettier formatting (quotes, semicolons, commas, line length)
+3. ✅ TypeScript strict mode (no `any`, proper types)
+4. ✅ Import organization (external → internal → relative)
+5. ✅ Project-specific patterns and conventions
+
+**Code that violates linting rules will be automatically rejected.**
+
+---
+
 ## Overview
 
 This guide provides instructions for developing with Claude Code agents in the Financial Management System project. Claude Code agents can help automate development tasks, analyze code, and assist with complex operations.
+
+All code generated MUST pass ESLint and Prettier checks before being considered valid.
 
 ## Agent Capabilities
 
@@ -126,11 +147,41 @@ Review the payment processing service for:
 
 ### Agent Best Practices
 
+#### 0. MANDATORY: Linting Compliance (ALWAYS FIRST)
+
+Before any code generation, AI agents MUST:
+
+```typescript
+// ❌ BAD - Will fail ESLint
+function getData(params: any) {  // 'any' not allowed
+  const result = something()     // no semicolon
+  const unused = 123            // unused variable
+  return result
+}
+
+// ✅ GOOD - Passes ESLint
+function getData(params: GetDataParams): Promise<DataResult> {
+  const result = await fetchData(params);
+  return result;
+}
+```
+
+**Pre-Code Checklist:**
+- [ ] Read linting-rules.md
+- [ ] No `any` types
+- [ ] No unused variables/imports
+- [ ] Single quotes used
+- [ ] Semicolons present
+- [ ] Trailing commas added
+- [ ] Lines under 100 chars
+- [ ] Proper import organization
+
 #### 1. Always Check Context
 - Read existing code before generating new code
 - Follow established patterns and conventions
 - Use existing utilities and helpers
 - Maintain consistent naming
+- **Verify linting compliance of existing code patterns**
 
 #### 2. Maintain Type Safety
 ```typescript

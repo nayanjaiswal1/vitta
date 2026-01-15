@@ -1,8 +1,24 @@
 # Claude Code Prompts Library
 
+## 🚨 CRITICAL: All Prompts Must Include Linting Compliance
+
+**EVERY prompt in this library includes mandatory linting requirements.**
+
+When using any prompt, the AI agent MUST:
+1. ✅ Follow ESLint rules from [linting-rules.md](./.claude/linting-rules.md)
+2. ✅ Format code with Prettier rules
+3. ✅ Use TypeScript strict mode (no `any`)
+4. ✅ Remove unused variables/imports
+5. ✅ Organize imports correctly
+6. ✅ Verify code passes linting before submitting
+
+---
+
 ## Project-Specific Prompts
 
 This document contains useful prompts for common development tasks in the Financial Management System.
+
+**All generated code must pass ESLint and Prettier checks.**
 
 ## Module Development
 
