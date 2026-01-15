@@ -30,4 +30,4 @@ import { PromoCodeService } from './promo-code.service';
   providers: [SubscriptionsService, AddonsService, PromoCodeService],
   exports: [SubscriptionsService, AddonsService, PromoCodeService],
 })
-export class SubscriptionsModule { }
+export class SubscriptionsModule {}

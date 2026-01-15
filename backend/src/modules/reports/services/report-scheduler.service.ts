@@ -5,7 +5,11 @@ import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { Report, ReportScheduleFrequency } from '@database/entities/report.entity';
-import { GeneratedReport, ReportFormat, GeneratedReportStatus } from '@database/entities/generated-report.entity';
+import {
+  GeneratedReport,
+  ReportFormat,
+  GeneratedReportStatus,
+} from '@database/entities/generated-report.entity';
 import { ReportGeneratorService } from './report-generator.service';
 import { ReportExportService } from './report-export.service';
 import { MailService } from '../../mail/mail.service';
@@ -37,10 +41,9 @@ export class ReportSchedulerService {
     const scheduledReports = await this.reportRepository
       .createQueryBuilder('report')
       .where("report.schedule->>'enabled' = 'true'")
-      .andWhere(
-        `(report.schedule->>'nextRun' IS NULL OR report.schedule->>'nextRun' <= :now)`,
-        { now: now.toISOString() },
-      )
+      .andWhere(`(report.schedule->>'nextRun' IS NULL OR report.schedule->>'nextRun' <= :now)`, {
+        now: now.toISOString(),
+      })
       .getMany();
 
     this.logger.log(`Found ${scheduledReports.length} reports to generate`);
@@ -80,10 +83,7 @@ export class ReportSchedulerService {
     });
   }
 
-  private calculateNextRun(
-    frequency: ReportScheduleFrequency,
-    schedule: any,
-  ): Date {
+  private calculateNextRun(frequency: ReportScheduleFrequency, schedule: any): Date {
     const now = new Date();
 
     switch (frequency) {
@@ -177,11 +177,7 @@ export class ReportSchedulerService {
       await this.generatedReportRepository.save(generatedReport);
 
       // Export report
-      const exportResult = await this.reportExportService.exportReport(
-        report,
-        reportData,
-        format,
-      );
+      const exportResult = await this.reportExportService.exportReport(report, reportData, format);
 
       // Update generated report record
       generatedReport.status = GeneratedReportStatus.COMPLETED;
@@ -211,8 +207,12 @@ export class ReportSchedulerService {
           // TODO: Implement sendScheduledReport method in MailService
           // For now, just log the report details
           this.logger.log(`Would send report to ${report.schedule.emailRecipients.join(', ')}`);
-          this.logger.log(`Report URL: ${generatedReport.fileUrl}, Format: ${generatedReport.format}`);
-          this.logger.log(`Successfully generated report for ${report.schedule.emailRecipients.length} recipients`);
+          this.logger.log(
+            `Report URL: ${generatedReport.fileUrl}, Format: ${generatedReport.format}`,
+          );
+          this.logger.log(
+            `Successfully generated report for ${report.schedule.emailRecipients.length} recipients`,
+          );
         } catch (error) {
           this.logger.error(`Failed to send scheduled report email: ${error.message}`);
           // Don't throw - report is still generated even if email fails

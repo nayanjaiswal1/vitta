@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between, In } from 'typeorm';
 import {
@@ -52,7 +57,9 @@ export class ReconciliationService {
     });
 
     if (existingReconciliation) {
-      throw new BadRequestException('An in-progress reconciliation already exists for this account');
+      throw new BadRequestException(
+        'An in-progress reconciliation already exists for this account',
+      );
     }
 
     // Update account status
@@ -208,7 +215,9 @@ export class ReconciliationService {
     // Date match (30 points)
     const txDate = new Date(transaction.date);
     const stmtDate = new Date(statementTx.date);
-    const dateDiff = Math.abs(Math.floor((txDate.getTime() - stmtDate.getTime()) / (1000 * 60 * 60 * 24)));
+    const dateDiff = Math.abs(
+      Math.floor((txDate.getTime() - stmtDate.getTime()) / (1000 * 60 * 60 * 24)),
+    );
     details.dateDifference = dateDiff;
 
     if (dateDiff === 0) {
@@ -423,7 +432,11 @@ export class ReconciliationService {
   async getReconciliation(userId: string, reconciliationId: string): Promise<Reconciliation> {
     const reconciliation = await this.reconciliationRepository.findOne({
       where: { id: reconciliationId, userId },
-      relations: ['account', 'reconciliationTransactions', 'reconciliationTransactions.transaction'],
+      relations: [
+        'account',
+        'reconciliationTransactions',
+        'reconciliationTransactions.transaction',
+      ],
     });
 
     if (!reconciliation) {

@@ -69,7 +69,7 @@ export class GdprService {
     @InjectRepository(DeletedUser)
     private deletedUserRepository: Repository<DeletedUser>,
     private dataSource: DataSource,
-  ) { }
+  ) {}
 
   async exportUserData(userId: string) {
     const user = await this.userRepository.findOne({
@@ -127,9 +127,9 @@ export class GdprService {
     const groupTransactions =
       groupIds.length > 0
         ? await this.groupTransactionRepository
-          .createQueryBuilder('gt')
-          .where('gt.groupId IN (:...groupIds)', { groupIds })
-          .getMany()
+            .createQueryBuilder('gt')
+            .where('gt.groupId IN (:...groupIds)', { groupIds })
+            .getMany()
         : [];
 
     // Sanitize user data (remove sensitive fields)
@@ -440,9 +440,7 @@ export class GdprService {
       };
     } catch (error) {
       await queryRunner.rollbackTransaction();
-      throw new BadRequestException(
-        `Failed to delete account: ${error.message}`,
-      );
+      throw new BadRequestException(`Failed to delete account: ${error.message}`);
     } finally {
       await queryRunner.release();
     }

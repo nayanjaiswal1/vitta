@@ -50,16 +50,12 @@ export class DashboardService {
     private reminderRepository: Repository<Reminder>,
     @InjectRepository(Budget)
     private budgetRepository: Repository<Budget>,
-  ) { }
+  ) {}
 
   /**
    * Get category spending statistics
    */
-  async getCategoryStats(
-    userId: string,
-    startDate: Date,
-    endDate: Date,
-  ): Promise<CategoryStat[]> {
+  async getCategoryStats(userId: string, startDate: Date, endDate: Date): Promise<CategoryStat[]> {
     const stats = await this.transactionRepository
       .createQueryBuilder('t')
       .select('t.categoryId', 'categoryId')
@@ -174,14 +170,8 @@ export class DashboardService {
     const data = await this.transactionRepository
       .createQueryBuilder('t')
       .select('DATE(t.date)', 'date')
-      .addSelect(
-        "SUM(CASE WHEN t.type = 'income' THEN t.amount ELSE 0 END)",
-        'income',
-      )
-      .addSelect(
-        "SUM(CASE WHEN t.type = 'expense' THEN t.amount ELSE 0 END)",
-        'expenses',
-      )
+      .addSelect("SUM(CASE WHEN t.type = 'income' THEN t.amount ELSE 0 END)", 'income')
+      .addSelect("SUM(CASE WHEN t.type = 'expense' THEN t.amount ELSE 0 END)", 'expenses')
       .where('t.userId = :userId', { userId })
       .andWhere('t.date BETWEEN :startDate AND :endDate', {
         startDate: startDate.toISOString().split('T')[0],
@@ -222,10 +212,8 @@ export class DashboardService {
     ]);
 
     // Calculate summary metrics
-    const totalIncome =
-      cashFlow.reduce((sum, d) => sum + d.income, 0) || 0;
-    const totalExpenses =
-      cashFlow.reduce((sum, d) => sum + d.expenses, 0) || 0;
+    const totalIncome = cashFlow.reduce((sum, d) => sum + d.income, 0) || 0;
+    const totalExpenses = cashFlow.reduce((sum, d) => sum + d.expenses, 0) || 0;
     const netSavings = totalIncome - totalExpenses;
 
     return {

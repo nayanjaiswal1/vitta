@@ -10,11 +10,7 @@ import { Job, JobLog, User, EmailConnection } from '@database/entities';
 @Module({
   imports: [
     TypeOrmModule.forFeature([Job, JobLog, User, EmailConnection]),
-    BullModule.registerQueue(
-      { name: 'reports' },
-      { name: 'insights' },
-      { name: 'email' },
-    ),
+    BullModule.registerQueue({ name: 'reports' }, { name: 'insights' }, { name: 'email' }),
     ScheduleModule.forRoot(),
   ],
   controllers: [JobMonitorController],

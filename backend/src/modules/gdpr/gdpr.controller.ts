@@ -28,10 +28,7 @@ export class GdprController {
 
   @Delete('delete-account')
   @HttpCode(HttpStatus.OK)
-  async deleteAccount(
-    @Req() req: Request,
-    @Body() deleteAccountDto: DeleteAccountDto,
-  ) {
+  async deleteAccount(@Req() req: Request, @Body() deleteAccountDto: DeleteAccountDto) {
     const userId = req.user['sub'];
     return this.gdprService.deleteUserAccount(
       userId,

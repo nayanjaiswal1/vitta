@@ -115,7 +115,10 @@ export class HealthService {
         },
       };
     } catch (error) {
-      this.logger.error('Database health check failed', error instanceof Error ? error.stack : error);
+      this.logger.error(
+        'Database health check failed',
+        error instanceof Error ? error.stack : error,
+      );
       return {
         status: 'down',
         responseTime: Date.now() - startTime,

@@ -45,7 +45,7 @@ export class AuthService {
     private configService: ConfigService,
     private sessionsService: SessionsService,
     private mailService: MailService,
-  ) { }
+  ) {}
 
   async register(registerDto: RegisterDto, userAgent?: string, ipAddress?: string) {
     const existingUser = await this.userRepository.findOne({
@@ -178,15 +178,15 @@ export class AuthService {
       categories.push(await this.categoryRepository.save(category));
     }
 
-    const salaryCat = categories.find(c => c.name === 'Salary');
-    const foodCat = categories.find(c => c.name === 'Food & Dining');
-    const housingCat = categories.find(c => c.name === 'Housing');
+    const salaryCat = categories.find((c) => c.name === 'Salary');
+    const foodCat = categories.find((c) => c.name === 'Food & Dining');
+    const housingCat = categories.find((c) => c.name === 'Housing');
 
     // 2. Create Accounts
     const checkingAccount = this.accountRepository.create({
       name: 'Main Checking',
       type: 'bank', // AccountType.BANK
-      balance: 15450.50,
+      balance: 15450.5,
       currency: 'USD',
       color: '#3B82F6',
       icon: 'landmark',
@@ -198,7 +198,7 @@ export class AuthService {
     const savingsAccount = this.accountRepository.create({
       name: 'Emergency Fund',
       type: 'bank', // AccountType.BANK
-      balance: 25000.00,
+      balance: 25000.0,
       currency: 'USD',
       color: '#10B981',
       icon: 'piggy-bank',
@@ -217,7 +217,7 @@ export class AuthService {
     const transactions = [
       {
         description: 'Monthly Salary',
-        amount: 5200.00,
+        amount: 5200.0,
         type: 'income',
         date: new Date(today.getFullYear(), today.getMonth(), 1), // 1st of month
         category: salaryCat,
@@ -225,7 +225,7 @@ export class AuthService {
       },
       {
         description: 'Rent Payment',
-        amount: -1800.00,
+        amount: -1800.0,
         type: 'expense',
         date: new Date(today.getFullYear(), today.getMonth(), 2),
         category: housingCat,
@@ -241,10 +241,10 @@ export class AuthService {
       },
       {
         description: 'Uber Ride',
-        amount: -24.50,
+        amount: -24.5,
         type: 'expense',
         date: new Date(today.getFullYear(), today.getMonth(), 6),
-        category: categories.find(c => c.name === 'Transportation'),
+        category: categories.find((c) => c.name === 'Transportation'),
         account: mainAccount,
       },
     ];
@@ -258,7 +258,7 @@ export class AuthService {
           source: 'manual',
           currency: 'USD',
           sourceType: 'manual', // Fix enum logic if needed, treating string as safe for now with cast
-        } as any)
+        } as any),
       );
     }
   }
@@ -664,7 +664,10 @@ export class AuthService {
       await this.mailService.sendPasswordResetEmail(user.email, resetToken, user.firstName);
     } catch (error) {
       // Log error but don't fail the request (for security, don't reveal if email sending failed)
-      this.logger.error('Failed to send password reset email', error instanceof Error ? error.stack : error);
+      this.logger.error(
+        'Failed to send password reset email',
+        error instanceof Error ? error.stack : error,
+      );
     }
 
     // In development mode, return the reset URL for testing

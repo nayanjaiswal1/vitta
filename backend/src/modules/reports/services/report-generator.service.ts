@@ -7,8 +7,23 @@ import { Investment } from '@database/entities/investment.entity';
 import { Account } from '@database/entities/account.entity';
 import { GroupTransaction } from '@database/entities/group-transaction.entity';
 import { LendBorrow } from '@database/entities/lend-borrow.entity';
-import { Report, ReportConfig, ReportDataSource, ReportMetric } from '@database/entities/report.entity';
-import { startOfMonth, endOfMonth, startOfYear, endOfYear, subMonths, subYears, subQuarters, startOfQuarter, endOfQuarter } from 'date-fns';
+import {
+  Report,
+  ReportConfig,
+  ReportDataSource,
+  ReportMetric,
+} from '@database/entities/report.entity';
+import {
+  startOfMonth,
+  endOfMonth,
+  startOfYear,
+  endOfYear,
+  subMonths,
+  subYears,
+  subQuarters,
+  startOfQuarter,
+  endOfQuarter,
+} from 'date-fns';
 
 interface ReportData {
   summary: Record<string, any>;
@@ -126,7 +141,9 @@ export class ReportGeneratorService {
       .filter((t) => t.type === 'expense')
       .reduce((sum, t) => sum + Number(t.amount), 0);
 
-    const categoryBreakdown = this.groupByCategory(transactions.filter((t) => t.type === 'expense'));
+    const categoryBreakdown = this.groupByCategory(
+      transactions.filter((t) => t.type === 'expense'),
+    );
 
     return {
       summary: {
@@ -179,8 +196,9 @@ export class ReportGeneratorService {
       summary: {
         totalIncome: income.reduce((sum, t) => sum + Number(t.amount), 0),
         totalDeductions: deductibleExpenses.reduce((sum, t) => sum + Number(t.amount), 0),
-        taxableIncome: income.reduce((sum, t) => sum + Number(t.amount), 0) -
-                       deductibleExpenses.reduce((sum, t) => sum + Number(t.amount), 0),
+        taxableIncome:
+          income.reduce((sum, t) => sum + Number(t.amount), 0) -
+          deductibleExpenses.reduce((sum, t) => sum + Number(t.amount), 0),
       },
       details: {
         income: incomeByCategory,
@@ -234,8 +252,12 @@ export class ReportGeneratorService {
           netSavings: previousIncome - previousExpenses,
         },
         changes: {
-          incomeChange: previousIncome > 0 ? ((currentIncome - previousIncome) / previousIncome) * 100 : 0,
-          expensesChange: previousExpenses > 0 ? ((currentExpenses - previousExpenses) / previousExpenses) * 100 : 0,
+          incomeChange:
+            previousIncome > 0 ? ((currentIncome - previousIncome) / previousIncome) * 100 : 0,
+          expensesChange:
+            previousExpenses > 0
+              ? ((currentExpenses - previousExpenses) / previousExpenses) * 100
+              : 0,
         },
       },
       details: [],
@@ -323,7 +345,7 @@ export class ReportGeneratorService {
         .reduce((sum, t) => sum + Number(t.amount), 0);
 
       quarterlyData.push({
-        quarter: `Q${Math.floor((quarterStart.getMonth() / 3) + 1)} ${quarterStart.getFullYear()}`,
+        quarter: `Q${Math.floor(quarterStart.getMonth() / 3 + 1)} ${quarterStart.getFullYear()}`,
         income,
         expenses,
         netSavings: income - expenses,
@@ -502,7 +524,7 @@ export class ReportGeneratorService {
 
     // Filter transactions where the user is involved (either paid or owes)
     const userTransactions = groupTransactions.filter(
-      (gt) => gt.paidBy === userId || (gt.splits && gt.splits[userId])
+      (gt) => gt.paidBy === userId || (gt.splits && gt.splits[userId]),
     );
 
     const settlementData = userTransactions.map((gt) => {
@@ -747,10 +769,7 @@ export class ReportGeneratorService {
     // Apply sorting
     if (config.sortBy) {
       const sortOrder = (config.sortOrder?.toUpperCase() as 'ASC' | 'DESC') || 'DESC';
-      queryBuilder.orderBy(
-        `transaction.${config.sortBy}`,
-        sortOrder,
-      );
+      queryBuilder.orderBy(`transaction.${config.sortBy}`, sortOrder);
     } else {
       queryBuilder.orderBy('transaction.date', 'DESC');
     }
@@ -764,19 +783,22 @@ export class ReportGeneratorService {
   }
 
   private groupByCategory(transactions: Transaction[]): any[] {
-    const grouped = transactions.reduce((acc, t) => {
-      const categoryName = t.category?.name || 'Uncategorized';
-      if (!acc[categoryName]) {
-        acc[categoryName] = {
-          category: categoryName,
-          amount: 0,
-          count: 0,
-        };
-      }
-      acc[categoryName].amount += Number(t.amount);
-      acc[categoryName].count += 1;
-      return acc;
-    }, {} as Record<string, any>);
+    const grouped = transactions.reduce(
+      (acc, t) => {
+        const categoryName = t.category?.name || 'Uncategorized';
+        if (!acc[categoryName]) {
+          acc[categoryName] = {
+            category: categoryName,
+            amount: 0,
+            count: 0,
+          };
+        }
+        acc[categoryName].amount += Number(t.amount);
+        acc[categoryName].count += 1;
+        return acc;
+      },
+      {} as Record<string, any>,
+    );
 
     return Object.values(grouped).sort((a, b) => b.amount - a.amount);
   }
@@ -789,9 +811,10 @@ export class ReportGeneratorService {
     }
 
     if (metrics.includes('average' as ReportMetric)) {
-      result.average = transactions.length > 0
-        ? transactions.reduce((sum, t) => sum + Number(t.amount), 0) / transactions.length
-        : 0;
+      result.average =
+        transactions.length > 0
+          ? transactions.reduce((sum, t) => sum + Number(t.amount), 0) / transactions.length
+          : 0;
     }
 
     if (metrics.includes('count' as ReportMetric)) {
@@ -799,15 +822,13 @@ export class ReportGeneratorService {
     }
 
     if (metrics.includes('min' as ReportMetric)) {
-      result.min = transactions.length > 0
-        ? Math.min(...transactions.map((t) => Number(t.amount)))
-        : 0;
+      result.min =
+        transactions.length > 0 ? Math.min(...transactions.map((t) => Number(t.amount))) : 0;
     }
 
     if (metrics.includes('max' as ReportMetric)) {
-      result.max = transactions.length > 0
-        ? Math.max(...transactions.map((t) => Number(t.amount)))
-        : 0;
+      result.max =
+        transactions.length > 0 ? Math.max(...transactions.map((t) => Number(t.amount))) : 0;
     }
 
     return result;

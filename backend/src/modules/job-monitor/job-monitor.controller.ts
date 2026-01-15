@@ -17,13 +17,7 @@ import { RolesGuard } from '@common/guards/roles.guard';
 import { Roles } from '@common/decorators/roles.decorator';
 import { UserRole } from '@database/entities';
 import { JobMonitorService } from './job-monitor.service';
-import {
-  JobQueryDto,
-  RetryJobDto,
-  QueueControlDto,
-  CleanJobsDto,
-  QueueAction,
-} from './dto';
+import { JobQueryDto, RetryJobDto, QueueControlDto, CleanJobsDto, QueueAction } from './dto';
 
 @Controller('job-monitor')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -92,13 +86,9 @@ export class JobMonitorController {
       await bullJob.retry();
     }
 
-    await this.jobMonitorService.updateJobStatus(
-      job.bullJobId,
-      'waiting' as any,
-      {
-        attempts: dto.resetAttempts ? 0 : job.attempts,
-      },
-    );
+    await this.jobMonitorService.updateJobStatus(job.bullJobId, 'waiting' as any, {
+      attempts: dto.resetAttempts ? 0 : job.attempts,
+    });
 
     return { success: true, message: 'Job retried successfully' };
   }
@@ -136,15 +126,7 @@ export class JobMonitorController {
       throw new Error(`Queue ${queueName} not found`);
     }
 
-    const [
-      waiting,
-      active,
-      completed,
-      failed,
-      delayed,
-      paused,
-      isPaused,
-    ] = await Promise.all([
+    const [waiting, active, completed, failed, delayed, paused, isPaused] = await Promise.all([
       queue.getWaitingCount(),
       queue.getActiveCount(),
       queue.getCompletedCount(),
@@ -173,10 +155,7 @@ export class JobMonitorController {
    */
   @Post('queues/:queueName/control')
   @HttpCode(HttpStatus.OK)
-  async controlQueue(
-    @Param('queueName') queueName: string,
-    @Body() dto: QueueControlDto,
-  ) {
+  async controlQueue(@Param('queueName') queueName: string, @Body() dto: QueueControlDto) {
     const queue = this.getQueue(queueName);
 
     if (!queue) {

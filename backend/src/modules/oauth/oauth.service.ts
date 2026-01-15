@@ -102,7 +102,9 @@ export class OAuthService {
 
     await this.oauthConnectionRepository.save(connection);
 
-    this.logger.log(`OAuth connection created/updated for user ${userId} with provider ${provider}`);
+    this.logger.log(
+      `OAuth connection created/updated for user ${userId} with provider ${provider}`,
+    );
 
     return connection;
   }
@@ -220,62 +222,462 @@ export class OAuthService {
 
   /**
    * Exchange authorization code for tokens
-   * TODO: Implement actual OAuth token exchange for each provider
    */
   private async exchangeCodeForTokens(
     provider: OAuthProvider,
     code: string,
   ): Promise<{ accessToken: string; refreshToken: string; expiresAt: Date }> {
-    // Placeholder implementation
-    this.logger.warn(`OAuth token exchange not implemented for ${provider}`);
+    const redirectUri = `${this.configService.get('BACKEND_URL', 'http://localhost:3000')}/oauth/callback/${provider}`;
 
-    return {
-      accessToken: 'placeholder_access_token',
-      refreshToken: 'placeholder_refresh_token',
-      expiresAt: new Date(Date.now() + 3600 * 1000),
-    };
+    switch (provider) {
+      case OAuthProvider.GOOGLE:
+        return this.exchangeGoogleToken(code, redirectUri);
+      case OAuthProvider.MICROSOFT:
+        return this.exchangeMicrosoftToken(code, redirectUri);
+      case OAuthProvider.GITHUB:
+        return this.exchangeGithubToken(code, redirectUri);
+      default:
+        throw new BadRequestException(`Unsupported provider: ${provider}`);
+    }
+  }
+
+  private async exchangeGoogleToken(
+    code: string,
+    redirectUri: string,
+  ): Promise<{ accessToken: string; refreshToken: string; expiresAt: Date }> {
+    try {
+      const response = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          code,
+          client_id: this.configService.get('GOOGLE_CLIENT_ID', ''),
+          client_secret: this.configService.get('GOOGLE_CLIENT_SECRET', ''),
+          redirect_uri: redirectUri,
+          grant_type: 'authorization_code',
+        }).toString(),
+      });
+
+      if (!response.ok) {
+        const error = await response.text();
+        throw new Error(`Google token exchange failed: ${error}`);
+      }
+
+      const data = await response.json();
+
+      return {
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token,
+        expiresAt: new Date(Date.now() + data.expires_in * 1000),
+      };
+    } catch (error) {
+      this.logger.error('Google token exchange failed:', error);
+      throw new BadRequestException('Failed to exchange Google authorization code');
+    }
+  }
+
+  private async exchangeMicrosoftToken(
+    code: string,
+    redirectUri: string,
+  ): Promise<{ accessToken: string; refreshToken: string; expiresAt: Date }> {
+    try {
+      const response = await fetch('https://login.microsoftonline.com/common/oauth2/v2.0/token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          code,
+          client_id: this.configService.get('MICROSOFT_CLIENT_ID', ''),
+          client_secret: this.configService.get('MICROSOFT_CLIENT_SECRET', ''),
+          redirect_uri: redirectUri,
+          grant_type: 'authorization_code',
+        }).toString(),
+      });
+
+      if (!response.ok) {
+        const error = await response.text();
+        throw new Error(`Microsoft token exchange failed: ${error}`);
+      }
+
+      const data = await response.json();
+
+      return {
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token,
+        expiresAt: new Date(Date.now() + data.expires_in * 1000),
+      };
+    } catch (error) {
+      this.logger.error('Microsoft token exchange failed:', error);
+      throw new BadRequestException('Failed to exchange Microsoft authorization code');
+    }
+  }
+
+  private async exchangeGithubToken(
+    code: string,
+    redirectUri: string,
+  ): Promise<{ accessToken: string; refreshToken: string; expiresAt: Date }> {
+    try {
+      const response = await fetch('https://github.com/login/oauth/access_token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          code,
+          client_id: this.configService.get('GITHUB_CLIENT_ID', ''),
+          client_secret: this.configService.get('GITHUB_CLIENT_SECRET', ''),
+          redirect_uri: redirectUri,
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.text();
+        throw new Error(`GitHub token exchange failed: ${error}`);
+      }
+
+      const data = await response.json();
+
+      if (data.error) {
+        throw new Error(`GitHub token exchange error: ${data.error_description}`);
+      }
+
+      return {
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token || '',
+        expiresAt: new Date(Date.now() + 365 * 24 * 3600 * 1000), // GitHub tokens don't expire
+      };
+    } catch (error) {
+      this.logger.error('GitHub token exchange failed:', error);
+      throw new BadRequestException('Failed to exchange GitHub authorization code');
+    }
   }
 
   /**
    * Get user info from OAuth provider
-   * TODO: Implement actual provider API calls
    */
   private async getProviderUserInfo(
     provider: OAuthProvider,
     accessToken: string,
   ): Promise<{ id: string; email: string }> {
-    // Placeholder implementation
-    this.logger.warn(`OAuth user info fetch not implemented for ${provider}`);
+    switch (provider) {
+      case OAuthProvider.GOOGLE:
+        return this.getGoogleUserInfo(accessToken);
+      case OAuthProvider.MICROSOFT:
+        return this.getMicrosoftUserInfo(accessToken);
+      case OAuthProvider.GITHUB:
+        return this.getGithubUserInfo(accessToken);
+      default:
+        throw new BadRequestException(`Unsupported provider: ${provider}`);
+    }
+  }
 
-    return {
-      id: 'placeholder_id',
-      email: 'user@example.com',
-    };
+  private async getGoogleUserInfo(accessToken: string): Promise<{ id: string; email: string }> {
+    try {
+      const response = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch Google user info');
+      }
+
+      const data = await response.json();
+
+      return {
+        id: data.id,
+        email: data.email,
+      };
+    } catch (error) {
+      this.logger.error('Failed to fetch Google user info:', error);
+      throw new BadRequestException('Failed to fetch user information from Google');
+    }
+  }
+
+  private async getMicrosoftUserInfo(accessToken: string): Promise<{ id: string; email: string }> {
+    try {
+      const response = await fetch('https://graph.microsoft.com/v1.0/me', {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch Microsoft user info');
+      }
+
+      const data = await response.json();
+
+      return {
+        id: data.id,
+        email: data.userPrincipalName || data.mail,
+      };
+    } catch (error) {
+      this.logger.error('Failed to fetch Microsoft user info:', error);
+      throw new BadRequestException('Failed to fetch user information from Microsoft');
+    }
+  }
+
+  private async getGithubUserInfo(accessToken: string): Promise<{ id: string; email: string }> {
+    try {
+      const [userResponse, emailsResponse] = await Promise.all([
+        fetch('https://api.github.com/user', {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            Accept: 'application/vnd.github.v3+json',
+          },
+        }),
+        fetch('https://api.github.com/user/emails', {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            Accept: 'application/vnd.github.v3+json',
+          },
+        }),
+      ]);
+
+      if (!userResponse.ok || !emailsResponse.ok) {
+        throw new Error('Failed to fetch GitHub user info');
+      }
+
+      const userData = await userResponse.json();
+      const emailsData = await emailsResponse.json();
+
+      // Get primary email
+      const primaryEmail =
+        emailsData.find((e: { primary: boolean }) => e.primary)?.email || emailsData[0]?.email;
+
+      return {
+        id: userData.id.toString(),
+        email: primaryEmail || userData.email,
+      };
+    } catch (error) {
+      this.logger.error('Failed to fetch GitHub user info:', error);
+      throw new BadRequestException('Failed to fetch user information from GitHub');
+    }
   }
 
   /**
    * Refresh OAuth token
-   * TODO: Implement actual token refresh for each provider
    */
   private async refreshToken(
     provider: OAuthProvider,
     refreshToken: string,
   ): Promise<{ accessToken: string; refreshToken?: string; expiresAt: Date }> {
-    // Placeholder implementation
-    this.logger.warn(`OAuth token refresh not implemented for ${provider}`);
+    switch (provider) {
+      case OAuthProvider.GOOGLE:
+        return this.refreshGoogleToken(refreshToken);
+      case OAuthProvider.MICROSOFT:
+        return this.refreshMicrosoftToken(refreshToken);
+      case OAuthProvider.GITHUB:
+        // GitHub tokens don't expire, return placeholder
+        return {
+          accessToken: refreshToken,
+          expiresAt: new Date(Date.now() + 365 * 24 * 3600 * 1000),
+        };
+      default:
+        throw new BadRequestException(`Unsupported provider: ${provider}`);
+    }
+  }
 
-    return {
-      accessToken: 'new_access_token',
-      expiresAt: new Date(Date.now() + 3600 * 1000),
-    };
+  private async refreshGoogleToken(
+    refreshToken: string,
+  ): Promise<{ accessToken: string; refreshToken?: string; expiresAt: Date }> {
+    try {
+      const response = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          client_id: this.configService.get('GOOGLE_CLIENT_ID', ''),
+          client_secret: this.configService.get('GOOGLE_CLIENT_SECRET', ''),
+          refresh_token: refreshToken,
+          grant_type: 'refresh_token',
+        }).toString(),
+      });
+
+      if (!response.ok) {
+        const error = await response.text();
+        throw new Error(`Google token refresh failed: ${error}`);
+      }
+
+      const data = await response.json();
+
+      return {
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token,
+        expiresAt: new Date(Date.now() + data.expires_in * 1000),
+      };
+    } catch (error) {
+      this.logger.error('Google token refresh failed:', error);
+      throw new BadRequestException('Failed to refresh Google access token');
+    }
+  }
+
+  private async refreshMicrosoftToken(
+    refreshToken: string,
+  ): Promise<{ accessToken: string; refreshToken?: string; expiresAt: Date }> {
+    try {
+      const response = await fetch('https://login.microsoftonline.com/common/oauth2/v2.0/token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          client_id: this.configService.get('MICROSOFT_CLIENT_ID', ''),
+          client_secret: this.configService.get('MICROSOFT_CLIENT_SECRET', ''),
+          refresh_token: refreshToken,
+          grant_type: 'refresh_token',
+        }).toString(),
+      });
+
+      if (!response.ok) {
+        const error = await response.text();
+        throw new Error(`Microsoft token refresh failed: ${error}`);
+      }
+
+      const data = await response.json();
+
+      return {
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token,
+        expiresAt: new Date(Date.now() + data.expires_in * 1000),
+      };
+    } catch (error) {
+      this.logger.error('Microsoft token refresh failed:', error);
+      throw new BadRequestException('Failed to refresh Microsoft access token');
+    }
   }
 
   /**
    * Perform data sync based on provider
-   * TODO: Implement actual sync logic
    */
   private async performSync(connection: OAuthConnection): Promise<void> {
-    // Placeholder implementation
-    this.logger.log(`Syncing data from ${connection.provider} for connection ${connection.id}`);
+    try {
+      switch (connection.provider) {
+        case OAuthProvider.GOOGLE:
+          await this.syncGoogleData(connection);
+          break;
+        case OAuthProvider.MICROSOFT:
+          await this.syncMicrosoftData(connection);
+          break;
+        case OAuthProvider.GITHUB:
+          await this.syncGithubData(connection);
+          break;
+        default:
+          this.logger.warn(`Sync not implemented for provider: ${connection.provider}`);
+      }
+    } catch (error) {
+      this.logger.error(`Failed to sync data from ${connection.provider}:`, error);
+      throw new BadRequestException(`Failed to sync data from ${connection.provider}`);
+    }
+  }
+
+  private async syncGoogleData(connection: OAuthConnection): Promise<void> {
+    try {
+      // Fetch Gmail messages for financial transactions
+      const response = await fetch(
+        'https://gmail.googleapis.com/gmail/v1/users/me/messages?q=category:promotions OR category:updates&maxResults=50',
+        {
+          headers: {
+            Authorization: `Bearer ${connection.accessToken}`,
+          },
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch Gmail messages');
+      }
+
+      const data = await response.json();
+
+      // Store sync metadata
+      const metadata = {
+        lastSyncedMessageCount: data.messages?.length || 0,
+        syncedAt: new Date().toISOString(),
+      };
+
+      connection.metadata = metadata;
+
+      this.logger.log(
+        `Synced ${data.messages?.length || 0} Gmail messages for connection ${connection.id}`,
+      );
+    } catch (error) {
+      this.logger.error('Failed to sync Google data:', error);
+      throw error;
+    }
+  }
+
+  private async syncMicrosoftData(connection: OAuthConnection): Promise<void> {
+    try {
+      // Fetch Outlook messages
+      const response = await fetch(
+        'https://graph.microsoft.com/v1.0/me/messages?$top=50&$filter=isRead eq false',
+        {
+          headers: {
+            Authorization: `Bearer ${connection.accessToken}`,
+          },
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch Outlook messages');
+      }
+
+      const data = await response.json();
+
+      // Store sync metadata
+      const metadata = {
+        lastSyncedMessageCount: data.value?.length || 0,
+        syncedAt: new Date().toISOString(),
+      };
+
+      connection.metadata = metadata;
+
+      this.logger.log(
+        `Synced ${data.value?.length || 0} Outlook messages for connection ${connection.id}`,
+      );
+    } catch (error) {
+      this.logger.error('Failed to sync Microsoft data:', error);
+      throw error;
+    }
+  }
+
+  private async syncGithubData(connection: OAuthConnection): Promise<void> {
+    try {
+      // Fetch user repositories (as an example)
+      const response = await fetch('https://api.github.com/user/repos?per_page=50&sort=updated', {
+        headers: {
+          Authorization: `Bearer ${connection.accessToken}`,
+          Accept: 'application/vnd.github.v3+json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch GitHub repositories');
+      }
+
+      const data = await response.json();
+
+      // Store sync metadata
+      const metadata = {
+        lastSyncedRepoCount: data.length || 0,
+        syncedAt: new Date().toISOString(),
+      };
+
+      connection.metadata = metadata;
+
+      this.logger.log(
+        `Synced ${data.length || 0} GitHub repositories for connection ${connection.id}`,
+      );
+    } catch (error) {
+      this.logger.error('Failed to sync GitHub data:', error);
+      throw error;
+    }
   }
 }

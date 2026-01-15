@@ -318,10 +318,7 @@ export class StripeService {
   /**
    * Handle incoming webhook events
    */
-  constructWebhookEvent(
-    body: Buffer,
-    signature: string,
-  ): Stripe.Event {
+  constructWebhookEvent(body: Buffer, signature: string): Stripe.Event {
     const webhookSecret = this.configService.get<string>('STRIPE_WEBHOOK_SECRET');
 
     if (!webhookSecret) {

@@ -1,4 +1,12 @@
-import { IsNotEmpty, IsArray, ValidateNested, IsNumber, IsDateString, IsString, IsOptional } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsArray,
+  ValidateNested,
+  IsNumber,
+  IsDateString,
+  IsString,
+  IsOptional,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class StatementTransactionDto {

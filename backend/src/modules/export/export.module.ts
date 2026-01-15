@@ -9,15 +9,7 @@ import { Category } from '../../database/entities/category.entity';
 import { Tag } from '../../database/entities/tag.entity';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([
-      Transaction,
-      Budget,
-      Account,
-      Category,
-      Tag,
-    ]),
-  ],
+  imports: [TypeOrmModule.forFeature([Transaction, Budget, Account, Category, Tag])],
   controllers: [ExportController],
   providers: [ExportService],
   exports: [ExportService],

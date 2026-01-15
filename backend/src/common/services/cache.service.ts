@@ -20,7 +20,10 @@ export class CacheService {
       const result = await this.cacheManager.get<T>(key);
       return result !== undefined ? result : null;
     } catch (error) {
-      this.logger.error(`Cache get error for key ${key}`, error instanceof Error ? error.stack : error);
+      this.logger.error(
+        `Cache get error for key ${key}`,
+        error instanceof Error ? error.stack : error,
+      );
       return null;
     }
   }
@@ -36,7 +39,10 @@ export class CacheService {
         await this.cacheManager.set(key, value);
       }
     } catch (error) {
-      this.logger.error(`Cache set error for key ${key}`, error instanceof Error ? error.stack : error);
+      this.logger.error(
+        `Cache set error for key ${key}`,
+        error instanceof Error ? error.stack : error,
+      );
     }
   }
 
@@ -47,7 +53,10 @@ export class CacheService {
     try {
       await this.cacheManager.del(key);
     } catch (error) {
-      this.logger.error(`Cache delete error for key ${key}`, error instanceof Error ? error.stack : error);
+      this.logger.error(
+        `Cache delete error for key ${key}`,
+        error instanceof Error ? error.stack : error,
+      );
     }
   }
 
@@ -109,7 +118,10 @@ export class CacheService {
       await this.set(key, data, ttl);
       this.logger.log(`Cache warmed: ${key}`);
     } catch (error) {
-      this.logger.error(`Cache warming error for key ${key}`, error instanceof Error ? error.stack : error);
+      this.logger.error(
+        `Cache warming error for key ${key}`,
+        error instanceof Error ? error.stack : error,
+      );
     }
   }
 

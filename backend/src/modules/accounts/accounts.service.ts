@@ -101,7 +101,9 @@ export class AccountsService {
         decryptedPassword = decrypt(account.statementPassword);
       } catch (error) {
         this.logger.error(`Failed to decrypt password for account ${account.id}`, error);
-        throw new InternalServerErrorException('Failed to retrieve account password. The encryption key may have changed.');
+        throw new InternalServerErrorException(
+          'Failed to retrieve account password. The encryption key may have changed.',
+        );
       }
     }
 
@@ -218,7 +220,9 @@ export class AccountsService {
       return decrypt(account.statementPassword);
     } catch (error) {
       this.logger.error(`Failed to decrypt password for account ${accountId}`, error);
-      throw new InternalServerErrorException('Failed to retrieve account password. The encryption key may have changed.');
+      throw new InternalServerErrorException(
+        'Failed to retrieve account password. The encryption key may have changed.',
+      );
     }
   }
 

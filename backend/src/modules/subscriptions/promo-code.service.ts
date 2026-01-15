@@ -72,11 +72,7 @@ export class PromoCodeService {
     }
 
     // Check applicable tiers
-    if (
-      promoCode.applicableTiers &&
-      promoCode.applicableTiers.length > 0 &&
-      dto.subscriptionTier
-    ) {
+    if (promoCode.applicableTiers && promoCode.applicableTiers.length > 0 && dto.subscriptionTier) {
       if (!promoCode.applicableTiers.includes(dto.subscriptionTier)) {
         return {
           isValid: false,
@@ -146,11 +142,7 @@ export class PromoCodeService {
     await this.promoCodeUsageRepository.save(usage);
 
     // Increment usage count
-    await this.promoCodeRepository.increment(
-      { id: validation.promoCode.id },
-      'currentUses',
-      1,
-    );
+    await this.promoCodeRepository.increment({ id: validation.promoCode.id }, 'currentUses', 1);
 
     // Check if promo code should be marked as used up
     const updatedPromoCode = await this.promoCodeRepository.findOne({

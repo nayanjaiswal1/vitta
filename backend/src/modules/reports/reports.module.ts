@@ -45,4 +45,4 @@ import { MailModule } from '../mail/mail.module';
   ],
   exports: [ReportsService],
 })
-export class ReportsModule { }
+export class ReportsModule {}

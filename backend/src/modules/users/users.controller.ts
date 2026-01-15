@@ -27,10 +27,7 @@ export class UsersController {
   @Get('search')
   @ApiQuery({ name: 'query', required: true, description: 'Search query' })
   @ApiQuery({ name: 'limit', required: false, description: 'Max results', type: Number })
-  async searchUsers(
-    @Query('query') query: string,
-    @Query('limit') limit?: number,
-  ) {
+  async searchUsers(@Query('query') query: string, @Query('limit') limit?: number) {
     if (!query || query.length < 2) {
       return [];
     }

@@ -8,7 +8,7 @@ export class UsersService {
   constructor(
     @InjectRepository(User)
     private userRepository: Repository<User>,
-  ) { }
+  ) {}
 
   /**
    * Find user by ID
@@ -33,15 +33,12 @@ export class UsersService {
       .where('user.email ILIKE :searchTerm', { searchTerm })
       .orWhere('user.firstName ILIKE :searchTerm', { searchTerm })
       .orWhere('user.lastName ILIKE :searchTerm', { searchTerm })
-      .orWhere(
-        "CONCAT(user.firstName, ' ', user.lastName) ILIKE :searchTerm",
-        { searchTerm },
-      )
+      .orWhere("CONCAT(user.firstName, ' ', user.lastName) ILIKE :searchTerm", { searchTerm })
       .limit(limit)
       .getMany();
 
     // Transform to include displayName
-    return users.map(user => ({
+    return users.map((user) => ({
       ...user,
       displayName: `${user.firstName} ${user.lastName}`.trim() || user.email,
     })) as any;

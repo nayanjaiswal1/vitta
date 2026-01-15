@@ -47,9 +47,7 @@ export class JobSchedulerService {
         scheduledCount++;
       }
 
-      this.logger.log(
-        `Daily budget refresh completed. Scheduled for ${scheduledCount} users`,
-      );
+      this.logger.log(`Daily budget refresh completed. Scheduled for ${scheduledCount} users`);
     } catch (error) {
       this.logger.error('Failed to run daily budget refresh', error.stack);
     }
@@ -85,9 +83,7 @@ export class JobSchedulerService {
       for (const connection of connections) {
         // Only sync connections with autoSync enabled
         if (!connection.preferences?.autoSync) {
-          this.logger.debug(
-            `Skipping connection ${connection.id} - autoSync disabled`,
-          );
+          this.logger.debug(`Skipping connection ${connection.id} - autoSync disabled`);
           continue;
         }
 
@@ -128,10 +124,7 @@ export class JobSchedulerService {
             `Email sync scheduled for user ${userId} (${userConns.length} connections)`,
           );
         } catch (error) {
-          this.logger.error(
-            `Failed to schedule email sync for user ${userId}`,
-            error.stack,
-          );
+          this.logger.error(`Failed to schedule email sync for user ${userId}`, error.stack);
         }
       }
 
@@ -212,9 +205,7 @@ export class JobSchedulerService {
         scheduledCount++;
       }
 
-      this.logger.log(
-        `Monthly report generation completed. Scheduled for ${scheduledCount} users`,
-      );
+      this.logger.log(`Monthly report generation completed. Scheduled for ${scheduledCount} users`);
     } catch (error) {
       this.logger.error('Failed to schedule monthly reports', error.stack);
     }
@@ -281,9 +272,7 @@ export class JobSchedulerService {
         scheduledCount++;
       }
 
-      this.logger.log(
-        `Daily notification digest completed. Scheduled for ${scheduledCount} users`,
-      );
+      this.logger.log(`Daily notification digest completed. Scheduled for ${scheduledCount} users`);
     } catch (error) {
       this.logger.error('Failed to send notification digests', error.stack);
     }

@@ -59,7 +59,7 @@ export class AppLogger implements LoggerService {
       const color = this.getColor(entry.level);
       const contextStr = entry.context ? `[${entry.context}] ` : '';
       console.log(
-        `${color}[${entry.level.toUpperCase()}]${this.resetColor} ${entry.timestamp} ${contextStr}${entry.message}`
+        `${color}[${entry.level.toUpperCase()}]${this.resetColor} ${entry.timestamp} ${contextStr}${entry.message}`,
       );
       if (entry.trace) {
         console.log(entry.trace);
@@ -72,10 +72,10 @@ export class AppLogger implements LoggerService {
 
   private getColor(level: string): string {
     const colors: Record<string, string> = {
-      log: '\x1b[32m',    // Green
-      error: '\x1b[31m',  // Red
-      warn: '\x1b[33m',   // Yellow
-      debug: '\x1b[36m',  // Cyan
+      log: '\x1b[32m', // Green
+      error: '\x1b[31m', // Red
+      warn: '\x1b[33m', // Yellow
+      debug: '\x1b[36m', // Cyan
       verbose: '\x1b[35m', // Magenta
     };
     return colors[level] || '';

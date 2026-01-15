@@ -4,7 +4,8 @@ import { Job } from 'bull';
 import { EmailService } from '../email.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { EmailConnection, ConnectionStatus } from '@database/entities';
+import { EmailConnection, ConnectionStatus, NotificationType } from '@database/entities';
+import { NotificationsService } from '@modules/notifications/notifications.service';
 
 export interface EmailSyncJobData {
   userId: string;
@@ -20,6 +21,7 @@ export class EmailSyncProcessor {
     private readonly emailService: EmailService,
     @InjectRepository(EmailConnection)
     private emailConnectionRepository: Repository<EmailConnection>,
+    private readonly notificationsService: NotificationsService,
   ) {}
 
   @Process('sync-emails')
@@ -123,13 +125,24 @@ export class EmailSyncProcessor {
         this.logger.log(
           `Notification: ${totalTransactions} new transaction(s) extracted from email for user ${userId}`,
         );
-        // TODO: Integrate with notification service when available
-        // await this.notificationService.notify(userId, {
-        //   type: 'email_transactions',
-        //   title: 'New Transactions from Email',
-        //   message: `${totalTransactions} new transaction(s) have been extracted from your emails`,
-        //   data: { transactionCount: totalTransactions },
-        // });
+
+        try {
+          await this.notificationsService.create(userId, {
+            title: 'New Transactions from Email',
+            message: `${totalTransactions} new transaction(s) have been extracted from your emails`,
+            type: NotificationType.EMAIL_SYNC,
+            data: {
+              transactionCount: totalTransactions,
+              emailsProcessed: totalEmails,
+              connectionsProcessed: results.length,
+            },
+            link: '/transactions',
+          });
+          this.logger.log(`Notification sent to user ${userId}`);
+        } catch (error) {
+          this.logger.error(`Failed to send notification to user ${userId}:`, error);
+          // Don't throw - notification failure shouldn't break the sync
+        }
       }
 
       return summary;

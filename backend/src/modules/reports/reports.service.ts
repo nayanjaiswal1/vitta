@@ -8,7 +8,11 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Like } from 'typeorm';
 import { Report } from '@database/entities/report.entity';
-import { GeneratedReport, ReportFormat, GeneratedReportStatus } from '@database/entities/generated-report.entity';
+import {
+  GeneratedReport,
+  ReportFormat,
+  GeneratedReportStatus,
+} from '@database/entities/generated-report.entity';
 import { CreateReportDto } from './dto/create-report.dto';
 import { UpdateReportDto } from './dto/update-report.dto';
 import { GenerateReportDto } from './dto/generate-report.dto';
@@ -54,7 +58,10 @@ export class ReportsService {
     return savedReport;
   }
 
-  async findAll(query: QueryReportsDto, userId: string): Promise<{ reports: Report[]; total: number }> {
+  async findAll(
+    query: QueryReportsDto,
+    userId: string,
+  ): Promise<{ reports: Report[]; total: number }> {
     const { type, isFavorite, isShared, search, page = 1, limit = 20 } = query;
 
     const queryBuilder = this.reportRepository
@@ -74,10 +81,9 @@ export class ReportsService {
     }
 
     if (search) {
-      queryBuilder.andWhere(
-        '(report.name ILIKE :search OR report.description ILIKE :search)',
-        { search: `%${search}%` },
-      );
+      queryBuilder.andWhere('(report.name ILIKE :search OR report.description ILIKE :search)', {
+        search: `%${search}%`,
+      });
     }
 
     queryBuilder.orderBy('report.updatedAt', 'DESC');
@@ -163,7 +169,9 @@ export class ReportsService {
   ): Promise<GeneratedReport> {
     const report = await this.findOne(id, userId);
 
-    this.logger.log(`Generating report ${id} for user ${userId} in format ${generateReportDto.format}`);
+    this.logger.log(
+      `Generating report ${id} for user ${userId} in format ${generateReportDto.format}`,
+    );
 
     // Create generated report record
     const generatedReport = this.generatedReportRepository.create({
@@ -226,11 +234,7 @@ export class ReportsService {
       const reportData = await this.reportGeneratorService.generateReportData(report, userId);
 
       // Export report
-      const exportResult = await this.reportExportService.exportReport(
-        report,
-        reportData,
-        format,
-      );
+      const exportResult = await this.reportExportService.exportReport(report, reportData, format);
 
       // Set expiration (30 days from now)
       const expiresAt = new Date();

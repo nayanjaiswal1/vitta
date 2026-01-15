@@ -209,4 +209,226 @@ export class MailService {
 </html>
     `.trim();
   }
+
+  async sendScheduledReport(
+    to: string,
+    firstName: string,
+    reportData: {
+      reportName: string;
+      period: string;
+      summary: string;
+      attachmentUrl?: string;
+    },
+  ) {
+    const from = this.configService.get<string>('MAIL_FROM') || 'noreply@fms.com';
+
+    const mailOptions = {
+      from,
+      to,
+      subject: `Your Scheduled Report: ${reportData.reportName}`,
+      html: this.getScheduledReportTemplate(firstName, reportData),
+      text: `Hello ${firstName},\n\nYour scheduled report "${reportData.reportName}" for ${reportData.period} is ready.\n\n${reportData.summary}\n\nBest regards,\nFMS Team`,
+    };
+
+    try {
+      if (!this.transporter) {
+        this.logger.log(`[DEV] Scheduled report email would be sent to: ${to}`);
+        return { messageId: 'dev-mode' };
+      }
+
+      const info = await this.transporter.sendMail(mailOptions);
+      this.logger.log(`Scheduled report email sent to ${to}: ${info.messageId}`);
+      return info;
+    } catch (error) {
+      this.logger.error(`Failed to send scheduled report email to ${to}:`, error);
+      throw new Error('Failed to send scheduled report email');
+    }
+  }
+
+  async sendInvitation(
+    to: string,
+    inviterName: string,
+    invitationDetails: {
+      invitationType: string;
+      invitationToken: string;
+      groupName?: string;
+      expiresAt: Date;
+    },
+  ) {
+    const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:5173';
+    const invitationUrl = `${frontendUrl}/invitations/accept?token=${invitationDetails.invitationToken}`;
+    const from = this.configService.get<string>('MAIL_FROM') || 'noreply@fms.com';
+
+    const mailOptions = {
+      from,
+      to,
+      subject: `You're invited to join ${invitationDetails.groupName || 'FMS'}`,
+      html: this.getInvitationTemplate(inviterName, invitationUrl, invitationDetails),
+      text: `Hello,\n\n${inviterName} has invited you to join ${invitationDetails.groupName || 'FMS'}.\n\nClick the link below to accept:\n\n${invitationUrl}\n\nThis invitation will expire on ${invitationDetails.expiresAt.toLocaleString()}.\n\nBest regards,\nFMS Team`,
+    };
+
+    try {
+      if (!this.transporter) {
+        this.logger.log(
+          `[DEV] Invitation email would be sent to: ${to}\n` + `Invitation URL: ${invitationUrl}`,
+        );
+        return { messageId: 'dev-mode', invitationUrl };
+      }
+
+      const info = await this.transporter.sendMail(mailOptions);
+      this.logger.log(`Invitation email sent to ${to}: ${info.messageId}`);
+      return info;
+    } catch (error) {
+      this.logger.error(`Failed to send invitation email to ${to}:`, error);
+      throw new Error('Failed to send invitation email');
+    }
+  }
+
+  private getScheduledReportTemplate(
+    firstName: string,
+    reportData: {
+      reportName: string;
+      period: string;
+      summary: string;
+      attachmentUrl?: string;
+    },
+  ): string {
+    const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:5173';
+
+    return `
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .header { background-color: #4F46E5; color: white; padding: 20px; text-align: center; }
+    .content { background-color: #f9f9f9; padding: 30px; }
+    .button {
+      display: inline-block;
+      padding: 12px 24px;
+      background-color: #4F46E5;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+      margin: 20px 0;
+    }
+    .footer { text-align: center; padding: 20px; color: #666; font-size: 12px; }
+    .report-box {
+      background-color: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .report-period { color: #666; font-size: 14px; margin-bottom: 10px; }
+    .report-summary { margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📊 Your Scheduled Report</h1>
+    </div>
+    <div class="content">
+      <p>Hello ${firstName},</p>
+      <p>Your scheduled report is ready for review.</p>
+      <div class="report-box">
+        <h2 style="margin-top: 0; color: #4F46E5;">${reportData.reportName}</h2>
+        <div class="report-period">Period: ${reportData.period}</div>
+        <div class="report-summary">
+          <h3>Summary:</h3>
+          <p>${reportData.summary}</p>
+        </div>
+      </div>
+      <div style="text-align: center;">
+        <a href="${frontendUrl}/reports" class="button">View Full Report</a>
+      </div>
+      ${
+        reportData.attachmentUrl
+          ? `<p style="text-align: center; margin-top: 20px;"><a href="${reportData.attachmentUrl}">Download Report PDF</a></p>`
+          : ''
+      }
+    </div>
+    <div class="footer">
+      <p>&copy; ${new Date().getFullYear()} FMS. All rights reserved.</p>
+      <p>You're receiving this email because you subscribed to scheduled reports.</p>
+    </div>
+  </div>
+</body>
+</html>
+    `.trim();
+  }
+
+  private getInvitationTemplate(
+    inviterName: string,
+    invitationUrl: string,
+    invitationDetails: {
+      invitationType: string;
+      groupName?: string;
+      expiresAt: Date;
+    },
+  ): string {
+    return `
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .header { background-color: #4F46E5; color: white; padding: 20px; text-align: center; }
+    .content { background-color: #f9f9f9; padding: 30px; }
+    .button {
+      display: inline-block;
+      padding: 12px 24px;
+      background-color: #4F46E5;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+      margin: 20px 0;
+    }
+    .footer { text-align: center; padding: 20px; color: #666; font-size: 12px; }
+    .invitation-box {
+      background-color: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+      text-align: center;
+    }
+    .inviter { font-size: 18px; font-weight: bold; color: #4F46E5; }
+    .expires { color: #dc2626; font-size: 14px; margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎉 You've Been Invited!</h1>
+    </div>
+    <div class="content">
+      <p>Hello,</p>
+      <div class="invitation-box">
+        <p class="inviter">${inviterName}</p>
+        <p>has invited you to join</p>
+        <h2 style="margin: 10px 0; color: #4F46E5;">${invitationDetails.groupName || 'FMS'}</h2>
+      </div>
+      <p>Accept this invitation to start collaborating on ${invitationDetails.invitationType}.</p>
+      <div style="text-align: center;">
+        <a href="${invitationUrl}" class="button">Accept Invitation</a>
+      </div>
+      <p style="text-align: center; margin-top: 20px; word-break: break-all; color: #666; font-size: 14px;">
+        Or copy and paste this link:<br/>
+        ${invitationUrl}
+      </p>
+      <p class="expires">⏰ This invitation expires on ${invitationDetails.expiresAt.toLocaleString()}</p>
+    </div>
+    <div class="footer">
+      <p>&copy; ${new Date().getFullYear()} FMS. All rights reserved.</p>
+      <p>If you weren't expecting this invitation, you can safely ignore this email.</p>
+    </div>
+  </div>
+</body>
+</html>
+    `.trim();
+  }
 }

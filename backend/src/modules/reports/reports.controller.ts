@@ -68,11 +68,7 @@ export class ReportsController {
 
   @Put(':id')
   @Throttle({ default: { limit: 20, ttl: 60000 } })
-  async update(
-    @Param('id') id: string,
-    @Body() updateReportDto: UpdateReportDto,
-    @Request() req,
-  ) {
+  async update(@Param('id') id: string, @Body() updateReportDto: UpdateReportDto, @Request() req) {
     return this.reportsService.update(id, updateReportDto, req.user.userId);
   }
 

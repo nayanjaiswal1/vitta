@@ -87,7 +87,7 @@ export class ProcessCommandDto {
   @IsString()
   command: string;
 
-  @ApiProperty({ example: { description: 'Coffee', amount: 5.50 } })
+  @ApiProperty({ example: { description: 'Coffee', amount: 5.5 } })
   params: Record<string, any>;
 }
 
@@ -107,4 +107,3 @@ export class ProcessDocumentDto {
   @IsString()
   provider?: string;
 }
-

@@ -5,7 +5,11 @@ import { Repository } from 'typeorm';
 import { Request } from 'express';
 import { StripeService } from './stripe.service';
 import { Public } from '@common/decorators/public.decorator';
-import { Subscription, SubscriptionStatus, SubscriptionTier } from '@database/entities/subscription.entity';
+import {
+  Subscription,
+  SubscriptionStatus,
+  SubscriptionTier,
+} from '@database/entities/subscription.entity';
 import { Invoice, InvoiceStatus } from '@database/entities/invoice.entity';
 import { Addon, AddonStatus } from '@database/entities/addon.entity';
 import { User } from '@database/entities/user.entity';
@@ -44,10 +48,7 @@ export class StripeWebhookController {
     @Req() request: RawBodyRequest<Request>,
   ) {
     try {
-      const event = this.stripeService.constructWebhookEvent(
-        request.rawBody,
-        signature,
-      );
+      const event = this.stripeService.constructWebhookEvent(request.rawBody, signature);
 
       this.logger.log(`Received Stripe webhook: ${event.type}`);
 
@@ -190,7 +191,7 @@ export class StripeWebhookController {
           type: NotificationType.PAYMENT,
           title: 'Payment Failed',
           message: `Your payment of ${(paymentIntent.amount / 100).toFixed(2)} ${paymentIntent.currency.toUpperCase()} failed. Reason: ${failureMessage}`,
-            });
+        });
 
         this.logger.log(`Payment failure notification sent to user ${user.id}`);
       }
@@ -231,7 +232,8 @@ export class StripeWebhookController {
     }
 
     // Update subscription details
-    subscriptionRecord.status = subscription.status === 'trialing' ? SubscriptionStatus.TRIALING : SubscriptionStatus.ACTIVE;
+    subscriptionRecord.status =
+      subscription.status === 'trialing' ? SubscriptionStatus.TRIALING : SubscriptionStatus.ACTIVE;
     subscriptionRecord.stripePriceId = subscription.items.data[0]?.price.id;
     subscriptionRecord.currentPeriodStart = new Date(subscription.current_period_start * 1000);
     subscriptionRecord.currentPeriodEnd = new Date(subscription.current_period_end * 1000);
@@ -292,7 +294,7 @@ export class StripeWebhookController {
         type: NotificationType.SUBSCRIPTION,
         title: 'Subscription Cancellation Scheduled',
         message: `Your subscription will be canceled on ${new Date(subscription.current_period_end * 1000).toLocaleDateString()}.`,
-        });
+      });
 
       this.logger.log(`Subscription ${subscription.id} will cancel at period end`);
     } else if (previousStatus !== subscriptionRecord.status) {
@@ -300,7 +302,7 @@ export class StripeWebhookController {
         type: NotificationType.SUBSCRIPTION,
         title: 'Subscription Updated',
         message: `Your subscription status has been updated to ${subscriptionRecord.status}.`,
-        });
+      });
     }
 
     this.logger.log(`Subscription updated for user ${subscriptionRecord.userId}`);

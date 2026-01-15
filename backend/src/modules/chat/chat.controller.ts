@@ -32,27 +32,21 @@ import { CurrentUser } from '@common/decorators/current-user.decorator';
 @UseGuards(JwtAuthGuard)
 @Controller('chat')
 export class ChatController {
-  constructor(private readonly chatService: ChatService) { }
+  constructor(private readonly chatService: ChatService) {}
 
   // ==================== Conversation Management ====================
 
   @Post('conversations')
   @ApiOperation({ summary: 'Create a new conversation' })
   @ApiResponse({ status: 201, description: 'Conversation created' })
-  createConversation(
-    @CurrentUser('id') userId: string,
-    @Body() dto: CreateConversationDto,
-  ) {
+  createConversation(@CurrentUser('id') userId: string, @Body() dto: CreateConversationDto) {
     return this.chatService.createConversation(userId, dto);
   }
 
   @Get('conversations')
   @ApiOperation({ summary: 'Get all conversations' })
   @ApiResponse({ status: 200, description: 'Returns list of conversations' })
-  getConversations(
-    @CurrentUser('id') userId: string,
-    @Query() dto: GetConversationsDto,
-  ) {
+  getConversations(@CurrentUser('id') userId: string, @Query() dto: GetConversationsDto) {
     return this.chatService.getConversations(userId, dto);
   }
 
@@ -157,17 +151,10 @@ export class ChatController {
     }
 
     // Validate file type
-    const allowedMimeTypes = [
-      'image/jpeg',
-      'image/jpg',
-      'image/png',
-      'application/pdf',
-    ];
+    const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
 
     if (!allowedMimeTypes.includes(file.mimetype)) {
-      throw new BadRequestException(
-        'Invalid file type. Only JPG, PNG, and PDF files are allowed.',
-      );
+      throw new BadRequestException('Invalid file type. Only JPG, PNG, and PDF files are allowed.');
     }
 
     // Validate file size (10MB max)

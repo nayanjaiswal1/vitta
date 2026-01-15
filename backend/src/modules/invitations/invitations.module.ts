@@ -9,4 +9,4 @@ import { MailModule } from '../mail/mail.module';
   providers: [InvitationsService],
   exports: [InvitationsService],
 })
-export class InvitationsModule { }
+export class InvitationsModule {}

@@ -82,7 +82,12 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
       isActive: true,
       sortOrder: 4,
       metadata: {
-        features: ['Track more transactions', 'Full history access', 'Advanced analytics', 'Business ready'],
+        features: [
+          'Track more transactions',
+          'Full history access',
+          'Advanced analytics',
+          'Business ready',
+        ],
         discount: '20% savings vs 1,000 addon',
       },
     },
@@ -119,7 +124,12 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
       isActive: true,
       sortOrder: 6,
       metadata: {
-        features: ['REST API access', 'Webhook support', 'Rate limiting increased', 'Priority support'],
+        features: [
+          'REST API access',
+          'Webhook support',
+          'Rate limiting increased',
+          'Priority support',
+        ],
         discount: '20% savings vs 10,000 addon',
       },
     },
@@ -138,7 +148,11 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
       isActive: true,
       sortOrder: 7,
       metadata: {
-        features: ['Collaborative finance management', 'Role-based permissions', 'Activity tracking'],
+        features: [
+          'Collaborative finance management',
+          'Role-based permissions',
+          'Activity tracking',
+        ],
       },
     },
     {
@@ -156,7 +170,12 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
       isActive: true,
       sortOrder: 8,
       metadata: {
-        features: ['Collaborative finance management', 'Role-based permissions', 'Activity tracking', 'Best value'],
+        features: [
+          'Collaborative finance management',
+          'Role-based permissions',
+          'Activity tracking',
+          'Best value',
+        ],
         discount: '10% savings vs 5-user addon',
       },
     },
@@ -175,7 +194,12 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
       isActive: true,
       sortOrder: 9,
       metadata: {
-        features: ['Unlimited report generation', 'Custom templates', 'Scheduled reports', 'Export all formats'],
+        features: [
+          'Unlimited report generation',
+          'Custom templates',
+          'Scheduled reports',
+          'Export all formats',
+        ],
       },
     },
     {
@@ -193,7 +217,12 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
       isActive: true,
       sortOrder: 10,
       metadata: {
-        features: ['24/7 priority support', 'Dedicated account manager', 'Video call support', '2-hour response time'],
+        features: [
+          '24/7 priority support',
+          'Dedicated account manager',
+          'Video call support',
+          '2-hour response time',
+        ],
       },
     },
   ];

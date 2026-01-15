@@ -20,7 +20,7 @@ export class InsightsProcessor {
     private readonly insightsService: InsightsService,
     @Inject(forwardRef(() => NotificationsService))
     private readonly notificationsService: NotificationsService,
-  ) { }
+  ) {}
 
   @Process('generate-daily-insights')
   async handleDailyInsights(job: Job<InsightsJobData>) {
@@ -57,7 +57,7 @@ export class InsightsProcessor {
             message: `We found ${importantInsights.length} important insight${importantInsights.length > 1 ? 's' : ''} that need your attention`,
             data: {
               insightCount: importantInsights.length,
-              insights: importantInsights.map(i => ({
+              insights: importantInsights.map((i) => ({
                 type: i.type,
                 message: i.description,
                 severity: i.severity,

@@ -28,7 +28,7 @@ export class ExportService {
     private categoryRepository: Repository<Category>,
     @InjectRepository(Tag)
     private tagRepository: Repository<Tag>,
-  ) { }
+  ) {}
 
   // ==================== Transaction Exports ====================
 
@@ -51,7 +51,12 @@ export class ExportService {
     }));
 
     const buffer = await this.generateCSV(csvData);
-    const filename = this.generateFilename('transactions', 'csv', filters.startDate, filters.endDate);
+    const filename = this.generateFilename(
+      'transactions',
+      'csv',
+      filters.startDate,
+      filters.endDate,
+    );
 
     return { buffer, filename };
   }
@@ -147,7 +152,12 @@ export class ExportService {
     summarySheet.getColumn('value').numFmt = '#,##0.00';
 
     const buffer = await workbook.xlsx.writeBuffer();
-    const filename = this.generateFilename('transactions', 'xlsx', filters.startDate, filters.endDate);
+    const filename = this.generateFilename(
+      'transactions',
+      'xlsx',
+      filters.startDate,
+      filters.endDate,
+    );
 
     return { buffer: Buffer.from(buffer), filename };
   }
@@ -166,7 +176,9 @@ export class ExportService {
     // Header
     doc.fontSize(20).text('Transaction Report', { align: 'center' });
     doc.moveDown();
-    doc.fontSize(10).text(`Export Date: ${format(new Date(), 'yyyy-MM-dd HH:mm:ss')}`, { align: 'center' });
+    doc
+      .fontSize(10)
+      .text(`Export Date: ${format(new Date(), 'yyyy-MM-dd HH:mm:ss')}`, { align: 'center' });
 
     if (filters.startDate || filters.endDate) {
       const dateRange = `${filters.startDate || 'All'} to ${filters.endDate || 'All'}`;
@@ -222,9 +234,10 @@ export class ExportService {
         y = 50;
       }
 
-      const amount = transaction.type === TransactionType.EXPENSE
-        ? -Math.abs(Number(transaction.amount))
-        : Number(transaction.amount);
+      const amount =
+        transaction.type === TransactionType.EXPENSE
+          ? -Math.abs(Number(transaction.amount))
+          : Number(transaction.amount);
 
       doc.fontSize(8);
       doc.text(format(new Date(transaction.date), 'yyyy-MM-dd'), 50, y, { width: 70 });
@@ -245,12 +258,9 @@ export class ExportService {
     const pages = doc.bufferedPageRange();
     for (let i = 0; i < pages.count; i++) {
       doc.switchToPage(i);
-      doc.fontSize(8).text(
-        `Page ${i + 1} of ${pages.count}`,
-        50,
-        doc.page.height - 50,
-        { align: 'center' },
-      );
+      doc
+        .fontSize(8)
+        .text(`Page ${i + 1} of ${pages.count}`, 50, doc.page.height - 50, { align: 'center' });
     }
 
     doc.end();
@@ -261,7 +271,12 @@ export class ExportService {
       });
     });
 
-    const filename = this.generateFilename('transactions', 'pdf', filters.startDate, filters.endDate);
+    const filename = this.generateFilename(
+      'transactions',
+      'pdf',
+      filters.startDate,
+      filters.endDate,
+    );
 
     return { buffer, filename };
   }
@@ -382,7 +397,9 @@ export class ExportService {
     // Header
     doc.fontSize(20).text('Budget Report', { align: 'center' });
     doc.moveDown();
-    doc.fontSize(10).text(`Export Date: ${format(new Date(), 'yyyy-MM-dd HH:mm:ss')}`, { align: 'center' });
+    doc
+      .fontSize(10)
+      .text(`Export Date: ${format(new Date(), 'yyyy-MM-dd HH:mm:ss')}`, { align: 'center' });
     doc.moveDown();
     doc.moveTo(50, doc.y).lineTo(545, doc.y).stroke();
     doc.moveDown();
@@ -449,12 +466,9 @@ export class ExportService {
     const pages = doc.bufferedPageRange();
     for (let i = 0; i < pages.count; i++) {
       doc.switchToPage(i);
-      doc.fontSize(8).text(
-        `Page ${i + 1} of ${pages.count}`,
-        50,
-        doc.page.height - 50,
-        { align: 'center' },
-      );
+      doc
+        .fontSize(8)
+        .text(`Page ${i + 1} of ${pages.count}`, 50, doc.page.height - 50, { align: 'center' });
     }
 
     doc.end();
@@ -524,7 +538,9 @@ export class ExportService {
     // Header
     doc.fontSize(20).text('Analytics Report', { align: 'center' });
     doc.moveDown();
-    doc.fontSize(10).text(`Export Date: ${format(new Date(), 'yyyy-MM-dd HH:mm:ss')}`, { align: 'center' });
+    doc
+      .fontSize(10)
+      .text(`Export Date: ${format(new Date(), 'yyyy-MM-dd HH:mm:ss')}`, { align: 'center' });
 
     if (filters.startDate || filters.endDate) {
       const dateRange = `${filters.startDate || 'All'} to ${filters.endDate || 'All'}`;
@@ -603,12 +619,9 @@ export class ExportService {
     const pages = doc.bufferedPageRange();
     for (let i = 0; i < pages.count; i++) {
       doc.switchToPage(i);
-      doc.fontSize(8).text(
-        `Page ${i + 1} of ${pages.count}`,
-        50,
-        doc.page.height - 50,
-        { align: 'center' },
-      );
+      doc
+        .fontSize(8)
+        .text(`Page ${i + 1} of ${pages.count}`, 50, doc.page.height - 50, { align: 'center' });
     }
 
     doc.end();
@@ -663,7 +676,9 @@ export class ExportService {
     // Header
     doc.fontSize(20).text('Accounts Summary', { align: 'center' });
     doc.moveDown();
-    doc.fontSize(10).text(`Export Date: ${format(new Date(), 'yyyy-MM-dd HH:mm:ss')}`, { align: 'center' });
+    doc
+      .fontSize(10)
+      .text(`Export Date: ${format(new Date(), 'yyyy-MM-dd HH:mm:ss')}`, { align: 'center' });
     doc.moveDown();
     doc.moveTo(50, doc.y).lineTo(545, doc.y).stroke();
     doc.moveDown();
@@ -718,12 +733,9 @@ export class ExportService {
     const pages = doc.bufferedPageRange();
     for (let i = 0; i < pages.count; i++) {
       doc.switchToPage(i);
-      doc.fontSize(8).text(
-        `Page ${i + 1} of ${pages.count}`,
-        50,
-        doc.page.height - 50,
-        { align: 'center' },
-      );
+      doc
+        .fontSize(8)
+        .text(`Page ${i + 1} of ${pages.count}`, 50, doc.page.height - 50, { align: 'center' });
     }
 
     doc.end();
@@ -811,10 +823,7 @@ export class ExportService {
     return transactions;
   }
 
-  private async getFilteredBudgets(
-    userId: string,
-    filters: ExportBudgetsDto,
-  ): Promise<Budget[]> {
+  private async getFilteredBudgets(userId: string, filters: ExportBudgetsDto): Promise<Budget[]> {
     const where: any = { userId };
 
     // Date range
@@ -936,7 +945,9 @@ export class ExportService {
         ?.total || 0;
 
     const savingsRate =
-      totalIncome > 0 ? ((parseFloat(totalIncome) - parseFloat(totalExpenseCalc)) / parseFloat(totalIncome)) * 100 : 0;
+      totalIncome > 0
+        ? ((parseFloat(totalIncome) - parseFloat(totalExpenseCalc)) / parseFloat(totalIncome)) * 100
+        : 0;
 
     return {
       totalIncome,

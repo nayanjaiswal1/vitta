@@ -53,11 +53,7 @@ export class JobMonitorService {
   /**
    * Update job status
    */
-  async updateJobStatus(
-    bullJobId: string,
-    status: JobStatus,
-    data?: Partial<Job>,
-  ): Promise<Job> {
+  async updateJobStatus(bullJobId: string, status: JobStatus, data?: Partial<Job>): Promise<Job> {
     const job = await this.jobRepository.findOne({ where: { bullJobId } });
     if (!job) {
       this.logger.warn(`Job with bullJobId ${bullJobId} not found`);
@@ -90,10 +86,7 @@ export class JobMonitorService {
   /**
    * Update job progress
    */
-  async updateJobProgress(
-    bullJobId: string,
-    progress: JobProgress,
-  ): Promise<Job> {
+  async updateJobProgress(bullJobId: string, progress: JobProgress): Promise<Job> {
     const job = await this.jobRepository.findOne({ where: { bullJobId } });
     if (!job) {
       return null;
@@ -106,10 +99,7 @@ export class JobMonitorService {
   /**
    * Update job result
    */
-  async updateJobResult(
-    bullJobId: string,
-    result: JobResult,
-  ): Promise<Job> {
+  async updateJobResult(bullJobId: string, result: JobResult): Promise<Job> {
     const job = await this.jobRepository.findOne({ where: { bullJobId } });
     if (!job) {
       return null;
@@ -241,19 +231,14 @@ export class JobMonitorService {
       queryBuilder.where('job.userId = :userId', { userId });
     }
 
-    const [
-      total,
-      waiting,
-      active,
-      completed,
-      failed,
-      delayed,
-      paused,
-    ] = await Promise.all([
+    const [total, waiting, active, completed, failed, delayed, paused] = await Promise.all([
       queryBuilder.getCount(),
       queryBuilder.clone().where('job.status = :status', { status: JobStatus.WAITING }).getCount(),
       queryBuilder.clone().where('job.status = :status', { status: JobStatus.ACTIVE }).getCount(),
-      queryBuilder.clone().where('job.status = :status', { status: JobStatus.COMPLETED }).getCount(),
+      queryBuilder
+        .clone()
+        .where('job.status = :status', { status: JobStatus.COMPLETED })
+        .getCount(),
       queryBuilder.clone().where('job.status = :status', { status: JobStatus.FAILED }).getCount(),
       queryBuilder.clone().where('job.status = :status', { status: JobStatus.DELAYED }).getCount(),
       queryBuilder.clone().where('job.status = :status', { status: JobStatus.PAUSED }).getCount(),
@@ -280,7 +265,10 @@ export class JobMonitorService {
       .addSelect('COUNT(*)', 'count')
       .addSelect('SUM(CASE WHEN job.status = :completed THEN 1 ELSE 0 END)', 'completed')
       .addSelect('SUM(CASE WHEN job.status = :failed THEN 1 ELSE 0 END)', 'failed')
-      .addSelect('AVG(CASE WHEN job.status = :completed THEN job.duration ELSE NULL END)', 'avgDuration')
+      .addSelect(
+        'AVG(CASE WHEN job.status = :completed THEN job.duration ELSE NULL END)',
+        'avgDuration',
+      )
       .setParameter('completed', JobStatus.COMPLETED)
       .setParameter('failed', JobStatus.FAILED)
       .groupBy('job.type')

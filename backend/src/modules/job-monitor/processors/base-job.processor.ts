@@ -15,17 +15,10 @@ export abstract class BaseJobProcessor {
   /**
    * Initialize job monitoring
    */
-  protected async initializeJob(
-    job: BullJob,
-    queueName: string,
-    userId?: string,
-  ): Promise<void> {
+  protected async initializeJob(job: BullJob, queueName: string, userId?: string): Promise<void> {
     try {
       await this.jobMonitorService.createJob(job, queueName, this.jobType, userId);
-      await this.jobMonitorService.updateJobStatus(
-        job.id.toString(),
-        JobStatus.WAITING,
-      );
+      await this.jobMonitorService.updateJobStatus(job.id.toString(), JobStatus.WAITING);
       await this.logInfo(job.id.toString(), `Job ${job.id} initialized`);
     } catch (error) {
       this.logger.error(`Failed to initialize job ${job.id}`, error.stack);
@@ -37,10 +30,7 @@ export abstract class BaseJobProcessor {
    */
   protected async onJobActive(job: BullJob): Promise<void> {
     try {
-      await this.jobMonitorService.updateJobStatus(
-        job.id.toString(),
-        JobStatus.ACTIVE,
-      );
+      await this.jobMonitorService.updateJobStatus(job.id.toString(), JobStatus.ACTIVE);
       await this.logInfo(job.id.toString(), `Job ${job.id} started processing`);
     } catch (error) {
       this.logger.error(`Failed to mark job ${job.id} as active`, error.stack);
@@ -50,10 +40,7 @@ export abstract class BaseJobProcessor {
   /**
    * Update job progress
    */
-  protected async updateProgress(
-    job: BullJob,
-    progress: JobProgress,
-  ): Promise<void> {
+  protected async updateProgress(job: BullJob, progress: JobProgress): Promise<void> {
     try {
       await job.progress(progress.percentage);
       await this.jobMonitorService.updateJobProgress(job.id.toString(), progress);
@@ -77,16 +64,9 @@ export abstract class BaseJobProcessor {
         data: result,
       };
 
-      await this.jobMonitorService.updateJobStatus(
-        job.id.toString(),
-        JobStatus.COMPLETED,
-      );
+      await this.jobMonitorService.updateJobStatus(job.id.toString(), JobStatus.COMPLETED);
       await this.jobMonitorService.updateJobResult(job.id.toString(), jobResult);
-      await this.logInfo(
-        job.id.toString(),
-        `Job ${job.id} completed successfully`,
-        { result },
-      );
+      await this.logInfo(job.id.toString(), `Job ${job.id} completed successfully`, { result });
     } catch (error) {
       this.logger.error(`Failed to mark job ${job.id} as completed`, error.stack);
     }
@@ -102,15 +82,11 @@ export abstract class BaseJobProcessor {
         error: error.message,
       };
 
-      await this.jobMonitorService.updateJobStatus(
-        job.id.toString(),
-        JobStatus.FAILED,
-        {
-          error: error.message,
-          stackTrace: error.stack,
-          attempts: job.attemptsMade,
-        },
-      );
+      await this.jobMonitorService.updateJobStatus(job.id.toString(), JobStatus.FAILED, {
+        error: error.message,
+        stackTrace: error.stack,
+        attempts: job.attemptsMade,
+      });
       await this.jobMonitorService.updateJobResult(job.id.toString(), jobResult);
       await this.logError(
         job.id.toString(),
@@ -131,12 +107,7 @@ export abstract class BaseJobProcessor {
     message: string,
     context?: Record<string, any>,
   ): Promise<void> {
-    await this.jobMonitorService.logJobMessage(
-      bullJobId,
-      JobLogLevel.INFO,
-      message,
-      context,
-    );
+    await this.jobMonitorService.logJobMessage(bullJobId, JobLogLevel.INFO, message, context);
   }
 
   /**
@@ -147,12 +118,7 @@ export abstract class BaseJobProcessor {
     message: string,
     context?: Record<string, any>,
   ): Promise<void> {
-    await this.jobMonitorService.logJobMessage(
-      bullJobId,
-      JobLogLevel.WARNING,
-      message,
-      context,
-    );
+    await this.jobMonitorService.logJobMessage(bullJobId, JobLogLevel.WARNING, message, context);
   }
 
   /**
@@ -181,11 +147,6 @@ export abstract class BaseJobProcessor {
     message: string,
     context?: Record<string, any>,
   ): Promise<void> {
-    await this.jobMonitorService.logJobMessage(
-      bullJobId,
-      JobLogLevel.DEBUG,
-      message,
-      context,
-    );
+    await this.jobMonitorService.logJobMessage(bullJobId, JobLogLevel.DEBUG, message, context);
   }
 }

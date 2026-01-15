@@ -1035,7 +1035,10 @@ Focus on unique insights not covered in existing analysis. Be specific and actio
         createdAt: new Date(),
       }));
     } catch (error) {
-      this.logger.error('Failed to generate AI insights', error instanceof Error ? error.stack : error);
+      this.logger.error(
+        'Failed to generate AI insights',
+        error instanceof Error ? error.stack : error,
+      );
       return [];
     }
   }

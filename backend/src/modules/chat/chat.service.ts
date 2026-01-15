@@ -105,7 +105,7 @@ export class ChatService {
 
       context = {
         userId,
-        messages: messages.map(msg => ({
+        messages: messages.map((msg) => ({
           role: msg.role as 'system' | 'user' | 'assistant',
           content: msg.content,
         })),
@@ -173,28 +173,24 @@ export class ChatService {
             aiResponse = completion.choices[0]?.message?.content?.trim() || '';
             context.messages.push({ role: 'assistant', content: aiResponse });
           } else {
-            aiResponse = "I'm not sure how to help with that. Try asking me to add an expense, show transactions, or analyze spending.";
+            aiResponse =
+              "I'm not sure how to help with that. Try asking me to add an expense, show transactions, or analyze spending.";
           }
       }
 
       // Save assistant message to database
-      await this.saveMessage(
-        conversationId,
-        ChatMessageRole.ASSISTANT,
-        aiResponse,
-        {
-          intent: enriched.intent,
-          confidence: enriched.confidence,
-          parsedData: {
-            amount: enriched.amount,
-            description: enriched.description,
-            mentions: enriched.mentions,
-            hashtags: enriched.hashtags,
-            linkedEntities: enriched.linkedEntities,
-          },
-          actionResult,
-        }
-      );
+      await this.saveMessage(conversationId, ChatMessageRole.ASSISTANT, aiResponse, {
+        intent: enriched.intent,
+        confidence: enriched.confidence,
+        parsedData: {
+          amount: enriched.amount,
+          description: enriched.description,
+          mentions: enriched.mentions,
+          hashtags: enriched.hashtags,
+          linkedEntities: enriched.linkedEntities,
+        },
+        actionResult,
+      });
 
       // Step 5: Update conversation context
       context.metadata = await this.entityLinker.updateContext(enriched, context.metadata);
@@ -203,7 +199,7 @@ export class ChatService {
       if (conversation) {
         await this.conversationRepository.update(
           { id: conversationId },
-          { metadata: context.metadata }
+          { metadata: context.metadata },
         );
       }
 
@@ -241,7 +237,7 @@ export class ChatService {
 
     return {
       conversationId,
-      messages: context.messages.filter(m => m.role !== 'system'),
+      messages: context.messages.filter((m) => m.role !== 'system'),
     };
   }
 
@@ -326,9 +322,7 @@ export class ChatService {
     const base64Image = file.buffer.toString('base64');
     const dataUrl = `data:${file.mimetype};base64,${base64Image}`;
 
-    const categoryList = categories
-      .map((c) => `- ${c.name}`)
-      .join('\n');
+    const categoryList = categories.map((c) => `- ${c.name}`).join('\n');
 
     const prompt = `You are a financial document analyzer. Extract transaction details from this receipt/invoice image.
 
@@ -410,12 +404,12 @@ If a field cannot be determined, use null. Be accurate and conservative in your 
       const text = pdfData.text;
 
       if (!text || text.trim().length < 10) {
-        throw new Error('The PDF contains insufficient text (it might be a scanned image). Please use a native PDF or an image file.');
+        throw new Error(
+          'The PDF contains insufficient text (it might be a scanned image). Please use a native PDF or an image file.',
+        );
       }
 
-      const categoryList = categories
-        .map((c) => `- ${c.name}`)
-        .join('\n');
+      const categoryList = categories.map((c) => `- ${c.name}`).join('\n');
 
       // Construct prompt for text-based extraction
       const prompt = `You are a financial document analyzer. Extract transaction details from this receipt/invoice text.
@@ -476,12 +470,9 @@ ${text.substring(0, 5000)}
         categoryName: matchedCategory?.name || 'Uncategorized',
         type: parsedData.amount > 0 ? TransactionType.EXPENSE : TransactionType.INCOME,
       };
-
     } catch (error) {
       console.error(`PDF processing error: ${error.message}`);
-      throw new BadRequestException(
-        `PDF processing failed: ${error.message}`,
-      );
+      throw new BadRequestException(`PDF processing failed: ${error.message}`);
     }
   }
 
@@ -494,7 +485,7 @@ ${text.substring(0, 5000)}
         source: TransactionSource.CHAT,
       });
 
-      const saved = await this.transactionRepository.save(transaction) as unknown as Transaction;
+      const saved = (await this.transactionRepository.save(transaction)) as unknown as Transaction;
 
       return {
         success: true,
@@ -554,9 +545,7 @@ ${text.substring(0, 5000)}
 
   private checkOpenAIAvailability() {
     if (!this.openai) {
-      throw new BadRequestException(
-        'Chat features require OpenAI API key to be configured.',
-      );
+      throw new BadRequestException('Chat features require OpenAI API key to be configured.');
     }
   }
 
@@ -656,7 +645,8 @@ ${text.substring(0, 5000)}
   private async handleAnalysis(userId: string, enriched: EnrichedMessageDto) {
     // Simple analysis - could be enhanced with actual analytics service
     return {
-      message: 'Analysis feature is being enhanced. For now, you can view your dashboard for detailed analytics.',
+      message:
+        'Analysis feature is being enhanced. For now, you can view your dashboard for detailed analytics.',
       suggestion: 'Try asking "show my spending last month" for specific queries.',
     };
   }
@@ -669,7 +659,8 @@ ${text.substring(0, 5000)}
     }
 
     return {
-      message: 'Group operations feature is being enhanced. You can manage groups from the Groups section.',
+      message:
+        'Group operations feature is being enhanced. You can manage groups from the Groups section.',
       groupId: enriched.groupId,
     };
   }
@@ -699,20 +690,18 @@ Use @mentions for people/groups and #hashtags for tags!`;
       return result.message || 'Failed to create transaction.';
     }
 
-    const parts = [
-      `✅ Transaction recorded: ${enriched.currency || '₹'}${enriched.amount}`,
-    ];
+    const parts = [`✅ Transaction recorded: ${enriched.currency || '₹'}${enriched.amount}`];
 
     if (enriched.description) {
       parts.push(`for ${enriched.description}`);
     }
 
     if (enriched.hashtags && enriched.hashtags.length > 0) {
-      parts.push(`(${enriched.hashtags.map(t => '#' + t).join(', ')})`);
+      parts.push(`(${enriched.hashtags.map((t) => '#' + t).join(', ')})`);
     }
 
     if (enriched.mentions && enriched.mentions.length > 0) {
-      parts.push(`with ${enriched.mentions.map(m => '@' + m).join(', ')}`);
+      parts.push(`with ${enriched.mentions.map((m) => '@' + m).join(', ')}`);
     }
 
     return parts.join(' ');
@@ -777,7 +766,7 @@ Respond conversationally and helpfully. If creating a transaction, confirm the d
     });
 
     return {
-      data: conversations.map(conv => ({
+      data: conversations.map((conv) => ({
         id: conv.id,
         title: conv.title,
         createdAt: conv.createdAt,
@@ -881,8 +870,8 @@ Respond conversationally and helpfully. If creating a transaction, confirm the d
 
     return {
       data: messages
-        .filter(msg => msg.role !== ChatMessageRole.SYSTEM) // Don't return system messages
-        .map(msg => ({
+        .filter((msg) => msg.role !== ChatMessageRole.SYSTEM) // Don't return system messages
+        .map((msg) => ({
           id: msg.id,
           role: msg.role,
           content: msg.content,
@@ -909,7 +898,7 @@ Respond conversationally and helpfully. If creating a transaction, confirm the d
       parsedData?: Record<string, any>;
       actionResult?: Record<string, any>;
       metadata?: Record<string, any>;
-    }
+    },
   ) {
     const message = this.messageRepository.create({
       conversationId,
@@ -925,10 +914,7 @@ Respond conversationally and helpfully. If creating a transaction, confirm the d
     const saved = await this.messageRepository.save(message);
 
     // Update conversation's lastMessageAt
-    await this.conversationRepository.update(
-      { id: conversationId },
-      { lastMessageAt: new Date() }
-    );
+    await this.conversationRepository.update({ id: conversationId }, { lastMessageAt: new Date() });
 
     return saved;
   }

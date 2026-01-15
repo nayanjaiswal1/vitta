@@ -54,10 +54,7 @@ export class DashboardController {
    * Get cash flow data
    */
   @Get('cash-flow')
-  async getCashFlow(
-    @Request() req: any,
-    @Query('period') period?: 'week' | 'month' | 'year',
-  ) {
+  async getCashFlow(@Request() req: any, @Query('period') period?: 'week' | 'month' | 'year') {
     const userId = req.user?.id || req.user?.userId;
     return this.dashboardService.getCashFlow(userId, period || 'month');
   }

@@ -16,4 +16,4 @@ import { NlpModule } from '../nlp/nlp.module';
   providers: [ChatService],
   exports: [ChatService],
 })
-export class ChatModule { }
+export class ChatModule {}

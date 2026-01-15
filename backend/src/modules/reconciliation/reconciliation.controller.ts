@@ -74,7 +74,11 @@ export class ReconciliationController {
     @Param('id') reconciliationId: string,
     @Body() dto: CompleteReconciliationDto,
   ) {
-    return this.reconciliationService.completeReconciliation(req.user.userId, reconciliationId, dto);
+    return this.reconciliationService.completeReconciliation(
+      req.user.userId,
+      reconciliationId,
+      dto,
+    );
   }
 
   @Delete(':id/cancel')

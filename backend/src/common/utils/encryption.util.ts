@@ -79,6 +79,8 @@ export function decrypt(encryptedText: string): string | null {
   } catch (error) {
     // Log error with more context for debugging
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    throw new Error(`Decryption failed: ${errorMessage}. This may indicate wrong encryption key or corrupted data.`);
+    throw new Error(
+      `Decryption failed: ${errorMessage}. This may indicate wrong encryption key or corrupted data.`,
+    );
   }
 }

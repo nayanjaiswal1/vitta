@@ -25,7 +25,11 @@ import {
   PatternLearningJob,
   AuditLogJob,
 } from './transaction-jobs.processor';
-import { CreateTransactionDto, UpdateTransactionDto, TransactionFilters } from './dto/transaction.dto';
+import {
+  CreateTransactionDto,
+  UpdateTransactionDto,
+  TransactionFilters,
+} from './dto/transaction.dto';
 
 @Injectable()
 export class TransactionsService {
@@ -59,7 +63,10 @@ export class TransactionsService {
     return this.dataSource.transaction(async (manager) => {
       // Calculate total amount from line items if provided
       const totalAmount = (createDto as any).lineItems?.length
-        ? (createDto as any).lineItems.reduce((sum: number, item: any) => sum + Number(item.amount), 0)
+        ? (createDto as any).lineItems.reduce(
+            (sum: number, item: any) => sum + Number(item.amount),
+            0,
+          )
         : createDto.amount;
 
       const transaction = manager.create(Transaction, {
