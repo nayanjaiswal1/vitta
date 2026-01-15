@@ -220,6 +220,42 @@ export default function TransactionsPage() {
     },
   });
 
+  const convertToGroupExpenseMutation = useMutation({
+    mutationFn: (id: string) => transactionsApi.convertToGroupExpense(id),
+    onSuccess: (data) => {
+      sonnerToast.success('Ready to convert to group expense', {
+        description: 'Redirecting to create group expense...',
+      });
+      // Navigate to groups page with pre-filled data
+      setTimeout(() => {
+        navigate('/groups/new', {
+          state: { prefilledData: data.prefilledData },
+        });
+      }, 1000);
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Failed to convert transaction');
+    },
+  });
+
+  const convertToLendBorrowMutation = useMutation({
+    mutationFn: (id: string) => transactionsApi.convertToLendBorrow(id),
+    onSuccess: (data) => {
+      sonnerToast.success('Ready to convert to lend/borrow', {
+        description: 'Redirecting to create lend/borrow record...',
+      });
+      // Navigate to lend-borrow page with pre-filled data
+      setTimeout(() => {
+        navigate('/lend-borrow', {
+          state: { prefilledData: data.prefilledData },
+        });
+      }, 1000);
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Failed to convert transaction');
+    },
+  });
+
   const handleEdit = (transaction: any) => {
     navigate(`/transactions/edit/${transaction.id}`);
   };
@@ -351,6 +387,30 @@ export default function TransactionsPage() {
 
   const handleAddAttachment = async (id: string, files: FileList) => {
     await addAttachmentMutation.mutateAsync({ id, files });
+  };
+
+  const handleConvertToGroupExpense = async (transaction: any) => {
+    confirm({
+      title: 'Convert to Group Expense',
+      message: `Convert this transaction (${transaction.description}) to a group expense? You'll be redirected to create the group expense.`,
+      variant: 'default',
+      confirmLabel: 'Convert',
+      onConfirm: async () => {
+        await convertToGroupExpenseMutation.mutateAsync(transaction.id);
+      },
+    });
+  };
+
+  const handleConvertToLendBorrow = async (transaction: any) => {
+    confirm({
+      title: 'Convert to Lend/Borrow',
+      message: `Convert this transaction (${transaction.description}) to a lend/borrow record? You'll be redirected to create the lend/borrow entry.`,
+      variant: 'default',
+      confirmLabel: 'Convert',
+      onConfirm: async () => {
+        await convertToLendBorrowMutation.mutateAsync(transaction.id);
+      },
+    });
   };
 
   const handleSelectAll = () => {
@@ -632,6 +692,8 @@ export default function TransactionsPage() {
           onBulkUpdate={handleBulkUpdate}
           onAddAttachment={handleAddAttachment}
           onRowClick={handleRowClick}
+          onConvertToGroupExpense={handleConvertToGroupExpense}
+          onConvertToLendBorrow={handleConvertToLendBorrow}
           loading={isLoading}
         />
       )}

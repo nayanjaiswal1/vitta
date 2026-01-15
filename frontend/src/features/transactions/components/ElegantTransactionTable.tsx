@@ -13,6 +13,8 @@ import {
   X,
   Check,
   Link2,
+  Users,
+  HandCoins,
 } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import {
@@ -76,6 +78,8 @@ interface ElegantTransactionTableProps {
   onBulkUpdate?: (changes: { id: string; data: Record<string, any> }[]) => Promise<void>;
   onAddAttachment?: (id: string, files: FileList) => void;
   onRowClick?: (transaction: Transaction) => void;
+  onConvertToGroupExpense?: (transaction: Transaction) => void;
+  onConvertToLendBorrow?: (transaction: Transaction) => void;
   loading?: boolean;
   hiddenColumns?: string[];
 }
@@ -93,6 +97,8 @@ export function ElegantTransactionTable({
   onBulkUpdate,
   onAddAttachment,
   onRowClick,
+  onConvertToGroupExpense,
+  onConvertToLendBorrow,
   loading,
   hiddenColumns = [],
 }: ElegantTransactionTableProps) {
@@ -673,9 +679,21 @@ export function ElegantTransactionTable({
         action: 'history',
         icon: <History className="h-4 w-4" />,
       });
+    if (onConvertToGroupExpense)
+      actions.push({
+        label: 'Convert to Group Expense',
+        action: 'convertToGroupExpense',
+        icon: <Users className="h-4 w-4" />,
+      });
+    if (onConvertToLendBorrow)
+      actions.push({
+        label: 'Convert to Lend/Borrow',
+        action: 'convertToLendBorrow',
+        icon: <HandCoins className="h-4 w-4" />,
+      });
     actions.push({ label: 'Delete', action: 'delete', icon: <Trash2 className="h-4 w-4" /> });
     return actions;
-  }, [onHistory]);
+  }, [onHistory, onConvertToGroupExpense, onConvertToLendBorrow]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [attachmentRowId, setAttachmentRowId] = useState<string | null>(null);
@@ -697,6 +715,12 @@ export function ElegantTransactionTable({
       case 'attachment':
         setAttachmentRowId(row.id);
         fileInputRef.current?.click();
+        break;
+      case 'convertToGroupExpense':
+        onConvertToGroupExpense?.(row);
+        break;
+      case 'convertToLendBorrow':
+        onConvertToLendBorrow?.(row);
         break;
     }
   };

@@ -149,6 +149,18 @@ export class TransactionsController {
     });
   }
 
+  @Post(':id/convert-to-group-expense')
+  @ApiOperation({ summary: 'Convert transaction to group expense' })
+  convertToGroupExpense(@Param('id') id: string, @CurrentUser('id') userId: string) {
+    return this.transactionsService.convertToGroupExpense(id, userId);
+  }
+
+  @Post(':id/convert-to-lend-borrow')
+  @ApiOperation({ summary: 'Convert transaction to lend/borrow' })
+  convertToLendBorrow(@Param('id') id: string, @CurrentUser('id') userId: string) {
+    return this.transactionsService.convertToLendBorrow(id, userId);
+  }
+
   // Transaction Pattern/Suggestion endpoints
   @Get('suggestions/search')
   @ApiOperation({ summary: 'Get transaction suggestions based on description' })

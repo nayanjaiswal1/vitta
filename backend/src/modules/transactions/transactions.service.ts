@@ -513,6 +513,84 @@ export class TransactionsService {
   }
 
   /**
+   * Convert transaction to group expense
+   * Returns the transaction with a flag indicating it should be converted to a group expense
+   */
+  async convertToGroupExpense(transactionId: string, userId: string) {
+    const transaction = await this.findOne(transactionId, userId);
+
+    if (!transaction) {
+      throw new NotFoundException('Transaction not found');
+    }
+
+    // Check if transaction is already linked to a group
+    if (transaction.groupTransactionId) {
+      throw new BadRequestException('Transaction is already linked to a group expense');
+    }
+
+    // Return transaction data for group expense creation
+    return {
+      success: true,
+      message: 'Transaction ready for group expense conversion',
+      transaction: {
+        id: transaction.id,
+        amount: transaction.amount,
+        description: transaction.description,
+        date: transaction.date,
+        categoryId: transaction.categoryId,
+      },
+      redirectTo: '/groups/new',
+      prefilledData: {
+        description: transaction.description,
+        amount: transaction.amount,
+        date: transaction.date,
+        linkedTransactionId: transaction.id,
+      },
+    };
+  }
+
+  /**
+   * Convert transaction to lend/borrow
+   * Returns the transaction with a flag indicating it should be converted to lend/borrow
+   */
+  async convertToLendBorrow(transactionId: string, userId: string) {
+    const transaction = await this.findOne(transactionId, userId);
+
+    if (!transaction) {
+      throw new NotFoundException('Transaction not found');
+    }
+
+    // Check if transaction is already linked to lend/borrow
+    if (transaction.lendBorrowId) {
+      throw new BadRequestException('Transaction is already linked to a lend/borrow record');
+    }
+
+    // Determine if it's lend or borrow based on transaction type
+    const isLend = transaction.type === 'expense'; // Expense means money going out (lending)
+
+    // Return transaction data for lend/borrow creation
+    return {
+      success: true,
+      message: 'Transaction ready for lend/borrow conversion',
+      transaction: {
+        id: transaction.id,
+        amount: transaction.amount,
+        description: transaction.description,
+        date: transaction.date,
+        type: transaction.type,
+      },
+      redirectTo: '/lend-borrow',
+      prefilledData: {
+        description: transaction.description,
+        amount: transaction.amount,
+        date: transaction.date,
+        type: isLend ? 'lend' : 'borrow',
+        linkedTransactionId: transaction.id,
+      },
+    };
+  }
+
+  /**
    * Serialize transaction for audit logging
    * Extracts relevant fields and formats relations
    */

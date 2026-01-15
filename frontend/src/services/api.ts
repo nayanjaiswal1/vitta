@@ -220,6 +220,11 @@ export const transactionsApi = {
   markPatternUsed: (patternId: string): ApiResponse<void> => api.post(`/transactions/patterns/${patternId}/use`),
   disablePattern: (patternId: string): ApiResponse<void> => api.post(`/transactions/patterns/${patternId}/disable`),
   deletePattern: (patternId: string): ApiResponse<void> => api.delete(`/transactions/patterns/${patternId}`),
+  // Quick mark conversions
+  convertToGroupExpense: (id: string): ApiResponse<any> =>
+    api.post(`/transactions/${id}/convert-to-group-expense`),
+  convertToLendBorrow: (id: string): ApiResponse<any> =>
+    api.post(`/transactions/${id}/convert-to-lend-borrow`),
 };
 
 export const categoriesApi = {
