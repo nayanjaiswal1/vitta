@@ -1,12 +1,12 @@
 # Claude Agent Development Guide
 
-## 🚨 CRITICAL: Code Quality Requirements
+## 🚨 CRITICAL POLICIES (READ FIRST)
+
+### 1. Code Quality Requirements
 
 **BEFORE reading this guide, ALL AI agents MUST read and follow:**
 
 📋 **[Linting Rules (MANDATORY)](./.claude/linting-rules.md)** - ESLint & Prettier enforcement
-
-### Pre-Code Generation Requirements
 
 AI agents MUST verify compliance with:
 1. ✅ ESLint rules (no-explicit-any, no-unused-vars, etc.)
@@ -16,6 +16,14 @@ AI agents MUST verify compliance with:
 5. ✅ Project-specific patterns and conventions
 
 **Code that violates linting rules will be automatically rejected.**
+
+### 2. 🚫 MINIMAL FILE CREATION
+
+- ❌ DO NOT create new `.md` files without user request
+- ✅ UPDATE existing files instead
+- ✅ Keep edits minimal - only essential information
+- ❌ DO NOT add unnecessary examples, explanations, or formatting
+- ✅ Be concise and direct
 
 ---
 
@@ -40,10 +48,9 @@ All code generated MUST pass ESLint and Prettier checks before being considered 
 - Implement new features following project patterns
 
 ### Documentation
-- Generate API documentation
-- Create/update README files
-- Document complex functions
-- Maintain changelog
+- Update existing documentation files only
+- Keep changes minimal and concise
+- Avoid creating new markdown files
 
 ### Refactoring
 - Modernize code patterns

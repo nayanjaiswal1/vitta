@@ -6,7 +6,9 @@ This document defines the mandatory protocol that ALL AI agents must follow when
 
 ---
 
-## 🚨 CRITICAL: Mandatory Compliance
+## 🚨 CRITICAL POLICIES (READ FIRST)
+
+### 1. Mandatory Code Compliance
 
 **EVERY AI agent MUST follow this protocol EXACTLY. No exceptions.**
 
@@ -15,6 +17,14 @@ Violations will result in:
 - ❌ Failed linting checks
 - ❌ Rejected pull requests
 - ❌ Wasted development time
+
+### 2. 🚫 MINIMAL FILE CREATION & CONTENT
+
+- ❌ DO NOT create new `.md` files without user permission
+- ✅ UPDATE existing files instead
+- ✅ Keep additions minimal and necessary only
+- ❌ DO NOT add excessive examples, explanations, or sections
+- ✅ Be concise - add only what's required
 
 ---
 
@@ -412,8 +422,10 @@ Code MUST pass all these gates:
 ```bash
 ✓ Follows project conventions
 ✓ Matches existing patterns
-✓ Proper documentation included
+✓ Proper documentation included (in existing files)
 ✓ Tests written (where applicable)
+✓ No unnecessary new files created
+✓ Existing files updated instead of creating new ones
 ```
 
 ---
