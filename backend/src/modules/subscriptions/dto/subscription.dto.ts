@@ -40,5 +40,13 @@ export class UpdatePaymentMethodDto {
 
 export class ApplyPromoCodeDto {
   @IsString()
-  promoCode: string;
+  code: string;
+
+  @IsOptional()
+  @IsNumber()
+  amount?: number;
+
+  @IsOptional()
+  @IsEnum(SubscriptionTier)
+  subscriptionTier?: SubscriptionTier;
 }

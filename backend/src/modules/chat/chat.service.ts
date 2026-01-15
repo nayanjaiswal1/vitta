@@ -29,6 +29,7 @@ import { EntityLinkerService } from '../nlp/entity-linker.service';
 import { MessageIntent, EnrichedMessageDto } from '../nlp/dto/parsed-message.dto';
 import * as fs from 'fs';
 import * as path from 'path';
+import pdfParse = require('pdf-parse');
 
 export interface ChatMessageDto {
   role: 'system' | 'user' | 'assistant';
@@ -394,53 +395,92 @@ If a field cannot be determined, use null. Be accurate and conservative in your 
 
   private async processPDFDocument(file: Express.Multer.File, categories: Category[]) {
     try {
-      // Note: For full PDF processing, install pdf-parse: npm install pdf-parse
-      // For now, we'll use the AI provider to extract text from PDF if available
-
-      // Convert PDF buffer to base64 for AI processing
-      const base64PDF = file.buffer.toString('base64');
-
-      // Use AI provider to extract transaction data from PDF
-      const extractionPrompt = `Extract financial transaction information from this PDF document.
-      Return a JSON object with: merchant, amount, date (YYYY-MM-DD), description, category.
-      Available categories: ${categories.map(c => c.name).join(', ')}`;
-
-      const response = await this.aiProviderService.generateText({
-        provider: 'gemini', // Gemini supports PDF processing
-        prompt: extractionPrompt,
-        fileData: {
-          mimeType: 'application/pdf',
-          data: base64PDF,
-        },
-        maxTokens: 1000,
-        temperature: 0.1,
-      });
-
-      // Parse the AI response
-      const jsonMatch = response.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) {
-        throw new Error('Could not extract transaction data from PDF');
+      if (!this.openai) {
+        throw new Error('OpenAI API key not configured. PDF processing requires AI.');
       }
 
-      const extracted = JSON.parse(jsonMatch[0]);
+      // Parse PDF
+      let pdfData;
+      try {
+        pdfData = await pdfParse(file.buffer);
+      } catch (e) {
+        throw new Error('Failed to parse PDF content. The file might be corrupted.');
+      }
 
-      // Find matching category
+      const text = pdfData.text;
+
+      if (!text || text.trim().length < 10) {
+        throw new Error('The PDF contains insufficient text (it might be a scanned image). Please use a native PDF or an image file.');
+      }
+
+      const categoryList = categories
+        .map((c) => `- ${c.name}`)
+        .join('\n');
+
+      // Construct prompt for text-based extraction
+      const prompt = `You are a financial document analyzer. Extract transaction details from this receipt/invoice text.
+
+Available Categories:
+${categoryList}
+
+Extract and return ONLY a valid JSON object with these fields:
+{
+  "merchantName": "merchant or vendor name",
+  "amount": total amount as number,
+  "date": "YYYY-MM-DD" (if visible, otherwise null),
+  "items": ["item1", "item2"] (if visible),
+  "category": "suggested category from the list above",
+  "paymentMethod": "cash/card/etc" (if visible, otherwise null),
+  "description": "brief description for the transaction",
+  "confidence": "high/medium/low"
+}
+
+If a field cannot be determined, use null.
+
+Document Text:
+${text.substring(0, 5000)}
+`;
+
+      const completion = await this.openai.chat.completions.create({
+        model: 'gpt-4o-mini',
+        messages: [
+          {
+            role: 'user',
+            content: prompt,
+          },
+        ],
+        max_tokens: 1000,
+      });
+
+      const responseText = completion.choices[0]?.message?.content?.trim();
+      if (!responseText) {
+        throw new Error('No response from AI');
+      }
+
+      // Extract JSON from response
+      const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        throw new Error('Could not extract JSON data from AI response');
+      }
+
+      const parsedData = JSON.parse(jsonMatch[0]);
+
+      // Match category with user's categories
       const matchedCategory = categories.find(
-        c => c.name.toLowerCase() === extracted.category?.toLowerCase()
+        (c) => c.name.toLowerCase() === parsedData.category?.toLowerCase(),
       );
 
       return {
-        merchant: extracted.merchant || 'Unknown',
-        amount: parseFloat(extracted.amount) || 0,
-        date: extracted.date || new Date().toISOString().split('T')[0],
-        description: extracted.description || '',
-        categoryId: matchedCategory?.id,
-        categoryName: matchedCategory?.name || extracted.category,
+        ...parsedData,
+        categoryId: matchedCategory?.id || null,
+        categoryName: matchedCategory?.name || 'Uncategorized',
+        type: parsedData.amount > 0 ? TransactionType.EXPENSE : TransactionType.INCOME,
       };
+
     } catch (error) {
-      this.logger.error(`PDF processing error: ${error.message}`);
+      console.error(`PDF processing error: ${error.message}`);
       throw new BadRequestException(
-        `PDF processing failed: ${error.message}. Please ensure the PDF contains clear transaction information or use image files (JPG, PNG) instead.`,
+        `PDF processing failed: ${error.message}`,
       );
     }
   }

@@ -7,12 +7,27 @@ import { Subscription } from '../../database/entities/subscription.entity';
 import { UsageTracking } from '../../database/entities/usage-tracking.entity';
 import { Invoice } from '../../database/entities/invoice.entity';
 import { Addon } from '../../database/entities/addon.entity';
+import { AddonCatalog } from '../../database/entities/addon-catalog.entity';
 import { User } from '../../database/entities/user.entity';
+import { PromoCode } from '../../database/entities/promo-code.entity';
+import { PromoCodeUsage } from '../../database/entities/promo-code-usage.entity';
+import { PromoCodeService } from './promo-code.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Subscription, UsageTracking, Invoice, Addon, User])],
+  imports: [
+    TypeOrmModule.forFeature([
+      Subscription,
+      UsageTracking,
+      Invoice,
+      Addon,
+      AddonCatalog,
+      User,
+      PromoCode,
+      PromoCodeUsage,
+    ]),
+  ],
   controllers: [SubscriptionsController],
-  providers: [SubscriptionsService, AddonsService],
-  exports: [SubscriptionsService, AddonsService],
+  providers: [SubscriptionsService, AddonsService, PromoCodeService],
+  exports: [SubscriptionsService, AddonsService, PromoCodeService],
 })
-export class SubscriptionsModule {}
+export class SubscriptionsModule { }

@@ -7,8 +7,8 @@ import { User } from '../../database/entities/user.entity';
 export class UsersService {
   constructor(
     @InjectRepository(User)
-    private userRepository: Repository<User),
-  ) {}
+    private userRepository: Repository<User>,
+  ) { }
 
   /**
    * Find user by ID

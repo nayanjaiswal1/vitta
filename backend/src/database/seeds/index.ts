@@ -26,7 +26,8 @@ export async function runAllSeeds(dataSource: DataSource): Promise<void> {
 // CLI runner
 if (require.main === module) {
   // Import data source configuration
-  import('../config/database.config').then(async ({ AppDataSource }) => {
+  import('../../config/database.config').then(async (module) => {
+    const AppDataSource = module.default;
     try {
       await AppDataSource.initialize();
       console.log('Database connection established');

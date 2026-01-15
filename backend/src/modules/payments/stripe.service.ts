@@ -16,7 +16,7 @@ export class StripeService {
     }
 
     this.stripe = new Stripe(apiKey, {
-      apiVersion: '2024-12-18.acacia', // Latest API version
+      apiVersion: '2025-12-15.clover', // Latest API version
       typescript: true,
     });
 

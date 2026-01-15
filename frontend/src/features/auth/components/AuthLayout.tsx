@@ -37,7 +37,7 @@ export function AuthLayout({ children, visualProps, title, subtitle }: AuthLayou
 
         <div className="relative z-10 mx-auto w-full max-w-[420px]">
           {/* Logo for mobile - shows on smaller screens */}
-          <div className="lg:hidden flex items-center justify-center gap-2.5 mb-8">
+a          <div className="lg:hidden flex items-center justify-center gap-2.5 mb-8">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 shadow-lg shadow-primary/25">
               <Zap className="h-5 w-5 text-primary-foreground" />
             </div>

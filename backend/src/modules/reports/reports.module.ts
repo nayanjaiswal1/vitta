@@ -16,6 +16,8 @@ import { Account } from '@database/entities/account.entity';
 import { GroupTransaction } from '@database/entities/group-transaction.entity';
 import { LendBorrow } from '@database/entities/lend-borrow.entity';
 
+import { MailModule } from '../mail/mail.module';
+
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -31,6 +33,7 @@ import { LendBorrow } from '@database/entities/lend-borrow.entity';
     BullModule.registerQueue({
       name: 'reports',
     }),
+    MailModule,
   ],
   controllers: [ReportsController],
   providers: [
@@ -42,4 +45,4 @@ import { LendBorrow } from '@database/entities/lend-borrow.entity';
   ],
   exports: [ReportsService],
 })
-export class ReportsModule {}
+export class ReportsModule { }

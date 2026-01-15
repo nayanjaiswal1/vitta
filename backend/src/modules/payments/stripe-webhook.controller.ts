@@ -9,6 +9,7 @@ import { Subscription, SubscriptionStatus, SubscriptionTier } from '@database/en
 import { Invoice, InvoiceStatus } from '@database/entities/invoice.entity';
 import { Addon, AddonStatus } from '@database/entities/addon.entity';
 import { User } from '@database/entities/user.entity';
+import { NotificationType } from '@database/entities/notification.entity';
 import { MailService } from '../mail/mail.service';
 import { NotificationsService } from '../notifications/notifications.service';
 
@@ -130,12 +131,10 @@ export class StripeWebhookController {
         this.logger.log(`Addon purchase confirmed: ${metadata.addonId}`);
 
         // Send notification
-        await this.notificationsService.create({
-          userId: addon.userId,
-          type: 'payment',
+        await this.notificationsService.create(addon.userId, {
+          type: NotificationType.PAYMENT,
           title: 'Addon Purchase Confirmed',
           message: `Your ${addon.name} addon has been activated successfully.`,
-          priority: 'medium',
         });
       }
     }
@@ -162,12 +161,10 @@ export class StripeWebhookController {
 
       if (user) {
         // Send payment confirmation notification
-        await this.notificationsService.create({
-          userId: user.id,
-          type: 'payment',
+        await this.notificationsService.create(user.id, {
+          type: NotificationType.PAYMENT,
           title: 'Payment Successful',
           message: `Your payment of ${(paymentIntent.amount / 100).toFixed(2)} ${paymentIntent.currency.toUpperCase()} was processed successfully.`,
-          priority: 'medium',
         });
       }
     }
@@ -189,13 +186,11 @@ export class StripeWebhookController {
         const failureMessage = paymentIntent.last_payment_error?.message || 'Unknown error';
 
         // Send payment failure notification
-        await this.notificationsService.create({
-          userId: user.id,
-          type: 'payment',
+        await this.notificationsService.create(user.id, {
+          type: NotificationType.PAYMENT,
           title: 'Payment Failed',
           message: `Your payment of ${(paymentIntent.amount / 100).toFixed(2)} ${paymentIntent.currency.toUpperCase()} failed. Reason: ${failureMessage}`,
-          priority: 'high',
-        });
+            });
 
         this.logger.log(`Payment failure notification sent to user ${user.id}`);
       }
@@ -251,12 +246,10 @@ export class StripeWebhookController {
     await this.subscriptionRepository.save(subscriptionRecord);
 
     // Send notification
-    await this.notificationsService.create({
-      userId: user.id,
-      type: 'subscription',
+    await this.notificationsService.create(user.id, {
+      type: NotificationType.SUBSCRIPTION,
       title: 'Subscription Activated',
       message: `Your subscription has been ${subscription.status === 'trialing' ? 'started with a trial period' : 'activated successfully'}.`,
-      priority: 'high',
     });
 
     this.logger.log(`Subscription created for user ${user.id}, status: ${subscription.status}`);
@@ -295,23 +288,19 @@ export class StripeWebhookController {
 
     // Send notification for important changes
     if (subscription.cancel_at_period_end) {
-      await this.notificationsService.create({
-        userId: subscriptionRecord.userId,
-        type: 'subscription',
+      await this.notificationsService.create(subscriptionRecord.userId, {
+        type: NotificationType.SUBSCRIPTION,
         title: 'Subscription Cancellation Scheduled',
         message: `Your subscription will be canceled on ${new Date(subscription.current_period_end * 1000).toLocaleDateString()}.`,
-        priority: 'high',
-      });
+        });
 
       this.logger.log(`Subscription ${subscription.id} will cancel at period end`);
     } else if (previousStatus !== subscriptionRecord.status) {
-      await this.notificationsService.create({
-        userId: subscriptionRecord.userId,
-        type: 'subscription',
+      await this.notificationsService.create(subscriptionRecord.userId, {
+        type: NotificationType.SUBSCRIPTION,
         title: 'Subscription Updated',
         message: `Your subscription status has been updated to ${subscriptionRecord.status}.`,
-        priority: 'medium',
-      });
+        });
     }
 
     this.logger.log(`Subscription updated for user ${subscriptionRecord.userId}`);
@@ -344,12 +333,10 @@ export class StripeWebhookController {
     await this.subscriptionRepository.save(subscriptionRecord);
 
     // Send cancellation notification
-    await this.notificationsService.create({
-      userId: subscriptionRecord.userId,
-      type: 'subscription',
+    await this.notificationsService.create(subscriptionRecord.userId, {
+      type: NotificationType.SUBSCRIPTION,
       title: 'Subscription Canceled',
       message: 'Your subscription has been canceled and you have been downgraded to the free tier.',
-      priority: 'high',
     });
 
     this.logger.log(`Subscription canceled for user ${subscriptionRecord.userId}`);
@@ -374,12 +361,10 @@ export class StripeWebhookController {
     const trialEndDate = new Date(subscription.trial_end * 1000);
 
     // Send trial ending notification
-    await this.notificationsService.create({
-      userId: user.id,
-      type: 'subscription',
+    await this.notificationsService.create(user.id, {
+      type: NotificationType.SUBSCRIPTION,
       title: 'Trial Ending Soon',
       message: `Your trial period will end on ${trialEndDate.toLocaleDateString()}. Please add a payment method to continue your subscription.`,
-      priority: 'high',
     });
 
     this.logger.log(`Trial ending notification sent to user ${user.id}`);
@@ -433,12 +418,10 @@ export class StripeWebhookController {
     await this.invoiceRepository.save(invoiceRecord);
 
     // Send receipt notification
-    await this.notificationsService.create({
-      userId: user.id,
-      type: 'payment',
+    await this.notificationsService.create(user.id, {
+      type: NotificationType.PAYMENT,
       title: 'Invoice Paid',
       message: `Your invoice for $${(invoice.total / 100).toFixed(2)} has been paid successfully.`,
-      priority: 'medium',
     });
 
     this.logger.log(`Invoice created/updated for user ${user.id}`);
@@ -474,12 +457,10 @@ export class StripeWebhookController {
     }
 
     // Send payment failure notification
-    await this.notificationsService.create({
-      userId: user.id,
-      type: 'payment',
+    await this.notificationsService.create(user.id, {
+      type: NotificationType.PAYMENT,
       title: 'Payment Failed',
       message: `Your invoice payment of $${(invoice.total / 100).toFixed(2)} has failed. Please update your payment method to avoid service interruption.`,
-      priority: 'high',
     });
 
     this.logger.log(`Invoice payment failure notification sent to user ${user.id}`);
@@ -547,12 +528,10 @@ export class StripeWebhookController {
 
       if (user) {
         // Send notification that payment method was added
-        await this.notificationsService.create({
-          userId: user.id,
-          type: 'payment',
+        await this.notificationsService.create(user.id, {
+          type: NotificationType.PAYMENT,
           title: 'Payment Method Added',
           message: `A new ${paymentMethod.type} payment method ending in ${paymentMethod.card?.last4 || 'xxxx'} has been added to your account.`,
-          priority: 'low',
         });
 
         this.logger.log(`Payment method notification sent to user ${user.id}`);

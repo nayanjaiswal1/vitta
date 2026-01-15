@@ -24,22 +24,32 @@ The Finance Management System (FMS) helps individuals and groups manage their fi
 
 ## 📚 Documentation
 
-**[📖 Complete Documentation Index](docs/Documentation-Index.md)** - Full documentation catalog
+**[📖 Complete Documentation Index](docs/README.md)** - Navigate all 38+ documentation files organized by category
+
+### Quick Start
+- [⚡ Quick Start Guide](QUICK_START.md) - Get running in minutes
+- [🔧 Setup Guide](SETUP.md) - Detailed installation
+- [▶️ Running Services](RUN_SERVICES.md) - Start all services
 
 ### Core Documentation
 - [🏗️ Architecture](docs/Architecture.md) - Technical architecture and design
-- [🚀 Deployment Guide](docs/Deployment-Guide.md) - Production deployment instructions
-- [💻 Development Guide](docs/Development-Guide.md) - Setup and development workflow
-- [🎨 Styling Guide](docs/Styling-Guide.md) - UI/UX styling conventions
-- [🧪 Testing Checklist](docs/Testing-Checklist.md) - Comprehensive testing guide
-- [🏛️ Frontend Architecture](docs/Frontend-Architecture.md) - Frontend structure and patterns
+- [💻 Development Guide](docs/Development-Guide.md) - Development workflow
+- [🚀 Deployment Guide](docs/Deployment-Guide.md) - Production deployment
+- [🏛️ Frontend Architecture](docs/Frontend-Architecture.md) - Frontend patterns
+- [🎨 Styling Guide](docs/Styling-Guide.md) - UI/UX conventions
+- [🧪 Testing Checklist](docs/Testing-Checklist.md) - Testing requirements
+
+### Claude Code Integration
+- [📋 Claude Rules](.claude/rules.md) - Development rules and best practices
+- [🤖 Agent Guide](.claude/agent-guide.md) - AI agent development guide
+- [💬 Prompt Library](.claude/prompts.md) - Reusable prompt templates
 
 ### Feature Documentation
-See [docs/features/](docs/features/) for complete feature documentation including:
-- Admin Setup & Subscription System
-- AI Chat, NLP & Gemini Integration
-- Email Integration & Document Processing
-- WebSocket & WhatsApp Integration
+See [docs/features/](docs/features/) for complete feature guides:
+- Subscription System & Admin Setup
+- Email Integration (Gmail, IMAP)
+- AI Features (Gemini, GPT)
+- WebSocket Real-time Updates
 - Feature Flags & More
 
 ## ✨ Key Features

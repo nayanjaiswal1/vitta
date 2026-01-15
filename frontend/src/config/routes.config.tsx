@@ -40,7 +40,7 @@ const TagDetailPage = lazy(() => import('@features/settings/pages/TagDetailPage'
 const ActivityLogPage = lazy(() => import('@features/audit/pages/ActivityLogPage'));
 const JobsPage = lazy(() => import('@features/admin/pages/JobsPage'));
 const GoodbyePage = lazy(() => import('../pages/GoodbyePage'));
-const AutocompleteTestPage = lazy(() => import('@components/ai-chatbot/AutocompleteTestPage'));
+// AutocompleteTestPage removed - file doesn't exist
 const StatementsPage = lazy(() =>
   import('../pages/StatementsPage').then((module) => ({ default: module.StatementsPage })),
 );
@@ -332,10 +332,7 @@ export const protectedRoutes: RouteObject[] = [
     path: '/tags/:id',
     element: <TagDetailPage />,
   },
-  {
-    path: '/test/autocomplete',
-    element: <AutocompleteTestPage />,
-  },
+  // Test autocomplete route removed - component doesn't exist
   {
     path: '/settings',
     element: <SettingsPage />,

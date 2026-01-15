@@ -50,7 +50,7 @@ export class DashboardService {
     private reminderRepository: Repository<Reminder>,
     @InjectRepository(Budget)
     private budgetRepository: Repository<Budget>,
-  ) {}
+  ) { }
 
   /**
    * Get category spending statistics
@@ -99,10 +99,10 @@ export class DashboardService {
     const reminders = await this.reminderRepository.find({
       where: {
         userId,
-        reminderDate: Between(now, thirtyDaysFromNow),
-        isDismissed: false,
+        dueDate: Between(now, thirtyDaysFromNow) as any,
+        status: 'active' as any,
       },
-      order: { reminderDate: 'ASC' },
+      order: { dueDate: 'ASC' },
       take: 10,
     });
 
@@ -110,9 +110,9 @@ export class DashboardService {
       id: r.id,
       name: r.title,
       amount: r.amount || 0,
-      dueDate: r.reminderDate.toISOString(),
-      isPaid: false, // Reminders don't track payment status yet
-      categoryId: undefined, // Could be enhanced to link to categories
+      dueDate: r.dueDate.toISOString(),
+      isPaid: r.status === 'completed',
+      categoryId: r.categoryId,
     }));
   }
 
@@ -123,15 +123,13 @@ export class DashboardService {
    */
   async getGoals(userId: string): Promise<Goal[]> {
     const currentYear = new Date().getFullYear();
-    const currentMonth = new Date().getMonth() + 1;
 
-    // Get budgets that could represent savings goals
+    // Get active budgets that could represent savings goals
     const budgets = await this.budgetRepository.find({
       where: {
         userId,
-        year: currentYear,
-      },
-      relations: ['category'],
+        isActive: true,
+      } as any,
       take: 5,
     });
 
@@ -145,7 +143,7 @@ export class DashboardService {
 
       return {
         id: budget.id,
-        name: `${budget.category?.name || 'Budget'} Goal`,
+        name: `${budget.name || 'Budget'} Goal`,
         targetAmount,
         currentAmount,
         deadline: `${currentYear}-12-31`, // End of year

@@ -17,6 +17,8 @@ export enum NotificationType {
   IMPORT_COMPLETE = 'import_complete',
   REMINDER = 'reminder',
   SYSTEM = 'system',
+  PAYMENT = 'payment',
+  SUBSCRIPTION = 'subscription',
 }
 
 export enum NotificationStatus {

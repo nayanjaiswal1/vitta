@@ -94,7 +94,7 @@ export class AddonsService {
       userId,
       name: addonDetails.name,
       description: addonDetails.description,
-      type: addonDetails.type,
+      type: addonDetails.type as any as AddonType,
       status: AddonStatus.ACTIVE,
       price: addonDetails.price,
       currency: 'USD',
@@ -109,7 +109,7 @@ export class AddonsService {
       },
     });
 
-    return this.addonRepository.save(addon);
+    return await this.addonRepository.save(addon);
   }
 
   /**
