@@ -1,8 +1,9 @@
 import { format } from 'date-fns';
-import { Edit, Trash2, History, ArrowUpRight, ArrowDownRight, CheckCircle } from 'lucide-react';
+import { Edit, Trash2, History, ArrowUpRight, ArrowDownRight, CheckCircle, Tag } from 'lucide-react';
 import { useState } from 'react';
 import { VirtualCardList } from '@/components/virtual';
 import { useCurrency } from '@/hooks/useCurrency';
+import { QuickMarkDropdown } from './QuickMarkDropdown';
 
 interface Transaction {
   id: string;
@@ -154,6 +155,12 @@ export default function TransactionCards({
 
         {/* Actions */}
         <div className="mt-3 flex items-center justify-end gap-2 border-t pt-3">
+          {/* Quick Mark */}
+          <QuickMarkDropdown
+            transaction={transaction}
+            variant="button"
+          />
+
           <button
             onClick={(e) => {
               e.stopPropagation();

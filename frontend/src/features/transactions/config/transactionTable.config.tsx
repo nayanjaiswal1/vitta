@@ -1,7 +1,8 @@
 import { format } from 'date-fns';
-import { Edit, Trash2, GitMerge, Undo, History, ExternalLink } from 'lucide-react';
+import { Edit, Trash2, GitMerge, Undo, History, ExternalLink, Tag } from 'lucide-react';
 import { ColumnConfig } from '@components/table';
 import { getCurrencySymbol } from '@/stores/preferencesStore';
+import { QuickMarkDropdown } from '../components/QuickMarkDropdown';
 
 export const getTransactionColumns = (
   getCategoryName: (id: string) => string,
@@ -97,6 +98,7 @@ export const getTransactionColumns = (
     align: 'right',
     render: (_, row) => (
       <div className="flex justify-end gap-2">
+        <QuickMarkDropdown transaction={row} variant="icon" />
         {row.isMerged && onUnmerge && (
           <button
             onClick={() => onUnmerge(row.id)}
@@ -123,6 +125,6 @@ export const getTransactionColumns = (
         </button>
       </div>
     ),
-    width: '180px',
+    width: '200px',
   },
 ];

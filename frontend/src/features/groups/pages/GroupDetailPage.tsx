@@ -12,6 +12,7 @@ import {
   Receipt,
   User,
   Calendar,
+  UserPlus,
 } from 'lucide-react';
 import { StatusBar } from '@/components/ui/StatusBar';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
@@ -19,6 +20,9 @@ import { useCurrency } from '@/hooks/useCurrency';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'react-hot-toast';
+import { AddExpenseModal } from '../components/AddExpenseModal';
+import { AddMemberModal } from '../components/AddMemberModal';
+import { useAuthStore } from '@stores/authStore';
 
 export default function GroupDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -30,13 +34,7 @@ export default function GroupDetailPage() {
   const [activeTab, setActiveTab] = useState<'expenses' | 'balances' | 'members'>('expenses');
   const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false);
   const [isAddExpenseModalOpen, setIsAddExpenseModalOpen] = useState(false);
-  const [newMemberEmail, setNewMemberEmail] = useState('');
-  const [newExpense, setNewExpense] = useState({
-    description: '',
-    amount: '',
-    date: new Date().toISOString().split('T')[0],
-    splitType: 'equal',
-  });
+  const currentUser = useAuthStore((state) => state.user);
 
   // Determine base path for navigation
   const basePath = location.pathname.includes('/shared-finance')
@@ -73,63 +71,14 @@ export default function GroupDetailPage() {
     },
   });
 
-  const addMemberMutation = useMutation({
-    mutationFn: (data: any) => groupsApi.addMember(id!, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['group', id] });
-      toast.success('Member added successfully');
-      setIsAddMemberModalOpen(false);
-      setNewMemberEmail('');
-    },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to add member');
-    },
-  });
-
-  const createExpenseMutation = useMutation({
-    mutationFn: (data: any) => groupsApi.createExpense(id!, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['group', id] });
-      queryClient.invalidateQueries({ queryKey: ['group-expenses', id] });
-      queryClient.invalidateQueries({ queryKey: ['group-balances', id] });
-      toast.success('Expense added successfully');
-      setIsAddExpenseModalOpen(false);
-      setNewExpense({
-        description: '',
-        amount: '',
-        date: new Date().toISOString().split('T')[0],
-        splitType: 'equal',
-      });
-    },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to add expense');
-    },
-  });
-
-  const handleAddMember = () => {
-    if (!newMemberEmail.trim()) {
-      toast.error('Please enter an email address');
-      return;
-    }
-    addMemberMutation.mutate({ email: newMemberEmail });
-  };
-
-  const handleAddExpense = () => {
-    if (!newExpense.description.trim() || !newExpense.amount) {
-      toast.error('Please fill in all required fields');
-      return;
-    }
-    createExpenseMutation.mutate({
-      description: newExpense.description,
-      amount: parseFloat(newExpense.amount),
-      date: newExpense.date,
-      splitType: newExpense.splitType,
-    });
-  };
-
   const groupData = group;
   const totalMembers = groupData?.members?.length || 0;
   const totalExpenses = groupData?.totalExpenses || 0;
+
+  // Get existing member IDs for the add member modal
+  const existingMemberIds = useMemo(() => {
+    return groupData?.members?.map((m: any) => m.userId || m.user?.id).filter(Boolean) || [];
+  }, [groupData]);
   const yourBalance = groupData?.yourBalance || 0;
 
   const statusBarItems = useMemo(() => {
@@ -394,110 +343,21 @@ export default function GroupDetailPage() {
       <ConfirmDialog {...confirmState} onClose={closeConfirm} />
 
       {/* Add Member Modal */}
-      {isAddMemberModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="rounded-lg bg-white p-6 shadow-xl w-full max-w-md">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Add Member</h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  value={newMemberEmail}
-                  onChange={(e) => setNewMemberEmail(e.target.value)}
-                  placeholder="member@example.com"
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-              <div className="flex justify-end gap-2">
-                <button
-                  onClick={() => {
-                    setIsAddMemberModalOpen(false);
-                    setNewMemberEmail('');
-                  }}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleAddMember}
-                  disabled={addMemberMutation.isPending}
-                  className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-                >
-                  {addMemberMutation.isPending ? 'Adding...' : 'Add Member'}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <AddMemberModal
+        isOpen={isAddMemberModalOpen}
+        onClose={() => setIsAddMemberModalOpen(false)}
+        groupId={id!}
+        existingMemberIds={existingMemberIds}
+      />
 
       {/* Add Expense Modal */}
-      {isAddExpenseModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="rounded-lg bg-white p-6 shadow-xl w-full max-w-md">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Add Expense</h3>
-            <p className="text-sm text-gray-600 mb-4">Split equally among all members</p>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                <input
-                  type="text"
-                  value={newExpense.description}
-                  onChange={(e) => setNewExpense({ ...newExpense, description: e.target.value })}
-                  placeholder="Dinner, groceries, etc."
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Amount</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  value={newExpense.amount}
-                  onChange={(e) => setNewExpense({ ...newExpense, amount: e.target.value })}
-                  placeholder="0.00"
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
-                <input
-                  type="date"
-                  value={newExpense.date}
-                  onChange={(e) => setNewExpense({ ...newExpense, date: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-              <div className="flex justify-end gap-2">
-                <button
-                  onClick={() => {
-                    setIsAddExpenseModalOpen(false);
-                    setNewExpense({
-                      description: '',
-                      amount: '',
-                      date: new Date().toISOString().split('T')[0],
-                      splitType: 'equal',
-                    });
-                  }}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleAddExpense}
-                  disabled={createExpenseMutation.isPending}
-                  className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-                >
-                  {createExpenseMutation.isPending ? 'Adding...' : 'Add Expense'}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <AddExpenseModal
+        isOpen={isAddExpenseModalOpen}
+        onClose={() => setIsAddExpenseModalOpen(false)}
+        groupId={id!}
+        members={groupData?.members || []}
+        currentUserId={currentUser?.id}
+      />
 
       {/* Excel-style Status Bar */}
       <StatusBar items={statusBarItems} />
