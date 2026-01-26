@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
-import { FeatureFlag } from '@/config/features.config';
+import { FeatureFlag } from '@/config/subscription-config';
 import { UpgradePrompt } from './UpgradePrompt';
 
 interface FeatureGateProps {
@@ -23,7 +23,7 @@ export function FeatureGate({
   showUpgradePrompt = true,
   redirectOnBlock = false,
 }: FeatureGateProps) {
-  const { hasAccess, requiredTier, reason } = useFeatureAccess(feature);
+  const { hasAccess, requiredTier } = useFeatureAccess(feature);
 
   if (hasAccess) {
     return <>{children}</>;
@@ -40,7 +40,7 @@ export function FeatureGate({
   }
 
   if (showUpgradePrompt) {
-    return <UpgradePrompt feature={feature} requiredTier={requiredTier} reason={reason} />;
+    return <UpgradePrompt feature={feature} requiredTier={requiredTier} />;
   }
 
   return null;

@@ -21,6 +21,8 @@ import { DemoRestrictionGuard } from '@common/guards/demo-restriction.guard';
 import { ThrottlerGuard } from '@nestjs/throttler';
 
 // Modules
+import { FeatureAccessModule } from '@common/modules/feature-access.module';
+import { DynamicFeatureModule } from '@common/modules/dynamic-feature.module';
 import { AuthModule } from '@modules/auth/auth.module';
 import { AccountsModule } from '@modules/accounts/accounts.module';
 import { TransactionsModule } from '@modules/transactions/transactions.module';
@@ -100,6 +102,8 @@ import { HealthModule } from '@modules/health/health.module';
     ScheduleModule.forRoot(),
 
     // Feature Modules
+    FeatureAccessModule, // Global module for subscription/feature access
+    DynamicFeatureModule, // Global module for dynamic feature flags
     AuthModule,
     AccountsModule,
     TransactionsModule,

@@ -1,6 +1,6 @@
 import { AlertTriangle, TrendingUp } from 'lucide-react';
 import { useSubscriptionStatus } from '@/hooks/useFeatureAccess';
-import { FEATURE_LIMITS, SubscriptionTier } from '@/config/features.config';
+import { FEATURE_LIMITS, SubscriptionTier } from '@/config/subscription-config';
 import { Button } from '@/components/ui/button';
 
 interface UsageLimitBannerProps {

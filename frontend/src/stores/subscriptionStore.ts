@@ -1,15 +1,24 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { SubscriptionTier, FEATURE_LIMITS } from '@/config/features.config';
+import {
+  SubscriptionTier,
+  AddonType,
+  TierLimits,
+  getTierLimits,
+  calculateEffectiveLimits,
+} from '@/config/subscription-config';
 
 interface SubscriptionData {
   tier: SubscriptionTier;
-  status: 'active' | 'expired' | 'trial' | 'cancelled';
+  status: 'active' | 'expired' | 'trialing' | 'canceled' | 'past_due';
   startDate: string;
   endDate?: string;
   trialEndsAt?: string;
   features: string[];
-  limits: (typeof FEATURE_LIMITS)[SubscriptionTier];
+  limits: TierLimits;
+  activeAddons: AddonType[]; // Track active addons
+  billingCycle?: 'monthly' | 'yearly';
+  price?: number;
 }
 
 interface UsageStats {
@@ -17,22 +26,29 @@ interface UsageStats {
   accountsCount: number;
   categoriesCount: number;
   budgetsCount: number;
+  reportsCount: number;
+  apiCallsCount: number;
+  storageUsedGB: number;
 }
 
 interface SubscriptionState {
-  subscription: SubscriptionData;
+  subscription: SubscriptionData | null;
   usage: UsageStats;
   setSubscription: (subscription: Partial<SubscriptionData>) => void;
   setUsage: (usage: Partial<UsageStats>) => void;
   upgradeTier: (tier: SubscriptionTier) => void;
+  addAddon: (addon: AddonType) => void;
+  removeAddon: (addon: AddonType) => void;
   isTrialActive: () => boolean;
-  hasReachedLimit: (resource: keyof (typeof FEATURE_LIMITS)[SubscriptionTier]) => boolean;
-  getRemainingUsage: (resource: keyof (typeof FEATURE_LIMITS)[SubscriptionTier]) => number;
+  hasReachedLimit: (resource: keyof TierLimits) => boolean;
+  getRemainingUsage: (resource: keyof TierLimits) => number;
+  getEffectiveLimits: () => TierLimits;
 }
 
 /**
  * Subscription Store
- * Manages user subscription tier, status, and usage limits
+ * Manages user subscription tier, status, usage limits, and addons
+ * Uses centralized subscription configuration
  */
 export const useSubscriptionStore = create<SubscriptionState>()(
   persist(
@@ -42,23 +58,34 @@ export const useSubscriptionStore = create<SubscriptionState>()(
         status: 'active',
         startDate: new Date().toISOString(),
         features: [],
-        limits: FEATURE_LIMITS[SubscriptionTier.FREE],
+        limits: getTierLimits(SubscriptionTier.FREE),
+        activeAddons: [],
       },
       usage: {
         transactionsCount: 0,
         accountsCount: 0,
         categoriesCount: 0,
         budgetsCount: 0,
+        reportsCount: 0,
+        apiCallsCount: 0,
+        storageUsedGB: 0,
       },
 
       setSubscription: (subscription) =>
-        set((state) => ({
-          subscription: {
-            ...state.subscription,
-            ...subscription,
-            limits: FEATURE_LIMITS[subscription.tier || state.subscription.tier],
-          },
-        })),
+        set((state) => {
+          const newTier = subscription.tier || state.subscription?.tier || SubscriptionTier.FREE;
+          const newAddons = subscription.activeAddons || state.subscription?.activeAddons || [];
+
+          return {
+            subscription: {
+              ...(state.subscription || {}),
+              ...subscription,
+              tier: newTier,
+              activeAddons: newAddons,
+              limits: calculateEffectiveLimits(newTier, newAddons),
+            } as SubscriptionData,
+          };
+        }),
 
       setUsage: (usage) =>
         set((state) => ({
@@ -66,43 +93,100 @@ export const useSubscriptionStore = create<SubscriptionState>()(
         })),
 
       upgradeTier: (tier) =>
-        set((state) => ({
-          subscription: {
-            ...state.subscription,
-            tier,
-            limits: FEATURE_LIMITS[tier],
-            status: 'active',
-          },
-        })),
+        set((state) => {
+          const activeAddons = state.subscription?.activeAddons || [];
+          return {
+            subscription: {
+              ...(state.subscription || {}),
+              tier,
+              limits: calculateEffectiveLimits(tier, activeAddons),
+              status: 'active',
+            } as SubscriptionData,
+          };
+        }),
+
+      addAddon: (addon) =>
+        set((state) => {
+          if (!state.subscription) return state;
+
+          const activeAddons = [...state.subscription.activeAddons];
+          if (!activeAddons.includes(addon)) {
+            activeAddons.push(addon);
+          }
+
+          return {
+            subscription: {
+              ...state.subscription,
+              activeAddons,
+              limits: calculateEffectiveLimits(state.subscription.tier, activeAddons),
+            },
+          };
+        }),
+
+      removeAddon: (addon) =>
+        set((state) => {
+          if (!state.subscription) return state;
+
+          const activeAddons = state.subscription.activeAddons.filter((a) => a !== addon);
+
+          return {
+            subscription: {
+              ...state.subscription,
+              activeAddons,
+              limits: calculateEffectiveLimits(state.subscription.tier, activeAddons),
+            },
+          };
+        }),
 
       isTrialActive: () => {
         const { subscription } = get();
-        if (!subscription.trialEndsAt) return false;
+        if (!subscription?.trialEndsAt) return false;
         return new Date(subscription.trialEndsAt) > new Date();
       },
 
       hasReachedLimit: (resource) => {
         const { subscription, usage } = get();
-        const limit = subscription.limits[resource];
+        if (!subscription) return false;
 
-        if (limit === Infinity) return false;
+        const effectiveLimits = calculateEffectiveLimits(
+          subscription.tier,
+          subscription.activeAddons,
+        );
+        const limit = effectiveLimits[resource];
 
-        const usageKey = `${resource.replace('max', '').toLowerCase()}Count` as keyof UsageStats;
-        const currentUsage = usage[usageKey] || 0;
+        // null = unlimited
+        if (limit === null) return false;
 
-        return currentUsage >= (limit as number);
+        // Get current usage
+        const usageValue = (usage as any)[resource] || 0;
+
+        return usageValue >= limit;
       },
 
       getRemainingUsage: (resource) => {
         const { subscription, usage } = get();
-        const limit = subscription.limits[resource];
+        if (!subscription) return 0;
 
-        if (limit === Infinity) return Infinity;
+        const effectiveLimits = calculateEffectiveLimits(
+          subscription.tier,
+          subscription.activeAddons,
+        );
+        const limit = effectiveLimits[resource];
 
-        const usageKey = `${resource.replace('max', '').toLowerCase()}Count` as keyof UsageStats;
-        const currentUsage = usage[usageKey] || 0;
+        // null = unlimited
+        if (limit === null) return Infinity;
 
-        return Math.max(0, (limit as number) - currentUsage);
+        // Get current usage
+        const usageValue = (usage as any)[resource] || 0;
+
+        return Math.max(0, (limit as number) - usageValue);
+      },
+
+      getEffectiveLimits: () => {
+        const { subscription } = get();
+        if (!subscription) return getTierLimits(SubscriptionTier.FREE);
+
+        return calculateEffectiveLimits(subscription.tier, subscription.activeAddons);
       },
     }),
     {

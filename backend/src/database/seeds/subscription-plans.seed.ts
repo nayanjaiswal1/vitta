@@ -1,5 +1,11 @@
 import { DataSource } from 'typeorm';
-import { SubscriptionPlan, SubscriptionTier } from '../entities/subscription-plan.entity';
+import { SubscriptionPlan } from '../entities/subscription-plan.entity';
+import {
+  SubscriptionTier,
+  getTierLimits,
+  getTierFeatures,
+  TIER_LIMITS,
+} from '../../common/config/subscription-config';
 
 export async function seedSubscriptionPlans(dataSource: DataSource): Promise<void> {
   const planRepository = dataSource.getRepository(SubscriptionPlan);
@@ -19,31 +25,8 @@ export async function seedSubscriptionPlans(dataSource: DataSource): Promise<voi
       monthlyPrice: 0,
       yearlyPrice: 0,
       currency: 'USD',
-      features: {
-        maxTransactions: 100,
-        maxAccounts: 2,
-        maxCategories: 20,
-        maxBudgets: 5,
-        maxGoals: 3,
-        maxInvestments: 0,
-        storageGB: 0.5,
-        apiCallsPerMonth: 0,
-        exportFormats: ['csv'],
-        advancedReports: false,
-        customCategories: false,
-        multiCurrency: false,
-        budgetTracking: true,
-        goalTracking: true,
-        investmentTracking: false,
-        aiInsights: false,
-        prioritySupport: false,
-        customBranding: false,
-        apiAccess: false,
-        webhooks: false,
-        sso: false,
-        auditLogs: false,
-        teamMembers: 1,
-      },
+      limits: getTierLimits(SubscriptionTier.FREE),
+      features: getTierFeatures(SubscriptionTier.FREE),
       isActive: true,
       isPopular: false,
       sortOrder: 1,
@@ -55,67 +38,21 @@ export async function seedSubscriptionPlans(dataSource: DataSource): Promise<voi
       monthlyPrice: 9.99,
       yearlyPrice: 99.0,
       currency: 'USD',
-      features: {
-        maxTransactions: 1000,
-        maxAccounts: 10,
-        maxCategories: 100,
-        maxBudgets: 20,
-        maxGoals: 10,
-        maxInvestments: 5,
-        storageGB: 5,
-        apiCallsPerMonth: 1000,
-        exportFormats: ['csv', 'excel', 'pdf'],
-        advancedReports: true,
-        customCategories: true,
-        multiCurrency: true,
-        budgetTracking: true,
-        goalTracking: true,
-        investmentTracking: true,
-        aiInsights: true,
-        prioritySupport: false,
-        customBranding: false,
-        apiAccess: false,
-        webhooks: false,
-        sso: false,
-        auditLogs: false,
-        teamMembers: 1,
-      },
+      limits: getTierLimits(SubscriptionTier.BASIC),
+      features: getTierFeatures(SubscriptionTier.BASIC),
       isActive: true,
       isPopular: true,
       sortOrder: 2,
     },
     {
-      tier: SubscriptionTier.PRO,
-      name: 'Pro',
+      tier: SubscriptionTier.PREMIUM,
+      name: 'Premium',
       description: 'Advanced features for power users and small businesses',
-      monthlyPrice: 24.99,
-      yearlyPrice: 249.0,
+      monthlyPrice: 29.99,
+      yearlyPrice: 299.0,
       currency: 'USD',
-      features: {
-        maxTransactions: -1, // Unlimited
-        maxAccounts: 50,
-        maxCategories: -1, // Unlimited
-        maxBudgets: -1, // Unlimited
-        maxGoals: -1, // Unlimited
-        maxInvestments: -1, // Unlimited
-        storageGB: 50,
-        apiCallsPerMonth: 10000,
-        exportFormats: ['csv', 'excel', 'pdf', 'json'],
-        advancedReports: true,
-        customCategories: true,
-        multiCurrency: true,
-        budgetTracking: true,
-        goalTracking: true,
-        investmentTracking: true,
-        aiInsights: true,
-        prioritySupport: true,
-        customBranding: true,
-        apiAccess: true,
-        webhooks: true,
-        sso: false,
-        auditLogs: true,
-        teamMembers: 5,
-      },
+      limits: getTierLimits(SubscriptionTier.PREMIUM),
+      features: getTierFeatures(SubscriptionTier.PREMIUM),
       isActive: true,
       isPopular: false,
       sortOrder: 3,
@@ -127,31 +64,8 @@ export async function seedSubscriptionPlans(dataSource: DataSource): Promise<voi
       monthlyPrice: 99.99,
       yearlyPrice: 999.0,
       currency: 'USD',
-      features: {
-        maxTransactions: -1, // Unlimited
-        maxAccounts: -1, // Unlimited
-        maxCategories: -1, // Unlimited
-        maxBudgets: -1, // Unlimited
-        maxGoals: -1, // Unlimited
-        maxInvestments: -1, // Unlimited
-        storageGB: -1, // Unlimited
-        apiCallsPerMonth: -1, // Unlimited
-        exportFormats: ['csv', 'excel', 'pdf', 'json'],
-        advancedReports: true,
-        customCategories: true,
-        multiCurrency: true,
-        budgetTracking: true,
-        goalTracking: true,
-        investmentTracking: true,
-        aiInsights: true,
-        prioritySupport: true,
-        customBranding: true,
-        apiAccess: true,
-        webhooks: true,
-        sso: true,
-        auditLogs: true,
-        teamMembers: -1, // Unlimited
-      },
+      limits: getTierLimits(SubscriptionTier.ENTERPRISE),
+      features: getTierFeatures(SubscriptionTier.ENTERPRISE),
       isActive: true,
       isPopular: false,
       sortOrder: 4,
@@ -163,7 +77,7 @@ export async function seedSubscriptionPlans(dataSource: DataSource): Promise<voi
   for (const planData of plans) {
     const plan = planRepository.create(planData);
     await planRepository.save(plan);
-    console.log(`✓ Created ${plan.name} plan`);
+    console.log(`✓ Created ${plan.name} plan with ${plan.features.length} features`);
   }
 
   console.log('✓ Subscription plans seeded successfully!');

@@ -26,7 +26,7 @@ import { useQuery } from '@tanstack/react-query';
 import { accountsApi, exportApi } from '@services/api';
 import { toast } from 'react-hot-toast';
 import { UsageLimitBanner, ProtectedAction } from '@/components/feature-gate';
-import { FeatureFlag } from '@/config/features.config';
+import { FeatureFlag } from '@/config/subscription-config';
 import { StatusBar } from '@/components/ui/StatusBar';
 import { useCurrency } from '@/hooks/useCurrency';
 import { PageHeader } from '@/components/ui/PageHeader';

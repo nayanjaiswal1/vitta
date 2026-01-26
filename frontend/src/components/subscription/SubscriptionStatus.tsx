@@ -1,5 +1,5 @@
 import { useSubscriptionStatus } from '@/hooks/useFeatureAccess';
-import { SubscriptionTier } from '@/config/features.config';
+import { SubscriptionTier } from '@/config/subscription-config';
 import { useNavigate } from 'react-router-dom';
 import { Crown, TrendingUp, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';

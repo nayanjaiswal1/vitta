@@ -129,6 +129,13 @@ export const systemMenuItems: SidebarMenuItem[] = [
  */
 export const adminMenuItems: SidebarMenuItem[] = [
   {
+    id: 'admin-super',
+    label: 'Super Admin',
+    href: '/admin/super',
+    icon: Settings,
+    feature: FeatureFlag.ADMIN_PANEL,
+  },
+  {
     id: 'admin-jobs',
     label: 'Job Monitoring',
     href: '/admin/jobs',

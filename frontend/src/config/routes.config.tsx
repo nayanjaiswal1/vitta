@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 import { RouteObject, Navigate } from 'react-router-dom';
 import { FeatureGate } from '@/components/feature-gate';
-import { FeatureFlag } from './features.config';
+import { FeatureFlag } from './subscription-config';
 import { RedirectWithParams } from '@/components/RedirectWithParams';
 
 // Lazy load pages
@@ -39,6 +39,7 @@ const CategoryDetailPage = lazy(() => import('@features/settings/pages/CategoryD
 const TagDetailPage = lazy(() => import('@features/settings/pages/TagDetailPage'));
 const ActivityLogPage = lazy(() => import('@features/audit/pages/ActivityLogPage'));
 const JobsPage = lazy(() => import('@features/admin/pages/JobsPage'));
+const SuperAdminPage = lazy(() => import('../pages/SuperAdminPage'));
 const GoodbyePage = lazy(() => import('../pages/GoodbyePage'));
 // AutocompleteTestPage removed - file doesn't exist
 const StatementsPage = lazy(() =>
@@ -323,6 +324,14 @@ export const protectedRoutes: RouteObject[] = [
   {
     path: '/admin/jobs',
     element: <JobsPage />,
+  },
+  {
+    path: '/admin/super',
+    element: (
+      <FeatureGate feature={FeatureFlag.ADMIN_PANEL}>
+        <SuperAdminPage />
+      </FeatureGate>
+    ),
   },
   {
     path: '/categories/:id',

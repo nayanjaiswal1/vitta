@@ -199,31 +199,31 @@ export class AddonsService {
       if (addon.status !== AddonStatus.ACTIVE) continue;
 
       switch (addon.type) {
-        case AddonType.STORAGE:
+        case AddonType.EXTRA_STORAGE:
           if (effectiveLimits.maxStorage !== Infinity) {
             effectiveLimits.maxStorage += (addon.quantity || 0) * 1024 * 1024 * 1024; // Convert GB to bytes
           }
           break;
 
-        case AddonType.TRANSACTIONS:
+        case AddonType.EXTRA_TRANSACTIONS:
           if (effectiveLimits.maxTransactions !== Infinity) {
             effectiveLimits.maxTransactions += addon.quantity || 0;
           }
           break;
 
-        case AddonType.API_CALLS:
+        case AddonType.EXTRA_API_CALLS:
           if (effectiveLimits.maxApiCalls !== Infinity) {
             effectiveLimits.maxApiCalls += addon.quantity || 0;
           }
           break;
 
-        case AddonType.USERS:
+        case AddonType.EXTRA_USERS:
           if (effectiveLimits.maxUsers !== Infinity) {
             effectiveLimits.maxUsers += addon.quantity || 0;
           }
           break;
 
-        case AddonType.REPORTS:
+        case AddonType.EXTRA_REPORTS:
           effectiveLimits.maxReports = Infinity; // Unlimited reports addon
           break;
       }

@@ -1,4 +1,4 @@
-import { IsString, IsEnum, IsOptional, IsBoolean } from 'class-validator';
+import { IsString, IsEnum, IsOptional, IsBoolean, IsObject } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { UserRole, SubscriptionTier } from '@database/entities';
 
@@ -12,6 +12,11 @@ export class UpdateSubscriptionDto {
   @ApiProperty({ enum: SubscriptionTier })
   @IsEnum(SubscriptionTier)
   tier: SubscriptionTier;
+
+  @ApiPropertyOptional({ description: 'Feature flag overrides for this user' })
+  @IsOptional()
+  @IsObject()
+  featureOverrides?: Record<string, boolean>;
 }
 
 export class SuspendUserDto {

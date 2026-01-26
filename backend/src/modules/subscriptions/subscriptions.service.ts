@@ -16,12 +16,13 @@ import {
 import { UsageTracking } from '../../database/entities/usage-tracking.entity';
 import { Invoice, InvoiceStatus } from '../../database/entities/invoice.entity';
 import { User } from '../../database/entities/user.entity';
+import { FeatureAccessService } from '../../common/services/feature-access.service';
 import {
-  FEATURE_LIMITS,
-  hasFeatureAccess,
   FeatureFlag,
   getTierLimits,
-} from '../../common/constants/features.constants';
+  AddonType,
+  TierLimits,
+} from '../../common/config/subscription-config';
 import {
   UpgradeSubscriptionDto,
   CancelSubscriptionDto,
@@ -61,6 +62,7 @@ export class SubscriptionsService {
     @InjectRepository(User)
     private userRepository: Repository<User>,
     private stripeService: StripeService,
+    private featureAccessService: FeatureAccessService,
   ) {}
 
   /**
@@ -259,7 +261,7 @@ export class SubscriptionsService {
 
       // Update user's tier
       await this.userRepository.update(userId, {
-        subscriptionTier: dto.tier,
+        subscriptionTier: dto.tier as any,
       });
 
       this.logger.log(`Successfully upgraded subscription for user ${userId} to ${dto.tier}`);
@@ -299,7 +301,7 @@ export class SubscriptionsService {
 
       // Update user's tier
       await this.userRepository.update(userId, {
-        subscriptionTier: SubscriptionTier.FREE,
+        subscriptionTier: SubscriptionTier.FREE as any,
       });
     }
 
@@ -350,7 +352,7 @@ export class SubscriptionsService {
    */
   async checkFeatureAccess(userId: string, feature: FeatureFlag): Promise<boolean> {
     const subscription = await this.getCurrentSubscription(userId);
-    return hasFeatureAccess(subscription.tier, feature);
+    return this.featureAccessService.canAccessFeature(subscription.tier, feature);
   }
 
   /**
@@ -358,20 +360,17 @@ export class SubscriptionsService {
    */
   async checkUsageLimit(
     userId: string,
-    resource: keyof (typeof FEATURE_LIMITS)[SubscriptionTier.FREE],
+    resource: keyof TierLimits,
   ): Promise<boolean> {
     const subscription = await this.getCurrentSubscription(userId);
     const usage = await this.getUsage(userId);
-    const limits = getTierLimits(subscription.tier);
 
-    const limit = limits[resource];
-    if (limit === Infinity) return false;
-
-    const resourceKey =
-      resource.replace('max', '').charAt(0).toLowerCase() + resource.replace('max', '').slice(1);
-    const currentUsage = usage[`${resourceKey}Count` as keyof typeof usage];
-
-    return Number(currentUsage) >= limit;
+    return this.featureAccessService.hasExceededLimit(
+      subscription.tier,
+      resource,
+      usage[resource] || 0,
+      []
+    );
   }
 
   /**

@@ -8,13 +8,10 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { User } from './user.entity';
+import { SubscriptionTier } from '../../common/config/subscription-config';
 
-export enum SubscriptionTier {
-  FREE = 'free',
-  BASIC = 'basic',
-  PREMIUM = 'premium',
-  ENTERPRISE = 'enterprise',
-}
+// Re-export for convenience
+export { SubscriptionTier } from '../../common/config/subscription-config';
 
 export enum SubscriptionStatus {
   ACTIVE = 'active',

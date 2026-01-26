@@ -37,7 +37,7 @@ import { toast } from 'react-hot-toast';
 import { toast as sonnerToast } from 'sonner';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { UsageLimitBanner, ProtectedAction } from '@/components/feature-gate';
-import { FeatureFlag } from '@/config/features.config';
+import { FeatureFlag } from '@/config/subscription-config';
 import { StatusBar } from '@/components/ui/StatusBar';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useTransactionNavigation } from '../hooks/useTransactionNavigation';

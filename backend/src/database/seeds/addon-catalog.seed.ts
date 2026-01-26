@@ -1,5 +1,6 @@
 import { DataSource } from 'typeorm';
-import { AddonCatalog, AddonCatalogType } from '../entities/addon-catalog.entity';
+import { AddonCatalog } from '../entities/addon-catalog.entity';
+import { AddonType, ADDON_EFFECTS } from '../../common/config/subscription-config';
 
 export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
   const addonRepository = dataSource.getRepository(AddonCatalog);
@@ -16,10 +17,10 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
       slug: 'storage-10gb',
       name: 'Additional Storage - 10GB',
       description: 'Add 10GB of cloud storage for receipts, documents, and attachments',
-      type: AddonCatalogType.STORAGE,
+      type: AddonType.EXTRA_STORAGE,
       price: 4.99,
       currency: 'USD',
-      quantity: 10,
+      quantity: ADDON_EFFECTS[AddonType.EXTRA_STORAGE].bonuses.maxStorageGB || 10,
       unit: 'GB',
       isRecurring: true,
       billingCycle: 'monthly',
@@ -34,7 +35,7 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
       slug: 'storage-50gb',
       name: 'Additional Storage - 50GB',
       description: 'Add 50GB of cloud storage - best value for heavy users',
-      type: AddonCatalogType.STORAGE,
+      type: AddonType.EXTRA_STORAGE,
       price: 19.99,
       currency: 'USD',
       quantity: 50,
@@ -53,10 +54,10 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
       slug: 'transactions-1000',
       name: 'Additional Transactions - 1,000',
       description: 'Add 1,000 transactions to your monthly limit',
-      type: AddonCatalogType.TRANSACTIONS,
+      type: AddonType.EXTRA_TRANSACTIONS,
       price: 9.99,
       currency: 'USD',
-      quantity: 1000,
+      quantity: ADDON_EFFECTS[AddonType.EXTRA_TRANSACTIONS].bonuses.maxTransactionsPerMonth || 1000,
       unit: 'transactions',
       isRecurring: true,
       billingCycle: 'monthly',
@@ -71,7 +72,7 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
       slug: 'transactions-5000',
       name: 'Additional Transactions - 5,000',
       description: 'Add 5,000 transactions to your monthly limit - perfect for businesses',
-      type: AddonCatalogType.TRANSACTIONS,
+      type: AddonType.EXTRA_TRANSACTIONS,
       price: 39.99,
       currency: 'USD',
       quantity: 5000,
@@ -92,13 +93,13 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
       },
     },
     {
-      slug: 'api-calls-10000',
-      name: 'API Calls Package - 10,000/month',
-      description: 'Add 10,000 API calls per month for integrations and automation',
-      type: AddonCatalogType.API_CALLS,
-      price: 19.99,
+      slug: 'api-calls-5000',
+      name: 'API Calls Package - 5,000/month',
+      description: 'Add 5,000 API calls per month for integrations and automation',
+      type: AddonType.EXTRA_API_CALLS,
+      price: 9.99,
       currency: 'USD',
-      quantity: 10000,
+      quantity: ADDON_EFFECTS[AddonType.EXTRA_API_CALLS].bonuses.maxApiCallsPerMonth || 5000,
       unit: 'API calls',
       isRecurring: true,
       billingCycle: 'monthly',
@@ -110,13 +111,13 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
       },
     },
     {
-      slug: 'api-calls-50000',
-      name: 'API Calls Package - 50,000/month',
-      description: 'Add 50,000 API calls per month - for heavy integrations',
-      type: AddonCatalogType.API_CALLS,
-      price: 79.99,
+      slug: 'api-calls-25000',
+      name: 'API Calls Package - 25,000/month',
+      description: 'Add 25,000 API calls per month - for heavy integrations',
+      type: AddonType.EXTRA_API_CALLS,
+      price: 39.99,
       currency: 'USD',
-      quantity: 50000,
+      quantity: 25000,
       unit: 'API calls',
       isRecurring: true,
       billingCycle: 'monthly',
@@ -130,17 +131,17 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
           'Rate limiting increased',
           'Priority support',
         ],
-        discount: '20% savings vs 10,000 addon',
+        discount: '20% savings vs 5,000 addon',
       },
     },
     {
       slug: 'users-5',
       name: 'Additional Team Members - 5 Users',
       description: 'Add 5 more team members to your account',
-      type: AddonCatalogType.USERS,
+      type: AddonType.EXTRA_USERS,
       price: 24.99,
       currency: 'USD',
-      quantity: 5,
+      quantity: ADDON_EFFECTS[AddonType.EXTRA_USERS].bonuses.maxUsers || 5,
       unit: 'users',
       isRecurring: true,
       billingCycle: 'monthly',
@@ -159,7 +160,7 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
       slug: 'users-10',
       name: 'Additional Team Members - 10 Users',
       description: 'Add 10 more team members - ideal for growing teams',
-      type: AddonCatalogType.USERS,
+      type: AddonType.EXTRA_USERS,
       price: 44.99,
       currency: 'USD',
       quantity: 10,
@@ -180,14 +181,14 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
       },
     },
     {
-      slug: 'reports-unlimited',
-      name: 'Unlimited Custom Reports',
-      description: 'Generate unlimited custom financial reports with advanced templates',
-      type: AddonCatalogType.REPORTS,
+      slug: 'reports-extra',
+      name: 'Extra Reports Package',
+      description: 'Add 100 additional reports per month with advanced templates',
+      type: AddonType.EXTRA_REPORTS,
       price: 14.99,
       currency: 'USD',
-      quantity: null,
-      unit: 'unlimited',
+      quantity: ADDON_EFFECTS[AddonType.EXTRA_REPORTS].bonuses.maxReportsPerMonth || 100,
+      unit: 'reports',
       isRecurring: true,
       billingCycle: 'monthly',
       validityDays: null,
@@ -195,7 +196,7 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
       sortOrder: 9,
       metadata: {
         features: [
-          'Unlimited report generation',
+          'Additional monthly reports',
           'Custom templates',
           'Scheduled reports',
           'Export all formats',
@@ -205,8 +206,8 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
     {
       slug: 'priority-support',
       name: 'Priority Support',
-      description: '24/7 priority customer support with dedicated account manager',
-      type: AddonCatalogType.CUSTOM,
+      description: '24/7 priority customer support with faster response times',
+      type: AddonType.PRIORITY_SUPPORT,
       price: 49.99,
       currency: 'USD',
       quantity: 1,
@@ -219,9 +220,9 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
       metadata: {
         features: [
           '24/7 priority support',
-          'Dedicated account manager',
+          'Faster response times',
           'Video call support',
-          '2-hour response time',
+          '2-hour response time SLA',
         ],
       },
     },
@@ -232,7 +233,7 @@ export async function seedAddonCatalog(dataSource: DataSource): Promise<void> {
   for (const addonData of addons) {
     const addon = addonRepository.create(addonData);
     await addonRepository.save(addon);
-    console.log(`✓ Created ${addon.name} addon`);
+    console.log(`✓ Created ${addon.name} addon (${addon.type})`);
   }
 
   console.log('✓ Addon catalog seeded successfully!');

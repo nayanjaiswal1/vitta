@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
-import { FeatureFlag } from '@/config/features.config';
+import { FeatureFlag } from '@/config/subscription-config';
 import { Lock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';

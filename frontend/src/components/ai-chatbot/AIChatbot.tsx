@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { chatApi, transactionsApi, accountsApi } from '@services/api';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
-import { FeatureFlag } from '@/config/features.config';
+import { FeatureFlag } from '@/config/subscription-config';
 
 // Components
 import ChatFloatingButton from './ChatFloatingButton';

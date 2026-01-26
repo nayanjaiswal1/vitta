@@ -9,15 +9,10 @@ import {
   Index,
 } from 'typeorm';
 import { User } from './user.entity';
+import { AddonType } from '../../common/config/subscription-config';
 
-export enum AddonType {
-  STORAGE = 'storage',
-  TRANSACTIONS = 'transactions',
-  API_CALLS = 'api_calls',
-  USERS = 'users',
-  REPORTS = 'reports',
-  CUSTOM_FEATURE = 'custom_feature',
-}
+// Re-export for convenience
+export { AddonType } from '../../common/config/subscription-config';
 
 export enum AddonStatus {
   ACTIVE = 'active',

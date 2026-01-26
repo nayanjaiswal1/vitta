@@ -2,10 +2,17 @@ import { Lock, Crown, Zap, TrendingUp } from 'lucide-react';
 import {
   SubscriptionTier,
   FeatureFlag,
-  TIER_INFO,
-  getTierDisplayName,
-} from '@/config/features.config';
+} from '@/config/subscription-config';
 import { Button } from '@/components/ui/button';
+
+const TIER_INFO = {
+  [SubscriptionTier.FREE]: { name: 'Free', price: 0, billingCycle: 'month' },
+  [SubscriptionTier.BASIC]: { name: 'Basic', price: 9.99, billingCycle: 'month' },
+  [SubscriptionTier.PREMIUM]: { name: 'Premium', price: 29.99, billingCycle: 'month' },
+  [SubscriptionTier.ENTERPRISE]: { name: 'Enterprise', price: 99.99, billingCycle: 'month' },
+};
+
+const getTierDisplayName = (tier: SubscriptionTier) => TIER_INFO[tier].name;
 
 interface UpgradePromptProps {
   feature?: FeatureFlag;

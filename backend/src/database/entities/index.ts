@@ -69,3 +69,6 @@ export { EmailMessage, ParsingStatus } from './email-message.entity';
 export { ChatConversation } from './chat-conversation.entity';
 export { ChatMessage, ChatMessageRole } from './chat-message.entity';
 export { TransactionPattern } from './transaction-pattern.entity';
+export { FeatureFlag } from './feature-flag.entity';
+export { TierFeatureAccess } from './tier-feature-access.entity';
+export { UserFeatureOverride } from './user-feature-override.entity';

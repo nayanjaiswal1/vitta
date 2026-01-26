@@ -5,15 +5,7 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
-
-export enum AddonCatalogType {
-  STORAGE = 'storage',
-  TRANSACTIONS = 'transactions',
-  API_CALLS = 'api_calls',
-  USERS = 'users',
-  REPORTS = 'reports',
-  CUSTOM = 'custom',
-}
+import { AddonType } from '../../common/config/subscription-config';
 
 @Entity('addon_catalog')
 export class AddonCatalog {
@@ -29,8 +21,8 @@ export class AddonCatalog {
   @Column({ type: 'text', nullable: true })
   description: string;
 
-  @Column()
-  type: AddonCatalogType;
+  @Column({ type: 'enum', enum: AddonType })
+  type: AddonType;
 
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   price: number;

@@ -5,13 +5,7 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
-
-export enum SubscriptionTier {
-  FREE = 'free',
-  BASIC = 'basic',
-  PRO = 'pro',
-  ENTERPRISE = 'enterprise',
-}
+import { SubscriptionTier, TierLimits, FeatureFlag } from '../../common/config/subscription-config';
 
 export enum BillingCycle {
   MONTHLY = 'monthly',
@@ -41,32 +35,13 @@ export class SubscriptionPlan {
   @Column({ default: 'USD' })
   currency: string;
 
+  // Store limits from centralized config
   @Column({ type: 'jsonb', nullable: true })
-  features: {
-    maxTransactions?: number;
-    maxAccounts?: number;
-    maxCategories?: number;
-    maxBudgets?: number;
-    maxGoals?: number;
-    maxInvestments?: number;
-    storageGB?: number;
-    apiCallsPerMonth?: number;
-    exportFormats?: string[];
-    advancedReports?: boolean;
-    customCategories?: boolean;
-    multiCurrency?: boolean;
-    budgetTracking?: boolean;
-    goalTracking?: boolean;
-    investmentTracking?: boolean;
-    aiInsights?: boolean;
-    prioritySupport?: boolean;
-    customBranding?: boolean;
-    apiAccess?: boolean;
-    webhooks?: boolean;
-    sso?: boolean;
-    auditLogs?: boolean;
-    teamMembers?: number;
-  };
+  limits: TierLimits;
+
+  // Store accessible feature flags from centralized config
+  @Column({ type: 'jsonb', nullable: true })
+  features: FeatureFlag[];
 
   @Column({ default: true })
   isActive: boolean;

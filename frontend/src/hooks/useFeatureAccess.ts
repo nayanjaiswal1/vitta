@@ -1,153 +1,275 @@
-import { useMemo } from 'react';
-import { useSubscriptionStore } from '@/stores/subscriptionStore';
-import { useAuthStore } from '@/stores/authStore';
-import {
-  FeatureFlag,
-  SubscriptionTier,
-  FEATURE_ACCESS,
-  getRequiredTier,
-  getTierDisplayName,
-} from '@/config/features.config';
+/**
+ * Updated useFeatureAccess hook that uses centralized configuration
+ * This replaces the old implementation with one that uses subscription-config.ts
+ */
 
-interface FeatureAccessResult {
-  hasAccess: boolean;
-  tier: SubscriptionTier;
-  requiredTier?: SubscriptionTier;
-  requiresUpgrade: boolean;
-  reason?: string;
-}
+import { useMemo } from 'react';
+import { useSubscriptionStore } from '../stores/subscriptionStore';
+import {
+  SubscriptionTier,
+  FeatureFlag,
+  AddonType,
+  TierLimits,
+  hasFeatureAccess,
+  getRequiredTier,
+  getTierFeatures,
+  getTierLimits,
+  calculateEffectiveLimits,
+  isLimitExceeded,
+  isTierHigherOrEqual,
+  getNextTier,
+  getUpgradeFeatures,
+} from '../config/subscription-config';
 
 /**
- * Hook to check if user has access to a specific feature
+ * Main hook for checking feature access
  */
-export function useFeatureAccess(feature: FeatureFlag): FeatureAccessResult {
+export function useFeatureAccess(feature: FeatureFlag): {
+  hasAccess: boolean;
+  requiredTier: SubscriptionTier | null;
+  canUpgrade: boolean;
+  nextTier: SubscriptionTier | null;
+  currentTier: SubscriptionTier;
+} {
   const { subscription } = useSubscriptionStore();
-  const { user } = useAuthStore();
+
+  const currentTier = subscription?.tier || SubscriptionTier.FREE;
+  const activeAddons = subscription?.activeAddons || [];
 
   return useMemo(() => {
-    const userTier = subscription?.tier || SubscriptionTier.FREE;
-    const isAdmin = user?.role === 'admin';
+    // Check base tier access
+    let access = hasFeatureAccess(currentTier, feature);
 
-    // Admins have access to all features
-    if (isAdmin) {
-      return {
-        hasAccess: true,
-        tier: userTier,
-        requiresUpgrade: false,
-      };
+    // Check if addon unlocks the feature
+    if (!access && feature === FeatureFlag.PRIORITY_SUPPORT) {
+      access = activeAddons.includes(AddonType.PRIORITY_SUPPORT);
     }
 
-    const allowedTiers = FEATURE_ACCESS[feature] || [];
-    const hasAccess = allowedTiers.includes(userTier);
     const requiredTier = getRequiredTier(feature);
-
-    if (hasAccess) {
-      return {
-        hasAccess: true,
-        tier: userTier,
-        requiresUpgrade: false,
-      };
-    }
+    const nextTier = getNextTier(currentTier);
 
     return {
-      hasAccess: false,
-      tier: userTier,
+      hasAccess: access,
       requiredTier,
-      requiresUpgrade: true,
-      reason: `This feature requires ${getTierDisplayName(requiredTier)} plan`,
+      canUpgrade: !access && requiredTier !== null,
+      nextTier,
+      currentTier,
     };
-  }, [feature, subscription?.tier, user?.role]);
+  }, [currentTier, feature, activeAddons]);
 }
 
 /**
- * Hook to check if user has access to multiple features
+ * Check multiple features at once
  */
-export function useMultipleFeatureAccess(features: FeatureFlag[]): Record<FeatureFlag, boolean> {
+export function useMultipleFeatureAccess(
+  features: FeatureFlag[],
+): Record<FeatureFlag, boolean> {
   const { subscription } = useSubscriptionStore();
 
+  const currentTier = subscription?.tier || SubscriptionTier.FREE;
+  const activeAddons = subscription?.activeAddons || [];
+
   return useMemo(() => {
-    return features.reduce(
-      (acc, feature) => {
-        const allowedTiers = FEATURE_ACCESS[feature];
-        acc[feature] = allowedTiers.includes(subscription.tier);
-        return acc;
-      },
-      {} as Record<FeatureFlag, boolean>,
-    );
-  }, [features, subscription.tier]);
+    const result: Partial<Record<FeatureFlag, boolean>> = {};
+
+    for (const feature of features) {
+      let access = hasFeatureAccess(currentTier, feature);
+
+      // Check addon access
+      if (!access && feature === FeatureFlag.PRIORITY_SUPPORT) {
+        access = activeAddons.includes(AddonType.PRIORITY_SUPPORT);
+      }
+
+      result[feature] = access;
+    }
+
+    return result as Record<FeatureFlag, boolean>;
+  }, [currentTier, features, activeAddons]);
 }
 
 /**
- * Hook to check subscription status
+ * Get subscription status including limits and usage
  */
 export function useSubscriptionStatus() {
-  const { subscription, usage, isTrialActive, hasReachedLimit, getRemainingUsage } =
-    useSubscriptionStore();
+  const { subscription, usage } = useSubscriptionStore();
 
-  return useMemo(
-    () => ({
-      tier: subscription.tier,
-      status: subscription.status,
-      isActive: subscription.status === 'active',
-      isTrial: subscription.status === 'trial',
-      isTrialActive: isTrialActive(),
-      trialEndsAt: subscription.trialEndsAt,
-      usage,
-      limits: subscription.limits,
-      hasReachedLimit,
-      getRemainingUsage,
-    }),
-    [subscription, usage, isTrialActive, hasReachedLimit, getRemainingUsage],
+  const currentTier = subscription?.tier || SubscriptionTier.FREE;
+  const activeAddons = subscription?.activeAddons || [];
+
+  const effectiveLimits = useMemo(
+    () => calculateEffectiveLimits(currentTier, activeAddons),
+    [currentTier, activeAddons],
   );
+
+  const limitStatus = useMemo(() => {
+    const status: Record<
+      string,
+      {
+        limit: number | null;
+        current: number;
+        remaining: number | null;
+        exceeded: boolean;
+        percentage: number | null;
+      }
+    > = {};
+
+    for (const key of Object.keys(effectiveLimits) as Array<keyof TierLimits>) {
+      const limit = effectiveLimits[key];
+      const current = (usage as any)?.[key] ?? 0;
+
+      let remaining: number | null = null;
+      let percentage: number | null = null;
+      let exceeded = false;
+
+      if (typeof limit === 'number' && typeof current === 'number') {
+        remaining = Math.max(0, limit - current);
+        percentage = (current / limit) * 100;
+        exceeded = current >= limit;
+      }
+
+      status[key] = {
+        limit,
+        current,
+        remaining,
+        exceeded,
+        percentage,
+      };
+    }
+
+    return status;
+  }, [effectiveLimits, usage]);
+
+  return {
+    tier: currentTier,
+    effectiveLimits,
+    usage,
+    limitStatus,
+    hasActiveSubscription: subscription?.status === 'active',
+    isTrialing: subscription?.status === 'trialing',
+    isCanceled: subscription?.status === 'canceled',
+  };
 }
 
 /**
- * Hook to get all accessible features for current tier
+ * Get all features accessible at current tier
  */
 export function useAccessibleFeatures(): FeatureFlag[] {
   const { subscription } = useSubscriptionStore();
+  const currentTier = subscription?.tier || SubscriptionTier.FREE;
 
-  return useMemo(() => {
-    return Object.entries(FEATURE_ACCESS)
-      .filter(([_, tiers]) => tiers.includes(subscription.tier))
-      .map(([feature]) => feature as FeatureFlag);
-  }, [subscription.tier]);
+  return useMemo(() => getTierFeatures(currentTier), [currentTier]);
 }
 
 /**
- * Hook to check if upgrade is available
+ * Get upgrade information
  */
-export function useUpgradeInfo(targetFeature?: FeatureFlag) {
+export function useUpgradeInfo(targetTier?: SubscriptionTier) {
   const { subscription } = useSubscriptionStore();
+  const currentTier = subscription?.tier || SubscriptionTier.FREE;
+
+  const nextTier = useMemo(() => {
+    if (targetTier) return targetTier;
+    return getNextTier(currentTier);
+  }, [currentTier, targetTier]);
+
+  const upgradeFeatures = useMemo(() => {
+    if (!nextTier) return [];
+    return getUpgradeFeatures(currentTier, nextTier);
+  }, [currentTier, nextTier]);
+
+  const canUpgrade = useMemo(() => {
+    if (!nextTier) return false;
+    return !isTierHigherOrEqual(currentTier, nextTier);
+  }, [currentTier, nextTier]);
+
+  return {
+    currentTier,
+    nextTier,
+    canUpgrade,
+    upgradeFeatures,
+  };
+}
+
+/**
+ * Check if a specific limit has been exceeded
+ */
+export function useUsageLimitCheck(limitKey: keyof TierLimits): {
+  exceeded: boolean;
+  limit: number | null;
+  current: number;
+  remaining: number | null;
+  percentage: number | null;
+} {
+  const { subscription, usage } = useSubscriptionStore();
+
+  const currentTier = subscription?.tier || SubscriptionTier.FREE;
+  const activeAddons = subscription?.activeAddons || [];
 
   return useMemo(() => {
-    const currentTier = subscription.tier;
-    const tiers = [
-      SubscriptionTier.FREE,
-      SubscriptionTier.BASIC,
-      SubscriptionTier.PREMIUM,
-      SubscriptionTier.ENTERPRISE,
-    ];
+    const effectiveLimits = calculateEffectiveLimits(currentTier, activeAddons);
+    const limit = effectiveLimits[limitKey];
+    const current = (usage as any)?.[limitKey] ?? 0;
 
-    const currentIndex = tiers.indexOf(currentTier);
-    const canUpgrade = currentIndex < tiers.length - 1;
-    const nextTier = canUpgrade ? tiers[currentIndex + 1] : null;
+    let remaining: number | null = null;
+    let percentage: number | null = null;
+    let exceeded = false;
 
-    let suggestedTier = nextTier;
-    if (targetFeature) {
-      const requiredTier = getRequiredTier(targetFeature);
-      const requiredIndex = tiers.indexOf(requiredTier);
-      if (requiredIndex > currentIndex) {
-        suggestedTier = requiredTier;
-      }
+    if (typeof limit === 'number' && typeof current === 'number') {
+      remaining = Math.max(0, limit - current);
+      percentage = (current / limit) * 100;
+      exceeded = isLimitExceeded(current, limit);
     }
 
     return {
-      currentTier,
-      canUpgrade,
-      nextTier,
-      suggestedTier,
-      targetFeature,
+      exceeded,
+      limit,
+      current,
+      remaining,
+      percentage,
     };
-  }, [subscription.tier, targetFeature]);
+  }, [currentTier, activeAddons, limitKey, usage]);
+}
+
+/**
+ * Comprehensive permission check (combines feature and limit checks)
+ */
+export function usePermissionCheck(
+  feature: FeatureFlag,
+  limitKey?: keyof TierLimits,
+): {
+  allowed: boolean;
+  reason?: string;
+  featureAccess: ReturnType<typeof useFeatureAccess>;
+  limitCheck?: ReturnType<typeof useUsageLimitCheck>;
+} {
+  const featureAccess = useFeatureAccess(feature);
+  const limitCheck = limitKey ? useUsageLimitCheck(limitKey) : undefined;
+
+  return useMemo(() => {
+    // Check feature access first
+    if (!featureAccess.hasAccess) {
+      return {
+        allowed: false,
+        reason: `Feature requires ${featureAccess.requiredTier} tier`,
+        featureAccess,
+        limitCheck,
+      };
+    }
+
+    // Check usage limit if specified
+    if (limitCheck?.exceeded) {
+      return {
+        allowed: false,
+        reason: `Usage limit exceeded: ${limitCheck.current}/${limitCheck.limit}`,
+        featureAccess,
+        limitCheck,
+      };
+    }
+
+    return {
+      allowed: true,
+      featureAccess,
+      limitCheck,
+    };
+  }, [featureAccess, limitCheck]);
 }
