@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
 
 interface User {
   id: string;
@@ -21,13 +22,27 @@ interface AuthState {
   logout: () => void;
 }
 
-// Store is now in-memory only - tokens are stored in httpOnly cookies
-export const useAuthStore = create<AuthState>((set) => ({
-  user: null,
-  isAuthenticated: false,
-  isInitialized: false,
-  setAuth: (user) => set({ user, isAuthenticated: true, isInitialized: true }),
-  setUser: (user) => set({ user, isAuthenticated: !!user, isInitialized: true }),
-  setInitialized: (initialized) => set({ isInitialized: initialized }),
-  logout: () => set({ user: null, isAuthenticated: false }),
-}));
+// Persist auth state to sessionStorage for better security
+// sessionStorage clears on tab/window close, localStorage persists across sessions
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set) => ({
+      user: null,
+      isAuthenticated: false,
+      isInitialized: false,
+      setAuth: (user) => set({ user, isAuthenticated: true, isInitialized: true }),
+      setUser: (user) => set({ user, isAuthenticated: !!user, isInitialized: true }),
+      setInitialized: (initialized) => set({ isInitialized: initialized }),
+      logout: () => set({ user: null, isAuthenticated: false, isInitialized: true }),
+    }),
+    {
+      name: 'fms-auth-storage',
+      storage: createJSONStorage(() => sessionStorage),
+      // Only persist user data and auth status, not initialization state
+      partialize: (state) => ({
+        user: state.user,
+        isAuthenticated: state.isAuthenticated,
+      }),
+    },
+  ),
+);

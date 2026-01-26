@@ -6,41 +6,51 @@ import { authApi } from '@services/api';
 /**
  * Hook to initialize authentication state on app mount
  * Attempts to restore user session from httpOnly cookie using React Query
+ *
+ * Flow:
+ * 1. Check if auth state exists in sessionStorage (from previous page loads)
+ * 2. Verify session with backend by calling /auth/me
+ * 3. Update auth store with fresh user data or clear if session invalid
  */
 export const useAuthInit = () => {
-  const { setAuth, setInitialized, isInitialized } = useAuthStore();
+  const { setAuth, setUser, setInitialized, isInitialized, isAuthenticated } = useAuthStore();
 
   // Use React Query to fetch current user
+  // This verifies the httpOnly cookie session is still valid
   const { data, error, isLoading, isError } = useQuery({
     queryKey: ['auth', 'currentUser'],
     queryFn: authApi.getCurrentUser,
-    enabled: !isInitialized, // Only run if not already initialized
     retry: false, // Don't retry on 401
-    staleTime: Infinity, // Keep data fresh
+    staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
+    gcTime: 10 * 60 * 1000, // Keep in cache for 10 minutes
+    refetchOnMount: true, // Always verify session on mount
+    refetchOnWindowFocus: false, // Don't refetch on every focus
   });
 
   useEffect(() => {
-    // Skip if already initialized or still loading
-    if (isInitialized || isLoading) return;
+    // Skip if still loading
+    if (isLoading) return;
 
-    // Handle successful user fetch
+    // Handle successful user fetch - session is valid
     if (data && !isError) {
       const user = data?.user || data;
       // Validate that we have a proper user object with required fields
       if (user && user.id && user.email) {
         setAuth(user);
+        return;
       } else {
         console.warn('Invalid user data received:', user);
-        setInitialized(true);
       }
     }
 
-    // Handle error (no session, 401, etc.)
+    // Handle error (no session, 401, etc.) - clear auth state
     if (isError) {
+      // Clear the persisted auth state since session is invalid
+      setUser(null);
       setInitialized(true);
-      console.log('No active session found');
+      console.log('No active session found, clearing persisted auth state');
     }
-  }, [data, error, isError, isLoading, isInitialized, setAuth, setInitialized]);
+  }, [data, error, isError, isLoading, setAuth, setUser, setInitialized]);
 
   return { isInitialized: isInitialized || (!isLoading && (!!data || isError)) };
 };
