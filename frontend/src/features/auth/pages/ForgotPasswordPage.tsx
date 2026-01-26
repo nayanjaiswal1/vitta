@@ -66,28 +66,29 @@ export default function ForgotPasswordPage() {
             </div>
           ) : (
             <div className="space-y-6 animate-in fade-in slide-in-from-right duration-300">
-              <div className="rounded-xl bg-primary/5 border border-primary/10 p-6">
-                <div className="flex items-start gap-4">
-                  <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                    <CheckCircle className="h-5 w-5 text-primary" />
+              <div className="text-center space-y-4">
+                <div className="flex justify-center">
+                  <div className="relative">
+                    <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full" />
+                    <CheckCircle className="relative h-16 w-16 text-primary mx-auto" />
                   </div>
-                  <div className="space-y-1">
-                    <h3 className="font-medium text-foreground">Check your email</h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      If an account with that email exists, a password reset link has been sent.
-                      Please check your inbox and spam folder.
-                    </p>
-                  </div>
+                </div>
+                <div className="space-y-2">
+                  <h3 className="text-xl font-semibold text-foreground">Check your email</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    If an account with that email exists, a password reset link has been sent.
+                    Please check your inbox and spam folder.
+                  </p>
                 </div>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <button
                   onClick={() => {
                     setIsSubmitted(false);
                     resetRequestMutation.reset();
                   }}
-                  className="w-full rounded-md border border-border bg-card hover:bg-accent/50 px-4 py-2.5 text-sm font-medium text-foreground transition-all duration-200 active:scale-[0.98]"
+                  className="w-full rounded-lg border border-border bg-card hover:bg-accent/50 px-4 py-2.5 text-sm font-medium text-foreground transition-all duration-200 active:scale-[0.98]"
                 >
                   Try another email
                 </button>

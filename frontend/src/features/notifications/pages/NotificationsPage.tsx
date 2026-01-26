@@ -3,12 +3,13 @@ import { notificationsApi } from '@services/api';
 import { useState } from 'react';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { NotificationHeader } from '../components/NotificationHeader';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { NotificationFilters } from '../components/NotificationFilters';
 import { WebSocketStatus } from '../components/WebSocketStatus';
 import { NotificationsList } from '../components/NotificationsList';
 import { NotificationTypesInfo } from '../components/NotificationTypesInfo';
 import { API_CONFIG } from '@/config/api.config';
+import { Check } from 'lucide-react';
 
 export default function NotificationsPage() {
   const queryClient = useQueryClient();
@@ -81,11 +82,32 @@ export default function NotificationsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <NotificationHeader
-        unreadCount={unreadCount?.data}
-        onMarkAllRead={handleMarkAllRead}
-        isMarkingAllRead={markAllReadMutation.isPending}
+      {/* Page Header */}
+      <PageHeader
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Notifications' }]}
+        buttons={
+          unreadCount?.data && unreadCount.data > 0
+            ? [
+                {
+                  label: 'Mark All Read',
+                  icon: Check,
+                  onClick: handleMarkAllRead,
+                  variant: 'secondary' as const,
+                  disabled: markAllReadMutation.isPending,
+                },
+              ]
+            : []
+        }
+        customContent={
+          unreadCount?.data && unreadCount.data > 0 ? (
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-muted-foreground">Unread:</span>
+              <span className="inline-flex items-center justify-center rounded-full bg-destructive px-2.5 py-0.5 text-xs font-medium text-destructive-foreground">
+                {unreadCount.data}
+              </span>
+            </div>
+          ) : null
+        }
       />
 
       {/* Filters */}

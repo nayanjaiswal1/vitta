@@ -14,10 +14,14 @@ export default function TagsTab() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTag, setSelectedTag] = useState<any>(null);
 
-  const { data: tags, isLoading } = useQuery({
+  const { data: tagsResponse, isLoading } = useQuery({
     queryKey: ['tags'],
     queryFn: tagsApi.getAll,
   });
+
+  const tags = Array.isArray(tagsResponse)
+    ? tagsResponse
+    : tagsResponse?.data || [];
 
   const deleteMutation = useMutation({
     mutationFn: tagsApi.delete,
@@ -75,7 +79,7 @@ export default function TagsTab() {
         </div>
       ) : (
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {tags?.map((tag: any) => (
+          {Array.isArray(tags) && tags.map((tag: any) => (
             <div
               key={tag.id}
               onClick={() => navigate(`/tags/${tag.id}`)}

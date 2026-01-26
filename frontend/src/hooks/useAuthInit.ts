@@ -26,9 +26,11 @@ export const useAuthInit = () => {
     // Handle successful user fetch
     if (data && !isError) {
       const user = data?.user || data;
-      if (user) {
+      // Validate that we have a proper user object with required fields
+      if (user && user.id && user.email) {
         setAuth(user);
       } else {
+        console.warn('Invalid user data received:', user);
         setInitialized(true);
       }
     }

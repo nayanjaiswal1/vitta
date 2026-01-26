@@ -19,6 +19,7 @@ export enum NotificationType {
   SYSTEM = 'system',
   PAYMENT = 'payment',
   SUBSCRIPTION = 'subscription',
+  EMAIL_SYNC = 'email_sync',
 }
 
 export enum NotificationStatus {

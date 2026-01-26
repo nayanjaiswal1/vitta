@@ -29,7 +29,7 @@ export function AuthLayout({ children, visualProps, title, subtitle }: AuthLayou
       <AuthVisuals {...visualProps} />
 
       {/* Right Side - Form */}
-      <div className="relative flex w-full flex-col justify-center px-6 py-8 sm:px-8 lg:flex-none lg:w-1/2 lg:px-12 xl:px-20 overflow-y-auto h-full">
+      <div className="relative flex w-full flex-col justify-center px-6 py-8 sm:px-8 lg:flex-none lg:w-1/2 lg:px-12 xl:px-20 overflow-hidden h-full">
         {/* Subtle background decoration */}
         <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.02] via-transparent to-primary/[0.02]" />
         <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-primary/5 via-transparent to-transparent rounded-full blur-3xl opacity-60 pointer-events-none" />

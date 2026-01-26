@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useRef, useCallback, useEffect } from 'react';
 import { ColumnDef } from '@tanstack/react-table';
-import { ElegantTable } from 'react-elegant-table';
+import { ElegantTable } from '@/components/ui/ElegantTable';
 import { format, isSameDay, isSameYear } from 'date-fns';
 import {
   Edit,
@@ -129,7 +129,8 @@ export function ElegantTransactionTable({
   };
 
   const sortedTransactions = useMemo(() => {
-    return [...transactions].sort(
+    const transactionsArray = Array.isArray(transactions) ? transactions : [];
+    return [...transactionsArray].sort(
       (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
     );
   }, [transactions]);

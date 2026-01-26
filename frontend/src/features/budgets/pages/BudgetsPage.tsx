@@ -69,7 +69,7 @@ export default function BudgetsPage() {
   ];
 
   return (
-    <div className="space-y-8 pb-10">
+    <div className="space-y-6">
       <UsageLimitBanner resource="maxBudgets" />
 
       {/* Page Title */}

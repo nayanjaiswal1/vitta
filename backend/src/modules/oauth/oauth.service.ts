@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
@@ -245,6 +245,18 @@ export class OAuthService {
     code: string,
     redirectUri: string,
   ): Promise<{ accessToken: string; refreshToken: string; expiresAt: Date }> {
+    // Validate configuration
+    const clientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
+    const clientSecret = this.configService.get<string>('GOOGLE_CLIENT_SECRET');
+
+    if (!clientId || !clientSecret) {
+      this.logger.error('Google OAuth configuration is missing', {
+        hasClientId: !!clientId,
+        hasClientSecret: !!clientSecret,
+      });
+      throw new InternalServerErrorException('Google OAuth is not properly configured');
+    }
+
     try {
       const response = await fetch('https://oauth2.googleapis.com/token', {
         method: 'POST',
@@ -253,27 +265,50 @@ export class OAuthService {
         },
         body: new URLSearchParams({
           code,
-          client_id: this.configService.get('GOOGLE_CLIENT_ID', ''),
-          client_secret: this.configService.get('GOOGLE_CLIENT_SECRET', ''),
+          client_id: clientId,
+          client_secret: clientSecret,
           redirect_uri: redirectUri,
           grant_type: 'authorization_code',
         }).toString(),
       });
 
       if (!response.ok) {
-        const error = await response.text();
-        throw new Error(`Google token exchange failed: ${error}`);
+        const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+        this.logger.error('Google token exchange failed', {
+          status: response.status,
+          error: errorData,
+        });
+        throw new BadRequestException(
+          errorData.error_description || 'Failed to exchange Google authorization code'
+        );
       }
 
       const data = await response.json();
 
+      if (!data.access_token) {
+        this.logger.error('Google token exchange returned no access token', { data });
+        throw new BadRequestException('Invalid response from Google OAuth');
+      }
+
+      // Handle missing refresh token (can happen on subsequent auths)
+      if (!data.refresh_token) {
+        this.logger.warn('Google did not return a refresh token. User may need to re-authorize.');
+      }
+
       return {
         accessToken: data.access_token,
-        refreshToken: data.refresh_token,
-        expiresAt: new Date(Date.now() + data.expires_in * 1000),
+        refreshToken: data.refresh_token || null,
+        expiresAt: new Date(Date.now() + (data.expires_in || 3600) * 1000),
       };
     } catch (error) {
-      this.logger.error('Google token exchange failed:', error);
+      if (error instanceof BadRequestException || error instanceof InternalServerErrorException) {
+        throw error;
+      }
+
+      this.logger.error('Google token exchange failed with unexpected error', {
+        error: error.message,
+        stack: error.stack,
+      });
       throw new BadRequestException('Failed to exchange Google authorization code');
     }
   }

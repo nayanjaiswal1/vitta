@@ -486,7 +486,7 @@ export default function TransactionsPage() {
   ).length;
 
   // Calculate metrics for status bar
-  const transactionData = transactions || [];
+  const transactionData = Array.isArray(transactions) ? transactions : [];
   const totalIncome = transactionData
     .filter((t: any) => t.type === 'income')
     .reduce((sum: number, t: any) => sum + Number(t.amount), 0);

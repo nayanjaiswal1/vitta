@@ -14,10 +14,14 @@ export default function CategoriesTab() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<any>(null);
 
-  const { data: categories, isLoading } = useQuery({
+  const { data: categoriesResponse, isLoading } = useQuery({
     queryKey: ['categories'],
     queryFn: categoriesApi.getAll,
   });
+
+  const categories = Array.isArray(categoriesResponse)
+    ? categoriesResponse
+    : categoriesResponse?.data || [];
 
   const deleteMutation = useMutation({
     mutationFn: categoriesApi.delete,
@@ -44,13 +48,14 @@ export default function CategoriesTab() {
   };
 
   const renderCategories = (parentId: string | null = null, level: number = 0) => {
-    const filtered =
-      categories?.filter((c: any) => {
-        // Handle null, undefined, and empty string as "no parent"
-        const categoryParentId = c.parentId || null;
-        const searchParentId = parentId || null;
-        return categoryParentId === searchParentId;
-      }) || [];
+    const filtered = Array.isArray(categories)
+      ? categories.filter((c: any) => {
+          // Handle null, undefined, and empty string as "no parent"
+          const categoryParentId = c.parentId || null;
+          const searchParentId = parentId || null;
+          return categoryParentId === searchParentId;
+        })
+      : [];
 
     return filtered.map((category: any) => (
       <div key={category.id}>

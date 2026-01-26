@@ -222,3 +222,62 @@ export const EmptyStates = {
     />
   ),
 };
+
+/**
+ * Loading State Component
+ */
+interface LoadingStateProps {
+  message?: string;
+  size?: 'sm' | 'md' | 'lg';
+  className?: string;
+}
+
+export function LoadingState({
+  message = 'Loading...',
+  size = 'md',
+  className,
+}: LoadingStateProps) {
+  const config = sizeConfig[size];
+
+  return (
+    <div className={cn('flex flex-col items-center justify-center text-center', config.padding, className)}>
+      <div className={cn('flex flex-col items-center gap-4')}>
+        <div className="relative">
+          <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full animate-pulse" />
+          <div className={cn('relative animate-spin rounded-full border-4 border-primary border-t-transparent', size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-16 w-16' : 'h-12 w-12')} />
+        </div>
+        <p className={cn('text-muted-foreground', config.description)}>{message}</p>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Error State Component
+ */
+interface ErrorStateProps {
+  title?: string;
+  description?: string;
+  retry?: () => void;
+  size?: 'sm' | 'md' | 'lg';
+  className?: string;
+}
+
+export function ErrorState({
+  title = 'Something went wrong',
+  description = 'Failed to load data. Please try again.',
+  retry,
+  size = 'md',
+  className,
+}: ErrorStateProps) {
+  return (
+    <EmptyState
+      icon={AlertCircle}
+      title={title}
+      description={description}
+      size={size}
+      className={cn('rounded-xl border border-destructive/20 bg-destructive/5', className)}
+      action={retry ? { label: 'Try Again', onClick: retry } : undefined}
+    />
+  );
+}

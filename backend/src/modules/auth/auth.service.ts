@@ -4,13 +4,14 @@ import {
   UnauthorizedException,
   BadRequestException,
   NotFoundException,
+  InternalServerErrorException,
   Logger,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 import * as speakeasy from 'speakeasy';
 import * as QRCode from 'qrcode';
 import { Cron, CronExpression } from '@nestjs/schedule';
@@ -58,20 +59,54 @@ export class AuthService {
 
     const hashedPassword = await bcrypt.hash(registerDto.password, 10);
 
+    // Generate email verification token (32 random bytes = 256 bits of entropy)
+    const verificationToken = randomBytes(32).toString('hex');
+    const hashedVerificationToken = createHash('sha256').update(verificationToken).digest('hex');
+
     const user = this.userRepository.create({
       email: registerDto.email,
       password: hashedPassword,
       firstName: registerDto.firstName,
       lastName: registerDto.lastName,
+      emailVerified: false,
+      emailVerificationToken: hashedVerificationToken,
+      emailVerificationTokenExpiry: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours from now
     });
 
     await this.userRepository.save(user);
 
+    // Send verification email
+    try {
+      await this.mailService.sendVerificationEmail(
+        user.email,
+        verificationToken,
+        user.firstName,
+      );
+    } catch (error) {
+      // Log error but don't fail the registration (user can resend verification later)
+      this.logger.error(
+        'Failed to send verification email',
+        error instanceof Error ? error.stack : error,
+      );
+    }
+
     const tokens = await this.generateTokens(user, userAgent, ipAddress);
+
+    // In development mode, return the verification URL for testing
+    if (process.env.NODE_ENV !== 'production') {
+      const verificationUrl = `${this.configService.get<string>('FRONTEND_URL')}/verify-email?token=${verificationToken}`;
+      return {
+        user: this.sanitizeUser(user),
+        ...tokens,
+        verificationToken, // DEV ONLY
+        verificationUrl, // DEV ONLY
+      };
+    }
 
     return {
       user: this.sanitizeUser(user),
       ...tokens,
+      message: 'Registration successful! Please check your email to verify your account.',
     };
   }
 
@@ -92,6 +127,13 @@ export class AuthService {
 
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
+    }
+
+    // Check if email is verified
+    if (!user.emailVerified) {
+      throw new UnauthorizedException(
+        'Please verify your email address before logging in. Check your inbox for the verification link.',
+      );
     }
 
     // Check if 2FA is enabled
@@ -329,12 +371,26 @@ export class AuthService {
 
   async googleOAuth(code: string, userAgent?: string, ipAddress?: string) {
     try {
+      // Validate OAuth configuration
+      const clientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
+      const clientSecret = this.configService.get<string>('GOOGLE_CLIENT_SECRET');
+      const redirectUri = this.configService.get<string>('GOOGLE_REDIRECT_URI');
+
+      if (!clientId || !clientSecret || !redirectUri) {
+        this.logger.error('Google OAuth configuration missing', {
+          hasClientId: !!clientId,
+          hasClientSecret: !!clientSecret,
+          hasRedirectUri: !!redirectUri,
+        });
+        throw new InternalServerErrorException('Google OAuth is not properly configured');
+      }
+
       // Exchange code for access token
       const tokenResponse = await axios.post('https://oauth2.googleapis.com/token', {
         code,
-        client_id: this.configService.get<string>('GOOGLE_CLIENT_ID'),
-        client_secret: this.configService.get<string>('GOOGLE_CLIENT_SECRET'),
-        redirect_uri: this.configService.get<string>('GOOGLE_REDIRECT_URI'),
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: redirectUri,
         grant_type: 'authorization_code',
       });
 
@@ -347,27 +403,43 @@ export class AuthService {
 
       const { email, name, given_name, family_name, picture } = userInfoResponse.data;
 
+      if (!email) {
+        this.logger.error('Google OAuth returned no email', { userInfo: userInfoResponse.data });
+        throw new BadRequestException('Unable to retrieve email from Google');
+      }
+
       // Check if user exists
       let user = await this.userRepository.findOne({ where: { email } });
 
       if (!user) {
-        // Register new user
+        // Register new user with secure random password
+        const crypto = await import('crypto');
+        const randomPassword = crypto.randomBytes(32).toString('hex');
+
         user = this.userRepository.create({
           email,
           firstName: given_name || name?.split(' ')[0] || '',
           lastName: family_name || name?.split(' ').slice(1).join(' ') || '',
-          password: await bcrypt.hash(Math.random().toString(36), 10), // Random password for OAuth users
-          // avatar: picture, // Avatar field not yet implemented
+          password: await bcrypt.hash(randomPassword, 10),
           emailVerified: true, // Google-verified email
         });
 
         await this.userRepository.save(user);
+
+        this.logger.log('New user registered via Google OAuth', {
+          userId: user.id,
+          email: user.email
+        });
       } else {
-        // Update last login
+        // Update last login and profile picture if available
         user.lastLoginAt = new Date();
-        // if (picture && !user.avatar) {
-        //   user.avatar = picture;
-        // }
+
+        // If user doesn't have emailVerified set, mark it as verified since Google confirmed it
+        if (!user.emailVerified) {
+          user.emailVerified = true;
+          this.logger.log('Email verified via Google OAuth', { userId: user.id });
+        }
+
         await this.userRepository.save(user);
       }
 
@@ -378,50 +450,77 @@ export class AuthService {
         ...tokens,
       };
     } catch (error: any) {
-      throw new BadRequestException(
-        error.response?.data?.error_description || 'Google OAuth failed',
-      );
+      // Log detailed error for debugging
+      this.logger.error('Google OAuth failed', {
+        error: error.message,
+        response: error.response?.data,
+        stack: error.stack,
+      });
+
+      // Return sanitized error to client
+      if (error instanceof BadRequestException || error instanceof InternalServerErrorException) {
+        throw error;
+      }
+
+      const errorMessage = error.response?.data?.error_description ||
+                          error.response?.data?.error ||
+                          'Google authentication failed';
+
+      throw new BadRequestException(errorMessage);
     }
   }
 
   async handleGoogleCallback(code: string, res: Response) {
+    const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:5173';
+    const isProduction = process.env.NODE_ENV === 'production';
+
     try {
+      if (!code) {
+        throw new BadRequestException('Authorization code is required');
+      }
+
       const result = await this.googleOAuth(code);
-      const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:5173';
 
-      // Set httpOnly cookies
-      const isProduction = process.env.NODE_ENV === 'production';
-
-      res.cookie('accessToken', result.accessToken, {
+      // Set httpOnly cookies with secure settings
+      const cookieOptions = {
         httpOnly: true,
         secure: isProduction,
-        sameSite: isProduction ? 'strict' : 'lax',
-        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days (matches JWT_EXPIRATION)
+        sameSite: (isProduction ? 'strict' : 'lax') as 'strict' | 'lax',
         path: '/',
+      };
+
+      res.cookie('accessToken', result.accessToken, {
+        ...cookieOptions,
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
       });
 
       res.cookie('refreshToken', result.refreshToken, {
-        httpOnly: true,
-        secure: isProduction,
-        sameSite: isProduction ? 'strict' : 'lax',
-        maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days (matches JWT_REFRESH_EXPIRATION)
-        path: '/',
+        ...cookieOptions,
+        maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
       });
 
-      // Redirect to frontend with success message (no tokens in URL)
+      // Redirect to frontend with success (no sensitive data in URL)
       const redirectUrl = new URL(frontendUrl);
       redirectUrl.pathname = '/auth/callback/google';
       redirectUrl.searchParams.set('success', 'true');
 
+      this.logger.log('Google OAuth callback successful', {
+        userId: result.user.id,
+        email: result.user.email,
+      });
+
       return res.redirect(redirectUrl.toString());
     } catch (error: any) {
-      const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:5173';
+      this.logger.error('Google OAuth callback failed', {
+        error: error.message,
+        stack: error.stack,
+      });
 
-      // Redirect to frontend with error
+      // Redirect to frontend with generic error (no sensitive details)
       const redirectUrl = new URL(frontendUrl);
       redirectUrl.pathname = '/auth/callback/google';
       redirectUrl.searchParams.set('success', 'false');
-      redirectUrl.searchParams.set('error', error.message || 'Authentication failed');
+      redirectUrl.searchParams.set('error', 'Authentication failed. Please try again.');
 
       return res.redirect(redirectUrl.toString());
     }
@@ -632,6 +731,92 @@ export class AuthService {
       codes.push(randomBytes(4).toString('hex').toUpperCase());
     }
     return codes;
+  }
+
+  // ==================== Email Verification Methods ====================
+
+  async verifyEmail(token: string) {
+    // Hash the provided token to query directly
+    const hashedToken = createHash('sha256').update(token).digest('hex');
+
+    // Find user with matching token
+    const user = await this.userRepository.findOne({
+      where: {
+        emailVerificationToken: hashedToken,
+      },
+    });
+
+    // Check if user exists and token is not expired
+    if (
+      !user ||
+      !user.emailVerificationTokenExpiry ||
+      user.emailVerificationTokenExpiry < new Date()
+    ) {
+      throw new BadRequestException('Invalid or expired verification token');
+    }
+
+    // Verify the email
+    user.emailVerified = true;
+    user.emailVerificationToken = null;
+    user.emailVerificationTokenExpiry = null;
+    await this.userRepository.save(user);
+
+    return {
+      message: 'Email successfully verified! You can now log in.',
+    };
+  }
+
+  async resendVerificationEmail(email: string) {
+    const user = await this.userRepository.findOne({
+      where: { email },
+    });
+
+    // Don't reveal if email exists or not (security best practice)
+    if (!user) {
+      return {
+        message: 'If an account with that email exists and is unverified, a verification email has been sent',
+      };
+    }
+
+    // If already verified, don't send email
+    if (user.emailVerified) {
+      return {
+        message: 'If an account with that email exists and is unverified, a verification email has been sent',
+      };
+    }
+
+    // Generate new verification token
+    const verificationToken = randomBytes(32).toString('hex');
+    const hashedToken = createHash('sha256').update(verificationToken).digest('hex');
+
+    user.emailVerificationToken = hashedToken;
+    user.emailVerificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours from now
+    await this.userRepository.save(user);
+
+    // Send verification email
+    try {
+      await this.mailService.sendVerificationEmail(user.email, verificationToken, user.firstName);
+    } catch (error) {
+      // Log error but don't fail the request (for security, don't reveal if email sending failed)
+      this.logger.error(
+        'Failed to send verification email',
+        error instanceof Error ? error.stack : error,
+      );
+    }
+
+    // In development mode, return the verification URL for testing
+    if (process.env.NODE_ENV !== 'production') {
+      const verificationUrl = `${this.configService.get<string>('FRONTEND_URL')}/verify-email?token=${verificationToken}`;
+      return {
+        message: 'If an account with that email exists and is unverified, a verification email has been sent',
+        verificationToken, // DEV ONLY
+        verificationUrl, // DEV ONLY
+      };
+    }
+
+    return {
+      message: 'If an account with that email exists and is unverified, a verification email has been sent',
+    };
   }
 
   // ==================== Password Reset Methods ====================

@@ -19,14 +19,15 @@ export function getCategoryFormConfig(
   categories?: any[],
 ): FormConfig<CategoryFormData> {
   // Filter parent categories: only root categories of same type, excluding current category
-  const parentCategories =
-    categories?.filter(
-      (c) =>
-        !c.parentId &&
-        c.id !== category?.id &&
-        (!category || c.type === category.type || c.type === 'both') &&
-        !c.isReadOnly, // Cannot create subcategories under default categories
-    ) || [];
+  const parentCategories = Array.isArray(categories)
+    ? categories.filter(
+        (c) =>
+          !c.parentId &&
+          c.id !== category?.id &&
+          (!category || c.type === category.type || c.type === 'both') &&
+          !c.isReadOnly, // Cannot create subcategories under default categories
+      )
+    : [];
   const isEditing = !!category;
 
   return {

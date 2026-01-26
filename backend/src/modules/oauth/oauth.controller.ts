@@ -61,27 +61,80 @@ export class OAuthController {
     @Param('provider') provider: string,
     @Query('code') code: string,
     @Query('state') state: string,
+    @Query('error') oauthError?: string,
+    @Query('error_description') errorDescription?: string,
   ) {
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3001';
+
     try {
-      // Decode state to get userId
-      const stateData = JSON.parse(Buffer.from(state, 'base64').toString());
+      // Check for OAuth errors from provider
+      if (oauthError) {
+        this.logger.warn('OAuth provider returned error', {
+          provider,
+          error: oauthError,
+          description: errorDescription,
+        });
+        return {
+          url: `${frontendUrl}/settings/oauth?error=true&message=Authorization denied`,
+        };
+      }
+
+      // Validate required parameters
+      if (!code || !state) {
+        this.logger.error('Missing required OAuth parameters', { hasCode: !!code, hasState: !!state });
+        return {
+          url: `${frontendUrl}/settings/oauth?error=true&message=Invalid OAuth callback`,
+        };
+      }
+
+      // Safely decode and validate state parameter
+      let stateData: { userId: string; timestamp?: number };
+      try {
+        const decodedState = Buffer.from(state, 'base64').toString('utf-8');
+        stateData = JSON.parse(decodedState);
+
+        if (!stateData.userId) {
+          throw new Error('State missing userId');
+        }
+
+        // Optional: Validate state timestamp to prevent replay attacks (if implemented)
+        if (stateData.timestamp) {
+          const stateAge = Date.now() - stateData.timestamp;
+          const MAX_STATE_AGE = 10 * 60 * 1000; // 10 minutes
+
+          if (stateAge > MAX_STATE_AGE) {
+            throw new Error('State parameter expired');
+          }
+        }
+      } catch (stateError) {
+        this.logger.error('Invalid state parameter', {
+          error: stateError.message,
+          state: state.substring(0, 20) + '...', // Log truncated state for debugging
+        });
+        return {
+          url: `${frontendUrl}/settings/oauth?error=true&message=Invalid request state`,
+        };
+      }
+
       const userId = stateData.userId;
 
       // Handle the callback
       await this.oauthService.handleCallback(userId, provider as OAuthProvider, code);
 
-      // Redirect to frontend success page
-      const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3001';
+      // Redirect to frontend success page (no sensitive data in URL)
       return {
-        url: `${frontendUrl}/settings/oauth?success=true&provider=${provider}`,
+        url: `${frontendUrl}/settings/oauth?success=true&provider=${encodeURIComponent(provider)}`,
       };
     } catch (error) {
-      this.logger.error(`OAuth callback error: ${error.message}`);
+      this.logger.error('OAuth callback error', {
+        provider,
+        error: error.message,
+        stack: error.stack,
+      });
 
-      // Redirect to frontend error page
-      const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3001';
+      // Redirect to frontend error page with generic message (no sensitive details)
       return {
-        url: `${frontendUrl}/settings/oauth?error=true&message=${encodeURIComponent(error.message)}`,
+        url: `${frontendUrl}/settings/oauth?error=true&message=Authentication failed`,
       };
     }
   }

@@ -20,7 +20,7 @@ interface AuthVisualsProps {
 
 export function AuthVisuals({ title, description, features, testimonial, stats }: AuthVisualsProps) {
   return (
-    <div className="relative hidden w-1/2 h-full flex-col justify-between overflow-hidden bg-slate-950 p-8 text-white lg:flex selection:bg-indigo-500/30">
+    <div className="relative hidden w-1/2 h-full flex-col justify-between bg-slate-950 p-6 xl:p-8 text-white lg:flex selection:bg-indigo-500/30 overflow-hidden">
 
       {/* --- Enhanced Background Effects --- */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-indigo-900/50 via-slate-950 to-slate-950" />
@@ -48,8 +48,8 @@ export function AuthVisuals({ title, description, features, testimonial, stats }
       </div>
 
       {/* --- Main Visual (Enhanced Dashboard Preview) --- */}
-      <div className="relative z-10 flex flex-1 items-center justify-center perspective-[1200px]">
-        <div className="relative w-full max-w-[400px] transform transition-all duration-700 hover:scale-[1.02]">
+      <div className="relative z-10 flex flex-1 items-center justify-center perspective-[1200px] py-4">
+        <div className="relative w-full max-w-[340px] xl:max-w-[400px] transform transition-all duration-700 hover:scale-[1.02] scale-90 xl:scale-100">
 
           {/* Main Dashboard Card */}
           <div className="relative z-20 animate-float rounded-2xl border border-white/15 bg-gradient-to-br from-slate-900/95 via-slate-900/90 to-slate-800/80 p-6 shadow-2xl shadow-indigo-950/60 backdrop-blur-xl ring-1 ring-white/10">
@@ -176,18 +176,18 @@ export function AuthVisuals({ title, description, features, testimonial, stats }
       </div>
 
       {/* --- Footer Text with Enhanced Styling --- */}
-      <div className="relative z-30 space-y-5 max-w-lg">
-        <div className="space-y-3">
-          <div className="text-2xl font-bold leading-tight tracking-tight text-white lg:text-3xl">
+      <div className="relative z-30 space-y-3 xl:space-y-5 max-w-lg">
+        <div className="space-y-2 xl:space-y-3">
+          <div className="text-xl xl:text-2xl font-bold leading-tight tracking-tight text-white">
             <div className="drop-shadow-lg">{title}</div>
           </div>
-          <p className="text-sm text-slate-300/90 leading-relaxed max-w-sm">
+          <p className="text-xs xl:text-sm text-slate-300/90 leading-relaxed max-w-sm">
             {description}
           </p>
         </div>
 
         {features && features.length > 0 && (
-          <div className="flex flex-wrap gap-2.5 border-t border-white/10 pt-4">
+          <div className="flex flex-wrap gap-2 xl:gap-2.5 border-t border-white/10 pt-3 xl:pt-4">
             {features.map((feature, idx) => (
               <div
                 key={idx}
@@ -201,7 +201,7 @@ export function AuthVisuals({ title, description, features, testimonial, stats }
         )}
 
         {(testimonial || stats) && (
-          <div className={cn("pt-4 border-t border-white/10", features ? "" : "")}>
+          <div className={cn("pt-3 xl:pt-4 border-t border-white/10", features ? "" : "")}>
             {testimonial && (
               <div className="flex items-center gap-4 bg-white/5 rounded-lg p-3 border border-white/5">
                 <div className="flex items-center gap-3 flex-1 min-w-0">

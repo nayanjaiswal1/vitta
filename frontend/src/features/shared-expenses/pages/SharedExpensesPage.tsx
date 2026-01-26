@@ -1,38 +1,50 @@
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { useNavigate } from 'react-router-dom';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { SharedExpensesList } from '../components/SharedExpensesList';
 
 export function SharedExpensesPage() {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'all' | 'debts' | 'groups'>('all');
 
   return (
-    <div className="container mx-auto py-6 px-4">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold">Shared Expenses</h1>
-        <Button>
-          <Plus className="w-4 h-4 mr-2" />
-          New
-        </Button>
-      </div>
+    <div className="space-y-6">
+      {/* Page Header */}
+      <PageHeader
+        breadcrumbs={[
+          { label: 'Home', href: '/' },
+          { label: 'Shared Finance', href: '/shared-finance' },
+          { label: 'Shared Expenses' },
+        ]}
+        buttons={[
+          {
+            label: 'New Expense',
+            icon: Plus,
+            onClick: () => navigate('/shared-expenses/new'),
+            variant: 'primary' as const,
+          },
+        ]}
+      />
 
-      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)}>
-        <TabsList className="mb-4">
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="debts">Personal Debts</TabsTrigger>
-          <TabsTrigger value="groups">Groups</TabsTrigger>
+      {/* Tabs */}
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="space-y-4">
+        <TabsList className="bg-muted/50 p-1 rounded-lg">
+          <TabsTrigger value="all" className="rounded-md">All</TabsTrigger>
+          <TabsTrigger value="debts" className="rounded-md">Personal Debts</TabsTrigger>
+          <TabsTrigger value="groups" className="rounded-md">Groups</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="all">
+        <TabsContent value="all" className="mt-0">
           <SharedExpensesList filter="all" />
         </TabsContent>
 
-        <TabsContent value="debts">
+        <TabsContent value="debts" className="mt-0">
           <SharedExpensesList filter="debts" />
         </TabsContent>
 
-        <TabsContent value="groups">
+        <TabsContent value="groups" className="mt-0">
           <SharedExpensesList filter="groups" />
         </TabsContent>
       </Tabs>

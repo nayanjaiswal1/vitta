@@ -12,6 +12,7 @@ import { User } from '../../database/entities/user.entity';
 import { PromoCode } from '../../database/entities/promo-code.entity';
 import { PromoCodeUsage } from '../../database/entities/promo-code-usage.entity';
 import { PromoCodeService } from './promo-code.service';
+import { PaymentsModule } from '../payments/payments.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { PromoCodeService } from './promo-code.service';
       PromoCode,
       PromoCodeUsage,
     ]),
+    PaymentsModule,
   ],
   controllers: [SubscriptionsController],
   providers: [SubscriptionsService, AddonsService, PromoCodeService],

@@ -15,10 +15,14 @@ export default function RemindersTab() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedReminder, setSelectedReminder] = useState<any>(null);
 
-  const { data: reminders, isLoading } = useQuery({
+  const { data: remindersResponse, isLoading } = useQuery({
     queryKey: ['reminders'],
     queryFn: () => remindersApi.getAll(),
   });
+
+  const reminders = Array.isArray(remindersResponse)
+    ? remindersResponse
+    : remindersResponse?.data || [];
 
   const deleteMutation = useMutation({
     mutationFn: remindersApi.delete,

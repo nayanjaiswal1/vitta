@@ -147,16 +147,24 @@ export class InvitationsService {
 
   private async sendInvitationEmail(invitation: Invitation): Promise<void> {
     try {
-      const inviteUrl = `${this.configService.get('FRONTEND_URL', 'http://localhost:3001')}/invite/${invitation.id}`;
-
       // Get inviter name
       const inviterName = invitation.inviter
         ? `${invitation.inviter.firstName} ${invitation.inviter.lastName}`.trim()
         : 'Someone';
 
-      // TODO: Implement sendInvitation method in MailService
-      // For now, just log the invitation details
-      this.logger.log(`Invitation URL: ${inviteUrl} for ${invitation.email} from ${inviterName}`);
+      // Determine group name if this is a group invitation
+      let groupName: string | undefined;
+      if (invitation.type === InvitationType.GROUP && invitation.metadata && (invitation.metadata as any).groupName) {
+        groupName = (invitation.metadata as any).groupName;
+      }
+
+      // Send invitation email using MailService
+      await this.mailService.sendInvitation(invitation.email, inviterName, {
+        invitationType: invitation.type,
+        invitationToken: invitation.id,
+        groupName,
+        expiresAt: invitation.expiresAt,
+      });
 
       this.logger.log(`Invitation email sent to ${invitation.email}`);
     } catch (error) {

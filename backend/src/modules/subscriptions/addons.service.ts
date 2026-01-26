@@ -1,9 +1,10 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Addon, AddonType, AddonStatus } from '../../database/entities/addon.entity';
 import { AddonCatalog } from '../../database/entities/addon-catalog.entity';
 import { User } from '../../database/entities/user.entity';
+import { StripeService } from '../payments/stripe.service';
 
 export interface PurchaseAddonDto {
   addonId: string;
@@ -24,6 +25,8 @@ export interface CreateAddonDto {
 
 @Injectable()
 export class AddonsService {
+  private readonly logger = new Logger(AddonsService.name);
+
   constructor(
     @InjectRepository(Addon)
     private addonRepository: Repository<Addon>,
@@ -31,6 +34,7 @@ export class AddonsService {
     private addonCatalogRepository: Repository<AddonCatalog>,
     @InjectRepository(User)
     private userRepository: Repository<User>,
+    private stripeService: StripeService,
   ) {}
 
   /**
@@ -71,45 +75,93 @@ export class AddonsService {
       throw new NotFoundException('Addon not found');
     }
 
-    // TODO: Process payment via Stripe
-    // Example:
-    // const paymentIntent = await this.stripeService.createPaymentIntent({
-    //   amount: Math.round(addonDetails.price * 100), // Convert to cents
-    //   currency: addonDetails.currency.toLowerCase(),
-    //   customer: user.stripeCustomerId,
-    //   paymentMethod: dto.paymentMethodId,
-    //   metadata: { addonId: dto.addonId, userId },
-    // });
-    //
-    // if (paymentIntent.status !== 'succeeded') {
-    //   throw new BadRequestException('Payment failed');
-    // }
+    try {
+      // Ensure user has a Stripe customer ID
+      let stripeCustomerId = user.stripeCustomerId;
 
-    // Create addon record
-    const now = new Date();
-    const validUntil = new Date();
-    validUntil.setMonth(validUntil.getMonth() + 1); // Default 1 month validity
+      if (!stripeCustomerId) {
+        this.logger.log(`Creating Stripe customer for user ${userId}`);
+        const customer = await this.stripeService.createCustomer({
+          email: user.email,
+          name: `${user.firstName} ${user.lastName}`,
+          metadata: {
+            userId: user.id,
+          },
+        });
 
-    const addon = this.addonRepository.create({
-      userId,
-      name: addonDetails.name,
-      description: addonDetails.description,
-      type: addonDetails.type as any as AddonType,
-      status: AddonStatus.ACTIVE,
-      price: addonDetails.price,
-      currency: 'USD',
-      isRecurring: addonDetails.isRecurring,
-      quantity: dto.quantity || addonDetails.quantity,
-      unit: addonDetails.unit,
-      validFrom: now,
-      validUntil: validUntil,
-      purchasedAt: now,
-      metadata: {
-        addonId: dto.addonId,
-      },
-    });
+        stripeCustomerId = customer.id;
+        user.stripeCustomerId = stripeCustomerId;
+        await this.userRepository.save(user);
+      }
 
-    return await this.addonRepository.save(addon);
+      // Create addon record first (in pending state)
+      const now = new Date();
+      const validUntil = new Date();
+      validUntil.setMonth(validUntil.getMonth() + 1); // Default 1 month validity
+
+      const addon = this.addonRepository.create({
+        userId,
+        name: addonDetails.name,
+        description: addonDetails.description,
+        type: addonDetails.type as any as AddonType,
+        status: AddonStatus.ACTIVE, // Will be activated by webhook on payment success
+        price: addonDetails.price,
+        currency: 'USD',
+        isRecurring: addonDetails.isRecurring,
+        quantity: dto.quantity || addonDetails.quantity,
+        unit: addonDetails.unit,
+        validFrom: now,
+        validUntil: validUntil,
+        purchasedAt: now,
+        metadata: {
+          addonId: dto.addonId,
+        },
+      });
+
+      const savedAddon = await this.addonRepository.save(addon);
+
+      // Process payment via Stripe
+      this.logger.log(`Creating payment intent for addon purchase: ${addonDetails.name}`);
+
+      const paymentIntent = await this.stripeService.createPaymentIntent({
+        amount: Math.round(addonDetails.price * 100), // Convert to cents
+        currency: 'usd',
+        customer: stripeCustomerId,
+        paymentMethod: dto.paymentMethodId,
+        metadata: {
+          addonId: savedAddon.id,
+          userId,
+          addonCatalogId: dto.addonId,
+        },
+        description: `Purchase of ${addonDetails.name} addon`,
+        confirm: dto.paymentMethodId ? true : false, // Auto-confirm if payment method provided
+      });
+
+      // Check payment status
+      if (paymentIntent.status === 'succeeded') {
+        savedAddon.status = AddonStatus.ACTIVE;
+        savedAddon.purchasedAt = new Date();
+        await this.addonRepository.save(savedAddon);
+        this.logger.log(`Addon purchase successful for user ${userId}`);
+      } else if (paymentIntent.status === 'requires_action' || paymentIntent.status === 'requires_payment_method') {
+        // Payment requires additional action (3D Secure, etc.)
+        // The webhook will handle the final activation
+        this.logger.log(`Payment requires additional action for addon ${savedAddon.id}`);
+      } else {
+        // Payment failed
+        await this.addonRepository.remove(savedAddon);
+        throw new BadRequestException(
+          `Payment failed with status: ${paymentIntent.status}`,
+        );
+      }
+
+      return savedAddon;
+    } catch (error) {
+      this.logger.error(`Failed to purchase addon for user ${userId}`, error.stack);
+      throw new BadRequestException(
+        `Failed to purchase addon: ${error.message || 'Unknown error'}`,
+      );
+    }
   }
 
   /**

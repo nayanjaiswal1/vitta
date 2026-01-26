@@ -100,7 +100,7 @@ export function getTransactionFormConfig(
             label: 'Account',
             type: 'select',
             required: true,
-            options: accounts?.map((a) => ({ value: a.id, label: a.name })) || [],
+            options: Array.isArray(accounts) ? accounts.map((a) => ({ value: a.id, label: a.name })) : [],
           },
           ...(!isMultiItem
             ? [
@@ -110,9 +110,9 @@ export function getTransactionFormConfig(
                   type: 'searchable-select',
                   required: true,
                   placeholder: 'Search or create category...',
-                  options:
-                    categories?.map((c: any) => ({ value: c.id, label: c.name, color: c.color })) ||
-                    [],
+                  options: Array.isArray(categories)
+                    ? categories.map((c: any) => ({ value: c.id, label: c.name, color: c.color }))
+                    : [],
                   onCreateNew: onCreateCategory,
                 },
               ]
@@ -128,12 +128,13 @@ export function getTransactionFormConfig(
             type: 'creatable-multiselect',
             description: 'Search, select or create tags (optional)',
             placeholder: 'Search or create tags...',
-            options:
-              tags?.map((t) => ({
-                value: t.id,
-                label: t.name,
-                color: t.color,
-              })) || [],
+            options: Array.isArray(tags)
+              ? tags.map((t) => ({
+                  value: t.id,
+                  label: t.name,
+                  color: t.color,
+                }))
+              : [],
             onCreateNew: onCreateTag,
           },
         ],
@@ -180,7 +181,7 @@ export function getTransactionFormConfig(
         : format(new Date(), 'yyyy-MM-dd'),
       accountId: transaction?.accountId || '',
       categoryId: transaction?.categoryId || '',
-      tagIds: transaction?.tags?.map((t: any) => t.id) || [],
+      tagIds: Array.isArray(transaction?.tags) ? transaction.tags.map((t: any) => t.id) : [],
       notes: transaction?.notes || '',
       sourceType: transaction?.sourceType || 'manual',
       sourceId: transaction?.sourceId || null,

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { analyticsApi, exportApi } from '@services/api';
-import { Calendar } from 'lucide-react';
+import { Calendar, Download } from 'lucide-react';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { DATE_PRESETS, getDateRangeFromPreset, type DatePreset } from '../config/analytics.config';
 import { SummaryCards } from '@components/cards';
@@ -8,6 +8,7 @@ import { getAnalyticsSummaryCards } from '../config/analyticsSummary.config';
 import { useUrlParams } from '@/hooks/useUrlParams';
 import { toast } from 'react-hot-toast';
 import { useCurrency } from '@/hooks/useCurrency';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 type ExportFormat = 'csv' | 'pdf';
 
@@ -111,20 +112,39 @@ export default function AnalyticsPage() {
   const summaryCards = getAnalyticsSummaryCards(overviewData);
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
+      {/* Page Header */}
+      <PageHeader
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Analytics' }]}
+        buttons={[
+          {
+            label: 'Export PDF',
+            icon: Download,
+            onClick: () => handleExport('pdf'),
+            variant: 'secondary' as const,
+          },
+          {
+            label: 'Export CSV',
+            icon: Download,
+            onClick: () => handleExport('csv'),
+            variant: 'outline' as const,
+          },
+        ]}
+      />
+
       {/* Date Range Selector */}
-      <div className="rounded-lg bg-white dark:bg-gray-800 p-4 shadow">
+      <div className="rounded-lg bg-card border border-border p-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-3">
-          <Calendar className="h-5 w-5 text-gray-400 dark:text-gray-500" />
+          <Calendar className="h-5 w-5 text-muted-foreground" />
           <div className="flex flex-wrap gap-2">
             {['last7days', 'last30days', 'thisMonth', 'lastMonth', 'thisYear'].map((preset) => (
               <button
                 key={preset}
                 onClick={() => handleDatePreset(preset as DatePreset)}
-                className={`rounded-lg px-3 py-1 text-sm transition-colors ${
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-all ${
                   dateRange === preset
-                    ? 'bg-blue-600 text-white'
-                    : 'border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600'
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'border border-border bg-background hover:bg-accent/50'
                 }`}
               >
                 {preset === 'last7days' && 'Last 7 days'}
@@ -135,19 +155,19 @@ export default function AnalyticsPage() {
               </button>
             ))}
           </div>
-          <div className="ml-auto flex gap-3">
+          <div className="ml-auto flex items-center gap-3">
             <input
               type="date"
               value={startDate}
               onChange={(e) => handleStartDateChange(e.target.value)}
-              className="rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-1 text-sm"
+              className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
-            <span className="flex items-center text-gray-500 dark:text-gray-400">to</span>
+            <span className="text-muted-foreground">to</span>
             <input
               type="date"
               value={endDate}
               onChange={(e) => handleEndDateChange(e.target.value)}
-              className="rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-1 text-sm"
+              className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </div>
         </div>

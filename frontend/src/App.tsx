@@ -15,6 +15,8 @@ import ForgotPasswordPage from '@features/auth/pages/ForgotPasswordPage';
 import ResetPasswordPage from '@features/auth/pages/ResetPasswordPage';
 import GoogleCallbackPage from '@features/auth/pages/GoogleCallbackPage';
 import DemoPage from '@features/auth/pages/DemoPage';
+import { VerifyEmailPage } from '@features/auth/pages/VerifyEmailPage';
+import { ResendVerificationPage } from '@features/auth/pages/ResendVerificationPage';
 
 // Loading fallback component
 const PageLoader = () => (
@@ -96,6 +98,11 @@ function App() {
         <Route
           path="/reset-password"
           element={!isAuthenticated ? <ResetPasswordPage /> : <Navigate to="/" />}
+        />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route
+          path="/resend-verification"
+          element={!isAuthenticated ? <ResendVerificationPage /> : <Navigate to="/" />}
         />
         <Route path="/auth/callback/google" element={<GoogleCallbackPage />} />
         <Route path="/demo" element={<DemoPage />} />

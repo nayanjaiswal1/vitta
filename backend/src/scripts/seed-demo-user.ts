@@ -1,10 +1,9 @@
-import { config } from 'dotenv';
 import { resolve } from 'path';
 import dataSource from '../config/database.config';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 
 // Load environment variables
-config({ path: resolve(__dirname, '../../.env') });
+require('dotenv').config({ path: resolve(__dirname, '../../.env') });
 
 async function runDemoSeed() {
   try {

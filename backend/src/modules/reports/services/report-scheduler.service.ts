@@ -203,20 +203,40 @@ export class ReportSchedulerService {
       if (report.schedule?.emailRecipients?.length > 0) {
         this.logger.log(`Sending report to ${report.schedule.emailRecipients.length} recipients`);
 
-        try {
-          // TODO: Implement sendScheduledReport method in MailService
-          // For now, just log the report details
-          this.logger.log(`Would send report to ${report.schedule.emailRecipients.join(', ')}`);
-          this.logger.log(
-            `Report URL: ${generatedReport.fileUrl}, Format: ${generatedReport.format}`,
-          );
-          this.logger.log(
-            `Successfully generated report for ${report.schedule.emailRecipients.length} recipients`,
-          );
-        } catch (error) {
-          this.logger.error(`Failed to send scheduled report email: ${error.message}`);
-          // Don't throw - report is still generated even if email fails
+        // Prepare report data for email
+        const reportData = {
+          reportName: report.name,
+          period: this.getReportPeriodString(report),
+          summary: report.description || 'Your scheduled report is ready for review.',
+          attachmentUrl: generatedReport.fileUrl,
+        };
+
+        // Get report owner for first name (fallback to generic greeting)
+        const user = await this.reportRepository
+          .createQueryBuilder('report')
+          .leftJoinAndSelect('report.user', 'user')
+          .where('report.id = :id', { id: report.id })
+          .getOne()
+          .then((r) => r?.user);
+
+        const firstName = user?.firstName || 'User';
+
+        // Send email to all recipients
+        for (const recipientEmail of report.schedule.emailRecipients) {
+          try {
+            await this.mailService.sendScheduledReport(recipientEmail, firstName, reportData);
+            this.logger.log(`Scheduled report sent to ${recipientEmail}`);
+          } catch (error) {
+            this.logger.error(
+              `Failed to send scheduled report email to ${recipientEmail}: ${error.message}`,
+            );
+            // Continue sending to other recipients even if one fails
+          }
         }
+
+        this.logger.log(
+          `Successfully processed report emails for ${report.schedule.emailRecipients.length} recipients`,
+        );
       }
 
       this.logger.log(`Successfully generated scheduled report: ${reportId}`);
@@ -276,5 +296,33 @@ export class ReportSchedulerService {
     await this.reportRepository.update(reportId, { schedule });
 
     this.logger.log(`Updated schedule for report: ${reportId}`);
+  }
+
+  /**
+   * Generate a human-readable period string for the report
+   */
+  private getReportPeriodString(report: Report): string {
+    const now = new Date();
+    const frequency = report.schedule?.frequency;
+
+    switch (frequency) {
+      case ReportScheduleFrequency.DAILY:
+        return now.toLocaleDateString();
+      case ReportScheduleFrequency.WEEKLY:
+        const weekStart = new Date(now);
+        weekStart.setDate(now.getDate() - now.getDay());
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekStart.getDate() + 6);
+        return `${weekStart.toLocaleDateString()} - ${weekEnd.toLocaleDateString()}`;
+      case ReportScheduleFrequency.MONTHLY:
+        return now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      case ReportScheduleFrequency.QUARTERLY:
+        const quarter = Math.floor(now.getMonth() / 3) + 1;
+        return `Q${quarter} ${now.getFullYear()}`;
+      case ReportScheduleFrequency.YEARLY:
+        return now.getFullYear().toString();
+      default:
+        return now.toLocaleDateString();
+    }
   }
 }

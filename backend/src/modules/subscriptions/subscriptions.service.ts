@@ -3,6 +3,7 @@ import {
   NotFoundException,
   BadRequestException,
   ForbiddenException,
+  Logger,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -27,9 +28,29 @@ import {
   ReactivateSubscriptionDto,
   UpdatePaymentMethodDto,
 } from './dto/subscription.dto';
+import { StripeService } from '../payments/stripe.service';
 
 @Injectable()
 export class SubscriptionsService {
+  private readonly logger = new Logger(SubscriptionsService.name);
+
+  // Stripe Price IDs - These should be created in Stripe Dashboard and stored in environment variables
+  // For now, using placeholder constants. In production, load from ConfigService
+  private readonly STRIPE_PRICE_IDS = {
+    [SubscriptionTier.BASIC]: {
+      monthly: process.env.STRIPE_BASIC_MONTHLY_PRICE_ID || 'price_basic_monthly',
+      yearly: process.env.STRIPE_BASIC_YEARLY_PRICE_ID || 'price_basic_yearly',
+    },
+    [SubscriptionTier.PREMIUM]: {
+      monthly: process.env.STRIPE_PREMIUM_MONTHLY_PRICE_ID || 'price_premium_monthly',
+      yearly: process.env.STRIPE_PREMIUM_YEARLY_PRICE_ID || 'price_premium_yearly',
+    },
+    [SubscriptionTier.ENTERPRISE]: {
+      monthly: process.env.STRIPE_ENTERPRISE_MONTHLY_PRICE_ID || 'price_enterprise_monthly',
+      yearly: process.env.STRIPE_ENTERPRISE_YEARLY_PRICE_ID || 'price_enterprise_yearly',
+    },
+  };
+
   constructor(
     @InjectRepository(Subscription)
     private subscriptionRepository: Repository<Subscription>,
@@ -39,6 +60,7 @@ export class SubscriptionsService {
     private invoiceRepository: Repository<Invoice>,
     @InjectRepository(User)
     private userRepository: Repository<User>,
+    private stripeService: StripeService,
   ) {}
 
   /**
@@ -117,9 +139,14 @@ export class SubscriptionsService {
    */
   async upgradeSubscription(userId: string, dto: UpgradeSubscriptionDto): Promise<any> {
     const subscription = await this.subscriptionRepository.findOne({ where: { userId } });
+    const user = await this.userRepository.findOne({ where: { id: userId } });
 
     if (!subscription) {
       throw new NotFoundException('Subscription not found');
+    }
+
+    if (!user) {
+      throw new NotFoundException('User not found');
     }
 
     // Validate tier upgrade (can't downgrade to free)
@@ -129,47 +156,121 @@ export class SubscriptionsService {
       );
     }
 
-    // TODO: Integrate with Stripe for payment processing
-    // For now, just update the subscription
+    try {
+      // Ensure user has a Stripe customer ID
+      let stripeCustomerId = user.stripeCustomerId;
 
-    const now = new Date();
-    const periodEnd = new Date();
+      if (!stripeCustomerId) {
+        this.logger.log(`Creating Stripe customer for user ${userId}`);
+        const customer = await this.stripeService.createCustomer({
+          email: user.email,
+          name: `${user.firstName} ${user.lastName}`,
+          metadata: {
+            userId: user.id,
+          },
+        });
 
-    if (dto.billingCycle === BillingCycle.MONTHLY) {
-      periodEnd.setMonth(periodEnd.getMonth() + 1);
-    } else {
-      periodEnd.setFullYear(periodEnd.getFullYear() + 1);
+        stripeCustomerId = customer.id;
+        user.stripeCustomerId = stripeCustomerId;
+        await this.userRepository.save(user);
+
+        subscription.stripeCustomerId = stripeCustomerId;
+      }
+
+      // Get the Stripe Price ID for the selected tier and billing cycle
+      const priceId =
+        dto.billingCycle === BillingCycle.MONTHLY
+          ? this.STRIPE_PRICE_IDS[dto.tier].monthly
+          : this.STRIPE_PRICE_IDS[dto.tier].yearly;
+
+      // Set price based on tier
+      const pricing = {
+        [SubscriptionTier.BASIC]: { monthly: 9.99, yearly: 99.99 },
+        [SubscriptionTier.PREMIUM]: { monthly: 29.99, yearly: 299.99 },
+        [SubscriptionTier.ENTERPRISE]: { monthly: 99.99, yearly: 999.99 },
+      };
+
+      subscription.price =
+        dto.billingCycle === BillingCycle.MONTHLY
+          ? pricing[dto.tier].monthly
+          : pricing[dto.tier].yearly;
+
+      // Check if user already has a Stripe subscription
+      if (subscription.stripeSubscriptionId) {
+        // Update existing subscription
+        this.logger.log(
+          `Updating Stripe subscription ${subscription.stripeSubscriptionId} for user ${userId}`,
+        );
+
+        const stripeSubscription = await this.stripeService.updateSubscription(
+          subscription.stripeSubscriptionId,
+          {
+            priceId,
+            metadata: {
+              userId,
+              tier: dto.tier,
+              billingCycle: dto.billingCycle,
+            },
+            prorationBehavior: 'create_prorations',
+          },
+        );
+
+        // Update local subscription record
+        subscription.stripePriceId = priceId;
+        subscription.currentPeriodStart = new Date((stripeSubscription as any).current_period_start * 1000);
+        subscription.currentPeriodEnd = new Date((stripeSubscription as any).current_period_end * 1000);
+      } else {
+        // Create new subscription
+        this.logger.log(`Creating new Stripe subscription for user ${userId}`);
+
+        const stripeSubscription = await this.stripeService.createSubscription({
+          customer: stripeCustomerId,
+          priceId,
+          metadata: {
+            userId,
+            subscriptionId: subscription.id,
+            tier: dto.tier,
+            billingCycle: dto.billingCycle,
+          },
+        });
+
+        // Update local subscription record
+        subscription.stripeSubscriptionId = stripeSubscription.id;
+        subscription.stripePriceId = priceId;
+        subscription.currentPeriodStart = new Date((stripeSubscription as any).current_period_start * 1000);
+        subscription.currentPeriodEnd = new Date((stripeSubscription as any).current_period_end * 1000);
+
+        // Handle trial period
+        if (stripeSubscription.status === 'trialing') {
+          subscription.status = SubscriptionStatus.TRIALING;
+          subscription.trialStart = new Date((stripeSubscription as any).trial_start * 1000);
+          subscription.trialEnd = new Date((stripeSubscription as any).trial_end * 1000);
+        }
+      }
+
+      const now = new Date();
+      subscription.tier = dto.tier;
+      subscription.status = SubscriptionStatus.ACTIVE;
+      subscription.billingCycle = dto.billingCycle;
+      subscription.cancelAtPeriodEnd = false;
+      subscription.canceledAt = null;
+
+      await this.subscriptionRepository.save(subscription);
+
+      // Update user's tier
+      await this.userRepository.update(userId, {
+        subscriptionTier: dto.tier,
+      });
+
+      this.logger.log(`Successfully upgraded subscription for user ${userId} to ${dto.tier}`);
+
+      return this.getCurrentSubscription(userId);
+    } catch (error) {
+      this.logger.error(`Failed to upgrade subscription for user ${userId}`, error.stack);
+      throw new BadRequestException(
+        `Failed to upgrade subscription: ${error.message || 'Unknown error'}`,
+      );
     }
-
-    subscription.tier = dto.tier;
-    subscription.status = SubscriptionStatus.ACTIVE;
-    subscription.billingCycle = dto.billingCycle;
-    subscription.currentPeriodStart = now;
-    subscription.currentPeriodEnd = periodEnd;
-    subscription.cancelAtPeriodEnd = false;
-    subscription.canceledAt = null;
-
-    // Set price based on tier (placeholder values)
-    const pricing = {
-      [SubscriptionTier.BASIC]: { monthly: 9.99, yearly: 99.99 },
-      [SubscriptionTier.PREMIUM]: { monthly: 29.99, yearly: 299.99 },
-      [SubscriptionTier.ENTERPRISE]: { monthly: 99.99, yearly: 999.99 },
-    };
-
-    // dto.tier is guaranteed to not be FREE due to validation above
-    subscription.price =
-      dto.billingCycle === BillingCycle.MONTHLY
-        ? pricing[dto.tier].monthly
-        : pricing[dto.tier].yearly;
-
-    await this.subscriptionRepository.save(subscription);
-
-    // Update user's tier
-    await this.userRepository.update(userId, {
-      subscriptionTier: dto.tier,
-    });
-
-    return this.getCurrentSubscription(userId);
   }
 
   /**

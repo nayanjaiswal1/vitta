@@ -1,6 +1,9 @@
 #!/usr/bin/env ts-node
+import { resolve } from 'path';
+require('dotenv').config({ path: resolve(__dirname, '../../.env') });
+
 import { DataSource } from 'typeorm';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 import { User, UserRole, SubscriptionTier } from '../database/entities';
 import { dataSourceOptions } from '../config/database.config';
 import * as readline from 'readline';

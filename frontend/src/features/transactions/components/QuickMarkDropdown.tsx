@@ -189,10 +189,10 @@ export function QuickMarkDropdown({
                 </button>
                 {activeSection === 'group' && (
                   <div className="border-t border-gray-100 bg-gray-50 py-1">
-                    {groups?.length === 0 ? (
+                    {!Array.isArray(groups) || groups.length === 0 ? (
                       <div className="px-4 py-2 text-sm text-gray-500">No groups available</div>
                     ) : (
-                      groups?.map((group: any) => (
+                      groups.map((group: any) => (
                         <button
                           key={group.id}
                           onClick={() => addToGroupMutation.mutate({ groupId: group.id })}
@@ -266,7 +266,7 @@ export function QuickMarkDropdown({
                 </button>
                 {activeSection === 'category' && (
                   <div className="border-t border-gray-100 bg-gray-50 py-1 max-h-48 overflow-y-auto">
-                    {categories?.map((category: any) => (
+                    {Array.isArray(categories) && categories.map((category: any) => (
                       <button
                         key={category.id}
                         onClick={() => updateCategoryMutation.mutate({ categoryId: category.id })}

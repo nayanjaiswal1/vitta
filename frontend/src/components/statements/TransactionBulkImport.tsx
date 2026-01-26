@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 import { apiClient } from '@/services/api';
 import { useToast } from '@/hooks/use-toast';
-import { ElegantTable } from 'react-elegant-table';
+import { ElegantTable } from '@/components/ui/ElegantTable';
 import { ColumnDef } from '@tanstack/react-table';
 
 interface ParsedTransaction {

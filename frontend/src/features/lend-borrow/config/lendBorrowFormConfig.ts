@@ -115,6 +115,9 @@ export function getLendBorrowFormConfigV2(record?: any): FormConfig<LendBorrowFo
   };
 }
 
+// Export alias for backward compatibility
+export const getLendBorrowFormConfig = getLendBorrowFormConfigV2;
+
 /**
  * Transform form data to API format
  */

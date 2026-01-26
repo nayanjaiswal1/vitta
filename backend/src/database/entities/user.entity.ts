@@ -87,6 +87,9 @@ export class User {
   emailVerificationToken: string;
 
   @Column({ nullable: true })
+  emailVerificationTokenExpiry: Date;
+
+  @Column({ nullable: true })
   passwordResetToken: string;
 
   @Column({ nullable: true })

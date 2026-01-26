@@ -11,10 +11,14 @@ export default function EmailTab() {
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { data: connections, isLoading } = useQuery({
+  const { data: connectionsResponse, isLoading } = useQuery({
     queryKey: ['email-connections'],
     queryFn: emailApi.getConnections,
   });
+
+  const connections = Array.isArray(connectionsResponse)
+    ? connectionsResponse
+    : connectionsResponse?.data || [];
 
   const disconnectMutation = useMutation({
     mutationFn: emailApi.disconnect,
@@ -116,7 +120,7 @@ export default function EmailTab() {
         <div className="rounded-lg bg-muted/50 p-12 text-center">
           <p className="text-muted-foreground">Loading email connections...</p>
         </div>
-      ) : (connections as any)?.length === 0 ? (
+      ) : connections?.length === 0 ? (
         <div className="rounded-lg bg-muted/50 p-12 text-center">
           <Mail className="mx-auto h-12 w-12 text-muted-foreground" />
           <p className="mt-4 text-lg font-medium text-foreground">No email accounts connected</p>
@@ -132,7 +136,7 @@ export default function EmailTab() {
         </div>
       ) : (
         <div className="space-y-4">
-          {(connections as any)?.map((connection: any) => (
+          {connections?.map((connection: any) => (
             <div
               key={connection.id}
               className="flex items-center justify-between rounded-lg border bg-card p-6"

@@ -131,12 +131,18 @@ export default function AccountsPage() {
 
   const { formatLocale } = useCurrency();
 
-  const totalBalance =
-    accounts?.reduce((sum: number, acc: any) => sum + Number(acc.balance), 0) || 0;
-  const reconciledCount =
-    accounts?.filter((acc: any) => acc.reconciliationStatus === 'reconciled').length || 0;
-  const inProgressCount =
-    accounts?.filter((acc: any) => acc.reconciliationStatus === 'in_progress').length || 0;
+  const totalBalance = useMemo(
+    () => (Array.isArray(accounts) ? accounts.reduce((sum: number, acc: any) => sum + Number(acc.balance), 0) : 0),
+    [accounts],
+  );
+  const reconciledCount = useMemo(
+    () => (Array.isArray(accounts) ? accounts.filter((acc: any) => acc.reconciliationStatus === 'reconciled').length : 0),
+    [accounts],
+  );
+  const inProgressCount = useMemo(
+    () => (Array.isArray(accounts) ? accounts.filter((acc: any) => acc.reconciliationStatus === 'in_progress').length : 0),
+    [accounts],
+  );
 
   const statusBarItems = useMemo(
     () => [
@@ -160,14 +166,14 @@ export default function AccountsPage() {
         details: [
           {
             label: 'Bank Accounts',
-            value: accounts?.filter((a: any) => a.type === 'bank').length || 0,
+            value: Array.isArray(accounts) ? accounts.filter((a: any) => a.type === 'bank').length : 0,
           },
-          { label: 'Cards', value: accounts?.filter((a: any) => a.type === 'card').length || 0 },
+          { label: 'Cards', value: Array.isArray(accounts) ? accounts.filter((a: any) => a.type === 'card').length : 0 },
           {
             label: 'Wallets',
-            value: accounts?.filter((a: any) => a.type === 'wallet').length || 0,
+            value: Array.isArray(accounts) ? accounts.filter((a: any) => a.type === 'wallet').length : 0,
           },
-          { label: 'Cash', value: accounts?.filter((a: any) => a.type === 'cash').length || 0 },
+          { label: 'Cash', value: Array.isArray(accounts) ? accounts.filter((a: any) => a.type === 'cash').length : 0 },
         ],
       },
       {
@@ -241,7 +247,7 @@ export default function AccountsPage() {
               {
                 label: 'Add Account',
                 icon: Plus,
-                onClick: () => navigate('/accounts/new'),
+                onClick: () => setModalMode('create'),
                 variant: 'primary' as const,
               },
             ]}
@@ -319,7 +325,7 @@ export default function AccountsPage() {
           <p className="mt-4 text-lg font-medium text-gray-900">No accounts yet</p>
           <p className="mt-2 text-sm text-gray-500">Get started by creating your first account</p>
           <button
-            onClick={() => navigate('/accounts/new')}
+            onClick={() => setModalMode('create')}
             className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
             Add Your First Account
@@ -364,7 +370,7 @@ export default function AccountsPage() {
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {accounts?.map((account: any) => {
+                {Array.isArray(accounts) && accounts.map((account: any) => {
                   const Icon = getAccountIcon(account.type);
                   return (
                     <tr

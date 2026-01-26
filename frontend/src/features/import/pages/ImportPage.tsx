@@ -9,14 +9,19 @@ import {
   AlertCircle,
   X,
   Building2,
+  Plus,
 } from 'lucide-react';
 import { useImportSession, FileSession } from '../hooks/useImportSession';
 import { importApi } from '@services/api';
 import { DataTable } from '@components/table';
 import { getImportPreviewColumns } from '../config/importTable.config';
+import AccountModal from '@features/accounts/components/AccountModal';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 export default function ImportPage() {
   const [dragActive, setDragActive] = useState(false);
+  const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
+  const [newAccountData, setNewAccountData] = useState<any>(null);
   const {
     sessions,
     step,
@@ -59,26 +64,41 @@ export default function ImportPage() {
     await handleUpload(files);
   };
 
+  const handleCreateAccount = (suggestedAccount: any) => {
+    // Pre-fill modal with suggested account data
+    setNewAccountData({
+      name: suggestedAccount.bankName || 'New Account',
+      accountNumber: suggestedAccount.accountNumber,
+      type: 'checking', // Default type
+    });
+    setIsAccountModalOpen(true);
+  };
+
   const previewColumns = getImportPreviewColumns();
 
   return (
     <div className="space-y-6">
+      {/* Page Header */}
+      <PageHeader
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Import Transactions' }]}
+      />
+
       {/* Progress Steps */}
-      <div className="flex items-center justify-between rounded-lg bg-white p-6 shadow">
+      <div className="flex items-center justify-between rounded-lg bg-card border border-border p-6 shadow-sm">
         <StepIndicator
           number={1}
           title="Upload"
           active={step === 'upload'}
           completed={step !== 'upload'}
         />
-        <ChevronRight className="h-5 w-5 text-gray-400" />
+        <ChevronRight className="h-5 w-5 text-muted-foreground" />
         <StepIndicator
           number={2}
           title="Preview & Verify"
           active={step === 'preview'}
           completed={step === 'mapping' || step === 'confirm'}
         />
-        <ChevronRight className="h-5 w-5 text-gray-400" />
+        <ChevronRight className="h-5 w-5 text-muted-foreground" />
         <StepIndicator number={3} title="Confirm" active={step === 'confirm'} completed={false} />
       </div>
 
@@ -89,15 +109,17 @@ export default function ImportPage() {
           onDragLeave={handleDrag}
           onDragOver={handleDrag}
           onDrop={handleDrop}
-          className={`rounded-lg border-2 border-dashed bg-white p-12 text-center shadow transition-colors ${
-            dragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300'
+          className={`rounded-xl border-2 border-dashed bg-card p-12 text-center shadow-sm transition-all duration-200 ${
+            dragActive ? 'border-primary bg-primary/5 shadow-lg' : 'border-border hover:border-primary/50'
           }`}
         >
-          <Upload className="mx-auto h-12 w-12 text-gray-400" />
-          <h3 className="mt-4 text-lg font-semibold text-gray-900">
+          <div className={`transition-transform duration-200 ${dragActive ? 'scale-110' : ''}`}>
+            <Upload className={`mx-auto h-12 w-12 ${dragActive ? 'text-primary' : 'text-muted-foreground'}`} />
+          </div>
+          <h3 className="mt-4 text-lg font-semibold text-foreground">
             Drop your files here, or click to browse
           </h3>
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="mt-2 text-sm text-muted-foreground">
             Supports CSV, Excel (.xlsx), and PDF files. You can upload multiple files at once.
           </p>
           <input
@@ -110,13 +132,13 @@ export default function ImportPage() {
           />
           <label
             htmlFor="file-upload"
-            className="mt-6 inline-block cursor-pointer rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
+            className="mt-6 inline-block cursor-pointer rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-all duration-200 active:scale-95 shadow-md"
           >
             Choose Files
           </label>
 
           {uploadMutation.isPending && (
-            <p className="mt-4 text-sm text-blue-600">Uploading and processing files...</p>
+            <p className="mt-4 text-sm text-primary font-medium animate-pulse">Uploading and processing files...</p>
           )}
         </div>
       )}
@@ -164,6 +186,16 @@ export default function ImportPage() {
         <h2 className="mb-4 text-lg font-semibold text-gray-900">Recent Imports</h2>
         <ImportHistory />
       </div>
+
+      {/* Account Creation Modal */}
+      <AccountModal
+        account={newAccountData}
+        isOpen={isAccountModalOpen}
+        onClose={() => {
+          setIsAccountModalOpen(false);
+          setNewAccountData(null);
+        }}
+      />
     </div>
   );
 }
@@ -239,12 +271,22 @@ function FileSessionCard({ session, onRemove }: { session: FileSession; onRemove
                 {/* Account Suggestion */}
                 {suggestedAccount && (
                   <div className="flex items-center gap-2 rounded-md bg-blue-50 p-2 text-sm text-blue-800 border border-blue-100">
-                    <Building2 className="h-4 w-4" />
+                    <Building2 className="h-4 w-4 flex-shrink-0" />
                     {suggestedAccount.isNew ? (
-                      <span>
-                        New account detected: <strong>{suggestedAccount.bankName}</strong> (
-                        {suggestedAccount.accountNumber}){/* TODO: Add button to create account */}
-                      </span>
+                      <div className="flex items-center justify-between flex-1 gap-2">
+                        <span>
+                          New account detected: <strong>{suggestedAccount.bankName}</strong> (
+                          {suggestedAccount.accountNumber})
+                        </span>
+                        <button
+                          onClick={() => handleCreateAccount(suggestedAccount)}
+                          className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors whitespace-nowrap"
+                          title="Create this account"
+                        >
+                          <Plus className="h-3 w-3" />
+                          Create Account
+                        </button>
+                      </div>
                     ) : (
                       <span>
                         Matched account: <strong>{suggestedAccount.name}</strong> (

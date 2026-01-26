@@ -1,6 +1,7 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { errorReportingService } from '@/services/errorReporting';
 
 interface Props {
   children: ReactNode;
@@ -42,8 +43,11 @@ export class ErrorBoundary extends Component<Props, State> {
     // Call optional error handler
     this.props.onError?.(error, errorInfo);
 
-    // TODO: Send to error reporting service (e.g., Sentry)
-    // errorReportingService.logError(error, errorInfo);
+    // Send to error reporting service (Sentry, LogRocket, etc.)
+    errorReportingService.logError(error, errorInfo, {
+      errorBoundaryLevel: this.props.level || 'component',
+      componentStack: errorInfo.componentStack,
+    });
   }
 
   private handleReset = () => {

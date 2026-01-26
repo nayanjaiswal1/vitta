@@ -105,6 +105,86 @@ export class MailService {
     }
   }
 
+  async sendVerificationEmail(to: string, verificationToken: string, firstName: string) {
+    const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:5173';
+    const verificationUrl = `${frontendUrl}/verify-email?token=${verificationToken}`;
+    const from = this.configService.get<string>('MAIL_FROM') || 'noreply@fms.com';
+
+    const mailOptions = {
+      from,
+      to,
+      subject: 'Verify Your Email Address - FMS',
+      html: this.getEmailVerificationTemplate(firstName, verificationUrl),
+      text: `Hello ${firstName},\n\nThank you for registering with FMS! Please verify your email address by clicking the link below:\n\n${verificationUrl}\n\nThis link will expire in 24 hours.\n\nIf you didn't create an account, please ignore this email.\n\nBest regards,\nFMS Team`,
+    };
+
+    try {
+      if (!this.transporter) {
+        // Development mode without mail config - just log
+        this.logger.log(
+          `[DEV] Email verification would be sent to: ${to}\n` + `Verification URL: ${verificationUrl}`,
+        );
+        return { messageId: 'dev-mode', verificationUrl }; // Return URL for development
+      }
+
+      const info = await this.transporter.sendMail(mailOptions);
+      this.logger.log(`Email verification sent to ${to}: ${info.messageId}`);
+      return info;
+    } catch (error) {
+      this.logger.error(`Failed to send email verification to ${to}:`, error);
+      throw new Error('Failed to send email verification');
+    }
+  }
+
+  private getEmailVerificationTemplate(firstName: string, verificationUrl: string): string {
+    return `
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .header { background-color: #4F46E5; color: white; padding: 20px; text-align: center; }
+    .content { background-color: #f9f9f9; padding: 30px; }
+    .button {
+      display: inline-block;
+      padding: 12px 24px;
+      background-color: #4F46E5;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+      margin: 20px 0;
+    }
+    .footer { text-align: center; padding: 20px; color: #666; font-size: 12px; }
+    .warning { color: #dc2626; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Verify Your Email Address</h1>
+    </div>
+    <div class="content">
+      <p>Hello ${firstName},</p>
+      <p>Thank you for creating an account with FMS! To get started, please verify your email address by clicking the button below:</p>
+      <div style="text-align: center;">
+        <a href="${verificationUrl}" class="button">Verify Email Address</a>
+      </div>
+      <p>Or copy and paste this link into your browser:</p>
+      <p style="word-break: break-all; color: #4F46E5;">${verificationUrl}</p>
+      <p class="warning">⚠️ This link will expire in 24 hours.</p>
+      <p>If you didn't create an account with FMS, please ignore this email.</p>
+    </div>
+    <div class="footer">
+      <p>&copy; ${new Date().getFullYear()} FMS. All rights reserved.</p>
+      <p>This is an automated email. Please do not reply.</p>
+    </div>
+  </div>
+</body>
+</html>
+    `.trim();
+  }
+
   private getPasswordResetTemplate(firstName: string, resetUrl: string): string {
     return `
 <!DOCTYPE html>

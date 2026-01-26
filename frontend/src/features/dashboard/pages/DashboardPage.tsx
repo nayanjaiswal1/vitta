@@ -154,10 +154,10 @@ export default function DashboardPage() {
 
   // Fetch dashboard widget data
   const { data: categoryStats } = useQuery({
-    queryKey: ['dashboard-category-stats', dateRange],
+    queryKey: ['dashboard-category-stats', startDate, endDate],
     queryFn: () => dashboardApi.getCategoryStats({
-      startDate: dateRange?.startDate,
-      endDate: dateRange?.endDate,
+      startDate,
+      endDate,
     }),
   });
 

@@ -324,12 +324,44 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
   );
 
   const handleOverrideWrongAccount = useCallback(() => {
-    // TODO: Implement account override logic if needed
+    // Re-upload with override flag to bypass wrong account check
+    if (!uploadState.file) {
+      toast({
+        title: 'No File Selected',
+        description: 'Please select a file to upload',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', uploadState.file);
+    formData.append('accountId', accountId);
+    formData.append('processingMethod', uploadState.processingMethod);
+    formData.append('overrideWrongAccount', 'true'); // Override flag
+
+    if (uploadState.password) {
+      formData.append('password', uploadState.password);
+    }
+
+    if (uploadState.rememberPassword) {
+      formData.append('rememberPassword', 'true');
+    }
+
+    // Reset status and trigger upload
+    setUploadState((prev) => ({
+      ...prev,
+      status: 'uploading',
+      error: undefined,
+    }));
+
+    uploadMutation.mutate(formData);
+
     toast({
-      title: 'Please Select Correct Account',
-      description: 'Upload the statement to the suggested account instead',
+      title: 'Uploading Statement',
+      description: 'Processing statement with account override...',
     });
-  }, [toast]);
+  }, [uploadState, accountId, uploadMutation, toast]);
 
   const handleReset = useCallback(() => {
     setUploadState({

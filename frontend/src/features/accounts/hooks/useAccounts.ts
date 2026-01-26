@@ -17,8 +17,18 @@ export interface Account {
  * Provides all CRUD operations and state management for accounts
  */
 export function useAccounts() {
-  return useCrud<Account>({
+  const result = useCrud<Account>({
     queryKey: 'accounts',
     api: accountsApi,
   });
+
+  // Handle both array and wrapped object response
+  const data = Array.isArray(result.data)
+    ? result.data
+    : (result.data as any)?.data || [];
+
+  return {
+    ...result,
+    data,
+  };
 }

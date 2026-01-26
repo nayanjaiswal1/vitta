@@ -10,6 +10,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  BadRequestException,
 } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
@@ -24,6 +25,7 @@ import {
   UpdatePaymentMethodDto,
   ApplyPromoCodeDto,
 } from './dto/subscription.dto';
+import { StripeService } from '../payments/stripe.service';
 
 @ApiTags('Subscriptions')
 @ApiBearerAuth()
@@ -34,6 +36,7 @@ export class SubscriptionsController {
     private readonly subscriptionsService: SubscriptionsService,
     private readonly addonsService: AddonsService,
     private readonly promoCodeService: PromoCodeService,
+    private readonly stripeService: StripeService,
   ) {}
 
   /**
@@ -117,8 +120,38 @@ export class SubscriptionsController {
   @Put('payment-method')
   async updatePaymentMethod(@Request() req: any, @Body() paymentDto: UpdatePaymentMethodDto) {
     const userId = req.user?.id || req.user?.userId;
-    // TODO: Implement Stripe payment method update
-    return { message: 'Payment method updated successfully' };
+
+    try {
+      // Get current subscription to find Stripe customer ID
+      const subscription = await this.subscriptionsService.getCurrentSubscription(userId);
+
+      if (!subscription) {
+        throw new BadRequestException('No subscription found');
+      }
+
+      // Get user to access Stripe customer ID
+      const user = req.user;
+      const stripeCustomerId = user.stripeCustomerId;
+
+      if (!stripeCustomerId) {
+        throw new BadRequestException('No Stripe customer ID found. Please upgrade your subscription first.');
+      }
+
+      // Attach the payment method to the customer
+      await this.stripeService.attachPaymentMethod(paymentDto.paymentMethodId, stripeCustomerId);
+
+      // Set it as the default payment method
+      await this.stripeService.setDefaultPaymentMethod(stripeCustomerId, paymentDto.paymentMethodId);
+
+      return {
+        success: true,
+        message: 'Payment method updated successfully',
+      };
+    } catch (error) {
+      throw new BadRequestException(
+        `Failed to update payment method: ${error.message || 'Unknown error'}`,
+      );
+    }
   }
 
   /**

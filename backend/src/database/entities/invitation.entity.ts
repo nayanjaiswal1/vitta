@@ -20,6 +20,7 @@ export enum InvitationStatus {
 export enum InvitationType {
   LEND_BORROW = 'lend_borrow',
   GROUP_EXPENSE = 'group_expense',
+  GROUP = 'group',
   APP_INVITE = 'app_invite',
 }
 

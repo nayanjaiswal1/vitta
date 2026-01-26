@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { LogOut, User, Settings, CreditCard, Menu } from 'lucide-react';
 import ThemeToggleButton from '@/components/theme/ThemeToggleButton';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
+import { authApi } from '@services/api';
 
 interface HeaderProps {
   onMenuClick?: () => void;
@@ -15,9 +16,17 @@ export default function Header({ onMenuClick }: HeaderProps) {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
+  const handleLogout = async () => {
+    try {
+      // Call backend logout endpoint to clear cookies
+      await authApi.logout();
+    } catch (error) {
+      console.error('Logout error:', error);
+    } finally {
+      // Always clear local auth state
+      logout();
+      navigate('/login');
+    }
   };
 
   // Close dropdown when clicking outside
