@@ -1,7 +1,7 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
-import HttpBackend from 'i18next-http-backend';
+import resourcesToBackend from 'i18next-resources-to-backend';
 
 // Define supported languages
 export const supportedLanguages = {
@@ -38,10 +38,14 @@ export const namespaces = [
 
 export type Namespace = (typeof namespaces)[number];
 
-// Initialize i18next
+// Initialize i18next with lazy loading
 i18n
-  // Load translation backend
-  .use(HttpBackend)
+  // Lazy load translation files only when needed
+  .use(
+    resourcesToBackend((language: string, namespace: string) => {
+      return import(`../../public/locales/${language}/${namespace}.json`);
+    }),
+  )
   // Detect user language
   .use(LanguageDetector)
   // Pass the i18n instance to react-i18next
@@ -49,13 +53,13 @@ i18n
   // Initialize i18next
   .init({
     fallbackLng: 'en',
-    debug: import.meta.env.DEV,
+    debug: false, // Disable debug in production
 
     // Supported languages
     supportedLngs: Object.keys(supportedLanguages),
 
     // Namespaces
-    ns: namespaces,
+    ns: ['common'], // Only load common namespace by default
     defaultNS: 'common',
 
     // Language detection options
@@ -63,11 +67,6 @@ i18n
       order: ['localStorage', 'navigator', 'htmlTag'],
       caches: ['localStorage'],
       lookupLocalStorage: 'i18nextLng',
-    },
-
-    // Backend options for loading translations
-    backend: {
-      loadPath: '/locales/{{lng}}/{{ns}}.json',
     },
 
     // React specific options
@@ -86,10 +85,10 @@ i18n
       formatSeparator: ',',
     },
 
-    // Load translations lazily
+    // Load translations lazily - only load current language
     load: 'currentOnly',
 
-    // Preload only the default language
+    // Preload only the default language and common namespace
     preload: ['en'],
 
     // Clean code on init
@@ -116,16 +115,18 @@ i18n
     // Context separator
     contextSeparator: '_',
 
-    // Save missing translations
-    saveMissing: import.meta.env.DEV,
-    saveMissingTo: 'current',
+    // Don't save missing translations in production
+    saveMissing: false,
 
-    // Missing key handler
+    // Missing key handler (only log in development)
     missingKeyHandler: (lngs, ns, key) => {
       if (import.meta.env.DEV) {
-        console.warn(`Missing translation key: ${ns}:${key}`);
+        console.warn(`Missing translation: ${ns}:${key}`);
       }
     },
+
+    // Partition namespaces - load on demand
+    partialBundledLanguages: true,
   });
 
 // Update HTML lang and dir attributes when language changes
