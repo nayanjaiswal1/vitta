@@ -33,7 +33,7 @@ export const useAuthStore = create<AuthState>()(
       setAuth: (user) => set({ user, isAuthenticated: true, isInitialized: true }),
       setUser: (user) => set({ user, isAuthenticated: !!user, isInitialized: true }),
       setInitialized: (initialized) => set({ isInitialized: initialized }),
-      logout: () => set({ user: null, isAuthenticated: false, isInitialized: true }),
+      logout: () => set({ user: null, isAuthenticated: false, isInitialized: false }),
     }),
     {
       name: 'fms-auth-storage',
@@ -43,6 +43,9 @@ export const useAuthStore = create<AuthState>()(
         user: state.user,
         isAuthenticated: state.isAuthenticated,
       }),
+      // Skip hydration errors
+      skipHydration: false,
+      version: 1,
     },
   ),
 );

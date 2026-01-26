@@ -33,13 +33,16 @@ export const useAuthInit = () => {
 
     // Handle successful user fetch - session is valid
     if (data && !isError) {
-      const user = data?.user || data;
+      // Handle wrapped API response (data.data.user or data.user)
+      const user = data?.data?.user || data?.user || data;
+
       // Validate that we have a proper user object with required fields
       if (user && user.id && user.email) {
         setAuth(user);
         return;
       } else {
-        console.warn('Invalid user data received:', user);
+        console.warn('Invalid user data received:', data);
+        setInitialized(true);
       }
     }
 
@@ -50,7 +53,7 @@ export const useAuthInit = () => {
       setInitialized(true);
       console.log('No active session found, clearing persisted auth state');
     }
-  }, [data, error, isError, isLoading, setAuth, setUser, setInitialized]);
+  }, [data, isError, isLoading]);
 
   return { isInitialized: isInitialized || (!isLoading && (!!data || isError)) };
 };
