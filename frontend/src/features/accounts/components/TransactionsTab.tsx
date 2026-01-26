@@ -43,10 +43,10 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
     queryFn: () => tagsApi.getAll(),
   });
 
-  const allTransactions = transactionsResponse || [];
-  const accounts = accountsResponse || [];
-  const categories = categoriesResponse || [];
-  const tags = tagsResponse || [];
+  const allTransactions = Array.isArray(transactionsResponse) ? transactionsResponse : [];
+  const accounts = Array.isArray(accountsResponse) ? accountsResponse : [];
+  const categories = Array.isArray(categoriesResponse) ? categoriesResponse : [];
+  const tags = Array.isArray(tagsResponse) ? tagsResponse : [];
 
   // Mutations
   const updateTransactionMutation = useMutation({
