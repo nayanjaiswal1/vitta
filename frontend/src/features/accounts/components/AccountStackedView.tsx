@@ -53,8 +53,6 @@ export function AccountStackedView({
     } as React.CSSProperties;
   };
 
-  const safeAccounts = Array.isArray(accounts) ? accounts : [];
-
   if (!safeAccounts.length) return null;
 
   return (
