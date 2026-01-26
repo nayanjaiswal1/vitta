@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { emailApi } from '@services/api';
+import { oauthApi } from '@services/oauth.api';
 import { Plus, Mail, RefreshCw, Trash2, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import EmailModal from '../../email/components/EmailModal';
 import { useConfirm } from '@/hooks/useConfirm';
@@ -12,8 +12,8 @@ export default function EmailTab() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { data: connectionsResponse, isLoading } = useQuery({
-    queryKey: ['email-connections'],
-    queryFn: emailApi.getConnections,
+    queryKey: ['oauth-connections'],
+    queryFn: oauthApi.getConnections,
   });
 
   const connections = Array.isArray(connectionsResponse)
@@ -21,16 +21,16 @@ export default function EmailTab() {
     : connectionsResponse?.data || [];
 
   const disconnectMutation = useMutation({
-    mutationFn: emailApi.disconnect,
+    mutationFn: oauthApi.disconnect,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['email-connections'] });
+      queryClient.invalidateQueries({ queryKey: ['oauth-connections'] });
     },
   });
 
   const syncMutation = useMutation({
-    mutationFn: emailApi.sync,
+    mutationFn: oauthApi.sync,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['email-connections'] });
+      queryClient.invalidateQueries({ queryKey: ['oauth-connections'] });
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
     },
   });

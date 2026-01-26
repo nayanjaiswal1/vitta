@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { emailApi } from '@services/api';
+import { oauthApi } from '@services/oauth.api';
 import Modal from '@components/ui/Modal';
 import { Mail } from 'lucide-react';
 
@@ -16,8 +16,8 @@ export default function EmailModal({ isOpen, onClose }: EmailModalProps) {
   const handleConnectGoogle = async () => {
     try {
       setIsConnecting(true);
-      // Get the OAuth URL from backend
-      const response = await emailApi.getGmailAuthUrl();
+      // Get the OAuth URL from backend using the unified OAuth API
+      const response = await oauthApi.connect('google');
 
       // Store the current page info to redirect back after OAuth
       sessionStorage.setItem('emailOAuthReturn', window.location.pathname);
