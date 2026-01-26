@@ -17,14 +17,15 @@ export function AccountStackedView({
   onReconcile,
   getAccountIcon,
 }: AccountStackedViewProps) {
+  const safeAccounts = Array.isArray(accounts) ? accounts : [];
   const [activeIndex, setActiveIndex] = useState(0);
 
   const handleNext = () => {
-    setActiveIndex((prev) => (prev + 1) % accounts.length);
+    setActiveIndex((prev) => (prev + 1) % safeAccounts.length);
   };
 
   const handlePrev = () => {
-    setActiveIndex((prev) => (prev - 1 + accounts.length) % accounts.length);
+    setActiveIndex((prev) => (prev - 1 + safeAccounts.length) % safeAccounts.length);
   };
 
   const getCardStyle = (index: number) => {
@@ -52,7 +53,9 @@ export function AccountStackedView({
     } as React.CSSProperties;
   };
 
-  if (!accounts.length) return null;
+  const safeAccounts = Array.isArray(accounts) ? accounts : [];
+
+  if (!safeAccounts.length) return null;
 
   return (
     <div className="relative w-full max-w-3xl mx-auto h-[320px] flex items-center justify-center perspective-1000">
@@ -68,14 +71,14 @@ export function AccountStackedView({
       <button
         onClick={handleNext}
         className="absolute right-0 z-50 p-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white hover:bg-white/20 transition-all disabled:opacity-30"
-        disabled={activeIndex === accounts.length - 1}
+        disabled={activeIndex === safeAccounts.length - 1}
       >
         <ChevronRight className="w-5 h-5" />
       </button>
 
       {/* Cards Stack */}
       <div className="relative w-full max-w-sm aspect-[1.586/1] flex items-center justify-center">
-        {accounts.map((account, index) => {
+        {safeAccounts.map((account, index) => {
           const style = getCardStyle(index);
 
           // We only render cards that are visible or close to visible
@@ -103,7 +106,7 @@ export function AccountStackedView({
 
       {/* Dots Indicator */}
       <div className="absolute bottom-2 flex gap-1.5">
-        {accounts.map((_, idx) => (
+        {safeAccounts.map((_, idx) => (
           <button
             key={idx}
             onClick={() => setActiveIndex(idx)}

@@ -36,12 +36,14 @@ export function AccountCardsView({
   const navigate = useNavigate();
   const { formatLocale } = useCurrency();
 
+  const safeAccounts = Array.isArray(accounts) ? accounts : [];
+
   const handleCardClick = (accountId: string) => {
     setSelectedAccountId(selectedAccountId === accountId ? null : accountId);
     setActiveTab('transactions'); // Reset to transactions tab when selecting a new card
   };
 
-  const selectedAccount = accounts.find((acc) => acc.id === selectedAccountId);
+  const selectedAccount = safeAccounts.find((acc) => acc.id === selectedAccountId);
 
   const { data: transactions } = useQuery({
     queryKey: ['transactions', { accountId: selectedAccountId }],
@@ -77,7 +79,7 @@ export function AccountCardsView({
       <div className="max-w-7xl mx-auto px-4">
         {/* Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          {accounts.map((account, index) => {
+          {safeAccounts.map((account, index) => {
             const Icon = getAccountIcon(account.type);
             const gradient = getCardGradient(account.type, index);
             const isSelected = selectedAccountId === account.id;

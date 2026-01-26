@@ -232,11 +232,13 @@ export default function TransactionCards({
     );
   }
 
+  const safeTransactions = Array.isArray(transactions) ? transactions : [];
+
   // Regular rendering for smaller datasets
   return (
     <div className="space-y-3">
-      {transactions.map((transaction) => (
-        <div key={transaction.id}>{renderCard(transaction, transactions.indexOf(transaction))}</div>
+      {safeTransactions.map((transaction) => (
+        <div key={transaction.id}>{renderCard(transaction, safeTransactions.indexOf(transaction))}</div>
       ))}
     </div>
   );

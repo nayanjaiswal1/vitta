@@ -208,7 +208,7 @@ const EmailMessagesPage: React.FC = () => {
                   </Link>
 
                   {/* Parsed Transactions */}
-                  {email.parsedData?.transactions && email.parsedData.transactions.length > 0 && (
+                  {email.parsedData?.transactions && Array.isArray(email.parsedData.transactions) && email.parsedData.transactions.length > 0 && (
                     <div className="mt-3 p-3 bg-gray-50 rounded">
                       <p className="text-sm font-medium mb-2">
                         {email.parsedData.transactions.length} Transaction(s) Found:

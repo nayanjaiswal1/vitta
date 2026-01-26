@@ -402,7 +402,7 @@ export function StatementDetailPage() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {transactions.map((txn, index) => (
+                      {Array.isArray(transactions) && transactions.map((txn, index) => (
                         <TableRow key={index}>
                           <TableCell>
                             <div className="flex items-center gap-1">

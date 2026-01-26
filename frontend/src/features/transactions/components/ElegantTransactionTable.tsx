@@ -503,7 +503,7 @@ export function ElegantTransactionTable({
                   className={`${inputStyle} cursor-pointer`}
                 >
                   <option value="">Uncategorized</option>
-                  {categories.map((cat) => (
+                  {Array.isArray(categories) && categories.map((cat) => (
                     <option key={cat.id} value={cat.id}>
                       {cat.name}
                     </option>
@@ -580,7 +580,7 @@ export function ElegantTransactionTable({
                   }
                   className={`${inputStyle} cursor-pointer`}
                 >
-                  {accounts.map((acc) => (
+                  {Array.isArray(accounts) && accounts.map((acc) => (
                     <option key={acc.id} value={acc.id}>
                       {acc.name}
                     </option>

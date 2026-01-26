@@ -18,6 +18,7 @@ interface Props {
 
 export function RecentTransactionsWidget({ transactions, onViewAll }: Props) {
   const { symbol } = useCurrency();
+  const safeTransactions = Array.isArray(transactions) ? transactions : [];
 
   return (
     <div className="flex flex-col h-full bg-card p-4">
@@ -32,7 +33,7 @@ export function RecentTransactionsWidget({ transactions, onViewAll }: Props) {
       </div>
 
       <div className="flex-1 overflow-y-auto space-y-3 pr-1 custom-scrollbar">
-        {transactions.map((transaction) => (
+        {safeTransactions.map((transaction) => (
           <div
             key={transaction.id}
             className="group flex items-center justify-between p-2.5 rounded-lg hover:bg-muted/50 transition-colors border border-transparent hover:border-border/50"
@@ -78,7 +79,7 @@ export function RecentTransactionsWidget({ transactions, onViewAll }: Props) {
           </div>
         ))}
 
-        {transactions.length === 0 && (
+        {safeTransactions.length === 0 && (
           <div className="flex-1 flex items-center justify-center text-center p-4">
             <p className="text-xs text-muted-foreground">No recent transactions</p>
           </div>

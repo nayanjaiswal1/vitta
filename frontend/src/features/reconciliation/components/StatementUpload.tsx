@@ -214,7 +214,7 @@ export const StatementUpload: React.FC<StatementUploadProps> = ({ onUpload, isLo
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {transactions.map((tx, index) => (
+                {Array.isArray(transactions) && transactions.map((tx, index) => (
                   <tr key={index} className="hover:bg-gray-50">
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
                       {new Date(tx.date).toLocaleDateString()}

@@ -228,7 +228,7 @@ const EmailDetailPage: React.FC = () => {
 
         {!isEditing ? (
           // View Mode
-          email.parsedData?.transactions && email.parsedData.transactions.length > 0 ? (
+          email.parsedData?.transactions && Array.isArray(email.parsedData.transactions) && email.parsedData.transactions.length > 0 ? (
             <div className="space-y-3">
               {email.parsedData.transactions.map((tx, idx) => (
                 <div key={idx} className="p-4 border rounded hover:bg-gray-50">

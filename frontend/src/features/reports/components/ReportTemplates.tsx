@@ -38,12 +38,13 @@ export default function ReportTemplates({ onClose }: { onClose?: () => void }) {
   const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
   const [customName, setCustomName] = useState('');
 
-  const categories = ['all', ...new Set(templates.map((t) => t.category))];
+  const safeTemplates = Array.isArray(templates) ? templates : [];
+  const categories = ['all', ...new Set(safeTemplates.map((t) => t.category))];
 
   const filteredTemplates =
     selectedCategory === 'all'
-      ? templates
-      : templates.filter((t) => t.category === selectedCategory);
+      ? safeTemplates
+      : safeTemplates.filter((t) => t.category === selectedCategory);
 
   const handleCreateFromTemplate = () => {
     if (selectedTemplate) {
