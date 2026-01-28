@@ -6,6 +6,8 @@ import {
   UpdateDateColumn,
   OneToMany,
   OneToOne,
+  BeforeInsert,
+  BeforeUpdate,
 } from 'typeorm';
 import { Account } from './account.entity';
 import { Transaction } from './transaction.entity';
@@ -158,4 +160,16 @@ export class User {
 
   @OneToOne(() => Subscription, (subscription) => subscription.user)
   subscription: Subscription;
+
+  /**
+   * Automatically set ENTERPRISE tier for admin users
+   * This ensures all admins have access to all features
+   */
+  @BeforeInsert()
+  @BeforeUpdate()
+  setAdminTier() {
+    if (this.role === UserRole.ADMIN && this.subscriptionTier !== SubscriptionTier.ENTERPRISE) {
+      this.subscriptionTier = SubscriptionTier.ENTERPRISE;
+    }
+  }
 }

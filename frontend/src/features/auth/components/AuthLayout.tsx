@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { AuthVisuals } from './AuthVisuals';
-import { Zap } from 'lucide-react';
+import Logo from '@/components/layout/Logo';
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -37,11 +37,8 @@ export function AuthLayout({ children, visualProps, title, subtitle }: AuthLayou
 
         <div className="relative z-10 mx-auto w-full max-w-[420px]">
           {/* Logo for mobile - shows on smaller screens */}
-a          <div className="lg:hidden flex items-center justify-center gap-2.5 mb-8">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 shadow-lg shadow-primary/25">
-              <Zap className="h-5 w-5 text-primary-foreground" />
-            </div>
-            <span className="text-xl font-bold tracking-tight text-foreground">FMS</span>
+          <div className="lg:hidden flex items-center justify-center mb-8">
+            <Logo className="h-10 w-10" />
           </div>
 
           {/* Header section */}

@@ -21,9 +21,9 @@ export const useAuthInit = () => {
     queryKey: ['auth', 'currentUser'],
     queryFn: authApi.getCurrentUser,
     retry: false, // Don't retry on 401
-    staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
+    staleTime: 0, // Always fetch fresh data to get updated allowedFeatures
     gcTime: 10 * 60 * 1000, // Keep in cache for 10 minutes
-    refetchOnMount: true, // Always verify session on mount
+    refetchOnMount: 'always', // Always verify session on mount and get fresh features
     refetchOnWindowFocus: false, // Don't refetch on every focus
   });
 

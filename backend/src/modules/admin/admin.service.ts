@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, MoreThan } from 'typeorm';
-import { User, Transaction, Budget, Account } from '@database/entities';
+import { User, Transaction, Budget, Account, UserRole, SubscriptionTier } from '@database/entities';
 import { UpdateUserRoleDto, UpdateSubscriptionDto, SuspendUserDto } from './dto/admin.dto';
 
 @Injectable()
@@ -90,6 +90,13 @@ export class AdminService {
     }
 
     user.role = updateDto.role;
+
+    // Automatically grant ENTERPRISE tier to admin users
+    // This ensures they get all features via backend feature access control
+    if (updateDto.role === UserRole.ADMIN) {
+      user.subscriptionTier = SubscriptionTier.ENTERPRISE;
+    }
+
     await this.userRepository.save(user);
 
     return this.sanitizeUser(user);

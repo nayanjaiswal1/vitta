@@ -50,12 +50,12 @@ export function SubscriptionStatus({
 
   // Calculate usage percentages
   const transactionUsage =
-    limits.maxTransactions === Infinity
+    limits.maxTransactionsPerMonth === null
       ? 0
-      : (usage.transactionsCount / limits.maxTransactions) * 100;
+      : (usage.transactionsCount / limits.maxTransactionsPerMonth) * 100;
 
   const accountUsage =
-    limits.maxAccounts === Infinity ? 0 : (usage.accountsCount / limits.maxAccounts) * 100;
+    limits.maxAccounts === null ? 0 : (usage.accountsCount / limits.maxAccounts) * 100;
 
   // Determine if any usage is high (>80%)
   const hasHighUsage = transactionUsage > 80 || accountUsage > 80;
@@ -109,7 +109,7 @@ export function SubscriptionStatus({
       {isActive && (
         <div className="space-y-2">
           {/* Transactions */}
-          {limits.maxTransactions !== Infinity && (
+          {limits.maxTransactionsPerMonth !== null && (
             <div className="space-y-1">
               <div className="flex justify-between text-xs">
                 <span className="text-muted-foreground">Transactions</span>
@@ -123,7 +123,7 @@ export function SubscriptionStatus({
                         : 'text-muted-foreground',
                   )}
                 >
-                  {usage.transactionsCount} / {limits.maxTransactions}
+                  {usage.transactionsCount} / {limits.maxTransactionsPerMonth}
                 </span>
               </div>
               <div className="h-1.5 bg-muted rounded-full overflow-hidden">
@@ -143,7 +143,7 @@ export function SubscriptionStatus({
           )}
 
           {/* Accounts */}
-          {limits.maxAccounts !== Infinity && (
+          {limits.maxAccounts !== null && (
             <div className="space-y-1">
               <div className="flex justify-between text-xs">
                 <span className="text-muted-foreground">Accounts</span>
@@ -177,7 +177,7 @@ export function SubscriptionStatus({
           )}
 
           {/* Unlimited indicator */}
-          {limits.maxTransactions === Infinity && (
+          {limits.maxTransactionsPerMonth === null && (
             <div className="text-xs text-muted-foreground">Unlimited usage</div>
           )}
         </div>

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { FeatureFlag } from '@/config/subscription-config';
 
 interface User {
   id: string;
@@ -10,6 +11,7 @@ interface User {
   subscriptionTier: string;
   isDemo?: boolean;
   twoFactorEnabled?: boolean;
+  allowedFeatures?: FeatureFlag[]; // Features allowed based on backend
 }
 
 interface AuthState {

@@ -4,9 +4,10 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User } from '@database/entities';
+import { User, UserRole } from '@database/entities';
 import { SessionsService } from '@modules/sessions/sessions.service';
 import { Request } from 'express';
+import { getTierFeatures, FeatureFlag } from '@common/config/subscription-config';
 
 export interface JwtPayload {
   sub: string;
@@ -57,12 +58,24 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       this.sessionsService.updateSessionActivity(payload.sessionId).catch(() => {});
     }
 
+    // Get allowed features based on subscription tier
+    // Admin users get all features
+    let allowedFeatures: FeatureFlag[];
+    if (user.role === UserRole.ADMIN) {
+      // Admin gets all features
+      allowedFeatures = Object.values(FeatureFlag);
+    } else {
+      // Regular users get features based on their subscription tier
+      allowedFeatures = getTierFeatures(user.subscriptionTier);
+    }
+
     return {
       id: user.id,
       email: user.email,
       role: user.role,
       subscriptionTier: user.subscriptionTier,
       sessionId: payload.sessionId,
+      allowedFeatures,
     };
   }
 }

@@ -5,6 +5,7 @@
 
 import { useMemo } from 'react';
 import { useSubscriptionStore } from '../stores/subscriptionStore';
+import { useAuthStore } from '../stores/authStore';
 import {
   SubscriptionTier,
   FeatureFlag,
@@ -23,6 +24,8 @@ import {
 
 /**
  * Main hook for checking feature access
+ * 100% backend-driven - uses allowedFeatures from backend
+ * No frontend role checks - backend decides everything
  */
 export function useFeatureAccess(feature: FeatureFlag): {
   hasAccess: boolean;
@@ -31,31 +34,40 @@ export function useFeatureAccess(feature: FeatureFlag): {
   nextTier: SubscriptionTier | null;
   currentTier: SubscriptionTier;
 } {
+  const { user } = useAuthStore();
   const { subscription } = useSubscriptionStore();
 
-  const currentTier = subscription?.tier || SubscriptionTier.FREE;
-  const activeAddons = subscription?.activeAddons || [];
+  const currentTier = subscription?.tier || user?.subscriptionTier || SubscriptionTier.FREE;
 
   return useMemo(() => {
-    // Check base tier access
-    let access = hasFeatureAccess(currentTier, feature);
+    // Primary: Use backend-provided allowedFeatures (single source of truth)
+    let access = false;
+    if (user?.allowedFeatures) {
+      // Backend has already determined access based on role, tier, and addons
+      access = user.allowedFeatures.includes(feature);
+    } else {
+      // Fallback to client-side check only if backend data not loaded yet
+      // This happens during initial page load before auth completes
+      const activeAddons = subscription?.activeAddons || [];
+      access = hasFeatureAccess(currentTier as SubscriptionTier, feature);
 
-    // Check if addon unlocks the feature
-    if (!access && feature === FeatureFlag.PRIORITY_SUPPORT) {
-      access = activeAddons.includes(AddonType.PRIORITY_SUPPORT);
+      // Check if addon unlocks the feature
+      if (!access && feature === FeatureFlag.PRIORITY_SUPPORT) {
+        access = activeAddons.includes(AddonType.PRIORITY_SUPPORT);
+      }
     }
 
     const requiredTier = getRequiredTier(feature);
-    const nextTier = getNextTier(currentTier);
+    const nextTier = getNextTier(currentTier as SubscriptionTier);
 
     return {
       hasAccess: access,
       requiredTier,
       canUpgrade: !access && requiredTier !== null,
       nextTier,
-      currentTier,
+      currentTier: currentTier as SubscriptionTier,
     };
-  }, [currentTier, feature, activeAddons]);
+  }, [user?.allowedFeatures, currentTier, feature, subscription?.activeAddons]);
 }
 
 /**
@@ -142,11 +154,27 @@ export function useSubscriptionStatus() {
   return {
     tier: currentTier,
     effectiveLimits,
+    limits: effectiveLimits, // Add alias for backward compatibility
     usage,
     limitStatus,
+    isActive: subscription?.status === 'active',
     hasActiveSubscription: subscription?.status === 'active',
     isTrialing: subscription?.status === 'trialing',
     isCanceled: subscription?.status === 'canceled',
+    hasReachedLimit: (resource: keyof TierLimits) => {
+      const limit = effectiveLimits[resource];
+      const current = (usage as any)?.[resource] ?? 0;
+
+      // null = unlimited
+      if (limit === null) return false;
+
+      // Check if limit exceeded
+      if (typeof limit === 'number' && typeof current === 'number') {
+        return current >= limit;
+      }
+
+      return false;
+    },
   };
 }
 

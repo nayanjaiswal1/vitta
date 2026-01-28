@@ -275,7 +275,7 @@ export const protectedRoutes: RouteObject[] = [
   {
     path: '/import',
     element: (
-      <FeatureGate feature={FeatureFlag.ADVANCED_IMPORT}>
+      <FeatureGate feature={FeatureFlag.BULK_IMPORT}>
         <ImportPage />
       </FeatureGate>
     ),
@@ -283,7 +283,7 @@ export const protectedRoutes: RouteObject[] = [
   {
     path: '/email',
     element: (
-      <FeatureGate feature={FeatureFlag.EMAIL_INTEGRATION}>
+      <FeatureGate feature={FeatureFlag.BANK_IMPORT}>
         <EmailPage />
       </FeatureGate>
     ),
@@ -291,7 +291,7 @@ export const protectedRoutes: RouteObject[] = [
   {
     path: '/email/callback',
     element: (
-      <FeatureGate feature={FeatureFlag.EMAIL_INTEGRATION}>
+      <FeatureGate feature={FeatureFlag.BANK_IMPORT}>
         <EmailCallbackPage />
       </FeatureGate>
     ),
@@ -299,7 +299,7 @@ export const protectedRoutes: RouteObject[] = [
   {
     path: '/email/messages',
     element: (
-      <FeatureGate feature={FeatureFlag.EMAIL_INTEGRATION}>
+      <FeatureGate feature={FeatureFlag.BANK_IMPORT}>
         <EmailMessagesPage />
       </FeatureGate>
     ),
@@ -307,7 +307,7 @@ export const protectedRoutes: RouteObject[] = [
   {
     path: '/email/messages/:emailId',
     element: (
-      <FeatureGate feature={FeatureFlag.EMAIL_INTEGRATION}>
+      <FeatureGate feature={FeatureFlag.BANK_IMPORT}>
         <EmailDetailPage />
       </FeatureGate>
     ),

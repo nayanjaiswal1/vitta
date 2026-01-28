@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Logo from './Logo';
 import { NavLink } from 'react-router-dom';
 import * as Collapsible from '@radix-ui/react-collapsible';
 import { useAuthStore } from '@stores/authStore';
@@ -20,10 +21,15 @@ interface NavItemProps {
 }
 
 function NavItem({ item }: NavItemProps) {
-  const { hasAccess } = useFeatureAccess(item.feature || FeatureFlag.DASHBOARD);
   const Icon = item.icon;
 
-  if (!hasAccess) {
+  // Only check access if a feature flag is specified
+  // Backend determines all access via allowedFeatures array
+  const shouldCheckAccess = !!item.feature;
+  const { hasAccess } = useFeatureAccess(item.feature || FeatureFlag.DASHBOARD);
+
+  // Show locked state only if feature check is needed and user doesn't have access
+  if (shouldCheckAccess && !hasAccess) {
     return (
       <TooltipProvider>
         <Tooltip>
@@ -84,18 +90,15 @@ function CollapsibleMenuGroup({ group }: CollapsibleMenuGroupProps) {
 
 export default function Sidebar() {
   const { user } = useAuthStore();
-  const isAdmin = user?.role === 'admin';
+
+  // Check if user has access to any admin features (backend-driven)
+  const hasAdminAccess = user?.allowedFeatures?.includes(FeatureFlag.ADMIN_PANEL) || false;
 
   return (
     <div className="flex w-64 flex-col border-r bg-background transition-colors h-full">
       {/* Header */}
-      <div className="flex h-16 items-center border-b px-6 flex-shrink-0 gap-2">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-blue-600 shadow-sm">
-          <Zap className="h-5 w-5 text-white" />
-        </div>
-        <h2 className="text-xl font-bold text-foreground tracking-tight" aria-label="Finance Management System">
-          FMS
-        </h2>
+      <div className="flex h-16 items-center border-b px-6 flex-shrink-0 group cursor-pointer hover:bg-accent/5 transition-colors" role="banner">
+        <Logo />
       </div>
 
       {/* Scrollable navigation */}
@@ -117,8 +120,8 @@ export default function Sidebar() {
           ))}
         </div>
 
-        {/* Admin Section */}
-        {isAdmin && (
+        {/* Admin Section - Show only if backend grants ADMIN_PANEL feature */}
+        {hasAdminAccess && (
           <div className="mb-4">
             <div className="px-3 py-2">
               <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">

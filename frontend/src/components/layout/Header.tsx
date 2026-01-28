@@ -98,7 +98,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
                 <button
                   onClick={() => {
                     setIsProfileOpen(false);
-                    navigate('/settings/profile');
+                    navigate('/settings/appearance');
                   }}
                   className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-accent/20 transition-all duration-200 group"
                   type="button"

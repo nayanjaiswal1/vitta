@@ -13,8 +13,8 @@ interface FeatureGateProps {
 
 /**
  * FeatureGate Component
- * Conditionally renders children based on feature access
- * Shows upgrade prompt for locked features
+ * Conditionally renders children based on backend-provided feature access
+ * 100% driven by backend - no frontend role checks
  */
 export function FeatureGate({
   feature,
@@ -25,6 +25,7 @@ export function FeatureGate({
 }: FeatureGateProps) {
   const { hasAccess, requiredTier } = useFeatureAccess(feature);
 
+  // Backend determines access via allowedFeatures array
   if (hasAccess) {
     return <>{children}</>;
   }

@@ -573,7 +573,7 @@ export default function TransactionsPage() {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Usage Limit Warning */}
-      <UsageLimitBanner resource="maxTransactions" />
+      <UsageLimitBanner resource="maxTransactionsPerMonth" />
 
       {/* Page Header - Single Row */}
       <PageHeader

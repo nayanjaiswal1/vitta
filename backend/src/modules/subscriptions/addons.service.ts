@@ -200,31 +200,31 @@ export class AddonsService {
 
       switch (addon.type) {
         case AddonType.EXTRA_STORAGE:
-          if (effectiveLimits.maxStorage !== Infinity) {
-            effectiveLimits.maxStorage += (addon.quantity || 0) * 1024 * 1024 * 1024; // Convert GB to bytes
+          if (effectiveLimits.maxStorageGB !== null && typeof effectiveLimits.maxStorageGB === 'number') {
+            effectiveLimits.maxStorageGB += addon.quantity || 0; // Already in GB
           }
           break;
 
         case AddonType.EXTRA_TRANSACTIONS:
-          if (effectiveLimits.maxTransactions !== Infinity) {
-            effectiveLimits.maxTransactions += addon.quantity || 0;
+          if (effectiveLimits.maxTransactionsPerMonth !== null && typeof effectiveLimits.maxTransactionsPerMonth === 'number') {
+            effectiveLimits.maxTransactionsPerMonth += addon.quantity || 0;
           }
           break;
 
         case AddonType.EXTRA_API_CALLS:
-          if (effectiveLimits.maxApiCalls !== Infinity) {
-            effectiveLimits.maxApiCalls += addon.quantity || 0;
+          if (effectiveLimits.maxApiCallsPerMonth !== null && typeof effectiveLimits.maxApiCallsPerMonth === 'number') {
+            effectiveLimits.maxApiCallsPerMonth += addon.quantity || 0;
           }
           break;
 
         case AddonType.EXTRA_USERS:
-          if (effectiveLimits.maxUsers !== Infinity) {
+          if (typeof effectiveLimits.maxUsers === 'number') {
             effectiveLimits.maxUsers += addon.quantity || 0;
           }
           break;
 
         case AddonType.EXTRA_REPORTS:
-          effectiveLimits.maxReports = Infinity; // Unlimited reports addon
+          effectiveLimits.maxReportsPerMonth = null; // null = unlimited reports
           break;
       }
     }

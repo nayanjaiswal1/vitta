@@ -1,10 +1,10 @@
 import { AlertTriangle, TrendingUp } from 'lucide-react';
 import { useSubscriptionStatus } from '@/hooks/useFeatureAccess';
-import { FEATURE_LIMITS, SubscriptionTier } from '@/config/subscription-config';
+import { TierLimits } from '@/config/subscription-config';
 import { Button } from '@/components/ui/button';
 
 interface UsageLimitBannerProps {
-  resource: keyof (typeof FEATURE_LIMITS)[SubscriptionTier];
+  resource: keyof TierLimits;
   onUpgrade?: () => void;
 }
 
@@ -13,19 +13,18 @@ interface UsageLimitBannerProps {
  * Shows usage warnings when approaching limits
  */
 export function UsageLimitBanner({ resource, onUpgrade }: UsageLimitBannerProps) {
-  const { limits, usage, getRemainingUsage, tier } = useSubscriptionStatus();
+  const { limits, usage, limitStatus } = useSubscriptionStatus();
 
-  const limit = limits[resource];
-  const remaining = getRemainingUsage(resource);
+  const status = limitStatus[resource];
+  const limit = status?.limit;
+  const current = status?.current || 0;
+  const remaining = status?.remaining;
+  const percentage = status?.percentage || 0;
 
   // Don't show for unlimited resources
-  if (limit === Infinity) {
+  if (limit === null) {
     return null;
   }
-
-  const usageKey = `${resource.replace('max', '').toLowerCase()}Count` as keyof typeof usage;
-  const current = usage[usageKey] || 0;
-  const percentage = (current / (limit as number)) * 100;
 
   // Only show when at 80% or above
   if (percentage < 80) {
@@ -34,6 +33,21 @@ export function UsageLimitBanner({ resource, onUpgrade }: UsageLimitBannerProps)
 
   const isAtLimit = remaining === 0;
   const isNearLimit = percentage >= 90;
+
+  // Get a friendly name for the resource
+  const getFriendlyName = (key: keyof TierLimits): string => {
+    const nameMap: Partial<Record<keyof TierLimits, string>> = {
+      maxTransactionsPerMonth: 'monthly transactions',
+      maxAccounts: 'accounts',
+      maxBudgets: 'budgets',
+      maxCategories: 'categories',
+      maxReportsPerMonth: 'monthly reports',
+      maxStorageGB: 'storage (GB)',
+    };
+    return nameMap[key] || key.replace(/^max/, '').toLowerCase();
+  };
+
+  const resourceName = getFriendlyName(resource);
 
   return (
     <div
@@ -57,9 +71,11 @@ export function UsageLimitBanner({ resource, onUpgrade }: UsageLimitBannerProps)
           </h4>
           <p className="text-sm text-muted-foreground mb-3">
             {isAtLimit
-              ? `You've reached your ${resource.replace('max', '').toLowerCase()} limit of ${limit}.`
-              : `You've used ${current} of ${limit} ${resource.replace('max', '').toLowerCase()} (${percentage.toFixed(0)}%). `}
-            {remaining > 0 ? `You have ${remaining} remaining.` : 'Upgrade your plan to add more.'}
+              ? `You've reached your ${resourceName} limit of ${limit}.`
+              : `You've used ${current} of ${limit} ${resourceName} (${percentage.toFixed(0)}%). `}
+            {remaining && remaining > 0
+              ? `You have ${remaining} remaining.`
+              : 'Upgrade your plan to add more.'}
           </p>
           {isAtLimit && (
             <Button size="sm" onClick={onUpgrade || (() => (window.location.href = '/pricing'))}>

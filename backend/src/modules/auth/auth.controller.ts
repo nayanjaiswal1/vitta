@@ -22,6 +22,7 @@ import { Login2FADto } from './dto/login-2fa.dto';
 import { Verify2FADto } from './dto/verify-2fa.dto';
 import { PasswordResetRequestDto } from './dto/password-reset-request.dto';
 import { PasswordResetDto } from './dto/password-reset.dto';
+import { GoogleOAuthDto } from './dto/google-oauth.dto';
 import { Public } from '@common/decorators/public.decorator';
 import { BlockDemo } from '@common/decorators/block-demo.decorator';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
@@ -190,15 +191,23 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Google OAuth login/register' })
   @ApiResponse({ status: 200, description: 'User authenticated via Google' })
-  @ApiResponse({ status: 400, description: 'Invalid OAuth code' })
+  @ApiResponse({ status: 400, description: 'Invalid OAuth code or configuration' })
   async googleOAuthPost(
-    @Body('code') code: string,
+    @Body() googleOAuthDto: GoogleOAuthDto,
     @Req() req: any,
     @Res({ passthrough: true }) res: Response,
   ) {
     const userAgent = req.headers['user-agent'] || 'Unknown';
     const ipAddress = req.ip || req.connection.remoteAddress || 'Unknown';
-    const result = await this.authService.googleOAuth(code, userAgent, ipAddress);
+
+    this.logger.log('Google OAuth request received', {
+      hasCode: !!googleOAuthDto.code,
+      codeLength: googleOAuthDto.code?.length,
+      userAgent,
+      ipAddress,
+    });
+
+    const result = await this.authService.googleOAuth(googleOAuthDto.code, userAgent, ipAddress);
 
     // Set httpOnly cookies for tokens
     this.setAuthCookies(res, result.accessToken, result.refreshToken);
@@ -326,9 +335,10 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get current user' })
-  @ApiResponse({ status: 200, description: 'Returns current user data' })
+  @ApiResponse({ status: 200, description: 'Returns current user data with allowed features' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   async getCurrentUser(@CurrentUser() user: any) {
+    // The JWT strategy already adds allowedFeatures to the user object
     return {
       user,
     };

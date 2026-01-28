@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import Logo from '@/components/layout/Logo';
 import { CheckCircle, Mail, UserPlus } from 'lucide-react';
 
 export default function GoodbyePage() {
@@ -6,7 +7,8 @@ export default function GoodbyePage() {
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
       <div className="w-full max-w-md space-y-8">
         {/* Success Icon */}
-        <div className="flex justify-center">
+        <div className="flex justify-center flex-col items-center gap-4">
+          <Logo className="h-16 w-16" />
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
             <CheckCircle className="h-12 w-12 text-green-600" />
           </div>

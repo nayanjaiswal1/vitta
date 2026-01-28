@@ -10,7 +10,7 @@ import {
   Settings,
   Server,
 } from 'lucide-react';
-import { FeatureFlag } from './features.config';
+import { FeatureFlag } from './subscription-config';
 
 export interface SidebarMenuItem {
   id: string;
@@ -45,21 +45,21 @@ export const coreMenuItems: SidebarMenuItem[] = [
     label: 'Transactions',
     href: '/transactions',
     icon: ArrowLeftRight,
-    feature: FeatureFlag.TRANSACTIONS,
+    feature: FeatureFlag.BASIC_TRANSACTIONS,
   },
   {
     id: 'accounts',
     label: 'Accounts',
     href: '/accounts',
     icon: Wallet,
-    feature: FeatureFlag.ACCOUNTS,
+    feature: FeatureFlag.MULTIPLE_ACCOUNTS,
   },
   {
     id: 'budgets',
     label: 'Budgets',
     href: '/budgets',
     icon: Target,
-    feature: FeatureFlag.BUDGETS,
+    feature: FeatureFlag.BASIC_BUDGETS,
   },
 ];
 
@@ -113,14 +113,14 @@ export const systemMenuItems: SidebarMenuItem[] = [
     label: 'Activity Log',
     href: '/activity-log',
     icon: Activity,
-    feature: FeatureFlag.ACTIVITY_LOG,
+    feature: FeatureFlag.ACTIVITY_TRACKING,
   },
   {
     id: 'settings',
     label: 'Settings',
     href: '/settings/appearance',
     icon: Settings,
-    feature: FeatureFlag.SETTINGS,
+    // Settings should be available to everyone, so no feature flag required
   },
 ];
 

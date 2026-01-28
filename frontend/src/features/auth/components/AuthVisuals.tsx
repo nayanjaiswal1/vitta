@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
-import { Zap, TrendingUp, Shield, PieChart, Activity, Wallet, BarChart3, ArrowUpRight, Sparkles } from 'lucide-react';
+import { TrendingUp, Shield, PieChart, Activity, Wallet, BarChart3, ArrowUpRight, Sparkles } from 'lucide-react';
+import Logo from '@/components/layout/Logo';
 import { cn } from '@/lib/utils';
 
 interface AuthVisualsProps {
@@ -34,17 +35,7 @@ export function AuthVisuals({ title, description, features, testimonial, stats }
 
       {/* --- Header with enhanced styling --- */}
       <div className="relative z-30 flex items-center gap-3">
-        <div className="relative group">
-          {/* Glow effect */}
-          <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-violet-500 rounded-xl blur opacity-40 group-hover:opacity-60 transition-opacity duration-300" />
-          <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 shadow-lg shadow-indigo-500/30 ring-1 ring-white/20 transition-transform duration-300 hover:scale-105">
-            <Zap className="h-5 w-5 text-white drop-shadow-lg" />
-          </div>
-        </div>
-        <div className="flex flex-col">
-          <span className="text-xl font-bold tracking-tight text-white">FMS</span>
-          <span className="text-[10px] font-medium text-indigo-300/80 tracking-widest uppercase">Finance Manager</span>
-        </div>
+        <Logo showText={true} className="h-10 w-10 text-white" />
       </div>
 
       {/* --- Main Visual (Enhanced Dashboard Preview) --- */}

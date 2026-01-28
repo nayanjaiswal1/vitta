@@ -16,10 +16,10 @@
 // ============================================================================
 
 export enum SubscriptionTier {
-  FREE = 'FREE',
-  BASIC = 'BASIC',
-  PREMIUM = 'PREMIUM',
-  ENTERPRISE = 'ENTERPRISE',
+  FREE = 'free',
+  BASIC = 'basic',
+  PREMIUM = 'premium',
+  ENTERPRISE = 'enterprise',
 }
 
 // Tier hierarchy for upgrade checks

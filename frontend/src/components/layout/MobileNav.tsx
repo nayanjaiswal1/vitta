@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuthStore } from '@stores/authStore';
+import Logo from './Logo';
 import {
   LayoutDashboard,
   ArrowLeftRight,
@@ -49,7 +50,9 @@ interface MobileNavProps {
 
 export default function MobileNav({ isOpen, onClose }: MobileNavProps) {
   const { user } = useAuthStore();
-  const isAdmin = user?.role === 'admin';
+
+  // Check if user has access to admin features (backend-driven)
+  const hasAdminAccess = user?.allowedFeatures?.includes('ADMIN_PANEL' as any) || false;
 
   // Lock body scroll when drawer is open
   useEffect(() => {
@@ -91,7 +94,7 @@ export default function MobileNav({ isOpen, onClose }: MobileNavProps) {
       <div className="fixed inset-y-0 left-0 z-50 w-64 transform bg-background shadow-xl transition-transform lg:hidden flex flex-col">
         {/* Header */}
         <div className="flex h-16 items-center justify-between border-b px-6 flex-shrink-0">
-          <h1 className="text-xl font-bold text-foreground">FMS</h1>
+          <Logo />
           <button
             onClick={onClose}
             className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
@@ -109,10 +112,9 @@ export default function MobileNav({ isOpen, onClose }: MobileNavProps) {
               to={item.href}
               onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-accent text-foreground'
-                    : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
+                `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors ${isActive
+                  ? 'bg-accent text-foreground'
+                  : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
                 }`
               }
             >
@@ -121,8 +123,8 @@ export default function MobileNav({ isOpen, onClose }: MobileNavProps) {
             </NavLink>
           ))}
 
-          {/* Admin Section */}
-          {isAdmin && (
+          {/* Admin Section - Show only if backend grants ADMIN_PANEL feature */}
+          {hasAdminAccess && (
             <>
               <div className="px-3 py-2 mt-4">
                 <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
@@ -135,10 +137,9 @@ export default function MobileNav({ isOpen, onClose }: MobileNavProps) {
                   to={item.href}
                   onClick={onClose}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
-                      isActive
-                        ? 'bg-accent text-foreground'
-                        : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
+                    `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors ${isActive
+                      ? 'bg-accent text-foreground'
+                      : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
                     }`
                   }
                 >

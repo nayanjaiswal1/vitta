@@ -10,7 +10,7 @@ import {
   Unique,
 } from 'typeorm';
 import { FeatureFlag } from './feature-flag.entity';
-import { SubscriptionTier } from '@common/config/subscription-config';
+import { SubscriptionTier } from '../../common/config/subscription-config';
 
 /**
  * Tier Feature Access Entity

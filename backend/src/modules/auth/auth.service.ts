@@ -15,7 +15,7 @@ import * as bcrypt from 'bcryptjs';
 import * as speakeasy from 'speakeasy';
 import * as QRCode from 'qrcode';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import { User, Account, Transaction, Category } from '@database/entities';
+import { User, Account, Transaction, Category, UserRole } from '@database/entities';
 import { LessThan } from 'typeorm';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -28,6 +28,7 @@ import { Response } from 'express';
 import { randomBytes, createHash } from 'crypto';
 import { SessionsService } from '@modules/sessions/sessions.service';
 import { MailService } from '@modules/mail/mail.service';
+import { getTierFeatures, FeatureFlag } from '@common/config/subscription-config';
 
 @Injectable()
 export class AuthService {
@@ -454,12 +455,31 @@ export class AuthService {
       this.logger.error('Google OAuth failed', {
         error: error.message,
         response: error.response?.data,
-        stack: error.stack,
+        status: error.response?.status,
+        config: {
+          url: error.config?.url,
+          hasCode: !!code,
+          codePreview: code ? `${code.substring(0, 10)}...` : 'none',
+        },
       });
 
       // Return sanitized error to client
       if (error instanceof BadRequestException || error instanceof InternalServerErrorException) {
         throw error;
+      }
+
+      // Handle specific OAuth errors
+      if (error.response?.status === 400) {
+        const googleError = error.response?.data?.error;
+
+        if (googleError === 'invalid_grant') {
+          throw new BadRequestException('Authorization code has expired or has already been used. Please try signing in again.');
+        }
+
+        if (googleError === 'redirect_uri_mismatch') {
+          this.logger.error('OAuth redirect_uri mismatch - check Google Console configuration');
+          throw new BadRequestException('OAuth configuration error. Please contact support.');
+        }
       }
 
       const errorMessage = error.response?.data?.error_description ||
@@ -570,8 +590,8 @@ export class AuthService {
   }
 
   private sanitizeUser(user: User) {
-    const { password, refreshToken, ...sanitized } = user;
-    return sanitized;
+    // Use formatUserWithFeatures to include allowed features
+    return this.formatUserWithFeatures(user);
   }
 
   // ==================== 2FA Methods ====================
@@ -901,6 +921,36 @@ export class AuthService {
 
     return {
       message: 'Password successfully reset',
+    };
+  }
+
+  // ==================== User Data Formatting ====================
+
+  /**
+   * Format user data with allowed features
+   */
+  formatUserWithFeatures(user: User) {
+    // Get allowed features based on subscription tier
+    // Admin users get all features
+    let allowedFeatures: FeatureFlag[];
+    if (user.role === UserRole.ADMIN) {
+      // Admin gets all features
+      allowedFeatures = Object.values(FeatureFlag);
+    } else {
+      // Regular users get features based on their subscription tier
+      allowedFeatures = getTierFeatures(user.subscriptionTier);
+    }
+
+    return {
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      role: user.role,
+      subscriptionTier: user.subscriptionTier,
+      emailVerified: user.emailVerified,
+      isActive: user.isActive,
+      allowedFeatures,
     };
   }
 

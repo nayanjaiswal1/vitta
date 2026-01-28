@@ -356,6 +356,30 @@ export class SubscriptionsService {
   }
 
   /**
+   * Map TierLimits keys to usage tracking field names
+   */
+  private mapResourceToUsageField(resource: keyof TierLimits): string {
+    const mapping: Partial<Record<keyof TierLimits, string>> = {
+      maxTransactionsPerMonth: 'transactionsCount',
+      maxTransactionsTotal: 'transactionsCount',
+      maxAccounts: 'accountsCount',
+      maxBudgets: 'budgetsCount',
+      maxCategories: 'categoriesCount',
+      maxReportsPerMonth: 'reportsCount',
+      maxApiCallsPerMonth: 'apiCallsCount',
+      maxExportsPerMonth: 'exportsCount',
+      maxImportsPerMonth: 'importsCount',
+      maxStorageGB: 'storageUsed',
+      maxInvestmentAccounts: 'investmentsCount',
+      maxPortfolios: 'investmentsCount',
+      maxWebhooks: 'webhooksCount',
+      maxUsers: 'usersCount',
+    };
+
+    return mapping[resource] || resource.toString();
+  }
+
+  /**
    * Check if user has reached a usage limit
    */
   async checkUsageLimit(
@@ -365,10 +389,14 @@ export class SubscriptionsService {
     const subscription = await this.getCurrentSubscription(userId);
     const usage = await this.getUsage(userId);
 
+    // Map the resource to the actual usage field
+    const usageField = this.mapResourceToUsageField(resource);
+    const currentUsage = (usage as any)[usageField] || 0;
+
     return this.featureAccessService.hasExceededLimit(
       subscription.tier,
       resource,
-      usage[resource] || 0,
+      currentUsage,
       []
     );
   }
