@@ -85,7 +85,7 @@ export function InvestmentsTable({
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-200 bg-white">
-          {investments.map((investment) => {
+          {Array.isArray(investments) && investments.map((investment) => {
             const roi = investment.currentValue - investment.investedAmount;
             const roiPercentage = (roi / investment.investedAmount) * 100;
 

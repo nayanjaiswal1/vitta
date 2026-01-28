@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useReports, useGeneratedReports } from '../hooks/useReports';
 import { Report, ReportFormat, CreateReportDto, UpdateReportDto } from '../types';
 import { Button } from '@/components/ui/button';
@@ -31,6 +32,7 @@ import { Plus, Search, Star, FileText, Download, Trash2, Eye } from 'lucide-reac
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { reportsApi } from '@services/api';
 
 export default function ReportsPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -43,6 +45,8 @@ export default function ReportsPage() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [selectedReport, setSelectedReport] = useState<Report | null>(null);
   const [selectedFormat, setSelectedFormat] = useState<ReportFormat>(ReportFormat.PDF);
+
+  const queryClient = useQueryClient();
 
   const {
     reports,
@@ -62,6 +66,21 @@ export default function ReportsPage() {
   const { generatedReports, downloadReport, deleteGeneratedReport } = useGeneratedReports(
     selectedReport?.id || '',
   );
+
+  const generateMutation = useMutation({
+    mutationFn: ({ reportId, format }: { reportId: string; format: ReportFormat }) =>
+      reportsApi.generateReport(reportId, { format }),
+    onSuccess: () => {
+      toast.success('Report generation started');
+      queryClient.invalidateQueries({ queryKey: ['generated-reports'] });
+      setShowGenerateDialog(false);
+      setShowGeneratedReports(true);
+    },
+    onError: (error: any) => {
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to generate report';
+      toast.error(errorMessage);
+    },
+  });
 
   const handleCreateReport = (data: CreateReportDto) => {
     createReport(data, {
@@ -91,20 +110,9 @@ export default function ReportsPage() {
     setShowGenerateDialog(true);
   };
 
-  const confirmGenerate = async () => {
+  const confirmGenerate = () => {
     if (selectedReport) {
-      try {
-        await fetch(`/api/reports/${selectedReport.id}/generate`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ format: selectedFormat }),
-        });
-        toast.success('Report generation started');
-        setShowGenerateDialog(false);
-        setShowGeneratedReports(true);
-      } catch (error) {
-        toast.error('Failed to generate report');
-      }
+      generateMutation.mutate({ reportId: selectedReport.id, format: selectedFormat });
     }
   };
 
@@ -238,7 +246,9 @@ export default function ReportsPage() {
             <Button variant="outline" onClick={() => setShowGenerateDialog(false)}>
               Cancel
             </Button>
-            <Button onClick={confirmGenerate}>Generate</Button>
+            <Button onClick={confirmGenerate} disabled={generateMutation.isPending}>
+              {generateMutation.isPending ? 'Generating...' : 'Generate'}
+            </Button>
           </div>
         }
       >

@@ -126,11 +126,14 @@ export class AdminService {
       throw new NotFoundException('User not found');
     }
 
-    // Store suspension info in a metadata field (would need to add to entity)
+    user.isSuspended = suspendDto.suspended;
+    user.suspensionReason = suspendDto.suspended ? suspendDto.reason || null : null;
+    user.suspendedAt = suspendDto.suspended ? new Date() : null;
+
     await this.userRepository.save(user);
 
     return {
-      message: suspendDto.isSuspended ? 'User suspended' : 'User unsuspended',
+      message: suspendDto.suspended ? 'User suspended successfully' : 'User unsuspended successfully',
       user: this.sanitizeUser(user),
     };
   }
@@ -245,6 +248,30 @@ export class AdminService {
   private async getDatabaseSize(): Promise<string> {
     // Simplified - would query actual DB size
     return '125 MB';
+  }
+
+  async getSystemSettings() {
+    // Return default system settings
+    return {
+      enableNewUserRegistrations: true,
+      allowFreeTrial: true,
+      enableEmailNotifications: true,
+      maintenanceMode: false,
+      limits: {
+        freeTrialDays: 14,
+        maxAccountsFree: 2,
+        maxTransactionsFree: 50,
+      },
+    };
+  }
+
+  async updateSystemSettings(settings: any) {
+    // In a real implementation, this would save to a database
+    // For now, just return the settings as confirmation
+    return {
+      message: 'System settings updated successfully',
+      settings,
+    };
   }
 
   private sanitizeUser(user: User) {

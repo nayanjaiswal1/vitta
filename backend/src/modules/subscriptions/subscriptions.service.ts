@@ -368,7 +368,6 @@ export class SubscriptionsService {
       maxReportsPerMonth: 'reportsCount',
       maxApiCallsPerMonth: 'apiCallsCount',
       maxExportsPerMonth: 'exportsCount',
-      maxImportsPerMonth: 'importsCount',
       maxStorageGB: 'storageUsed',
       maxInvestmentAccounts: 'investmentsCount',
       maxPortfolios: 'investmentsCount',

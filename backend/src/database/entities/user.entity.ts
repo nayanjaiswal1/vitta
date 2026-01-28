@@ -115,6 +115,15 @@ export class User {
   @Column({ nullable: true })
   stripeCustomerId: string;
 
+  @Column({ default: false })
+  isSuspended: boolean;
+
+  @Column({ nullable: true })
+  suspensionReason: string;
+
+  @Column({ nullable: true })
+  suspendedAt: Date;
+
   @CreateDateColumn()
   createdAt: Date;
 

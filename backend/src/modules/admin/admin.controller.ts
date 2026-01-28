@@ -132,4 +132,18 @@ export class AdminController {
   getErrorRateMetrics() {
     return this.dashboardService.getErrorRateMetrics();
   }
+
+  @Get('system-settings')
+  @ApiOperation({ summary: 'Get system settings' })
+  @ApiResponse({ status: 200, description: 'Returns system settings' })
+  getSystemSettings() {
+    return this.adminService.getSystemSettings();
+  }
+
+  @Patch('system-settings')
+  @ApiOperation({ summary: 'Update system settings' })
+  @ApiResponse({ status: 200, description: 'System settings updated' })
+  updateSystemSettings(@Body() settings: any) {
+    return this.adminService.updateSystemSettings(settings);
+  }
 }

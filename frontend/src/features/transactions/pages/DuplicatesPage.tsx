@@ -268,7 +268,7 @@ export default function DuplicatesPage() {
 
       {/* Duplicate Groups */}
       <div className="space-y-4">
-        {groups.map((group: DuplicateGroup, groupIndex: number) => {
+        {Array.isArray(groups) && groups.map((group: DuplicateGroup, groupIndex: number) => {
           const primaryId = selectedPrimary[groupIndex] || group.transactions[0].id;
 
           return (

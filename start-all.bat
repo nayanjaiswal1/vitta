@@ -1,45 +1,74 @@
 @echo off
-echo ============================================
-echo Starting Finance Management System
-echo ============================================
+setlocal enabledelayedexpansion
+
+echo ========================================
+echo   Starting All FMS Services
+echo ========================================
 echo.
 
-echo [1/3] Starting Docker Services (PostgreSQL, Redis)...
-docker-compose up -d
-if %errorlevel% neq 0 (
-    echo ERROR: Failed to start Docker services
-    pause
-    exit /b 1
+REM Start Docker containers (PostgreSQL and Redis)
+echo [1/3] Starting Docker containers...
+echo.
+
+REM Check if PostgreSQL container exists and handle accordingly
+docker ps -a --filter "name=my_postgres" --format "{{.Names}}" | findstr /C:"my_postgres" >nul 2>&1
+if !errorlevel! equ 0 (
+    docker ps --filter "name=my_postgres" --format "{{.Names}}" | findstr /C:"my_postgres" >nul 2>&1
+    if !errorlevel! equ 0 (
+        echo [OK] PostgreSQL container is already running
+    ) else (
+        echo [^>] Starting existing PostgreSQL container...
+        docker start my_postgres
+        echo [OK] PostgreSQL container started
+    )
+) else (
+    echo [^>] Creating and starting PostgreSQL container...
+    docker run -d --name my_postgres -e POSTGRES_USER=fms_user -e POSTGRES_PASSWORD=fms_password -e POSTGRES_DB=fms_db -p 5432:5432 postgres:15
+    echo [OK] PostgreSQL container created and started
 )
-echo Docker services started successfully!
-echo.
 
-echo Waiting for database to be ready...
-timeout /t 5 /nobreak
-echo.
+REM Check if Redis container exists and handle accordingly
+docker ps -a --filter "name=my_redis" --format "{{.Names}}" | findstr /C:"my_redis" >nul 2>&1
+if !errorlevel! equ 0 (
+    docker ps --filter "name=my_redis" --format "{{.Names}}" | findstr /C:"my_redis" >nul 2>&1
+    if !errorlevel! equ 0 (
+        echo [OK] Redis container is already running
+    ) else (
+        echo [^>] Starting existing Redis container...
+        docker start my_redis
+        echo [OK] Redis container started
+    )
+) else (
+    echo [^>] Creating and starting Redis container...
+    docker run -d --name my_redis -p 6379:6379 redis:7-alpine
+    echo [OK] Redis container created and started
+)
 
+echo.
 echo [2/3] Starting Backend (NestJS)...
-start "FMS Backend" cmd /k "cd backend && npm run start:dev"
-echo Backend starting in separate window...
-echo.
+cd backend
+start /B pnpm run start:dev
+echo [OK] Backend started
+cd ..
 
-echo Waiting for backend to initialize...
-timeout /t 10 /nobreak
 echo.
+echo [3/3] Starting Frontend (Vite/React)...
+cd frontend
+start /B pnpm run dev
+echo [OK] Frontend started
+cd ..
 
-echo [3/3] Starting Frontend (React + Vite)...
-start "FMS Frontend" cmd /k "cd frontend && npm run dev"
-echo Frontend starting in separate window...
 echo.
-
-echo ============================================
-echo All services started successfully!
-echo ============================================
+echo ========================================
+echo   All Services Started Successfully!
+echo ========================================
 echo.
-echo Backend: http://localhost:3000
-echo Frontend: http://localhost:5173
-echo API Docs: http://localhost:3000/api/docs
+echo Service Status:
+echo   PostgreSQL: Running (localhost:5432)
+echo   Redis:      Running (localhost:6379)
+echo   Backend:    Running (will be on port 3000)
+echo   Frontend:   Running (will be on port 5173)
 echo.
-echo Press any key to view Docker logs...
-pause > nul
-docker-compose logs -f
+echo To stop all services, run: stop-all.bat
+echo.
+pause

@@ -22,25 +22,25 @@ export function SourceLinkSelector({
   const getSourceOptions = () => {
     switch (sourceType) {
       case 'investment':
-        return investments.map((inv: any) => ({
+        return Array.isArray(investments) ? investments.map((inv: any) => ({
           value: inv.id,
           label: `${inv.name} - ${inv.type || ''}`,
-        }));
+        })) : [];
       case 'lend_borrow':
-        return lendBorrowRecords.map((record: any) => ({
+        return Array.isArray(lendBorrowRecords) ? lendBorrowRecords.map((record: any) => ({
           value: record.id,
           label: `${record.personName} - ${record.type === 'lend' ? 'Lending' : 'Borrowing'} $${record.amount}`,
-        }));
+        })) : [];
       case 'group':
-        return groups.map((group: any) => ({
+        return Array.isArray(groups) ? groups.map((group: any) => ({
           value: group.id,
           label: group.name,
-        }));
+        })) : [];
       case 'shared_expense':
-        return sharedExpenses.map((expense: any) => ({
+        return Array.isArray(sharedExpenses) ? sharedExpenses.map((expense: any) => ({
           value: expense.id,
           label: expense.description || `Shared Expense - $${expense.amount}`,
-        }));
+        })) : [];
       default:
         return [];
     }

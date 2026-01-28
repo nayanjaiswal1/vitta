@@ -178,9 +178,9 @@ export default function CreateBudgetPage() {
     year: 'numeric',
   });
 
-  const availableCategories =
-    categories?.filter((c: any) => !categoryBudgets.find((cb) => cb.categoryId === c.id)) ||
-    [];
+  const availableCategories = Array.isArray(categories)
+    ? categories.filter((c: any) => !categoryBudgets.find((cb) => cb.categoryId === c.id))
+    : [];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-8">

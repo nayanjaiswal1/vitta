@@ -152,7 +152,7 @@ export function getBudgetFormConfig(budget?: any, categories?: any[]): FormConfi
             label: 'Category',
             type: 'select',
             description: 'Optional: Limit budget to a specific category',
-            options: categories?.map((c) => ({ value: c.id, label: c.name })) || [],
+            options: Array.isArray(categories) ? categories.map((c) => ({ value: c.id, label: c.name })) : [],
           },
           {
             name: 'tagId',

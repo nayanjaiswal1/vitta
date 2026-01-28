@@ -15,33 +15,17 @@ export default function FileUploadModal({ isOpen, onClose }: FileUploadModalProp
   const queryClient = useQueryClient();
 
   const uploadMutation = useMutation({
-    mutationFn: async (fileData: File) => {
-      const formData = new FormData();
-      formData.append('file', fileData);
-
-      // Use the AI service to parse the file
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/transactions/parse-file`, {
-        method: 'POST',
-        body: formData,
-        credentials: 'include',
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to parse file');
-      }
-
-      return response.json();
-    },
+    mutationFn: (fileData: File) => transactionsApi.parseFile(fileData),
     onSuccess: (data) => {
-      toast.success(
-        `Successfully parsed file! Found ${data.data?.transactions?.length || 0} transactions.`,
-      );
+      const transactionCount = data.data?.transactions?.length || data.transactions?.length || 0;
+      toast.success(`Successfully parsed file! Found ${transactionCount} transactions.`);
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       onClose();
       setFile(null);
     },
     onError: (error: any) => {
-      toast.error(error.message || 'Failed to parse file');
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to parse file';
+      toast.error(errorMessage);
     },
   });
 

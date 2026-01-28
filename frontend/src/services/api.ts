@@ -225,6 +225,13 @@ export const transactionsApi = {
     api.post(`/transactions/${id}/convert-to-group-expense`),
   convertToLendBorrow: (id: string): ApiResponse<any> =>
     api.post(`/transactions/${id}/convert-to-lend-borrow`),
+  parseFile: (file: File): ApiResponse<any> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return api.post('/transactions/parse-file', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
 };
 
 export const categoriesApi = {

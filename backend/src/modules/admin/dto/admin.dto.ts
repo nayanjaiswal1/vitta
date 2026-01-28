@@ -22,7 +22,7 @@ export class UpdateSubscriptionDto {
 export class SuspendUserDto {
   @ApiProperty({ example: true })
   @IsBoolean()
-  isSuspended: boolean;
+  suspended: boolean;
 
   @ApiPropertyOptional({ example: 'Violation of terms' })
   @IsOptional()
