@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 @layer base {
+
   /* CSS Variables - Light Mode (Default) */
   :root {
     --background: 0 0% 100%;
@@ -84,7 +85,12 @@
   }
 
   /* Typography hierarchy */
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     @apply font-sans text-foreground;
     font-weight: 700;
     line-height: 1.2;
@@ -137,6 +143,7 @@
     html {
       scroll-behavior: auto;
     }
+
     * {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
@@ -168,6 +175,7 @@
 }
 
 @layer components {
+
   /* Standardized spacing utilities */
   .section-spacing {
     @apply space-y-6 md:space-y-8;
@@ -314,17 +322,35 @@
 
 @layer utilities {
   @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-20px); }
+
+    0%,
+    100% {
+      transform: translateY(0px);
+    }
+
+    50% {
+      transform: translateY(-20px);
+    }
   }
+
   .animate-float {
     animation: float 6s ease-in-out infinite;
   }
-  
+
   @keyframes pulse-glow {
-    0%, 100% { opacity: 0.5; transform: scale(1); }
-    50% { opacity: 0.8; transform: scale(1.05); }
+
+    0%,
+    100% {
+      opacity: 0.5;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 0.8;
+      transform: scale(1.05);
+    }
   }
+
   .animate-pulse-glow {
     animation: pulse-glow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }

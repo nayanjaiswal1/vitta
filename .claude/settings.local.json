@@ -6,7 +6,9 @@
       "Bash(timeout 20 bash -c \"while [ ! -s ''C:\\\\Users\\\\nayan\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-nayan-OneDrive-Desktop-project-ai-based-fms\\\\tasks\\\\b48dc4a.output'' ]; do sleep 1; done; sleep 10; tail -30 ''C:\\\\Users\\\\nayan\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-nayan-OneDrive-Desktop-project-ai-based-fms\\\\tasks\\\\b48dc4a.output''\")",
       "Bash(pnpm run create-admin:*)",
       "Bash(docker exec:*)",
-      "Bash(node:*)"
+      "Bash(node:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
     ]
   }
 }
