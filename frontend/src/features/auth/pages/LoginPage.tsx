@@ -1,69 +1,41 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useMutation } from '@tanstack/react-query';
-import { useAuthStore } from '@stores/authStore';
-import { authApi } from '@services/api';
 import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { loginFormConfig, LoginFormData } from '../config/authFormConfigs';
 import { AlertCircle, Loader2, CheckCircle2, ShieldCheck } from 'lucide-react';
 import TwoFactorInput from '@components/2fa/TwoFactorInput';
 import { AuthLayout } from '../components/AuthLayout';
 import { SocialAuth } from '../components/SocialAuth';
+import { useAuth2FA } from '../hooks/useAuth2FA';
+import { useAuthStore } from '@stores/authStore';
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const setAuth = useAuthStore((state) => state.setAuth);
-  const [show2FA, setShow2FA] = useState(false);
-  const [tempToken, setTempToken] = useState('');
-  const [emailFor2FA, setEmailFor2FA] = useState('');
-  const [passwordFor2FA, setPasswordFor2FA] = useState('');
+  const user = useAuthStore((state) => state.user);
+  const {
+    require2FA,
+    loginMutation,
+    verify2FAMutation,
+    handleLogin,
+    handle2FAVerification,
+  } = useAuth2FA();
 
-  const loginMutation = useMutation({
-    mutationFn: authApi.login,
-    onSuccess: (data: any) => {
-      if (data.require2FA) {
-        setShow2FA(true);
-        setTempToken(data.tempToken);
-      } else if (data?.data?.user || data?.user) {
-        const user = data?.data?.user || data?.user;
-        setAuth(user);
-        navigate('/');
-      } else {
-        console.error('Login response missing required data:', data);
-      }
-    },
-    onError: (error: any) => {
-      console.error('Login failed:', error);
-    },
-  });
-
-  const login2FAMutation = useMutation({
-    mutationFn: authApi.login2FA,
-    onSuccess: (data: any) => {
-      if (data?.data?.user || data?.user) {
-        const user = data?.data?.user || data?.user;
-        setAuth(user);
-        navigate('/');
-      }
-    },
-  });
-
+  // Navigate to dashboard if already authenticated
+  useEffect(() => {
+    if (user) {
+      navigate('/');
+    }
+  }, [user, navigate]);
 
   const handleLoginSubmit = async (data: LoginFormData) => {
-    setEmailFor2FA(data.email);
-    setPasswordFor2FA(data.password);
-    await loginMutation.mutateAsync(data);
+    await handleLogin(data.email, data.password);
   };
 
   const handle2FASubmit = (code: string) => {
-    login2FAMutation.mutate({
-      email: emailFor2FA,
-      password: passwordFor2FA,
-      code,
-    });
+    handle2FAVerification(code);
   };
 
-  if (show2FA) {
+  if (require2FA) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
         <div className="w-full max-w-md space-y-8 animate-in fade-in zoom-in duration-300">
@@ -80,8 +52,8 @@ export default function LoginPage() {
             <TwoFactorInput
               length={6}
               onComplete={handle2FASubmit}
-              isLoading={login2FAMutation.isPending}
-              error={login2FAMutation.isError}
+              isLoading={verify2FAMutation.isPending}
+              error={verify2FAMutation.isError}
             />
           </div>
         </div>

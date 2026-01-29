@@ -1,6 +1,4 @@
-import axios from 'axios';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+import { api } from '@services/api';
 
 export interface StatementTransaction {
   amount: number;
@@ -49,60 +47,28 @@ export interface AdjustBalanceDto {
 }
 
 export const reconciliationApi = {
-  startReconciliation: async (data: StartReconciliationDto) => {
-    const response = await axios.post(`${API_URL}/reconciliations/start`, data);
-    return response.data;
-  },
+  startReconciliation: (data: StartReconciliationDto) => api.post('/reconciliations/start', data),
 
-  uploadStatement: async (reconciliationId: string, data: UploadStatementDto) => {
-    const response = await axios.post(
-      `${API_URL}/reconciliations/${reconciliationId}/upload-statement`,
-      data,
-    );
-    return response.data;
-  },
+  uploadStatement: (reconciliationId: string, data: UploadStatementDto) =>
+    api.post(`/reconciliations/${reconciliationId}/upload-statement`, data),
 
-  getReconciliation: async (reconciliationId: string) => {
-    const response = await axios.get(`${API_URL}/reconciliations/${reconciliationId}`);
-    return response.data;
-  },
+  getReconciliation: (reconciliationId: string) => api.get(`/reconciliations/${reconciliationId}`),
 
-  matchTransaction: async (reconciliationId: string, data: MatchTransactionDto) => {
-    const response = await axios.post(`${API_URL}/reconciliations/${reconciliationId}/match`, data);
-    return response.data;
-  },
+  matchTransaction: (reconciliationId: string, data: MatchTransactionDto) =>
+    api.post(`/reconciliations/${reconciliationId}/match`, data),
 
-  unmatchTransaction: async (reconciliationId: string, data: UnmatchTransactionDto) => {
-    const response = await axios.post(
-      `${API_URL}/reconciliations/${reconciliationId}/unmatch`,
-      data,
-    );
-    return response.data;
-  },
+  unmatchTransaction: (reconciliationId: string, data: UnmatchTransactionDto) =>
+    api.post(`/reconciliations/${reconciliationId}/unmatch`, data),
 
-  completeReconciliation: async (reconciliationId: string, data: CompleteReconciliationDto) => {
-    const response = await axios.post(
-      `${API_URL}/reconciliations/${reconciliationId}/complete`,
-      data,
-    );
-    return response.data;
-  },
+  completeReconciliation: (reconciliationId: string, data: CompleteReconciliationDto) =>
+    api.post(`/reconciliations/${reconciliationId}/complete`, data),
 
-  cancelReconciliation: async (reconciliationId: string) => {
-    const response = await axios.delete(`${API_URL}/reconciliations/${reconciliationId}/cancel`);
-    return response.data;
-  },
+  cancelReconciliation: (reconciliationId: string) =>
+    api.delete(`/reconciliations/${reconciliationId}/cancel`),
 
-  getReconciliationHistory: async (accountId: string) => {
-    const response = await axios.get(`${API_URL}/reconciliations/history/${accountId}`);
-    return response.data;
-  },
+  getReconciliationHistory: (accountId: string) =>
+    api.get(`/reconciliations/history/${accountId}`),
 
-  adjustBalance: async (reconciliationId: string, data: AdjustBalanceDto) => {
-    const response = await axios.post(
-      `${API_URL}/reconciliations/${reconciliationId}/adjust-balance`,
-      data,
-    );
-    return response.data;
-  },
+  adjustBalance: (reconciliationId: string, data: AdjustBalanceDto) =>
+    api.post(`/reconciliations/${reconciliationId}/adjust-balance`, data),
 };

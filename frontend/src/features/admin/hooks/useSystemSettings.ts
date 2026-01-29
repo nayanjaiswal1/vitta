@@ -1,14 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
-import api from '@/services/api';
+import { adminApi } from '@services/api';
 
 export const useSystemSettings = () => {
   return useQuery({
     queryKey: ['system-settings'],
-    queryFn: async () => {
-      const response = await api.get('/admin/system-settings');
-      return response.data;
-    },
+    queryFn: () => adminApi.getSystemSettings(),
   });
 };
 
@@ -16,10 +13,7 @@ export const useUpdateSystemSettings = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (settings: any) => {
-      const response = await api.patch('/admin/system-settings', settings);
-      return response.data;
-    },
+    mutationFn: (settings: any) => adminApi.updateSystemSettings(settings),
     onSuccess: () => {
       toast.success('System settings saved successfully');
       queryClient.invalidateQueries({ queryKey: ['system-settings'] });

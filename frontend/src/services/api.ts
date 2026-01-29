@@ -150,14 +150,18 @@ export const authApi = {
   login: (data: any): ApiResponse<AuthResponse> => api.post('/auth/login', data),
   login2FA: (data: any): ApiResponse<AuthResponse> => api.post('/auth/login/2fa', data),
   demoLogin: (): ApiResponse<AuthResponse> => api.post('/auth/demo-login', {}),
-  googleOAuth: (code: string): ApiResponse<AuthResponse> => api.post('/auth/oauth/google', { code }),
+  googleOAuth: (code: string): ApiResponse<AuthResponse> =>
+    api.post('/auth/oauth/google', { code }),
   getCurrentUser: (): ApiResponse<{ user: any }> => api.get('/auth/me'),
   refresh: (): ApiResponse<void> => api.post('/auth/refresh', {}),
   logout: (): ApiResponse<void> => api.post('/auth/logout', {}),
   enable2FA: (): ApiResponse<TwoFactorSetupResponse> => api.post('/auth/2fa/enable'),
-  verify2FASetup: (code: string): ApiResponse<{ success: boolean }> => api.post('/auth/2fa/verify-setup', { code }),
-  disable2FA: (code: string): ApiResponse<{ success: boolean }> => api.post('/auth/2fa/disable', { code }),
-  requestPasswordReset: (email: string): ApiResponse<{ message: string }> => api.post('/auth/password/reset-request', { email }),
+  verify2FASetup: (code: string): ApiResponse<{ success: boolean }> =>
+    api.post('/auth/2fa/verify-setup', { code }),
+  disable2FA: (code: string): ApiResponse<{ success: boolean }> =>
+    api.post('/auth/2fa/disable', { code }),
+  requestPasswordReset: (email: string): ApiResponse<{ message: string }> =>
+    api.post('/auth/password/reset-request', { email }),
   resetPassword: (token: string, newPassword: string): ApiResponse<{ message: string }> =>
     api.post('/auth/password/reset', { token, newPassword }),
 };
@@ -179,15 +183,20 @@ export const accountsApi = {
 export const reconciliationApi = {
   startReconciliation: (data: any): ApiResponse<any> => api.post('/reconciliations/start', data),
   getReconciliation: (id: string): ApiResponse<any> => api.get(`/reconciliations/${id}`),
-  getHistory: (accountId: string): ApiResponse<any[]> => api.get(`/reconciliations/history/${accountId}`),
+  getHistory: (accountId: string): ApiResponse<any[]> =>
+    api.get(`/reconciliations/history/${accountId}`),
   uploadStatement: (id: string, data: any): ApiResponse<any> =>
     api.post(`/reconciliations/${id}/upload-statement`, data),
-  matchTransaction: (id: string, data: any): ApiResponse<any> => api.post(`/reconciliations/${id}/match`, data),
-  unmatchTransaction: (id: string, data: any): ApiResponse<any> => api.post(`/reconciliations/${id}/unmatch`, data),
+  matchTransaction: (id: string, data: any): ApiResponse<any> =>
+    api.post(`/reconciliations/${id}/match`, data),
+  unmatchTransaction: (id: string, data: any): ApiResponse<any> =>
+    api.post(`/reconciliations/${id}/unmatch`, data),
   completeReconciliation: (id: string, data: any): ApiResponse<any> =>
     api.post(`/reconciliations/${id}/complete`, data),
-  cancelReconciliation: (id: string): ApiResponse<void> => api.delete(`/reconciliations/${id}/cancel`),
-  adjustBalance: (id: string, data: any): ApiResponse<any> => api.post(`/reconciliations/${id}/adjust-balance`, data),
+  cancelReconciliation: (id: string): ApiResponse<void> =>
+    api.delete(`/reconciliations/${id}/cancel`),
+  adjustBalance: (id: string, data: any): ApiResponse<any> =>
+    api.post(`/reconciliations/${id}/adjust-balance`, data),
 };
 
 export const transactionsApi = {
@@ -217,9 +226,12 @@ export const transactionsApi = {
     api.get('/transactions/suggestions/search', { params: { q: description, limit } }),
   getPatterns: (activeOnly: boolean = true): ApiResponse<any[]> =>
     api.get('/transactions/patterns', { params: { activeOnly } }),
-  markPatternUsed: (patternId: string): ApiResponse<void> => api.post(`/transactions/patterns/${patternId}/use`),
-  disablePattern: (patternId: string): ApiResponse<void> => api.post(`/transactions/patterns/${patternId}/disable`),
-  deletePattern: (patternId: string): ApiResponse<void> => api.delete(`/transactions/patterns/${patternId}`),
+  markPatternUsed: (patternId: string): ApiResponse<void> =>
+    api.post(`/transactions/patterns/${patternId}/use`),
+  disablePattern: (patternId: string): ApiResponse<void> =>
+    api.post(`/transactions/patterns/${patternId}/disable`),
+  deletePattern: (patternId: string): ApiResponse<void> =>
+    api.delete(`/transactions/patterns/${patternId}`),
   // Quick mark conversions
   convertToGroupExpense: (id: string): ApiResponse<any> =>
     api.post(`/transactions/${id}/convert-to-group-expense`),
@@ -273,13 +285,17 @@ export const groupsApi = {
   create: (data: any): ApiResponse<any> => api.post('/groups', data),
   update: (id: string, data: any): ApiResponse<any> => api.patch(`/groups/${id}`, data),
   delete: (id: string): ApiResponse<void> => api.delete(`/groups/${id}`),
-  addMember: (id: string, data: any): ApiResponse<AddMemberResponse> => api.post(`/groups/${id}/members`, data),
-  removeMember: (id: string, memberId: string): ApiResponse<void> => api.delete(`/groups/${id}/members/${memberId}`),
+  addMember: (id: string, data: any): ApiResponse<AddMemberResponse> =>
+    api.post(`/groups/${id}/members`, data),
+  removeMember: (id: string, memberId: string): ApiResponse<void> =>
+    api.delete(`/groups/${id}/members/${memberId}`),
   updateMemberRole: (id: string, memberId: string, data: any): ApiResponse<any> =>
     api.patch(`/groups/${id}/members/${memberId}`, data),
   getExpenses: (id: string): ApiResponse<any[]> => api.get(`/groups/${id}/transactions`),
-  createExpense: (id: string, data: any): ApiResponse<any> => api.post(`/groups/${id}/transactions`, data),
-  addTransaction: (id: string, data: any): ApiResponse<any> => api.post(`/groups/${id}/transactions`, data),
+  createExpense: (id: string, data: any): ApiResponse<any> =>
+    api.post(`/groups/${id}/transactions`, data),
+  addTransaction: (id: string, data: any): ApiResponse<any> =>
+    api.post(`/groups/${id}/transactions`, data),
   getBalances: (id: string): ApiResponse<any[]> => api.get(`/groups/${id}/balances`),
   getSettlements: (id: string): ApiResponse<any[]> => api.get(`/groups/${id}/settlements`),
   settleUp: (id: string, data: any): ApiResponse<any> => api.post(`/groups/${id}/settle`, data),
@@ -303,7 +319,8 @@ export const lendBorrowApi = {
   update: (id: string, data: any): ApiResponse<any> => api.patch(`/lend-borrow/${id}`, data),
   delete: (id: string): ApiResponse<void> => api.delete(`/lend-borrow/${id}`),
   convertToGroup: (id: string): ApiResponse<any> => api.post(`/lend-borrow/${id}/convert-to-group`),
-  recordPayment: (id: string, data: any): ApiResponse<any> => api.post(`/lend-borrow/${id}/payments`, data),
+  recordPayment: (id: string, data: any): ApiResponse<any> =>
+    api.post(`/lend-borrow/${id}/payments`, data),
   getPayments: (id: string): ApiResponse<any[]> => api.get(`/lend-borrow/${id}/payments`),
   getSummary: (): ApiResponse<any> => api.get('/lend-borrow/summary'),
 };
@@ -311,18 +328,21 @@ export const lendBorrowApi = {
 export const sharedExpensesApi = {
   getAll: (params?: any): ApiResponse<any[]> => api.get('/shared-expenses', { params }),
   getOne: (id: string): ApiResponse<any> => api.get(`/shared-expenses/${id}`),
-  createPersonalDebt: (data: any): ApiResponse<any> => api.post('/shared-expenses/personal-debt', data),
+  createPersonalDebt: (data: any): ApiResponse<any> =>
+    api.post('/shared-expenses/personal-debt', data),
   createGroup: (data: any): ApiResponse<any> => api.post('/shared-expenses/group', data),
   update: (id: string, data: any): ApiResponse<any> => api.put(`/shared-expenses/${id}`, data),
   delete: (id: string): ApiResponse<void> => api.delete(`/shared-expenses/${id}`),
-  addTransaction: (id: string, data: any): ApiResponse<any> => api.post(`/shared-expenses/${id}/transactions`, data),
+  addTransaction: (id: string, data: any): ApiResponse<any> =>
+    api.post(`/shared-expenses/${id}/transactions`, data),
   getConsolidatedDebts: (): ApiResponse<any[]> => api.get('/shared-expenses/consolidated-debts'),
   checkDuplicate: (identifier: string): ApiResponse<any> =>
     api.get(`/shared-expenses/check-duplicate`, { params: { identifier } }),
 };
 
 export const notificationsApi = {
-  getAll: (params?: any): ApiResponse<NotificationResponse> => api.get('/notifications', { params }),
+  getAll: (params?: any): ApiResponse<NotificationResponse> =>
+    api.get('/notifications', { params }),
   getUnreadCount: (): ApiResponse<UnreadCountResponse> => api.get('/notifications/unread-count'),
   markAsRead: (id: string): ApiResponse<void> => api.patch(`/notifications/${id}/read`),
   markAllAsRead: (): ApiResponse<void> => api.patch('/notifications/mark-all-read'),
@@ -343,7 +363,8 @@ export const remindersApi = {
 
 export const analyticsApi = {
   getOverview: (params: any): ApiResponse<any> => api.get('/analytics/overview', { params }),
-  getCategoryBreakdown: (params: any): ApiResponse<any[]> => api.get('/analytics/category-breakdown', { params }),
+  getCategoryBreakdown: (params: any): ApiResponse<any[]> =>
+    api.get('/analytics/category-breakdown', { params }),
   getTrends: (params: any): ApiResponse<any[]> => api.get('/analytics/trends', { params }),
   getComparison: (params: any): ApiResponse<any> => api.get('/analytics/comparison', { params }),
   getAccountHistory: (accountId: string, params: any): ApiResponse<any[]> =>
@@ -377,8 +398,11 @@ export const aiApi = {
 export const importApi = {
   createLog: (data: { type: string; fileName: string; description?: string }): ApiResponse<any> =>
     api.post('/import/create', data),
-  parse: (data: { fileContent: string; fileType: string; mappingConfig?: Record<string, any> }): ApiResponse<any> =>
-    api.post('/import/parse', data),
+  parse: (data: {
+    fileContent: string;
+    fileType: string;
+    mappingConfig?: Record<string, any>;
+  }): ApiResponse<any> => api.post('/import/parse', data),
   confirm: (data: {
     importId: string;
     transactions: any[];
@@ -391,10 +415,12 @@ export const importApi = {
 export const emailApi = {
   getConnections: (): ApiResponse<any[]> => api.get('/email/connections'),
   getGmailAuthUrl: (): ApiResponse<{ url: string }> => api.get('/email/gmail/auth-url'),
-  handleGmailCallback: (code: string): ApiResponse<any> => api.post('/email/gmail/callback', { code }),
+  handleGmailCallback: (code: string): ApiResponse<any> =>
+    api.post('/email/gmail/callback', { code }),
   connect: (data: any): ApiResponse<any> => api.post('/email/connect', data),
   disconnect: (id: string): ApiResponse<void> => api.delete(`/email/connections/${id}`),
-  sync: (connectionId?: string): ApiResponse<any> => api.post('/email/sync', connectionId ? { connectionId } : {}),
+  sync: (connectionId?: string): ApiResponse<any> =>
+    api.post('/email/sync', connectionId ? { connectionId } : {}),
   syncAll: (): ApiResponse<any> => api.post('/email/sync', {}), // Sync all connections
   getPreferences: (): ApiResponse<any> => api.get('/email/preferences'),
   updatePreferences: (data: any): ApiResponse<any> => api.patch('/email/preferences', data),
@@ -402,31 +428,45 @@ export const emailApi = {
 
 export const chatApi = {
   // Conversation Management
-  createConversation: (data?: { title?: string; metadata?: Record<string, any> }): ApiResponse<any> =>
-    api.post('/chat/conversations', data || {}),
-  getConversations: (params?: { limit?: number; offset?: number; includeArchived?: boolean }): ApiResponse<any[]> =>
-    api.get('/chat/conversations', { params }),
-  getConversation: (conversationId: string): ApiResponse<any> => api.get(`/chat/conversations/${conversationId}`),
+  createConversation: (data?: {
+    title?: string;
+    metadata?: Record<string, any>;
+  }): ApiResponse<any> => api.post('/chat/conversations', data || {}),
+  getConversations: (params?: {
+    limit?: number;
+    offset?: number;
+    includeArchived?: boolean;
+  }): ApiResponse<any[]> => api.get('/chat/conversations', { params }),
+  getConversation: (conversationId: string): ApiResponse<any> =>
+    api.get(`/chat/conversations/${conversationId}`),
   updateConversation: (
     conversationId: string,
     data: { title?: string; isArchived?: boolean; metadata?: Record<string, any> },
   ): ApiResponse<any> => api.patch(`/chat/conversations/${conversationId}`, data),
   deleteConversation: (conversationId: string): ApiResponse<void> =>
     api.delete(`/chat/conversations/${conversationId}`),
-  getConversationMessages: (conversationId: string, params?: { limit?: number; offset?: number }): ApiResponse<any[]> =>
-    api.get(`/chat/conversations/${conversationId}/messages`, { params }),
+  getConversationMessages: (
+    conversationId: string,
+    params?: { limit?: number; offset?: number },
+  ): ApiResponse<any[]> => api.get(`/chat/conversations/${conversationId}/messages`, { params }),
 
   // Messaging
   sendMessage: (data: any): ApiResponse<any> => api.post('/chat/message', data),
 
   // Legacy endpoints (kept for compatibility)
-  getHistory: (conversationId: string): ApiResponse<any[]> => api.get(`/chat/conversations/${conversationId}/history`),
+  getHistory: (conversationId: string): ApiResponse<any[]> =>
+    api.get(`/chat/conversations/${conversationId}/history`),
   clearHistory: (conversationId: string): ApiResponse<void> =>
     api.delete(`/chat/conversations/${conversationId}/clear`),
 
   executeCommand: (data: any): ApiResponse<any> => api.post('/chat/command', data),
   getSuggestions: (): ApiResponse<Suggestion[]> => api.get('/chat/suggestions'),
-  uploadDocument: (file: File, conversationId?: string, accountId?: string, provider?: string): ApiResponse<any> => {
+  uploadDocument: (
+    file: File,
+    conversationId?: string,
+    accountId?: string,
+    provider?: string,
+  ): ApiResponse<any> => {
     const formData = new FormData();
     formData.append('file', file);
     if (conversationId) formData.append('conversationId', conversationId);
@@ -455,7 +495,8 @@ export const documentProcessingApi = {
     api.patch(`/document-processing/response/${responseId}/edit`, { editedData }),
   getRetryHistory: (requestId: string): ApiResponse<any[]> =>
     api.get(`/document-processing/${requestId}/retry-history`),
-  mergeResults: (responseIds: string[]): ApiResponse<any> => api.post('/document-processing/merge', { responseIds }),
+  mergeResults: (responseIds: string[]): ApiResponse<any> =>
+    api.post('/document-processing/merge', { responseIds }),
   getHistory: (limit?: number, offset?: number): ApiResponse<any[]> =>
     api.get('/document-processing/history', { params: { limit, offset } }),
   getRequest: (requestId: string): ApiResponse<any> => api.get(`/document-processing/${requestId}`),
@@ -465,10 +506,23 @@ export const adminApi = {
   getUsers: (params?: any): ApiResponse<any[]> => api.get('/admin/users', { params }),
   getUser: (id: string): ApiResponse<any> => api.get(`/admin/users/${id}`),
   updateUser: (id: string, data: any): ApiResponse<any> => api.patch(`/admin/users/${id}`, data),
-  suspendUser: (id: string): ApiResponse<any> => api.post(`/admin/users/${id}/suspend`),
-  getSystemStats: (days?: number): ApiResponse<any> => api.get('/admin/stats', { params: { days } }),
-  getActivityLogs: (params?: any): ApiResponse<any[]> => api.get('/admin/activity-logs', { params }),
+  updateUserRole: (id: string, role: string): ApiResponse<any> =>
+    api.patch(`/admin/users/${id}/role`, { role }),
+  updateUserSubscription: (
+    id: string,
+    tier: string,
+    featureOverrides?: Record<string, boolean>,
+  ): ApiResponse<any> => api.patch(`/admin/users/${id}/subscription`, { tier, featureOverrides }),
+  suspendUser: (id: string, suspended: boolean): ApiResponse<any> =>
+    api.post(`/admin/users/${id}/suspend`, { suspended }),
+  getSystemStats: (days?: number): ApiResponse<any> =>
+    api.get('/admin/stats', { params: { days } }),
+  getActivityLogs: (params?: any): ApiResponse<any[]> =>
+    api.get('/admin/activity-logs', { params }),
   getPerformanceMetrics: (): ApiResponse<any> => api.get('/admin/performance'),
+  getSystemSettings: (): ApiResponse<any> => api.get('/admin/system-settings'),
+  updateSystemSettings: (settings: any): ApiResponse<any> =>
+    api.patch('/admin/system-settings', settings),
 };
 
 export const gdprApi = {
@@ -479,8 +533,11 @@ export const gdprApi = {
 
 export const exportApi = {
   // Email-based export (new centralized method)
-  requestEmailExport: (data: { entities: string[]; format: string; includeFilters?: boolean }): ApiResponse<any> =>
-    api.post('/export/email', data),
+  requestEmailExport: (data: {
+    entities: string[];
+    format: string;
+    includeFilters?: boolean;
+  }): ApiResponse<any> => api.post('/export/email', data),
 
   // Transaction exports (legacy - kept for backward compatibility)
   exportTransactionsCSV: (filters: any): ApiResponse<Blob> =>
@@ -505,8 +562,10 @@ export const exportApi = {
     api.post('/export/analytics/pdf', filters, { responseType: 'blob' }),
 
   // Account exports
-  exportAccountsCSV: (): ApiResponse<Blob> => api.post('/export/accounts/csv', {}, { responseType: 'blob' }),
-  exportAccountsPDF: (): ApiResponse<Blob> => api.post('/export/accounts/pdf', {}, { responseType: 'blob' }),
+  exportAccountsCSV: (): ApiResponse<Blob> =>
+    api.post('/export/accounts/csv', {}, { responseType: 'blob' }),
+  exportAccountsPDF: (): ApiResponse<Blob> =>
+    api.post('/export/accounts/pdf', {}, { responseType: 'blob' }),
 };
 
 export const auditApi = {
@@ -520,11 +579,15 @@ export const auditApi = {
 };
 
 export const insightsApi = {
-  getAll: (options?: any): ApiResponse<InsightsResponse> => api.get('/insights', { params: options }),
-  getSpending: (options?: any): ApiResponse<any> => api.get('/insights/spending', { params: options }),
+  getAll: (options?: any): ApiResponse<InsightsResponse> =>
+    api.get('/insights', { params: options }),
+  getSpending: (options?: any): ApiResponse<any> =>
+    api.get('/insights/spending', { params: options }),
   getBudget: (): ApiResponse<any> => api.get('/insights/budget'),
-  getSavings: (options?: any): ApiResponse<any> => api.get('/insights/savings', { params: options }),
-  getAnomalies: (options?: any): ApiResponse<any> => api.get('/insights/anomalies', { params: options }),
+  getSavings: (options?: any): ApiResponse<any> =>
+    api.get('/insights/savings', { params: options }),
+  getAnomalies: (options?: any): ApiResponse<any> =>
+    api.get('/insights/anomalies', { params: options }),
   getTrends: (): ApiResponse<any> => api.get('/insights/trends'),
   getHealth: (): ApiResponse<FinancialHealth> => api.get('/insights/health'),
   getPredictions: (): ApiResponse<any> => api.get('/insights/predictions'),
@@ -542,12 +605,15 @@ export const reportsApi = {
   toggleFavorite: (id: string): ApiResponse<Report> => api.post(`/reports/${id}/favorite`),
 
   // Report generation
-  generateReport: (id: string, data: any): ApiResponse<any> => api.post(`/reports/${id}/generate`, data),
+  generateReport: (id: string, data: any): ApiResponse<any> =>
+    api.post(`/reports/${id}/generate`, data),
   previewReport: (id: string): ApiResponse<ReportData> => api.get(`/reports/${id}/preview`),
 
   // Generated reports
-  getGeneratedReports: (reportId: string): ApiResponse<GeneratedReport[]> => api.get(`/reports/${reportId}/generated`),
-  getGeneratedReport: (id: string): ApiResponse<GeneratedReport> => api.get(`/reports/generated/${id}`),
+  getGeneratedReports: (reportId: string): ApiResponse<GeneratedReport[]> =>
+    api.get(`/reports/${reportId}/generated`),
+  getGeneratedReport: (id: string): ApiResponse<GeneratedReport> =>
+    api.get(`/reports/generated/${id}`),
   downloadGeneratedReport: (id: string): ApiResponse<Blob> =>
     api.get(`/reports/generated/${id}/download`, { responseType: 'blob' }),
   deleteGeneratedReport: (id: string): ApiResponse<void> => api.delete(`/reports/generated/${id}`),
@@ -563,11 +629,15 @@ export const reportsApi = {
     api.post('/document-processing/process-statement', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     }),
-  findMatchingAccount: (data: { accountNumber?: string; bankName?: string; keywords?: string[] }): ApiResponse<any> =>
-    api.post('/document-processing/find-matching-account', data),
+  findMatchingAccount: (data: {
+    accountNumber?: string;
+    bankName?: string;
+    keywords?: string[];
+  }): ApiResponse<any> => api.post('/document-processing/find-matching-account', data),
 
   // Training Data (Admin)
-  exportTrainingData: (params?: any): ApiResponse<any> => api.get('/training-data/export', { params }),
+  exportTrainingData: (params?: any): ApiResponse<any> =>
+    api.get('/training-data/export', { params }),
   getTrainingDataStatistics: (): ApiResponse<any> => api.get('/training-data/statistics'),
 };
 

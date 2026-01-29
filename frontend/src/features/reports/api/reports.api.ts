@@ -1,4 +1,4 @@
-import api from '@/lib/api';
+import { api } from '@services/api';
 import {
   Report,
   GeneratedReport,
@@ -12,86 +12,47 @@ import {
 
 export const reportsApi = {
   // Report CRUD operations
-  async getReports(query?: QueryReportsDto): Promise<{ reports: Report[]; total: number }> {
-    const response = await api.get('/reports', { params: query });
-    return response.data;
-  },
+  getReports: (query?: QueryReportsDto): Promise<{ reports: Report[]; total: number }> =>
+    api.get('/reports', { params: query }),
 
-  async getReport(id: string): Promise<Report> {
-    const response = await api.get(`/reports/${id}`);
-    return response.data;
-  },
+  getReport: (id: string): Promise<Report> => api.get(`/reports/${id}`),
 
-  async createReport(data: CreateReportDto): Promise<Report> {
-    const response = await api.post('/reports', data);
-    return response.data;
-  },
+  createReport: (data: CreateReportDto): Promise<Report> => api.post('/reports', data),
 
-  async updateReport(id: string, data: UpdateReportDto): Promise<Report> {
-    const response = await api.put(`/reports/${id}`, data);
-    return response.data;
-  },
+  updateReport: (id: string, data: UpdateReportDto): Promise<Report> =>
+    api.put(`/reports/${id}`, data),
 
-  async deleteReport(id: string): Promise<void> {
-    await api.delete(`/reports/${id}`);
-  },
+  deleteReport: (id: string): Promise<void> => api.delete(`/reports/${id}`),
 
-  async duplicateReport(id: string): Promise<Report> {
-    const response = await api.post(`/reports/${id}/duplicate`);
-    return response.data;
-  },
+  duplicateReport: (id: string): Promise<Report> => api.post(`/reports/${id}/duplicate`),
 
-  async toggleFavorite(id: string): Promise<Report> {
-    const response = await api.post(`/reports/${id}/favorite`);
-    return response.data;
-  },
+  toggleFavorite: (id: string): Promise<Report> => api.post(`/reports/${id}/favorite`),
 
   // Report generation
-  async generateReport(id: string, data: GenerateReportDto): Promise<GeneratedReport> {
-    const response = await api.post(`/reports/${id}/generate`, data);
-    return response.data;
-  },
+  generateReport: (id: string, data: GenerateReportDto): Promise<GeneratedReport> =>
+    api.post(`/reports/${id}/generate`, data),
 
-  async previewReport(id: string): Promise<ReportData> {
-    const response = await api.get(`/reports/${id}/preview`);
-    return response.data;
-  },
+  previewReport: (id: string): Promise<ReportData> => api.get(`/reports/${id}/preview`),
 
   // Generated reports
-  async getGeneratedReports(reportId: string): Promise<GeneratedReport[]> {
-    const response = await api.get(`/reports/${reportId}/generated`);
-    return response.data;
-  },
+  getGeneratedReports: (reportId: string): Promise<GeneratedReport[]> =>
+    api.get(`/reports/${reportId}/generated`),
 
-  async getGeneratedReport(id: string): Promise<GeneratedReport> {
-    const response = await api.get(`/reports/generated/${id}`);
-    return response.data;
-  },
+  getGeneratedReport: (id: string): Promise<GeneratedReport> =>
+    api.get(`/reports/generated/${id}`),
 
-  async downloadGeneratedReport(id: string): Promise<Blob> {
-    const response = await api.get(`/reports/generated/${id}/download`, {
+  downloadGeneratedReport: (id: string): Promise<Blob> =>
+    api.get(`/reports/generated/${id}/download`, {
       responseType: 'blob',
-    });
-    return response.data;
-  },
+    }),
 
-  async deleteGeneratedReport(id: string): Promise<void> {
-    await api.delete(`/reports/generated/${id}`);
-  },
+  deleteGeneratedReport: (id: string): Promise<void> => api.delete(`/reports/generated/${id}`),
 
   // Templates
-  async getTemplates(): Promise<ReportTemplate[]> {
-    const response = await api.get('/reports/templates');
-    return response.data;
-  },
+  getTemplates: (): Promise<ReportTemplate[]> => api.get('/reports/templates'),
 
-  async getTemplate(type: string): Promise<ReportTemplate> {
-    const response = await api.get(`/reports/templates/${type}`);
-    return response.data;
-  },
+  getTemplate: (type: string): Promise<ReportTemplate> => api.get(`/reports/templates/${type}`),
 
-  async createFromTemplate(type: string, name?: string): Promise<Report> {
-    const response = await api.post(`/reports/templates/${type}`, { name });
-    return response.data;
-  },
+  createFromTemplate: (type: string, name?: string): Promise<Report> =>
+    api.post(`/reports/templates/${type}`, { name }),
 };

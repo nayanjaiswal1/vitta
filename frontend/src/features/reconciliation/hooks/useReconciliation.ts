@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   reconciliationApi,
@@ -13,7 +12,6 @@ import { toast } from 'react-hot-toast';
 
 export const useReconciliation = (reconciliationId?: string) => {
   const queryClient = useQueryClient();
-  const [isLoading, setIsLoading] = useState(false);
 
   // Get reconciliation
   const { data: reconciliation, isLoading: isLoadingReconciliation } = useQuery({
@@ -151,7 +149,6 @@ export const useReconciliation = (reconciliationId?: string) => {
     cancelReconciliation: cancelReconciliationMutation.mutateAsync,
     adjustBalance: adjustBalanceMutation.mutateAsync,
     isLoading:
-      isLoading ||
       startReconciliationMutation.isPending ||
       uploadStatementMutation.isPending ||
       matchTransactionMutation.isPending ||
