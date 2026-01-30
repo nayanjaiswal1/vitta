@@ -107,11 +107,10 @@ export default function ImportPage() {
           onDragLeave={handleDrag}
           onDragOver={handleDrag}
           onDrop={handleDrop}
-          className={`rounded-xl border-2 border-dashed bg-card p-12 text-center shadow-sm transition-all duration-200 ${
-            dragActive
+          className={`rounded-xl border-2 border-dashed bg-card p-12 text-center shadow-sm transition-all duration-200 ${dragActive
               ? 'border-primary bg-primary/5 shadow-lg'
               : 'border-border hover:border-primary/50'
-          }`}
+            }`}
         >
           <div className={`transition-transform duration-200 ${dragActive ? 'scale-110' : ''}`}>
             <Upload
@@ -151,13 +150,13 @@ export default function ImportPage() {
       {step === 'preview' && sessions.length > 0 && (
         <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">
+            <h2 className="text-lg font-semibold text-foreground">
               Processed {sessions.length} File{sessions.length !== 1 ? 's' : ''}
             </h2>
             <div className="flex gap-3">
               <button
                 onClick={handleCancel}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
               >
                 Cancel
               </button>
@@ -166,7 +165,7 @@ export default function ImportPage() {
                 disabled={
                   confirmMutation.isPending || sessions.some((s) => s.status === 'uploading')
                 }
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
               >
                 {confirmMutation.isPending ? 'Importing...' : 'Import All'}
               </button>
@@ -186,8 +185,8 @@ export default function ImportPage() {
       )}
 
       {/* Import History */}
-      <div className="rounded-lg bg-white p-6 shadow">
-        <h2 className="mb-4 text-lg font-semibold text-gray-900">Recent Imports</h2>
+      <div className="rounded-lg bg-card border border-border p-6 shadow">
+        <h2 className="mb-4 text-lg font-semibold text-foreground">Recent Imports</h2>
         <ImportHistory />
       </div>
 
@@ -215,43 +214,41 @@ function FileSessionCard({ session, onRemove }: { session: FileSession; onRemove
 
   return (
     <div
-      className={`rounded-lg border bg-white p-4 shadow-sm transition-all ${
-        isError
-          ? 'border-red-200 bg-red-50'
+      className={`rounded-lg border bg-card p-4 shadow-sm transition-all ${isError
+          ? 'border-destructive/50 bg-destructive/5'
           : isConfirmed
-            ? 'border-green-200 bg-green-50'
-            : 'border-gray-200'
-      }`}
+            ? 'border-success/50 bg-success/5'
+            : 'border-border'
+        }`}
     >
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-4">
           <div
-            className={`rounded-full p-2 ${
-              isError
-                ? 'bg-red-100 text-red-600'
+            className={`rounded-full p-2 ${isError
+                ? 'bg-destructive/10 text-destructive'
                 : isConfirmed
-                  ? 'bg-green-100 text-green-600'
-                  : 'bg-blue-100 text-blue-600'
-            }`}
+                  ? 'bg-success/10 text-success'
+                  : 'bg-primary/10 text-primary'
+              }`}
           >
             <FileText className="h-6 w-6" />
           </div>
 
           <div>
-            <h3 className="font-medium text-gray-900">{session.file.name}</h3>
-            <p className="text-sm text-gray-500">
+            <h3 className="font-medium text-foreground">{session.file.name}</h3>
+            <p className="text-sm text-muted-foreground">
               {(session.file.size / 1024).toFixed(1)} KB • {session.file.type || 'Unknown Type'}
             </p>
 
             {isUploading && (
-              <div className="mt-2 flex items-center gap-2 text-sm text-blue-600">
+              <div className="mt-2 flex items-center gap-2 text-sm text-primary">
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                 Processing... {session.progress}%
               </div>
             )}
 
             {isError && (
-              <div className="mt-2 flex items-center gap-2 text-sm text-red-600">
+              <div className="mt-2 flex items-center gap-2 text-sm text-destructive">
                 <AlertCircle className="h-4 w-4" />
                 {session.error}
               </div>
@@ -260,12 +257,12 @@ function FileSessionCard({ session, onRemove }: { session: FileSession; onRemove
             {isParsed && (
               <div className="mt-3 space-y-2">
                 <div className="flex items-center gap-3 text-sm">
-                  <span className="flex items-center gap-1 text-green-700 font-medium">
+                  <span className="flex items-center gap-1 text-success font-medium">
                     <CheckCircle className="h-4 w-4" />
                     {data.transactionCount} transactions found
                   </span>
                   {data.method && data.method !== 'basic' && (
-                    <span className="inline-flex items-center rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-800">
+                    <span className="inline-flex items-center rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">
                       <Sparkles className="mr-1 h-3 w-3" />
                       {data.method === 'ai' ? 'AI Parsed' : 'AI Enhanced'}
                     </span>
@@ -274,7 +271,7 @@ function FileSessionCard({ session, onRemove }: { session: FileSession; onRemove
 
                 {/* Account Suggestion */}
                 {suggestedAccount && (
-                  <div className="flex items-center gap-2 rounded-md bg-blue-50 p-2 text-sm text-blue-800 border border-blue-100">
+                  <div className="flex items-center gap-2 rounded-md bg-primary/5 p-2 text-sm text-primary border border-primary/20">
                     <Building2 className="h-4 w-4 flex-shrink-0" />
                     {suggestedAccount.isNew ? (
                       <div className="flex items-center justify-between flex-1 gap-2">
@@ -284,7 +281,7 @@ function FileSessionCard({ session, onRemove }: { session: FileSession; onRemove
                         </span>
                         <button
                           onClick={() => handleCreateAccount(suggestedAccount)}
-                          className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors whitespace-nowrap"
+                          className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-colors whitespace-nowrap"
                           title="Create this account"
                         >
                           <Plus className="h-3 w-3" />
@@ -304,7 +301,7 @@ function FileSessionCard({ session, onRemove }: { session: FileSession; onRemove
           </div>
         </div>
 
-        <button onClick={onRemove} className="text-gray-400 hover:text-gray-600">
+        <button onClick={onRemove} className="text-muted-foreground hover:text-foreground transition-colors">
           <X className="h-5 w-5" />
         </button>
       </div>
@@ -326,17 +323,16 @@ function StepIndicator({
   return (
     <div className="flex items-center gap-3">
       <div
-        className={`flex h-10 w-10 items-center justify-center rounded-full ${
-          completed
-            ? 'bg-green-600 text-white'
+        className={`flex h-10 w-10 items-center justify-center rounded-full ${completed
+            ? 'bg-success text-success-foreground'
             : active
-              ? 'bg-blue-600 text-white'
-              : 'bg-gray-200 text-gray-600'
-        }`}
+              ? 'bg-primary text-primary-foreground'
+              : 'bg-muted text-muted-foreground'
+          }`}
       >
         {completed ? <CheckCircle className="h-5 w-5" /> : number}
       </div>
-      <span className={`font-medium ${active ? 'text-gray-900' : 'text-gray-500'}`}>{title}</span>
+      <span className={`font-medium ${active ? 'text-foreground' : 'text-muted-foreground'}`}>{title}</span>
     </div>
   );
 }
@@ -350,28 +346,27 @@ function ImportHistory() {
   return (
     <div className="space-y-3">
       {history?.length === 0 ? (
-        <p className="py-8 text-center text-gray-500">No import history yet</p>
+        <p className="py-8 text-center text-muted-foreground">No import history yet</p>
       ) : (
         history?.map((item: any) => (
-          <div key={item.id} className="flex items-center justify-between border-b pb-3">
+          <div key={item.id} className="flex items-center justify-between border-b border-border pb-3">
             <div className="flex items-center gap-3">
-              <FileText className="h-5 w-5 text-gray-400" />
+              <FileText className="h-5 w-5 text-muted-foreground" />
               <div>
-                <p className="font-medium text-gray-900">{item.fileName}</p>
-                <p className="text-sm text-gray-500">
+                <p className="font-medium text-foreground">{item.fileName}</p>
+                <p className="text-sm text-muted-foreground">
                   {item.transactionCount} transactions •{' '}
                   {new Date(item.createdAt).toLocaleDateString()}
                 </p>
               </div>
             </div>
             <span
-              className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
-                item.status === 'completed'
-                  ? 'bg-green-100 text-green-800'
+              className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${item.status === 'completed'
+                  ? 'bg-success/10 text-success'
                   : item.status === 'failed'
-                    ? 'bg-red-100 text-red-800'
-                    : 'bg-yellow-100 text-yellow-800'
-              }`}
+                    ? 'bg-destructive/10 text-destructive'
+                    : 'bg-warning/10 text-warning'
+                }`}
             >
               {item.status}
             </span>

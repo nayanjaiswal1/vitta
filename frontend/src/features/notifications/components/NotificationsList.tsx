@@ -31,20 +31,20 @@ export function NotificationsList({
 }: NotificationsListProps) {
   if (isLoading) {
     return (
-      <div className="rounded-lg bg-white p-12 text-center shadow">
-        <p className="text-gray-500">Loading notifications...</p>
+      <div className="rounded-lg bg-card border border-border p-12 text-center shadow">
+        <p className="text-muted-foreground">Loading notifications...</p>
       </div>
     );
   }
 
   if (!notifications || notifications.length === 0) {
     return (
-      <div className="rounded-lg bg-white p-12 text-center shadow">
-        <Bell className="mx-auto h-12 w-12 text-gray-400" />
-        <p className="mt-4 text-lg font-medium text-gray-900">
+      <div className="rounded-lg bg-card border border-border p-12 text-center shadow">
+        <Bell className="mx-auto h-12 w-12 text-muted-foreground" />
+        <p className="mt-4 text-lg font-medium text-foreground">
           {filter === 'unread' ? 'No unread notifications' : 'No notifications yet'}
         </p>
-        <p className="mt-2 text-sm text-gray-500">
+        <p className="mt-2 text-sm text-muted-foreground">
           {filter === 'unread'
             ? "You're all caught up!"
             : "You'll see notifications here when you have activity"}

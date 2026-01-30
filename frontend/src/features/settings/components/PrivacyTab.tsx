@@ -54,34 +54,34 @@ export default function PrivacyTab() {
   return (
     <div className="space-y-6">
       {/* Data Export Section */}
-      <div className="rounded-lg border border-gray-200 p-6">
+      <div className="rounded-lg border border-border bg-card p-6">
         <div className="mb-4 flex items-start justify-between">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900">Export Your Data</h3>
-            <p className="mt-1 text-sm text-gray-600">
+            <h3 className="text-lg font-semibold text-foreground">Export Your Data</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
               Download all your data in JSON format. This includes your profile, transactions,
               accounts, budgets, investments, and more.
             </p>
           </div>
-          <Download className="h-6 w-6 text-gray-400" />
+          <Download className="h-6 w-6 text-muted-foreground" />
         </div>
 
         <div className="mb-4 space-y-2">
-          <div className="flex items-center space-x-2 text-sm text-gray-600">
+          <div className="flex items-center space-x-2 text-sm text-muted-foreground">
             <span className="font-medium">Estimated size:</span>
             <span>{estimateDataSize()}</span>
           </div>
 
           {lastExportTime && (
-            <div className="flex items-center space-x-2 text-sm text-gray-600">
+            <div className="flex items-center space-x-2 text-sm text-muted-foreground">
               <Clock className="h-4 w-4" />
               <span>Last exported: {lastExportTime.toLocaleString()}</span>
             </div>
           )}
         </div>
 
-        <div className="rounded-lg bg-blue-50 p-3 mb-4">
-          <p className="text-xs text-blue-800">
+        <div className="rounded-lg bg-primary/5 border border-primary/20 p-3 mb-4">
+          <p className="text-xs text-muted-foreground">
             Rate limit: You can export your data once per hour. The download will be in JSON format
             and can be opened with any text editor.
           </p>
@@ -90,7 +90,7 @@ export default function PrivacyTab() {
         <button
           onClick={handleExportData}
           disabled={isExporting}
-          className="flex items-center space-x-2 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex items-center space-x-2 rounded-lg bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
         >
           <Download className="h-4 w-4" />
           <span>{isExporting ? 'Exporting...' : 'Export Data'}</span>
@@ -98,21 +98,21 @@ export default function PrivacyTab() {
       </div>
 
       {/* Account Deletion Section */}
-      <div className="rounded-lg border border-red-200 bg-red-50 p-6">
+      <div className="rounded-lg border border-destructive/50 bg-destructive/5 p-6">
         <div className="mb-4 flex items-start justify-between">
           <div>
-            <h3 className="text-lg font-semibold text-red-900">Delete Account</h3>
-            <p className="mt-1 text-sm text-red-800">
+            <h3 className="text-lg font-semibold text-destructive">Delete Account</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
               Permanently delete your account and all associated data.
             </p>
           </div>
-          <Trash2 className="h-6 w-6 text-red-600" />
+          <Trash2 className="h-6 w-6 text-destructive" />
         </div>
 
-        <div className="mb-4 rounded-lg bg-red-100 p-4">
+        <div className="mb-4 rounded-lg bg-destructive/10 p-4">
           <div className="flex items-start space-x-3">
-            <AlertTriangle className="h-5 w-5 flex-shrink-0 text-red-600" />
-            <div className="space-y-2 text-sm text-red-900">
+            <AlertTriangle className="h-5 w-5 flex-shrink-0 text-destructive" />
+            <div className="space-y-2 text-sm text-foreground">
               <p className="font-semibold">This action cannot be undone!</p>
               <p>When you delete your account, the following will be permanently removed:</p>
               <ul className="ml-4 list-disc space-y-1">
@@ -128,8 +128,8 @@ export default function PrivacyTab() {
           </div>
         </div>
 
-        <div className="rounded-lg bg-yellow-50 border border-yellow-200 p-3 mb-4">
-          <p className="text-xs text-yellow-800">
+        <div className="rounded-lg bg-warning/10 border border-warning/30 p-3 mb-4">
+          <p className="text-xs text-muted-foreground">
             We recommend exporting your data before deleting your account if you want to keep a copy
             of your financial records.
           </p>
@@ -137,7 +137,7 @@ export default function PrivacyTab() {
 
         <button
           onClick={() => setIsDeleteModalOpen(true)}
-          className="flex items-center space-x-2 rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-700"
+          className="flex items-center space-x-2 rounded-lg bg-destructive px-4 py-2 text-destructive-foreground hover:bg-destructive/90 transition-colors"
         >
           <Trash2 className="h-4 w-4" />
           <span>Delete My Account</span>
@@ -145,9 +145,9 @@ export default function PrivacyTab() {
       </div>
 
       {/* GDPR Compliance Notice */}
-      <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
-        <h4 className="mb-2 text-sm font-semibold text-gray-900">GDPR Compliance</h4>
-        <p className="text-xs text-gray-600">
+      <div className="rounded-lg border border-border bg-muted p-4">
+        <h4 className="mb-2 text-sm font-semibold text-foreground">GDPR Compliance</h4>
+        <p className="text-xs text-muted-foreground">
           In accordance with GDPR regulations, you have the right to access and delete your personal
           data. We ensure that all your data is handled securely and in compliance with data
           protection laws. If you have any questions about your data or our privacy practices,

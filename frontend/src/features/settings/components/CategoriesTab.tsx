@@ -69,11 +69,11 @@ export default function CategoriesTab() {
   const renderCategories = (parentId: string | null = null, level: number = 0) => {
     const filtered = Array.isArray(categories)
       ? categories.filter((c: any) => {
-          // Handle null, undefined, and empty string as "no parent"
-          const categoryParentId = c.parentId || null;
-          const searchParentId = parentId || null;
-          return categoryParentId === searchParentId;
-        })
+        // Handle null, undefined, and empty string as "no parent"
+        const categoryParentId = c.parentId || null;
+        const searchParentId = parentId || null;
+        return categoryParentId === searchParentId;
+      })
       : [];
 
     return filtered.map((category: any) => (
@@ -93,7 +93,7 @@ export default function CategoriesTab() {
               <div className="flex items-center gap-2">
                 <p className="font-medium text-foreground truncate">{category.name}</p>
                 {category.isReadOnly && (
-                  <span className="px-2 py-0.5 text-xs bg-blue-100 text-blue-700 rounded-md">
+                  <span className="px-2 py-0.5 text-xs bg-primary/10 text-primary rounded-md">
                     Default
                   </span>
                 )}
@@ -140,8 +140,8 @@ export default function CategoriesTab() {
     <div className="space-y-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">Categories</h2>
-          <p className="text-sm text-gray-600">Organize your transactions with categories</p>
+          <h2 className="text-lg font-semibold text-foreground">Categories</h2>
+          <p className="text-sm text-muted-foreground">Organize your transactions with categories</p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           {isAdmin && categories?.length === 0 && (
@@ -160,7 +160,7 @@ export default function CategoriesTab() {
               setSelectedCategory(null);
               setIsModalOpen(true);
             }}
-            className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <Plus className="h-4 w-4" />
             Add Category

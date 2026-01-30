@@ -86,20 +86,20 @@ export default function ExportTab() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h3 className="text-lg font-semibold text-gray-900">Data Export</h3>
-        <p className="mt-1 text-sm text-gray-600">
+        <h3 className="text-lg font-semibold text-foreground">Data Export</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
           Export your financial data and receive it via email. Select what you want to export and
           the format.
         </p>
       </div>
 
       {/* Email notification banner */}
-      <div className="rounded-lg bg-blue-50 border border-blue-200 p-4">
+      <div className="rounded-lg bg-primary/5 border border-primary/20 p-4">
         <div className="flex items-start gap-3">
-          <Mail className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+          <Mail className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
           <div>
-            <h4 className="text-sm font-medium text-blue-900">Email Delivery</h4>
-            <p className="mt-1 text-sm text-blue-700">
+            <h4 className="text-sm font-medium text-foreground">Email Delivery</h4>
+            <p className="mt-1 text-sm text-muted-foreground">
               Exports will be sent to <strong>{user?.email}</strong>. The file will be attached to
               the email.
             </p>
@@ -109,7 +109,7 @@ export default function ExportTab() {
 
       {/* Select data to export */}
       <div className="space-y-4">
-        <h4 className="text-sm font-medium text-gray-900">Select Data to Export</h4>
+        <h4 className="text-sm font-medium text-foreground">Select Data to Export</h4>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {(Object.keys(entityLabels) as ExportEntity[]).map((entity) => {
             const isSelected = config.entities.includes(entity);
@@ -117,20 +117,19 @@ export default function ExportTab() {
               <button
                 key={entity}
                 onClick={() => toggleEntity(entity)}
-                className={`relative rounded-lg border-2 p-4 text-left transition-all ${
-                  isSelected
-                    ? 'border-blue-600 bg-blue-50'
-                    : 'border-gray-200 bg-white hover:border-gray-300'
-                }`}
+                className={`relative rounded-lg border-2 p-4 text-left transition-all ${isSelected
+                    ? 'border-primary bg-primary/5'
+                    : 'border-border bg-card hover:border-primary/50'
+                  }`}
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <Download className="h-5 w-5 text-gray-600" />
-                      <span className="font-medium text-gray-900">{entityLabels[entity]}</span>
+                      <Download className="h-5 w-5 text-muted-foreground" />
+                      <span className="font-medium text-foreground">{entityLabels[entity]}</span>
                     </div>
                   </div>
-                  {isSelected && <CheckCircle2 className="h-5 w-5 text-blue-600 flex-shrink-0" />}
+                  {isSelected && <CheckCircle2 className="h-5 w-5 text-primary flex-shrink-0" />}
                 </div>
               </button>
             );
@@ -140,7 +139,7 @@ export default function ExportTab() {
 
       {/* Select format */}
       <div className="space-y-4">
-        <h4 className="text-sm font-medium text-gray-900">Export Format</h4>
+        <h4 className="text-sm font-medium text-foreground">Export Format</h4>
         <div className="grid grid-cols-3 gap-3">
           {(['csv', 'excel', 'pdf'] as ExportFormat[]).map((format) => {
             const Icon = formatIcons[format];
@@ -149,19 +148,17 @@ export default function ExportTab() {
               <button
                 key={format}
                 onClick={() => setConfig((prev) => ({ ...prev, format }))}
-                className={`rounded-lg border-2 p-4 text-center transition-all ${
-                  isSelected
-                    ? 'border-blue-600 bg-blue-50'
-                    : 'border-gray-200 bg-white hover:border-gray-300'
-                }`}
+                className={`rounded-lg border-2 p-4 text-center transition-all ${isSelected
+                    ? 'border-primary bg-primary/5'
+                    : 'border-border bg-card hover:border-primary/50'
+                  }`}
               >
                 <Icon
-                  className={`mx-auto h-8 w-8 ${isSelected ? 'text-blue-600' : 'text-gray-600'}`}
+                  className={`mx-auto h-8 w-8 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`}
                 />
                 <span
-                  className={`mt-2 block text-sm font-medium ${
-                    isSelected ? 'text-blue-900' : 'text-gray-900'
-                  }`}
+                  className={`mt-2 block text-sm font-medium ${isSelected ? 'text-primary' : 'text-foreground'
+                    }`}
                 >
                   {format.toUpperCase()}
                 </span>
@@ -173,17 +170,17 @@ export default function ExportTab() {
 
       {/* Options */}
       <div className="space-y-3">
-        <h4 className="text-sm font-medium text-gray-900">Export Options</h4>
+        <h4 className="text-sm font-medium text-foreground">Export Options</h4>
         <label className="flex items-start gap-3 cursor-pointer">
           <input
             type="checkbox"
             checked={config.includeFilters}
             onChange={(e) => setConfig((prev) => ({ ...prev, includeFilters: e.target.checked }))}
-            className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            className="mt-1 h-4 w-4 rounded border-border text-primary focus:ring-ring"
           />
           <div>
-            <div className="text-sm font-medium text-gray-900">Include current filters</div>
-            <div className="text-sm text-gray-600">
+            <div className="text-sm font-medium text-foreground">Include current filters</div>
+            <div className="text-sm text-muted-foreground">
               Export data based on currently active filters (date range, categories, etc.)
             </div>
           </div>
@@ -191,8 +188,8 @@ export default function ExportTab() {
       </div>
 
       {/* Export button */}
-      <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 p-4">
-        <div className="text-sm text-gray-600">
+      <div className="flex items-center justify-between rounded-lg border border-border bg-muted p-4">
+        <div className="text-sm text-muted-foreground">
           {config.entities.length > 0 ? (
             <span>
               Ready to export <strong>{config.entities.length}</strong> data type(s) as{' '}
@@ -205,11 +202,11 @@ export default function ExportTab() {
         <button
           onClick={handleExport}
           disabled={exportMutation.isPending || config.entities.length === 0}
-          className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {exportMutation.isPending ? (
             <>
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
               Processing...
             </>
           ) : (
@@ -222,10 +219,10 @@ export default function ExportTab() {
       </div>
 
       {/* Info */}
-      <div className="rounded-lg bg-yellow-50 border border-yellow-200 p-4">
+      <div className="rounded-lg bg-warning/10 border border-warning/30 p-4">
         <div className="flex items-start gap-3">
-          <FileText className="h-5 w-5 text-yellow-600 flex-shrink-0 mt-0.5" />
-          <div className="text-sm text-yellow-800">
+          <FileText className="h-5 w-5 text-warning flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-foreground">
             <strong>Note:</strong> Large exports may take a few minutes to generate. You'll receive
             an email once your export is ready. The download link will be valid for 24 hours.
           </div>

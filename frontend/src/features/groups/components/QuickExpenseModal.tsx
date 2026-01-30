@@ -4,6 +4,7 @@ import { groupsApi } from '@services/api';
 import { DollarSign, Users } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import Modal from '@components/ui/Modal';
+import { SelectableCard, FormInput, ActionButtons } from '@/components/shared';
 
 interface QuickExpenseModalProps {
   isOpen: boolean;
@@ -82,19 +83,18 @@ export function QuickExpenseModal({ isOpen, onClose, groupId, members }: QuickEx
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Amount Input */}
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">Amount</label>
-          <div className="relative">
-            <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-            <input
-              type="number"
-              step="0.01"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              placeholder="0.00"
-              className="w-full rounded-lg border border-gray-300 py-3 pl-10 pr-4 text-2xl font-semibold focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              autoFocus
-            />
-          </div>
+          <FormInput
+            label="Amount"
+            type="number"
+            step="0.01"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            placeholder="0.00"
+            leftIcon={DollarSign}
+            size="lg"
+            autoFocus
+            className="text-2xl font-semibold"
+          />
 
           {/* Quick Amount Presets */}
           <div className="mt-2 flex flex-wrap gap-2">
@@ -103,7 +103,7 @@ export function QuickExpenseModal({ isOpen, onClose, groupId, members }: QuickEx
                 key={preset}
                 type="button"
                 onClick={() => setAmount(preset.toString())}
-                className="rounded-lg border border-gray-300 px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="rounded-lg border border-border px-3 py-1 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
               >
                 {symbol()}
                 {preset}
@@ -113,114 +113,76 @@ export function QuickExpenseModal({ isOpen, onClose, groupId, members }: QuickEx
         </div>
 
         {/* Description (Optional) */}
-        <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">
-            Description (optional)
-          </label>
-          <input
-            type="text"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="e.g., Lunch, Coffee, Groceries..."
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
+        <FormInput
+          label="Description (optional)"
+          type="text"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="e.g., Lunch, Coffee, Groceries..."
+        />
 
         {/* Who Paid */}
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">Who paid?</label>
+          <label className="mb-2 block text-sm font-medium text-foreground">Who paid?</label>
           <div className="space-y-2">
             {members.map((member) => (
-              <button
+              <SelectableCard
                 key={member.id}
-                type="button"
+                isSelected={paidBy === (member.userId || member.id)}
                 onClick={() => setPaidBy(member.userId || member.id)}
-                className={`w-full rounded-lg border p-3 text-left transition-colors ${
-                  paidBy === (member.userId || member.id)
-                    ? 'border-blue-500 bg-blue-50 text-blue-900'
-                    : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <Users className="h-4 w-4" />
-                  <span className="font-medium">
-                    {member.isExternalContact
-                      ? member.externalName
-                      : `${member.user?.firstName} ${member.user?.lastName}` || 'You'}
-                  </span>
-                </div>
-              </button>
+                title={
+                  member.isExternalContact
+                    ? member.externalName
+                    : `${member.user?.firstName} ${member.user?.lastName}` || 'You'
+                }
+                icon={Users}
+              />
             ))}
           </div>
         </div>
 
         {/* Split Type (Simple Options) */}
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">How to split?</label>
+          <label className="mb-2 block text-sm font-medium text-foreground">How to split?</label>
           <div className="space-y-2">
-            <button
-              type="button"
+            <SelectableCard
+              isSelected={splitType === 'equal'}
               onClick={() => setSplitType('equal')}
-              className={`w-full rounded-lg border p-3 text-left ${
-                splitType === 'equal'
-                  ? 'border-blue-500 bg-blue-50 text-blue-900'
-                  : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
-              }`}
-            >
-              <div className="font-medium">Split Equally</div>
-              <div className="text-sm opacity-75">Everyone pays equal share</div>
-            </button>
+              title="Split Equally"
+              description="Everyone pays equal share"
+            />
 
             {members.length === 2 && (
               <>
-                <button
-                  type="button"
+                <SelectableCard
+                  isSelected={splitType === 'you-paid'}
                   onClick={() => setSplitType('you-paid')}
-                  className={`w-full rounded-lg border p-3 text-left ${
-                    splitType === 'you-paid'
-                      ? 'border-blue-500 bg-blue-50 text-blue-900'
-                      : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
-                  }`}
-                >
-                  <div className="font-medium">You paid for them</div>
-                  <div className="text-sm opacity-75">They owe you the full amount</div>
-                </button>
+                  title="You paid for them"
+                  description="They owe you the full amount"
+                />
 
-                <button
-                  type="button"
+                <SelectableCard
+                  isSelected={splitType === 'they-paid'}
                   onClick={() => setSplitType('they-paid')}
-                  className={`w-full rounded-lg border p-3 text-left ${
-                    splitType === 'they-paid'
-                      ? 'border-blue-500 bg-blue-50 text-blue-900'
-                      : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
-                  }`}
-                >
-                  <div className="font-medium">They paid for you</div>
-                  <div className="text-sm opacity-75">You owe them the full amount</div>
-                </button>
+                  title="They paid for you"
+                  description="You owe them the full amount"
+                />
               </>
             )}
           </div>
         </div>
 
         {/* Actions */}
-        <div className="flex gap-3 pt-4">
-          <button
-            type="button"
-            onClick={handleClose}
-            className="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 hover:bg-gray-50"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={!amount || !paidBy || addTransactionMutation.isPending}
-            className="flex-1 rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-          >
-            {addTransactionMutation.isPending ? 'Adding...' : 'Add Expense'}
-          </button>
-        </div>
+        <ActionButtons
+          onCancel={handleClose}
+          submitLabel={addTransactionMutation.isPending ? 'Adding...' : 'Add Expense'}
+          isLoading={addTransactionMutation.isPending}
+          isDisabled={!amount || !paidBy}
+          submitType="submit"
+          className="pt-4"
+        />
       </form>
     </Modal>
   );
 }
+

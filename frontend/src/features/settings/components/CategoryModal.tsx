@@ -1,9 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { categoriesApi } from '@services/api';
-import Modal from '@components/ui/Modal';
-import { ConfigurableForm } from '@components/form/ConfigurableForm';
-import { useEntityForm } from '@hooks/useEntityForm';
-import { useFormProtection } from '@hooks/useFormProtection';
+import { EntityCrudModal } from '@components/modals/EntityCrudModal';
 import {
   getCategoryFormConfig,
   CategoryFormData,
@@ -22,45 +19,19 @@ export default function CategoryModal({ category, isOpen, onClose }: CategoryMod
     queryFn: categoriesApi.getAll,
   });
 
-  // Get form config
-  const formConfig = getCategoryFormConfig(category, categories || []);
-
-  // Form protection to prevent accidental data loss
-  const { setIsDirty, checkBeforeClose, reset } = useFormProtection({
-    confirmMessage: 'You have unsaved changes. Are you sure you want to close this form?',
-  });
-
-  // Use entity form hook
-  const { handleSubmit, isLoading } = useEntityForm<CategoryFormData>({
-    api: {
-      create: categoriesApi.create,
-      update: (id, data) => categoriesApi.update(String(id), data),
-    },
-    queryKey: ['categories'],
-    entityId: category?.id,
-    onSuccess: () => {
-      reset(); // Clear dirty state on successful submit
-      onClose();
-    },
-  });
-
   return (
-    <Modal
+    <EntityCrudModal<CategoryFormData>
+      entity={category}
       isOpen={isOpen}
       onClose={onClose}
-      title={formConfig.title || ''}
-      description={formConfig.description}
+      formConfig={getCategoryFormConfig(category, categories || [])}
+      api={{
+        create: categoriesApi.create,
+        update: (id, data) => categoriesApi.update(String(id), data),
+      }}
+      queryKey={['categories']}
+      entityName="Category"
       size="lg"
-      onBeforeClose={checkBeforeClose}
-    >
-      <ConfigurableForm
-        config={formConfig}
-        onSubmit={handleSubmit}
-        isLoading={isLoading}
-        onCancel={onClose}
-        submitLabel={category ? 'Update Category' : 'Add Category'}
-        onDirtyChange={setIsDirty}
-      />
-    </Modal>
+    />
   );
 }

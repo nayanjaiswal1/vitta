@@ -95,28 +95,28 @@ export function UserSearchDropdown({
     switch (status) {
       case 'EXISTING_FRIEND':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
             <Check className="h-3 w-3" />
             Friend
           </span>
         );
       case 'USER_EXISTS_NOT_FRIEND':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning">
             <UserPlus className="h-3 w-3" />
             Send Request
           </span>
         );
       case 'USER_INACTIVE':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
             <AlertCircle className="h-3 w-3" />
             Inactive
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
             <Mail className="h-3 w-3" />
             Invite
           </span>
@@ -130,7 +130,7 @@ export function UserSearchDropdown({
         key={result.user?.id || result.user?.email || searchTerm}
         type="button"
         onClick={() => handleSelect(result)}
-        className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
+        className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-accent/50 focus:bg-accent/50 focus:outline-none transition-colors"
       >
         {/* Avatar */}
         <div className="flex-shrink-0">
@@ -141,8 +141,8 @@ export function UserSearchDropdown({
               className="h-10 w-10 rounded-full object-cover"
             />
           ) : (
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-200">
-              <User className="h-5 w-5 text-gray-500" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
+              <User className="h-5 w-5 text-muted-foreground" />
             </div>
           )}
         </div>
@@ -151,12 +151,12 @@ export function UserSearchDropdown({
         <div className="flex-1 min-w-0">
           {result.user ? (
             <>
-              <p className="truncate font-medium text-gray-900">
+              <p className="truncate font-medium text-foreground">
                 {result.user.firstName} {result.user.lastName}
               </p>
-              <p className="truncate text-sm text-gray-500">{result.user.email}</p>
+              <p className="truncate text-sm text-muted-foreground">{result.user.email}</p>
               {result.sharedHistory && result.sharedHistory.totalExpenses > 0 && (
-                <p className="mt-1 text-xs text-gray-400">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {result.sharedHistory.totalExpenses} shared expenses ($
                   {result.sharedHistory.totalAmount.toFixed(2)})
                 </p>
@@ -164,8 +164,8 @@ export function UserSearchDropdown({
             </>
           ) : (
             <>
-              <p className="truncate font-medium text-gray-900">{searchTerm}</p>
-              <p className="text-sm text-gray-500">Not found - Send invitation</p>
+              <p className="truncate font-medium text-foreground">{searchTerm}</p>
+              <p className="text-sm text-muted-foreground">Not found - Send invitation</p>
             </>
           )}
         </div>
@@ -181,7 +181,7 @@ export function UserSearchDropdown({
       {/* Input */}
       <div className="relative">
         <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-          <Search className="h-5 w-5 text-gray-400" />
+          <Search className="h-5 w-5 text-muted-foreground" />
         </div>
         <input
           type="text"
@@ -191,39 +191,39 @@ export function UserSearchDropdown({
           placeholder={placeholder}
           disabled={disabled}
           className={cn(
-            'block w-full rounded-lg border border-gray-300 py-2 pl-10 pr-3 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500',
-            error && 'border-red-300 focus:border-red-500 focus:ring-red-500',
-            disabled && 'cursor-not-allowed bg-gray-50 text-gray-500',
+            'block w-full rounded-lg border border-border bg-background py-2 pl-10 pr-3 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring',
+            error && 'border-destructive focus:border-destructive focus:ring-destructive',
+            disabled && 'cursor-not-allowed bg-muted text-muted-foreground',
           )}
         />
         {isLoading && (
           <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-            <Loader2 className="h-5 w-5 animate-spin text-gray-400" />
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>
         )}
       </div>
 
       {/* Error message */}
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-sm text-destructive">{error}</p>}
 
       {/* Dropdown */}
       {isOpen && searchTerm.length >= 3 && (
-        <div className="absolute z-10 mt-1 w-full rounded-lg border border-gray-200 bg-white shadow-lg">
+        <div className="absolute z-10 mt-1 w-full rounded-lg border border-border bg-card shadow-lg">
           <div className="max-h-60 overflow-auto">
             {isLoading ? (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
-                <span className="ml-2 text-sm text-gray-500">Searching...</span>
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                <span className="ml-2 text-sm text-muted-foreground">Searching...</span>
               </div>
             ) : searchResults.length > 0 ? (
-              <div className="divide-y divide-gray-100">
+              <div className="divide-y divide-border">
                 {searchResults.map((result) => renderSearchResult(result))}
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-8 px-4">
-                <User className="h-12 w-12 text-gray-300" />
-                <p className="mt-2 text-sm font-medium text-gray-900">No users found</p>
-                <p className="mt-1 text-xs text-gray-500">
+                <User className="h-12 w-12 text-muted-foreground" />
+                <p className="mt-2 text-sm font-medium text-foreground">No users found</p>
+                <p className="mt-1 text-xs text-muted-foreground">
                   We'll send an invitation to <strong>{searchTerm}</strong>
                 </p>
                 <button
@@ -235,7 +235,7 @@ export function UserSearchDropdown({
                       canAddAsPlaceholder: true,
                     })
                   }
-                  className="mt-3 inline-flex items-center gap-2 rounded-lg bg-primary-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-primary-700"
+                  className="mt-3 inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
                 >
                   <Mail className="h-4 w-4" />
                   Send Invitation
@@ -248,7 +248,7 @@ export function UserSearchDropdown({
 
       {/* Helper text */}
       {!error && (
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1 text-xs text-muted-foreground">
           Search by name, email, or phone number (min 3 characters)
         </p>
       )}

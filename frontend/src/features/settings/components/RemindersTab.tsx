@@ -71,15 +71,15 @@ export default function RemindersTab() {
     <div className="space-y-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">Reminders</h2>
-          <p className="text-sm text-gray-600">Set up payment and bill reminders</p>
+          <h2 className="text-lg font-semibold text-foreground">Reminders</h2>
+          <p className="text-sm text-muted-foreground">Set up payment and bill reminders</p>
         </div>
         <button
           onClick={() => {
             setSelectedReminder(null);
             setIsModalOpen(true);
           }}
-          className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
         >
           <Plus className="h-4 w-4" />
           Add Reminder
@@ -87,27 +87,27 @@ export default function RemindersTab() {
       </div>
 
       {isLoading ? (
-        <p className="py-8 text-center text-gray-500">Loading reminders...</p>
+        <p className="py-8 text-center text-muted-foreground">Loading reminders...</p>
       ) : reminders?.length === 0 ? (
-        <p className="py-8 text-center text-gray-500">No reminders yet. Add your first reminder!</p>
+        <p className="py-8 text-center text-muted-foreground">No reminders yet. Add your first reminder!</p>
       ) : (
         <div className="mt-4 space-y-3">
           {reminders?.map((reminder: any) => (
             <div
               key={reminder.id}
-              className="flex flex-col gap-3 rounded-lg border p-4 hover:bg-gray-50 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 hover:bg-accent/50 sm:flex-row sm:items-center sm:justify-between transition-colors"
             >
               <div className="flex items-start gap-3 sm:gap-4">
-                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-blue-100">
+                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
                   {reminder.frequency === 'once' ? (
-                    <Bell className="h-5 w-5 text-blue-600" />
+                    <Bell className="h-5 w-5 text-primary" />
                   ) : (
-                    <Clock className="h-5 w-5 text-blue-600" />
+                    <Clock className="h-5 w-5 text-primary" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-gray-900 break-words">{reminder.title}</p>
-                  <div className="mt-1 flex flex-wrap gap-2 text-sm text-gray-500">
+                  <p className="font-medium text-foreground break-words">{reminder.title}</p>
+                  <div className="mt-1 flex flex-wrap gap-2 text-sm text-muted-foreground">
                     <span>{format(new Date(reminder.reminderDate), 'MMM dd, yyyy')}</span>
                     <span className="hidden sm:inline">•</span>
                     <span className="capitalize">{reminder.frequency}</span>
@@ -127,21 +127,21 @@ export default function RemindersTab() {
                 {reminder.status === 'active' && (
                   <button
                     onClick={() => handleDismiss(reminder.id)}
-                    className="rounded-lg border border-gray-300 px-3 py-1 text-sm text-gray-700 hover:bg-gray-100"
+                    className="rounded-lg border border-border px-3 py-1 text-sm text-foreground hover:bg-accent/50 transition-colors"
                   >
                     Dismiss
                   </button>
                 )}
                 <button
                   onClick={() => handleEdit(reminder)}
-                  className="rounded p-2 text-blue-600 hover:bg-blue-50"
+                  className="rounded p-2 text-primary hover:bg-primary/10 transition-colors"
                   aria-label="Edit reminder"
                 >
                   <Edit className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => handleDelete(reminder.id)}
-                  className="rounded p-2 text-red-600 hover:bg-red-50"
+                  className="rounded p-2 text-destructive hover:bg-destructive/10 transition-colors"
                   aria-label="Delete reminder"
                 >
                   <Trash2 className="h-4 w-4" />
