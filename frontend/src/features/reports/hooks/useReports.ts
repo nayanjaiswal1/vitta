@@ -95,7 +95,7 @@ export const useReports = (query?: QueryReportsDto) => {
         return {
           ...old,
           reports: old.reports.map((report: Report) =>
-            report.id === id ? { ...report, isFavorite: !report.isFavorite } : report
+            report.id === id ? { ...report, isFavorite: !report.isFavorite } : report,
           ),
         };
       });

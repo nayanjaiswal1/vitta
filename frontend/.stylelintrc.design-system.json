@@ -1,0 +1,37 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "rules": {
+    "color-no-hex": [
+      true,
+      {
+        "message": "❌ Design System Violation: Hex colors are not allowed. Use CSS variables (e.g., hsl(var(--primary)))."
+      }
+    ],
+    "declaration-property-value-disallowed-list": {
+      "/.*/": [
+        "/rgb\\(/",
+        "/rgba\\(/",
+        "/#[0-9a-fA-F]{3,6}/"
+      ],
+      "message": "❌ Design System Violation: Hardcoded color values are not allowed. Use CSS variables."
+    },
+    "function-disallowed-list": [
+      ["rgb", "rgba"],
+      {
+        "message": "❌ Design System Violation: RGB functions are not allowed. Use CSS variables."
+      }
+    ],
+    "selector-class-pattern": [
+      "^(dark:)?[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      {
+        "message": "❌ Design System Violation: Use kebab-case for class names. Avoid 'dark:' prefix."
+      }
+    ],
+    "custom-property-pattern": [
+      "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      {
+        "message": "Design System: Use kebab-case for CSS custom properties."
+      }
+    ]
+  }
+}

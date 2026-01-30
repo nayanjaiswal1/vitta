@@ -21,7 +21,13 @@ export const EditUserDialog = ({
   saving,
 }: EditUserDialogProps) => {
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Edit User Role" onSave={onSave} saveLoading={saving}>
+    <Dialog
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Edit User Role"
+      onSave={onSave}
+      saveLoading={saving}
+    >
       {user && (
         <>
           <p className="text-sm text-gray-600 mb-4">

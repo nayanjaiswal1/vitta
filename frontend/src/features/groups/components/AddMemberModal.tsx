@@ -2,16 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { groupsApi } from '@services/api';
 import { userSearchService, UserSearchResult, Connection } from '@services/userSearch.service';
-import {
-  Users,
-  Mail,
-  UserPlus,
-  Check,
-  Search,
-  Loader2,
-  X,
-  AlertCircle,
-} from 'lucide-react';
+import { Users, Mail, UserPlus, Check, Search, Loader2, X, AlertCircle } from 'lucide-react';
 import Modal from '@components/ui/Modal';
 import { toast } from 'react-hot-toast';
 import { useDebounce } from '@hooks/useDebounce';
@@ -132,16 +123,12 @@ export function AddMemberModal({
     }
   };
 
-  const isUserSelected = (userId: string) =>
-    selectedUsers.some((u) => u.user?.id === userId);
+  const isUserSelected = (userId: string) => selectedUsers.some((u) => u.user?.id === userId);
 
-  const isUserAlreadyMember = (userId: string) =>
-    existingMemberIds.includes(userId);
+  const isUserAlreadyMember = (userId: string) => existingMemberIds.includes(userId);
 
   // Filter connections that are not already members
-  const availableConnections = connections?.filter(
-    (conn) => !isUserAlreadyMember(conn.user.id)
-  );
+  const availableConnections = connections?.filter((conn) => !isUserAlreadyMember(conn.user.id));
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title="Add Members" size="lg">
@@ -197,9 +184,7 @@ export function AddMemberModal({
         {/* Search Results */}
         {debouncedSearchTerm.length >= 2 && (
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700">
-              Search Results
-            </label>
+            <label className="mb-1.5 block text-sm font-medium text-gray-700">Search Results</label>
             {isSearching ? (
               <div className="flex items-center justify-center py-8">
                 <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
@@ -319,9 +304,7 @@ export function AddMemberModal({
           ) : (
             <div className="rounded-lg border border-gray-200 p-4">
               <div className="flex items-center justify-between mb-3">
-                <label className="text-sm font-medium text-gray-700">
-                  External Contact Name
-                </label>
+                <label className="text-sm font-medium text-gray-700">External Contact Name</label>
                 <button
                   type="button"
                   onClick={() => {
@@ -360,8 +343,7 @@ export function AddMemberModal({
             type="button"
             onClick={handleAddMembers}
             disabled={
-              addMemberMutation.isPending ||
-              (selectedUsers.length === 0 && !externalName.trim())
+              addMemberMutation.isPending || (selectedUsers.length === 0 && !externalName.trim())
             }
             className="flex-1 rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >

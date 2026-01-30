@@ -6,7 +6,7 @@ import { useAuthStore } from '@stores/authStore';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { FeatureFlag } from '@/config/subscription-config';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Lock, ChevronDown, Zap } from 'lucide-react';
+import { Lock, ChevronDown } from 'lucide-react';
 import {
   coreMenuItems,
   menuGroups,
@@ -52,9 +52,10 @@ function NavItem({ item }: NavItemProps) {
     <NavLink
       to={item.href}
       className={({ isActive }) =>
-        `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${isActive
-          ? 'bg-accent text-foreground'
-          : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
+        `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
+          isActive
+            ? 'bg-accent text-foreground'
+            : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
         }`
       }
     >
@@ -97,7 +98,10 @@ export default function Sidebar() {
   return (
     <div className="flex w-64 flex-col border-r bg-background transition-colors h-full">
       {/* Header */}
-      <div className="flex h-16 items-center border-b px-6 flex-shrink-0 group cursor-pointer hover:bg-accent/5 transition-colors" role="banner">
+      <div
+        className="flex h-16 items-center border-b px-6 flex-shrink-0 group cursor-pointer hover:bg-accent/5 transition-colors"
+        role="banner"
+      >
         <Logo />
       </div>
 

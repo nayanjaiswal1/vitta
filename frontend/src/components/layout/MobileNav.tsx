@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { lockBodyScroll, unlockBodyScroll } from '@/utils/responsive';
+import { FeatureFlag } from '@/config/subscription-config';
 
 const navigation = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
@@ -52,7 +53,7 @@ export default function MobileNav({ isOpen, onClose }: MobileNavProps) {
   const { user } = useAuthStore();
 
   // Check if user has access to admin features (backend-driven)
-  const hasAdminAccess = user?.allowedFeatures?.includes('ADMIN_PANEL' as any) || false;
+  const hasAdminAccess = user?.allowedFeatures?.includes(FeatureFlag.ADMIN_PANEL) || false;
 
   // Lock body scroll when drawer is open
   useEffect(() => {
@@ -112,9 +113,10 @@ export default function MobileNav({ isOpen, onClose }: MobileNavProps) {
               to={item.href}
               onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors ${isActive
-                  ? 'bg-accent text-foreground'
-                  : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
+                `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-accent text-foreground'
+                    : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
                 }`
               }
             >
@@ -137,9 +139,10 @@ export default function MobileNav({ isOpen, onClose }: MobileNavProps) {
                   to={item.href}
                   onClick={onClose}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors ${isActive
-                      ? 'bg-accent text-foreground'
-                      : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
+                    `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-accent text-foreground'
+                        : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
                     }`
                   }
                 >

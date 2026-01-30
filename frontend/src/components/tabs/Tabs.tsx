@@ -53,17 +53,18 @@ export function Tabs({
 
   return (
     <div
-      className={`flex gap-1 ${variant === 'underline' ? 'border-b border-border' : ''} ${className}`}
+      className={`flex gap-1 overflow-x-auto scrollbar-hide ${variant === 'underline' ? 'border-b border-border' : ''} ${className}`}
     >
       {tabs.map((tab) => (
         <button
           key={tab.id}
           onClick={() => !tab.disabled && onTabChange(tab.id)}
-          className={getTabClasses(tab)}
+          className={`${getTabClasses(tab)} whitespace-nowrap flex-shrink-0`}
           disabled={tab.disabled}
         >
           {tab.icon}
-          <span>{tab.label}</span>
+          <span className="hidden sm:inline">{tab.label}</span>
+          <span className="sm:hidden">{tab.icon ? tab.label.split(' ')[0] : tab.label}</span>
           {tab.count !== undefined && (
             <span
               className={`ml-1 rounded-full px-2 py-0.5 text-xs ${

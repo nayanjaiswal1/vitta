@@ -135,6 +135,7 @@ export class AuthController {
   @Public()
   @Post('demo-login')
   @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { ttl: 60000, limit: 5 } }) // 5 demo logins per minute per IP
   @ApiOperation({ summary: 'Login as demo user' })
   @ApiResponse({ status: 200, description: 'Demo user successfully logged in' })
   @ApiResponse({ status: 503, description: 'Demo mode not available' })
@@ -301,7 +302,10 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { ttl: 3600000, limit: 3 } }) // 3 attempts per hour
   @ApiOperation({ summary: 'Resend email verification' })
-  @ApiResponse({ status: 200, description: 'Verification email sent (if account exists and is unverified)' })
+  @ApiResponse({
+    status: 200,
+    description: 'Verification email sent (if account exists and is unverified)',
+  })
   async resendVerification(@Body('email') email: string) {
     return this.authService.resendVerificationEmail(email);
   }
@@ -353,10 +357,13 @@ export class AuthController {
   @ApiOperation({ summary: 'Logout user' })
   @ApiResponse({ status: 200, description: 'User successfully logged out' })
   async logout(@CurrentUser() user: any, @Res({ passthrough: true }) res: Response) {
+    const isDemo = user.isDemo || false;
+    const userId = user.id;
+
     // Revoke the session if sessionId is present
     if (user.sessionId) {
       try {
-        await this.authService.revokeSession(user.sessionId, user.id);
+        await this.authService.revokeSession(user.sessionId, userId);
       } catch (error) {
         // Session might already be revoked or not found, continue with logout
         this.logger.warn(`Error revoking session during logout: ${error.message}`);
@@ -365,6 +372,23 @@ export class AuthController {
 
     // Clear auth cookies
     this.clearAuthCookies(res);
+
+    // Schedule demo user cleanup asynchronously (fire and forget - don't block response)
+    if (isDemo) {
+      this.logger.log(`Scheduling cleanup for demo user ${userId}`);
+      // Use setImmediate (Node.js) to schedule cleanup after response is sent
+      // This ensures cleanup happens after the event loop returns the response
+      setImmediate(() => {
+        this.authService
+          .deleteDemoUser(userId)
+          .then(() => {
+            this.logger.log(`Successfully cleaned up demo user ${userId} after logout`);
+          })
+          .catch((error) => {
+            this.logger.error(`Failed to cleanup demo user ${userId} after logout`, error);
+          });
+      });
+    }
 
     return {
       message: 'Logged out successfully',

@@ -25,9 +25,7 @@ export const FeaturesTab = () => {
               const tiers = FEATURE_ACCESS[flag] || [];
               return (
                 <tr key={flag} className="hover:bg-gray-50">
-                  <td className="py-3 px-3 font-medium text-gray-900">
-                    {flag.replace(/_/g, ' ')}
-                  </td>
+                  <td className="py-3 px-3 font-medium text-gray-900">{flag.replace(/_/g, ' ')}</td>
                   {Object.values(SubscriptionTier).map((tier) => (
                     <td key={tier} className="py-3 px-3 text-center">
                       {tiers.includes(tier) ? (

@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, Logger } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
@@ -17,6 +17,8 @@ export interface JwtPayload {
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
+  private readonly logger = new Logger(JwtStrategy.name);
+
   constructor(
     private configService: ConfigService,
     @InjectRepository(User)
@@ -55,7 +57,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       }
 
       // Update session activity asynchronously (don't await to avoid blocking)
-      this.sessionsService.updateSessionActivity(payload.sessionId).catch(() => {});
+      this.sessionsService.updateSessionActivity(payload.sessionId).catch((error) => {
+        this.logger.warn(`Failed to update session activity for session ${payload.sessionId}`, error);
+      });
     }
 
     // Get allowed features based on subscription tier
@@ -76,6 +80,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       subscriptionTier: user.subscriptionTier,
       sessionId: payload.sessionId,
       allowedFeatures,
+      isDemo: user.isDemo,
     };
   }
 }

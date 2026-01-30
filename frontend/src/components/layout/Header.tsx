@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useAuthStore } from '@stores/authStore';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { LogOut, User, Settings, CreditCard, Menu } from 'lucide-react';
 import ThemeToggleButton from '@/components/theme/ThemeToggleButton';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
@@ -13,6 +14,7 @@ interface HeaderProps {
 export default function Header({ onMenuClick }: HeaderProps) {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -20,12 +22,21 @@ export default function Header({ onMenuClick }: HeaderProps) {
     try {
       // Call backend logout endpoint to clear cookies
       await authApi.logout();
+      console.log('Logout API call successful');
     } catch (error) {
       console.error('Logout error:', error);
+      // Continue with logout even if API call fails
     } finally {
-      // Always clear local auth state
+      // Clear React Query cache to prevent flickering
+      queryClient.clear();
+      localStorage.removeItem('fms-query-cache');
+
+      // Clear local auth state
       logout();
-      navigate('/login');
+      console.log('Local auth state and cache cleared');
+
+      // Use window.location for hard navigation to ensure clean state
+      window.location.href = '/login';
     }
   };
 

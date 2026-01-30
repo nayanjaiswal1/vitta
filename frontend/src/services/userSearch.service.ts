@@ -1,11 +1,7 @@
 import api from './api';
 
 export interface UserSearchResult {
-  status:
-    | 'EXISTING_FRIEND'
-    | 'USER_EXISTS_NOT_FRIEND'
-    | 'USER_NOT_FOUND_INVITED'
-    | 'USER_INACTIVE';
+  status: 'EXISTING_FRIEND' | 'USER_EXISTS_NOT_FRIEND' | 'USER_NOT_FOUND_INVITED' | 'USER_INACTIVE';
   user?: {
     id: string;
     firstName: string;
@@ -82,7 +78,7 @@ export const userSearchService = {
    */
   search: async (
     searchTerm: string,
-    searchType: 'email' | 'phone' | 'name' = 'email'
+    searchType: 'email' | 'phone' | 'name' = 'email',
   ): Promise<UserSearchResult[]> => {
     const response = await api.post<{ results: UserSearchResult[] }>('/users/search', {
       searchTerm,
@@ -104,7 +100,7 @@ export const userSearchService = {
    */
   getConnectionRequests: async (): Promise<ConnectionRequest[]> => {
     const response = await api.get<{ requests: ConnectionRequest[] }>(
-      '/users/connections/requests'
+      '/users/connections/requests',
     );
     return response.data.requests;
   },
@@ -113,9 +109,7 @@ export const userSearchService = {
    * Get sent connection requests
    */
   getSentRequests: async (): Promise<ConnectionRequest[]> => {
-    const response = await api.get<{ requests: ConnectionRequest[] }>(
-      '/users/connections/sent'
-    );
+    const response = await api.get<{ requests: ConnectionRequest[] }>('/users/connections/sent');
     return response.data.requests;
   },
 
@@ -125,7 +119,7 @@ export const userSearchService = {
   createConnection: async (
     targetUserId: string,
     type: 'friend' | 'lend_borrow' | 'group_member' = 'friend',
-    message?: string
+    message?: string,
   ) => {
     const response = await api.post<{
       success: boolean;

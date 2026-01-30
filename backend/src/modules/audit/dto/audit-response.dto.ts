@@ -16,11 +16,19 @@ export class AuditLogDto {
 }
 
 export class AuditLogResponseDto {
-  data: AuditLogDto[];
+  logs: AuditLogDto[];
   total: number;
   page: number;
   limit: number;
   totalPages: number;
+  hasMore: boolean;
+  filters?: {
+    action?: string;
+    entityType?: string;
+    startDate?: string;
+    endDate?: string;
+    search?: string;
+  };
 }
 
 export class CreateAuditLogDto {
@@ -49,4 +57,23 @@ export class UserActivityResponseDto {
   totalActions: number;
   startDate: string;
   endDate: string;
+}
+
+export class AuditStatisticsDto {
+  total: number;
+  today: number;
+  thisWeek: number;
+  thisMonth: number;
+  byAction: {
+    action: AuditAction;
+    count: number;
+  }[];
+  byEntity: {
+    entityType: string;
+    count: number;
+  }[];
+  recentActivity: {
+    hour: number;
+    count: number;
+  }[];
 }

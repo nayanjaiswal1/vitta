@@ -58,7 +58,9 @@ class ErrorReportingService {
       this.isInitialized = true;
       console.log('[ErrorReporting] Service initialized');
     } else if (this.isDevelopment) {
-      console.log('[ErrorReporting] Running in development mode - errors will only be logged to console');
+      console.log(
+        '[ErrorReporting] Running in development mode - errors will only be logged to console',
+      );
     } else {
       console.warn('[ErrorReporting] VITE_SENTRY_DSN not configured - error reporting disabled');
     }
@@ -113,7 +115,11 @@ class ErrorReportingService {
   /**
    * Log a message for debugging
    */
-  logMessage(message: string, level: 'info' | 'warning' | 'error' = 'info', context?: Record<string, any>) {
+  logMessage(
+    message: string,
+    level: 'info' | 'warning' | 'error' = 'info',
+    context?: Record<string, any>,
+  ) {
     if (this.isDevelopment) {
       console.log(`[ErrorReporting] ${level.toUpperCase()}: ${message}`, context);
       return;

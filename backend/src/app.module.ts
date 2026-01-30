@@ -36,7 +36,8 @@ import { UserSearchModule } from '@modules/user-search/user-search.module';
 import { InvitationsModule } from '@modules/invitations/invitations.module';
 import { SharedExpensesModule } from '@modules/shared-expenses/shared-expenses.module';
 import { NotificationsModule } from '@modules/notifications/notifications.module';
-// import { AnalyticsModule } from '@modules/analytics/analytics.module';
+import { AnalyticsModule } from '@modules/analytics/analytics.module';
+import { DashboardModule } from '@modules/dashboard/dashboard.module';
 import { AiModule } from '@modules/ai/ai.module';
 import { ImportModule } from '@modules/import/import.module';
 import { EmailModule } from '@modules/email/email.module';
@@ -54,7 +55,9 @@ import { DashboardPreferencesModule } from '@modules/dashboard-preferences/dashb
 import { ReportsModule } from '@modules/reports/reports.module';
 import { TrainingDataModule } from '@modules/training-data/training-data.module';
 import { HealthModule } from '@modules/health/health.module';
-// import { JobMonitorModule } from '@modules/job-monitor/job-monitor.module';
+import { JobMonitorModule } from '@modules/job-monitor/job-monitor.module';
+import { SettingsModule } from '@modules/settings/settings.module';
+import { OAuthModule } from '@modules/oauth/oauth.module';
 
 @Module({
   imports: [
@@ -117,7 +120,8 @@ import { HealthModule } from '@modules/health/health.module';
     UserSearchModule,
     InvitationsModule,
     NotificationsModule.forRoot(),
-    // AnalyticsModule,
+    AnalyticsModule,
+    DashboardModule,
     AiModule,
     InsightsModule,
     ImportModule,
@@ -135,7 +139,9 @@ import { HealthModule } from '@modules/health/health.module';
     ReportsModule,
     TrainingDataModule,
     HealthModule,
-    // JobMonitorModule,
+    JobMonitorModule,
+    SettingsModule,
+    OAuthModule,
   ],
   providers: [
     {

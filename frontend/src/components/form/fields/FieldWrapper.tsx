@@ -1,4 +1,4 @@
-import { ReactNode, useId } from 'react';
+import { ReactNode, useId, cloneElement, isValidElement } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { createAriaDescribedBy } from '@/utils/accessibility';
 
@@ -24,23 +24,19 @@ export function FieldWrapper({
 
   // Pass aria-describedby to children if they accept it
   const childrenWithAria =
-    typeof children === 'object' && children !== null
-      ? {
-        ...children,
-        props: {
-          ...(children as any).props,
+    isValidElement(children)
+      ? cloneElement(children, {
           'aria-describedby': createAriaDescribedBy(
             description ? descriptionId : undefined,
             error ? errorId : undefined,
           ),
-          'aria-invalid': error ? 'true' : undefined,
-          'aria-required': required ? 'true' : undefined,
-        },
-      }
+          'aria-invalid': error ? 'true' : 'false',
+          'aria-required': required ? 'true' : 'false',
+        })
       : children;
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <label htmlFor={htmlFor} className="block text-sm font-medium text-foreground">
         {label}
         {required && (
@@ -50,18 +46,18 @@ export function FieldWrapper({
         )}
       </label>
 
+      {childrenWithAria}
+
       {description && (
-        <p id={descriptionId} className="text-xs text-muted-foreground">
+        <p id={descriptionId} className="text-xs text-muted-foreground mt-1.5">
           {description}
         </p>
       )}
 
-      {childrenWithAria}
-
       {error && (
         <div
           id={errorId}
-          className="flex items-center gap-1.5 text-xs text-destructive"
+          className="flex items-center gap-1.5 text-xs text-destructive mt-1.5"
           role="alert"
           aria-live="polite"
         >

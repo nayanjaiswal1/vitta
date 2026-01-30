@@ -122,21 +122,12 @@ class FeatureFlagsApi {
     return response.data;
   }
 
-  async setUserOverride(
-    userId: string,
-    data: SetUserOverrideDto
-  ): Promise<UserFeatureOverride> {
-    const response = await api.post(
-      `/admin/feature-flags/user/${userId}/override`,
-      data
-    );
+  async setUserOverride(userId: string, data: SetUserOverrideDto): Promise<UserFeatureOverride> {
+    const response = await api.post(`/admin/feature-flags/user/${userId}/override`, data);
     return response.data;
   }
 
-  async batchSetUserOverrides(
-    userId: string,
-    data: BatchUserOverrideDto
-  ): Promise<void> {
+  async batchSetUserOverrides(userId: string, data: BatchUserOverrideDto): Promise<void> {
     await api.post(`/admin/feature-flags/user/${userId}/batch-override`, data);
   }
 
@@ -151,22 +142,17 @@ class FeatureFlagsApi {
   // Feature Access Checks
   async checkFeatureAccess(
     userId: string,
-    featureKey: string
+    featureKey: string,
   ): Promise<{ userId: string; featureKey: string; hasAccess: boolean }> {
-    const response = await api.get(
-      `/admin/feature-flags/check/${userId}/${featureKey}`
-    );
+    const response = await api.get(`/admin/feature-flags/check/${userId}/${featureKey}`);
     return response.data;
   }
 
   async batchCheckFeatureAccess(
     userId: string,
-    featureKeys: string[]
+    featureKeys: string[],
   ): Promise<{ userId: string; results: Record<string, boolean> }> {
-    const response = await api.post(
-      `/admin/feature-flags/check/${userId}/batch`,
-      { featureKeys }
-    );
+    const response = await api.post(`/admin/feature-flags/check/${userId}/batch`, { featureKeys });
     return response.data;
   }
 }

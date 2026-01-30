@@ -15,7 +15,7 @@ export default function Layout() {
   const queryClient = useQueryClient();
 
   // Initialize WebSocket connection only if enabled
-  const { connected, on } = useWebSocket({
+  const { on } = useWebSocket({
     namespace: '/notifications',
     autoConnect: API_CONFIG.websocket.enabled,
     onConnect: () => {

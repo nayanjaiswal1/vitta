@@ -43,15 +43,15 @@ export default function SecurityTab() {
       </div>
 
       {/* Two-Factor Authentication */}
-      <div className="rounded-lg border border-gray-200 bg-white p-6">
-        <div className="flex items-start justify-between">
-          <div className="flex items-start gap-4">
+      <div className="rounded-lg border border-gray-200 bg-white p-4 md:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex items-start gap-3 md:gap-4">
             <div
-              className={`flex h-12 w-12 items-center justify-center rounded-full ${is2FAEnabled ? 'bg-green-100' : 'bg-gray-100'}`}
+              className={`flex h-10 w-10 md:h-12 md:w-12 flex-shrink-0 items-center justify-center rounded-full ${is2FAEnabled ? 'bg-green-100' : 'bg-gray-100'}`}
             >
-              <Shield className={`h-6 w-6 ${is2FAEnabled ? 'text-green-600' : 'text-gray-600'}`} />
+              <Shield className={`h-5 w-5 md:h-6 md:w-6 ${is2FAEnabled ? 'text-green-600' : 'text-gray-600'}`} />
             </div>
-            <div>
+            <div className="flex-1">
               <h4 className="font-semibold text-gray-900">Two-Factor Authentication (2FA)</h4>
               <p className="mt-1 text-sm text-gray-600">
                 Add an extra layer of security to your account by requiring a verification code from
@@ -74,7 +74,7 @@ export default function SecurityTab() {
             </div>
           </div>
 
-          <div>
+          <div className="flex justify-end sm:flex-shrink-0">
             {is2FAEnabled ? (
               <button
                 onClick={() => setShowDisableModal(true)}

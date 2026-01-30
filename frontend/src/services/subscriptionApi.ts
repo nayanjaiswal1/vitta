@@ -71,6 +71,16 @@ export const subscriptionApi = {
    */
   getCurrent: async (): Promise<SubscriptionResponse> => {
     const response = await api.get('/subscriptions/current');
+    // Ensure we always return a valid object (never undefined)
+    if (!response.data) {
+      return {
+        tier: 'free' as const,
+        status: 'active' as const,
+        billingCycle: 'monthly' as const,
+        currentPeriodStart: new Date().toISOString(),
+        currentPeriodEnd: new Date().toISOString(),
+      };
+    }
     return response.data;
   },
 
@@ -79,6 +89,15 @@ export const subscriptionApi = {
    */
   getUsage: async (): Promise<UsageResponse> => {
     const response = await api.get('/subscriptions/usage');
+    // Ensure we always return a valid object (never undefined)
+    if (!response.data) {
+      return {
+        accounts: { used: 0, limit: 3 },
+        transactions: { used: 0, limit: 1000 },
+        categories: { used: 0, limit: 10 },
+        budgets: { used: 0, limit: 3 },
+      };
+    }
     return response.data;
   },
 

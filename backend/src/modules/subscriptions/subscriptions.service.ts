@@ -219,8 +219,12 @@ export class SubscriptionsService {
 
         // Update local subscription record
         subscription.stripePriceId = priceId;
-        subscription.currentPeriodStart = new Date((stripeSubscription as any).current_period_start * 1000);
-        subscription.currentPeriodEnd = new Date((stripeSubscription as any).current_period_end * 1000);
+        subscription.currentPeriodStart = new Date(
+          (stripeSubscription as any).current_period_start * 1000,
+        );
+        subscription.currentPeriodEnd = new Date(
+          (stripeSubscription as any).current_period_end * 1000,
+        );
       } else {
         // Create new subscription
         this.logger.log(`Creating new Stripe subscription for user ${userId}`);
@@ -239,8 +243,12 @@ export class SubscriptionsService {
         // Update local subscription record
         subscription.stripeSubscriptionId = stripeSubscription.id;
         subscription.stripePriceId = priceId;
-        subscription.currentPeriodStart = new Date((stripeSubscription as any).current_period_start * 1000);
-        subscription.currentPeriodEnd = new Date((stripeSubscription as any).current_period_end * 1000);
+        subscription.currentPeriodStart = new Date(
+          (stripeSubscription as any).current_period_start * 1000,
+        );
+        subscription.currentPeriodEnd = new Date(
+          (stripeSubscription as any).current_period_end * 1000,
+        );
 
         // Handle trial period
         if (stripeSubscription.status === 'trialing') {
@@ -381,10 +389,7 @@ export class SubscriptionsService {
   /**
    * Check if user has reached a usage limit
    */
-  async checkUsageLimit(
-    userId: string,
-    resource: keyof TierLimits,
-  ): Promise<boolean> {
+  async checkUsageLimit(userId: string, resource: keyof TierLimits): Promise<boolean> {
     const subscription = await this.getCurrentSubscription(userId);
     const usage = await this.getUsage(userId);
 
@@ -396,7 +401,7 @@ export class SubscriptionsService {
       subscription.tier,
       resource,
       currentUsage,
-      []
+      [],
     );
   }
 

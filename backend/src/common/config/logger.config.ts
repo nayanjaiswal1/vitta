@@ -39,11 +39,11 @@ export class AppLogger implements LoggerService {
     this.isDevelopment = process.env.NODE_ENV !== 'production';
   }
 
-  private formatMessage(level: string, message: any, context?: string): LogEntry {
+  private formatMessage(level: string, message: unknown, context?: string): LogEntry {
     const entry: LogEntry = {
       timestamp: new Date().toISOString(),
       level,
-      message: typeof message === 'object' ? JSON.stringify(message) : message,
+      message: typeof message === 'object' ? JSON.stringify(message) : String(message),
     };
 
     if (context || this.context) {
@@ -83,11 +83,11 @@ export class AppLogger implements LoggerService {
 
   private readonly resetColor = '\x1b[0m';
 
-  log(message: any, context?: string): void {
+  log(message: string, context?: string): void {
     this.output(this.formatMessage('log', message, context));
   }
 
-  error(message: any, trace?: string, context?: string): void {
+  error(message: string, trace?: string, context?: string): void {
     const entry = this.formatMessage('error', message, context);
     if (trace) {
       entry.trace = trace;
@@ -95,18 +95,18 @@ export class AppLogger implements LoggerService {
     this.output(entry);
   }
 
-  warn(message: any, context?: string): void {
+  warn(message: string, context?: string): void {
     this.output(this.formatMessage('warn', message, context));
   }
 
-  debug(message: any, context?: string): void {
+  debug(message: string, context?: string): void {
     // Only log debug in development or if explicitly enabled
     if (this.isDevelopment || process.env.LOG_LEVEL === 'debug') {
       this.output(this.formatMessage('debug', message, context));
     }
   }
 
-  verbose(message: any, context?: string): void {
+  verbose(message: string, context?: string): void {
     // Only log verbose in development or if explicitly enabled
     if (this.isDevelopment || process.env.LOG_LEVEL === 'verbose') {
       this.output(this.formatMessage('verbose', message, context));

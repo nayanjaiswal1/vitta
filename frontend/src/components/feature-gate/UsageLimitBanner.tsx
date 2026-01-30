@@ -13,7 +13,7 @@ interface UsageLimitBannerProps {
  * Shows usage warnings when approaching limits
  */
 export function UsageLimitBanner({ resource, onUpgrade }: UsageLimitBannerProps) {
-  const { limits, usage, limitStatus } = useSubscriptionStatus();
+  const { limitStatus } = useSubscriptionStatus();
 
   const status = limitStatus[resource];
   const limit = status?.limit;

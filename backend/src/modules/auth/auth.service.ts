@@ -15,7 +15,7 @@ import * as bcrypt from 'bcryptjs';
 import * as speakeasy from 'speakeasy';
 import * as QRCode from 'qrcode';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import { User, Account, Transaction, Category, UserRole } from '@database/entities';
+import { User, Account, Transaction, Category, UserRole, Budget, Investment, Tag, Reminder, Notification } from '@database/entities';
 import { LessThan } from 'typeorm';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -43,11 +43,47 @@ export class AuthService {
     private categoryRepository: Repository<Category>,
     @InjectRepository(Transaction)
     private transactionRepository: Repository<Transaction>,
+    @InjectRepository(Budget)
+    private budgetRepository: Repository<Budget>,
+    @InjectRepository(Investment)
+    private investmentRepository: Repository<Investment>,
+    @InjectRepository(Tag)
+    private tagRepository: Repository<Tag>,
+    @InjectRepository(Reminder)
+    private reminderRepository: Repository<Reminder>,
+    @InjectRepository(Notification)
+    private notificationRepository: Repository<Notification>,
     private jwtService: JwtService,
     private configService: ConfigService,
     private sessionsService: SessionsService,
     private mailService: MailService,
   ) {}
+
+  /**
+   * Helper method to cleanup all data for a demo user
+   */
+  private async cleanupDemoUserData(userId: string, email: string, reason: string): Promise<boolean> {
+    try {
+      // Delete all user-related data (order matters due to foreign keys)
+      await this.notificationRepository.delete({ userId });
+      await this.reminderRepository.delete({ userId });
+      await this.tagRepository.delete({ userId });
+      await this.investmentRepository.delete({ userId });
+      await this.budgetRepository.delete({ userId });
+      await this.transactionRepository.delete({ userId });
+      await this.accountRepository.delete({ userId });
+      await this.categoryRepository.delete({ userId });
+
+      // Delete user
+      await this.userRepository.delete({ id: userId });
+
+      this.logger.log(`Cleaned up demo user ${email} (${reason})`);
+      return true;
+    } catch (error) {
+      this.logger.error(`Failed to cleanup demo user ${userId}`, error);
+      return false;
+    }
+  }
 
   async register(registerDto: RegisterDto, userAgent?: string, ipAddress?: string) {
     const existingUser = await this.userRepository.findOne({
@@ -78,11 +114,7 @@ export class AuthService {
 
     // Send verification email
     try {
-      await this.mailService.sendVerificationEmail(
-        user.email,
-        verificationToken,
-        user.firstName,
-      );
+      await this.mailService.sendVerificationEmail(user.email, verificationToken, user.firstName);
     } catch (error) {
       // Log error but don't fail the registration (user can resend verification later)
       this.logger.error(
@@ -201,109 +233,534 @@ export class AuthService {
   }
 
   private async seedDemoData(user: User) {
-    // 1. Create Categories (if no defaults exist, or just map to standard types)
-    // We'll create a few custom ones to ensure they appear
-    const categories = [];
-    const catData = [
+    const today = new Date();
+
+    // 1. Create comprehensive categories
+    const categoriesData = [
+      // Income categories
       { name: 'Salary', type: 'income', icon: 'wallet', color: '#10B981' },
-      { name: 'Housing', type: 'expense', icon: 'home', color: '#F59E0B' },
-      { name: 'Food & Dining', type: 'expense', icon: 'utensils', color: '#EF4444' },
-      { name: 'Transportation', type: 'expense', icon: 'car', color: '#3B82F6' },
-      { name: 'Shopping', type: 'expense', icon: 'shopping-bag', color: '#8B5CF6' },
+      { name: 'Freelance', type: 'income', icon: 'briefcase', color: '#059669' },
+      { name: 'Investment Income', type: 'income', icon: 'trending-up', color: '#34D399' },
+      { name: 'Refund', type: 'income', icon: 'rotate-ccw', color: '#6EE7B7' },
+
+      // Housing & Utilities
+      { name: 'Rent/Mortgage', type: 'expense', icon: 'home', color: '#F59E0B' },
+      { name: 'Utilities', type: 'expense', icon: 'zap', color: '#FBBF24' },
+      { name: 'Internet & Phone', type: 'expense', icon: 'wifi', color: '#FCD34D' },
+
+      // Food & Dining
+      { name: 'Groceries', type: 'expense', icon: 'shopping-cart', color: '#EF4444' },
+      { name: 'Restaurants', type: 'expense', icon: 'utensils', color: '#F87171' },
+      { name: 'Coffee & Snacks', type: 'expense', icon: 'coffee', color: '#FCA5A5' },
+
+      // Transportation
+      { name: 'Gas & Fuel', type: 'expense', icon: 'fuel', color: '#3B82F6' },
+      { name: 'Public Transit', type: 'expense', icon: 'bus', color: '#60A5FA' },
+      { name: 'Ride Share', type: 'expense', icon: 'car', color: '#93C5FD' },
+
+      // Shopping & Entertainment
+      { name: 'Clothing', type: 'expense', icon: 'shopping-bag', color: '#8B5CF6' },
+      { name: 'Electronics', type: 'expense', icon: 'smartphone', color: '#A78BFA' },
+      { name: 'Entertainment', type: 'expense', icon: 'film', color: '#C4B5FD' },
+      { name: 'Subscriptions', type: 'expense', icon: 'repeat', color: '#DDD6FE' },
+
+      // Health & Wellness
+      { name: 'Healthcare', type: 'expense', icon: 'heart-pulse', color: '#EC4899' },
+      { name: 'Fitness', type: 'expense', icon: 'dumbbell', color: '#F472B6' },
+      { name: 'Pharmacy', type: 'expense', icon: 'pill', color: '#F9A8D4' },
+
+      // Other
+      { name: 'Education', type: 'expense', icon: 'graduation-cap', color: '#14B8A6' },
+      { name: 'Gifts', type: 'expense', icon: 'gift', color: '#F97316' },
+      { name: 'Miscellaneous', type: 'expense', icon: 'more-horizontal', color: '#64748B' },
     ];
 
-    for (const cat of catData) {
+    const categories = [];
+    for (const catData of categoriesData) {
       const category = this.categoryRepository.create({
-        ...cat,
-        user, // Link to this user
+        ...catData,
+        user,
         userId: user.id,
       } as any);
       categories.push(await this.categoryRepository.save(category));
     }
 
-    const salaryCat = categories.find((c) => c.name === 'Salary');
-    const foodCat = categories.find((c) => c.name === 'Food & Dining');
-    const housingCat = categories.find((c) => c.name === 'Housing');
+    // Get category references
+    const getCat = (name: string) => categories.find((c) => c.name === name);
 
-    // 2. Create Accounts
-    const checkingAccount = this.accountRepository.create({
-      name: 'Main Checking',
-      type: 'bank', // AccountType.BANK
-      balance: 15450.5,
-      currency: 'USD',
-      color: '#3B82F6',
-      icon: 'landmark',
-      user,
-      userId: user.id,
-      isActive: true, // removed item_type
-    } as any);
-
-    const savingsAccount = this.accountRepository.create({
-      name: 'Emergency Fund',
-      type: 'bank', // AccountType.BANK
-      balance: 25000.0,
-      currency: 'USD',
-      color: '#10B981',
-      icon: 'piggy-bank',
-      user,
-      userId: user.id,
-      isActive: true,
-    } as any);
-
-    // Save accounts individually to avoid array inference issues
-    const savedChecking = await this.accountRepository.save(checkingAccount);
-    const savedSavings = await this.accountRepository.save(savingsAccount);
-    const mainAccount = savedChecking;
-
-    // 3. Create Recent Transactions
-    const today = new Date();
-    const transactions = [
+    // 2. Create multiple accounts with different types
+    const accountsData = [
       {
-        description: 'Monthly Salary',
-        amount: 5200.0,
+        name: 'Main Checking',
+        type: 'bank',
+        balance: 8450.75,
+        currency: 'USD',
+        color: '#3B82F6',
+        icon: 'landmark',
+        isActive: true,
+      },
+      {
+        name: 'Savings Account',
+        type: 'bank',
+        balance: 15000.0,
+        currency: 'USD',
+        color: '#10B981',
+        icon: 'piggy-bank',
+        isActive: true,
+      },
+      {
+        name: 'Credit Card',
+        type: 'credit',
+        balance: -1245.5,
+        currency: 'USD',
+        color: '#EF4444',
+        icon: 'credit-card',
+        isActive: true,
+      },
+      {
+        name: 'Cash Wallet',
+        type: 'cash',
+        balance: 350.0,
+        currency: 'USD',
+        color: '#F59E0B',
+        icon: 'wallet',
+        isActive: true,
+      },
+      {
+        name: 'Investment Portfolio',
+        type: 'investment',
+        balance: 42500.0,
+        currency: 'USD',
+        color: '#8B5CF6',
+        icon: 'trending-up',
+        isActive: true,
+      },
+    ];
+
+    const accounts = [];
+    for (const accData of accountsData) {
+      const account = this.accountRepository.create({
+        ...accData,
+        user,
+        userId: user.id,
+      } as any);
+      accounts.push(await this.accountRepository.save(account));
+    }
+
+    const checkingAccount = accounts[0];
+    const creditCard = accounts[2];
+    const cashWallet = accounts[3];
+
+    // 3. Create rich transaction history (last 3 months)
+    const transactionsData = [];
+
+    // Current month transactions
+    transactionsData.push(
+      // Income
+      {
+        description: 'Monthly Salary - Tech Corp',
+        amount: 6500.0,
         type: 'income',
-        date: new Date(today.getFullYear(), today.getMonth(), 1), // 1st of month
-        category: salaryCat,
-        account: mainAccount,
+        date: new Date(today.getFullYear(), today.getMonth(), 1),
+        category: getCat('Salary'),
+        account: checkingAccount,
       },
       {
-        description: 'Rent Payment',
-        amount: -1800.0,
+        description: 'Freelance Project Payment',
+        amount: 1200.0,
+        type: 'income',
+        date: new Date(today.getFullYear(), today.getMonth(), 15),
+        category: getCat('Freelance'),
+        account: checkingAccount,
+      },
+
+      // Housing
+      {
+        description: 'Rent Payment - Oak Apartments',
+        amount: -1850.0,
         type: 'expense',
-        date: new Date(today.getFullYear(), today.getMonth(), 2),
-        category: housingCat,
-        account: mainAccount,
+        date: new Date(today.getFullYear(), today.getMonth(), 1),
+        category: getCat('Rent/Mortgage'),
+        account: checkingAccount,
       },
       {
-        description: 'Grocery Store',
-        amount: -145.32,
+        description: 'Electric Bill',
+        amount: -125.45,
         type: 'expense',
         date: new Date(today.getFullYear(), today.getMonth(), 5),
-        category: foodCat,
-        account: mainAccount,
+        category: getCat('Utilities'),
+        account: checkingAccount,
+      },
+      {
+        description: 'Internet & Cable',
+        amount: -89.99,
+        type: 'expense',
+        date: new Date(today.getFullYear(), today.getMonth(), 10),
+        category: getCat('Internet & Phone'),
+        account: creditCard,
+      },
+
+      // Food & Dining
+      {
+        description: 'Whole Foods Market',
+        amount: -156.32,
+        type: 'expense',
+        date: new Date(today.getFullYear(), today.getMonth(), 3),
+        category: getCat('Groceries'),
+        account: creditCard,
+      },
+      {
+        description: 'Trader Joes',
+        amount: -87.45,
+        type: 'expense',
+        date: new Date(today.getFullYear(), today.getMonth(), 10),
+        category: getCat('Groceries'),
+        account: creditCard,
+      },
+      {
+        description: 'The Italian Bistro',
+        amount: -65.0,
+        type: 'expense',
+        date: new Date(today.getFullYear(), today.getMonth(), 7),
+        category: getCat('Restaurants'),
+        account: creditCard,
+      },
+      {
+        description: 'Starbucks',
+        amount: -12.5,
+        type: 'expense',
+        date: new Date(today.getFullYear(), today.getMonth(), 8),
+        category: getCat('Coffee & Snacks'),
+        account: cashWallet,
+      },
+      {
+        description: 'Chipotle',
+        amount: -14.25,
+        type: 'expense',
+        date: new Date(today.getFullYear(), today.getMonth(), 12),
+        category: getCat('Restaurants'),
+        account: creditCard,
+      },
+
+      // Transportation
+      {
+        description: 'Shell Gas Station',
+        amount: -55.0,
+        type: 'expense',
+        date: new Date(today.getFullYear(), today.getMonth(), 4),
+        category: getCat('Gas & Fuel'),
+        account: creditCard,
       },
       {
         description: 'Uber Ride',
         amount: -24.5,
         type: 'expense',
         date: new Date(today.getFullYear(), today.getMonth(), 6),
-        category: categories.find((c) => c.name === 'Transportation'),
-        account: mainAccount,
+        category: getCat('Ride Share'),
+        account: creditCard,
       },
-    ];
+      {
+        description: 'Metro Card Reload',
+        amount: -50.0,
+        type: 'expense',
+        date: new Date(today.getFullYear(), today.getMonth(), 1),
+        category: getCat('Public Transit'),
+        account: checkingAccount,
+      },
 
-    for (const tx of transactions) {
+      // Shopping & Entertainment
+      {
+        description: 'Amazon Purchase',
+        amount: -89.99,
+        type: 'expense',
+        date: new Date(today.getFullYear(), today.getMonth(), 9),
+        category: getCat('Electronics'),
+        account: creditCard,
+      },
+      {
+        description: 'Netflix Subscription',
+        amount: -15.99,
+        type: 'expense',
+        date: new Date(today.getFullYear(), today.getMonth(), 1),
+        category: getCat('Subscriptions'),
+        account: creditCard,
+      },
+      {
+        description: 'Spotify Premium',
+        amount: -9.99,
+        type: 'expense',
+        date: new Date(today.getFullYear(), today.getMonth(), 1),
+        category: getCat('Subscriptions'),
+        account: creditCard,
+      },
+      {
+        description: 'Movie Tickets',
+        amount: -32.0,
+        type: 'expense',
+        date: new Date(today.getFullYear(), today.getMonth(), 14),
+        category: getCat('Entertainment'),
+        account: creditCard,
+      },
+
+      // Health
+      {
+        description: 'Gym Membership',
+        amount: -45.0,
+        type: 'expense',
+        date: new Date(today.getFullYear(), today.getMonth(), 1),
+        category: getCat('Fitness'),
+        account: checkingAccount,
+      },
+      {
+        description: 'CVS Pharmacy',
+        amount: -28.5,
+        type: 'expense',
+        date: new Date(today.getFullYear(), today.getMonth(), 11),
+        category: getCat('Pharmacy'),
+        account: creditCard,
+      },
+    );
+
+    // Previous month transactions (20 more)
+    const prevMonth = today.getMonth() - 1;
+    const prevYear = prevMonth < 0 ? today.getFullYear() - 1 : today.getFullYear();
+    const prevMonthNormalized = prevMonth < 0 ? 11 : prevMonth;
+
+    transactionsData.push(
+      {
+        description: 'Monthly Salary - Tech Corp',
+        amount: 6500.0,
+        type: 'income',
+        date: new Date(prevYear, prevMonthNormalized, 1),
+        category: getCat('Salary'),
+        account: checkingAccount,
+      },
+      {
+        description: 'Rent Payment - Oak Apartments',
+        amount: -1850.0,
+        type: 'expense',
+        date: new Date(prevYear, prevMonthNormalized, 1),
+        category: getCat('Rent/Mortgage'),
+        account: checkingAccount,
+      },
+      {
+        description: 'Whole Foods Market',
+        amount: -142.67,
+        type: 'expense',
+        date: new Date(prevYear, prevMonthNormalized, 5),
+        category: getCat('Groceries'),
+        account: creditCard,
+      },
+      {
+        description: 'Shell Gas Station',
+        amount: -48.0,
+        type: 'expense',
+        date: new Date(prevYear, prevMonthNormalized, 8),
+        category: getCat('Gas & Fuel'),
+        account: creditCard,
+      },
+      {
+        description: 'Electric Bill',
+        amount: -118.23,
+        type: 'expense',
+        date: new Date(prevYear, prevMonthNormalized, 5),
+        category: getCat('Utilities'),
+        account: checkingAccount,
+      },
+    );
+
+    // Save all transactions
+    for (const txData of transactionsData) {
       await this.transactionRepository.save(
         this.transactionRepository.create({
-          ...tx,
+          ...txData,
           user,
           userId: user.id,
           source: 'manual',
           currency: 'USD',
-          sourceType: 'manual', // Fix enum logic if needed, treating string as safe for now with cast
+          sourceType: 'manual',
         } as any),
       );
     }
+
+    // 4. Create budgets for current month
+    const budgetsData = [
+      {
+        name: 'Groceries Budget',
+        amount: 500.0,
+        spent: 243.77,
+        period: 'monthly',
+        category: getCat('Groceries'),
+        startDate: new Date(today.getFullYear(), today.getMonth(), 1),
+        endDate: new Date(today.getFullYear(), today.getMonth() + 1, 0),
+      },
+      {
+        name: 'Dining Out Budget',
+        amount: 300.0,
+        spent: 91.75,
+        period: 'monthly',
+        category: getCat('Restaurants'),
+        startDate: new Date(today.getFullYear(), today.getMonth(), 1),
+        endDate: new Date(today.getFullYear(), today.getMonth() + 1, 0),
+      },
+      {
+        name: 'Transportation Budget',
+        amount: 250.0,
+        spent: 129.5,
+        period: 'monthly',
+        category: getCat('Gas & Fuel'),
+        startDate: new Date(today.getFullYear(), today.getMonth(), 1),
+        endDate: new Date(today.getFullYear(), today.getMonth() + 1, 0),
+      },
+      {
+        name: 'Entertainment Budget',
+        amount: 200.0,
+        spent: 57.99,
+        period: 'monthly',
+        category: getCat('Entertainment'),
+        startDate: new Date(today.getFullYear(), today.getMonth(), 1),
+        endDate: new Date(today.getFullYear(), today.getMonth() + 1, 0),
+      },
+    ];
+
+    for (const budgetData of budgetsData) {
+      await this.budgetRepository.save(
+        this.budgetRepository.create({
+          ...budgetData,
+          user,
+          userId: user.id,
+          currency: 'USD',
+        } as any),
+      );
+    }
+
+    // 5. Create investments
+    const investmentsData = [
+      {
+        name: 'S&P 500 Index Fund',
+        symbol: 'VOO',
+        type: 'stock',
+        quantity: 25,
+        purchasePrice: 350.0,
+        currentPrice: 425.0,
+        purchaseDate: new Date(2024, 0, 15),
+        account: accounts[4], // Investment account
+      },
+      {
+        name: 'Apple Inc.',
+        symbol: 'AAPL',
+        type: 'stock',
+        quantity: 15,
+        purchasePrice: 145.0,
+        currentPrice: 178.5,
+        purchaseDate: new Date(2024, 3, 10),
+        account: accounts[4],
+      },
+      {
+        name: 'Tesla Inc.',
+        symbol: 'TSLA',
+        type: 'stock',
+        quantity: 8,
+        purchasePrice: 245.0,
+        currentPrice: 268.3,
+        purchaseDate: new Date(2024, 6, 22),
+        account: accounts[4],
+      },
+      {
+        name: 'Bitcoin',
+        symbol: 'BTC',
+        type: 'cryptocurrency',
+        quantity: 0.25,
+        purchasePrice: 42000.0,
+        currentPrice: 45200.0,
+        purchaseDate: new Date(2024, 2, 8),
+        account: accounts[4],
+      },
+    ];
+
+    for (const invData of investmentsData) {
+      await this.investmentRepository.save(
+        this.investmentRepository.create({
+          ...invData,
+          user,
+          userId: user.id,
+          currency: 'USD',
+        } as any),
+      );
+    }
+
+    // 6. Create tags for organization
+    const tagsData = [
+      { name: 'Work Related', color: '#3B82F6' },
+      { name: 'Tax Deductible', color: '#10B981' },
+      { name: 'Reimbursable', color: '#F59E0B' },
+      { name: 'Business Expense', color: '#8B5CF6' },
+      { name: 'Personal', color: '#EC4899' },
+    ];
+
+    for (const tagData of tagsData) {
+      await this.tagRepository.save(
+        this.tagRepository.create({
+          ...tagData,
+          user,
+          userId: user.id,
+        } as any),
+      );
+    }
+
+    // 7. Create reminders
+    const remindersData = [
+      {
+        title: 'Pay Credit Card Bill',
+        description: 'Credit card payment due',
+        dueDate: new Date(today.getFullYear(), today.getMonth(), 25),
+        isCompleted: false,
+        category: getCat('Miscellaneous'),
+      },
+      {
+        title: 'Review Monthly Budget',
+        description: 'Review and adjust budget for next month',
+        dueDate: new Date(today.getFullYear(), today.getMonth() + 1, 1),
+        isCompleted: false,
+        category: getCat('Miscellaneous'),
+      },
+      {
+        title: 'Gym Membership Renewal',
+        description: 'Annual gym membership renewal',
+        dueDate: new Date(today.getFullYear(), today.getMonth(), 15),
+        isCompleted: false,
+        category: getCat('Fitness'),
+      },
+    ];
+
+    for (const reminderData of remindersData) {
+      await this.reminderRepository.save(
+        this.reminderRepository.create({
+          ...reminderData,
+          user,
+          userId: user.id,
+        } as any),
+      );
+    }
+
+    // 8. Create welcome notification
+    await this.notificationRepository.save(
+      this.notificationRepository.create({
+        title: 'Welcome to Demo Mode! 🎉',
+        message: 'Explore all features with sample data. Your demo session will auto-cleanup after 2 hours of inactivity.',
+        type: 'info',
+        isRead: false,
+        user,
+        userId: user.id,
+      } as any),
+    );
+
+    this.logger.log(
+      `Seeded demo data for user ${user.email}: ` +
+      `${categories.length} categories, ${accounts.length} accounts, ${transactionsData.length} transactions, ` +
+      `${budgetsData.length} budgets, ${investmentsData.length} investments, ${tagsData.length} tags, ` +
+      `${remindersData.length} reminders, 1 notification`
+    );
   }
 
   async refreshToken(refreshToken: string) {
@@ -429,7 +886,7 @@ export class AuthService {
 
         this.logger.log('New user registered via Google OAuth', {
           userId: user.id,
-          email: user.email
+          email: user.email,
         });
       } else {
         // Update last login and profile picture if available
@@ -473,7 +930,9 @@ export class AuthService {
         const googleError = error.response?.data?.error;
 
         if (googleError === 'invalid_grant') {
-          throw new BadRequestException('Authorization code has expired or has already been used. Please try signing in again.');
+          throw new BadRequestException(
+            'Authorization code has expired or has already been used. Please try signing in again.',
+          );
         }
 
         if (googleError === 'redirect_uri_mismatch') {
@@ -482,9 +941,10 @@ export class AuthService {
         }
       }
 
-      const errorMessage = error.response?.data?.error_description ||
-                          error.response?.data?.error ||
-                          'Google authentication failed';
+      const errorMessage =
+        error.response?.data?.error_description ||
+        error.response?.data?.error ||
+        'Google authentication failed';
 
       throw new BadRequestException(errorMessage);
     }
@@ -794,14 +1254,16 @@ export class AuthService {
     // Don't reveal if email exists or not (security best practice)
     if (!user) {
       return {
-        message: 'If an account with that email exists and is unverified, a verification email has been sent',
+        message:
+          'If an account with that email exists and is unverified, a verification email has been sent',
       };
     }
 
     // If already verified, don't send email
     if (user.emailVerified) {
       return {
-        message: 'If an account with that email exists and is unverified, a verification email has been sent',
+        message:
+          'If an account with that email exists and is unverified, a verification email has been sent',
       };
     }
 
@@ -828,14 +1290,16 @@ export class AuthService {
     if (process.env.NODE_ENV !== 'production') {
       const verificationUrl = `${this.configService.get<string>('FRONTEND_URL')}/verify-email?token=${verificationToken}`;
       return {
-        message: 'If an account with that email exists and is unverified, a verification email has been sent',
+        message:
+          'If an account with that email exists and is unverified, a verification email has been sent',
         verificationToken, // DEV ONLY
         verificationUrl, // DEV ONLY
       };
     }
 
     return {
-      message: 'If an account with that email exists and is unverified, a verification email has been sent',
+      message:
+        'If an account with that email exists and is unverified, a verification email has been sent',
     };
   }
 
@@ -963,21 +1427,108 @@ export class AuthService {
     await this.sessionsService.revokeSession(sessionId, userId);
   }
 
+  /**
+   * Delete demo user and all related data (called on logout)
+   */
+  async deleteDemoUser(userId: string): Promise<void> {
+    const user = await this.userRepository.findOne({
+      where: { id: userId, isDemo: true },
+      select: ['id', 'email'],
+    });
+
+    if (!user) {
+      this.logger.warn(`User ${userId} not found or is not a demo user`);
+      return;
+    }
+
+    // Use helper method for cleanup
+    const success = await this.cleanupDemoUserData(userId, user.email, 'logout');
+
+    if (!success) {
+      throw new Error(`Failed to delete demo user ${userId}`);
+    }
+  }
+
   // ==================== Scheduled Maintenance ====================
 
-  @Cron(CronExpression.EVERY_HOUR)
+  /**
+   * Cleanup demo users based on multiple criteria:
+   * 1. Age-based: Demo users older than 24 hours
+   * 2. Inactivity-based: Demo users inactive for more than 2 hours
+   * 3. Session-based: Demo users with expired/inactive sessions
+   *
+   * Runs every 30 minutes to ensure demo users are cleaned up even if they never logout
+   */
+  @Cron(CronExpression.EVERY_30_MINUTES)
   async cleanupDemoUsers() {
     this.logger.log('Running demo user cleanup...');
-    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
     try {
-      const result = await this.userRepository.delete({
-        isDemo: true,
-        createdAt: LessThan(oneDayAgo),
+      // Criterion 1: Delete demo users older than 24 hours
+      const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+      const oldDemoUsers = await this.userRepository.find({
+        where: {
+          isDemo: true,
+          createdAt: LessThan(oneDayAgo),
+        },
+        select: ['id', 'email', 'createdAt'],
       });
 
-      if (result.affected && result.affected > 0) {
-        this.logger.log(`Cleaned up ${result.affected} expired demo users`);
+      // Criterion 2: Delete demo users inactive for more than 2 hours
+      const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
+
+      const inactiveDemoUsers = await this.userRepository.find({
+        where: {
+          isDemo: true,
+          lastLoginAt: LessThan(twoHoursAgo),
+        },
+        select: ['id', 'email', 'lastLoginAt'],
+      });
+
+      // Criterion 3: Demo users with expired sessions (inactive > 2 hours)
+      const usersWithExpiredSessions = await this.sessionsService.getUsersWithExpiredSessions(120);
+
+      // Get demo users with expired sessions
+      const demoUsersWithExpiredSessions = await this.userRepository.find({
+        where: usersWithExpiredSessions.map((userId) => ({ id: userId, isDemo: true })),
+        select: ['id', 'email'],
+      });
+
+      // Combine and deduplicate users to delete
+      const usersToDelete = new Map<string, any>();
+
+      oldDemoUsers.forEach((user) => {
+        usersToDelete.set(user.id, { id: user.id, email: user.email, reason: 'age > 24h' });
+      });
+
+      inactiveDemoUsers.forEach((user) => {
+        if (!usersToDelete.has(user.id)) {
+          usersToDelete.set(user.id, { id: user.id, email: user.email, reason: 'inactive > 2h' });
+        }
+      });
+
+      demoUsersWithExpiredSessions.forEach((user) => {
+        if (!usersToDelete.has(user.id)) {
+          usersToDelete.set(user.id, {
+            id: user.id,
+            email: user.email,
+            reason: 'expired session',
+          });
+        }
+      });
+
+      // Delete each user and their data using helper method
+      let deletedCount = 0;
+      for (const [userId, userInfo] of usersToDelete.entries()) {
+        const success = await this.cleanupDemoUserData(userId, userInfo.email, userInfo.reason);
+        if (success) deletedCount++;
+      }
+
+      if (deletedCount > 0) {
+        this.logger.log(`Total demo users cleaned up: ${deletedCount}`);
+      } else {
+        this.logger.log('No demo users to cleanup');
       }
     } catch (error) {
       this.logger.error('Failed to cleanup demo users', error);

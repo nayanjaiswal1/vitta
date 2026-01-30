@@ -1,4 +1,6 @@
 import { AlertTriangle } from 'lucide-react';
+import { Alert, AlertTitle, AlertDescription } from '@/design-system/components/Alert/Alert';
+import { Button } from '@/design-system/components/Button/Button';
 
 interface Budget {
   id: string;
@@ -16,22 +18,24 @@ export function BudgetAlerts({ budgets, onViewBudgets }: BudgetAlertsProps) {
   if (budgets.length === 0) return null;
 
   return (
-    <div className="rounded-lg border-2 border-yellow-200 bg-yellow-50 p-4">
+    <Alert variant="warning" className="border-2">
       <div className="flex items-center gap-3">
-        <AlertTriangle className="h-5 w-5 text-yellow-600" />
+        <AlertTriangle className="h-5 w-5" />
         <div className="flex-1">
-          <p className="font-semibold text-yellow-900">Budget Alerts</p>
-          <p className="text-sm text-yellow-700">
+          <AlertTitle>Budget Alerts</AlertTitle>
+          <AlertDescription>
             {budgets.length} budget(s) approaching or exceeding limits
-          </p>
+          </AlertDescription>
         </div>
-        <button
+        <Button
+          variant="default"
+          size="default"
           onClick={onViewBudgets}
-          className="rounded-lg bg-yellow-600 px-4 py-2 text-sm font-medium text-white hover:bg-yellow-700"
+          className="bg-warning text-warning-foreground hover:bg-warning-hover"
         >
           View Budgets
-        </button>
+        </Button>
       </div>
-    </div>
+    </Alert>
   );
 }

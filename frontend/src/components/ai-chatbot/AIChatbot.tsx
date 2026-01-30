@@ -7,7 +7,8 @@ import { FeatureFlag } from '@/config/subscription-config';
 // Components
 import ChatFloatingButton from './ChatFloatingButton';
 import ChatHeader from './ChatHeader';
-import ChatMessages, { Message } from './ChatMessages';
+import { Message } from './ChatMessages';
+import { Transaction } from '@/types';
 import ChatInput from './ChatInput';
 
 export default function AIChatbot() {
@@ -16,7 +17,7 @@ export default function AIChatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [message, setMessage] = useState('');
-  const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
+  const [activeConversationId] = useState<string | null>(null);
   const [selectedProvider, setSelectedProvider] = useState('ocr_space');
   const [processingStage, setProcessingStage] = useState<
     'idle' | 'uploading' | 'processing' | 'extracting' | 'done'
@@ -66,11 +67,11 @@ export default function AIChatbot() {
       setMessages((prev) => [...prev, userMessage, assistantMessage]);
       setProcessingStage('idle');
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       setProcessingStage('idle');
       const errorMessage: Message = {
         role: 'assistant',
-        content: `Sorry, I couldn't process the document. ${error.response?.data?.message || 'Please try again.'}`,
+        content: `Sorry, I couldn't process the document. ${(error as any).response?.data?.message || 'Please try again.'}`,
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, errorMessage]);
@@ -78,7 +79,7 @@ export default function AIChatbot() {
   });
 
   const createTransactionMutation = useMutation({
-    mutationFn: (data: any) => transactionsApi.create(data),
+    mutationFn: (data: Partial<Transaction>) => transactionsApi.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       const successMessage: Message = {
@@ -88,10 +89,10 @@ export default function AIChatbot() {
       };
       setMessages((prev) => [...prev, successMessage]);
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       const errorMessage: Message = {
         role: 'assistant',
-        content: `Failed to create transaction: ${error.response?.data?.message || 'Please try again.'}`,
+        content: `Failed to create transaction: ${(error as any).response?.data?.message || 'Please try again.'}`,
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, errorMessage]);
@@ -99,7 +100,7 @@ export default function AIChatbot() {
   });
 
   const sendMessageMutation = useMutation({
-    mutationFn: (data: any) => chatApi.sendMessage(data),
+    mutationFn: (data: { message: string; conversationId?: string }) => chatApi.sendMessage(data),
     onSuccess: (response) => {
       const assistantMessage: Message = {
         role: 'assistant',
@@ -176,7 +177,7 @@ export default function AIChatbot() {
     await uploadDocumentMutation.mutateAsync({ file, provider: provider || selectedProvider });
   };
 
-  const handleConfirmTransaction = async (extractedData: any) => {
+  const handleConfirmTransaction = async (extractedData: Partial<Transaction>) => {
     // Get the last message with extracted data to update it
     const updatedMessages = messages.map((msg, index) => {
       if (index === messages.length - 1 && msg.extractedData) {

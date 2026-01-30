@@ -9,6 +9,7 @@ import {
   CreateAuditLogDto,
   UserActivityResponseDto,
   UserActivityDto,
+  AuditStatisticsDto,
 } from './dto/audit-response.dto';
 
 @Injectable()
@@ -72,13 +73,22 @@ export class AuditService {
       .getManyAndCount();
 
     const data = logs.map((log) => this.mapToDto(log));
+    const totalPages = Math.ceil(total / limit);
 
     return {
-      data,
+      logs: data,
       total,
       page,
       limit,
-      totalPages: Math.ceil(total / limit),
+      totalPages,
+      hasMore: page < totalPages,
+      filters: {
+        action,
+        entityType,
+        startDate,
+        endDate,
+        search,
+      },
     };
   }
 
@@ -254,5 +264,104 @@ export class AuditService {
       newValues,
       description,
     });
+  }
+
+  /**
+   * Get audit log statistics for a user
+   */
+  async getStatistics(userId: string): Promise<AuditStatisticsDto> {
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const startOfWeek = new Date(now);
+    startOfWeek.setDate(now.getDate() - now.getDay());
+    startOfWeek.setHours(0, 0, 0, 0);
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    // Get total count
+    const total = await this.auditLogRepository.count({ where: { userId } });
+
+    // Get counts for time periods
+    const today = await this.auditLogRepository.count({
+      where: {
+        userId,
+        createdAt: Between(startOfToday, now),
+      },
+    });
+
+    const thisWeek = await this.auditLogRepository.count({
+      where: {
+        userId,
+        createdAt: Between(startOfWeek, now),
+      },
+    });
+
+    const thisMonth = await this.auditLogRepository.count({
+      where: {
+        userId,
+        createdAt: Between(startOfMonth, now),
+      },
+    });
+
+    // Get counts by action
+    const byActionQuery = await this.auditLogRepository
+      .createQueryBuilder('audit')
+      .select('audit.action', 'action')
+      .addSelect('COUNT(*)', 'count')
+      .where('audit.userId = :userId', { userId })
+      .groupBy('audit.action')
+      .getRawMany();
+
+    const byAction = byActionQuery.map((row) => ({
+      action: row.action,
+      count: parseInt(row.count, 10),
+    }));
+
+    // Get counts by entity type
+    const byEntityQuery = await this.auditLogRepository
+      .createQueryBuilder('audit')
+      .select('audit.entityType', 'entityType')
+      .addSelect('COUNT(*)', 'count')
+      .where('audit.userId = :userId', { userId })
+      .groupBy('audit.entityType')
+      .orderBy('count', 'DESC')
+      .getRawMany();
+
+    const byEntity = byEntityQuery.map((row) => ({
+      entityType: row.entityType,
+      count: parseInt(row.count, 10),
+    }));
+
+    // Get recent activity by hour (last 24 hours)
+    const last24Hours = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const recentLogs = await this.auditLogRepository.find({
+      where: {
+        userId,
+        createdAt: Between(last24Hours, now),
+      },
+      order: {
+        createdAt: 'ASC',
+      },
+    });
+
+    // Group by hour
+    const hourCounts = new Map<number, number>();
+    recentLogs.forEach((log) => {
+      const hour = log.createdAt.getHours();
+      hourCounts.set(hour, (hourCounts.get(hour) || 0) + 1);
+    });
+
+    const recentActivity = Array.from(hourCounts.entries())
+      .map(([hour, count]) => ({ hour, count }))
+      .sort((a, b) => a.hour - b.hour);
+
+    return {
+      total,
+      today,
+      thisWeek,
+      thisMonth,
+      byAction,
+      byEntity,
+      recentActivity,
+    };
   }
 }

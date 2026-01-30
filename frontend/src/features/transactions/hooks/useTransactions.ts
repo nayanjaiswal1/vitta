@@ -195,8 +195,7 @@ export function useTransactionsManagement(params?: TransactionsFilters) {
     isUnmerging: unmergeMutation.isPending,
     isUpdating: updateMutation.isPending,
     isAddingAttachments: addAttachmentMutation.isPending,
-    isConverting:
-      convertToGroupExpenseMutation.isPending || convertToLendBorrowMutation.isPending,
+    isConverting: convertToGroupExpenseMutation.isPending || convertToLendBorrowMutation.isPending,
     isMerging: mergeMutation.isPending,
   };
 }

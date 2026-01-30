@@ -1,11 +1,12 @@
 import { Process, Processor } from '@nestjs/bull';
-import { Logger } from '@nestjs/common';
+import { Logger, Optional } from '@nestjs/common';
 import { Job } from 'bull';
 import { EmailService } from '../email.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { EmailConnection, ConnectionStatus, NotificationType } from '@database/entities';
 import { NotificationsService } from '@modules/notifications/notifications.service';
+import { MetricsService } from '@common/services/metrics.service';
 
 export interface EmailSyncJobData {
   userId: string;
@@ -22,17 +23,21 @@ export class EmailSyncProcessor {
     @InjectRepository(EmailConnection)
     private emailConnectionRepository: Repository<EmailConnection>,
     private readonly notificationsService: NotificationsService,
+    @Optional() private readonly metrics?: MetricsService,
   ) {}
 
   @Process('sync-emails')
   async handleEmailSync(job: Job<EmailSyncJobData>) {
     const { userId, connectionId, notifyUser = true } = job.data;
+    const startTime = Date.now();
 
     this.logger.log(
       `Processing email sync for user ${userId}${connectionId ? ` connection ${connectionId}` : ' (all connections)'}`,
     );
 
     try {
+      // Record job started
+      this.metrics?.incrementCounter('email_sync_started', 1, { userId });
       let connections: EmailConnection[];
 
       if (connectionId) {
@@ -116,8 +121,16 @@ export class EmailSyncProcessor {
         notifyUser,
       };
 
+      // Record metrics
+      const duration = Date.now() - startTime;
+      this.metrics?.recordDuration('email_sync_duration', duration, { userId });
+      this.metrics?.incrementCounter('email_sync_success', 1, { userId });
+      this.metrics?.recordGauge('emails_processed', totalEmails, { userId });
+      this.metrics?.recordGauge('transactions_created', totalTransactions, { userId });
+      this.metrics?.recordGauge('connections_processed', results.length, { userId });
+
       this.logger.log(
-        `Email sync completed for user ${userId}: ${totalEmails} emails, ${totalTransactions} transactions`,
+        `Email sync completed for user ${userId}: ${totalEmails} emails, ${totalTransactions} transactions (${duration}ms)`,
       );
 
       // Send notification if requested and transactions were found
@@ -147,6 +160,12 @@ export class EmailSyncProcessor {
 
       return summary;
     } catch (error) {
+      // Record error metrics
+      const duration = Date.now() - startTime;
+      this.metrics?.incrementCounter('email_sync_failure', 1, { userId });
+      this.metrics?.recordError('email_sync_error', error, { userId });
+      this.metrics?.recordDuration('email_sync_duration', duration, { userId, status: 'failed' });
+
       this.logger.error(`Email sync job failed for user ${userId}`, error.stack);
       throw error;
     }

@@ -17,10 +17,17 @@ export class AnalyticsController {
   constructor(private readonly analyticsService: AnalyticsService) {}
 
   @Get('overview')
-  @ApiOperation({ summary: 'Get comprehensive financial overview' })
-  @ApiResponse({ status: 200, description: 'Returns complete financial summary' })
+  @ApiOperation({ summary: 'Get comprehensive financial overview with period comparisons' })
+  @ApiResponse({ status: 200, description: 'Returns complete financial summary with trends' })
   getOverview(@CurrentUser('id') userId: string, @Query() queryDto: DateRangeQueryDto) {
     return this.analyticsService.getFinancialOverview(userId, queryDto);
+  }
+
+  @Get('summary')
+  @ApiOperation({ summary: 'Get unified analytics summary (KPIs, trends, category breakdown)' })
+  @ApiResponse({ status: 200, description: 'Returns all analytics data in single response' })
+  getAnalyticsSummary(@CurrentUser('id') userId: string, @Query() queryDto: DateRangeQueryDto) {
+    return this.analyticsService.getAnalyticsSummary(userId, queryDto);
   }
 
   @Get('spending/by-category')

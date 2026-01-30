@@ -85,15 +85,15 @@ export default function JobStatistics() {
             </div>
             <div className="flex items-center justify-between space-x-2">
               <span className="text-sm text-muted-foreground">Active</span>
-              <Badge className="bg-blue-500">{stats.byStatus.active}</Badge>
+              <Badge variant="info">{stats.byStatus.active}</Badge>
             </div>
             <div className="flex items-center justify-between space-x-2">
               <span className="text-sm text-muted-foreground">Completed</span>
-              <Badge className="bg-green-500">{stats.byStatus.completed}</Badge>
+              <Badge variant="success">{stats.byStatus.completed}</Badge>
             </div>
             <div className="flex items-center justify-between space-x-2">
               <span className="text-sm text-muted-foreground">Failed</span>
-              <Badge className="bg-red-500">{stats.byStatus.failed}</Badge>
+              <Badge variant="destructive">{stats.byStatus.failed}</Badge>
             </div>
             <div className="flex items-center justify-between space-x-2">
               <span className="text-sm text-muted-foreground">Delayed</span>
@@ -124,11 +124,11 @@ export default function JobStatistics() {
                     <Badge variant="outline">{typeStats.count} total</Badge>
                   </div>
                   <div className="flex items-center gap-4 mt-1">
-                    <span className="text-xs text-green-600 flex items-center gap-1">
+                    <span className="text-xs text-success flex items-center gap-1">
                       <CheckCircle2 className="h-3 w-3" />
                       {typeStats.completed}
                     </span>
-                    <span className="text-xs text-red-600 flex items-center gap-1">
+                    <span className="text-xs text-destructive flex items-center gap-1">
                       <XCircle className="h-3 w-3" />
                       {typeStats.failed}
                     </span>

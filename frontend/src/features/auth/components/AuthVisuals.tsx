@@ -1,5 +1,14 @@
 import { ReactNode } from 'react';
-import { TrendingUp, Shield, PieChart, Activity, Wallet, BarChart3, ArrowUpRight, Sparkles } from 'lucide-react';
+import {
+  TrendingUp,
+  Shield,
+  PieChart,
+  Activity,
+  Wallet,
+  BarChart3,
+  ArrowUpRight,
+  Sparkles,
+} from 'lucide-react';
 import Logo from '@/components/layout/Logo';
 import { cn } from '@/lib/utils';
 
@@ -19,10 +28,15 @@ interface AuthVisualsProps {
   stats?: ReactNode;
 }
 
-export function AuthVisuals({ title, description, features, testimonial, stats }: AuthVisualsProps) {
+export function AuthVisuals({
+  title,
+  description,
+  features,
+  testimonial,
+  stats,
+}: AuthVisualsProps) {
   return (
     <div className="relative hidden w-1/2 h-full flex-col justify-between bg-slate-950 p-6 text-white lg:flex selection:bg-indigo-500/30 overflow-hidden">
-
       {/* --- Enhanced Background Effects --- */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-indigo-900/50 via-slate-950 to-slate-950" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-violet-900/30 via-slate-950 to-slate-950" />
@@ -41,7 +55,6 @@ export function AuthVisuals({ title, description, features, testimonial, stats }
       {/* --- Main Visual (Enhanced Dashboard Preview) --- */}
       <div className="relative z-10 flex flex-1 items-center justify-center perspective-[1200px]">
         <div className="relative w-full max-w-[300px] lg:max-w-[340px] xl:max-w-[400px] transform transition-all duration-700 hover:scale-[1.02] scale-[0.7] xl:scale-95 2xl:scale-100">
-
           {/* Main Dashboard Card */}
           <div className="relative z-20 animate-float rounded-2xl border border-white/15 bg-gradient-to-br from-slate-900/95 via-slate-900/90 to-slate-800/80 p-6 shadow-2xl shadow-indigo-950/60 backdrop-blur-xl ring-1 ring-white/10">
             {/* Card shine effect */}
@@ -73,7 +86,7 @@ export function AuthVisuals({ title, description, features, testimonial, stats }
             {/* Enhanced Chart */}
             <div className="relative h-32 w-full mb-5 rounded-xl bg-slate-800/40 p-3 border border-white/5">
               <div className="absolute inset-x-3 top-3 bottom-3 flex flex-col justify-between pointer-events-none">
-                {[0, 1, 2].map(i => (
+                {[0, 1, 2].map((i) => (
                   <div key={i} className="h-px w-full border-t border-dashed border-slate-600/30" />
                 ))}
               </div>
@@ -85,7 +98,7 @@ export function AuthVisuals({ title, description, features, testimonial, stats }
                       className="w-full rounded-t transition-all duration-500 ease-out origin-bottom group-hover:scale-y-110"
                       style={{
                         height: `${h}%`,
-                        background: `linear-gradient(to top, rgba(99, 102, 241, ${0.3 + i * 0.05}), rgba(139, 92, 246, ${0.6 + i * 0.04}))`
+                        background: `linear-gradient(to top, rgba(99, 102, 241, ${0.3 + i * 0.05}), rgba(139, 92, 246, ${0.6 + i * 0.04}))`,
                       }}
                     />
                     {/* Tooltip dot on hover */}
@@ -139,7 +152,10 @@ export function AuthVisuals({ title, description, features, testimonial, stats }
               <div className="space-y-2">
                 {[1, 2, 3].map((i) => (
                   <div key={i} className="flex items-center gap-2">
-                    <div className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-orange-400 to-amber-400 animate-pulse" style={{ animationDelay: `${i * 0.3}s` }} />
+                    <div
+                      className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-orange-400 to-amber-400 animate-pulse"
+                      style={{ animationDelay: `${i * 0.3}s` }}
+                    />
                     <div className="h-1.5 flex-1 rounded-full bg-gradient-to-r from-slate-600/70 to-slate-700/50" />
                   </div>
                 ))}
@@ -155,7 +171,9 @@ export function AuthVisuals({ title, description, features, testimonial, stats }
                 <Wallet className="h-5 w-5 text-blue-400" />
               </div>
               <div>
-                <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Monthly Savings</div>
+                <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
+                  Monthly Savings
+                </div>
                 <div className="text-base font-bold text-white flex items-center gap-1.5">
                   <span className="text-emerald-400">+</span>
                   <span className="font-mono">$2,400.00</span>
@@ -184,15 +202,19 @@ export function AuthVisuals({ title, description, features, testimonial, stats }
                 key={idx}
                 className="group flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-white/8 to-white/4 rounded-lg border border-white/10 hover:border-white/20 hover:bg-white/12 transition-all duration-300"
               >
-                <span className="text-indigo-300 group-hover:text-indigo-200 transition-colors">{feature.icon}</span>
-                <span className="text-[11px] font-semibold text-white/90 group-hover:text-white transition-colors">{feature.title}</span>
+                <span className="text-indigo-300 group-hover:text-indigo-200 transition-colors">
+                  {feature.icon}
+                </span>
+                <span className="text-[11px] font-semibold text-white/90 group-hover:text-white transition-colors">
+                  {feature.title}
+                </span>
               </div>
             ))}
           </div>
         )}
 
         {(testimonial || stats) && (
-          <div className={cn("pt-3 xl:pt-4 border-t border-white/10", features ? "" : "")}>
+          <div className={cn('pt-3 xl:pt-4 border-t border-white/10', features ? '' : '')}>
             {testimonial && (
               <div className="flex items-center gap-4 bg-white/5 rounded-lg p-3 border border-white/5">
                 <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -203,18 +225,26 @@ export function AuthVisuals({ title, description, features, testimonial, stats }
                         key={i}
                         className="w-7 h-7 rounded-full border-2 border-slate-900 bg-gradient-to-br from-indigo-400 to-violet-500 flex items-center justify-center"
                       >
-                        <span className="text-[9px] font-bold text-white">{String.fromCharCode(64 + i)}</span>
+                        <span className="text-[9px] font-bold text-white">
+                          {String.fromCharCode(64 + i)}
+                        </span>
                       </div>
                     ))}
                   </div>
                   <div className="min-w-0">
                     <div className="flex text-amber-400 gap-0.5 text-[10px]">
-                      {[1, 2, 3, 4, 5].map(i => <span key={i}>★</span>)}
+                      {[1, 2, 3, 4, 5].map((i) => (
+                        <span key={i}>★</span>
+                      ))}
                     </div>
-                    <p className="text-[11px] text-slate-300 font-medium truncate">"{testimonial.quote.slice(0, 50)}..."</p>
+                    <p className="text-[11px] text-slate-300 font-medium truncate">
+                      "{testimonial.quote.slice(0, 50)}..."
+                    </p>
                   </div>
                 </div>
-                <span className="text-[10px] text-slate-400 whitespace-nowrap font-medium bg-white/5 px-2 py-1 rounded">— {testimonial.author}</span>
+                <span className="text-[10px] text-slate-400 whitespace-nowrap font-medium bg-white/5 px-2 py-1 rounded">
+                  — {testimonial.author}
+                </span>
               </div>
             )}
             {stats && !testimonial && (

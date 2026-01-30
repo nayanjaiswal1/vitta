@@ -68,7 +68,7 @@ export function AddExpenseModal({
   useEffect(() => {
     if (members.length > 0) {
       const currentMember = members.find(
-        (m) => m.userId === currentUserId || m.user?.id === currentUserId
+        (m) => m.userId === currentUserId || m.user?.id === currentUserId,
       );
       if (currentMember && !paidBy) {
         setPaidBy(currentMember.userId || currentMember.id);
@@ -81,7 +81,7 @@ export function AddExpenseModal({
           percentage: 100 / members.length,
           shares: 1,
           isParticipating: true,
-        }))
+        })),
       );
     }
   }, [members, currentUserId, paidBy]);
@@ -186,18 +186,18 @@ export function AddExpenseModal({
   const toggleParticipant = (memberId: string) => {
     setParticipantSplits((prev) =>
       prev.map((p) =>
-        p.memberId === memberId ? { ...p, isParticipating: !p.isParticipating } : p
-      )
+        p.memberId === memberId ? { ...p, isParticipating: !p.isParticipating } : p,
+      ),
     );
   };
 
   const updateParticipantValue = (
     memberId: string,
     field: 'amount' | 'percentage' | 'shares',
-    value: number
+    value: number,
   ) => {
     setParticipantSplits((prev) =>
-      prev.map((p) => (p.memberId === memberId ? { ...p, [field]: value } : p))
+      prev.map((p) => (p.memberId === memberId ? { ...p, [field]: value } : p)),
     );
   };
 
@@ -220,9 +220,7 @@ export function AddExpenseModal({
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Description */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-gray-700">
-            Description
-          </label>
+          <label className="mb-1.5 block text-sm font-medium text-gray-700">Description</label>
           <input
             type="text"
             value={description}
@@ -235,9 +233,7 @@ export function AddExpenseModal({
 
         {/* Amount */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-gray-700">
-            Amount
-          </label>
+          <label className="mb-1.5 block text-sm font-medium text-gray-700">Amount</label>
           <div className="relative">
             <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
             <input
@@ -258,7 +254,8 @@ export function AddExpenseModal({
                 onClick={() => setAmount(preset.toString())}
                 className="rounded-lg border border-gray-300 px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-50"
               >
-                {symbol()}{preset}
+                {symbol()}
+                {preset}
               </button>
             ))}
           </div>
@@ -266,9 +263,7 @@ export function AddExpenseModal({
 
         {/* Date */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-gray-700">
-            Date
-          </label>
+          <label className="mb-1.5 block text-sm font-medium text-gray-700">Date</label>
           <div className="relative">
             <Calendar className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
             <input
@@ -282,9 +277,7 @@ export function AddExpenseModal({
 
         {/* Who Paid */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-gray-700">
-            Paid by
-          </label>
+          <label className="mb-1.5 block text-sm font-medium text-gray-700">Paid by</label>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {members.map((member) => {
               const memberId = member.userId || member.id;
@@ -300,14 +293,14 @@ export function AddExpenseModal({
                       : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
                   }`}
                 >
-                  <div className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                    isSelected ? 'bg-blue-200' : 'bg-gray-200'
-                  }`}>
+                  <div
+                    className={`flex h-8 w-8 items-center justify-center rounded-full ${
+                      isSelected ? 'bg-blue-200' : 'bg-gray-200'
+                    }`}
+                  >
                     <Users className="h-4 w-4" />
                   </div>
-                  <span className="truncate text-sm font-medium">
-                    {getMemberName(member)}
-                  </span>
+                  <span className="truncate text-sm font-medium">{getMemberName(member)}</span>
                   {isSelected && <Check className="ml-auto h-4 w-4 text-blue-600" />}
                 </button>
               );
@@ -317,9 +310,7 @@ export function AddExpenseModal({
 
         {/* Split Type Tabs */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-gray-700">
-            Split method
-          </label>
+          <label className="mb-1.5 block text-sm font-medium text-gray-700">Split method</label>
           <div className="grid grid-cols-4 gap-1 rounded-lg bg-gray-100 p-1">
             {[
               { type: 'equal' as SplitType, icon: Equal, label: 'Equal' },
@@ -347,11 +338,10 @@ export function AddExpenseModal({
         {/* Participants */}
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <label className="text-sm font-medium text-gray-700">
-              Split between
-            </label>
+            <label className="text-sm font-medium text-gray-700">Split between</label>
             <span className="text-xs text-gray-500">
-              {participantSplits.filter((p) => p.isParticipating).length} of {members.length} selected
+              {participantSplits.filter((p) => p.isParticipating).length} of {members.length}{' '}
+              selected
             </span>
           </div>
 
@@ -402,7 +392,11 @@ export function AddExpenseModal({
                             min="0"
                             value={participantData.amount || ''}
                             onChange={(e) =>
-                              updateParticipantValue(memberId, 'amount', parseFloat(e.target.value) || 0)
+                              updateParticipantValue(
+                                memberId,
+                                'amount',
+                                parseFloat(e.target.value) || 0,
+                              )
                             }
                             className="w-full rounded-md border border-gray-300 py-1.5 pl-6 pr-2 text-right text-sm focus:border-blue-500 focus:outline-none"
                           />
@@ -417,7 +411,11 @@ export function AddExpenseModal({
                             max="100"
                             value={participantData.percentage || ''}
                             onChange={(e) =>
-                              updateParticipantValue(memberId, 'percentage', parseFloat(e.target.value) || 0)
+                              updateParticipantValue(
+                                memberId,
+                                'percentage',
+                                parseFloat(e.target.value) || 0,
+                              )
                             }
                             className="w-full rounded-md border border-gray-300 py-1.5 px-2 text-right text-sm focus:border-blue-500 focus:outline-none"
                           />
@@ -431,7 +429,11 @@ export function AddExpenseModal({
                           <button
                             type="button"
                             onClick={() =>
-                              updateParticipantValue(memberId, 'shares', Math.max(1, participantData.shares - 1))
+                              updateParticipantValue(
+                                memberId,
+                                'shares',
+                                Math.max(1, participantData.shares - 1),
+                              )
                             }
                             className="flex h-7 w-7 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-600 hover:bg-gray-50"
                           >
@@ -455,9 +457,11 @@ export function AddExpenseModal({
                   )}
 
                   {/* Calculated Amount */}
-                  <span className={`w-20 text-right text-sm font-medium ${
-                    split.isParticipating ? 'text-gray-900' : 'text-gray-400'
-                  }`}>
+                  <span
+                    className={`w-20 text-right text-sm font-medium ${
+                      split.isParticipating ? 'text-gray-900' : 'text-gray-400'
+                    }`}
+                  >
                     {formatLocale(split.amount)}
                   </span>
                 </div>
@@ -467,11 +471,13 @@ export function AddExpenseModal({
 
           {/* Total validation */}
           {parseFloat(amount) > 0 && (
-            <div className={`mt-2 flex items-center justify-between rounded-lg p-2 text-sm ${
-              Math.abs(totalSplitAmount - parseFloat(amount)) < 0.01
-                ? 'bg-green-50 text-green-700'
-                : 'bg-red-50 text-red-700'
-            }`}>
+            <div
+              className={`mt-2 flex items-center justify-between rounded-lg p-2 text-sm ${
+                Math.abs(totalSplitAmount - parseFloat(amount)) < 0.01
+                  ? 'bg-green-50 text-green-700'
+                  : 'bg-red-50 text-red-700'
+              }`}
+            >
               <span>Total split:</span>
               <span className="font-medium">{formatLocale(totalSplitAmount)}</span>
               {Math.abs(totalSplitAmount - parseFloat(amount)) >= 0.01 && (

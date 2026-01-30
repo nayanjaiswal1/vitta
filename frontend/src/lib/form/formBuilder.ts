@@ -16,8 +16,7 @@ export const validators = {
   required: (message = 'This field is required') => z.string().min(1, message),
   optional: () => z.string().optional(),
   number: (message = 'Must be a valid number') => z.number({ invalid_type_error: message }),
-  positiveNumber: (message = 'Must be a positive number') =>
-    z.number().positive(message),
+  positiveNumber: (message = 'Must be a positive number') => z.number().positive(message),
   date: () => z.string().refine((val) => !isNaN(Date.parse(val)), 'Invalid date'),
   url: () => z.string().url('Invalid URL'),
   phone: () =>
@@ -93,7 +92,10 @@ export const commonFields = {
     ...overrides,
   }),
 
-  category: (categories: Array<{ label: string; value: string }>, overrides?: Partial<FieldConfig<any>>): FieldConfig<any> => ({
+  category: (
+    categories: Array<{ label: string; value: string }>,
+    overrides?: Partial<FieldConfig<any>>,
+  ): FieldConfig<any> => ({
     name: 'categoryId',
     label: 'Category',
     type: 'select',
@@ -103,7 +105,10 @@ export const commonFields = {
     ...overrides,
   }),
 
-  account: (accounts: Array<{ label: string; value: string }>, overrides?: Partial<FieldConfig<any>>): FieldConfig<any> => ({
+  account: (
+    accounts: Array<{ label: string; value: string }>,
+    overrides?: Partial<FieldConfig<any>>,
+  ): FieldConfig<any> => ({
     name: 'accountId',
     label: 'Account',
     type: 'select',
@@ -154,7 +159,9 @@ export class FormBuilder<T extends z.ZodType> {
   /**
    * Add a section to the form
    */
-  section(config: FormSection<z.infer<T>> | ((fields: typeof commonFields) => FormSection<z.infer<T>>)): this {
+  section(
+    config: FormSection<z.infer<T>> | ((fields: typeof commonFields) => FormSection<z.infer<T>>),
+  ): this {
     const section = typeof config === 'function' ? config(commonFields) : config;
     this.config.sections!.push(section);
     return this;

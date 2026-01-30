@@ -43,8 +43,8 @@ export function ResendVerificationPage() {
                 <div className="space-y-2">
                   <h2 className="text-2xl font-bold tracking-tight text-foreground">Email Sent!</h2>
                   <p className="text-sm text-muted-foreground leading-relaxed">
-                    If an account with that email exists and is unverified, a verification email has been sent.
-                    Please check your inbox and spam folder.
+                    If an account with that email exists and is unverified, a verification email has
+                    been sent. Please check your inbox and spam folder.
                   </p>
                 </div>
               </div>
@@ -71,7 +71,9 @@ export function ResendVerificationPage() {
           ) : (
             <>
               <div className="space-y-2">
-                <h2 className="text-3xl font-bold tracking-tight text-foreground">Resend verification</h2>
+                <h2 className="text-3xl font-bold tracking-tight text-foreground">
+                  Resend verification
+                </h2>
                 <p className="text-sm text-muted-foreground">
                   Enter your email address and we'll send you a new verification link
                 </p>
@@ -144,7 +146,8 @@ export function ResendVerificationPage() {
                 Verify Your Email
               </h1>
               <p className="text-lg text-zinc-400">
-                We'll send you a verification link to confirm your email address and activate your account.
+                We'll send you a verification link to confirm your email address and activate your
+                account.
               </p>
 
               {/* Abstract Visual Element */}

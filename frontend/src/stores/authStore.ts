@@ -35,7 +35,7 @@ export const useAuthStore = create<AuthState>()(
       setAuth: (user) => set({ user, isAuthenticated: true, isInitialized: true }),
       setUser: (user) => set({ user, isAuthenticated: !!user, isInitialized: true }),
       setInitialized: (initialized) => set({ isInitialized: initialized }),
-      logout: () => set({ user: null, isAuthenticated: false, isInitialized: false }),
+      logout: () => set({ user: null, isAuthenticated: false, isInitialized: true }),
     }),
     {
       name: 'fms-auth-storage',

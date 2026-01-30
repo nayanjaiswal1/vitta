@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { Upload, X, FileText, Image as ImageIcon, Loader2, CheckCircle } from 'lucide-react';
+import { Upload, X, FileText, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { ProviderSelector } from './ProviderSelector';
 
 interface DocumentUploadZoneProps {

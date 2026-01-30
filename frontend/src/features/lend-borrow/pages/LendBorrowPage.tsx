@@ -120,12 +120,12 @@ export default function LendBorrowPage() {
 
   const { formatLocale } = useCurrency();
 
-  const rawSummary = summary || {};
+  const rawSummary = summary || { lending: {}, borrowing: {} };
   const summaryData = {
-    totalLent: Number(rawSummary.totalLent ?? 0),
-    totalBorrowed: Number(rawSummary.totalBorrowed ?? 0),
-    totalOwed: Number(rawSummary.totalOwed ?? 0),
-    totalOwing: Number(rawSummary.totalOwing ?? 0),
+    totalLent: Number(rawSummary.lending?.total ?? 0),
+    totalBorrowed: Number(rawSummary.borrowing?.total ?? 0),
+    totalOwed: Number(rawSummary.lending?.outstanding ?? 0),
+    totalOwing: Number(rawSummary.borrowing?.outstanding ?? 0),
   };
 
   const statusBarItems = useMemo(
@@ -237,7 +237,7 @@ export default function LendBorrowPage() {
       {/* Records Table */}
       <DataTable
         columns={columns}
-        data={records || []}
+        data={Array.isArray(records) ? records : []}
         keyExtractor={(row) => row.id}
         loading={isLoading}
         emptyMessage="No records yet"

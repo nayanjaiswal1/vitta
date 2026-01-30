@@ -47,7 +47,9 @@ export class OAuthConfigService implements OnModuleInit {
     const googleEnabled = !!(googleClientId && googleClientSecret);
 
     if (!googleEnabled) {
-      this.logger.warn('Google OAuth is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to enable.');
+      this.logger.warn(
+        'Google OAuth is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to enable.',
+      );
     } else {
       this.logger.log('Google OAuth is enabled');
     }
@@ -63,7 +65,9 @@ export class OAuthConfigService implements OnModuleInit {
     const microsoftEnabled = !!(microsoftClientId && microsoftClientSecret);
 
     if (!microsoftEnabled) {
-      this.logger.warn('Microsoft OAuth is not configured. Set MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET to enable.');
+      this.logger.warn(
+        'Microsoft OAuth is not configured. Set MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET to enable.',
+      );
     } else {
       this.logger.log('Microsoft OAuth is enabled');
     }
@@ -79,7 +83,9 @@ export class OAuthConfigService implements OnModuleInit {
     const githubEnabled = !!(githubClientId && githubClientSecret);
 
     if (!githubEnabled) {
-      this.logger.warn('GitHub OAuth is not configured. Set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET to enable.');
+      this.logger.warn(
+        'GitHub OAuth is not configured. Set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET to enable.',
+      );
     } else {
       this.logger.log('GitHub OAuth is enabled');
     }
@@ -111,7 +117,9 @@ export class OAuthConfigService implements OnModuleInit {
       .map(([provider]) => provider);
 
     if (enabledProviders.length === 0) {
-      this.logger.warn('⚠️  No OAuth providers are configured. Users will only be able to use email/password authentication.');
+      this.logger.warn(
+        '⚠️  No OAuth providers are configured. Users will only be able to use email/password authentication.',
+      );
     } else {
       this.logger.log(`✓ Enabled OAuth providers: ${enabledProviders.join(', ')}`);
     }
@@ -133,7 +141,7 @@ export class OAuthConfigService implements OnModuleInit {
     if (!this.isProviderEnabled(provider)) {
       throw new Error(
         `${provider.charAt(0).toUpperCase() + provider.slice(1)} OAuth is not configured. ` +
-        `Please set ${provider.toUpperCase()}_CLIENT_ID and ${provider.toUpperCase()}_CLIENT_SECRET environment variables.`,
+          `Please set ${provider.toUpperCase()}_CLIENT_ID and ${provider.toUpperCase()}_CLIENT_SECRET environment variables.`,
       );
     }
   }

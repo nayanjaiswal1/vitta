@@ -1,23 +1,37 @@
 import React from 'react';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { cn } from '@/lib/utils';
 
-interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning';
-}
+const badgeVariants = cva(
+  'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+  {
+    variants: {
+      variant: {
+        default: 'bg-primary text-primary-foreground hover:bg-primary-hover border-transparent',
+        secondary:
+          'bg-secondary text-secondary-foreground hover:bg-secondary-hover border-transparent',
+        destructive:
+          'bg-destructive text-destructive-foreground hover:bg-destructive-hover border-transparent',
+        outline: 'text-foreground border-border hover:bg-accent',
+        success:
+          'bg-success text-success-foreground hover:bg-success-hover border-transparent',
+        warning:
+          'bg-warning text-warning-foreground hover:bg-warning-hover border-transparent',
+        error: 'bg-error text-error-foreground hover:bg-error-hover border-transparent',
+        info: 'bg-primary/10 text-primary hover:bg-primary/20 border-transparent',
+        ghost: 'hover:bg-accent border-transparent',
+      },
+    },
+    defaultVariants: {
+      variant: 'default',
+    },
+  },
+);
 
-export const Badge = ({ className = '', variant = 'default', ...props }: BadgeProps) => {
-  const variantStyles = {
-    default: 'bg-primary text-primary-foreground hover:bg-primary/80',
-    secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
-    destructive: 'bg-red-500 text-white hover:bg-red-600',
-    outline: 'text-foreground border border-input',
-    success: 'bg-green-500 text-white hover:bg-green-600',
-    warning: 'bg-yellow-500 text-white hover:bg-yellow-600',
-  };
+export interface BadgeProps
+  extends React.HTMLAttributes<HTMLDivElement>,
+    VariantProps<typeof badgeVariants> {}
 
-  return (
-    <div
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${variantStyles[variant]} ${className}`}
-      {...props}
-    />
-  );
+export const Badge = ({ className, variant, ...props }: BadgeProps) => {
+  return <div className={cn(badgeVariants({ variant }), className)} {...props} />;
 };

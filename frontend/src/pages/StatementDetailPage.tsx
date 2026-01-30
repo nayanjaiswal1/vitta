@@ -402,51 +402,52 @@ export function StatementDetailPage() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {Array.isArray(transactions) && transactions.map((txn, index) => (
-                        <TableRow key={index}>
-                          <TableCell>
-                            <div className="flex items-center gap-1">
-                              <Calendar className="h-3 w-3 text-muted-foreground" />
-                              {format(new Date(txn.date), 'MMM dd, yyyy')}
-                            </div>
-                          </TableCell>
-                          <TableCell className="max-w-xs">
-                            <p className="truncate">{txn.description}</p>
-                          </TableCell>
-                          <TableCell>
-                            <Badge
-                              variant="outline"
-                              className={
-                                txn.type === 'debit'
-                                  ? 'bg-red-50 text-red-700 border-red-200'
-                                  : 'bg-green-50 text-green-700 border-green-200'
-                              }
-                            >
-                              {txn.type}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <span
-                              className={`font-medium ${
-                                txn.type === 'debit' ? 'text-red-600' : 'text-green-600'
-                              }`}
-                            >
-                              {txn.type === 'debit' ? '-' : '+'}
-                              {formatCurrency(txn.amount).replace(/^[^\d-]+/, '')}
-                            </span>
-                          </TableCell>
-                          <TableCell className="text-right">
-                            {txn.balance !== undefined ? formatCurrency(txn.balance) : '-'}
-                          </TableCell>
-                          <TableCell>
-                            <div className="text-xs text-muted-foreground space-y-0.5">
-                              {txn.referenceNumber && <div>Ref: {txn.referenceNumber}</div>}
-                              {txn.checkNumber && <div>Chk: {txn.checkNumber}</div>}
-                              {txn.category && <div>Cat: {txn.category}</div>}
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
+                      {Array.isArray(transactions) &&
+                        transactions.map((txn, index) => (
+                          <TableRow key={index}>
+                            <TableCell>
+                              <div className="flex items-center gap-1">
+                                <Calendar className="h-3 w-3 text-muted-foreground" />
+                                {format(new Date(txn.date), 'MMM dd, yyyy')}
+                              </div>
+                            </TableCell>
+                            <TableCell className="max-w-xs">
+                              <p className="truncate">{txn.description}</p>
+                            </TableCell>
+                            <TableCell>
+                              <Badge
+                                variant="outline"
+                                className={
+                                  txn.type === 'debit'
+                                    ? 'bg-red-50 text-red-700 border-red-200'
+                                    : 'bg-green-50 text-green-700 border-green-200'
+                                }
+                              >
+                                {txn.type}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <span
+                                className={`font-medium ${
+                                  txn.type === 'debit' ? 'text-red-600' : 'text-green-600'
+                                }`}
+                              >
+                                {txn.type === 'debit' ? '-' : '+'}
+                                {formatCurrency(txn.amount).replace(/^[^\d-]+/, '')}
+                              </span>
+                            </TableCell>
+                            <TableCell className="text-right">
+                              {txn.balance !== undefined ? formatCurrency(txn.balance) : '-'}
+                            </TableCell>
+                            <TableCell>
+                              <div className="text-xs text-muted-foreground space-y-0.5">
+                                {txn.referenceNumber && <div>Ref: {txn.referenceNumber}</div>}
+                                {txn.checkNumber && <div>Chk: {txn.checkNumber}</div>}
+                                {txn.category && <div>Cat: {txn.category}</div>}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
                     </TableBody>
                   </Table>
                 </div>

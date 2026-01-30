@@ -9,12 +9,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiBearerAuth,
-  ApiOperation,
-  ApiResponse,
-} from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { RolesGuard } from '@common/guards/roles.guard';
 import { Roles } from '@common/decorators/roles.decorator';
@@ -37,9 +32,7 @@ import {
 @Roles(UserRole.ADMIN)
 @Controller('admin/feature-flags')
 export class FeatureFlagsAdminController {
-  constructor(
-    private readonly featureService: DynamicFeatureAccessService,
-  ) {}
+  constructor(private readonly featureService: DynamicFeatureAccessService) {}
 
   @Get()
   @ApiOperation({ summary: 'Get all feature flags' })
@@ -79,10 +72,7 @@ export class FeatureFlagsAdminController {
   @Patch(':id')
   @ApiOperation({ summary: 'Update a feature flag' })
   @ApiResponse({ status: 200, description: 'Feature flag updated' })
-  async updateFeature(
-    @Param('id') id: string,
-    @Body() updateDto: UpdateFeatureFlagDto,
-  ) {
+  async updateFeature(@Param('id') id: string, @Body() updateDto: UpdateFeatureFlagDto) {
     return this.featureService.updateFeature(id, updateDto);
   }
 
@@ -181,10 +171,7 @@ export class FeatureFlagsAdminController {
     @Param('userId') userId: string,
     @Param('featureKey') featureKey: string,
   ) {
-    const hasAccess = await this.featureService.hasFeature(
-      userId,
-      featureKey,
-    );
+    const hasAccess = await this.featureService.hasFeature(userId, featureKey);
     return { userId, featureKey, hasAccess };
   }
 
@@ -195,10 +182,7 @@ export class FeatureFlagsAdminController {
     @Param('userId') userId: string,
     @Body() body: { featureKeys: string[] },
   ) {
-    const results = await this.featureService.hasFeatures(
-      userId,
-      body.featureKeys,
-    );
+    const results = await this.featureService.hasFeatures(userId, body.featureKeys);
     return { userId, results };
   }
 }

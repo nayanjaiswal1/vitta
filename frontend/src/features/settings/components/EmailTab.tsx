@@ -139,20 +139,20 @@ export default function EmailTab() {
           {connections?.map((connection: any) => (
             <div
               key={connection.id}
-              className="flex items-center justify-between rounded-lg border bg-card p-6"
+              className="flex flex-col gap-4 rounded-lg border bg-card p-4 md:flex-row md:items-center md:justify-between md:p-6"
             >
-              <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100">
-                  <Mail className="h-6 w-6 text-blue-600" />
+              <div className="flex items-start gap-3 md:gap-4">
+                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-blue-100 md:h-12 md:w-12">
+                  <Mail className="h-5 w-5 text-blue-600 md:h-6 md:w-6" />
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <p className="font-semibold text-foreground">{connection.email}</p>
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-semibold text-foreground break-all">{connection.email}</p>
                     <span className="text-sm capitalize text-muted-foreground">
                       ({connection.provider})
                     </span>
                   </div>
-                  <div className="mt-1 flex items-center gap-2">
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
                     {getStatusIcon(connection.status)}
                     <span
                       className={`text-sm font-medium capitalize ${getStatusColor(connection.status)}`}
@@ -161,23 +161,23 @@ export default function EmailTab() {
                     </span>
                     {connection.lastSyncedAt && (
                       <>
-                        <span className="text-muted-foreground">•</span>
-                        <span className="text-sm text-muted-foreground">
+                        <span className="text-muted-foreground hidden sm:inline">•</span>
+                        <span className="text-sm text-muted-foreground w-full sm:w-auto">
                           Last synced {new Date(connection.lastSyncedAt).toLocaleString()}
                         </span>
                       </>
                     )}
                   </div>
                   {connection.errorMessage && (
-                    <p className="mt-1 text-sm text-red-600">{connection.errorMessage}</p>
+                    <p className="mt-1 text-sm text-red-600 break-words">{connection.errorMessage}</p>
                   )}
                 </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row sm:flex-shrink-0">
                 <button
                   onClick={() => handleSync(connection.id)}
                   disabled={connection.status === 'syncing' || syncMutation.isPending}
-                  className="flex items-center gap-2 rounded-lg border border-input bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
+                  className="flex items-center justify-center gap-2 rounded-lg border border-input bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
                 >
                   <RefreshCw
                     className={`h-4 w-4 ${connection.status === 'syncing' ? 'animate-spin' : ''}`}
@@ -186,7 +186,7 @@ export default function EmailTab() {
                 </button>
                 <button
                   onClick={() => handleDisconnect(connection.id)}
-                  className="flex items-center gap-2 rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
+                  className="flex items-center justify-center gap-2 rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
                 >
                   <Trash2 className="h-4 w-4" />
                   Disconnect

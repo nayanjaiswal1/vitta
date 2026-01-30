@@ -19,9 +19,7 @@ export default function TagsTab() {
     queryFn: tagsApi.getAll,
   });
 
-  const tags = Array.isArray(tagsResponse)
-    ? tagsResponse
-    : tagsResponse?.data || [];
+  const tags = Array.isArray(tagsResponse) ? tagsResponse : tagsResponse?.data || [];
 
   const deleteMutation = useMutation({
     mutationFn: tagsApi.delete,
@@ -49,7 +47,7 @@ export default function TagsTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-lg font-semibold text-gray-900">Tags</h2>
           <p className="text-sm text-gray-600">Label and organize your transactions</p>
@@ -59,7 +57,7 @@ export default function TagsTab() {
             setSelectedTag(null);
             setIsModalOpen(true);
           }}
-          className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
         >
           <Plus className="h-4 w-4" />
           Add Tag
@@ -79,38 +77,39 @@ export default function TagsTab() {
         </div>
       ) : (
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {Array.isArray(tags) && tags.map((tag: any) => (
-            <div
-              key={tag.id}
-              onClick={() => navigate(`/tags/${tag.id}`)}
-              className="group relative flex items-center justify-between gap-3 rounded-lg px-4 py-3 text-sm font-medium text-white shadow-sm hover:shadow-md transition-all cursor-pointer"
-              style={{ backgroundColor: tag.color }}
-            >
-              <span className="truncate flex-1">{tag.name}</span>
-              <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleEdit(tag);
-                  }}
-                  className="rounded p-1.5 hover:bg-white hover:bg-opacity-20 transition-colors"
-                  aria-label="Edit tag"
-                >
-                  <Edit className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDelete(tag.id, tag.name);
-                  }}
-                  className="rounded p-1.5 hover:bg-white hover:bg-opacity-20 transition-colors"
-                  aria-label="Delete tag"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+          {Array.isArray(tags) &&
+            tags.map((tag: any) => (
+              <div
+                key={tag.id}
+                onClick={() => navigate(`/tags/${tag.id}`)}
+                className="group relative flex items-center justify-between gap-3 rounded-lg px-4 py-3 text-sm font-medium text-white shadow-sm hover:shadow-md transition-all cursor-pointer"
+                style={{ backgroundColor: tag.color }}
+              >
+                <span className="truncate flex-1">{tag.name}</span>
+                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleEdit(tag);
+                    }}
+                    className="rounded p-1.5 hover:bg-white hover:bg-opacity-20 transition-colors"
+                    aria-label="Edit tag"
+                  >
+                    <Edit className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDelete(tag.id, tag.name);
+                    }}
+                    className="rounded p-1.5 hover:bg-white hover:bg-opacity-20 transition-colors"
+                    aria-label="Delete tag"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
         </div>
       )}
 

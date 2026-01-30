@@ -117,26 +117,20 @@ export function EmptyState({
   const config = sizeConfig[size];
 
   return (
-    <div className={cn(
-      'flex flex-col items-center justify-center text-center',
-      config.padding,
-      className
-    )}>
-      <div className={cn(
-        'flex flex-col items-center',
-        config.spacing
-      )}>
-        <div className={cn(
-          'rounded-full bg-muted p-4 text-muted-foreground',
-          config.icon
-        )}>
+    <div
+      className={cn(
+        'flex flex-col items-center justify-center text-center',
+        config.padding,
+        className,
+      )}
+    >
+      <div className={cn('flex flex-col items-center', config.spacing)}>
+        <div className={cn('rounded-full bg-muted p-4 text-muted-foreground', config.icon)}>
           <Icon className="h-full w-full" />
         </div>
 
         <div className="space-y-2">
-          <h3 className={cn('font-semibold text-foreground', config.title)}>
-            {title}
-          </h3>
+          <h3 className={cn('font-semibold text-foreground', config.title)}>{title}</h3>
 
           {description && (
             <p className={cn('text-muted-foreground max-w-sm', config.description)}>
@@ -148,19 +142,13 @@ export function EmptyState({
         {(action || secondaryAction) && (
           <div className="flex items-center gap-3 mt-2">
             {action && (
-              <Button
-                onClick={action.onClick}
-                variant={action.variant || 'default'}
-              >
+              <Button onClick={action.onClick} variant={action.variant || 'default'}>
                 {action.label}
               </Button>
             )}
 
             {secondaryAction && (
-              <Button
-                onClick={secondaryAction.onClick}
-                variant="outline"
-              >
+              <Button onClick={secondaryAction.onClick} variant="outline">
                 {secondaryAction.label}
               </Button>
             )}
@@ -179,11 +167,7 @@ export const EmptyStates = {
    * No data found empty state
    */
   NoData: (props: Omit<EmptyStateProps, 'icon' | 'title'> & { title?: string }) => (
-    <EmptyState
-      icon={Inbox}
-      title={props.title || 'No data found'}
-      {...props}
-    />
+    <EmptyState icon={Inbox} title={props.title || 'No data found'} {...props} />
   ),
 
   /**
@@ -240,11 +224,22 @@ export function LoadingState({
   const config = sizeConfig[size];
 
   return (
-    <div className={cn('flex flex-col items-center justify-center text-center', config.padding, className)}>
+    <div
+      className={cn(
+        'flex flex-col items-center justify-center text-center',
+        config.padding,
+        className,
+      )}
+    >
       <div className={cn('flex flex-col items-center gap-4')}>
         <div className="relative">
           <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full animate-pulse" />
-          <div className={cn('relative animate-spin rounded-full border-4 border-primary border-t-transparent', size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-16 w-16' : 'h-12 w-12')} />
+          <div
+            className={cn(
+              'relative animate-spin rounded-full border-4 border-primary border-t-transparent',
+              size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-16 w-16' : 'h-12 w-12',
+            )}
+          />
         </div>
         <p className={cn('text-muted-foreground', config.description)}>{message}</p>
       </div>

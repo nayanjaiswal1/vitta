@@ -78,10 +78,7 @@ export class FeatureAccessService {
   /**
    * Get effective limits with active addons applied
    */
-  getEffectiveLimits(
-    tier: SubscriptionTier,
-    activeAddons: AddonType[] = [],
-  ): TierLimits {
+  getEffectiveLimits(tier: SubscriptionTier, activeAddons: AddonType[] = []): TierLimits {
     return calculateEffectiveLimits(tier, activeAddons);
   }
 
@@ -129,10 +126,7 @@ export class FeatureAccessService {
   /**
    * Check if tier A is higher or equal to tier B
    */
-  isTierSufficient(
-    userTier: SubscriptionTier,
-    requiredTier: SubscriptionTier,
-  ): boolean {
+  isTierSufficient(userTier: SubscriptionTier, requiredTier: SubscriptionTier): boolean {
     return isTierHigherOrEqual(userTier, requiredTier);
   }
 
@@ -166,11 +160,7 @@ export class FeatureAccessService {
     canUpgrade: boolean;
     nextTier: SubscriptionTier | null;
   } {
-    const hasAccess = this.canAccessFeatureWithAddons(
-      tier,
-      feature,
-      activeAddons,
-    );
+    const hasAccess = this.canAccessFeatureWithAddons(tier, feature, activeAddons);
     const requiredTier = this.getMinimumTierForFeature(feature);
     const nextTier = this.getNextUpgradeTier(tier);
 
@@ -193,11 +183,7 @@ export class FeatureAccessService {
     const result: Partial<Record<FeatureFlag, boolean>> = {};
 
     for (const feature of features) {
-      result[feature] = this.canAccessFeatureWithAddons(
-        tier,
-        feature,
-        activeAddons,
-      );
+      result[feature] = this.canAccessFeatureWithAddons(tier, feature, activeAddons);
     }
 
     return result as Record<FeatureFlag, boolean>;
@@ -223,9 +209,7 @@ export class FeatureAccessService {
     const effectiveLimits = this.getEffectiveLimits(tier, activeAddons);
     const status: any = {};
 
-    for (const key of Object.keys(effectiveLimits) as Array<
-      keyof TierLimits
-    >) {
+    for (const key of Object.keys(effectiveLimits) as Array<keyof TierLimits>) {
       const limit = effectiveLimits[key];
       const current = usage[key] ?? 0;
 

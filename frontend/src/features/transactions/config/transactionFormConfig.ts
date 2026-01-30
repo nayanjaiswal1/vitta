@@ -100,7 +100,9 @@ export function getTransactionFormConfig(
             label: 'Account',
             type: 'select',
             required: true,
-            options: Array.isArray(accounts) ? accounts.map((a) => ({ value: a.id, label: a.name })) : [],
+            options: Array.isArray(accounts)
+              ? accounts.map((a) => ({ value: a.id, label: a.name }))
+              : [],
           },
           ...(!isMultiItem
             ? [

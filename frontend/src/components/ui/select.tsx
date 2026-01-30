@@ -44,14 +44,38 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
 
 Select.displayName = 'Select';
 
-export const SelectTrigger = ({ children, id, className }: { children: React.ReactNode; id?: string; className?: string }) => <>{children}</>;
+export const SelectTrigger = ({
+  children,
+  id,
+  className,
+}: {
+  children: React.ReactNode;
+  id?: string;
+  className?: string;
+}) => <>{children}</>;
 export const SelectValue = ({ placeholder }: { placeholder?: string }) => (
   <option value="" disabled>
     {placeholder}
   </option>
 );
-export const SelectContent = ({ children, id, className }: { children: React.ReactNode; id?: string; className?: string }) => <>{children}</>;
-export const SelectItem = ({ value, children, disabled }: { value: string; children: React.ReactNode; disabled?: boolean }) => (
+export const SelectContent = ({
+  children,
+  id,
+  className,
+}: {
+  children: React.ReactNode;
+  id?: string;
+  className?: string;
+}) => <>{children}</>;
+export const SelectItem = ({
+  value,
+  children,
+  disabled,
+}: {
+  value: string;
+  children: React.ReactNode;
+  disabled?: boolean;
+}) => (
   <option value={value} className="py-2 px-3" disabled={disabled}>
     {children}
   </option>

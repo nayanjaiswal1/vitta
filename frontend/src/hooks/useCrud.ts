@@ -81,8 +81,9 @@ export function useCrud<T extends { id?: string }>({
       if (enableOptimistic && context?.previousData) {
         // Replace optimistic item with real data
         const previousData = context.previousData;
-        queryClient.setQueryData<T[]>([queryKey, queryParams],
-          previousData.map((item: any) => (item.__optimistic ? result : item))
+        queryClient.setQueryData<T[]>(
+          [queryKey, queryParams],
+          previousData.map((item: any) => (item.__optimistic ? result : item)),
         );
       }
 
@@ -109,10 +110,11 @@ export function useCrud<T extends { id?: string }>({
 
       // Optimistically update
       if (previousData) {
-        queryClient.setQueryData<T[]>([queryKey, queryParams],
+        queryClient.setQueryData<T[]>(
+          [queryKey, queryParams],
           previousData.map((item) =>
-            item.id === id ? { ...item, ...updateData, __optimistic: true } : item
-          )
+            item.id === id ? { ...item, ...updateData, __optimistic: true } : item,
+          ),
         );
       }
 
@@ -149,8 +151,9 @@ export function useCrud<T extends { id?: string }>({
 
       // Optimistically update
       if (previousData) {
-        queryClient.setQueryData<T[]>([queryKey, queryParams],
-          previousData.filter((item) => item.id !== id)
+        queryClient.setQueryData<T[]>(
+          [queryKey, queryParams],
+          previousData.filter((item) => item.id !== id),
         );
       }
 

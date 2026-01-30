@@ -9,6 +9,8 @@ import {
   UseGuards,
   HttpCode,
   HttpStatus,
+  NotFoundException,
+  BadRequestException,
 } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
@@ -27,6 +29,9 @@ export class JobMonitorController {
     private readonly jobMonitorService: JobMonitorService,
     @InjectQueue('reports') private reportsQueue: Queue,
     @InjectQueue('insights') private insightsQueue: Queue,
+    @InjectQueue('email') private emailQueue: Queue,
+    @InjectQueue('transaction-jobs') private transactionJobsQueue: Queue,
+    @InjectQueue('statement-processing') private statementProcessingQueue: Queue,
   ) {}
 
   /**
@@ -71,12 +76,12 @@ export class JobMonitorController {
     const queue = this.getQueue(job.queueName);
 
     if (!queue) {
-      throw new Error(`Queue ${job.queueName} not found`);
+      throw new NotFoundException(`Queue ${job.queueName} not found`);
     }
 
     const bullJob = await queue.getJob(job.bullJobId);
     if (!bullJob) {
-      throw new Error(`Bull job ${job.bullJobId} not found in queue`);
+      throw new NotFoundException(`Bull job ${job.bullJobId} not found in queue`);
     }
 
     if (dto.resetAttempts) {
@@ -102,7 +107,7 @@ export class JobMonitorController {
     const queue = this.getQueue(job.queueName);
 
     if (!queue) {
-      throw new Error(`Queue ${job.queueName} not found`);
+      throw new NotFoundException(`Queue ${job.queueName} not found`);
     }
 
     const bullJob = await queue.getJob(job.bullJobId);
@@ -123,7 +128,7 @@ export class JobMonitorController {
     const queue = this.getQueue(queueName);
 
     if (!queue) {
-      throw new Error(`Queue ${queueName} not found`);
+      throw new NotFoundException(`Queue ${queueName} not found`);
     }
 
     const [waiting, active, completed, failed, delayed, paused, isPaused] = await Promise.all([
@@ -159,12 +164,12 @@ export class JobMonitorController {
     const queue = this.getQueue(queueName);
 
     if (!queue) {
-      throw new Error(`Queue ${queueName} not found`);
+      throw new NotFoundException(`Queue ${queueName} not found`);
     }
 
     switch (dto.action) {
       case QueueAction.PAUSE:
-        await queue.pause(true, dto.grace);
+        await queue.pause(true);
         return { success: true, message: 'Queue paused' };
 
       case QueueAction.RESUME:
@@ -183,11 +188,11 @@ export class JobMonitorController {
         };
 
       case QueueAction.DRAIN:
-        await queue.drain(dto.grace !== undefined);
+        await queue.empty();
         return { success: true, message: 'Queue drained' };
 
       default:
-        throw new Error(`Unknown action: ${dto.action}`);
+        throw new BadRequestException(`Unknown action: ${dto.action}`);
     }
   }
 
@@ -219,7 +224,10 @@ export class JobMonitorController {
     return {
       queues: [
         { name: 'reports', description: 'Report generation jobs' },
-        { name: 'insights', description: 'Insights generation jobs' },
+        { name: 'insights', description: 'AI insights generation jobs' },
+        { name: 'email', description: 'Email synchronization jobs' },
+        { name: 'transaction-jobs', description: 'Transaction processing jobs' },
+        { name: 'statement-processing', description: 'Statement processing and OCR jobs' },
       ],
     };
   }
@@ -233,6 +241,12 @@ export class JobMonitorController {
         return this.reportsQueue;
       case 'insights':
         return this.insightsQueue;
+      case 'email':
+        return this.emailQueue;
+      case 'transaction-jobs':
+        return this.transactionJobsQueue;
+      case 'statement-processing':
+        return this.statementProcessingQueue;
       default:
         return null;
     }

@@ -10,6 +10,7 @@ import { Repository } from 'typeorm';
 import {
   LendBorrow,
   LendBorrowStatus,
+  LendBorrowType,
   User,
   Notification,
   NotificationType,
@@ -101,9 +102,9 @@ export class LendBorrowService {
     });
   }
 
-  async findByType(userId: string, type: string) {
+  async findByType(userId: string, type: LendBorrowType) {
     return this.lendBorrowRepository.find({
-      where: { userId, type: type as any },
+      where: { userId, type },
       order: { date: 'DESC' },
     });
   }

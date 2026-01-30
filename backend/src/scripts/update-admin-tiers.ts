@@ -21,7 +21,7 @@ async function updateAdminTiers() {
        SET "subscriptionTier" = 'enterprise'
        WHERE role = 'admin'
        AND "subscriptionTier" != 'enterprise'
-       RETURNING email, role, "subscriptionTier"`
+       RETURNING email, role, "subscriptionTier"`,
     );
 
     if (result.length === 0) {

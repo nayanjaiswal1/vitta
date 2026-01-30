@@ -73,9 +73,7 @@ export function useFeatureAccess(feature: FeatureFlag): {
 /**
  * Check multiple features at once
  */
-export function useMultipleFeatureAccess(
-  features: FeatureFlag[],
-): Record<FeatureFlag, boolean> {
+export function useMultipleFeatureAccess(features: FeatureFlag[]): Record<FeatureFlag, boolean> {
   const { subscription } = useSubscriptionStore();
 
   const currentTier = subscription?.tier || SubscriptionTier.FREE;

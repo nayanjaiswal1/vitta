@@ -31,9 +31,15 @@ export function SharedExpensesPage() {
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="space-y-4">
         <TabsList className="bg-muted/50 p-1 rounded-lg">
-          <TabsTrigger value="all" className="rounded-md">All</TabsTrigger>
-          <TabsTrigger value="debts" className="rounded-md">Personal Debts</TabsTrigger>
-          <TabsTrigger value="groups" className="rounded-md">Groups</TabsTrigger>
+          <TabsTrigger value="all" className="rounded-md">
+            All
+          </TabsTrigger>
+          <TabsTrigger value="debts" className="rounded-md">
+            Personal Debts
+          </TabsTrigger>
+          <TabsTrigger value="groups" className="rounded-md">
+            Groups
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="all" className="mt-0">

@@ -46,15 +46,11 @@ export function AuthLayout({ children, visualProps, title, subtitle }: AuthLayou
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mb-2">
               {title}
             </h1>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              {subtitle}
-            </p>
+            <p className="text-sm text-muted-foreground leading-relaxed">{subtitle}</p>
           </div>
 
           {/* Form content */}
-          <div className="space-y-6">
-            {children}
-          </div>
+          <div className="space-y-6">{children}</div>
         </div>
 
         {/* Bottom decoration line */}
@@ -63,4 +59,3 @@ export function AuthLayout({ children, visualProps, title, subtitle }: AuthLayou
     </div>
   );
 }
-

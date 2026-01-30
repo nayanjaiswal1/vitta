@@ -16,9 +16,7 @@ interface Enable2FAResponse {
   secret: string;
 }
 
-interface Verify2FAResponse {
-  backupCodes: string[];
-}
+
 
 export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FAModalProps) {
   const [step, setStep] = useState<'qr' | 'backup'>('qr');
@@ -41,16 +39,16 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
   // Enable 2FA mutation
   const enableMutation = useMutation({
     mutationFn: authApi.enable2FA,
-    onSuccess: (data: any) => {
-      setQrData(data.data);
+    onSuccess: (data: Enable2FAResponse) => {
+      setQrData(data);
     },
   });
 
   // Verify setup mutation
   const verifyMutation = useMutation({
     mutationFn: (code: string) => authApi.verify2FASetup(code),
-    onSuccess: (data: any) => {
-      setBackupCodes(data.data.backupCodes);
+    onSuccess: (data: { backupCodes: string[] }) => {
+      setBackupCodes(data.backupCodes);
       setStep('backup');
     },
   });
@@ -60,7 +58,7 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
     if (isOpen && !qrData) {
       enableMutation.mutate();
     }
-  }, [isOpen]);
+  }, [isOpen, qrData, enableMutation]);
 
   const handleVerify = () => {
     if (code.length === 6) {

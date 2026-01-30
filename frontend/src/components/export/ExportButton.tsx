@@ -16,7 +16,6 @@ export type ExportEntity = 'transactions' | 'budgets' | 'analytics' | 'accounts'
 
 interface ExportButtonProps {
   entityType: ExportEntity;
-  filters?: any;
   label?: string;
   onExport?: (format: ExportFormat) => Promise<void>;
   formats?: ExportFormat[];
@@ -25,7 +24,6 @@ interface ExportButtonProps {
 
 const ExportButton: React.FC<ExportButtonProps> = ({
   entityType,
-  filters = {},
   label = 'Export',
   onExport,
   formats = ['csv', 'excel', 'pdf'],
@@ -45,16 +43,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({
     setAnchorEl(null);
   };
 
-  const downloadFile = (blob: Blob, filename: string) => {
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    window.URL.revokeObjectURL(url);
-    document.body.removeChild(a);
-  };
+
 
   const handleExport = async (format: ExportFormat) => {
     setLoading(true);
@@ -68,9 +57,9 @@ const ExportButton: React.FC<ExportButtonProps> = ({
         // Default export behavior
         toast.error('Export function not implemented');
       }
-    } catch (error: any) {
+    } catch (error: Error) {
       console.error('Export error:', error);
-      toast.error(error.message || `Failed to export ${entityType} as ${format.toUpperCase()}`);
+      toast.error((error as any).message || `Failed to export ${entityType} as ${format.toUpperCase()}`);
     } finally {
       setLoading(false);
       setExportingFormat(null);

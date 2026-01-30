@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { X, AlertTriangle } from 'lucide-react';
 import { gdprApi } from '@/services/api';
 import { useAuthStore } from '@/stores/authStore';
-import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 
 interface DeleteAccountModalProps {
@@ -16,7 +16,7 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
   const [confirmText, setConfirmText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
   const { logout } = useAuthStore();
-  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const handleClose = () => {
     if (isDeleting) return;
@@ -42,6 +42,9 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
     try {
       await gdprApi.deleteAccount(password);
 
+      // Clear React Query cache
+      queryClient.clear();
+
       // Clear all local storage
       localStorage.clear();
       sessionStorage.clear();
@@ -49,10 +52,11 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
       // Logout
       logout();
 
-      // Redirect to goodbye page
-      navigate('/goodbye', { replace: true });
-
+      // Show success message before redirect
       toast.success('Account successfully deleted');
+
+      // Hard redirect to goodbye page to ensure clean state
+      window.location.href = '/goodbye';
     } catch (error: any) {
       toast.error(error.response?.data?.message || 'Failed to delete account');
       setIsDeleting(false);

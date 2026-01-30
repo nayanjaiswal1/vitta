@@ -10,9 +10,7 @@ export const SubscriptionsTab = ({ users }: SubscriptionsTabProps) => {
   return (
     <div className="space-y-4">
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <p className="text-sm text-blue-700">
-          Manage user subscriptions and tier assignments.
-        </p>
+        <p className="text-sm text-blue-700">Manage user subscriptions and tier assignments.</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">

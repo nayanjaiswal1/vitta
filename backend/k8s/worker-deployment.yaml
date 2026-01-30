@@ -1,0 +1,213 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fms-email-worker
+  labels:
+    app: fms
+    component: email-worker
+spec:
+  replicas: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 2
+      maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: fms
+      component: email-worker
+  template:
+    metadata:
+      labels:
+        app: fms
+        component: email-worker
+    spec:
+      # Spread workers across nodes
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: component
+                      operator: In
+                      values:
+                        - email-worker
+                topologyKey: kubernetes.io/hostname
+
+      containers:
+        - name: worker
+          image: your-registry/fms-backend:latest
+          imagePullPolicy: Always
+
+          # Override command to run as worker only
+          command: ["node"]
+          args: ["dist/main.js"]
+
+          # Environment variables
+          env:
+            - name: NODE_ENV
+              value: "production"
+
+            - name: WORKER_MODE
+              value: "worker"
+
+            # Email Sync Configuration (higher concurrency for workers)
+            - name: EMAIL_SYNC_BATCH_SIZE
+              value: "50"
+
+            - name: EMAIL_SYNC_MAX_PAGES
+              value: "10"
+
+            - name: BULL_CONCURRENCY
+              value: "10"
+
+            - name: BULL_MAX_JOBS_PER_MINUTE
+              value: "100"
+
+            # Database
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: fms-secrets
+                  key: database-url
+
+            - name: DB_POOL_SIZE
+              value: "10"
+
+            # Redis
+            - name: REDIS_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: fms-secrets
+                  key: redis-host
+
+            - name: REDIS_PORT
+              value: "6379"
+
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: fms-secrets
+                  key: redis-password
+
+            # Google OAuth
+            - name: GOOGLE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: fms-secrets
+                  key: google-client-id
+
+            - name: GOOGLE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: fms-secrets
+                  key: google-client-secret
+
+            # Monitoring
+            - name: METRICS_ENABLED
+              value: "true"
+
+            - name: LOG_LEVEL
+              value: "info"
+
+          # Resource limits (workers need more resources)
+          resources:
+            requests:
+              cpu: 750m
+              memory: 768Mi
+            limits:
+              cpu: 1500m
+              memory: 1536Mi
+
+          # Liveness probe (check if worker is stuck)
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - "pgrep -f 'node dist/main.js' || exit 1"
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          # Readiness probe
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - "pgrep -f 'node dist/main.js' || exit 1"
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 3
+
+          # Graceful shutdown
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - /bin/sh
+                  - -c
+                  - "sleep 30" # Wait for jobs to complete
+
+      terminationGracePeriodSeconds: 60
+
+---
+# Horizontal Pod Autoscaler for Workers
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: fms-email-worker-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: fms-email-worker
+  minReplicas: 5
+  maxReplicas: 50
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 75
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 85
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 25
+          periodSeconds: 120
+    scaleUp:
+      stabilizationWindowSeconds: 30
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 30
+        - type: Pods
+          value: 5
+          periodSeconds: 30
+      selectPolicy: Max
+
+---
+# Pod Disruption Budget for Workers
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: fms-email-worker-pdb
+spec:
+  minAvailable: 3
+  selector:
+    matchLabels:
+      app: fms
+      component: email-worker

@@ -15,9 +15,9 @@ interface TransactionConfirmationProps {
       originalReference: string;
     }>;
   };
-  onConfirm: (data: any) => void;
+  onConfirm: (data: TransactionConfirmationProps['parsedData']) => void;
   onCancel: () => void;
-  onEdit: (field: string, value: any) => void;
+  onEdit: (field: string, value: string | number) => void;
 }
 
 export default function TransactionConfirmation({
@@ -27,9 +27,9 @@ export default function TransactionConfirmation({
   onEdit,
 }: TransactionConfirmationProps) {
   const [editMode, setEditMode] = useState<string | null>(null);
-  const [editValue, setEditValue] = useState<any>('');
+  const [editValue, setEditValue] = useState<string | number>('');
 
-  const handleStartEdit = (field: string, currentValue: any) => {
+  const handleStartEdit = (field: string, currentValue: string | number | undefined) => {
     setEditMode(field);
     setEditValue(currentValue);
   };

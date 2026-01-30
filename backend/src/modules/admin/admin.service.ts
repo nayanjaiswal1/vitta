@@ -133,7 +133,9 @@ export class AdminService {
     await this.userRepository.save(user);
 
     return {
-      message: suspendDto.suspended ? 'User suspended successfully' : 'User unsuspended successfully',
+      message: suspendDto.suspended
+        ? 'User suspended successfully'
+        : 'User unsuspended successfully',
       user: this.sanitizeUser(user),
     };
   }

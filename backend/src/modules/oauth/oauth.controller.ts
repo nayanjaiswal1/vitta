@@ -81,7 +81,10 @@ export class OAuthController {
 
       // Validate required parameters
       if (!code || !state) {
-        this.logger.error('Missing required OAuth parameters', { hasCode: !!code, hasState: !!state });
+        this.logger.error('Missing required OAuth parameters', {
+          hasCode: !!code,
+          hasState: !!state,
+        });
         return {
           url: `${frontendUrl}/settings/oauth?error=true&message=Invalid OAuth callback`,
         };

@@ -4,8 +4,8 @@ import { getCurrencySymbol } from '@/stores/preferencesStore';
 
 interface FieldDiffProps {
   fieldName: string;
-  before: any;
-  after: any;
+  before: unknown;
+  after: unknown;
   type?: 'text' | 'number' | 'date' | 'object' | 'array';
 }
 
@@ -24,7 +24,7 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
     .replace(/^./, (str) => str.toUpperCase())
     .trim();
 
-  const renderValue = (value: any, isOld: boolean = false) => {
+  const renderValue = (value: unknown, isOld: boolean = false) => {
     if (value === null || value === undefined) {
       return <span className="text-gray-400 italic">None</span>;
     }
@@ -105,14 +105,14 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
     }
   };
 
-  const renderObjectValue = (value: any) => {
-    if (value.name) {
-      return <span className="text-blue-600 font-medium">{value.name}</span>;
+  const renderObjectValue = (value: unknown) => {
+    if (typeof value === 'object' && value !== null && 'name' in value) {
+      return <span className="text-blue-600 font-medium">{(value as { name: string }).name}</span>;
     }
     return <span className="text-blue-600 font-medium">{JSON.stringify(value)}</span>;
   };
 
-  const renderArrayValue = (value: any[]) => {
+  const renderArrayValue = (value: unknown[]) => {
     if (value.length === 0) {
       return <span className="text-gray-400 italic">None</span>;
     }
@@ -193,7 +193,7 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
 };
 
 // Helper function to detect type
-function detectType(before: any, after: any): 'text' | 'number' | 'date' | 'object' | 'array' {
+function detectType(before: unknown, after: unknown): 'text' | 'number' | 'date' | 'object' | 'array' {
   const value = after !== null && after !== undefined ? after : before;
 
   if (Array.isArray(value)) return 'array';

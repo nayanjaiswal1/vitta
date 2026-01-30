@@ -1,0 +1,69 @@
+{
+  "extends": ["./.eslintrc.json"],
+  "rules": {
+    "no-restricted-syntax": [
+      "error",
+      {
+        "selector": "Literal[value=/#[0-9a-fA-F]{3,6}/]",
+        "message": "❌ Design System Violation: Hardcoded hex colors are not allowed. Use semantic color tokens (e.g., bg-primary, text-success)."
+      },
+      {
+        "selector": "Literal[value=/rgb\\(/]",
+        "message": "❌ Design System Violation: Hardcoded RGB colors are not allowed. Use semantic color tokens."
+      },
+      {
+        "selector": "Literal[value=/hsl\\(/]",
+        "message": "❌ Design System Violation: Hardcoded HSL colors are not allowed. Use semantic color tokens."
+      },
+      {
+        "selector": "Literal[value=/dark:/]",
+        "message": "❌ Design System Violation: 'dark:' variants are forbidden. Use theme-agnostic semantic tokens."
+      },
+      {
+        "selector": "Literal[value=/bg-(blue|red|green|yellow|purple|pink|indigo|gray|slate|zinc|neutral|stone)-(50|100|200|300|400|500|600|700|800|900|950)/]",
+        "message": "❌ Design System Violation: Tailwind color scales (e.g., bg-blue-500) are not allowed. Use semantic tokens (e.g., bg-primary)."
+      },
+      {
+        "selector": "Literal[value=/text-(blue|red|green|yellow|purple|pink|indigo|gray|slate|zinc|neutral|stone)-(50|100|200|300|400|500|600|700|800|900|950)/]",
+        "message": "❌ Design System Violation: Tailwind color scales (e.g., text-blue-500) are not allowed. Use semantic tokens (e.g., text-primary)."
+      }
+    ],
+    "no-restricted-properties": [
+      "error",
+      {
+        "object": "*",
+        "property": "style",
+        "message": "❌ Design System Violation: Inline styles are not allowed. Use design system components and tokens."
+      }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["**/components/ui/button", "**/components/ui/card"],
+            "message": "❌ Design System Violation: Import from '@/design-system' instead of old UI components."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["*.tsx", "*.ts"],
+      "rules": {
+        "@typescript-eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/components/ui/*"],
+                "message": "❌ Design System Violation: Import from '@/design-system' instead."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

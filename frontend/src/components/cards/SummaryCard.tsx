@@ -8,7 +8,7 @@ export interface SummaryCardConfig {
   iconBgColor: string;
   iconColor: string;
   valueColor?: string;
-  formatter?: (value: any) => string;
+  formatter?: (value: string | number) => string;
 }
 
 export interface SummaryCardProps {

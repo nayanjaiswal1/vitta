@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { auditApi } from '@services/api';
 import { FieldDiff } from './FieldDiff';
@@ -10,9 +10,9 @@ interface AuditLog {
   action: string;
   entityType: string;
   entityId: string;
-  oldValues: Record<string, any>;
-  newValues: Record<string, any>;
-  changes: Record<string, { before: any; after: any }>;
+  oldValues: Record<string, unknown>;
+  newValues: Record<string, unknown>;
+  changes: Record<string, { before: unknown; after: unknown }>;
   description?: string;
   createdAt: string;
 }
@@ -35,22 +35,22 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [expandedLogs, setExpandedLogs] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
-    fetchLogs();
-  }, [entityType, entityId]);
-
-  const fetchLogs = async () => {
+  const fetchLogs = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
       const data = await auditApi.getEntityLogs(entityType, entityId);
       setLogs(Array.isArray(data) ? data : []);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to load audit trail');
+    } catch (err: Error) {
+      setError((err as any).response?.data?.message || 'Failed to load audit trail');
     } finally {
       setLoading(false);
     }
-  };
+  }, [entityType, entityId]);
+
+  useEffect(() => {
+    fetchLogs();
+  }, [fetchLogs]);
 
   const toggleExpanded = (logId: string) => {
     const newExpanded = new Set(expandedLogs);
@@ -173,7 +173,7 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
         <div className="absolute left-5 top-0 bottom-0 w-0.5 bg-gray-200"></div>
 
         <div className="space-y-6">
-          {logs.map((log, index) => (
+          {logs.map((log) => (
             <div key={log.id} className="relative pl-16">
               {/* Timeline dot */}
               <div className="absolute left-0">{getActionIcon(log.action)}</div>

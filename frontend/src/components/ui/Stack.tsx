@@ -98,7 +98,7 @@ export function HStack({
         gapClasses[gap],
         alignClasses[align],
         justifyClasses[justify],
-        className
+        className,
       )}
     >
       {children}
@@ -140,7 +140,7 @@ export function VStack({
         gapClasses[gap],
         alignClasses[align],
         justifyClasses[justify],
-        className
+        className,
       )}
     >
       {children}
@@ -171,9 +171,7 @@ export function Center({
   as: Component = 'div',
 }: Omit<StackProps, 'gap' | 'align' | 'justify'>) {
   return (
-    <Component className={cn('flex items-center justify-center', className)}>
-      {children}
-    </Component>
+    <Component className={cn('flex items-center justify-center', className)}>{children}</Component>
   );
 }
 
@@ -215,13 +213,12 @@ export const Layout = {
     <HStack align="center" justify="between" className={className}>
       <VStack gap="xs">
         {typeof title === 'string' ? <h1 className="text-2xl font-bold">{title}</h1> : title}
-        {subtitle && (
-          typeof subtitle === 'string' ? (
+        {subtitle &&
+          (typeof subtitle === 'string' ? (
             <p className="text-muted-foreground">{subtitle}</p>
           ) : (
             subtitle
-          )
-        )}
+          ))}
       </VStack>
       {actions && <div>{actions}</div>}
     </HStack>
@@ -242,13 +239,12 @@ export const Layout = {
     <HStack align="start" justify="between" gap="md">
       <VStack gap="xs" className="flex-1">
         {typeof title === 'string' ? <h3 className="font-semibold">{title}</h3> : title}
-        {description && (
-          typeof description === 'string' ? (
+        {description &&
+          (typeof description === 'string' ? (
             <p className="text-sm text-muted-foreground">{description}</p>
           ) : (
             description
-          )
-        )}
+          ))}
       </VStack>
       {actions}
     </HStack>
@@ -272,9 +268,7 @@ export const Layout = {
       {icon}
       <VStack gap="xs" className="flex-1 min-w-0">
         <div className="truncate">{title}</div>
-        {subtitle && (
-          <div className="text-sm text-muted-foreground truncate">{subtitle}</div>
-        )}
+        {subtitle && <div className="text-sm text-muted-foreground truncate">{subtitle}</div>}
       </VStack>
       {actions}
     </HStack>

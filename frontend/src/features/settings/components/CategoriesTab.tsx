@@ -1,18 +1,23 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { categoriesApi } from '@services/api';
-import { Plus, Edit, Trash2, ChevronRight } from 'lucide-react';
+import { categoriesApi, api } from '@services/api';
+import { Plus, Edit, Trash2, ChevronRight, Sparkles } from 'lucide-react';
 import CategoryModal from './CategoryModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { toast } from 'react-hot-toast';
+import { useAuthStore } from '@stores/authStore';
 
 export default function CategoriesTab() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const { user } = useAuthStore();
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<any>(null);
+
+  const isAdmin = user?.role === 'admin' || user?.role === 'super_admin';
 
   const { data: categoriesResponse, isLoading } = useQuery({
     queryKey: ['categories'],
@@ -27,6 +32,20 @@ export default function CategoriesTab() {
     mutationFn: categoriesApi.delete,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
+    },
+  });
+
+  const seedCategoriesMutation = useMutation({
+    mutationFn: async () => {
+      const response = await api.post('/categories/seed');
+      return response;
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ['categories'] });
+      toast.success(data.message || 'Default categories created successfully!');
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Failed to create default categories');
     },
   });
 
@@ -119,21 +138,34 @@ export default function CategoriesTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-lg font-semibold text-gray-900">Categories</h2>
           <p className="text-sm text-gray-600">Organize your transactions with categories</p>
         </div>
-        <button
-          onClick={() => {
-            setSelectedCategory(null);
-            setIsModalOpen(true);
-          }}
-          className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-        >
-          <Plus className="h-4 w-4" />
-          Add Category
-        </button>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          {isAdmin && categories?.length === 0 && (
+            <button
+              onClick={() => seedCategoriesMutation.mutate()}
+              disabled={seedCategoriesMutation.isPending}
+              className="flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-purple-600 to-blue-600 px-4 py-2 text-sm font-medium text-white hover:from-purple-700 hover:to-blue-700 disabled:opacity-50"
+            >
+              <Sparkles className="h-4 w-4" />
+              <span className="hidden sm:inline">{seedCategoriesMutation.isPending ? 'Creating...' : 'Create Default Categories'}</span>
+              <span className="sm:hidden">{seedCategoriesMutation.isPending ? 'Creating...' : 'Seed Defaults'}</span>
+            </button>
+          )}
+          <button
+            onClick={() => {
+              setSelectedCategory(null);
+              setIsModalOpen(true);
+            }}
+            className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          >
+            <Plus className="h-4 w-4" />
+            Add Category
+          </button>
+        </div>
       </div>
 
       {isLoading ? (

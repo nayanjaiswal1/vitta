@@ -289,9 +289,9 @@ export function ElegantTransactionTable({
 
   // Seamless input style - completely blends with cell like Excel (no borders, no outlines)
   const inputStyle =
-    'w-full h-full bg-transparent outline-none border-none text-sm focus:outline-none focus:ring-0 focus:border-transparent';
+    'w-full h-full bg-transparent outline-none border-none text-sm focus:outline-none focus:ring-0 focus:border-transparent text-foreground';
   const cellStyle = 'h-8 flex items-center px-1';
-  const editingStyle = 'bg-blue-50/30'; // Very subtle background when editing, no rings/borders
+  const editingStyle = 'bg-primary/5'; // Very subtle background when editing, no rings/borders
 
   const columns = useMemo<ColumnDef<Transaction>[]>(
     () => [
@@ -322,10 +322,10 @@ export function ElegantTransactionTable({
 
           return (
             <div
-              className={`${cellStyle} gap-1.5 cursor-text ${hasChange ? 'bg-amber-50' : ''} ${isEditing ? editingStyle : ''}`}
+              className={`${cellStyle} gap-1.5 cursor-text ${hasChange ? 'bg-warning/10' : ''} ${isEditing ? editingStyle : ''}`}
               onClick={() => startEditing(row.original.id, 'date')}
             >
-              <Calendar className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
+              <Calendar className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
               {isEditing ? (
                 <input
                   type="date"
@@ -346,7 +346,7 @@ export function ElegantTransactionTable({
                   className={inputStyle}
                 />
               ) : (
-                <span className="text-sm text-gray-900">
+                <span className="text-sm text-foreground">
                   {format(new Date(displayValue), dateFormat)}
                 </span>
               )}
@@ -372,11 +372,11 @@ export function ElegantTransactionTable({
 
           return (
             <div
-              className={`${cellStyle} gap-1.5 cursor-pointer hover:bg-blue-50`}
+              className={`${cellStyle} gap-1.5 cursor-pointer hover:bg-accent`}
               title={`View ${label}`}
             >
-              <Link2 className="h-3.5 w-3.5 text-blue-500 flex-shrink-0" />
-              <SourceIcon className="h-3.5 w-3.5 text-gray-500 flex-shrink-0" />
+              <Link2 className="h-3.5 w-3.5 text-primary flex-shrink-0" />
+              <SourceIcon className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
             </div>
           );
         },
@@ -401,13 +401,13 @@ export function ElegantTransactionTable({
 
           return (
             <div
-              className={`${cellStyle} gap-1.5 cursor-text ${hasChange ? 'bg-amber-50' : ''} ${isEditing ? editingStyle : ''}`}
+              className={`${cellStyle} gap-1.5 cursor-text ${hasChange ? 'bg-warning/10' : ''} ${isEditing ? editingStyle : ''}`}
               onClick={() => startEditing(row.original.id, 'description')}
             >
               {hasSourceIndicator && SourceIcon && !isEditing && (
                 <div className="flex-shrink-0" title={sourceLabel}>
                   <SourceIcon
-                    className={`h-3.5 w-3.5 ${source === 'email' ? 'text-blue-500' : 'text-gray-400'}`}
+                    className={`h-3.5 w-3.5 ${source === 'email' ? 'text-primary' : 'text-muted-foreground'}`}
                   />
                 </div>
               )}
@@ -436,10 +436,10 @@ export function ElegantTransactionTable({
                   className={inputStyle}
                 />
               ) : (
-                <span className="text-sm text-gray-900 truncate flex items-center gap-1">
+                <span className="text-sm text-foreground truncate flex items-center gap-1">
                   {displayValue}
                   {source === 'email' && row.original.metadata?.confidence && (
-                    <span className="text-xs text-gray-400 font-normal">
+                    <span className="text-xs text-muted-foreground font-normal">
                       ({Math.round(row.original.metadata.confidence * 100)}%)
                     </span>
                   )}
@@ -467,7 +467,7 @@ export function ElegantTransactionTable({
 
           return (
             <div
-              className={`${cellStyle} gap-1.5 cursor-pointer ${hasChange ? 'bg-amber-50' : ''} ${isEditing ? editingStyle : ''}`}
+              className={`${cellStyle} gap-1.5 cursor-pointer ${hasChange ? 'bg-warning/10' : ''} ${isEditing ? editingStyle : ''}`}
               onClick={() => startEditing(row.original.id, 'categoryId')}
             >
               {isEditing ? (
@@ -503,18 +503,19 @@ export function ElegantTransactionTable({
                   className={`${inputStyle} cursor-pointer`}
                 >
                   <option value="">Uncategorized</option>
-                  {Array.isArray(categories) && categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
+                  {Array.isArray(categories) &&
+                    categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
                 </select>
               ) : (
                 <>
                   {CategoryIcon && (
-                    <CategoryIcon className="h-3.5 w-3.5 text-gray-500 flex-shrink-0" />
+                    <CategoryIcon className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
                   )}
-                  <span className="text-sm text-gray-700">{category.name}</span>
+                  <span className="text-sm text-foreground">{category.name}</span>
                 </>
               )}
             </div>
@@ -550,7 +551,7 @@ export function ElegantTransactionTable({
 
           return (
             <div
-              className={`${cellStyle} gap-1.5 cursor-pointer ${hasChange ? 'bg-amber-50' : ''} ${isEditing ? editingStyle : ''}`}
+              className={`${cellStyle} gap-1.5 cursor-pointer ${hasChange ? 'bg-warning/10' : ''} ${isEditing ? editingStyle : ''}`}
               onClick={() => startEditing(row.original.id, 'accountId')}
             >
               {isEditing ? (
@@ -580,16 +581,17 @@ export function ElegantTransactionTable({
                   }
                   className={`${inputStyle} cursor-pointer`}
                 >
-                  {Array.isArray(accounts) && accounts.map((acc) => (
-                    <option key={acc.id} value={acc.id}>
-                      {acc.name}
-                    </option>
-                  ))}
+                  {Array.isArray(accounts) &&
+                    accounts.map((acc) => (
+                      <option key={acc.id} value={acc.id}>
+                        {acc.name}
+                      </option>
+                    ))}
                 </select>
               ) : (
                 <>
-                  <AccountIcon className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
-                  <span className="text-sm text-gray-700">{account.name}</span>
+                  <AccountIcon className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                  <span className="text-sm text-foreground">{account.name}</span>
                 </>
               )}
             </div>
@@ -609,7 +611,7 @@ export function ElegantTransactionTable({
 
           return (
             <div
-              className={`${cellStyle} justify-end gap-1 cursor-text ${hasChange ? 'bg-amber-50' : ''} ${isEditing ? editingStyle : ''}`}
+              className={`${cellStyle} justify-end gap-1 cursor-text ${hasChange ? 'bg-warning/10' : ''} ${isEditing ? editingStyle : ''}`}
               onClick={() => startEditing(row.original.id, 'amount')}
             >
               {isEditing ? (
@@ -640,12 +642,12 @@ export function ElegantTransactionTable({
               ) : (
                 <>
                   <span
-                    className={`text-sm font-medium ${isIncome ? 'text-green-600' : 'text-red-600'}`}
+                    className={`text-sm font-medium ${isIncome ? 'text-success' : 'text-destructive'}`}
                   >
                     {isIncome ? '+' : '-'}
                     {formatLocale(Number(displayValue))}
                   </span>
-                  {hasAttachments && <Paperclip className="h-3 w-3 text-gray-400" />}
+                  {hasAttachments && <Paperclip className="h-3 w-3 text-muted-foreground" />}
                 </>
               )}
             </div>
@@ -738,8 +740,8 @@ export function ElegantTransactionTable({
 
   if (loading) {
     return (
-      <div className="rounded-lg bg-white p-12 text-center shadow">
-        <p className="text-gray-500">Loading transactions...</p>
+      <div className="rounded-lg bg-card p-12 text-center shadow">
+        <p className="text-muted-foreground">Loading transactions...</p>
       </div>
     );
   }
@@ -748,7 +750,7 @@ export function ElegantTransactionTable({
   const changedCount = new Set(Array.from(pendingChanges.values()).map((c) => c.id)).size;
 
   return (
-    <div className="w-full rounded-lg bg-white shadow overflow-hidden">
+    <div className="w-full rounded-lg bg-card shadow overflow-hidden">
       <ElegantTable
         data={sortedTransactions}
         columns={columns}
@@ -780,7 +782,7 @@ export function ElegantTransactionTable({
       />
 
       {hasChanges && (
-        <div className="sticky bottom-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-2.5 flex items-center justify-between">
+        <div className="sticky bottom-0 bg-gradient-to-r from-primary to-primary-active text-primary-foreground px-4 py-2.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Save className="h-4 w-4" />
             <span className="text-sm">
@@ -790,7 +792,7 @@ export function ElegantTransactionTable({
           <div className="flex gap-2">
             <button
               onClick={handleDiscardChanges}
-              className="px-3 py-1 text-sm bg-white/20 hover:bg-white/30 rounded"
+              className="px-3 py-1 text-sm bg-card/20 hover:bg-card/30 rounded"
             >
               <X className="h-4 w-4 inline mr-1" />
               Discard
@@ -798,7 +800,7 @@ export function ElegantTransactionTable({
             <button
               onClick={handleSaveChanges}
               disabled={isSaving}
-              className="px-3 py-1 text-sm bg-white text-blue-600 hover:bg-blue-50 rounded font-medium disabled:opacity-50"
+              className="px-3 py-1 text-sm bg-card text-primary hover:bg-accent rounded font-medium disabled:opacity-50"
             >
               {isSaving ? (
                 'Saving...'

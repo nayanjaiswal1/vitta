@@ -69,7 +69,7 @@ export default function RemindersTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-lg font-semibold text-gray-900">Reminders</h2>
           <p className="text-sm text-gray-600">Set up payment and bill reminders</p>
@@ -79,7 +79,7 @@ export default function RemindersTab() {
             setSelectedReminder(null);
             setIsModalOpen(true);
           }}
-          className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
         >
           <Plus className="h-4 w-4" />
           Add Reminder
@@ -95,25 +95,25 @@ export default function RemindersTab() {
           {reminders?.map((reminder: any) => (
             <div
               key={reminder.id}
-              className="flex items-center justify-between rounded-lg border p-4 hover:bg-gray-50"
+              className="flex flex-col gap-3 rounded-lg border p-4 hover:bg-gray-50 sm:flex-row sm:items-center sm:justify-between"
             >
-              <div className="flex items-center gap-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100">
+              <div className="flex items-start gap-3 sm:gap-4">
+                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-blue-100">
                   {reminder.frequency === 'once' ? (
                     <Bell className="h-5 w-5 text-blue-600" />
                   ) : (
                     <Clock className="h-5 w-5 text-blue-600" />
                   )}
                 </div>
-                <div>
-                  <p className="font-medium text-gray-900">{reminder.title}</p>
-                  <div className="mt-1 flex gap-2 text-sm text-gray-500">
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-gray-900 break-words">{reminder.title}</p>
+                  <div className="mt-1 flex flex-wrap gap-2 text-sm text-gray-500">
                     <span>{format(new Date(reminder.reminderDate), 'MMM dd, yyyy')}</span>
-                    <span>•</span>
+                    <span className="hidden sm:inline">•</span>
                     <span className="capitalize">{reminder.frequency}</span>
                     {reminder.amount && (
                       <>
-                        <span>•</span>
+                        <span className="hidden sm:inline">•</span>
                         <span>
                           {symbol()}
                           {Number(reminder.amount).toFixed(2)}
@@ -123,7 +123,7 @@ export default function RemindersTab() {
                   </div>
                 </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2 sm:flex-shrink-0">
                 {reminder.status === 'active' && (
                   <button
                     onClick={() => handleDismiss(reminder.id)}
@@ -134,13 +134,15 @@ export default function RemindersTab() {
                 )}
                 <button
                   onClick={() => handleEdit(reminder)}
-                  className="text-blue-600 hover:text-blue-900"
+                  className="rounded p-2 text-blue-600 hover:bg-blue-50"
+                  aria-label="Edit reminder"
                 >
                   <Edit className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => handleDelete(reminder.id)}
-                  className="text-red-600 hover:text-red-900"
+                  className="rounded p-2 text-red-600 hover:bg-red-50"
+                  aria-label="Delete reminder"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

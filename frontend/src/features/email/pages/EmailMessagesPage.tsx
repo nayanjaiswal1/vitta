@@ -208,33 +208,35 @@ const EmailMessagesPage: React.FC = () => {
                   </Link>
 
                   {/* Parsed Transactions */}
-                  {email.parsedData?.transactions && Array.isArray(email.parsedData.transactions) && email.parsedData.transactions.length > 0 && (
-                    <div className="mt-3 p-3 bg-gray-50 rounded">
-                      <p className="text-sm font-medium mb-2">
-                        {email.parsedData.transactions.length} Transaction(s) Found:
-                      </p>
-                      <div className="space-y-2">
-                        {email.parsedData.transactions.map((tx, idx) => (
-                          <div key={idx} className="flex items-center justify-between text-sm">
-                            <span className="text-gray-700">{tx.description}</span>
-                            <div className="flex items-center space-x-3">
-                              <span
-                                className={`font-medium ${
-                                  tx.type === 'expense' ? 'text-red-600' : 'text-green-600'
-                                }`}
-                              >
-                                {tx.type === 'expense' ? '-' : '+'}${tx.amount.toFixed(2)}
-                              </span>
-                              {tx.saved && <Badge variant="success">Saved</Badge>}
-                              <span className="text-xs text-gray-500">
-                                {(tx.confidence * 100).toFixed(0)}% confident
-                              </span>
+                  {email.parsedData?.transactions &&
+                    Array.isArray(email.parsedData.transactions) &&
+                    email.parsedData.transactions.length > 0 && (
+                      <div className="mt-3 p-3 bg-gray-50 rounded">
+                        <p className="text-sm font-medium mb-2">
+                          {email.parsedData.transactions.length} Transaction(s) Found:
+                        </p>
+                        <div className="space-y-2">
+                          {email.parsedData.transactions.map((tx, idx) => (
+                            <div key={idx} className="flex items-center justify-between text-sm">
+                              <span className="text-gray-700">{tx.description}</span>
+                              <div className="flex items-center space-x-3">
+                                <span
+                                  className={`font-medium ${
+                                    tx.type === 'expense' ? 'text-red-600' : 'text-green-600'
+                                  }`}
+                                >
+                                  {tx.type === 'expense' ? '-' : '+'}${tx.amount.toFixed(2)}
+                                </span>
+                                {tx.saved && <Badge variant="success">Saved</Badge>}
+                                <span className="text-xs text-gray-500">
+                                  {(tx.confidence * 100).toFixed(0)}% confident
+                                </span>
+                              </div>
                             </div>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
                   {/* Error Message */}
                   {email.parsingError && (

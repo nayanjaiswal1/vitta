@@ -1,9 +1,20 @@
-import { Injectable, Logger, NotFoundException, BadRequestException, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  BadRequestException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import { OAuthConnection, OAuthProvider } from '@database/entities/oauth-connection.entity';
 import { User } from '@database/entities/user.entity';
+import {
+  EmailConnection,
+  EmailProvider,
+  ConnectionStatus,
+} from '@database/entities/email-connection.entity';
 
 @Injectable()
 export class OAuthService {
@@ -14,6 +25,8 @@ export class OAuthService {
     private oauthConnectionRepository: Repository<OAuthConnection>,
     @InjectRepository(User)
     private userRepository: Repository<User>,
+    @InjectRepository(EmailConnection)
+    private emailConnectionRepository: Repository<EmailConnection>,
     private readonly configService: ConfigService,
   ) {}
 
@@ -106,7 +119,62 @@ export class OAuthService {
       `OAuth connection created/updated for user ${userId} with provider ${provider}`,
     );
 
+    // Create/update EmailConnection if Gmail
+    if (provider === OAuthProvider.GOOGLE) {
+      await this.createOrUpdateEmailConnection(userId, connection);
+    }
+
     return connection;
+  }
+
+  /**
+   * Create or update EmailConnection from OAuth connection
+   */
+  private async createOrUpdateEmailConnection(
+    userId: string,
+    oauthConnection: OAuthConnection,
+  ): Promise<void> {
+    try {
+      let emailConnection = await this.emailConnectionRepository.findOne({
+        where: { userId, provider: EmailProvider.GMAIL },
+      });
+
+      if (emailConnection) {
+        // Update existing
+        emailConnection.accessToken = oauthConnection.accessToken;
+        emailConnection.refreshToken = oauthConnection.refreshToken;
+        emailConnection.tokenExpiresAt = oauthConnection.tokenExpiresAt;
+        emailConnection.status = ConnectionStatus.CONNECTED;
+        emailConnection.email = oauthConnection.email;
+        emailConnection.errorMessage = null;
+        this.logger.log(`Updated EmailConnection for user ${userId}`);
+      } else {
+        // Create new
+        emailConnection = this.emailConnectionRepository.create({
+          userId,
+          email: oauthConnection.email,
+          provider: EmailProvider.GMAIL,
+          accessToken: oauthConnection.accessToken,
+          refreshToken: oauthConnection.refreshToken,
+          tokenExpiresAt: oauthConnection.tokenExpiresAt,
+          status: ConnectionStatus.CONNECTED,
+          autoSync: true,
+          preferences: {
+            autoSync: true,
+            syncIntervalMinutes: 60,
+            parseTransactions: true,
+            parseOrders: true,
+            notifyOnNewTransactions: true,
+          },
+        });
+        this.logger.log(`Created EmailConnection for user ${userId}`);
+      }
+
+      await this.emailConnectionRepository.save(emailConnection);
+    } catch (error) {
+      this.logger.error(`Failed to create/update EmailConnection: ${error.message}`, error.stack);
+      // Don't throw - OAuth connection should still succeed even if email connection fails
+    }
   }
 
   /**
@@ -279,7 +347,7 @@ export class OAuthService {
           error: errorData,
         });
         throw new BadRequestException(
-          errorData.error_description || 'Failed to exchange Google authorization code'
+          errorData.error_description || 'Failed to exchange Google authorization code',
         );
       }
 

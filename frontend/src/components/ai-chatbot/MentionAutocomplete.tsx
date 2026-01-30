@@ -1,8 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { groupsApi } from '@services/api';
 import { userApi } from '@services/user.api';
 import { Users, Hash } from 'lucide-react';
+import { Group } from '@/types';
 
 interface MentionAutocompleteProps {
   input: string;
@@ -97,9 +98,9 @@ export default function MentionAutocomplete({
       // Add groups
       if (groups) {
         newSuggestions = groups
-          .filter((group: any) => group.name.toLowerCase().includes(query))
+          .filter((group: Group) => group.name.toLowerCase().includes(query))
           .slice(0, 5)
-          .map((group: any) => ({
+          .map((group: Group) => ({
             id: group.id,
             name: group.name,
             type: 'group' as const,
@@ -126,39 +127,42 @@ export default function MentionAutocomplete({
 
     setSuggestions(newSuggestions);
     setSelectedIndex(0);
-  }, [trigger, searchQuery, groups, users]);
+  }, [trigger, searchQuery, groups, users, commonTags]);
 
   // Handle keyboard navigation
-  const handleKeyDown = (e: KeyboardEvent) => {
-    if (!trigger || suggestions.length === 0) return;
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (!trigger || suggestions.length === 0) return;
 
-    switch (e.key) {
-      case 'ArrowDown':
-        e.preventDefault();
-        setSelectedIndex((prev) => (prev + 1) % suggestions.length);
-        break;
-      case 'ArrowUp':
-        e.preventDefault();
-        setSelectedIndex((prev) => (prev - 1 + suggestions.length) % suggestions.length);
-        break;
-      case 'Enter':
-      case 'Tab':
-        if (suggestions[selectedIndex]) {
+      switch (e.key) {
+        case 'ArrowDown':
           e.preventDefault();
-          handleSelect(suggestions[selectedIndex]);
-        }
-        break;
-      case 'Escape':
-        setTrigger(null);
-        setSuggestions([]);
-        break;
-    }
-  };
+          setSelectedIndex((prev) => (prev + 1) % suggestions.length);
+          break;
+        case 'ArrowUp':
+          e.preventDefault();
+          setSelectedIndex((prev) => (prev - 1 + suggestions.length) % suggestions.length);
+          break;
+        case 'Enter':
+        case 'Tab':
+          if (suggestions[selectedIndex]) {
+            e.preventDefault();
+            handleSelect(suggestions[selectedIndex]);
+          }
+          break;
+        case 'Escape':
+          setTrigger(null);
+          setSuggestions([]);
+          break;
+      }
+    },
+    [trigger, suggestions, selectedIndex],
+  );
 
   useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [trigger, suggestions, selectedIndex]);
+  }, [handleKeyDown]);
 
   const handleSelect = (suggestion: Suggestion) => {
     const replacement = trigger === '@' ? `@${suggestion.name}` : `#${suggestion.name}`;

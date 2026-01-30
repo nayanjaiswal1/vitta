@@ -1,5 +1,9 @@
 import { Check, Trash2 } from 'lucide-react';
-import { getNotificationIcon, getNotificationBgColor } from '../utils/notificationHelpers';
+import { getNotificationIcon, getNotificationCardClass } from '../utils/notificationHelpers';
+import { Card } from '@/design-system/components/Card/Card';
+import { Badge } from '@/design-system/components/Badge/Badge';
+import { Button } from '@/design-system/components/Button/Button';
+import { cn } from '@/design-system/utils/cn';
 
 interface Notification {
   id: string;
@@ -26,11 +30,12 @@ export function NotificationItem({
   isDeleting,
 }: NotificationItemProps) {
   return (
-    <div
-      className={`flex items-start gap-4 rounded-lg p-4 shadow transition-colors ${getNotificationBgColor(
-        notification.type,
-        notification.isRead,
-      )}`}
+    <Card
+      variant="default"
+      className={cn(
+        'flex items-start gap-4 p-4 transition-colors',
+        getNotificationCardClass(notification.type, notification.isRead)
+      )}
     >
       {/* Icon */}
       <div className="flex-shrink-0 pt-1">{getNotificationIcon(notification.type)}</div>
@@ -39,14 +44,14 @@ export function NotificationItem({
       <div className="flex-1">
         <div className="flex items-start justify-between">
           <div>
-            <h3 className="font-semibold text-gray-900">
+            <h3 className="font-semibold text-foreground">
               {notification.title}
               {!notification.isRead && (
-                <span className="ml-2 inline-flex h-2 w-2 rounded-full bg-blue-600"></span>
+                <Badge variant="info" className="ml-2 h-2 w-2 p-0 rounded-full" />
               )}
             </h3>
-            <p className="mt-1 text-sm text-gray-600">{notification.message}</p>
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-1 text-sm text-muted-foreground">{notification.message}</p>
+            <p className="mt-2 text-xs text-muted-foreground">
               {new Date(notification.createdAt).toLocaleString()}
             </p>
           </div>
@@ -56,24 +61,27 @@ export function NotificationItem({
       {/* Actions */}
       <div className="flex flex-shrink-0 gap-2">
         {!notification.isRead && (
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => onMarkRead(notification.id)}
             disabled={isMarkingRead}
-            className="rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-600 disabled:opacity-50"
             title="Mark as read"
           >
             <Check className="h-5 w-5" />
-          </button>
+          </Button>
         )}
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={() => onDelete(notification.id)}
           disabled={isDeleting}
-          className="rounded p-1 text-gray-400 hover:bg-red-100 hover:text-red-600 disabled:opacity-50"
+          className="hover:bg-destructive/10 hover:text-destructive"
           title="Delete"
         >
           <Trash2 className="h-5 w-5" />
-        </button>
+        </Button>
       </div>
-    </div>
+    </Card>
   );
 }

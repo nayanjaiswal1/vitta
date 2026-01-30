@@ -1,5 +1,13 @@
 import { format } from 'date-fns';
-import { Edit, Trash2, History, ArrowUpRight, ArrowDownRight, CheckCircle, Tag } from 'lucide-react';
+import {
+  Edit,
+  Trash2,
+  History,
+  ArrowUpRight,
+  ArrowDownRight,
+  CheckCircle,
+  Tag,
+} from 'lucide-react';
 import { useState } from 'react';
 import { VirtualCardList } from '@/components/virtual';
 import { useCurrency } from '@/hooks/useCurrency';
@@ -156,10 +164,7 @@ export default function TransactionCards({
         {/* Actions */}
         <div className="mt-3 flex items-center justify-end gap-2 border-t pt-3">
           {/* Quick Mark */}
-          <QuickMarkDropdown
-            transaction={transaction}
-            variant="button"
-          />
+          <QuickMarkDropdown transaction={transaction} variant="button" />
 
           <button
             onClick={(e) => {
@@ -238,7 +243,9 @@ export default function TransactionCards({
   return (
     <div className="space-y-3">
       {safeTransactions.map((transaction) => (
-        <div key={transaction.id}>{renderCard(transaction, safeTransactions.indexOf(transaction))}</div>
+        <div key={transaction.id}>
+          {renderCard(transaction, safeTransactions.indexOf(transaction))}
+        </div>
       ))}
     </div>
   );

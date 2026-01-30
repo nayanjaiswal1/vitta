@@ -315,7 +315,27 @@ export class JobMonitorService {
     }
 
     if (limit) {
-      queryBuilder.limit(limit);
+      // DeleteQueryBuilder doesn't support limit, so we need to use a subquery
+      const idsToDelete = await this.jobRepository
+        .createQueryBuilder('job')
+        .select('job.id')
+        .where('job.createdAt < :date', { date })
+        .andWhere(status ? 'job.status = :status' : '1=1', { status })
+        .limit(limit)
+        .getMany();
+
+      if (idsToDelete.length === 0) {
+        return 0;
+      }
+
+      const result = await this.jobRepository
+        .createQueryBuilder()
+        .delete()
+        .whereInIds(idsToDelete.map(job => job.id))
+        .execute();
+
+      this.logger.log(`Cleaned ${result.affected} old jobs`);
+      return result.affected || 0;
     }
 
     const result = await queryBuilder.execute();

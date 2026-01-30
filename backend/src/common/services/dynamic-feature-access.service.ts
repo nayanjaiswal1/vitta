@@ -121,10 +121,7 @@ export class DynamicFeatureAccessService {
   /**
    * Check multiple features at once
    */
-  async hasFeatures(
-    userId: string,
-    featureKeys: string[],
-  ): Promise<Record<string, boolean>> {
+  async hasFeatures(userId: string, featureKeys: string[]): Promise<Record<string, boolean>> {
     const results: Record<string, boolean> = {};
 
     await Promise.all(
@@ -171,10 +168,7 @@ export class DynamicFeatureAccessService {
   /**
    * Get user-specific feature override
    */
-  private async getUserOverride(
-    userId: string,
-    featureKey: string,
-  ): Promise<boolean | null> {
+  private async getUserOverride(userId: string, featureKey: string): Promise<boolean | null> {
     // Check cache first
     const userCache = this.userOverrideCache.get(userId);
     if (userCache && userCache.has(featureKey)) {
@@ -244,9 +238,7 @@ export class DynamicFeatureAccessService {
       select: ['category'],
     });
 
-    const categories = new Set(
-      features.map((f) => f.category).filter((c) => c),
-    );
+    const categories = new Set(features.map((f) => f.category).filter((c) => c));
 
     return Array.from(categories).sort();
   }
@@ -455,13 +447,7 @@ export class DynamicFeatureAccessService {
     reason?: string,
   ): Promise<void> {
     for (const [featureKey, isEnabled] of Object.entries(overrides)) {
-      await this.setUserOverride(
-        userId,
-        featureKey,
-        isEnabled,
-        grantedBy,
-        reason,
-      );
+      await this.setUserOverride(userId, featureKey, isEnabled, grantedBy, reason);
     }
   }
 

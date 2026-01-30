@@ -12,6 +12,16 @@ interface QuickAddPersonModalProps {
   mode: 'lend' | 'borrow' | 'group-expense';
 }
 
+interface CreateGroupData {
+  personName: string;
+  personEmail?: string;
+  personPhone?: string;
+  amount: string;
+  description: string;
+  paidBy?: string;
+  currentUserId?: string;
+}
+
 export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonModalProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -37,7 +47,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
   });
 
   const createGroupWithExpenseMutation = useMutation({
-    mutationFn: async (data: any) => {
+    mutationFn: async (data: CreateGroupData) => {
       // First create group with external contact
       const response = await groupsApi.create({
         name: `${data.personName}`,

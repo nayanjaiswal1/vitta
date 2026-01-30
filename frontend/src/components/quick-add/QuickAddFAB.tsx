@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Zap, TrendingUp, TrendingDown, Users, X } from 'lucide-react';
+import { Zap, TrendingUp, TrendingDown, Users, X } from 'lucide-react';
 import { QuickAddPersonModal } from './QuickAddPersonModal';
 
 export function QuickAddFAB() {

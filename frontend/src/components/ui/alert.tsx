@@ -1,23 +1,37 @@
 import React from 'react';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { cn } from '@/lib/utils';
 
-interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: 'default' | 'destructive' | 'success' | 'warning';
-}
+const alertVariants = cva(
+  'relative w-full rounded-card border p-4 [&>svg~*]:pl-7 [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4',
+  {
+    variants: {
+      variant: {
+        default: 'bg-background text-foreground border-border [&>svg]:text-foreground',
+        destructive:
+          'border-destructive/50 text-destructive bg-destructive/5 [&>svg]:text-destructive',
+        success: 'border-success/50 text-success bg-success/5 [&>svg]:text-success',
+        warning: 'border-warning/50 text-warning bg-warning/5 [&>svg]:text-warning',
+        info: 'border-primary/50 text-primary bg-primary/5 [&>svg]:text-primary',
+      },
+    },
+    defaultVariants: {
+      variant: 'default',
+    },
+  },
+);
+
+export interface AlertProps
+  extends React.HTMLAttributes<HTMLDivElement>,
+    VariantProps<typeof alertVariants> {}
 
 export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
-  ({ className = '', variant = 'default', ...props }, ref) => {
-    const variantStyles = {
-      default: 'bg-background text-foreground',
-      destructive: 'border-red-500/50 text-red-600 dark:border-red-500 [&>svg]:text-red-600',
-      success: 'border-green-500/50 text-green-600 [&>svg]:text-green-600',
-      warning: 'border-yellow-500/50 text-yellow-600 [&>svg]:text-yellow-600',
-    };
-
+  ({ className, variant, ...props }, ref) => {
     return (
       <div
         ref={ref}
         role="alert"
-        className={`relative w-full rounded-lg border p-4 [&>svg~*]:pl-7 [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg]:text-foreground ${variantStyles[variant]} ${className}`}
+        className={cn(alertVariants({ variant }), className)}
         {...props}
       />
     );

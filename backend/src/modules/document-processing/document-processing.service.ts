@@ -596,10 +596,6 @@ export class DocumentProcessingService {
   ): Promise<void> {
     const tier = (user.subscriptionTier || SubscriptionTier.FREE).toLowerCase();
 
-    this.logger.log(
-      `DEBUG: Validating provider ${provider} for tier ${tier}, user.subscriptionTier=${user.subscriptionTier}`,
-    );
-
     const permissions = {
       [SubscriptionTier.FREE]: [DocumentProcessingProvider.OCR_SPACE],
       [SubscriptionTier.BASIC]: [
@@ -618,20 +614,16 @@ export class DocumentProcessingService {
       ],
     };
 
-    this.logger.log(`DEBUG: Permissions object keys: ${Object.keys(permissions).join(', ')}`);
-    this.logger.log(
-      `DEBUG: Allowed providers for tier '${tier}': ${JSON.stringify(permissions[tier])}`,
-    );
-
     const allowedProviders = permissions[tier] || permissions[SubscriptionTier.FREE];
 
     if (!allowedProviders.includes(provider)) {
+      this.logger.warn(
+        `Provider ${provider} not allowed for user ${user.id} with tier ${tier}`,
+      );
       throw new ForbiddenException(
         `Provider ${provider} is not available for ${tier} tier. Upgrade your subscription to access this provider.`,
       );
     }
-
-    this.logger.log(`DEBUG: Provider ${provider} allowed for tier ${tier}`);
   }
 
   /**

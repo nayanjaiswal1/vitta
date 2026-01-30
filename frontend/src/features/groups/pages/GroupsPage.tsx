@@ -26,7 +26,7 @@ export default function GroupsPage() {
 
   // Filter groups based on search
   const groups = useMemo(() => {
-    if (!allGroups) return allGroups;
+    if (!allGroups || !Array.isArray(allGroups)) return [];
 
     let filtered = allGroups;
 
@@ -91,7 +91,7 @@ export default function GroupsPage() {
         <div className="rounded-lg bg-white p-12 text-center shadow">
           <p className="text-gray-500">Loading groups...</p>
         </div>
-      ) : groups?.length === 0 ? (
+      ) : groups.length === 0 ? (
         <div className="rounded-lg bg-white p-12 text-center shadow">
           <Users className="mx-auto h-12 w-12 text-gray-400" />
           <p className="mt-4 text-lg font-medium text-gray-900">No groups yet</p>
@@ -112,7 +112,7 @@ export default function GroupsPage() {
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {groups?.map((group: any) => {
+          {groups.map((group: any) => {
             const totalMembers = group.members?.length || 0;
             const totalExpenses = group.totalExpenses || 0;
             const yourBalance = group.yourBalance || 0;

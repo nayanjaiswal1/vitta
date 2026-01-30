@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { useAuthStore } from '@stores/authStore';
@@ -9,6 +9,7 @@ export default function DemoPage() {
   const navigate = useNavigate();
   const setAuth = useAuthStore((state) => state.setAuth);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const hasAttemptedLogin = useRef(false); // Track if we've already attempted login
 
   const demoLoginMutation = useMutation({
     mutationFn: authApi.demoLogin,
@@ -31,11 +32,13 @@ export default function DemoPage() {
     }
   }, [isAuthenticated, navigate]);
 
-  // Auto-login to demo on page load
+  // Auto-login to demo on page load (only once using ref to prevent React StrictMode double-render)
   useEffect(() => {
-    if (!isAuthenticated && !demoLoginMutation.isPending && !demoLoginMutation.isError) {
+    if (!isAuthenticated && !hasAttemptedLogin.current) {
+      hasAttemptedLogin.current = true;
       demoLoginMutation.mutate();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -77,9 +80,7 @@ export default function DemoPage() {
               {demoLoginMutation.isError && (
                 <>
                   <AlertCircle className="h-5 w-5 text-destructive" />
-                  <span className="text-sm font-semibold text-foreground">
-                    Unable to load demo
-                  </span>
+                  <span className="text-sm font-semibold text-foreground">Unable to load demo</span>
                 </>
               )}
             </div>

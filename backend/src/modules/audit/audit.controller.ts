@@ -50,4 +50,12 @@ export class AuditController {
 
     return this.auditService.getUserActivity(req.user.userId, start, end);
   }
+
+  /**
+   * GET /audit/statistics - Get audit log statistics
+   */
+  @Get('statistics')
+  async getStatistics(@Request() req) {
+    return this.auditService.getStatistics(req.user.userId);
+  }
 }

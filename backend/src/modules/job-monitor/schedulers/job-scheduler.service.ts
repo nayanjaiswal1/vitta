@@ -54,6 +54,81 @@ export class JobSchedulerService {
   }
 
   /**
+   * Hourly email sync - Runs every hour
+   * Syncs transactions from Gmail accounts for users with Gmail integration enabled
+   */
+  @Cron(CronExpression.EVERY_HOUR, {
+    name: 'hourly-email-sync',
+  })
+  async handleHourlyEmailSync() {
+    this.logger.log('Starting hourly email sync...');
+
+    try {
+      // Get active Gmail connections with autoSync enabled
+      const connections = await this.emailConnectionRepository.find({
+        where: {
+          isActive: true,
+          status: ConnectionStatus.CONNECTED,
+        },
+        select: ['id', 'userId', 'email', 'preferences'],
+      });
+
+      if (connections.length === 0) {
+        this.logger.debug('No active email connections found for hourly sync');
+        return;
+      }
+
+      // Filter connections with autoSync enabled
+      const autoSyncConnections = connections.filter(
+        (conn) => conn.preferences?.autoSync === true,
+      );
+
+      if (autoSyncConnections.length === 0) {
+        this.logger.debug('No connections with autoSync enabled');
+        return;
+      }
+
+      // Group by user to avoid duplicate syncs
+      const userIds = new Set(autoSyncConnections.map((c) => c.userId));
+      let scheduledCount = 0;
+
+      for (const userId of userIds) {
+        try {
+          await this.emailQueue.add(
+            'sync-emails',
+            {
+              userId,
+              notifyUser: false, // Don't notify on hourly sync
+            },
+            {
+              priority: JobPriority.NORMAL,
+              attempts: 3,
+              backoff: {
+                type: 'exponential',
+                delay: 10000,
+              },
+              removeOnComplete: {
+                age: 3600, // Keep for 1 hour
+                count: 50,
+              },
+              removeOnFail: false,
+            },
+          );
+          scheduledCount++;
+        } catch (error) {
+          this.logger.error(`Failed to schedule hourly sync for user ${userId}`, error.stack);
+        }
+      }
+
+      this.logger.log(
+        `Hourly email sync completed. Scheduled for ${scheduledCount} users (${autoSyncConnections.length} connections)`,
+      );
+    } catch (error) {
+      this.logger.error('Failed to run hourly email sync', error.stack);
+    }
+  }
+
+  /**
    * Daily email sync - Runs at 2 AM daily
    * Syncs transactions from connected email accounts
    */

@@ -7,14 +7,7 @@ interface DialogProps {
   saveLoading?: boolean;
 }
 
-export const Dialog = ({
-  isOpen,
-  onClose,
-  title,
-  children,
-  onSave,
-  saveLoading,
-}: DialogProps) =>
+export const Dialog = ({ isOpen, onClose, title, children, onSave, saveLoading }: DialogProps) =>
   isOpen ? (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-5">

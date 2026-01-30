@@ -132,13 +132,15 @@ export default function ChatMessages({
           <div className="border-t px-4 py-3">
             <p className="mb-2 text-xs font-medium text-gray-700">Quick suggestions:</p>
             <div className="flex flex-wrap gap-2">
-              {suggestions.slice(0, 3).map((suggestion: any, index: number) => (
+              {suggestions.slice(0, 3).map((suggestion: Suggestion, index: number) => (
                 <button
                   key={index}
-                  onClick={() => handleSuggestion(suggestion.command || suggestion.text || suggestion)}
+                  onClick={() =>
+                    handleSuggestion((suggestion as any).command || suggestion.text || (suggestion as any))
+                  }
                   className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700 hover:bg-gray-200"
                 >
-                  {suggestion.text || suggestion}
+                  {suggestion.text || (suggestion as any)}
                 </button>
               ))}
             </div>

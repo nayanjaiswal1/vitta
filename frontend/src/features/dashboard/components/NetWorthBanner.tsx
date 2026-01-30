@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
+import { Card } from '@/design-system/components/Card/Card';
 
 interface NetWorthData {
   netWorth: number;
@@ -15,9 +16,11 @@ export function NetWorthBanner({ data, onClick }: NetWorthBannerProps) {
   if (!data) return null;
 
   return (
-    <div
+    <Card
+      variant="elevated"
+      interactive
       onClick={onClick}
-      className="cursor-pointer rounded-lg bg-gradient-to-r from-blue-600 to-blue-800 p-6 text-white shadow-lg transition-shadow hover:shadow-xl"
+      className="p-6 bg-gradient-to-r from-primary to-primary-active text-primary-foreground"
     >
       <div className="flex items-center justify-between">
         <div>
@@ -29,6 +32,6 @@ export function NetWorthBanner({ data, onClick }: NetWorthBannerProps) {
         </div>
         <ArrowRight className="h-6 w-6 opacity-75" />
       </div>
-    </div>
+    </Card>
   );
 }

@@ -2,7 +2,11 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../app.module';
 import { DataSource } from 'typeorm';
 import { User } from '../database/entities';
-import { Subscription, SubscriptionTier, SubscriptionStatus } from '../database/entities/subscription.entity';
+import {
+  Subscription,
+  SubscriptionTier,
+  SubscriptionStatus,
+} from '../database/entities/subscription.entity';
 
 /**
  * Script to grant premium subscription to a specific user
@@ -36,7 +40,9 @@ async function grantPremiumSubscription() {
     });
 
     if (subscription) {
-      console.log(`\n📝 Updating existing subscription from ${subscription.tier} to ${SubscriptionTier.PREMIUM}...`);
+      console.log(
+        `\n📝 Updating existing subscription from ${subscription.tier} to ${SubscriptionTier.PREMIUM}...`,
+      );
       subscription.tier = SubscriptionTier.PREMIUM;
       subscription.status = SubscriptionStatus.ACTIVE;
       subscription.currentPeriodStart = new Date();

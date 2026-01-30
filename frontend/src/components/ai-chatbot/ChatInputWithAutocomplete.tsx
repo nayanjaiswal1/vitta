@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, KeyboardEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { categoriesApi, tagsApi, groupsApi } from '@services/api';
 import { Hash, AtSign, Users } from 'lucide-react';
+import { Category, Group, Tag } from '@/types';
 
 interface AutocompleteOption {
   id: string;
@@ -32,7 +33,6 @@ export default function ChatInputWithAutocomplete({
   const [autocompleteType, setAutocompleteType] = useState<'hash' | 'mention' | null>(null);
   const [autocompleteQuery, setAutocompleteQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [cursorPosition, setCursorPosition] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const autocompleteRef = useRef<HTMLDivElement>(null);
 
@@ -78,7 +78,7 @@ export default function ChatInputWithAutocomplete({
       if (categories && Array.isArray(categories)) {
         options = [
           ...options,
-          ...categories.map((cat: any) => ({
+          ...categories.map((cat: Category) => ({
             id: cat.id,
             name: cat.name,
             type: 'category' as const,
@@ -92,7 +92,7 @@ export default function ChatInputWithAutocomplete({
       if (tags && Array.isArray(tags)) {
         options = [
           ...options,
-          ...tags.map((tag: any) => ({
+          ...tags.map((tag: Tag) => ({
             id: tag.id,
             name: tag.name,
             type: 'tag' as const,
@@ -105,7 +105,7 @@ export default function ChatInputWithAutocomplete({
       if (groups && Array.isArray(groups)) {
         options = [
           ...options,
-          ...groups.map((group: any) => ({
+          ...groups.map((group: Group) => ({
             id: group.id,
             name: group.name,
             type: 'group' as const,
@@ -133,7 +133,8 @@ export default function ChatInputWithAutocomplete({
     setCursorPosition(cursorPos);
 
     const textBeforeCursor = value.substring(0, cursorPos);
-    const lastWord = textBeforeCursor.split(/\s/).pop() || '';
+    const words = textBeforeCursor.split(/\s/);
+    const currentWord = words.pop() || '';
 
     console.log('Cursor check:', { lastWord, cursorPos });
 

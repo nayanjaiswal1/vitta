@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Investment } from '@database/entities';
+import { Repository, FindOptionsWhere } from 'typeorm';
+import { Investment, InvestmentType } from '@database/entities';
 import { CreateInvestmentDto, UpdateInvestmentDto } from './dto/investment.dto';
 
 @Injectable()
@@ -21,7 +21,7 @@ export class InvestmentsService {
   }
 
   async findAll(userId: string, isActive = true) {
-    const where: any = { userId };
+    const where: FindOptionsWhere<Investment> = { userId };
     if (isActive !== undefined) {
       where.isActive = isActive;
     }
@@ -32,9 +32,9 @@ export class InvestmentsService {
     });
   }
 
-  async findByType(userId: string, type: string) {
+  async findByType(userId: string, type: InvestmentType) {
     return this.investmentRepository.find({
-      where: { userId, type: type as any, isActive: true },
+      where: { userId, type, isActive: true },
       order: { investmentDate: 'DESC' },
     });
   }

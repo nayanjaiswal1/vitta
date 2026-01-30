@@ -293,54 +293,137 @@ export const TIER_LIMITS: Record<SubscriptionTier, TierLimits> = {
 
 export const FEATURE_ACCESS: Record<FeatureFlag, SubscriptionTier[]> = {
   // Core Financial Features
-  [FeatureFlag.BASIC_TRANSACTIONS]: [SubscriptionTier.FREE, SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.BASIC_TRANSACTIONS]: [
+    SubscriptionTier.FREE,
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.UNLIMITED_TRANSACTIONS]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
-  [FeatureFlag.RECURRING_TRANSACTIONS]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
-  [FeatureFlag.TRANSACTION_ATTACHMENTS]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
-  [FeatureFlag.TRANSACTION_TAGS]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.RECURRING_TRANSACTIONS]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
+  [FeatureFlag.TRANSACTION_ATTACHMENTS]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
+  [FeatureFlag.TRANSACTION_TAGS]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.BULK_OPERATIONS]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
   [FeatureFlag.ADVANCED_SEARCH]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
   [FeatureFlag.TRANSACTION_SPLITS]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
 
   // Account Management
-  [FeatureFlag.MULTIPLE_ACCOUNTS]: [SubscriptionTier.FREE, SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.MULTIPLE_ACCOUNTS]: [
+    SubscriptionTier.FREE,
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.UNLIMITED_ACCOUNTS]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
-  [FeatureFlag.ACCOUNT_RECONCILIATION]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.ACCOUNT_RECONCILIATION]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.MULTI_CURRENCY]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
-  [FeatureFlag.INVESTMENT_TRACKING]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.INVESTMENT_TRACKING]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.PORTFOLIO_ANALYTICS]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
 
   // Budget & Planning
-  [FeatureFlag.BASIC_BUDGETS]: [SubscriptionTier.FREE, SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.BASIC_BUDGETS]: [
+    SubscriptionTier.FREE,
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.UNLIMITED_BUDGETS]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
-  [FeatureFlag.BUDGET_TEMPLATES]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.BUDGET_TEMPLATES]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.BUDGET_ROLLOVER]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
   [FeatureFlag.EXPENSE_FORECASTING]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
-  [FeatureFlag.SAVINGS_GOALS]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.SAVINGS_GOALS]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.FINANCIAL_GOALS]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
 
   // Categories & Organization
-  [FeatureFlag.CUSTOM_CATEGORIES]: [SubscriptionTier.FREE, SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.CUSTOM_CATEGORIES]: [
+    SubscriptionTier.FREE,
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.UNLIMITED_CATEGORIES]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
-  [FeatureFlag.CATEGORY_GROUPS]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.CATEGORY_GROUPS]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.CATEGORY_RULES]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
 
   // Reporting & Analytics
-  [FeatureFlag.BASIC_REPORTS]: [SubscriptionTier.FREE, SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
-  [FeatureFlag.ADVANCED_REPORTS]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.BASIC_REPORTS]: [
+    SubscriptionTier.FREE,
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
+  [FeatureFlag.ADVANCED_REPORTS]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.CUSTOM_REPORTS]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
-  [FeatureFlag.EXPORT_DATA]: [SubscriptionTier.FREE, SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
-  [FeatureFlag.EXPORT_FORMATS]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.EXPORT_DATA]: [
+    SubscriptionTier.FREE,
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
+  [FeatureFlag.EXPORT_FORMATS]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.SCHEDULED_REPORTS]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
   [FeatureFlag.REPORT_SHARING]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
-  [FeatureFlag.DASHBOARD]: [SubscriptionTier.FREE, SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
-  [FeatureFlag.ANALYTICS_DASHBOARD]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.DASHBOARD]: [
+    SubscriptionTier.FREE,
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
+  [FeatureFlag.ANALYTICS_DASHBOARD]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.INSIGHTS_AI]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
   [FeatureFlag.PREDICTIVE_ANALYTICS]: [SubscriptionTier.ENTERPRISE],
   [FeatureFlag.ADVANCED_ANALYTICS]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
 
   // Automation & AI
-  [FeatureFlag.AUTO_CATEGORIZATION]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.AUTO_CATEGORIZATION]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.SMART_RULES]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
   [FeatureFlag.AI_INSIGHTS]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
   [FeatureFlag.AI_RECOMMENDATIONS]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
@@ -348,45 +431,87 @@ export const FEATURE_ACCESS: Record<FeatureFlag, SubscriptionTier[]> = {
   [FeatureFlag.AI_ASSISTANT]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
 
   // Collaboration & Sharing
-  [FeatureFlag.MULTI_USER]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.MULTI_USER]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.UNLIMITED_USERS]: [SubscriptionTier.ENTERPRISE],
   [FeatureFlag.ROLE_BASED_ACCESS]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
   [FeatureFlag.AUDIT_LOGS]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
-  [FeatureFlag.ACTIVITY_TRACKING]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.ACTIVITY_TRACKING]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
 
   // Import & Export
-  [FeatureFlag.BANK_IMPORT]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.BANK_IMPORT]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.AUTO_IMPORT]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
   [FeatureFlag.BULK_IMPORT]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
-  [FeatureFlag.API_ACCESS]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.API_ACCESS]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.WEBHOOK_INTEGRATION]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
 
   // Security & Compliance
-  [FeatureFlag.TWO_FACTOR_AUTH]: [SubscriptionTier.FREE, SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.TWO_FACTOR_AUTH]: [
+    SubscriptionTier.FREE,
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.ADVANCED_ENCRYPTION]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
   [FeatureFlag.COMPLIANCE_REPORTS]: [SubscriptionTier.ENTERPRISE],
   [FeatureFlag.DATA_RETENTION_POLICIES]: [SubscriptionTier.ENTERPRISE],
 
   // Support & Service
-  [FeatureFlag.EMAIL_SUPPORT]: [SubscriptionTier.FREE, SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.EMAIL_SUPPORT]: [
+    SubscriptionTier.FREE,
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.PRIORITY_SUPPORT]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
   [FeatureFlag.PHONE_SUPPORT]: [SubscriptionTier.ENTERPRISE],
   [FeatureFlag.DEDICATED_ACCOUNT_MANAGER]: [SubscriptionTier.ENTERPRISE],
   [FeatureFlag.SLA_GUARANTEE]: [SubscriptionTier.ENTERPRISE],
 
   // Storage & Data
-  [FeatureFlag.EXTENDED_STORAGE]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.EXTENDED_STORAGE]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.UNLIMITED_STORAGE]: [SubscriptionTier.ENTERPRISE],
-  [FeatureFlag.DOCUMENT_STORAGE]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.DOCUMENT_STORAGE]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
 
   // Advanced Features
   [FeatureFlag.WHITE_LABEL]: [SubscriptionTier.ENTERPRISE],
   [FeatureFlag.CUSTOM_BRANDING]: [SubscriptionTier.ENTERPRISE],
-  [FeatureFlag.API_RATE_LIMITS]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.API_RATE_LIMITS]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.CUSTOM_INTEGRATIONS]: [SubscriptionTier.ENTERPRISE],
   [FeatureFlag.ADMIN_PANEL]: [SubscriptionTier.ENTERPRISE],
   [FeatureFlag.GROUPS]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
-  [FeatureFlag.LEND_BORROW]: [SubscriptionTier.BASIC, SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.LEND_BORROW]: [
+    SubscriptionTier.BASIC,
+    SubscriptionTier.PREMIUM,
+    SubscriptionTier.ENTERPRISE,
+  ],
   [FeatureFlag.INVESTMENTS]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
 };
 
@@ -448,10 +573,7 @@ export const ADDON_EFFECTS: Record<AddonType, AddonEffect> = {
 /**
  * Check if a tier has access to a specific feature
  */
-export function hasFeatureAccess(
-  tier: SubscriptionTier,
-  feature: FeatureFlag,
-): boolean {
+export function hasFeatureAccess(tier: SubscriptionTier, feature: FeatureFlag): boolean {
   return FEATURE_ACCESS[feature]?.includes(tier) ?? false;
 }
 
@@ -463,9 +585,7 @@ export function getRequiredTier(feature: FeatureFlag): SubscriptionTier | null {
   if (!allowedTiers || allowedTiers.length === 0) return null;
 
   // Return the lowest tier that has access
-  const sortedTiers = [...allowedTiers].sort(
-    (a, b) => TIER_HIERARCHY[a] - TIER_HIERARCHY[b],
-  );
+  const sortedTiers = [...allowedTiers].sort((a, b) => TIER_HIERARCHY[a] - TIER_HIERARCHY[b]);
   return sortedTiers[0];
 }
 
@@ -518,10 +638,7 @@ export function calculateEffectiveLimits(
 /**
  * Check if usage exceeds limit
  */
-export function isLimitExceeded(
-  currentUsage: number,
-  limit: number | null,
-): boolean {
+export function isLimitExceeded(currentUsage: number, limit: number | null): boolean {
   // null = unlimited
   if (limit === null) return false;
   return currentUsage >= limit;
@@ -530,23 +647,16 @@ export function isLimitExceeded(
 /**
  * Check if tier A is higher than tier B
  */
-export function isTierHigherOrEqual(
-  tierA: SubscriptionTier,
-  tierB: SubscriptionTier,
-): boolean {
+export function isTierHigherOrEqual(tierA: SubscriptionTier, tierB: SubscriptionTier): boolean {
   return TIER_HIERARCHY[tierA] >= TIER_HIERARCHY[tierB];
 }
 
 /**
  * Get next tier for upgrade suggestions
  */
-export function getNextTier(
-  currentTier: SubscriptionTier,
-): SubscriptionTier | null {
+export function getNextTier(currentTier: SubscriptionTier): SubscriptionTier | null {
   const currentLevel = TIER_HIERARCHY[currentTier];
-  const nextTier = Object.entries(TIER_HIERARCHY).find(
-    ([_, level]) => level === currentLevel + 1,
-  );
+  const nextTier = Object.entries(TIER_HIERARCHY).find(([_, level]) => level === currentLevel + 1);
   return nextTier ? (nextTier[0] as SubscriptionTier) : null;
 }
 

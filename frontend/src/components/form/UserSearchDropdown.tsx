@@ -17,7 +17,6 @@ export function UserSearchDropdown({
   value,
   onChange,
   placeholder = 'Search by name, email, or phone...',
-  context = 'lend-borrow',
   disabled = false,
   error,
 }: UserSearchDropdownProps) {
@@ -88,9 +87,7 @@ export function UserSearchDropdown({
 
   const handleSelect = (result: UserSearchResult) => {
     onChange(result);
-    setSearchTerm(
-      result.user ? `${result.user.firstName} ${result.user.lastName}` : searchTerm
-    );
+    setSearchTerm(result.user ? `${result.user.firstName} ${result.user.lastName}` : searchTerm);
     setIsOpen(false);
   };
 
@@ -196,7 +193,7 @@ export function UserSearchDropdown({
           className={cn(
             'block w-full rounded-lg border border-gray-300 py-2 pl-10 pr-3 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500',
             error && 'border-red-300 focus:border-red-500 focus:ring-red-500',
-            disabled && 'cursor-not-allowed bg-gray-50 text-gray-500'
+            disabled && 'cursor-not-allowed bg-gray-50 text-gray-500',
           )}
         />
         {isLoading && (

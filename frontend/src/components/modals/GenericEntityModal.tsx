@@ -103,7 +103,7 @@ export interface GenericEntityModalProps<T> {
  * />
  * ```
  */
-export function GenericEntityModal<T extends Record<string, any>>({
+export function GenericEntityModal<T extends Record<string, unknown>>({
   open,
   onClose,
   entity,
@@ -158,9 +158,7 @@ export function GenericEntityModal<T extends Record<string, any>>({
 
   const handleClose = () => {
     if (warnUnsavedChanges && hasUnsavedChanges) {
-      const confirmed = window.confirm(
-        'You have unsaved changes. Are you sure you want to close?',
-      );
+      const confirmed = window.confirm('You have unsaved changes. Are you sure you want to close?');
       if (!confirmed) return;
     }
     onClose();
@@ -210,76 +208,4 @@ export function GenericEntityModal<T extends Record<string, any>>({
   );
 }
 
-/**
- * Hook to manage entity modal state
- *
- * @example
- * ```tsx
- * const accountModal = useEntityModal<Account>();
- *
- * // Open for create
- * accountModal.openCreate();
- *
- * // Open for edit
- * accountModal.openEdit(selectedAccount);
- *
- * // In render
- * <GenericEntityModal
- *   {...accountModal.props}
- *   formConfig={accountFormConfig}
- *   onSubmit={handleSubmit}
- * />
- * ```
- */
-export function useEntityModal<T>() {
-  const [open, setOpen] = useState(false);
-  const [entity, setEntity] = useState<T | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
-  const openCreate = () => {
-    setEntity(null);
-    setError(null);
-    setOpen(true);
-  };
-
-  const openEdit = (item: T) => {
-    setEntity(item);
-    setError(null);
-    setOpen(true);
-  };
-
-  const close = () => {
-    setOpen(false);
-    // Clear state after animation
-    setTimeout(() => {
-      setEntity(null);
-      setError(null);
-    }, 200);
-  };
-
-  const setErrorMessage = (message: string) => {
-    setError(message);
-  };
-
-  return {
-    // State
-    open,
-    entity,
-    error,
-    isEditMode: !!entity,
-
-    // Actions
-    openCreate,
-    openEdit,
-    close,
-    setError: setErrorMessage,
-
-    // Props to spread to GenericEntityModal
-    props: {
-      open,
-      entity,
-      error,
-      onClose: close,
-    },
-  };
-}

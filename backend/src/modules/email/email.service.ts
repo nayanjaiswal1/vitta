@@ -191,12 +191,46 @@ export class EmailService {
           connection.lastSyncHistoryId,
         );
       } else {
-        // Full sync
+        // Full sync with configurable batch size
+        const batchSize = parseInt(process.env.EMAIL_SYNC_BATCH_SIZE || '50', 10);
+        const maxPages = parseInt(process.env.EMAIL_SYNC_MAX_PAGES || '10', 10);
+
         const query = this.buildGmailQuery(connection.preferences);
         emailData = await this.gmailOAuthService.fetchEmails(accessToken, {
-          maxResults: 100,
+          maxResults: batchSize,
           query,
         });
+
+        // Limit total pages to prevent excessive processing
+        let pageCount = 1;
+        let allMessages = emailData.messages || [];
+        let nextPageToken = emailData.nextPageToken;
+
+        while (nextPageToken && pageCount < maxPages) {
+          const nextPage = await this.gmailOAuthService.fetchEmails(accessToken, {
+            maxResults: batchSize,
+            query,
+            pageToken: nextPageToken,
+          });
+
+          allMessages = allMessages.concat(nextPage.messages || []);
+          nextPageToken = nextPage.nextPageToken;
+          pageCount++;
+
+          // Update progress
+          this.logger.debug(
+            `Fetched page ${pageCount}/${maxPages} for connection ${connection.id}`,
+          );
+        }
+
+        emailData = {
+          messages: allMessages,
+          historyId: emailData.historyId,
+        };
+
+        this.logger.log(
+          `Fetched ${allMessages.length} total messages across ${pageCount} pages for ${connection.email}`,
+        );
       }
 
       const { messages, historyId } = emailData;

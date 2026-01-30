@@ -41,9 +41,22 @@ api.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
-// Response interceptor - unwraps response.data automatically
+// Response interceptor - unwraps response.data.data automatically (backend wraps in {success, data, message, timestamp})
 api.interceptors.response.use(
-  (response) => response.data as any,
+  (response) => {
+    // Backend wraps responses in {success, data, message, timestamp}
+    // We need to extract the actual data from the wrapper
+    const responseData = response.data;
+
+    // Check if response is wrapped in our backend format
+    if (responseData && typeof responseData === 'object' && 'success' in responseData && 'data' in responseData) {
+      // Return the unwrapped data (could be array, object, or primitive)
+      return responseData.data;
+    }
+
+    // Fallback: return response.data as-is (shouldn't happen with our backend)
+    return responseData;
+  },
   async (error) => {
     const originalRequest = error.config;
 
@@ -362,10 +375,12 @@ export const remindersApi = {
 };
 
 export const analyticsApi = {
+  getSummary: (params: { startDate: string; endDate: string }): ApiResponse<any> =>
+    api.get('/analytics/summary', { params }),
   getOverview: (params: any): ApiResponse<any> => api.get('/analytics/overview', { params }),
   getCategoryBreakdown: (params: any): ApiResponse<any[]> =>
-    api.get('/analytics/category-breakdown', { params }),
-  getTrends: (params: any): ApiResponse<any[]> => api.get('/analytics/trends', { params }),
+    api.get('/analytics/spending/by-category', { params }),
+  getTrends: (params: any): ApiResponse<any[]> => api.get('/analytics/trends/monthly', { params }),
   getComparison: (params: any): ApiResponse<any> => api.get('/analytics/comparison', { params }),
   getAccountHistory: (accountId: string, params: any): ApiResponse<any[]> =>
     api.get(`/analytics/account-history/${accountId}`, { params }),
@@ -576,6 +591,7 @@ export const auditApi = {
     api.get(`/audit/transaction/${transactionId}/history`),
   getUserActivity: (dateRange?: { startDate?: string; endDate?: string }): ApiResponse<any[]> =>
     api.get('/audit/activity', { params: dateRange }),
+  getStatistics: (): ApiResponse<any> => api.get('/audit/statistics'),
 };
 
 export const insightsApi = {

@@ -122,7 +122,8 @@ export class MailService {
       if (!this.transporter) {
         // Development mode without mail config - just log
         this.logger.log(
-          `[DEV] Email verification would be sent to: ${to}\n` + `Verification URL: ${verificationUrl}`,
+          `[DEV] Email verification would be sent to: ${to}\n` +
+            `Verification URL: ${verificationUrl}`,
         );
         return { messageId: 'dev-mode', verificationUrl }; // Return URL for development
       }

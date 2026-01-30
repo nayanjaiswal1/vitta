@@ -77,7 +77,8 @@ export default function ReportsPage() {
       setShowGeneratedReports(true);
     },
     onError: (error: any) => {
-      const errorMessage = error.response?.data?.message || error.message || 'Failed to generate report';
+      const errorMessage =
+        error.response?.data?.message || error.message || 'Failed to generate report';
       toast.error(errorMessage);
     },
   });

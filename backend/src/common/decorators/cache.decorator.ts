@@ -38,7 +38,7 @@ export interface CacheConfig {
  * async getDashboard() { ... }
  */
 export const Cache = (config: CacheConfig) => {
-  return (target: any, propertyKey: string, descriptor: PropertyDescriptor) => {
+  return (target: object, propertyKey: string, descriptor: PropertyDescriptor) => {
     SetMetadata(CACHE_KEY_METADATA, config.key)(target, propertyKey, descriptor);
     SetMetadata(CACHE_TTL_METADATA, config.ttl)(target, propertyKey, descriptor);
     SetMetadata(CACHE_USER_SPECIFIC, config.userSpecific ?? true)(target, propertyKey, descriptor);

@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
-import { Account, Transaction } from '@database/entities';
+import { Account, Transaction, AccountType } from '@database/entities';
 import { encrypt, decrypt } from '@common/utils/encryption.util';
 import { AuditService } from '../audit/audit.service';
 import { AuditAction } from '@database/entities/audit-log.entity';
@@ -44,13 +44,13 @@ export class AccountsService {
         userId,
         action: AuditAction.CREATE,
         entityType: 'Account',
-        entityId: saved['id'] || (saved as any).id,
+        entityId: saved.id,
         newValues: {
-          name: saved['name'] || (saved as any).name,
-          type: saved['type'] || (saved as any).type,
-          balance: saved['balance'] || (saved as any).balance,
+          name: saved.name,
+          type: saved.type,
+          balance: saved.balance,
         },
-        description: `Created account: ${saved['name'] || (saved as any).name}`,
+        description: `Created account: ${saved.name}`,
       })
       .catch((err) => this.logger.error('Failed to create audit log', err));
 
@@ -92,7 +92,7 @@ export class AccountsService {
     const account = await this.accountRepository.findOne({
       where: { id, userId },
     });
-    if (!account) throw new NotFoundException('Account not found');
+    if (!account || !account.isActive) throw new NotFoundException('Account not found');
 
     // Decrypt password for client
     let decryptedPassword = null;
@@ -262,7 +262,7 @@ export class AccountsService {
     const tempAccount = this.accountRepository.create({
       userId,
       name: accountInfo.name || `Temp Account (${source})`,
-      type: (accountInfo.type as any) || 'bank',
+      type: (accountInfo.type as AccountType) || AccountType.BANK,
       balance: 0,
       isTemporary: true,
       tempAccountSource: source,

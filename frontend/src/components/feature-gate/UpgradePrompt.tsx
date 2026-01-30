@@ -1,8 +1,5 @@
 import { Lock, Crown, Zap, TrendingUp } from 'lucide-react';
-import {
-  SubscriptionTier,
-  FeatureFlag,
-} from '@/config/subscription-config';
+import { SubscriptionTier, FeatureFlag } from '@/config/subscription-config';
 import { Button } from '@/components/ui/button';
 
 const TIER_INFO = {
@@ -41,7 +38,7 @@ const TIER_COLORS = {
  * Shows users they need to upgrade to access a feature
  */
 export function UpgradePrompt({
-  feature,
+  feature: _feature,
   requiredTier,
   reason,
   variant = 'card',

@@ -1,28 +1,39 @@
+import { Card } from '@/design-system';
 import { User } from '../types';
 
 interface StatCardProps {
   stat: {
     icon: any;
-    color: string;
+    color: 'primary' | 'success' | 'warning' | 'destructive' | 'info';
     label: string;
     getValue: (users: User[]) => number;
   };
   users: User[];
 }
 
+const colorMap = {
+  primary: 'bg-primary/10 text-primary',
+  success: 'bg-success/10 text-success',
+  warning: 'bg-warning/10 text-warning',
+  destructive: 'bg-destructive/10 text-destructive',
+  info: 'bg-info/10 text-info',
+};
+
 export const StatCard = ({ stat, users }: StatCardProps) => {
   const Icon = stat.icon;
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-4">
-      <div className="flex items-center gap-3">
-        <div className={`p-2 bg-${stat.color}-50 rounded-lg`}>
-          <Icon className={`w-4 h-4 text-${stat.color}-600`} />
-        </div>
-        <div>
-          <p className="text-2xl font-semibold text-gray-900">{stat.getValue(users)}</p>
-          <p className="text-xs text-gray-500">{stat.label}</p>
+    <Card variant="default">
+      <div className="p-4">
+        <div className="flex items-center gap-3">
+          <div className={`p-2 rounded-lg ${colorMap[stat.color]}`}>
+            <Icon className="w-4 h-4" />
+          </div>
+          <div>
+            <p className="text-2xl font-semibold text-foreground">{stat.getValue(users)}</p>
+            <p className="text-xs text-muted-foreground">{stat.label}</p>
+          </div>
         </div>
       </div>
-    </div>
+    </Card>
   );
 };

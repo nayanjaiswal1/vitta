@@ -214,27 +214,30 @@ export const StatementUpload: React.FC<StatementUploadProps> = ({ onUpload, isLo
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {Array.isArray(transactions) && transactions.map((tx, index) => (
-                  <tr key={index} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
-                      {new Date(tx.date).toLocaleDateString()}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-900">{tx.description}</td>
-                    <td className="px-4 py-3 text-sm text-gray-500">{tx.referenceNumber || '-'}</td>
-                    <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-gray-900">
-                      {symbol()}
-                      {Math.abs(tx.amount).toFixed(2)}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-right text-sm">
-                      <button
-                        onClick={() => handleRemoveTransaction(index)}
-                        className="text-red-600 hover:text-red-800"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {Array.isArray(transactions) &&
+                  transactions.map((tx, index) => (
+                    <tr key={index} className="hover:bg-gray-50">
+                      <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
+                        {new Date(tx.date).toLocaleDateString()}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-900">{tx.description}</td>
+                      <td className="px-4 py-3 text-sm text-gray-500">
+                        {tx.referenceNumber || '-'}
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-gray-900">
+                        {symbol()}
+                        {Math.abs(tx.amount).toFixed(2)}
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap text-right text-sm">
+                        <button
+                          onClick={() => handleRemoveTransaction(index)}
+                          className="text-red-600 hover:text-red-800"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
           </div>

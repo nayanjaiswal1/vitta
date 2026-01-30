@@ -43,7 +43,7 @@ i18n
   // Lazy load translation files only when needed
   .use(
     resourcesToBackend((language: string, namespace: string) => {
-      return import(`../../public/locales/${language}/${namespace}.json`);
+      return import(`../locales/${language}/${namespace}.json`);
     }),
   )
   // Detect user language

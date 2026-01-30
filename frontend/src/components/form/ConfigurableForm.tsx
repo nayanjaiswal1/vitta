@@ -36,10 +36,6 @@ interface ConfigurableFormProps<TFieldValues extends FieldValues> {
    * Function to render extra content for a specific field
    */
   renderFieldExtra?: (name: string) => React.ReactNode;
-  /**
-   * Custom components to use for specific field types
-   */
-  customComponents?: Record<string, React.ComponentType<any>>;
   children?: React.ReactNode;
 }
 
@@ -56,12 +52,11 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
   showCancel = true,
   hideButtons = false,
   renderFieldExtra,
-  customComponents,
   children,
 }: ConfigurableFormProps<TFieldValues>) {
   const form = useForm<TFieldValues>({
     resolver: zodResolver(config.schema),
-    defaultValues: config.defaultValues as any,
+    defaultValues: config.defaultValues,
     mode: 'onChange',
   });
 

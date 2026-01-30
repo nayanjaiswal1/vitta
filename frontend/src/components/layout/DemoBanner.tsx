@@ -1,5 +1,5 @@
 import { useAuthStore } from '@stores/authStore';
-import { AlertCircle, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function DemoBanner() {

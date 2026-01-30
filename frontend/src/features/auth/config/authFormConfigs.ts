@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { FormConfig } from '../../../lib/form/types';
-import { FormBuilder, commonFields, validators, withPasswordConfirmation } from '../../../lib/form/formBuilder';
+import {
+  FormBuilder,
+  commonFields,
+  validators,
+  withPasswordConfirmation,
+} from '../../../lib/form/formBuilder';
 
 // Login Schema
 export const loginSchema = z.object({
@@ -10,15 +15,11 @@ export const loginSchema = z.object({
 
 export type LoginFormData = z.infer<typeof loginSchema>;
 
-export const loginFormConfig: FormConfig<LoginFormData> = FormBuilder
-  .create(loginSchema)
+export const loginFormConfig: FormConfig<LoginFormData> = FormBuilder.create(loginSchema)
   .title('Welcome Back')
   .description('Sign in to your account to continue')
   .section({
-    fields: [
-      commonFields.email(),
-      commonFields.password(),
-    ],
+    fields: [commonFields.email(), commonFields.password()],
   })
   .defaults({
     email: '',
@@ -34,13 +35,12 @@ export const registerSchema = withPasswordConfirmation(
     email: validators.email(),
     password: validators.password(),
     confirmPassword: z.string().min(6, 'Please confirm your password'),
-  })
+  }),
 );
 
 export type RegisterFormData = z.infer<typeof registerSchema>;
 
-export const registerFormConfig: FormConfig<RegisterFormData> = FormBuilder
-  .create(registerSchema)
+export const registerFormConfig: FormConfig<RegisterFormData> = FormBuilder.create(registerSchema)
   .title('Create Account')
   .description('Sign up to start managing your finances')
   .section({
@@ -51,15 +51,10 @@ export const registerFormConfig: FormConfig<RegisterFormData> = FormBuilder
     columns: 2,
   })
   .section({
-    fields: [
-      commonFields.email(),
-    ],
+    fields: [commonFields.email()],
   })
   .section({
-    fields: [
-      commonFields.password(),
-      commonFields.confirmPassword(),
-    ],
+    fields: [commonFields.password(), commonFields.confirmPassword()],
     columns: 2,
   })
   .defaults({
@@ -78,14 +73,13 @@ export const forgotPasswordSchema = z.object({
 
 export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 
-export const forgotPasswordFormConfig: FormConfig<ForgotPasswordFormData> = FormBuilder
-  .create(forgotPasswordSchema)
+export const forgotPasswordFormConfig: FormConfig<ForgotPasswordFormData> = FormBuilder.create(
+  forgotPasswordSchema,
+)
   .title('Reset Password')
   .description('Enter your email to receive reset instructions')
   .section({
-    fields: [
-      commonFields.email(),
-    ],
+    fields: [commonFields.email()],
   })
   .defaults({
     email: '',
@@ -102,13 +96,14 @@ export const resetPasswordSchema = withPasswordConfirmation(
       .regex(/[a-z]/, 'Must contain a lowercase letter')
       .regex(/[\d!@#$%^&*(),.?":{}|<>]/, 'Must contain a number or special character'),
     confirmPassword: z.string(),
-  })
+  }),
 );
 
 export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
 
-export const resetPasswordFormConfig: FormConfig<ResetPasswordFormData> = FormBuilder
-  .create(resetPasswordSchema)
+export const resetPasswordFormConfig: FormConfig<ResetPasswordFormData> = FormBuilder.create(
+  resetPasswordSchema,
+)
   .title('Set New Password')
   .description('Create a strong password for your account')
   .section({

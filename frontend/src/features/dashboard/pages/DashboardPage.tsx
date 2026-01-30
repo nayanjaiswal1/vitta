@@ -63,22 +63,28 @@ export default function DashboardPage() {
     }),
   );
 
-  const handleRemoveWidget = useCallback((widgetId: string) => {
-    const widget = visibleWidgets.find((w) => w.id === widgetId);
-    removeWidget(widgetId);
-    const widgetDef = widget ? getWidgetDefinition(widget.type) : null;
-    toast.success(widgetDef ? `${widgetDef.name} removed from dashboard` : 'Widget removed');
-  }, [visibleWidgets, removeWidget]);
+  const handleRemoveWidget = useCallback(
+    (widgetId: string) => {
+      const widget = visibleWidgets.find((w) => w.id === widgetId);
+      removeWidget(widgetId);
+      const widgetDef = widget ? getWidgetDefinition(widget.type) : null;
+      toast.success(widgetDef ? `${widgetDef.name} removed from dashboard` : 'Widget removed');
+    },
+    [visibleWidgets, removeWidget],
+  );
 
-  const handleToggleVisibility = useCallback((widgetId: string) => {
-    const widget = visibleWidgets.find((w) => w.id === widgetId);
-    toggleWidgetVisibility(widgetId);
-    const widgetDef = widget ? getWidgetDefinition(widget.type) : null;
-    const action = widget?.visible ? 'hidden' : 'shown';
-    if (widgetDef) {
-      toast.success(`${widgetDef.name} ${action}`);
-    }
-  }, [visibleWidgets, toggleWidgetVisibility]);
+  const handleToggleVisibility = useCallback(
+    (widgetId: string) => {
+      const widget = visibleWidgets.find((w) => w.id === widgetId);
+      toggleWidgetVisibility(widgetId);
+      const widgetDef = widget ? getWidgetDefinition(widget.type) : null;
+      const action = widget?.visible ? 'hidden' : 'shown';
+      if (widgetDef) {
+        toast.success(`${widgetDef.name} ${action}`);
+      }
+    },
+    [visibleWidgets, toggleWidgetVisibility],
+  );
 
   // Data queries
   const { data: accounts } = useQuery({
@@ -155,10 +161,11 @@ export default function DashboardPage() {
   // Fetch dashboard widget data
   const { data: categoryStats } = useQuery({
     queryKey: ['dashboard-category-stats', startDate, endDate],
-    queryFn: () => dashboardApi.getCategoryStats({
-      startDate,
-      endDate,
-    }),
+    queryFn: () =>
+      dashboardApi.getCategoryStats({
+        startDate,
+        endDate,
+      }),
   });
 
   const { data: bills } = useQuery({
@@ -177,27 +184,41 @@ export default function DashboardPage() {
   });
 
   // Prepare widget data (memoized to prevent unnecessary recalculations)
-  const widgetData = useMemo(() => ({
-    accounts: accounts || [],
-    stats: stats || {},
-    transactions: recentTransactions || [],
-    budgets: budgets || [],
-    portfolio: portfolio || {},
-    netWorth: netWorth?.trends || [],
-    categoryStats: categoryStats || [],
-    healthMetrics: {
-      score: 75,
-      savingsRate: stats?.income
-        ? ((Number(stats.savings) || 0) / Number(stats.income)) * 100
-        : 0,
-      debtToIncomeRatio: 20,
-      emergencyFundMonths: 3.5,
-      budgetAdherence: 85,
-    },
-    bills: bills || [],
-    goals: goals || [],
-    cashFlow: cashFlow || [],
-  }), [accounts, stats, recentTransactions, budgets, portfolio, netWorth, categoryStats, bills, goals, cashFlow]);
+  const widgetData = useMemo(
+    () => ({
+      accounts: accounts || [],
+      stats: stats || {},
+      transactions: recentTransactions || [],
+      budgets: budgets || [],
+      portfolio: portfolio || {},
+      netWorth: netWorth?.trends || [],
+      categoryStats: categoryStats || [],
+      healthMetrics: {
+        score: 75,
+        savingsRate: stats?.income
+          ? ((Number(stats.savings) || 0) / Number(stats.income)) * 100
+          : 0,
+        debtToIncomeRatio: 20,
+        emergencyFundMonths: 3.5,
+        budgetAdherence: 85,
+      },
+      bills: bills || [],
+      goals: goals || [],
+      cashFlow: cashFlow || [],
+    }),
+    [
+      accounts,
+      stats,
+      recentTransactions,
+      budgets,
+      portfolio,
+      netWorth,
+      categoryStats,
+      bills,
+      goals,
+      cashFlow,
+    ],
+  );
 
   // Render widget based on type
   const renderWidget = (widget: WidgetConfig) => {

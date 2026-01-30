@@ -4,13 +4,14 @@ import { useAuthStore } from '@stores/authStore';
 import { authApi } from '@services/api';
 import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { registerFormConfig, RegisterFormData } from '../config/authFormConfigs';
-import { AlertCircle, Loader2, CheckCircle2, ShieldCheck, Zap, ArrowRight } from 'lucide-react';
+import { AlertCircle, Loader2, CheckCircle2, ShieldCheck, Zap, ArrowRight, Info } from 'lucide-react';
 import { AuthLayout } from '../components/AuthLayout';
 import { SocialAuth } from '../components/SocialAuth';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
-  const setAuth = useAuthStore((state) => state.setAuth);
+  const { setAuth, user, logout } = useAuthStore();
+  const isDemoUser = user?.isDemo;
 
   const registerMutation = useMutation({
     mutationFn: authApi.register,
@@ -72,9 +73,24 @@ export default function RegisterPage() {
   return (
     <AuthLayout
       visualProps={visualProps}
-      title="Create an account"
-      subtitle="Enter your details to get started"
+      title={isDemoUser ? "Upgrade from Demo" : "Create an account"}
+      subtitle={isDemoUser ? "Create your account to save your progress" : "Enter your details to get started"}
     >
+      {isDemoUser && (
+        <div className="rounded-lg bg-blue-500/10 border border-blue-500/20 p-4 mb-4">
+          <div className="flex items-start gap-3">
+            <Info className="h-5 w-5 text-blue-500 flex-shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-blue-700 dark:text-blue-300">
+                Upgrading from Demo Mode
+              </p>
+              <p className="text-xs text-blue-600 dark:text-blue-400">
+                Your demo session will end once you create a real account. Demo data won't be transferred.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
       <ConfigurableForm
         config={registerFormConfig}
         onSubmit={handleRegisterSubmit}

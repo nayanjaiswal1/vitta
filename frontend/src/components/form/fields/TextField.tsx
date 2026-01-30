@@ -45,9 +45,10 @@ function TextFieldComponent<TFieldValues extends FieldValues>({
           step={field.step}
           className={`
             w-full h-11 rounded-lg border bg-background/50 px-4 py-2.5 text-sm transition-all duration-200
-            ${error
-              ? 'border-destructive text-destructive placeholder:text-destructive/50 focus:border-destructive focus:ring-2 focus:ring-destructive/20'
-              : 'border-input text-foreground placeholder:text-muted-foreground/70 hover:border-primary/40 focus:border-primary focus:ring-2 focus:ring-primary/20'
+            ${
+              error
+                ? 'border-destructive text-destructive placeholder:text-destructive/50 focus:border-destructive focus:ring-2 focus:ring-destructive/20'
+                : 'border-input text-foreground placeholder:text-muted-foreground/70 hover:border-primary/40 focus:border-primary focus:ring-2 focus:ring-primary/20'
             }
             ${field.disabled || field.readonly ? 'cursor-not-allowed opacity-50 bg-muted/30' : ''}
             ${isPassword ? 'pr-11' : ''}

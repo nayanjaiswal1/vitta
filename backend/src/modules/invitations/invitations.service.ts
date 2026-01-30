@@ -154,7 +154,11 @@ export class InvitationsService {
 
       // Determine group name if this is a group invitation
       let groupName: string | undefined;
-      if (invitation.type === InvitationType.GROUP && invitation.metadata && (invitation.metadata as any).groupName) {
+      if (
+        invitation.type === InvitationType.GROUP &&
+        invitation.metadata &&
+        (invitation.metadata as any).groupName
+      ) {
         groupName = (invitation.metadata as any).groupName;
       }
 

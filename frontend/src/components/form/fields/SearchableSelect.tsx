@@ -32,8 +32,6 @@ export function SearchableSelect({
   const [query, setQuery] = useState('');
   const [isCreating, setIsCreating] = useState(false);
 
-  const selectedOption = options.find((option) => option.value === value);
-
   const filteredOptions =
     query === ''
       ? options

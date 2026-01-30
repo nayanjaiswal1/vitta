@@ -33,6 +33,150 @@ export class AnalyticsService {
   ) {}
 
   /**
+   * Get unified analytics summary with KPIs, trends, and category breakdown
+   */
+  async getAnalyticsSummary(userId: string, queryDto: DateRangeQueryDto) {
+    const { startDate: currentStart, endDate: currentEnd } = this.getDateRange(queryDto);
+
+    // Calculate previous period
+    const durationDays = Math.ceil(
+      (currentEnd.getTime() - currentStart.getTime()) / (1000 * 60 * 60 * 24),
+    );
+    const previousStart = new Date(currentStart);
+    previousStart.setDate(previousStart.getDate() - durationDays);
+    const previousEnd = new Date(currentStart);
+    previousEnd.setDate(previousEnd.getDate() - 1);
+
+    // Fetch current and previous period transactions in parallel
+    const [currentTransactions, previousTransactions] = await Promise.all([
+      this.transactionRepository.find({
+        where: { userId, date: Between(currentStart, currentEnd), isDeleted: false },
+        relations: ['category'],
+      }),
+      this.transactionRepository.find({
+        where: { userId, date: Between(previousStart, previousEnd), isDeleted: false },
+      }),
+    ]);
+
+    // Calculate current period metrics
+    const currentIncome = currentTransactions
+      .filter((t) => t.type === TransactionType.INCOME)
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+    const currentExpenses = currentTransactions
+      .filter((t) => t.type === TransactionType.EXPENSE)
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+    const currentNetSavings = currentIncome - currentExpenses;
+    const currentSavingsRate = currentIncome > 0 ? (currentNetSavings / currentIncome) * 100 : 0;
+
+    // Calculate previous period metrics
+    const previousIncome = previousTransactions
+      .filter((t) => t.type === TransactionType.INCOME)
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+    const previousExpenses = previousTransactions
+      .filter((t) => t.type === TransactionType.EXPENSE)
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+    const previousNetSavings = previousIncome - previousExpenses;
+    const previousSavingsRate = previousIncome > 0 ? (previousNetSavings / previousIncome) * 100 : 0;
+
+    // Helper to calculate trend
+    const getTrend = (current: number, previous: number): 'UP' | 'DOWN' | 'FLAT' => {
+      if (Math.abs(current - previous) < 0.01) return 'FLAT';
+      return current > previous ? 'UP' : 'DOWN';
+    };
+
+    // Helper to calculate percentage change
+    const getPercentageChange = (current: number, previous: number): number => {
+      if (previous === 0) return current === 0 ? 0 : 100;
+      return Number((((current - previous) / Math.abs(previous)) * 100).toFixed(2));
+    };
+
+    // Build KPIs with comparisons
+    const kpis = {
+      income: {
+        current: Math.round(currentIncome * 100) / 100,
+        previous: Math.round(previousIncome * 100) / 100,
+        change: Math.round((currentIncome - previousIncome) * 100) / 100,
+        changePercentage: getPercentageChange(currentIncome, previousIncome),
+        trend: getTrend(currentIncome, previousIncome),
+      },
+      expenses: {
+        current: Math.round(currentExpenses * 100) / 100,
+        previous: Math.round(previousExpenses * 100) / 100,
+        change: Math.round((currentExpenses - previousExpenses) * 100) / 100,
+        changePercentage: getPercentageChange(currentExpenses, previousExpenses),
+        trend: getTrend(currentExpenses, previousExpenses),
+      },
+      netSavings: {
+        current: Math.round(currentNetSavings * 100) / 100,
+        previous: Math.round(previousNetSavings * 100) / 100,
+        change: Math.round((currentNetSavings - previousNetSavings) * 100) / 100,
+        changePercentage: getPercentageChange(currentNetSavings, previousNetSavings),
+        trend: getTrend(currentNetSavings, previousNetSavings),
+      },
+      savingsRate: {
+        current: Math.round(currentSavingsRate * 100) / 100,
+        previous: Math.round(previousSavingsRate * 100) / 100,
+        change: Math.round((currentSavingsRate - previousSavingsRate) * 100) / 100,
+        changePercentage: getPercentageChange(currentSavingsRate, previousSavingsRate),
+        trend: getTrend(currentSavingsRate, previousSavingsRate),
+      },
+    };
+
+    // Category breakdown for expenses
+    const categoryMap = new Map<string, { name: string; amount: number; count: number }>();
+    for (const transaction of currentTransactions.filter((t) => t.type === TransactionType.EXPENSE)) {
+      const categoryId = transaction.categoryId || 'uncategorized';
+      const categoryName = transaction.category?.name || 'Uncategorized';
+
+      if (!categoryMap.has(categoryId)) {
+        categoryMap.set(categoryId, { name: categoryName, amount: 0, count: 0 });
+      }
+
+      const category = categoryMap.get(categoryId)!;
+      category.amount += Number(transaction.amount);
+      category.count += 1;
+    }
+
+    const totalCategorySpent = Array.from(categoryMap.values()).reduce((sum, cat) => sum + cat.amount, 0);
+    const categoryBreakdown = Array.from(categoryMap.entries())
+      .map(([id, data]) => ({
+        categoryId: id !== 'uncategorized' ? id : null,
+        categoryName: data.name,
+        amount: Math.round(data.amount * 100) / 100,
+        transactionCount: data.count,
+        percentage: totalCategorySpent > 0 ? Number(((data.amount / totalCategorySpent) * 100).toFixed(1)) : 0,
+      }))
+      .sort((a, b) => b.amount - a.amount);
+
+    // Monthly trends (last 6 months for context)
+    const monthlyTrendsData = await this.getMonthlyTrends(userId, 6);
+
+    return {
+      period: {
+        current: {
+          startDate: currentStart.toISOString().split('T')[0],
+          endDate: currentEnd.toISOString().split('T')[0],
+        },
+        previous: {
+          startDate: previousStart.toISOString().split('T')[0],
+          endDate: previousEnd.toISOString().split('T')[0],
+        },
+      },
+      kpis,
+      categoryBreakdown: {
+        totalSpent: Math.round(totalCategorySpent * 100) / 100,
+        categories: categoryBreakdown,
+      },
+      monthlyTrends: monthlyTrendsData.trends,
+      metadata: {
+        hasData: currentTransactions.length > 0,
+        transactionCount: currentTransactions.length,
+        previousTransactionCount: previousTransactions.length,
+      },
+    };
+  }
+
+  /**
    * Get comprehensive financial overview for dashboard
    */
   async getFinancialOverview(userId: string, queryDto: DateRangeQueryDto) {

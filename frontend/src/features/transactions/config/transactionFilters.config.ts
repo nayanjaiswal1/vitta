@@ -20,29 +20,35 @@ export const getTransactionFilters = (
     label: 'Account',
     type: 'select',
     placeholder: 'All Accounts',
-    options: Array.isArray(accounts) ? accounts.map((account) => ({
-      label: account.name,
-      value: account.id,
-    })) : [],
+    options: Array.isArray(accounts)
+      ? accounts.map((account) => ({
+          label: account.name,
+          value: account.id,
+        }))
+      : [],
   },
   {
     key: 'categoryId',
     label: 'Category',
     type: 'select',
     placeholder: 'All Categories',
-    options: Array.isArray(categories) ? categories.map((category) => ({
-      label: category.name,
-      value: category.id,
-    })) : [],
+    options: Array.isArray(categories)
+      ? categories.map((category) => ({
+          label: category.name,
+          value: category.id,
+        }))
+      : [],
   },
   {
     key: 'tagId',
     label: 'Tag',
     type: 'select',
     placeholder: 'All Tags',
-    options: Array.isArray(tags) ? tags.map((tag) => ({
-      label: tag.name,
-      value: tag.id,
-    })) : [],
+    options: Array.isArray(tags)
+      ? tags.map((tag) => ({
+          label: tag.name,
+          value: tag.id,
+        }))
+      : [],
   },
 ];

@@ -52,13 +52,11 @@ export default function AccountDetailPage() {
   const [editedBalance, setEditedBalance] = useState('');
 
   // Fetch account details
-  const { data: accountResponse, isLoading } = useQuery({
+  const { data: account, isLoading } = useQuery({
     queryKey: ['account', id],
     queryFn: () => accountsApi.getOne(id!),
     enabled: !!id,
   });
-
-  const account = accountResponse?.data;
 
   // Update balance mutation
   const updateBalanceMutation = useMutation({

@@ -22,20 +22,30 @@ import { format } from 'date-fns';
 import { toast } from 'react-hot-toast';
 import { ExportFormat, ExportEntity } from './ExportButton';
 
-interface ExportMenuProps {
-  open: boolean;
-  onClose: () => void;
-  entityType: ExportEntity;
-  onExport: (format: ExportFormat, options: ExportOptions) => Promise<void>;
-  currentFilters?: any;
-  itemCount?: number;
-}
 
 export interface ExportOptions {
   format: ExportFormat;
   startDate?: string;
   endDate?: string;
   includeCharts?: boolean;
+}
+
+export interface ExportFilters {
+  startDate?: string;
+  endDate?: string;
+  categoryIds?: string[];
+  tagIds?: string[];
+  accountIds?: string[];
+  type?: string;
+}
+
+interface ExportMenuProps {
+  open: boolean;
+  onClose: () => void;
+  entityType: ExportEntity;
+  onExport: (format: ExportFormat, options: ExportOptions) => Promise<void>;
+  currentFilters?: ExportFilters;
+  itemCount?: number;
 }
 
 const ExportMenu: React.FC<ExportMenuProps> = ({
@@ -66,9 +76,9 @@ const ExportMenu: React.FC<ExportMenuProps> = ({
       await onExport(selectedFormat, options);
       toast.success(`${entityType} exported successfully!`);
       onClose();
-    } catch (error: any) {
+    } catch (error: Error) {
       console.error('Export error:', error);
-      toast.error(error.message || `Failed to export ${entityType}`);
+      toast.error((error as any).message || `Failed to export ${entityType}`);
     } finally {
       setLoading(false);
     }

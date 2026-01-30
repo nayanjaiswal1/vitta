@@ -30,7 +30,7 @@ import { useJobStatus } from '@/hooks/useJobStatus';
 interface StatementUploadProps {
   accountId: string;
   accountName: string;
-  onSuccess?: (result: any) => void;
+  onSuccess?: (result: Record<string, unknown>) => void;
 }
 
 type ProcessingMethod = 'auto' | 'regex' | 'ai';
@@ -48,8 +48,8 @@ interface UploadState {
     | 'wrong_account'
     | 'success'
     | 'error';
-  result?: any;
-  error?: any;
+  result?: Record<string, unknown>;
+  error?: Error | { message: string };
   processingMethod: ProcessingMethod;
   jobId?: string | null;
 }
@@ -71,9 +71,6 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
   const {
     status: jobStatus,
     progress,
-    result: jobResult,
-    error: jobError,
-    isPolling,
   } = useJobStatus({
     jobId: uploadState.jobId,
     enabled:
@@ -159,8 +156,8 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
         onSuccess?.(result);
       }
     },
-    onError: (error: any) => {
-      const errorData = error.response?.data?.error || error.response?.data || error;
+    onError: (error: Error) => {
+      const errorData = (error as any).response?.data?.error || (error as any).response?.data || error;
       const errorCode = errorData.error || errorData;
 
       // Handle password-protected PDF - keep form visible, show error inline
@@ -316,12 +313,7 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
     ],
   );
 
-  const handlePasswordSubmit = useCallback(
-    (password: string, rememberPassword: boolean) => {
-      handleUpload(password, rememberPassword);
-    },
-    [handleUpload],
-  );
+
 
   const handleOverrideWrongAccount = useCallback(() => {
     // Re-upload with override flag to bypass wrong account check

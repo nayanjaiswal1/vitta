@@ -18,17 +18,20 @@ export default function GoogleCallbackPage() {
   const [status, setStatus] = useState<CallbackStatus>('loading');
   const [error, setError] = useState<CallbackError | null>(null);
 
-  const handleError = useCallback((errorMessage: string, details?: string) => {
-    console.error('Google OAuth callback error:', { message: errorMessage, details });
-    setError({ message: errorMessage, details });
-    setStatus('error');
+  const handleError = useCallback(
+    (errorMessage: string, details?: string) => {
+      console.error('Google OAuth callback error:', { message: errorMessage, details });
+      setError({ message: errorMessage, details });
+      setStatus('error');
 
-    // Clear any partial auth state
-    logout();
+      // Clear any partial auth state
+      logout();
 
-    // Redirect to login after delay
-    setTimeout(() => navigate('/login', { replace: true }), 4000);
-  }, [navigate, logout]);
+      // Redirect to login after delay
+      setTimeout(() => navigate('/login', { replace: true }), 4000);
+    },
+    [navigate, logout],
+  );
 
   const handleSuccess = useCallback(() => {
     setStatus('success');
@@ -120,9 +123,9 @@ export default function GoogleCallbackPage() {
           errorMessage = String(err.message);
         }
 
-        const errorDetails = err.response?.status ?
-          `Server returned status ${err.response.status}` :
-          undefined;
+        const errorDetails = err.response?.status
+          ? `Server returned status ${err.response.status}`
+          : undefined;
 
         handleError(errorMessage, errorDetails);
       }
@@ -144,9 +147,7 @@ export default function GoogleCallbackPage() {
               {error.message}
             </p>
             {error.details && (
-              <p className="mt-2 text-xs text-red-600 dark:text-red-400">
-                {error.details}
-              </p>
+              <p className="mt-2 text-xs text-red-600 dark:text-red-400">{error.details}</p>
             )}
             <div className="mt-6 flex items-center justify-center gap-2 text-xs text-red-500 dark:text-red-400">
               <div className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />

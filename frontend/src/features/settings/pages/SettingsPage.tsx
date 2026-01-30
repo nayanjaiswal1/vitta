@@ -18,12 +18,12 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       {/* Tabs */}
       <Tabs tabs={tabs} activeTab={activeTab} onTabChange={handleTabChange} variant="underline" />
 
       {/* Tab Content - Rendered via nested routes with Outlet */}
-      <div className="rounded-lg bg-card p-6 shadow transition-colors">
+      <div className="rounded-lg bg-card p-4 md:p-6 shadow transition-colors">
         <ErrorBoundary level="component">
           <Outlet />
         </ErrorBoundary>

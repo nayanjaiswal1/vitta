@@ -14,6 +14,7 @@ import { InvestmentsService } from './investments.service';
 import { CreateInvestmentDto, UpdateInvestmentDto } from './dto/investment.dto';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
+import { InvestmentType } from '@database/entities';
 
 @ApiTags('Investments')
 @ApiBearerAuth()
@@ -54,7 +55,7 @@ export class InvestmentsController {
 
   @Get('type/:type')
   @ApiOperation({ summary: 'Get investments by type' })
-  findByType(@CurrentUser('id') userId: string, @Param('type') type: string) {
+  findByType(@CurrentUser('id') userId: string, @Param('type') type: InvestmentType) {
     return this.investmentsService.findByType(userId, type);
   }
 

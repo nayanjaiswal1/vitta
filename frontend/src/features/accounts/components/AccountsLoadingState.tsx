@@ -1,0 +1,70 @@
+/**
+ * AccountsLoadingState - Professional skeleton loader
+ */
+
+import { memo } from 'react';
+
+/**
+ * Modern skeleton loading state
+ * Matches table structure for smooth transition
+ */
+export const AccountsLoadingState = memo(() => {
+  return (
+    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="min-w-full divide-y divide-gray-200">
+          <thead>
+            <tr className="bg-gradient-to-b from-gray-50 to-gray-100/50">
+              <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                Account
+              </th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                Type
+              </th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                Balance
+              </th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                Status
+              </th>
+              <th className="px-6 py-4 text-right text-xs font-bold text-gray-700 uppercase tracking-wider">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-100">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <tr key={i} className="animate-pulse">
+                <td className="px-6 py-4">
+                  <div className="flex items-center gap-4">
+                    <div className="h-10 w-10 bg-gray-200 rounded-xl" />
+                    <div className="space-y-2 flex-1">
+                      <div className="h-4 bg-gray-200 rounded w-32" />
+                      <div className="h-3 bg-gray-100 rounded w-24" />
+                    </div>
+                  </div>
+                </td>
+                <td className="px-6 py-4">
+                  <div className="h-6 bg-gray-200 rounded-md w-20" />
+                </td>
+                <td className="px-6 py-4">
+                  <div className="h-5 bg-gray-200 rounded w-24" />
+                </td>
+                <td className="px-6 py-4">
+                  <div className="h-6 bg-gray-200 rounded-md w-28" />
+                </td>
+                <td className="px-6 py-4 text-right">
+                  <div className="flex justify-end">
+                    <div className="h-10 w-10 bg-gray-200 rounded-lg" />
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+});
+
+AccountsLoadingState.displayName = 'AccountsLoadingState';

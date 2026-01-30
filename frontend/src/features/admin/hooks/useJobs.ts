@@ -2,6 +2,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { jobsApi } from '../api/jobs.api';
 import { JobQuery, QueueAction } from '../types';
 import { toast } from 'sonner';
+import { AxiosError } from 'axios';
+import { ApiError } from '@/types/entities';
 
 /**
  * Unified hook for job management with all queries and mutations
@@ -42,7 +44,7 @@ export const useJobsManagement = (query?: JobQuery) => {
       queryClient.invalidateQueries({ queryKey: ['job-statistics'] });
       toast.success('Job retried successfully');
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiError>) => {
       const message = error.response?.data?.message || 'Failed to retry job';
       toast.error(message);
     },
@@ -56,7 +58,7 @@ export const useJobsManagement = (query?: JobQuery) => {
       queryClient.invalidateQueries({ queryKey: ['job-statistics'] });
       toast.success('Job cancelled successfully');
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiError>) => {
       const message = error.response?.data?.message || 'Failed to cancel job';
       toast.error(message);
     },
@@ -78,7 +80,7 @@ export const useJobsManagement = (query?: JobQuery) => {
       queryClient.invalidateQueries({ queryKey: ['queues'] });
       toast.success(`Queue ${variables.action} successful`);
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiError>) => {
       const message = error.response?.data?.message || 'Failed to control queue';
       toast.error(message);
     },
@@ -93,7 +95,7 @@ export const useJobsManagement = (query?: JobQuery) => {
       queryClient.invalidateQueries({ queryKey: ['job-statistics'] });
       toast.success('Jobs cleaned successfully');
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiError>) => {
       const message = error.response?.data?.message || 'Failed to clean jobs';
       toast.error(message);
     },
@@ -107,7 +109,7 @@ export const useJobsManagement = (query?: JobQuery) => {
       queryClient.invalidateQueries({ queryKey: ['job-statistics'] });
       toast.success('Stuck jobs check completed');
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiError>) => {
       const message = error.response?.data?.message || 'Failed to check stuck jobs';
       toast.error(message);
     },
@@ -244,7 +246,7 @@ export const useRetryJob = () => {
       queryClient.invalidateQueries({ queryKey: ['job-statistics'] });
       toast.success('Job retried successfully');
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiError>) => {
       toast.error(error.response?.data?.message || 'Failed to retry job');
     },
   });
@@ -259,7 +261,7 @@ export const useCancelJob = () => {
       queryClient.invalidateQueries({ queryKey: ['job-statistics'] });
       toast.success('Job cancelled successfully');
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiError>) => {
       toast.error(error.response?.data?.message || 'Failed to cancel job');
     },
   });
@@ -282,7 +284,7 @@ export const useControlQueue = () => {
       queryClient.invalidateQueries({ queryKey: ['queues'] });
       toast.success(`Queue ${variables.action} successful`);
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiError>) => {
       toast.error(error.response?.data?.message || 'Failed to control queue');
     },
   });
@@ -298,7 +300,7 @@ export const useCleanJobs = () => {
       queryClient.invalidateQueries({ queryKey: ['job-statistics'] });
       toast.success('Jobs cleaned successfully');
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiError>) => {
       toast.error(error.response?.data?.message || 'Failed to clean jobs');
     },
   });
@@ -313,7 +315,7 @@ export const useCheckStuckJobs = () => {
       queryClient.invalidateQueries({ queryKey: ['job-statistics'] });
       toast.success('Stuck jobs check completed');
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiError>) => {
       toast.error(error.response?.data?.message || 'Failed to check stuck jobs');
     },
   });

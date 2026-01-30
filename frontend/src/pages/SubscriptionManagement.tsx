@@ -22,7 +22,9 @@ export default function SubscriptionManagement() {
   const { upgradeFeatures } = useUpgradeInfo();
 
   const [loading, setLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'usage' | 'addons' | 'billing'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'usage' | 'addons' | 'billing'>(
+    'overview',
+  );
 
   useEffect(() => {
     loadSubscriptionData();
@@ -102,11 +104,7 @@ export default function SubscriptionManagement() {
       )}
 
       {activeTab === 'usage' && (
-        <UsageTab
-          tier={tier}
-          effectiveLimits={effectiveLimits}
-          limitStatus={limitStatus}
-        />
+        <UsageTab tier={tier} effectiveLimits={effectiveLimits} limitStatus={limitStatus} />
       )}
 
       {activeTab === 'addons' && (
@@ -117,9 +115,7 @@ export default function SubscriptionManagement() {
         />
       )}
 
-      {activeTab === 'billing' && (
-        <BillingTab subscription={subscription} />
-      )}
+      {activeTab === 'billing' && <BillingTab subscription={subscription} />}
     </div>
   );
 }
@@ -256,8 +252,8 @@ function UsageTab({ tier, effectiveLimits, limitStatus }: any) {
                       exceeded
                         ? 'bg-red-500'
                         : percentage && percentage > 80
-                        ? 'bg-yellow-500'
-                        : 'bg-green-500'
+                          ? 'bg-yellow-500'
+                          : 'bg-green-500'
                     }`}
                     style={{ width: `${Math.min(percentage || 0, 100)}%` }}
                   />
@@ -355,9 +351,7 @@ function AddonsTab({ activeAddons, onAddAddon, onRemoveAddon }: any) {
                       Add
                     </button>
                   )}
-                  {isActive && (
-                    <span className="text-green-600 font-medium">Active</span>
-                  )}
+                  {isActive && <span className="text-green-600 font-medium">Active</span>}
                 </div>
               </div>
             );
@@ -385,9 +379,7 @@ function BillingTab({ subscription }: any) {
         <div>
           <label className="block text-sm font-medium text-gray-700">Next Billing Date</label>
           <p className="mt-1">
-            {subscription?.endDate
-              ? new Date(subscription.endDate).toLocaleDateString()
-              : 'N/A'}
+            {subscription?.endDate ? new Date(subscription.endDate).toLocaleDateString() : 'N/A'}
           </p>
         </div>
       </div>

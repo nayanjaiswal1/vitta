@@ -18,7 +18,11 @@ export const Card = ({
     gradient: 'card-gradient transition-all duration-200 hover:shadow-lg',
   };
 
-  return <div className={`${variantStyles[variant]} ${className}`} onClick={onClick}>{children}</div>;
+  return (
+    <div className={`${variantStyles[variant]} ${className}`} onClick={onClick}>
+      {children}
+    </div>
+  );
 };
 
 export const CardHeader = ({

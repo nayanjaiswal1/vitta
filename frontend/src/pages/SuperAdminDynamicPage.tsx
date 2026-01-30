@@ -71,12 +71,7 @@ interface TabPanelProps {
 function TabPanel(props: TabPanelProps) {
   const { children, value, index, ...other } = props;
   return (
-    <div
-      role="tabpanel"
-      hidden={value !== index}
-      id={`admin-tabpanel-${index}`}
-      {...other}
-    >
+    <div role="tabpanel" hidden={value !== index} id={`admin-tabpanel-${index}`} {...other}>
       {value === index && <Box sx={{ pt: 3 }}>{children}</Box>}
     </div>
   );
@@ -91,7 +86,11 @@ export default function SuperAdminDynamicPage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
-  const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' as 'success' | 'error' });
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: '',
+    severity: 'success' as 'success' | 'error',
+  });
 
   // Dialogs
   const [editUserDialog, setEditUserDialog] = useState(false);
@@ -185,14 +184,14 @@ export default function SuperAdminDynamicPage() {
     try {
       await api.patch(`/admin/users/${selectedUser.id}/subscription`, {
         tier: editTier,
-        featureOverrides: featureFlagOverrides
+        featureOverrides: featureFlagOverrides,
       });
 
       // Also batch set overrides via feature flags API
       if (Object.keys(featureFlagOverrides).length > 0) {
         await featureFlagsApi.batchSetUserOverrides(selectedUser.id, {
           overrides: featureFlagOverrides,
-          reason: 'Admin override from Super Admin panel'
+          reason: 'Admin override from Super Admin panel',
         });
       }
 
@@ -212,7 +211,7 @@ export default function SuperAdminDynamicPage() {
         name: newFeatureName,
         description: newFeatureDesc,
         category: newFeatureCategory,
-        tiers: newFeatureTiers
+        tiers: newFeatureTiers,
       });
 
       setCreateFeatureDialog(false);
@@ -229,16 +228,14 @@ export default function SuperAdminDynamicPage() {
     if (!selectedFeature) return;
 
     try {
-      const tiers = selectedFeature.tierAccess
-        .filter(ta => ta.isEnabled)
-        .map(ta => ta.tier);
+      const tiers = selectedFeature.tierAccess.filter((ta) => ta.isEnabled).map((ta) => ta.tier);
 
       await featureFlagsApi.updateFeature(selectedFeature.id, {
         name: selectedFeature.name,
         description: selectedFeature.description,
         category: selectedFeature.category,
         isActive: selectedFeature.isActive,
-        tiers
+        tiers,
       });
 
       setEditFeatureDialog(false);
@@ -287,26 +284,35 @@ export default function SuperAdminDynamicPage() {
 
   const getTierColor = (tier: SubscriptionTier) => {
     switch (tier) {
-      case SubscriptionTier.FREE: return 'default';
-      case SubscriptionTier.BASIC: return 'primary';
-      case SubscriptionTier.PREMIUM: return 'secondary';
-      case SubscriptionTier.ENTERPRISE: return 'success';
-      default: return 'default';
+      case SubscriptionTier.FREE:
+        return 'default';
+      case SubscriptionTier.BASIC:
+        return 'primary';
+      case SubscriptionTier.PREMIUM:
+        return 'secondary';
+      case SubscriptionTier.ENTERPRISE:
+        return 'success';
+      default:
+        return 'default';
     }
   };
 
-  const filteredUsers = users.filter(user =>
-    user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    user.firstName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    user.lastName?.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredUsers = users.filter(
+    (user) =>
+      user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      user.firstName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      user.lastName?.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
-  const groupedFeatures = features.reduce((acc, feature) => {
-    const cat = feature.category || 'Uncategorized';
-    if (!acc[cat]) acc[cat] = [];
-    acc[cat].push(feature);
-    return acc;
-  }, {} as Record<string, FeatureFlag[]>);
+  const groupedFeatures = features.reduce(
+    (acc, feature) => {
+      const cat = feature.category || 'Uncategorized';
+      if (!acc[cat]) acc[cat] = [];
+      acc[cat].push(feature);
+      return acc;
+    },
+    {} as Record<string, FeatureFlag[]>,
+  );
 
   return (
     <Container maxWidth="xl" sx={{ py: 4 }}>
@@ -411,11 +417,7 @@ export default function SuperAdminDynamicPage() {
                   startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />,
                 }}
               />
-              <Button
-                variant="outlined"
-                startIcon={<RefreshIcon />}
-                onClick={loadUsers}
-              >
+              <Button variant="outlined" startIcon={<RefreshIcon />} onClick={loadUsers}>
                 Refresh
               </Button>
             </Stack>
@@ -435,11 +437,15 @@ export default function SuperAdminDynamicPage() {
                 <TableBody>
                   {loading ? (
                     <TableRow>
-                      <TableCell colSpan={6} align="center">Loading...</TableCell>
+                      <TableCell colSpan={6} align="center">
+                        Loading...
+                      </TableCell>
                     </TableRow>
                   ) : filteredUsers.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={6} align="center">No users found</TableCell>
+                      <TableCell colSpan={6} align="center">
+                        No users found
+                      </TableCell>
                     </TableRow>
                   ) : (
                     filteredUsers.map((user) => (
@@ -458,9 +464,7 @@ export default function SuperAdminDynamicPage() {
                             color={getTierColor(user.subscriptionTier)}
                           />
                         </TableCell>
-                        <TableCell>
-                          {new Date(user.createdAt).toLocaleDateString()}
-                        </TableCell>
+                        <TableCell>{new Date(user.createdAt).toLocaleDateString()}</TableCell>
                         <TableCell align="right">
                           <Tooltip title="Edit User">
                             <IconButton size="small" onClick={() => handleEditUser(user)}>
@@ -501,11 +505,7 @@ export default function SuperAdminDynamicPage() {
             <Stack direction="row" spacing={2} sx={{ mb: 3 }} justifyContent="space-between">
               <Typography variant="h6">Dynamic Feature Flags</Typography>
               <Stack direction="row" spacing={1}>
-                <Button
-                  variant="outlined"
-                  startIcon={<RefreshIcon />}
-                  onClick={handleRefreshCache}
-                >
+                <Button variant="outlined" startIcon={<RefreshIcon />} onClick={handleRefreshCache}>
                   Refresh Cache
                 </Button>
                 <Button
@@ -519,8 +519,8 @@ export default function SuperAdminDynamicPage() {
             </Stack>
 
             <Alert severity="info" sx={{ mb: 3 }}>
-              Feature flags are stored in the database and can be managed dynamically.
-              Changes are cached for performance and refresh every 5 minutes.
+              Feature flags are stored in the database and can be managed dynamically. Changes are
+              cached for performance and refresh every 5 minutes.
             </Alert>
 
             {Object.entries(groupedFeatures).map(([category, categoryFeatures]) => (
@@ -588,7 +588,9 @@ export default function SuperAdminDynamicPage() {
                                   <IconButton
                                     size="small"
                                     color="error"
-                                    onClick={() => handleDeleteFeature(feature.id, feature.isSystem)}
+                                    onClick={() =>
+                                      handleDeleteFeature(feature.id, feature.isSystem)
+                                    }
                                   >
                                     <DeleteIcon fontSize="small" />
                                   </IconButton>
@@ -619,7 +621,7 @@ export default function SuperAdminDynamicPage() {
                           {tier}
                         </Typography>
                         <Typography variant="h4" color="primary">
-                          {users.filter(u => u.subscriptionTier === tier).length}
+                          {users.filter((u) => u.subscriptionTier === tier).length}
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
                           Active Users
@@ -642,7 +644,8 @@ export default function SuperAdminDynamicPage() {
         <TabPanel value={tabValue} index={3}>
           <Box sx={{ p: 3 }}>
             <Alert severity="info" sx={{ mb: 3 }}>
-              System settings are stored in the database and managed dynamically through feature flags.
+              System settings are stored in the database and managed dynamically through feature
+              flags.
             </Alert>
             <Typography variant="body1">
               Use the Feature Flags tab to manage system-level configurations.

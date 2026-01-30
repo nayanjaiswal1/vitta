@@ -1,11 +1,6 @@
 import { Module, Global } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import {
-  FeatureFlag,
-  TierFeatureAccess,
-  UserFeatureOverride,
-  User,
-} from '@database/entities';
+import { FeatureFlag, TierFeatureAccess, UserFeatureOverride, User } from '@database/entities';
 import { DynamicFeatureAccessService } from '../services/dynamic-feature-access.service';
 
 /**
@@ -14,14 +9,7 @@ import { DynamicFeatureAccessService } from '../services/dynamic-feature-access.
  */
 @Global()
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([
-      FeatureFlag,
-      TierFeatureAccess,
-      UserFeatureOverride,
-      User,
-    ]),
-  ],
+  imports: [TypeOrmModule.forFeature([FeatureFlag, TierFeatureAccess, UserFeatureOverride, User])],
   providers: [DynamicFeatureAccessService],
   exports: [DynamicFeatureAccessService],
 })

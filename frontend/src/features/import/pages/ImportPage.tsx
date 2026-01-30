@@ -79,9 +79,7 @@ export default function ImportPage() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <PageHeader
-        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Import Transactions' }]}
-      />
+      <PageHeader breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Import Transactions' }]} />
 
       {/* Progress Steps */}
       <div className="flex items-center justify-between rounded-lg bg-card border border-border p-6 shadow-sm">
@@ -110,11 +108,15 @@ export default function ImportPage() {
           onDragOver={handleDrag}
           onDrop={handleDrop}
           className={`rounded-xl border-2 border-dashed bg-card p-12 text-center shadow-sm transition-all duration-200 ${
-            dragActive ? 'border-primary bg-primary/5 shadow-lg' : 'border-border hover:border-primary/50'
+            dragActive
+              ? 'border-primary bg-primary/5 shadow-lg'
+              : 'border-border hover:border-primary/50'
           }`}
         >
           <div className={`transition-transform duration-200 ${dragActive ? 'scale-110' : ''}`}>
-            <Upload className={`mx-auto h-12 w-12 ${dragActive ? 'text-primary' : 'text-muted-foreground'}`} />
+            <Upload
+              className={`mx-auto h-12 w-12 ${dragActive ? 'text-primary' : 'text-muted-foreground'}`}
+            />
           </div>
           <h3 className="mt-4 text-lg font-semibold text-foreground">
             Drop your files here, or click to browse
@@ -138,7 +140,9 @@ export default function ImportPage() {
           </label>
 
           {uploadMutation.isPending && (
-            <p className="mt-4 text-sm text-primary font-medium animate-pulse">Uploading and processing files...</p>
+            <p className="mt-4 text-sm text-primary font-medium animate-pulse">
+              Uploading and processing files...
+            </p>
           )}
         </div>
       )}

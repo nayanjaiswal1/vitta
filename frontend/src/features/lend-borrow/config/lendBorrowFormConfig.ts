@@ -126,7 +126,8 @@ export function transformLendBorrowFormData(data: LendBorrowFormDataV2) {
 
   // Determine if linked user or placeholder
   const isLinkedUser =
-    selectedPerson.status === 'EXISTING_FRIEND' || selectedPerson.status === 'USER_EXISTS_NOT_FRIEND';
+    selectedPerson.status === 'EXISTING_FRIEND' ||
+    selectedPerson.status === 'USER_EXISTS_NOT_FRIEND';
   const isPlaceholder = selectedPerson.status === 'USER_NOT_FOUND_INVITED';
 
   return {

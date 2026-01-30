@@ -103,7 +103,7 @@ export class AddonsService {
         userId,
         name: addonDetails.name,
         description: addonDetails.description,
-        type: addonDetails.type as any as AddonType,
+        type: addonDetails.type as AddonType,
         status: AddonStatus.ACTIVE, // Will be activated by webhook on payment success
         price: addonDetails.price,
         currency: 'USD',
@@ -143,16 +143,17 @@ export class AddonsService {
         savedAddon.purchasedAt = new Date();
         await this.addonRepository.save(savedAddon);
         this.logger.log(`Addon purchase successful for user ${userId}`);
-      } else if (paymentIntent.status === 'requires_action' || paymentIntent.status === 'requires_payment_method') {
+      } else if (
+        paymentIntent.status === 'requires_action' ||
+        paymentIntent.status === 'requires_payment_method'
+      ) {
         // Payment requires additional action (3D Secure, etc.)
         // The webhook will handle the final activation
         this.logger.log(`Payment requires additional action for addon ${savedAddon.id}`);
       } else {
         // Payment failed
         await this.addonRepository.remove(savedAddon);
-        throw new BadRequestException(
-          `Payment failed with status: ${paymentIntent.status}`,
-        );
+        throw new BadRequestException(`Payment failed with status: ${paymentIntent.status}`);
       }
 
       return savedAddon;
@@ -200,19 +201,28 @@ export class AddonsService {
 
       switch (addon.type) {
         case AddonType.EXTRA_STORAGE:
-          if (effectiveLimits.maxStorageGB !== null && typeof effectiveLimits.maxStorageGB === 'number') {
+          if (
+            effectiveLimits.maxStorageGB !== null &&
+            typeof effectiveLimits.maxStorageGB === 'number'
+          ) {
             effectiveLimits.maxStorageGB += addon.quantity || 0; // Already in GB
           }
           break;
 
         case AddonType.EXTRA_TRANSACTIONS:
-          if (effectiveLimits.maxTransactionsPerMonth !== null && typeof effectiveLimits.maxTransactionsPerMonth === 'number') {
+          if (
+            effectiveLimits.maxTransactionsPerMonth !== null &&
+            typeof effectiveLimits.maxTransactionsPerMonth === 'number'
+          ) {
             effectiveLimits.maxTransactionsPerMonth += addon.quantity || 0;
           }
           break;
 
         case AddonType.EXTRA_API_CALLS:
-          if (effectiveLimits.maxApiCallsPerMonth !== null && typeof effectiveLimits.maxApiCallsPerMonth === 'number') {
+          if (
+            effectiveLimits.maxApiCallsPerMonth !== null &&
+            typeof effectiveLimits.maxApiCallsPerMonth === 'number'
+          ) {
             effectiveLimits.maxApiCallsPerMonth += addon.quantity || 0;
           }
           break;

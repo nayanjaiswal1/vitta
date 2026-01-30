@@ -156,6 +156,23 @@ export class SessionsService {
   }
 
   /**
+   * Get user IDs with expired or inactive sessions
+   * Useful for cleaning up demo users who never logged out
+   */
+  async getUsersWithExpiredSessions(inactiveMinutes: number = 120): Promise<string[]> {
+    const cutoffDate = new Date(Date.now() - inactiveMinutes * 60 * 1000);
+
+    const expiredSessions = await this.sessionRepository
+      .createQueryBuilder('session')
+      .select('DISTINCT session.userId', 'userId')
+      .where('session.lastActive < :cutoffDate', { cutoffDate })
+      .orWhere('session.isActive = false')
+      .getRawMany();
+
+    return expiredSessions.map((s) => s.userId);
+  }
+
+  /**
    * Parse user agent string to extract device information
    */
   private parseUserAgent(userAgent: string): DeviceInfo {

@@ -1,4 +1,4 @@
-import { useState, useRef, KeyboardEvent, ClipboardEvent } from 'react';
+import { useRef, KeyboardEvent, ClipboardEvent } from 'react';
 
 interface TwoFactorInputProps {
   value: string;

@@ -1,24 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { auditApi } from '@services/api';
+import React, { useState } from 'react';
+import { useAuditLogs, useAuditStatistics, useRefreshAuditLogs } from '../hooks/useAudit';
 import { FieldDiff } from '@components/audit/FieldDiff';
 import {
   Activity,
   Search,
-  Filter,
   Download,
   ChevronDown,
   ChevronUp,
-  Calendar,
   AlertCircle,
-  FileText,
-  CreditCard,
-  Wallet,
-  PiggyBank,
-  TrendingUp,
+  RefreshCw,
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { VirtualList } from '@/components/virtual';
-import { PageHeader } from '@/components/ui/PageHeader';
 
 interface AuditLog {
   id: string;
@@ -33,21 +25,12 @@ interface AuditLog {
   createdAt: string;
 }
 
-interface AuditLogResponse {
-  data: AuditLog[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-}
+type TabType = 'overview' | 'logs';
 
 export const ActivityLogPage: React.FC = () => {
-  const [logs, setLogs] = useState<AuditLog[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<TabType>('logs');
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [total, setTotal] = useState(0);
+  const limit = 50;
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -56,45 +39,44 @@ export const ActivityLogPage: React.FC = () => {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [showFilters, setShowFilters] = useState(false);
-
-  // Expanded logs
   const [expandedLogs, setExpandedLogs] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
-    fetchLogs();
-  }, [page, selectedAction, selectedEntityType, startDate, endDate]);
+  // React Query hooks
+  const { data: statistics, isLoading: statsLoading } = useAuditStatistics();
+  const {
+    data: logsData,
+    isLoading: logsLoading,
+    error: logsError,
+    refetch: refetchLogs,
+  } = useAuditLogs({
+    page,
+    limit,
+    search: searchQuery || undefined,
+    action: selectedAction || undefined,
+    entityType: selectedEntityType || undefined,
+    startDate: startDate || undefined,
+    endDate: endDate || undefined,
+  });
 
-  const fetchLogs = async () => {
-    try {
-      setLoading(true);
-      setError(null);
+  const { refresh } = useRefreshAuditLogs();
 
-      const filters: any = {
-        page,
-        limit: 50,
-      };
+  const logs = logsData?.logs || [];
+  const total = logsData?.total || 0;
+  const totalPages = logsData?.totalPages || 1;
 
-      if (searchQuery) filters.search = searchQuery;
-      if (selectedAction) filters.action = selectedAction;
-      if (selectedEntityType) filters.entityType = selectedEntityType;
-      if (startDate) filters.startDate = startDate;
-      if (endDate) filters.endDate = endDate;
+  const activeFiltersCount =
+    (selectedAction ? 1 : 0) +
+    (selectedEntityType ? 1 : 0) +
+    (startDate ? 1 : 0) +
+    (endDate ? 1 : 0);
 
-      const response: AuditLogResponse = await auditApi.getAll(filters);
-      setLogs(response.data);
-      setTotal(response.total);
-      setTotalPages(response.totalPages);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to load activity logs');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
+  const clearFilters = () => {
+    setSearchQuery('');
+    setSelectedAction('');
+    setSelectedEntityType('');
+    setStartDate('');
+    setEndDate('');
     setPage(1);
-    fetchLogs();
   };
 
   const toggleExpanded = (logId: string) => {
@@ -106,21 +88,6 @@ export const ActivityLogPage: React.FC = () => {
     }
     setExpandedLogs(newExpanded);
   };
-
-  const clearFilters = () => {
-    setSearchQuery('');
-    setSelectedAction('');
-    setSelectedEntityType('');
-    setStartDate('');
-    setEndDate('');
-    setPage(1);
-  };
-
-  const activeFiltersCount =
-    (selectedAction ? 1 : 0) +
-    (selectedEntityType ? 1 : 0) +
-    (startDate ? 1 : 0) +
-    (endDate ? 1 : 0);
 
   const exportToCSV = () => {
     const headers = ['Date', 'Action', 'Entity Type', 'Description', 'Changes'];
@@ -146,81 +113,53 @@ export const ActivityLogPage: React.FC = () => {
     window.URL.revokeObjectURL(url);
   };
 
-  const getEntityIcon = (entityType: string) => {
-    switch (entityType) {
-      case 'Transaction':
-        return <CreditCard className="w-5 h-5" />;
-      case 'Account':
-        return <Wallet className="w-5 h-5" />;
-      case 'Budget':
-        return <PiggyBank className="w-5 h-5" />;
-      case 'Investment':
-        return <TrendingUp className="w-5 h-5" />;
-      default:
-        return <FileText className="w-5 h-5" />;
-    }
-  };
-
   const getActionColor = (action: string) => {
     switch (action.toLowerCase()) {
       case 'create':
-        return 'bg-green-100 text-green-800';
+        return 'text-green-700 bg-green-50';
       case 'update':
-        return 'bg-blue-100 text-blue-800';
+        return 'text-blue-700 bg-blue-50';
       case 'delete':
-        return 'bg-red-100 text-red-800';
+        return 'text-red-700 bg-red-50';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'text-gray-700 bg-gray-50';
     }
   };
 
-  // Use virtual scrolling for large datasets (>50 items)
-  const useVirtualScrolling = logs.length > 50;
-
-  // Render log item
-  const renderLogItem = (log: AuditLog, index: number) => (
-    <div className="bg-white rounded-lg shadow-sm p-4 hover:shadow-md transition-shadow">
-      <div className="flex items-start gap-4">
-        {/* Entity Icon */}
-        <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
-          {getEntityIcon(log.entityType)}
-        </div>
-
-        {/* Content */}
+  const renderLogItem = (log: AuditLog) => (
+    <div key={log.id} className="bg-white border-b border-gray-200 p-4 hover:bg-gray-50">
+      <div className="flex items-start justify-between gap-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <span className={`px-2 py-1 rounded text-xs font-medium ${getActionColor(log.action)}`}>
-              {log.action}
+            <span className={`text-xs font-medium px-2 py-1 rounded ${getActionColor(log.action)}`}>
+              {log.action.toUpperCase()}
             </span>
-            <span className="text-sm text-gray-600">{log.entityType}</span>
-            <span className="text-sm text-gray-400">
+            <span className="text-sm font-medium text-gray-900">{log.entityType}</span>
+            <span className="text-xs text-gray-500">
               {formatDistanceToNow(new Date(log.createdAt), { addSuffix: true })}
             </span>
           </div>
 
-          {log.description && <p className="text-gray-900 mb-2">{log.description}</p>}
+          {log.description && <p className="text-sm text-gray-700 mt-1">{log.description}</p>}
 
           {log.changes && Object.keys(log.changes).length > 0 && (
-            <>
+            <div className="mt-2">
               {!expandedLogs.has(log.id) ? (
                 <button
                   onClick={() => toggleExpanded(log.id)}
-                  className="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"
+                  className="text-xs text-blue-600 hover:text-blue-700 font-medium"
                 >
-                  View {Object.keys(log.changes).length} change
-                  {Object.keys(log.changes).length > 1 ? 's' : ''}
-                  <ChevronDown className="w-4 h-4" />
+                  Show {Object.keys(log.changes).length} change(s) ↓
                 </button>
               ) : (
-                <div className="mt-3">
+                <div>
                   <button
                     onClick={() => toggleExpanded(log.id)}
-                    className="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1 mb-3"
+                    className="text-xs text-gray-600 hover:text-gray-700 font-medium mb-2"
                   >
-                    Hide changes
-                    <ChevronUp className="w-4 h-4" />
+                    Hide changes ↑
                   </button>
-                  <div className="bg-gray-50 rounded-lg p-3 space-y-2">
+                  <div className="bg-gray-50 rounded p-3 space-y-1 text-sm">
                     {Object.entries(log.changes).map(([key, change]) => (
                       <FieldDiff
                         key={key}
@@ -232,188 +171,317 @@ export const ActivityLogPage: React.FC = () => {
                   </div>
                 </div>
               )}
-            </>
+            </div>
           )}
 
-          <p className="text-xs text-gray-400 mt-2">{new Date(log.createdAt).toLocaleString()}</p>
+          <p className="text-xs text-gray-400 mt-2">
+            {new Date(log.createdAt).toLocaleString()}
+          </p>
         </div>
       </div>
     </div>
   );
 
+  // Statistics Overview
+  const renderOverview = () => {
+    if (statsLoading) {
+      return (
+        <div className="flex items-center justify-center py-12">
+          <div className="animate-spin rounded-full h-8 w-8 border-2 border-gray-300 border-t-gray-900"></div>
+        </div>
+      );
+    }
+
+    if (!statistics) {
+      return (
+        <div className="text-center py-12 text-gray-500">
+          <Activity className="w-12 h-12 mx-auto mb-3 text-gray-300" />
+          <p>No statistics available</p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-6">
+        {/* Stats Grid */}
+        <div className="grid grid-cols-4 gap-4">
+          <div className="bg-white border border-gray-200 rounded p-4">
+            <div className="text-sm text-gray-600">Total</div>
+            <div className="text-2xl font-bold text-gray-900">{statistics.total.toLocaleString()}</div>
+          </div>
+          <div className="bg-white border border-gray-200 rounded p-4">
+            <div className="text-sm text-gray-600">Today</div>
+            <div className="text-2xl font-bold text-gray-900">{statistics.today.toLocaleString()}</div>
+          </div>
+          <div className="bg-white border border-gray-200 rounded p-4">
+            <div className="text-sm text-gray-600">This Week</div>
+            <div className="text-2xl font-bold text-gray-900">{statistics.thisWeek.toLocaleString()}</div>
+          </div>
+          <div className="bg-white border border-gray-200 rounded p-4">
+            <div className="text-sm text-gray-600">This Month</div>
+            <div className="text-2xl font-bold text-gray-900">{statistics.thisMonth.toLocaleString()}</div>
+          </div>
+        </div>
+
+        {/* Breakdown Tables */}
+        <div className="grid grid-cols-2 gap-4">
+          <div className="bg-white border border-gray-200 rounded p-4">
+            <h3 className="text-sm font-semibold text-gray-900 mb-3">By Action</h3>
+            <div className="space-y-2">
+              {statistics.byAction.map((item) => (
+                <div key={item.action} className="flex justify-between text-sm">
+                  <span className="text-gray-700 capitalize">{item.action}</span>
+                  <span className="font-medium text-gray-900">{item.count}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="bg-white border border-gray-200 rounded p-4">
+            <h3 className="text-sm font-semibold text-gray-900 mb-3">By Entity Type</h3>
+            <div className="space-y-2">
+              {statistics.byEntity.map((item) => (
+                <div key={item.entityType} className="flex justify-between text-sm">
+                  <span className="text-gray-700">{item.entityType}</span>
+                  <span className="font-medium text-gray-900">{item.count}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Page Header */}
-        <PageHeader
-          breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Activity Log' }]}
-          showSearch={true}
-          searchValue={searchQuery}
-          onSearchChange={(value) => {
-            setSearchQuery(value);
-            setPage(1);
-          }}
-          searchPlaceholder="Search by description or ID..."
-          showFilter={true}
-          onFilterClick={() => setShowFilters(!showFilters)}
-          activeFiltersCount={activeFiltersCount}
-          buttons={[
-            {
-              label: 'Export',
-              icon: Download,
-              onClick: exportToCSV,
-              variant: 'outline' as const,
-              disabled: logs.length === 0,
-            },
-          ]}
-        />
+    <div className="h-screen flex flex-col bg-white">
+      {/* Header */}
+      <div className="border-b border-gray-200 bg-white px-6 py-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-xl font-semibold text-gray-900">Activity Log</h1>
+            <p className="text-sm text-gray-500 mt-0.5">Track system activities and changes</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => refresh()}
+              className="px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded border border-gray-300"
+            >
+              <RefreshCw className="w-4 h-4" />
+            </button>
+            {activeTab === 'logs' && (
+              <button
+                onClick={exportToCSV}
+                disabled={logs.length === 0}
+                className="px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded border border-gray-300 disabled:opacity-50"
+              >
+                <Download className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
 
-        {/* Filters Panel */}
-        {showFilters && (
-          <div className="rounded-lg border border-gray-300 bg-white p-4 shadow-sm">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Action Type</label>
-                <select
-                  value={selectedAction}
-                  onChange={(e) => {
-                    setSelectedAction(e.target.value);
-                    setPage(1);
-                  }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                >
-                  <option value="">All Actions</option>
-                  <option value="create">Create</option>
-                  <option value="update">Update</option>
-                  <option value="delete">Delete</option>
-                  <option value="login">Login</option>
-                  <option value="logout">Logout</option>
-                  <option value="export">Export</option>
-                  <option value="import">Import</option>
-                </select>
-              </div>
+        {/* Tabs */}
+        <div className="flex gap-4 mt-4 border-b border-gray-200">
+          <button
+            onClick={() => setActiveTab('overview')}
+            className={`pb-2 px-1 text-sm font-medium border-b-2 transition-colors ${
+              activeTab === 'overview'
+                ? 'border-gray-900 text-gray-900'
+                : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            Overview
+          </button>
+          <button
+            onClick={() => setActiveTab('logs')}
+            className={`pb-2 px-1 text-sm font-medium border-b-2 transition-colors ${
+              activeTab === 'logs'
+                ? 'border-gray-900 text-gray-900'
+                : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            Activity Logs
+          </button>
+        </div>
+      </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Entity Type</label>
-                <select
-                  value={selectedEntityType}
-                  onChange={(e) => {
-                    setSelectedEntityType(e.target.value);
-                    setPage(1);
-                  }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                >
-                  <option value="">All Types</option>
-                  <option value="Transaction">Transaction</option>
-                  <option value="Account">Account</option>
-                  <option value="Budget">Budget</option>
-                  <option value="Category">Category</option>
-                  <option value="Investment">Investment</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => {
-                    setStartDate(e.target.value);
-                    setPage(1);
-                  }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">End Date</label>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => {
-                    setEndDate(e.target.value);
-                    setPage(1);
-                  }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-
-              <div className="md:col-span-4">
+      {/* Content */}
+      <div className="flex-1 overflow-auto">
+        {activeTab === 'overview' ? (
+          <div className="p-6">{renderOverview()}</div>
+        ) : (
+          <div className="flex flex-col h-full">
+            {/* Search & Filter Bar */}
+            <div className="border-b border-gray-200 bg-gray-50 px-6 py-3">
+              <div className="flex items-center gap-3">
+                <div className="flex-1 relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setPage(1);
+                    }}
+                    placeholder="Search..."
+                    className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                  />
+                </div>
                 <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  onClick={() => setShowFilters(!showFilters)}
+                  className={`px-3 py-2 text-sm rounded border ${
+                    activeFiltersCount > 0
+                      ? 'bg-gray-900 text-white border-gray-900'
+                      : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                  }`}
                 >
-                  Clear All
+                  Filters {activeFiltersCount > 0 && `(${activeFiltersCount})`}
                 </button>
               </div>
+
+              {/* Filters */}
+              {showFilters && (
+                <div className="grid grid-cols-4 gap-3 mt-3 pt-3 border-t border-gray-200">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">Action</label>
+                    <select
+                      value={selectedAction}
+                      onChange={(e) => {
+                        setSelectedAction(e.target.value);
+                        setPage(1);
+                      }}
+                      className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-900"
+                    >
+                      <option value="">All</option>
+                      <option value="create">Create</option>
+                      <option value="update">Update</option>
+                      <option value="delete">Delete</option>
+                      <option value="login">Login</option>
+                      <option value="logout">Logout</option>
+                      <option value="export">Export</option>
+                      <option value="import">Import</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">Entity Type</label>
+                    <select
+                      value={selectedEntityType}
+                      onChange={(e) => {
+                        setSelectedEntityType(e.target.value);
+                        setPage(1);
+                      }}
+                      className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-900"
+                    >
+                      <option value="">All</option>
+                      <option value="Transaction">Transaction</option>
+                      <option value="Account">Account</option>
+                      <option value="Budget">Budget</option>
+                      <option value="Category">Category</option>
+                      <option value="Investment">Investment</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">Start Date</label>
+                    <input
+                      type="date"
+                      value={startDate}
+                      onChange={(e) => {
+                        setStartDate(e.target.value);
+                        setPage(1);
+                      }}
+                      className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-900"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">End Date</label>
+                    <input
+                      type="date"
+                      value={endDate}
+                      onChange={(e) => {
+                        setEndDate(e.target.value);
+                        setPage(1);
+                      }}
+                      className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-900"
+                    />
+                  </div>
+                  <div className="col-span-4">
+                    <button
+                      onClick={clearFilters}
+                      disabled={activeFiltersCount === 0}
+                      className="text-xs text-blue-600 hover:text-blue-700 disabled:text-gray-400"
+                    >
+                      Clear all filters
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
-        )}
 
-        {/* Results count */}
-        {!loading && (
-          <div className="mb-4 text-sm text-gray-600">
-            Showing {logs.length} of {total} activities
-          </div>
-        )}
+            {/* Results Info */}
+            {!logsLoading && total > 0 && (
+              <div className="px-6 py-2 bg-gray-50 border-b border-gray-200 text-xs text-gray-600">
+                Showing {logs.length} of {total.toLocaleString()} activities
+              </div>
+            )}
 
-        {/* Activity List */}
-        {loading ? (
-          <div className="flex justify-center items-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          </div>
-        ) : error ? (
-          <div className="bg-white rounded-lg shadow-sm p-6">
-            <div className="flex items-center gap-2 text-red-600">
-              <AlertCircle className="w-5 h-5" />
-              <p>{error}</p>
+            {/* Activity List */}
+            <div className="flex-1 overflow-auto">
+              {logsLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <div className="animate-spin rounded-full h-8 w-8 border-2 border-gray-300 border-t-gray-900"></div>
+                </div>
+              ) : logsError ? (
+                <div className="text-center py-12">
+                  <AlertCircle className="w-12 h-12 mx-auto mb-3 text-red-500" />
+                  <p className="text-sm text-gray-700">Failed to load activity logs</p>
+                  <button
+                    onClick={() => refetchLogs()}
+                    className="mt-3 text-sm text-blue-600 hover:text-blue-700"
+                  >
+                    Try again
+                  </button>
+                </div>
+              ) : logs.length === 0 ? (
+                <div className="text-center py-12 text-gray-500">
+                  <Activity className="w-12 h-12 mx-auto mb-3 text-gray-300" />
+                  <p className="text-sm">No activity found</p>
+                  {activeFiltersCount > 0 && (
+                    <button onClick={clearFilters} className="mt-2 text-sm text-blue-600 hover:text-blue-700">
+                      Clear filters
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="bg-white">{logs.map(renderLogItem)}</div>
+              )}
             </div>
-          </div>
-        ) : logs.length === 0 ? (
-          <div className="bg-white rounded-lg shadow-sm p-12 text-center">
-            <Activity className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500 text-lg">No activity found</p>
-            <p className="text-gray-400 text-sm mt-2">Try adjusting your filters</p>
-          </div>
-        ) : useVirtualScrolling ? (
-          <VirtualList
-            items={logs}
-            renderItem={renderLogItem}
-            keyExtractor={(log) => log.id}
-            itemHeight={120}
-            height="calc(100vh - 450px)"
-            overscan={5}
-            ariaLabel="Activity log entries"
-          />
-        ) : (
-          <div className="space-y-3">
-            {logs.map((log) => (
-              <div key={log.id}>{renderLogItem(log, logs.indexOf(log))}</div>
-            ))}
-          </div>
-        )}
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="mt-6 flex items-center justify-center gap-2">
-            <button
-              onClick={() => setPage(page - 1)}
-              disabled={page === 1}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              Previous
-            </button>
-            <span className="text-sm text-gray-600">
-              Page {page} of {totalPages}
-            </span>
-            <button
-              onClick={() => setPage(page + 1)}
-              disabled={page === totalPages}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              Next
-            </button>
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className="border-t border-gray-200 bg-white px-6 py-3">
+                <div className="flex items-center justify-between">
+                  <div className="text-sm text-gray-600">
+                    Page {page} of {totalPages}
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => setPage(page - 1)}
+                      disabled={page === 1}
+                      className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      Previous
+                    </button>
+                    <button
+                      onClick={() => setPage(page + 1)}
+                      disabled={page === totalPages}
+                      className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>

@@ -266,25 +266,26 @@ export function QuickMarkDropdown({
                 </button>
                 {activeSection === 'category' && (
                   <div className="border-t border-gray-100 bg-gray-50 py-1 max-h-48 overflow-y-auto">
-                    {Array.isArray(categories) && categories.map((category: any) => (
-                      <button
-                        key={category.id}
-                        onClick={() => updateCategoryMutation.mutate({ categoryId: category.id })}
-                        disabled={updateCategoryMutation.isPending}
-                        className={`flex w-full items-center gap-2 px-6 py-2 text-left text-sm hover:bg-gray-100 ${
-                          transaction.categoryId === category.id ? 'bg-purple-50' : ''
-                        }`}
-                      >
-                        <div
-                          className="h-3 w-3 rounded-full"
-                          style={{ backgroundColor: category.color || '#888' }}
-                        />
-                        <span className="truncate">{category.name}</span>
-                        {transaction.categoryId === category.id && (
-                          <Check className="ml-auto h-4 w-4 text-purple-600" />
-                        )}
-                      </button>
-                    ))}
+                    {Array.isArray(categories) &&
+                      categories.map((category: any) => (
+                        <button
+                          key={category.id}
+                          onClick={() => updateCategoryMutation.mutate({ categoryId: category.id })}
+                          disabled={updateCategoryMutation.isPending}
+                          className={`flex w-full items-center gap-2 px-6 py-2 text-left text-sm hover:bg-gray-100 ${
+                            transaction.categoryId === category.id ? 'bg-purple-50' : ''
+                          }`}
+                        >
+                          <div
+                            className="h-3 w-3 rounded-full"
+                            style={{ backgroundColor: category.color || '#888' }}
+                          />
+                          <span className="truncate">{category.name}</span>
+                          {transaction.categoryId === category.id && (
+                            <Check className="ml-auto h-4 w-4 text-purple-600" />
+                          )}
+                        </button>
+                      ))}
                   </div>
                 )}
               </div>

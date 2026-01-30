@@ -26,7 +26,7 @@ async function makeSuperAdmin() {
         "isActive" = true
       WHERE email = $1
       RETURNING *`,
-      [EMAIL]
+      [EMAIL],
     );
 
     if (result.length === 0) {

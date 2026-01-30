@@ -76,12 +76,14 @@ export function LoadingSpinner({
     <div className="flex flex-col items-center gap-3">
       <Loader2 className={cn('animate-spin text-primary', sizeClasses[size])} />
       {message && (
-        <p className={cn(
-          'text-muted-foreground',
-          size === 'sm' && 'text-sm',
-          size === 'lg' && 'text-lg',
-          size === 'xl' && 'text-xl'
-        )}>
+        <p
+          className={cn(
+            'text-muted-foreground',
+            size === 'sm' && 'text-sm',
+            size === 'lg' && 'text-lg',
+            size === 'xl' && 'text-xl',
+          )}
+        >
           {message}
         </p>
       )}
@@ -90,10 +92,12 @@ export function LoadingSpinner({
 
   if (fullPage) {
     return (
-      <div className={cn(
-        'fixed inset-0 flex items-center justify-center bg-background/80 backdrop-blur-sm z-50',
-        className
-      )}>
+      <div
+        className={cn(
+          'fixed inset-0 flex items-center justify-center bg-background/80 backdrop-blur-sm z-50',
+          className,
+        )}
+      >
         {spinner}
       </div>
     );
@@ -101,11 +105,9 @@ export function LoadingSpinner({
 
   if (centered) {
     return (
-      <div className={cn(
-        'flex items-center justify-center',
-        containerHeightClasses[size],
-        className
-      )}>
+      <div
+        className={cn('flex items-center justify-center', containerHeightClasses[size], className)}
+      >
         {spinner}
       </div>
     );

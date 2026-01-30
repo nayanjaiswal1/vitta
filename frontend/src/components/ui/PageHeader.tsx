@@ -62,16 +62,16 @@ export function PageHeader({
 }: PageHeaderProps) {
   const getButtonClasses = (variant: PageHeaderButton['variant'] = 'secondary') => {
     const baseClasses =
-      'flex items-center gap-2 rounded-lg px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap';
+      'flex items-center gap-2 rounded-button px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap';
 
     switch (variant) {
       case 'primary':
-        return `${baseClasses} bg-blue-600 text-white hover:bg-blue-700`;
+        return `${baseClasses} bg-primary text-primary-foreground hover:bg-primary-hover`;
       case 'outline':
-        return `${baseClasses} border border-gray-300 bg-white text-gray-700 hover:bg-gray-50`;
+        return `${baseClasses} border border-border bg-background text-foreground hover:bg-accent`;
       case 'secondary':
       default:
-        return `${baseClasses} border border-gray-300 bg-white text-gray-700 hover:bg-gray-50`;
+        return `${baseClasses} border border-border bg-background text-foreground hover:bg-accent`;
     }
   };
 
@@ -124,7 +124,7 @@ export function PageHeader({
                 placeholder={searchPlaceholder}
                 value={searchValue}
                 onChange={(e) => onSearchChange?.(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 py-2 pl-9 sm:pl-10 pr-3 sm:pr-4 text-sm sm:text-base focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full rounded-input border border-border bg-background text-foreground py-2 pl-9 sm:pl-10 pr-3 sm:pr-4 text-sm sm:text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary placeholder:text-muted-foreground"
               />
             </div>
           ) : (
@@ -142,12 +142,12 @@ export function PageHeader({
               {showFilter && (
                 <button
                   onClick={onFilterClick}
-                  className="flex items-center gap-1.5 sm:gap-2 rounded-lg border border-gray-300 bg-white px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 whitespace-nowrap"
+                  className="flex items-center gap-1.5 sm:gap-2 rounded-button border border-border bg-background px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-foreground hover:bg-accent whitespace-nowrap"
                 >
                   <Filter className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   <span className="hidden xs:inline">Filters</span>
                   {activeFiltersCount > 0 && (
-                    <span className="rounded-full bg-blue-600 px-1.5 sm:px-2 py-0.5 text-xs text-white">
+                    <span className="rounded-full bg-primary text-primary-foreground px-1.5 sm:px-2 py-0.5 text-xs">
                       {activeFiltersCount}
                     </span>
                   )}

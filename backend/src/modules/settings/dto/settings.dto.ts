@@ -1,0 +1,69 @@
+import { IsBoolean, IsOptional, IsDateString, IsArray, IsNumber, IsString, Min, Max, IsObject } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+
+export class UpdateSettingsDto {
+  @ApiPropertyOptional({ description: 'Enable or disable Gmail integration' })
+  @IsOptional()
+  @IsBoolean()
+  gmailIntegrationEnabled?: boolean;
+
+  @ApiPropertyOptional({ description: 'Start date for email sync (YYYY-MM-DD)' })
+  @IsOptional()
+  @IsDateString()
+  emailStartDate?: Date;
+
+  @ApiPropertyOptional({ description: 'End date for email sync (YYYY-MM-DD)' })
+  @IsOptional()
+  @IsDateString()
+  emailEndDate?: Date;
+
+  @ApiPropertyOptional({ description: 'List of sender emails to track', type: [String] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  trackedSenderEmails?: string[];
+
+  @ApiPropertyOptional({ description: 'Automatically create transactions from emails' })
+  @IsOptional()
+  @IsBoolean()
+  autoCreateTransactions?: boolean;
+
+  @ApiPropertyOptional({ description: 'Send notifications for new transactions from emails' })
+  @IsOptional()
+  @IsBoolean()
+  notifyOnNewTransactions?: boolean;
+
+  @ApiPropertyOptional({ description: 'Parsing preferences' })
+  @IsOptional()
+  @IsObject()
+  parsingPreferences?: {
+    minConfidenceScore?: number;
+    skipDuplicates?: boolean;
+    defaultAccountId?: string;
+    categories?: { [senderEmail: string]: string };
+  };
+}
+
+export class ParsingPreferencesDto {
+  @ApiPropertyOptional({ description: 'Minimum confidence score (0-1)', minimum: 0, maximum: 1 })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(1)
+  minConfidenceScore?: number;
+
+  @ApiPropertyOptional({ description: 'Skip duplicate transactions' })
+  @IsOptional()
+  @IsBoolean()
+  skipDuplicates?: boolean;
+
+  @ApiPropertyOptional({ description: 'Default account ID for transactions' })
+  @IsOptional()
+  @IsString()
+  defaultAccountId?: string;
+
+  @ApiPropertyOptional({ description: 'Email-to-category mapping' })
+  @IsOptional()
+  @IsObject()
+  categories?: { [senderEmail: string]: string };
+}

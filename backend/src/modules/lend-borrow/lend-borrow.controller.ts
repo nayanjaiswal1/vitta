@@ -14,7 +14,7 @@ import { LendBorrowService } from './lend-borrow.service';
 import { CreateLendBorrowDto, UpdateLendBorrowDto, RecordPaymentDto } from './dto/lend-borrow.dto';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
-import { LendBorrowStatus } from '@database/entities';
+import { LendBorrowStatus, LendBorrowType } from '@database/entities';
 
 @ApiTags('Lend & Borrow')
 @ApiBearerAuth()
@@ -57,7 +57,7 @@ export class LendBorrowController {
 
   @Get('type/:type')
   @ApiOperation({ summary: 'Get records by type (lend or borrow)' })
-  findByType(@CurrentUser('id') userId: string, @Param('type') type: string) {
+  findByType(@CurrentUser('id') userId: string, @Param('type') type: LendBorrowType) {
     return this.lendBorrowService.findByType(userId, type);
   }
 

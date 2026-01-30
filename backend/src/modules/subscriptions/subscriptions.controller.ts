@@ -134,14 +134,19 @@ export class SubscriptionsController {
       const stripeCustomerId = user.stripeCustomerId;
 
       if (!stripeCustomerId) {
-        throw new BadRequestException('No Stripe customer ID found. Please upgrade your subscription first.');
+        throw new BadRequestException(
+          'No Stripe customer ID found. Please upgrade your subscription first.',
+        );
       }
 
       // Attach the payment method to the customer
       await this.stripeService.attachPaymentMethod(paymentDto.paymentMethodId, stripeCustomerId);
 
       // Set it as the default payment method
-      await this.stripeService.setDefaultPaymentMethod(stripeCustomerId, paymentDto.paymentMethodId);
+      await this.stripeService.setDefaultPaymentMethod(
+        stripeCustomerId,
+        paymentDto.paymentMethodId,
+      );
 
       return {
         success: true,

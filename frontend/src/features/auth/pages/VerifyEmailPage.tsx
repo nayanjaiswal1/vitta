@@ -32,8 +32,7 @@ export function VerifyEmailPage() {
       } catch (error: any) {
         setStatus('error');
         setMessage(
-          error?.response?.data?.message ||
-          'Failed to verify email. The link may have expired.'
+          error?.response?.data?.message || 'Failed to verify email. The link may have expired.',
         );
       }
     };
@@ -53,8 +52,12 @@ export function VerifyEmailPage() {
                   <Loader2 className="w-16 h-16 text-primary mx-auto mb-4 animate-spin" />
                 </div>
                 <div className="space-y-2">
-                  <h2 className="text-2xl font-bold tracking-tight text-foreground">Verifying Email</h2>
-                  <p className="text-sm text-muted-foreground">Please wait while we verify your email address...</p>
+                  <h2 className="text-2xl font-bold tracking-tight text-foreground">
+                    Verifying Email
+                  </h2>
+                  <p className="text-sm text-muted-foreground">
+                    Please wait while we verify your email address...
+                  </p>
                 </div>
               </>
             )}
@@ -68,7 +71,9 @@ export function VerifyEmailPage() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <h2 className="text-2xl font-bold tracking-tight text-foreground">Email Verified!</h2>
+                  <h2 className="text-2xl font-bold tracking-tight text-foreground">
+                    Email Verified!
+                  </h2>
                   <p className="text-sm text-muted-foreground">{message}</p>
                   <p className="text-xs text-muted-foreground/70">Redirecting to login page...</p>
                 </div>
@@ -85,7 +90,9 @@ export function VerifyEmailPage() {
                 </div>
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <h2 className="text-2xl font-bold tracking-tight text-foreground">Verification Failed</h2>
+                    <h2 className="text-2xl font-bold tracking-tight text-foreground">
+                      Verification Failed
+                    </h2>
                     <p className="text-sm text-muted-foreground">{message}</p>
                   </div>
 

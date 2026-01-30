@@ -505,7 +505,7 @@ ${text.substring(0, 5000)}
     // Simplified - would need to join with accounts
     const transactions = await this.transactionRepository.find({
       where: accountId ? { userId, accountId } : { userId },
-      select: ['amount', 'type'] as any,
+      select: ['amount', 'type'],
     });
 
     const balance = transactions.reduce((sum, t) => {
@@ -530,7 +530,7 @@ ${text.substring(0, 5000)}
       where: {
         userId,
         type: TransactionType.EXPENSE,
-        date: Between(startDate, endDate) as any,
+        date: Between(startDate, endDate),
       },
     });
 

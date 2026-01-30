@@ -68,10 +68,28 @@ const wrapRouteWithProtection = (route: RouteObject): RouteObject => {
 };
 
 function App() {
-  const { isAuthenticated, isInitialized } = useAuthStore();
+  const { isAuthenticated, isInitialized, user, logout } = useAuthStore();
+  const isDemoUser = user?.isDemo;
 
   // Initialize auth state from httpOnly cookie on app mount
   useAuthInit();
+
+  // Handle demo user cleanup when tab/window closes (best effort)
+  useEffect(() => {
+    if (!isAuthenticated || !user?.isDemo) return;
+
+    const handleBeforeUnload = () => {
+      // Clear local storage immediately when closing tab/window
+      // Backend cron job will clean up the database records
+      logout();
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [isAuthenticated, user?.isDemo, logout]);
 
   // Show loading state while checking for existing session
   if (!isInitialized) {
@@ -89,7 +107,7 @@ function App() {
         <Route path="/login" element={!isAuthenticated ? <LoginPage /> : <Navigate to="/" />} />
         <Route
           path="/register"
-          element={!isAuthenticated ? <RegisterPage /> : <Navigate to="/" />}
+          element={!isAuthenticated || isDemoUser ? <RegisterPage /> : <Navigate to="/" />}
         />
         <Route
           path="/forgot-password"
