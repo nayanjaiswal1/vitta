@@ -10,11 +10,11 @@ import {
   Equal,
   Calculator,
   Calendar,
-  X,
 } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import Modal from '@components/ui/Modal';
 import { toast } from 'react-hot-toast';
+import { FormInput, ActionButtons } from '@/components/shared';
 
 interface Member {
   id: string;
@@ -208,10 +208,6 @@ export function AddExpenseModal({
     return member.user ? `${member.user.firstName} ${member.user.lastName}` : 'Unknown';
   };
 
-  const getMemberById = (memberId: string) => {
-    return members.find((m) => (m.userId || m.id) === memberId);
-  };
-
   // Amount presets
   const presets = [10, 20, 50, 100, 200, 500];
 
@@ -219,40 +215,36 @@ export function AddExpenseModal({
     <Modal isOpen={isOpen} onClose={handleClose} title="Add Expense" size="lg">
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Description */}
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-gray-700">Description</label>
-          <input
-            type="text"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="e.g., Dinner, Groceries, Rent..."
-            className="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            autoFocus
-          />
-        </div>
+        <FormInput
+          label="Description"
+          type="text"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="e.g., Dinner, Groceries, Rent..."
+          autoFocus
+        />
 
         {/* Amount */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-gray-700">Amount</label>
-          <div className="relative">
-            <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              placeholder="0.00"
-              className="w-full rounded-lg border border-gray-300 py-3 pl-10 pr-4 text-xl font-semibold focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+          <FormInput
+            label="Amount"
+            type="number"
+            step="0.01"
+            min="0"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            placeholder="0.00"
+            leftIcon={DollarSign}
+            size="lg"
+            className="text-xl font-semibold"
+          />
           <div className="mt-2 flex flex-wrap gap-2">
             {presets.map((preset) => (
               <button
                 key={preset}
                 type="button"
                 onClick={() => setAmount(preset.toString())}
-                className="rounded-lg border border-gray-300 px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="rounded-lg border border-border px-3 py-1 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
               >
                 {symbol()}
                 {preset}
@@ -262,22 +254,17 @@ export function AddExpenseModal({
         </div>
 
         {/* Date */}
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-gray-700">Date</label>
-          <div className="relative">
-            <Calendar className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-        </div>
+        <FormInput
+          label="Date"
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          leftIcon={Calendar}
+        />
 
         {/* Who Paid */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-gray-700">Paid by</label>
+          <label className="mb-1.5 block text-sm font-medium text-foreground">Paid by</label>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {members.map((member) => {
               const memberId = member.userId || member.id;
@@ -287,21 +274,19 @@ export function AddExpenseModal({
                   key={memberId}
                   type="button"
                   onClick={() => setPaidBy(memberId)}
-                  className={`flex items-center gap-2 rounded-lg border p-2.5 text-left transition-colors ${
-                    isSelected
-                      ? 'border-blue-500 bg-blue-50 text-blue-900'
-                      : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
-                  }`}
+                  className={`flex items-center gap-2 rounded-lg border p-2.5 text-left transition-colors ${isSelected
+                      ? 'border-primary bg-primary/5 text-foreground'
+                      : 'border-border bg-card text-foreground hover:bg-accent/50'
+                    }`}
                 >
                   <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                      isSelected ? 'bg-blue-200' : 'bg-gray-200'
-                    }`}
+                    className={`flex h-8 w-8 items-center justify-center rounded-full ${isSelected ? 'bg-primary/20' : 'bg-muted'
+                      }`}
                   >
                     <Users className="h-4 w-4" />
                   </div>
                   <span className="truncate text-sm font-medium">{getMemberName(member)}</span>
-                  {isSelected && <Check className="ml-auto h-4 w-4 text-blue-600" />}
+                  {isSelected && <Check className="ml-auto h-4 w-4 text-primary" />}
                 </button>
               );
             })}
@@ -310,8 +295,8 @@ export function AddExpenseModal({
 
         {/* Split Type Tabs */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-gray-700">Split method</label>
-          <div className="grid grid-cols-4 gap-1 rounded-lg bg-gray-100 p-1">
+          <label className="mb-1.5 block text-sm font-medium text-foreground">Split method</label>
+          <div className="grid grid-cols-4 gap-1 rounded-lg bg-muted p-1">
             {[
               { type: 'equal' as SplitType, icon: Equal, label: 'Equal' },
               { type: 'exact' as SplitType, icon: Hash, label: 'Exact' },
@@ -322,11 +307,10 @@ export function AddExpenseModal({
                 key={type}
                 type="button"
                 onClick={() => setSplitType(type)}
-                className={`flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                  splitType === type
-                    ? 'bg-white text-gray-900 shadow'
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
+                className={`flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors ${splitType === type
+                    ? 'bg-background text-foreground shadow'
+                    : 'text-muted-foreground hover:text-foreground'
+                  }`}
               >
                 <Icon className="h-4 w-4" />
                 <span className="hidden sm:inline">{label}</span>
@@ -338,14 +322,14 @@ export function AddExpenseModal({
         {/* Participants */}
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <label className="text-sm font-medium text-gray-700">Split between</label>
-            <span className="text-xs text-gray-500">
+            <label className="text-sm font-medium text-foreground">Split between</label>
+            <span className="text-xs text-muted-foreground">
               {participantSplits.filter((p) => p.isParticipating).length} of {members.length}{' '}
               selected
             </span>
           </div>
 
-          <div className="space-y-2 rounded-lg border border-gray-200 p-2">
+          <div className="space-y-2 rounded-lg border border-border p-2">
             {members.map((member) => {
               const memberId = member.userId || member.id;
               const split = calculateSplits.find((p) => p.memberId === memberId);
@@ -356,25 +340,23 @@ export function AddExpenseModal({
               return (
                 <div
                   key={memberId}
-                  className={`flex items-center gap-3 rounded-lg p-2.5 transition-colors ${
-                    split.isParticipating ? 'bg-gray-50' : 'opacity-50'
-                  }`}
+                  className={`flex items-center gap-3 rounded-lg p-2.5 transition-colors ${split.isParticipating ? 'bg-muted/50' : 'opacity-50'
+                    }`}
                 >
                   {/* Checkbox */}
                   <button
                     type="button"
                     onClick={() => toggleParticipant(memberId)}
-                    className={`flex h-6 w-6 items-center justify-center rounded-md border-2 transition-colors ${
-                      split.isParticipating
-                        ? 'border-blue-500 bg-blue-500 text-white'
-                        : 'border-gray-300 bg-white'
-                    }`}
+                    className={`flex h-6 w-6 items-center justify-center rounded-md border-2 transition-colors ${split.isParticipating
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-background'
+                      }`}
                   >
                     {split.isParticipating && <Check className="h-4 w-4" />}
                   </button>
 
                   {/* Name */}
-                  <span className="flex-1 text-sm font-medium text-gray-900">
+                  <span className="flex-1 text-sm font-medium text-foreground">
                     {getMemberName(member)}
                   </span>
 
@@ -383,7 +365,7 @@ export function AddExpenseModal({
                     <div className="flex items-center gap-2">
                       {splitType === 'exact' && (
                         <div className="relative w-24">
-                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
+                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
                             {symbol()}
                           </span>
                           <input
@@ -398,7 +380,7 @@ export function AddExpenseModal({
                                 parseFloat(e.target.value) || 0,
                               )
                             }
-                            className="w-full rounded-md border border-gray-300 py-1.5 pl-6 pr-2 text-right text-sm focus:border-blue-500 focus:outline-none"
+                            className="w-full rounded-md border border-border bg-background py-1.5 pl-6 pr-2 text-right text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
                           />
                         </div>
                       )}
@@ -417,9 +399,9 @@ export function AddExpenseModal({
                                 parseFloat(e.target.value) || 0,
                               )
                             }
-                            className="w-full rounded-md border border-gray-300 py-1.5 px-2 text-right text-sm focus:border-blue-500 focus:outline-none"
+                            className="w-full rounded-md border border-border bg-background py-1.5 px-2 text-right text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
                           />
-                          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
+                          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
                             %
                           </span>
                         </div>
@@ -435,11 +417,11 @@ export function AddExpenseModal({
                                 Math.max(1, participantData.shares - 1),
                               )
                             }
-                            className="flex h-7 w-7 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-600 hover:bg-gray-50"
+                            className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:bg-accent/50 transition-colors"
                           >
                             -
                           </button>
-                          <span className="w-8 text-center text-sm font-medium">
+                          <span className="w-8 text-center text-sm font-medium text-foreground">
                             {participantData.shares}
                           </span>
                           <button
@@ -447,7 +429,7 @@ export function AddExpenseModal({
                             onClick={() =>
                               updateParticipantValue(memberId, 'shares', participantData.shares + 1)
                             }
-                            className="flex h-7 w-7 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-600 hover:bg-gray-50"
+                            className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:bg-accent/50 transition-colors"
                           >
                             +
                           </button>
@@ -458,9 +440,8 @@ export function AddExpenseModal({
 
                   {/* Calculated Amount */}
                   <span
-                    className={`w-20 text-right text-sm font-medium ${
-                      split.isParticipating ? 'text-gray-900' : 'text-gray-400'
-                    }`}
+                    className={`w-20 text-right text-sm font-medium ${split.isParticipating ? 'text-foreground' : 'text-muted-foreground'
+                      }`}
                   >
                     {formatLocale(split.amount)}
                   </span>
@@ -472,11 +453,10 @@ export function AddExpenseModal({
           {/* Total validation */}
           {parseFloat(amount) > 0 && (
             <div
-              className={`mt-2 flex items-center justify-between rounded-lg p-2 text-sm ${
-                Math.abs(totalSplitAmount - parseFloat(amount)) < 0.01
-                  ? 'bg-green-50 text-green-700'
-                  : 'bg-red-50 text-red-700'
-              }`}
+              className={`mt-2 flex items-center justify-between rounded-lg p-2 text-sm ${Math.abs(totalSplitAmount - parseFloat(amount)) < 0.01
+                  ? 'bg-success/10 text-success'
+                  : 'bg-destructive/10 text-destructive'
+                }`}
             >
               <span>Total split:</span>
               <span className="font-medium">{formatLocale(totalSplitAmount)}</span>
@@ -491,23 +471,15 @@ export function AddExpenseModal({
         </div>
 
         {/* Actions */}
-        <div className="flex gap-3 pt-2">
-          <button
-            type="button"
-            onClick={handleClose}
-            className="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-2.5 font-medium text-gray-700 hover:bg-gray-50"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={!isValid || addExpenseMutation.isPending}
-            className="flex-1 rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {addExpenseMutation.isPending ? 'Adding...' : 'Add Expense'}
-          </button>
-        </div>
+        <ActionButtons
+          onCancel={handleClose}
+          submitLabel={addExpenseMutation.isPending ? 'Adding...' : 'Add Expense'}
+          isLoading={addExpenseMutation.isPending}
+          isDisabled={!isValid}
+          submitType="submit"
+        />
       </form>
     </Modal>
   );
 }
+
