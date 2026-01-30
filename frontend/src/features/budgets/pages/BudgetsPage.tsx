@@ -15,6 +15,7 @@ import { useCurrency } from '@/hooks/useCurrency';
 import { useSubscriptionStatus } from '@/hooks/useFeatureAccess';
 import { UsageLimitBanner } from '@/components/feature-gate';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
+import { Button, Card } from '@/design-system';
 
 export default function BudgetsPage() {
   useSetPageTitle('Budgets');
@@ -71,39 +72,38 @@ export default function BudgetsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Budgets</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Track your monthly spending goals</p>
+          <h1 className="text-2xl font-semibold text-foreground">Budgets</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">Track your monthly spending goals</p>
         </div>
 
         <div className="flex items-center gap-2">
           {/* Year Selector */}
-          <div className="flex items-center bg-white border border-gray-300 rounded-lg">
+          <div className="flex items-center bg-card border border-border rounded-lg">
             <button
               onClick={prevYear}
-              className="p-2 hover:bg-gray-50 rounded-l-lg transition-colors"
+              className="p-2 hover:bg-accent/50 rounded-l-lg transition-colors"
             >
-              <ChevronLeft className="w-4 h-4 text-gray-600" />
+              <ChevronLeft className="w-4 h-4 text-muted-foreground" />
             </button>
-            <span className="px-4 text-sm font-medium text-gray-700 min-w-[60px] text-center">
+            <span className="px-4 text-sm font-medium text-foreground min-w-[60px] text-center">
               {selectedYear}
             </span>
             <button
               onClick={nextYear}
-              className="p-2 hover:bg-gray-50 rounded-r-lg transition-colors"
+              className="p-2 hover:bg-accent/50 rounded-r-lg transition-colors"
             >
-              <ChevronRight className="w-4 h-4 text-gray-600" />
+              <ChevronRight className="w-4 h-4 text-muted-foreground" />
             </button>
           </div>
 
           {/* Create Button */}
-          <button
+          <Button
             onClick={handleCreateClick}
             disabled={isLimitReached}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Plus className="w-4 h-4" />
             <span>New Budget</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -111,23 +111,23 @@ export default function BudgetsPage() {
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-40 bg-gray-100 rounded-lg animate-pulse" />
+            <div key={i} className="h-40 bg-muted rounded-lg animate-pulse" />
           ))}
         </div>
       ) : monthlySummaries?.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-lg border border-gray-200">
-          <div className="bg-blue-50 w-12 h-12 rounded-lg flex items-center justify-center mx-auto mb-3">
-            <Calendar className="w-6 h-6 text-blue-600" />
+        <div className="text-center py-16 bg-card rounded-lg border border-border">
+          <div className="bg-primary/10 w-12 h-12 rounded-lg flex items-center justify-center mx-auto mb-3">
+            <Calendar className="w-6 h-6 text-primary" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-1">
+          <h3 className="text-lg font-semibold text-foreground mb-1">
             No budgets for {selectedYear}
           </h3>
-          <p className="text-sm text-gray-500 mb-4 max-w-md mx-auto">
+          <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
             Start planning your finances by creating your first budget.
           </p>
           <button
             onClick={handleCreateClick}
-            className="text-sm text-blue-600 font-medium hover:text-blue-700"
+            className="text-sm text-primary font-medium hover:text-primary/80 transition-colors"
           >
             Create Budget
           </button>
@@ -145,20 +145,20 @@ export default function BudgetsPage() {
                 <div
                   key={`${summary.year}-${summary.month}`}
                   onClick={() => handleMonthClick(summary.month)}
-                  className="group bg-white border border-gray-200 rounded-lg p-4 hover:border-blue-300 hover:shadow-sm transition-all cursor-pointer"
+                  className="group bg-card border border-border rounded-lg p-4 hover:border-primary/50 hover:shadow-md transition-all cursor-pointer"
                 >
                   <div className="flex justify-between items-start mb-4">
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
+                      <h3 className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
                         {monthName}
                       </h3>
-                      <p className="text-xs text-gray-500 mt-0.5">
+                      <p className="text-xs text-muted-foreground mt-0.5">
                         {summary.budgetCount}{' '}
                         {summary.budgetCount === 1 ? 'category' : 'categories'}
                       </p>
                     </div>
                     <div
-                      className={`p-2 rounded-lg ${isOverBudget ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600'}`}
+                      className={`p-2 rounded-lg ${isOverBudget ? 'bg-destructive/10 text-destructive' : 'bg-success/10 text-success'}`}
                     >
                       {isOverBudget ? (
                         <TrendingUp className="w-4 h-4" />
@@ -171,29 +171,28 @@ export default function BudgetsPage() {
                   <div className="space-y-3">
                     <div>
                       <div className="flex justify-between text-xs mb-1.5">
-                        <span className="text-gray-500">Spent</span>
-                        <span className="font-semibold text-gray-900">
+                        <span className="text-muted-foreground">Spent</span>
+                        <span className="font-semibold text-foreground">
                           {symbol()}
                           {summary.totalSpent.toLocaleString()}
                         </span>
                       </div>
-                      <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                      <div className="h-2 bg-muted rounded-full overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all ${
-                            isOverBudget ? 'bg-red-500' : 'bg-blue-500'
-                          }`}
+                          className={`h-full rounded-full transition-all ${isOverBudget ? 'bg-destructive' : 'bg-primary'
+                            }`}
                           style={{ width: `${Math.min(percentage, 100)}%` }}
                         />
                       </div>
                       <div className="flex justify-between text-xs mt-1.5">
                         <span
                           className={
-                            isOverBudget ? 'text-red-600 font-medium' : 'text-green-600 font-medium'
+                            isOverBudget ? 'text-destructive font-medium' : 'text-success font-medium'
                           }
                         >
                           {percentage.toFixed(0)}% used
                         </span>
-                        <span className="text-gray-400">
+                        <span className="text-muted-foreground/70">
                           Limit: {symbol()}
                           {summary.totalBudget.toLocaleString()}
                         </span>
@@ -201,7 +200,7 @@ export default function BudgetsPage() {
                     </div>
 
                     {summary.overBudgetCount > 0 && (
-                      <div className="flex items-center gap-1.5 text-xs font-medium text-red-600 bg-red-50 px-2 py-1.5 rounded">
+                      <div className="flex items-center gap-1.5 text-xs font-medium text-destructive bg-destructive/10 px-2 py-1.5 rounded">
                         <AlertCircle className="w-3.5 h-3.5" />
                         {summary.overBudgetCount} over budget
                       </div>

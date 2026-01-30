@@ -8,6 +8,7 @@ import {
   FieldError,
 } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
+import { cn } from '@/lib/utils';
 
 export interface FormField<T extends FieldValues = FieldValues> {
   name: Path<T>;
@@ -73,16 +74,16 @@ export default function Form<T extends FieldValues>({
     }
 
     const baseClasses =
-      'mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500';
+      'mt-1 block w-full rounded-input border border-border bg-background text-foreground px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50';
 
     const fieldName = field.name as string;
     const error = errors[field.name] as FieldError | undefined;
 
     return (
       <div key={fieldName}>
-        <label htmlFor={fieldName} className="block text-sm font-medium text-gray-700">
+        <label htmlFor={fieldName} className="block text-sm font-medium text-foreground">
           {field.label}
-          {field.required && <span className="text-red-600"> *</span>}
+          {field.required && <span className="text-destructive"> *</span>}
         </label>
 
         {field.type === 'select' ? (
@@ -114,7 +115,7 @@ export default function Form<T extends FieldValues>({
             type="color"
             id={fieldName}
             disabled={field.disabled}
-            className="mt-1 block h-10 w-full rounded-md border border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="mt-1 block h-10 w-full rounded-input border border-border bg-background focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
           />
         ) : (
           <input
@@ -134,7 +135,7 @@ export default function Form<T extends FieldValues>({
         )}
 
         {(error || showErrors) && error && (
-          <p className="mt-1 text-sm text-red-600 animate-in fade-in slide-in-from-top-1">
+          <p className="mt-1 text-sm text-destructive animate-in fade-in slide-in-from-top-1">
             {error.message || `${field.label} is required`}
           </p>
         )}
@@ -151,7 +152,7 @@ export default function Form<T extends FieldValues>({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="rounded-button border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-accent"
           >
             {cancelLabel}
           </button>
@@ -160,10 +161,10 @@ export default function Form<T extends FieldValues>({
           <button
             type="button"
             onClick={handleDisabledClick}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white opacity-50 cursor-not-allowed relative group"
+            className="rounded-button bg-primary px-4 py-2 text-sm font-medium text-primary-foreground opacity-50 cursor-not-allowed relative group"
           >
             {submitLabel}
-            <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+            <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1 bg-popover text-popover-foreground text-xs rounded-button opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none border border-border shadow-sm">
               Please fix validation errors first
             </span>
           </button>
@@ -171,7 +172,7 @@ export default function Form<T extends FieldValues>({
           <button
             type="submit"
             disabled={isLoading}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded-button bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
           >
             {isLoading ? 'Processing...' : submitLabel}
           </button>

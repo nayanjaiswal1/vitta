@@ -1,4 +1,5 @@
 import React from 'react';
+import { cn } from '@/lib/utils';
 
 export const AlertDialog = ({
   children,
@@ -24,43 +25,44 @@ export const AlertDialogTrigger = ({
 
 export const AlertDialogContent = ({
   children,
-  className = '',
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) => {
-  return (
-    <div className={`fixed inset-0 z-50 flex items-center justify-center bg-black/50 ${className}`}>
-      <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4 shadow-lg">{children}</div>
-    </div>
-  );
-};
-
-export const AlertDialogHeader = ({
-  children,
-  className = '',
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) => {
-  return (
-    <div className={`flex flex-col space-y-2 text-center sm:text-left ${className}`}>
-      {children}
-    </div>
-  );
-};
-
-export const AlertDialogFooter = ({
-  children,
-  className = '',
+  className,
 }: {
   children: React.ReactNode;
   className?: string;
 }) => {
   return (
     <div
-      className={`flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 mt-4 ${className}`}
+      className={cn(
+        'fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm',
+        className,
+      )}
     >
+      <div className="bg-modal rounded-modal shadow-modal border border-border p-6 max-w-md w-full mx-4">
+        {children}
+      </div>
+    </div>
+  );
+};
+
+export const AlertDialogHeader = ({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) => {
+  return <div className={cn('flex flex-col space-y-2 text-center sm:text-left', className)}>{children}</div>;
+};
+
+export const AlertDialogFooter = ({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) => {
+  return (
+    <div className={cn('flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 mt-4', className)}>
       {children}
     </div>
   );
@@ -68,12 +70,12 @@ export const AlertDialogFooter = ({
 
 export const AlertDialogTitle = ({
   children,
-  className = '',
+  className,
 }: {
   children: React.ReactNode;
   className?: string;
 }) => {
-  return <h2 className={`text-lg font-semibold ${className}`}>{children}</h2>;
+  return <h2 className={cn('text-lg font-semibold text-foreground', className)}>{children}</h2>;
 };
 
 export const AlertDialogDescription = ({
@@ -89,7 +91,7 @@ export const AlertDialogDescription = ({
 export const AlertDialogAction = ({
   children,
   onClick,
-  className = '',
+  className,
   disabled,
 }: {
   children: React.ReactNode;
@@ -101,7 +103,10 @@ export const AlertDialogAction = ({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={cn(
+        'inline-flex h-10 items-center justify-center rounded-button bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+        className,
+      )}
     >
       {children}
     </button>
@@ -111,7 +116,7 @@ export const AlertDialogAction = ({
 export const AlertDialogCancel = ({
   children,
   onClick,
-  className = '',
+  className,
 }: {
   children: React.ReactNode;
   onClick?: () => void;
@@ -120,7 +125,10 @@ export const AlertDialogCancel = ({
   return (
     <button
       onClick={onClick}
-      className={`inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-semibold transition-colors hover:bg-accent hover:text-accent-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={cn(
+        'inline-flex h-10 items-center justify-center rounded-button border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+        className,
+      )}
     >
       {children}
     </button>

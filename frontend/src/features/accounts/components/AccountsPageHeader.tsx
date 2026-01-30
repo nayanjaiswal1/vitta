@@ -55,14 +55,14 @@ export const AccountsPageHeader = memo<AccountsPageHeaderProps>(
             <nav className="flex items-center gap-2 text-[13px] leading-[18px] mb-2" aria-label="Breadcrumb">
               <a
                 href="/"
-                className="text-gray-500 hover:text-gray-700 transition-colors font-normal"
+                className="text-muted-foreground hover:text-foreground transition-colors font-normal"
               >
                 Home
               </a>
-              <span className="text-gray-300">/</span>
-              <span className="text-gray-900 font-medium">Accounts</span>
+              <span className="text-muted-foreground/50">/</span>
+              <span className="text-foreground font-medium">Accounts</span>
             </nav>
-            <h1 className="text-[30px] leading-[38px] font-semibold text-gray-900 tracking-tight">
+            <h1 className="text-[30px] leading-[38px] font-semibold text-foreground tracking-tight">
               Accounts
             </h1>
           </div>
@@ -71,30 +71,29 @@ export const AccountsPageHeader = memo<AccountsPageHeaderProps>(
           <div className="flex items-center gap-4 flex-wrap">
             {/* Search */}
             <div className="relative flex-1 lg:flex-initial min-w-[240px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" strokeWidth={2} />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" strokeWidth={2} />
               <input
                 type="text"
                 value={searchValue}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search accounts..."
-                className="w-full h-10 pl-10 pr-4 text-[14px] leading-[20px] border border-gray-200 rounded-lg bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                className="w-full h-10 pl-10 pr-4 text-[14px] leading-[20px] border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all"
               />
             </div>
 
             {/* Filter Toggle */}
             <button
               onClick={onToggleFilters}
-              className={`relative h-10 px-4 rounded-lg font-medium text-[14px] leading-[20px] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 ${
-                showFilters
-                  ? 'bg-primary-600 text-white'
-                  : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
-              }`}
+              className={`relative h-10 px-4 rounded-lg font-medium text-[14px] leading-[20px] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${showFilters
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-card text-foreground border border-border hover:bg-accent/50'
+                }`}
             >
               <div className="flex items-center gap-2">
                 <Filter className="h-4 w-4" strokeWidth={2} />
                 <span>Filters</span>
                 {activeFiltersCount > 0 && (
-                  <span className="ml-1 h-5 px-1.5 bg-white/20 rounded text-[11px] leading-[16px] font-semibold flex items-center justify-center">
+                  <span className="ml-1 h-5 px-1.5 bg-primary-foreground/20 rounded text-[11px] leading-[16px] font-semibold flex items-center justify-center">
                     {activeFiltersCount}
                   </span>
                 )}
@@ -103,14 +102,13 @@ export const AccountsPageHeader = memo<AccountsPageHeaderProps>(
 
             {/* View Mode Toggle (only show if has accounts) */}
             {hasAccounts && (
-              <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg">
+              <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
                 <button
                   onClick={() => onViewModeChange('table')}
-                  className={`h-8 px-3 rounded-md transition-all duration-150 flex items-center gap-2 text-[13px] leading-[18px] font-medium ${
-                    viewMode === 'table'
-                      ? 'bg-white shadow-sm text-gray-900'
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
+                  className={`h-8 px-3 rounded-md transition-all duration-150 flex items-center gap-2 text-[13px] leading-[18px] font-medium ${viewMode === 'table'
+                      ? 'bg-card shadow-sm text-foreground'
+                      : 'text-muted-foreground hover:text-foreground'
+                    }`}
                   aria-label="Table view"
                   aria-pressed={viewMode === 'table'}
                 >
@@ -119,11 +117,10 @@ export const AccountsPageHeader = memo<AccountsPageHeaderProps>(
                 </button>
                 <button
                   onClick={() => onViewModeChange('stacked')}
-                  className={`h-8 px-3 rounded-md transition-all duration-150 flex items-center gap-2 text-[13px] leading-[18px] font-medium ${
-                    viewMode === 'stacked'
-                      ? 'bg-white shadow-sm text-gray-900'
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
+                  className={`h-8 px-3 rounded-md transition-all duration-150 flex items-center gap-2 text-[13px] leading-[18px] font-medium ${viewMode === 'stacked'
+                      ? 'bg-card shadow-sm text-foreground'
+                      : 'text-muted-foreground hover:text-foreground'
+                    }`}
                   aria-label="Card view"
                   aria-pressed={viewMode === 'stacked'}
                 >
@@ -136,7 +133,7 @@ export const AccountsPageHeader = memo<AccountsPageHeaderProps>(
             {/* Add Account Button - PRIMARY ACTION */}
             <button
               onClick={onAddAccount}
-              className="h-10 px-5 bg-primary-600 text-white font-medium text-[14px] leading-[20px] rounded-lg hover:bg-primary-700 active:bg-primary-800 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 flex items-center gap-2 shadow-sm"
+              className="h-10 px-5 bg-primary text-primary-foreground font-medium text-[14px] leading-[20px] rounded-lg hover:bg-primary/90 active:bg-primary/80 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 flex items-center gap-2 shadow-sm"
             >
               <Plus className="h-5 w-5" strokeWidth={2.5} />
               <span>Add Account</span>

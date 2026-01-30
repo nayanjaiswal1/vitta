@@ -1,6 +1,6 @@
 import { AlertTriangle, Info, CheckCircle, XCircle } from 'lucide-react';
 import { Button } from './button';
-import { cn } from '@/design-system/utils/cn';
+import { cn } from '@/lib/utils';
 
 interface ConfirmDialogProps {
   isOpen: boolean;

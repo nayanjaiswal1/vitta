@@ -530,8 +530,8 @@ export default function TransactionsPage() {
             value:
               transactionData.filter((t: any) => t.type === 'income').length > 0
                 ? formatLocale(
-                    totalIncome / transactionData.filter((t: any) => t.type === 'income').length,
-                  )
+                  totalIncome / transactionData.filter((t: any) => t.type === 'income').length,
+                )
                 : formatLocale(0),
           },
         ],
@@ -549,8 +549,8 @@ export default function TransactionsPage() {
             value:
               transactionData.filter((t: any) => t.type === 'expense').length > 0
                 ? formatLocale(
-                    totalExpense / transactionData.filter((t: any) => t.type === 'expense').length,
-                  )
+                  totalExpense / transactionData.filter((t: any) => t.type === 'expense').length,
+                )
                 : formatLocale(0),
           },
         ],
@@ -588,15 +588,15 @@ export default function TransactionsPage() {
         buttons={[
           ...(hasEmailConnections
             ? [
-                {
-                  label: 'Sync Emails',
-                  icon: emailSyncMutation.isPending ? RefreshCw : Mail,
-                  onClick: () => emailSyncMutation.mutate(),
-                  variant: 'secondary' as const,
-                  disabled: emailSyncMutation.isPending,
-                  className: emailSyncMutation.isPending ? 'animate-spin' : '',
-                },
-              ]
+              {
+                label: 'Sync Emails',
+                icon: emailSyncMutation.isPending ? RefreshCw : Mail,
+                onClick: () => emailSyncMutation.mutate(),
+                variant: 'secondary' as const,
+                disabled: emailSyncMutation.isPending,
+                className: emailSyncMutation.isPending ? 'animate-spin' : '',
+              },
+            ]
             : []),
           {
             label: 'Add Transaction',
@@ -610,20 +610,20 @@ export default function TransactionsPage() {
       {/* Active Filters - Responsive */}
       {activeFiltersCount > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs sm:text-sm text-gray-600">Active filters:</span>
+          <span className="text-xs sm:text-sm text-muted-foreground">Active filters:</span>
           {Object.entries(filters).map(([key, value]: [string, any]) => {
             if (!value) return null;
             return (
               <span
                 key={key}
-                className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 sm:px-3 py-0.5 sm:py-1 text-xs sm:text-sm text-blue-800"
+                className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 sm:px-3 py-0.5 sm:py-1 text-xs sm:text-sm text-primary"
               >
                 <span className="truncate max-w-[120px] sm:max-w-none">
                   {key}: {typeof value === 'object' ? JSON.stringify(value) : value}
                 </span>
                 <button
                   onClick={() => handleRemoveFilter(key)}
-                  className="hover:text-blue-900 flex-shrink-0"
+                  className="hover:text-primary/80 flex-shrink-0"
                   aria-label={`Remove ${key} filter`}
                 >
                   <X className="h-3 w-3" />
@@ -633,7 +633,7 @@ export default function TransactionsPage() {
           })}
           <button
             onClick={handleClearAllFilters}
-            className="text-xs sm:text-sm text-blue-600 hover:text-blue-700 whitespace-nowrap"
+            className="text-xs sm:text-sm text-primary hover:text-primary/80 whitespace-nowrap transition-colors"
           >
             Clear all
           </button>
@@ -642,21 +642,21 @@ export default function TransactionsPage() {
 
       {/* Bulk Actions - Responsive */}
       {selectedIds.length > 0 && (
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-lg bg-blue-50 px-3 sm:px-4 py-3">
-          <span className="text-xs sm:text-sm font-medium text-blue-900">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-lg bg-primary/10 px-3 sm:px-4 py-3">
+          <span className="text-xs sm:text-sm font-medium text-foreground">
             {selectedIds.length} transaction(s) selected
           </span>
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               onClick={handleBulkDelete}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 rounded-lg bg-red-600 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white hover:bg-red-700"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-2 rounded-lg bg-destructive px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-destructive-foreground hover:bg-destructive/90 transition-colors"
             >
               <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span>Delete Selected</span>
             </button>
             <button
               onClick={() => setSelectedIds([])}
-              className="flex-1 sm:flex-none rounded-lg border border-gray-300 bg-white px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="flex-1 sm:flex-none rounded-lg border border-border bg-card px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
             >
               Cancel
             </button>

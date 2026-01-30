@@ -146,10 +146,10 @@ export default function DuplicatesPage() {
   };
 
   const getConfidenceBadgeColor = (confidence: number) => {
-    if (confidence >= 90) return 'bg-green-100 text-green-800 border-green-300';
-    if (confidence >= 80) return 'bg-green-50 text-green-700 border-green-200';
-    if (confidence >= 70) return 'bg-yellow-100 text-yellow-800 border-yellow-300';
-    return 'bg-orange-100 text-orange-800 border-orange-300';
+    if (confidence >= 90) return 'bg-success/10 text-success border-success/30';
+    if (confidence >= 80) return 'bg-success/5 text-success/90 border-success/20';
+    if (confidence >= 70) return 'bg-warning/10 text-warning border-warning/30';
+    return 'bg-warning/20 text-warning border-warning/40';
   };
 
   const formatCurrency = (amount: number) => {
@@ -177,7 +177,7 @@ export default function DuplicatesPage() {
         <button
           onClick={() => refetch()}
           disabled={isLoading}
-          className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+          className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-accent/50 disabled:opacity-50 transition-colors"
         >
           <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
           Refresh
@@ -185,11 +185,11 @@ export default function DuplicatesPage() {
       </div>
 
       {/* Filters */}
-      <div className="rounded-lg border border-gray-200 bg-white p-6">
-        <h3 className="mb-4 text-sm font-medium text-gray-900">Detection Settings</h3>
+      <div className="rounded-lg border border-border bg-card p-6">
+        <h3 className="mb-4 text-sm font-medium text-foreground">Detection Settings</h3>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label className="mb-2 block text-sm font-medium text-foreground">
               Confidence Threshold: {threshold}%
             </label>
             <input
@@ -200,13 +200,13 @@ export default function DuplicatesPage() {
               onChange={(e) => setThreshold(Number(e.target.value))}
               className="w-full"
             />
-            <div className="mt-1 flex justify-between text-xs text-gray-500">
+            <div className="mt-1 flex justify-between text-xs text-muted-foreground">
               <span>60% (Possible)</span>
               <span>100% (Exact)</span>
             </div>
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label className="mb-2 block text-sm font-medium text-foreground">
               Time Window: {timeWindow} days
             </label>
             <input
@@ -217,7 +217,7 @@ export default function DuplicatesPage() {
               onChange={(e) => setTimeWindow(Number(e.target.value))}
               className="w-full"
             />
-            <div className="mt-1 flex justify-between text-xs text-gray-500">
+            <div className="mt-1 flex justify-between text-xs text-muted-foreground">
               <span>1 day</span>
               <span>7 days</span>
             </div>
@@ -227,17 +227,17 @@ export default function DuplicatesPage() {
 
       {/* Bulk Actions */}
       {totalGroups > 0 && (
-        <div className="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 px-4 py-3">
+        <div className="flex items-center justify-between rounded-lg border border-primary/20 bg-primary/5 px-4 py-3">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-blue-600" />
-            <span className="text-sm font-medium text-blue-900">
+            <AlertTriangle className="h-5 w-5 text-primary" />
+            <span className="text-sm font-medium text-foreground">
               Found {totalGroups} duplicate group{totalGroups !== 1 ? 's' : ''}
             </span>
           </div>
           <button
             onClick={handleAutoMergeAll}
             disabled={mergeMutation.isPending}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
           >
             Auto-merge All (90%+ confidence)
           </button>
@@ -248,18 +248,18 @@ export default function DuplicatesPage() {
       {isLoading && (
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
-            <RefreshCw className="mx-auto h-8 w-8 animate-spin text-blue-600" />
-            <p className="mt-2 text-sm text-gray-600">Detecting duplicates...</p>
+            <RefreshCw className="mx-auto h-8 w-8 animate-spin text-primary" />
+            <p className="mt-2 text-sm text-muted-foreground">Detecting duplicates...</p>
           </div>
         </div>
       )}
 
       {/* Empty State */}
       {!isLoading && totalGroups === 0 && (
-        <div className="rounded-lg border border-gray-200 bg-white p-12 text-center">
-          <CheckCircle className="mx-auto h-12 w-12 text-green-500" />
-          <h3 className="mt-4 text-lg font-medium text-gray-900">No Duplicates Found</h3>
-          <p className="mt-2 text-sm text-gray-600">
+        <div className="rounded-lg border border-border bg-card p-12 text-center">
+          <CheckCircle className="mx-auto h-12 w-12 text-success" />
+          <h3 className="mt-4 text-lg font-medium text-foreground">No Duplicates Found</h3>
+          <p className="mt-2 text-sm text-muted-foreground">
             Your transactions look clean! Try adjusting the threshold if you think there might be
             duplicates.
           </p>
@@ -275,7 +275,7 @@ export default function DuplicatesPage() {
             return (
               <div
                 key={groupIndex}
-                className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm"
+                className="rounded-lg border border-border bg-card p-6 shadow-sm"
               >
                 {/* Group Header */}
                 <div className="mb-4 flex items-center justify-between">
@@ -287,20 +287,20 @@ export default function DuplicatesPage() {
                     >
                       {group.confidence}% Match
                     </span>
-                    <span className="text-sm text-gray-600">
+                    <span className="text-sm text-muted-foreground">
                       {group.transactions.length} transactions
                     </span>
                   </div>
                   <div className="flex gap-2">
                     <button
                       onClick={() => handleMerge(groupIndex, group)}
-                      className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                      className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
                     >
                       Merge Selected
                     </button>
                     <button
                       onClick={() => handleMarkNotDuplicates(group)}
-                      className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                      className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
                     >
                       Not Duplicates
                     </button>
@@ -315,11 +315,10 @@ export default function DuplicatesPage() {
                     return (
                       <div
                         key={transaction.id}
-                        className={`rounded-lg border p-4 transition-all ${
-                          isPrimary
-                            ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-200'
-                            : 'border-gray-200 bg-white hover:border-blue-300'
-                        }`}
+                        className={`rounded-lg border p-4 transition-all ${isPrimary
+                            ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
+                            : 'border-border bg-card hover:border-primary/50'
+                          }`}
                       >
                         <div className="flex items-start justify-between">
                           <div className="flex items-start gap-3">
@@ -332,16 +331,16 @@ export default function DuplicatesPage() {
                             />
                             <div className="flex-1">
                               <div className="flex items-center gap-2">
-                                <h4 className="font-medium text-gray-900">
+                                <h4 className="font-medium text-foreground">
                                   {transaction.description}
                                 </h4>
                                 {isPrimary && (
-                                  <span className="rounded-full bg-blue-600 px-2 py-0.5 text-xs font-medium text-white">
+                                  <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
                                     Primary
                                   </span>
                                 )}
                               </div>
-                              <div className="mt-2 grid grid-cols-2 gap-4 text-sm text-gray-600 md:grid-cols-4">
+                              <div className="mt-2 grid grid-cols-2 gap-4 text-sm text-muted-foreground md:grid-cols-4">
                                 <div>
                                   <span className="font-medium">Amount:</span>{' '}
                                   {formatCurrency(transaction.amount)}
@@ -362,7 +361,7 @@ export default function DuplicatesPage() {
                             </div>
                           </div>
                           {!isPrimary && (
-                            <span className="ml-4 rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700">
+                            <span className="ml-4 rounded-full bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">
                               {transaction.confidence}% match
                             </span>
                           )}

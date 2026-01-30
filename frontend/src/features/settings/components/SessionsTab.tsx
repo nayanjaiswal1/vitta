@@ -99,8 +99,8 @@ export default function SessionsTab() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h3 className="text-lg font-semibold text-gray-900">Active Sessions</h3>
-          <p className="mt-1 text-sm text-gray-600">
+          <h3 className="text-lg font-semibold text-foreground">Active Sessions</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
             Manage and monitor devices that are currently logged in to your account
           </p>
         </div>
@@ -109,7 +109,7 @@ export default function SessionsTab() {
           <button
             onClick={() => setShowRevokeAllConfirm(true)}
             disabled={revokeAllMutation.isPending}
-            className="rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50 sm:flex-shrink-0"
+            className="rounded-lg border border-destructive/50 px-4 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 disabled:opacity-50 sm:flex-shrink-0 transition-colors"
           >
             <span className="hidden sm:inline">Logout All Other Devices</span>
             <span className="sm:hidden">Logout Other Devices</span>
@@ -120,23 +120,23 @@ export default function SessionsTab() {
       {/* Loading State */}
       {isLoading && (
         <div className="flex items-center justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"></div>
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
         </div>
       )}
 
       {/* Error State */}
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4">
+        <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
           <div className="flex gap-3">
-            <AlertTriangle className="h-5 w-5 flex-shrink-0 text-red-600" />
+            <AlertTriangle className="h-5 w-5 flex-shrink-0 text-destructive" />
             <div>
-              <h4 className="font-medium text-red-900">Error loading sessions</h4>
-              <p className="mt-1 text-sm text-red-700">
+              <h4 className="font-medium text-destructive">Error loading sessions</h4>
+              <p className="mt-1 text-sm text-destructive/80">
                 {(error as any).response?.data?.message || 'Failed to load sessions'}
               </p>
               <button
                 onClick={() => refetch()}
-                className="mt-2 text-sm font-medium text-red-700 underline hover:text-red-800"
+                className="mt-2 text-sm font-medium text-destructive underline hover:text-destructive/80 transition-colors"
               >
                 Try again
               </button>
@@ -152,35 +152,33 @@ export default function SessionsTab() {
             sessions.map((session) => (
               <div
                 key={session.id}
-                className={`rounded-lg border p-4 ${
-                  session.isCurrent ? 'border-blue-300 bg-blue-50' : 'border-gray-200 bg-white'
-                }`}
+                className={`rounded-lg border p-4 ${session.isCurrent ? 'border-primary/50 bg-primary/5' : 'border-border bg-card'
+                  }`}
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex gap-3 md:gap-4">
                     <div
-                      className={`flex h-10 w-10 md:h-12 md:w-12 flex-shrink-0 items-center justify-center rounded-full ${
-                        session.isCurrent
-                          ? 'bg-blue-100 text-blue-600'
-                          : 'bg-gray-100 text-gray-600'
-                      }`}
+                      className={`flex h-10 w-10 md:h-12 md:w-12 flex-shrink-0 items-center justify-center rounded-full ${session.isCurrent
+                        ? 'bg-primary/10 text-primary'
+                        : 'bg-muted text-muted-foreground'
+                        }`}
                     >
                       {getDeviceIcon(session.deviceInfo.deviceType)}
                     </div>
 
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="font-semibold text-gray-900 break-words">
+                        <h4 className="font-semibold text-foreground break-words">
                           {getDeviceName(session.deviceInfo)}
                         </h4>
                         {session.isCurrent && (
-                          <span className="rounded-full bg-blue-600 px-2 py-0.5 text-xs font-medium text-white whitespace-nowrap">
+                          <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground whitespace-nowrap">
                             Current Session
                           </span>
                         )}
                       </div>
 
-                      <div className="mt-2 space-y-1 text-sm text-gray-600">
+                      <div className="mt-2 space-y-1 text-sm text-muted-foreground">
                         <div className="flex items-center gap-2">
                           <Monitor className="h-4 w-4 flex-shrink-0" />
                           <span className="break-words">
@@ -204,7 +202,7 @@ export default function SessionsTab() {
                           </span>
                         </div>
 
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-muted-foreground/70">
                           Signed in{' '}
                           {formatDistanceToNow(new Date(session.createdAt), { addSuffix: true })}
                         </div>
@@ -216,7 +214,7 @@ export default function SessionsTab() {
                     <button
                       onClick={() => setRevokeSessionId(session.id)}
                       disabled={revokeMutation.isPending}
-                      className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 sm:flex-shrink-0"
+                      className="flex items-center justify-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground hover:bg-accent/50 disabled:opacity-50 sm:flex-shrink-0 transition-colors"
                     >
                       <LogOut className="h-4 w-4" />
                       Revoke
@@ -227,10 +225,10 @@ export default function SessionsTab() {
             ))}
 
           {(!Array.isArray(sessions) || sessions.length === 0) && (
-            <div className="rounded-lg border border-gray-200 bg-white p-8 text-center">
-              <Monitor className="mx-auto h-12 w-12 text-gray-400" />
-              <h3 className="mt-4 font-medium text-gray-900">No active sessions</h3>
-              <p className="mt-2 text-sm text-gray-600">
+            <div className="rounded-lg border border-border bg-card p-8 text-center">
+              <Monitor className="mx-auto h-12 w-12 text-muted-foreground" />
+              <h3 className="mt-4 font-medium text-foreground">No active sessions</h3>
+              <p className="mt-2 text-sm text-muted-foreground">
                 You don't have any active sessions at the moment
               </p>
             </div>
@@ -240,10 +238,10 @@ export default function SessionsTab() {
 
       {/* Revoke Session Confirmation Modal */}
       {revokeSessionId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
-          <div className="w-full max-w-md rounded-lg bg-white p-4 md:p-6 shadow-xl">
-            <h3 className="text-lg font-semibold text-gray-900">Revoke Session</h3>
-            <p className="mt-2 text-sm text-gray-600">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-lg bg-card border border-border p-4 md:p-6 shadow-xl">
+            <h3 className="text-lg font-semibold text-foreground">Revoke Session</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
               Are you sure you want to revoke this session? The device will be logged out
               immediately.
             </p>
@@ -252,14 +250,14 @@ export default function SessionsTab() {
               <button
                 onClick={() => setRevokeSessionId(null)}
                 disabled={revokeMutation.isPending}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={() => handleRevokeSession(revokeSessionId)}
                 disabled={revokeMutation.isPending}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                className="rounded-lg bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50 transition-colors"
               >
                 {revokeMutation.isPending ? 'Revoking...' : 'Revoke Session'}
               </button>
@@ -270,10 +268,10 @@ export default function SessionsTab() {
 
       {/* Revoke All Sessions Confirmation Modal */}
       {showRevokeAllConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
-          <div className="w-full max-w-md rounded-lg bg-white p-4 md:p-6 shadow-xl">
-            <h3 className="text-lg font-semibold text-gray-900">Logout All Other Devices</h3>
-            <p className="mt-2 text-sm text-gray-600">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-lg bg-card border border-border p-4 md:p-6 shadow-xl">
+            <h3 className="text-lg font-semibold text-foreground">Logout All Other Devices</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
               This will log you out from all other devices. You will remain logged in on this
               device. Are you sure you want to continue?
             </p>
@@ -282,14 +280,14 @@ export default function SessionsTab() {
               <button
                 onClick={() => setShowRevokeAllConfirm(false)}
                 disabled={revokeAllMutation.isPending}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleRevokeAll}
                 disabled={revokeAllMutation.isPending}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                className="rounded-lg bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50 transition-colors"
               >
                 {revokeAllMutation.isPending ? 'Logging out...' : 'Logout All Devices'}
               </button>

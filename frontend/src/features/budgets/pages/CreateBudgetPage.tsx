@@ -6,10 +6,10 @@ import { toast } from 'react-hot-toast';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 
+import { Sparkles } from 'lucide-react';
 import { BudgetHeader } from '../components/BudgetHeader';
 import { CategorySearch } from '../components/CategorySearch';
 import { CategoryRow } from '../components/CategoryRow';
-import { EmptyState } from '../components/EmptyState';
 import { AIGenerateModal } from '../components/AIGenerateModal';
 import { BudgetActions } from '../components/BudgetActions';
 
@@ -144,7 +144,30 @@ export default function CreateBudgetPage() {
 
       <div className="max-w-6xl mx-auto px-6 md:px-8 py-6 pb-24">
         {categoryBudgets.length === 0 ? (
-          <EmptyState onOpenAI={() => setShowAiModal(true)} />
+          <div className="bg-card rounded-2xl border border-border shadow-sm p-12 md:p-16 text-center">
+            <div className="max-w-md mx-auto">
+              <div className="relative w-20 h-20 mx-auto mb-6">
+                <div className="absolute inset-0 bg-primary/20 rounded-2xl blur-xl"></div>
+                <div className="relative w-full h-full bg-gradient-to-br from-primary/20 to-primary/10 rounded-2xl flex items-center justify-center">
+                  <Sparkles className="h-10 w-10 text-primary" />
+                </div>
+              </div>
+              <h3 className="text-2xl font-semibold text-foreground mb-3">
+                Start Building Your Budget
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed mb-8">
+                Search for categories above to add them manually, or let AI create a personalized
+                budget based on your income.
+              </p>
+              <button
+                onClick={() => setShowAiModal(true)}
+                className="inline-flex items-center gap-2.5 px-6 py-3 bg-gradient-primary text-primary-foreground rounded-button hover:shadow-button-hover transition-all duration-300 font-semibold text-sm"
+              >
+                <Sparkles className="h-5 w-5" />
+                Generate Budget with AI
+              </button>
+            </div>
+          </div>
         ) : (
           <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden divide-y divide-border">
             {categoryBudgets.map((cb, index) => (

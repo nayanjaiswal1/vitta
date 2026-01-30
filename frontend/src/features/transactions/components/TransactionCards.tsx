@@ -63,8 +63,8 @@ export default function TransactionCards({
 
   if (transactions.length === 0) {
     return (
-      <div className="rounded-lg border border-gray-200 bg-white p-8 text-center">
-        <p className="text-gray-500">
+      <div className="rounded-lg border border-border bg-card p-8 text-center">
+        <p className="text-muted-foreground">
           No transactions found. Add your first transaction to get started.
         </p>
       </div>
@@ -83,9 +83,8 @@ export default function TransactionCards({
 
     return (
       <div
-        className={`rounded-lg border bg-white p-4 shadow-sm transition-all ${
-          isSelected ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-200'
-        }`}
+        className={`rounded-lg border bg-card p-4 shadow-sm transition-all ${isSelected ? 'border-primary ring-2 ring-primary/20' : 'border-border'
+          }`}
       >
         {/* Main Content */}
         <div className="flex items-start justify-between gap-3">
@@ -97,21 +96,20 @@ export default function TransactionCards({
                 type="checkbox"
                 checked={isSelected}
                 onChange={() => onSelectOne(transaction.id)}
-                className="mt-1 h-5 w-5 flex-shrink-0 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                className="mt-1 h-5 w-5 flex-shrink-0 rounded border-border text-primary focus:ring-ring"
                 aria-label={`Select transaction ${transaction.description}`}
               />
             )}
 
             {/* Type Icon */}
             <div
-              className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full ${
-                isIncome ? 'bg-green-100' : 'bg-red-100'
-              }`}
+              className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full ${isIncome ? 'bg-success/10' : 'bg-destructive/10'
+                }`}
             >
               {isIncome ? (
-                <ArrowUpRight className="h-5 w-5 text-green-600" />
+                <ArrowUpRight className="h-5 w-5 text-success" />
               ) : (
-                <ArrowDownRight className="h-5 w-5 text-red-600" />
+                <ArrowDownRight className="h-5 w-5 text-destructive" />
               )}
             </div>
 
@@ -122,8 +120,8 @@ export default function TransactionCards({
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-medium text-gray-900 truncate">{transaction.description}</h3>
-                  <p className="text-sm text-gray-600 truncate">
+                  <h3 className="font-medium text-foreground truncate">{transaction.description}</h3>
+                  <p className="text-sm text-muted-foreground truncate">
                     {getCategoryName(transaction.categoryId || '')}
                   </p>
                 </div>
@@ -131,9 +129,8 @@ export default function TransactionCards({
                 {/* Amount */}
                 <div className="text-right flex-shrink-0">
                   <p
-                    className={`text-lg font-semibold ${
-                      isIncome ? 'text-green-600' : 'text-red-600'
-                    }`}
+                    className={`text-lg font-semibold ${isIncome ? 'text-success' : 'text-destructive'
+                      }`}
                   >
                     {isIncome ? '+' : '-'}
                     {symbol()}
@@ -143,14 +140,14 @@ export default function TransactionCards({
               </div>
 
               {/* Secondary Info */}
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                 <span>{getAccountName(transaction.accountId || '')}</span>
                 <span>•</span>
                 <span>{format(new Date(transaction.date), 'MMM dd, yyyy')}</span>
                 {isMerged && transaction.mergedTransactions && (
                   <>
                     <span>•</span>
-                    <span className="flex items-center gap-1 text-blue-600">
+                    <span className="flex items-center gap-1 text-primary">
                       <CheckCircle className="h-3 w-3" />
                       Merged ({transaction.mergedTransactions.length})
                     </span>
@@ -162,7 +159,7 @@ export default function TransactionCards({
         </div>
 
         {/* Actions */}
-        <div className="mt-3 flex items-center justify-end gap-2 border-t pt-3">
+        <div className="mt-3 flex items-center justify-end gap-2 border-t border-border pt-3">
           {/* Quick Mark */}
           <QuickMarkDropdown transaction={transaction} variant="button" />
 
@@ -171,7 +168,7 @@ export default function TransactionCards({
               e.stopPropagation();
               onEdit(transaction);
             }}
-            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 transition-colors"
+            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10 transition-colors"
           >
             <Edit className="h-4 w-4" />
             <span>Edit</span>
@@ -183,7 +180,7 @@ export default function TransactionCards({
                 e.stopPropagation();
                 onHistory(transaction);
               }}
-              className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors"
+              className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent/50 transition-colors"
             >
               <History className="h-4 w-4" />
               <span>History</span>
@@ -196,7 +193,7 @@ export default function TransactionCards({
                 e.stopPropagation();
                 onUnmerge(transaction.id);
               }}
-              className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-orange-600 hover:bg-orange-50 transition-colors"
+              className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-warning hover:bg-warning/10 transition-colors"
             >
               <span>Unmerge</span>
             </button>
@@ -207,7 +204,7 @@ export default function TransactionCards({
               e.stopPropagation();
               onDelete(transaction.id);
             }}
-            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
+            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
           >
             <Trash2 className="h-4 w-4" />
             <span>Delete</span>
