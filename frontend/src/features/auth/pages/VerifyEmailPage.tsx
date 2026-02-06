@@ -23,7 +23,7 @@ export function VerifyEmailPage() {
       try {
         const response = await api.post(API_CONFIG.endpoints.auth.verifyEmail, { token });
         setStatus('success');
-        setMessage(response.message || 'Email verified successfully!');
+        setMessage((response as any).message || 'Email verified successfully!');
 
         // Redirect to login after 3 seconds
         setTimeout(() => {

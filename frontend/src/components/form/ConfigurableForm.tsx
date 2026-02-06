@@ -56,7 +56,7 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
 }: ConfigurableFormProps<TFieldValues>) {
   const form = useForm<TFieldValues>({
     resolver: zodResolver(config.schema),
-    defaultValues: config.defaultValues,
+    defaultValues: config.defaultValues as any,
     mode: 'onChange',
   });
 
@@ -76,7 +76,7 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
     }
   }, [isDirty, onDirtyChange, onFormChange]);
 
-  const onFormSubmit = handleSubmit(async (data) => {
+  const onFormSubmit = handleSubmit(async (data: any) => {
     try {
       await onSubmit(data);
     } catch (error) {
@@ -126,7 +126,7 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
                       gridRow: field.grid?.rowSpan ? `span ${field.grid.rowSpan}` : undefined,
                     }}
                   >
-                    <FormField field={field} form={form} renderFieldExtra={renderFieldExtra} />
+                    <FormField field={field} form={form as any} renderFieldExtra={renderFieldExtra} />
                   </div>
                 ))}
               </div>

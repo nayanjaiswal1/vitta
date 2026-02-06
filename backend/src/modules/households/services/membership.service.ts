@@ -6,7 +6,7 @@ import {
   Inject,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource, In, IsNull } from 'typeorm';
+import { Repository, DataSource } from 'typeorm';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -21,6 +21,9 @@ import { UpdateMemberRoleDto } from '../dto/update-member-role.dto';
 import { RedisLockService } from '@common/services/redis-lock.service';
 import { AuditService } from '@modules/audit/services/audit.service';
 import { NotificationService } from '@modules/notifications/services/notification.service';
+
+import { NotificationType } from '@database/entities/notification.entity';
+import { AuditAction } from '@database/entities/audit-log.entity';
 
 @Injectable()
 export class MembershipService {
@@ -77,7 +80,7 @@ export class MembershipService {
     memberId: string,
     requesterId: string,
   ): Promise<HouseholdMembership> {
-    const requesterMembership = await this.verifyMembership(householdId, requesterId);
+    await this.verifyMembership(householdId, requesterId);
 
     const member = await this.membershipRepo.findOne({
       where: { householdId, userId: memberId, status: MembershipStatus.ACTIVE },
@@ -129,7 +132,9 @@ export class MembershipService {
 
         // Cannot change owner role
         if (member.role === HouseholdRole.OWNER) {
-          throw new BadRequestException('Cannot change owner role. Use transfer ownership instead.');
+          throw new BadRequestException(
+            'Cannot change owner role. Use transfer ownership instead.',
+          );
         }
 
         // Only owner can promote to co-admin
@@ -169,20 +174,18 @@ export class MembershipService {
         // Notify member
         await this.notificationService.send({
           userId: memberId,
-          type: 'ROLE_CHANGED',
+          type: NotificationType.ROLE_CHANGED,
           title: 'Your role has been updated',
-          message: `Your role in the household has been changed to ${dto.role}`,
-          metadata: { householdId, newRole: dto.role },
+          message: `Your role in the household has been changed to ${dto.role}`
         });
 
         // Audit log
         await this.auditService.log({
           householdId,
-          actorId: requesterId,
-          action: 'MEMBER_ROLE_UPDATED',
-          resourceType: 'member',
-          resourceId: member.id,
-          metadata: { oldRole: member.role, newRole: dto.role },
+          userId: requesterId,
+          action: AuditAction.MEMBER_ROLE_UPDATED,
+          entityType: 'member',
+          entityId: member.id
         });
 
         return member;
@@ -195,11 +198,7 @@ export class MembershipService {
   /**
    * Remove member from household
    */
-  async remove(
-    householdId: string,
-    memberId: string,
-    requesterId: string,
-  ): Promise<void> {
+  async remove(householdId: string, memberId: string, requesterId: string): Promise<void> {
     const lockKey = `household:${householdId}:member:${memberId}:remove`;
     const lock = await this.redisLockService.acquire(lockKey, 5000);
 
@@ -279,20 +278,18 @@ export class MembershipService {
         // Notify member
         await this.notificationService.send({
           userId: memberId,
-          type: 'REMOVED_FROM_HOUSEHOLD',
+          type: NotificationType.REMOVED_FROM_HOUSEHOLD,
           title: 'Removed from household',
-          message: 'You have been removed from the household',
-          metadata: { householdId },
+          message: 'You have been removed from the household'
         });
 
         // Audit log
         await this.auditService.log({
           householdId,
-          actorId: requesterId,
-          action: 'MEMBER_REMOVED',
-          resourceType: 'member',
-          resourceId: member.id,
-          metadata: { memberId, memberRole: member.role },
+          userId: requesterId,
+          action: AuditAction.MEMBER_REMOVED,
+          entityType: 'member',
+          entityId: member.id
         });
       });
     } finally {
@@ -315,7 +312,7 @@ export class MembershipService {
     try {
       await this.dataSource.transaction(async (manager) => {
         // Verify requester is admin
-        const requesterMembership = await this.verifyAdmin(householdId, requesterId);
+        await this.verifyAdmin(householdId, requesterId);
 
         // Get target member
         const member = await manager.findOne(HouseholdMembership, {
@@ -353,20 +350,18 @@ export class MembershipService {
         // Notify member
         await this.notificationService.send({
           userId: memberId,
-          type: 'ACCOUNT_SUSPENDED',
+          type: NotificationType.ACCOUNT_SUSPENDED,
           title: 'Account suspended',
-          message: `Your access has been suspended. Reason: ${reason}`,
-          metadata: { householdId, reason },
+          message: `Your access has been suspended. Reason: ${reason}`
         });
 
         // Audit log
         await this.auditService.log({
           householdId,
-          actorId: requesterId,
-          action: 'MEMBER_SUSPENDED',
-          resourceType: 'member',
-          resourceId: member.id,
-          metadata: { memberId, reason },
+          userId: requesterId,
+          action: AuditAction.MEMBER_SUSPENDED,
+          entityType: 'member',
+          entityId: member.id
         });
       });
     } finally {
@@ -377,11 +372,7 @@ export class MembershipService {
   /**
    * Unsuspend member
    */
-  async unsuspend(
-    householdId: string,
-    memberId: string,
-    requesterId: string,
-  ): Promise<void> {
+  async unsuspend(householdId: string, memberId: string, requesterId: string): Promise<void> {
     const lockKey = `household:${householdId}:member:${memberId}:unsuspend`;
     const lock = await this.redisLockService.acquire(lockKey, 5000);
 
@@ -420,20 +411,18 @@ export class MembershipService {
         // Notify member
         await this.notificationService.send({
           userId: memberId,
-          type: 'ACCOUNT_RESTORED',
+          type: NotificationType.ACCOUNT_RESTORED,
           title: 'Access restored',
-          message: 'Your household access has been restored',
-          metadata: { householdId },
+          message: 'Your household access has been restored'
         });
 
         // Audit log
         await this.auditService.log({
           householdId,
-          actorId: requesterId,
-          action: 'MEMBER_UNSUSPENDED',
-          resourceType: 'member',
-          resourceId: member.id,
-          metadata: { memberId },
+          userId: requesterId,
+          action: AuditAction.MEMBER_UNSUSPENDED,
+          entityType: 'member',
+          entityId: member.id
         });
       });
     } finally {
@@ -502,15 +491,27 @@ export class MembershipService {
         // Audit log
         await this.auditService.log({
           householdId,
-          actorId: userId,
-          action: 'MEMBER_LEFT',
-          resourceType: 'member',
-          resourceId: member.id,
+          userId,
+          action: AuditAction.MEMBER_LEFT,
+          entityType: 'member',
+          entityId: member.id,
         });
       });
     } finally {
       await lock.release();
     }
+  }
+
+  /**
+   * Get membership (public method for guards)
+   */
+  async getMembership(
+    householdId: string,
+    userId: string,
+  ): Promise<HouseholdMembership | null> {
+    return this.membershipRepo.findOne({
+      where: { householdId, userId, status: MembershipStatus.ACTIVE },
+    });
   }
 
   /**
@@ -534,10 +535,7 @@ export class MembershipService {
   /**
    * Verify user is admin
    */
-  private async verifyAdmin(
-    householdId: string,
-    userId: string,
-  ): Promise<HouseholdMembership> {
+  private async verifyAdmin(householdId: string, userId: string): Promise<HouseholdMembership> {
     const membership = await this.verifyMembership(householdId, userId);
 
     if (![HouseholdRole.OWNER, HouseholdRole.CO_ADMIN].includes(membership.role)) {
@@ -550,10 +548,7 @@ export class MembershipService {
   /**
    * Invalidate membership cache
    */
-  private async invalidateMembershipCache(
-    householdId: string,
-    userId: string,
-  ): Promise<void> {
+  private async invalidateMembershipCache(householdId: string, userId: string): Promise<void> {
     const keys = [
       `household:${householdId}:members`,
       `membership:${householdId}:${userId}`,

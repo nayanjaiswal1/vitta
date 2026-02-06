@@ -86,7 +86,7 @@ export default function NotificationsPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Notifications' }]}
         buttons={
-          unreadCount?.data && unreadCount.data > 0
+          unreadCount?.count && unreadCount.count > 0
             ? [
                 {
                   label: 'Mark All Read',
@@ -99,11 +99,11 @@ export default function NotificationsPage() {
             : []
         }
         customContent={
-          unreadCount?.data && unreadCount.data > 0 ? (
+          unreadCount?.count && unreadCount.count > 0 ? (
             <div className="flex items-center gap-3">
               <span className="text-sm text-muted-foreground">Unread:</span>
               <span className="inline-flex items-center justify-center rounded-full bg-destructive px-2.5 py-0.5 text-xs font-medium text-destructive-foreground">
-                {unreadCount.data}
+                {unreadCount.count}
               </span>
             </div>
           ) : null
@@ -114,7 +114,7 @@ export default function NotificationsPage() {
       <NotificationFilters
         filter={filter}
         onFilterChange={setFilter}
-        unreadCount={unreadCount?.data}
+        unreadCount={unreadCount?.count}
       />
 
       {/* WebSocket Status - Only show if WebSocket is enabled */}
@@ -122,7 +122,7 @@ export default function NotificationsPage() {
 
       {/* Notifications List */}
       <NotificationsList
-        notifications={notifications?.data}
+        notifications={notifications?.notifications}
         isLoading={isLoading}
         filter={filter}
         onMarkRead={handleMarkRead}

@@ -22,7 +22,7 @@ export function MultiSelectField<TFieldValues extends FieldValues>({
       ? value.filter((v) => v !== optionValue)
       : [...value, optionValue];
 
-    setValue(field.name, newValue, { shouldValidate: true });
+    setValue(field.name, newValue as any, { shouldValidate: true });
 
     if (field.onChange) {
       field.onChange(newValue, form);

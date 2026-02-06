@@ -63,22 +63,22 @@ export default function AnalyticsPageRedesigned() {
         previous: comparisonData.previousPeriod.income,
         change: comparisonData.changes.income.amount,
         changePercentage: comparisonData.changes.income.percentage,
-        trend: comparisonData.changes.income.percentage > 0.01
+        trend: (comparisonData.changes.income.percentage > 0.01
           ? 'UP'
           : comparisonData.changes.income.percentage < -0.01
           ? 'DOWN'
-          : 'FLAT',
+          : 'FLAT') as 'UP' | 'DOWN' | 'FLAT',
       },
       expenses: {
         current: comparisonData.currentPeriod.expenses,
         previous: comparisonData.previousPeriod.expenses,
         change: comparisonData.changes.expenses.amount,
         changePercentage: comparisonData.changes.expenses.percentage,
-        trend: comparisonData.changes.expenses.percentage > 0.01
+        trend: (comparisonData.changes.expenses.percentage > 0.01
           ? 'UP'
           : comparisonData.changes.expenses.percentage < -0.01
           ? 'DOWN'
-          : 'FLAT',
+          : 'FLAT') as 'UP' | 'DOWN' | 'FLAT',
       },
       netSavings: {
         current: comparisonData.currentPeriod.netCashFlow,
@@ -87,11 +87,11 @@ export default function AnalyticsPageRedesigned() {
         changePercentage: comparisonData.currentPeriod.income > 0
           ? ((comparisonData.currentPeriod.netCashFlow - comparisonData.previousPeriod.netCashFlow) / Math.abs(comparisonData.previousPeriod.netCashFlow || 1)) * 100
           : 0,
-        trend: comparisonData.changes.netCashFlow.amount > 0.01
+        trend: (comparisonData.changes.netCashFlow.amount > 0.01
           ? 'UP'
           : comparisonData.changes.netCashFlow.amount < -0.01
           ? 'DOWN'
-          : 'FLAT',
+          : 'FLAT') as 'UP' | 'DOWN' | 'FLAT',
       },
       savingsRate: (() => {
         const currentRate = comparisonData.currentPeriod.income > 0
@@ -109,15 +109,15 @@ export default function AnalyticsPageRedesigned() {
           previous: previousRate,
           change,
           changePercentage,
-          trend: change > 0.01 ? 'UP' : change < -0.01 ? 'DOWN' : 'FLAT',
+          trend: (change > 0.01 ? 'UP' : change < -0.01 ? 'DOWN' : 'FLAT') as 'UP' | 'DOWN' | 'FLAT',
         };
       })(),
     },
     categoryBreakdown: {
-      totalSpent: categoryData?.totalSpent || 0,
-      categories: categoryData?.categories || [],
+      totalSpent: (categoryData as any)?.totalSpent || 0,
+      categories: (categoryData as any)?.categories || [],
     },
-    monthlyTrends: trendsData?.trends || [],
+    monthlyTrends: (trendsData as any)?.trends || [],
     metadata: {
       hasData: comparisonData.currentPeriod.transactionCount > 0,
       transactionCount: comparisonData.currentPeriod.transactionCount,

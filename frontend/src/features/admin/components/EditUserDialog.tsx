@@ -1,4 +1,4 @@
-import { User } from '../types';
+import { AdminUser as User } from '../types';
 import { Dialog } from './Dialog';
 
 interface EditUserDialogProps {

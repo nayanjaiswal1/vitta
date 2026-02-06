@@ -37,7 +37,7 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
         return (
           <input
             type="text"
-            value={value || ''}
+            value={(value as string) || ''}
             onChange={(e) => onChange(filter.key, e.target.value || undefined)}
             placeholder={filter.placeholder}
             className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
@@ -47,7 +47,7 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
       case 'select':
         return (
           <select
-            value={value || ''}
+            value={(value as string) || ''}
             onChange={(e) => onChange(filter.key, e.target.value || undefined)}
             className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
           >
@@ -70,7 +70,7 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
         return (
           <input
             type="date"
-            value={value || ''}
+            value={(value as string) || ''}
             onChange={(e) => onChange(filter.key, e.target.value || undefined)}
             className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
           />
@@ -80,7 +80,7 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
         return (
           <input
             type="number"
-            value={value || ''}
+            value={(value as string) || ''}
             onChange={(e) => onChange(filter.key, e.target.value || undefined)}
             placeholder={filter.placeholder}
             min={filter.min}
@@ -95,17 +95,17 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
           <div className="grid grid-cols-2 gap-2">
             <input
               type="date"
-              value={value?.start || ''}
+              value={(value as any)?.start || ''}
               onChange={(e) =>
-                onChange(filter.key, { ...value, start: e.target.value || undefined })
+                onChange(filter.key, { ...(value as any), start: e.target.value || undefined })
               }
               placeholder="Start date"
               className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
             />
             <input
               type="date"
-              value={value?.end || ''}
-              onChange={(e) => onChange(filter.key, { ...value, end: e.target.value || undefined })}
+              value={(value as any)?.end || ''}
+              onChange={(e) => onChange(filter.key, { ...(value as any), end: e.target.value || undefined })}
               placeholder="End date"
               className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
             />
@@ -117,16 +117,16 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
           <div className="grid grid-cols-2 gap-2">
             <input
               type="number"
-              value={value?.min || ''}
-              onChange={(e) => onChange(filter.key, { ...value, min: e.target.value || undefined })}
+              value={(value as any)?.min || ''}
+              onChange={(e) => onChange(filter.key, { ...(value as any), min: e.target.value || undefined })}
               placeholder="Min"
               step={filter.step}
               className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
             />
             <input
               type="number"
-              value={value?.max || ''}
-              onChange={(e) => onChange(filter.key, { ...value, max: e.target.value || undefined })}
+              value={(value as any)?.max || ''}
+              onChange={(e) => onChange(filter.key, { ...(value as any), max: e.target.value || undefined })}
               placeholder="Max"
               step={filter.step}
               className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"

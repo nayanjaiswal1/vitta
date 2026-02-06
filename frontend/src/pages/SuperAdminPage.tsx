@@ -131,8 +131,8 @@ export default function SuperAdminPage() {
     });
   };
 
-  const users = usersData?.data?.users || usersData?.users || [];
-  const totalPages = usersData?.data?.pages || usersData?.pages || 1;
+  const users = usersData?.users || [];
+  const totalPages = usersData?.pages || 1;
 
   return (
     <div className="space-y-4">

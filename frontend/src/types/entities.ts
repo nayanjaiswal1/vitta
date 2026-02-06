@@ -265,7 +265,7 @@ export interface Notification {
   title: string;
   message: string;
   type: NotificationType;
-  isRead?: boolean;
+  isRead: boolean;
   link?: string | null;
   data?: Record<string, unknown>;
   createdAt?: string;

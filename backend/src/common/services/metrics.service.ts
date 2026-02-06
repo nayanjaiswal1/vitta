@@ -95,7 +95,10 @@ export class MetricsService {
   /**
    * Get aggregated statistics for a metric
    */
-  getStats(name: string, windowMs?: number): {
+  getStats(
+    name: string,
+    windowMs?: number,
+  ): {
     count: number;
     sum: number;
     avg: number;

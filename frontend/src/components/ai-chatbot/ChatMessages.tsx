@@ -11,13 +11,14 @@ export interface FileInfo {
 
 export interface ExtractedData {
   description?: string;
-  merchantName?: string;
+  merchantName: string;
   amount?: number;
   date?: string;
   category?: string;
   categoryId?: string;
   type?: string;
-  confidence?: number;
+  confidence: number;
+  items?: string[];
   [key: string]: unknown;
 }
 

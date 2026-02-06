@@ -41,7 +41,7 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
       setError(null);
       const data = await auditApi.getEntityLogs(entityType, entityId);
       setLogs(Array.isArray(data) ? data : []);
-    } catch (err: Error) {
+    } catch (err: unknown) {
       setError((err as any).response?.data?.message || 'Failed to load audit trail');
     } finally {
       setLoading(false);

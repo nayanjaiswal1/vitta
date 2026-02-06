@@ -89,9 +89,7 @@ export class EmailClassificationService {
       'you spent',
       'you received',
     ];
-    const hasKeyword = keywords.some(
-      (k) => subjectLower.includes(k) || bodyLower.includes(k),
-    );
+    const hasKeyword = keywords.some((k) => subjectLower.includes(k) || bodyLower.includes(k));
 
     return isDomain && hasKeyword;
   }
@@ -149,8 +147,7 @@ export class EmailClassificationService {
 
       // Extract merchant/description
       const merchant = this.extractMerchant(body) || this.extractMerchant(subject);
-      const description =
-        merchant || this.extractDescription(subject, body) || 'Email transaction';
+      const description = merchant || this.extractDescription(subject, body) || 'Email transaction';
 
       // Determine transaction type
       const type = this.determineType(subject, body);

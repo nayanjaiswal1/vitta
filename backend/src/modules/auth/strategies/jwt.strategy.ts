@@ -58,7 +58,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
       // Update session activity asynchronously (don't await to avoid blocking)
       this.sessionsService.updateSessionActivity(payload.sessionId).catch((error) => {
-        this.logger.warn(`Failed to update session activity for session ${payload.sessionId}`, error);
+        this.logger.warn(
+          `Failed to update session activity for session ${payload.sessionId}`,
+          error,
+        );
       });
     }
 

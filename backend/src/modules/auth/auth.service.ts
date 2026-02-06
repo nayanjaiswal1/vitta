@@ -15,7 +15,18 @@ import * as bcrypt from 'bcryptjs';
 import * as speakeasy from 'speakeasy';
 import * as QRCode from 'qrcode';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import { User, Account, Transaction, Category, UserRole, Budget, Investment, Tag, Reminder, Notification } from '@database/entities';
+import {
+  User,
+  Account,
+  Transaction,
+  Category,
+  UserRole,
+  Budget,
+  Investment,
+  Tag,
+  Reminder,
+  Notification,
+} from '@database/entities';
 import { LessThan } from 'typeorm';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -62,7 +73,11 @@ export class AuthService {
   /**
    * Helper method to cleanup all data for a demo user
    */
-  private async cleanupDemoUserData(userId: string, email: string, reason: string): Promise<boolean> {
+  private async cleanupDemoUserData(
+    userId: string,
+    email: string,
+    reason: string,
+  ): Promise<boolean> {
     try {
       // Delete all user-related data (order matters due to foreign keys)
       await this.notificationRepository.delete({ userId });
@@ -747,7 +762,8 @@ export class AuthService {
     await this.notificationRepository.save(
       this.notificationRepository.create({
         title: 'Welcome to Demo Mode! 🎉',
-        message: 'Explore all features with sample data. Your demo session will auto-cleanup after 2 hours of inactivity.',
+        message:
+          'Explore all features with sample data. Your demo session will auto-cleanup after 2 hours of inactivity.',
         type: 'info',
         isRead: false,
         user,
@@ -757,9 +773,9 @@ export class AuthService {
 
     this.logger.log(
       `Seeded demo data for user ${user.email}: ` +
-      `${categories.length} categories, ${accounts.length} accounts, ${transactionsData.length} transactions, ` +
-      `${budgetsData.length} budgets, ${investmentsData.length} investments, ${tagsData.length} tags, ` +
-      `${remindersData.length} reminders, 1 notification`
+        `${categories.length} categories, ${accounts.length} accounts, ${transactionsData.length} transactions, ` +
+        `${budgetsData.length} budgets, ${investmentsData.length} investments, ${tagsData.length} tags, ` +
+        `${remindersData.length} reminders, 1 notification`,
     );
   }
 

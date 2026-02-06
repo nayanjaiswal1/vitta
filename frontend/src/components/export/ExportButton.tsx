@@ -57,7 +57,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({
         // Default export behavior
         toast.error('Export function not implemented');
       }
-    } catch (error: Error) {
+    } catch (error: unknown) {
       console.error('Export error:', error);
       toast.error((error as any).message || `Failed to export ${entityType} as ${format.toUpperCase()}`);
     } finally {

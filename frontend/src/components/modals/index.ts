@@ -1,2 +1,2 @@
-export { GenericEntityModal, useEntityModal } from './GenericEntityModal';
+export { GenericEntityModal } from './GenericEntityModal';
 export type { GenericEntityModalProps } from './GenericEntityModal';

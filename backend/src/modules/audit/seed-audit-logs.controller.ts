@@ -26,7 +26,7 @@ export class SeedAuditLogsController {
         description: 'Created new transaction for groceries',
         oldValues: null,
         newValues: {
-          amount: 150.50,
+          amount: 150.5,
           description: 'Groceries at Whole Foods',
           category: 'Food & Dining',
           date: new Date('2026-01-28'),
@@ -38,7 +38,7 @@ export class SeedAuditLogsController {
         entityType: 'Transaction',
         entityId: '123e4567-e89b-12d3-a456-426614174000',
         description: 'Updated transaction amount',
-        oldValues: { amount: 150.50 },
+        oldValues: { amount: 150.5 },
         newValues: { amount: 165.75 },
       },
       {
@@ -66,7 +66,7 @@ export class SeedAuditLogsController {
         newValues: {
           name: 'Emergency Fund',
           type: 'savings',
-          balance: 5000.00,
+          balance: 5000.0,
         },
       },
       {
@@ -75,8 +75,8 @@ export class SeedAuditLogsController {
         entityType: 'Account',
         entityId: '323e4567-e89b-12d3-a456-426614174002',
         description: 'Updated account balance',
-        oldValues: { balance: 5000.00 },
-        newValues: { balance: 5500.00 },
+        oldValues: { balance: 5000.0 },
+        newValues: { balance: 5500.0 },
       },
       // Budget logs
       {
@@ -88,7 +88,7 @@ export class SeedAuditLogsController {
         oldValues: null,
         newValues: {
           category: 'Food & Dining',
-          amount: 600.00,
+          amount: 600.0,
           period: 'monthly',
         },
       },
@@ -98,8 +98,8 @@ export class SeedAuditLogsController {
         entityType: 'Budget',
         entityId: '423e4567-e89b-12d3-a456-426614174003',
         description: 'Increased food budget',
-        oldValues: { amount: 600.00 },
-        newValues: { amount: 700.00 },
+        oldValues: { amount: 600.0 },
+        newValues: { amount: 700.0 },
       },
       // Category logs
       {
@@ -149,7 +149,7 @@ export class SeedAuditLogsController {
         entityId: '623e4567-e89b-12d3-a456-426614174005',
         description: 'Deleted duplicate transaction',
         oldValues: {
-          amount: 25.00,
+          amount: 25.0,
           description: 'Coffee shop',
           category: 'Food & Dining',
         },
@@ -164,7 +164,7 @@ export class SeedAuditLogsController {
         description: 'Created transaction for coffee',
         oldValues: null,
         newValues: {
-          amount: 5.50,
+          amount: 5.5,
           description: 'Starbucks',
           category: 'Food & Dining',
         },
@@ -187,7 +187,7 @@ export class SeedAuditLogsController {
         oldValues: null,
         newValues: {
           category: 'Transportation',
-          amount: 200.00,
+          amount: 200.0,
           period: 'monthly',
         },
       },

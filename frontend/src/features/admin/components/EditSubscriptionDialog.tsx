@@ -1,5 +1,5 @@
 import { SubscriptionTier, FeatureFlag } from '@/config/subscription-config';
-import { User } from '../types';
+import { AdminUser as User } from '../types';
 
 interface EditSubscriptionDialogProps {
   isOpen: boolean;

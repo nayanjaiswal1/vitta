@@ -38,11 +38,24 @@ async function seedComprehensiveDemo() {
          "subscriptionTier" = 'premium',
          "emailVerified" = true,
          "isActive" = true`,
-      ['demo@fms.app', hashedPassword, 'Demo', 'User', true, true, true, 'user', 'premium', 'USD', 'en', 'US']
+      [
+        'demo@fms.app',
+        hashedPassword,
+        'Demo',
+        'User',
+        true,
+        true,
+        true,
+        'user',
+        'premium',
+        'USD',
+        'en',
+        'US',
+      ],
     );
 
     const demoUserResult = await dataSource.query(
-      `SELECT id FROM users WHERE email = 'demo@fms.app'`
+      `SELECT id FROM users WHERE email = 'demo@fms.app'`,
     );
     const demoUserId = demoUserResult[0].id;
     console.log(`✅ Demo user created/updated (ID: ${demoUserId})\n`);
@@ -61,12 +74,12 @@ async function seedComprehensiveDemo() {
         `INSERT INTO users (email, password, "firstName", "lastName", "isDemo", "isActive", "emailVerified", role, "subscriptionTier", currency, "createdAt", "updatedAt")
          VALUES ($1, $2, $3, $4, true, true, true, 'user', 'free', 'USD', NOW(), NOW())
          ON CONFLICT (email) DO UPDATE SET "isDemo" = true`,
-        [friend.email, hashedPassword, friend.firstName, friend.lastName]
+        [friend.email, hashedPassword, friend.firstName, friend.lastName],
       );
 
-      const friendResult = await dataSource.query(
-        `SELECT id FROM users WHERE email = $1`, [friend.email]
-      );
+      const friendResult = await dataSource.query(`SELECT id FROM users WHERE email = $1`, [
+        friend.email,
+      ]);
       friendIds.push(friendResult[0].id);
 
       // Create bidirectional connection
@@ -74,13 +87,13 @@ async function seedComprehensiveDemo() {
         `INSERT INTO user_connections (status, "userId", "connectedUserId", "createdAt", "updatedAt")
          VALUES ('accepted', $1, $2, NOW(), NOW())
          ON CONFLICT DO NOTHING`,
-        [demoUserId, friendResult[0].id]
+        [demoUserId, friendResult[0].id],
       );
       await dataSource.query(
         `INSERT INTO user_connections (status, "userId", "connectedUserId", "createdAt", "updatedAt")
          VALUES ('accepted', $1, $2, NOW(), NOW())
          ON CONFLICT DO NOTHING`,
-        [friendResult[0].id, demoUserId]
+        [friendResult[0].id, demoUserId],
       );
 
       console.log(`✅ Created friend: ${friend.firstName} ${friend.lastName}`);
@@ -90,10 +103,34 @@ async function seedComprehensiveDemo() {
     // ==================== 3. CREATE ACCOUNTS ====================
     console.log('🏦 Creating accounts...');
     const accountsData = [
-      { name: 'Primary Checking', type: 'checking', balance: 5240.50, institution: 'Chase Bank', accountNumber: '****1234' },
-      { name: 'Savings Account', type: 'savings', balance: 12500.00, institution: 'Chase Bank', accountNumber: '****5678' },
-      { name: 'Credit Card', type: 'credit_card', balance: -1850.75, institution: 'American Express', accountNumber: '****9012' },
-      { name: 'Investment Account', type: 'investment', balance: 25000.00, institution: 'Vanguard', accountNumber: '****3456' },
+      {
+        name: 'Primary Checking',
+        type: 'checking',
+        balance: 5240.5,
+        institution: 'Chase Bank',
+        accountNumber: '****1234',
+      },
+      {
+        name: 'Savings Account',
+        type: 'savings',
+        balance: 12500.0,
+        institution: 'Chase Bank',
+        accountNumber: '****5678',
+      },
+      {
+        name: 'Credit Card',
+        type: 'credit_card',
+        balance: -1850.75,
+        institution: 'American Express',
+        accountNumber: '****9012',
+      },
+      {
+        name: 'Investment Account',
+        type: 'investment',
+        balance: 25000.0,
+        institution: 'Vanguard',
+        accountNumber: '****3456',
+      },
     ];
 
     const accountIds: number[] = [];
@@ -102,7 +139,14 @@ async function seedComprehensiveDemo() {
         `INSERT INTO accounts (name, type, balance, institution, "accountNumber", "userId", "isActive", "createdAt", "updatedAt")
          VALUES ($1, $2, $3, $4, $5, $6, true, NOW(), NOW())
          RETURNING id`,
-        [account.name, account.type, account.balance, account.institution, account.accountNumber, demoUserId]
+        [
+          account.name,
+          account.type,
+          account.balance,
+          account.institution,
+          account.accountNumber,
+          demoUserId,
+        ],
       );
       accountIds.push(result[0].id);
       console.log(`✅ Created account: ${account.name} ($${account.balance})`);
@@ -112,7 +156,7 @@ async function seedComprehensiveDemo() {
     // ==================== 4. GET CATEGORIES ====================
     console.log('📂 Fetching categories...');
     const categoriesResult = await dataSource.query(
-      `SELECT id, name, type FROM categories WHERE "isDefault" = true`
+      `SELECT id, name, type FROM categories WHERE "isDefault" = true`,
     );
     const categories = categoriesResult.reduce((acc: any, cat: any) => {
       if (!acc[cat.type]) acc[cat.type] = [];
@@ -132,7 +176,7 @@ async function seedComprehensiveDemo() {
          VALUES ($1, $2, $3, 0, NOW(), NOW())
          ON CONFLICT (name, "userId") DO UPDATE SET "updatedAt" = NOW()
          RETURNING id`,
-        [tagName, '#' + Math.floor(Math.random()*16777215).toString(16), demoUserId]
+        [tagName, '#' + Math.floor(Math.random() * 16777215).toString(16), demoUserId],
       );
       tagIds.push(result[0].id);
       console.log(`✅ Created tag: ${tagName}`);
@@ -159,49 +203,263 @@ async function seedComprehensiveDemo() {
     // Current Month Transactions
     const currentMonthTransactions = [
       // Income
-      { date: getDate(0, 1), type: 'income', description: 'Monthly Salary', amount: 5500, category: categories.income.find((c: any) => c.name === 'Salary'), account: accountIds[0] },
-      { date: getDate(0, 15), type: 'income', description: 'Freelance Project Payment', amount: 1200, category: categories.income.find((c: any) => c.name === 'Freelance'), account: accountIds[0] },
+      {
+        date: getDate(0, 1),
+        type: 'income',
+        description: 'Monthly Salary',
+        amount: 5500,
+        category: categories.income.find((c: any) => c.name === 'Salary'),
+        account: accountIds[0],
+      },
+      {
+        date: getDate(0, 15),
+        type: 'income',
+        description: 'Freelance Project Payment',
+        amount: 1200,
+        category: categories.income.find((c: any) => c.name === 'Freelance'),
+        account: accountIds[0],
+      },
 
       // Expenses - Regular
-      { date: getDate(0, 2), type: 'expense', description: 'Rent Payment', amount: 1800, category: categories.expense.find((c: any) => c.name === 'Rent'), account: accountIds[0] },
-      { date: getDate(0, 5), type: 'expense', description: 'Grocery Shopping - Whole Foods', amount: 156.32, category: categories.expense.find((c: any) => c.name === 'Groceries'), account: accountIds[0] },
-      { date: getDate(0, 7), type: 'expense', description: 'Gas Station', amount: 45.00, category: categories.expense.find((c: any) => c.name === 'Fuel'), account: accountIds[2] },
-      { date: getDate(0, 8), type: 'expense', description: 'Dinner at Italian Restaurant', amount: 87.50, category: categories.expense.find((c: any) => c.name === 'Restaurants'), account: accountIds[2] },
-      { date: getDate(0, 10), type: 'expense', description: 'Electric Bill', amount: 125.00, category: categories.expense.find((c: any) => c.name === 'Electricity'), account: accountIds[0] },
-      { date: getDate(0, 12), type: 'expense', description: 'Netflix Subscription', amount: 15.99, category: categories.expense.find((c: any) => c.name === 'Entertainment'), account: accountIds[2] },
-      { date: getDate(0, 14), type: 'expense', description: 'Grocery Shopping - Trader Joes', amount: 92.45, category: categories.expense.find((c: any) => c.name === 'Groceries'), account: accountIds[0] },
-      { date: getDate(0, 16), type: 'expense', description: 'Coffee Shop', amount: 12.50, category: categories.expense.find((c: any) => c.name === 'Restaurants'), account: accountIds[2] },
-      { date: getDate(0, 18), type: 'expense', description: 'Amazon Shopping', amount: 234.99, category: categories.expense.find((c: any) => c.name === 'Shopping'), account: accountIds[2] },
-      { date: getDate(0, 20), type: 'expense', description: 'Gym Membership', amount: 59.99, category: categories.expense.find((c: any) => c.name === 'Healthcare'), account: accountIds[0] },
-      { date: getDate(0, 22), type: 'expense', description: 'Internet Bill', amount: 79.99, category: categories.expense.find((c: any) => c.name === 'Internet'), account: accountIds[0] },
-      { date: getDate(0, 24), type: 'expense', description: 'Uber Rides', amount: 35.20, category: categories.expense.find((c: any) => c.name === 'Transportation'), account: accountIds[2] },
-      { date: getDate(0, 26), type: 'expense', description: 'Movie Tickets', amount: 28.00, category: categories.expense.find((c: any) => c.name === 'Entertainment'), account: accountIds[2] },
+      {
+        date: getDate(0, 2),
+        type: 'expense',
+        description: 'Rent Payment',
+        amount: 1800,
+        category: categories.expense.find((c: any) => c.name === 'Rent'),
+        account: accountIds[0],
+      },
+      {
+        date: getDate(0, 5),
+        type: 'expense',
+        description: 'Grocery Shopping - Whole Foods',
+        amount: 156.32,
+        category: categories.expense.find((c: any) => c.name === 'Groceries'),
+        account: accountIds[0],
+      },
+      {
+        date: getDate(0, 7),
+        type: 'expense',
+        description: 'Gas Station',
+        amount: 45.0,
+        category: categories.expense.find((c: any) => c.name === 'Fuel'),
+        account: accountIds[2],
+      },
+      {
+        date: getDate(0, 8),
+        type: 'expense',
+        description: 'Dinner at Italian Restaurant',
+        amount: 87.5,
+        category: categories.expense.find((c: any) => c.name === 'Restaurants'),
+        account: accountIds[2],
+      },
+      {
+        date: getDate(0, 10),
+        type: 'expense',
+        description: 'Electric Bill',
+        amount: 125.0,
+        category: categories.expense.find((c: any) => c.name === 'Electricity'),
+        account: accountIds[0],
+      },
+      {
+        date: getDate(0, 12),
+        type: 'expense',
+        description: 'Netflix Subscription',
+        amount: 15.99,
+        category: categories.expense.find((c: any) => c.name === 'Entertainment'),
+        account: accountIds[2],
+      },
+      {
+        date: getDate(0, 14),
+        type: 'expense',
+        description: 'Grocery Shopping - Trader Joes',
+        amount: 92.45,
+        category: categories.expense.find((c: any) => c.name === 'Groceries'),
+        account: accountIds[0],
+      },
+      {
+        date: getDate(0, 16),
+        type: 'expense',
+        description: 'Coffee Shop',
+        amount: 12.5,
+        category: categories.expense.find((c: any) => c.name === 'Restaurants'),
+        account: accountIds[2],
+      },
+      {
+        date: getDate(0, 18),
+        type: 'expense',
+        description: 'Amazon Shopping',
+        amount: 234.99,
+        category: categories.expense.find((c: any) => c.name === 'Shopping'),
+        account: accountIds[2],
+      },
+      {
+        date: getDate(0, 20),
+        type: 'expense',
+        description: 'Gym Membership',
+        amount: 59.99,
+        category: categories.expense.find((c: any) => c.name === 'Healthcare'),
+        account: accountIds[0],
+      },
+      {
+        date: getDate(0, 22),
+        type: 'expense',
+        description: 'Internet Bill',
+        amount: 79.99,
+        category: categories.expense.find((c: any) => c.name === 'Internet'),
+        account: accountIds[0],
+      },
+      {
+        date: getDate(0, 24),
+        type: 'expense',
+        description: 'Uber Rides',
+        amount: 35.2,
+        category: categories.expense.find((c: any) => c.name === 'Transportation'),
+        account: accountIds[2],
+      },
+      {
+        date: getDate(0, 26),
+        type: 'expense',
+        description: 'Movie Tickets',
+        amount: 28.0,
+        category: categories.expense.find((c: any) => c.name === 'Entertainment'),
+        account: accountIds[2],
+      },
     ];
 
     // Previous Month Transactions
     const previousMonthTransactions = [
-      { date: getDate(1, 1), type: 'income', description: 'Monthly Salary', amount: 5500, category: categories.income.find((c: any) => c.name === 'Salary'), account: accountIds[0] },
-      { date: getDate(1, 2), type: 'expense', description: 'Rent Payment', amount: 1800, category: categories.expense.find((c: any) => c.name === 'Rent'), account: accountIds[0] },
-      { date: getDate(1, 5), type: 'expense', description: 'Grocery Shopping', amount: 178.90, category: categories.expense.find((c: any) => c.name === 'Groceries'), account: accountIds[0] },
-      { date: getDate(1, 10), type: 'expense', description: 'Electric Bill', amount: 132.50, category: categories.expense.find((c: any) => c.name === 'Electricity'), account: accountIds[0] },
-      { date: getDate(1, 12), type: 'expense', description: 'Dining Out', amount: 95.00, category: categories.expense.find((c: any) => c.name === 'Restaurants'), account: accountIds[2] },
-      { date: getDate(1, 15), type: 'income', description: 'Freelance Work', amount: 800, category: categories.income.find((c: any) => c.name === 'Freelance'), account: accountIds[0] },
-      { date: getDate(1, 18), type: 'expense', description: 'Shopping', amount: 156.30, category: categories.expense.find((c: any) => c.name === 'Shopping'), account: accountIds[2] },
-      { date: getDate(1, 20), type: 'expense', description: 'Gas', amount: 52.00, category: categories.expense.find((c: any) => c.name === 'Fuel'), account: accountIds[2] },
-      { date: getDate(1, 22), type: 'expense', description: 'Internet Bill', amount: 79.99, category: categories.expense.find((c: any) => c.name === 'Internet'), account: accountIds[0] },
-      { date: getDate(1, 25), type: 'expense', description: 'Healthcare', amount: 45.00, category: categories.expense.find((c: any) => c.name === 'Healthcare'), account: accountIds[0] },
+      {
+        date: getDate(1, 1),
+        type: 'income',
+        description: 'Monthly Salary',
+        amount: 5500,
+        category: categories.income.find((c: any) => c.name === 'Salary'),
+        account: accountIds[0],
+      },
+      {
+        date: getDate(1, 2),
+        type: 'expense',
+        description: 'Rent Payment',
+        amount: 1800,
+        category: categories.expense.find((c: any) => c.name === 'Rent'),
+        account: accountIds[0],
+      },
+      {
+        date: getDate(1, 5),
+        type: 'expense',
+        description: 'Grocery Shopping',
+        amount: 178.9,
+        category: categories.expense.find((c: any) => c.name === 'Groceries'),
+        account: accountIds[0],
+      },
+      {
+        date: getDate(1, 10),
+        type: 'expense',
+        description: 'Electric Bill',
+        amount: 132.5,
+        category: categories.expense.find((c: any) => c.name === 'Electricity'),
+        account: accountIds[0],
+      },
+      {
+        date: getDate(1, 12),
+        type: 'expense',
+        description: 'Dining Out',
+        amount: 95.0,
+        category: categories.expense.find((c: any) => c.name === 'Restaurants'),
+        account: accountIds[2],
+      },
+      {
+        date: getDate(1, 15),
+        type: 'income',
+        description: 'Freelance Work',
+        amount: 800,
+        category: categories.income.find((c: any) => c.name === 'Freelance'),
+        account: accountIds[0],
+      },
+      {
+        date: getDate(1, 18),
+        type: 'expense',
+        description: 'Shopping',
+        amount: 156.3,
+        category: categories.expense.find((c: any) => c.name === 'Shopping'),
+        account: accountIds[2],
+      },
+      {
+        date: getDate(1, 20),
+        type: 'expense',
+        description: 'Gas',
+        amount: 52.0,
+        category: categories.expense.find((c: any) => c.name === 'Fuel'),
+        account: accountIds[2],
+      },
+      {
+        date: getDate(1, 22),
+        type: 'expense',
+        description: 'Internet Bill',
+        amount: 79.99,
+        category: categories.expense.find((c: any) => c.name === 'Internet'),
+        account: accountIds[0],
+      },
+      {
+        date: getDate(1, 25),
+        type: 'expense',
+        description: 'Healthcare',
+        amount: 45.0,
+        category: categories.expense.find((c: any) => c.name === 'Healthcare'),
+        account: accountIds[0],
+      },
     ];
 
     // 2 Months Ago
     const twoMonthsAgoTransactions = [
-      { date: getDate(2, 1), type: 'income', description: 'Monthly Salary', amount: 5500, category: categories.income.find((c: any) => c.name === 'Salary'), account: accountIds[0] },
-      { date: getDate(2, 2), type: 'expense', description: 'Rent Payment', amount: 1800, category: categories.expense.find((c: any) => c.name === 'Rent'), account: accountIds[0] },
-      { date: getDate(2, 8), type: 'expense', description: 'Groceries', amount: 165.45, category: categories.expense.find((c: any) => c.name === 'Groceries'), account: accountIds[0] },
-      { date: getDate(2, 15), type: 'expense', description: 'Utilities', amount: 145.00, category: categories.expense.find((c: any) => c.name === 'Bills & Utilities'), account: accountIds[0] },
-      { date: getDate(2, 20), type: 'expense', description: 'Entertainment', amount: 78.50, category: categories.expense.find((c: any) => c.name === 'Entertainment'), account: accountIds[2] },
+      {
+        date: getDate(2, 1),
+        type: 'income',
+        description: 'Monthly Salary',
+        amount: 5500,
+        category: categories.income.find((c: any) => c.name === 'Salary'),
+        account: accountIds[0],
+      },
+      {
+        date: getDate(2, 2),
+        type: 'expense',
+        description: 'Rent Payment',
+        amount: 1800,
+        category: categories.expense.find((c: any) => c.name === 'Rent'),
+        account: accountIds[0],
+      },
+      {
+        date: getDate(2, 8),
+        type: 'expense',
+        description: 'Groceries',
+        amount: 165.45,
+        category: categories.expense.find((c: any) => c.name === 'Groceries'),
+        account: accountIds[0],
+      },
+      {
+        date: getDate(2, 15),
+        type: 'expense',
+        description: 'Utilities',
+        amount: 145.0,
+        category: categories.expense.find((c: any) => c.name === 'Bills & Utilities'),
+        account: accountIds[0],
+      },
+      {
+        date: getDate(2, 20),
+        type: 'expense',
+        description: 'Entertainment',
+        amount: 78.5,
+        category: categories.expense.find((c: any) => c.name === 'Entertainment'),
+        account: accountIds[2],
+      },
     ];
 
-    const allTransactions = [...currentMonthTransactions, ...previousMonthTransactions, ...twoMonthsAgoTransactions];
+    const allTransactions = [
+      ...currentMonthTransactions,
+      ...previousMonthTransactions,
+      ...twoMonthsAgoTransactions,
+    ];
 
     let transactionCount = 0;
     for (const txn of allTransactions) {
@@ -211,7 +469,15 @@ async function seedComprehensiveDemo() {
           status, "isRecurring", "createdAt", "updatedAt"
         )
          VALUES ($1, $2, $3, $4, $5, $6, $7, 'completed', false, NOW(), NOW())`,
-        [txn.date, txn.type, txn.description, txn.amount, txn.category?.id, txn.account, demoUserId]
+        [
+          txn.date,
+          txn.type,
+          txn.description,
+          txn.amount,
+          txn.category?.id,
+          txn.account,
+          demoUserId,
+        ],
       );
       transactionCount++;
     }
@@ -223,13 +489,41 @@ async function seedComprehensiveDemo() {
     // Current Month Budget
     const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
     const budgetCategories = [
-      { category: categories.expense.find((c: any) => c.name === 'Groceries'), allocated: 400, spent: 248.77 },
-      { category: categories.expense.find((c: any) => c.name === 'Restaurants'), allocated: 300, spent: 100 },
-      { category: categories.expense.find((c: any) => c.name === 'Transportation'), allocated: 200, spent: 80.20 },
-      { category: categories.expense.find((c: any) => c.name === 'Entertainment'), allocated: 150, spent: 43.99 },
-      { category: categories.expense.find((c: any) => c.name === 'Shopping'), allocated: 300, spent: 234.99 },
-      { category: categories.expense.find((c: any) => c.name === 'Bills & Utilities'), allocated: 350, spent: 204.99 },
-      { category: categories.expense.find((c: any) => c.name === 'Rent'), allocated: 1800, spent: 1800 },
+      {
+        category: categories.expense.find((c: any) => c.name === 'Groceries'),
+        allocated: 400,
+        spent: 248.77,
+      },
+      {
+        category: categories.expense.find((c: any) => c.name === 'Restaurants'),
+        allocated: 300,
+        spent: 100,
+      },
+      {
+        category: categories.expense.find((c: any) => c.name === 'Transportation'),
+        allocated: 200,
+        spent: 80.2,
+      },
+      {
+        category: categories.expense.find((c: any) => c.name === 'Entertainment'),
+        allocated: 150,
+        spent: 43.99,
+      },
+      {
+        category: categories.expense.find((c: any) => c.name === 'Shopping'),
+        allocated: 300,
+        spent: 234.99,
+      },
+      {
+        category: categories.expense.find((c: any) => c.name === 'Bills & Utilities'),
+        allocated: 350,
+        spent: 204.99,
+      },
+      {
+        category: categories.expense.find((c: any) => c.name === 'Rent'),
+        allocated: 1800,
+        spent: 1800,
+      },
     ];
 
     for (const budget of budgetCategories) {
@@ -243,7 +537,14 @@ async function seedComprehensiveDemo() {
            allocated = EXCLUDED.allocated,
            spent = EXCLUDED.spent,
            remaining = EXCLUDED.remaining`,
-        [currentMonth, budget.category?.id, budget.allocated, budget.spent, budget.allocated - budget.spent, demoUserId]
+        [
+          currentMonth,
+          budget.category?.id,
+          budget.allocated,
+          budget.spent,
+          budget.allocated - budget.spent,
+          demoUserId,
+        ],
       );
     }
     console.log(`✅ Created budget for ${currentMonth}`);
@@ -254,11 +555,31 @@ async function seedComprehensiveDemo() {
     const prevMonthStr = previousMonth.toISOString().slice(0, 7);
 
     const prevBudgetCategories = [
-      { category: categories.expense.find((c: any) => c.name === 'Groceries'), allocated: 400, spent: 178.90 },
-      { category: categories.expense.find((c: any) => c.name === 'Restaurants'), allocated: 300, spent: 95 },
-      { category: categories.expense.find((c: any) => c.name === 'Shopping'), allocated: 300, spent: 156.30 },
-      { category: categories.expense.find((c: any) => c.name === 'Bills & Utilities'), allocated: 350, spent: 212.49 },
-      { category: categories.expense.find((c: any) => c.name === 'Rent'), allocated: 1800, spent: 1800 },
+      {
+        category: categories.expense.find((c: any) => c.name === 'Groceries'),
+        allocated: 400,
+        spent: 178.9,
+      },
+      {
+        category: categories.expense.find((c: any) => c.name === 'Restaurants'),
+        allocated: 300,
+        spent: 95,
+      },
+      {
+        category: categories.expense.find((c: any) => c.name === 'Shopping'),
+        allocated: 300,
+        spent: 156.3,
+      },
+      {
+        category: categories.expense.find((c: any) => c.name === 'Bills & Utilities'),
+        allocated: 350,
+        spent: 212.49,
+      },
+      {
+        category: categories.expense.find((c: any) => c.name === 'Rent'),
+        allocated: 1800,
+        spent: 1800,
+      },
     ];
 
     for (const budget of prevBudgetCategories) {
@@ -268,7 +589,14 @@ async function seedComprehensiveDemo() {
           "createdAt", "updatedAt"
         )
          VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW())`,
-        [prevMonthStr, budget.category?.id, budget.allocated, budget.spent, budget.allocated - budget.spent, demoUserId]
+        [
+          prevMonthStr,
+          budget.category?.id,
+          budget.allocated,
+          budget.spent,
+          budget.allocated - budget.spent,
+          demoUserId,
+        ],
       );
     }
     console.log(`✅ Created budget for ${prevMonthStr}\n`);
@@ -283,7 +611,7 @@ async function seedComprehensiveDemo() {
       )
        VALUES ($1, $2, $3, 'USD', NOW(), NOW())
        RETURNING id`,
-      ['Weekend Trip to Lake Tahoe', 'Shared expenses for our weekend getaway', demoUserId]
+      ['Weekend Trip to Lake Tahoe', 'Shared expenses for our weekend getaway', demoUserId],
     );
     const groupId = groupResult[0].id;
     console.log(`✅ Created group: Weekend Trip to Lake Tahoe`);
@@ -295,16 +623,26 @@ async function seedComprehensiveDemo() {
          ($1, $2, 'admin', 'active', NOW(), NOW()),
          ($1, $3, 'member', 'active', NOW(), NOW()),
          ($1, $4, 'member', 'active', NOW(), NOW())`,
-      [groupId, demoUserId, friendIds[0], friendIds[1]]
+      [groupId, demoUserId, friendIds[0], friendIds[1]],
     );
     console.log(`✅ Added 3 members to group`);
 
     // Add group transactions
     const groupTransactions = [
       { description: 'Hotel Booking', amount: 450, paidBy: demoUserId, date: getDate(0, 10) },
-      { description: 'Groceries for Trip', amount: 120, paidBy: friendIds[0], date: getDate(0, 11) },
+      {
+        description: 'Groceries for Trip',
+        amount: 120,
+        paidBy: friendIds[0],
+        date: getDate(0, 11),
+      },
       { description: 'Gas for Road Trip', amount: 85, paidBy: friendIds[1], date: getDate(0, 11) },
-      { description: 'Dinner at Restaurant', amount: 156, paidBy: demoUserId, date: getDate(0, 12) },
+      {
+        description: 'Dinner at Restaurant',
+        amount: 156,
+        paidBy: demoUserId,
+        date: getDate(0, 12),
+      },
     ];
 
     for (const txn of groupTransactions) {
@@ -314,7 +652,7 @@ async function seedComprehensiveDemo() {
           "createdAt", "updatedAt"
         )
          VALUES ($1, $2, $3, $4, $5, NOW(), NOW())`,
-        [groupId, txn.description, txn.amount, txn.paidBy, txn.date]
+        [groupId, txn.description, txn.amount, txn.paidBy, txn.date],
       );
     }
     console.log(`✅ Created ${groupTransactions.length} group transactions\n`);
@@ -356,7 +694,15 @@ async function seedComprehensiveDemo() {
           "userId", "createdAt", "updatedAt"
         )
          VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW())`,
-        [record.type, record.amount, record.description, record.counterparty, record.status, record.dueDate, demoUserId]
+        [
+          record.type,
+          record.amount,
+          record.description,
+          record.counterparty,
+          record.status,
+          record.dueDate,
+          demoUserId,
+        ],
       );
       console.log(`✅ Created ${record.type}: $${record.amount} - ${record.description}`);
     }
@@ -366,10 +712,38 @@ async function seedComprehensiveDemo() {
     console.log('📈 Creating investments...');
 
     const investments = [
-      { symbol: 'AAPL', name: 'Apple Inc.', quantity: 10, purchasePrice: 150.00, currentPrice: 175.50, type: 'stock' },
-      { symbol: 'GOOGL', name: 'Alphabet Inc.', quantity: 5, purchasePrice: 2800.00, currentPrice: 2950.00, type: 'stock' },
-      { symbol: 'VTI', name: 'Vanguard Total Market ETF', quantity: 50, purchasePrice: 220.00, currentPrice: 235.50, type: 'etf' },
-      { symbol: 'BTC', name: 'Bitcoin', quantity: 0.5, purchasePrice: 45000.00, currentPrice: 52000.00, type: 'crypto' },
+      {
+        symbol: 'AAPL',
+        name: 'Apple Inc.',
+        quantity: 10,
+        purchasePrice: 150.0,
+        currentPrice: 175.5,
+        type: 'stock',
+      },
+      {
+        symbol: 'GOOGL',
+        name: 'Alphabet Inc.',
+        quantity: 5,
+        purchasePrice: 2800.0,
+        currentPrice: 2950.0,
+        type: 'stock',
+      },
+      {
+        symbol: 'VTI',
+        name: 'Vanguard Total Market ETF',
+        quantity: 50,
+        purchasePrice: 220.0,
+        currentPrice: 235.5,
+        type: 'etf',
+      },
+      {
+        symbol: 'BTC',
+        name: 'Bitcoin',
+        quantity: 0.5,
+        purchasePrice: 45000.0,
+        currentPrice: 52000.0,
+        type: 'crypto',
+      },
     ];
 
     for (const inv of investments) {
@@ -386,10 +760,20 @@ async function seedComprehensiveDemo() {
         )
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, NOW(), NOW())`,
         [
-          inv.symbol, inv.name, inv.quantity, inv.purchasePrice, inv.currentPrice,
-          currentValue, totalCost, gain, gainPercentage, inv.type,
-          accountIds[3], demoUserId, getDate(3, 1)
-        ]
+          inv.symbol,
+          inv.name,
+          inv.quantity,
+          inv.purchasePrice,
+          inv.currentPrice,
+          currentValue,
+          totalCost,
+          gain,
+          gainPercentage,
+          inv.type,
+          accountIds[3],
+          demoUserId,
+          getDate(3, 1),
+        ],
       );
       console.log(`✅ Created investment: ${inv.symbol} (${gainPercentage}% gain)`);
     }
@@ -421,7 +805,6 @@ async function seedComprehensiveDemo() {
     console.log('   • Lend/Borrow - Track money owed/borrowed');
     console.log('   • Investments - Portfolio performance');
     console.log('');
-
   } catch (error) {
     console.error('❌ Error seeding demo data:', error);
     process.exit(1);

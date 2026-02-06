@@ -617,9 +617,7 @@ export class DocumentProcessingService {
     const allowedProviders = permissions[tier] || permissions[SubscriptionTier.FREE];
 
     if (!allowedProviders.includes(provider)) {
-      this.logger.warn(
-        `Provider ${provider} not allowed for user ${user.id} with tier ${tier}`,
-      );
+      this.logger.warn(`Provider ${provider} not allowed for user ${user.id} with tier ${tier}`);
       throw new ForbiddenException(
         `Provider ${provider} is not available for ${tier} tier. Upgrade your subscription to access this provider.`,
       );

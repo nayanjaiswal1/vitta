@@ -47,7 +47,7 @@ export default function InsightsDashboardPage() {
     );
   };
 
-  const filteredInsights = insights?.insights.filter((insight) => {
+  const filteredInsights = (insights as any)?.insights.filter((insight: any) => {
     if (selectedSeverity !== 'all' && insight.severity !== selectedSeverity) {
       return false;
     }
@@ -164,28 +164,28 @@ export default function InsightsDashboardPage() {
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Total Insights</p>
             <p className="text-3xl font-bold text-gray-900 dark:text-white">
-              {insights.summary.totalInsights}
+              {(insights as any).summary.totalInsights}
             </p>
           </div>
 
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Success</p>
             <p className="text-3xl font-bold text-green-600 dark:text-green-400">
-              {insights.summary.bySeverity.success || 0}
+              {(insights as any).summary.bySeverity.success || 0}
             </p>
           </div>
 
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Warnings</p>
             <p className="text-3xl font-bold text-yellow-600 dark:text-yellow-400">
-              {insights.summary.bySeverity.warning || 0}
+              {(insights as any).summary.bySeverity.warning || 0}
             </p>
           </div>
 
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Errors</p>
             <p className="text-3xl font-bold text-red-600 dark:text-red-400">
-              {insights.summary.bySeverity.error || 0}
+              {(insights as any).summary.bySeverity.error || 0}
             </p>
           </div>
         </div>
@@ -226,17 +226,17 @@ export default function InsightsDashboardPage() {
       </div>
 
       {/* Savings Opportunities */}
-      {insights?.savingsOpportunities && insights.savingsOpportunities.length > 0 && (
-        <SavingsOpportunities opportunities={insights.savingsOpportunities} />
+      {insights?.savingsOpportunities && (insights as any).savingsOpportunities.length > 0 && (
+        <SavingsOpportunities opportunities={(insights as any).savingsOpportunities} />
       )}
 
       {/* Trends */}
-      {insights?.categoryTrends && insights.categoryTrends.length > 0 && (
-        <TrendCharts trends={insights.categoryTrends} />
+      {insights?.categoryTrends && (insights as any).categoryTrends.length > 0 && (
+        <TrendCharts trends={(insights as any).categoryTrends} />
       )}
 
       {/* Predictions */}
-      {insights?.predictions && <Predictions predictions={insights.predictions} />}
+      {insights?.predictions && <Predictions predictions={(insights as any).predictions} />}
 
       {/* Period Info */}
       {insights && (
@@ -244,12 +244,12 @@ export default function InsightsDashboardPage() {
           <p className="text-sm text-gray-600 dark:text-gray-400">
             Insights generated for period:{' '}
             <span className="font-medium">
-              {format(new Date(insights.period.startDate), 'MMM dd, yyyy')} -{' '}
-              {format(new Date(insights.period.endDate), 'MMM dd, yyyy')}
+              {format(new Date((insights as any).period.startDate), 'MMM dd, yyyy')} -{' '}
+              {format(new Date((insights as any).period.endDate), 'MMM dd, yyyy')}
             </span>
           </p>
           <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
-            Last updated: {format(new Date(insights.generatedAt), 'MMM dd, yyyy hh:mm a')}
+            Last updated: {format(new Date((insights as any).generatedAt), 'MMM dd, yyyy hh:mm a')}
           </p>
         </div>
       )}

@@ -5,8 +5,8 @@ import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { useEntityForm } from '@hooks/useEntityForm';
 import { useFormProtection } from '@hooks/useFormProtection';
 import {
-  getLendBorrowFormConfig,
-  LendBorrowFormData,
+  getLendBorrowFormConfigV2 as getLendBorrowFormConfig,
+  LendBorrowFormDataV2 as LendBorrowFormData,
   transformLendBorrowFormData,
 } from '../config/lendBorrowFormConfig';
 import { UserSearchDropdown } from '@components/form/UserSearchDropdown';

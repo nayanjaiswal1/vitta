@@ -31,7 +31,7 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
 
     switch (detectedType) {
       case 'number':
-        return renderNumberValue(value, isOld);
+        return renderNumberValue(value as number, isOld);
       case 'date':
         return renderDateValue(value);
       case 'object':
@@ -43,16 +43,16 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
     }
   };
 
-  const renderTextValue = (value: string, isOld: boolean) => {
+  const renderTextValue = (value: unknown, isOld: boolean) => {
     return (
       <span className={isOld ? 'line-through text-red-600' : 'text-green-600 font-medium'}>
-        {value}
+        {String(value)}
       </span>
     );
   };
 
   const renderNumberValue = (value: number, isOld: boolean) => {
-    const difference = !isOld && before ? value - before : 0;
+    const difference = !isOld && before ? value - (before as number) : 0;
     const isIncrease = difference > 0;
     const isDecrease = difference < 0;
 
@@ -96,9 +96,9 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
     );
   };
 
-  const renderDateValue = (value: string | Date) => {
+  const renderDateValue = (value: unknown) => {
     try {
-      const date = typeof value === 'string' ? new Date(value) : value;
+      const date = typeof value === 'string' ? new Date(value) : value as Date;
       return <span className="text-blue-600 font-medium">{format(date, 'MMM dd, yyyy')}</span>;
     } catch {
       return <span>{String(value)}</span>;
@@ -112,13 +112,14 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
     return <span className="text-blue-600 font-medium">{JSON.stringify(value)}</span>;
   };
 
-  const renderArrayValue = (value: unknown[]) => {
-    if (value.length === 0) {
+  const renderArrayValue = (value: unknown) => {
+    const arr = value as unknown[];
+    if (arr.length === 0) {
       return <span className="text-gray-400 italic">None</span>;
     }
     return (
       <span className="text-blue-600 font-medium">
-        {value.map((item) => (typeof item === 'object' ? item.name : item)).join(', ')}
+        {arr.map((item) => (typeof item === 'object' && item !== null && 'name' in item ? (item as any).name : item)).join(', ')}
       </span>
     );
   };

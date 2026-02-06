@@ -1,15 +1,28 @@
-import { Injectable, NotFoundException, BadRequestException, ForbiddenException, Inject } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ForbiddenException,
+  Inject,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource, In, IsNull, MoreThan, LessThan } from 'typeorm';
+import { Repository, DataSource, IsNull } from 'typeorm';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Household } from '../entities/household.entity';
-import { HouseholdMembership, HouseholdRole, MembershipStatus } from '../entities/household-membership.entity';
+import {
+  HouseholdMembership,
+  HouseholdRole,
+  MembershipStatus,
+} from '../entities/household-membership.entity';
 import { CreateHouseholdDto } from '../dto/create-household.dto';
 import { UpdateHouseholdDto } from '../dto/update-household.dto';
 import { RedisLockService } from '@common/services/redis-lock.service';
 import { AuditService } from '@modules/audit/services/audit.service';
+
+import { NotificationType } from '@database/entities/notification.entity';
+import { AuditAction } from '@database/entities/audit-log.entity';
 
 @Injectable()
 export class HouseholdService {
@@ -62,11 +75,10 @@ export class HouseholdService {
         // Audit log
         await this.auditService.log({
           householdId: household.id,
-          actorId: userId,
-          action: 'HOUSEHOLD_CREATED',
-          resourceType: 'household',
-          resourceId: household.id,
-          metadata: { name: household.name },
+          userId,
+          action: AuditAction.HOUSEHOLD_CREATED,
+          entityType: 'household',
+          entityId: household.id
         });
 
         return household;
@@ -119,9 +131,7 @@ export class HouseholdService {
       relations: ['household', 'household.owner'],
     });
 
-    const households = memberships
-      .map((m) => m.household)
-      .filter((h) => !h.deletedAt);
+    const households = memberships.map((m) => m.household).filter((h) => !h.deletedAt);
 
     // Cache for 10 minutes
     await this.cacheManager.set(cacheKey, households, 600000);
@@ -132,11 +142,7 @@ export class HouseholdService {
   /**
    * Update household with optimistic locking
    */
-  async update(
-    householdId: string,
-    userId: string,
-    dto: UpdateHouseholdDto,
-  ): Promise<Household> {
+  async update(householdId: string, userId: string, dto: UpdateHouseholdDto): Promise<Household> {
     const membership = await this.getMembership(householdId, userId);
     if (!membership || !['OWNER', 'CO_ADMIN'].includes(membership.role)) {
       throw new ForbiddenException('Only admins can update household');
@@ -158,9 +164,7 @@ export class HouseholdService {
 
         // Optimistic locking check
         if (dto.version && household.version !== dto.version) {
-          throw new BadRequestException(
-            'Household has been modified by another user',
-          );
+          throw new BadRequestException('Household has been modified by another user');
         }
 
         // Update fields
@@ -182,11 +186,10 @@ export class HouseholdService {
         // Audit log
         await this.auditService.log({
           householdId,
-          actorId: userId,
-          action: 'HOUSEHOLD_UPDATED',
-          resourceType: 'household',
-          resourceId: householdId,
-          metadata: { changes: dto },
+          userId,
+          action: AuditAction.HOUSEHOLD_UPDATED,
+          entityType: 'household',
+          entityId: householdId
         });
 
         return household;
@@ -232,10 +235,10 @@ export class HouseholdService {
         // Audit log
         await this.auditService.log({
           householdId,
-          actorId: userId,
-          action: 'HOUSEHOLD_DELETED',
-          resourceType: 'household',
-          resourceId: householdId,
+          userId,
+          action: AuditAction.HOUSEHOLD_DELETED,
+          entityType: 'household',
+          entityId: householdId,
         });
       });
     } finally {
@@ -284,9 +287,7 @@ export class HouseholdService {
           });
 
           if (!newOwner) {
-            throw new BadRequestException(
-              'New owner must be an active member',
-            );
+            throw new BadRequestException('New owner must be an active member');
           }
 
           // Demote current owner to co-admin
@@ -300,9 +301,13 @@ export class HouseholdService {
           await manager.save(newOwner);
 
           // Update household
-          await manager.update(Household, { id: householdId }, {
-            createdBy: newOwnerId,
-          });
+          await manager.update(
+            Household,
+            { id: householdId },
+            {
+              createdBy: newOwnerId,
+            },
+          );
 
           // Invalidate cache
           await this.invalidateHouseholdCache(householdId);
@@ -317,11 +322,10 @@ export class HouseholdService {
           // Audit log
           await this.auditService.log({
             householdId,
-            actorId: currentOwnerId,
-            action: 'OWNERSHIP_TRANSFERRED',
-            resourceType: 'household',
-            resourceId: householdId,
-            metadata: { newOwnerId },
+            userId: currentOwnerId,
+            action: AuditAction.OWNERSHIP_TRANSFERRED,
+            entityType: 'household',
+            entityId: householdId
           });
         },
       );
@@ -333,10 +337,7 @@ export class HouseholdService {
   /**
    * Get membership with caching
    */
-  async getMembership(
-    householdId: string,
-    userId: string,
-  ): Promise<HouseholdMembership | null> {
+  async getMembership(householdId: string, userId: string): Promise<HouseholdMembership | null> {
     const cacheKey = `membership:${householdId}:${userId}`;
     const cached = await this.cacheManager.get<HouseholdMembership>(cacheKey);
     if (cached) return cached;
@@ -385,9 +386,6 @@ export class HouseholdService {
    */
   async isAdmin(householdId: string, userId: string): Promise<boolean> {
     const membership = await this.getMembership(householdId, userId);
-    return (
-      membership &&
-      [HouseholdRole.OWNER, HouseholdRole.CO_ADMIN].includes(membership.role)
-    );
+    return membership && [HouseholdRole.OWNER, HouseholdRole.CO_ADMIN].includes(membership.role);
   }
 }

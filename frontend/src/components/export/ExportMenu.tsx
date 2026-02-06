@@ -76,7 +76,7 @@ const ExportMenu: React.FC<ExportMenuProps> = ({
       await onExport(selectedFormat, options);
       toast.success(`${entityType} exported successfully!`);
       onClose();
-    } catch (error: Error) {
+    } catch (error: unknown) {
       console.error('Export error:', error);
       toast.error((error as any).message || `Failed to export ${entityType}`);
     } finally {

@@ -108,9 +108,6 @@ export const queryClient = new QueryClient({
 
       // Query deduplication
       structuralSharing: true, // Prevent unnecessary re-renders
-
-      // Suspense support
-      suspense: false,
     },
     mutations: {
       // Retry failed mutations

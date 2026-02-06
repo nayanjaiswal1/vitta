@@ -50,6 +50,7 @@ import { GdprModule } from '@modules/gdpr/gdpr.module';
 import { ExportModule } from '@modules/export/export.module';
 import { AuditModule } from '@modules/audit/audit.module';
 import { InsightsModule } from '@modules/insights/insights.module';
+import { HouseholdsModule } from '@modules/households/households.module';
 // import { ReconciliationModule } from '@modules/reconciliation/reconciliation.module';
 import { DashboardPreferencesModule } from '@modules/dashboard-preferences/dashboard-preferences.module';
 import { ReportsModule } from '@modules/reports/reports.module';
@@ -142,6 +143,7 @@ import { OAuthModule } from '@modules/oauth/oauth.module';
     JobMonitorModule,
     SettingsModule,
     OAuthModule,
+    HouseholdsModule,
   ],
   providers: [
     {

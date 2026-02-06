@@ -15,17 +15,17 @@ export interface DashboardSummary {
 }
 
 export const dashboardApi = {
-  getCategoryStats: (params?: { startDate?: string; endDate?: string }) =>
-    api.get<CategoryStat[]>('/dashboard/category-stats', { params }),
+  getCategoryStats: (params?: { startDate?: string; endDate?: string }): Promise<CategoryStat[]> =>
+    api.get<CategoryStat[]>('/dashboard/category-stats', { params }) as Promise<CategoryStat[]>,
 
-  getBills: () => api.get<Bill[]>('/dashboard/bills'),
+  getBills: (): Promise<Bill[]> => api.get<Bill[]>('/dashboard/bills') as Promise<Bill[]>,
 
-  getGoals: () => api.get<Goal[]>('/dashboard/goals'),
+  getGoals: (): Promise<Goal[]> => api.get<Goal[]>('/dashboard/goals') as Promise<Goal[]>,
 
-  getCashFlow: (period?: 'week' | 'month' | 'year') =>
+  getCashFlow: (period?: 'week' | 'month' | 'year'): Promise<CashFlowData[]> =>
     api.get<CashFlowData[]>('/dashboard/cash-flow', {
       params: { period: period || 'month' },
-    }),
+    }) as Promise<CashFlowData[]>,
 
-  getSummary: () => api.get<DashboardSummary>('/dashboard/summary'),
+  getSummary: (): Promise<DashboardSummary> => api.get<DashboardSummary>('/dashboard/summary') as Promise<DashboardSummary>,
 };

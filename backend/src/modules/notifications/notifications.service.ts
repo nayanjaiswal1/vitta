@@ -20,6 +20,22 @@ export class NotificationsService {
     return this.notificationRepository.save(notification);
   }
 
+  /**
+   * Send notification (alias for create)
+   */
+  async send(data: { userId: string; title: string; message: string; type?: NotificationType; link?: string; metadata?: Record<string, any> }) {
+    const notification = this.notificationRepository.create({
+      userId: data.userId,
+      title: data.title,
+      message: data.message,
+      type: data.type || NotificationType.SYSTEM,
+      link: data.link,
+      data: data.metadata, // Store metadata in the 'data' field
+    });
+
+    return this.notificationRepository.save(notification);
+  }
+
   async findAll(userId: string, status?: NotificationStatus) {
     const where: any = { userId };
     if (status) {

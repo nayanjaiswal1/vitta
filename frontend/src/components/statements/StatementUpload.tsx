@@ -575,19 +575,19 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
               <AlertTriangle className="h-4 w-4" />
               <AlertDescription className="space-y-2">
                 <p className="font-semibold">{uploadState.error.message}</p>
-                {uploadState.error.suggestedAccountName && (
+                {(uploadState.error as any).suggestedAccountName && (
                   <div className="text-sm">
                     <p>
-                      Suggested account: <strong>{uploadState.error.suggestedAccountName}</strong>
+                      Suggested account: <strong>{(uploadState.error as any).suggestedAccountName}</strong>
                     </p>
-                    <p className="text-xs mt-1">Confidence: {uploadState.error.confidence}%</p>
+                    <p className="text-xs mt-1">Confidence: {(uploadState.error as any).confidence}%</p>
                   </div>
                 )}
                 <div className="flex gap-2 mt-3">
                   <Button size="sm" variant="outline" onClick={handleReset}>
                     Cancel
                   </Button>
-                  {uploadState.error.allowOverride && (
+                  {(uploadState.error as any).allowOverride && (
                     <Button size="sm" variant="destructive" onClick={handleOverrideWrongAccount}>
                       Upload Anyway
                     </Button>
@@ -607,16 +607,16 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
                   <div className="flex items-center gap-2">
                     <TrendingUp className="h-4 w-4" />
                     <span>
-                      <strong>{uploadState.result.parseResult?.transactions?.length || 0}</strong>{' '}
+                      <strong>{(uploadState.result.parseResult as any)?.transactions?.length || 0}</strong>{' '}
                       transactions extracted
                     </span>
                   </div>
                   <p>
                     Method:{' '}
-                    <Badge variant="outline">{uploadState.result.parseResult?.method}</Badge>
+                    <Badge variant="outline">{(uploadState.result.parseResult as any)?.method}</Badge>
                   </p>
                   <p>
-                    Confidence: <strong>{uploadState.result.parseResult?.confidence}%</strong>
+                    Confidence: <strong>{(uploadState.result.parseResult as any)?.confidence}%</strong>
                   </p>
                 </div>
                 <Button size="sm" onClick={handleReset} className="mt-2">

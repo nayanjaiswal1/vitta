@@ -76,7 +76,8 @@ export class AnalyticsService {
       .filter((t) => t.type === TransactionType.EXPENSE)
       .reduce((sum, t) => sum + Number(t.amount), 0);
     const previousNetSavings = previousIncome - previousExpenses;
-    const previousSavingsRate = previousIncome > 0 ? (previousNetSavings / previousIncome) * 100 : 0;
+    const previousSavingsRate =
+      previousIncome > 0 ? (previousNetSavings / previousIncome) * 100 : 0;
 
     // Helper to calculate trend
     const getTrend = (current: number, previous: number): 'UP' | 'DOWN' | 'FLAT' => {
@@ -124,7 +125,9 @@ export class AnalyticsService {
 
     // Category breakdown for expenses
     const categoryMap = new Map<string, { name: string; amount: number; count: number }>();
-    for (const transaction of currentTransactions.filter((t) => t.type === TransactionType.EXPENSE)) {
+    for (const transaction of currentTransactions.filter(
+      (t) => t.type === TransactionType.EXPENSE,
+    )) {
       const categoryId = transaction.categoryId || 'uncategorized';
       const categoryName = transaction.category?.name || 'Uncategorized';
 
@@ -137,14 +140,20 @@ export class AnalyticsService {
       category.count += 1;
     }
 
-    const totalCategorySpent = Array.from(categoryMap.values()).reduce((sum, cat) => sum + cat.amount, 0);
+    const totalCategorySpent = Array.from(categoryMap.values()).reduce(
+      (sum, cat) => sum + cat.amount,
+      0,
+    );
     const categoryBreakdown = Array.from(categoryMap.entries())
       .map(([id, data]) => ({
         categoryId: id !== 'uncategorized' ? id : null,
         categoryName: data.name,
         amount: Math.round(data.amount * 100) / 100,
         transactionCount: data.count,
-        percentage: totalCategorySpent > 0 ? Number(((data.amount / totalCategorySpent) * 100).toFixed(1)) : 0,
+        percentage:
+          totalCategorySpent > 0
+            ? Number(((data.amount / totalCategorySpent) * 100).toFixed(1))
+            : 0,
       }))
       .sort((a, b) => b.amount - a.amount);
 

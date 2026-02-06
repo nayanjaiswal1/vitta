@@ -130,24 +130,23 @@ export default function ChatInputWithAutocomplete({
   // Detect @ or # and show autocomplete
   useEffect(() => {
     const cursorPos = inputRef.current?.selectionStart || 0;
-    setCursorPosition(cursorPos);
 
     const textBeforeCursor = value.substring(0, cursorPos);
     const words = textBeforeCursor.split(/\s/);
     const currentWord = words.pop() || '';
 
-    console.log('Cursor check:', { lastWord, cursorPos });
+    console.log('Cursor check:', { currentWord, cursorPos });
 
-    if (lastWord.startsWith('#')) {
+    if (currentWord.startsWith('#')) {
       console.log('Hash detected!');
       setAutocompleteType('hash');
-      setAutocompleteQuery(lastWord.substring(1));
+      setAutocompleteQuery(currentWord.substring(1));
       setShowAutocomplete(true);
       setSelectedIndex(0);
-    } else if (lastWord.startsWith('@')) {
+    } else if (currentWord.startsWith('@')) {
       console.log('Mention detected!');
       setAutocompleteType('mention');
-      setAutocompleteQuery(lastWord.substring(1));
+      setAutocompleteQuery(currentWord.substring(1));
       setShowAutocomplete(true);
       setSelectedIndex(0);
     } else {

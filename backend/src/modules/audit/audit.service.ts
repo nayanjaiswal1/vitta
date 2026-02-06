@@ -130,6 +130,13 @@ export class AuditService {
   }
 
   /**
+   * Log audit entry (alias for createAuditLog)
+   */
+  async log(data: CreateAuditLogDto): Promise<AuditLog> {
+    return this.createAuditLog(data);
+  }
+
+  /**
    * Get user's recent activity summary
    */
   async getUserActivity(

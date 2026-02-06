@@ -47,28 +47,30 @@ export interface AdjustBalanceDto {
 }
 
 export const reconciliationApi = {
-  startReconciliation: (data: StartReconciliationDto) => api.post('/reconciliations/start', data),
+  startReconciliation: (data: StartReconciliationDto): Promise<any> =>
+    api.post('/reconciliations/start', data) as Promise<any>,
 
-  uploadStatement: (reconciliationId: string, data: UploadStatementDto) =>
-    api.post(`/reconciliations/${reconciliationId}/upload-statement`, data),
+  uploadStatement: (reconciliationId: string, data: UploadStatementDto): Promise<any> =>
+    api.post(`/reconciliations/${reconciliationId}/upload-statement`, data) as Promise<any>,
 
-  getReconciliation: (reconciliationId: string) => api.get(`/reconciliations/${reconciliationId}`),
+  getReconciliation: (reconciliationId: string): Promise<any> =>
+    api.get(`/reconciliations/${reconciliationId}`) as Promise<any>,
 
-  matchTransaction: (reconciliationId: string, data: MatchTransactionDto) =>
-    api.post(`/reconciliations/${reconciliationId}/match`, data),
+  matchTransaction: (reconciliationId: string, data: MatchTransactionDto): Promise<any> =>
+    api.post(`/reconciliations/${reconciliationId}/match`, data) as Promise<any>,
 
-  unmatchTransaction: (reconciliationId: string, data: UnmatchTransactionDto) =>
-    api.post(`/reconciliations/${reconciliationId}/unmatch`, data),
+  unmatchTransaction: (reconciliationId: string, data: UnmatchTransactionDto): Promise<any> =>
+    api.post(`/reconciliations/${reconciliationId}/unmatch`, data) as Promise<any>,
 
-  completeReconciliation: (reconciliationId: string, data: CompleteReconciliationDto) =>
-    api.post(`/reconciliations/${reconciliationId}/complete`, data),
+  completeReconciliation: (reconciliationId: string, data: CompleteReconciliationDto): Promise<any> =>
+    api.post(`/reconciliations/${reconciliationId}/complete`, data) as Promise<any>,
 
-  cancelReconciliation: (reconciliationId: string) =>
-    api.delete(`/reconciliations/${reconciliationId}/cancel`),
+  cancelReconciliation: (reconciliationId: string): Promise<any> =>
+    api.delete(`/reconciliations/${reconciliationId}/cancel`) as Promise<any>,
 
-  getReconciliationHistory: (accountId: string) =>
-    api.get(`/reconciliations/history/${accountId}`),
+  getReconciliationHistory: (accountId: string): Promise<any[]> =>
+    api.get(`/reconciliations/history/${accountId}`) as Promise<any[]>,
 
-  adjustBalance: (reconciliationId: string, data: AdjustBalanceDto) =>
-    api.post(`/reconciliations/${reconciliationId}/adjust-balance`, data),
+  adjustBalance: (reconciliationId: string, data: AdjustBalanceDto): Promise<any> =>
+    api.post(`/reconciliations/${reconciliationId}/adjust-balance`, data) as Promise<any>,
 };

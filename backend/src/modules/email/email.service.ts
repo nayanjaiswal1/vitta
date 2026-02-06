@@ -39,6 +39,23 @@ export class EmailService {
   ) {}
 
   /**
+   * Send transactional email (stub implementation)
+   * TODO: Implement actual email sending logic with templates
+   */
+  async send(options: {
+    to: string;
+    subject: string;
+    template?: string;
+    context?: Record<string, any>;
+    html?: string;
+    text?: string;
+  }): Promise<void> {
+    // Stub implementation - log for now
+    this.logger.log(`Email would be sent to ${options.to} with subject: ${options.subject}`);
+    // TODO: Integrate with email provider (SendGrid, AWS SES, etc.)
+  }
+
+  /**
    * Get Gmail OAuth authorization URL
    */
   getGmailAuthUrl() {

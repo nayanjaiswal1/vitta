@@ -7,7 +7,7 @@ import { FeatureFlag } from '@/config/subscription-config';
 // Components
 import ChatFloatingButton from './ChatFloatingButton';
 import ChatHeader from './ChatHeader';
-import { Message } from './ChatMessages';
+import ChatMessages, { Message, ExtractedData } from './ChatMessages';
 import { Transaction } from '@/types';
 import ChatInput from './ChatInput';
 
@@ -177,7 +177,7 @@ export default function AIChatbot() {
     await uploadDocumentMutation.mutateAsync({ file, provider: provider || selectedProvider });
   };
 
-  const handleConfirmTransaction = async (extractedData: Partial<Transaction>) => {
+  const handleConfirmTransaction = async (extractedData: ExtractedData) => {
     // Get the last message with extracted data to update it
     const updatedMessages = messages.map((msg, index) => {
       if (index === messages.length - 1 && msg.extractedData) {
@@ -208,7 +208,7 @@ export default function AIChatbot() {
     const transactionData = {
       description: extractedData.description,
       amount: extractedData.amount,
-      type: extractedData.type || 'expense',
+      type: (extractedData.type === 'income' ? 'income' : 'expense') as 'income' | 'expense',
       date: extractedData.date || new Date().toISOString().split('T')[0],
       accountId: defaultAccount.id,
       categoryId: extractedData.categoryId,
@@ -221,7 +221,7 @@ export default function AIChatbot() {
       },
     };
 
-    await createTransactionMutation.mutateAsync(transactionData);
+    await createTransactionMutation.mutateAsync(transactionData as any);
   };
 
   const handleCancelExtraction = () => {
@@ -299,7 +299,7 @@ export default function AIChatbot() {
                 handleConfirmTransaction={handleConfirmTransaction}
                 handleCancelExtraction={handleCancelExtraction}
                 isSubmitting={createTransactionMutation.isPending}
-                suggestions={suggestions}
+                suggestions={suggestions?.map((s: any) => ({ text: s.data?.text || s.type, category: s.type })) || []}
                 handleSuggestion={handleSuggestion}
               />
 

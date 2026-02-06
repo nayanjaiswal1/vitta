@@ -8,7 +8,7 @@ import {
   Index,
 } from 'typeorm';
 import { Household } from './household.entity';
-import { Transaction } from '@modules/transactions/entities/transaction.entity';
+import { Transaction } from '@database/entities/transaction.entity';
 import { User } from '@modules/auth/entities/user.entity';
 
 export enum PrivacyRuleType {

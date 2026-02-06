@@ -1,6 +1,6 @@
 import { SubscriptionTier } from '@/config/subscription-config';
 
-export interface User {
+export interface AdminUser {
   id: string;
   email: string;
   firstName: string;
@@ -115,4 +115,52 @@ export interface Job {
   metadata: Record<string, any> | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface JobLog {
+  id: string;
+  jobId: string;
+  level: JobLogLevel;
+  message: string;
+  timestamp: string;
+  metadata?: Record<string, any>;
+  createdAt?: string;
+  context?: Record<string, any>;
+}
+
+export interface JobStatistics {
+  total: number;
+  byStatus: Record<JobStatus, number>;
+  byType: Record<JobType, number>;
+  successRate: number;
+  avgDuration: number;
+  activeJobs: number;
+}
+
+export interface QueueStatus {
+  name: string;
+  isPaused: boolean;
+  jobCounts: {
+    waiting: number;
+    active: number;
+    completed: number;
+    failed: number;
+    delayed: number;
+  };
+  counts?: {
+    waiting: number;
+    active: number;
+    completed: number;
+    failed: number;
+    delayed: number;
+  };
+  workers: number;
+}
+
+export interface JobQuery {
+  status?: JobStatus;
+  type?: JobType;
+  search?: string;
+  page?: number;
+  limit?: number;
 }

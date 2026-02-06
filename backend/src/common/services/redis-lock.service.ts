@@ -75,11 +75,7 @@ export class RedisLockService {
   /**
    * Try to acquire lock once
    */
-  private async tryAcquire(
-    key: string,
-    token: string,
-    ttl: number,
-  ): Promise<boolean> {
+  private async tryAcquire(key: string, token: string, ttl: number): Promise<boolean> {
     try {
       // Use SET NX PX (set if not exists with expiry)
       const store = (this.cacheManager as any).store;
@@ -118,22 +114,12 @@ export class RedisLockService {
   /**
    * Extend lock TTL (for long-running operations)
    */
-  private async extend(
-    key: string,
-    token: string,
-    ttl: number,
-  ): Promise<boolean> {
+  private async extend(key: string, token: string, ttl: number): Promise<boolean> {
     try {
       const store = (this.cacheManager as any).store;
       const client = store.client || store.getClient();
 
-      const result = await client.eval(
-        this.LUA_EXTEND_SCRIPT,
-        1,
-        key,
-        token,
-        ttl,
-      );
+      const result = await client.eval(this.LUA_EXTEND_SCRIPT, 1, key, token, ttl);
       return result === 1;
     } catch (error) {
       return false;
@@ -157,11 +143,7 @@ export class RedisLockService {
   /**
    * Wrap operation with automatic lock management
    */
-  async withLock<T>(
-    key: string,
-    operation: () => Promise<T>,
-    ttl: number = 5000,
-  ): Promise<T> {
+  async withLock<T>(key: string, operation: () => Promise<T>, ttl: number = 5000): Promise<T> {
     const lock = await this.acquire(key, ttl);
 
     try {

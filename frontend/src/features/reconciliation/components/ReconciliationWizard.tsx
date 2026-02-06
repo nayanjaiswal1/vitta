@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, CheckCircle } from 'lucide-react';
-import { StatementUpload } from './StatementUpload';
+import StatementUpload from '@/components/statements/StatementUpload';
 import { TransactionMatching } from './TransactionMatching';
 import { ReconciliationSummary } from './ReconciliationSummary';
 import { useReconciliation } from '../hooks/useReconciliation';

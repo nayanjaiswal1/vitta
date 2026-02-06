@@ -277,7 +277,7 @@ export function TransactionBulkImport({
 
       const response = (await apiClient.post<{ results: any[] }>('/ai/categorize-bulk', {
         transactions: transactionsToProcess,
-      })) as { results: any[] };
+      })) as any as { results: any[] };
 
       if (response.results) {
         const updates = [...transactions];

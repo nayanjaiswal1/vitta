@@ -1,11 +1,6 @@
-import {
-  Injectable,
-  NotFoundException,
-  ForbiddenException,
-  Inject,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, Inject } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource, In, IsNull } from 'typeorm';
+import { Repository, DataSource, In } from 'typeorm';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -13,12 +8,18 @@ import {
   TransactionPrivacyRule,
   PrivacyRuleType,
 } from '../entities/transaction-privacy-rule.entity';
-import { HouseholdMembership, HouseholdRole, MembershipStatus } from '../entities/household-membership.entity';
-import { Transaction } from '@modules/transactions/entities/transaction.entity';
+import {
+  HouseholdMembership,
+  HouseholdRole,
+  MembershipStatus,
+} from '../entities/household-membership.entity';
+import { Transaction } from '@database/entities/transaction.entity';
 import { CreatePrivacyRuleDto } from '../dto/create-privacy-rule.dto';
 import { RedisLockService } from '@common/services/redis-lock.service';
 import { AuditService } from '@modules/audit/services/audit.service';
 import DataLoader from 'dataloader';
+import { NotificationType } from '@database/entities/notification.entity';
+import { AuditAction } from '@database/entities/audit-log.entity';
 
 export interface VisibleTransaction extends Transaction {
   isMasked: boolean;
@@ -113,9 +114,7 @@ export class PrivacyService {
         }
 
         // Check permission: owner of transaction or admin
-        const isAdmin = [HouseholdRole.OWNER, HouseholdRole.CO_ADMIN].includes(
-          membership.role,
-        );
+        const isAdmin = [HouseholdRole.OWNER, HouseholdRole.CO_ADMIN].includes(membership.role);
         const isOwner = transaction.userId === userId;
 
         if (!isOwner && !isAdmin) {
@@ -159,14 +158,10 @@ export class PrivacyService {
         // Audit log (without leaking transaction details)
         await this.auditService.log({
           householdId,
-          actorId: userId,
-          action: 'PRIVACY_RULE_CREATED',
-          resourceType: 'transaction',
-          resourceId: dto.transactionId,
-          metadata: {
-            type: dto.type,
-            hiddenFromCount: dto.hiddenFrom.length,
-          },
+          userId,
+          action: AuditAction.PRIVACY_RULE_CREATED,
+          entityType: 'transaction',
+          entityId: dto.transactionId
         });
 
         return rule;
@@ -179,11 +174,7 @@ export class PrivacyService {
   /**
    * Remove privacy rule
    */
-  async remove(
-    transactionId: string,
-    userId: string,
-    householdId: string,
-  ): Promise<void> {
+  async remove(transactionId: string, userId: string, householdId: string): Promise<void> {
     const lockKey = `transaction:${transactionId}:privacy`;
     const lock = await this.redisLockService.acquire(lockKey, 5000);
 
@@ -208,9 +199,7 @@ export class PrivacyService {
         }
 
         // Check permission: creator or admin
-        const isAdmin = [HouseholdRole.OWNER, HouseholdRole.CO_ADMIN].includes(
-          membership.role,
-        );
+        const isAdmin = [HouseholdRole.OWNER, HouseholdRole.CO_ADMIN].includes(membership.role);
         const isCreator = rule.createdBy === userId;
 
         if (!isCreator && !isAdmin) {
@@ -233,10 +222,10 @@ export class PrivacyService {
         // Audit log
         await this.auditService.log({
           householdId,
-          actorId: userId,
-          action: 'PRIVACY_RULE_REMOVED',
-          resourceType: 'transaction',
-          resourceId: transactionId,
+          userId,
+          action: AuditAction.PRIVACY_RULE_REMOVED,
+          entityType: 'transaction',
+          entityId: transactionId,
         });
       });
     } finally {
@@ -269,9 +258,7 @@ export class PrivacyService {
     const rules = await this.privacyRuleLoader.load(transactionId);
 
     // Check if expired
-    const activeRules = rules.filter(
-      (r) => !r.expiresAt || r.expiresAt > new Date(),
-    );
+    const activeRules = rules.filter((r) => !r.expiresAt || r.expiresAt > new Date());
 
     if (!activeRules.length) {
       const result = { isHidden: false, isMasked: false, rule: null };
@@ -295,9 +282,7 @@ export class PrivacyService {
     for (const rule of sortedRules) {
       if (rule.hiddenFrom.includes(userId)) {
         // Admins can see through member-created rules (not their own)
-        const isAdmin = [HouseholdRole.OWNER, HouseholdRole.CO_ADMIN].includes(
-          membership.role,
-        );
+        const isAdmin = [HouseholdRole.OWNER, HouseholdRole.CO_ADMIN].includes(membership.role);
         if (isAdmin && rule.createdBy !== userId) {
           continue; // Skip this rule
         }
@@ -339,9 +324,7 @@ export class PrivacyService {
       return [];
     }
 
-    const isAdmin = [HouseholdRole.OWNER, HouseholdRole.CO_ADMIN].includes(
-      membership.role,
-    );
+    const isAdmin = [HouseholdRole.OWNER, HouseholdRole.CO_ADMIN].includes(membership.role);
 
     // Batch load transactions
     const transactions = await this.transactionRepo.find({
@@ -405,33 +388,35 @@ export class PrivacyService {
    * Build visibility query (for complex queries)
    */
   buildVisibilityQuery(householdId: string, userId: string) {
-    return this.dataSource
-      .createQueryBuilder(Transaction, 't')
-      .innerJoin('household_accounts', 'ha', 't.accountId = ha.account_id')
-      .where('ha.household_id = :householdId', { householdId })
-      // Account visibility
-      .andWhere(
-        `(
+    return (
+      this.dataSource
+        .createQueryBuilder(Transaction, 't')
+        .innerJoin('household_accounts', 'ha', 't.accountId = ha.account_id')
+        .where('ha.household_id = :householdId', { householdId })
+        // Account visibility
+        .andWhere(
+          `(
         ha.sharing_type = 'FULLY_SHARED'
         OR :userId = ANY(ha.visible_to)
       )`,
-        { userId },
-      )
-      .andWhere('NOT (:userId = ANY(ha.hidden_from))', { userId })
-      // Transaction privacy
-      .leftJoin(
-        'transaction_privacy_rules',
-        'tpr',
-        't.id = tpr.transaction_id AND tpr.household_id = :householdId',
-      )
-      .andWhere(
-        `(
+          { userId },
+        )
+        .andWhere('NOT (:userId = ANY(ha.hidden_from))', { userId })
+        // Transaction privacy
+        .leftJoin(
+          'transaction_privacy_rules',
+          'tpr',
+          't.id = tpr.transaction_id AND tpr.household_id = :householdId',
+        )
+        .andWhere(
+          `(
         tpr.id IS NULL
         OR NOT (:userId = ANY(tpr.hidden_from))
         OR tpr.expires_at < NOW()
       )`,
-        { userId },
-      );
+          { userId },
+        )
+    );
   }
 
   /**
@@ -450,9 +435,7 @@ export class PrivacyService {
       throw new ForbiddenException('Not a member of this household');
     }
 
-    const isAdmin = [HouseholdRole.OWNER, HouseholdRole.CO_ADMIN].includes(
-      membership.role,
-    );
+    const isAdmin = [HouseholdRole.OWNER, HouseholdRole.CO_ADMIN].includes(membership.role);
 
     const query = this.privacyRuleRepo
       .createQueryBuilder('rule')
@@ -471,19 +454,14 @@ export class PrivacyService {
   /**
    * Invalidate privacy cache
    */
-  private async invalidatePrivacyCache(
-    householdId: string,
-    transactionId: string,
-  ): Promise<void> {
+  private async invalidatePrivacyCache(householdId: string, transactionId: string): Promise<void> {
     // Get all household members
     const members = await this.membershipRepo.find({
       where: { householdId, status: MembershipStatus.ACTIVE },
       select: ['userId'],
     });
 
-    const keys = members.map(
-      (m) => `privacy:${householdId}:${transactionId}:${m.userId}`,
-    );
+    const keys = members.map((m) => `privacy:${householdId}:${transactionId}:${m.userId}`);
 
     await Promise.all(keys.map((key) => this.cacheManager.del(key)));
 

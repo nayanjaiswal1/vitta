@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Search, RefreshCw, Edit, DollarSign, Ban, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { User } from '../types';
+import { AdminUser as User } from '../types';
 import { TIER_CONFIG } from '../config/constants';
 import { ActionButton } from './ActionButton';
 

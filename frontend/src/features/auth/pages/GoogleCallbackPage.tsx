@@ -96,7 +96,7 @@ export default function GoogleCallbackPage() {
 
         // Call backend API to exchange code for tokens
         const response = await authApi.googleOAuth(code);
-        const user = response?.data?.user || response?.user;
+        const user = (response as any)?.data?.user || response?.user;
 
         if (!user || !user.id) {
           throw new Error('Invalid user data received from server');

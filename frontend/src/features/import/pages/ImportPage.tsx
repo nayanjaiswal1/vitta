@@ -44,6 +44,10 @@ export default function ImportPage() {
     }
   }, []);
 
+  const handleFiles = useCallback(async (files: File[]) => {
+    await handleUpload(files);
+  }, [handleUpload]);
+
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -52,7 +56,7 @@ export default function ImportPage() {
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       handleFiles(Array.from(e.dataTransfer.files));
     }
-  }, []);
+  }, [handleFiles]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -60,11 +64,7 @@ export default function ImportPage() {
     }
   };
 
-  const handleFiles = async (files: File[]) => {
-    await handleUpload(files);
-  };
-
-  const handleCreateAccount = (suggestedAccount: any) => {
+  const handleCreateAccount = useCallback((suggestedAccount: any) => {
     // Pre-fill modal with suggested account data
     setNewAccountData({
       name: suggestedAccount.bankName || 'New Account',
@@ -72,7 +72,7 @@ export default function ImportPage() {
       type: 'checking', // Default type
     });
     setIsAccountModalOpen(true);
-  };
+  }, []);
 
   const previewColumns = getImportPreviewColumns();
 

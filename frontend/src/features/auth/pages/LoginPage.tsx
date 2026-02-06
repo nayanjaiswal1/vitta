@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { loginFormConfig, LoginFormData } from '../config/authFormConfigs';
@@ -12,6 +12,7 @@ import { useAuthStore } from '@stores/authStore';
 export default function LoginPage() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
+  const [twoFactorCode, setTwoFactorCode] = useState('');
   const {
     require2FA,
     loginMutation,
@@ -50,10 +51,10 @@ export default function LoginPage() {
 
           <div className="bg-card border border-border rounded-xl p-8 shadow-sm">
             <TwoFactorInput
-              length={6}
+              value={twoFactorCode}
+              onChange={setTwoFactorCode}
               onComplete={handle2FASubmit}
-              isLoading={verify2FAMutation.isPending}
-              error={verify2FAMutation.isError}
+              disabled={verify2FAMutation.isPending}
             />
           </div>
         </div>
@@ -130,7 +131,7 @@ export default function LoginPage() {
         submitLabel="Sign in"
         hideButtons
         renderFieldExtra={(field) => {
-          if (field.name === 'password') {
+          if ((field as any).name === 'password') {
             return (
               <div className="flex justify-end mt-1.5">
                 <Link

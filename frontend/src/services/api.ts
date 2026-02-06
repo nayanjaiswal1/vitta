@@ -518,7 +518,7 @@ export const documentProcessingApi = {
 };
 
 export const adminApi = {
-  getUsers: (params?: any): ApiResponse<any[]> => api.get('/admin/users', { params }),
+  getUsers: (params?: any): ApiResponse<{users: any[], pages: number}> => api.get('/admin/users', { params }) as any,
   getUser: (id: string): ApiResponse<any> => api.get(`/admin/users/${id}`),
   updateUser: (id: string, data: any): ApiResponse<any> => api.patch(`/admin/users/${id}`, data),
   updateUserRole: (id: string, role: string): ApiResponse<any> =>

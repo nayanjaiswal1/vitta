@@ -21,7 +21,7 @@ const AIBudgetWizardPage = lazy(() => import('@features/budgets/pages/AIBudgetWi
 const BudgetMonthDetailsPage = lazy(() => import('@features/budgets/pages/BudgetMonthDetailsPage'));
 const GroupsPage = lazy(() => import('@features/groups/pages/GroupsPage'));
 const GroupDetailPage = lazy(() => import('@features/groups/pages/GroupDetailPage'));
-const SharedExpensesPage = lazy(() => import('@features/shared-expenses/pages/SharedExpensesPage'));
+const SharedExpensesPage = lazy(() => import('@features/shared-expenses'));
 const InvestmentsPage = lazy(() => import('@features/investments/pages/InvestmentsPage'));
 const LendBorrowPage = lazy(() => import('@features/lend-borrow/pages/LendBorrowPage'));
 const SharedFinancePage = lazy(() => import('@features/shared-finance/pages/SharedFinancePage'));

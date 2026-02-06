@@ -32,7 +32,7 @@ export function SwitchField<TFieldValues extends FieldValues>({
         disabled={field.disabled}
         onClick={() => {
           const newValue = !value;
-          form.setValue(field.name, newValue, { shouldValidate: true });
+          form.setValue(field.name, newValue as any, { shouldValidate: true });
           if (field.onChange) {
             field.onChange(newValue, form);
           }

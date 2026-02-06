@@ -41,6 +41,7 @@ export class CreateAuditLogDto {
   ipAddress?: string;
   userAgent?: string;
   description?: string;
+  householdId?: string; // For household-related audit logs
 }
 
 export class UserActivityDto {

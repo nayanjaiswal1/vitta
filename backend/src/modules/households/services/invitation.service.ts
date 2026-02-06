@@ -3,16 +3,12 @@ import {
   NotFoundException,
   BadRequestException,
   ForbiddenException,
-  Inject,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, LessThan } from 'typeorm';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import {
-  HouseholdInvitation,
-  InvitationStatus,
-} from '../entities/household-invitation.entity';
+import { HouseholdInvitation, InvitationStatus } from '../entities/household-invitation.entity';
 import {
   HouseholdMembership,
   HouseholdRole,
@@ -23,10 +19,13 @@ import { User } from '@modules/auth/entities/user.entity';
 import { CreateInvitationDto } from '../dto/create-invitation.dto';
 import { RedisLockService } from '@common/services/redis-lock.service';
 import { AuditService } from '@modules/audit/services/audit.service';
-import { EmailService } from '@modules/email/services/email.service';
+import { EmailService } from '@modules/email/email.service';
 import { NotificationService } from '@modules/notifications/services/notification.service';
 import * as crypto from 'crypto';
 import { addDays } from 'date-fns';
+
+import { NotificationType } from '@database/entities/notification.entity';
+import { AuditAction } from '@database/entities/audit-log.entity';
 
 @Injectable()
 export class InvitationService {
@@ -151,11 +150,10 @@ export class InvitationService {
         // Audit log
         await this.auditService.log({
           householdId,
-          actorId: invitedBy,
-          action: 'INVITATION_CREATED',
-          resourceType: 'invitation',
-          resourceId: invitation.id,
-          metadata: { email: dto.email, role: dto.role },
+          userId: invitedBy,
+          action: AuditAction.INVITATION_CREATED,
+          entityType: 'invitation',
+          entityId: invitation.id
         });
 
         return invitation;
@@ -259,13 +257,9 @@ export class InvitationService {
         // Notify inviter
         await this.notificationService.send({
           userId: invitation.invitedBy,
-          type: 'INVITATION_ACCEPTED',
+          type: NotificationType.INVITATION_ACCEPTED,
           title: 'Invitation accepted',
-          message: `${membership.displayName} has joined the household`,
-          metadata: {
-            householdId: invitation.householdId,
-            memberId: userId,
-          },
+          message: `${membership.displayName} has joined the household`
         });
 
         // Emit event
@@ -278,10 +272,11 @@ export class InvitationService {
         // Audit log
         await this.auditService.log({
           householdId: invitation.householdId,
-          actorId: userId,
-          action: 'INVITATION_ACCEPTED',
-          resourceType: 'invitation',
-          resourceId: invitation.id,
+          userId,
+          action: AuditAction.INVITATION_ACCEPTED,
+          entityType: 'invitation',
+          entityId: invitation.id,
+          description: `User accepted invitation to household ${invitation.household.name}`,
         });
 
         return membership;
@@ -294,11 +289,7 @@ export class InvitationService {
   /**
    * Revoke invitation
    */
-  async revoke(
-    invitationId: string,
-    revokedBy: string,
-    householdId: string,
-  ): Promise<void> {
+  async revoke(invitationId: string, revokedBy: string, householdId: string): Promise<void> {
     const lockKey = `invitation:revoke:${invitationId}`;
     const lock = await this.redisLockService.acquire(lockKey, 5000);
 
@@ -346,11 +337,10 @@ export class InvitationService {
         // Audit log
         await this.auditService.log({
           householdId,
-          actorId: revokedBy,
-          action: 'INVITATION_REVOKED',
-          resourceType: 'invitation',
-          resourceId: invitationId,
-          metadata: { email: invitation.email },
+          userId: revokedBy,
+          action: AuditAction.INVITATION_REVOKED,
+          entityType: 'invitation',
+          entityId: invitationId
         });
       });
     } finally {
@@ -367,10 +357,7 @@ export class InvitationService {
       where: { householdId, userId, status: MembershipStatus.ACTIVE },
     });
 
-    if (
-      !membership ||
-      ![HouseholdRole.OWNER, HouseholdRole.CO_ADMIN].includes(membership.role)
-    ) {
+    if (!membership || ![HouseholdRole.OWNER, HouseholdRole.CO_ADMIN].includes(membership.role)) {
       throw new ForbiddenException('Only admins can view invitations');
     }
 

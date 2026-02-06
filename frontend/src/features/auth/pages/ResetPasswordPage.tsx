@@ -121,7 +121,7 @@ export default function ResetPasswordPage() {
                 onSubmit={handleSubmit}
                 isLoading={resetPasswordMutation.isPending}
                 submitLabel="Reset Password"
-                renderFieldExtra={(field, form) => {
+                renderFieldExtra={(field: any, form: any) => {
                   if (field.name === 'password') {
                     // Watch password field to update local state for strength meter
                     const currentPassword = form.watch('password');

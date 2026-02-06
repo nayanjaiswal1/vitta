@@ -4,15 +4,7 @@ import { Bell, Check, Trash2, CheckCheck } from 'lucide-react';
 import { notificationsApi } from '@/services/api';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { formatDistanceToNow } from 'date-fns';
-
-interface Notification {
-  id: string;
-  title: string;
-  message: string;
-  type: string;
-  isRead: boolean;
-  createdAt: string;
-}
+import { Notification } from '@/types/entities';
 
 export function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);

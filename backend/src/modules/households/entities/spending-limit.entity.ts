@@ -11,7 +11,7 @@ import {
 } from 'typeorm';
 import { Household } from './household.entity';
 import { User } from '@modules/auth/entities/user.entity';
-import { Category } from '@modules/categories/entities/category.entity';
+import { Category } from '@database/entities/category.entity';
 import { Account } from '@modules/accounts/entities/account.entity';
 
 export enum LimitPeriod {
@@ -31,7 +31,9 @@ export enum LimitType {
 @Index(['householdId', 'memberId', 'period', 'isActive'])
 @Index(['householdId', 'isActive'])
 @Check(`"amount" > 0`)
-@Check(`("period" = 'CUSTOM' AND "startDate" IS NOT NULL AND "endDate" IS NOT NULL) OR "period" != 'CUSTOM'`)
+@Check(
+  `("period" = 'CUSTOM' AND "startDate" IS NOT NULL AND "endDate" IS NOT NULL) OR "period" != 'CUSTOM'`,
+)
 export class SpendingLimit {
   @PrimaryGeneratedColumn('uuid')
   id: string;

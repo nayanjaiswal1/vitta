@@ -108,6 +108,7 @@ export function VirtualCardList<T = any>({
   onCardClick,
   selectable = false,
   selectedIds = [],
+  onSelectCard,
   ariaLabel,
 }: VirtualCardListProps<T>) {
   const { parentRef, virtualItems, totalSize } = useVirtualScroll({
@@ -122,6 +123,14 @@ export function VirtualCardList<T = any>({
       onCardClick?.(item, index);
     },
     [onCardClick],
+  );
+
+  const handleSelectCard = useCallback(
+    (item: T, index: number) => {
+      const key = keyExtractor(item, index);
+      onSelectCard?.(key);
+    },
+    [keyExtractor, onSelectCard],
   );
 
   // Render loading state

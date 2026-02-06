@@ -204,6 +204,10 @@ export interface AuditLog {
   action: string;
   entity: string;
   entityId: string;
+  entityType: string;
+  description?: string;
+  oldValues?: Record<string, any>;
+  newValues?: Record<string, any>;
   changes?: Record<string, any>;
   ipAddress?: string;
   userAgent?: string;

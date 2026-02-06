@@ -56,7 +56,7 @@ export function ColorField<TFieldValues extends FieldValues>({
             type="color"
             value={value || '#000000'}
             onChange={(e) => {
-              form.setValue(field.name, e.target.value, { shouldValidate: true });
+              form.setValue(field.name, e.target.value as any, { shouldValidate: true });
               if (field.onChange) {
                 field.onChange(e.target.value, form);
               }

@@ -18,7 +18,7 @@ export default function RegisterPage() {
     onSuccess: (data: { data?: { user?: unknown }; user?: unknown }) => {
       if (data?.data?.user || data?.user) {
         const user = data?.data?.user || data?.user;
-        setAuth(user);
+        setAuth(user as any);
         navigate('/');
       } else {
         console.error('Registration response missing required data:', data);
