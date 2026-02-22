@@ -48,9 +48,7 @@ export function CreateTransactionsFromDiffModal({
 
   const filteredCategories = useMemo(() => {
     const cats = Array.isArray(categories) ? categories : (categories as any)?.data || [];
-    return cats.filter(
-      (c: any) => c.type === type || c.type === 'both',
-    );
+    return cats.filter((c: any) => c.type === type || c.type === 'both');
   }, [categories, type]);
 
   const totalAllocated = rows.reduce((sum, row) => {
@@ -79,9 +77,7 @@ export function CreateTransactionsFromDiffModal({
   };
 
   const updateRow = (id: string, field: keyof TransactionRow, value: string) => {
-    setRows((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, [field]: value } : r)),
-    );
+    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, [field]: value } : r)));
   };
 
   const handleSave = async () => {
@@ -104,7 +100,8 @@ export function CreateTransactionsFromDiffModal({
         await transactionsApi.create({
           type,
           amount: parseFloat(row.amount),
-          description: row.description || `${isExpense ? 'Expense' : 'Income'} from balance tracking`,
+          description:
+            row.description || `${isExpense ? 'Expense' : 'Income'} from balance tracking`,
           date,
           accountId,
           categoryId: row.categoryId,
@@ -140,17 +137,12 @@ export function CreateTransactionsFromDiffModal({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div>
-            <h2 className="text-lg font-semibold text-foreground">
-              Create Transactions
-            </h2>
+            <h2 className="text-lg font-semibold text-foreground">Create Transactions</h2>
             <p className="text-sm text-muted-foreground mt-0.5">
               Split the balance difference into transactions
             </p>
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-muted rounded-lg transition-colors"
-          >
+          <button onClick={onClose} className="p-2 hover:bg-muted rounded-lg transition-colors">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -172,16 +164,15 @@ export function CreateTransactionsFromDiffModal({
                 isExpense ? 'text-destructive' : 'text-success'
               }`}
             >
-              {isExpense ? '-' : '+'}{formatCurrency(absDiff)}
+              {isExpense ? '-' : '+'}
+              {formatCurrency(absDiff)}
             </span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Type</span>
             <span
               className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                isExpense
-                  ? 'bg-destructive/10 text-destructive'
-                  : 'bg-success/10 text-success'
+                isExpense ? 'bg-destructive/10 text-destructive' : 'bg-success/10 text-success'
               }`}
             >
               {isExpense ? 'Expense' : 'Income'}
@@ -207,7 +198,8 @@ export function CreateTransactionsFromDiffModal({
                     <option value="">Select category...</option>
                     {filteredCategories.map((cat: any) => (
                       <option key={cat.id} value={cat.id}>
-                        {cat.icon ? `${cat.icon} ` : ''}{cat.name}
+                        {cat.icon ? `${cat.icon} ` : ''}
+                        {cat.name}
                       </option>
                     ))}
                   </select>
@@ -265,14 +257,21 @@ export function CreateTransactionsFromDiffModal({
                 <AlertCircle className="h-4 w-4 text-warning" />
               )}
               <span className="text-muted-foreground">
-                Allocated: <span className="font-mono font-medium text-foreground">{formatCurrency(totalAllocated)}</span>
+                Allocated:{' '}
+                <span className="font-mono font-medium text-foreground">
+                  {formatCurrency(totalAllocated)}
+                </span>
                 {' / '}
                 <span className="font-mono">{formatCurrency(absDiff)}</span>
               </span>
             </div>
             {!isFullyAllocated && (
-              <span className={`font-mono text-xs ${remaining > 0 ? 'text-warning' : 'text-destructive'}`}>
-                {remaining > 0 ? `${formatCurrency(remaining)} remaining` : `${formatCurrency(Math.abs(remaining))} over`}
+              <span
+                className={`font-mono text-xs ${remaining > 0 ? 'text-warning' : 'text-destructive'}`}
+              >
+                {remaining > 0
+                  ? `${formatCurrency(remaining)} remaining`
+                  : `${formatCurrency(Math.abs(remaining))} over`}
               </span>
             )}
           </div>
@@ -301,7 +300,9 @@ export function CreateTransactionsFromDiffModal({
               onClick={handleSave}
               disabled={isSaving || rows.every((r) => !parseFloat(r.amount))}
             >
-              {isSaving ? 'Saving...' : `Save ${rows.filter((r) => parseFloat(r.amount) > 0).length} Transaction${rows.filter((r) => parseFloat(r.amount) > 0).length !== 1 ? 's' : ''}`}
+              {isSaving
+                ? 'Saving...'
+                : `Save ${rows.filter((r) => parseFloat(r.amount) > 0).length} Transaction${rows.filter((r) => parseFloat(r.amount) > 0).length !== 1 ? 's' : ''}`}
             </Button>
           </div>
         </div>

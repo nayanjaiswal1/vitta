@@ -52,9 +52,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({
       variant="default"
       className={cn(
         'p-4',
-        statementTransaction.matched
-          ? 'border-success/30 bg-success/5'
-          : 'border-border bg-card'
+        statementTransaction.matched ? 'border-success/30 bg-success/5' : 'border-border bg-card',
       )}
     >
       <div className="flex items-start justify-between">

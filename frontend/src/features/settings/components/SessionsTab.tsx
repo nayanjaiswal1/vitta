@@ -152,16 +152,18 @@ export default function SessionsTab() {
             sessions.map((session) => (
               <div
                 key={session.id}
-                className={`rounded-lg border p-4 ${session.isCurrent ? 'border-primary/50 bg-primary/5' : 'border-border bg-card'
-                  }`}
+                className={`rounded-lg border p-4 ${
+                  session.isCurrent ? 'border-primary/50 bg-primary/5' : 'border-border bg-card'
+                }`}
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex gap-3 md:gap-4">
                     <div
-                      className={`flex h-10 w-10 md:h-12 md:w-12 flex-shrink-0 items-center justify-center rounded-full ${session.isCurrent
-                        ? 'bg-primary/10 text-primary'
-                        : 'bg-muted text-muted-foreground'
-                        }`}
+                      className={`flex h-10 w-10 md:h-12 md:w-12 flex-shrink-0 items-center justify-center rounded-full ${
+                        session.isCurrent
+                          ? 'bg-primary/10 text-primary'
+                          : 'bg-muted text-muted-foreground'
+                      }`}
                     >
                       {getDeviceIcon(session.deviceInfo.deviceType)}
                     </div>
@@ -189,7 +191,9 @@ export default function SessionsTab() {
                         <div className="flex items-center gap-2">
                           <MapPin className="h-4 w-4 flex-shrink-0" />
                           <span className="break-all">{session.ipAddress}</span>
-                          {session.location && <span className="break-words"> • {session.location}</span>}
+                          {session.location && (
+                            <span className="break-words"> • {session.location}</span>
+                          )}
                         </div>
 
                         <div className="flex items-center gap-2">

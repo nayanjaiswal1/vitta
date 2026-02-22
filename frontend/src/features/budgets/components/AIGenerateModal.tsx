@@ -54,7 +54,10 @@ export function AIGenerateModal({
 
         <div className="space-y-6">
           <div>
-            <label htmlFor="monthly-income" className="block text-sm font-semibold text-foreground mb-3">
+            <label
+              htmlFor="monthly-income"
+              className="block text-sm font-semibold text-foreground mb-3"
+            >
               Monthly Income
             </label>
             <div className="relative">

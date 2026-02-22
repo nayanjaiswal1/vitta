@@ -98,7 +98,7 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
 
   const renderDateValue = (value: unknown) => {
     try {
-      const date = typeof value === 'string' ? new Date(value) : value as Date;
+      const date = typeof value === 'string' ? new Date(value) : (value as Date);
       return <span className="text-blue-600 font-medium">{format(date, 'MMM dd, yyyy')}</span>;
     } catch {
       return <span>{String(value)}</span>;
@@ -119,7 +119,11 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
     }
     return (
       <span className="text-blue-600 font-medium">
-        {arr.map((item) => (typeof item === 'object' && item !== null && 'name' in item ? (item as any).name : item)).join(', ')}
+        {arr
+          .map((item) =>
+            typeof item === 'object' && item !== null && 'name' in item ? (item as any).name : item,
+          )
+          .join(', ')}
       </span>
     );
   };
@@ -194,7 +198,10 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
 };
 
 // Helper function to detect type
-function detectType(before: unknown, after: unknown): 'text' | 'number' | 'date' | 'object' | 'array' {
+function detectType(
+  before: unknown,
+  after: unknown,
+): 'text' | 'number' | 'date' | 'object' | 'array' {
   const value = after !== null && after !== undefined ? after : before;
 
   if (Array.isArray(value)) return 'array';

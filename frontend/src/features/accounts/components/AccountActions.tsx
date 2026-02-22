@@ -96,7 +96,10 @@ export const AccountActions = memo<AccountActionsProps>(
 
     // Inline variant (desktop tables)
     return (
-      <div className={`flex items-center justify-end gap-2 ${className}`} onClick={(e) => e.stopPropagation()}>
+      <div
+        className={`flex items-center justify-end gap-2 ${className}`}
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
           onClick={handleReconcile}
           className="h-10 w-10 rounded-lg text-primary-600 hover:bg-primary-50 transition-colors duration-150 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
@@ -123,7 +126,7 @@ export const AccountActions = memo<AccountActionsProps>(
         </button>
       </div>
     );
-  }
+  },
 );
 
 AccountActions.displayName = 'AccountActions';

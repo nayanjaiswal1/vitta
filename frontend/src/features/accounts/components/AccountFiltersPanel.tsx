@@ -131,7 +131,7 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
         </div>
       </div>
     );
-  }
+  },
 );
 
 AccountFiltersPanel.displayName = 'AccountFiltersPanel';

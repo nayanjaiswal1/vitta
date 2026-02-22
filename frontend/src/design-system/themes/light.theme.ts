@@ -11,35 +11,35 @@ export const lightTheme: Theme = {
   name: 'light',
   colors: {
     // Base
-    background: '0 0% 100%',           // White
-    foreground: '222.2 84% 4.9%',     // Near black
+    background: '0 0% 100%', // White
+    foreground: '222.2 84% 4.9%', // Near black
 
     // Primary (Blue)
-    primary: '221.2 83.2% 53.3%',     // Blue 600
+    primary: '221.2 83.2% 53.3%', // Blue 600
     'primary-foreground': '210 40% 98%',
     'primary-hover': '221.2 83.2% 48%',
     'primary-active': '221.2 83.2% 43%',
 
     // Secondary (Slate)
-    secondary: '210 40% 96.1%',       // Slate 100
+    secondary: '210 40% 96.1%', // Slate 100
     'secondary-foreground': '222.2 47.4% 11.2%',
     'secondary-hover': '210 40% 93%',
     'secondary-active': '210 40% 90%',
 
     // Destructive (Red)
-    destructive: '0 84.2% 60.2%',     // Red 500
+    destructive: '0 84.2% 60.2%', // Red 500
     'destructive-foreground': '210 40% 98%',
     'destructive-hover': '0 84.2% 55%',
     'destructive-active': '0 84.2% 50%',
 
     // Success (Green)
-    success: '142 76% 36%',           // Green 600
+    success: '142 76% 36%', // Green 600
     'success-foreground': '144 61% 95%',
     'success-hover': '142 76% 31%',
     'success-active': '142 76% 26%',
 
     // Warning (Amber)
-    warning: '38 92% 50%',            // Amber 500
+    warning: '38 92% 50%', // Amber 500
     'warning-foreground': '48 96% 89%',
     'warning-hover': '38 92% 45%',
     'warning-active': '38 92% 40%',

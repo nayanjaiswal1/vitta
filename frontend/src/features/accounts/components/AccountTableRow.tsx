@@ -46,7 +46,7 @@ export const AccountTableRow = memo<AccountTableRowProps>(({ account, actions, o
         onRowClick(account.id);
       }
     },
-    [account.id, onRowClick]
+    [account.id, onRowClick],
   );
 
   return (

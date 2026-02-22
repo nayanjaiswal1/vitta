@@ -54,11 +54,12 @@ export const AccountBalance = memo<AccountBalanceProps>(
     };
 
     // Design system colors (WCAG AA)
-    const colorClass = highlightNegative && isNegative
-      ? 'text-error-700'
-      : isZero
-      ? 'text-gray-500'
-      : 'text-gray-900';
+    const colorClass =
+      highlightNegative && isNegative
+        ? 'text-error-700'
+        : isZero
+          ? 'text-gray-500'
+          : 'text-gray-900';
 
     const formattedAmount = formatLocale(amount);
     const ariaLabel = `Balance: ${formattedAmount}${currency ? ` ${currency}` : ''}`;
@@ -75,8 +76,8 @@ export const AccountBalance = memo<AccountBalanceProps>(
                 trendPercent > 0
                   ? 'text-success-700'
                   : trendPercent < 0
-                  ? 'text-error-700'
-                  : 'text-gray-500'
+                    ? 'text-error-700'
+                    : 'text-gray-500'
               }`}
             >
               {trendPercent > 0 ? '+' : ''}
@@ -91,7 +92,7 @@ export const AccountBalance = memo<AccountBalanceProps>(
         )}
       </div>
     );
-  }
+  },
 );
 
 AccountBalance.displayName = 'AccountBalance';

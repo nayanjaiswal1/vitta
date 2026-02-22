@@ -68,10 +68,7 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
   });
 
   // Use job status hook to poll background job
-  const {
-    status: jobStatus,
-    progress,
-  } = useJobStatus({
+  const { status: jobStatus, progress } = useJobStatus({
     jobId: uploadState.jobId,
     enabled:
       !!uploadState.jobId &&
@@ -157,7 +154,8 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
       }
     },
     onError: (error: Error) => {
-      const errorData = (error as any).response?.data?.error || (error as any).response?.data || error;
+      const errorData =
+        (error as any).response?.data?.error || (error as any).response?.data || error;
       const errorCode = errorData.error || errorData;
 
       // Handle password-protected PDF - keep form visible, show error inline
@@ -312,8 +310,6 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
       uploadMutation,
     ],
   );
-
-
 
   const handleOverrideWrongAccount = useCallback(() => {
     // Re-upload with override flag to bypass wrong account check
@@ -578,9 +574,12 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
                 {(uploadState.error as any).suggestedAccountName && (
                   <div className="text-sm">
                     <p>
-                      Suggested account: <strong>{(uploadState.error as any).suggestedAccountName}</strong>
+                      Suggested account:{' '}
+                      <strong>{(uploadState.error as any).suggestedAccountName}</strong>
                     </p>
-                    <p className="text-xs mt-1">Confidence: {(uploadState.error as any).confidence}%</p>
+                    <p className="text-xs mt-1">
+                      Confidence: {(uploadState.error as any).confidence}%
+                    </p>
                   </div>
                 )}
                 <div className="flex gap-2 mt-3">
@@ -607,16 +606,21 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
                   <div className="flex items-center gap-2">
                     <TrendingUp className="h-4 w-4" />
                     <span>
-                      <strong>{(uploadState.result.parseResult as any)?.transactions?.length || 0}</strong>{' '}
+                      <strong>
+                        {(uploadState.result.parseResult as any)?.transactions?.length || 0}
+                      </strong>{' '}
                       transactions extracted
                     </span>
                   </div>
                   <p>
                     Method:{' '}
-                    <Badge variant="outline">{(uploadState.result.parseResult as any)?.method}</Badge>
+                    <Badge variant="outline">
+                      {(uploadState.result.parseResult as any)?.method}
+                    </Badge>
                   </p>
                   <p>
-                    Confidence: <strong>{(uploadState.result.parseResult as any)?.confidence}%</strong>
+                    Confidence:{' '}
+                    <strong>{(uploadState.result.parseResult as any)?.confidence}%</strong>
                   </p>
                 </div>
                 <Button size="sm" onClick={handleReset} className="mt-2">

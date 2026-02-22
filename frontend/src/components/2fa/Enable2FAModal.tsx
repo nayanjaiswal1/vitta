@@ -16,8 +16,6 @@ interface Enable2FAResponse {
   secret: string;
 }
 
-
-
 export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FAModalProps) {
   const [step, setStep] = useState<'qr' | 'backup'>('qr');
   const [code, setCode] = useState('');

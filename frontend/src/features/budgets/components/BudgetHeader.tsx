@@ -23,7 +23,13 @@ export function BudgetHeader({ budgetMonth, onMonthChange }: BudgetHeaderProps) 
             </button>
             <div>
               <h1 className="text-4xl font-bold text-foreground tracking-tight">Create Budget</h1>
-              <p className="text-sm text-muted-foreground mt-1.5">Define spending limits for {new Date(budgetMonth + '-01').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</p>
+              <p className="text-sm text-muted-foreground mt-1.5">
+                Define spending limits for{' '}
+                {new Date(budgetMonth + '-01').toLocaleDateString('en-US', {
+                  month: 'long',
+                  year: 'numeric',
+                })}
+              </p>
             </div>
           </div>
 

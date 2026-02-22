@@ -52,7 +52,10 @@ export const AccountsPageHeader = memo<AccountsPageHeaderProps>(
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           {/* Title & Breadcrumbs */}
           <div>
-            <nav className="flex items-center gap-2 text-[13px] leading-[18px] mb-2" aria-label="Breadcrumb">
+            <nav
+              className="flex items-center gap-2 text-[13px] leading-[18px] mb-2"
+              aria-label="Breadcrumb"
+            >
               <a
                 href="/"
                 className="text-muted-foreground hover:text-foreground transition-colors font-normal"
@@ -71,7 +74,10 @@ export const AccountsPageHeader = memo<AccountsPageHeaderProps>(
           <div className="flex items-center gap-4 flex-wrap">
             {/* Search */}
             <div className="relative flex-1 lg:flex-initial min-w-[240px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" strokeWidth={2} />
+              <Search
+                className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
+                strokeWidth={2}
+              />
               <input
                 type="text"
                 value={searchValue}
@@ -84,10 +90,11 @@ export const AccountsPageHeader = memo<AccountsPageHeaderProps>(
             {/* Filter Toggle */}
             <button
               onClick={onToggleFilters}
-              className={`relative h-10 px-4 rounded-lg font-medium text-[14px] leading-[20px] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${showFilters
+              className={`relative h-10 px-4 rounded-lg font-medium text-[14px] leading-[20px] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
+                showFilters
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-card text-foreground border border-border hover:bg-accent/50'
-                }`}
+              }`}
             >
               <div className="flex items-center gap-2">
                 <Filter className="h-4 w-4" strokeWidth={2} />
@@ -105,10 +112,11 @@ export const AccountsPageHeader = memo<AccountsPageHeaderProps>(
               <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
                 <button
                   onClick={() => onViewModeChange('table')}
-                  className={`h-8 px-3 rounded-md transition-all duration-150 flex items-center gap-2 text-[13px] leading-[18px] font-medium ${viewMode === 'table'
+                  className={`h-8 px-3 rounded-md transition-all duration-150 flex items-center gap-2 text-[13px] leading-[18px] font-medium ${
+                    viewMode === 'table'
                       ? 'bg-card shadow-sm text-foreground'
                       : 'text-muted-foreground hover:text-foreground'
-                    }`}
+                  }`}
                   aria-label="Table view"
                   aria-pressed={viewMode === 'table'}
                 >
@@ -117,10 +125,11 @@ export const AccountsPageHeader = memo<AccountsPageHeaderProps>(
                 </button>
                 <button
                   onClick={() => onViewModeChange('stacked')}
-                  className={`h-8 px-3 rounded-md transition-all duration-150 flex items-center gap-2 text-[13px] leading-[18px] font-medium ${viewMode === 'stacked'
+                  className={`h-8 px-3 rounded-md transition-all duration-150 flex items-center gap-2 text-[13px] leading-[18px] font-medium ${
+                    viewMode === 'stacked'
                       ? 'bg-card shadow-sm text-foreground'
                       : 'text-muted-foreground hover:text-foreground'
-                    }`}
+                  }`}
                   aria-label="Card view"
                   aria-pressed={viewMode === 'stacked'}
                 >
@@ -142,7 +151,7 @@ export const AccountsPageHeader = memo<AccountsPageHeaderProps>(
         </div>
       </div>
     );
-  }
+  },
 );
 
 AccountsPageHeader.displayName = 'AccountsPageHeader';

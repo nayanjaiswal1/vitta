@@ -207,5 +207,3 @@ export function GenericEntityModal<T extends Record<string, unknown>>({
     </Dialog>
   );
 }
-
-

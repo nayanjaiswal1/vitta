@@ -69,11 +69,11 @@ export default function CategoriesTab() {
   const renderCategories = (parentId: string | null = null, level: number = 0) => {
     const filtered = Array.isArray(categories)
       ? categories.filter((c: any) => {
-        // Handle null, undefined, and empty string as "no parent"
-        const categoryParentId = c.parentId || null;
-        const searchParentId = parentId || null;
-        return categoryParentId === searchParentId;
-      })
+          // Handle null, undefined, and empty string as "no parent"
+          const categoryParentId = c.parentId || null;
+          const searchParentId = parentId || null;
+          return categoryParentId === searchParentId;
+        })
       : [];
 
     return filtered.map((category: any) => (
@@ -141,7 +141,9 @@ export default function CategoriesTab() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-lg font-semibold text-foreground">Categories</h2>
-          <p className="text-sm text-muted-foreground">Organize your transactions with categories</p>
+          <p className="text-sm text-muted-foreground">
+            Organize your transactions with categories
+          </p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           {isAdmin && categories?.length === 0 && (
@@ -151,8 +153,12 @@ export default function CategoriesTab() {
               className="flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-purple-600 to-blue-600 px-4 py-2 text-sm font-medium text-white hover:from-purple-700 hover:to-blue-700 disabled:opacity-50"
             >
               <Sparkles className="h-4 w-4" />
-              <span className="hidden sm:inline">{seedCategoriesMutation.isPending ? 'Creating...' : 'Create Default Categories'}</span>
-              <span className="sm:hidden">{seedCategoriesMutation.isPending ? 'Creating...' : 'Seed Defaults'}</span>
+              <span className="hidden sm:inline">
+                {seedCategoriesMutation.isPending ? 'Creating...' : 'Create Default Categories'}
+              </span>
+              <span className="sm:hidden">
+                {seedCategoriesMutation.isPending ? 'Creating...' : 'Seed Defaults'}
+              </span>
             </button>
           )}
           <button

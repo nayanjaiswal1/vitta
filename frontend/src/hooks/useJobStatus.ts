@@ -47,13 +47,7 @@ export function useJobStatus({
     hasFailedRef.current = false;
   }, [jobId]);
 
-  const {
-    data,
-    error,
-    refetch,
-    isLoading,
-    isFetching,
-  } = useQuery<JobStatusData>({
+  const { data, error, refetch, isLoading, isFetching } = useQuery<JobStatusData>({
     queryKey: ['job-status', jobId],
     queryFn: () => api.get(`/document-processing/job/${jobId}`),
     enabled: enabled && !!jobId,
@@ -97,7 +91,7 @@ export function useJobStatus({
     status: data?.status ?? null,
     progress: data?.progress ?? 0,
     result: data?.result ?? null,
-    error: error ? String(error) : data?.failedReason ?? null,
+    error: error ? String(error) : (data?.failedReason ?? null),
     isPolling: isFetching && (data?.status === 'waiting' || data?.status === 'active'),
     isLoading,
     stopPolling: () => {

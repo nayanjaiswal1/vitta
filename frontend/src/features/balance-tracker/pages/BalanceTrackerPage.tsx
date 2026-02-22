@@ -123,9 +123,7 @@ export default function BalanceTrackerPage() {
     });
 
     if (result?.difference !== null && result?.difference !== 0) {
-      const account = matrix?.accounts?.find(
-        (a: { id: string }) => a.id === editingCell.accountId,
-      );
+      const account = matrix?.accounts?.find((a: { id: string }) => a.id === editingCell.accountId);
       const key = `${editingCell.accountId}-${editingCell.date}`;
       setDiffs((prev) => ({
         ...prev,
@@ -180,19 +178,13 @@ export default function BalanceTrackerPage() {
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 bg-card border border-border rounded-lg px-3 py-2">
-            <button
-              onClick={prevMonth}
-              className="p-1 hover:bg-muted rounded transition-colors"
-            >
+            <button onClick={prevMonth} className="p-1 hover:bg-muted rounded transition-colors">
               <ChevronLeft className="h-4 w-4" />
             </button>
             <span className="font-medium text-sm min-w-[120px] text-center">
               {monthName} {year}
             </span>
-            <button
-              onClick={nextMonth}
-              className="p-1 hover:bg-muted rounded transition-colors"
-            >
+            <button onClick={nextMonth} className="p-1 hover:bg-muted rounded transition-colors">
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
@@ -275,8 +267,7 @@ export default function BalanceTrackerPage() {
                       {matrix.accounts.map((account: any) => {
                         const balance = getSnapshotBalance(account.id, date);
                         const isEditing =
-                          editingCell?.accountId === account.id &&
-                          editingCell?.date === date;
+                          editingCell?.accountId === account.id && editingCell?.date === date;
                         const diffKey = `${account.id}-${date}`;
                         const diff = diffs[diffKey];
 
@@ -303,17 +294,13 @@ export default function BalanceTrackerPage() {
                                       : 'text-muted-foreground/40 hover:bg-muted hover:text-muted-foreground'
                                   }`}
                                 >
-                                  {balance !== null
-                                    ? formatCurrency(balance)
-                                    : '—'}
+                                  {balance !== null ? formatCurrency(balance) : '—'}
                                 </button>
                                 {diff && (
                                   <div className="space-y-0.5">
                                     <div
                                       className={`flex items-center justify-end gap-1 text-xs font-medium ${
-                                        diff.difference < 0
-                                          ? 'text-destructive'
-                                          : 'text-success'
+                                        diff.difference < 0 ? 'text-destructive' : 'text-success'
                                       }`}
                                     >
                                       {diff.difference < 0 ? (
@@ -339,9 +326,7 @@ export default function BalanceTrackerPage() {
                       })}
                       <td className="py-2 px-4 text-right">
                         <span className="font-mono text-sm font-medium">
-                          {dayTotal !== null
-                            ? formatCurrency(dayTotal)
-                            : '—'}
+                          {dayTotal !== null ? formatCurrency(dayTotal) : '—'}
                         </span>
                       </td>
                     </tr>

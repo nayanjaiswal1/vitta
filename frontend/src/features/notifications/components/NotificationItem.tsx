@@ -34,7 +34,7 @@ export function NotificationItem({
       variant="default"
       className={cn(
         'flex items-start gap-4 p-4 transition-colors',
-        getNotificationCardClass(notification.type, notification.isRead)
+        getNotificationCardClass(notification.type, notification.isRead),
       )}
     >
       {/* Icon */}

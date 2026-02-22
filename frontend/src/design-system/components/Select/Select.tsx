@@ -39,11 +39,12 @@ const selectVariants = cva(
       variant: 'default',
       selectSize: 'default',
     },
-  }
+  },
 );
 
 export interface SelectProps
-  extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'>,
+  extends
+    Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'>,
     VariantProps<typeof selectVariants> {
   error?: boolean;
 }
@@ -66,7 +67,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             variant: error ? 'error' : variant,
             selectSize,
             className,
-          })
+          }),
         )}
         ref={ref}
         {...props}
@@ -74,7 +75,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         {children}
       </select>
     );
-  }
+  },
 );
 
 Select.displayName = 'Select';

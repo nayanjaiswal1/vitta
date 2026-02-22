@@ -69,7 +69,7 @@ export const AccountsContent = memo<AccountsContentProps>(
     }
 
     return <AccountsTable accounts={accounts} actions={actions} onRowClick={actions.onView} />;
-  }
+  },
 );
 
 AccountsContent.displayName = 'AccountsContent';

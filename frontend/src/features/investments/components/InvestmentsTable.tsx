@@ -42,7 +42,9 @@ export function InvestmentsTable({
       <div className="rounded-lg bg-card p-12 text-center shadow">
         <TrendingUp className="mx-auto h-12 w-12 text-muted-foreground" />
         <p className="mt-4 text-lg font-medium text-foreground">No investments yet</p>
-        <p className="mt-2 text-sm text-muted-foreground">Start tracking your investment portfolio</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Start tracking your investment portfolio
+        </p>
         <button
           onClick={onAddFirst}
           className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover"

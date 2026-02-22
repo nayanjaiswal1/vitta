@@ -315,10 +315,11 @@ export default function DuplicatesPage() {
                     return (
                       <div
                         key={transaction.id}
-                        className={`rounded-lg border p-4 transition-all ${isPrimary
+                        className={`rounded-lg border p-4 transition-all ${
+                          isPrimary
                             ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
                             : 'border-border bg-card hover:border-primary/50'
-                          }`}
+                        }`}
                       >
                         <div className="flex items-start justify-between">
                           <div className="flex items-start gap-3">

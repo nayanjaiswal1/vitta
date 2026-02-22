@@ -105,7 +105,9 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
             <input
               type="date"
               value={(value as any)?.end || ''}
-              onChange={(e) => onChange(filter.key, { ...(value as any), end: e.target.value || undefined })}
+              onChange={(e) =>
+                onChange(filter.key, { ...(value as any), end: e.target.value || undefined })
+              }
               placeholder="End date"
               className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
             />
@@ -118,7 +120,9 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
             <input
               type="number"
               value={(value as any)?.min || ''}
-              onChange={(e) => onChange(filter.key, { ...(value as any), min: e.target.value || undefined })}
+              onChange={(e) =>
+                onChange(filter.key, { ...(value as any), min: e.target.value || undefined })
+              }
               placeholder="Min"
               step={filter.step}
               className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
@@ -126,7 +130,9 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
             <input
               type="number"
               value={(value as any)?.max || ''}
-              onChange={(e) => onChange(filter.key, { ...(value as any), max: e.target.value || undefined })}
+              onChange={(e) =>
+                onChange(filter.key, { ...(value as any), max: e.target.value || undefined })
+              }
               placeholder="Max"
               step={filter.step}
               className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"

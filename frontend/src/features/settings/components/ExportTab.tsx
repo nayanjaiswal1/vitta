@@ -117,10 +117,11 @@ export default function ExportTab() {
               <button
                 key={entity}
                 onClick={() => toggleEntity(entity)}
-                className={`relative rounded-lg border-2 p-4 text-left transition-all ${isSelected
+                className={`relative rounded-lg border-2 p-4 text-left transition-all ${
+                  isSelected
                     ? 'border-primary bg-primary/5'
                     : 'border-border bg-card hover:border-primary/50'
-                  }`}
+                }`}
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
@@ -148,17 +149,19 @@ export default function ExportTab() {
               <button
                 key={format}
                 onClick={() => setConfig((prev) => ({ ...prev, format }))}
-                className={`rounded-lg border-2 p-4 text-center transition-all ${isSelected
+                className={`rounded-lg border-2 p-4 text-center transition-all ${
+                  isSelected
                     ? 'border-primary bg-primary/5'
                     : 'border-border bg-card hover:border-primary/50'
-                  }`}
+                }`}
               >
                 <Icon
                   className={`mx-auto h-8 w-8 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`}
                 />
                 <span
-                  className={`mt-2 block text-sm font-medium ${isSelected ? 'text-primary' : 'text-foreground'
-                    }`}
+                  className={`mt-2 block text-sm font-medium ${
+                    isSelected ? 'text-primary' : 'text-foreground'
+                  }`}
                 >
                   {format.toUpperCase()}
                 </span>

@@ -17,7 +17,13 @@ interface CategorySearchProps {
   symbol: () => string;
 }
 
-export function CategorySearch({ categories, onAddCategory, onOpenAI, totalBudget, symbol }: CategorySearchProps) {
+export function CategorySearch({
+  categories,
+  onAddCategory,
+  onOpenAI,
+  totalBudget,
+  symbol,
+}: CategorySearchProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -82,7 +88,10 @@ export function CategorySearch({ categories, onAddCategory, onOpenAI, totalBudge
                     className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors text-left"
                   >
                     {cat.icon && (
-                      <div className="flex items-center justify-center w-10 h-10 rounded-lg" style={{ backgroundColor: cat.color + '20' }}>
+                      <div
+                        className="flex items-center justify-center w-10 h-10 rounded-lg"
+                        style={{ backgroundColor: cat.color + '20' }}
+                      >
                         <span className="text-xl">{cat.icon}</span>
                       </div>
                     )}
@@ -97,11 +106,19 @@ export function CategorySearch({ categories, onAddCategory, onOpenAI, totalBudge
           </div>
 
           {totalBudget > 0 && (
-            <div className="px-4 py-3 bg-primary/10 border border-primary/20 rounded-lg" role="status" aria-live="polite">
+            <div
+              className="px-4 py-3 bg-primary/10 border border-primary/20 rounded-lg"
+              role="status"
+              aria-live="polite"
+            >
               <div className="flex items-baseline gap-2">
                 <span className="text-xs font-medium text-primary">Total</span>
                 <span className="text-2xl font-semibold text-primary font-mono tabular-nums">
-                  {symbol()}{totalBudget.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  {symbol()}
+                  {totalBudget.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </span>
               </div>
             </div>

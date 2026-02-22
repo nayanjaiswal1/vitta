@@ -20,7 +20,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Eye, RefreshCw, Loader2, X, Search, ChevronLeft, ChevronRight, ListChecks } from 'lucide-react';
+import {
+  Eye,
+  RefreshCw,
+  Loader2,
+  X,
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  ListChecks,
+} from 'lucide-react';
 import { format } from 'date-fns';
 
 interface JobListProps {
@@ -142,12 +151,7 @@ export default function JobListImproved({ onViewDetails, onRetryJob, onCancelJob
           </SelectContent>
         </Select>
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => refetch()}
-          disabled={isFetching}
-        >
+        <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
           <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
         </Button>
       </div>
@@ -199,7 +203,9 @@ export default function JobListImproved({ onViewDetails, onRetryJob, onCancelJob
                       )}
                     </TableCell>
                     <TableCell>
-                      <span className={`text-sm ${job.attempts >= job.maxAttempts ? 'text-destructive font-semibold' : 'text-muted-foreground'}`}>
+                      <span
+                        className={`text-sm ${job.attempts >= job.maxAttempts ? 'text-destructive font-semibold' : 'text-muted-foreground'}`}
+                      >
                         {job.attempts}/{job.maxAttempts}
                       </span>
                     </TableCell>
@@ -311,7 +317,9 @@ export default function JobListImproved({ onViewDetails, onRetryJob, onCancelJob
             <ListChecks className="h-12 w-12 text-muted-foreground mb-4" />
             <h3 className="text-lg font-semibold">No jobs found</h3>
             <p className="text-sm text-muted-foreground mt-2">
-              {search ? 'Try adjusting your search or filters' : 'No jobs match the selected filters'}
+              {search
+                ? 'Try adjusting your search or filters'
+                : 'No jobs match the selected filters'}
             </p>
           </div>
         )}

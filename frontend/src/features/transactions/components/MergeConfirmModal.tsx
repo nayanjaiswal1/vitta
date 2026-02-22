@@ -54,17 +54,10 @@ export default function MergeConfirmModal({
 
   const footer = (
     <>
-      <Button
-        variant="outline"
-        onClick={onClose}
-        disabled={isLoading}
-      >
+      <Button variant="outline" onClick={onClose} disabled={isLoading}>
         Cancel
       </Button>
-      <Button
-        onClick={onConfirm}
-        disabled={isLoading}
-      >
+      <Button onClick={onConfirm} disabled={isLoading}>
         {isLoading ? 'Merging...' : 'Confirm Merge'}
       </Button>
     </>
@@ -150,7 +143,9 @@ export default function MergeConfirmModal({
                 </div>
                 <div>
                   <span className="text-muted-foreground">Date:</span>{' '}
-                  <span className="font-medium text-foreground">{formatDate(transaction.date)}</span>
+                  <span className="font-medium text-foreground">
+                    {formatDate(transaction.date)}
+                  </span>
                 </div>
                 <div>
                   <span className="text-muted-foreground">Account:</span>{' '}
@@ -187,4 +182,3 @@ export default function MergeConfirmModal({
     </Modal>
   );
 }
-

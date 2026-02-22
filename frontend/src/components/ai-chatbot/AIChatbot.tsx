@@ -299,7 +299,12 @@ export default function AIChatbot() {
                 handleConfirmTransaction={handleConfirmTransaction}
                 handleCancelExtraction={handleCancelExtraction}
                 isSubmitting={createTransactionMutation.isPending}
-                suggestions={suggestions?.map((s: any) => ({ text: s.data?.text || s.type, category: s.type })) || []}
+                suggestions={
+                  suggestions?.map((s: any) => ({
+                    text: s.data?.text || s.type,
+                    category: s.type,
+                  })) || []
+                }
                 handleSuggestion={handleSuggestion}
               />
 

@@ -24,9 +24,7 @@ export default function HouseholdsListPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Households</h1>
-          <p className="text-muted-foreground mt-1">
-            Manage your household finances together
-          </p>
+          <p className="text-muted-foreground mt-1">Manage your household finances together</p>
         </div>
         <Button onClick={() => setCreateDialogOpen(true)}>
           <Plus className="h-4 w-4 mr-2" />
@@ -38,11 +36,7 @@ export default function HouseholdsListPage() {
       {households && households.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {households.map((household) => (
-            <Link
-              key={household.id}
-              to={`/households/${household.id}`}
-              className="block"
-            >
+            <Link key={household.id} to={`/households/${household.id}`} className="block">
               <Card
                 variant="elevated"
                 interactive
@@ -69,16 +63,16 @@ export default function HouseholdsListPage() {
                       <Users className="h-4 w-4" />
                       <span>{household.maxMembers} members max</span>
                     </div>
-                    <div className="text-muted-foreground">
-                      {household.currency}
-                    </div>
+                    <div className="text-muted-foreground">{household.currency}</div>
                   </div>
                   <div className="mt-4">
-                    <div className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      household.isActive
-                        ? 'bg-success/10 text-success'
-                        : 'bg-muted text-muted-foreground'
-                    }`}>
+                    <div
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        household.isActive
+                          ? 'bg-success/10 text-success'
+                          : 'bg-muted text-muted-foreground'
+                      }`}
+                    >
                       {household.isActive ? 'Active' : 'Inactive'}
                     </div>
                   </div>
@@ -104,10 +98,7 @@ export default function HouseholdsListPage() {
       )}
 
       {/* Create Household Dialog */}
-      <CreateHouseholdDialog
-        open={createDialogOpen}
-        onOpenChange={setCreateDialogOpen}
-      />
+      <CreateHouseholdDialog open={createDialogOpen} onOpenChange={setCreateDialogOpen} />
     </div>
   );
 }

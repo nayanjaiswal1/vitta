@@ -24,10 +24,10 @@ export const shadows = {
  */
 export const semanticShadows = {
   // Elevation levels
-  raised: shadows.sm,        // Slightly elevated (cards at rest)
+  raised: shadows.sm, // Slightly elevated (cards at rest)
   floating: shadows.DEFAULT, // Floating (dropdowns, popovers)
-  overlay: shadows.lg,       // Overlay elements (modals)
-  sticky: shadows.md,        // Sticky headers
+  overlay: shadows.lg, // Overlay elements (modals)
+  sticky: shadows.md, // Sticky headers
 
   // Component-specific
   card: shadows.sm,

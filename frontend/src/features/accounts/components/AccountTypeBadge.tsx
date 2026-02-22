@@ -36,13 +36,13 @@ export const AccountTypeBadge = memo<AccountTypeBadgeProps>(
 
     // Design system: height-based sizing (8px grid)
     const sizeClasses = {
-      sm: 'h-5 px-2 text-[11px] leading-[16px]',      // 20px height
-      md: 'h-6 px-2.5 text-[11px] leading-[16px]',    // 24px height
+      sm: 'h-5 px-2 text-[11px] leading-[16px]', // 20px height
+      md: 'h-6 px-2.5 text-[11px] leading-[16px]', // 24px height
     };
 
     const iconSizes = {
-      sm: 'h-3 w-3',      // 12px
-      md: 'h-3.5 w-3.5',  // 14px
+      sm: 'h-3 w-3', // 12px
+      md: 'h-3.5 w-3.5', // 14px
     };
 
     return (
@@ -54,7 +54,7 @@ export const AccountTypeBadge = memo<AccountTypeBadgeProps>(
         {config.label}
       </span>
     );
-  }
+  },
 );
 
 AccountTypeBadge.displayName = 'AccountTypeBadge';

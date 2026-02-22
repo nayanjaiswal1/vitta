@@ -42,12 +42,11 @@ const textareaVariants = cva(
       variant: 'default',
       resize: 'vertical',
     },
-  }
+  },
 );
 
 export interface TextareaProps
-  extends TextareaHTMLAttributes<HTMLTextAreaElement>,
-    VariantProps<typeof textareaVariants> {
+  extends TextareaHTMLAttributes<HTMLTextAreaElement>, VariantProps<typeof textareaVariants> {
   error?: boolean;
 }
 
@@ -68,13 +67,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             variant: error ? 'error' : variant,
             resize,
             className,
-          })
+          }),
         )}
         ref={ref}
         {...props}
       />
     );
-  }
+  },
 );
 
 Textarea.displayName = 'Textarea';

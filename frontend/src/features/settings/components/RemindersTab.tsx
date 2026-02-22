@@ -89,7 +89,9 @@ export default function RemindersTab() {
       {isLoading ? (
         <p className="py-8 text-center text-muted-foreground">Loading reminders...</p>
       ) : reminders?.length === 0 ? (
-        <p className="py-8 text-center text-muted-foreground">No reminders yet. Add your first reminder!</p>
+        <p className="py-8 text-center text-muted-foreground">
+          No reminders yet. Add your first reminder!
+        </p>
       ) : (
         <div className="mt-4 space-y-3">
           {reminders?.map((reminder: any) => (

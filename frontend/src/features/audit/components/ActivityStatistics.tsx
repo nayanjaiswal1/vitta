@@ -18,7 +18,9 @@ const StatCard: React.FC<StatCardProps> = ({ label, value, icon: Icon, trend }) 
         <p className="text-sm font-medium text-muted-foreground mb-1">{label}</p>
         <p className="text-2xl font-bold text-foreground">{value}</p>
         {trend && (
-          <p className={`text-xs mt-1 ${trend.isPositive ? 'text-success' : 'text-muted-foreground'}`}>
+          <p
+            className={`text-xs mt-1 ${trend.isPositive ? 'text-success' : 'text-muted-foreground'}`}
+          >
             {trend.value}
           </p>
         )}
@@ -70,7 +72,11 @@ export const ActivityStatistics: React.FC<ActivityStatisticsProps> = ({
     <div className="space-y-6">
       {/* Main Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total Activities" value={statistics.total.toLocaleString()} icon={Activity} />
+        <StatCard
+          label="Total Activities"
+          value={statistics.total.toLocaleString()}
+          icon={Activity}
+        />
         <StatCard
           label="Today"
           value={statistics.today.toLocaleString()}

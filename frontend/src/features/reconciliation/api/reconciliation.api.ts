@@ -62,7 +62,10 @@ export const reconciliationApi = {
   unmatchTransaction: (reconciliationId: string, data: UnmatchTransactionDto): Promise<any> =>
     api.post(`/reconciliations/${reconciliationId}/unmatch`, data) as Promise<any>,
 
-  completeReconciliation: (reconciliationId: string, data: CompleteReconciliationDto): Promise<any> =>
+  completeReconciliation: (
+    reconciliationId: string,
+    data: CompleteReconciliationDto,
+  ): Promise<any> =>
     api.post(`/reconciliations/${reconciliationId}/complete`, data) as Promise<any>,
 
   cancelReconciliation: (reconciliationId: string): Promise<any> =>

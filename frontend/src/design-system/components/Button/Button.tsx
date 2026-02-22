@@ -44,13 +44,8 @@ const buttonVariants = cva(
           'hover:bg-secondary-hover',
           'active:bg-secondary-active',
         ],
-        ghost: [
-          'hover:bg-accent hover:text-accent-foreground',
-        ],
-        link: [
-          'text-primary underline-offset-4',
-          'hover:underline',
-        ],
+        ghost: ['hover:bg-accent hover:text-accent-foreground'],
+        link: ['text-primary underline-offset-4', 'hover:underline'],
       },
       size: {
         sm: 'h-9 px-3 text-sm',
@@ -63,12 +58,11 @@ const buttonVariants = cva(
       variant: 'default',
       size: 'default',
     },
-  }
+  },
 );
 
 export interface ButtonProps
-  extends ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
+  extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
 }
 
@@ -82,13 +76,9 @@ export interface ButtonProps
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, ...props }, ref) => {
     return (
-      <button
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        {...props}
-      />
+      <button className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />
     );
-  }
+  },
 );
 
 Button.displayName = 'Button';

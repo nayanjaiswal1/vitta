@@ -14,12 +14,8 @@ export function useUpsertSnapshot() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: {
-      accountId: string;
-      date: string;
-      balance: number;
-      notes?: string;
-    }) => balanceSnapshotsApi.upsertSnapshot(data),
+    mutationFn: (data: { accountId: string; date: string; balance: number; notes?: string }) =>
+      balanceSnapshotsApi.upsertSnapshot(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['balance-snapshots'] });
     },

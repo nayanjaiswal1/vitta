@@ -13,13 +13,8 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const [twoFactorCode, setTwoFactorCode] = useState('');
-  const {
-    require2FA,
-    loginMutation,
-    verify2FAMutation,
-    handleLogin,
-    handle2FAVerification,
-  } = useAuth2FA();
+  const { require2FA, loginMutation, verify2FAMutation, handleLogin, handle2FAVerification } =
+    useAuth2FA();
 
   // Navigate to dashboard if already authenticated
   useEffect(() => {

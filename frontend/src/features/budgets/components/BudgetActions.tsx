@@ -35,7 +35,11 @@ export function BudgetActions({
               <p className="text-xs font-medium text-muted-foreground mb-1">Total Budget</p>
               <div className="flex items-baseline gap-2">
                 <p className="text-2xl font-semibold text-foreground font-mono tabular-nums">
-                  {symbol()}{totalBudget.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  {symbol()}
+                  {totalBudget.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </p>
                 <span className="text-sm text-muted-foreground">
                   {categoryCount} {categoryCount === 1 ? 'category' : 'categories'}

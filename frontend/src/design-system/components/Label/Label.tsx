@@ -13,10 +13,7 @@ import { cn } from '../../utils/cn';
  * Label variants
  */
 const labelVariants = cva(
-  [
-    'block font-medium leading-none',
-    'peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
-  ],
+  ['block font-medium leading-none', 'peer-disabled:cursor-not-allowed peer-disabled:opacity-70'],
   {
     variants: {
       size: {
@@ -31,12 +28,11 @@ const labelVariants = cva(
     defaultVariants: {
       size: 'default',
     },
-  }
+  },
 );
 
 export interface LabelProps
-  extends LabelHTMLAttributes<HTMLLabelElement>,
-    VariantProps<typeof labelVariants> {}
+  extends LabelHTMLAttributes<HTMLLabelElement>, VariantProps<typeof labelVariants> {}
 
 /**
  * Label component
@@ -48,13 +44,9 @@ export interface LabelProps
 export const Label = forwardRef<HTMLLabelElement, LabelProps>(
   ({ className, size, required, ...props }, ref) => {
     return (
-      <label
-        className={cn(labelVariants({ size, required, className }))}
-        ref={ref}
-        {...props}
-      />
+      <label className={cn(labelVariants({ size, required, className }))} ref={ref} {...props} />
     );
-  }
+  },
 );
 
 Label.displayName = 'Label';

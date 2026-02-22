@@ -37,10 +37,10 @@ export const AccountsTable = memo<AccountsTableProps>(({ accounts, actions, onRo
         <table className="min-w-full divide-y divide-gray-200">
           <colgroup>
             <col style={{ width: 'auto', minWidth: '280px' }} /> {/* Account */}
-            <col style={{ width: '140px' }} />                   {/* Type */}
-            <col style={{ width: '160px' }} />                   {/* Balance */}
-            <col style={{ width: '160px' }} />                   {/* Status */}
-            <col style={{ width: '80px' }} />                    {/* Actions */}
+            <col style={{ width: '140px' }} /> {/* Type */}
+            <col style={{ width: '160px' }} /> {/* Balance */}
+            <col style={{ width: '160px' }} /> {/* Status */}
+            <col style={{ width: '80px' }} /> {/* Actions */}
           </colgroup>
           <thead>
             <tr className="bg-gray-50">

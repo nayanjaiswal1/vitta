@@ -76,10 +76,7 @@ export default function JobsPageRedesigned() {
     <div className="space-y-6">
       {/* Page Header */}
       <PageHeader
-        breadcrumbs={[
-          { label: 'Admin', href: '/admin/super' },
-          { label: 'Job Monitor' },
-        ]}
+        breadcrumbs={[{ label: 'Admin', href: '/admin/super' }, { label: 'Job Monitor' }]}
         buttons={[
           {
             label: 'Check Stuck',
@@ -156,8 +153,8 @@ export default function JobsPageRedesigned() {
           <AlertDialogHeader>
             <AlertDialogTitle>Retry Job</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to retry this job? This will reset the attempt count and
-              requeue the job for processing.
+              Are you sure you want to retry this job? This will reset the attempt count and requeue
+              the job for processing.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

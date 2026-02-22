@@ -38,7 +38,7 @@ export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
         label: 'Reconciled',
         icon: CheckCircle2,
         bgColor: 'bg-success-50',
-        textColor: 'text-success-800',      // WCAG AA: 5.1:1
+        textColor: 'text-success-800', // WCAG AA: 5.1:1
         borderColor: 'border-success-200',
         ariaLabel: 'Account is reconciled with statements',
       },
@@ -46,7 +46,7 @@ export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
         label: 'In Progress',
         icon: Clock,
         bgColor: 'bg-amber-50',
-        textColor: 'text-amber-800',         // WCAG AA: 5.3:1
+        textColor: 'text-amber-800', // WCAG AA: 5.3:1
         borderColor: 'border-amber-200',
         ariaLabel: 'Reconciliation in progress',
       },
@@ -54,7 +54,7 @@ export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
         label: 'Not Reconciled',
         icon: AlertCircle,
         bgColor: 'bg-gray-100',
-        textColor: 'text-gray-700',          // WCAG AA: 4.9:1
+        textColor: 'text-gray-700', // WCAG AA: 4.9:1
         borderColor: 'border-gray-200',
         ariaLabel: 'Account not yet reconciled',
       },
@@ -80,13 +80,13 @@ export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
 
     // Design system: height-based sizing
     const sizeClasses = {
-      sm: 'h-5 px-2 text-[11px] leading-[16px]',      // 20px height
-      md: 'h-6 px-2.5 text-[11px] leading-[16px]',    // 24px height
+      sm: 'h-5 px-2 text-[11px] leading-[16px]', // 20px height
+      md: 'h-6 px-2.5 text-[11px] leading-[16px]', // 24px height
     };
 
     const iconSizes = {
-      sm: 'h-3 w-3',      // 12px
-      md: 'h-3.5 w-3.5',  // 14px
+      sm: 'h-3 w-3', // 12px
+      md: 'h-3.5 w-3.5', // 14px
     };
 
     return (
@@ -99,7 +99,7 @@ export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
         {config.label}
       </span>
     );
-  }
+  },
 );
 
 ReconciliationStatusBadge.displayName = 'ReconciliationStatusBadge';

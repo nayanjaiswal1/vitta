@@ -137,7 +137,9 @@ export default function ChatMessages({
                 <button
                   key={index}
                   onClick={() =>
-                    handleSuggestion((suggestion as any).command || suggestion.text || (suggestion as any))
+                    handleSuggestion(
+                      (suggestion as any).command || suggestion.text || (suggestion as any),
+                    )
                   }
                   className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700 hover:bg-gray-200"
                 >

@@ -73,7 +73,7 @@ export const AccountsEmptyState = memo<AccountsEmptyStateProps>(
         </div>
       </div>
     );
-  }
+  },
 );
 
 AccountsEmptyState.displayName = 'AccountsEmptyState';

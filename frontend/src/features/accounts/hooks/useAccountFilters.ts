@@ -12,7 +12,7 @@ import { AccountWithStatus, AccountFilters } from '../types';
  */
 export function useAccountFilters(
   accounts: AccountWithStatus[] | undefined,
-  filters: AccountFilters
+  filters: AccountFilters,
 ): AccountWithStatus[] {
   return useMemo(() => {
     if (!accounts) return [];
@@ -27,7 +27,7 @@ export function useAccountFilters(
           acc.name.toLowerCase().includes(term) ||
           acc.type.toLowerCase().includes(term) ||
           acc.institutionName?.toLowerCase().includes(term) ||
-          acc.accountNumber?.toLowerCase().includes(term)
+          acc.accountNumber?.toLowerCase().includes(term),
       );
     }
 
@@ -39,7 +39,7 @@ export function useAccountFilters(
     // Reconciliation status filter
     if (filters.reconciliationStatus) {
       filtered = filtered.filter(
-        (acc) => (acc.reconciliationStatus || 'none') === filters.reconciliationStatus
+        (acc) => (acc.reconciliationStatus || 'none') === filters.reconciliationStatus,
       );
     }
 

@@ -126,7 +126,11 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
                       gridRow: field.grid?.rowSpan ? `span ${field.grid.rowSpan}` : undefined,
                     }}
                   >
-                    <FormField field={field} form={form as any} renderFieldExtra={renderFieldExtra} />
+                    <FormField
+                      field={field}
+                      form={form as any}
+                      renderFieldExtra={renderFieldExtra}
+                    />
                   </div>
                 ))}
               </div>

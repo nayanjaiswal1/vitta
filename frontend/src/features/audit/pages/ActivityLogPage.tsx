@@ -174,9 +174,7 @@ export const ActivityLogPage: React.FC = () => {
             </div>
           )}
 
-          <p className="text-xs text-gray-400 mt-2">
-            {new Date(log.createdAt).toLocaleString()}
-          </p>
+          <p className="text-xs text-gray-400 mt-2">{new Date(log.createdAt).toLocaleString()}</p>
         </div>
       </div>
     </div>
@@ -207,19 +205,27 @@ export const ActivityLogPage: React.FC = () => {
         <div className="grid grid-cols-4 gap-4">
           <div className="bg-white border border-gray-200 rounded p-4">
             <div className="text-sm text-gray-600">Total</div>
-            <div className="text-2xl font-bold text-gray-900">{statistics.total.toLocaleString()}</div>
+            <div className="text-2xl font-bold text-gray-900">
+              {statistics.total.toLocaleString()}
+            </div>
           </div>
           <div className="bg-white border border-gray-200 rounded p-4">
             <div className="text-sm text-gray-600">Today</div>
-            <div className="text-2xl font-bold text-gray-900">{statistics.today.toLocaleString()}</div>
+            <div className="text-2xl font-bold text-gray-900">
+              {statistics.today.toLocaleString()}
+            </div>
           </div>
           <div className="bg-white border border-gray-200 rounded p-4">
             <div className="text-sm text-gray-600">This Week</div>
-            <div className="text-2xl font-bold text-gray-900">{statistics.thisWeek.toLocaleString()}</div>
+            <div className="text-2xl font-bold text-gray-900">
+              {statistics.thisWeek.toLocaleString()}
+            </div>
           </div>
           <div className="bg-white border border-gray-200 rounded p-4">
             <div className="text-sm text-gray-600">This Month</div>
-            <div className="text-2xl font-bold text-gray-900">{statistics.thisMonth.toLocaleString()}</div>
+            <div className="text-2xl font-bold text-gray-900">
+              {statistics.thisMonth.toLocaleString()}
+            </div>
           </div>
         </div>
 
@@ -363,7 +369,9 @@ export const ActivityLogPage: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">Entity Type</label>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                      Entity Type
+                    </label>
                     <select
                       value={selectedEntityType}
                       onChange={(e) => {
@@ -381,7 +389,9 @@ export const ActivityLogPage: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">Start Date</label>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                      Start Date
+                    </label>
                     <input
                       type="date"
                       value={startDate}
@@ -446,7 +456,10 @@ export const ActivityLogPage: React.FC = () => {
                   <Activity className="w-12 h-12 mx-auto mb-3 text-gray-300" />
                   <p className="text-sm">No activity found</p>
                   {activeFiltersCount > 0 && (
-                    <button onClick={clearFilters} className="mt-2 text-sm text-blue-600 hover:text-blue-700">
+                    <button
+                      onClick={clearFilters}
+                      className="mt-2 text-sm text-blue-600 hover:text-blue-700"
+                    >
                       Clear filters
                     </button>
                   )}

@@ -4,7 +4,15 @@ import { useAuthStore } from '@stores/authStore';
 import { authApi } from '@services/api';
 import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { registerFormConfig, RegisterFormData } from '../config/authFormConfigs';
-import { AlertCircle, Loader2, CheckCircle2, ShieldCheck, Zap, ArrowRight, Info } from 'lucide-react';
+import {
+  AlertCircle,
+  Loader2,
+  CheckCircle2,
+  ShieldCheck,
+  Zap,
+  ArrowRight,
+  Info,
+} from 'lucide-react';
 import { AuthLayout } from '../components/AuthLayout';
 import { SocialAuth } from '../components/SocialAuth';
 
@@ -73,8 +81,12 @@ export default function RegisterPage() {
   return (
     <AuthLayout
       visualProps={visualProps}
-      title={isDemoUser ? "Upgrade from Demo" : "Create an account"}
-      subtitle={isDemoUser ? "Create your account to save your progress" : "Enter your details to get started"}
+      title={isDemoUser ? 'Upgrade from Demo' : 'Create an account'}
+      subtitle={
+        isDemoUser
+          ? 'Create your account to save your progress'
+          : 'Enter your details to get started'
+      }
     >
       {isDemoUser && (
         <div className="rounded-lg bg-blue-500/10 border border-blue-500/20 p-4 mb-4">
@@ -85,7 +97,8 @@ export default function RegisterPage() {
                 Upgrading from Demo Mode
               </p>
               <p className="text-xs text-blue-600 dark:text-blue-400">
-                Your demo session will end once you create a real account. Demo data won't be transferred.
+                Your demo session will end once you create a real account. Demo data won't be
+                transferred.
               </p>
             </div>
           </div>

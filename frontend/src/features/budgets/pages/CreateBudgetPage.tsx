@@ -106,8 +106,8 @@ export default function CreateBudgetPage() {
   const updateAmount = (categoryId: string, amount: number) => {
     setCategoryBudgets(
       categoryBudgets.map((cb) =>
-        cb.categoryId === categoryId ? { ...cb, amount: Math.max(0, amount) } : cb
-      )
+        cb.categoryId === categoryId ? { ...cb, amount: Math.max(0, amount) } : cb,
+      ),
     );
   };
 
