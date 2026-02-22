@@ -3,15 +3,15 @@ services:
     image: postgres:16-alpine
     container_name: fms-postgres
     environment:
-      POSTGRES_USER: fms_user
-      POSTGRES_PASSWORD: fms_password
-      POSTGRES_DB: fms_db
+      POSTGRES_USER: ${POSTGRES_USER:-fms_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fms_password}
+      POSTGRES_DB: ${POSTGRES_DB:-fms_db}
     ports:
-      - '5433:5432'
+      - '${POSTGRES_PORT:-5433}:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U fms_user -d fms_db']
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-fms_user} -d ${POSTGRES_DB:-fms_db}']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -20,7 +20,7 @@ services:
     image: redis:7-alpine
     container_name: fms-redis
     ports:
-      - '6380:6379'
+      - '${REDIS_PORT:-6380}:6379'
     volumes:
       - redis_data:/data
     healthcheck:
@@ -39,13 +39,13 @@ services:
       NODE_ENV: development
       DATABASE_HOST: postgres
       DATABASE_PORT: 5432
-      DATABASE_USER: fms_user
-      DATABASE_PASSWORD: fms_password
-      DATABASE_NAME: fms_db
+      DATABASE_USER: ${POSTGRES_USER:-fms_user}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-fms_password}
+      DATABASE_NAME: ${POSTGRES_DB:-fms_db}
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      JWT_SECRET: your-secret-key-change-in-production
-      JWT_EXPIRATION: 7d
+      JWT_SECRET: ${JWT_SECRET:-your-secret-key-change-in-production}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-7d}
       PORT: 3000
     ports:
       - '3000:3000'

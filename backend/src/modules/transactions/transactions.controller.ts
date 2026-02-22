@@ -15,6 +15,8 @@ import { TransactionsService } from './transactions.service';
 import { TransactionPatternService } from './transaction-pattern.service';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
+import { Ownership } from '@common/decorators/ownership.decorator';
+import { Transaction, TransactionPattern } from '@database/entities';
 import { MergeTransactionsDto, MarkNotDuplicateDto } from './dto/merge-transactions.dto';
 import {
   CreateTransactionDto,
@@ -66,17 +68,20 @@ export class TransactionsController {
   }
 
   @Get(':id')
+  @Ownership(Transaction)
   findOne(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.transactionsService.findOne(id, userId);
   }
 
   @Get(':id/source')
+  @Ownership(Transaction)
   @ApiOperation({ summary: 'Get transaction source for navigation' })
   getTransactionSource(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.transactionsService.getTransactionSource(id, userId);
   }
 
   @Patch(':id')
+  @Ownership(Transaction)
   update(
     @Param('id') id: string,
     @CurrentUser('id') userId: string,
@@ -86,11 +91,13 @@ export class TransactionsController {
   }
 
   @Delete(':id')
+  @Ownership(Transaction)
   remove(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.transactionsService.remove(id, userId);
   }
 
   @Post(':id/merge')
+  @Ownership(Transaction)
   @ApiOperation({ summary: 'Merge duplicate transactions into a primary transaction' })
   mergeTransactions(
     @Param('id') primaryId: string,
@@ -101,12 +108,14 @@ export class TransactionsController {
   }
 
   @Post(':id/unmerge')
+  @Ownership(Transaction)
   @ApiOperation({ summary: 'Unmerge a previously merged transaction' })
   unmergeTransaction(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.transactionsService.unmergeTransaction(userId, id);
   }
 
   @Post(':id/mark-not-duplicate')
+  @Ownership(Transaction)
   @ApiOperation({ summary: 'Mark two transactions as not duplicates' })
   markAsNotDuplicate(
     @Param('id') id: string,
@@ -117,6 +126,7 @@ export class TransactionsController {
   }
 
   @Get(':id/merged')
+  @Ownership(Transaction)
   @ApiOperation({ summary: 'Get transactions that were merged into this transaction' })
   getMergedTransactions(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.transactionsService.getMergedTransactions(userId, id);
@@ -150,12 +160,14 @@ export class TransactionsController {
   }
 
   @Post(':id/convert-to-group-expense')
+  @Ownership(Transaction)
   @ApiOperation({ summary: 'Convert transaction to group expense' })
   convertToGroupExpense(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.transactionsService.convertToGroupExpense(id, userId);
   }
 
   @Post(':id/convert-to-lend-borrow')
+  @Ownership(Transaction)
   @ApiOperation({ summary: 'Convert transaction to lend/borrow' })
   convertToLendBorrow(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.transactionsService.convertToLendBorrow(id, userId);
@@ -182,6 +194,7 @@ export class TransactionsController {
   }
 
   @Post('patterns/:patternId/use')
+  @Ownership(TransactionPattern, 'patternId')
   @ApiOperation({ summary: 'Mark a pattern as used (when user accepts suggestion)' })
   async markPatternUsed(@Param('patternId') patternId: string, @CurrentUser('id') userId: string) {
     await this.patternService.markPatternUsed(patternId, userId);
@@ -189,6 +202,7 @@ export class TransactionsController {
   }
 
   @Post('patterns/:patternId/disable')
+  @Ownership(TransactionPattern, 'patternId')
   @ApiOperation({ summary: 'Disable a pattern' })
   async disablePattern(@Param('patternId') patternId: string, @CurrentUser('id') userId: string) {
     await this.patternService.disablePattern(patternId, userId);
@@ -196,6 +210,7 @@ export class TransactionsController {
   }
 
   @Delete('patterns/:patternId')
+  @Ownership(TransactionPattern, 'patternId')
   @ApiOperation({ summary: 'Delete a pattern' })
   async deletePattern(@Param('patternId') patternId: string, @CurrentUser('id') userId: string) {
     await this.patternService.deletePattern(patternId, userId);

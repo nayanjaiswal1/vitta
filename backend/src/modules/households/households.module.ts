@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { CacheModule } from '@nestjs/cache-manager';
 import { Household } from './entities/household.entity';
 import { HouseholdMembership } from './entities/household-membership.entity';
 import { HouseholdAccount } from './entities/household-account.entity';
@@ -7,6 +9,8 @@ import { TransactionPrivacyRule } from './entities/transaction-privacy-rule.enti
 import { SpendingLimit } from './entities/spending-limit.entity';
 import { Allowance } from './entities/allowance.entity';
 import { HouseholdInvitation } from './entities/household-invitation.entity';
+import { User } from '@database/entities/user.entity';
+import { Transaction } from '@database/entities/transaction.entity';
 import { HouseholdService } from './services/household.service';
 import { MembershipService } from './services/membership.service';
 import { InvitationService } from './services/invitation.service';
@@ -28,6 +32,8 @@ import { HouseholdAdminGuard } from './guards/household-admin.guard';
 
 @Module({
   imports: [
+    EventEmitterModule.forRoot(),
+    CacheModule.register(),
     TypeOrmModule.forFeature([
       Household,
       HouseholdMembership,
@@ -36,6 +42,8 @@ import { HouseholdAdminGuard } from './guards/household-admin.guard';
       SpendingLimit,
       Allowance,
       HouseholdInvitation,
+      User,
+      Transaction,
     ]),
     AuditModule,
     NotificationsModule,

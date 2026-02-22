@@ -17,6 +17,7 @@ import { uploadConfig } from '@config/upload.config';
 // Guards
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { RolesGuard } from '@common/guards/roles.guard';
+import { OwnershipGuard } from '@common/guards/ownership.guard';
 import { DemoRestrictionGuard } from '@common/guards/demo-restriction.guard';
 import { ThrottlerGuard } from '@nestjs/throttler';
 
@@ -159,6 +160,10 @@ import { BalanceSnapshotsModule } from '@modules/balance-snapshots/balance-snaps
     {
       provide: APP_GUARD,
       useClass: RolesGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: OwnershipGuard,
     },
     {
       provide: APP_GUARD,

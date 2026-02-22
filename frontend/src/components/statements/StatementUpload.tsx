@@ -657,3 +657,5 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
     </>
   );
 }
+
+export default StatementUpload;

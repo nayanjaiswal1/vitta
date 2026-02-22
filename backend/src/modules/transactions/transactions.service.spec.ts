@@ -8,7 +8,7 @@ import { AuditService } from '../audit/audit.service';
 import { TransactionPatternService } from './transaction-pattern.service';
 import { DataSource } from 'typeorm';
 import { TRANSACTION_JOBS_QUEUE } from './transaction-jobs.processor';
-import { TransactionSourceType, TransactionType } from './dto/transaction.dto';
+import { TransactionType, TransactionSourceType } from '@database/entities';
 
 describe('TransactionsService', () => {
   let service: TransactionsService;
