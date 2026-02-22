@@ -1,24 +1,28 @@
 import { TrendingDown, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useCurrency } from '@/hooks/useCurrency';
+import type { CategoryStat } from '@/types/api.types';
 
-interface CategorySpending {
+interface CategorySpending extends CategoryStat {
   category: string;
-  amount: number;
-  percentage: number;
-  color: string;
+  color?: string;
 }
 
 interface Props {
-  data?: CategorySpending[];
+  data?: CategoryStat[];
   config?: Record<string, any>;
 }
 
 export function TopSpendingWidget({ data = [], config }: Props) {
   const navigate = useNavigate();
   const { symbol } = useCurrency();
+  
+  const mappedData: CategorySpending[] = data.map(stat => ({
+    ...stat,
+    category: stat.categoryName,
+  }));
 
-  const topCategories = data.slice(0, 5);
+  const topCategories = mappedData.slice(0, 5);
 
   return (
     <div className="flex flex-col h-full bg-card p-4">

@@ -12,20 +12,7 @@ import { useState } from 'react';
 import { VirtualCardList } from '@/components/virtual';
 import { useCurrency } from '@/hooks/useCurrency';
 import { QuickMarkDropdown } from './QuickMarkDropdown';
-
-interface Transaction {
-  id: string;
-  date: string;
-  description: string;
-  amount: number;
-  type: 'income' | 'expense';
-  categoryId?: string;
-  accountId?: string;
-  isMerged?: boolean;
-  mergedTransactions?: any[];
-  hasHistory?: boolean;
-  [key: string]: any;
-}
+import type { Transaction } from '@/types/entities';
 
 interface TransactionCardsProps {
   transactions: Transaction[];

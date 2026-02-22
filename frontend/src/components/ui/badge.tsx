@@ -18,6 +18,7 @@ const badgeVariants = cva(
         error: 'bg-error text-error-foreground hover:bg-error-hover border-transparent',
         info: 'bg-primary/10 text-primary hover:bg-primary/20 border-transparent',
         ghost: 'hover:bg-accent border-transparent',
+        muted: 'bg-muted text-muted-foreground border-transparent',
       },
     },
     defaultVariants: {

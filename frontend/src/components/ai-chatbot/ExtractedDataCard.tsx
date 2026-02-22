@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { Edit2, Check, X, Calendar, DollarSign, Store, Tag, CheckCircle2 } from 'lucide-react';
 
-interface ExtractedData {
+export interface ExtractedData {
   merchantName: string | null;
   amount: number;
   date: string | null;
   category: string;
   categoryId: string | null;
   description: string;
-  confidence: 'high' | 'medium' | 'low';
+  confidence: 'high' | 'medium' | 'low' | number;
+  type?: string;
   items?: string[];
   paymentMethod?: string | null;
 }
@@ -46,13 +47,16 @@ export default function ExtractedDataCard({
     onConfirm(editedData);
   };
 
-  const getConfidenceBadge = (confidence: string) => {
+  const getConfidenceBadge = (confidence: string | number) => {
+    const confidenceStr = typeof confidence === 'number' 
+      ? (confidence > 70 ? 'high' : confidence > 40 ? 'medium' : 'low')
+      : confidence;
     const colors = {
       high: 'bg-green-100 text-green-800',
       medium: 'bg-yellow-100 text-yellow-800',
       low: 'bg-red-100 text-red-800',
     };
-    return colors[confidence as keyof typeof colors] || colors.medium;
+    return colors[confidenceStr as keyof typeof colors] || colors.medium;
   };
 
   return (

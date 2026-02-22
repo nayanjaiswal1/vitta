@@ -7,7 +7,8 @@ import { FeatureFlag } from '@/config/subscription-config';
 // Components
 import ChatFloatingButton from './ChatFloatingButton';
 import ChatHeader from './ChatHeader';
-import ChatMessages, { Message, ExtractedData } from './ChatMessages';
+import ChatMessages, { Message } from './ChatMessages';
+import ExtractedDataCard, { ExtractedData } from './ExtractedDataCard';
 import { Transaction } from '@/types';
 import ChatInput from './ChatInput';
 
@@ -281,7 +282,7 @@ export default function AIChatbot() {
 
       {isOpen && (
         <div
-          className={`fixed bottom-6 right-6 z-50 flex w-96 flex-col rounded-lg bg-white shadow-2xl transition-all ${isMinimized ? 'h-14' : 'h-[600px]'}`}
+          className={`fixed bottom-6 right-6 z-50 flex w-96 flex-col rounded-lg bg-card text-card-foreground shadow-2xl transition-all ${isMinimized ? 'h-14' : 'h-[600px]'}`}
         >
           <ChatHeader
             isMinimized={isMinimized}

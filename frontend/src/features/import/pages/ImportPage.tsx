@@ -185,6 +185,7 @@ export default function ImportPage() {
                 key={session.id}
                 session={session}
                 onRemove={() => removeSession(session.id)}
+                onCreateAccount={handleCreateAccount}
               />
             ))}
           </div>
@@ -210,7 +211,7 @@ export default function ImportPage() {
   );
 }
 
-function FileSessionCard({ session, onRemove }: { session: FileSession; onRemove: () => void }) {
+function FileSessionCard({ session, onRemove, onCreateAccount }: { session: FileSession; onRemove: () => void; onCreateAccount?: (suggestedAccount: any) => void }) {
   const isParsed = session.status === 'parsed';
   const isError = session.status === 'error';
   const isUploading = session.status === 'uploading';
@@ -289,7 +290,7 @@ function FileSessionCard({ session, onRemove }: { session: FileSession; onRemove
                           {suggestedAccount.accountNumber})
                         </span>
                         <button
-                          onClick={() => handleCreateAccount(suggestedAccount)}
+                          onClick={() => onCreateAccount?.(suggestedAccount)}
                           className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-colors whitespace-nowrap"
                           title="Create this account"
                         >

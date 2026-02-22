@@ -1,12 +1,11 @@
 import { ArrowUpRight, ArrowDownRight, DollarSign } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { useCurrency } from '@/hooks/useCurrency';
+import type { CashFlowData as ApiCashFlowData } from '@/types/api.types';
 
-interface CashFlowData {
-  month: string;
-  income: number;
-  expenses: number;
-  net: number;
+interface CashFlowData extends ApiCashFlowData {
+  month?: string;
+  net?: number;
 }
 
 interface Props {

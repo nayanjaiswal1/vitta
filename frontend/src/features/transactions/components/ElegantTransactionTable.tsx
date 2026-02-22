@@ -25,39 +25,7 @@ import {
   sourceLabels,
   sourceTypeLabels,
 } from '../utils/transactionIcons';
-
-interface Transaction {
-  id: string;
-  date: string;
-  description: string;
-  amount: number;
-  type: 'income' | 'expense';
-  categoryId: string;
-  accountId: string;
-  notes?: string;
-  isVerified?: boolean;
-  isMerged?: boolean;
-  attachments?: string[];
-  sourceType?: 'manual' | 'investment' | 'shared_expense' | 'recurring';
-  sourceId?: string | null;
-  source?: 'manual' | 'email' | 'file_import' | 'api' | 'chat';
-  metadata?: Record<string, any>;
-}
-
-interface Category {
-  id: string;
-  name: string;
-  icon?: string;
-  color?: string;
-}
-
-interface Account {
-  id: string;
-  name: string;
-  icon?: string;
-  color?: string;
-  type?: string;
-}
+import type { Transaction, Category, Account } from '@/types/entities';
 
 interface PendingChange {
   id: string;

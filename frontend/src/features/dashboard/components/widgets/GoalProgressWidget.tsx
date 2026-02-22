@@ -1,14 +1,10 @@
 import { Target } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useCurrency } from '@/hooks/useCurrency';
+import type { Goal as ApiGoal } from '@/types/api.types';
 
-interface Goal {
-  id: string;
-  name: string;
-  targetAmount: number;
-  currentAmount: number;
-  deadline: string;
-  category: string;
+interface Goal extends ApiGoal {
+  category?: string;
 }
 
 interface Props {

@@ -89,7 +89,7 @@ export interface Account {
   updatedAt?: string;
 }
 
-export type AccountType = 'bank' | 'wallet' | 'cash' | 'card' | 'investment' | 'loan' | 'other';
+export type AccountType = 'bank' | 'wallet' | 'cash' | 'card' | 'investment' | 'loan' | 'other' | 'checking' | 'savings' | 'credit_card';
 
 // ==================== Budget Types ====================
 
@@ -404,3 +404,32 @@ export interface Allowance {
 }
 
 export type AllowanceFrequency = 'daily' | 'weekly' | 'biweekly' | 'monthly';
+
+// ==================== Form Types ====================
+
+export interface FormField<T = any> {
+  name: keyof T;
+  label: string;
+  type: FormFieldType;
+  placeholder?: string;
+  required?: boolean;
+  validation?: Record<string, unknown>;
+  options?: Array<{ label: string; value: string | number }>;
+  defaultValue?: T;
+  disabled?: boolean;
+  helperText?: string;
+}
+
+export type FormFieldType =
+  | 'text'
+  | 'number'
+  | 'email'
+  | 'password'
+  | 'date'
+  | 'select'
+  | 'multiselect'
+  | 'checkbox'
+  | 'radio'
+  | 'textarea'
+  | 'currency'
+  | 'file';

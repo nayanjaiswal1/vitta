@@ -1,17 +1,18 @@
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
+import type { Portfolio } from '@/types/api.types';
 
 interface InvestmentData {
-  totalInvested: number;
-  currentValue: number;
-  totalReturn: number;
-  returnPercentage: number;
-  dayChange: number;
-  dayChangePercentage: number;
+  totalInvested?: number;
+  currentValue?: number;
+  totalReturn?: number;
+  returnPercentage?: number;
+  dayChange?: number;
+  dayChangePercentage?: number;
 }
 
 interface Props {
-  data?: InvestmentData;
+  data?: Partial<Portfolio> & InvestmentData;
   config?: Record<string, any>;
 }
 

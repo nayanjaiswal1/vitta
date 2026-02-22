@@ -1,13 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Search, Sparkles } from 'lucide-react';
-
-interface Category {
-  id: string;
-  name: string;
-  icon?: string;
-  type: string;
-  color?: string;
-}
+import type { Category } from '@/types/entities';
 
 interface CategorySearchProps {
   categories: Category[];

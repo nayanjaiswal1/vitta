@@ -2,21 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCrud } from '@hooks/useCrud';
 import { transactionsApi } from '@services/api';
 import { toast } from 'react-hot-toast';
-
-export interface Transaction {
-  id: string;
-  type: 'income' | 'expense';
-  amount: number;
-  description: string;
-  date: string;
-  accountId: string;
-  categoryId: string;
-  tagIds?: string[];
-  tags?: Array<{ id: string; name: string; color: string }>;
-  notes?: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
+import type { Transaction } from '@/types/entities';
 
 export interface TransactionsFilters {
   type?: 'income' | 'expense';

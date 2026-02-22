@@ -1,11 +1,5 @@
 import { useCurrency } from '@/hooks/useCurrency';
-
-interface Account {
-  id: string;
-  name: string;
-  type: string;
-  balance: number;
-}
+import type { Account } from '@/types/entities';
 
 interface AccountsWidgetProps {
   accounts: Account[] | undefined;
