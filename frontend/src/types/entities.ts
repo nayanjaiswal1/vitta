@@ -278,6 +278,39 @@ export type NotificationType =
   | 'payment_received'
   | 'system';
 
+// ==================== Balance Snapshot Types ====================
+
+export interface AccountBalanceSnapshot {
+  id: string;
+  userId: string;
+  accountId: string;
+  snapshotDate: string;
+  balance: number;
+  isManualEntry: boolean;
+  notes?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface BalanceMatrixResponse {
+  accounts: Array<{
+    id: string;
+    name: string;
+    type: string;
+    icon?: string | null;
+    color?: string | null;
+    currency: string;
+  }>;
+  dates: string[];
+  snapshots: Record<string, Record<string, AccountBalanceSnapshot>>;
+}
+
+export interface UpsertSnapshotResponse {
+  snapshot: AccountBalanceSnapshot;
+  previousBalance: number | null;
+  difference: number | null;
+}
+
 // ==================== Utility Types ====================
 
 export interface PaginatedResponse<T> {

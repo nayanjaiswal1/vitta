@@ -28,7 +28,15 @@
     "seed:categories": "ts-node -r tsconfig-paths/register src/scripts/seed-default-categories.ts",
     "seed:audit": "ts-node -r tsconfig-paths/register src/scripts/seed-audit-logs.ts",
     "seed:demo": "ts-node -r tsconfig-paths/register src/scripts/seed-comprehensive-demo.ts",
-    "create-admin": "ts-node -r tsconfig-paths/register src/scripts/create-admin.ts"
+    "create-admin": "ts-node -r tsconfig-paths/register src/scripts/create-admin.ts",
+    "backup": "bash ../scripts/backup.sh",
+    "backup:full": "bash ../scripts/backup.sh --full",
+    "backup:list": "bash ../scripts/backup.sh --list",
+    "backup:restore": "bash ../scripts/backup.sh --restore",
+    "backup:restore-chain": "bash ../scripts/backup.sh --restore-chain",
+    "backup:prune": "bash ../scripts/backup.sh --prune",
+    "backup:schema-diff": "bash ../scripts/backup.sh --schema-diff",
+    "backup:migrate-check": "bash ../scripts/backup.sh --migrate-check"
   },
   "dependencies": {
     "@nestjs/bull": "^10.1.1",

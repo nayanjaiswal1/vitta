@@ -59,6 +59,7 @@ import { HealthModule } from '@modules/health/health.module';
 import { JobMonitorModule } from '@modules/job-monitor/job-monitor.module';
 import { SettingsModule } from '@modules/settings/settings.module';
 import { OAuthModule } from '@modules/oauth/oauth.module';
+import { BalanceSnapshotsModule } from '@modules/balance-snapshots/balance-snapshots.module';
 
 @Module({
   imports: [
@@ -144,6 +145,7 @@ import { OAuthModule } from '@modules/oauth/oauth.module';
     SettingsModule,
     OAuthModule,
     HouseholdsModule,
+    BalanceSnapshotsModule,
   ],
   providers: [
     {
