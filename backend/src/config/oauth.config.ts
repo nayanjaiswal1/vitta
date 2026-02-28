@@ -35,13 +35,18 @@ export class OAuthConfigService implements OnModuleInit {
 
   private validateAndLoadConfig() {
     const backendUrl = this.configService.get<string>('BACKEND_URL', 'http://localhost:3000');
+    const apiPrefix = this.configService.get<string>('API_PREFIX', 'api').replace(/^\/+|\/+$/g, '');
+    const backendBase = backendUrl.replace(/\/+$/g, '');
+    const backendApiBase = backendBase.endsWith(`/${apiPrefix}`)
+      ? backendBase
+      : `${backendBase}/${apiPrefix}`;
 
     // Google OAuth
     const googleClientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
     const googleClientSecret = this.configService.get<string>('GOOGLE_CLIENT_SECRET');
     const googleRedirectUri = this.configService.get<string>(
       'GOOGLE_REDIRECT_URI',
-      `${backendUrl}/auth/callback/google`,
+      `${backendApiBase}/auth/callback/google`,
     );
 
     const googleEnabled = !!(googleClientId && googleClientSecret);
@@ -59,7 +64,7 @@ export class OAuthConfigService implements OnModuleInit {
     const microsoftClientSecret = this.configService.get<string>('MICROSOFT_CLIENT_SECRET');
     const microsoftRedirectUri = this.configService.get<string>(
       'MICROSOFT_REDIRECT_URI',
-      `${backendUrl}/oauth/callback/microsoft`,
+      `${backendApiBase}/oauth/callback/microsoft`,
     );
 
     const microsoftEnabled = !!(microsoftClientId && microsoftClientSecret);
@@ -77,7 +82,7 @@ export class OAuthConfigService implements OnModuleInit {
     const githubClientSecret = this.configService.get<string>('GITHUB_CLIENT_SECRET');
     const githubRedirectUri = this.configService.get<string>(
       'GITHUB_REDIRECT_URI',
-      `${backendUrl}/oauth/callback/github`,
+      `${backendApiBase}/oauth/callback/github`,
     );
 
     const githubEnabled = !!(githubClientId && githubClientSecret);

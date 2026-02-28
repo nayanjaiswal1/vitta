@@ -46,7 +46,7 @@ export default function DemoPage() {
       <div className="w-full max-w-lg space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary/80 shadow-lg shadow-primary/30 mb-2">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary/80 shadow-card-hover shadow-primary/30 mb-2">
             <Play className="h-6 w-6 text-white" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
@@ -58,7 +58,7 @@ export default function DemoPage() {
         </div>
 
         {/* Status Card */}
-        <div className="bg-card border border-border rounded-xl shadow-lg overflow-hidden">
+        <div className="bg-card border border-border rounded-xl shadow-card-hover overflow-hidden">
           <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-4 border-b border-border">
             <div className="flex items-center justify-center gap-2">
               {demoLoginMutation.isPending && (

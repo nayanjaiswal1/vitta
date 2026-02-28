@@ -11,6 +11,8 @@ import { TransformInterceptor } from '@common/interceptors/transform.interceptor
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
+    // Required for Stripe webhook signature verification.
+    rawBody: true,
     logger: ['error', 'warn', 'log', 'debug', 'verbose'],
   });
 
@@ -34,29 +36,36 @@ async function bootstrap() {
   app.useGlobalFilters(new AllExceptionsFilter());
   app.useGlobalInterceptors(new TransformInterceptor());
 
-  // Swagger documentation
-  const config = new DocumentBuilder()
-    .setTitle('Finance Management System API')
-    .setDescription('Comprehensive API for managing personal and group finances')
-    .setVersion('1.0')
-    .addBearerAuth()
-    .addTag('Authentication')
-    .addTag('Accounts')
-    .addTag('Transactions')
-    .addTag('Budgets')
-    .addTag('Groups')
-    .addTag('Investments')
-    .addTag('Analytics')
-    .build();
-
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api/docs', app, document);
-
   const port = configService.get<number>('app.port') || 3000;
+  const isProduction = configService.get<string>('app.nodeEnv') === 'production';
+  const enableSwagger = !isProduction || process.env.ENABLE_SWAGGER === 'true';
+
+  if (enableSwagger) {
+    // Swagger documentation
+    const config = new DocumentBuilder()
+      .setTitle('Finance Management System API')
+      .setDescription('Comprehensive API for managing personal and group finances')
+      .setVersion('1.0')
+      .addBearerAuth()
+      .addTag('Authentication')
+      .addTag('Accounts')
+      .addTag('Transactions')
+      .addTag('Budgets')
+      .addTag('Groups')
+      .addTag('Investments')
+      .addTag('Analytics')
+      .build();
+
+    const document = SwaggerModule.createDocument(app, config);
+    SwaggerModule.setup(`${apiPrefix}/docs`, app, document);
+    logger.log(`Swagger documentation: http://localhost:${port}/${apiPrefix}/docs`);
+  } else {
+    logger.log('Swagger documentation disabled in production');
+  }
+
   await app.listen(port);
 
   logger.log(`Application is running on: http://localhost:${port}/${apiPrefix}`);
-  logger.log(`Swagger documentation: http://localhost:${port}/${apiPrefix}/docs`);
 }
 
 bootstrap();

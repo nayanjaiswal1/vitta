@@ -138,7 +138,7 @@ export default function GoogleCallbackPage() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-dawn px-4">
       <div className="text-center max-w-md w-full">
         {status === 'error' && error ? (
-          <div className="rounded-xl bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 p-8 shadow-lg">
+          <div className="rounded-xl bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 p-8 shadow-card-hover">
             <AlertCircle className="mx-auto h-16 w-16 text-red-600 dark:text-red-400" />
             <h2 className="mt-6 text-xl font-semibold text-red-900 dark:text-red-100">
               Authentication Failed
@@ -155,7 +155,7 @@ export default function GoogleCallbackPage() {
             </div>
           </div>
         ) : status === 'success' ? (
-          <div className="rounded-xl bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 p-8 shadow-lg">
+          <div className="rounded-xl bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 p-8 shadow-card-hover">
             <CheckCircle className="mx-auto h-16 w-16 text-green-600 dark:text-green-400" />
             <h2 className="mt-6 text-xl font-semibold text-green-900 dark:text-green-100">
               Authentication Successful
@@ -165,12 +165,12 @@ export default function GoogleCallbackPage() {
             </p>
           </div>
         ) : (
-          <div className="rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 p-8 shadow-lg">
+          <div className="rounded-xl bg-white dark:bg-gray-900 border border-border dark:border-gray-700 p-8 shadow-card-hover">
             <Loader className="mx-auto h-16 w-16 animate-spin text-blue-600 dark:text-blue-400" />
-            <h2 className="mt-6 text-xl font-semibold text-gray-900 dark:text-gray-100">
+            <h2 className="mt-6 text-xl font-semibold text-foreground dark:text-gray-100">
               Completing Google Sign In
             </h2>
-            <p className="mt-3 text-sm text-gray-600 dark:text-gray-400">
+            <p className="mt-3 text-sm text-muted-foreground dark:text-gray-400">
               Please wait while we securely verify your account
             </p>
             <div className="mt-6 flex items-center justify-center gap-2">

@@ -160,8 +160,8 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
     <div className="max-w-6xl mx-auto">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Reconcile Account</h1>
-        <p className="text-gray-600">{accountName}</p>
+        <h1 className="text-3xl font-bold text-foreground mb-2">Reconcile Account</h1>
+        <p className="text-muted-foreground">{accountName}</p>
       </div>
 
       {/* Stepper */}
@@ -176,14 +176,14 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
                       ? 'bg-green-600 text-white'
                       : currentStep === step.number
                         ? 'bg-blue-600 text-white'
-                        : 'bg-gray-200 text-gray-500'
+                        : 'bg-gray-200 text-muted-foreground'
                   }`}
                 >
                   {currentStep > step.number ? <CheckCircle className="w-6 h-6" /> : step.number}
                 </div>
                 <div className="mt-2 text-center">
-                  <div className="text-sm font-medium text-gray-900">{step.title}</div>
-                  <div className="text-xs text-gray-500">{step.description}</div>
+                  <div className="text-sm font-medium text-foreground">{step.title}</div>
+                  <div className="text-xs text-muted-foreground">{step.description}</div>
                 </div>
               </div>
               {index < steps.length - 1 && (
@@ -199,38 +199,38 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
       </div>
 
       {/* Step Content */}
-      <div className="bg-white rounded-lg shadow-lg p-6">
+      <div className="bg-card rounded-lg shadow-card-hover p-6">
         {currentStep === 1 && (
           <div className="space-y-6">
-            <h2 className="text-xl font-semibold text-gray-900">Start Reconciliation</h2>
+            <h2 className="text-xl font-semibold text-foreground">Start Reconciliation</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Start Date <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="date"
                   value={startData.startDate}
                   onChange={(e) => setStartData({ ...startData, startDate: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   End Date <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="date"
                   value={startData.endDate}
                   onChange={(e) => setStartData({ ...startData, endDate: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   required
                 />
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Statement Balance <span className="text-red-500">*</span>
               </label>
               <input
@@ -238,7 +238,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
                 step="0.01"
                 value={startData.statementBalance}
                 onChange={(e) => setStartData({ ...startData, statementBalance: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 placeholder="0.00"
                 required
               />
@@ -246,7 +246,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
             <div className="flex justify-between pt-4">
               <button
                 onClick={handleCancel}
-                className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+                className="px-6 py-2 border border-border text-foreground rounded-lg hover:bg-muted"
               >
                 Cancel
               </button>
@@ -264,12 +264,12 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
 
         {currentStep === 2 && (
           <div className="space-y-6">
-            <h2 className="text-xl font-semibold text-gray-900">Upload Statement</h2>
+            <h2 className="text-xl font-semibold text-foreground">Upload Statement</h2>
             <StatementUpload onUpload={handleUploadStatement} isLoading={isLoading} />
             <div className="flex justify-between pt-4">
               <button
                 onClick={() => setCurrentStep(1)}
-                className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center gap-2"
+                className="px-6 py-2 border border-border text-foreground rounded-lg hover:bg-muted flex items-center gap-2"
               >
                 <ChevronLeft className="w-4 h-4" />
                 Back
@@ -286,7 +286,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
 
         {currentStep === 3 && reconciliation && (
           <div className="space-y-6">
-            <h2 className="text-xl font-semibold text-gray-900">Match Transactions</h2>
+            <h2 className="text-xl font-semibold text-foreground">Match Transactions</h2>
             <TransactionMatching
               reconciliation={reconciliation}
               onMatch={handleMatch}
@@ -295,7 +295,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
             <div className="flex justify-between pt-4">
               <button
                 onClick={() => setCurrentStep(2)}
-                className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center gap-2"
+                className="px-6 py-2 border border-border text-foreground rounded-lg hover:bg-muted flex items-center gap-2"
               >
                 <ChevronLeft className="w-4 h-4" />
                 Back
@@ -313,7 +313,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
 
         {currentStep === 4 && reconciliation && (
           <div className="space-y-6">
-            <h2 className="text-xl font-semibold text-gray-900">Review & Complete</h2>
+            <h2 className="text-xl font-semibold text-foreground">Review & Complete</h2>
             <ReconciliationSummary
               reconciliation={reconciliation}
               onComplete={handleComplete}
@@ -322,7 +322,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
             <div className="flex justify-between pt-4">
               <button
                 onClick={() => setCurrentStep(3)}
-                className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center gap-2"
+                className="px-6 py-2 border border-border text-foreground rounded-lg hover:bg-muted flex items-center gap-2"
               >
                 <ChevronLeft className="w-4 h-4" />
                 Back to Matching

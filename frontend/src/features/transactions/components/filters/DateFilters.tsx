@@ -19,14 +19,14 @@ export function DateFilters({ startDate, endDate, onDateChange }: DateFiltersPro
   return (
     <div className="space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700">Date Range</label>
+        <label className="block text-sm font-medium text-foreground">Date Range</label>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {TRANSACTION_DATE_PRESETS.map((preset) => (
             <button
               key={preset.value}
               type="button"
               onClick={() => handlePresetClick(preset.value)}
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm hover:bg-gray-50"
+              className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted"
             >
               {preset.label}
             </button>
@@ -36,7 +36,7 @@ export function DateFilters({ startDate, endDate, onDateChange }: DateFiltersPro
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label htmlFor="startDate" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="startDate" className="block text-sm font-medium text-foreground">
             From
           </label>
           <input
@@ -45,12 +45,12 @@ export function DateFilters({ startDate, endDate, onDateChange }: DateFiltersPro
             name="startDate"
             value={startDate || ''}
             onChange={(e) => onDateChange(e.target.value, endDate)}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="mt-1 block w-full rounded-md border border-border px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           />
         </div>
 
         <div>
-          <label htmlFor="endDate" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="endDate" className="block text-sm font-medium text-foreground">
             To
           </label>
           <input
@@ -59,7 +59,7 @@ export function DateFilters({ startDate, endDate, onDateChange }: DateFiltersPro
             name="endDate"
             value={endDate || ''}
             onChange={(e) => onDateChange(startDate, e.target.value)}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="mt-1 block w-full rounded-md border border-border px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           />
         </div>
       </div>

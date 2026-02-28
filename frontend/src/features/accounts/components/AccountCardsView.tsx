@@ -152,10 +152,10 @@ export function AccountCardsView({
 
                     {/* Account Name & Balance */}
                     <div>
-                      <h3 className="text-lg font-bold mb-1 drop-shadow-md truncate pr-4">
+                      <h3 className="text-lg font-bold mb-1 drop-shadow-card truncate pr-4">
                         {account.name}
                       </h3>
-                      <p className="text-3xl font-bold drop-shadow-md tracking-tight">
+                      <p className="text-3xl font-bold drop-shadow-card tracking-tight">
                         {formatLocale(account.balance)}
                       </p>
                     </div>
@@ -230,7 +230,7 @@ export function AccountCardsView({
                       <p className="text-slate-600 font-medium">No transactions yet</p>
                       <button
                         onClick={() => navigate(`/transactions?accountId=${selectedAccount.id}`)}
-                        className="mt-4 px-6 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-full font-medium hover:shadow-lg transition-all"
+                        className="mt-4 px-6 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-full font-medium hover:shadow-card-hover transition-all"
                       >
                         Add Transaction
                       </button>
@@ -294,7 +294,7 @@ export function AccountCardsView({
                     <p className="text-slate-600 font-medium">No statements uploaded yet</p>
                     <button
                       onClick={() => onReconcile(selectedAccount)}
-                      className="mt-4 px-6 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-full font-medium hover:shadow-lg transition-all"
+                      className="mt-4 px-6 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-full font-medium hover:shadow-card-hover transition-all"
                     >
                       Upload First Statement
                     </button>

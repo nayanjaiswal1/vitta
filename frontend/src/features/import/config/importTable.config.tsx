@@ -6,13 +6,13 @@ export const getImportPreviewColumns = (): ColumnConfig[] => [
     key: 'date',
     label: 'Date',
     sortable: true,
-    render: (value) => <span className="text-sm text-gray-900">{value}</span>,
+    render: (value) => <span className="text-sm text-foreground">{value}</span>,
   },
   {
     key: 'description',
     label: 'Description',
     sortable: true,
-    render: (value) => <span className="text-sm text-gray-900">{value}</span>,
+    render: (value) => <span className="text-sm text-foreground">{value}</span>,
   },
   {
     key: 'amount',
@@ -20,7 +20,7 @@ export const getImportPreviewColumns = (): ColumnConfig[] => [
     sortable: true,
     align: 'right',
     render: (value) => (
-      <span className="text-sm text-gray-900">
+      <span className="text-sm text-foreground">
         {getCurrencySymbol()}
         {Number(value).toFixed(2)}
       </span>

@@ -57,18 +57,18 @@ export default function InsightsDashboardPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
-        <h3 className="text-lg font-semibold text-red-900 dark:text-red-200 mb-2">
+      <div className="bg-error/10 border border-error rounded-card p-6">
+        <h3 className="text-lg font-semibold text-error mb-2">
           Error Loading Insights
         </h3>
-        <p className="text-red-700 dark:text-red-300">
+        <p className="text-error/80">
           {error instanceof Error ? error.message : 'Failed to load insights'}
         </p>
       </div>
@@ -82,7 +82,7 @@ export default function InsightsDashboardPage() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-muted text-muted-foreground rounded-button hover:bg-muted/80 transition-colors"
           >
             <Filter className="w-4 h-4" />
             Filters
@@ -91,7 +91,7 @@ export default function InsightsDashboardPage() {
           <button
             onClick={handleRefresh}
             disabled={generateInsights.isPending}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-button hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <RefreshCw className={`w-4 h-4 ${generateInsights.isPending ? 'animate-spin' : ''}`} />
             {generateInsights.isPending ? 'Generating...' : 'Refresh'}
@@ -101,10 +101,10 @@ export default function InsightsDashboardPage() {
 
       {/* Filters */}
       {showFilters && (
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
+        <div className="bg-card rounded-card shadow-card p-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Insight Types
               </label>
               <div className="flex flex-wrap gap-2">
@@ -114,8 +114,8 @@ export default function InsightsDashboardPage() {
                     onClick={() => handleTypeFilter(type)}
                     className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                       selectedTypes.includes(type)
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted text-muted-foreground hover:bg-muted/80'
                     }`}
                   >
                     {type}
@@ -125,7 +125,7 @@ export default function InsightsDashboardPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Severity
               </label>
               <div className="flex flex-wrap gap-2">
@@ -133,8 +133,8 @@ export default function InsightsDashboardPage() {
                   onClick={() => setSelectedSeverity('all')}
                   className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                     selectedSeverity === 'all'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-muted-foreground hover:bg-muted/80'
                   }`}
                 >
                   All
@@ -145,8 +145,8 @@ export default function InsightsDashboardPage() {
                     onClick={() => setSelectedSeverity(severity)}
                     className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                       selectedSeverity === severity
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted text-muted-foreground hover:bg-muted/80'
                     }`}
                   >
                     {severity}
@@ -161,30 +161,30 @@ export default function InsightsDashboardPage() {
       {/* Summary Stats */}
       {insights && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Total Insights</p>
-            <p className="text-3xl font-bold text-gray-900 dark:text-white">
+          <div className="bg-card rounded-card shadow-card p-4">
+            <p className="text-sm text-muted-foreground mb-1">Total Insights</p>
+            <p className="text-3xl font-bold text-foreground">
               {(insights as any).summary.totalInsights}
             </p>
           </div>
 
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Success</p>
-            <p className="text-3xl font-bold text-green-600 dark:text-green-400">
+          <div className="bg-card rounded-card shadow-card p-4">
+            <p className="text-sm text-muted-foreground mb-1">Success</p>
+            <p className="text-3xl font-bold text-success">
               {(insights as any).summary.bySeverity.success || 0}
             </p>
           </div>
 
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Warnings</p>
-            <p className="text-3xl font-bold text-yellow-600 dark:text-yellow-400">
+          <div className="bg-card rounded-card shadow-card p-4">
+            <p className="text-sm text-muted-foreground mb-1">Warnings</p>
+            <p className="text-3xl font-bold text-warning">
               {(insights as any).summary.bySeverity.warning || 0}
             </p>
           </div>
 
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Errors</p>
-            <p className="text-3xl font-bold text-red-600 dark:text-red-400">
+          <div className="bg-card rounded-card shadow-card p-4">
+            <p className="text-sm text-muted-foreground mb-1">Errors</p>
+            <p className="text-3xl font-bold text-error">
               {(insights as any).summary.bySeverity.error || 0}
             </p>
           </div>
@@ -201,15 +201,15 @@ export default function InsightsDashboardPage() {
 
         {/* Key Insights - Takes 2 columns */}
         <div className="lg:col-span-2">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
+          <div className="bg-card rounded-card shadow-card p-6">
+            <h2 className="text-xl font-bold text-foreground mb-4">
               Key Insights ({filteredInsights?.length || 0})
             </h2>
 
             {!filteredInsights || filteredInsights.length === 0 ? (
               <div className="text-center py-12">
-                <Lightbulb className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-600 dark:text-gray-400">
+                <Lightbulb className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                <p className="text-muted-foreground">
                   No insights available. Try adjusting your filters or refresh to generate new
                   insights.
                 </p>
@@ -240,15 +240,15 @@ export default function InsightsDashboardPage() {
 
       {/* Period Info */}
       {insights && (
-        <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 text-center">
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+        <div className="bg-muted rounded-card p-4 text-center">
+          <p className="text-sm text-muted-foreground">
             Insights generated for period:{' '}
-            <span className="font-medium">
+            <span className="font-medium text-foreground">
               {format(new Date((insights as any).period.startDate), 'MMM dd, yyyy')} -{' '}
               {format(new Date((insights as any).period.endDate), 'MMM dd, yyyy')}
             </span>
           </p>
-          <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             Last updated: {format(new Date((insights as any).generatedAt), 'MMM dd, yyyy hh:mm a')}
           </p>
         </div>

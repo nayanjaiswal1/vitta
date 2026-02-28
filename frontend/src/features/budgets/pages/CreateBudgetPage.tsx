@@ -144,7 +144,7 @@ export default function CreateBudgetPage() {
 
       <div className="max-w-6xl mx-auto px-6 md:px-8 py-6 pb-24">
         {categoryBudgets.length === 0 ? (
-          <div className="bg-card rounded-2xl border border-border shadow-sm p-12 md:p-16 text-center">
+          <div className="bg-card rounded-2xl border border-border shadow-card p-12 md:p-16 text-center">
             <div className="max-w-md mx-auto">
               <div className="relative w-20 h-20 mx-auto mb-6">
                 <div className="absolute inset-0 bg-primary/20 rounded-2xl blur-xl"></div>
@@ -169,7 +169,7 @@ export default function CreateBudgetPage() {
             </div>
           </div>
         ) : (
-          <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden divide-y divide-border">
+          <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden divide-y divide-border">
             {categoryBudgets.map((cb, index) => (
               <CategoryRow
                 key={cb.categoryId}

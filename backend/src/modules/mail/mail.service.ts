@@ -18,20 +18,16 @@ export class MailService {
     const mailUser = this.configService.get<string>('MAIL_USER');
     const mailPassword = this.configService.get<string>('MAIL_PASSWORD');
 
-    // In development, if no mail config is set, use ethereal for testing
+    // If mail config is incomplete, keep app startup healthy and disable email sending.
     if (!mailHost || !mailUser || !mailPassword) {
-      if (process.env.NODE_ENV !== 'production') {
-        this.logger.warn(
-          'Mail configuration not found. Using console logging for development. ' +
-            'Set MAIL_HOST, MAIL_USER, and MAIL_PASSWORD to enable email sending.',
-        );
-        return;
-      } else {
-        throw new Error(
-          'Mail configuration is required in production. ' +
-            'Please set MAIL_HOST, MAIL_USER, and MAIL_PASSWORD environment variables.',
-        );
-      }
+      const missing = ['MAIL_HOST', 'MAIL_USER', 'MAIL_PASSWORD'].filter(
+        key => !this.configService.get<string>(key),
+      );
+      this.logger.warn(
+        `Mail configuration incomplete (${missing.join(', ')} missing). ` +
+          'Email sending is disabled until these environment variables are set.',
+      );
+      return;
     }
 
     this.transporter = nodemailer.createTransport({

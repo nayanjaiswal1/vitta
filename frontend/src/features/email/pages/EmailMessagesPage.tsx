@@ -122,7 +122,7 @@ const EmailMessagesPage: React.FC = () => {
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-3xl font-bold">Email Messages</h1>
-        <p className="text-gray-600 mt-2">View all synced emails with parsed transaction data</p>
+        <p className="text-muted-foreground mt-2">View all synced emails with parsed transaction data</p>
       </div>
 
       {/* Filters */}
@@ -163,7 +163,7 @@ const EmailMessagesPage: React.FC = () => {
             </label>
           </div>
 
-          <div className="ml-auto text-sm text-gray-600">
+          <div className="ml-auto text-sm text-muted-foreground">
             {data ? `${data.total} total emails` : ''}
           </div>
         </div>
@@ -174,13 +174,13 @@ const EmailMessagesPage: React.FC = () => {
         <div className="text-center py-12">Loading emails...</div>
       ) : !data?.emails || data.emails.length === 0 ? (
         <Card className="p-12 text-center">
-          <p className="text-gray-500">No emails found</p>
+          <p className="text-muted-foreground">No emails found</p>
           <p className="text-sm text-gray-400 mt-2">Sync your email to see messages here</p>
         </Card>
       ) : (
         <div className="space-y-4">
           {data.emails.map((email) => (
-            <Card key={email.id} className="p-4 hover:shadow-md transition-shadow">
+            <Card key={email.id} className="p-4 hover:shadow-card transition-shadow">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   {/* Header */}
@@ -190,7 +190,7 @@ const EmailMessagesPage: React.FC = () => {
                     </Badge>
 
                     {email.parsedData?.aiProvider && (
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-muted-foreground">
                         {email.parsedData.aiProvider}
                         {email.parsedData.aiModel && ` (${email.parsedData.aiModel})`}
                       </span>
@@ -204,21 +204,21 @@ const EmailMessagesPage: React.FC = () => {
                   {/* Email Info */}
                   <Link to={`/email/messages/${email.id}`} className="block hover:text-blue-600">
                     <h3 className="font-semibold text-lg">{email.subject}</h3>
-                    <p className="text-sm text-gray-600 mt-1">{email.from}</p>
+                    <p className="text-sm text-muted-foreground mt-1">{email.from}</p>
                   </Link>
 
                   {/* Parsed Transactions */}
                   {email.parsedData?.transactions &&
                     Array.isArray(email.parsedData.transactions) &&
                     email.parsedData.transactions.length > 0 && (
-                      <div className="mt-3 p-3 bg-gray-50 rounded">
+                      <div className="mt-3 p-3 bg-muted rounded">
                         <p className="text-sm font-medium mb-2">
                           {email.parsedData.transactions.length} Transaction(s) Found:
                         </p>
                         <div className="space-y-2">
                           {email.parsedData.transactions.map((tx, idx) => (
                             <div key={idx} className="flex items-center justify-between text-sm">
-                              <span className="text-gray-700">{tx.description}</span>
+                              <span className="text-foreground">{tx.description}</span>
                               <div className="flex items-center space-x-3">
                                 <span
                                   className={`font-medium ${
@@ -228,7 +228,7 @@ const EmailMessagesPage: React.FC = () => {
                                   {tx.type === 'expense' ? '-' : '+'}${tx.amount.toFixed(2)}
                                 </span>
                                 {tx.saved && <Badge variant="success">Saved</Badge>}
-                                <span className="text-xs text-gray-500">
+                                <span className="text-xs text-muted-foreground">
                                   {(tx.confidence * 100).toFixed(0)}% confident
                                 </span>
                               </div>
@@ -296,7 +296,7 @@ const EmailMessagesPage: React.FC = () => {
             Previous
           </Button>
 
-          <span className="text-sm text-gray-600">
+          <span className="text-sm text-muted-foreground">
             Page {page + 1} of {totalPages}
           </span>
 

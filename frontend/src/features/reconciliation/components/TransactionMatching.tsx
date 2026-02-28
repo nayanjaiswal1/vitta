@@ -41,11 +41,11 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
     <div className="space-y-6">
       {/* Summary Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white p-4 rounded-lg shadow border border-gray-200">
+        <div className="bg-card p-4 rounded-lg shadow border border-border">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Total Transactions</p>
-              <p className="text-2xl font-bold text-gray-900">
+              <p className="text-sm text-muted-foreground">Total Transactions</p>
+              <p className="text-2xl font-bold text-foreground">
                 {reconciliation?.statementTransactionCount || 0}
               </p>
             </div>
@@ -53,20 +53,20 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-lg shadow border border-green-200">
+        <div className="bg-card p-4 rounded-lg shadow border border-green-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Matched</p>
+              <p className="text-sm text-muted-foreground">Matched</p>
               <p className="text-2xl font-bold text-green-600">{matchedTransactions.length}</p>
             </div>
             <CheckCircle className="w-8 h-8 text-green-500" />
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-lg shadow border border-orange-200">
+        <div className="bg-card p-4 rounded-lg shadow border border-orange-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Unmatched</p>
+              <p className="text-sm text-muted-foreground">Unmatched</p>
               <p className="text-2xl font-bold text-orange-600">{unmatchedTransactions.length}</p>
             </div>
             <AlertCircle className="w-8 h-8 text-orange-500" />
@@ -75,10 +75,10 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
       </div>
 
       {/* Progress Bar */}
-      <div className="bg-white p-4 rounded-lg shadow">
+      <div className="bg-card p-4 rounded-lg shadow">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-medium text-gray-700">Matching Progress</span>
-          <span className="text-sm font-medium text-gray-900">{matchRate}%</span>
+          <span className="text-sm font-medium text-foreground">Matching Progress</span>
+          <span className="text-sm font-medium text-foreground">{matchRate}%</span>
         </div>
         <div className="w-full bg-gray-200 rounded-full h-2.5">
           <div
@@ -91,7 +91,7 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
       {/* Unmatched Transactions */}
       {unmatchedTransactions.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+          <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
             <AlertCircle className="w-5 h-5 text-orange-500" />
             Unmatched Transactions ({unmatchedTransactions.length})
           </h3>
@@ -111,7 +111,7 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
       {/* Matched Transactions */}
       {matchedTransactions.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+          <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
             <CheckCircle className="w-5 h-5 text-green-500" />
             Matched Transactions ({matchedTransactions.length})
           </h3>
@@ -124,9 +124,9 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
       )}
 
       {reconciliation?.reconciliationTransactions?.length === 0 && (
-        <div className="text-center py-12 bg-gray-50 rounded-lg">
+        <div className="text-center py-12 bg-muted rounded-lg">
           <AlertCircle className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-          <p className="text-gray-600">No statement transactions uploaded yet.</p>
+          <p className="text-muted-foreground">No statement transactions uploaded yet.</p>
         </div>
       )}
     </div>

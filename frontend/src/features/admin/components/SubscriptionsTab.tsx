@@ -23,17 +23,17 @@ export const SubscriptionsTab = ({ users }: SubscriptionsTabProps) => {
             : 0;
 
           return (
-            <div key={tier} className="bg-white border border-gray-200 rounded-lg p-4">
+            <div key={tier} className="bg-white border border-border rounded-lg p-4">
               <div className="flex items-center gap-2 mb-3">
                 <div className={`p-2 rounded-lg ${tierConfig.color}`}>
                   <TierIcon className="w-4 h-4" />
                 </div>
-                <h3 className="text-sm font-semibold text-gray-900">{tier}</h3>
+                <h3 className="text-sm font-semibold text-foreground">{tier}</h3>
               </div>
-              <p className="text-2xl font-semibold text-gray-900 mb-1">{count}</p>
-              <p className="text-xs text-gray-500 mb-3">Active Users</p>
-              <div className="pt-3 border-t border-gray-200">
-                <p className="text-xs text-gray-600">{featureCount} features</p>
+              <p className="text-2xl font-semibold text-foreground mb-1">{count}</p>
+              <p className="text-xs text-muted-foreground mb-3">Active Users</p>
+              <div className="pt-3 border-t border-border">
+                <p className="text-xs text-muted-foreground">{featureCount} features</p>
               </div>
             </div>
           );

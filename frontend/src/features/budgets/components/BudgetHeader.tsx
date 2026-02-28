@@ -38,7 +38,7 @@ export function BudgetHeader({ budgetMonth, onMonthChange }: BudgetHeaderProps) 
             value={budgetMonth}
             onChange={(e) => onMonthChange(e.target.value)}
             aria-label="Select budget month"
-            className="px-4 py-3 bg-background border border-input rounded-lg text-sm font-medium text-foreground hover:border-ring transition-all focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent shadow-sm"
+            className="px-4 py-3 bg-background border border-input rounded-lg text-sm font-medium text-foreground hover:border-ring transition-all focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent shadow-card"
           />
         </div>
       </div>

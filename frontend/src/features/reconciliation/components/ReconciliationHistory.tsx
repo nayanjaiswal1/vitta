@@ -49,7 +49,7 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
 
   if (isLoading) {
     return (
-      <div className="bg-white rounded-lg shadow p-8">
+      <div className="bg-card rounded-lg shadow p-8">
         <div className="animate-pulse space-y-4">
           <div className="h-4 bg-gray-200 rounded w-1/4"></div>
           <div className="space-y-3">
@@ -64,10 +64,10 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
 
   if (!history || history.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow p-8 text-center">
+      <div className="bg-card rounded-lg shadow p-8 text-center">
         <Clock className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-        <h3 className="text-lg font-medium text-gray-900 mb-2">No Reconciliation History</h3>
-        <p className="text-gray-600">
+        <h3 className="text-lg font-medium text-foreground mb-2">No Reconciliation History</h3>
+        <p className="text-muted-foreground">
           You haven't reconciled this account yet. Start your first reconciliation to see the
           history here.
         </p>
@@ -76,13 +76,13 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
   }
 
   return (
-    <div className="bg-white rounded-lg shadow border border-gray-200">
-      <div className="p-4 border-b border-gray-200">
-        <h3 className="text-lg font-semibold text-gray-900">Reconciliation History</h3>
+    <div className="bg-card rounded-lg shadow border border-border">
+      <div className="p-4 border-b border-border">
+        <h3 className="text-lg font-semibold text-foreground">Reconciliation History</h3>
       </div>
       <div className="divide-y divide-gray-200">
         {history.map((reconciliation: any) => (
-          <div key={reconciliation.id} className="p-4 hover:bg-gray-50 transition-colors">
+          <div key={reconciliation.id} className="p-4 hover:bg-muted transition-colors">
             <div className="flex items-start justify-between">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
@@ -98,33 +98,33 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
-                  <div className="flex items-center gap-2 text-gray-600">
+                  <div className="flex items-center gap-2 text-muted-foreground">
                     <Calendar className="w-4 h-4" />
                     <div>
-                      <div className="text-xs text-gray-500">Period</div>
-                      <div className="font-medium text-gray-900">
+                      <div className="text-xs text-muted-foreground">Period</div>
+                      <div className="font-medium text-foreground">
                         {new Date(reconciliation.startDate).toLocaleDateString()} -{' '}
                         {new Date(reconciliation.endDate).toLocaleDateString()}
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 text-gray-600">
+                  <div className="flex items-center gap-2 text-muted-foreground">
                     <DollarSign className="w-4 h-4" />
                     <div>
-                      <div className="text-xs text-gray-500">Statement Balance</div>
-                      <div className="font-medium text-gray-900">
+                      <div className="text-xs text-muted-foreground">Statement Balance</div>
+                      <div className="font-medium text-foreground">
                         {symbol()}
                         {reconciliation.statementBalance.toFixed(2)}
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 text-gray-600">
+                  <div className="flex items-center gap-2 text-muted-foreground">
                     <CheckCircle className="w-4 h-4" />
                     <div>
-                      <div className="text-xs text-gray-500">Matched</div>
-                      <div className="font-medium text-gray-900">
+                      <div className="text-xs text-muted-foreground">Matched</div>
+                      <div className="font-medium text-foreground">
                         {reconciliation.matchedCount} / {reconciliation.statementTransactionCount}
                       </div>
                     </div>
@@ -132,10 +132,10 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
 
                   {reconciliation.difference !== undefined &&
                     reconciliation.difference !== null && (
-                      <div className="flex items-center gap-2 text-gray-600">
+                      <div className="flex items-center gap-2 text-muted-foreground">
                         <DollarSign className="w-4 h-4" />
                         <div>
-                          <div className="text-xs text-gray-500">Difference</div>
+                          <div className="text-xs text-muted-foreground">Difference</div>
                           <div
                             className={`font-medium ${
                               Math.abs(reconciliation.difference) < 0.01
@@ -152,7 +152,7 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
                 </div>
 
                 {reconciliation.completedAt && (
-                  <div className="mt-2 text-xs text-gray-500">
+                  <div className="mt-2 text-xs text-muted-foreground">
                     Completed on {new Date(reconciliation.completedAt).toLocaleString()}
                   </div>
                 )}

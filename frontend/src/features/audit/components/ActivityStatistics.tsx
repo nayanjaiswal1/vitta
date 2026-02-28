@@ -12,7 +12,7 @@ interface StatCardProps {
 }
 
 const StatCard: React.FC<StatCardProps> = ({ label, value, icon: Icon, trend }) => (
-  <div className="bg-card rounded-lg p-6 shadow-sm border border-border">
+  <div className="bg-card rounded-lg p-6 shadow-card border border-border">
     <div className="flex items-center justify-between">
       <div className="flex-1">
         <p className="text-sm font-medium text-muted-foreground mb-1">{label}</p>
@@ -54,7 +54,7 @@ export const ActivityStatistics: React.FC<ActivityStatisticsProps> = ({
         {[...Array(4)].map((_, i) => (
           <div
             key={i}
-            className="bg-card rounded-lg p-6 shadow-sm border border-border animate-pulse"
+            className="bg-card rounded-lg p-6 shadow-card border border-border animate-pulse"
           >
             <div className="h-4 bg-muted rounded w-20 mb-2"></div>
             <div className="h-8 bg-muted rounded w-16"></div>
@@ -101,7 +101,7 @@ export const ActivityStatistics: React.FC<ActivityStatisticsProps> = ({
       {/* Breakdown by Action & Entity */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* By Action */}
-        <div className="bg-card rounded-lg p-6 shadow-sm border border-border">
+        <div className="bg-card rounded-lg p-6 shadow-card border border-border">
           <h3 className="text-sm font-semibold text-foreground mb-4">By Action Type</h3>
           <div className="space-y-3">
             {statistics.byAction.slice(0, 5).map((item) => (
@@ -129,7 +129,7 @@ export const ActivityStatistics: React.FC<ActivityStatisticsProps> = ({
         </div>
 
         {/* By Entity Type */}
-        <div className="bg-card rounded-lg p-6 shadow-sm border border-border">
+        <div className="bg-card rounded-lg p-6 shadow-card border border-border">
           <h3 className="text-sm font-semibold text-foreground mb-4">By Entity Type</h3>
           <div className="space-y-3">
             {statistics.byEntity.slice(0, 5).map((item) => (

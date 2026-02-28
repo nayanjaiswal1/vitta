@@ -281,7 +281,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8 pb-8">
       {/* Hero Section */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary/10 via-primary/5 to-background p-6 border border-primary/10 shadow-sm">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary/10 via-primary/5 to-background p-6 border border-primary/10 shadow-card">
         <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground mb-1">
@@ -367,7 +367,7 @@ export default function DashboardPage() {
           </p>
           <button
             onClick={() => setIsCustomizing(true)}
-            className="btn-primary px-8 py-3 text-base shadow-lg hover:shadow-primary/25"
+            className="btn-primary px-8 py-3 text-base shadow-card-hover hover:shadow-primary/25"
           >
             Add Widgets
           </button>

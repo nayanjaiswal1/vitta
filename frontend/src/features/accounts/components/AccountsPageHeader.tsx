@@ -114,7 +114,7 @@ export const AccountsPageHeader = memo<AccountsPageHeaderProps>(
                   onClick={() => onViewModeChange('table')}
                   className={`h-8 px-3 rounded-md transition-all duration-150 flex items-center gap-2 text-[13px] leading-[18px] font-medium ${
                     viewMode === 'table'
-                      ? 'bg-card shadow-sm text-foreground'
+                      ? 'bg-card shadow-card text-foreground'
                       : 'text-muted-foreground hover:text-foreground'
                   }`}
                   aria-label="Table view"
@@ -127,7 +127,7 @@ export const AccountsPageHeader = memo<AccountsPageHeaderProps>(
                   onClick={() => onViewModeChange('stacked')}
                   className={`h-8 px-3 rounded-md transition-all duration-150 flex items-center gap-2 text-[13px] leading-[18px] font-medium ${
                     viewMode === 'stacked'
-                      ? 'bg-card shadow-sm text-foreground'
+                      ? 'bg-card shadow-card text-foreground'
                       : 'text-muted-foreground hover:text-foreground'
                   }`}
                   aria-label="Card view"
@@ -142,7 +142,7 @@ export const AccountsPageHeader = memo<AccountsPageHeaderProps>(
             {/* Add Account Button - PRIMARY ACTION */}
             <button
               onClick={onAddAccount}
-              className="h-10 px-5 bg-primary text-primary-foreground font-medium text-[14px] leading-[20px] rounded-lg hover:bg-primary/90 active:bg-primary/80 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 flex items-center gap-2 shadow-sm"
+              className="h-10 px-5 bg-primary text-primary-foreground font-medium text-[14px] leading-[20px] rounded-lg hover:bg-primary/90 active:bg-primary/80 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 flex items-center gap-2 shadow-card"
             >
               <Plus className="h-5 w-5" strokeWidth={2.5} />
               <span>Add Account</span>

@@ -31,11 +31,11 @@ export const AccountStackedView = memo<AccountStackedViewProps>(({ accounts, act
       {accounts.map((account) => (
         <div
           key={account.id}
-          className="group bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-lg hover:border-gray-300 transition-all duration-200 overflow-hidden cursor-pointer"
+          className="group bg-card rounded-card shadow-card border border-border hover:shadow-card-hover hover:border-border-strong transition-all duration-200 overflow-hidden cursor-pointer"
           onClick={() => actions.onView(account.id)}
         >
           {/* Card Header */}
-          <div className="p-6 border-b border-gray-100 bg-gradient-to-br from-gray-50 to-white">
+          <div className="p-6 border-b border-border-subtle bg-gradient-to-br from-muted/50 to-card">
             <div className="flex items-start justify-between mb-4">
               <AccountIcon type={account.type} size="lg" />
               <div onClick={(e) => e.stopPropagation()}>
@@ -43,13 +43,13 @@ export const AccountStackedView = memo<AccountStackedViewProps>(({ accounts, act
               </div>
             </div>
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-1 group-hover:text-blue-600 transition-colors">
+              <h3 className="text-lg font-bold text-foreground mb-1 group-hover:text-primary transition-colors">
                 {account.name}
               </h3>
               {account.institutionName && (
-                <p className="text-sm text-gray-600 mb-2">{account.institutionName}</p>
+                <p className="text-sm text-muted-foreground mb-2">{account.institutionName}</p>
               )}
-              <p className="text-xs text-gray-400 font-mono">•••• {account.id.slice(-4)}</p>
+              <p className="text-xs text-muted-foreground font-mono">•••• {account.id.slice(-4)}</p>
             </div>
           </div>
 
@@ -57,7 +57,7 @@ export const AccountStackedView = memo<AccountStackedViewProps>(({ accounts, act
           <div className="p-6 space-y-4">
             {/* Balance */}
             <div>
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
                 Balance
               </p>
               <AccountBalance amount={account.balance} currency={account.currency} size="lg" />
@@ -70,8 +70,8 @@ export const AccountStackedView = memo<AccountStackedViewProps>(({ accounts, act
             </div>
 
             {/* View Details Link */}
-            <div className="pt-2 border-t border-gray-100">
-              <button className="text-sm font-medium text-blue-600 hover:text-blue-700 flex items-center gap-1 group-hover:gap-2 transition-all">
+            <div className="pt-2 border-t border-border-subtle">
+              <button className="text-sm font-medium text-primary hover:text-primary-hover flex items-center gap-1 group-hover:gap-2 transition-all">
                 <span>View Details</span>
                 <ArrowRight className="h-4 w-4" />
               </button>

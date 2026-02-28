@@ -59,13 +59,13 @@ export default function EmailCallbackPage() {
   }, [searchParams, navigate]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50">
-      <div className="w-full max-w-md rounded-lg bg-white p-8 shadow-lg">
+    <div className="flex min-h-screen items-center justify-center bg-muted">
+      <div className="w-full max-w-md rounded-lg bg-card p-8 shadow-card-hover">
         {status === 'loading' && (
           <div className="text-center">
             <Loader2 className="mx-auto h-12 w-12 animate-spin text-blue-600" />
-            <h2 className="mt-4 text-xl font-semibold text-gray-900">Connecting your email...</h2>
-            <p className="mt-2 text-sm text-gray-600">
+            <h2 className="mt-4 text-xl font-semibold text-foreground">Connecting your email...</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
               Please wait while we complete the connection
             </p>
           </div>
@@ -76,8 +76,8 @@ export default function EmailCallbackPage() {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
               <CheckCircle className="h-8 w-8 text-green-600" />
             </div>
-            <h2 className="mt-4 text-xl font-semibold text-gray-900">Successfully Connected!</h2>
-            <p className="mt-2 text-sm text-gray-600">
+            <h2 className="mt-4 text-xl font-semibold text-foreground">Successfully Connected!</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
               Your Gmail account has been connected. Redirecting...
             </p>
           </div>
@@ -88,9 +88,9 @@ export default function EmailCallbackPage() {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
               <XCircle className="h-8 w-8 text-red-600" />
             </div>
-            <h2 className="mt-4 text-xl font-semibold text-gray-900">Connection Failed</h2>
-            <p className="mt-2 text-sm text-gray-600">{errorMessage}</p>
-            <p className="mt-1 text-xs text-gray-500">Redirecting back...</p>
+            <h2 className="mt-4 text-xl font-semibold text-foreground">Connection Failed</h2>
+            <p className="mt-2 text-sm text-muted-foreground">{errorMessage}</p>
+            <p className="mt-1 text-xs text-muted-foreground">Redirecting back...</p>
           </div>
         )}
       </div>

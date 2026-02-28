@@ -118,17 +118,17 @@ export default function AccountDetailPage() {
   if (!account) {
     return (
       <div className="p-6 max-w-7xl mx-auto">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
-          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Wallet className="w-8 h-8 text-gray-400" />
+        <div className="bg-card rounded-card border border-border p-12 text-center">
+          <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+            <Wallet className="w-8 h-8 text-muted-foreground" />
           </div>
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Account Not Found</h2>
-          <p className="text-gray-500 mb-6">
+          <h2 className="text-xl font-semibold text-foreground mb-2">Account Not Found</h2>
+          <p className="text-muted-foreground mb-6">
             The account you are looking for does not exist or has been deleted.
           </p>
           <button
             onClick={() => navigate('/accounts')}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors"
+            className="px-4 py-2 bg-primary text-primary-foreground rounded-button hover:bg-primary-hover font-medium transition-colors"
           >
             Back to Accounts
           </button>
@@ -147,16 +147,16 @@ export default function AccountDetailPage() {
 
       {/* Page Title & Breadcrumbs */}
       {/* Breadcrumbs */}
-      <nav className="flex items-center gap-2 text-sm text-gray-500 mb-4">
-        <Link to="/accounts" className="hover:text-gray-900 transition-colors">
+      <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
+        <Link to="/accounts" className="hover:text-foreground transition-colors">
           Accounts
         </Link>
         <ChevronRight className="h-4 w-4" />
-        <span className="font-medium text-gray-900">{account.name}</span>
+        <span className="font-medium text-foreground">{account.name}</span>
       </nav>
 
       {/* Account Overview Card */}
-      <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 to-gray-800 text-white shadow-lg">
+      <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 to-gray-800 text-white shadow-card-hover">
         <div className="absolute top-0 right-0 -mt-16 -mr-16 h-64 w-64 rounded-full bg-white/5 blur-3xl"></div>
         <div className="absolute bottom-0 left-0 -mb-16 -ml-16 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl"></div>
 
@@ -226,7 +226,7 @@ export default function AccountDetailPage() {
               )}
 
               {account.lastReconciledAt && !isEditingBalance && (
-                <p className="text-[10px] text-gray-500 mt-1">
+                <p className="text-[10px] text-muted-foreground mt-1">
                   Updated: {new Date(account.lastReconciledAt).toLocaleDateString()}
                 </p>
               )}
@@ -244,8 +244,8 @@ export default function AccountDetailPage() {
       </div>
 
       {/* Tabs & Content */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="border-b border-gray-100 px-6">
+      <div className="bg-card rounded-card border border-border overflow-hidden">
+        <div className="border-b border-border px-6">
           <div className="flex gap-8">
             <button
               onClick={() => {
@@ -254,12 +254,12 @@ export default function AccountDetailPage() {
               }}
               className={`group flex items-center gap-2 py-4 text-sm font-medium border-b-2 transition-all ${
                 activeTab === 'transactions'
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-200'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
               }`}
             >
               <ArrowLeftRight
-                className={`w-4 h-4 ${activeTab === 'transactions' ? 'text-blue-600' : 'text-gray-400 group-hover:text-gray-600'}`}
+                className={`w-4 h-4 ${activeTab === 'transactions' ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`}
               />
               Transactions
             </button>
@@ -270,19 +270,19 @@ export default function AccountDetailPage() {
               }}
               className={`group flex items-center gap-2 py-4 text-sm font-medium border-b-2 transition-all ${
                 activeTab === 'statements'
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-200'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
               }`}
             >
               <FileText
-                className={`w-4 h-4 ${activeTab === 'statements' ? 'text-blue-600' : 'text-gray-400 group-hover:text-gray-600'}`}
+                className={`w-4 h-4 ${activeTab === 'statements' ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`}
               />
               Statements
             </button>
           </div>
         </div>
 
-        <div className="p-6 bg-gray-50/50 min-h-[500px]">
+        <div className="p-6 bg-muted/30 min-h-[500px]">
           {activeTab === 'transactions' && <TransactionsTab accountId={account.id ?? id!} />}
           {activeTab === 'statements' && (
             <StatementsTab accountId={account.id ?? id!} accountName={account.name} />

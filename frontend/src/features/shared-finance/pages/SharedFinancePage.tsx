@@ -38,8 +38,8 @@ export default function SharedFinancePage() {
     <div className="flex h-full flex-col space-y-6">
       {/* Page Title */}
       <div className="flex-shrink-0">
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900">Money & People</h1>
-        <p className="mt-2 text-sm text-gray-600">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">Money & People</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           Manage shared expenses with groups and track personal loans
         </p>
       </div>

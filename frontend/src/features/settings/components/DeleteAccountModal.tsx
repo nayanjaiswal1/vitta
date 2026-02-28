@@ -72,18 +72,18 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
         {!isDeleting && (
           <button
             onClick={handleClose}
-            className="absolute right-4 top-4 text-gray-400 hover:text-gray-600"
+            className="absolute right-4 top-4 text-gray-400 hover:text-muted-foreground"
           >
             <X className="h-5 w-5" />
           </button>
         )}
 
         {/* Header */}
-        <div className="px-5 pt-4 pb-2 border-b border-gray-200 flex items-center space-x-3">
+        <div className="px-5 pt-4 pb-2 border-b border-border flex items-center space-x-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
             <AlertTriangle className="h-6 w-6 text-red-600" />
           </div>
-          <h2 className="text-lg font-semibold text-gray-900">Delete Account</h2>
+          <h2 className="text-lg font-semibold text-foreground">Delete Account</h2>
         </div>
 
         {/* Step 1: Warning */}
@@ -98,7 +98,7 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
               </p>
             </div>
 
-            <ul className="space-y-2 text-sm text-gray-700">
+            <ul className="space-y-2 text-sm text-foreground">
               <li className="flex items-center space-x-2">
                 <span className="text-red-500">✗</span>
                 <span>All your transactions and financial records</span>
@@ -132,7 +132,7 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
             <div className="mt-6 flex justify-end space-x-3">
               <button
                 onClick={handleClose}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-50"
+                className="rounded-lg border border-border px-4 py-2 text-foreground hover:bg-muted"
               >
                 Cancel
               </button>
@@ -149,17 +149,17 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
         {/* Step 2: Password Confirmation */}
         {step === 2 && (
           <div className="space-y-4">
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-foreground">
               Please enter your password to confirm account deletion:
             </p>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Password</label>
+              <label className="mb-1 block text-sm font-medium text-foreground">Password</label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full rounded-lg border border-border px-4 py-2 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500"
                 placeholder="Enter your password"
                 disabled={isDeleting}
               />
@@ -169,7 +169,7 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
               <button
                 onClick={() => setStep(1)}
                 disabled={isDeleting}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg border border-border px-4 py-2 text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Back
               </button>
@@ -195,14 +195,14 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">
+              <label className="mb-1 block text-sm font-medium text-foreground">
                 Type DELETE to confirm
               </label>
               <input
                 type="text"
                 value={confirmText}
                 onChange={(e) => setConfirmText(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full rounded-lg border border-border px-4 py-2 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500"
                 placeholder="DELETE"
                 disabled={isDeleting}
               />
@@ -219,7 +219,7 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
               <button
                 onClick={() => setStep(2)}
                 disabled={isDeleting}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg border border-border px-4 py-2 text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Back
               </button>

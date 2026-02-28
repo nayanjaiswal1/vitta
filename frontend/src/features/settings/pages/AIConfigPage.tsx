@@ -121,7 +121,7 @@ const AIConfigPage: React.FC = () => {
     <div className="p-6 max-w-4xl mx-auto">
       <div className="mb-6">
         <h1 className="text-3xl font-bold">AI Configuration</h1>
-        <p className="text-gray-600 mt-2">
+        <p className="text-muted-foreground mt-2">
           Configure your AI provider for email parsing, categorization, and insights
         </p>
       </div>
@@ -144,7 +144,7 @@ const AIConfigPage: React.FC = () => {
                 <option value="openai">OpenAI (Paid)</option>
                 <option value="anthropic">Anthropic Claude (Paid)</option>
               </select>
-              <p className="text-sm text-gray-500 mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 Choose your AI provider. Ollama runs locally and is completely free.
               </p>
             </div>
@@ -186,7 +186,7 @@ const AIConfigPage: React.FC = () => {
                       placeholder="http://localhost:11434"
                       className="w-full p-2 border rounded"
                     />
-                    <p className="text-sm text-gray-500 mt-1">
+                    <p className="text-sm text-muted-foreground mt-1">
                       Ollama server endpoint. Default: http://localhost:11434
                     </p>
                   </div>
@@ -211,7 +211,7 @@ const AIConfigPage: React.FC = () => {
                         {showApiKey ? 'Hide' : 'Show'}
                       </button>
                     </div>
-                    <p className="text-sm text-gray-500 mt-1">
+                    <p className="text-sm text-muted-foreground mt-1">
                       Your API key is encrypted and stored securely
                     </p>
                   </div>
@@ -240,7 +240,7 @@ const AIConfigPage: React.FC = () => {
                   defaultValue={config?.modelParameters?.temperature || 0.7}
                   className="w-full"
                 />
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm text-muted-foreground mt-1">
                   Higher = more creative, Lower = more consistent
                 </p>
               </div>

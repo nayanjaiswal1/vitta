@@ -121,7 +121,7 @@ export default function GroupsPage() {
               <div
                 key={group.id}
                 onClick={() => handleGroupClick(group.id)}
-                className="cursor-pointer rounded-lg bg-card border border-border p-6 shadow transition-all hover:shadow-lg hover:border-primary/50"
+                className="cursor-pointer rounded-lg bg-card border border-border p-6 shadow transition-all hover:shadow-card-hover hover:border-primary/50"
               >
                 {/* Header */}
                 <div className="flex items-start justify-between">

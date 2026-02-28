@@ -82,7 +82,7 @@ export default function TagsTab() {
               <div
                 key={tag.id}
                 onClick={() => navigate(`/tags/${tag.id}`)}
-                className="group relative flex items-center justify-between gap-3 rounded-lg px-4 py-3 text-sm font-medium text-white shadow-sm hover:shadow-md transition-all cursor-pointer"
+                className="group relative flex items-center justify-between gap-3 rounded-lg px-4 py-3 text-sm font-medium text-white shadow-card hover:shadow-card transition-all cursor-pointer"
                 style={{ backgroundColor: tag.color }}
               >
                 <span className="truncate flex-1">{tag.name}</span>

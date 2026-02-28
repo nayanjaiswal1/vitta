@@ -55,21 +55,21 @@ export default function JobListImproved({ onViewDetails, onRetryJob, onCancelJob
   const getStatusColor = (status: JobStatus) => {
     switch (status) {
       case JobStatus.COMPLETED:
-        return 'bg-green-600 hover:bg-green-700';
+        return 'bg-success hover:bg-success/90 text-success-foreground';
       case JobStatus.FAILED:
-        return 'bg-red-600 hover:bg-red-700';
+        return 'bg-destructive hover:bg-destructive/90 text-destructive-foreground';
       case JobStatus.ACTIVE:
-        return 'bg-blue-600 hover:bg-blue-700';
+        return 'bg-info hover:bg-info/90 text-info-foreground';
       case JobStatus.STUCK:
-        return 'bg-orange-600 hover:bg-orange-700';
+        return 'bg-warning hover:bg-warning/90 text-warning-foreground';
       case JobStatus.WAITING:
-        return 'bg-yellow-600 hover:bg-yellow-700';
+        return 'bg-warning hover:bg-warning/90 text-warning-foreground';
       case JobStatus.DELAYED:
-        return 'bg-purple-600 hover:bg-purple-700';
+        return 'bg-primary hover:bg-primary/90 text-primary-foreground';
       case JobStatus.PAUSED:
-        return 'bg-gray-600 hover:bg-gray-700';
+        return 'bg-muted hover:bg-muted/80 text-muted-foreground';
       default:
-        return 'bg-gray-500 hover:bg-gray-600';
+        return 'bg-muted hover:bg-muted/80 text-muted-foreground';
     }
   };
 
@@ -157,7 +157,7 @@ export default function JobListImproved({ onViewDetails, onRetryJob, onCancelJob
       </div>
 
       {/* Table */}
-      <div className="rounded-lg border border-border bg-card shadow-sm">
+      <div className="rounded-lg border border-border bg-card shadow-card">
         {isLoading ? (
           <div className="flex items-center justify-center h-48">
             <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />

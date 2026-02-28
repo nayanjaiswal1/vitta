@@ -142,7 +142,7 @@ export default function BudgetsPage() {
                 <div
                   key={`${summary.year}-${summary.month}`}
                   onClick={() => handleMonthClick(summary.month)}
-                  className="group bg-card border border-border rounded-lg p-4 hover:border-primary/50 hover:shadow-md transition-all cursor-pointer"
+                  className="group bg-card border border-border rounded-lg p-4 hover:border-primary/50 hover:shadow-card transition-all cursor-pointer"
                 >
                   <div className="flex justify-between items-start mb-4">
                     <div>

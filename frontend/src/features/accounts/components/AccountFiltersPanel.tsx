@@ -17,9 +17,9 @@ interface AccountFiltersPanelProps {
  * Professional filter panel with design system
  *
  * Design system:
- * - Card: rounded-xl, border-gray-200, shadow-sm
+ * - Card: rounded-xl, border-border, shadow-card
  * - Labels: 11px/600/gray-700/uppercase/0.5px tracking
- * - Inputs: h-10, border-gray-200, rounded-lg
+ * - Inputs: h-10, border-border, rounded-lg
  * - Grid: 1-2-4 columns responsive
  * - Spacing: 16px gaps (gap-4)
  */
@@ -33,15 +33,15 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
     );
 
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div className="bg-card rounded-card shadow-card border border-border p-6">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-[14px] leading-[20px] font-semibold text-gray-900">
+          <h3 className="text-[14px] leading-[20px] font-semibold text-foreground">
             Filter Accounts
           </h3>
           {hasActiveFilters && (
             <button
               onClick={onClearFilters}
-              className="flex items-center gap-1.5 h-8 px-3 text-[13px] leading-[18px] font-medium text-error-700 hover:bg-error-50 rounded-lg transition-colors"
+              className="flex items-center gap-1.5 h-8 px-3 text-[13px] leading-[18px] font-medium text-error hover:bg-error/10 rounded-button transition-colors"
             >
               <X className="h-4 w-4" strokeWidth={2} />
               <span>Clear All</span>
@@ -52,13 +52,13 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Account Type Filter */}
           <div>
-            <label className="block text-[11px] leading-[16px] font-semibold text-gray-700 uppercase tracking-wide mb-2">
+            <label className="block text-[11px] leading-[16px] font-semibold text-foreground uppercase tracking-wide mb-2">
               Account Type
             </label>
             <select
               value={filters.accountType}
               onChange={(e) => onFiltersChange({ ...filters, accountType: e.target.value })}
-              className="w-full h-10 px-3 text-[14px] leading-[20px] border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+              className="w-full h-10 px-3 text-[14px] leading-[20px] border border-border rounded-input bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
             >
               <option value="">All Types</option>
               <option value="bank">Bank</option>
@@ -72,7 +72,7 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
 
           {/* Reconciliation Status Filter */}
           <div>
-            <label className="block text-[11px] leading-[16px] font-semibold text-gray-700 uppercase tracking-wide mb-2">
+            <label className="block text-[11px] leading-[16px] font-semibold text-foreground uppercase tracking-wide mb-2">
               Status
             </label>
             <select
@@ -80,7 +80,7 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
               onChange={(e) =>
                 onFiltersChange({ ...filters, reconciliationStatus: e.target.value })
               }
-              className="w-full h-10 px-3 text-[14px] leading-[20px] border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+              className="w-full h-10 px-3 text-[14px] leading-[20px] border border-border rounded-input bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
             >
               <option value="">All Statuses</option>
               <option value="reconciled">Reconciled</option>
@@ -91,7 +91,7 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
 
           {/* Min Balance Filter */}
           <div>
-            <label className="block text-[11px] leading-[16px] font-semibold text-gray-700 uppercase tracking-wide mb-2">
+            <label className="block text-[11px] leading-[16px] font-semibold text-foreground uppercase tracking-wide mb-2">
               Min Balance
             </label>
             <input
@@ -105,13 +105,13 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
               }
               placeholder="0.00"
               step="0.01"
-              className="w-full h-10 px-3 text-[14px] leading-[20px] border border-gray-200 rounded-lg bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+              className="w-full h-10 px-3 text-[14px] leading-[20px] border border-border rounded-input bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
             />
           </div>
 
           {/* Max Balance Filter */}
           <div>
-            <label className="block text-[11px] leading-[16px] font-semibold text-gray-700 uppercase tracking-wide mb-2">
+            <label className="block text-[11px] leading-[16px] font-semibold text-foreground uppercase tracking-wide mb-2">
               Max Balance
             </label>
             <input
@@ -125,7 +125,7 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
               }
               placeholder="10000.00"
               step="0.01"
-              className="w-full h-10 px-3 text-[14px] leading-[20px] border border-gray-200 rounded-lg bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+              className="w-full h-10 px-3 text-[14px] leading-[20px] border border-border rounded-input bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
             />
           </div>
         </div>

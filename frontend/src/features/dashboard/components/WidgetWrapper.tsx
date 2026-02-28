@@ -41,10 +41,10 @@ export function WidgetWrapper({
       className={`${getSizeClass(widget.size)} h-full transition-all duration-200`}
     >
       <div
-        className={`relative h-full rounded-2xl bg-card border border-border/50 shadow-sm overflow-hidden transition-all duration-200 ${
+        className={`relative h-full rounded-2xl bg-card border border-border/50 shadow-card overflow-hidden transition-all duration-200 ${
           isCustomizing
             ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
-            : 'hover:shadow-md'
+            : 'hover:shadow-card'
         }`}
       >
         {/* Customization Overlay */}
@@ -54,7 +54,7 @@ export function WidgetWrapper({
 
         {/* Control Bar */}
         {isCustomizing && (
-          <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5 bg-background/90 backdrop-blur-md rounded-lg shadow-lg border border-border/50 p-1.5 pointer-events-auto animate-in fade-in zoom-in duration-200">
+          <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5 bg-background/90 backdrop-blur-md rounded-lg shadow-card-hover border border-border/50 p-1.5 pointer-events-auto animate-in fade-in zoom-in duration-200">
             {/* Drag Handle */}
             <button
               {...attributes}

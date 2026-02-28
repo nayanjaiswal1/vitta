@@ -99,7 +99,7 @@ export default function BudgetMonthDetailsPage() {
       <div className="flex h-[50vh] items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="h-12 w-12 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"></div>
-          <p className="text-gray-500 font-medium animate-pulse">Loading your financial data...</p>
+          <p className="text-muted-foreground font-medium animate-pulse">Loading your financial data...</p>
         </div>
       </div>
     );
@@ -134,7 +134,7 @@ export default function BudgetMonthDetailsPage() {
       {/* Overview Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Total Budget Card */}
-        <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 to-gray-800 p-5 text-white shadow-lg">
+        <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 to-gray-800 p-5 text-white shadow-card-hover">
           <div className="absolute top-0 right-0 -mt-4 -mr-4 h-24 w-24 rounded-full bg-white/5 blur-2xl"></div>
           <div className="relative z-10">
             <div className="flex items-center gap-2 mb-3">
@@ -159,24 +159,24 @@ export default function BudgetMonthDetailsPage() {
         </div>
 
         {/* Total Spent Card */}
-        <div className="relative overflow-hidden rounded-xl bg-white p-5 shadow-sm border border-gray-100">
+        <div className="relative overflow-hidden rounded-xl bg-card p-5 shadow-card border border-gray-100">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <div className="p-1.5 bg-orange-50 rounded-lg">
                 <TrendingDown className="h-4 w-4 text-orange-500" />
               </div>
-              <span className="text-gray-600 font-medium text-xs uppercase tracking-wide">
+              <span className="text-muted-foreground font-medium text-xs uppercase tracking-wide">
                 Total Spent
               </span>
             </div>
             <span
-              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${overallPercentage > 100 ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-gray-600'}`}
+              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${overallPercentage > 100 ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-muted-foreground'}`}
             >
               {overallPercentage.toFixed(1)}%
             </span>
           </div>
           <div className="space-y-0.5">
-            <h3 className="text-2xl font-bold text-gray-900 tracking-tight">
+            <h3 className="text-2xl font-bold text-foreground tracking-tight">
               {symbol()}
               {totalSpent.toLocaleString(undefined, {
                 minimumFractionDigits: 2,
@@ -193,14 +193,14 @@ export default function BudgetMonthDetailsPage() {
         </div>
 
         {/* Remaining Card */}
-        <div className="relative overflow-hidden rounded-xl bg-white p-5 shadow-sm border border-gray-100">
+        <div className="relative overflow-hidden rounded-xl bg-card p-5 shadow-card border border-gray-100">
           <div className="flex items-center gap-2 mb-3">
             <div className={`p-1.5 rounded-lg ${remainingTotal < 0 ? 'bg-red-50' : 'bg-green-50'}`}>
               <TrendingUp
                 className={`h-4 w-4 ${remainingTotal < 0 ? 'text-red-500' : 'text-green-500'}`}
               />
             </div>
-            <span className="text-gray-600 font-medium text-xs uppercase tracking-wide">
+            <span className="text-muted-foreground font-medium text-xs uppercase tracking-wide">
               Remaining
             </span>
           </div>
@@ -214,7 +214,7 @@ export default function BudgetMonthDetailsPage() {
                 maximumFractionDigits: 2,
               })}
             </h3>
-            <p className="text-gray-500 text-xs">
+            <p className="text-muted-foreground text-xs">
               {remainingTotal < 0 ? 'Over budget' : 'Available'}
             </p>
           </div>
@@ -224,14 +224,14 @@ export default function BudgetMonthDetailsPage() {
       {/* Budgets List */}
       <div className="space-y-3">
         <div className="flex items-center justify-between px-1">
-          <h2 className="text-base font-semibold text-gray-900">Budget Categories</h2>
+          <h2 className="text-base font-semibold text-foreground">Budget Categories</h2>
           <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg">
             <button
               onClick={() => setViewMode('card')}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
                 viewMode === 'card'
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-900 hover:bg-white/50'
+                  ? 'bg-white text-foreground shadow-card'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-white/50'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -241,8 +241,8 @@ export default function BudgetMonthDetailsPage() {
               onClick={() => setViewMode('table')}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
                 viewMode === 'table'
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-900 hover:bg-white/50'
+                  ? 'bg-white text-foreground shadow-card'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-white/50'
               }`}
             >
               <Table className="h-3.5 w-3.5" />
@@ -265,7 +265,7 @@ export default function BudgetMonthDetailsPage() {
                 return (
                   <div
                     key={budget.id}
-                    className="group relative bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md hover:border-blue-100 transition-all duration-300"
+                    className="group relative bg-card rounded-xl p-4 shadow-card border border-gray-100 hover:shadow-card hover:border-blue-100 transition-all duration-300"
                   >
                     <div className="flex justify-between items-start mb-3">
                       <div className="flex items-center gap-3">
@@ -278,10 +278,10 @@ export default function BudgetMonthDetailsPage() {
                           />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="font-semibold text-sm text-gray-900 group-hover:text-blue-600 transition-colors truncate">
+                          <h3 className="font-semibold text-sm text-foreground group-hover:text-blue-600 transition-colors truncate">
                             {budget.name}
                           </h3>
-                          <p className="text-xs text-gray-500 truncate">
+                          <p className="text-xs text-muted-foreground truncate">
                             {getCategoryName(budget.categoryId)}
                           </p>
                         </div>
@@ -308,19 +308,19 @@ export default function BudgetMonthDetailsPage() {
                     <div className="space-y-3">
                       <div className="flex items-end justify-between">
                         <div>
-                          <p className="text-[10px] text-gray-500 font-medium mb-0.5 uppercase">
+                          <p className="text-[10px] text-muted-foreground font-medium mb-0.5 uppercase">
                             Spent
                           </p>
-                          <p className="text-base font-bold text-gray-900">
+                          <p className="text-base font-bold text-foreground">
                             {symbol()}
                             {spent.toLocaleString()}
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="text-[10px] text-gray-500 font-medium mb-0.5 uppercase">
+                          <p className="text-[10px] text-muted-foreground font-medium mb-0.5 uppercase">
                             Limit
                           </p>
-                          <p className="text-sm font-semibold text-gray-600">
+                          <p className="text-sm font-semibold text-muted-foreground">
                             {symbol()}
                             {amount.toLocaleString()}
                           </p>
@@ -347,7 +347,7 @@ export default function BudgetMonthDetailsPage() {
                             {isOverBudget ? 'Over' : 'Good'}
                           </span>
                         </div>
-                        <span className="text-[10px] font-medium text-gray-500">
+                        <span className="text-[10px] font-medium text-muted-foreground">
                           {percentage.toFixed(0)}%
                         </span>
                       </div>
@@ -357,7 +357,7 @@ export default function BudgetMonthDetailsPage() {
                         <div className="mt-2 pt-2 border-t border-gray-50">
                           <div className="flex items-center gap-1.5">
                             <Target className="h-3 w-3 text-purple-500" />
-                            <span className="text-[10px] text-gray-500 font-medium">
+                            <span className="text-[10px] text-muted-foreground font-medium">
                               Need: {symbol()}
                               {needToSpend.toFixed(2)}/day
                             </span>
@@ -380,21 +380,21 @@ export default function BudgetMonthDetailsPage() {
             </div>
           ) : (
             /* Table View */
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+            <div className="bg-card rounded-xl border border-gray-100 shadow-card overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-gray-50 border-b border-gray-200">
+                  <thead className="bg-muted border-b border-border">
                     <tr>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-foreground uppercase tracking-wider">
                         Category
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-foreground uppercase tracking-wider">
                         Amount
                       </th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                      <th className="px-4 py-3 text-center text-xs font-semibold text-foreground uppercase tracking-wider">
                         Progress
                       </th>
-                      <th className="w-[1%] whitespace-nowrap pl-4 pr-2 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                      <th className="w-[1%] whitespace-nowrap pl-4 pr-2 py-3 text-right text-xs font-semibold text-foreground uppercase tracking-wider">
                         Actions
                       </th>
                     </tr>
@@ -408,7 +408,7 @@ export default function BudgetMonthDetailsPage() {
                       const isOverBudget = percentage > 100;
 
                       // Determine tag color based on name keywords
-                      let tagColor = 'bg-gray-100 text-gray-700';
+                      let tagColor = 'bg-gray-100 text-foreground';
                       let tagLabel = 'Other';
                       const nameLower = budget.name.toLowerCase();
 
@@ -440,7 +440,7 @@ export default function BudgetMonthDetailsPage() {
                       }
 
                       return (
-                        <tr key={budget.id} className="hover:bg-gray-50 transition-colors">
+                        <tr key={budget.id} className="hover:bg-muted transition-colors">
                           <td className="px-4 py-4">
                             <div className="flex items-center gap-3">
                               <div
@@ -452,11 +452,11 @@ export default function BudgetMonthDetailsPage() {
                                 />
                               </div>
                               <div>
-                                <p className="text-sm font-semibold text-gray-900 mb-1">
+                                <p className="text-sm font-semibold text-foreground mb-1">
                                   {budget.name}
                                 </p>
                                 <div className="flex items-center gap-2">
-                                  <p className="text-xs text-gray-500">
+                                  <p className="text-xs text-muted-foreground">
                                     {getCategoryName(budget.categoryId)}
                                   </p>
                                   <span
@@ -469,7 +469,7 @@ export default function BudgetMonthDetailsPage() {
                             </div>
                           </td>
                           <td className="px-4 py-4">
-                            <div className="text-sm font-semibold text-gray-900">
+                            <div className="text-sm font-semibold text-foreground">
                               {symbol()}
                               {spent.toLocaleString()} / {symbol()}
                               {amount.toLocaleString()}
@@ -501,7 +501,7 @@ export default function BudgetMonthDetailsPage() {
                                 ) : (
                                   <>
                                     <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
-                                    <span className="text-xs font-semibold text-gray-700">
+                                    <span className="text-xs font-semibold text-foreground">
                                       {percentage.toFixed(0)}%
                                     </span>
                                   </>
@@ -536,17 +536,17 @@ export default function BudgetMonthDetailsPage() {
             </div>
           )
         ) : (
-          <div className="flex flex-col items-center justify-center py-16 bg-white rounded-2xl border border-gray-100 border-dashed">
-            <div className="p-3 bg-gray-50 rounded-full mb-3">
+          <div className="flex flex-col items-center justify-center py-16 bg-card rounded-2xl border border-gray-100 border-dashed">
+            <div className="p-3 bg-muted rounded-full mb-3">
               <Wallet className="h-6 w-6 text-gray-400" />
             </div>
-            <h3 className="text-base font-semibold text-gray-900">No budgets found</h3>
-            <p className="text-gray-500 text-xs mt-1 max-w-xs text-center">
+            <h3 className="text-base font-semibold text-foreground">No budgets found</h3>
+            <p className="text-muted-foreground text-xs mt-1 max-w-xs text-center">
               You haven't set up any budgets for this month yet.
             </p>
             <button
               onClick={() => navigate('/budgets')}
-              className="mt-4 px-5 py-2 bg-blue-600 text-white text-xs font-medium rounded-full hover:bg-blue-700 transition-colors shadow-md shadow-blue-600/20"
+              className="mt-4 px-5 py-2 bg-blue-600 text-white text-xs font-medium rounded-full hover:bg-blue-700 transition-colors shadow-card shadow-blue-600/20"
             >
               Create Budget
             </button>

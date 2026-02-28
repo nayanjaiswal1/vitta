@@ -92,7 +92,7 @@ export function AccountGridCard({
         {/* Middle: Chip & Balance */}
         <div className="flex flex-col gap-4">
           {/* EMV Chip Simulation */}
-          <div className="w-10 h-8 rounded-md bg-warning shadow-sm border border-warning/50 flex items-center justify-center overflow-hidden relative">
+          <div className="w-10 h-8 rounded-md bg-warning shadow-card border border-warning/50 flex items-center justify-center overflow-hidden relative">
             <div className="absolute inset-0 border-[0.5px] border-foreground/10 rounded-md" />
             <div className="w-full h-[1px] bg-foreground/10 absolute top-1/2 -translate-y-1/2" />
             <div className="h-full w-[1px] bg-foreground/10 absolute left-1/2 -translate-x-1/2" />

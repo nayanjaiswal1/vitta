@@ -47,7 +47,7 @@ export function CategorySearch({
         <div className="flex items-center gap-4">
           <button
             onClick={onOpenAI}
-            className="group relative overflow-hidden px-4 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg font-medium shadow-lg shadow-purple-500/25 hover:shadow-xl hover:shadow-purple-500/40 transition-all duration-300"
+            className="group relative overflow-hidden px-4 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg font-medium shadow-card-hover shadow-purple-500/25 hover:shadow-xl hover:shadow-purple-500/40 transition-all duration-300"
           >
             <div className="relative flex items-center gap-2">
               <Sparkles className="h-4 w-4" />

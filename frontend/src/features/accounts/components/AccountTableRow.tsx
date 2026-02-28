@@ -51,7 +51,7 @@ export const AccountTableRow = memo<AccountTableRowProps>(({ account, actions, o
 
   return (
     <tr
-      className="group hover:bg-gray-50 transition-colors duration-150 cursor-pointer border-b border-gray-200 last:border-0"
+      className="group hover:bg-muted transition-colors duration-150 cursor-pointer border-b border-border last:border-0"
       onClick={handleRowClick}
       onKeyDown={handleKeyDown}
       tabIndex={0}
@@ -63,10 +63,10 @@ export const AccountTableRow = memo<AccountTableRowProps>(({ account, actions, o
         <div className="flex items-center gap-4">
           <AccountIcon type={account.type} size="md" />
           <div className="min-w-0 flex-1">
-            <div className="text-[14px] leading-[20px] font-medium text-gray-900 group-hover:text-primary-600 transition-colors truncate">
+            <div className="text-[14px] leading-[20px] font-medium text-foreground group-hover:text-primary-600 transition-colors truncate">
               {account.name}
             </div>
-            <div className="text-[12px] leading-[16px] font-normal text-gray-500 font-mono mt-1 flex items-center gap-2">
+            <div className="text-[12px] leading-[16px] font-normal text-muted-foreground font-mono mt-1 flex items-center gap-2">
               {account.institutionName && (
                 <>
                   <span className="truncate max-w-[140px]">{account.institutionName}</span>

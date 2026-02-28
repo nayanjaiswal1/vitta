@@ -81,7 +81,7 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
         {/* Type, Account, Category, Tag */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="type" className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label htmlFor="type" className="block text-sm font-medium text-foreground mb-1.5">
               Type
             </label>
             <select
@@ -89,7 +89,7 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
               name="type"
               value={localFilters.type || ''}
               onChange={handleChange}
-              className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="block w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="">All</option>
               <option value="income">Income</option>
@@ -97,7 +97,7 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
             </select>
           </div>
           <div>
-            <label htmlFor="accountId" className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label htmlFor="accountId" className="block text-sm font-medium text-foreground mb-1.5">
               Account
             </label>
             <select
@@ -105,7 +105,7 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
               name="accountId"
               value={localFilters.accountId || ''}
               onChange={handleChange}
-              className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="block w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="">All Accounts</option>
               {Array.isArray(accounts) &&
@@ -117,7 +117,7 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
             </select>
           </div>
           <div>
-            <label htmlFor="categoryId" className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label htmlFor="categoryId" className="block text-sm font-medium text-foreground mb-1.5">
               Category
             </label>
             <select
@@ -125,7 +125,7 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
               name="categoryId"
               value={localFilters.categoryId || ''}
               onChange={handleChange}
-              className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="block w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="">All Categories</option>
               {Array.isArray(categories) &&
@@ -137,7 +137,7 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
             </select>
           </div>
           <div>
-            <label htmlFor="tagId" className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label htmlFor="tagId" className="block text-sm font-medium text-foreground mb-1.5">
               Tag
             </label>
             <select
@@ -145,7 +145,7 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
               name="tagId"
               value={localFilters.tagId || ''}
               onChange={handleChange}
-              className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="block w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="">All Tags</option>
               {Array.isArray(tags) &&
@@ -166,18 +166,18 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
         />
 
         {/* Actions */}
-        <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+        <div className="flex justify-end gap-3 pt-4 border-t border-border">
           <button
             type="button"
             onClick={handleClear}
-            className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+            className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"
           >
             Clear All
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+            className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"
           >
             Cancel
           </button>

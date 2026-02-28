@@ -4,7 +4,10 @@
  */
 
 export const API_CONFIG = {
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL:
+    import.meta.env.VITE_API_URL && import.meta.env.VITE_API_URL !== 'VITE_API_URL_PLACEHOLDER'
+      ? import.meta.env.VITE_API_URL
+      : '/api',
   timeout: 30000,
 
   endpoints: {
@@ -55,7 +58,10 @@ export const API_CONFIG = {
 
   websocket: {
     enabled: import.meta.env.VITE_ENABLE_WEBSOCKET === 'true',
-    url: import.meta.env.VITE_WS_URL || 'ws://localhost:3001',
+    url:
+      import.meta.env.VITE_WS_URL && import.meta.env.VITE_WS_URL !== 'VITE_WS_URL_PLACEHOLDER'
+        ? import.meta.env.VITE_WS_URL
+        : window.location.origin,
     reconnectDelay: 3000,
     maxRetries: 5,
   },

@@ -18,10 +18,10 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-gray-900">Global Settings</h3>
+          <h3 className="text-sm font-semibold text-foreground">Global Settings</h3>
 
-          <label className="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg hover:border-gray-300 cursor-pointer">
-            <span className="text-sm text-gray-700">Enable New User Registrations</span>
+          <label className="flex items-center justify-between p-3 bg-white border border-border rounded-lg hover:border-border cursor-pointer">
+            <span className="text-sm text-foreground">Enable New User Registrations</span>
             <input
               type="checkbox"
               checked={settings.enableNewUserRegistrations}
@@ -35,8 +35,8 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
             />
           </label>
 
-          <label className="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg hover:border-gray-300 cursor-pointer">
-            <span className="text-sm text-gray-700">Allow Free Trial</span>
+          <label className="flex items-center justify-between p-3 bg-white border border-border rounded-lg hover:border-border cursor-pointer">
+            <span className="text-sm text-foreground">Allow Free Trial</span>
             <input
               type="checkbox"
               checked={settings.allowFreeTrial}
@@ -50,8 +50,8 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
             />
           </label>
 
-          <label className="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg hover:border-gray-300 cursor-pointer">
-            <span className="text-sm text-gray-700">Enable Email Notifications</span>
+          <label className="flex items-center justify-between p-3 bg-white border border-border rounded-lg hover:border-border cursor-pointer">
+            <span className="text-sm text-foreground">Enable Email Notifications</span>
             <input
               type="checkbox"
               checked={settings.enableEmailNotifications}
@@ -65,8 +65,8 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
             />
           </label>
 
-          <label className="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg hover:border-gray-300 cursor-pointer">
-            <span className="text-sm text-gray-700">Maintenance Mode</span>
+          <label className="flex items-center justify-between p-3 bg-white border border-border rounded-lg hover:border-border cursor-pointer">
+            <span className="text-sm text-foreground">Maintenance Mode</span>
             <input
               type="checkbox"
               checked={settings.maintenanceMode}
@@ -82,10 +82,10 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-gray-900">Default Limits</h3>
+          <h3 className="text-sm font-semibold text-foreground">Default Limits</h3>
 
-          <div className="bg-white border border-gray-200 rounded-lg p-3">
-            <label className="block text-xs font-medium text-gray-700 mb-1.5">
+          <div className="bg-white border border-border rounded-lg p-3">
+            <label className="block text-xs font-medium text-foreground mb-1.5">
               Free Trial Days
             </label>
             <input
@@ -97,12 +97,12 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
                   freeTrialDays: parseInt(e.target.value) || 0,
                 })
               }
-              className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
-          <div className="bg-white border border-gray-200 rounded-lg p-3">
-            <label className="block text-xs font-medium text-gray-700 mb-1.5">
+          <div className="bg-white border border-border rounded-lg p-3">
+            <label className="block text-xs font-medium text-foreground mb-1.5">
               Max Accounts (Free)
             </label>
             <input
@@ -114,12 +114,12 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
                   maxAccountsFree: parseInt(e.target.value) || 0,
                 })
               }
-              className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
-          <div className="bg-white border border-gray-200 rounded-lg p-3">
-            <label className="block text-xs font-medium text-gray-700 mb-1.5">
+          <div className="bg-white border border-border rounded-lg p-3">
+            <label className="block text-xs font-medium text-foreground mb-1.5">
               Max Transactions (Free)
             </label>
             <input
@@ -131,7 +131,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
                   maxTransactionsFree: parseInt(e.target.value) || 0,
                 })
               }
-              className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
         </div>

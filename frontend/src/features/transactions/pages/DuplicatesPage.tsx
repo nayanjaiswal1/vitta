@@ -275,7 +275,7 @@ export default function DuplicatesPage() {
             return (
               <div
                 key={groupIndex}
-                className="rounded-lg border border-border bg-card p-6 shadow-sm"
+                className="rounded-lg border border-border bg-card p-6 shadow-card"
               >
                 {/* Group Header */}
                 <div className="mb-4 flex items-center justify-between">

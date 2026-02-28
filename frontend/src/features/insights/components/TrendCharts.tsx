@@ -32,28 +32,28 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({ trends }) => {
   const getTrendIcon = (trend: 'increasing' | 'decreasing' | 'stable') => {
     switch (trend) {
       case 'increasing':
-        return <TrendingUp className="w-4 h-4 text-red-500" />;
+        return <TrendingUp className="w-4 h-4 text-error" />;
       case 'decreasing':
-        return <TrendingDown className="w-4 h-4 text-green-500" />;
+        return <TrendingDown className="w-4 h-4 text-success" />;
       default:
-        return <Minus className="w-4 h-4 text-gray-500" />;
+        return <Minus className="w-4 h-4 text-muted-foreground" />;
     }
   };
 
   const getTrendColor = (trend: 'increasing' | 'decreasing' | 'stable') => {
     switch (trend) {
       case 'increasing':
-        return 'text-red-600 dark:text-red-400';
+        return 'text-error';
       case 'decreasing':
-        return 'text-green-600 dark:text-green-400';
+        return 'text-success';
       default:
-        return 'text-gray-600 dark:text-gray-400';
+        return 'text-muted-foreground';
     }
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-      <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">
+    <div className="bg-card rounded-card shadow-card p-6">
+      <h2 className="text-xl font-bold text-foreground mb-6">
         Category Spending Trends
       </h2>
 
@@ -83,18 +83,18 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({ trends }) => {
 
       {/* Trend Details */}
       <div className="space-y-3">
-        <h3 className="font-semibold text-gray-900 dark:text-white mb-3">Trend Analysis</h3>
+        <h3 className="font-semibold text-foreground mb-3">Trend Analysis</h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {trends.slice(0, 6).map((trend) => (
             <div
               key={trend.category}
-              className="border border-gray-200 dark:border-gray-700 rounded-lg p-3"
+              className="border border-border rounded-card p-3"
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <h4 className="font-medium text-gray-900 dark:text-white">{trend.category}</h4>
+                    <h4 className="font-medium text-foreground">{trend.category}</h4>
                     {getTrendIcon(trend.trend)}
                   </div>
                   <p className={`text-xs font-medium ${getTrendColor(trend.trend)}`}>
@@ -108,15 +108,15 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({ trends }) => {
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-bold text-gray-900 dark:text-white">
+                  <p className="text-sm font-bold text-foreground">
                     {symbol()}
                     {trend.currentMonth.toFixed(0)}
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">this month</p>
+                  <p className="text-xs text-muted-foreground">this month</p>
                 </div>
               </div>
 
-              <div className="flex justify-between text-xs text-gray-600 dark:text-gray-400">
+              <div className="flex justify-between text-xs text-muted-foreground">
                 <span>
                   Last month: {symbol()}
                   {trend.lastMonth.toFixed(0)}
@@ -132,23 +132,23 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({ trends }) => {
       </div>
 
       {/* Summary Stats */}
-      <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+      <div className="mt-6 pt-4 border-t border-border">
         <div className="grid grid-cols-3 gap-4 text-center">
           <div>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Increasing</p>
-            <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+            <p className="text-sm text-muted-foreground mb-1">Increasing</p>
+            <p className="text-2xl font-bold text-error">
               {trends.filter((t) => t.trend === 'increasing').length}
             </p>
           </div>
           <div>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Stable</p>
-            <p className="text-2xl font-bold text-gray-600 dark:text-gray-400">
+            <p className="text-sm text-muted-foreground mb-1">Stable</p>
+            <p className="text-2xl font-bold text-muted-foreground">
               {trends.filter((t) => t.trend === 'stable').length}
             </p>
           </div>
           <div>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Decreasing</p>
-            <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+            <p className="text-sm text-muted-foreground mb-1">Decreasing</p>
+            <p className="text-2xl font-bold text-success">
               {trends.filter((t) => t.trend === 'decreasing').length}
             </p>
           </div>

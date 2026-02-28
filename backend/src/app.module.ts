@@ -52,7 +52,7 @@ import { ExportModule } from '@modules/export/export.module';
 import { AuditModule } from '@modules/audit/audit.module';
 import { InsightsModule } from '@modules/insights/insights.module';
 import { HouseholdsModule } from '@modules/households/households.module';
-// import { ReconciliationModule } from '@modules/reconciliation/reconciliation.module';
+import { ReconciliationModule } from '@modules/reconciliation/reconciliation.module';
 import { DashboardPreferencesModule } from '@modules/dashboard-preferences/dashboard-preferences.module';
 import { ReportsModule } from '@modules/reports/reports.module';
 import { TrainingDataModule } from '@modules/training-data/training-data.module';
@@ -137,7 +137,7 @@ import { BalanceSnapshotsModule } from '@modules/balance-snapshots/balance-snaps
     GdprModule,
     ExportModule,
     AuditModule,
-    // ReconciliationModule,
+    ReconciliationModule,
     DashboardPreferencesModule,
     ReportsModule,
     TrainingDataModule,

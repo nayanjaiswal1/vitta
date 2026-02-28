@@ -23,12 +23,12 @@ export function GoalProgressWidget({ goals = [], config }: Props) {
   };
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+    <div className="rounded-card border border-border bg-card p-4 shadow-card">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-base font-semibold text-gray-900">
+        <h3 className="text-base font-semibold text-foreground">
           {config?.title || 'Goal Progress'}
         </h3>
-        <Target className="h-5 w-5 text-purple-500" />
+        <Target className="h-5 w-5 text-primary" />
       </div>
 
       <div className="space-y-4">
@@ -41,28 +41,28 @@ export function GoalProgressWidget({ goals = [], config }: Props) {
             <div key={goal.id} className="space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">{goal.name}</p>
-                  <p className="text-xs text-gray-500">{goal.category}</p>
+                  <p className="text-sm font-medium text-foreground truncate">{goal.name}</p>
+                  <p className="text-xs text-muted-foreground">{goal.category}</p>
                 </div>
-                <p className="text-sm font-semibold text-gray-900 ml-2">{progress.toFixed(0)}%</p>
+                <p className="text-sm font-semibold text-foreground ml-2">{progress.toFixed(0)}%</p>
               </div>
               <div className="relative">
-                <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div className="h-2 bg-muted rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all ${
                       progress >= 100
-                        ? 'bg-green-500'
+                        ? 'bg-success'
                         : progress >= 75
-                          ? 'bg-blue-500'
+                          ? 'bg-info'
                           : progress >= 50
-                            ? 'bg-yellow-500'
-                            : 'bg-orange-500'
+                            ? 'bg-warning'
+                            : 'bg-error'
                     }`}
                     style={{ width: `${progress}%` }}
                   />
                 </div>
               </div>
-              <div className="flex items-center justify-between text-xs text-gray-600">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>
                   {symbol()}
                   {current.toFixed(2)}
@@ -79,11 +79,11 @@ export function GoalProgressWidget({ goals = [], config }: Props) {
 
       {activeGoals.length === 0 && (
         <div className="text-center py-6">
-          <Target className="h-8 w-8 text-gray-400 mx-auto mb-2" />
-          <p className="text-sm text-gray-500 mb-3">No active goals</p>
+          <Target className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+          <p className="text-sm text-muted-foreground mb-3">No active goals</p>
           <button
             onClick={() => navigate('/goals')}
-            className="text-sm text-blue-600 hover:text-blue-800 font-medium"
+            className="text-sm text-primary hover:text-primary-hover font-medium"
           >
             Create Your First Goal
           </button>
@@ -93,7 +93,7 @@ export function GoalProgressWidget({ goals = [], config }: Props) {
       {activeGoals.length > 0 && (
         <button
           onClick={() => navigate('/goals')}
-          className="mt-4 w-full text-sm text-blue-600 hover:text-blue-800 font-medium"
+          className="mt-4 w-full text-sm text-primary hover:text-primary-hover font-medium"
         >
           View All Goals
         </button>

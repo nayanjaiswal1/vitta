@@ -50,7 +50,7 @@ export function BudgetActions({
             <button
               onClick={onSave}
               disabled={!canSave || isSaving}
-              className="group relative overflow-hidden flex items-center gap-2.5 px-8 py-4 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl font-semibold text-sm"
+              className="group relative overflow-hidden flex items-center gap-2.5 px-8 py-4 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed transition-all shadow-card-hover hover:shadow-xl font-semibold text-sm"
             >
               {isSaving ? (
                 <>

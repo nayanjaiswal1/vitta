@@ -123,7 +123,7 @@ export function TransactionSuggestions({
   const getConfidenceColor = (confidence: number) => {
     if (confidence >= 80) return 'text-green-600 bg-green-50';
     if (confidence >= 60) return 'text-blue-600 bg-blue-50';
-    return 'text-gray-600 bg-gray-50';
+    return 'text-muted-foreground bg-muted';
   };
 
   if (!suggestions.length && !isLoading) {
@@ -133,10 +133,10 @@ export function TransactionSuggestions({
   return (
     <div
       ref={containerRef}
-      className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-80 overflow-y-auto"
+      className="absolute z-50 w-full mt-1 bg-white border border-border rounded-lg shadow-card-hover max-h-80 overflow-y-auto"
     >
       {isLoading && (
-        <div className="p-4 text-center text-sm text-gray-500">
+        <div className="p-4 text-center text-sm text-muted-foreground">
           <div className="inline-block animate-spin rounded-full h-4 w-4 border-b-2 border-gray-900"></div>
           <span className="ml-2">Finding suggestions...</span>
         </div>
@@ -144,15 +144,15 @@ export function TransactionSuggestions({
 
       {!isLoading && suggestions.length > 0 && (
         <>
-          <div className="sticky top-0 bg-gray-50 px-4 py-2 border-b border-gray-200 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs text-gray-600">
+          <div className="sticky top-0 bg-muted px-4 py-2 border-b border-border flex items-center justify-between">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <Lightbulb className="h-4 w-4" />
               <span>Suggestions based on your history</span>
             </div>
             {onClose && (
               <button
                 onClick={onClose}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-400 hover:text-muted-foreground"
                 aria-label="Close suggestions"
               >
                 <X className="h-4 w-4" />
@@ -168,13 +168,13 @@ export function TransactionSuggestions({
                 className={`w-full px-4 py-3 text-left transition-colors ${
                   index === selectedIndex
                     ? 'bg-blue-50 border-l-4 border-blue-500'
-                    : 'hover:bg-gray-50 border-l-4 border-transparent'
+                    : 'hover:bg-muted border-l-4 border-transparent'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <p className="font-medium text-gray-900 truncate">
+                      <p className="font-medium text-foreground truncate">
                         {suggestion.merchantName || suggestion.description}
                       </p>
                       <span
@@ -186,7 +186,7 @@ export function TransactionSuggestions({
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600">
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                       {suggestion.categoryId && (
                         <span className="flex items-center gap-1">
                           <span className="font-medium">Category:</span>
@@ -197,7 +197,7 @@ export function TransactionSuggestions({
                       {suggestion.amount && (
                         <span className="flex items-center gap-1">
                           <TrendingUp className="h-3 w-3" />
-                          <span className="font-semibold text-gray-900">
+                          <span className="font-semibold text-foreground">
                             ${suggestion.amount.toFixed(2)}
                           </span>
                         </span>
@@ -210,7 +210,7 @@ export function TransactionSuggestions({
                     </div>
 
                     {suggestion.accountId && (
-                      <div className="text-xs text-gray-500 mt-1">
+                      <div className="text-xs text-muted-foreground mt-1">
                         Account: {getAccountName(suggestion.accountId)}
                       </div>
                     )}
@@ -234,7 +234,7 @@ export function TransactionSuggestions({
             ))}
           </div>
 
-          <div className="sticky bottom-0 bg-gray-50 px-4 py-2 border-t border-gray-200 text-xs text-gray-500">
+          <div className="sticky bottom-0 bg-muted px-4 py-2 border-t border-border text-xs text-muted-foreground">
             Use ↑↓ to navigate, Enter to select, Esc to close
           </div>
         </>

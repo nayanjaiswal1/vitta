@@ -56,25 +56,25 @@ export default function PaymentModal({ record, isOpen, onClose }: PaymentModalPr
       <div className="mb-6 rounded-lg bg-gradient-to-br from-blue-50 to-indigo-50 p-4">
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
-            <span className="text-gray-600">Person:</span>
-            <span className="font-medium text-gray-900">{record?.personName ?? '—'}</span>
+            <span className="text-muted-foreground">Person:</span>
+            <span className="font-medium text-foreground">{record?.personName ?? '—'}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-600">Total Amount:</span>
-            <span className="font-medium text-gray-900">
+            <span className="text-muted-foreground">Total Amount:</span>
+            <span className="font-medium text-foreground">
               {symbol()}
               {Number(record?.amount ?? 0).toFixed(2)}
             </span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-600">Already Paid:</span>
-            <span className="font-medium text-gray-900">
+            <span className="text-muted-foreground">Already Paid:</span>
+            <span className="font-medium text-foreground">
               {symbol()}
               {Number(record?.paidAmount ?? 0).toFixed(2)}
             </span>
           </div>
           <div className="flex justify-between border-t border-blue-200 pt-2">
-            <span className="font-semibold text-gray-900">Remaining:</span>
+            <span className="font-semibold text-foreground">Remaining:</span>
             <span className="font-semibold text-blue-600">
               {symbol()}
               {remaining.toFixed(2)}

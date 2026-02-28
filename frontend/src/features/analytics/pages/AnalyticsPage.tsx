@@ -236,7 +236,7 @@ export default function AnalyticsPageRedesigned() {
         ]}
       />
 
-      <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+      <div className="rounded-xl border border-border bg-card shadow-card overflow-hidden">
         <div className="p-4 border-b border-border bg-muted/30">
           <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
             <Calendar className="h-4 w-4" />
@@ -256,7 +256,7 @@ export default function AnalyticsPageRedesigned() {
                     px-4 py-2 text-sm font-medium rounded-md transition-all whitespace-nowrap
                     ${
                       dateRange === preset
-                        ? 'bg-background text-foreground shadow-sm'
+                        ? 'bg-background text-foreground shadow-card'
                         : 'text-muted-foreground hover:text-foreground hover:bg-background/50'
                     }
                   `}
@@ -344,7 +344,7 @@ export default function AnalyticsPageRedesigned() {
           </section>
 
           {netWorth && (
-            <section className="rounded-lg bg-gradient-to-r from-blue-600 to-blue-800 p-6 text-white shadow-lg">
+            <section className="rounded-lg bg-gradient-to-r from-blue-600 to-blue-800 p-6 text-white shadow-card-hover">
               <h2 className="text-lg font-semibold">Net Worth</h2>
               <p className="mt-2 text-4xl font-bold">
                 {symbol()}
@@ -377,7 +377,7 @@ export default function AnalyticsPageRedesigned() {
           )}
 
           {monthlyTrends && monthlyTrends.length > 0 && (
-            <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
+            <section className="rounded-lg border border-border bg-card p-6 shadow-card">
               <h2 className="mb-4 text-lg font-semibold text-foreground">Monthly Trends</h2>
               <div className="space-y-3">
                 {monthlyTrends.map((month: any) => (
@@ -415,7 +415,7 @@ export default function AnalyticsPageRedesigned() {
           {categoryBreakdown &&
             categoryBreakdown.categories &&
             categoryBreakdown.categories.length > 0 && (
-              <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
+              <section className="rounded-lg border border-border bg-card p-6 shadow-card">
                 <div className="mb-4 flex items-center justify-between">
                   <h2 className="text-lg font-semibold text-foreground">Spending by Category</h2>
                   <p className="text-sm text-muted-foreground">

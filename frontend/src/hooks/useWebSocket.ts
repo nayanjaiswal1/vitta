@@ -42,7 +42,10 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
 
     try {
       // Tokens are sent automatically via httpOnly cookies
-      socketRef.current = io(`${API_CONFIG.baseURL}${namespace}`, {
+      const baseUrl = API_CONFIG.websocket.url.replace(/\/+$/, '');
+      const normalizedNamespace = namespace.startsWith('/') ? namespace : `/${namespace}`;
+
+      socketRef.current = io(`${baseUrl}${normalizedNamespace}`, {
         withCredentials: true, // Send cookies with requests
         reconnection: true,
         reconnectionDelay: 1000,

@@ -116,38 +116,38 @@ export const ActivityLogPage: React.FC = () => {
   const getActionColor = (action: string) => {
     switch (action.toLowerCase()) {
       case 'create':
-        return 'text-green-700 bg-green-50';
+        return 'text-success bg-success/10';
       case 'update':
-        return 'text-blue-700 bg-blue-50';
+        return 'text-info bg-info/10';
       case 'delete':
-        return 'text-red-700 bg-red-50';
+        return 'text-error bg-error/10';
       default:
-        return 'text-gray-700 bg-gray-50';
+        return 'text-muted-foreground bg-muted';
     }
   };
 
   const renderLogItem = (log: AuditLog) => (
-    <div key={log.id} className="bg-white border-b border-gray-200 p-4 hover:bg-gray-50">
+    <div key={log.id} className="bg-card border-b border-border p-4 hover:bg-muted/50">
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <span className={`text-xs font-medium px-2 py-1 rounded ${getActionColor(log.action)}`}>
               {log.action.toUpperCase()}
             </span>
-            <span className="text-sm font-medium text-gray-900">{log.entityType}</span>
-            <span className="text-xs text-gray-500">
+            <span className="text-sm font-medium text-foreground">{log.entityType}</span>
+            <span className="text-xs text-muted-foreground">
               {formatDistanceToNow(new Date(log.createdAt), { addSuffix: true })}
             </span>
           </div>
 
-          {log.description && <p className="text-sm text-gray-700 mt-1">{log.description}</p>}
+          {log.description && <p className="text-sm text-foreground mt-1">{log.description}</p>}
 
           {log.changes && Object.keys(log.changes).length > 0 && (
             <div className="mt-2">
               {!expandedLogs.has(log.id) ? (
                 <button
                   onClick={() => toggleExpanded(log.id)}
-                  className="text-xs text-blue-600 hover:text-blue-700 font-medium"
+                  className="text-xs text-primary hover:text-primary-hover font-medium"
                 >
                   Show {Object.keys(log.changes).length} change(s) ↓
                 </button>
@@ -155,11 +155,11 @@ export const ActivityLogPage: React.FC = () => {
                 <div>
                   <button
                     onClick={() => toggleExpanded(log.id)}
-                    className="text-xs text-gray-600 hover:text-gray-700 font-medium mb-2"
+                    className="text-xs text-foreground hover:text-foreground/80 font-medium mb-2"
                   >
                     Hide changes ↑
                   </button>
-                  <div className="bg-gray-50 rounded p-3 space-y-1 text-sm">
+                  <div className="bg-muted rounded p-3 space-y-1 text-sm">
                     {Object.entries(log.changes).map(([key, change]) => (
                       <FieldDiff
                         key={key}
@@ -174,7 +174,7 @@ export const ActivityLogPage: React.FC = () => {
             </div>
           )}
 
-          <p className="text-xs text-gray-400 mt-2">{new Date(log.createdAt).toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground mt-2">{new Date(log.createdAt).toLocaleString()}</p>
         </div>
       </div>
     </div>
@@ -185,15 +185,15 @@ export const ActivityLogPage: React.FC = () => {
     if (statsLoading) {
       return (
         <div className="flex items-center justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-gray-300 border-t-gray-900"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-2 border-muted border-t-foreground"></div>
         </div>
       );
     }
 
     if (!statistics) {
       return (
-        <div className="text-center py-12 text-gray-500">
-          <Activity className="w-12 h-12 mx-auto mb-3 text-gray-300" />
+        <div className="text-center py-12 text-muted-foreground">
+          <Activity className="w-12 h-12 mx-auto mb-3 text-muted" />
           <p>No statistics available</p>
         </div>
       );
@@ -203,27 +203,27 @@ export const ActivityLogPage: React.FC = () => {
       <div className="space-y-6">
         {/* Stats Grid */}
         <div className="grid grid-cols-4 gap-4">
-          <div className="bg-white border border-gray-200 rounded p-4">
-            <div className="text-sm text-gray-600">Total</div>
-            <div className="text-2xl font-bold text-gray-900">
+          <div className="bg-card border border-border rounded-card p-4">
+            <div className="text-sm text-muted-foreground">Total</div>
+            <div className="text-2xl font-bold text-foreground">
               {statistics.total.toLocaleString()}
             </div>
           </div>
-          <div className="bg-white border border-gray-200 rounded p-4">
-            <div className="text-sm text-gray-600">Today</div>
-            <div className="text-2xl font-bold text-gray-900">
+          <div className="bg-card border border-border rounded-card p-4">
+            <div className="text-sm text-muted-foreground">Today</div>
+            <div className="text-2xl font-bold text-foreground">
               {statistics.today.toLocaleString()}
             </div>
           </div>
-          <div className="bg-white border border-gray-200 rounded p-4">
-            <div className="text-sm text-gray-600">This Week</div>
-            <div className="text-2xl font-bold text-gray-900">
+          <div className="bg-card border border-border rounded-card p-4">
+            <div className="text-sm text-muted-foreground">This Week</div>
+            <div className="text-2xl font-bold text-foreground">
               {statistics.thisWeek.toLocaleString()}
             </div>
           </div>
-          <div className="bg-white border border-gray-200 rounded p-4">
-            <div className="text-sm text-gray-600">This Month</div>
-            <div className="text-2xl font-bold text-gray-900">
+          <div className="bg-card border border-border rounded-card p-4">
+            <div className="text-sm text-muted-foreground">This Month</div>
+            <div className="text-2xl font-bold text-foreground">
               {statistics.thisMonth.toLocaleString()}
             </div>
           </div>
@@ -231,24 +231,24 @@ export const ActivityLogPage: React.FC = () => {
 
         {/* Breakdown Tables */}
         <div className="grid grid-cols-2 gap-4">
-          <div className="bg-white border border-gray-200 rounded p-4">
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">By Action</h3>
+          <div className="bg-card border border-border rounded-card p-4">
+            <h3 className="text-sm font-semibold text-foreground mb-3">By Action</h3>
             <div className="space-y-2">
               {statistics.byAction.map((item) => (
                 <div key={item.action} className="flex justify-between text-sm">
-                  <span className="text-gray-700 capitalize">{item.action}</span>
-                  <span className="font-medium text-gray-900">{item.count}</span>
+                  <span className="text-foreground capitalize">{item.action}</span>
+                  <span className="font-medium text-foreground">{item.count}</span>
                 </div>
               ))}
             </div>
           </div>
-          <div className="bg-white border border-gray-200 rounded p-4">
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">By Entity Type</h3>
+          <div className="bg-card border border-border rounded-card p-4">
+            <h3 className="text-sm font-semibold text-foreground mb-3">By Entity Type</h3>
             <div className="space-y-2">
               {statistics.byEntity.map((item) => (
                 <div key={item.entityType} className="flex justify-between text-sm">
-                  <span className="text-gray-700">{item.entityType}</span>
-                  <span className="font-medium text-gray-900">{item.count}</span>
+                  <span className="text-foreground">{item.entityType}</span>
+                  <span className="font-medium text-foreground">{item.count}</span>
                 </div>
               ))}
             </div>
@@ -261,16 +261,16 @@ export const ActivityLogPage: React.FC = () => {
   return (
     <div className="h-screen flex flex-col bg-white">
       {/* Header */}
-      <div className="border-b border-gray-200 bg-white px-6 py-4">
+      <div className="border-b border-border bg-white px-6 py-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-semibold text-gray-900">Activity Log</h1>
-            <p className="text-sm text-gray-500 mt-0.5">Track system activities and changes</p>
+            <h1 className="text-xl font-semibold text-foreground">Activity Log</h1>
+            <p className="text-sm text-muted-foreground mt-0.5">Track system activities and changes</p>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => refresh()}
-              className="px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded border border-gray-300"
+              className="px-3 py-2 text-sm text-foreground hover:bg-gray-100 rounded border border-border"
             >
               <RefreshCw className="w-4 h-4" />
             </button>
@@ -278,7 +278,7 @@ export const ActivityLogPage: React.FC = () => {
               <button
                 onClick={exportToCSV}
                 disabled={logs.length === 0}
-                className="px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded border border-gray-300 disabled:opacity-50"
+                className="px-3 py-2 text-sm text-foreground hover:bg-gray-100 rounded border border-border disabled:opacity-50"
               >
                 <Download className="w-4 h-4" />
               </button>
@@ -287,13 +287,13 @@ export const ActivityLogPage: React.FC = () => {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-4 mt-4 border-b border-gray-200">
+        <div className="flex gap-4 mt-4 border-b border-border">
           <button
             onClick={() => setActiveTab('overview')}
             className={`pb-2 px-1 text-sm font-medium border-b-2 transition-colors ${
               activeTab === 'overview'
-                ? 'border-gray-900 text-gray-900'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                ? 'border-gray-900 text-foreground'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
             }`}
           >
             Overview
@@ -302,8 +302,8 @@ export const ActivityLogPage: React.FC = () => {
             onClick={() => setActiveTab('logs')}
             className={`pb-2 px-1 text-sm font-medium border-b-2 transition-colors ${
               activeTab === 'logs'
-                ? 'border-gray-900 text-gray-900'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                ? 'border-gray-900 text-foreground'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
             }`}
           >
             Activity Logs
@@ -318,7 +318,7 @@ export const ActivityLogPage: React.FC = () => {
         ) : (
           <div className="flex flex-col h-full">
             {/* Search & Filter Bar */}
-            <div className="border-b border-gray-200 bg-gray-50 px-6 py-3">
+            <div className="border-b border-border bg-muted px-6 py-3">
               <div className="flex items-center gap-3">
                 <div className="flex-1 relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -330,7 +330,7 @@ export const ActivityLogPage: React.FC = () => {
                       setPage(1);
                     }}
                     placeholder="Search..."
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                    className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                   />
                 </div>
                 <button
@@ -338,7 +338,7 @@ export const ActivityLogPage: React.FC = () => {
                   className={`px-3 py-2 text-sm rounded border ${
                     activeFiltersCount > 0
                       ? 'bg-gray-900 text-white border-gray-900'
-                      : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                      : 'bg-white text-foreground border-border hover:bg-muted'
                   }`}
                 >
                   Filters {activeFiltersCount > 0 && `(${activeFiltersCount})`}
@@ -347,16 +347,16 @@ export const ActivityLogPage: React.FC = () => {
 
               {/* Filters */}
               {showFilters && (
-                <div className="grid grid-cols-4 gap-3 mt-3 pt-3 border-t border-gray-200">
+                <div className="grid grid-cols-4 gap-3 mt-3 pt-3 border-t border-border">
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">Action</label>
+                    <label className="block text-xs font-medium text-foreground mb-1">Action</label>
                     <select
                       value={selectedAction}
                       onChange={(e) => {
                         setSelectedAction(e.target.value);
                         setPage(1);
                       }}
-                      className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-900"
+                      className="w-full px-2 py-1.5 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-gray-900"
                     >
                       <option value="">All</option>
                       <option value="create">Create</option>
@@ -369,7 +369,7 @@ export const ActivityLogPage: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                    <label className="block text-xs font-medium text-foreground mb-1">
                       Entity Type
                     </label>
                     <select
@@ -378,7 +378,7 @@ export const ActivityLogPage: React.FC = () => {
                         setSelectedEntityType(e.target.value);
                         setPage(1);
                       }}
-                      className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-900"
+                      className="w-full px-2 py-1.5 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-gray-900"
                     >
                       <option value="">All</option>
                       <option value="Transaction">Transaction</option>
@@ -389,7 +389,7 @@ export const ActivityLogPage: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                    <label className="block text-xs font-medium text-foreground mb-1">
                       Start Date
                     </label>
                     <input
@@ -399,11 +399,11 @@ export const ActivityLogPage: React.FC = () => {
                         setStartDate(e.target.value);
                         setPage(1);
                       }}
-                      className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-900"
+                      className="w-full px-2 py-1.5 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-gray-900"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">End Date</label>
+                    <label className="block text-xs font-medium text-foreground mb-1">End Date</label>
                     <input
                       type="date"
                       value={endDate}
@@ -411,7 +411,7 @@ export const ActivityLogPage: React.FC = () => {
                         setEndDate(e.target.value);
                         setPage(1);
                       }}
-                      className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-900"
+                      className="w-full px-2 py-1.5 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-gray-900"
                     />
                   </div>
                   <div className="col-span-4">
@@ -429,7 +429,7 @@ export const ActivityLogPage: React.FC = () => {
 
             {/* Results Info */}
             {!logsLoading && total > 0 && (
-              <div className="px-6 py-2 bg-gray-50 border-b border-gray-200 text-xs text-gray-600">
+              <div className="px-6 py-2 bg-muted border-b border-border text-xs text-muted-foreground">
                 Showing {logs.length} of {total.toLocaleString()} activities
               </div>
             )}
@@ -438,12 +438,12 @@ export const ActivityLogPage: React.FC = () => {
             <div className="flex-1 overflow-auto">
               {logsLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <div className="animate-spin rounded-full h-8 w-8 border-2 border-gray-300 border-t-gray-900"></div>
+                  <div className="animate-spin rounded-full h-8 w-8 border-2 border-border border-t-gray-900"></div>
                 </div>
               ) : logsError ? (
                 <div className="text-center py-12">
                   <AlertCircle className="w-12 h-12 mx-auto mb-3 text-red-500" />
-                  <p className="text-sm text-gray-700">Failed to load activity logs</p>
+                  <p className="text-sm text-foreground">Failed to load activity logs</p>
                   <button
                     onClick={() => refetchLogs()}
                     className="mt-3 text-sm text-blue-600 hover:text-blue-700"
@@ -452,7 +452,7 @@ export const ActivityLogPage: React.FC = () => {
                   </button>
                 </div>
               ) : logs.length === 0 ? (
-                <div className="text-center py-12 text-gray-500">
+                <div className="text-center py-12 text-muted-foreground">
                   <Activity className="w-12 h-12 mx-auto mb-3 text-gray-300" />
                   <p className="text-sm">No activity found</p>
                   {activeFiltersCount > 0 && (
@@ -471,23 +471,23 @@ export const ActivityLogPage: React.FC = () => {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="border-t border-gray-200 bg-white px-6 py-3">
+              <div className="border-t border-border bg-white px-6 py-3">
                 <div className="flex items-center justify-between">
-                  <div className="text-sm text-gray-600">
+                  <div className="text-sm text-muted-foreground">
                     Page {page} of {totalPages}
                   </div>
                   <div className="flex gap-2">
                     <button
                       onClick={() => setPage(page - 1)}
                       disabled={page === 1}
-                      className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="px-3 py-1 text-sm border border-border rounded hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Previous
                     </button>
                     <button
                       onClick={() => setPage(page + 1)}
                       disabled={page === totalPages}
-                      className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="px-3 py-1 text-sm border border-border rounded hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Next
                     </button>

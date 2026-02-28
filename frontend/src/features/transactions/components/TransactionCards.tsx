@@ -70,7 +70,7 @@ export default function TransactionCards({
 
     return (
       <div
-        className={`rounded-lg border bg-card p-4 shadow-sm transition-all ${
+        className={`rounded-lg border bg-card p-4 shadow-card transition-all ${
           isSelected ? 'border-primary ring-2 ring-primary/20' : 'border-border'
         }`}
       >

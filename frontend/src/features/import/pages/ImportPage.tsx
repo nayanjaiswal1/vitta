@@ -88,7 +88,7 @@ export default function ImportPage() {
       <PageHeader breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Import Transactions' }]} />
 
       {/* Progress Steps */}
-      <div className="flex items-center justify-between rounded-lg bg-card border border-border p-6 shadow-sm">
+      <div className="flex items-center justify-between rounded-lg bg-card border border-border p-6 shadow-card">
         <StepIndicator
           number={1}
           title="Upload"
@@ -113,9 +113,9 @@ export default function ImportPage() {
           onDragLeave={handleDrag}
           onDragOver={handleDrag}
           onDrop={handleDrop}
-          className={`rounded-xl border-2 border-dashed bg-card p-12 text-center shadow-sm transition-all duration-200 ${
+          className={`rounded-xl border-2 border-dashed bg-card p-12 text-center shadow-card transition-all duration-200 ${
             dragActive
-              ? 'border-primary bg-primary/5 shadow-lg'
+              ? 'border-primary bg-primary/5 shadow-card-hover'
               : 'border-border hover:border-primary/50'
           }`}
         >
@@ -140,7 +140,7 @@ export default function ImportPage() {
           />
           <label
             htmlFor="file-upload"
-            className="mt-6 inline-block cursor-pointer rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-all duration-200 active:scale-95 shadow-md"
+            className="mt-6 inline-block cursor-pointer rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-all duration-200 active:scale-95 shadow-card"
           >
             Choose Files
           </label>
@@ -222,7 +222,7 @@ function FileSessionCard({ session, onRemove, onCreateAccount }: { session: File
 
   return (
     <div
-      className={`rounded-lg border bg-card p-4 shadow-sm transition-all ${
+      className={`rounded-lg border bg-card p-4 shadow-card transition-all ${
         isError
           ? 'border-destructive/50 bg-destructive/5'
           : isConfirmed
