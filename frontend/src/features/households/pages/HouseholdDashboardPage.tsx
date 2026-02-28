@@ -26,9 +26,10 @@ export default function HouseholdDashboardPage() {
   const { data: spendingLimits } = useSpendingLimits(id!);
   const { data: allowances } = useAllowances(id!);
 
-  const currentUserMembership = members?.find(m => m.userId === 'current-user-id'); // TODO: Get from auth context
-  const isAdmin = currentUserMembership?.role === HouseholdRole.OWNER ||
-                  currentUserMembership?.role === HouseholdRole.CO_ADMIN;
+  const currentUserMembership = members?.find((m) => m.userId === 'current-user-id'); // TODO: Get from auth context
+  const isAdmin =
+    currentUserMembership?.role === HouseholdRole.OWNER ||
+    currentUserMembership?.role === HouseholdRole.CO_ADMIN;
 
   if (householdLoading || summaryLoading) {
     return (
@@ -55,7 +56,9 @@ export default function HouseholdDashboardPage() {
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-            <Link to="/households" className="hover:text-foreground">Households</Link>
+            <Link to="/households" className="hover:text-foreground">
+              Households
+            </Link>
             <span>/</span>
             <span>{household.name}</span>
           </div>
@@ -134,9 +137,7 @@ export default function HouseholdDashboardPage() {
             <div className="text-2xl font-bold">
               {summary.activeMembers} / {summary.totalMembers}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Active members
-            </p>
+            <p className="text-xs text-muted-foreground mt-1">Active members</p>
           </CardContent>
         </Card>
       </div>

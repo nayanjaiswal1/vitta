@@ -11,10 +11,10 @@ export const FeaturesTab = () => {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-200">
-              <th className="text-left py-2 px-3 font-medium text-gray-700">Feature</th>
+            <tr className="border-b border-border">
+              <th className="text-left py-2 px-3 font-medium text-foreground">Feature</th>
               {Object.values(SubscriptionTier).map((tier) => (
-                <th key={tier} className="text-center py-2 px-3 font-medium text-gray-700">
+                <th key={tier} className="text-center py-2 px-3 font-medium text-foreground">
                   {tier}
                 </th>
               ))}
@@ -24,8 +24,8 @@ export const FeaturesTab = () => {
             {Object.values(FeatureFlag).map((flag) => {
               const tiers = FEATURE_ACCESS[flag] || [];
               return (
-                <tr key={flag} className="hover:bg-gray-50">
-                  <td className="py-3 px-3 font-medium text-gray-900">{flag.replace(/_/g, ' ')}</td>
+                <tr key={flag} className="hover:bg-muted">
+                  <td className="py-3 px-3 font-medium text-foreground">{flag.replace(/_/g, ' ')}</td>
                   {Object.values(SubscriptionTier).map((tier) => (
                     <td key={tier} className="py-3 px-3 text-center">
                       {tiers.includes(tier) ? (

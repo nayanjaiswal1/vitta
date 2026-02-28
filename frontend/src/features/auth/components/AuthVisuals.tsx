@@ -77,7 +77,7 @@ export function AuthVisuals({
               </div>
               <div className="relative group">
                 <div className="absolute -inset-1 bg-emerald-500/20 rounded-xl blur-sm group-hover:blur transition-all" />
-                <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 text-emerald-400 border border-emerald-500/30 shadow-lg shadow-emerald-500/10 transition-transform duration-300 group-hover:scale-110">
+                <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 text-emerald-400 border border-emerald-500/30 shadow-card-hover shadow-emerald-500/10 transition-transform duration-300 group-hover:scale-110">
                   <TrendingUp className="h-5 w-5" />
                 </div>
               </div>
@@ -102,7 +102,7 @@ export function AuthVisuals({
                       }}
                     />
                     {/* Tooltip dot on hover */}
-                    <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-violet-400 opacity-0 group-hover:opacity-100 transition-opacity shadow-lg shadow-violet-400/50" />
+                    <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-violet-400 opacity-0 group-hover:opacity-100 transition-opacity shadow-card-hover shadow-violet-400/50" />
                   </div>
                 ))}
               </div>
@@ -141,7 +141,7 @@ export function AuthVisuals({
             <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-orange-500/5 via-transparent to-transparent pointer-events-none" />
             <div className="space-y-3 relative">
               <div className="flex items-center gap-2.5">
-                <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-orange-500/30 to-amber-500/20 flex items-center justify-center border border-orange-500/30 shadow-lg shadow-orange-500/10">
+                <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-orange-500/30 to-amber-500/20 flex items-center justify-center border border-orange-500/30 shadow-card-hover shadow-orange-500/10">
                   <Activity className="h-4.5 w-4.5 text-orange-400" />
                 </div>
                 <div>
@@ -167,7 +167,7 @@ export function AuthVisuals({
           <div className="absolute -left-2 bottom-8 z-30 animate-float [animation-delay:1.5s] rounded-xl border border-white/15 bg-gradient-to-br from-slate-900/98 to-slate-800/95 p-3.5 shadow-2xl shadow-black/40 backdrop-blur-lg -rotate-2 ring-1 ring-white/10 hover:rotate-0 transition-transform">
             <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-blue-500/5 via-transparent to-transparent pointer-events-none" />
             <div className="flex items-center gap-3.5 relative">
-              <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-blue-500/30 to-cyan-500/20 flex items-center justify-center border border-blue-500/30 shadow-lg shadow-blue-500/10">
+              <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-blue-500/30 to-cyan-500/20 flex items-center justify-center border border-blue-500/30 shadow-card-hover shadow-blue-500/10">
                 <Wallet className="h-5 w-5 text-blue-400" />
               </div>
               <div>
@@ -188,7 +188,7 @@ export function AuthVisuals({
       <div className="relative z-30 space-y-2 xl:space-y-4 max-w-lg">
         <div className="space-y-1.5 xl:space-y-2">
           <div className="text-xl xl:text-2xl font-bold leading-tight tracking-tight text-white">
-            <div className="drop-shadow-lg">{title}</div>
+            <div className="drop-shadow-card-hover">{title}</div>
           </div>
           <p className="text-xs text-slate-300/90 leading-relaxed max-w-sm line-clamp-2">
             {description}

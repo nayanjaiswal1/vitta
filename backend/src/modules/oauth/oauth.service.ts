@@ -275,7 +275,7 @@ export class OAuthService {
       [OAuthProvider.GITHUB]: 'read:user user:email',
     };
 
-    const redirectUri = `${this.configService.get('BACKEND_URL', 'http://localhost:3000')}/oauth/callback/${provider}`;
+    const redirectUri = `${this.getBackendApiBaseUrl()}/oauth/callback/${provider}`;
 
     const params = new URLSearchParams({
       client_id: clientIds[provider],
@@ -295,7 +295,7 @@ export class OAuthService {
     provider: OAuthProvider,
     code: string,
   ): Promise<{ accessToken: string; refreshToken: string; expiresAt: Date }> {
-    const redirectUri = `${this.configService.get('BACKEND_URL', 'http://localhost:3000')}/oauth/callback/${provider}`;
+    const redirectUri = `${this.getBackendApiBaseUrl()}/oauth/callback/${provider}`;
 
     switch (provider) {
       case OAuthProvider.GOOGLE:
@@ -307,6 +307,15 @@ export class OAuthService {
       default:
         throw new BadRequestException(`Unsupported provider: ${provider}`);
     }
+  }
+
+  private getBackendApiBaseUrl(): string {
+    const backendUrl = this.configService.get<string>('BACKEND_URL', 'http://localhost:3000');
+    const apiPrefix = this.configService.get<string>('API_PREFIX', 'api').replace(/^\/+|\/+$/g, '');
+    const normalizedBase = backendUrl.replace(/\/+$/g, '');
+    return normalizedBase.endsWith(`/${apiPrefix}`)
+      ? normalizedBase
+      : `${normalizedBase}/${apiPrefix}`;
   }
 
   private async exchangeGoogleToken(

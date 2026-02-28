@@ -87,13 +87,13 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
 
       {/* Balance Comparison */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-gray-50 rounded-lg p-4">
+        <div className="bg-muted rounded-lg p-4">
           <div className="flex items-center gap-2 mb-2">
-            <DollarSign className="h-4 w-4 text-gray-600" />
-            <p className="text-sm font-medium text-gray-600">System Balance</p>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+            <p className="text-sm font-medium text-muted-foreground">System Balance</p>
           </div>
-          <p className="text-2xl font-bold text-gray-900">{formatLocale(systemBalance)}</p>
-          <p className="text-xs text-gray-500 mt-1">Based on recorded transactions</p>
+          <p className="text-2xl font-bold text-foreground">{formatLocale(systemBalance)}</p>
+          <p className="text-xs text-muted-foreground mt-1">Based on recorded transactions</p>
         </div>
 
         <div className="bg-white border-2 border-blue-500 rounded-lg p-4">
@@ -107,9 +107,9 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
             value={actualBalance}
             onChange={(e) => setActualBalance(e.target.value)}
             placeholder="Enter actual balance"
-            className="w-full text-2xl font-bold text-gray-900 bg-transparent border-none outline-none p-0"
+            className="w-full text-2xl font-bold text-foreground bg-transparent border-none outline-none p-0"
           />
-          <p className="text-xs text-gray-500 mt-1">From your bank statement</p>
+          <p className="text-xs text-muted-foreground mt-1">From your bank statement</p>
         </div>
 
         <div
@@ -123,7 +123,7 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
             {difference >= 0 ? '+' : ''}
             {formatLocale(difference)}
           </p>
-          <p className="text-xs text-gray-600 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             {Math.abs(difference) < 0.01
               ? 'Balances match perfectly!'
               : difference > 0
@@ -136,13 +136,13 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
       {/* Notes Section */}
       {Math.abs(difference) >= 0.01 && (
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Notes (Optional)</label>
+          <label className="block text-sm font-medium text-foreground mb-2">Notes (Optional)</label>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Add notes about this balance adjustment..."
             rows={3}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
         </div>
       )}
@@ -163,7 +163,7 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
               setActualBalance(systemBalance.toString());
               setNotes('');
             }}
-            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+            className="px-4 py-2 border border-border text-foreground rounded-lg hover:bg-muted transition-colors"
           >
             Reset
           </button>
@@ -171,11 +171,11 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
       )}
 
       {/* Help Section */}
-      <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-        <h4 className="text-sm font-medium text-gray-900 mb-2">
+      <div className="bg-muted rounded-lg p-4 border border-border">
+        <h4 className="text-sm font-medium text-foreground mb-2">
           How to use Balance Reconciliation
         </h4>
-        <ul className="space-y-2 text-sm text-gray-700">
+        <ul className="space-y-2 text-sm text-foreground">
           <li className="flex items-start gap-2">
             <span className="text-blue-600 font-bold">1.</span>
             <span>Check your bank statement or online banking for the current balance</span>
@@ -201,7 +201,7 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
 
       {/* Last Reconciliation Info */}
       {account.lastReconciledAt && (
-        <div className="text-sm text-gray-500 border-t border-gray-200 pt-4">
+        <div className="text-sm text-muted-foreground border-t border-border pt-4">
           <p>
             Last reconciled:{' '}
             {new Date(account.lastReconciledAt).toLocaleDateString('en-US', {

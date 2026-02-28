@@ -53,24 +53,14 @@ function NewButton() {
 function OldCard() {
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
-      <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-        Account Balance
-      </h3>
-      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-        Your current account balance
-      </p>
+      <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Account Balance</h3>
+      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Your current account balance</p>
       <div className="pt-4">
-        <p className="text-3xl font-mono font-bold text-green-600 dark:text-green-400">
-          $1,234.56
-        </p>
+        <p className="text-3xl font-mono font-bold text-green-600 dark:text-green-400">$1,234.56</p>
       </div>
       <div className="flex justify-end gap-2 mt-4">
-        <button className="px-3 py-1 text-sm bg-gray-100 dark:bg-gray-700 rounded">
-          Cancel
-        </button>
-        <button className="px-3 py-1 text-sm bg-blue-600 text-white rounded">
-          Confirm
-        </button>
+        <button className="px-3 py-1 text-sm bg-gray-100 dark:bg-gray-700 rounded">Cancel</button>
+        <button className="px-3 py-1 text-sm bg-blue-600 text-white rounded">Confirm</button>
       </div>
     </div>
   );

@@ -10,6 +10,7 @@ import {
   JoinColumn,
   JoinTable,
   Index,
+  VersionColumn,
 } from 'typeorm';
 import { User } from './user.entity';
 import { Account } from './account.entity';
@@ -42,9 +43,9 @@ export enum TransactionSourceType {
 }
 
 @Entity('transactions')
-@Index(['userId', 'date'])
-@Index(['userId', 'type'])
-@Index(['accountId', 'date'])
+@Index(['userId', 'isDeleted', 'date'])
+@Index(['userId', 'isDeleted', 'type'])
+@Index(['accountId', 'isDeleted', 'date'])
 @Index(['sourceType', 'sourceId'])
 export class Transaction {
   @PrimaryGeneratedColumn('uuid')
@@ -169,6 +170,9 @@ export class Transaction {
 
   @Column({ default: true })
   isVerified: boolean;
+
+  @VersionColumn()
+  version: number;
 
   @CreateDateColumn()
   createdAt: Date;

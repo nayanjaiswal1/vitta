@@ -17,7 +17,7 @@ export function AIContextInput({ aiContext, setAiContext, monthlyIncome }: AICon
         value={aiContext}
         onChange={(e) => setAiContext(e.target.value)}
         placeholder="e.g., Family of 4, saving for vacation, rent $1200"
-        className="w-full px-4 py-2.5 border-2 border-purple-200 bg-white rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all text-sm"
+        className="w-full px-4 py-2.5 border-2 border-purple-200 bg-card rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all text-sm"
       />
       <p className="mt-2 text-xs text-purple-700">
         Add any relevant information to help AI create personalized budgets

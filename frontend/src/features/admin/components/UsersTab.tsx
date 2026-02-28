@@ -42,18 +42,18 @@ export const UsersTab = ({
     <div className="space-y-4">
       <div className="flex gap-3">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
             placeholder="Search users..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-input focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
           />
         </div>
         <button
           onClick={() => queryClient.invalidateQueries({ queryKey: ['admin-users'] })}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-foreground bg-card border border-border rounded-button hover:bg-muted"
         >
           <RefreshCw className="w-4 h-4" />
           Refresh
@@ -63,27 +63,27 @@ export const UsersTab = ({
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-200">
+            <tr className="border-b border-border">
               {['User', 'Email', 'Role', 'Tier', 'Joined', 'Actions'].map((header) => (
                 <th
                   key={header}
-                  className={`text-left py-2 px-3 font-medium text-gray-700 ${header === 'Actions' ? 'text-right' : ''}`}
+                  className={`text-left py-2 px-3 font-medium text-foreground ${header === 'Actions' ? 'text-right' : ''}`}
                 >
                   {header}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-border">
             {loading ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-gray-500">
+                <td colSpan={6} className="py-8 text-center text-muted-foreground">
                   Loading...
                 </td>
               </tr>
             ) : filteredUsers.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-gray-500">
+                <td colSpan={6} className="py-8 text-center text-muted-foreground">
                   No users found
                 </td>
               </tr>
@@ -92,15 +92,15 @@ export const UsersTab = ({
                 const tierConfig = TIER_CONFIG[user.subscriptionTier];
                 const TierIcon = tierConfig.icon;
                 return (
-                  <tr key={user.id} className="hover:bg-gray-50">
+                  <tr key={user.id} className="hover:bg-muted/50">
                     <td className="py-3 px-3">
-                      <p className="font-medium text-gray-900">
+                      <p className="font-medium text-foreground">
                         {user.firstName} {user.lastName}
                       </p>
                     </td>
-                    <td className="py-3 px-3 text-gray-600">{user.email}</td>
+                    <td className="py-3 px-3 text-muted-foreground">{user.email}</td>
                     <td className="py-3 px-3">
-                      <span className="inline-flex px-2 py-0.5 text-xs font-medium rounded border bg-gray-50 text-gray-600 border-gray-200">
+                      <span className="inline-flex px-2 py-0.5 text-xs font-medium rounded border bg-muted text-muted-foreground border-border">
                         {user.role}
                       </span>
                     </td>
@@ -112,7 +112,7 @@ export const UsersTab = ({
                         {user.subscriptionTier}
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-gray-600">
+                    <td className="py-3 px-3 text-muted-foreground">
                       {new Date(user.createdAt).toLocaleDateString()}
                     </td>
                     <td className="py-3 px-3">
@@ -154,7 +154,7 @@ export const UsersTab = ({
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="text-sm text-gray-600">
+          <span className="text-sm text-muted-foreground">
             Page {page} of {totalPages}
           </span>
           <button

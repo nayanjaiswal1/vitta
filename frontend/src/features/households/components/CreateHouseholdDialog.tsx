@@ -48,10 +48,7 @@ const TIMEZONES = [
   { value: 'Asia/Kolkata', label: 'India (IST)' },
 ];
 
-export default function CreateHouseholdDialog({
-  open,
-  onOpenChange,
-}: CreateHouseholdDialogProps) {
+export default function CreateHouseholdDialog({ open, onOpenChange }: CreateHouseholdDialogProps) {
   const navigate = useNavigate();
   const [formData, setFormData] = useState<CreateHouseholdDto>({
     name: '',
@@ -101,9 +98,7 @@ export default function CreateHouseholdDialog({
                 id="name"
                 placeholder="Smith Family"
                 value={formData.name}
-                onChange={(e) =>
-                  setFormData({ ...formData, name: e.target.value })
-                }
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 required
               />
             </div>
@@ -114,9 +109,7 @@ export default function CreateHouseholdDialog({
                 id="description"
                 placeholder="Our family household budget"
                 value={formData.description}
-                onChange={(e) =>
-                  setFormData({ ...formData, description: e.target.value })
-                }
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={3}
               />
             </div>
@@ -126,9 +119,7 @@ export default function CreateHouseholdDialog({
                 <Label htmlFor="currency">Currency</Label>
                 <Select
                   value={formData.currency}
-                  onValueChange={(value) =>
-                    setFormData({ ...formData, currency: value })
-                  }
+                  onValueChange={(value) => setFormData({ ...formData, currency: value })}
                 >
                   <SelectTrigger id="currency">
                     <SelectValue />
@@ -166,9 +157,7 @@ export default function CreateHouseholdDialog({
               <Label htmlFor="timezone">Timezone</Label>
               <Select
                 value={formData.timezone}
-                onValueChange={(value) =>
-                  setFormData({ ...formData, timezone: value })
-                }
+                onValueChange={(value) => setFormData({ ...formData, timezone: value })}
               >
                 <SelectTrigger id="timezone">
                   <SelectValue />
@@ -185,11 +174,7 @@ export default function CreateHouseholdDialog({
           </div>
 
           <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
             <Button type="submit" disabled={createMutation.isPending}>

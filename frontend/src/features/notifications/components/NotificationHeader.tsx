@@ -15,7 +15,7 @@ export function NotificationHeader({
     <div className="flex items-center justify-between">
       {unreadCount && unreadCount > 0 && (
         <div className="flex items-center gap-3">
-          <span className="text-sm text-gray-600">Unread:</span>
+          <span className="text-sm text-muted-foreground">Unread:</span>
           <span className="inline-flex items-center justify-center rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-medium text-white">
             {unreadCount}
           </span>
@@ -25,7 +25,7 @@ export function NotificationHeader({
         <button
           onClick={onMarkAllRead}
           disabled={isMarkingAllRead}
-          className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+          className="flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-muted disabled:opacity-50"
         >
           <Check className="h-4 w-4" />
           Mark All Read

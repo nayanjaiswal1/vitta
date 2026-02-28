@@ -49,7 +49,9 @@ export default function SecurityTab() {
             <div
               className={`flex h-10 w-10 md:h-12 md:w-12 flex-shrink-0 items-center justify-center rounded-full ${is2FAEnabled ? 'bg-success/10' : 'bg-muted'}`}
             >
-              <Shield className={`h-5 w-5 md:h-6 md:w-6 ${is2FAEnabled ? 'text-success' : 'text-muted-foreground'}`} />
+              <Shield
+                className={`h-5 w-5 md:h-6 md:w-6 ${is2FAEnabled ? 'text-success' : 'text-muted-foreground'}`}
+              />
             </div>
             <div className="flex-1">
               <h4 className="font-semibold text-foreground">Two-Factor Authentication (2FA)</h4>

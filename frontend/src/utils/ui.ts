@@ -16,34 +16,34 @@ export const getAccountIcon = (type: string) => {
 };
 
 /**
- * Get color class for account type
+ * Get color class for account type (using semantic tokens)
  */
 export const getAccountTypeColor = (type: string): string => {
-  const colors = {
-    bank: 'bg-blue-500',
-    card: 'bg-purple-500',
-    wallet: 'bg-green-500',
-    cash: 'bg-yellow-500',
+  const colors: Record<string, string> = {
+    bank: 'bg-primary',
+    card: 'bg-secondary',
+    wallet: 'bg-success',
+    cash: 'bg-warning',
   };
-  return colors[type as keyof typeof colors] || 'bg-gray-500';
+  return colors[type] || 'bg-muted';
 };
 
 /**
- * Get color class for transaction type
+ * Get color class for transaction type (using semantic tokens)
  */
 export const getTransactionTypeColor = (type: string): string => {
-  return type === 'income' ? 'text-green-600 bg-green-50' : 'text-red-600 bg-red-50';
+  return type === 'income' ? 'text-success bg-success/10' : 'text-destructive bg-destructive/10';
 };
 
 /**
- * Get badge color for budget status
+ * Get badge color for budget status (using semantic tokens)
  */
 export const getBudgetStatusColor = (spent: number, total: number): string => {
   const percentage = (spent / total) * 100;
-  if (percentage >= 100) return 'bg-red-500';
-  if (percentage >= 80) return 'bg-yellow-500';
-  if (percentage >= 50) return 'bg-blue-500';
-  return 'bg-green-500';
+  if (percentage >= 100) return 'bg-destructive';
+  if (percentage >= 80) return 'bg-warning';
+  if (percentage >= 50) return 'bg-primary';
+  return 'bg-success';
 };
 
 /**

@@ -72,3 +72,4 @@ export { TransactionPattern } from './transaction-pattern.entity';
 export { FeatureFlag } from './feature-flag.entity';
 export { TierFeatureAccess } from './tier-feature-access.entity';
 export { UserFeatureOverride } from './user-feature-override.entity';
+export { AccountBalanceSnapshot } from './account-balance-snapshot.entity';

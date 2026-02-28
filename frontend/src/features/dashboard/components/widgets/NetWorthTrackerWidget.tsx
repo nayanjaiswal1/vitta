@@ -30,17 +30,17 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
   const isPositive = change >= 0;
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+    <div className="rounded-lg border border-border bg-card p-4 shadow-card">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-base font-semibold text-gray-900">
+        <h3 className="text-base font-semibold text-foreground">
           {config?.title || 'Net Worth Tracker'}
         </h3>
         <TrendingUp className="h-5 w-5 text-purple-500" />
       </div>
 
       <div className="mb-4">
-        <p className="text-sm text-gray-600">Current Net Worth</p>
-        <p className="text-2xl font-bold text-gray-900">
+        <p className="text-sm text-muted-foreground">Current Net Worth</p>
+        <p className="text-2xl font-bold text-foreground">
           {symbol()}
           {currentNetWorth.toFixed(2)}
         </p>
@@ -56,14 +56,14 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
 
       <div className="grid grid-cols-2 gap-3 mb-4">
         <div className="p-2 bg-blue-50 rounded">
-          <p className="text-xs text-gray-600">Assets</p>
+          <p className="text-xs text-muted-foreground">Assets</p>
           <p className="text-sm font-semibold text-blue-600">
             {symbol()}
             {(Number(latestData?.assets) || 0).toFixed(2)}
           </p>
         </div>
         <div className="p-2 bg-red-50 rounded">
-          <p className="text-xs text-gray-600">Liabilities</p>
+          <p className="text-xs text-muted-foreground">Liabilities</p>
           <p className="text-sm font-semibold text-red-600">
             {symbol()}
             {(Number(latestData?.liabilities) || 0).toFixed(2)}
@@ -92,7 +92,7 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
 
       {data.length === 0 && (
         <div className="text-center py-4">
-          <p className="text-sm text-gray-500">No net worth data available</p>
+          <p className="text-sm text-muted-foreground">No net worth data available</p>
         </div>
       )}
 

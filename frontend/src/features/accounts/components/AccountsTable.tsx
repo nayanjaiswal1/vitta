@@ -32,51 +32,51 @@ interface AccountsTableProps {
  */
 export const AccountsTable = memo<AccountsTableProps>(({ accounts, actions, onRowClick }) => {
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <div className="bg-card rounded-card shadow-card border border-border overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
+        <table className="min-w-full divide-y divide-border">
           <colgroup>
             <col style={{ width: 'auto', minWidth: '280px' }} /> {/* Account */}
-            <col style={{ width: '140px' }} />                   {/* Type */}
-            <col style={{ width: '160px' }} />                   {/* Balance */}
-            <col style={{ width: '160px' }} />                   {/* Status */}
-            <col style={{ width: '80px' }} />                    {/* Actions */}
+            <col style={{ width: '140px' }} /> {/* Type */}
+            <col style={{ width: '160px' }} /> {/* Balance */}
+            <col style={{ width: '160px' }} /> {/* Status */}
+            <col style={{ width: '80px' }} /> {/* Actions */}
           </colgroup>
           <thead>
-            <tr className="bg-gray-50">
+            <tr className="bg-muted">
               <th
                 scope="col"
-                className="px-6 py-3 text-left text-[11px] leading-[16px] font-semibold text-gray-700 uppercase tracking-wide"
+                className="px-6 py-3 text-left text-[11px] leading-[16px] font-semibold text-foreground uppercase tracking-wide"
               >
                 Account
               </th>
               <th
                 scope="col"
-                className="px-6 py-3 text-left text-[11px] leading-[16px] font-semibold text-gray-700 uppercase tracking-wide"
+                className="px-6 py-3 text-left text-[11px] leading-[16px] font-semibold text-foreground uppercase tracking-wide"
               >
                 Type
               </th>
               <th
                 scope="col"
-                className="px-6 py-3 text-left text-[11px] leading-[16px] font-semibold text-gray-700 uppercase tracking-wide"
+                className="px-6 py-3 text-left text-[11px] leading-[16px] font-semibold text-foreground uppercase tracking-wide"
               >
                 Balance
               </th>
               <th
                 scope="col"
-                className="px-6 py-3 text-left text-[11px] leading-[16px] font-semibold text-gray-700 uppercase tracking-wide"
+                className="px-6 py-3 text-left text-[11px] leading-[16px] font-semibold text-foreground uppercase tracking-wide"
               >
                 Status
               </th>
               <th
                 scope="col"
-                className="px-6 py-3 text-right text-[11px] leading-[16px] font-semibold text-gray-700 uppercase tracking-wide"
+                className="px-6 py-3 text-right text-[11px] leading-[16px] font-semibold text-foreground uppercase tracking-wide"
               >
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
+          <tbody className="bg-card divide-y divide-border">
             {accounts.map((account) => (
               <AccountTableRow
                 key={account.id}
@@ -90,9 +90,9 @@ export const AccountsTable = memo<AccountsTableProps>(({ accounts, actions, onRo
       </div>
 
       {/* Table footer with summary */}
-      <div className="bg-gray-50 px-6 py-3 border-t border-gray-200">
-        <p className="text-[12px] leading-[16px] font-medium text-gray-600">
-          Showing <span className="font-semibold text-gray-900">{accounts.length}</span>{' '}
+      <div className="bg-muted px-6 py-3 border-t border-border">
+        <p className="text-[12px] leading-[16px] font-medium text-muted-foreground">
+          Showing <span className="font-semibold text-foreground">{accounts.length}</span>{' '}
           {accounts.length === 1 ? 'account' : 'accounts'}
         </p>
       </div>

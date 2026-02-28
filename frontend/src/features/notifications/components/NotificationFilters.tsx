@@ -14,7 +14,7 @@ export function NotificationFilters({
       <button
         onClick={() => onFilterChange('all')}
         className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-          filter === 'all' ? 'bg-blue-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
+          filter === 'all' ? 'bg-blue-600 text-white' : 'bg-white text-foreground hover:bg-muted'
         }`}
       >
         All
@@ -22,7 +22,7 @@ export function NotificationFilters({
       <button
         onClick={() => onFilterChange('unread')}
         className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-          filter === 'unread' ? 'bg-blue-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
+          filter === 'unread' ? 'bg-blue-600 text-white' : 'bg-white text-foreground hover:bg-muted'
         }`}
       >
         Unread

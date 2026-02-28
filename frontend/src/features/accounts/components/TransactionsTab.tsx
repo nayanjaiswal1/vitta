@@ -127,7 +127,7 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
     <div className="space-y-4">
       {/* Search and Filter */}
       {/* Search and Filter */}
-      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-card p-4 rounded-xl border border-gray-100 shadow-card">
         <div className="relative flex-1 w-full sm:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
@@ -135,12 +135,12 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search transactions..."
-            className="w-full pl-10 pr-10 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+            className="w-full pl-10 pr-10 py-2.5 bg-muted border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
           />
           {searchTerm && (
             <button
               onClick={() => setSearchTerm('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1 hover:bg-gray-200 rounded-full transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-muted-foreground p-1 hover:bg-gray-200 rounded-full transition-colors"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -154,8 +154,8 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
               onClick={() => setFilterType(type)}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
                 filterType === type
-                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
-                  : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300'
+                  ? 'bg-blue-600 text-white shadow-card shadow-blue-600/20'
+                  : 'bg-white border border-border text-muted-foreground hover:bg-muted hover:border-border'
               }`}
             >
               {type.charAt(0).toUpperCase() + type.slice(1)}

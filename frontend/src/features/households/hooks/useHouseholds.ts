@@ -215,8 +215,7 @@ export const useCreateInvitation = (householdId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: CreateInvitationDto) =>
-      householdsApi.createInvitation(householdId, data),
+    mutationFn: (data: CreateInvitationDto) => householdsApi.createInvitation(householdId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: householdKeys.invitations(householdId) });
       toast.success('Invitation sent successfully');
@@ -231,8 +230,7 @@ export const useRevokeInvitation = (householdId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (invitationId: string) =>
-      householdsApi.revokeInvitation(householdId, invitationId),
+    mutationFn: (invitationId: string) => householdsApi.revokeInvitation(householdId, invitationId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: householdKeys.invitations(householdId) });
       toast.success('Invitation revoked successfully');
@@ -311,8 +309,7 @@ export const useDeleteSpendingLimit = (householdId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (limitId: string) =>
-      householdsApi.deleteSpendingLimit(householdId, limitId),
+    mutationFn: (limitId: string) => householdsApi.deleteSpendingLimit(householdId, limitId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: householdKeys.spendingLimits(householdId) });
       toast.success('Spending limit deleted successfully');
@@ -336,8 +333,7 @@ export const useCreateAllowance = (householdId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: CreateAllowanceDto) =>
-      householdsApi.createAllowance(householdId, data),
+    mutationFn: (data: CreateAllowanceDto) => householdsApi.createAllowance(householdId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: householdKeys.allowances(householdId) });
       toast.success('Allowance created successfully');
@@ -368,8 +364,7 @@ export const useDeleteAllowance = (householdId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (allowanceId: string) =>
-      householdsApi.deleteAllowance(householdId, allowanceId),
+    mutationFn: (allowanceId: string) => householdsApi.deleteAllowance(householdId, allowanceId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: householdKeys.allowances(householdId) });
       toast.success('Allowance deleted successfully');
@@ -393,8 +388,7 @@ export const useCreatePrivacyRule = (householdId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: CreatePrivacyRuleDto) =>
-      householdsApi.createPrivacyRule(householdId, data),
+    mutationFn: (data: CreatePrivacyRuleDto) => householdsApi.createPrivacyRule(householdId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: householdKeys.privacyRules(householdId) });
       toast.success('Privacy rule created successfully');
@@ -425,8 +419,7 @@ export const useDeletePrivacyRule = (householdId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (ruleId: string) =>
-      householdsApi.deletePrivacyRule(householdId, ruleId),
+    mutationFn: (ruleId: string) => householdsApi.deletePrivacyRule(householdId, ruleId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: householdKeys.privacyRules(householdId) });
       toast.success('Privacy rule deleted successfully');

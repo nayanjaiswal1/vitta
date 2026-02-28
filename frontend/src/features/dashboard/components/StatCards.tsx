@@ -19,7 +19,7 @@ export function StatCards({ cards }: StatCardsProps) {
         <div
           key={stat.title}
           onClick={stat.onClick}
-          className="group relative overflow-hidden rounded-2xl bg-card p-4 shadow-sm border border-border/50 transition-all duration-300 hover:shadow-md hover:-translate-y-1 cursor-pointer"
+          className="group relative overflow-hidden rounded-2xl bg-card p-4 shadow-card border border-border/50 transition-all duration-300 hover:shadow-card hover:-translate-y-1 cursor-pointer"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-primary/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 

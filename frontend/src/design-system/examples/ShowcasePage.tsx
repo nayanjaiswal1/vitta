@@ -35,12 +35,8 @@ export function DesignSystemShowcase() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-4xl font-bold text-foreground mb-2">
-              Design System Showcase
-            </h1>
-            <p className="text-muted-foreground">
-              All components in both light and dark themes
-            </p>
+            <h1 className="text-4xl font-bold text-foreground mb-2">Design System Showcase</h1>
+            <p className="text-muted-foreground">All components in both light and dark themes</p>
           </div>
 
           {/* Theme Toggle */}
@@ -73,8 +69,7 @@ export function DesignSystemShowcase() {
         <Alert variant="info">
           <AlertTitle>Active Theme</AlertTitle>
           <AlertDescription>
-            Mode: <strong>{theme}</strong> | Resolved:{' '}
-            <strong>{resolvedTheme}</strong>
+            Mode: <strong>{theme}</strong> | Resolved: <strong>{resolvedTheme}</strong>
           </AlertDescription>
         </Alert>
 
@@ -89,9 +84,7 @@ export function DesignSystemShowcase() {
           <CardContent className="space-y-6">
             {/* Variants */}
             <div>
-              <h3 className="text-sm font-semibold mb-3 text-muted-foreground">
-                Variants
-              </h3>
+              <h3 className="text-sm font-semibold mb-3 text-muted-foreground">Variants</h3>
               <div className="flex flex-wrap gap-3">
                 <Button variant="default">Default</Button>
                 <Button variant="destructive">Destructive</Button>
@@ -104,9 +97,7 @@ export function DesignSystemShowcase() {
 
             {/* Sizes */}
             <div>
-              <h3 className="text-sm font-semibold mb-3 text-muted-foreground">
-                Sizes
-              </h3>
+              <h3 className="text-sm font-semibold mb-3 text-muted-foreground">Sizes</h3>
               <div className="flex items-center flex-wrap gap-3">
                 <Button size="sm">Small</Button>
                 <Button size="default">Default</Button>
@@ -117,9 +108,7 @@ export function DesignSystemShowcase() {
 
             {/* States */}
             <div>
-              <h3 className="text-sm font-semibold mb-3 text-muted-foreground">
-                States
-              </h3>
+              <h3 className="text-sm font-semibold mb-3 text-muted-foreground">States</h3>
               <div className="flex flex-wrap gap-3">
                 <Button>Normal</Button>
                 <Button disabled>Disabled</Button>
@@ -132,9 +121,7 @@ export function DesignSystemShowcase() {
         <Card>
           <CardHeader>
             <CardTitle>Badges</CardTitle>
-            <CardDescription>
-              Status badges for different semantic states
-            </CardDescription>
+            <CardDescription>Status badges for different semantic states</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-2">
@@ -155,9 +142,7 @@ export function DesignSystemShowcase() {
         <Card>
           <CardHeader>
             <CardTitle>Form Components</CardTitle>
-            <CardDescription>
-              Inputs, selects, and textareas using design tokens
-            </CardDescription>
+            <CardDescription>Inputs, selects, and textareas using design tokens</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Input */}
@@ -169,9 +154,7 @@ export function DesignSystemShowcase() {
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
               />
-              <p className="text-xs text-muted-foreground">
-                Value: {inputValue || 'empty'}
-              </p>
+              <p className="text-xs text-muted-foreground">Value: {inputValue || 'empty'}</p>
             </div>
 
             {/* Input Sizes */}
@@ -187,11 +170,7 @@ export function DesignSystemShowcase() {
             {/* Input Error State */}
             <div className="space-y-2">
               <Label htmlFor="input-error">Input with Error</Label>
-              <Input
-                id="input-error"
-                error
-                placeholder="This field has an error"
-              />
+              <Input id="input-error" error placeholder="This field has an error" />
               <p className="text-xs text-error">This field is required</p>
             </div>
 
@@ -211,11 +190,7 @@ export function DesignSystemShowcase() {
             {/* Textarea */}
             <div className="space-y-2">
               <Label htmlFor="textarea-demo">Textarea</Label>
-              <Textarea
-                id="textarea-demo"
-                placeholder="Enter a description..."
-                rows={4}
-              />
+              <Textarea id="textarea-demo" placeholder="Enter a description..." rows={4} />
             </div>
           </CardContent>
         </Card>
@@ -224,9 +199,7 @@ export function DesignSystemShowcase() {
         <Card>
           <CardHeader>
             <CardTitle>Alerts</CardTitle>
-            <CardDescription>
-              Alert components for different message types
-            </CardDescription>
+            <CardDescription>Alert components for different message types</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <Alert variant="default">
@@ -238,30 +211,22 @@ export function DesignSystemShowcase() {
 
             <Alert variant="info">
               <AlertTitle>Information</AlertTitle>
-              <AlertDescription>
-                This is an informational message for the user.
-              </AlertDescription>
+              <AlertDescription>This is an informational message for the user.</AlertDescription>
             </Alert>
 
             <Alert variant="success">
               <AlertTitle>Success!</AlertTitle>
-              <AlertDescription>
-                Your operation completed successfully.
-              </AlertDescription>
+              <AlertDescription>Your operation completed successfully.</AlertDescription>
             </Alert>
 
             <Alert variant="warning">
               <AlertTitle>Warning</AlertTitle>
-              <AlertDescription>
-                Please review this information before proceeding.
-              </AlertDescription>
+              <AlertDescription>Please review this information before proceeding.</AlertDescription>
             </Alert>
 
             <Alert variant="destructive">
               <AlertTitle>Error</AlertTitle>
-              <AlertDescription>
-                An error occurred while processing your request.
-              </AlertDescription>
+              <AlertDescription>An error occurred while processing your request.</AlertDescription>
             </Alert>
           </CardContent>
         </Card>
@@ -274,9 +239,7 @@ export function DesignSystemShowcase() {
               <CardDescription>Standard card with border and shadow</CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground">
-                This is the default card variant.
-              </p>
+              <p className="text-sm text-muted-foreground">This is the default card variant.</p>
             </CardContent>
           </Card>
 
@@ -376,9 +339,7 @@ export function DesignSystemShowcase() {
         <Card>
           <CardHeader>
             <CardTitle>Typography Scale</CardTitle>
-            <CardDescription>
-              Consistent type hierarchy using design tokens
-            </CardDescription>
+            <CardDescription>Consistent type hierarchy using design tokens</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
@@ -391,9 +352,7 @@ export function DesignSystemShowcase() {
             </div>
             <div>
               <h3 className="text-2xl font-semibold mb-1">Heading 3</h3>
-              <p className="text-xs text-muted-foreground font-mono">
-                text-2xl font-semibold
-              </p>
+              <p className="text-xs text-muted-foreground font-mono">text-2xl font-semibold</p>
             </div>
             <div>
               <p className="text-base mb-1">Body text - Regular paragraph content</p>
@@ -409,9 +368,7 @@ export function DesignSystemShowcase() {
             </div>
             <div>
               <code className="font-mono text-sm">const value = 123.45;</code>
-              <p className="text-xs text-muted-foreground font-mono mt-1">
-                font-mono text-sm
-              </p>
+              <p className="text-xs text-muted-foreground font-mono mt-1">font-mono text-sm</p>
             </div>
           </CardContent>
         </Card>

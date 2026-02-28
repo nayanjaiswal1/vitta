@@ -10,17 +10,17 @@ export const ReconciliationPage: React.FC = () => {
 
   if (!accountId) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-muted flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Account Not Specified</h1>
-          <p className="text-gray-600">Please select an account to reconcile.</p>
+          <h1 className="text-2xl font-bold text-foreground mb-2">Account Not Specified</h1>
+          <p className="text-muted-foreground">Please select an account to reconcile.</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-muted py-8 px-4 sm:px-6 lg:px-8">
       <ReconciliationWizard
         accountId={accountId}
         accountName={accountName}

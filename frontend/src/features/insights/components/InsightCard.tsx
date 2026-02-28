@@ -86,7 +86,7 @@ export const InsightCard: React.FC<InsightCardProps> = ({ insight, onActionClick
         severityVariant === 'success' && 'border-success/30 bg-success/5',
         severityVariant === 'warning' && 'border-warning/30 bg-warning/5',
         severityVariant === 'destructive' && 'border-destructive/30 bg-destructive/5',
-        severityVariant === 'info' && 'border-info/30 bg-info/5'
+        severityVariant === 'info' && 'border-info/30 bg-info/5',
       )}
     >
       <div className="flex items-start justify-between">
@@ -98,13 +98,15 @@ export const InsightCard: React.FC<InsightCardProps> = ({ insight, onActionClick
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
               <h3 className="font-semibold text-foreground">{insight.title}</h3>
-              <SeverityIcon className={cn(
-                'w-4 h-4',
-                severityVariant === 'success' && 'text-success',
-                severityVariant === 'warning' && 'text-warning',
-                severityVariant === 'destructive' && 'text-destructive',
-                severityVariant === 'info' && 'text-info'
-              )} />
+              <SeverityIcon
+                className={cn(
+                  'w-4 h-4',
+                  severityVariant === 'success' && 'text-success',
+                  severityVariant === 'warning' && 'text-warning',
+                  severityVariant === 'destructive' && 'text-destructive',
+                  severityVariant === 'info' && 'text-info',
+                )}
+              />
             </div>
 
             <p className="text-sm text-muted-foreground mb-2">{insight.description}</p>
@@ -141,9 +143,7 @@ export const InsightCard: React.FC<InsightCardProps> = ({ insight, onActionClick
                     <p className="text-xs font-medium text-muted-foreground mb-1">
                       Potential Impact:
                     </p>
-                    <p className="text-sm font-medium text-foreground">
-                      {insight.impact}
-                    </p>
+                    <p className="text-sm font-medium text-foreground">{insight.impact}</p>
                   </div>
                 )}
               </div>

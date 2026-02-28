@@ -65,11 +65,11 @@ export const AccountActions = memo<AccountActionsProps>(
                 className="h-10 w-10 rounded-lg hover:bg-gray-100 transition-colors duration-150 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                 aria-label={`Actions for ${account.name}`}
               >
-                <MoreVertical className="h-5 w-5 text-gray-600" strokeWidth={2} />
+                <MoreVertical className="h-5 w-5 text-muted-foreground" strokeWidth={2} />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel className="text-[11px] leading-[16px] font-semibold text-gray-600 uppercase tracking-wide px-2 py-1.5">
+              <DropdownMenuLabel className="text-[11px] leading-[16px] font-semibold text-muted-foreground uppercase tracking-wide px-2 py-1.5">
                 Actions
               </DropdownMenuLabel>
               <DropdownMenuItem onClick={handleReconcile} className="cursor-pointer h-10">
@@ -77,7 +77,7 @@ export const AccountActions = memo<AccountActionsProps>(
                 <span className="text-[14px] leading-[20px] font-medium">Reconcile Account</span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={handleEdit} className="cursor-pointer h-10">
-                <Edit2 className="mr-3 h-4 w-4 text-gray-700" strokeWidth={2} />
+                <Edit2 className="mr-3 h-4 w-4 text-foreground" strokeWidth={2} />
                 <span className="text-[14px] leading-[20px] font-medium">Edit Details</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -96,7 +96,10 @@ export const AccountActions = memo<AccountActionsProps>(
 
     // Inline variant (desktop tables)
     return (
-      <div className={`flex items-center justify-end gap-2 ${className}`} onClick={(e) => e.stopPropagation()}>
+      <div
+        className={`flex items-center justify-end gap-2 ${className}`}
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
           onClick={handleReconcile}
           className="h-10 w-10 rounded-lg text-primary-600 hover:bg-primary-50 transition-colors duration-150 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
@@ -107,7 +110,7 @@ export const AccountActions = memo<AccountActionsProps>(
         </button>
         <button
           onClick={handleEdit}
-          className="h-10 w-10 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors duration-150 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+          className="h-10 w-10 rounded-lg text-foreground hover:bg-gray-100 transition-colors duration-150 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
           aria-label={`Edit ${account.name}`}
           title="Edit"
         >
@@ -123,7 +126,7 @@ export const AccountActions = memo<AccountActionsProps>(
         </button>
       </div>
     );
-  }
+  },
 );
 
 AccountActions.displayName = 'AccountActions';

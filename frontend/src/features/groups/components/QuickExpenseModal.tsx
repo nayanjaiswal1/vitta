@@ -185,4 +185,3 @@ export function QuickExpenseModal({ isOpen, onClose, groupId, members }: QuickEx
     </Modal>
   );
 }
-

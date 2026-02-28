@@ -19,7 +19,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { useMembers, useRemoveMember, useSuspendMember, useUnsuspendMember } from '../hooks/useHouseholds';
+import {
+  useMembers,
+  useRemoveMember,
+  useSuspendMember,
+  useUnsuspendMember,
+} from '../hooks/useHouseholds';
 import { HouseholdRole } from '../types';
 import { MoreVertical, Crown, Shield, User, UserX, Ban, Play } from 'lucide-react';
 import EditMemberRoleDialog from './EditMemberRoleDialog';
@@ -112,15 +117,13 @@ export default function MembersSection({ householdId, isAdmin }: MembersSectionP
                             ? `${member.user.firstName} ${member.user.lastName}`.trim()
                             : member.user?.email}
                         </span>
-                        {member.isSuspended && (
-                          <Badge variant="destructive">Suspended</Badge>
-                        )}
+                        {member.isSuspended && <Badge variant="destructive">Suspended</Badge>}
                       </div>
-                      <div className="text-sm text-muted-foreground">
-                        {member.user?.email}
-                      </div>
+                      <div className="text-sm text-muted-foreground">{member.user?.email}</div>
                     </div>
-                    <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${ROLE_COLORS[member.role]}`}>
+                    <div
+                      className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${ROLE_COLORS[member.role]}`}
+                    >
                       <RoleIcon className="h-3.5 w-3.5" />
                       {member.role.replace('_', ' ')}
                     </div>
@@ -144,16 +147,12 @@ export default function MembersSection({ householdId, isAdmin }: MembersSectionP
                           Change Role
                         </DropdownMenuItem>
                         {member.isSuspended ? (
-                          <DropdownMenuItem
-                            onClick={() => handleUnsuspendMember(member.id)}
-                          >
+                          <DropdownMenuItem onClick={() => handleUnsuspendMember(member.id)}>
                             <Play className="h-4 w-4 mr-2" />
                             Unsuspend
                           </DropdownMenuItem>
                         ) : (
-                          <DropdownMenuItem
-                            onClick={() => handleSuspendMember(member.id)}
-                          >
+                          <DropdownMenuItem onClick={() => handleSuspendMember(member.id)}>
                             <Ban className="h-4 w-4 mr-2" />
                             Suspend
                           </DropdownMenuItem>
@@ -177,9 +176,7 @@ export default function MembersSection({ householdId, isAdmin }: MembersSectionP
             })}
 
             {(!members || members.length === 0) && (
-              <div className="text-center py-6 text-muted-foreground">
-                No members yet
-              </div>
+              <div className="text-center py-6 text-muted-foreground">No members yet</div>
             )}
           </div>
         </CardContent>
@@ -204,8 +201,8 @@ export default function MembersSection({ householdId, isAdmin }: MembersSectionP
           <AlertDialogHeader>
             <AlertDialogTitle>Remove Member</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to remove this member from the household?
-              This action cannot be undone.
+              Are you sure you want to remove this member from the household? This action cannot be
+              undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

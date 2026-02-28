@@ -145,15 +145,16 @@ export default function SuperAdminPage() {
       {/* Error Banner */}
       {usersError && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <p className="text-sm font-medium text-red-900 mb-2">
-            Failed to load users
-          </p>
+          <p className="text-sm font-medium text-red-900 mb-2">Failed to load users</p>
           <p className="text-sm text-red-700">
-            {(usersError as any)?.response?.data?.message || (usersError as any)?.message || 'Unknown error'}
+            {(usersError as any)?.response?.data?.message ||
+              (usersError as any)?.message ||
+              'Unknown error'}
           </p>
           {(usersError as any)?.response?.status === 403 && (
             <p className="text-sm text-red-600 mt-2">
-              Your account doesn't have admin permissions. Please contact a super admin to grant you access.
+              Your account doesn't have admin permissions. Please contact a super admin to grant you
+              access.
             </p>
           )}
         </div>

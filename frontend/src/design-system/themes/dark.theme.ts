@@ -11,29 +11,29 @@ export const darkTheme: Theme = {
   name: 'dark',
   colors: {
     // Base
-    background: '222.2 84% 4.9%',     // Near black
-    foreground: '210 40% 98%',        // Near white
+    background: '222.2 84% 4.9%', // Near black
+    foreground: '210 40% 98%', // Near white
 
     // Primary (Blue - brighter for dark mode)
-    primary: '217.2 91.2% 59.8%',     // Blue 400
+    primary: '217.2 91.2% 59.8%', // Blue 400
     'primary-foreground': '222.2 47.4% 11.2%',
     'primary-hover': '217.2 91.2% 65%',
     'primary-active': '217.2 91.2% 70%',
 
     // Secondary (Slate - darker)
-    secondary: '217.2 32.6% 17.5%',   // Slate 800
+    secondary: '217.2 32.6% 17.5%', // Slate 800
     'secondary-foreground': '210 40% 98%',
     'secondary-hover': '217.2 32.6% 20%',
     'secondary-active': '217.2 32.6% 23%',
 
     // Destructive (Red - muted for dark mode)
-    destructive: '0 62.8% 30.6%',     // Red 900
+    destructive: '0 62.8% 30.6%', // Red 900
     'destructive-foreground': '210 40% 98%',
     'destructive-hover': '0 62.8% 35%',
     'destructive-active': '0 62.8% 40%',
 
     // Success (Green - brighter)
-    success: '142 71% 45%',           // Green 500
+    success: '142 71% 45%', // Green 500
     'success-foreground': '144 61% 95%',
     'success-hover': '142 71% 50%',
     'success-active': '142 71% 55%',

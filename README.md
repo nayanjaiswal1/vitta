@@ -105,6 +105,34 @@ npm test
 npm run lint
 ```
 
+## Production Deployment (Docker Compose)
+
+```bash
+# 1) Create production env file
+cp .env.production.example .env.production
+# Edit .env.production and set secure values
+```
+
+Required before first start:
+- Set `DATABASE_PASSWORD`, `REDIS_PASSWORD`, `JWT_SECRET`, `JWT_REFRESH_SECRET`
+- Set `ENCRYPTION_KEY` to a secure 32-character key
+- Update domain values (`FRONTEND_URL`, `CORS_ORIGIN`, OAuth redirect URIs)
+- Put TLS cert files at `nginx/ssl/fullchain.pem` and `nginx/ssl/privkey.pem`
+
+```bash
+# 2) Start production stack
+docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+
+# 3) Check health
+docker compose --env-file .env.production -f docker-compose.prod.yml ps
+curl -f https://fms.yourdomain.com/healthz
+curl -f https://fms.yourdomain.com/api/health
+```
+
+Notes:
+- Production compose runs DB migrations automatically via a one-shot `migrate` service.
+- Public ports are only exposed by Nginx (`80`, `443`); DB/Redis stay internal.
+
 ## API Endpoints
 
 Total: 141+ REST Endpoints + WebSocket

@@ -19,8 +19,8 @@ function NotificationTypeCard({
         <Icon className="h-6 w-6" />
       </div>
       <div>
-        <h3 className="font-medium text-gray-900">{title}</h3>
-        <p className="text-sm text-gray-600">{description}</p>
+        <h3 className="font-medium text-foreground">{title}</h3>
+        <p className="text-sm text-muted-foreground">{description}</p>
       </div>
     </div>
   );
@@ -28,8 +28,8 @@ function NotificationTypeCard({
 
 export function NotificationTypesInfo() {
   return (
-    <div className="rounded-lg bg-white p-6 shadow">
-      <h2 className="mb-4 text-lg font-semibold text-gray-900">Notification Types</h2>
+    <div className="rounded-lg bg-card p-6 shadow">
+      <h2 className="mb-4 text-lg font-semibold text-foreground">Notification Types</h2>
       <div className="grid gap-4 md:grid-cols-2">
         <NotificationTypeCard
           icon={Target}

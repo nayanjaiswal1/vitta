@@ -275,7 +275,7 @@ export default function DuplicatesPage() {
             return (
               <div
                 key={groupIndex}
-                className="rounded-lg border border-border bg-card p-6 shadow-sm"
+                className="rounded-lg border border-border bg-card p-6 shadow-card"
               >
                 {/* Group Header */}
                 <div className="mb-4 flex items-center justify-between">
@@ -315,10 +315,11 @@ export default function DuplicatesPage() {
                     return (
                       <div
                         key={transaction.id}
-                        className={`rounded-lg border p-4 transition-all ${isPrimary
+                        className={`rounded-lg border p-4 transition-all ${
+                          isPrimary
                             ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
                             : 'border-border bg-card hover:border-primary/50'
-                          }`}
+                        }`}
                       >
                         <div className="flex items-start justify-between">
                           <div className="flex items-start gap-3">

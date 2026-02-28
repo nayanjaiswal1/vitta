@@ -78,12 +78,12 @@ export default function AIPage() {
               )}
               <div
                 className={`max-w-[70%] rounded-lg px-4 py-3 ${
-                  msg.role === 'user' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-900'
+                  msg.role === 'user' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-foreground'
                 }`}
               >
                 <p className="whitespace-pre-wrap text-sm">{msg.content}</p>
                 {msg.action && (
-                  <div className="mt-3 rounded border-t border-gray-200 pt-3">
+                  <div className="mt-3 rounded border-t border-border pt-3">
                     <div className="flex items-center gap-2 text-xs text-green-600">
                       <CheckCircle className="h-4 w-4" />
                       <span>Action completed: {msg.action.action}</span>
@@ -96,7 +96,7 @@ export default function AIPage() {
               </div>
               {msg.role === 'user' && (
                 <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-gray-200">
-                  <User className="h-5 w-5 text-gray-600" />
+                  <User className="h-5 w-5 text-muted-foreground" />
                 </div>
               )}
             </div>
@@ -107,13 +107,13 @@ export default function AIPage() {
         {/* Quick Suggestions */}
         {messages.length === 1 && suggestions && (
           <div className="border-t p-4">
-            <p className="mb-3 text-sm font-medium text-gray-700">Quick suggestions:</p>
+            <p className="mb-3 text-sm font-medium text-foreground">Quick suggestions:</p>
             <div className="flex flex-wrap gap-2">
               {suggestions.slice(0, 4).map((suggestion: string, index: number) => (
                 <button
                   key={index}
                   onClick={() => handleSuggestion(suggestion)}
-                  className="rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-700 hover:bg-gray-200"
+                  className="rounded-full bg-gray-100 px-4 py-2 text-sm text-foreground hover:bg-gray-200"
                 >
                   {suggestion}
                 </button>
@@ -131,7 +131,7 @@ export default function AIPage() {
               onChange={(e) => setMessage(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleSend()}
               placeholder="Type a message... (e.g., 'I spent $50 on groceries today')"
-              className="flex-1 rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="flex-1 rounded-lg border border-border px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
             <button
               onClick={handleSend}
@@ -188,12 +188,12 @@ function AIToolCard({
   color: string;
 }) {
   return (
-    <div className="cursor-pointer rounded-lg bg-white p-4 shadow transition-shadow hover:shadow-lg">
+    <div className="cursor-pointer rounded-lg bg-card p-4 shadow transition-shadow hover:shadow-card-hover">
       <div className={`inline-flex rounded-lg p-3 ${color}`}>
         <Icon className="h-6 w-6" />
       </div>
-      <h3 className="mt-3 font-semibold text-gray-900">{title}</h3>
-      <p className="mt-1 text-sm text-gray-600">{description}</p>
+      <h3 className="mt-3 font-semibold text-foreground">{title}</h3>
+      <p className="mt-1 text-sm text-muted-foreground">{description}</p>
     </div>
   );
 }

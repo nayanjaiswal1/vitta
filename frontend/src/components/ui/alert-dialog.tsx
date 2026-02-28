@@ -51,7 +51,11 @@ export const AlertDialogHeader = ({
   children: React.ReactNode;
   className?: string;
 }) => {
-  return <div className={cn('flex flex-col space-y-2 text-center sm:text-left', className)}>{children}</div>;
+  return (
+    <div className={cn('flex flex-col space-y-2 text-center sm:text-left', className)}>
+      {children}
+    </div>
+  );
 };
 
 export const AlertDialogFooter = ({
@@ -62,7 +66,12 @@ export const AlertDialogFooter = ({
   className?: string;
 }) => {
   return (
-    <div className={cn('flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 mt-4', className)}>
+    <div
+      className={cn(
+        'flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 mt-4',
+        className,
+      )}
+    >
       {children}
     </div>
   );

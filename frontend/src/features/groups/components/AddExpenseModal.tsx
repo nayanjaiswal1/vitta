@@ -1,16 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { groupsApi } from '@services/api';
-import {
-  DollarSign,
-  Users,
-  Check,
-  Percent,
-  Hash,
-  Equal,
-  Calculator,
-  Calendar,
-} from 'lucide-react';
+import { DollarSign, Users, Check, Percent, Hash, Equal, Calculator, Calendar } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import Modal from '@components/ui/Modal';
 import { toast } from 'react-hot-toast';
@@ -274,14 +265,16 @@ export function AddExpenseModal({
                   key={memberId}
                   type="button"
                   onClick={() => setPaidBy(memberId)}
-                  className={`flex items-center gap-2 rounded-lg border p-2.5 text-left transition-colors ${isSelected
+                  className={`flex items-center gap-2 rounded-lg border p-2.5 text-left transition-colors ${
+                    isSelected
                       ? 'border-primary bg-primary/5 text-foreground'
                       : 'border-border bg-card text-foreground hover:bg-accent/50'
-                    }`}
+                  }`}
                 >
                   <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-full ${isSelected ? 'bg-primary/20' : 'bg-muted'
-                      }`}
+                    className={`flex h-8 w-8 items-center justify-center rounded-full ${
+                      isSelected ? 'bg-primary/20' : 'bg-muted'
+                    }`}
                   >
                     <Users className="h-4 w-4" />
                   </div>
@@ -307,10 +300,11 @@ export function AddExpenseModal({
                 key={type}
                 type="button"
                 onClick={() => setSplitType(type)}
-                className={`flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors ${splitType === type
+                className={`flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                  splitType === type
                     ? 'bg-background text-foreground shadow'
                     : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                }`}
               >
                 <Icon className="h-4 w-4" />
                 <span className="hidden sm:inline">{label}</span>
@@ -340,17 +334,19 @@ export function AddExpenseModal({
               return (
                 <div
                   key={memberId}
-                  className={`flex items-center gap-3 rounded-lg p-2.5 transition-colors ${split.isParticipating ? 'bg-muted/50' : 'opacity-50'
-                    }`}
+                  className={`flex items-center gap-3 rounded-lg p-2.5 transition-colors ${
+                    split.isParticipating ? 'bg-muted/50' : 'opacity-50'
+                  }`}
                 >
                   {/* Checkbox */}
                   <button
                     type="button"
                     onClick={() => toggleParticipant(memberId)}
-                    className={`flex h-6 w-6 items-center justify-center rounded-md border-2 transition-colors ${split.isParticipating
+                    className={`flex h-6 w-6 items-center justify-center rounded-md border-2 transition-colors ${
+                      split.isParticipating
                         ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border bg-background'
-                      }`}
+                    }`}
                   >
                     {split.isParticipating && <Check className="h-4 w-4" />}
                   </button>
@@ -440,8 +436,9 @@ export function AddExpenseModal({
 
                   {/* Calculated Amount */}
                   <span
-                    className={`w-20 text-right text-sm font-medium ${split.isParticipating ? 'text-foreground' : 'text-muted-foreground'
-                      }`}
+                    className={`w-20 text-right text-sm font-medium ${
+                      split.isParticipating ? 'text-foreground' : 'text-muted-foreground'
+                    }`}
                   >
                     {formatLocale(split.amount)}
                   </span>
@@ -453,10 +450,11 @@ export function AddExpenseModal({
           {/* Total validation */}
           {parseFloat(amount) > 0 && (
             <div
-              className={`mt-2 flex items-center justify-between rounded-lg p-2 text-sm ${Math.abs(totalSplitAmount - parseFloat(amount)) < 0.01
+              className={`mt-2 flex items-center justify-between rounded-lg p-2 text-sm ${
+                Math.abs(totalSplitAmount - parseFloat(amount)) < 0.01
                   ? 'bg-success/10 text-success'
                   : 'bg-destructive/10 text-destructive'
-                }`}
+              }`}
             >
               <span>Total split:</span>
               <span className="font-medium">{formatLocale(totalSplitAmount)}</span>
@@ -482,4 +480,3 @@ export function AddExpenseModal({
     </Modal>
   );
 }
-

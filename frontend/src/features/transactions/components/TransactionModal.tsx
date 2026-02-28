@@ -305,7 +305,7 @@ export default function TransactionModal({
         )}
 
         {/* Multi-item toggle */}
-        <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg border">
+        <div className="flex items-center gap-2 p-3 bg-muted rounded-lg border">
           <Checkbox
             id="multi-item-toggle"
             checked={isMultiItem}

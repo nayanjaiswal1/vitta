@@ -100,8 +100,8 @@ export default function OAuthTab() {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-semibold text-gray-900">Connected Accounts</h3>
-        <p className="mt-1 text-sm text-gray-600">
+        <h3 className="text-lg font-semibold text-foreground">Connected Accounts</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
           Link external accounts to your profile (currently for future integrations)
         </p>
       </div>
@@ -122,15 +122,15 @@ export default function OAuthTab() {
       </div>
 
       {/* Google OAuth */}
-      <div className="rounded-lg border border-gray-200 bg-white p-6">
+      <div className="rounded-lg border border-border bg-card p-6">
         <div className="flex items-start justify-between">
           <div className="flex items-start gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
               <Chrome className="h-6 w-6 text-red-600" />
             </div>
             <div>
-              <h4 className="font-semibold text-gray-900">Google Account</h4>
-              <p className="mt-1 text-sm text-gray-600">
+              <h4 className="font-semibold text-foreground">Google Account</h4>
+              <p className="mt-1 text-sm text-muted-foreground">
                 Link your Google account to this profile (for future features like Gmail import)
               </p>
 
@@ -203,9 +203,9 @@ export default function OAuthTab() {
       </div>
 
       {/* Benefits */}
-      <div className="rounded-lg bg-white p-6 shadow">
-        <h4 className="font-semibold text-gray-900">Why Link Accounts?</h4>
-        <ul className="mt-3 space-y-2 text-sm text-gray-600">
+      <div className="rounded-lg bg-card p-6 shadow">
+        <h4 className="font-semibold text-foreground">Why Link Accounts?</h4>
+        <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
           <li className="flex items-start gap-2">
             <CheckCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-green-600" />
             <span>Prepare for future Gmail transaction import feature</span>

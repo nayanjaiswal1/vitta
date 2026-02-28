@@ -530,8 +530,8 @@ export default function TransactionsPage() {
             value:
               transactionData.filter((t: any) => t.type === 'income').length > 0
                 ? formatLocale(
-                  totalIncome / transactionData.filter((t: any) => t.type === 'income').length,
-                )
+                    totalIncome / transactionData.filter((t: any) => t.type === 'income').length,
+                  )
                 : formatLocale(0),
           },
         ],
@@ -549,8 +549,8 @@ export default function TransactionsPage() {
             value:
               transactionData.filter((t: any) => t.type === 'expense').length > 0
                 ? formatLocale(
-                  totalExpense / transactionData.filter((t: any) => t.type === 'expense').length,
-                )
+                    totalExpense / transactionData.filter((t: any) => t.type === 'expense').length,
+                  )
                 : formatLocale(0),
           },
         ],
@@ -588,15 +588,15 @@ export default function TransactionsPage() {
         buttons={[
           ...(hasEmailConnections
             ? [
-              {
-                label: 'Sync Emails',
-                icon: emailSyncMutation.isPending ? RefreshCw : Mail,
-                onClick: () => emailSyncMutation.mutate(),
-                variant: 'secondary' as const,
-                disabled: emailSyncMutation.isPending,
-                className: emailSyncMutation.isPending ? 'animate-spin' : '',
-              },
-            ]
+                {
+                  label: 'Sync Emails',
+                  icon: emailSyncMutation.isPending ? RefreshCw : Mail,
+                  onClick: () => emailSyncMutation.mutate(),
+                  variant: 'secondary' as const,
+                  disabled: emailSyncMutation.isPending,
+                  className: emailSyncMutation.isPending ? 'animate-spin' : '',
+                },
+              ]
             : []),
           {
             label: 'Add Transaction',

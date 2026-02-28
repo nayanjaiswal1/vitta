@@ -38,8 +38,7 @@ export const reportsApi = {
   getGeneratedReports: (reportId: string): Promise<GeneratedReport[]> =>
     api.get(`/reports/${reportId}/generated`),
 
-  getGeneratedReport: (id: string): Promise<GeneratedReport> =>
-    api.get(`/reports/generated/${id}`),
+  getGeneratedReport: (id: string): Promise<GeneratedReport> => api.get(`/reports/generated/${id}`),
 
   downloadGeneratedReport: (id: string): Promise<Blob> =>
     api.get(`/reports/generated/${id}/download`, {

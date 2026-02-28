@@ -38,10 +38,10 @@ export default function BudgetCards({
 
   if (budgets.length === 0) {
     return (
-      <div className="rounded-lg border border-gray-200 bg-white p-8 text-center">
+      <div className="rounded-lg border border-border bg-card p-8 text-center">
         <TrendingUp className="mx-auto h-12 w-12 text-gray-400" />
-        <p className="mt-4 text-lg font-medium text-gray-900">No budgets yet</p>
-        <p className="mt-2 text-sm text-gray-500">
+        <p className="mt-4 text-lg font-medium text-foreground">No budgets yet</p>
+        <p className="mt-2 text-sm text-muted-foreground">
           Create your first budget to start tracking spending
         </p>
       </div>
@@ -58,15 +58,15 @@ export default function BudgetCards({
         return (
           <div
             key={budget.id}
-            className="rounded-lg bg-white p-4 sm:p-6 shadow-sm transition-shadow hover:shadow-md"
+            className="rounded-lg bg-card p-4 sm:p-6 shadow-card transition-shadow hover:shadow-card"
           >
             {/* Header */}
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1 min-w-0">
-                <h3 className="text-base sm:text-lg font-semibold text-gray-900 truncate">
+                <h3 className="text-base sm:text-lg font-semibold text-foreground truncate">
                   {budget.name}
                 </h3>
-                <p className="mt-1 text-xs sm:text-sm text-gray-500 truncate">
+                <p className="mt-1 text-xs sm:text-sm text-muted-foreground truncate">
                   {getCategoryName(budget.categoryId || '')}
                 </p>
               </div>
@@ -91,13 +91,13 @@ export default function BudgetCards({
             </div>
 
             {/* Period */}
-            <div className="mt-3 flex items-center gap-2 text-xs sm:text-sm text-gray-600">
+            <div className="mt-3 flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
               <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" />
               <span className="truncate">{formatBudgetPeriod(budget.period)}</span>
             </div>
 
             {budget.startDate && budget.endDate && (
-              <div className="mt-1 text-xs text-gray-500 pl-5 sm:pl-6">
+              <div className="mt-1 text-xs text-muted-foreground pl-5 sm:pl-6">
                 {format(parseISO(budget.startDate), 'MMM dd')} -{' '}
                 {format(parseISO(budget.endDate), 'MMM dd, yyyy')}
               </div>
@@ -134,7 +134,7 @@ export default function BudgetCards({
                   </span>
                 </div>
               ) : (
-                <p className="mt-2 text-xs sm:text-sm text-gray-600">
+                <p className="mt-2 text-xs sm:text-sm text-muted-foreground">
                   {symbol()}
                   {remaining.toFixed(2)} remaining
                 </p>
@@ -143,8 +143,8 @@ export default function BudgetCards({
 
             {/* Alert Threshold */}
             {budget.alertThreshold && (
-              <div className="mt-3 sm:mt-4 rounded-lg bg-gray-50 p-2.5 sm:p-3">
-                <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-gray-600">
+              <div className="mt-3 sm:mt-4 rounded-lg bg-muted p-2.5 sm:p-3">
+                <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-muted-foreground">
                   <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" />
                   <span className="truncate">
                     Alert at {budget.alertThreshold}% ({symbol()}

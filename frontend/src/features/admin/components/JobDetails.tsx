@@ -35,7 +35,7 @@ export default function JobDetails({ job, open, onClose }: JobDetailsProps) {
       case JobLogLevel.WARNING:
         return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
       case JobLogLevel.DEBUG:
-        return <Bug className="h-4 w-4 text-gray-500" />;
+        return <Bug className="h-4 w-4 text-muted-foreground" />;
       default:
         return <Info className="h-4 w-4 text-blue-500" />;
     }
@@ -181,7 +181,7 @@ export default function JobDetails({ job, open, onClose }: JobDetailsProps) {
                     <CardTitle>Job Data</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <pre className="text-xs bg-gray-50 p-4 rounded-lg overflow-auto">
+                    <pre className="text-xs bg-muted p-4 rounded-lg overflow-auto">
                       {JSON.stringify(currentJob.data, null, 2)}
                     </pre>
                   </CardContent>
@@ -193,7 +193,7 @@ export default function JobDetails({ job, open, onClose }: JobDetailsProps) {
                       <CardTitle>Job Result</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <pre className="text-xs bg-gray-50 p-4 rounded-lg overflow-auto">
+                      <pre className="text-xs bg-muted p-4 rounded-lg overflow-auto">
                         {JSON.stringify(currentJob.result, null, 2)}
                       </pre>
                     </CardContent>
@@ -216,7 +216,7 @@ export default function JobDetails({ job, open, onClose }: JobDetailsProps) {
                         {logs?.map((log) => (
                           <div
                             key={log.id}
-                            className="flex items-start gap-2 p-2 rounded-lg bg-gray-50"
+                            className="flex items-start gap-2 p-2 rounded-lg bg-muted"
                           >
                             {getLogIcon(log.level)}
                             <div className="flex-1 min-w-0">
@@ -263,7 +263,7 @@ export default function JobDetails({ job, open, onClose }: JobDetailsProps) {
                         {currentJob.stackTrace && (
                           <div>
                             <h4 className="text-sm font-medium mb-2">Stack Trace</h4>
-                            <pre className="text-xs bg-gray-50 p-4 rounded-lg overflow-auto">
+                            <pre className="text-xs bg-muted p-4 rounded-lg overflow-auto">
                               {currentJob.stackTrace}
                             </pre>
                           </div>

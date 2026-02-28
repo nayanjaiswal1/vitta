@@ -1,5 +1,6 @@
 import { Bot, User, CheckCircle, Loader2 } from 'lucide-react';
 import ExtractedDataCard from './ExtractedDataCard';
+import type { ExtractedData } from './ExtractedDataCard';
 
 export interface FileInfo {
   fileName: string;
@@ -7,19 +8,6 @@ export interface FileInfo {
   size: number;
   type: string;
   filePath?: string;
-}
-
-export interface ExtractedData {
-  description?: string;
-  merchantName: string;
-  amount?: number;
-  date?: string;
-  category?: string;
-  categoryId?: string;
-  type?: string;
-  confidence: number;
-  items?: string[];
-  [key: string]: unknown;
 }
 
 export interface Message {
@@ -65,19 +53,19 @@ export default function ChatMessages({
         <div key={index}>
           <div className={`flex gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             {msg.role === 'assistant' && (
-              <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-blue-100">
-                <Bot className="h-4 w-4 text-blue-600" />
+              <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
+                <Bot className="h-4 w-4 text-primary" />
               </div>
             )}
             <div
               className={`max-w-[75%] rounded-lg px-3 py-2 ${
-                msg.role === 'user' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-900'
+                msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'
               }`}
             >
               <p className="whitespace-pre-wrap text-sm">{msg.content}</p>
               {msg.action && (
-                <div className="mt-2 rounded border-t border-gray-200 pt-2">
-                  <div className="flex items-center gap-1 text-xs text-green-600">
+                <div className="mt-2 rounded border-t border-border pt-2">
+                  <div className="flex items-center gap-1 text-xs text-success">
                     <CheckCircle className="h-3 w-3" />
                     <span>Action: {typeof msg.action === 'string' ? msg.action : msg.action}</span>
                   </div>
@@ -91,7 +79,7 @@ export default function ChatMessages({
               </p>
             </div>
             {msg.role === 'user' && (
-              <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-gray-200">
+              <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-muted">
                 <User className="h-4 w-4 text-gray-600" />
               </div>
             )}
@@ -137,7 +125,9 @@ export default function ChatMessages({
                 <button
                   key={index}
                   onClick={() =>
-                    handleSuggestion((suggestion as any).command || suggestion.text || (suggestion as any))
+                    handleSuggestion(
+                      (suggestion as any).command || suggestion.text || (suggestion as any),
+                    )
                   }
                   className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700 hover:bg-gray-200"
                 >

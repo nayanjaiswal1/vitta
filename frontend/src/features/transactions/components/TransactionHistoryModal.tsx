@@ -45,8 +45,8 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
             <History className="w-5 h-5 text-blue-600" />
           </div>
           <div>
-            <div className="text-lg font-semibold text-gray-900">Transaction History</div>
-            <div className="text-sm text-gray-500 mt-1 font-normal">
+            <div className="text-lg font-semibold text-foreground">Transaction History</div>
+            <div className="text-sm text-muted-foreground mt-1 font-normal">
               {transaction.description || 'Untitled Transaction'}
             </div>
           </div>
@@ -56,24 +56,24 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
       footer={
         <button
           onClick={onClose}
-          className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+          className="px-4 py-2 text-sm font-medium text-foreground bg-white border border-border rounded-lg hover:bg-muted transition-colors"
         >
           Close
         </button>
       }
     >
       {/* Transaction Summary */}
-      <div className="-mx-5 px-5 py-4 bg-gray-50 border-b border-gray-200">
+      <div className="-mx-5 px-5 py-4 bg-muted border-b border-border">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div>
-            <p className="text-xs text-gray-500 mb-1">Current Amount</p>
-            <p className="text-lg font-semibold text-gray-900">
+            <p className="text-xs text-muted-foreground mb-1">Current Amount</p>
+            <p className="text-lg font-semibold text-foreground">
               {symbol()}
               {transaction.amount.toFixed(2)}
             </p>
           </div>
           <div>
-            <p className="text-xs text-gray-500 mb-1">Type</p>
+            <p className="text-xs text-muted-foreground mb-1">Type</p>
             <span
               className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                 transaction.type === 'income'
@@ -85,14 +85,14 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
             </span>
           </div>
           <div>
-            <p className="text-xs text-gray-500 mb-1">Category</p>
-            <p className="text-sm font-medium text-gray-900">
+            <p className="text-xs text-muted-foreground mb-1">Category</p>
+            <p className="text-sm font-medium text-foreground">
               {transaction.category?.name || 'Uncategorized'}
             </p>
           </div>
           <div>
-            <p className="text-xs text-gray-500 mb-1">Account</p>
-            <p className="text-sm font-medium text-gray-900">
+            <p className="text-xs text-muted-foreground mb-1">Account</p>
+            <p className="text-sm font-medium text-foreground">
               {transaction.account?.name || 'Unknown'}
             </p>
           </div>

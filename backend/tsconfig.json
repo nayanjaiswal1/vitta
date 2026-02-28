@@ -41,11 +41,15 @@
       ],
       "@jobs/*": [
         "src/jobs/*"
+      ],
+      "@shared/*": [
+        "../shared/*"
       ]
     }
   },
   "include": [
-    "src/**/*"
+    "src/**/*",
+    "../shared"
   ],
   "exclude": [
     "node_modules",
@@ -58,7 +62,6 @@
     "src/modules/job-monitor/**/*",
     "src/modules/reconciliation/**/*",
     "src/modules/insights/**/*",
-    "src/common/examples/**/*",
-    "src/database/migrations/**/*"
+    "src/common/examples/**/*"
   ]
 }

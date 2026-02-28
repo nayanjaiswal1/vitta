@@ -49,7 +49,12 @@ api.interceptors.response.use(
     const responseData = response.data;
 
     // Check if response is wrapped in our backend format
-    if (responseData && typeof responseData === 'object' && 'success' in responseData && 'data' in responseData) {
+    if (
+      responseData &&
+      typeof responseData === 'object' &&
+      'success' in responseData &&
+      'data' in responseData
+    ) {
       // Return the unwrapped data (could be array, object, or primitive)
       return responseData.data;
     }
@@ -518,7 +523,8 @@ export const documentProcessingApi = {
 };
 
 export const adminApi = {
-  getUsers: (params?: any): ApiResponse<{users: any[], pages: number}> => api.get('/admin/users', { params }) as any,
+  getUsers: (params?: any): ApiResponse<{ users: any[]; pages: number }> =>
+    api.get('/admin/users', { params }) as any,
   getUser: (id: string): ApiResponse<any> => api.get(`/admin/users/${id}`),
   updateUser: (id: string, data: any): ApiResponse<any> => api.patch(`/admin/users/${id}`, data),
   updateUserRole: (id: string, role: string): ApiResponse<any> =>
@@ -655,6 +661,27 @@ export const reportsApi = {
   exportTrainingData: (params?: any): ApiResponse<any> =>
     api.get('/training-data/export', { params }),
   getTrainingDataStatistics: (): ApiResponse<any> => api.get('/training-data/statistics'),
+};
+
+export const balanceSnapshotsApi = {
+  getMonthlyMatrix: (year: number, month: number): ApiResponse<any> =>
+    api.get('/balance-snapshots/monthly', { params: { year, month } }),
+  upsertSnapshot: (data: {
+    accountId: string;
+    date: string;
+    balance: number;
+    notes?: string;
+  }): ApiResponse<any> => api.put('/balance-snapshots', data),
+  bulkUpsert: (
+    snapshots: Array<{
+      accountId: string;
+      date: string;
+      balance: number;
+      notes?: string;
+    }>,
+  ): ApiResponse<any> => api.post('/balance-snapshots/bulk-upsert', { snapshots }),
+  calculateFromTransactions: (year: number, month: number): ApiResponse<any> =>
+    api.post('/balance-snapshots/calculate', { year, month }),
 };
 
 // Alias for backwards compatibility

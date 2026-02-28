@@ -41,12 +41,11 @@ const inputVariants = cva(
       variant: 'default',
       inputSize: 'default',
     },
-  }
+  },
 );
 
 export interface InputProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'>,
-    VariantProps<typeof inputVariants> {
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'>, VariantProps<typeof inputVariants> {
   error?: boolean;
 }
 
@@ -67,13 +66,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             variant: error ? 'error' : variant,
             inputSize,
             className,
-          })
+          }),
         )}
         ref={ref}
         {...props}
       />
     );
-  }
+  },
 );
 
 Input.displayName = 'Input';

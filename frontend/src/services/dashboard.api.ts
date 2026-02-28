@@ -27,5 +27,6 @@ export const dashboardApi = {
       params: { period: period || 'month' },
     }) as Promise<CashFlowData[]>,
 
-  getSummary: (): Promise<DashboardSummary> => api.get<DashboardSummary>('/dashboard/summary') as Promise<DashboardSummary>,
+  getSummary: (): Promise<DashboardSummary> =>
+    api.get<DashboardSummary>('/dashboard/summary') as Promise<DashboardSummary>,
 };

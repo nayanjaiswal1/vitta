@@ -109,7 +109,7 @@ const EmailDetailPage: React.FC = () => {
     return (
       <div className="p-6">
         <Card className="p-12 text-center">
-          <p className="text-gray-500">Email not found</p>
+          <p className="text-muted-foreground">Email not found</p>
           <Button onClick={() => navigate('/email/messages')} className="mt-4">
             Back to List
           </Button>
@@ -149,24 +149,24 @@ const EmailDetailPage: React.FC = () => {
 
         <div className="space-y-3">
           <div>
-            <span className="text-sm font-medium text-gray-600">From:</span>
-            <p className="text-gray-900">{email.from}</p>
+            <span className="text-sm font-medium text-muted-foreground">From:</span>
+            <p className="text-foreground">{email.from}</p>
           </div>
 
           <div>
-            <span className="text-sm font-medium text-gray-600">Subject:</span>
-            <p className="text-gray-900">{email.subject}</p>
+            <span className="text-sm font-medium text-muted-foreground">Subject:</span>
+            <p className="text-foreground">{email.subject}</p>
           </div>
 
           <div>
-            <span className="text-sm font-medium text-gray-600">Date:</span>
-            <p className="text-gray-900">{new Date(email.emailDate).toLocaleString()}</p>
+            <span className="text-sm font-medium text-muted-foreground">Date:</span>
+            <p className="text-foreground">{new Date(email.emailDate).toLocaleString()}</p>
           </div>
 
           {email.parsedData?.aiProvider && (
             <div>
-              <span className="text-sm font-medium text-gray-600">Parsed by:</span>
-              <p className="text-gray-900">
+              <span className="text-sm font-medium text-muted-foreground">Parsed by:</span>
+              <p className="text-foreground">
                 {email.parsedData.aiProvider}
                 {email.parsedData.aiModel && ` (${email.parsedData.aiModel})`}
               </p>
@@ -175,8 +175,8 @@ const EmailDetailPage: React.FC = () => {
 
           {email.parsedAt && (
             <div>
-              <span className="text-sm font-medium text-gray-600">Parsed at:</span>
-              <p className="text-gray-900">{new Date(email.parsedAt).toLocaleString()}</p>
+              <span className="text-sm font-medium text-muted-foreground">Parsed at:</span>
+              <p className="text-foreground">{new Date(email.parsedAt).toLocaleString()}</p>
             </div>
           )}
 
@@ -193,8 +193,8 @@ const EmailDetailPage: React.FC = () => {
       <Card className="p-6 mb-6">
         <h2 className="text-xl font-semibold mb-4">Email Content</h2>
         <div className="prose max-w-none">
-          <div className="p-4 bg-gray-50 rounded max-h-96 overflow-y-auto">
-            <pre className="whitespace-pre-wrap text-sm text-gray-700">
+          <div className="p-4 bg-muted rounded max-h-96 overflow-y-auto">
+            <pre className="whitespace-pre-wrap text-sm text-foreground">
               {email.textContent || 'No text content'}
             </pre>
           </div>
@@ -233,18 +233,18 @@ const EmailDetailPage: React.FC = () => {
           email.parsedData.transactions.length > 0 ? (
             <div className="space-y-3">
               {email.parsedData.transactions.map((tx, idx) => (
-                <div key={idx} className="p-4 border rounded hover:bg-gray-50">
+                <div key={idx} className="p-4 border rounded hover:bg-muted">
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
                       <div className="flex items-center space-x-3 mb-2">
                         <h3 className="font-semibold">{tx.description}</h3>
                         {tx.saved && <Badge variant="success">Saved</Badge>}
                         {tx.merchant && (
-                          <span className="text-sm text-gray-600">from {tx.merchant}</span>
+                          <span className="text-sm text-muted-foreground">from {tx.merchant}</span>
                         )}
                       </div>
 
-                      <div className="text-sm text-gray-600 space-y-1">
+                      <div className="text-sm text-muted-foreground space-y-1">
                         <div>Date: {new Date(tx.date).toLocaleDateString()}</div>
                         <div>Type: {tx.type}</div>
                         <div>Confidence: {(tx.confidence * 100).toFixed(0)}%</div>
@@ -260,7 +260,7 @@ const EmailDetailPage: React.FC = () => {
                         {tx.type === 'expense' ? '-' : '+'}${tx.amount.toFixed(2)}
                       </div>
                       {tx.currency && tx.currency !== 'USD' && (
-                        <div className="text-sm text-gray-500">{tx.currency}</div>
+                        <div className="text-sm text-muted-foreground">{tx.currency}</div>
                       )}
                     </div>
                   </div>
@@ -268,7 +268,7 @@ const EmailDetailPage: React.FC = () => {
               ))}
             </div>
           ) : (
-            <p className="text-gray-500 text-center py-8">No transactions found in this email</p>
+            <p className="text-muted-foreground text-center py-8">No transactions found in this email</p>
           )
         ) : (
           // Edit Mode
@@ -359,7 +359,7 @@ const EmailDetailPage: React.FC = () => {
             ))}
 
             {editedTransactions.length === 0 && (
-              <p className="text-gray-500 text-center py-8">
+              <p className="text-muted-foreground text-center py-8">
                 No transactions. Click "Add Transaction" to create one.
               </p>
             )}

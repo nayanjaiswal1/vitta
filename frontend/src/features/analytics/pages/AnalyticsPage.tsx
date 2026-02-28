@@ -22,7 +22,11 @@ export default function AnalyticsPageRedesigned() {
   const endDate = getParam('endDate') || format(endOfMonth(new Date()), 'yyyy-MM-dd');
 
   // Fetch analytics data using multiple endpoints (fallback until backend restart)
-  const { data: overview, isLoading: overviewLoading, error: overviewError } = useQuery({
+  const {
+    data: overview,
+    isLoading: overviewLoading,
+    error: overviewError,
+  } = useQuery({
     queryKey: ['analytics-overview', startDate, endDate],
     queryFn: () => analyticsApi.getOverview({ startDate, endDate }),
   });
@@ -46,84 +50,101 @@ export default function AnalyticsPageRedesigned() {
   const error = overviewError;
 
   // Build unified analytics structure from multiple endpoints
-  const analytics = overview && comparisonData ? {
-    period: {
-      current: {
-        startDate: comparisonData.currentPeriod.startDate,
-        endDate: comparisonData.currentPeriod.endDate,
-      },
-      previous: {
-        startDate: comparisonData.previousPeriod.startDate,
-        endDate: comparisonData.previousPeriod.endDate,
-      },
-    },
-    kpis: {
-      income: {
-        current: comparisonData.currentPeriod.income,
-        previous: comparisonData.previousPeriod.income,
-        change: comparisonData.changes.income.amount,
-        changePercentage: comparisonData.changes.income.percentage,
-        trend: (comparisonData.changes.income.percentage > 0.01
-          ? 'UP'
-          : comparisonData.changes.income.percentage < -0.01
-          ? 'DOWN'
-          : 'FLAT') as 'UP' | 'DOWN' | 'FLAT',
-      },
-      expenses: {
-        current: comparisonData.currentPeriod.expenses,
-        previous: comparisonData.previousPeriod.expenses,
-        change: comparisonData.changes.expenses.amount,
-        changePercentage: comparisonData.changes.expenses.percentage,
-        trend: (comparisonData.changes.expenses.percentage > 0.01
-          ? 'UP'
-          : comparisonData.changes.expenses.percentage < -0.01
-          ? 'DOWN'
-          : 'FLAT') as 'UP' | 'DOWN' | 'FLAT',
-      },
-      netSavings: {
-        current: comparisonData.currentPeriod.netCashFlow,
-        previous: comparisonData.previousPeriod.netCashFlow,
-        change: comparisonData.changes.netCashFlow.amount,
-        changePercentage: comparisonData.currentPeriod.income > 0
-          ? ((comparisonData.currentPeriod.netCashFlow - comparisonData.previousPeriod.netCashFlow) / Math.abs(comparisonData.previousPeriod.netCashFlow || 1)) * 100
-          : 0,
-        trend: (comparisonData.changes.netCashFlow.amount > 0.01
-          ? 'UP'
-          : comparisonData.changes.netCashFlow.amount < -0.01
-          ? 'DOWN'
-          : 'FLAT') as 'UP' | 'DOWN' | 'FLAT',
-      },
-      savingsRate: (() => {
-        const currentRate = comparisonData.currentPeriod.income > 0
-          ? (comparisonData.currentPeriod.netCashFlow / comparisonData.currentPeriod.income) * 100
-          : 0;
-        const previousRate = comparisonData.previousPeriod.income > 0
-          ? (comparisonData.previousPeriod.netCashFlow / comparisonData.previousPeriod.income) * 100
-          : 0;
-        const change = currentRate - previousRate;
-        const changePercentage = previousRate !== 0
-          ? ((currentRate - previousRate) / Math.abs(previousRate)) * 100
-          : 0;
-        return {
-          current: currentRate,
-          previous: previousRate,
-          change,
-          changePercentage,
-          trend: (change > 0.01 ? 'UP' : change < -0.01 ? 'DOWN' : 'FLAT') as 'UP' | 'DOWN' | 'FLAT',
-        };
-      })(),
-    },
-    categoryBreakdown: {
-      totalSpent: (categoryData as any)?.totalSpent || 0,
-      categories: (categoryData as any)?.categories || [],
-    },
-    monthlyTrends: (trendsData as any)?.trends || [],
-    metadata: {
-      hasData: comparisonData.currentPeriod.transactionCount > 0,
-      transactionCount: comparisonData.currentPeriod.transactionCount,
-      previousTransactionCount: comparisonData.previousPeriod.transactionCount,
-    },
-  } : null;
+  const analytics =
+    overview && comparisonData
+      ? {
+          period: {
+            current: {
+              startDate: comparisonData.currentPeriod.startDate,
+              endDate: comparisonData.currentPeriod.endDate,
+            },
+            previous: {
+              startDate: comparisonData.previousPeriod.startDate,
+              endDate: comparisonData.previousPeriod.endDate,
+            },
+          },
+          kpis: {
+            income: {
+              current: comparisonData.currentPeriod.income,
+              previous: comparisonData.previousPeriod.income,
+              change: comparisonData.changes.income.amount,
+              changePercentage: comparisonData.changes.income.percentage,
+              trend: (comparisonData.changes.income.percentage > 0.01
+                ? 'UP'
+                : comparisonData.changes.income.percentage < -0.01
+                  ? 'DOWN'
+                  : 'FLAT') as 'UP' | 'DOWN' | 'FLAT',
+            },
+            expenses: {
+              current: comparisonData.currentPeriod.expenses,
+              previous: comparisonData.previousPeriod.expenses,
+              change: comparisonData.changes.expenses.amount,
+              changePercentage: comparisonData.changes.expenses.percentage,
+              trend: (comparisonData.changes.expenses.percentage > 0.01
+                ? 'UP'
+                : comparisonData.changes.expenses.percentage < -0.01
+                  ? 'DOWN'
+                  : 'FLAT') as 'UP' | 'DOWN' | 'FLAT',
+            },
+            netSavings: {
+              current: comparisonData.currentPeriod.netCashFlow,
+              previous: comparisonData.previousPeriod.netCashFlow,
+              change: comparisonData.changes.netCashFlow.amount,
+              changePercentage:
+                comparisonData.currentPeriod.income > 0
+                  ? ((comparisonData.currentPeriod.netCashFlow -
+                      comparisonData.previousPeriod.netCashFlow) /
+                      Math.abs(comparisonData.previousPeriod.netCashFlow || 1)) *
+                    100
+                  : 0,
+              trend: (comparisonData.changes.netCashFlow.amount > 0.01
+                ? 'UP'
+                : comparisonData.changes.netCashFlow.amount < -0.01
+                  ? 'DOWN'
+                  : 'FLAT') as 'UP' | 'DOWN' | 'FLAT',
+            },
+            savingsRate: (() => {
+              const currentRate =
+                comparisonData.currentPeriod.income > 0
+                  ? (comparisonData.currentPeriod.netCashFlow /
+                      comparisonData.currentPeriod.income) *
+                    100
+                  : 0;
+              const previousRate =
+                comparisonData.previousPeriod.income > 0
+                  ? (comparisonData.previousPeriod.netCashFlow /
+                      comparisonData.previousPeriod.income) *
+                    100
+                  : 0;
+              const change = currentRate - previousRate;
+              const changePercentage =
+                previousRate !== 0
+                  ? ((currentRate - previousRate) / Math.abs(previousRate)) * 100
+                  : 0;
+              return {
+                current: currentRate,
+                previous: previousRate,
+                change,
+                changePercentage,
+                trend: (change > 0.01 ? 'UP' : change < -0.01 ? 'DOWN' : 'FLAT') as
+                  | 'UP'
+                  | 'DOWN'
+                  | 'FLAT',
+              };
+            })(),
+          },
+          categoryBreakdown: {
+            totalSpent: (categoryData as any)?.totalSpent || 0,
+            categories: (categoryData as any)?.categories || [],
+          },
+          monthlyTrends: (trendsData as any)?.trends || [],
+          metadata: {
+            hasData: comparisonData.currentPeriod.transactionCount > 0,
+            transactionCount: comparisonData.currentPeriod.transactionCount,
+            previousTransactionCount: comparisonData.previousPeriod.transactionCount,
+          },
+        }
+      : null;
 
   const { data: netWorth } = useQuery({
     queryKey: ['net-worth'],
@@ -215,7 +236,7 @@ export default function AnalyticsPageRedesigned() {
         ]}
       />
 
-      <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+      <div className="rounded-xl border border-border bg-card shadow-card overflow-hidden">
         <div className="p-4 border-b border-border bg-muted/30">
           <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
             <Calendar className="h-4 w-4" />
@@ -235,7 +256,7 @@ export default function AnalyticsPageRedesigned() {
                     px-4 py-2 text-sm font-medium rounded-md transition-all whitespace-nowrap
                     ${
                       dateRange === preset
-                        ? 'bg-background text-foreground shadow-sm'
+                        ? 'bg-background text-foreground shadow-card'
                         : 'text-muted-foreground hover:text-foreground hover:bg-background/50'
                     }
                   `}
@@ -316,37 +337,39 @@ export default function AnalyticsPageRedesigned() {
       {!isLoading && !error && hasData && kpis && (
         <>
           <section>
-            <h2 className="mb-4 text-lg font-semibold text-foreground">Key Performance Indicators</h2>
+            <h2 className="mb-4 text-lg font-semibold text-foreground">
+              Key Performance Indicators
+            </h2>
             <KPICardsGrid kpis={kpis} currencySymbol={symbol()} />
           </section>
 
           {netWorth && (
-            <section className="rounded-lg bg-gradient-to-r from-blue-600 to-blue-800 p-6 text-white shadow-lg">
+            <section className="rounded-lg bg-gradient-to-r from-blue-600 to-blue-800 p-6 text-white shadow-card-hover">
               <h2 className="text-lg font-semibold">Net Worth</h2>
               <p className="mt-2 text-4xl font-bold">
                 {symbol()}
-                {((netWorth.current?.netWorth ?? netWorth.netWorth) ?? 0).toFixed(2)}
+                {(netWorth.current?.netWorth ?? netWorth.netWorth ?? 0).toFixed(2)}
               </p>
               <div className="mt-4 grid grid-cols-3 gap-4">
                 <div>
                   <p className="text-sm opacity-75">Assets</p>
                   <p className="text-xl font-semibold">
                     {symbol()}
-                    {((netWorth.current?.assets ?? netWorth.totalAssets) ?? 0).toFixed(2)}
+                    {(netWorth.current?.assets ?? netWorth.totalAssets ?? 0).toFixed(2)}
                   </p>
                 </div>
                 <div>
                   <p className="text-sm opacity-75">Liabilities</p>
                   <p className="text-xl font-semibold">
                     {symbol()}
-                    {((netWorth.current?.liabilities ?? netWorth.totalLiabilities) ?? 0).toFixed(2)}
+                    {(netWorth.current?.liabilities ?? netWorth.totalLiabilities ?? 0).toFixed(2)}
                   </p>
                 </div>
                 <div>
                   <p className="text-sm opacity-75">Investments</p>
                   <p className="text-xl font-semibold">
                     {symbol()}
-                    {((netWorth.current?.investments ?? netWorth.totalInvestments) ?? 0).toFixed(2)}
+                    {(netWorth.current?.investments ?? netWorth.totalInvestments ?? 0).toFixed(2)}
                   </p>
                 </div>
               </div>
@@ -354,7 +377,7 @@ export default function AnalyticsPageRedesigned() {
           )}
 
           {monthlyTrends && monthlyTrends.length > 0 && (
-            <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
+            <section className="rounded-lg border border-border bg-card p-6 shadow-card">
               <h2 className="mb-4 text-lg font-semibold text-foreground">Monthly Trends</h2>
               <div className="space-y-3">
                 {monthlyTrends.map((month: any) => (
@@ -389,40 +412,46 @@ export default function AnalyticsPageRedesigned() {
             </section>
           )}
 
-          {categoryBreakdown && categoryBreakdown.categories && categoryBreakdown.categories.length > 0 && (
-            <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-foreground">Spending by Category</h2>
-                <p className="text-sm text-muted-foreground">
-                  Total: <span className="font-semibold text-foreground">{symbol()}{categoryBreakdown.totalSpent.toFixed(2)}</span>
-                </p>
-              </div>
-              <div className="space-y-4">
-                {categoryBreakdown.categories.map((category: any) => (
-                  <div key={category.categoryId || 'uncategorized'}>
-                    <div className="flex items-center justify-between text-sm mb-2">
-                      <span className="font-medium text-foreground">{category.categoryName}</span>
-                      <div className="flex items-center gap-3">
-                        <span className="text-muted-foreground">
-                          {symbol()}
-                          {category.amount.toFixed(2)}
-                        </span>
-                        <span className="min-w-[3rem] text-right font-semibold text-foreground">
-                          {category.percentage.toFixed(1)}%
-                        </span>
+          {categoryBreakdown &&
+            categoryBreakdown.categories &&
+            categoryBreakdown.categories.length > 0 && (
+              <section className="rounded-lg border border-border bg-card p-6 shadow-card">
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="text-lg font-semibold text-foreground">Spending by Category</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Total:{' '}
+                    <span className="font-semibold text-foreground">
+                      {symbol()}
+                      {categoryBreakdown.totalSpent.toFixed(2)}
+                    </span>
+                  </p>
+                </div>
+                <div className="space-y-4">
+                  {categoryBreakdown.categories.map((category: any) => (
+                    <div key={category.categoryId || 'uncategorized'}>
+                      <div className="flex items-center justify-between text-sm mb-2">
+                        <span className="font-medium text-foreground">{category.categoryName}</span>
+                        <div className="flex items-center gap-3">
+                          <span className="text-muted-foreground">
+                            {symbol()}
+                            {category.amount.toFixed(2)}
+                          </span>
+                          <span className="min-w-[3rem] text-right font-semibold text-foreground">
+                            {category.percentage.toFixed(1)}%
+                          </span>
+                        </div>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                        <div
+                          className="h-full bg-blue-600 transition-all"
+                          style={{ width: `${Math.min(category.percentage, 100)}%` }}
+                        />
                       </div>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                      <div
-                        className="h-full bg-blue-600 transition-all"
-                        style={{ width: `${Math.min(category.percentage, 100)}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
+                  ))}
+                </div>
+              </section>
+            )}
         </>
       )}
     </div>

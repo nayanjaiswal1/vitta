@@ -387,6 +387,10 @@ export class ReconciliationService {
     }, 0);
 
     const difference = Math.abs(reconciliation.statementBalance - reconciledBalance);
+    const adjustmentsWithTimestamp = (dto.adjustments || []).map((adjustment) => ({
+      ...adjustment,
+      timestamp: new Date(),
+    }));
 
     // Update reconciliation
     reconciliation.status = ReconciliationStatus.COMPLETED;
@@ -398,7 +402,7 @@ export class ReconciliationService {
       totalMatched: reconciliation.matchedCount,
       totalUnmatched: reconciliation.unmatchedCount,
       discrepancyAmount: difference,
-      adjustments: dto.adjustments || [],
+      adjustments: adjustmentsWithTimestamp,
     };
 
     await this.reconciliationRepository.save(reconciliation);
@@ -475,7 +479,12 @@ export class ReconciliationService {
     }
 
     // Add adjustment to summary
-    const currentSummary = reconciliation.summary || { adjustments: [] };
+    const currentSummary = reconciliation.summary || {
+      totalMatched: reconciliation.matchedCount,
+      totalUnmatched: reconciliation.unmatchedCount,
+      discrepancyAmount: reconciliation.difference,
+      adjustments: [],
+    };
     const newAdjustment = {
       type: 'balance_adjustment',
       amount: dto.amount,

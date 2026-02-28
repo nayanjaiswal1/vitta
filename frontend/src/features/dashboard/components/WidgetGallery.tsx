@@ -59,16 +59,16 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
         <div className="fixed inset-0 bg-black bg-opacity-50" onClick={onClose} />
 
         {/* Modal */}
-        <div className="relative bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+        <div className="relative bg-card rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
           {/* Header */}
-          <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 z-10">
+          <div className="sticky top-0 bg-white border-b border-border px-6 py-4 z-10">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-2xl font-bold text-gray-900">Widget Gallery</h2>
+              <h2 className="text-2xl font-bold text-foreground">Widget Gallery</h2>
               <button
                 onClick={onClose}
                 className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                <X className="h-5 w-5 text-gray-600" />
+                <X className="h-5 w-5 text-muted-foreground" />
               </button>
             </div>
 
@@ -80,7 +80,7 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
                 placeholder="Search widgets..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full pl-10 pr-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
 
@@ -91,7 +91,7 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
                 className={`px-4 py-2 rounded-lg whitespace-nowrap transition-colors ${
                   selectedCategory === 'all'
                     ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    : 'bg-gray-100 text-foreground hover:bg-gray-200'
                 }`}
               >
                 All Widgets
@@ -103,7 +103,7 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
                   className={`px-4 py-2 rounded-lg whitespace-nowrap transition-colors ${
                     selectedCategory === key
                       ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      : 'bg-gray-100 text-foreground hover:bg-gray-200'
                   }`}
                 >
                   {label}
@@ -120,14 +120,14 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
                 return (
                   <div
                     key={widget.id}
-                    className={`border rounded-lg p-4 hover:shadow-lg transition-all ${
-                      added ? 'border-green-500 bg-green-50' : 'border-gray-200'
+                    className={`border rounded-lg p-4 hover:shadow-card-hover transition-all ${
+                      added ? 'border-green-500 bg-green-50' : 'border-border'
                     }`}
                   >
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900 mb-1">{widget.name}</h3>
-                        <p className="text-sm text-gray-600 mb-2">{widget.description}</p>
+                        <h3 className="font-semibold text-foreground mb-1">{widget.name}</h3>
+                        <p className="text-sm text-muted-foreground mb-2">{widget.description}</p>
                         <span className="inline-block px-2 py-1 text-xs font-medium text-blue-600 bg-blue-100 rounded">
                           {categoryLabels[widget.category]}
                         </span>
@@ -163,7 +163,7 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
             {filteredWidgets.length === 0 && (
               <div className="text-center py-12">
                 <Search className="h-12 w-12 text-gray-400 mx-auto mb-3" />
-                <p className="text-gray-600">No widgets found matching your search</p>
+                <p className="text-muted-foreground">No widgets found matching your search</p>
               </div>
             )}
           </div>

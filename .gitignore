@@ -51,6 +51,9 @@ nul
 uploads/
 temp-uploads/
 
+# Backups
+backups/
+
 # Build artifacts
 *.tsbuildinfo
 

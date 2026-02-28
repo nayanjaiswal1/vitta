@@ -27,7 +27,7 @@ export function SharedExpensesList({ filter = 'all' }: SharedExpensesListProps) 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8">
-        <div className="text-gray-500">Loading...</div>
+        <div className="text-muted-foreground">Loading...</div>
       </div>
     );
   }
@@ -43,7 +43,7 @@ export function SharedExpensesList({ filter = 'all' }: SharedExpensesListProps) 
   if (!expenses || expenses.length === 0) {
     return (
       <div className="flex items-center justify-center py-8">
-        <div className="text-gray-500">No expenses found</div>
+        <div className="text-muted-foreground">No expenses found</div>
       </div>
     );
   }
@@ -58,7 +58,7 @@ export function SharedExpensesList({ filter = 'all' }: SharedExpensesListProps) 
         <Card
           key={expense.id}
           onClick={() => handleClick(expense)}
-          className="cursor-pointer hover:shadow-md transition-shadow"
+          className="cursor-pointer hover:shadow-card transition-shadow"
         >
           <CardContent className="flex items-center gap-4 p-4">
             {/* Icon */}
@@ -83,7 +83,7 @@ export function SharedExpensesList({ filter = 'all' }: SharedExpensesListProps) 
             {/* Name & Subtitle */}
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold truncate">{expense.displayName}</h3>
-              <p className="text-sm text-gray-500 truncate">{expense.displaySubtitle}</p>
+              <p className="text-sm text-muted-foreground truncate">{expense.displaySubtitle}</p>
             </div>
 
             {/* Balance/Status Badge */}

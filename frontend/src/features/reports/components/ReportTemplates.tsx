@@ -90,7 +90,7 @@ export default function ReportTemplates({ onClose }: { onClose?: () => void }) {
                 return (
                   <Card
                     key={template.type}
-                    className="hover:shadow-md transition-shadow cursor-pointer"
+                    className="hover:shadow-card transition-shadow cursor-pointer"
                     onClick={() => setSelectedTemplate(template)}
                   >
                     <CardHeader>

@@ -222,7 +222,7 @@ export default function LendBorrowPage() {
 
       {/* Filters Panel */}
       {showFilters && (
-        <div className="rounded-lg border border-gray-300 bg-white p-4 shadow-sm">
+        <div className="rounded-lg border border-border bg-card p-4 shadow-card">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <Filters
               filters={filterConfigs}

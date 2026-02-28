@@ -12,20 +12,7 @@ import { useState } from 'react';
 import { VirtualCardList } from '@/components/virtual';
 import { useCurrency } from '@/hooks/useCurrency';
 import { QuickMarkDropdown } from './QuickMarkDropdown';
-
-interface Transaction {
-  id: string;
-  date: string;
-  description: string;
-  amount: number;
-  type: 'income' | 'expense';
-  categoryId?: string;
-  accountId?: string;
-  isMerged?: boolean;
-  mergedTransactions?: any[];
-  hasHistory?: boolean;
-  [key: string]: any;
-}
+import type { Transaction } from '@/types/entities';
 
 interface TransactionCardsProps {
   transactions: Transaction[];
@@ -83,8 +70,9 @@ export default function TransactionCards({
 
     return (
       <div
-        className={`rounded-lg border bg-card p-4 shadow-sm transition-all ${isSelected ? 'border-primary ring-2 ring-primary/20' : 'border-border'
-          }`}
+        className={`rounded-lg border bg-card p-4 shadow-card transition-all ${
+          isSelected ? 'border-primary ring-2 ring-primary/20' : 'border-border'
+        }`}
       >
         {/* Main Content */}
         <div className="flex items-start justify-between gap-3">
@@ -103,8 +91,9 @@ export default function TransactionCards({
 
             {/* Type Icon */}
             <div
-              className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full ${isIncome ? 'bg-success/10' : 'bg-destructive/10'
-                }`}
+              className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full ${
+                isIncome ? 'bg-success/10' : 'bg-destructive/10'
+              }`}
             >
               {isIncome ? (
                 <ArrowUpRight className="h-5 w-5 text-success" />
@@ -120,7 +109,9 @@ export default function TransactionCards({
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-medium text-foreground truncate">{transaction.description}</h3>
+                  <h3 className="font-medium text-foreground truncate">
+                    {transaction.description}
+                  </h3>
                   <p className="text-sm text-muted-foreground truncate">
                     {getCategoryName(transaction.categoryId || '')}
                   </p>
@@ -129,8 +120,9 @@ export default function TransactionCards({
                 {/* Amount */}
                 <div className="text-right flex-shrink-0">
                   <p
-                    className={`text-lg font-semibold ${isIncome ? 'text-success' : 'text-destructive'
-                      }`}
+                    className={`text-lg font-semibold ${
+                      isIncome ? 'text-success' : 'text-destructive'
+                    }`}
                   >
                     {isIncome ? '+' : '-'}
                     {symbol()}

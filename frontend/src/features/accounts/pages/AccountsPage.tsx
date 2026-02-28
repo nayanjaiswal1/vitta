@@ -37,13 +37,7 @@ export default function AccountsPage() {
   const navigate = useNavigate();
 
   // Data fetching
-  const {
-    data: accounts,
-    isLoading,
-    error,
-    delete: deleteAccount,
-    isDeleting,
-  } = useAccounts();
+  const { data: accounts, isLoading, error, delete: deleteAccount, isDeleting } = useAccounts();
 
   const isError = !!error;
 
@@ -96,7 +90,7 @@ export default function AccountsPage() {
 
   const handleReconcile = (account: AccountWithStatus) => {
     navigate(
-      `/reconciliation?accountId=${account.id}&accountName=${encodeURIComponent(account.name)}`
+      `/reconciliation?accountId=${account.id}&accountName=${encodeURIComponent(account.name)}`,
     );
   };
 
@@ -107,8 +101,9 @@ export default function AccountsPage() {
     onReconcile: handleReconcile,
   };
 
-  const activeFiltersCount = [filters.accountType, filters.reconciliationStatus].filter(Boolean)
-    .length;
+  const activeFiltersCount = [filters.accountType, filters.reconciliationStatus].filter(
+    Boolean,
+  ).length;
 
   return (
     <div className="max-w-screen-2xl mx-auto space-y-6">

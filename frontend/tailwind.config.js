@@ -1,12 +1,20 @@
+/**
+ * Tailwind Configuration - Design System Enforced
+ *
+ * This configuration enforces the design system by:
+ * 1. Using semantic token names (no hardcoded values)
+ * 2. Zero conditional theming (no dark: variants needed)
+ * 3. CSS variables for all color values
+ */
+
 /** @type {import('tailwindcss').Config} */
 export default {
-  darkMode: ['class'],
   content: [
     './index.html',
     './src/**/*.{js,ts,jsx,tsx}',
-    '../../react-elegant-table/src/**/*.{js,ts,jsx,tsx}',
   ],
   theme: {
+    // Container configuration
     container: {
       center: true,
       padding: '2rem',
@@ -14,515 +22,342 @@ export default {
         '2xl': '1400px',
       },
     },
+
+    // Breakpoints from design tokens
     screens: {
-      'xs': '475px',
-      'sm': '640px',
-      'md': '768px',
-      'lg': '1024px',
-      'xl': '1280px',
+      xs: '475px',
+      sm: '640px',
+      md: '768px',
+      lg: '1024px',
+      xl: '1280px',
       '2xl': '1536px',
     },
+
     extend: {
-      // Screen reader only utility
-      screens: {
-        'sr-only': {
-          raw: '(prefers-reduced-motion: reduce)',
-        },
-      },
+      // Font families from design tokens
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         serif: ['Georgia', 'serif'],
         mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
       },
+
+      // Font sizes from design tokens
+      fontSize: {
+        xs: '0.75rem',
+        sm: '0.875rem',
+        base: '1rem',
+        lg: '1.125rem',
+        xl: '1.25rem',
+        '2xl': '1.5rem',
+        '3xl': '1.875rem',
+        '4xl': '2.25rem',
+        '5xl': '3rem',
+        '6xl': '3.75rem',
+        '7xl': '4.5rem',
+        '8xl': '6rem',
+        '9xl': '8rem',
+      },
+
+      // Spacing from design tokens
+      spacing: {
+        px: '1px',
+        0: '0',
+        0.5: '0.125rem',
+        1: '0.25rem',
+        1.5: '0.375rem',
+        2: '0.5rem',
+        2.5: '0.625rem',
+        3: '0.75rem',
+        3.5: '0.875rem',
+        4: '1rem',
+        5: '1.25rem',
+        6: '1.5rem',
+        7: '1.75rem',
+        8: '2rem',
+        9: '2.25rem',
+        10: '2.5rem',
+        11: '2.75rem',
+        12: '3rem',
+        14: '3.5rem',
+        16: '4rem',
+        20: '5rem',
+        24: '6rem',
+        28: '7rem',
+        32: '8rem',
+        36: '9rem',
+        40: '10rem',
+        44: '11rem',
+        48: '12rem',
+        52: '13rem',
+        56: '14rem',
+        60: '15rem',
+        64: '16rem',
+        72: '18rem',
+        80: '20rem',
+        96: '24rem',
+      },
+
+      // Colors - ALL use CSS variables (theme-agnostic)
       colors: {
-        border: 'hsl(var(--border))',
-        input: 'hsl(var(--input))',
-        ring: 'hsl(var(--ring))',
+        // Base
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
+
+        // Primary
         primary: {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))',
-          50: '#EFF6FF',
-          100: '#DBEAFE',
-          200: '#BFDBFE',
-          300: '#93C5FD',
-          400: '#60A5FA',
-          500: '#3B82F6',
-          600: '#2563EB',
-          700: '#1D4ED8',
-          800: '#1E40AF',
-          900: '#1E3A8A',
+          hover: 'hsl(var(--primary-hover))',
+          active: 'hsl(var(--primary-active))',
         },
+
+        // Secondary
         secondary: {
           DEFAULT: 'hsl(var(--secondary))',
           foreground: 'hsl(var(--secondary-foreground))',
+          hover: 'hsl(var(--secondary-hover))',
+          active: 'hsl(var(--secondary-active))',
         },
+
+        // Destructive
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',
+          hover: 'hsl(var(--destructive-hover))',
+          active: 'hsl(var(--destructive-active))',
         },
+
+        // Success
         success: {
           DEFAULT: 'hsl(var(--success))',
           foreground: 'hsl(var(--success-foreground))',
-          50: '#F0FDF4',
-          100: '#DCFCE7',
-          200: '#BBF7D0',
-          500: '#22C55E',
-          700: '#15803D',
-          800: '#166534',
+          hover: 'hsl(var(--success-hover))',
+          active: 'hsl(var(--success-active))',
         },
-        error: {
-          50: '#FEF2F2',
-          100: '#FEE2E2',
-          200: '#FECACA',
-          500: '#EF4444',
-          700: '#B91C1C',
-          800: '#991B1B',
-        },
+
+        // Warning
         warning: {
           DEFAULT: 'hsl(var(--warning))',
           foreground: 'hsl(var(--warning-foreground))',
+          hover: 'hsl(var(--warning-hover))',
+          active: 'hsl(var(--warning-active))',
         },
-        muted: {
-          DEFAULT: 'hsl(var(--muted))',
-          foreground: 'hsl(var(--muted-foreground))',
+
+        // Error
+        error: {
+          DEFAULT: 'hsl(var(--error))',
+          foreground: 'hsl(var(--error-foreground))',
+          hover: 'hsl(var(--error-hover))',
+          active: 'hsl(var(--error-active))',
         },
-        accent: {
-          DEFAULT: 'hsl(var(--accent))',
-          foreground: 'hsl(var(--accent-foreground))',
+
+        // Info
+        info: {
+          DEFAULT: 'hsl(var(--info))',
+          foreground: 'hsl(var(--info-foreground))',
+          hover: 'hsl(var(--info-hover))',
+          active: 'hsl(var(--info-active))',
         },
+
+        // Surfaces
+        card: {
+          DEFAULT: 'hsl(var(--card))',
+          foreground: 'hsl(var(--card-foreground))',
+          hover: 'hsl(var(--card-hover))',
+        },
+
         popover: {
           DEFAULT: 'hsl(var(--popover))',
           foreground: 'hsl(var(--popover-foreground))',
         },
-        card: {
-          DEFAULT: 'hsl(var(--card))',
-          foreground: 'hsl(var(--card-foreground))',
+
+        modal: {
+          DEFAULT: 'hsl(var(--modal))',
+          foreground: 'hsl(var(--modal-foreground))',
+          overlay: 'hsl(var(--modal-overlay))',
         },
+
+        // Muted/subtle
+        muted: {
+          DEFAULT: 'hsl(var(--muted))',
+          foreground: 'hsl(var(--muted-foreground))',
+        },
+
+        accent: {
+          DEFAULT: 'hsl(var(--accent))',
+          foreground: 'hsl(var(--accent-foreground))',
+          hover: 'hsl(var(--accent-hover))',
+        },
+
+        // Borders
+        border: {
+          DEFAULT: 'hsl(var(--border))',
+          strong: 'hsl(var(--border-strong))',
+          subtle: 'hsl(var(--border-subtle))',
+        },
+        divider: 'hsl(var(--divider))',
+
+        // Forms
+        input: {
+          DEFAULT: 'hsl(var(--input))',
+          background: 'hsl(var(--input-background))',
+          foreground: 'hsl(var(--input-foreground))',
+          border: 'hsl(var(--input-border))',
+          focus: 'hsl(var(--input-focus))',
+          disabled: 'hsl(var(--input-disabled))',
+          error: 'hsl(var(--input-error))',
+        },
+
+        // Special
+        ring: 'hsl(var(--ring))',
+        overlay: 'hsl(var(--overlay))',
+        shadow: 'hsl(var(--shadow))',
       },
+
+      // Border radius from design tokens
       borderRadius: {
-        lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)',
+        none: '0',
+        sm: '0.25rem',
+        DEFAULT: '0.375rem',
+        md: '0.5rem',
+        lg: '0.75rem',
+        xl: '1rem',
+        '2xl': '1.5rem',
+        '3xl': '2rem',
+        full: '9999px',
+
+        // Semantic tokens
+        button: '0.5rem',
+        input: '0.5rem',
+        card: '0.75rem',
+        modal: '1rem',
+        avatar: '9999px',
+        badge: '9999px',
+        tooltip: '0.375rem',
+        dropdown: '0.5rem',
       },
-      keyframes: {
-        'accordion-down': {
-          from: { height: 0 },
-          to: { height: 'var(--radix-accordion-content-height)' },
-        },
-        'accordion-up': {
-          from: { height: 'var(--radix-accordion-content-height)' },
-          to: { height: 0 },
-        },
-        'collapsible-down': {
-          from: { height: 0 },
-          to: { height: 'var(--radix-collapsible-content-height)' },
-        },
-        'collapsible-up': {
-          from: { height: 'var(--radix-collapsible-content-height)' },
-          to: { height: 0 },
-        },
-        // Page load staggered reveal animations
-        'fade-in-up': {
-          '0%': {
-            opacity: '0',
-            transform: 'translateY(20px)',
-          },
-          '100%': {
-            opacity: '1',
-            transform: 'translateY(0)',
-          },
-        },
-        'fade-in-down': {
-          '0%': {
-            opacity: '0',
-            transform: 'translateY(-20px)',
-          },
-          '100%': {
-            opacity: '1',
-            transform: 'translateY(0)',
-          },
-        },
-        'fade-in-left': {
-          '0%': {
-            opacity: '0',
-            transform: 'translateX(-20px)',
-          },
-          '100%': {
-            opacity: '1',
-            transform: 'translateX(0)',
-          },
-        },
-        'fade-in-right': {
-          '0%': {
-            opacity: '0',
-            transform: 'translateX(20px)',
-          },
-          '100%': {
-            opacity: '1',
-            transform: 'translateX(0)',
-          },
-        },
-        'scale-in': {
-          '0%': {
-            opacity: '0',
-            transform: 'scale(0.95)',
-          },
-          '100%': {
-            opacity: '1',
-            transform: 'scale(1)',
-          },
-        },
-        'slide-in': {
-          '0%': {
-            transform: 'translateX(-100%)',
-          },
-          '100%': {
-            transform: 'translateX(0)',
-          },
-        },
-        'shimmer': {
-          '0%': {
-            backgroundPosition: '-200% 0',
-          },
-          '100%': {
-            backgroundPosition: '200% 0',
-          },
-        },
-        'pulse-glow': {
-          '0%, 100%': {
-            opacity: '1',
-          },
-          '50%': {
-            opacity: '0.7',
-          },
-        },
-        'float': {
-          '0%, 100%': {
-            transform: 'translateY(0px)',
-          },
-          '50%': {
-            transform: 'translateY(-10px)',
-          },
-        },
-      },
-      animation: {
-        'accordion-down': 'accordion-down 0.2s ease-out',
-        'accordion-up': 'accordion-up 0.2s ease-out',
-        'collapsible-down': 'collapsible-down 0.2s ease-out',
-        'collapsible-up': 'collapsible-up 0.2s ease-out',
-        'fade-in-up': 'fade-in-up 0.6s ease-out',
-        'fade-in-down': 'fade-in-down 0.6s ease-out',
-        'fade-in-left': 'fade-in-left 0.6s ease-out',
-        'fade-in-right': 'fade-in-right 0.6s ease-out',
-        'scale-in': 'scale-in 0.4s ease-out',
-        'slide-in': 'slide-in 0.4s ease-out',
-        'shimmer': 'shimmer 2s linear infinite',
-        'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
-        'float': 'float 3s ease-in-out infinite',
-      },
-      backgroundImage: {
-        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'gradient-dawn': 'var(--gradient-dawn)',
-        'gradient-primary': 'var(--gradient-primary)',
-        'gradient-accent': 'var(--gradient-accent)',
-      },
+
+      // Box shadows from design tokens
       boxShadow: {
-        'glow-sm': '0 0 10px hsla(var(--primary), 0.3)',
-        'glow-md': '0 0 20px hsla(var(--primary), 0.4)',
-        'glow-lg': '0 0 30px hsla(var(--primary), 0.5)',
-        'glow-accent': '0 0 20px hsla(var(--accent), 0.4)',
-        'inner-glow': 'inset 0 0 20px hsla(var(--primary), 0.2)',
+        none: 'none',
+        xs: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+        sm: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+        DEFAULT: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+        md: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+        lg: '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)',
+        xl: '0 25px 50px -12px rgb(0 0 0 / 0.25)',
+        '2xl': '0 30px 60px -15px rgb(0 0 0 / 0.3)',
+        inner: 'inset 0 2px 4px 0 rgb(0 0 0 / 0.05)',
+
+        // Semantic tokens
+        card: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+        'card-hover': '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+        button: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+        'button-hover': '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+        dropdown: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+        modal: '0 25px 50px -12px rgb(0 0 0 / 0.25)',
+        tooltip: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+        popover: '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)',
+      },
+
+      // Z-index from design tokens
+      zIndex: {
+        base: '0',
+        raised: '1',
+        dropdown: '1000',
+        sticky: '1100',
+        overlay: '1200',
+        modal: '1300',
+        popover: '1400',
+        tooltip: '1500',
+        toast: '1600',
+        max: '9999',
+      },
+
+      // Animation durations from design tokens
+      transitionDuration: {
+        instant: '0ms',
+        fast: '150ms',
+        DEFAULT: '200ms',
+        moderate: '300ms',
+        slow: '400ms',
+        slower: '600ms',
+        slowest: '800ms',
+      },
+
+      // Animation timing functions from design tokens
+      transitionTimingFunction: {
+        'bounce-out': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'smooth-out': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'smooth-in': 'cubic-bezier(0.7, 0, 0.84, 0)',
+        sharp: 'cubic-bezier(0.4, 0, 0.6, 1)',
+      },
+
+      // Keyframes from design tokens
+      keyframes: {
+        fadeIn: {
+          from: { opacity: '0' },
+          to: { opacity: '1' },
+        },
+        fadeOut: {
+          from: { opacity: '1' },
+          to: { opacity: '0' },
+        },
+        slideInUp: {
+          from: { opacity: '0', transform: 'translateY(20px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+        slideInDown: {
+          from: { opacity: '0', transform: 'translateY(-20px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+        slideInLeft: {
+          from: { opacity: '0', transform: 'translateX(-20px)' },
+          to: { opacity: '1', transform: 'translateX(0)' },
+        },
+        slideInRight: {
+          from: { opacity: '0', transform: 'translateX(20px)' },
+          to: { opacity: '1', transform: 'translateX(0)' },
+        },
+        scaleIn: {
+          from: { opacity: '0', transform: 'scale(0.95)' },
+          to: { opacity: '1', transform: 'scale(1)' },
+        },
+        scaleOut: {
+          from: { opacity: '1', transform: 'scale(1)' },
+          to: { opacity: '0', transform: 'scale(0.95)' },
+        },
+        shimmer: {
+          '0%': { backgroundPosition: '-200% 0' },
+          '100%': { backgroundPosition: '200% 0' },
+        },
+        pulse: {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.7' },
+        },
+        spin: {
+          from: { transform: 'rotate(0deg)' },
+          to: { transform: 'rotate(360deg)' },
+        },
+      },
+
+      // Animations from design tokens
+      animation: {
+        'fade-in': 'fadeIn 200ms ease-out',
+        'fade-out': 'fadeOut 200ms ease-in',
+        'slide-in-up': 'slideInUp 300ms cubic-bezier(0.16, 1, 0.3, 1)',
+        'slide-in-down': 'slideInDown 300ms cubic-bezier(0.16, 1, 0.3, 1)',
+        'slide-in-left': 'slideInLeft 300ms cubic-bezier(0.16, 1, 0.3, 1)',
+        'slide-in-right': 'slideInRight 300ms cubic-bezier(0.16, 1, 0.3, 1)',
+        'scale-in': 'scaleIn 200ms cubic-bezier(0.16, 1, 0.3, 1)',
+        'scale-out': 'scaleOut 200ms cubic-bezier(0.7, 0, 0.84, 0)',
+        shimmer: 'shimmer 2s linear infinite',
+        pulse: 'pulse 2s ease-in-out infinite',
+        spin: 'spin 1s linear infinite',
       },
     },
   },
   plugins: [
     require('tailwindcss-animate'),
-    // RTL support plugin
-    function ({ addUtilities }) {
-      const rtlUtilities = {
-        '.rtl': {
-          direction: 'rtl',
-        },
-        '.ltr': {
-          direction: 'ltr',
-        },
-      };
-
-      // Logical properties for RTL support
-      const logicalUtilities = {
-        // Margin
-        '.ms-auto': {
-          'margin-inline-start': 'auto',
-        },
-        '.me-auto': {
-          'margin-inline-end': 'auto',
-        },
-        '.ms-0': {
-          'margin-inline-start': '0',
-        },
-        '.me-0': {
-          'margin-inline-end': '0',
-        },
-        '.ms-1': {
-          'margin-inline-start': '0.25rem',
-        },
-        '.me-1': {
-          'margin-inline-end': '0.25rem',
-        },
-        '.ms-2': {
-          'margin-inline-start': '0.5rem',
-        },
-        '.me-2': {
-          'margin-inline-end': '0.5rem',
-        },
-        '.ms-3': {
-          'margin-inline-start': '0.75rem',
-        },
-        '.me-3': {
-          'margin-inline-end': '0.75rem',
-        },
-        '.ms-4': {
-          'margin-inline-start': '1rem',
-        },
-        '.me-4': {
-          'margin-inline-end': '1rem',
-        },
-        '.ms-6': {
-          'margin-inline-start': '1.5rem',
-        },
-        '.me-6': {
-          'margin-inline-end': '1.5rem',
-        },
-        '.ms-8': {
-          'margin-inline-start': '2rem',
-        },
-        '.me-8': {
-          'margin-inline-end': '2rem',
-        },
-        // Padding
-        '.ps-0': {
-          'padding-inline-start': '0',
-        },
-        '.pe-0': {
-          'padding-inline-end': '0',
-        },
-        '.ps-1': {
-          'padding-inline-start': '0.25rem',
-        },
-        '.pe-1': {
-          'padding-inline-end': '0.25rem',
-        },
-        '.ps-2': {
-          'padding-inline-start': '0.5rem',
-        },
-        '.pe-2': {
-          'padding-inline-end': '0.5rem',
-        },
-        '.ps-3': {
-          'padding-inline-start': '0.75rem',
-        },
-        '.pe-3': {
-          'padding-inline-end': '0.75rem',
-        },
-        '.ps-4': {
-          'padding-inline-start': '1rem',
-        },
-        '.pe-4': {
-          'padding-inline-end': '1rem',
-        },
-        '.ps-6': {
-          'padding-inline-start': '1.5rem',
-        },
-        '.pe-6': {
-          'padding-inline-end': '1.5rem',
-        },
-        '.ps-8': {
-          'padding-inline-start': '2rem',
-        },
-        '.pe-8': {
-          'padding-inline-end': '2rem',
-        },
-        // Border
-        '.border-s': {
-          'border-inline-start-width': '1px',
-        },
-        '.border-e': {
-          'border-inline-end-width': '1px',
-        },
-        '.border-s-0': {
-          'border-inline-start-width': '0',
-        },
-        '.border-e-0': {
-          'border-inline-end-width': '0',
-        },
-        // Rounded
-        '.rounded-s': {
-          'border-start-start-radius': '0.25rem',
-          'border-end-start-radius': '0.25rem',
-        },
-        '.rounded-e': {
-          'border-start-end-radius': '0.25rem',
-          'border-end-end-radius': '0.25rem',
-        },
-        '.rounded-s-none': {
-          'border-start-start-radius': '0',
-          'border-end-start-radius': '0',
-        },
-        '.rounded-e-none': {
-          'border-start-end-radius': '0',
-          'border-end-end-radius': '0',
-        },
-        // Text align
-        '.text-start': {
-          'text-align': 'start',
-        },
-        '.text-end': {
-          'text-align': 'end',
-        },
-        // Inset
-        '.inset-inline-start-0': {
-          'inset-inline-start': '0',
-        },
-        '.inset-inline-end-0': {
-          'inset-inline-end': '0',
-        },
-        '.start-0': {
-          'inset-inline-start': '0',
-        },
-        '.end-0': {
-          'inset-inline-end': '0',
-        },
-      };
-
-      addUtilities({ ...rtlUtilities, ...logicalUtilities });
-    },
-    // Accessibility utilities plugin
-    function ({ addUtilities, addComponents }) {
-      // Screen reader only utilities
-      const srOnlyUtilities = {
-        '.sr-only': {
-          position: 'absolute',
-          width: '1px',
-          height: '1px',
-          padding: '0',
-          margin: '-1px',
-          overflow: 'hidden',
-          clip: 'rect(0, 0, 0, 0)',
-          whiteSpace: 'nowrap',
-          borderWidth: '0',
-        },
-        '.not-sr-only': {
-          position: 'static',
-          width: 'auto',
-          height: 'auto',
-          padding: '0',
-          margin: '0',
-          overflow: 'visible',
-          clip: 'auto',
-          whiteSpace: 'normal',
-        },
-      };
-
-      // Focus visible utilities (better than default focus)
-      const focusUtilities = {
-        '.focus-visible-ring': {
-          '&:focus-visible': {
-            outline: '2px solid hsl(var(--ring))',
-            outlineOffset: '2px',
-          },
-        },
-        '.focus-visible-ring-inset': {
-          '&:focus-visible': {
-            outline: '2px solid hsl(var(--ring))',
-            outlineOffset: '-2px',
-          },
-        },
-      };
-
-      // Skip link utilities
-      const skipLinkUtilities = {
-        '.skip-link': {
-          position: 'absolute',
-          left: '-10000px',
-          width: '1px',
-          height: '1px',
-          overflow: 'hidden',
-          '&:focus': {
-            position: 'fixed',
-            top: '1rem',
-            left: '1rem',
-            zIndex: '9999',
-            width: 'auto',
-            height: 'auto',
-            padding: '0.5rem 1rem',
-            overflow: 'visible',
-            backgroundColor: 'hsl(var(--primary))',
-            color: 'hsl(var(--primary-foreground))',
-            borderRadius: '0.375rem',
-            boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)',
-          },
-        },
-      };
-
-      // High contrast mode support
-      const highContrastUtilities = {
-        '@media (prefers-contrast: high)': {
-          '.high-contrast\\:border-current': {
-            borderColor: 'currentColor',
-          },
-          '.high-contrast\\:outline': {
-            outline: '2px solid currentColor',
-          },
-        },
-      };
-
-      // Reduced motion support
-      const reducedMotionUtilities = {
-        '@media (prefers-reduced-motion: reduce)': {
-          '.motion-safe\\:animate-none': {
-            animation: 'none !important',
-          },
-          '.motion-safe\\:transition-none': {
-            transition: 'none !important',
-          },
-        },
-      };
-
-      addUtilities({
-        ...srOnlyUtilities,
-        ...focusUtilities,
-        ...skipLinkUtilities,
-        ...highContrastUtilities,
-        ...reducedMotionUtilities,
-      });
-
-      // Accessible button component
-      const accessibleComponents = {
-        '.btn-accessible': {
-          minWidth: '44px',
-          minHeight: '44px',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '0.5rem',
-          padding: '0.5rem 1rem',
-          borderRadius: '0.375rem',
-          fontWeight: '500',
-          transition: 'all 0.2s',
-          '&:focus-visible': {
-            outline: '2px solid hsl(var(--ring))',
-            outlineOffset: '2px',
-          },
-          '&:disabled': {
-            opacity: '0.5',
-            cursor: 'not-allowed',
-          },
-        },
-      };
-
-      addComponents(accessibleComponents);
-    },
   ],
 };

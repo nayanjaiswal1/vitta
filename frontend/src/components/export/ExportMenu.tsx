@@ -22,7 +22,6 @@ import { format } from 'date-fns';
 import { toast } from 'react-hot-toast';
 import { ExportFormat, ExportEntity } from './ExportButton';
 
-
 export interface ExportOptions {
   format: ExportFormat;
   startDate?: string;

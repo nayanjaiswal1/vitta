@@ -14,7 +14,7 @@ export const databaseConfig = registerAs(
     database: process.env.DATABASE_NAME || 'fms_db',
     entities: [path.join(__dirname, '../database/entities/**/*.entity{.ts,.js}')],
     migrations: [path.join(__dirname, '../database/migrations/**/*{.ts,.js}')],
-    synchronize: true, // Enabled for initial setup
+    synchronize: process.env.NODE_ENV === 'development', // Only enable for development
     logging: process.env.NODE_ENV === 'development',
     ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : false,
     extra: {
@@ -35,8 +35,9 @@ export const dataSourceOptions: DataSourceOptions = {
   database: process.env.DATABASE_NAME || 'fms_db',
   entities: [path.join(__dirname, '../database/entities/**/*.entity{.ts,.js}')],
   migrations: [path.join(__dirname, '../database/migrations/**/*{.ts,.js}')],
-  synchronize: true,
+  synchronize: false,
   logging: false,
+  ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : false,
 };
 
 const dataSource = new DataSource(dataSourceOptions);

@@ -44,19 +44,25 @@ export default function ImportPage() {
     }
   }, []);
 
-  const handleFiles = useCallback(async (files: File[]) => {
-    await handleUpload(files);
-  }, [handleUpload]);
+  const handleFiles = useCallback(
+    async (files: File[]) => {
+      await handleUpload(files);
+    },
+    [handleUpload],
+  );
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setDragActive(false);
 
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      handleFiles(Array.from(e.dataTransfer.files));
-    }
-  }, [handleFiles]);
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleFiles(Array.from(e.dataTransfer.files));
+      }
+    },
+    [handleFiles],
+  );
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -82,7 +88,7 @@ export default function ImportPage() {
       <PageHeader breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Import Transactions' }]} />
 
       {/* Progress Steps */}
-      <div className="flex items-center justify-between rounded-lg bg-card border border-border p-6 shadow-sm">
+      <div className="flex items-center justify-between rounded-lg bg-card border border-border p-6 shadow-card">
         <StepIndicator
           number={1}
           title="Upload"
@@ -107,10 +113,11 @@ export default function ImportPage() {
           onDragLeave={handleDrag}
           onDragOver={handleDrag}
           onDrop={handleDrop}
-          className={`rounded-xl border-2 border-dashed bg-card p-12 text-center shadow-sm transition-all duration-200 ${dragActive
-              ? 'border-primary bg-primary/5 shadow-lg'
+          className={`rounded-xl border-2 border-dashed bg-card p-12 text-center shadow-card transition-all duration-200 ${
+            dragActive
+              ? 'border-primary bg-primary/5 shadow-card-hover'
               : 'border-border hover:border-primary/50'
-            }`}
+          }`}
         >
           <div className={`transition-transform duration-200 ${dragActive ? 'scale-110' : ''}`}>
             <Upload
@@ -133,7 +140,7 @@ export default function ImportPage() {
           />
           <label
             htmlFor="file-upload"
-            className="mt-6 inline-block cursor-pointer rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-all duration-200 active:scale-95 shadow-md"
+            className="mt-6 inline-block cursor-pointer rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-all duration-200 active:scale-95 shadow-card"
           >
             Choose Files
           </label>
@@ -178,6 +185,7 @@ export default function ImportPage() {
                 key={session.id}
                 session={session}
                 onRemove={() => removeSession(session.id)}
+                onCreateAccount={handleCreateAccount}
               />
             ))}
           </div>
@@ -203,7 +211,7 @@ export default function ImportPage() {
   );
 }
 
-function FileSessionCard({ session, onRemove }: { session: FileSession; onRemove: () => void }) {
+function FileSessionCard({ session, onRemove, onCreateAccount }: { session: FileSession; onRemove: () => void; onCreateAccount?: (suggestedAccount: any) => void }) {
   const isParsed = session.status === 'parsed';
   const isError = session.status === 'error';
   const isUploading = session.status === 'uploading';
@@ -214,22 +222,24 @@ function FileSessionCard({ session, onRemove }: { session: FileSession; onRemove
 
   return (
     <div
-      className={`rounded-lg border bg-card p-4 shadow-sm transition-all ${isError
+      className={`rounded-lg border bg-card p-4 shadow-card transition-all ${
+        isError
           ? 'border-destructive/50 bg-destructive/5'
           : isConfirmed
             ? 'border-success/50 bg-success/5'
             : 'border-border'
-        }`}
+      }`}
     >
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-4">
           <div
-            className={`rounded-full p-2 ${isError
+            className={`rounded-full p-2 ${
+              isError
                 ? 'bg-destructive/10 text-destructive'
                 : isConfirmed
                   ? 'bg-success/10 text-success'
                   : 'bg-primary/10 text-primary'
-              }`}
+            }`}
           >
             <FileText className="h-6 w-6" />
           </div>
@@ -280,7 +290,7 @@ function FileSessionCard({ session, onRemove }: { session: FileSession; onRemove
                           {suggestedAccount.accountNumber})
                         </span>
                         <button
-                          onClick={() => handleCreateAccount(suggestedAccount)}
+                          onClick={() => onCreateAccount?.(suggestedAccount)}
                           className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-colors whitespace-nowrap"
                           title="Create this account"
                         >
@@ -301,7 +311,10 @@ function FileSessionCard({ session, onRemove }: { session: FileSession; onRemove
           </div>
         </div>
 
-        <button onClick={onRemove} className="text-muted-foreground hover:text-foreground transition-colors">
+        <button
+          onClick={onRemove}
+          className="text-muted-foreground hover:text-foreground transition-colors"
+        >
           <X className="h-5 w-5" />
         </button>
       </div>
@@ -323,16 +336,19 @@ function StepIndicator({
   return (
     <div className="flex items-center gap-3">
       <div
-        className={`flex h-10 w-10 items-center justify-center rounded-full ${completed
+        className={`flex h-10 w-10 items-center justify-center rounded-full ${
+          completed
             ? 'bg-success text-success-foreground'
             : active
               ? 'bg-primary text-primary-foreground'
               : 'bg-muted text-muted-foreground'
-          }`}
+        }`}
       >
         {completed ? <CheckCircle className="h-5 w-5" /> : number}
       </div>
-      <span className={`font-medium ${active ? 'text-foreground' : 'text-muted-foreground'}`}>{title}</span>
+      <span className={`font-medium ${active ? 'text-foreground' : 'text-muted-foreground'}`}>
+        {title}
+      </span>
     </div>
   );
 }
@@ -349,7 +365,10 @@ function ImportHistory() {
         <p className="py-8 text-center text-muted-foreground">No import history yet</p>
       ) : (
         history?.map((item: any) => (
-          <div key={item.id} className="flex items-center justify-between border-b border-border pb-3">
+          <div
+            key={item.id}
+            className="flex items-center justify-between border-b border-border pb-3"
+          >
             <div className="flex items-center gap-3">
               <FileText className="h-5 w-5 text-muted-foreground" />
               <div>
@@ -361,12 +380,13 @@ function ImportHistory() {
               </div>
             </div>
             <span
-              className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${item.status === 'completed'
+              className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
+                item.status === 'completed'
                   ? 'bg-success/10 text-success'
                   : item.status === 'failed'
                     ? 'bg-destructive/10 text-destructive'
                     : 'bg-warning/10 text-warning'
-                }`}
+              }`}
             >
               {item.status}
             </span>

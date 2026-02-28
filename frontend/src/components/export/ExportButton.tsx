@@ -43,8 +43,6 @@ const ExportButton: React.FC<ExportButtonProps> = ({
     setAnchorEl(null);
   };
 
-
-
   const handleExport = async (format: ExportFormat) => {
     setLoading(true);
     setExportingFormat(format);
@@ -59,7 +57,9 @@ const ExportButton: React.FC<ExportButtonProps> = ({
       }
     } catch (error: unknown) {
       console.error('Export error:', error);
-      toast.error((error as any).message || `Failed to export ${entityType} as ${format.toUpperCase()}`);
+      toast.error(
+        (error as any).message || `Failed to export ${entityType} as ${format.toUpperCase()}`,
+      );
     } finally {
       setLoading(false);
       setExportingFormat(null);

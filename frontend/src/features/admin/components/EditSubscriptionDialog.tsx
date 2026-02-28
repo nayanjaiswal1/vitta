@@ -28,18 +28,18 @@ export const EditSubscriptionDialog = ({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full p-5 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-lg font-semibold text-gray-900 mb-3">Edit Subscription</h2>
-        <p className="text-sm text-gray-600 mb-4">
+      <div className="bg-card rounded-lg shadow-xl max-w-2xl w-full p-5 max-h-[90vh] overflow-y-auto">
+        <h2 className="text-lg font-semibold text-foreground mb-3">Edit Subscription</h2>
+        <p className="text-sm text-muted-foreground mb-4">
           {user.firstName} {user.lastName} ({user.email})
         </p>
 
         <div className="mb-5">
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">Tier</label>
+          <label className="block text-sm font-medium text-foreground mb-1.5">Tier</label>
           <select
             value={tier}
             onChange={(e) => onTierChange(e.target.value as SubscriptionTier)}
-            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             {Object.values(SubscriptionTier).map((t) => (
               <option key={t} value={t}>
@@ -50,7 +50,7 @@ export const EditSubscriptionDialog = ({
         </div>
 
         <div className="mb-5">
-          <h3 className="text-sm font-semibold text-gray-900 mb-2">Feature Overrides</h3>
+          <h3 className="text-sm font-semibold text-foreground mb-2">Feature Overrides</h3>
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3">
             <p className="text-xs text-blue-700">Enable specific features regardless of tier.</p>
           </div>
@@ -60,9 +60,9 @@ export const EditSubscriptionDialog = ({
               .map((flag) => (
                 <label
                   key={flag}
-                  className="flex items-center justify-between p-2.5 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer"
+                  className="flex items-center justify-between p-2.5 bg-muted rounded-lg hover:bg-gray-100 cursor-pointer"
                 >
-                  <span className="text-sm text-gray-700">{flag.replace(/_/g, ' ')}</span>
+                  <span className="text-sm text-foreground">{flag.replace(/_/g, ' ')}</span>
                   <input
                     type="checkbox"
                     checked={featureOverrides[flag] || false}
@@ -83,7 +83,7 @@ export const EditSubscriptionDialog = ({
           <button
             onClick={onClose}
             disabled={saving}
-            className="flex-1 px-4 py-2 text-sm font-medium bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+            className="flex-1 px-4 py-2 text-sm font-medium bg-white border border-border text-foreground rounded-lg hover:bg-muted disabled:opacity-50"
           >
             Cancel
           </button>

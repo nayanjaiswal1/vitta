@@ -178,7 +178,9 @@ export function AddMemberModal({
         {/* Search Results */}
         {debouncedSearchTerm.length >= 2 && (
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-foreground">Search Results</label>
+            <label className="mb-1.5 block text-sm font-medium text-foreground">
+              Search Results
+            </label>
             {isSearching ? (
               <div className="flex items-center justify-center py-8">
                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />

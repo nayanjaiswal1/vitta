@@ -38,6 +38,7 @@ const SettingsPage = lazy(() => import('@features/settings/pages/SettingsPage'))
 const CategoryDetailPage = lazy(() => import('@features/settings/pages/CategoryDetailPage'));
 const TagDetailPage = lazy(() => import('@features/settings/pages/TagDetailPage'));
 const ActivityLogPage = lazy(() => import('@features/audit/pages/ActivityLogPage'));
+const BalanceTrackerPage = lazy(() => import('@features/balance-tracker/pages/BalanceTrackerPage'));
 const JobsPage = lazy(() => import('@features/admin/pages/JobsPage'));
 const SuperAdminPage = lazy(() => import('../pages/SuperAdminPage'));
 const GoodbyePage = lazy(() => import('../pages/GoodbyePage'));
@@ -255,6 +256,10 @@ export const protectedRoutes: RouteObject[] = [
   {
     path: '/lend-borrow/edit/:id',
     element: <RedirectWithParams to="/shared-finance/lend-borrow/edit/:id" />,
+  },
+  {
+    path: '/balance-tracker',
+    element: <BalanceTrackerPage />,
   },
   {
     path: '/analytics',

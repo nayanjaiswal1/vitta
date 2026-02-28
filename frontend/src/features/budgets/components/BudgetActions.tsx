@@ -35,7 +35,11 @@ export function BudgetActions({
               <p className="text-xs font-medium text-muted-foreground mb-1">Total Budget</p>
               <div className="flex items-baseline gap-2">
                 <p className="text-2xl font-semibold text-foreground font-mono tabular-nums">
-                  {symbol()}{totalBudget.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  {symbol()}
+                  {totalBudget.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </p>
                 <span className="text-sm text-muted-foreground">
                   {categoryCount} {categoryCount === 1 ? 'category' : 'categories'}
@@ -46,7 +50,7 @@ export function BudgetActions({
             <button
               onClick={onSave}
               disabled={!canSave || isSaving}
-              className="group relative overflow-hidden flex items-center gap-2.5 px-8 py-4 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl font-semibold text-sm"
+              className="group relative overflow-hidden flex items-center gap-2.5 px-8 py-4 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed transition-all shadow-card-hover hover:shadow-xl font-semibold text-sm"
             >
               {isSaving ? (
                 <>

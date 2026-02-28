@@ -1,17 +1,6 @@
 import { useCrud } from '@hooks/useCrud';
 import { categoriesApi } from '@services/api';
-
-export interface Category {
-  id: string;
-  name: string;
-  type: 'expense' | 'income' | 'both';
-  color: string;
-  icon?: string;
-  parentId?: string;
-  description?: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
+import type { Category } from '@/types/entities';
 
 /**
  * Hook for managing categories

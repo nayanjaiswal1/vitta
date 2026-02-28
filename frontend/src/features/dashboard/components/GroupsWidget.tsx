@@ -15,7 +15,7 @@ export function GroupsWidget({ groups, onClick }: GroupsWidgetProps) {
   return (
     <div
       onClick={onClick}
-      className="cursor-pointer rounded-lg bg-card p-6 shadow border border-border transition-shadow hover:shadow-lg"
+      className="cursor-pointer rounded-lg bg-card p-6 shadow border border-border transition-shadow hover:shadow-card-hover"
     >
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-foreground">Groups</h2>

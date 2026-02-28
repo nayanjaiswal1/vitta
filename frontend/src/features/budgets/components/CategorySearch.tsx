@@ -1,13 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Search, Sparkles } from 'lucide-react';
-
-interface Category {
-  id: string;
-  name: string;
-  icon?: string;
-  type: string;
-  color?: string;
-}
+import type { Category } from '@/types/entities';
 
 interface CategorySearchProps {
   categories: Category[];
@@ -17,7 +10,13 @@ interface CategorySearchProps {
   symbol: () => string;
 }
 
-export function CategorySearch({ categories, onAddCategory, onOpenAI, totalBudget, symbol }: CategorySearchProps) {
+export function CategorySearch({
+  categories,
+  onAddCategory,
+  onOpenAI,
+  totalBudget,
+  symbol,
+}: CategorySearchProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -48,7 +47,7 @@ export function CategorySearch({ categories, onAddCategory, onOpenAI, totalBudge
         <div className="flex items-center gap-4">
           <button
             onClick={onOpenAI}
-            className="group relative overflow-hidden px-4 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg font-medium shadow-lg shadow-purple-500/25 hover:shadow-xl hover:shadow-purple-500/40 transition-all duration-300"
+            className="group relative overflow-hidden px-4 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg font-medium shadow-card-hover shadow-purple-500/25 hover:shadow-xl hover:shadow-purple-500/40 transition-all duration-300"
           >
             <div className="relative flex items-center gap-2">
               <Sparkles className="h-4 w-4" />
@@ -82,7 +81,10 @@ export function CategorySearch({ categories, onAddCategory, onOpenAI, totalBudge
                     className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors text-left"
                   >
                     {cat.icon && (
-                      <div className="flex items-center justify-center w-10 h-10 rounded-lg" style={{ backgroundColor: cat.color + '20' }}>
+                      <div
+                        className="flex items-center justify-center w-10 h-10 rounded-lg"
+                        style={{ backgroundColor: cat.color + '20' }}
+                      >
                         <span className="text-xl">{cat.icon}</span>
                       </div>
                     )}
@@ -97,11 +99,19 @@ export function CategorySearch({ categories, onAddCategory, onOpenAI, totalBudge
           </div>
 
           {totalBudget > 0 && (
-            <div className="px-4 py-3 bg-primary/10 border border-primary/20 rounded-lg" role="status" aria-live="polite">
+            <div
+              className="px-4 py-3 bg-primary/10 border border-primary/20 rounded-lg"
+              role="status"
+              aria-live="polite"
+            >
               <div className="flex items-baseline gap-2">
                 <span className="text-xs font-medium text-primary">Total</span>
                 <span className="text-2xl font-semibold text-primary font-mono tabular-nums">
-                  {symbol()}{totalBudget.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  {symbol()}
+                  {totalBudget.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </span>
               </div>
             </div>

@@ -59,7 +59,7 @@ export function MultiItemTransactionForm({
 
       <div className="space-y-3">
         {value.map((item, index) => (
-          <div key={index} className="flex gap-2 items-start p-3 border rounded-lg bg-gray-50">
+          <div key={index} className="flex gap-2 items-start p-3 border rounded-lg bg-muted">
             <div className="flex-1 grid grid-cols-3 gap-2">
               {/* Category */}
               <div>
@@ -123,8 +123,8 @@ export function MultiItemTransactionForm({
 
       {value.length > 0 && (
         <div className="flex justify-end items-center gap-2 pt-2 border-t">
-          <span className="text-sm font-medium text-gray-600">Total:</span>
-          <span className="text-lg font-bold text-gray-900">
+          <span className="text-sm font-medium text-muted-foreground">Total:</span>
+          <span className="text-lg font-bold text-foreground">
             {symbol()}
             {totalAmount.toFixed(2)}
           </span>
@@ -132,7 +132,7 @@ export function MultiItemTransactionForm({
       )}
 
       {value.length === 0 && (
-        <div className="text-center py-6 text-gray-500 text-sm">
+        <div className="text-center py-6 text-muted-foreground text-sm">
           No items added. Click "Add Item" to start.
         </div>
       )}

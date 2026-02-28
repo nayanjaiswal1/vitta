@@ -269,33 +269,35 @@ export function usePermissionCheck(
   limitCheck?: ReturnType<typeof useUsageLimitCheck>;
 } {
   const featureAccess = useFeatureAccess(feature);
-  const limitCheck = limitKey ? useUsageLimitCheck(limitKey) : undefined;
+  const limitCheck = useUsageLimitCheck(limitKey!);
 
   return useMemo(() => {
+    const effectiveLimitCheck = limitKey ? limitCheck : undefined;
+
     // Check feature access first
     if (!featureAccess.hasAccess) {
       return {
         allowed: false,
         reason: `Feature requires ${featureAccess.requiredTier} tier`,
         featureAccess,
-        limitCheck,
+        limitCheck: effectiveLimitCheck,
       };
     }
 
     // Check usage limit if specified
-    if (limitCheck?.exceeded) {
+    if (effectiveLimitCheck?.exceeded) {
       return {
         allowed: false,
-        reason: `Usage limit exceeded: ${limitCheck.current}/${limitCheck.limit}`,
+        reason: `Usage limit exceeded: ${effectiveLimitCheck.current}/${effectiveLimitCheck.limit}`,
         featureAccess,
-        limitCheck,
+        limitCheck: effectiveLimitCheck,
       };
     }
 
     return {
       allowed: true,
       featureAccess,
-      limitCheck,
+      limitCheck: effectiveLimitCheck,
     };
-  }, [featureAccess, limitCheck]);
+  }, [featureAccess, limitCheck, limitKey]);
 }

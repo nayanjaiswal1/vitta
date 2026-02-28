@@ -58,11 +58,11 @@ jobs:
         working-directory: ./backend
         run: npm run test
         env:
-          DB_HOST: localhost
-          DB_PORT: 5432
-          DB_NAME: fms_test
-          DB_USER: test_user
-          DB_PASSWORD: test_password
+          DATABASE_HOST: localhost
+          DATABASE_PORT: 5432
+          DATABASE_NAME: fms_test
+          DATABASE_USER: test_user
+          DATABASE_PASSWORD: test_password
           REDIS_HOST: localhost
           REDIS_PORT: 6379
 
@@ -183,4 +183,4 @@ jobs:
       - name: Health check
         run: |
           sleep 30
-          curl -f https://api.fms.yourdomain.com/health || exit 1
+          curl -f https://api.fms.yourdomain.com/api/health || exit 1

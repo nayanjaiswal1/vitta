@@ -117,8 +117,8 @@ export function EntityCrudModal<T extends Record<string, any>>({
   });
 
   const submitLabel = isEditMode
-    ? (updateLabel || `Update ${entityName}`)
-    : (createLabel || `Create ${entityName}`);
+    ? updateLabel || `Update ${entityName}`
+    : createLabel || `Create ${entityName}`;
 
   return (
     <Modal

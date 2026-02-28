@@ -121,7 +121,7 @@ export default function GroupsPage() {
               <div
                 key={group.id}
                 onClick={() => handleGroupClick(group.id)}
-                className="cursor-pointer rounded-lg bg-card border border-border p-6 shadow transition-all hover:shadow-lg hover:border-primary/50"
+                className="cursor-pointer rounded-lg bg-card border border-border p-6 shadow transition-all hover:shadow-card-hover hover:border-primary/50"
               >
                 {/* Header */}
                 <div className="flex items-start justify-between">
@@ -161,18 +161,21 @@ export default function GroupsPage() {
 
                   <div className="flex items-center gap-3 text-sm">
                     <div
-                      className={`flex h-8 w-8 items-center justify-center rounded-lg ${yourBalance >= 0 ? 'bg-success/10' : 'bg-destructive/10'
-                        }`}
+                      className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+                        yourBalance >= 0 ? 'bg-success/10' : 'bg-destructive/10'
+                      }`}
                     >
                       <TrendingUp
-                        className={`h-4 w-4 ${yourBalance >= 0 ? 'text-success' : 'text-destructive'
-                          }`}
+                        className={`h-4 w-4 ${
+                          yourBalance >= 0 ? 'text-success' : 'text-destructive'
+                        }`}
                       />
                     </div>
                     <div>
                       <p
-                        className={`font-medium ${yourBalance >= 0 ? 'text-success' : 'text-destructive'
-                          }`}
+                        className={`font-medium ${
+                          yourBalance >= 0 ? 'text-success' : 'text-destructive'
+                        }`}
                       >
                         {yourBalance >= 0 ? 'You are owed' : 'You owe'} {symbol()}
                         {Math.abs(yourBalance).toFixed(2)}

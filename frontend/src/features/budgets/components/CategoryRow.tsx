@@ -45,7 +45,7 @@ export function CategoryRow({
             min="0"
             step="0.01"
             aria-label={`Budget amount for ${categoryName}`}
-            className="w-44 pl-10 pr-4 py-3 bg-background border border-input rounded-lg text-right text-base font-semibold text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all shadow-sm font-mono tabular-nums"
+            className="w-44 pl-10 pr-4 py-3 bg-background border border-input rounded-lg text-right text-base font-semibold text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all shadow-card font-mono tabular-nums"
           />
         </div>
 

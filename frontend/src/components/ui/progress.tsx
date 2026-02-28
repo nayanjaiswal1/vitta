@@ -37,8 +37,7 @@ const progressBarVariants = cva('h-full transition-all duration-300 ease-in-out'
 });
 
 export interface ProgressProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof progressVariants> {
+  extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof progressVariants> {
   value?: number;
   max?: number;
 }

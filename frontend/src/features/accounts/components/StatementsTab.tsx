@@ -156,7 +156,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-700">
+          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-gray-100 text-foreground">
             {status}
           </span>
         );
@@ -175,7 +175,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
     const methodLower = method.toLowerCase();
     return (
       <span
-        className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded ${colors[methodLower] || 'bg-gray-100 text-gray-700'}`}
+        className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded ${colors[methodLower] || 'bg-gray-100 text-foreground'}`}
       >
         {method.toUpperCase()}
       </span>
@@ -230,16 +230,16 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
             />
             <button
               onClick={() => setShowUpload(false)}
-              className="mt-4 text-sm text-gray-600 hover:text-gray-900"
+              className="mt-4 text-sm text-muted-foreground hover:text-foreground"
             >
               ← Back to Statements
             </button>
           </div>
         ) : (
-          <div className="py-16 text-center bg-gray-50 rounded-lg">
+          <div className="py-16 text-center bg-muted rounded-lg">
             <FileText className="mx-auto h-12 w-12 text-gray-400 mb-3" />
-            <p className="text-gray-900 font-medium mb-1">No statements uploaded</p>
-            <p className="text-sm text-gray-500 mb-4">
+            <p className="text-foreground font-medium mb-1">No statements uploaded</p>
+            <p className="text-sm text-muted-foreground mb-4">
               Upload bank statements to start processing and view transactions
             </p>
             <button
@@ -270,7 +270,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
           />
           <button
             onClick={() => setShowUpload(false)}
-            className="mt-4 text-sm text-gray-600 hover:text-gray-900"
+            className="mt-4 text-sm text-muted-foreground hover:text-foreground"
           >
             ← Back to Statements
           </button>
@@ -289,7 +289,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                   className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                     statusFilter === status
                       ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      : 'bg-gray-100 text-foreground hover:bg-gray-200'
                   }`}
                 >
                   {status === 'all' ? 'All' : status.charAt(0).toUpperCase() + status.slice(1)}
@@ -315,7 +315,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
             <div className="flex items-center gap-2">
               <button
                 onClick={() => refetch()}
-                className="flex items-center gap-2 px-3 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium"
+                className="flex items-center gap-2 px-3 py-2 text-foreground bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium"
               >
                 <RefreshCw className="w-4 h-4" />
                 Refresh
@@ -331,15 +331,15 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
           </div>
 
           {/* Statement Count */}
-          <div className="text-sm text-gray-600">
+          <div className="text-sm text-muted-foreground">
             {statements.length} statement{statements.length !== 1 ? 's' : ''}
             {statusFilter !== 'all' && ` (filtered)`}
           </div>
 
           {/* Statements List */}
           {statements.length === 0 ? (
-            <div className="py-12 text-center bg-gray-50 rounded-lg">
-              <p className="text-gray-500">No statements match your filter</p>
+            <div className="py-12 text-center bg-muted rounded-lg">
+              <p className="text-muted-foreground">No statements match your filter</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -354,7 +354,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                 return (
                   <div
                     key={statement.id}
-                    className="p-4 bg-white border border-gray-200 rounded-lg hover:border-gray-300 hover:shadow-sm transition-all"
+                    className="p-4 bg-white border border-border rounded-lg hover:border-border hover:shadow-card transition-all"
                   >
                     {/* Header */}
                     <div className="flex items-start justify-between mb-3">
@@ -376,13 +376,13 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
-                            <p className="font-medium text-gray-900 truncate">
+                            <p className="font-medium text-foreground truncate">
                               {statement.originalFileName}
                             </p>
                             {getStatusBadge(statement.status)}
                             {response && getMethodBadge(response.provider)}
                           </div>
-                          <div className="flex items-center gap-3 text-xs text-gray-500 flex-wrap">
+                          <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
                             <div className="flex items-center gap-1">
                               <Clock className="h-3 w-3" />
                               <span>{formatDate(statement.createdAt)}</span>
@@ -405,28 +405,28 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
 
                     {/* Details Grid - Only show if completed */}
                     {extractedData && (
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3 border-t border-gray-200">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3 border-t border-border">
                         <div>
-                          <p className="text-xs text-gray-500">Bank</p>
-                          <p className="text-sm font-medium text-gray-900 truncate">
+                          <p className="text-xs text-muted-foreground">Bank</p>
+                          <p className="text-sm font-medium text-foreground truncate">
                             {extractedData.bankName || '-'}
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs text-gray-500">Account</p>
-                          <p className="text-sm font-medium text-gray-900">
+                          <p className="text-xs text-muted-foreground">Account</p>
+                          <p className="text-sm font-medium text-foreground">
                             {extractedData.accountNumber || '-'}
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs text-gray-500">Transactions</p>
+                          <p className="text-xs text-muted-foreground">Transactions</p>
                           <p className="text-sm font-medium text-green-600 flex items-center gap-1">
                             <TrendingUp className="h-3 w-3" />
                             {extractedData.transactions?.length || 0}
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs text-gray-500">Confidence</p>
+                          <p className="text-xs text-muted-foreground">Confidence</p>
                           <div className="flex items-center gap-2">
                             <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
                               <div
@@ -450,7 +450,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
 
                     {/* Processing Message */}
                     {isProcessing && (
-                      <div className="mt-3 pt-3 border-t border-gray-200">
+                      <div className="mt-3 pt-3 border-t border-border">
                         <div className="flex items-center gap-2 text-sm text-blue-600">
                           <RefreshCw className="h-4 w-4 animate-spin" />
                           <span>Processing statement... This may take a few moments.</span>
@@ -459,12 +459,12 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                     )}
 
                     {/* Actions */}
-                    <div className="mt-3 pt-3 border-t border-gray-200 flex items-center justify-between flex-wrap gap-2">
+                    <div className="mt-3 pt-3 border-t border-border flex items-center justify-between flex-wrap gap-2">
                       <div className="flex items-center gap-2">
                         {!isProcessing && (
                           <button
                             onClick={() => navigate(`/statements/${statement.id}`)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-100 rounded hover:bg-gray-200 transition-colors"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-foreground bg-gray-100 rounded hover:bg-gray-200 transition-colors"
                           >
                             <Eye className="w-4 h-4" />
                             View Details
@@ -487,7 +487,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                         )}
                       </div>
                       {response?.processingTimeMs && (
-                        <span className="text-xs text-gray-500">
+                        <span className="text-xs text-muted-foreground">
                           Processed in {(response.processingTimeMs / 1000).toFixed(1)}s
                         </span>
                       )}

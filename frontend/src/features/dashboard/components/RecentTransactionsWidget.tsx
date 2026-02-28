@@ -1,15 +1,7 @@
 import { ArrowUpRight, ArrowDownRight, ArrowRight, Clock } from 'lucide-react';
 import { format } from 'date-fns';
 import { useCurrency } from '@/hooks/useCurrency';
-
-interface Transaction {
-  id: string;
-  description: string;
-  amount: number;
-  date: string;
-  type: 'income' | 'expense';
-  category: string;
-}
+import type { Transaction } from '@/types/entities';
 
 interface Props {
   transactions: Transaction[];

@@ -119,8 +119,8 @@ export default function EmailPage() {
     <div className="space-y-6">
       {/* Page Header */}
       <div>
-        <h2 className="text-2xl font-bold text-gray-900">Email Transaction Import</h2>
-        <p className="mt-1 text-sm text-gray-600">
+        <h2 className="text-2xl font-bold text-foreground">Email Transaction Import</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
           Connect your email to automatically import transactions from receipts and confirmations
         </p>
       </div>
@@ -164,14 +164,14 @@ export default function EmailPage() {
 
       {/* Connected Accounts */}
       {isLoading ? (
-        <div className="rounded-lg bg-white p-12 text-center shadow">
-          <p className="text-gray-500">Loading email connections...</p>
+        <div className="rounded-lg bg-card p-12 text-center shadow">
+          <p className="text-muted-foreground">Loading email connections...</p>
         </div>
       ) : connections?.length === 0 ? (
-        <div className="rounded-lg bg-white p-12 text-center shadow">
+        <div className="rounded-lg bg-card p-12 text-center shadow">
           <Mail className="mx-auto h-12 w-12 text-gray-400" />
-          <p className="mt-4 text-lg font-medium text-gray-900">No email accounts connected</p>
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="mt-4 text-lg font-medium text-foreground">No email accounts connected</p>
+          <p className="mt-2 text-sm text-muted-foreground">
             Connect your email to start importing transactions automatically
           </p>
           <button
@@ -186,7 +186,7 @@ export default function EmailPage() {
           {connections?.map((connection: any) => (
             <div
               key={connection.id}
-              className="flex items-center justify-between rounded-lg bg-white p-6 shadow"
+              className="flex items-center justify-between rounded-lg bg-card p-6 shadow"
             >
               <div className="flex items-center gap-4">
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100">
@@ -194,8 +194,8 @@ export default function EmailPage() {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="font-semibold text-gray-900">{connection.email}</p>
-                    <span className="text-sm capitalize text-gray-500">
+                    <p className="font-semibold text-foreground">{connection.email}</p>
+                    <span className="text-sm capitalize text-muted-foreground">
                       ({connection.provider})
                     </span>
                   </div>
@@ -209,7 +209,7 @@ export default function EmailPage() {
                     {connection.lastSyncedAt && (
                       <>
                         <span className="text-gray-300">•</span>
-                        <span className="text-sm text-gray-500">
+                        <span className="text-sm text-muted-foreground">
                           Last synced {new Date(connection.lastSyncedAt).toLocaleString()}
                         </span>
                       </>
@@ -224,7 +224,7 @@ export default function EmailPage() {
                 <button
                   onClick={() => handleSync(connection.id)}
                   disabled={connection.status === 'syncing' || syncMutation.isPending}
-                  className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted disabled:opacity-50"
                 >
                   <RefreshCw
                     className={`h-4 w-4 ${connection.status === 'syncing' ? 'animate-spin' : ''}`}

@@ -67,10 +67,10 @@ export default function FileUploadModal({ isOpen, onClose }: FileUploadModalProp
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="rounded-lg bg-white p-6 shadow-xl w-full max-w-lg">
+      <div className="rounded-lg bg-card p-6 shadow-xl w-full max-w-lg">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-gray-900">Upload Receipt/Invoice</h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+          <h3 className="text-lg font-semibold text-foreground">Upload Receipt/Invoice</h3>
+          <button onClick={onClose} className="text-gray-400 hover:text-muted-foreground">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -82,14 +82,14 @@ export default function FileUploadModal({ isOpen, onClose }: FileUploadModalProp
             onDragOver={handleDrag}
             onDrop={handleDrop}
             className={`rounded-lg border-2 border-dashed p-8 text-center transition-colors ${
-              dragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300 bg-gray-50'
+              dragActive ? 'border-blue-500 bg-blue-50' : 'border-border bg-muted'
             }`}
           >
             {file ? (
               <div className="flex flex-col items-center gap-2">
                 <FileText className="h-12 w-12 text-blue-600" />
-                <p className="text-sm font-medium text-gray-900">{file.name}</p>
-                <p className="text-xs text-gray-500">{(file.size / 1024).toFixed(2)} KB</p>
+                <p className="text-sm font-medium text-foreground">{file.name}</p>
+                <p className="text-xs text-muted-foreground">{(file.size / 1024).toFixed(2)} KB</p>
                 <button
                   onClick={() => setFile(null)}
                   className="mt-2 text-sm text-red-600 hover:text-red-700"
@@ -100,10 +100,10 @@ export default function FileUploadModal({ isOpen, onClose }: FileUploadModalProp
             ) : (
               <>
                 <Upload className="mx-auto h-12 w-12 text-gray-400" />
-                <p className="mt-2 text-sm font-medium text-gray-900">
+                <p className="mt-2 text-sm font-medium text-foreground">
                   Drop your file here, or click to browse
                 </p>
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Supports PDF, images (JPG, PNG), and text files
                 </p>
                 <input
@@ -136,7 +136,7 @@ export default function FileUploadModal({ isOpen, onClose }: FileUploadModalProp
           <div className="flex justify-end gap-2">
             <button
               onClick={onClose}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
             >
               Cancel
             </button>

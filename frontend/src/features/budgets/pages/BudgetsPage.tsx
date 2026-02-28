@@ -97,10 +97,7 @@ export default function BudgetsPage() {
           </div>
 
           {/* Create Button */}
-          <Button
-            onClick={handleCreateClick}
-            disabled={isLimitReached}
-          >
+          <Button onClick={handleCreateClick} disabled={isLimitReached}>
             <Plus className="w-4 h-4" />
             <span>New Budget</span>
           </Button>
@@ -145,7 +142,7 @@ export default function BudgetsPage() {
                 <div
                   key={`${summary.year}-${summary.month}`}
                   onClick={() => handleMonthClick(summary.month)}
-                  className="group bg-card border border-border rounded-lg p-4 hover:border-primary/50 hover:shadow-md transition-all cursor-pointer"
+                  className="group bg-card border border-border rounded-lg p-4 hover:border-primary/50 hover:shadow-card transition-all cursor-pointer"
                 >
                   <div className="flex justify-between items-start mb-4">
                     <div>
@@ -179,15 +176,18 @@ export default function BudgetsPage() {
                       </div>
                       <div className="h-2 bg-muted rounded-full overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all ${isOverBudget ? 'bg-destructive' : 'bg-primary'
-                            }`}
+                          className={`h-full rounded-full transition-all ${
+                            isOverBudget ? 'bg-destructive' : 'bg-primary'
+                          }`}
                           style={{ width: `${Math.min(percentage, 100)}%` }}
                         />
                       </div>
                       <div className="flex justify-between text-xs mt-1.5">
                         <span
                           className={
-                            isOverBudget ? 'text-destructive font-medium' : 'text-success font-medium'
+                            isOverBudget
+                              ? 'text-destructive font-medium'
+                              : 'text-success font-medium'
                           }
                         >
                           {percentage.toFixed(0)}% used

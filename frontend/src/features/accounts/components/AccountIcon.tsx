@@ -35,17 +35,17 @@ export const AccountIcon = memo<AccountIconProps>(({ type, size = 'md', classNam
 
   // Design system: 8px grid-based sizes
   const sizeClasses = {
-    sm: 'h-8 w-8',      // 32px = 4 × 8px
-    md: 'h-10 w-10',    // 40px = 5 × 8px
-    lg: 'h-12 w-12',    // 48px = 6 × 8px
-    xl: 'h-16 w-16',    // 64px = 8 × 8px
+    sm: 'h-8 w-8', // 32px = 4 × 8px
+    md: 'h-10 w-10', // 40px = 5 × 8px
+    lg: 'h-12 w-12', // 48px = 6 × 8px
+    xl: 'h-16 w-16', // 64px = 8 × 8px
   };
 
   const iconSizes = {
-    sm: 'h-4 w-4',      // 16px
-    md: 'h-5 w-5',      // 20px
-    lg: 'h-6 w-6',      // 24px
-    xl: 'h-8 w-8',      // 32px
+    sm: 'h-4 w-4', // 16px
+    md: 'h-5 w-5', // 20px
+    lg: 'h-6 w-6', // 24px
+    xl: 'h-8 w-8', // 32px
   };
 
   return (

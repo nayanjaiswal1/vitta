@@ -143,8 +143,8 @@ export function QuickMarkDropdown({
         disabled={isLoading}
         className={
           variant === 'icon'
-            ? 'flex items-center justify-center rounded-md p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-700'
-            : 'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100'
+            ? 'flex items-center justify-center rounded-md p-1.5 text-muted-foreground hover:bg-gray-100 hover:text-foreground'
+            : 'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-gray-100'
         }
         title="Quick mark"
       >
@@ -165,9 +165,9 @@ export function QuickMarkDropdown({
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute right-0 top-full z-50 mt-1 w-64 rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
+        <div className="absolute right-0 top-full z-50 mt-1 w-64 rounded-lg border border-border bg-white py-1 shadow-card-hover">
           {isAlreadyLinked ? (
-            <div className="px-4 py-3 text-center text-sm text-gray-500">
+            <div className="px-4 py-3 text-center text-sm text-muted-foreground">
               <Check className="mx-auto mb-1 h-5 w-5 text-green-500" />
               Already linked to {transaction.sourceType}
             </div>
@@ -177,7 +177,7 @@ export function QuickMarkDropdown({
               <div className="border-b border-gray-100">
                 <button
                   onClick={() => setActiveSection(activeSection === 'group' ? null : 'group')}
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-gray-50"
+                  className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-muted"
                 >
                   <span className="flex items-center gap-2">
                     <Users className="h-4 w-4 text-blue-500" />
@@ -188,9 +188,9 @@ export function QuickMarkDropdown({
                   />
                 </button>
                 {activeSection === 'group' && (
-                  <div className="border-t border-gray-100 bg-gray-50 py-1">
+                  <div className="border-t border-gray-100 bg-muted py-1">
                     {!Array.isArray(groups) || groups.length === 0 ? (
-                      <div className="px-4 py-2 text-sm text-gray-500">No groups available</div>
+                      <div className="px-4 py-2 text-sm text-muted-foreground">No groups available</div>
                     ) : (
                       groups.map((group: any) => (
                         <button
@@ -214,7 +214,7 @@ export function QuickMarkDropdown({
               <div className="border-b border-gray-100">
                 <button
                   onClick={() => setActiveSection(activeSection === 'lend' ? null : 'lend')}
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-gray-50"
+                  className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-muted"
                 >
                   <span className="flex items-center gap-2">
                     <ArrowRightLeft className="h-4 w-4 text-orange-500" />
@@ -225,7 +225,7 @@ export function QuickMarkDropdown({
                   />
                 </button>
                 {activeSection === 'lend' && (
-                  <div className="border-t border-gray-100 bg-gray-50 py-1">
+                  <div className="border-t border-gray-100 bg-muted py-1">
                     <button
                       onClick={() => createLendBorrowMutation.mutate({ type: 'lend' })}
                       disabled={createLendBorrowMutation.isPending}
@@ -254,7 +254,7 @@ export function QuickMarkDropdown({
               <div>
                 <button
                   onClick={() => setActiveSection(activeSection === 'category' ? null : 'category')}
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-gray-50"
+                  className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-muted"
                 >
                   <span className="flex items-center gap-2">
                     <Wallet className="h-4 w-4 text-purple-500" />
@@ -265,7 +265,7 @@ export function QuickMarkDropdown({
                   />
                 </button>
                 {activeSection === 'category' && (
-                  <div className="border-t border-gray-100 bg-gray-50 py-1 max-h-48 overflow-y-auto">
+                  <div className="border-t border-gray-100 bg-muted py-1 max-h-48 overflow-y-auto">
                     {Array.isArray(categories) &&
                       categories.map((category: any) => (
                         <button

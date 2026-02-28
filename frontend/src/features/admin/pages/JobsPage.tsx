@@ -76,10 +76,7 @@ export default function JobsPageRedesigned() {
     <div className="space-y-6">
       {/* Page Header */}
       <PageHeader
-        breadcrumbs={[
-          { label: 'Admin', href: '/admin/super' },
-          { label: 'Job Monitor' },
-        ]}
+        breadcrumbs={[{ label: 'Admin', href: '/admin/super' }, { label: 'Job Monitor' }]}
         buttons={[
           {
             label: 'Check Stuck',
@@ -100,26 +97,26 @@ export default function JobsPageRedesigned() {
 
       {/* Tabs */}
       <Tabs defaultValue="overview" className="space-y-6">
-        <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+        <div className="rounded-xl border border-border bg-card shadow-card overflow-hidden">
           <div className="p-4 border-b border-border bg-muted/30">
             <TabsList className="inline-flex p-1 bg-muted rounded-lg">
               <TabsTrigger
                 value="overview"
-                className="px-4 py-2 text-sm font-medium rounded-md transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                className="px-4 py-2 text-sm font-medium rounded-md transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-card"
               >
                 <Activity className="h-4 w-4 mr-2" />
                 Overview
               </TabsTrigger>
               <TabsTrigger
                 value="jobs"
-                className="px-4 py-2 text-sm font-medium rounded-md transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                className="px-4 py-2 text-sm font-medium rounded-md transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-card"
               >
                 <ListChecks className="h-4 w-4 mr-2" />
                 Jobs
               </TabsTrigger>
               <TabsTrigger
                 value="queues"
-                className="px-4 py-2 text-sm font-medium rounded-md transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                className="px-4 py-2 text-sm font-medium rounded-md transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-card"
               >
                 <Settings2 className="h-4 w-4 mr-2" />
                 Queues
@@ -156,8 +153,8 @@ export default function JobsPageRedesigned() {
           <AlertDialogHeader>
             <AlertDialogTitle>Retry Job</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to retry this job? This will reset the attempt count and
-              requeue the job for processing.
+              Are you sure you want to retry this job? This will reset the attempt count and requeue
+              the job for processing.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

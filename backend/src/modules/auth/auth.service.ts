@@ -140,17 +140,6 @@ export class AuthService {
 
     const tokens = await this.generateTokens(user, userAgent, ipAddress);
 
-    // In development mode, return the verification URL for testing
-    if (process.env.NODE_ENV !== 'production') {
-      const verificationUrl = `${this.configService.get<string>('FRONTEND_URL')}/verify-email?token=${verificationToken}`;
-      return {
-        user: this.sanitizeUser(user),
-        ...tokens,
-        verificationToken, // DEV ONLY
-        verificationUrl, // DEV ONLY
-      };
-    }
-
     return {
       user: this.sanitizeUser(user),
       ...tokens,
@@ -1302,17 +1291,6 @@ export class AuthService {
       );
     }
 
-    // In development mode, return the verification URL for testing
-    if (process.env.NODE_ENV !== 'production') {
-      const verificationUrl = `${this.configService.get<string>('FRONTEND_URL')}/verify-email?token=${verificationToken}`;
-      return {
-        message:
-          'If an account with that email exists and is unverified, a verification email has been sent',
-        verificationToken, // DEV ONLY
-        verificationUrl, // DEV ONLY
-      };
-    }
-
     return {
       message:
         'If an account with that email exists and is unverified, a verification email has been sent',
@@ -1353,16 +1331,6 @@ export class AuthService {
         'Failed to send password reset email',
         error instanceof Error ? error.stack : error,
       );
-    }
-
-    // In development mode, return the reset URL for testing
-    if (process.env.NODE_ENV !== 'production') {
-      const resetUrl = `${this.configService.get<string>('FRONTEND_URL')}/reset-password?token=${resetToken}`;
-      return {
-        message: 'If an account with that email exists, a password reset link has been sent',
-        resetToken, // DEV ONLY
-        resetUrl, // DEV ONLY
-      };
     }
 
     return {

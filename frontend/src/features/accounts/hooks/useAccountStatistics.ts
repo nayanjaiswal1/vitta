@@ -16,17 +16,20 @@ export function useAccountStatistics(accounts: AccountWithStatus[]): AccountStat
     const totalBalance = accounts.reduce((sum, acc) => sum + acc.balance, 0);
     const totalAccounts = accounts.length;
 
-    const accountsByType = accounts.reduce((counts, acc) => {
-      counts[acc.type] = (counts[acc.type] || 0) + 1;
-      return counts;
-    }, {} as Record<AccountType, number>);
+    const accountsByType = accounts.reduce(
+      (counts, acc) => {
+        counts[acc.type] = (counts[acc.type] || 0) + 1;
+        return counts;
+      },
+      {} as Record<AccountType, number>,
+    );
 
     const reconciledCount = accounts.filter(
-      (acc) => acc.reconciliationStatus === 'reconciled'
+      (acc) => acc.reconciliationStatus === 'reconciled',
     ).length;
 
     const inProgressCount = accounts.filter(
-      (acc) => acc.reconciliationStatus === 'in_progress'
+      (acc) => acc.reconciliationStatus === 'in_progress',
     ).length;
 
     const notReconciledCount = totalAccounts - reconciledCount - inProgressCount;

@@ -21,9 +21,7 @@ export function useAccountModal() {
   const { data: accountData, isLoading: isLoadingAccount } = useQuery({
     queryKey: ['account', modalState.mode === 'edit' ? modalState.accountId : null],
     queryFn: () =>
-      modalState.mode === 'edit'
-        ? accountsApi.getOne(modalState.accountId)
-        : Promise.resolve(null),
+      modalState.mode === 'edit' ? accountsApi.getOne(modalState.accountId) : Promise.resolve(null),
     enabled: modalState.mode === 'edit',
   });
 

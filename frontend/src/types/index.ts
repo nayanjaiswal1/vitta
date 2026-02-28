@@ -3,6 +3,7 @@
  * Import types from here instead of individual files
  */
 
+// Local types (imports shared entities for base types)
 export * from './entities';
 export * from './api.types';
 
@@ -13,3 +14,6 @@ export * from './api.types';
 export * from '../features/reports/types/index';
 export * from '../features/admin/types/index';
 export * from '../features/shared-expenses/types/index';
+
+// Re-export shared types for convenience
+export type { Transaction, Category, Account, Budget, Tag, User } from '@shared/types';

@@ -17,6 +17,7 @@ import { uploadConfig } from '@config/upload.config';
 // Guards
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { RolesGuard } from '@common/guards/roles.guard';
+import { OwnershipGuard } from '@common/guards/ownership.guard';
 import { DemoRestrictionGuard } from '@common/guards/demo-restriction.guard';
 import { ThrottlerGuard } from '@nestjs/throttler';
 
@@ -51,7 +52,7 @@ import { ExportModule } from '@modules/export/export.module';
 import { AuditModule } from '@modules/audit/audit.module';
 import { InsightsModule } from '@modules/insights/insights.module';
 import { HouseholdsModule } from '@modules/households/households.module';
-// import { ReconciliationModule } from '@modules/reconciliation/reconciliation.module';
+import { ReconciliationModule } from '@modules/reconciliation/reconciliation.module';
 import { DashboardPreferencesModule } from '@modules/dashboard-preferences/dashboard-preferences.module';
 import { ReportsModule } from '@modules/reports/reports.module';
 import { TrainingDataModule } from '@modules/training-data/training-data.module';
@@ -59,6 +60,7 @@ import { HealthModule } from '@modules/health/health.module';
 import { JobMonitorModule } from '@modules/job-monitor/job-monitor.module';
 import { SettingsModule } from '@modules/settings/settings.module';
 import { OAuthModule } from '@modules/oauth/oauth.module';
+import { BalanceSnapshotsModule } from '@modules/balance-snapshots/balance-snapshots.module';
 
 @Module({
   imports: [
@@ -135,7 +137,7 @@ import { OAuthModule } from '@modules/oauth/oauth.module';
     GdprModule,
     ExportModule,
     AuditModule,
-    // ReconciliationModule,
+    ReconciliationModule,
     DashboardPreferencesModule,
     ReportsModule,
     TrainingDataModule,
@@ -144,6 +146,7 @@ import { OAuthModule } from '@modules/oauth/oauth.module';
     SettingsModule,
     OAuthModule,
     HouseholdsModule,
+    BalanceSnapshotsModule,
   ],
   providers: [
     {
@@ -157,6 +160,10 @@ import { OAuthModule } from '@modules/oauth/oauth.module';
     {
       provide: APP_GUARD,
       useClass: RolesGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: OwnershipGuard,
     },
     {
       provide: APP_GUARD,

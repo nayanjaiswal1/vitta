@@ -23,17 +23,16 @@ export function FieldWrapper({
   const errorId = useId();
 
   // Pass aria-describedby to children if they accept it
-  const childrenWithAria =
-    isValidElement(children)
-      ? cloneElement(children, {
-          'aria-describedby': createAriaDescribedBy(
-            description ? descriptionId : undefined,
-            error ? errorId : undefined,
-          ),
-          'aria-invalid': error ? 'true' : 'false',
-          'aria-required': required ? 'true' : 'false',
-        })
-      : children;
+  const childrenWithAria = isValidElement(children)
+    ? cloneElement(children, {
+        'aria-describedby': createAriaDescribedBy(
+          description ? descriptionId : undefined,
+          error ? errorId : undefined,
+        ),
+        'aria-invalid': error ? 'true' : 'false',
+        'aria-required': required ? 'true' : 'false',
+      })
+    : children;
 
   return (
     <div className="space-y-2">

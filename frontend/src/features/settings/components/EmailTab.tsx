@@ -169,7 +169,9 @@ export default function EmailTab() {
                     )}
                   </div>
                   {connection.errorMessage && (
-                    <p className="mt-1 text-sm text-red-600 break-words">{connection.errorMessage}</p>
+                    <p className="mt-1 text-sm text-red-600 break-words">
+                      {connection.errorMessage}
+                    </p>
                   )}
                 </div>
               </div>

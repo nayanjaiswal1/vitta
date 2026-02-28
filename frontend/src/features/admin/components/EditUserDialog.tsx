@@ -30,15 +30,15 @@ export const EditUserDialog = ({
     >
       {user && (
         <>
-          <p className="text-sm text-gray-600 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             {user.firstName} {user.lastName} ({user.email})
           </p>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Role</label>
+            <label className="block text-sm font-medium text-foreground mb-1.5">Role</label>
             <select
               value={role}
               onChange={(e) => onRoleChange(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="USER">User</option>
               <option value="ADMIN">Admin</option>

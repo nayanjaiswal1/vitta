@@ -23,7 +23,13 @@ export function BudgetHeader({ budgetMonth, onMonthChange }: BudgetHeaderProps) 
             </button>
             <div>
               <h1 className="text-4xl font-bold text-foreground tracking-tight">Create Budget</h1>
-              <p className="text-sm text-muted-foreground mt-1.5">Define spending limits for {new Date(budgetMonth + '-01').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</p>
+              <p className="text-sm text-muted-foreground mt-1.5">
+                Define spending limits for{' '}
+                {new Date(budgetMonth + '-01').toLocaleDateString('en-US', {
+                  month: 'long',
+                  year: 'numeric',
+                })}
+              </p>
             </div>
           </div>
 
@@ -32,7 +38,7 @@ export function BudgetHeader({ budgetMonth, onMonthChange }: BudgetHeaderProps) 
             value={budgetMonth}
             onChange={(e) => onMonthChange(e.target.value)}
             aria-label="Select budget month"
-            className="px-4 py-3 bg-background border border-input rounded-lg text-sm font-medium text-foreground hover:border-ring transition-all focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent shadow-sm"
+            className="px-4 py-3 bg-background border border-input rounded-lg text-sm font-medium text-foreground hover:border-ring transition-all focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent shadow-card"
           />
         </div>
       </div>

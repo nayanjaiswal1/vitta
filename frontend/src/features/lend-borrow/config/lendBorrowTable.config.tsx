@@ -25,7 +25,7 @@ const getStatusColor = (status: string) => {
     case 'pending':
       return 'text-red-600';
     default:
-      return 'text-gray-600';
+      return 'text-muted-foreground';
   }
 };
 
@@ -56,8 +56,8 @@ export const getLendBorrowColumns = (
     sortable: true,
     render: (value, row) => (
       <div>
-        <div className="text-sm font-medium text-gray-900">{value}</div>
-        {row.description && <div className="text-sm text-gray-500">{row.description}</div>}
+        <div className="text-sm font-medium text-foreground">{value}</div>
+        {row.description && <div className="text-sm text-muted-foreground">{row.description}</div>}
       </div>
     ),
   },
@@ -66,7 +66,7 @@ export const getLendBorrowColumns = (
     label: 'Amount',
     sortable: true,
     render: (value) => (
-      <span className="text-sm text-gray-900">
+      <span className="text-sm text-foreground">
         {getCurrencySymbol()}
         {Number(value).toFixed(2)}
       </span>
@@ -78,7 +78,7 @@ export const getLendBorrowColumns = (
     label: 'Paid',
     sortable: true,
     render: (value) => (
-      <span className="text-sm text-gray-900">
+      <span className="text-sm text-foreground">
         {getCurrencySymbol()}
         {Number(value || 0).toFixed(2)}
       </span>
@@ -90,7 +90,7 @@ export const getLendBorrowColumns = (
     label: 'Remaining',
     sortable: true,
     render: (value) => (
-      <span className="text-sm font-semibold text-gray-900">
+      <span className="text-sm font-semibold text-foreground">
         {getCurrencySymbol()}
         {Number(value || 0).toFixed(2)}
       </span>
@@ -114,7 +114,7 @@ export const getLendBorrowColumns = (
     label: 'Due Date',
     sortable: true,
     render: (value) => (
-      <span className="text-sm text-gray-500">
+      <span className="text-sm text-muted-foreground">
         {value ? format(new Date(value), 'MMM dd, yyyy') : 'No due date'}
       </span>
     ),
@@ -147,7 +147,7 @@ export const getLendBorrowColumns = (
           </>
         )}
         {row.convertedToGroup && (
-          <span className="text-sm text-gray-500 italic">Converted to Group</span>
+          <span className="text-sm text-muted-foreground italic">Converted to Group</span>
         )}
         <button
           onClick={() => onEdit(row)}

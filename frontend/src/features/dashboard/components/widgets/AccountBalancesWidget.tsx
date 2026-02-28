@@ -2,14 +2,7 @@ import { Fragment } from 'react';
 import { Wallet, ArrowRight, CreditCard, Landmark, Banknote } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useCurrency } from '@/hooks/useCurrency';
-
-interface Account {
-  id: string;
-  name: string;
-  type: string;
-  balance: number;
-  currency: string;
-}
+import type { Account } from '@/types/entities';
 
 interface Props {
   accounts?: Account[];

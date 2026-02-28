@@ -38,13 +38,13 @@ export const AccountsContent = memo<AccountsContentProps>(
     // Error state
     if (isError) {
       return (
-        <div className="bg-white rounded-xl shadow-sm border border-red-200 p-16 text-center">
+        <div className="bg-card rounded-xl shadow-card border border-red-200 p-16 text-center">
           <div className="max-w-md mx-auto">
             <div className="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
               <AlertCircle className="h-8 w-8 text-red-600" strokeWidth={1.5} />
             </div>
-            <h3 className="text-lg font-bold text-gray-900 mb-2">Failed to load accounts</h3>
-            <p className="text-sm text-gray-600 mb-6">
+            <h3 className="text-lg font-bold text-foreground mb-2">Failed to load accounts</h3>
+            <p className="text-sm text-muted-foreground mb-6">
               There was an error loading your accounts. Please try refreshing the page.
             </p>
             <button
@@ -69,7 +69,7 @@ export const AccountsContent = memo<AccountsContentProps>(
     }
 
     return <AccountsTable accounts={accounts} actions={actions} onRowClick={actions.onView} />;
-  }
+  },
 );
 
 AccountsContent.displayName = 'AccountsContent';
