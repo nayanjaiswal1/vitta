@@ -59,7 +59,9 @@ export default function ChatMessages({
             )}
             <div
               className={`max-w-[75%] rounded-lg px-3 py-2 ${
-                msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'
+                msg.role === 'user'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-muted text-foreground'
               }`}
             >
               <p className="whitespace-pre-wrap text-sm">{msg.content}</p>

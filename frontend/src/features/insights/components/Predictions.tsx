@@ -56,12 +56,8 @@ export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
             <TrendingUp className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-foreground">
-              Next Month Predictions
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Based on 3-month historical analysis
-            </p>
+            <h2 className="text-xl font-bold text-foreground">Next Month Predictions</h2>
+            <p className="text-sm text-muted-foreground">Based on 3-month historical analysis</p>
           </div>
         </div>
 
@@ -111,9 +107,7 @@ export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-warning mt-0.5" />
             <div>
-              <h3 className="font-semibold text-foreground mb-2">
-                Budget Risks Detected
-              </h3>
+              <h3 className="font-semibold text-foreground mb-2">Budget Risks Detected</h3>
               <ul className="space-y-1">
                 {predictions.budgetRisks.map((risk, index) => (
                   <li key={index} className="text-sm text-foreground/80">
@@ -128,9 +122,7 @@ export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
 
       {/* Prediction Chart */}
       <div className="mb-6">
-        <h3 className="font-semibold text-foreground mb-3">
-          Category-wise Predictions
-        </h3>
+        <h3 className="font-semibold text-foreground mb-3">Category-wise Predictions</h3>
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" className="stroke-border" opacity={0.3} />
@@ -146,8 +138,18 @@ export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
               formatter={(value: number) => `${symbol()}${value.toFixed(2)}`}
             />
             <Legend />
-            <Bar dataKey="predicted" fill="hsl(var(--primary))" name="Predicted" radius={[8, 8, 0, 0]} />
-            <Bar dataKey="historical" fill="hsl(var(--secondary))" name="Historical Avg" radius={[8, 8, 0, 0]} />
+            <Bar
+              dataKey="predicted"
+              fill="hsl(var(--primary))"
+              name="Predicted"
+              radius={[8, 8, 0, 0]}
+            />
+            <Bar
+              dataKey="historical"
+              fill="hsl(var(--secondary))"
+              name="Historical Avg"
+              radius={[8, 8, 0, 0]}
+            />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -163,15 +165,10 @@ export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
               pred.historicalAverage > 0 ? (difference / pred.historicalAverage) * 100 : 0;
 
             return (
-              <div
-                key={index}
-                className="border border-border rounded-card p-3"
-              >
+              <div key={index} className="border border-border rounded-card p-3">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex-1">
-                    <h4 className="font-medium text-foreground mb-1">
-                      {pred.category}
-                    </h4>
+                    <h4 className="font-medium text-foreground mb-1">{pred.category}</h4>
                     <div className="flex items-center gap-2">
                       <span
                         className={`text-xs font-medium px-2 py-0.5 rounded ${getConfidenceBg(pred.confidence)} ${getConfidenceColor(pred.confidence)}`}

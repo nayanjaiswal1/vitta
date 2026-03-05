@@ -161,7 +161,7 @@ export class PrivacyService {
           userId,
           action: AuditAction.PRIVACY_RULE_CREATED,
           entityType: 'transaction',
-          entityId: dto.transactionId
+          entityId: dto.transactionId,
         });
 
         return rule;

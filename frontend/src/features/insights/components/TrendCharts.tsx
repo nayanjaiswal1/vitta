@@ -53,9 +53,7 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({ trends }) => {
 
   return (
     <div className="bg-card rounded-card shadow-card p-6">
-      <h2 className="text-xl font-bold text-foreground mb-6">
-        Category Spending Trends
-      </h2>
+      <h2 className="text-xl font-bold text-foreground mb-6">Category Spending Trends</h2>
 
       {/* Chart */}
       <div className="mb-6">
@@ -87,10 +85,7 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({ trends }) => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {trends.slice(0, 6).map((trend) => (
-            <div
-              key={trend.category}
-              className="border border-border rounded-card p-3"
-            >
+            <div key={trend.category} className="border border-border rounded-card p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">

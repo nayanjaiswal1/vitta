@@ -213,10 +213,7 @@ export const FinancialHealthScore: React.FC<FinancialHealthScoreProps> = ({ heal
               </h4>
               <ul className="space-y-2">
                 {health.recommendations.map((rec, index) => (
-                  <li
-                    key={index}
-                    className="text-sm text-muted-foreground flex items-start gap-2"
-                  >
+                  <li key={index} className="text-sm text-muted-foreground flex items-start gap-2">
                     <span className="text-primary mt-1">•</span>
                     <span>{rec}</span>
                   </li>

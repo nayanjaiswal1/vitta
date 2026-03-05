@@ -17,6 +17,15 @@ import { UsageTracking } from '../../database/entities/usage-tracking.entity';
 import { Invoice, InvoiceStatus } from '../../database/entities/invoice.entity';
 import { User } from '../../database/entities/user.entity';
 import { FeatureAccessService } from '../../common/services/feature-access.service';
+
+interface StripeSubscriptionResponse {
+  id: string;
+  status: string;
+  current_period_start: number;
+  current_period_end: number;
+  trial_start?: number;
+  trial_end?: number;
+}
 import {
   FeatureFlag,
   getTierLimits,
@@ -220,10 +229,10 @@ export class SubscriptionsService {
         // Update local subscription record
         subscription.stripePriceId = priceId;
         subscription.currentPeriodStart = new Date(
-          (stripeSubscription as any).current_period_start * 1000,
+          (stripeSubscription as StripeSubscriptionResponse).current_period_start * 1000,
         );
         subscription.currentPeriodEnd = new Date(
-          (stripeSubscription as any).current_period_end * 1000,
+          (stripeSubscription as StripeSubscriptionResponse).current_period_end * 1000,
         );
       } else {
         // Create new subscription
@@ -238,23 +247,23 @@ export class SubscriptionsService {
             tier: dto.tier,
             billingCycle: dto.billingCycle,
           },
-        });
+        }) as StripeSubscriptionResponse;
 
         // Update local subscription record
         subscription.stripeSubscriptionId = stripeSubscription.id;
         subscription.stripePriceId = priceId;
         subscription.currentPeriodStart = new Date(
-          (stripeSubscription as any).current_period_start * 1000,
+          stripeSubscription.current_period_start * 1000,
         );
         subscription.currentPeriodEnd = new Date(
-          (stripeSubscription as any).current_period_end * 1000,
+          stripeSubscription.current_period_end * 1000,
         );
 
         // Handle trial period
         if (stripeSubscription.status === 'trialing') {
           subscription.status = SubscriptionStatus.TRIALING;
-          subscription.trialStart = new Date((stripeSubscription as any).trial_start * 1000);
-          subscription.trialEnd = new Date((stripeSubscription as any).trial_end * 1000);
+          subscription.trialStart = new Date(stripeSubscription.trial_start! * 1000);
+          subscription.trialEnd = new Date(stripeSubscription.trial_end! * 1000);
         }
       }
 
@@ -269,7 +278,7 @@ export class SubscriptionsService {
 
       // Update user's tier
       await this.userRepository.update(userId, {
-        subscriptionTier: dto.tier as any,
+        subscriptionTier: dto.tier,
       });
 
       this.logger.log(`Successfully upgraded subscription for user ${userId} to ${dto.tier}`);
@@ -309,7 +318,7 @@ export class SubscriptionsService {
 
       // Update user's tier
       await this.userRepository.update(userId, {
-        subscriptionTier: SubscriptionTier.FREE as any,
+        subscriptionTier: SubscriptionTier.FREE,
       });
     }
 
@@ -395,12 +404,12 @@ export class SubscriptionsService {
 
     // Map the resource to the actual usage field
     const usageField = this.mapResourceToUsageField(resource);
-    const currentUsage = (usage as any)[usageField] || 0;
+    const currentUsage = (usage as UsageTracking)[usageField as keyof UsageTracking] || 0;
 
     return this.featureAccessService.hasExceededLimit(
       subscription.tier,
       resource,
-      currentUsage,
+      currentUsage as number,
       [],
     );
   }
@@ -424,7 +433,7 @@ export class SubscriptionsService {
 
     const resourceKey = `${resource}Count` as keyof UsageTracking;
     if (typeof usage[resourceKey] === 'number') {
-      (usage as any)[resourceKey] = (usage[resourceKey] as number) + amount;
+      usage[resourceKey] = (usage[resourceKey] as number) + amount;
     }
 
     await this.usageTrackingRepository.save(usage);
@@ -443,7 +452,7 @@ export class SubscriptionsService {
     if (usage) {
       const resourceKey = `${resource}Count` as keyof UsageTracking;
       if (typeof usage[resourceKey] === 'number') {
-        (usage as any)[resourceKey] = Math.max(0, (usage[resourceKey] as number) - amount);
+        usage[resourceKey] = Math.max(0, (usage[resourceKey] as number) - amount);
         await this.usageTrackingRepository.save(usage);
       }
     }

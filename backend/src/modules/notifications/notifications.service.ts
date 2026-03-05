@@ -23,7 +23,14 @@ export class NotificationsService {
   /**
    * Send notification (alias for create)
    */
-  async send(data: { userId: string; title: string; message: string; type?: NotificationType; link?: string; metadata?: Record<string, any> }) {
+  async send(data: {
+    userId: string;
+    title: string;
+    message: string;
+    type?: NotificationType;
+    link?: string;
+    metadata?: Record<string, any>;
+  }) {
     const notification = this.notificationRepository.create({
       userId: data.userId,
       title: data.title,

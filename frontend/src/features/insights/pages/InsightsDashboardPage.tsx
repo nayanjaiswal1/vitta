@@ -65,9 +65,7 @@ export default function InsightsDashboardPage() {
   if (error) {
     return (
       <div className="bg-error/10 border border-error rounded-card p-6">
-        <h3 className="text-lg font-semibold text-error mb-2">
-          Error Loading Insights
-        </h3>
+        <h3 className="text-lg font-semibold text-error mb-2">Error Loading Insights</h3>
         <p className="text-error/80">
           {error instanceof Error ? error.message : 'Failed to load insights'}
         </p>
@@ -125,9 +123,7 @@ export default function InsightsDashboardPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Severity
-              </label>
+              <label className="block text-sm font-medium text-foreground mb-2">Severity</label>
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => setSelectedSeverity('all')}

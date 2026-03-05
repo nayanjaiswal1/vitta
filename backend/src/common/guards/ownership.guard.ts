@@ -47,7 +47,9 @@ export class OwnershipGuard implements CanActivate {
     const ownerId = entity.userId || (entity.user && entity.user.id);
 
     if (!ownerId || ownerId !== user.id) {
-      throw new ForbiddenException(`You do not own this ${ownershipMetadata.entity.name.toLowerCase()}`);
+      throw new ForbiddenException(
+        `You do not own this ${ownershipMetadata.entity.name.toLowerCase()}`,
+      );
     }
 
     return true;

@@ -5,19 +5,7 @@ import * as bcrypt from 'bcryptjs';
 // Load environment variables
 require('dotenv').config({ path: resolve(__dirname, '../../.env') });
 
-/**
- * Comprehensive Demo Data Seeder
- *
- * Creates realistic demo data for the demo user including:
- * - Demo user and friends
- * - Accounts (checking, savings, credit card, investment)
- * - Transactions (current month, previous months, various categories)
- * - Budgets (current and previous months)
- * - Groups and shared expenses
- * - Lend/Borrow records
- * - Investments
- * - Tags
- */
+const DEMO_PASSWORD = process.env.DEMO_USER_PASSWORD || 'demo123';
 
 async function seedComprehensiveDemo() {
   try {
@@ -28,7 +16,7 @@ async function seedComprehensiveDemo() {
 
     // ==================== 1. CREATE DEMO USER ====================
     console.log('👤 Creating demo user...');
-    const hashedPassword = await bcrypt.hash('demo123', 10);
+    const hashedPassword = await bcrypt.hash(DEMO_PASSWORD, 10);
 
     await dataSource.query(
       `INSERT INTO users (email, password, "firstName", "lastName", "isDemo", "isActive", "emailVerified", role, "subscriptionTier", currency, language, region, "createdAt", "updatedAt")
@@ -105,21 +93,21 @@ async function seedComprehensiveDemo() {
     const accountsData = [
       {
         name: 'Primary Checking',
-        type: 'checking',
+        type: 'bank',
         balance: 5240.5,
         institution: 'Chase Bank',
         accountNumber: '****1234',
       },
       {
         name: 'Savings Account',
-        type: 'savings',
+        type: 'bank',
         balance: 12500.0,
         institution: 'Chase Bank',
         accountNumber: '****5678',
       },
       {
         name: 'Credit Card',
-        type: 'credit_card',
+        type: 'card',
         balance: -1850.75,
         institution: 'American Express',
         accountNumber: '****9012',
@@ -136,8 +124,8 @@ async function seedComprehensiveDemo() {
     const accountIds: number[] = [];
     for (const account of accountsData) {
       const result = await dataSource.query(
-        `INSERT INTO accounts (name, type, balance, institution, "accountNumber", "userId", "isActive", "createdAt", "updatedAt")
-         VALUES ($1, $2, $3, $4, $5, $6, true, NOW(), NOW())
+        `INSERT INTO accounts (name, type, balance, "bankName", "accountNumber", "userId", "isActive", version, "createdAt", "updatedAt")
+         VALUES ($1, $2, $3, $4, $5, $6, true, 1, NOW(), NOW())
          RETURNING id`,
         [
           account.name,
@@ -172,13 +160,13 @@ async function seedComprehensiveDemo() {
 
     for (const tagName of tagsData) {
       const result = await dataSource.query(
-        `INSERT INTO tags (name, color, "userId", "usageCount", "createdAt", "updatedAt")
-         VALUES ($1, $2, $3, 0, NOW(), NOW())
-         ON CONFLICT (name, "userId") DO UPDATE SET "updatedAt" = NOW()
+        `INSERT INTO tags (name, color, "userId", "createdAt", "updatedAt")
+         VALUES ($1, $2, $3, NOW(), NOW())
+         ON CONFLICT DO NOTHING
          RETURNING id`,
         [tagName, '#' + Math.floor(Math.random() * 16777215).toString(16), demoUserId],
       );
-      tagIds.push(result[0].id);
+      if (result[0]) tagIds.push(result[0].id);
       console.log(`✅ Created tag: ${tagName}`);
     }
     console.log('');
@@ -466,9 +454,9 @@ async function seedComprehensiveDemo() {
       await dataSource.query(
         `INSERT INTO transactions (
           date, type, description, amount, "categoryId", "accountId", "userId",
-          status, "isRecurring", "createdAt", "updatedAt"
+          "isRecurring", version, "createdAt", "updatedAt"
         )
-         VALUES ($1, $2, $3, $4, $5, $6, $7, 'completed', false, NOW(), NOW())`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7, false, 1, NOW(), NOW())`,
         [
           txn.date,
           txn.type,
@@ -526,23 +514,25 @@ async function seedComprehensiveDemo() {
       },
     ];
 
+    const now = new Date();
+    const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+    const currentMonthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0];
+
     for (const budget of budgetCategories) {
+      if (!budget.category) continue;
       await dataSource.query(
         `INSERT INTO budgets (
-          month, "categoryId", allocated, spent, remaining, "userId",
-          "createdAt", "updatedAt"
+          name, amount, period, type, "startDate", "endDate", "categoryId", "userId",
+          "isActive", "createdAt", "updatedAt"
         )
-         VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW())
-         ON CONFLICT (month, "categoryId", "userId") DO UPDATE SET
-           allocated = EXCLUDED.allocated,
-           spent = EXCLUDED.spent,
-           remaining = EXCLUDED.remaining`,
+         VALUES ($1, $2, 'monthly', 'category', $3, $4, $5, $6, true, NOW(), NOW())
+         ON CONFLICT DO NOTHING`,
         [
-          currentMonth,
-          budget.category?.id,
+          budget.category.name + ' Budget',
           budget.allocated,
-          budget.spent,
-          budget.allocated - budget.spent,
+          currentMonthStart,
+          currentMonthEnd,
+          budget.category.id,
           demoUserId,
         ],
       );
@@ -553,48 +543,47 @@ async function seedComprehensiveDemo() {
     const previousMonth = new Date();
     previousMonth.setMonth(previousMonth.getMonth() - 1);
     const prevMonthStr = previousMonth.toISOString().slice(0, 7);
+    const prevMonthStart = new Date(previousMonth.getFullYear(), previousMonth.getMonth(), 1).toISOString().split('T')[0];
+    const prevMonthEnd = new Date(previousMonth.getFullYear(), previousMonth.getMonth() + 1, 0).toISOString().split('T')[0];
 
     const prevBudgetCategories = [
       {
         category: categories.expense.find((c: any) => c.name === 'Groceries'),
         allocated: 400,
-        spent: 178.9,
       },
       {
         category: categories.expense.find((c: any) => c.name === 'Restaurants'),
         allocated: 300,
-        spent: 95,
       },
       {
         category: categories.expense.find((c: any) => c.name === 'Shopping'),
         allocated: 300,
-        spent: 156.3,
       },
       {
         category: categories.expense.find((c: any) => c.name === 'Bills & Utilities'),
         allocated: 350,
-        spent: 212.49,
       },
       {
         category: categories.expense.find((c: any) => c.name === 'Rent'),
         allocated: 1800,
-        spent: 1800,
       },
     ];
 
     for (const budget of prevBudgetCategories) {
+      if (!budget.category) continue;
       await dataSource.query(
         `INSERT INTO budgets (
-          month, "categoryId", allocated, spent, remaining, "userId",
-          "createdAt", "updatedAt"
+          name, amount, period, type, "startDate", "endDate", "categoryId", "userId",
+          "isActive", "createdAt", "updatedAt"
         )
-         VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW())`,
+         VALUES ($1, $2, 'monthly', 'category', $3, $4, $5, $6, true, NOW(), NOW())
+         ON CONFLICT DO NOTHING`,
         [
-          prevMonthStr,
-          budget.category?.id,
+          budget.category.name + ' Budget',
           budget.allocated,
-          budget.spent,
-          budget.allocated - budget.spent,
+          prevMonthStart,
+          prevMonthEnd,
+          budget.category.id,
           demoUserId,
         ],
       );
@@ -606,7 +595,7 @@ async function seedComprehensiveDemo() {
 
     const groupResult = await dataSource.query(
       `INSERT INTO groups (
-        name, description, "createdBy", "currencyCode",
+        name, description, "createdBy", currency,
         "createdAt", "updatedAt"
       )
        VALUES ($1, $2, $3, 'USD', NOW(), NOW())
@@ -618,11 +607,11 @@ async function seedComprehensiveDemo() {
 
     // Add members to group
     await dataSource.query(
-      `INSERT INTO group_members ("groupId", "userId", role, status, "createdAt", "updatedAt")
+      `INSERT INTO group_members ("groupId", "userId", role, "createdAt", "updatedAt")
        VALUES
-         ($1, $2, 'admin', 'active', NOW(), NOW()),
-         ($1, $3, 'member', 'active', NOW(), NOW()),
-         ($1, $4, 'member', 'active', NOW(), NOW())`,
+         ($1, $2, 'admin', NOW(), NOW()),
+         ($1, $3, 'member', NOW(), NOW()),
+         ($1, $4, 'member', NOW(), NOW())`,
       [groupId, demoUserId, friendIds[0], friendIds[1]],
     );
     console.log(`✅ Added 3 members to group`);
@@ -630,28 +619,18 @@ async function seedComprehensiveDemo() {
     // Add group transactions
     const groupTransactions = [
       { description: 'Hotel Booking', amount: 450, paidBy: demoUserId, date: getDate(0, 10) },
-      {
-        description: 'Groceries for Trip',
-        amount: 120,
-        paidBy: friendIds[0],
-        date: getDate(0, 11),
-      },
+      { description: 'Groceries for Trip', amount: 120, paidBy: friendIds[0], date: getDate(0, 11) },
       { description: 'Gas for Road Trip', amount: 85, paidBy: friendIds[1], date: getDate(0, 11) },
-      {
-        description: 'Dinner at Restaurant',
-        amount: 156,
-        paidBy: demoUserId,
-        date: getDate(0, 12),
-      },
+      { description: 'Dinner at Restaurant', amount: 156, paidBy: demoUserId, date: getDate(0, 12) },
     ];
 
     for (const txn of groupTransactions) {
       await dataSource.query(
         `INSERT INTO group_transactions (
-          "groupId", description, amount, "paidBy", date,
-          "createdAt", "updatedAt"
+          "groupId", description, amount, "paidBy", date, "splitType", splits,
+          "createdBy", "createdAt", "updatedAt"
         )
-         VALUES ($1, $2, $3, $4, $5, NOW(), NOW())`,
+         VALUES ($1, $2, $3, $4, $5, 'equal', '[]', $4, NOW(), NOW())`,
         [groupId, txn.description, txn.amount, txn.paidBy, txn.date],
       );
     }
@@ -665,7 +644,8 @@ async function seedComprehensiveDemo() {
         type: 'lend',
         amount: 200,
         description: 'Lent money for car repair',
-        counterparty: friendIds[0],
+        personName: 'Alice Johnson',
+        linkedUserId: friendIds[0],
         status: 'pending',
         dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       },
@@ -673,7 +653,8 @@ async function seedComprehensiveDemo() {
         type: 'borrow',
         amount: 150,
         description: 'Borrowed for concert tickets',
-        counterparty: friendIds[1],
+        personName: 'Bob Smith',
+        linkedUserId: friendIds[1],
         status: 'pending',
         dueDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       },
@@ -681,8 +662,9 @@ async function seedComprehensiveDemo() {
         type: 'lend',
         amount: 50,
         description: 'Dinner split',
-        counterparty: friendIds[2],
-        status: 'completed',
+        personName: 'Charlie Brown',
+        linkedUserId: friendIds[2],
+        status: 'settled',
         dueDate: getDate(0, 15),
       },
     ];
@@ -690,15 +672,16 @@ async function seedComprehensiveDemo() {
     for (const record of lendBorrowRecords) {
       await dataSource.query(
         `INSERT INTO lend_borrow (
-          type, amount, description, "counterpartyId", status, "dueDate",
+          type, amount, description, "personName", "linkedUserId", status, "dueDate", date,
           "userId", "createdAt", "updatedAt"
         )
-         VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW())`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), $8, NOW(), NOW())`,
         [
           record.type,
           record.amount,
           record.description,
-          record.counterparty,
+          record.personName,
+          record.linkedUserId,
           record.status,
           record.dueDate,
           demoUserId,
@@ -713,69 +696,42 @@ async function seedComprehensiveDemo() {
 
     const investments = [
       {
-        symbol: 'AAPL',
-        name: 'Apple Inc.',
-        quantity: 10,
-        purchasePrice: 150.0,
-        currentPrice: 175.5,
-        type: 'stock',
+        name: 'Apple Inc. (AAPL)',
+        investedAmount: 1500.0,
+        currentValue: 1755.0,
+        type: 'stocks',
       },
       {
-        symbol: 'GOOGL',
-        name: 'Alphabet Inc.',
-        quantity: 5,
-        purchasePrice: 2800.0,
-        currentPrice: 2950.0,
-        type: 'stock',
+        name: 'Alphabet Inc. (GOOGL)',
+        investedAmount: 14000.0,
+        currentValue: 14750.0,
+        type: 'stocks',
       },
       {
-        symbol: 'VTI',
-        name: 'Vanguard Total Market ETF',
-        quantity: 50,
-        purchasePrice: 220.0,
-        currentPrice: 235.5,
-        type: 'etf',
+        name: 'Vanguard Total Market ETF (VTI)',
+        investedAmount: 11000.0,
+        currentValue: 11775.0,
+        type: 'mutual_funds',
       },
       {
-        symbol: 'BTC',
-        name: 'Bitcoin',
-        quantity: 0.5,
-        purchasePrice: 45000.0,
-        currentPrice: 52000.0,
+        name: 'Bitcoin (BTC)',
+        investedAmount: 22500.0,
+        currentValue: 26000.0,
         type: 'crypto',
       },
     ];
 
     for (const inv of investments) {
-      const currentValue = inv.quantity * inv.currentPrice;
-      const totalCost = inv.quantity * inv.purchasePrice;
-      const gain = currentValue - totalCost;
-      const gainPercentage = ((gain / totalCost) * 100).toFixed(2);
-
       await dataSource.query(
         `INSERT INTO investments (
-          symbol, name, quantity, "purchasePrice", "currentPrice", "currentValue",
-          "totalCost", gain, "gainPercentage", type, "accountId", "userId",
-          "purchaseDate", "createdAt", "updatedAt"
+          name, "investedAmount", "currentValue", type, "userId",
+          "investmentDate", "isActive", "createdAt", "updatedAt"
         )
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, NOW(), NOW())`,
-        [
-          inv.symbol,
-          inv.name,
-          inv.quantity,
-          inv.purchasePrice,
-          inv.currentPrice,
-          currentValue,
-          totalCost,
-          gain,
-          gainPercentage,
-          inv.type,
-          accountIds[3],
-          demoUserId,
-          getDate(3, 1),
-        ],
+         VALUES ($1, $2, $3, $4, $5, $6, true, NOW(), NOW())`,
+        [inv.name, inv.investedAmount, inv.currentValue, inv.type, demoUserId, getDate(3, 1)],
       );
-      console.log(`✅ Created investment: ${inv.symbol} (${gainPercentage}% gain)`);
+      const gain = (((inv.currentValue - inv.investedAmount) / inv.investedAmount) * 100).toFixed(2);
+      console.log(`✅ Created investment: ${inv.name} (${gain}% gain)`);
     }
     console.log('');
 
@@ -785,7 +741,7 @@ async function seedComprehensiveDemo() {
     console.log('==========================================\n');
 
     console.log('📋 Summary:');
-    console.log(`   Demo User: demo@fms.app (password: demo123)`);
+    console.log(`   Demo User: demo@fms.app (password: ${DEMO_PASSWORD === 'demo123' ? 'demo123' : 'set via DEMO_USER_PASSWORD'})`);
     console.log(`   Friends: ${friendsData.length}`);
     console.log(`   Accounts: ${accountsData.length}`);
     console.log(`   Tags: ${tagsData.length}`);

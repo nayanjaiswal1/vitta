@@ -78,7 +78,7 @@ export class HouseholdService {
           userId,
           action: AuditAction.HOUSEHOLD_CREATED,
           entityType: 'household',
-          entityId: household.id
+          entityId: household.id,
         });
 
         return household;
@@ -189,7 +189,7 @@ export class HouseholdService {
           userId,
           action: AuditAction.HOUSEHOLD_UPDATED,
           entityType: 'household',
-          entityId: householdId
+          entityId: householdId,
         });
 
         return household;
@@ -325,7 +325,7 @@ export class HouseholdService {
             userId: currentOwnerId,
             action: AuditAction.OWNERSHIP_TRANSFERRED,
             entityType: 'household',
-            entityId: householdId
+            entityId: householdId,
           });
         },
       );

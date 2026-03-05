@@ -176,7 +176,7 @@ export class MembershipService {
           userId: memberId,
           type: NotificationType.ROLE_CHANGED,
           title: 'Your role has been updated',
-          message: `Your role in the household has been changed to ${dto.role}`
+          message: `Your role in the household has been changed to ${dto.role}`,
         });
 
         // Audit log
@@ -185,7 +185,7 @@ export class MembershipService {
           userId: requesterId,
           action: AuditAction.MEMBER_ROLE_UPDATED,
           entityType: 'member',
-          entityId: member.id
+          entityId: member.id,
         });
 
         return member;
@@ -280,7 +280,7 @@ export class MembershipService {
           userId: memberId,
           type: NotificationType.REMOVED_FROM_HOUSEHOLD,
           title: 'Removed from household',
-          message: 'You have been removed from the household'
+          message: 'You have been removed from the household',
         });
 
         // Audit log
@@ -289,7 +289,7 @@ export class MembershipService {
           userId: requesterId,
           action: AuditAction.MEMBER_REMOVED,
           entityType: 'member',
-          entityId: member.id
+          entityId: member.id,
         });
       });
     } finally {
@@ -352,7 +352,7 @@ export class MembershipService {
           userId: memberId,
           type: NotificationType.ACCOUNT_SUSPENDED,
           title: 'Account suspended',
-          message: `Your access has been suspended. Reason: ${reason}`
+          message: `Your access has been suspended. Reason: ${reason}`,
         });
 
         // Audit log
@@ -361,7 +361,7 @@ export class MembershipService {
           userId: requesterId,
           action: AuditAction.MEMBER_SUSPENDED,
           entityType: 'member',
-          entityId: member.id
+          entityId: member.id,
         });
       });
     } finally {
@@ -413,7 +413,7 @@ export class MembershipService {
           userId: memberId,
           type: NotificationType.ACCOUNT_RESTORED,
           title: 'Access restored',
-          message: 'Your household access has been restored'
+          message: 'Your household access has been restored',
         });
 
         // Audit log
@@ -422,7 +422,7 @@ export class MembershipService {
           userId: requesterId,
           action: AuditAction.MEMBER_UNSUSPENDED,
           entityType: 'member',
-          entityId: member.id
+          entityId: member.id,
         });
       });
     } finally {
@@ -505,10 +505,7 @@ export class MembershipService {
   /**
    * Get membership (public method for guards)
    */
-  async getMembership(
-    householdId: string,
-    userId: string,
-  ): Promise<HouseholdMembership | null> {
+  async getMembership(householdId: string, userId: string): Promise<HouseholdMembership | null> {
     return this.membershipRepo.findOne({
       where: { householdId, userId, status: MembershipStatus.ACTIVE },
     });

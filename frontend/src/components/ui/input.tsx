@@ -13,7 +13,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       default: 'h-10',
       lg: 'h-12 text-base px-4',
     };
-    
+
     return (
       <input
         type={type}

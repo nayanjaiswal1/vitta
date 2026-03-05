@@ -99,7 +99,9 @@ export default function BudgetMonthDetailsPage() {
       <div className="flex h-[50vh] items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="h-12 w-12 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"></div>
-          <p className="text-muted-foreground font-medium animate-pulse">Loading your financial data...</p>
+          <p className="text-muted-foreground font-medium animate-pulse">
+            Loading your financial data...
+          </p>
         </div>
       </div>
     );

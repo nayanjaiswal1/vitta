@@ -26,7 +26,10 @@ export const Card = ({
     : '';
 
   return (
-    <div className={`${variantStyles[variant]} ${interactiveStyles} ${className}`} onClick={onClick}>
+    <div
+      className={`${variantStyles[variant]} ${interactiveStyles} ${className}`}
+      onClick={onClick}
+    >
       {children}
     </div>
   );

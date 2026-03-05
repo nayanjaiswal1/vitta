@@ -62,9 +62,9 @@ export class TransactionsService {
 
     return this.dataSource.transaction(async (manager) => {
       // Calculate total amount from line items if provided
-      const totalAmount = (createDto as any).lineItems?.length
-        ? (createDto as any).lineItems.reduce(
-            (sum: number, item: any) => sum + Number(item.amount),
+      const totalAmount = createDto.lineItems?.length
+        ? createDto.lineItems.reduce(
+            (sum: number, item) => sum + Number(item.amount),
             0,
           )
         : createDto.amount;
@@ -74,15 +74,15 @@ export class TransactionsService {
         amount: totalAmount,
         userId,
         createdBy: userId,
-        sourceType: (createDto as any).sourceType || TransactionSourceType.MANUAL,
-        sourceId: (createDto as any).sourceId || null,
-      } as unknown as Transaction);
+        sourceType: createDto.sourceType || TransactionSourceType.MANUAL,
+        sourceId: createDto.sourceId || null,
+      });
 
       const saved = await manager.save(transaction);
 
       // Create line items if provided
-      if ((createDto as any).lineItems?.length) {
-        const lineItems = (createDto as any).lineItems.map((item: any, index: number) =>
+      if (createDto.lineItems?.length) {
+        const lineItems = createDto.lineItems.map((item, index: number) =>
           manager.create(TransactionLineItem, {
             transactionId: saved.id,
             categoryId: item.categoryId,
@@ -137,7 +137,7 @@ export class TransactionsService {
     if (filters?.categoryId) where.categoryId = filters.categoryId;
     if (filters?.accountId) where.accountId = filters.accountId;
     if (filters?.statementId) where.statementId = filters.statementId;
-    if (filters?.source) where.source = filters.source as any; // Query param string needs type assertion
+    if (filters?.source) where.source = filters.source as TransactionSourceType;
 
     // Filter to hide self-transfers
     if (filters?.hideSelfTransfers === 'true' || filters?.hideSelfTransfers === true) {

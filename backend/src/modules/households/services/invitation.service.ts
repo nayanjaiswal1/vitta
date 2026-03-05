@@ -153,7 +153,7 @@ export class InvitationService {
           userId: invitedBy,
           action: AuditAction.INVITATION_CREATED,
           entityType: 'invitation',
-          entityId: invitation.id
+          entityId: invitation.id,
         });
 
         return invitation;
@@ -259,7 +259,7 @@ export class InvitationService {
           userId: invitation.invitedBy,
           type: NotificationType.INVITATION_ACCEPTED,
           title: 'Invitation accepted',
-          message: `${membership.displayName} has joined the household`
+          message: `${membership.displayName} has joined the household`,
         });
 
         // Emit event
@@ -340,7 +340,7 @@ export class InvitationService {
           userId: revokedBy,
           action: AuditAction.INVITATION_REVOKED,
           entityType: 'invitation',
-          entityId: invitationId
+          entityId: invitationId,
         });
       });
     } finally {

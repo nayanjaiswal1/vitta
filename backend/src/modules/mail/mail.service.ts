@@ -21,7 +21,7 @@ export class MailService {
     // If mail config is incomplete, keep app startup healthy and disable email sending.
     if (!mailHost || !mailUser || !mailPassword) {
       const missing = ['MAIL_HOST', 'MAIL_USER', 'MAIL_PASSWORD'].filter(
-        key => !this.configService.get<string>(key),
+        (key) => !this.configService.get<string>(key),
       );
       this.logger.warn(
         `Mail configuration incomplete (${missing.join(', ')} missing). ` +

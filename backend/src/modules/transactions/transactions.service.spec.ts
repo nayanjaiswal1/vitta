@@ -15,14 +15,16 @@ describe('TransactionsService', () => {
   let accountsService: AccountsService;
 
   const mockTransactionRepository = {
-    create: jest.fn().mockImplementation(dto => dto),
-    save: jest.fn().mockImplementation(transaction => Promise.resolve({ id: 'uuid', ...transaction })),
+    create: jest.fn().mockImplementation((dto) => dto),
+    save: jest
+      .fn()
+      .mockImplementation((transaction) => Promise.resolve({ id: 'uuid', ...transaction })),
     findOne: jest.fn(),
     find: jest.fn(),
   };
 
   const mockLineItemRepository = {
-    create: jest.fn().mockImplementation(dto => dto),
+    create: jest.fn().mockImplementation((dto) => dto),
     save: jest.fn(),
   };
 
@@ -42,14 +44,14 @@ describe('TransactionsService', () => {
 
   const mockManager = {
     create: jest.fn().mockImplementation((entity, dto) => dto),
-    save: jest.fn().mockImplementation(item => Promise.resolve({ id: 'uuid', ...item })),
+    save: jest.fn().mockImplementation((item) => Promise.resolve({ id: 'uuid', ...item })),
     getRepository: jest.fn().mockReturnValue({
       findOne: jest.fn().mockResolvedValue({ id: 'acc-uuid', userId: 'user-uuid' }),
     }),
   };
 
   const mockDataSource = {
-    transaction: jest.fn().mockImplementation(cb => cb(mockManager)),
+    transaction: jest.fn().mockImplementation((cb) => cb(mockManager)),
     getRepository: jest.fn().mockReturnValue({
       findOne: jest.fn().mockResolvedValue({ id: 'acc-uuid', userId: 'user-uuid' }),
     }),
@@ -116,7 +118,11 @@ describe('TransactionsService', () => {
       expect(mockDataSource.transaction).toHaveBeenCalled();
       expect(mockAccountsService.updateBalance).toHaveBeenCalledWith('acc-uuid', -100, userId);
       expect(mockAuditService.logTransactionChange).toHaveBeenCalled();
-      expect(mockQueue.add).toHaveBeenCalledWith('pattern-learning', expect.any(Object), expect.any(Object));
+      expect(mockQueue.add).toHaveBeenCalledWith(
+        'pattern-learning',
+        expect.any(Object),
+        expect.any(Object),
+      );
     });
   });
 });

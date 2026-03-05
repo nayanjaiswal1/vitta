@@ -117,7 +117,10 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
             </select>
           </div>
           <div>
-            <label htmlFor="categoryId" className="block text-sm font-medium text-foreground mb-1.5">
+            <label
+              htmlFor="categoryId"
+              className="block text-sm font-medium text-foreground mb-1.5"
+            >
               Category
             </label>
             <select

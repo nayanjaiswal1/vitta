@@ -1,12 +1,4 @@
-import {
-  Controller,
-  Get,
-  Put,
-  Post,
-  Body,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Controller, Get, Put, Post, Body, Query, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { BalanceSnapshotsService } from './balance-snapshots.service';
 import {
@@ -38,30 +30,21 @@ export class BalanceSnapshotsController {
   @Put()
   @ApiOperation({ summary: 'Upsert a single balance snapshot' })
   @ApiResponse({ status: 200, description: 'Snapshot upserted with diff info' })
-  upsertSnapshot(
-    @CurrentUser('id') userId: string,
-    @Body() dto: UpsertBalanceSnapshotDto,
-  ) {
+  upsertSnapshot(@CurrentUser('id') userId: string, @Body() dto: UpsertBalanceSnapshotDto) {
     return this.service.upsertSnapshot(userId, dto);
   }
 
   @Post('bulk-upsert')
   @ApiOperation({ summary: 'Bulk upsert multiple balance snapshots' })
   @ApiResponse({ status: 201, description: 'Snapshots upserted' })
-  bulkUpsert(
-    @CurrentUser('id') userId: string,
-    @Body() dto: BulkUpsertSnapshotDto,
-  ) {
+  bulkUpsert(@CurrentUser('id') userId: string, @Body() dto: BulkUpsertSnapshotDto) {
     return this.service.bulkUpsert(userId, dto);
   }
 
   @Post('calculate')
   @ApiOperation({ summary: 'Auto-calculate snapshots from transaction history' })
   @ApiResponse({ status: 201, description: 'Snapshots calculated from transactions' })
-  calculateFromTransactions(
-    @CurrentUser('id') userId: string,
-    @Body() dto: CalculateSnapshotsDto,
-  ) {
+  calculateFromTransactions(@CurrentUser('id') userId: string, @Body() dto: CalculateSnapshotsDto) {
     return this.service.calculateFromTransactions(userId, dto.year, dto.month);
   }
 }

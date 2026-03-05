@@ -94,7 +94,7 @@ export class AllowanceService {
         userId: dto.memberId,
         type: NotificationType.ALLOWANCE_CREATED,
         title: 'New allowance set up',
-        message: `You'll receive $${dto.amount} ${dto.frequency.toLowerCase()}`
+        message: `You'll receive $${dto.amount} ${dto.frequency.toLowerCase()}`,
       });
 
       // Audit log
@@ -103,7 +103,7 @@ export class AllowanceService {
         userId,
         action: AuditAction.ALLOWANCE_CREATED,
         entityType: 'allowance',
-        entityId: allowance.id
+        entityId: allowance.id,
       });
 
       return allowance;
@@ -161,7 +161,7 @@ export class AllowanceService {
         userId: allowance.memberId,
         type: NotificationType.ALLOWANCE_UPDATED,
         title: 'Allowance updated',
-        message: `Your allowance has been updated to $${allowance.amount} ${allowance.frequency.toLowerCase()}`
+        message: `Your allowance has been updated to $${allowance.amount} ${allowance.frequency.toLowerCase()}`,
       });
 
       // Audit log
@@ -170,7 +170,7 @@ export class AllowanceService {
         userId,
         action: AuditAction.ALLOWANCE_UPDATED,
         entityType: 'allowance',
-        entityId: allowanceId
+        entityId: allowanceId,
       });
 
       return allowance;
@@ -353,7 +353,7 @@ export class AllowanceService {
           userId: allowance.memberId,
           type: NotificationType.ALLOWANCE_PAID,
           title: 'Allowance received',
-          message: `Your ${allowance.frequency.toLowerCase()} allowance of $${allowance.amount} has been credited`
+          message: `Your ${allowance.frequency.toLowerCase()} allowance of $${allowance.amount} has been credited`,
         });
 
         // Audit log
@@ -362,7 +362,7 @@ export class AllowanceService {
           userId: 'SYSTEM',
           action: AuditAction.ALLOWANCE_PAID,
           entityType: 'allowance',
-          entityId: allowance.id
+          entityId: allowance.id,
         });
       });
 
@@ -384,7 +384,7 @@ export class AllowanceService {
           userId: admin.userId,
           type: NotificationType.ALLOWANCE_PAYMENT_FAILED,
           title: 'Allowance payment failed',
-          message: `Failed to process allowance payment for ${allowance.member?.email || 'member'}`
+          message: `Failed to process allowance payment for ${allowance.member?.email || 'member'}`,
         });
       }
     }

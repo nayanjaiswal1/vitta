@@ -97,9 +97,7 @@ export const SavingsOpportunities: React.FC<SavingsOpportunitiesProps> = ({ oppo
             <PiggyBank className="w-6 h-6 text-success" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-foreground">
-              Savings Opportunities
-            </h2>
+            <h2 className="text-xl font-bold text-foreground">Savings Opportunities</h2>
             <p className="text-sm text-muted-foreground">
               {opportunities.length} opportunities found
             </p>
@@ -129,9 +127,7 @@ export const SavingsOpportunities: React.FC<SavingsOpportunitiesProps> = ({ oppo
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-semibold text-foreground">
-                      {opportunity.category}
-                    </h3>
+                    <h3 className="font-semibold text-foreground">{opportunity.category}</h3>
                     <span
                       className={`px-2 py-0.5 rounded text-xs font-medium ${difficulty.bg} ${difficulty.text}`}
                     >
@@ -145,9 +141,7 @@ export const SavingsOpportunities: React.FC<SavingsOpportunitiesProps> = ({ oppo
                     </span>
                   </div>
 
-                  <p className="text-sm text-muted-foreground mb-2">
-                    {opportunity.description}
-                  </p>
+                  <p className="text-sm text-muted-foreground mb-2">{opportunity.description}</p>
 
                   <div className="bg-info/10 border border-info/20 rounded-card p-3 mb-2">
                     <p className="text-sm font-medium text-foreground">
@@ -175,9 +169,7 @@ export const SavingsOpportunities: React.FC<SavingsOpportunitiesProps> = ({ oppo
           <div className="flex items-center gap-3">
             <PiggyBank className="w-8 h-8 text-success" />
             <div>
-              <p className="text-sm font-medium text-foreground">
-                Annual Savings Potential
-              </p>
+              <p className="text-sm font-medium text-foreground">Annual Savings Potential</p>
               <p className="text-2xl font-bold text-success">
                 {symbol()}
                 {(totalPotentialSavings * 12).toFixed(2)}

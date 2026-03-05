@@ -1,26 +1,22 @@
 import * as crypto from 'crypto';
+import { Logger } from '@nestjs/common';
 
 /**
  * Simple encryption utility for storing sensitive data like statement passwords
  * Uses AES-256-GCM for encryption
  */
 
-// Validate encryption key is set
+const logger = new Logger('Encryption');
+
+// Validate encryption key is set - required in all environments
 if (!process.env.ENCRYPTION_KEY) {
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error(
-      'ENCRYPTION_KEY environment variable is required in production. ' +
-        'Generate a secure 32-byte key using: openssl rand -hex 32',
-    );
-  }
-  // Allow default only in development (with warning logged once at startup)
-  console.warn(
-    '⚠️  WARNING: Using default ENCRYPTION_KEY for development. ' +
-      'This is INSECURE for production! Set ENCRYPTION_KEY environment variable.',
+  throw new Error(
+    'ENCRYPTION_KEY environment variable is required. ' +
+      'Generate a secure 32-byte key using: openssl rand -hex 32',
   );
 }
 
-const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || '12345678901234567890123456789012'; // 32 bytes for AES-256
+const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY;
 
 // Validate key length
 if (ENCRYPTION_KEY.length !== 32) {

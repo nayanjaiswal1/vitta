@@ -20,7 +20,10 @@ import {
   Account,
   Transaction,
   Category,
+  CategoryType,
+  AccountType,
   UserRole,
+  SubscriptionTier,
   Budget,
   Investment,
   Tag,
@@ -204,19 +207,19 @@ export class AuthService {
     // Create ephemeral demo user
     const demoUser = this.userRepository.create({
       email: demoEmail,
-      password: await bcrypt.hash('demo123', 10), // Standard password, though they won't need it
+      password: await bcrypt.hash('demo123', 10),
       firstName: 'Demo',
       lastName: 'User',
-      isDemo: true, // This flag can be used for cleanup jobs later
+      isDemo: true,
       isActive: true,
       emailVerified: true,
-      role: 'user', // Use string literal or enum if imported
+      role: UserRole.USER,
       currency: 'USD',
       language: 'en',
       region: 'US',
-      subscriptionTier: 'premium', // Give them premium to see all features
+      subscriptionTier: SubscriptionTier.PREMIUM,
       lastLoginAt: new Date(),
-    } as any) as unknown as User;
+    });
 
     await this.userRepository.save(demoUser);
 
@@ -240,52 +243,51 @@ export class AuthService {
     const today = new Date();
 
     // 1. Create comprehensive categories
-    const categoriesData = [
+    const categoriesData: { name: string; type: CategoryType; icon: string; color: string }[] = [
       // Income categories
-      { name: 'Salary', type: 'income', icon: 'wallet', color: '#10B981' },
-      { name: 'Freelance', type: 'income', icon: 'briefcase', color: '#059669' },
-      { name: 'Investment Income', type: 'income', icon: 'trending-up', color: '#34D399' },
-      { name: 'Refund', type: 'income', icon: 'rotate-ccw', color: '#6EE7B7' },
+      { name: 'Salary', type: CategoryType.INCOME, icon: 'wallet', color: '#10B981' },
+      { name: 'Freelance', type: CategoryType.INCOME, icon: 'briefcase', color: '#059669' },
+      { name: 'Investment Income', type: CategoryType.INCOME, icon: 'trending-up', color: '#34D399' },
+      { name: 'Refund', type: CategoryType.INCOME, icon: 'rotate-ccw', color: '#6EE7B7' },
 
       // Housing & Utilities
-      { name: 'Rent/Mortgage', type: 'expense', icon: 'home', color: '#F59E0B' },
-      { name: 'Utilities', type: 'expense', icon: 'zap', color: '#FBBF24' },
-      { name: 'Internet & Phone', type: 'expense', icon: 'wifi', color: '#FCD34D' },
+      { name: 'Rent/Mortgage', type: CategoryType.EXPENSE, icon: 'home', color: '#F59E0B' },
+      { name: 'Utilities', type: CategoryType.EXPENSE, icon: 'zap', color: '#FBBF24' },
+      { name: 'Internet & Phone', type: CategoryType.EXPENSE, icon: 'wifi', color: '#FCD34D' },
 
       // Food & Dining
-      { name: 'Groceries', type: 'expense', icon: 'shopping-cart', color: '#EF4444' },
-      { name: 'Restaurants', type: 'expense', icon: 'utensils', color: '#F87171' },
-      { name: 'Coffee & Snacks', type: 'expense', icon: 'coffee', color: '#FCA5A5' },
+      { name: 'Groceries', type: CategoryType.EXPENSE, icon: 'shopping-cart', color: '#EF4444' },
+      { name: 'Restaurants', type: CategoryType.EXPENSE, icon: 'utensils', color: '#F87171' },
+      { name: 'Coffee & Snacks', type: CategoryType.EXPENSE, icon: 'coffee', color: '#FCA5A5' },
 
       // Transportation
-      { name: 'Gas & Fuel', type: 'expense', icon: 'fuel', color: '#3B82F6' },
-      { name: 'Public Transit', type: 'expense', icon: 'bus', color: '#60A5FA' },
-      { name: 'Ride Share', type: 'expense', icon: 'car', color: '#93C5FD' },
+      { name: 'Gas & Fuel', type: CategoryType.EXPENSE, icon: 'fuel', color: '#3B82F6' },
+      { name: 'Public Transit', type: CategoryType.EXPENSE, icon: 'bus', color: '#60A5FA' },
+      { name: 'Ride Share', type: CategoryType.EXPENSE, icon: 'car', color: '#93C5FD' },
 
       // Shopping & Entertainment
-      { name: 'Clothing', type: 'expense', icon: 'shopping-bag', color: '#8B5CF6' },
-      { name: 'Electronics', type: 'expense', icon: 'smartphone', color: '#A78BFA' },
-      { name: 'Entertainment', type: 'expense', icon: 'film', color: '#C4B5FD' },
-      { name: 'Subscriptions', type: 'expense', icon: 'repeat', color: '#DDD6FE' },
+      { name: 'Clothing', type: CategoryType.EXPENSE, icon: 'shopping-bag', color: '#8B5CF6' },
+      { name: 'Electronics', type: CategoryType.EXPENSE, icon: 'smartphone', color: '#A78BFA' },
+      { name: 'Entertainment', type: CategoryType.EXPENSE, icon: 'film', color: '#C4B5FD' },
+      { name: 'Subscriptions', type: CategoryType.EXPENSE, icon: 'repeat', color: '#DDD6FE' },
 
       // Health & Wellness
-      { name: 'Healthcare', type: 'expense', icon: 'heart-pulse', color: '#EC4899' },
-      { name: 'Fitness', type: 'expense', icon: 'dumbbell', color: '#F472B6' },
-      { name: 'Pharmacy', type: 'expense', icon: 'pill', color: '#F9A8D4' },
+      { name: 'Healthcare', type: CategoryType.EXPENSE, icon: 'heart-pulse', color: '#EC4899' },
+      { name: 'Fitness', type: CategoryType.EXPENSE, icon: 'dumbbell', color: '#F472B6' },
+      { name: 'Pharmacy', type: CategoryType.EXPENSE, icon: 'pill', color: '#F9A8D4' },
 
       // Other
-      { name: 'Education', type: 'expense', icon: 'graduation-cap', color: '#14B8A6' },
-      { name: 'Gifts', type: 'expense', icon: 'gift', color: '#F97316' },
-      { name: 'Miscellaneous', type: 'expense', icon: 'more-horizontal', color: '#64748B' },
+      { name: 'Education', type: CategoryType.EXPENSE, icon: 'graduation-cap', color: '#14B8A6' },
+      { name: 'Gifts', type: CategoryType.EXPENSE, icon: 'gift', color: '#F97316' },
+      { name: 'Miscellaneous', type: CategoryType.EXPENSE, icon: 'more-horizontal', color: '#64748B' },
     ];
 
     const categories = [];
     for (const catData of categoriesData) {
       const category = this.categoryRepository.create({
         ...catData,
-        user,
         userId: user.id,
-      } as any);
+      });
       categories.push(await this.categoryRepository.save(category));
     }
 
@@ -293,10 +295,10 @@ export class AuthService {
     const getCat = (name: string) => categories.find((c) => c.name === name);
 
     // 2. Create multiple accounts with different types
-    const accountsData = [
+    const accountsData: { name: string; type: AccountType; balance: number; currency: string; color: string; icon: string; isActive: boolean }[] = [
       {
         name: 'Main Checking',
-        type: 'bank',
+        type: AccountType.BANK,
         balance: 8450.75,
         currency: 'USD',
         color: '#3B82F6',
@@ -305,7 +307,7 @@ export class AuthService {
       },
       {
         name: 'Savings Account',
-        type: 'bank',
+        type: AccountType.BANK,
         balance: 15000.0,
         currency: 'USD',
         color: '#10B981',
@@ -314,7 +316,7 @@ export class AuthService {
       },
       {
         name: 'Credit Card',
-        type: 'credit',
+        type: AccountType.CARD,
         balance: -1245.5,
         currency: 'USD',
         color: '#EF4444',
@@ -323,7 +325,7 @@ export class AuthService {
       },
       {
         name: 'Cash Wallet',
-        type: 'cash',
+        type: AccountType.CASH,
         balance: 350.0,
         currency: 'USD',
         color: '#F59E0B',
@@ -332,7 +334,7 @@ export class AuthService {
       },
       {
         name: 'Investment Portfolio',
-        type: 'investment',
+        type: AccountType.INVESTMENT,
         balance: 42500.0,
         currency: 'USD',
         color: '#8B5CF6',
@@ -345,9 +347,8 @@ export class AuthService {
     for (const accData of accountsData) {
       const account = this.accountRepository.create({
         ...accData,
-        user,
         userId: user.id,
-      } as any);
+      });
       accounts.push(await this.accountRepository.save(account));
     }
 
@@ -578,12 +579,11 @@ export class AuthService {
       await this.transactionRepository.save(
         this.transactionRepository.create({
           ...txData,
-          user,
           userId: user.id,
           source: 'manual',
           currency: 'USD',
           sourceType: 'manual',
-        } as any),
+        }),
       );
     }
 
@@ -631,10 +631,9 @@ export class AuthService {
       await this.budgetRepository.save(
         this.budgetRepository.create({
           ...budgetData,
-          user,
           userId: user.id,
           currency: 'USD',
-        } as any),
+        }),
       );
     }
 
@@ -686,10 +685,9 @@ export class AuthService {
       await this.investmentRepository.save(
         this.investmentRepository.create({
           ...invData,
-          user,
           userId: user.id,
           currency: 'USD',
-        } as any),
+        }),
       );
     }
 
@@ -706,9 +704,8 @@ export class AuthService {
       await this.tagRepository.save(
         this.tagRepository.create({
           ...tagData,
-          user,
           userId: user.id,
-        } as any),
+        }),
       );
     }
 
@@ -741,9 +738,8 @@ export class AuthService {
       await this.reminderRepository.save(
         this.reminderRepository.create({
           ...reminderData,
-          user,
           userId: user.id,
-        } as any),
+        }),
       );
     }
 
@@ -755,9 +751,8 @@ export class AuthService {
           'Explore all features with sample data. Your demo session will auto-cleanup after 2 hours of inactivity.',
         type: 'info',
         isRead: false,
-        user,
         userId: user.id,
-      } as any),
+      }),
     );
 
     this.logger.log(

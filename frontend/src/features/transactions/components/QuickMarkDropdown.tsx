@@ -190,7 +190,9 @@ export function QuickMarkDropdown({
                 {activeSection === 'group' && (
                   <div className="border-t border-gray-100 bg-muted py-1">
                     {!Array.isArray(groups) || groups.length === 0 ? (
-                      <div className="px-4 py-2 text-sm text-muted-foreground">No groups available</div>
+                      <div className="px-4 py-2 text-sm text-muted-foreground">
+                        No groups available
+                      </div>
                     ) : (
                       groups.map((group: any) => (
                         <button

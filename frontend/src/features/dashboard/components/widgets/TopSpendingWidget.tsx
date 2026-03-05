@@ -16,8 +16,8 @@ interface Props {
 export function TopSpendingWidget({ data = [], config }: Props) {
   const navigate = useNavigate();
   const { symbol } = useCurrency();
-  
-  const mappedData: CategorySpending[] = data.map(stat => ({
+
+  const mappedData: CategorySpending[] = data.map((stat) => ({
     ...stat,
     category: stat.categoryName,
   }));

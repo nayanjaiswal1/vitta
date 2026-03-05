@@ -9,9 +9,11 @@ import {
   IsUUID,
   IsObject,
   ValidateIf,
+  IsArray,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { TransactionSourceType } from '@database/entities';
 
 export enum TransactionType {
   INCOME = 'income',
@@ -68,6 +70,21 @@ export class CreateTransactionDto {
   @IsOptional()
   @IsObject()
   metadata?: Record<string, any>;
+
+  @ApiPropertyOptional({ description: 'Line items for split transactions', type: [Object] })
+  @IsOptional()
+  @IsArray()
+  lineItems?: { amount: number; categoryId?: string; description?: string }[];
+
+  @ApiPropertyOptional({ description: 'Source type', enum: TransactionSourceType })
+  @IsOptional()
+  @IsEnum(TransactionSourceType)
+  sourceType?: TransactionSourceType;
+
+  @ApiPropertyOptional({ description: 'Source ID' })
+  @IsOptional()
+  @IsUUID('4')
+  sourceId?: string;
 }
 
 export class UpdateTransactionDto {
@@ -143,7 +160,7 @@ export interface TransactionFilters {
   categoryId?: string;
   accountId?: string;
   statementId?: string;
-  source?: string; // Can be string from query params, will be validated/converted as needed
+  source?: TransactionSourceType | string;
   hideSelfTransfers?: boolean | string;
   limit?: number;
   offset?: number;

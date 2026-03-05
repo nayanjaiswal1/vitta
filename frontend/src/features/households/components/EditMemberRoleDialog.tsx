@@ -28,9 +28,7 @@ export default function EditMemberRoleDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Edit Member Role</AlertDialogTitle>
-          <AlertDialogDescription>
-            Member ID: {memberId}
-          </AlertDialogDescription>
+          <AlertDialogDescription>Member ID: {memberId}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>

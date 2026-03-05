@@ -481,7 +481,9 @@ export default function AIBudgetWizardPage() {
                           {budget.categoryName}
                         </h3>
                       </div>
-                      <p className="text-xs text-muted-foreground line-clamp-2">{budget.reasoning}</p>
+                      <p className="text-xs text-muted-foreground line-clamp-2">
+                        {budget.reasoning}
+                      </p>
                       <div className="flex flex-wrap gap-1.5 mt-2">
                         {budget.suggestedTags.map((tag, tagIndex) => (
                           <span

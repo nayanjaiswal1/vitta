@@ -268,7 +268,9 @@ const EmailDetailPage: React.FC = () => {
               ))}
             </div>
           ) : (
-            <p className="text-muted-foreground text-center py-8">No transactions found in this email</p>
+            <p className="text-muted-foreground text-center py-8">
+              No transactions found in this email
+            </p>
           )
         ) : (
           // Edit Mode

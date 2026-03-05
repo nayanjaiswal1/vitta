@@ -103,7 +103,9 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
             {widget.type.includes('trend') ||
               (widget.type.includes('flow') && (
                 <div>
-                  <label className="block text-sm font-medium text-foreground mb-1">Date Range</label>
+                  <label className="block text-sm font-medium text-foreground mb-1">
+                    Date Range
+                  </label>
                   <select
                     value={config.dateRange || '30days'}
                     onChange={(e) => setConfig({ ...config, dateRange: e.target.value })}

@@ -123,7 +123,7 @@ export class SpendingLimitService {
           userId,
           action: AuditAction.SPENDING_LIMIT_CREATED,
           entityType: 'spending_limit',
-          entityId: limit.id
+          entityId: limit.id,
         });
 
         return limit;
@@ -196,7 +196,7 @@ export class SpendingLimitService {
           userId,
           action: AuditAction.SPENDING_LIMIT_UPDATED,
           entityType: 'spending_limit',
-          entityId: limitId
+          entityId: limitId,
         });
 
         return limit;
@@ -316,7 +316,7 @@ export class SpendingLimitService {
             userId: limit.memberId || userId,
             type: NotificationType.SPENDING_LIMIT_EXCEEDED,
             title: 'Spending limit exceeded',
-            message: `You've exceeded your ${limit.period.toLowerCase()} limit of $${limit.amount}`
+            message: `You've exceeded your ${limit.period.toLowerCase()} limit of $${limit.amount}`,
           });
 
           return {
@@ -342,7 +342,7 @@ export class SpendingLimitService {
           userId: limit.memberId || userId,
           type: NotificationType.SPENDING_LIMIT_WARNING,
           title: `${nextThreshold}% of spending limit reached`,
-          message: `You've used $${newTotal.toFixed(2)} of your $${limit.amount} ${limit.period.toLowerCase()} limit`
+          message: `You've used $${newTotal.toFixed(2)} of your $${limit.amount} ${limit.period.toLowerCase()} limit`,
         });
       }
     }

@@ -211,7 +211,15 @@ export default function ImportPage() {
   );
 }
 
-function FileSessionCard({ session, onRemove, onCreateAccount }: { session: FileSession; onRemove: () => void; onCreateAccount?: (suggestedAccount: any) => void }) {
+function FileSessionCard({
+  session,
+  onRemove,
+  onCreateAccount,
+}: {
+  session: FileSession;
+  onRemove: () => void;
+  onCreateAccount?: (suggestedAccount: any) => void;
+}) {
   const isParsed = session.status === 'parsed';
   const isError = session.status === 'error';
   const isUploading = session.status === 'uploading';

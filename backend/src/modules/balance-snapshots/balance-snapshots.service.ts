@@ -4,10 +4,7 @@ import { Repository, Between } from 'typeorm';
 import { AccountBalanceSnapshot } from '@database/entities/account-balance-snapshot.entity';
 import { Account } from '@database/entities/account.entity';
 import { Transaction, TransactionType } from '@database/entities';
-import {
-  UpsertBalanceSnapshotDto,
-  BulkUpsertSnapshotDto,
-} from './dto/balance-snapshot.dto';
+import { UpsertBalanceSnapshotDto, BulkUpsertSnapshotDto } from './dto/balance-snapshot.dto';
 
 @Injectable()
 export class BalanceSnapshotsService {
@@ -45,9 +42,10 @@ export class BalanceSnapshotsService {
     // Build a map: accountId -> date -> snapshot
     const snapshotMap: Record<string, Record<string, AccountBalanceSnapshot>> = {};
     for (const snap of snapshots) {
-      const dateKey = typeof snap.snapshotDate === 'string'
-        ? snap.snapshotDate
-        : new Date(snap.snapshotDate).toISOString().split('T')[0];
+      const dateKey =
+        typeof snap.snapshotDate === 'string'
+          ? snap.snapshotDate
+          : new Date(snap.snapshotDate).toISOString().split('T')[0];
       if (!snapshotMap[snap.accountId]) {
         snapshotMap[snap.accountId] = {};
       }
@@ -183,10 +181,7 @@ export class BalanceSnapshotsService {
       const dailyTotals = await this.transactionRepo
         .createQueryBuilder('t')
         .select('DATE(t.date)', 'txDate')
-        .addSelect(
-          'SUM(CASE WHEN t.type = :income THEN t.amount ELSE -t.amount END)',
-          'netAmount',
-        )
+        .addSelect('SUM(CASE WHEN t.type = :income THEN t.amount ELSE -t.amount END)', 'netAmount')
         .where('t.userId = :userId', { userId })
         .andWhere('t.accountId = :accountId', { accountId: account.id })
         .andWhere('t.date >= :startDate', {
@@ -201,9 +196,10 @@ export class BalanceSnapshotsService {
 
       const dailyMap: Record<string, number> = {};
       for (const row of dailyTotals) {
-        const dateKey = typeof row.txDate === 'string'
-          ? row.txDate
-          : new Date(row.txDate).toISOString().split('T')[0];
+        const dateKey =
+          typeof row.txDate === 'string'
+            ? row.txDate
+            : new Date(row.txDate).toISOString().split('T')[0];
         dailyMap[dateKey] = Number(row.netAmount);
       }
 

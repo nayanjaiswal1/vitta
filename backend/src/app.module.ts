@@ -14,6 +14,14 @@ import { jwtConfig } from '@config/jwt.config';
 import { redisConfig } from '@config/redis.config';
 import { uploadConfig } from '@config/upload.config';
 
+// Entities
+import {
+  FeatureFlag,
+  TierFeatureAccess,
+  UserFeatureOverride,
+  User,
+} from '@database/entities';
+
 // Guards
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { RolesGuard } from '@common/guards/roles.guard';
@@ -61,6 +69,7 @@ import { JobMonitorModule } from '@modules/job-monitor/job-monitor.module';
 import { SettingsModule } from '@modules/settings/settings.module';
 import { OAuthModule } from '@modules/oauth/oauth.module';
 import { BalanceSnapshotsModule } from '@modules/balance-snapshots/balance-snapshots.module';
+import { FlagForgeModule } from 'flagforge-backend';
 
 @Module({
   imports: [
@@ -110,6 +119,16 @@ import { BalanceSnapshotsModule } from '@modules/balance-snapshots/balance-snaps
     // Feature Modules
     FeatureAccessModule, // Global module for subscription/feature access
     DynamicFeatureModule, // Global module for dynamic feature flags
+
+    // FlagForge Feature Flags
+    TypeOrmModule.forFeature([FeatureFlag, TierFeatureAccess, UserFeatureOverride, User]),
+    FlagForgeModule.forRoot({
+      featureFlag: FeatureFlag,
+      tierFeatureAccess: TierFeatureAccess,
+      userFeatureOverride: UserFeatureOverride,
+      user: User,
+    }),
+
     AuthModule,
     AccountsModule,
     TransactionsModule,

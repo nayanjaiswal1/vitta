@@ -5,7 +5,10 @@ interface SpendingLimitsSectionProps {
   isAdmin: boolean;
 }
 
-export default function SpendingLimitsSection({ householdId, isAdmin }: SpendingLimitsSectionProps) {
+export default function SpendingLimitsSection({
+  householdId,
+  isAdmin,
+}: SpendingLimitsSectionProps) {
   return (
     <Card>
       <CardHeader>

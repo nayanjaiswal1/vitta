@@ -174,7 +174,9 @@ export const ActivityLogPage: React.FC = () => {
             </div>
           )}
 
-          <p className="text-xs text-muted-foreground mt-2">{new Date(log.createdAt).toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground mt-2">
+            {new Date(log.createdAt).toLocaleString()}
+          </p>
         </div>
       </div>
     </div>
@@ -265,7 +267,9 @@ export const ActivityLogPage: React.FC = () => {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-semibold text-foreground">Activity Log</h1>
-            <p className="text-sm text-muted-foreground mt-0.5">Track system activities and changes</p>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              Track system activities and changes
+            </p>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -403,7 +407,9 @@ export const ActivityLogPage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-foreground mb-1">End Date</label>
+                    <label className="block text-xs font-medium text-foreground mb-1">
+                      End Date
+                    </label>
                     <input
                       type="date"
                       value={endDate}

@@ -61,9 +61,7 @@ export function InvestmentPerformanceWidget({ data, config }: Props) {
         <div className="flex items-center justify-between p-2 bg-muted rounded-card">
           <span className="text-sm text-muted-foreground">Total return</span>
           <div className="text-right">
-            <p
-              className={`text-sm font-semibold ${isPositive ? 'text-success' : 'text-error'}`}
-            >
+            <p className={`text-sm font-semibold ${isPositive ? 'text-success' : 'text-error'}`}>
               {isPositive ? '+' : ''}
               {symbol()}
               {totalReturn.toFixed(2)}
@@ -78,9 +76,7 @@ export function InvestmentPerformanceWidget({ data, config }: Props) {
         <div className="flex items-center justify-between p-2 bg-muted rounded-card">
           <span className="text-sm text-muted-foreground">Today's Change</span>
           <div className="text-right">
-            <p
-              className={`text-sm font-semibold ${isDayPositive ? 'text-success' : 'text-error'}`}
-            >
+            <p className={`text-sm font-semibold ${isDayPositive ? 'text-success' : 'text-error'}`}>
               {isDayPositive ? '+' : ''}
               {symbol()}
               {dayChange.toFixed(2)}

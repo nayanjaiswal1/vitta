@@ -122,7 +122,9 @@ const EmailMessagesPage: React.FC = () => {
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-3xl font-bold">Email Messages</h1>
-        <p className="text-muted-foreground mt-2">View all synced emails with parsed transaction data</p>
+        <p className="text-muted-foreground mt-2">
+          View all synced emails with parsed transaction data
+        </p>
       </div>
 
       {/* Filters */}
