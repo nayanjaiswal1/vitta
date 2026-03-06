@@ -28,17 +28,16 @@ export function SocialAuth({ mode }: SocialAuthProps) {
       setIsLoading(true);
       setError(null);
 
-      // Enhanced scope including Gmail for email sync features
-      const enhancedScope = `${scope} https://www.googleapis.com/auth/gmail.readonly`;
+      // State parameter for CSRF protection
+      const state = btoa(JSON.stringify({ timestamp: Date.now(), mode }));
 
       const params = new URLSearchParams({
         client_id: clientId,
         redirect_uri: redirectUri,
         response_type: 'code',
-        scope: enhancedScope,
+        scope: scope,
         access_type: 'offline',
-        prompt: 'consent',
-        state: btoa(JSON.stringify({ timestamp: Date.now(), mode })), // CSRF protection
+        state: state,
       });
 
       window.location.href = `${authUrl}?${params.toString()}`;

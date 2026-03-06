@@ -95,7 +95,7 @@ export default function GoogleCallbackPage() {
         }
 
         // Call backend API to exchange code for tokens
-        const response = await authApi.googleOAuth(code);
+        const response = await authApi.googleOAuth(code, state || undefined);
         const user = (response as any)?.data?.user || response?.user;
 
         if (!user || !user.id) {

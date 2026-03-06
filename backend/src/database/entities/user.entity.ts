@@ -58,6 +58,12 @@ export class User {
   @Column({ nullable: true })
   photo: string;
 
+  @Column({ nullable: true, unique: true })
+  phone: string;
+
+  @Column({ default: false })
+  phoneVerified: boolean;
+
   @Column({ type: 'enum', enum: UserRole, default: UserRole.USER })
   role: UserRole;
 

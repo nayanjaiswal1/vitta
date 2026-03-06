@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { PaperProvider, MD3LightTheme } from 'react-native-paper';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AppNavigator } from './src/components/navigation/AppNavigator';
+import useStore from './src/store';
+import api from './src/api';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -27,6 +29,21 @@ const theme = {
   },
 };
 
+function TokenSync() {
+  const token = useStore((s) => s.token);
+
+  useEffect(() => {
+    if (token) {
+      api.setAuthToken(token);
+    } else {
+      api.clearAuthToken();
+      queryClient.clear();
+    }
+  }, [token]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -34,6 +51,7 @@ export default function App() {
         <PaperProvider theme={theme}>
           <SafeAreaProvider>
             <StatusBar style="dark" />
+            <TokenSync />
             <AppNavigator />
           </SafeAreaProvider>
         </PaperProvider>

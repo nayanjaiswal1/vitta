@@ -5,30 +5,25 @@
 
 export type {
   Category,
-  Transaction,
   TransactionType,
   TransactionSource,
   TransactionSourceType,
-  Account,
   AccountType,
   Tag,
-  Budget,
   BudgetPeriod,
-  Group,
-  GroupMember,
+  GroupMemberRole,
   GroupTransaction,
   GroupTransactionSplit,
-  LendBorrow,
   LendBorrowTransaction,
   LendBorrowType,
-  LendBorrowStatus,
   Contact,
   User,
 } from '@shared/types';
 
-import type { Category, Budget, Transaction } from '@shared/types';
+import type { Category } from '@shared/types';
 
-// ==================== Mobile-Specific Types ====================
+// ==================== Mobile Transaction ====================
+// Extends the shared Transaction with mobile-specific fields
 
 export interface TransactionItem {
   id: string;
@@ -37,17 +32,83 @@ export interface TransactionItem {
   category?: Category;
 }
 
-export interface BudgetAlert {
+export interface Transaction {
   id: string;
-  threshold: number;
-  triggered: boolean;
+  date: string;
+  description?: string;
+  merchant?: string;
+  amount: number;
+  type: 'income' | 'expense' | 'transfer' | 'lend' | 'borrow' | 'group';
+  categoryId?: string;
+  accountId?: string;
+  notes?: string;
+  tags?: import('@shared/types').Tag[];
+  category?: Category;
+  account?: Account;
+  items?: TransactionItem[];
+  groupExpenseId?: string;
+  lendBorrowId?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
-export interface ExpenseSplit {
-  memberId: string;
+// ==================== Mobile Account ====================
+
+export interface Account {
+  id: string;
+  name: string;
+  type: import('@shared/types').AccountType;
+  icon?: string | null;
+  color?: string | null;
+  balance: number;
+  currency: string;
+  isActive?: boolean;
+  description?: string;
+  bankName?: string;         // mobile alias for institutionName
+  institutionName?: string;
+  accountNumber?: string;
+  isAutoCreated?: boolean;
+  userId?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+// ==================== Mobile Budget ====================
+
+export interface Budget {
+  id: string;
+  name: string;
   amount: number;
-  percentage?: number;
-  isPaid: boolean;
+  spent: number;
+  type?: string;
+  period: import('@shared/types').BudgetPeriod;
+  startDate?: string;
+  endDate?: string;
+  categoryId?: string | null;
+  category?: Category;
+  isActive?: boolean;
+  userId?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+// ==================== Mobile Group ====================
+
+export interface Group {
+  id: string;
+  name: string;
+  description?: string;
+  members: GroupMember[];
+  expenses: GroupExpense[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface GroupMember {
+  id: string;
+  name: string;
+  userId?: string;
+  email?: string;
 }
 
 export interface GroupExpense {
@@ -59,6 +120,33 @@ export interface GroupExpense {
   date: string;
   category?: Category;
 }
+
+export interface ExpenseSplit {
+  memberId: string;
+  amount: number;
+  percentage?: number;
+  isPaid: boolean;
+}
+
+// ==================== Mobile LendBorrow ====================
+
+export interface LendBorrow {
+  id: string;
+  personName: string;
+  amount: number;
+  type: 'lend' | 'borrow';
+  status: 'pending' | 'repaid';
+  notes?: string;
+  relatedTransactionId?: string;
+  date: string;
+  dueDate?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type LendBorrowStatus = 'pending' | 'repaid';
+
+// ==================== Analytics ====================
 
 export interface SpendingByCategory {
   category: Category;
@@ -96,4 +184,11 @@ export interface DashboardStats {
   budgetStatus: Budget[];
   recentTransactions: Transaction[];
   monthlySpending: number;
+  spendingByCategory?: SpendingByCategory[];
+}
+
+export interface BudgetAlert {
+  id: string;
+  threshold: number;
+  triggered: boolean;
 }

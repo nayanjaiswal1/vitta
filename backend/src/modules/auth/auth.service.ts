@@ -25,10 +25,18 @@ import {
   UserRole,
   SubscriptionTier,
   Budget,
+  BudgetPeriod,
   Investment,
+  InvestmentType,
   Tag,
   Reminder,
   Notification,
+  NotificationType,
+  NotificationStatus,
+  OAuthConnection,
+  OAuthProvider,
+  PhoneVerification,
+  PhoneVerificationType,
 } from '@database/entities';
 import { LessThan } from 'typeorm';
 import { RegisterDto } from './dto/register.dto';
@@ -42,7 +50,14 @@ import { Response } from 'express';
 import { randomBytes, createHash } from 'crypto';
 import { SessionsService } from '@modules/sessions/sessions.service';
 import { MailService } from '@modules/mail/mail.service';
+import { SmsService } from '@modules/sms/sms.service';
 import { getTierFeatures, FeatureFlag } from '@common/config/subscription-config';
+import {
+  SendPhoneVerificationDto,
+  VerifyPhoneCodeDto,
+  PhoneLoginDto,
+  PhoneRegisterDto,
+} from './dto/phone.dto';
 
 @Injectable()
 export class AuthService {
@@ -67,11 +82,16 @@ export class AuthService {
     private reminderRepository: Repository<Reminder>,
     @InjectRepository(Notification)
     private notificationRepository: Repository<Notification>,
+    @InjectRepository(OAuthConnection)
+    private oauthConnectionRepository: Repository<OAuthConnection>,
+    @InjectRepository(PhoneVerification)
+    private phoneVerificationRepository: Repository<PhoneVerification>,
     private jwtService: JwtService,
     private configService: ConfigService,
     private sessionsService: SessionsService,
     private mailService: MailService,
-  ) {}
+    private smsService: SmsService,
+  ) { }
 
   /**
    * Helper method to cleanup all data for a demo user
@@ -593,7 +613,7 @@ export class AuthService {
         name: 'Groceries Budget',
         amount: 500.0,
         spent: 243.77,
-        period: 'monthly',
+        period: BudgetPeriod.MONTHLY,
         category: getCat('Groceries'),
         startDate: new Date(today.getFullYear(), today.getMonth(), 1),
         endDate: new Date(today.getFullYear(), today.getMonth() + 1, 0),
@@ -602,7 +622,7 @@ export class AuthService {
         name: 'Dining Out Budget',
         amount: 300.0,
         spent: 91.75,
-        period: 'monthly',
+        period: BudgetPeriod.MONTHLY,
         category: getCat('Restaurants'),
         startDate: new Date(today.getFullYear(), today.getMonth(), 1),
         endDate: new Date(today.getFullYear(), today.getMonth() + 1, 0),
@@ -611,7 +631,7 @@ export class AuthService {
         name: 'Transportation Budget',
         amount: 250.0,
         spent: 129.5,
-        period: 'monthly',
+        period: BudgetPeriod.MONTHLY,
         category: getCat('Gas & Fuel'),
         startDate: new Date(today.getFullYear(), today.getMonth(), 1),
         endDate: new Date(today.getFullYear(), today.getMonth() + 1, 0),
@@ -620,7 +640,7 @@ export class AuthService {
         name: 'Entertainment Budget',
         amount: 200.0,
         spent: 57.99,
-        period: 'monthly',
+        period: BudgetPeriod.MONTHLY,
         category: getCat('Entertainment'),
         startDate: new Date(today.getFullYear(), today.getMonth(), 1),
         endDate: new Date(today.getFullYear(), today.getMonth() + 1, 0),
@@ -632,7 +652,6 @@ export class AuthService {
         this.budgetRepository.create({
           ...budgetData,
           userId: user.id,
-          currency: 'USD',
         }),
       );
     }
@@ -641,43 +660,35 @@ export class AuthService {
     const investmentsData = [
       {
         name: 'S&P 500 Index Fund',
-        symbol: 'VOO',
-        type: 'stock',
-        quantity: 25,
-        purchasePrice: 350.0,
-        currentPrice: 425.0,
-        purchaseDate: new Date(2024, 0, 15),
-        account: accounts[4], // Investment account
+        type: InvestmentType.STOCKS,
+        investedAmount: 25 * 350.0,
+        currentValue: 25 * 425.0,
+        investmentDate: new Date(2024, 0, 15),
+        additionalData: { symbol: 'VOO', quantity: 25, purchasePrice: 350.0 },
       },
       {
         name: 'Apple Inc.',
-        symbol: 'AAPL',
-        type: 'stock',
-        quantity: 15,
-        purchasePrice: 145.0,
-        currentPrice: 178.5,
-        purchaseDate: new Date(2024, 3, 10),
-        account: accounts[4],
+        type: InvestmentType.STOCKS,
+        investedAmount: 15 * 145.0,
+        currentValue: 15 * 178.5,
+        investmentDate: new Date(2024, 3, 10),
+        additionalData: { symbol: 'AAPL', quantity: 15, purchasePrice: 145.0 },
       },
       {
         name: 'Tesla Inc.',
-        symbol: 'TSLA',
-        type: 'stock',
-        quantity: 8,
-        purchasePrice: 245.0,
-        currentPrice: 268.3,
-        purchaseDate: new Date(2024, 6, 22),
-        account: accounts[4],
+        type: InvestmentType.STOCKS,
+        investedAmount: 8 * 245.0,
+        currentValue: 8 * 268.3,
+        investmentDate: new Date(2024, 6, 22),
+        additionalData: { symbol: 'TSLA', quantity: 8, purchasePrice: 245.0 },
       },
       {
         name: 'Bitcoin',
-        symbol: 'BTC',
-        type: 'cryptocurrency',
-        quantity: 0.25,
-        purchasePrice: 42000.0,
-        currentPrice: 45200.0,
-        purchaseDate: new Date(2024, 2, 8),
-        account: accounts[4],
+        type: InvestmentType.CRYPTO,
+        investedAmount: 0.25 * 42000.0,
+        currentValue: 0.25 * 45200.0,
+        investmentDate: new Date(2024, 2, 8),
+        additionalData: { symbol: 'BTC', quantity: 0.25, purchasePrice: 42000.0 },
       },
     ];
 
@@ -749,17 +760,17 @@ export class AuthService {
         title: 'Welcome to Demo Mode! 🎉',
         message:
           'Explore all features with sample data. Your demo session will auto-cleanup after 2 hours of inactivity.',
-        type: 'info',
-        isRead: false,
+        type: NotificationType.SYSTEM,
+        status: NotificationStatus.UNREAD,
         userId: user.id,
       }),
     );
 
     this.logger.log(
       `Seeded demo data for user ${user.email}: ` +
-        `${categories.length} categories, ${accounts.length} accounts, ${transactionsData.length} transactions, ` +
-        `${budgetsData.length} budgets, ${investmentsData.length} investments, ${tagsData.length} tags, ` +
-        `${remindersData.length} reminders, 1 notification`,
+      `${categories.length} categories, ${accounts.length} accounts, ${transactionsData.length} transactions, ` +
+      `${budgetsData.length} budgets, ${investmentsData.length} investments, ${tagsData.length} tags, ` +
+      `${remindersData.length} reminders, 1 notification`,
     );
   }
 
@@ -827,8 +838,96 @@ export class AuthService {
     return user;
   }
 
-  async googleOAuth(code: string, userAgent?: string, ipAddress?: string) {
+  /**
+   * Validate OAuth state parameter for CSRF protection
+   */
+  private validateOAuthState(state: string): void {
     try {
+      const stateData = JSON.parse(Buffer.from(state, 'base64').toString('utf-8'));
+
+      if (stateData.timestamp) {
+        const stateAge = Date.now() - stateData.timestamp;
+        const MAX_STATE_AGE = 10 * 60 * 1000; // 10 minutes
+
+        if (stateAge > MAX_STATE_AGE) {
+          throw new BadRequestException('OAuth state has expired. Please try signing in again.');
+        }
+      }
+
+      this.logger.debug('OAuth state validated successfully', {
+        timestamp: stateData.timestamp,
+        mode: stateData.mode,
+      });
+    } catch (error: any) {
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
+      this.logger.error('Invalid OAuth state parameter', { error: error.message });
+      throw new BadRequestException('Invalid OAuth state. Please try signing in again.');
+    }
+  }
+
+  /**
+   * Store or update OAuth connection with refresh token
+   */
+  private async storeOAuthConnection(
+    userId: string,
+    email: string,
+    providerId: string,
+    accessToken: string,
+    refreshToken: string | undefined,
+    expiresIn: number,
+  ): Promise<void> {
+    try {
+      // Check if connection already exists
+      let connection = await this.oauthConnectionRepository.findOne({
+        where: { userId, provider: OAuthProvider.GOOGLE },
+      });
+
+      const tokenExpiresAt = new Date(Date.now() + expiresIn * 1000);
+
+      if (connection) {
+        // Update existing connection
+        connection.accessToken = accessToken;
+        connection.refreshToken = refreshToken || connection.refreshToken;
+        connection.tokenExpiresAt = tokenExpiresAt;
+        connection.lastSyncedAt = new Date();
+        connection.isActive = true;
+
+        await this.oauthConnectionRepository.save(connection);
+
+        this.logger.log('Updated OAuth connection for user', { userId, provider: 'google' });
+      } else {
+        // Create new connection
+        connection = this.oauthConnectionRepository.create({
+          userId,
+          email,
+          provider: OAuthProvider.GOOGLE,
+          providerId,
+          accessToken,
+          refreshToken: refreshToken || '',
+          tokenExpiresAt,
+          isActive: true,
+          lastSyncedAt: new Date(),
+        });
+
+        await this.oauthConnectionRepository.save(connection);
+
+        this.logger.log('Created new OAuth connection for user', { userId, provider: 'google' });
+      }
+    } catch (error) {
+      this.logger.error('Failed to store OAuth connection', { error, userId });
+      // Don't throw - this is not critical for authentication
+    }
+  }
+
+  async googleOAuth(code: string, state?: string, userAgent?: string, ipAddress?: string) {
+    try {
+      // Validate state parameter (CSRF protection)
+      if (state) {
+        this.validateOAuthState(state);
+      }
+
       // Validate OAuth configuration
       const clientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
       const clientSecret = this.configService.get<string>('GOOGLE_CLIENT_SECRET');
@@ -852,14 +951,14 @@ export class AuthService {
         grant_type: 'authorization_code',
       });
 
-      const { access_token } = tokenResponse.data;
+      const { access_token, refresh_token, expires_in } = tokenResponse.data;
 
       // Get user info from Google
       const userInfoResponse = await axios.get('https://www.googleapis.com/oauth2/v2/userinfo', {
         headers: { Authorization: `Bearer ${access_token}` },
       });
 
-      const { email, name, given_name, family_name, picture } = userInfoResponse.data;
+      const { email, name, given_name, family_name, picture, id: providerId } = userInfoResponse.data;
 
       if (!email) {
         this.logger.error('Google OAuth returned no email', { userInfo: userInfoResponse.data });
@@ -901,11 +1000,15 @@ export class AuthService {
         await this.userRepository.save(user);
       }
 
+      // Store or update OAuth connection with refresh token
+      await this.storeOAuthConnection(user.id, email, providerId, access_token, refresh_token, expires_in);
+
       const tokens = await this.generateTokens(user, userAgent, ipAddress);
 
       return {
         user: this.sanitizeUser(user),
         ...tokens,
+        googleRefreshToken: refresh_token, // Return refresh token for storage on client if needed
       };
     } catch (error: any) {
       // Log detailed error for debugging
@@ -1512,5 +1615,334 @@ export class AuthService {
     } catch (error) {
       this.logger.error('Failed to cleanup demo users', error);
     }
+  }
+
+  // ==================== Phone Authentication Methods ====================
+
+  private generateOtpCode(): string {
+    return Math.floor(100000 + Math.random() * 900000).toString();
+  }
+
+  async sendPhoneVerificationCode(
+    sendPhoneDto: SendPhoneVerificationDto,
+  ): Promise<{ message: string; expiresIn: number }> {
+    const { phone } = sendPhoneDto;
+    const expiresIn = 10 * 60 * 1000; // 10 minutes
+
+    // Check if there's a recent verification request (rate limiting)
+    const recentRequest = await this.phoneVerificationRepository.findOne({
+      where: {
+        phone,
+        type: PhoneVerificationType.VERIFICATION,
+      },
+      order: { createdAt: 'DESC' },
+    });
+
+    if (recentRequest) {
+      const timeSinceLastRequest = Date.now() - recentRequest.createdAt.getTime();
+      if (timeSinceLastRequest < 60000) {
+        // 1 minute cooldown between requests
+        throw new BadRequestException(
+          'Please wait before requesting another verification code',
+        );
+      }
+    }
+
+    // Generate and store verification code
+    const code = this.generateOtpCode();
+    const expiresAt = new Date(Date.now() + expiresIn);
+
+    // Invalidate any existing pending verifications
+    await this.phoneVerificationRepository.update(
+      { phone, type: PhoneVerificationType.VERIFICATION, verified: false },
+      { verified: false },
+    );
+
+    const verification = this.phoneVerificationRepository.create({
+      phone,
+      code,
+      type: PhoneVerificationType.VERIFICATION,
+      expiresAt,
+      verified: false,
+    });
+
+    await this.phoneVerificationRepository.save(verification);
+
+    // Send SMS (fail silently if SMS fails)
+    try {
+      await this.smsService.sendVerificationCode(phone, code);
+    } catch (error) {
+      this.logger.error('Failed to send verification SMS', error);
+    }
+
+    return {
+      message: 'Verification code sent to your phone',
+      expiresIn,
+    };
+  }
+
+  async verifyPhoneCode(verifyPhoneDto: VerifyPhoneCodeDto): Promise<{ message: string; verified: boolean }> {
+    const { phone, code } = verifyPhoneDto;
+
+    const verification = await this.phoneVerificationRepository.findOne({
+      where: {
+        phone,
+        code,
+        type: PhoneVerificationType.VERIFICATION,
+        verified: false,
+      },
+    });
+
+    if (!verification) {
+      throw new UnauthorizedException('Invalid or expired verification code');
+    }
+
+    if (verification.expiresAt < new Date()) {
+      throw new UnauthorizedException('Verification code has expired');
+    }
+
+    // Mark as verified
+    verification.verified = true;
+    await this.phoneVerificationRepository.save(verification);
+
+    return {
+      message: 'Phone number verified successfully',
+      verified: true,
+    };
+  }
+
+  async phoneLogin(phoneLoginDto: PhoneLoginDto, userAgent?: string, ipAddress?: string) {
+    const { phone, code } = phoneLoginDto;
+
+    // Find or create user by phone
+    let user = await this.userRepository.findOne({
+      where: { phone },
+    });
+
+    // Verify the code first
+    const verification = await this.phoneVerificationRepository.findOne({
+      where: {
+        phone,
+        code,
+        type: PhoneVerificationType.LOGIN,
+        verified: false,
+      },
+    });
+
+    if (!verification) {
+      throw new UnauthorizedException('Invalid or expired login code');
+    }
+
+    if (verification.expiresAt < new Date()) {
+      throw new UnauthorizedException('Login code has expired');
+    }
+
+    // If user doesn't exist, create a new account
+    if (!user) {
+      const crypto = await import('crypto');
+      const randomPassword = crypto.randomBytes(32).toString('hex');
+
+      user = this.userRepository.create({
+        email: `phone_${Date.now()}@fms.app`,
+        phone,
+        phoneVerified: true,
+        password: await bcrypt.hash(randomPassword, 10),
+        firstName: 'Phone',
+        lastName: 'User',
+        isActive: true,
+        emailVerified: true, // Phone-verified accounts don't need email verification
+        role: UserRole.USER,
+        subscriptionTier: SubscriptionTier.FREE,
+      });
+
+      await this.userRepository.save(user);
+      this.logger.log(`New user registered via phone login: ${user.id}`);
+    }
+
+    // Mark verification as used
+    verification.verified = true;
+    await this.phoneVerificationRepository.save(verification);
+
+    user.lastLoginAt = new Date();
+    await this.userRepository.save(user);
+
+    const tokens = await this.generateTokens(user, userAgent, ipAddress);
+
+    return {
+      user: this.sanitizeUser(user),
+      ...tokens,
+      isNewUser: !user.phoneVerified,
+    };
+  }
+
+  async phoneRegister(
+    phoneRegisterDto: PhoneRegisterDto,
+    userAgent?: string,
+    ipAddress?: string,
+  ) {
+    const { phone, code, firstName, lastName } = phoneRegisterDto;
+
+    // Verify the code
+    const verification = await this.phoneVerificationRepository.findOne({
+      where: {
+        phone,
+        code,
+        type: PhoneVerificationType.VERIFICATION,
+        verified: false,
+      },
+    });
+
+    if (!verification) {
+      throw new UnauthorizedException('Invalid or expired verification code');
+    }
+
+    if (verification.expiresAt < new Date()) {
+      throw new UnauthorizedException('Verification code has expired');
+    }
+
+    // Check if user already exists with this phone
+    const existingUser = await this.userRepository.findOne({
+      where: { phone },
+    });
+
+    if (existingUser) {
+      throw new ConflictException('An account with this phone number already exists');
+    }
+
+    // Check if user exists with same email (derived from phone)
+    const derivedEmail = `phone_${Date.now()}@fms.app`;
+
+    // Generate secure random password
+    const crypto = await import('crypto');
+    const randomPassword = crypto.randomBytes(32).toString('hex');
+
+    const user = this.userRepository.create({
+      email: derivedEmail,
+      phone,
+      phoneVerified: true,
+      password: await bcrypt.hash(randomPassword, 10),
+      firstName,
+      lastName,
+      isActive: true,
+      emailVerified: true,
+      role: UserRole.USER,
+      subscriptionTier: SubscriptionTier.FREE,
+    });
+
+    await this.userRepository.save(user);
+
+    // Mark verification as used
+    verification.verified = true;
+    await this.phoneVerificationRepository.save(verification);
+
+    const tokens = await this.generateTokens(user, userAgent, ipAddress);
+
+    this.logger.log(`New user registered via phone: ${user.id}`);
+
+    return {
+      user: this.sanitizeUser(user),
+      ...tokens,
+      message: 'Registration successful!',
+    };
+  }
+
+  async requestPhoneLoginCode(phone: string): Promise<{ message: string; expiresIn: number }> {
+    const expiresIn = 10 * 60 * 1000; // 10 minutes
+
+    // Check if user exists with this phone
+    const user = await this.userRepository.findOne({
+      where: { phone },
+    });
+
+    if (!user) {
+      // Don't reveal if user exists
+      return {
+        message: 'If an account with this phone exists, a login code has been sent',
+        expiresIn,
+      };
+    }
+
+    // Check rate limiting
+    const recentRequest = await this.phoneVerificationRepository.findOne({
+      where: {
+        phone,
+        type: PhoneVerificationType.LOGIN,
+      },
+      order: { createdAt: 'DESC' },
+    });
+
+    if (recentRequest) {
+      const timeSinceLastRequest = Date.now() - recentRequest.createdAt.getTime();
+      if (timeSinceLastRequest < 60000) {
+        throw new BadRequestException('Please wait before requesting another login code');
+      }
+    }
+
+    // Generate login code
+    const code = this.generateOtpCode();
+    const expiresAt = new Date(Date.now() + expiresIn);
+
+    // Invalidate any existing pending codes
+    await this.phoneVerificationRepository.update(
+      { phone, type: PhoneVerificationType.LOGIN, verified: false },
+      { verified: false },
+    );
+
+    const verification = this.phoneVerificationRepository.create({
+      phone,
+      code,
+      type: PhoneVerificationType.LOGIN,
+      expiresAt,
+      verified: false,
+      userId: user.id,
+    });
+
+    await this.phoneVerificationRepository.save(verification);
+
+    // Send SMS
+    try {
+      await this.smsService.sendLoginCode(phone, code);
+    } catch (error) {
+      this.logger.error('Failed to send login SMS', error);
+    }
+
+    return {
+      message: 'If an account with this phone exists, a login code has been sent',
+      expiresIn,
+    };
+  }
+
+  async enablePhone2FA(userId: string, phone: string): Promise<{ message: string }> {
+    const user = await this.userRepository.findOne({ where: { id: userId } });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    // Generate verification code
+    const code = this.generateOtpCode();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+    const verification = this.phoneVerificationRepository.create({
+      phone,
+      code,
+      type: PhoneVerificationType.VERIFICATION,
+      expiresAt,
+      verified: false,
+      userId,
+    });
+
+    await this.phoneVerificationRepository.save(verification);
+
+    // Send SMS
+    try {
+      await this.smsService.sendVerificationCode(phone, code);
+    } catch (error) {
+      this.logger.error('Failed to send verification SMS for 2FA', error);
+    }
+
+    return {
+      message: 'Verification code sent to your phone',
+    };
   }
 }

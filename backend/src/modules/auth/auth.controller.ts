@@ -23,6 +23,12 @@ import { Verify2FADto } from './dto/verify-2fa.dto';
 import { PasswordResetRequestDto } from './dto/password-reset-request.dto';
 import { PasswordResetDto } from './dto/password-reset.dto';
 import { GoogleOAuthDto } from './dto/google-oauth.dto';
+import {
+  SendPhoneVerificationDto,
+  VerifyPhoneCodeDto,
+  PhoneLoginDto,
+  PhoneRegisterDto,
+} from './dto/phone.dto';
 import { Public } from '@common/decorators/public.decorator';
 import { BlockDemo } from '@common/decorators/block-demo.decorator';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
@@ -208,7 +214,12 @@ export class AuthController {
       ipAddress,
     });
 
-    const result = await this.authService.googleOAuth(googleOAuthDto.code, userAgent, ipAddress);
+    const result = await this.authService.googleOAuth(
+      googleOAuthDto.code,
+      googleOAuthDto.state,
+      userAgent,
+      ipAddress,
+    );
 
     // Set httpOnly cookies for tokens
     this.setAuthCookies(res, result.accessToken, result.refreshToken);

@@ -168,8 +168,8 @@ export const authApi = {
   login: (data: any): ApiResponse<AuthResponse> => api.post('/auth/login', data),
   login2FA: (data: any): ApiResponse<AuthResponse> => api.post('/auth/login/2fa', data),
   demoLogin: (): ApiResponse<AuthResponse> => api.post('/auth/demo-login', {}),
-  googleOAuth: (code: string): ApiResponse<AuthResponse> =>
-    api.post('/auth/oauth/google', { code }),
+  googleOAuth: (code: string, state?: string): ApiResponse<AuthResponse> =>
+    api.post('/auth/oauth/google', { code, state }),
   getCurrentUser: (): ApiResponse<{ user: any }> => api.get('/auth/me'),
   refresh: (): ApiResponse<void> => api.post('/auth/refresh', {}),
   logout: (): ApiResponse<void> => api.post('/auth/logout', {}),

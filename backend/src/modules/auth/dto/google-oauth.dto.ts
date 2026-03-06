@@ -1,5 +1,5 @@
-import { IsString, IsNotEmpty } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { IsString, IsNotEmpty, IsOptional } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class GoogleOAuthDto {
   @ApiProperty({
@@ -9,4 +9,12 @@ export class GoogleOAuthDto {
   @IsString()
   @IsNotEmpty({ message: 'Authorization code is required' })
   code: string;
+
+  @ApiPropertyOptional({
+    description: 'State parameter from OAuth for CSRF validation',
+    example: 'eyJ0aW1lc3RhbXAiOjE3MD...',
+  })
+  @IsString()
+  @IsOptional()
+  state?: string;
 }

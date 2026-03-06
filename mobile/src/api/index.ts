@@ -1,7 +1,10 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
 import Constants from 'expo-constants';
 
-const BASE_URL = Constants.manifest?.extra?.apiUrl || 'http://localhost:3000/api';
+const BASE_URL =
+  (Constants.expoConfig?.extra?.apiUrl as string) ||
+  (Constants.manifest as any)?.extra?.apiUrl ||
+  'http://10.0.2.2:3000/api'; // Android emulator → host machine; change for real device
 
 class ApiClient {
   private client: AxiosInstance;
@@ -176,6 +179,17 @@ class ApiClient {
 
   async categorizeTransaction(transaction: any) {
     const { data } = await this.client.post('/ai/categorize', transaction);
+    return data;
+  }
+
+  // Auth
+  async login(email: string, password: string) {
+    const { data } = await this.client.post('/auth/login', { email, password });
+    return data;
+  }
+
+  async register(name: string, email: string, password: string) {
+    const { data } = await this.client.post('/auth/register', { name, email, password });
     return data;
   }
 

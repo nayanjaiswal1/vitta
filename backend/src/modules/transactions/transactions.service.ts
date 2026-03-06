@@ -14,6 +14,7 @@ import {
   Transaction,
   Account,
   TransactionLineItem,
+  TransactionSource,
   TransactionSourceType,
 } from '@database/entities';
 import { AccountsService } from '../accounts/accounts.service';
@@ -47,7 +48,7 @@ export class TransactionsService {
     private patternService: TransactionPatternService,
     @InjectQueue(TRANSACTION_JOBS_QUEUE)
     private transactionJobsQueue: Queue,
-  ) {}
+  ) { }
 
   async create(userId: string, createDto: CreateTransactionDto): Promise<Transaction> {
     // Validate account ownership BEFORE starting transaction
@@ -64,9 +65,9 @@ export class TransactionsService {
       // Calculate total amount from line items if provided
       const totalAmount = createDto.lineItems?.length
         ? createDto.lineItems.reduce(
-            (sum: number, item) => sum + Number(item.amount),
-            0,
-          )
+          (sum: number, item) => sum + Number(item.amount),
+          0,
+        )
         : createDto.amount;
 
       const transaction = manager.create(Transaction, {
@@ -137,7 +138,7 @@ export class TransactionsService {
     if (filters?.categoryId) where.categoryId = filters.categoryId;
     if (filters?.accountId) where.accountId = filters.accountId;
     if (filters?.statementId) where.statementId = filters.statementId;
-    if (filters?.source) where.source = filters.source as TransactionSourceType;
+    if (filters?.source) where.source = filters.source as TransactionSource;
 
     // Filter to hide self-transfers
     if (filters?.hideSelfTransfers === 'true' || filters?.hideSelfTransfers === true) {
@@ -603,15 +604,15 @@ export class TransactionsService {
       date: transaction.date,
       category: transaction.category
         ? {
-            id: transaction.categoryId,
-            name: transaction.category.name,
-          }
+          id: transaction.categoryId,
+          name: transaction.category.name,
+        }
         : { id: transaction.categoryId },
       account: transaction.account
         ? {
-            id: transaction.accountId,
-            name: transaction.account.name,
-          }
+          id: transaction.accountId,
+          name: transaction.account.name,
+        }
         : { id: transaction.accountId },
       tags:
         transaction.tags?.map((tag) => ({

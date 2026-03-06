@@ -72,7 +72,7 @@ export class SubscriptionsService {
     private userRepository: Repository<User>,
     private stripeService: StripeService,
     private featureAccessService: FeatureAccessService,
-  ) {}
+  ) { }
 
   /**
    * Get current subscription for a user
@@ -229,10 +229,10 @@ export class SubscriptionsService {
         // Update local subscription record
         subscription.stripePriceId = priceId;
         subscription.currentPeriodStart = new Date(
-          (stripeSubscription as StripeSubscriptionResponse).current_period_start * 1000,
+          (stripeSubscription as unknown as StripeSubscriptionResponse).current_period_start * 1000,
         );
         subscription.currentPeriodEnd = new Date(
-          (stripeSubscription as StripeSubscriptionResponse).current_period_end * 1000,
+          (stripeSubscription as unknown as StripeSubscriptionResponse).current_period_end * 1000,
         );
       } else {
         // Create new subscription
@@ -247,7 +247,7 @@ export class SubscriptionsService {
             tier: dto.tier,
             billingCycle: dto.billingCycle,
           },
-        }) as StripeSubscriptionResponse;
+        }) as unknown as StripeSubscriptionResponse;
 
         // Update local subscription record
         subscription.stripeSubscriptionId = stripeSubscription.id;
@@ -433,7 +433,7 @@ export class SubscriptionsService {
 
     const resourceKey = `${resource}Count` as keyof UsageTracking;
     if (typeof usage[resourceKey] === 'number') {
-      usage[resourceKey] = (usage[resourceKey] as number) + amount;
+      (usage as any)[resourceKey] = (usage[resourceKey] as number) + amount;
     }
 
     await this.usageTrackingRepository.save(usage);
@@ -452,7 +452,7 @@ export class SubscriptionsService {
     if (usage) {
       const resourceKey = `${resource}Count` as keyof UsageTracking;
       if (typeof usage[resourceKey] === 'number') {
-        usage[resourceKey] = Math.max(0, (usage[resourceKey] as number) - amount);
+        (usage as any)[resourceKey] = Math.max(0, (usage[resourceKey] as number) - amount);
         await this.usageTrackingRepository.save(usage);
       }
     }
