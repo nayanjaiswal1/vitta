@@ -1,18 +1,20 @@
 {
   "expo": {
-    "name": "mobile",
+    "name": "FMS Mobile",
     "slug": "mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "scheme": "fms",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.anomaly.fms"
     },
     "android": {
       "adaptiveIcon": {
@@ -22,10 +24,15 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.mobile"
+      "package": "com.anomaly.fms"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "apiUrl": "http://10.0.2.2:3000/api",
+      "googleClientId": "",
+      "googleRedirectUri": "fms://auth/callback/google"
     }
   }
 }

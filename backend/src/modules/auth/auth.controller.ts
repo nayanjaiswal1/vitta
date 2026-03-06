@@ -219,6 +219,7 @@ export class AuthController {
       googleOAuthDto.state,
       userAgent,
       ipAddress,
+      googleOAuthDto.redirectUri,
     );
 
     // Set httpOnly cookies for tokens

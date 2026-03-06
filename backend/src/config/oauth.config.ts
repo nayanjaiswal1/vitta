@@ -6,6 +6,7 @@ export interface OAuthConfig {
     clientId: string;
     clientSecret: string;
     redirectUri: string;
+    redirectUris: string[];
     enabled: boolean;
   };
   microsoft: {
@@ -48,6 +49,11 @@ export class OAuthConfigService implements OnModuleInit {
       'GOOGLE_REDIRECT_URI',
       `${backendApiBase}/auth/callback/google`,
     );
+    const googleRedirectUris = this.configService
+      .get<string>('GOOGLE_REDIRECT_URIS', googleRedirectUri)
+      .split(',')
+      .map((uri) => uri.trim())
+      .filter((uri) => uri.length > 0);
 
     const googleEnabled = !!(googleClientId && googleClientSecret);
 
@@ -100,6 +106,7 @@ export class OAuthConfigService implements OnModuleInit {
         clientId: googleClientId || '',
         clientSecret: googleClientSecret || '',
         redirectUri: googleRedirectUri,
+        redirectUris: googleRedirectUris,
         enabled: googleEnabled,
       },
       microsoft: {

@@ -939,7 +939,13 @@ export class AuthService {
     }
   }
 
-  async googleOAuth(code: string, state?: string, userAgent?: string, ipAddress?: string) {
+  async googleOAuth(
+    code: string,
+    state?: string,
+    userAgent?: string,
+    ipAddress?: string,
+    redirectUri?: string,
+  ) {
     try {
       // Validate state parameter (CSRF protection)
       if (state) {
@@ -949,13 +955,22 @@ export class AuthService {
       // Validate OAuth configuration
       const clientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
       const clientSecret = this.configService.get<string>('GOOGLE_CLIENT_SECRET');
-      const redirectUri = this.configService.get<string>('GOOGLE_REDIRECT_URI');
+      const defaultRedirectUri = this.configService.get<string>('GOOGLE_REDIRECT_URI');
+      const allowedRedirectUris = this.configService
+        .get<string>('GOOGLE_REDIRECT_URIS', defaultRedirectUri)
+        .split(',')
+        .map((uri) => uri.trim())
+        .filter((uri) => uri.length > 0);
 
-      if (!clientId || !clientSecret || !redirectUri) {
+      // Use provided redirectUri if valid, otherwise use default
+      const finalRedirectUri =
+        redirectUri && allowedRedirectUris.includes(redirectUri) ? redirectUri : defaultRedirectUri;
+
+      if (!clientId || !clientSecret || !finalRedirectUri) {
         this.logger.error('Google OAuth configuration missing', {
           hasClientId: !!clientId,
           hasClientSecret: !!clientSecret,
-          hasRedirectUri: !!redirectUri,
+          hasRedirectUri: !!finalRedirectUri,
         });
         throw new InternalServerErrorException('Google OAuth is not properly configured');
       }
@@ -965,7 +980,7 @@ export class AuthService {
         code,
         client_id: clientId,
         client_secret: clientSecret,
-        redirect_uri: redirectUri,
+        redirect_uri: finalRedirectUri,
         grant_type: 'authorization_code',
       });
 

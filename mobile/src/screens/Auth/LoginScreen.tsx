@@ -2,12 +2,19 @@ import React, { useState } from 'react';
 import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { Text, TextInput, Button, ActivityIndicator } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
+import { useGoogleAuth } from '../../hooks/useGoogleAuth';
 import useStore from '../../store';
 import api from '../../api';
 
 export const LoginScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const setToken = useStore((s) => s.setToken);
+  const {
+    signInWithGoogle,
+    isLoading: googleLoading,
+    error: googleError,
+    clearError,
+  } = useGoogleAuth();
 
   const [email, setEmail] = useState('demo@fms.app');
   const [password, setPassword] = useState('demo123');
@@ -49,9 +56,9 @@ export const LoginScreen: React.FC = () => {
         <View style={styles.form}>
           <Text style={styles.title}>Welcome back</Text>
 
-          {error ? (
+          {error || googleError ? (
             <View style={styles.errorBox}>
-              <Text style={styles.errorText}>{error}</Text>
+              <Text style={styles.errorText}>{error || googleError}</Text>
             </View>
           ) : null}
 
@@ -92,6 +99,31 @@ export const LoginScreen: React.FC = () => {
             contentStyle={styles.loginButtonContent}
           >
             Sign In
+          </Button>
+
+          <View style={styles.divider}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>or</Text>
+            <View style={styles.dividerLine} />
+          </View>
+
+          <Button
+            mode="outlined"
+            onPress={async () => {
+              const result = await signInWithGoogle();
+              if (result.success) {
+                setToken('google_oauth');
+              } else if (result.message && result.message !== 'Sign in was cancelled') {
+                setError(result.message);
+              }
+            }}
+            loading={googleLoading}
+            disabled={googleLoading || googleError !== null}
+            style={styles.googleButton}
+            contentStyle={styles.googleButtonContent}
+            icon="google"
+          >
+            Continue with Google
           </Button>
 
           <Button
@@ -186,6 +218,28 @@ const styles = StyleSheet.create({
   },
   loginButtonContent: {
     paddingVertical: 6,
+  },
+  googleButton: {
+    borderColor: '#E2E8F0',
+    borderRadius: 8,
+  },
+  googleButtonContent: {
+    paddingVertical: 6,
+  },
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 16,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#E2E8F0',
+  },
+  dividerText: {
+    paddingHorizontal: 12,
+    color: '#94A3B8',
+    fontSize: 12,
   },
   registerLink: {
     marginTop: 12,

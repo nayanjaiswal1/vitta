@@ -8,6 +8,7 @@ export interface ParsedTransaction {
   balance?: number;
   reference?: string;
   category?: string;
+  transactionType?: 'expense' | 'income' | 'transfer' | 'lend' | 'borrow';
 }
 
 export interface BankStatementParseResult {
