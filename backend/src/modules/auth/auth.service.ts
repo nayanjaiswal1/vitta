@@ -91,7 +91,7 @@ export class AuthService {
     private sessionsService: SessionsService,
     private mailService: MailService,
     private smsService: SmsService,
-  ) { }
+  ) {}
 
   /**
    * Helper method to cleanup all data for a demo user
@@ -267,7 +267,12 @@ export class AuthService {
       // Income categories
       { name: 'Salary', type: CategoryType.INCOME, icon: 'wallet', color: '#10B981' },
       { name: 'Freelance', type: CategoryType.INCOME, icon: 'briefcase', color: '#059669' },
-      { name: 'Investment Income', type: CategoryType.INCOME, icon: 'trending-up', color: '#34D399' },
+      {
+        name: 'Investment Income',
+        type: CategoryType.INCOME,
+        icon: 'trending-up',
+        color: '#34D399',
+      },
       { name: 'Refund', type: CategoryType.INCOME, icon: 'rotate-ccw', color: '#6EE7B7' },
 
       // Housing & Utilities
@@ -299,7 +304,12 @@ export class AuthService {
       // Other
       { name: 'Education', type: CategoryType.EXPENSE, icon: 'graduation-cap', color: '#14B8A6' },
       { name: 'Gifts', type: CategoryType.EXPENSE, icon: 'gift', color: '#F97316' },
-      { name: 'Miscellaneous', type: CategoryType.EXPENSE, icon: 'more-horizontal', color: '#64748B' },
+      {
+        name: 'Miscellaneous',
+        type: CategoryType.EXPENSE,
+        icon: 'more-horizontal',
+        color: '#64748B',
+      },
     ];
 
     const categories = [];
@@ -315,7 +325,15 @@ export class AuthService {
     const getCat = (name: string) => categories.find((c) => c.name === name);
 
     // 2. Create multiple accounts with different types
-    const accountsData: { name: string; type: AccountType; balance: number; currency: string; color: string; icon: string; isActive: boolean }[] = [
+    const accountsData: {
+      name: string;
+      type: AccountType;
+      balance: number;
+      currency: string;
+      color: string;
+      icon: string;
+      isActive: boolean;
+    }[] = [
       {
         name: 'Main Checking',
         type: AccountType.BANK,
@@ -768,9 +786,9 @@ export class AuthService {
 
     this.logger.log(
       `Seeded demo data for user ${user.email}: ` +
-      `${categories.length} categories, ${accounts.length} accounts, ${transactionsData.length} transactions, ` +
-      `${budgetsData.length} budgets, ${investmentsData.length} investments, ${tagsData.length} tags, ` +
-      `${remindersData.length} reminders, 1 notification`,
+        `${categories.length} categories, ${accounts.length} accounts, ${transactionsData.length} transactions, ` +
+        `${budgetsData.length} budgets, ${investmentsData.length} investments, ${tagsData.length} tags, ` +
+        `${remindersData.length} reminders, 1 notification`,
     );
   }
 
@@ -958,7 +976,14 @@ export class AuthService {
         headers: { Authorization: `Bearer ${access_token}` },
       });
 
-      const { email, name, given_name, family_name, picture, id: providerId } = userInfoResponse.data;
+      const {
+        email,
+        name,
+        given_name,
+        family_name,
+        picture,
+        id: providerId,
+      } = userInfoResponse.data;
 
       if (!email) {
         this.logger.error('Google OAuth returned no email', { userInfo: userInfoResponse.data });
@@ -1001,7 +1026,14 @@ export class AuthService {
       }
 
       // Store or update OAuth connection with refresh token
-      await this.storeOAuthConnection(user.id, email, providerId, access_token, refresh_token, expires_in);
+      await this.storeOAuthConnection(
+        user.id,
+        email,
+        providerId,
+        access_token,
+        refresh_token,
+        expires_in,
+      );
 
       const tokens = await this.generateTokens(user, userAgent, ipAddress);
 
@@ -1642,9 +1674,7 @@ export class AuthService {
       const timeSinceLastRequest = Date.now() - recentRequest.createdAt.getTime();
       if (timeSinceLastRequest < 60000) {
         // 1 minute cooldown between requests
-        throw new BadRequestException(
-          'Please wait before requesting another verification code',
-        );
+        throw new BadRequestException('Please wait before requesting another verification code');
       }
     }
 
@@ -1681,7 +1711,9 @@ export class AuthService {
     };
   }
 
-  async verifyPhoneCode(verifyPhoneDto: VerifyPhoneCodeDto): Promise<{ message: string; verified: boolean }> {
+  async verifyPhoneCode(
+    verifyPhoneDto: VerifyPhoneCodeDto,
+  ): Promise<{ message: string; verified: boolean }> {
     const { phone, code } = verifyPhoneDto;
 
     const verification = await this.phoneVerificationRepository.findOne({
@@ -1775,11 +1807,7 @@ export class AuthService {
     };
   }
 
-  async phoneRegister(
-    phoneRegisterDto: PhoneRegisterDto,
-    userAgent?: string,
-    ipAddress?: string,
-  ) {
+  async phoneRegister(phoneRegisterDto: PhoneRegisterDto, userAgent?: string, ipAddress?: string) {
     const { phone, code, firstName, lastName } = phoneRegisterDto;
 
     // Verify the code

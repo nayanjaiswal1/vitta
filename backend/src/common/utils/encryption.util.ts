@@ -16,7 +16,7 @@ const logger = new Logger('Encryption');
 if (!process.env.ENCRYPTION_KEY) {
   throw new Error(
     'ENCRYPTION_KEY environment variable is required. ' +
-    'Generate a secure 32-byte key using: openssl rand -hex 32',
+      'Generate a secure 32-byte key using: openssl rand -hex 32',
   );
 }
 
@@ -26,7 +26,7 @@ const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY;
 if (ENCRYPTION_KEY.length !== 32) {
   throw new Error(
     `ENCRYPTION_KEY must be exactly 32 bytes (characters). Current length: ${ENCRYPTION_KEY.length}. ` +
-    'Generate a secure key using: openssl rand -hex 32',
+      'Generate a secure key using: openssl rand -hex 32',
   );
 }
 

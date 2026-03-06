@@ -15,12 +15,7 @@ import { redisConfig } from '@config/redis.config';
 import { uploadConfig } from '@config/upload.config';
 
 // Entities
-import {
-  FeatureFlag,
-  TierFeatureAccess,
-  UserFeatureOverride,
-  User,
-} from '@database/entities';
+import { FeatureFlag, TierFeatureAccess, UserFeatureOverride, User } from '@database/entities';
 
 // Guards
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';

@@ -72,7 +72,7 @@ export class SubscriptionsService {
     private userRepository: Repository<User>,
     private stripeService: StripeService,
     private featureAccessService: FeatureAccessService,
-  ) { }
+  ) {}
 
   /**
    * Get current subscription for a user
@@ -238,7 +238,7 @@ export class SubscriptionsService {
         // Create new subscription
         this.logger.log(`Creating new Stripe subscription for user ${userId}`);
 
-        const stripeSubscription = await this.stripeService.createSubscription({
+        const stripeSubscription = (await this.stripeService.createSubscription({
           customer: stripeCustomerId,
           priceId,
           metadata: {
@@ -247,17 +247,13 @@ export class SubscriptionsService {
             tier: dto.tier,
             billingCycle: dto.billingCycle,
           },
-        }) as unknown as StripeSubscriptionResponse;
+        })) as unknown as StripeSubscriptionResponse;
 
         // Update local subscription record
         subscription.stripeSubscriptionId = stripeSubscription.id;
         subscription.stripePriceId = priceId;
-        subscription.currentPeriodStart = new Date(
-          stripeSubscription.current_period_start * 1000,
-        );
-        subscription.currentPeriodEnd = new Date(
-          stripeSubscription.current_period_end * 1000,
-        );
+        subscription.currentPeriodStart = new Date(stripeSubscription.current_period_start * 1000);
+        subscription.currentPeriodEnd = new Date(stripeSubscription.current_period_end * 1000);
 
         // Handle trial period
         if (stripeSubscription.status === 'trialing') {

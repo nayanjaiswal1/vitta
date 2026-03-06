@@ -16,9 +16,11 @@ import {
   Tag,
   Reminder,
   Notification,
+  PhoneVerification,
 } from '@database/entities';
 import { SessionsModule } from '@modules/sessions/sessions.module';
 import { MailModule } from '@modules/mail/mail.module';
+import { SmsModule } from '@modules/sms/sms.module';
 
 @Module({
   imports: [
@@ -32,6 +34,7 @@ import { MailModule } from '@modules/mail/mail.module';
       Tag,
       Reminder,
       Notification,
+      PhoneVerification,
     ]),
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
@@ -46,6 +49,7 @@ import { MailModule } from '@modules/mail/mail.module';
     }),
     SessionsModule,
     MailModule,
+    SmsModule,
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy],

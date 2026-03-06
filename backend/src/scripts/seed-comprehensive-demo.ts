@@ -515,8 +515,12 @@ async function seedComprehensiveDemo() {
     ];
 
     const now = new Date();
-    const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
-    const currentMonthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0];
+    const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1)
+      .toISOString()
+      .split('T')[0];
+    const currentMonthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0)
+      .toISOString()
+      .split('T')[0];
 
     for (const budget of budgetCategories) {
       if (!budget.category) continue;
@@ -543,8 +547,12 @@ async function seedComprehensiveDemo() {
     const previousMonth = new Date();
     previousMonth.setMonth(previousMonth.getMonth() - 1);
     const prevMonthStr = previousMonth.toISOString().slice(0, 7);
-    const prevMonthStart = new Date(previousMonth.getFullYear(), previousMonth.getMonth(), 1).toISOString().split('T')[0];
-    const prevMonthEnd = new Date(previousMonth.getFullYear(), previousMonth.getMonth() + 1, 0).toISOString().split('T')[0];
+    const prevMonthStart = new Date(previousMonth.getFullYear(), previousMonth.getMonth(), 1)
+      .toISOString()
+      .split('T')[0];
+    const prevMonthEnd = new Date(previousMonth.getFullYear(), previousMonth.getMonth() + 1, 0)
+      .toISOString()
+      .split('T')[0];
 
     const prevBudgetCategories = [
       {
@@ -619,9 +627,19 @@ async function seedComprehensiveDemo() {
     // Add group transactions
     const groupTransactions = [
       { description: 'Hotel Booking', amount: 450, paidBy: demoUserId, date: getDate(0, 10) },
-      { description: 'Groceries for Trip', amount: 120, paidBy: friendIds[0], date: getDate(0, 11) },
+      {
+        description: 'Groceries for Trip',
+        amount: 120,
+        paidBy: friendIds[0],
+        date: getDate(0, 11),
+      },
       { description: 'Gas for Road Trip', amount: 85, paidBy: friendIds[1], date: getDate(0, 11) },
-      { description: 'Dinner at Restaurant', amount: 156, paidBy: demoUserId, date: getDate(0, 12) },
+      {
+        description: 'Dinner at Restaurant',
+        amount: 156,
+        paidBy: demoUserId,
+        date: getDate(0, 12),
+      },
     ];
 
     for (const txn of groupTransactions) {
@@ -730,7 +748,9 @@ async function seedComprehensiveDemo() {
          VALUES ($1, $2, $3, $4, $5, $6, true, NOW(), NOW())`,
         [inv.name, inv.investedAmount, inv.currentValue, inv.type, demoUserId, getDate(3, 1)],
       );
-      const gain = (((inv.currentValue - inv.investedAmount) / inv.investedAmount) * 100).toFixed(2);
+      const gain = (((inv.currentValue - inv.investedAmount) / inv.investedAmount) * 100).toFixed(
+        2,
+      );
       console.log(`✅ Created investment: ${inv.name} (${gain}% gain)`);
     }
     console.log('');
@@ -741,7 +761,9 @@ async function seedComprehensiveDemo() {
     console.log('==========================================\n');
 
     console.log('📋 Summary:');
-    console.log(`   Demo User: demo@fms.app (password: ${DEMO_PASSWORD === 'demo123' ? 'demo123' : 'set via DEMO_USER_PASSWORD'})`);
+    console.log(
+      `   Demo User: demo@fms.app (password: ${DEMO_PASSWORD === 'demo123' ? 'demo123' : 'set via DEMO_USER_PASSWORD'})`,
+    );
     console.log(`   Friends: ${friendsData.length}`);
     console.log(`   Accounts: ${accountsData.length}`);
     console.log(`   Tags: ${tagsData.length}`);

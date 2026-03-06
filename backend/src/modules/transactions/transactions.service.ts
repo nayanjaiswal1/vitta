@@ -48,7 +48,7 @@ export class TransactionsService {
     private patternService: TransactionPatternService,
     @InjectQueue(TRANSACTION_JOBS_QUEUE)
     private transactionJobsQueue: Queue,
-  ) { }
+  ) {}
 
   async create(userId: string, createDto: CreateTransactionDto): Promise<Transaction> {
     // Validate account ownership BEFORE starting transaction
@@ -64,10 +64,7 @@ export class TransactionsService {
     return this.dataSource.transaction(async (manager) => {
       // Calculate total amount from line items if provided
       const totalAmount = createDto.lineItems?.length
-        ? createDto.lineItems.reduce(
-          (sum: number, item) => sum + Number(item.amount),
-          0,
-        )
+        ? createDto.lineItems.reduce((sum: number, item) => sum + Number(item.amount), 0)
         : createDto.amount;
 
       const transaction = manager.create(Transaction, {
@@ -604,15 +601,15 @@ export class TransactionsService {
       date: transaction.date,
       category: transaction.category
         ? {
-          id: transaction.categoryId,
-          name: transaction.category.name,
-        }
+            id: transaction.categoryId,
+            name: transaction.category.name,
+          }
         : { id: transaction.categoryId },
       account: transaction.account
         ? {
-          id: transaction.accountId,
-          name: transaction.account.name,
-        }
+            id: transaction.accountId,
+            name: transaction.account.name,
+          }
         : { id: transaction.accountId },
       tags:
         transaction.tags?.map((tag) => ({
