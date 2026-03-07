@@ -34,7 +34,11 @@ async function bootstrap() {
   });
 
   const uploadRoot = configService.get<string>('upload.uploadPath') || './uploads';
-  app.use('/uploads', express.static(path.resolve(uploadRoot)));
+  const storageProvider = configService.get<string>('storage.provider') || 'local';
+
+  if (storageProvider === 'local') {
+    app.use('/uploads', express.static(path.resolve(uploadRoot)));
+  }
 
   // Global pipes, filters, and interceptors
   app.useGlobalPipes(ValidationPipe);

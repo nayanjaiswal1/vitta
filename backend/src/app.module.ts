@@ -13,6 +13,7 @@ import { databaseConfig } from '@config/database.config';
 import { jwtConfig } from '@config/jwt.config';
 import { redisConfig } from '@config/redis.config';
 import { uploadConfig } from '@config/upload.config';
+import { storageConfig } from '@config/storage.config';
 
 // Entities
 import { FeatureFlag, TierFeatureAccess, UserFeatureOverride, User } from '@database/entities';
@@ -72,7 +73,7 @@ import { FlagForgeModule } from 'flagforge-backend';
     // Configuration
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfig, databaseConfig, jwtConfig, redisConfig, uploadConfig],
+      load: [appConfig, databaseConfig, jwtConfig, redisConfig, uploadConfig, storageConfig],
     }),
 
     // Database

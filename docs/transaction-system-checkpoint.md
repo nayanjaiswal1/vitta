@@ -308,6 +308,7 @@ This replaces the idea of "multiple agents" with explicit implementation lanes t
 - Added planning and architecture documents for backend, web, mobile, chat, and data model.
 - Expanded shared transaction contracts to include lifecycle, scope, payment mode, document summaries, collaboration metadata, attachments, activity, and chat transaction cards.
 - Added backend storage abstraction with local provider and future S3 boundary.
+- Added a configurable S3 storage provider that emits signed URLs and lets attachment clients request cleanup or delivery without further server changes.
 - Refactored transaction APIs to emit enriched canonical transaction payloads with activity history and document summaries.
 - Added transaction attachment upload and bulk delete backend endpoints.
 - Refactored chat transaction creation into draft-aware guided creation with `pending_review` support and clickable transaction cards.

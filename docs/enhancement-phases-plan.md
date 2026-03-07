@@ -142,6 +142,11 @@ Status: in progress
 - Secure attachment access patterns documented and implemented.
 - Runtime/deployment config documented for local and object storage.
 
+### Phase 4 implementation notes
+
+- Introduced a configuration-driven storage provider abstraction, enabling toggling between local disk and S3 without code changes for consumers.
+- S3 uploads now store signed URLs, enforce bucket/endpoints from env vars, and allow clean deletions via provider metadata.
+
 ### Exit Criteria
 
 - File access does not depend on hardcoded local assumptions.

@@ -103,6 +103,8 @@ Persist only finance-useful document-derived data:
 - line items only when materially useful
 - confidence and provenance
 
+The storage abstraction now supports configurable providers (`local` or `s3`), signed URL delivery/cleanup for bucket-backed files, and per-request policy flags (delete/dedup) so attachments can move to object storage without code changes.
+
 Do not persist unnecessary raw OCR-derived content into transaction metadata.
 
 ### Document processing review pipeline

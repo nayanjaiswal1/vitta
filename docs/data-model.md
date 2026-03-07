@@ -101,6 +101,8 @@ Document summary:
   - `requestId`
   - `responseId`
 
+Attachments are stored through a provider abstraction (`local` or `s3`). Local files are served via `/uploads/<folder>/<file>`, while S3 files use signed URLs generated at runtime and respect storage keys for cleanup.
+
 Collaboration:
 
 - `collaboration`
