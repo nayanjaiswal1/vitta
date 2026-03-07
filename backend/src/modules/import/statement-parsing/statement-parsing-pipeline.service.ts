@@ -5,6 +5,8 @@ import { StatementDeduplicationService } from './statement-deduplication.service
 import { StatementAiGatewayService } from './statement-ai-gateway.service';
 import {
   NormalizedStatementDocument,
+  StatementAiExtractionResult,
+  StatementAiProviderName,
   StatementParserPluginResult,
   StatementPipelineMode,
   StatementPipelineResult,
@@ -22,6 +24,7 @@ export class StatementParsingPipelineService {
   async parse(
     document: NormalizedStatementDocument,
     mode: StatementPipelineMode = 'auto',
+    preferredAiProvider?: StatementAiProviderName,
   ): Promise<StatementPipelineResult> {
     const deterministic = mode === 'ai-only' ? null : await this.runDeterministic(document);
 
@@ -39,7 +42,7 @@ export class StatementParsingPipelineService {
       return this.finalize(document, deterministic);
     }
 
-    const aiResult = await this.aiGateway.extractWithFallback(document);
+    const aiResult = await this.aiGateway.extractWithFallback(document, preferredAiProvider);
     if (!aiResult) {
       return this.finalize(document, deterministic || this.emptyResult('ai-unavailable'));
     }
@@ -135,7 +138,7 @@ export class StatementParsingPipelineService {
     document: NormalizedStatementDocument,
     selected: StatementParserPluginResult,
     deterministic?: StatementParserPluginResult | null,
-    aiResult?: StatementParserPluginResult | null,
+    aiResult?: StatementAiExtractionResult | null,
   ): StatementPipelineResult {
     const deduped = this.deduplicationService.deduplicate(selected.transactions);
     const validation = this.validationService.validate(document, {
@@ -160,6 +163,7 @@ export class StatementParsingPipelineService {
       transactions: deduped.transactions,
       confidence: validation.adjustedConfidence,
       method: usedHybrid ? 'hybrid' : aiResult ? 'ai' : 'regex',
+      aiProvider: aiResult?.provider,
       fallbackUsed: Boolean(aiResult),
       tokensUsed: this.getOptionalNumber(selected, 'tokensUsed'),
       cost: this.getOptionalNumber(selected, 'cost'),

@@ -64,6 +64,7 @@ export interface StatementAiExtractionResult extends StatementParserPluginResult
 
 export interface StatementPipelineResult extends StatementParserPluginResult {
   method: 'regex' | 'ai' | 'hybrid';
+  aiProvider?: StatementAiProviderName;
   tokensUsed?: number;
   cost?: number;
   fallbackUsed: boolean;

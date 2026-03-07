@@ -4,6 +4,7 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  DeleteDateColumn,
   ManyToOne,
   JoinColumn,
   OneToMany,
@@ -29,6 +30,7 @@ export enum DocumentProcessingProvider {
 @Index(['userId', 'createdAt'])
 @Index(['provider', 'status'])
 @Index(['userId', 'fileHash'])
+@Index(['userId', 'isDeleted', 'createdAt'])
 export class DocumentProcessingRequest {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -100,6 +102,9 @@ export class DocumentProcessingRequest {
   @Column({ type: 'text', nullable: true })
   errorMessage: string;
 
+  @Column({ default: false })
+  isDeleted: boolean;
+
   @OneToMany(() => DocumentProcessingResponse, (response) => response.request)
   responses: DocumentProcessingResponse[];
 
@@ -108,4 +113,7 @@ export class DocumentProcessingRequest {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  @DeleteDateColumn({ nullable: true })
+  deletedAt: Date | null;
 }

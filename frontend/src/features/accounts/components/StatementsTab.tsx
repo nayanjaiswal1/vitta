@@ -35,6 +35,7 @@ interface StatementItem {
     provider: string;
     extractedData: {
       transactions?: any[];
+      importedTransactionCount?: number;
       accountNumber?: string;
       bankName?: string;
       openingBalance?: number;
@@ -46,6 +47,11 @@ interface StatementItem {
     };
     confidence: number;
     processingTimeMs: number;
+    reviewRequired?: boolean;
+    errorMessage?: string | null;
+    responsePayload?: {
+      validationIssues?: Array<{ severity?: string; message?: string }>;
+    };
   }>;
 }
 
@@ -73,7 +79,10 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
       if (!Array.isArray(data)) return false;
       const hasProcessing = data.some(
         (s: StatementItem) =>
-          s.status === 'PROCESSING' || s.status === 'WAITING' || s.status === 'ACTIVE',
+          s.status === 'PENDING' ||
+          s.status === 'PROCESSING' ||
+          s.status === 'WAITING' ||
+          s.status === 'ACTIVE',
       );
       return hasProcessing ? 2000 : false;
     },
@@ -87,16 +96,22 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
     if (statusFilter === 'all') return true;
     if (statusFilter === 'completed') return itemStatus === 'COMPLETED';
     if (statusFilter === 'processing')
-      return ['PROCESSING', 'WAITING', 'ACTIVE'].includes(itemStatus);
+      return ['PENDING', 'PROCESSING', 'WAITING', 'ACTIVE'].includes(itemStatus);
     if (statusFilter === 'failed') return itemStatus === 'FAILED';
     return true;
   });
 
   // Retry/reprocess mutation
   const reprocessMutation = useMutation({
-    mutationFn: async ({ statementId, provider }: { statementId: string; provider: string }) =>
+    mutationFn: async ({
+      statementId,
+      processingMethod,
+    }: {
+      statementId: string;
+      processingMethod: 'auto' | 'regex' | 'ai';
+    }) =>
       apiClient.post(`/document-processing/${statementId}/reprocess`, {
-        provider,
+        processingMethod,
       }),
     onSuccess: () => {
       toast.success('Statement reprocessing started');
@@ -107,8 +122,16 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
     },
   });
 
-  const getStatusBadge = (status: string) => {
+  const getStatusBadge = (status: string, reviewRequired?: boolean) => {
     const statusUpper = status.toUpperCase();
+    if (statusUpper === 'COMPLETED' && reviewRequired) {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-amber-100 text-amber-700">
+          <XCircle className="w-3 h-3" />
+          Needs Review
+        </span>
+      );
+    }
     switch (statusUpper) {
       case 'COMPLETED':
         return (
@@ -280,7 +303,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                           const st = s.status.toUpperCase();
                           if (status === 'completed') return st === 'COMPLETED';
                           if (status === 'processing')
-                            return ['PROCESSING', 'WAITING', 'ACTIVE'].includes(st);
+                            return ['PENDING', 'PROCESSING', 'WAITING', 'ACTIVE'].includes(st);
                           if (status === 'failed') return st === 'FAILED';
                           return true;
                         }).length
@@ -328,6 +351,12 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                 const isProcessing = ['PROCESSING', 'WAITING', 'ACTIVE'].includes(
                   statement.status.toUpperCase(),
                 );
+                const isPending = statement.status.toUpperCase() === 'PENDING';
+                const extractedTransactionCount =
+                  extractedData?.importedTransactionCount ??
+                  extractedData?.transactions?.length ??
+                  0;
+                const isCurrentlyProcessing = isPending || isProcessing;
                 const isFailed = statement.status.toUpperCase() === 'FAILED';
 
                 return (
@@ -340,12 +369,16 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                       <div className="flex items-start gap-3 flex-1 min-w-0">
                         <div
                           className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                            isProcessing ? 'bg-blue-100' : isFailed ? 'bg-red-100' : 'bg-green-100'
+                            isCurrentlyProcessing
+                              ? 'bg-blue-100'
+                              : isFailed
+                                ? 'bg-red-100'
+                                : 'bg-green-100'
                           }`}
                         >
                           <FileText
                             className={`h-5 w-5 ${
-                              isProcessing
+                              isCurrentlyProcessing
                                 ? 'text-blue-600'
                                 : isFailed
                                   ? 'text-red-600'
@@ -358,7 +391,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                             <p className="font-medium text-foreground truncate">
                               {statement.originalFileName}
                             </p>
-                            {getStatusBadge(statement.status)}
+                            {getStatusBadge(statement.status, response?.reviewRequired)}
                             {response && getMethodBadge(response.provider)}
                           </div>
                           <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
@@ -401,7 +434,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                           <p className="text-xs text-muted-foreground">Transactions</p>
                           <p className="text-sm font-medium text-green-600 flex items-center gap-1">
                             <TrendingUp className="h-3 w-3" />
-                            {extractedData.transactions?.length || 0}
+                            {extractedTransactionCount}
                           </p>
                         </div>
                         <div>
@@ -428,11 +461,28 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                     )}
 
                     {/* Processing Message */}
-                    {isProcessing && (
+                    {isCurrentlyProcessing && (
                       <div className="mt-3 pt-3 border-t border-border">
                         <div className="flex items-center gap-2 text-sm text-blue-600">
                           <RefreshCw className="h-4 w-4 animate-spin" />
-                          <span>Processing statement... This may take a few moments.</span>
+                          <span>
+                            {isPending
+                              ? 'Statement queued for processing...'
+                              : 'Processing statement... This may take a few moments.'}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {!isCurrentlyProcessing && response?.reviewRequired && (
+                      <div className="mt-3 pt-3 border-t border-border">
+                        <div className="flex items-start gap-2 text-sm text-amber-700">
+                          <XCircle className="h-4 w-4 mt-0.5" />
+                          <span>
+                            {response.errorMessage ||
+                              response.responsePayload?.validationIssues?.[0]?.message ||
+                              'This statement needs review before it can be trusted.'}
+                          </span>
                         </div>
                       </div>
                     )}
@@ -440,7 +490,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                     {/* Actions */}
                     <div className="mt-3 pt-3 border-t border-border flex items-center justify-between flex-wrap gap-2">
                       <div className="flex items-center gap-2">
-                        {!isProcessing && (
+                        {!isCurrentlyProcessing && (
                           <button
                             onClick={() => navigate(`/statements/${statement.id}`)}
                             className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-foreground bg-gray-100 rounded hover:bg-gray-200 transition-colors"
@@ -454,7 +504,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                             onClick={() =>
                               reprocessMutation.mutate({
                                 statementId: statement.id,
-                                provider: 'gemini',
+                                processingMethod: 'auto',
                               })
                             }
                             disabled={reprocessMutation.isPending}

@@ -111,16 +111,23 @@ export class DocumentProcessingController {
   async reprocessDocument(
     @GetUser('id') userId: string,
     @Param('id') requestId: string,
-    @Body('provider') provider: DocumentProcessingProvider,
+    @Body()
+    body: {
+      provider?: DocumentProcessingProvider;
+      aiProvider?: DocumentProcessingProvider.OPENAI | DocumentProcessingProvider.GEMINI;
+      processingMethod?: ProcessStatementWithPasswordDto['processingMethod'];
+    },
   ) {
-    if (!provider) {
-      throw new Error('Provider is required');
+    if (!body.provider && !body.aiProvider && !body.processingMethod) {
+      throw new BadRequestException('provider, aiProvider, or processingMethod is required');
     }
 
     const result = await this.documentProcessingService.reprocessDocument({
       userId,
       originalRequestId: requestId,
-      newProvider: provider,
+      newProvider: body.provider,
+      processingMethod: body.processingMethod,
+      aiProvider: body.aiProvider,
     });
 
     return {
@@ -417,8 +424,15 @@ export class DocumentProcessingController {
 
     this.logger.debug(`[processStatement] Full DTO: ${JSON.stringify(dto)}`);
 
+    const queuedRequest = await this.documentProcessingService.createQueuedStatementRequest(
+      userId,
+      file,
+      dto,
+    );
+
     // Queue the job for background processing
     const job = await this.statementQueue.add('process-statement', {
+      requestId: queuedRequest.id,
       userId,
       filePath: file.path,
       fileName: file.originalname,
@@ -434,6 +448,7 @@ export class DocumentProcessingController {
       success: true,
       message: 'Statement processing started',
       jobId: job.id,
+      requestId: queuedRequest.id,
       status: 'queued',
       fileName: file.originalname,
       // Frontend can poll /api/document-processing/job/:jobId for status

@@ -49,7 +49,9 @@ export interface ProcessDocumentDto {
 export interface ReprocessDocumentDto {
   userId: string;
   originalRequestId: string;
-  newProvider: DocumentProcessingProvider;
+  newProvider?: DocumentProcessingProvider;
+  processingMethod?: StatementProcessingMethod;
+  aiProvider?: DocumentProcessingProvider.OPENAI | DocumentProcessingProvider.GEMINI;
 }
 
 export interface SaveEditedDataDto {
@@ -75,6 +77,11 @@ export interface ParseResult {
     to?: string | Date;
   };
   [key: string]: unknown;
+}
+
+interface StatementProcessingExecutionOptions {
+  requestId?: string;
+  allowDuplicate?: boolean;
 }
 
 const REVIEW_CONFIDENCE_THRESHOLD = 75;
@@ -216,11 +223,18 @@ export class DocumentProcessingService {
     original: DocumentProcessingResponse;
     new: DocumentProcessingResponse;
   }> {
-    const { userId, originalRequestId, newProvider } = dto;
+    const {
+      userId,
+      originalRequestId,
+      newProvider: requestedProvider,
+      processingMethod,
+      aiProvider,
+    } = dto;
+    const newProvider = aiProvider || requestedProvider;
 
     // Fetch original request
     const originalRequest = await this.requestRepository.findOne({
-      where: { id: originalRequestId },
+      where: { id: originalRequestId, isDeleted: false },
       relations: ['responses'],
     });
 
@@ -244,15 +258,10 @@ export class DocumentProcessingService {
       throw new NotFoundException('User not found');
     }
 
-    // Validate provider permissions
-    await this.validateProviderPermissions(user, newProvider);
-
-    // Check if already processed with this provider
-    if (originalRequest.providerHistory?.includes(newProvider)) {
-      throw new BadRequestException(`Document already processed with ${newProvider}`);
+    if (newProvider) {
+      await this.validateProviderPermissions(user, newProvider);
     }
 
-    // Create new request linked to original
     const fileBuffer = fs.readFileSync(originalRequest.filePath);
     const file: Express.Multer.File = {
       fieldname: 'file',
@@ -267,25 +276,96 @@ export class DocumentProcessingService {
       stream: null,
     } as Express.Multer.File;
 
-    const newRequest = this.requestRepository.create({
-      userId,
-      fileName: originalRequest.fileName,
-      originalFileName: originalRequest.originalFileName,
-      filePath: originalRequest.filePath,
-      fileSize: originalRequest.fileSize,
-      mimeType: originalRequest.mimeType,
-      provider: newProvider,
-      status: DocumentProcessingStatus.PENDING,
-      subscriptionTier: user.subscriptionTier || 'FREE',
-      originalRequestId: originalRequest.id,
-      retryCount: (originalRequest.retryCount || 0) + 1,
-      providerHistory: [...(originalRequest.providerHistory || []), newProvider],
-    });
-
-    await this.requestRepository.save(newRequest);
-
     try {
-      // Process with new provider
+      if (originalRequest.accountId) {
+        const effectiveMethod =
+          processingMethod ||
+          (newProvider ? this.mapProviderToStatementMethod(newProvider) : undefined) ||
+          StatementProcessingMethod.AUTO;
+        const effectiveAiProvider =
+          newProvider === DocumentProcessingProvider.OPENAI ||
+          newProvider === DocumentProcessingProvider.GEMINI
+            ? newProvider
+            : undefined;
+        const statementRequest = this.requestRepository.create({
+          userId,
+          accountId: originalRequest.accountId,
+          fileName: originalRequest.fileName,
+          originalFileName: originalRequest.originalFileName,
+          filePath: originalRequest.filePath,
+          fileSize: originalRequest.fileSize,
+          mimeType: originalRequest.mimeType,
+          fileHash: originalRequest.fileHash,
+          provider: this.resolveStatementProvider(effectiveMethod, effectiveAiProvider),
+          status: DocumentProcessingStatus.PENDING,
+          subscriptionTier: user.subscriptionTier || 'FREE',
+          originalRequestId: originalRequest.id,
+          retryCount: (originalRequest.retryCount || 0) + 1,
+          providerHistory: [
+            ...(originalRequest.providerHistory || []),
+            this.resolveStatementProvider(effectiveMethod, effectiveAiProvider),
+          ],
+          requestPayload: {
+            ...(originalRequest.requestPayload || {}),
+            reprocessProvider: newProvider || null,
+            processingMethod: effectiveMethod,
+            aiProvider: effectiveAiProvider || null,
+          },
+        });
+
+        await this.requestRepository.save(statementRequest);
+
+        const statementDto: ProcessStatementWithPasswordDto = {
+          accountId: originalRequest.accountId,
+          rememberPassword: Boolean(originalRequest.requestPayload?.rememberPassword),
+          autoGeneratePasswords: originalRequest.requestPayload?.autoGeneratePasswords !== false,
+          storeTrainingData: originalRequest.requestPayload?.storeTrainingData !== false,
+          overrideWrongAccount: Boolean(originalRequest.requestPayload?.overrideWrongAccount),
+          processingMethod: effectiveMethod,
+          aiProvider: effectiveAiProvider,
+        };
+
+        const statementResult = await this.processStatementWithPassword(
+          userId,
+          file,
+          statementDto,
+          {
+            requestId: statementRequest.id,
+            allowDuplicate: true,
+          },
+        );
+
+        return {
+          original: await this.getLatestResponseForRequest(originalRequestId),
+          new: statementResult.response,
+        };
+      }
+
+      if (!newProvider) {
+        throw new BadRequestException('Provider is required for non-statement reprocessing');
+      }
+
+      if (originalRequest.providerHistory?.includes(newProvider)) {
+        throw new BadRequestException(`Document already processed with ${newProvider}`);
+      }
+
+      const newRequest = this.requestRepository.create({
+        userId,
+        fileName: originalRequest.fileName,
+        originalFileName: originalRequest.originalFileName,
+        filePath: originalRequest.filePath,
+        fileSize: originalRequest.fileSize,
+        mimeType: originalRequest.mimeType,
+        provider: newProvider,
+        status: DocumentProcessingStatus.PENDING,
+        subscriptionTier: user.subscriptionTier || 'FREE',
+        originalRequestId: originalRequest.id,
+        retryCount: (originalRequest.retryCount || 0) + 1,
+        providerHistory: [...(originalRequest.providerHistory || []), newProvider],
+      });
+
+      await this.requestRepository.save(newRequest);
+
       newRequest.status = DocumentProcessingStatus.PROCESSING;
       await this.requestRepository.save(newRequest);
 
@@ -298,7 +378,6 @@ export class DocumentProcessingService {
         cost: number;
       };
 
-      // Create new response
       const newResponse = this.responseRepository.create({
         requestId: newRequest.id,
         provider: newProvider,
@@ -312,33 +391,15 @@ export class DocumentProcessingService {
 
       await this.responseRepository.save(newResponse);
 
-      // Update request status
       newRequest.status = DocumentProcessingStatus.COMPLETED;
       await this.requestRepository.save(newRequest);
 
-      // Get original response for comparison
-      const originalResponse =
-        originalRequest.responses?.[0] ||
-        (await this.responseRepository.findOne({
-          where: { requestId: originalRequestId },
-          order: { completedAt: 'DESC' },
-        }));
-
-      if (!originalResponse) {
-        throw new NotFoundException('Original response not found');
-      }
-
       return {
-        original: originalResponse,
+        original: await this.getLatestResponseForRequest(originalRequestId),
         new: newResponse,
       };
     } catch (error) {
-      this.logger.error(`Reprocessing failed for request ${newRequest.id}`, error);
-
-      newRequest.status = DocumentProcessingStatus.FAILED;
-      newRequest.errorMessage = error.message;
-      await this.requestRepository.save(newRequest);
-
+      this.logger.error(`Reprocessing failed for request ${originalRequestId}`, error);
       throw error;
     }
   }
@@ -703,14 +764,17 @@ export class DocumentProcessingService {
     if (accountId) {
       where.accountId = accountId;
     }
+    where.isDeleted = false;
 
-    return this.requestRepository.find({
-      where: where as FindOptionsWhere<DocumentProcessingRequest>,
-      relations: ['responses'],
-      order: { createdAt: 'DESC' },
-      take: limit,
-      skip: offset,
-    });
+    return this.requestRepository
+      .find({
+        where: where as FindOptionsWhere<DocumentProcessingRequest>,
+        relations: ['responses'],
+        order: { createdAt: 'DESC' },
+        take: limit,
+        skip: offset,
+      })
+      .then((requests) => requests.map((request) => this.sortResponsesNewestFirst(request)));
   }
 
   /**
@@ -718,7 +782,7 @@ export class DocumentProcessingService {
    */
   async getRequest(userId: string, requestId: string): Promise<DocumentProcessingRequest> {
     const request = await this.requestRepository.findOne({
-      where: { id: requestId },
+      where: { id: requestId, isDeleted: false },
       relations: ['responses'],
     });
 
@@ -730,7 +794,7 @@ export class DocumentProcessingService {
       throw new ForbiddenException('You do not have access to this request');
     }
 
-    return request;
+    return this.sortResponsesNewestFirst(request);
   }
 
   /**
@@ -740,6 +804,7 @@ export class DocumentProcessingService {
     userId: string,
     file: Express.Multer.File,
     dto: ProcessStatementWithPasswordDto,
+    options: StatementProcessingExecutionOptions = {},
   ): Promise<{
     request: DocumentProcessingRequest;
     response: DocumentProcessingResponse;
@@ -751,8 +816,29 @@ export class DocumentProcessingService {
       throw new NotFoundException('User not found');
     }
 
+    const targetAccount = await this.accountRepository.findOne({
+      where: { id: dto.accountId, userId },
+    });
+    if (!targetAccount) {
+      throw new NotFoundException('Account not found');
+    }
+
     const fileHash = await this.computeFileHash(file);
-    await this.ensureUniqueDocument(userId, fileHash, false);
+    await this.ensureUniqueDocument(
+      userId,
+      fileHash,
+      options.allowDuplicate || !!options.requestId,
+    );
+
+    if (options.requestId) {
+      await this.requestRepository.update(
+        { id: options.requestId, userId, isDeleted: false },
+        {
+          status: DocumentProcessingStatus.PROCESSING,
+          errorMessage: null,
+        },
+      );
+    }
 
     // Get account if provided (to retrieve stored password)
     let account: Account | null = null;
@@ -792,6 +878,11 @@ export class DocumentProcessingService {
         passwords: passwords.length > 0 ? passwords : undefined,
         accountName: account?.name,
         processingMethod: dto.processingMethod || StatementProcessingMethod.AUTO,
+        aiProvider:
+          dto.aiProvider === DocumentProcessingProvider.OPENAI ||
+          dto.aiProvider === DocumentProcessingProvider.GEMINI
+            ? dto.aiProvider
+            : undefined,
         storeTrainingData: dto.storeTrainingData !== false,
         useAutoGeneration: !dto.password, // Only auto-generate if user didn't provide password
       });
@@ -881,35 +972,60 @@ export class DocumentProcessingService {
       }
 
       const statementProvider =
-        parseResult.method === 'ai' || parseResult.method === 'hybrid'
-          ? DocumentProcessingProvider.GEMINI
-          : DocumentProcessingProvider.OCR_SPACE;
+        parseResult.aiProvider === 'openai'
+          ? DocumentProcessingProvider.OPENAI
+          : parseResult.method === 'ai' || parseResult.method === 'hybrid'
+            ? DocumentProcessingProvider.GEMINI
+            : DocumentProcessingProvider.OCR_SPACE;
 
       const persisted = await this.dataSource.transaction(async (manager) => {
-        const request = manager.getRepository(DocumentProcessingRequest).create({
-          userId,
-          accountId: dto.accountId,
-          fileName: `${Date.now()}-${file.originalname}`,
-          originalFileName: file.originalname,
-          filePath: file.path,
-          fileSize: file.size,
-          mimeType: file.mimetype,
-          provider: statementProvider,
-          status: DocumentProcessingStatus.COMPLETED,
-          subscriptionTier: user.subscriptionTier || SubscriptionTier.FREE,
-          providerHistory: [statementProvider],
-          fileHash,
-          requestPayload: {
-            processingMethod: dto.processingMethod || StatementProcessingMethod.AUTO,
-            rememberPassword: !!dto.rememberPassword,
-            overrideWrongAccount: !!dto.overrideWrongAccount,
-          },
-        });
+        const requestRepository = manager.getRepository(DocumentProcessingRequest);
+        const request = options.requestId
+          ? await requestRepository.findOne({
+              where: { id: options.requestId, userId, isDeleted: false },
+            })
+          : null;
 
-        await manager.getRepository(DocumentProcessingRequest).save(request);
+        const persistedRequest =
+          request ||
+          requestRepository.create({
+            userId,
+            accountId: dto.accountId,
+            fileName: `${Date.now()}-${file.originalname}`,
+            originalFileName: file.originalname,
+            filePath: file.path,
+            fileSize: file.size,
+            mimeType: file.mimetype,
+            provider: statementProvider,
+            status: DocumentProcessingStatus.PENDING,
+            subscriptionTier: user.subscriptionTier || SubscriptionTier.FREE,
+            providerHistory: [statementProvider],
+            fileHash,
+            requestPayload: {},
+          });
+
+        persistedRequest.accountId = dto.accountId;
+        persistedRequest.provider = statementProvider;
+        persistedRequest.status = DocumentProcessingStatus.COMPLETED;
+        persistedRequest.subscriptionTier = user.subscriptionTier || SubscriptionTier.FREE;
+        persistedRequest.fileHash = fileHash;
+        persistedRequest.requestPayload = {
+          ...(persistedRequest.requestPayload || {}),
+          processingMethod: dto.processingMethod || StatementProcessingMethod.AUTO,
+          aiProvider: dto.aiProvider || null,
+          rememberPassword: !!dto.rememberPassword,
+          autoGeneratePasswords: dto.autoGeneratePasswords !== false,
+          storeTrainingData: dto.storeTrainingData !== false,
+          overrideWrongAccount: !!dto.overrideWrongAccount,
+        };
+        persistedRequest.providerHistory = Array.from(
+          new Set([...(persistedRequest.providerHistory || []), statementProvider]),
+        );
+
+        await requestRepository.save(persistedRequest);
 
         const response = manager.getRepository(DocumentProcessingResponse).create({
-          requestId: request.id,
+          requestId: persistedRequest.id,
           provider: statementProvider,
           responsePayload: {
             validationIssues: parseResult.validationIssues || [],
@@ -928,6 +1044,7 @@ export class DocumentProcessingService {
           processingTimeMs: parseResult.processingTimeMs,
           tokensUsed: parseResult.tokensUsed,
           cost: parseResult.cost,
+          reviewRequired: false,
         });
 
         await manager.getRepository(DocumentProcessingResponse).save(response);
@@ -938,7 +1055,7 @@ export class DocumentProcessingService {
             {
               userId,
               accountId: dto.accountId!,
-              request,
+              request: persistedRequest,
               response,
               parsedTransactions: (parseResult.transactions as any[]) || [],
             },
@@ -949,9 +1066,26 @@ export class DocumentProcessingService {
           importedTransactionIds: importedTransactions.map((transaction) => transaction.id),
           importedTransactionCount: importedTransactions.length,
         };
+        response.errorMessage = this.getStatementProcessingMessage(
+          parseResult.validationIssues as
+            | Array<{ severity?: string; message?: string }>
+            | undefined,
+          importedTransactions.length,
+          parseResult.transactions.length,
+        );
+        response.documentSummary = this.buildDocumentSummary(
+          response.extractedData,
+          response.provider,
+          response.confidence,
+        );
+        response.fieldProvenance = this.buildFieldProvenance(
+          response.extractedData,
+          response.provider,
+          response.confidence,
+        );
         await manager.getRepository(DocumentProcessingResponse).save(response);
 
-        return { request, response, importedTransactions };
+        return { request: persistedRequest, response, importedTransactions };
       });
 
       const { request, response, importedTransactions } = persisted;
@@ -969,6 +1103,8 @@ export class DocumentProcessingService {
           `${importedTransactions.length} imported, ` +
           `${parseResult.method} method, ${parseResult.confidence}% confidence`,
       );
+
+      await this.queueReviewIfNeeded(request, response);
 
       return {
         request,
@@ -999,7 +1135,26 @@ export class DocumentProcessingService {
         error instanceof BadRequestException &&
         error.getResponse()['error'] === 'WRONG_ACCOUNT'
       ) {
+        if (options.requestId) {
+          await this.requestRepository.update(
+            { id: options.requestId, userId, isDeleted: false },
+            {
+              status: DocumentProcessingStatus.FAILED,
+              errorMessage: error.message,
+            },
+          );
+        }
         throw error;
+      }
+
+      if (options.requestId) {
+        await this.requestRepository.update(
+          { id: options.requestId, userId, isDeleted: false },
+          {
+            status: DocumentProcessingStatus.FAILED,
+            errorMessage: error.message,
+          },
+        );
       }
 
       this.logger.error(`Statement processing failed: ${error.message}`, error.stack);
@@ -1157,7 +1312,7 @@ export class DocumentProcessingService {
   }> {
     // Get the statement
     const statement = await this.requestRepository.findOne({
-      where: { id: statementId, userId },
+      where: { id: statementId, userId, isDeleted: false },
     });
 
     if (!statement) {
@@ -1189,11 +1344,9 @@ export class DocumentProcessingService {
       }
     }
 
-    // Delete associated responses
-    await this.responseRepository.delete({ requestId: statementId });
-
-    // Delete the statement record
-    await this.requestRepository.delete({ id: statementId, userId });
+    statement.isDeleted = true;
+    statement.deletedAt = new Date();
+    await this.requestRepository.save(statement);
 
     this.logger.log(
       `Deleted statement ${statementId} and ${deletedTransactionsCount} transactions`,
@@ -1321,9 +1474,28 @@ export class DocumentProcessingService {
 
   private shouldQueueReview(response: DocumentProcessingResponse) {
     const confidence = Number(response.confidence ?? 0);
+    const importedTransactionCount = Number(response.extractedData?.importedTransactionCount ?? 0);
+    const parsedTransactions = Array.isArray(response.extractedData?.transactions)
+      ? response.extractedData.transactions
+      : [];
+    const validationIssues = Array.isArray(response.responsePayload?.validationIssues)
+      ? response.responsePayload.validationIssues
+      : [];
 
     if (confidence < REVIEW_CONFIDENCE_THRESHOLD) {
       return { reason: 'low_confidence', priority: 'high' };
+    }
+
+    if (validationIssues.some((issue) => issue?.severity === 'error')) {
+      return { reason: 'statement_validation_error', priority: 'high' };
+    }
+
+    if (parsedTransactions.length === 0) {
+      return { reason: 'statement_no_transactions_extracted', priority: 'high' };
+    }
+
+    if (importedTransactionCount === 0) {
+      return { reason: 'statement_no_transactions_imported', priority: 'medium' };
     }
 
     const missingFields = ESSENTIAL_DOCUMENT_FIELDS.filter(
@@ -1339,6 +1511,139 @@ export class DocumentProcessingService {
     }
 
     return null;
+  }
+
+  async createQueuedStatementRequest(
+    userId: string,
+    file: Express.Multer.File,
+    dto: ProcessStatementWithPasswordDto,
+  ): Promise<DocumentProcessingRequest> {
+    if (!dto.accountId) {
+      throw new BadRequestException('Statement upload requires an accountId');
+    }
+
+    const user = await this.userRepository.findOne({ where: { id: userId } });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (
+      !(await this.accountRepository.findOne({
+        where: { id: dto.accountId, userId },
+      }))
+    ) {
+      throw new NotFoundException('Account not found');
+    }
+
+    const fileHash = await this.computeFileHash(file);
+    await this.ensureUniqueDocument(userId, fileHash, false);
+
+    const provider = this.resolveStatementProvider(dto.processingMethod, dto.aiProvider);
+    const request = this.requestRepository.create({
+      userId,
+      accountId: dto.accountId,
+      fileName: `${Date.now()}-${file.originalname}`,
+      originalFileName: file.originalname,
+      filePath: file.path,
+      fileSize: file.size,
+      mimeType: file.mimetype,
+      fileHash,
+      provider,
+      status: DocumentProcessingStatus.PENDING,
+      subscriptionTier: user.subscriptionTier || SubscriptionTier.FREE,
+      providerHistory: [provider],
+      requestPayload: {
+        processingMethod: dto.processingMethod || StatementProcessingMethod.AUTO,
+        aiProvider: dto.aiProvider || null,
+        rememberPassword: !!dto.rememberPassword,
+        autoGeneratePasswords: dto.autoGeneratePasswords !== false,
+        storeTrainingData: dto.storeTrainingData !== false,
+        overrideWrongAccount: !!dto.overrideWrongAccount,
+      },
+    });
+
+    return this.requestRepository.save(request);
+  }
+
+  private resolveStatementProvider(
+    method?: StatementProcessingMethod,
+    aiProvider?: DocumentProcessingProvider.OPENAI | DocumentProcessingProvider.GEMINI,
+  ): DocumentProcessingProvider {
+    if (
+      method === StatementProcessingMethod.AI &&
+      aiProvider === DocumentProcessingProvider.OPENAI
+    ) {
+      return DocumentProcessingProvider.OPENAI;
+    }
+
+    return method === StatementProcessingMethod.REGEX
+      ? DocumentProcessingProvider.OCR_SPACE
+      : DocumentProcessingProvider.GEMINI;
+  }
+
+  private mapProviderToStatementMethod(
+    provider: DocumentProcessingProvider,
+  ): StatementProcessingMethod {
+    if (provider === DocumentProcessingProvider.OCR_SPACE) {
+      return StatementProcessingMethod.REGEX;
+    }
+    if (
+      provider === DocumentProcessingProvider.GEMINI ||
+      provider === DocumentProcessingProvider.OPENAI
+    ) {
+      return StatementProcessingMethod.AI;
+    }
+    return StatementProcessingMethod.AUTO;
+  }
+
+  private getStatementProcessingMessage(
+    validationIssues: Array<{ severity?: string; message?: string }> | undefined,
+    importedTransactionCount: number,
+    parsedTransactionCount: number,
+  ): string | null {
+    const issues = Array.isArray(validationIssues) ? validationIssues : [];
+    const blockingIssue = issues.find(
+      (issue) => issue.severity === 'error' && typeof issue.message === 'string',
+    );
+
+    if (blockingIssue?.message) {
+      return blockingIssue.message;
+    }
+
+    if (parsedTransactionCount === 0) {
+      return 'No transactions were extracted from the statement.';
+    }
+
+    if (importedTransactionCount === 0) {
+      return 'No new transactions were imported from the statement.';
+    }
+
+    return null;
+  }
+
+  private sortResponsesNewestFirst(request: DocumentProcessingRequest): DocumentProcessingRequest {
+    if (Array.isArray(request.responses)) {
+      request.responses = [...request.responses].sort(
+        (left, right) => right.createdAt.getTime() - left.createdAt.getTime(),
+      );
+    }
+
+    return request;
+  }
+
+  private async getLatestResponseForRequest(
+    requestId: string,
+  ): Promise<DocumentProcessingResponse> {
+    const response = await this.responseRepository.findOne({
+      where: { requestId },
+      order: { createdAt: 'DESC' },
+    });
+
+    if (!response) {
+      throw new NotFoundException('Original response not found');
+    }
+
+    return response;
   }
 
   private computeFileHash(file: Express.Multer.File): Promise<string> {
@@ -1361,7 +1666,7 @@ export class DocumentProcessingService {
     }
 
     const existing = await this.requestRepository.findOne({
-      where: { userId, fileHash },
+      where: { userId, fileHash, isDeleted: false },
       order: { createdAt: 'DESC' },
     });
 

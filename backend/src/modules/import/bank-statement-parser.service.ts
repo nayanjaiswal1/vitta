@@ -4,6 +4,7 @@ import { PdfParserService, PdfParseResult } from './pdf-parser.service';
 import { PasswordHandlerService } from './password-handler.service';
 import { User } from '@/database/entities/user.entity';
 import { StatementProcessingMethod } from '../document-processing/dto/process-statement-with-password.dto';
+import { DocumentProcessingProvider } from '@database/entities/document-processing-request.entity';
 import { StatementNormalizerService } from './statement-parsing/statement-normalizer.service';
 import { StatementParsingPipelineService } from './statement-parsing/statement-parsing-pipeline.service';
 
@@ -15,6 +16,7 @@ export interface BankStatementParseOptions {
   passwords?: string[];
   accountName?: string;
   processingMethod?: StatementProcessingMethod;
+  aiProvider?: DocumentProcessingProvider.OPENAI | DocumentProcessingProvider.GEMINI;
   storeTrainingData?: boolean;
   useAutoGeneration?: boolean;
 }
@@ -58,6 +60,7 @@ export class BankStatementParserService {
     const pipelineResult = await this.statementParsingPipeline.parse(
       normalizedDocument,
       this.mapProcessingMethod(options.processingMethod),
+      options.aiProvider === DocumentProcessingProvider.OPENAI ? 'openai' : undefined,
     );
     const processingTimeMs = Date.now() - startTime;
 
@@ -84,6 +87,7 @@ export class BankStatementParserService {
       fallbackUsed: pipelineResult.fallbackUsed,
       comparisonData: pipelineResult.comparisonData,
       validationIssues: pipelineResult.validationIssues,
+      aiProvider: pipelineResult.aiProvider,
     };
   }
 

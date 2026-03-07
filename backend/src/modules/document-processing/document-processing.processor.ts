@@ -6,6 +6,7 @@ import { ProcessStatementWithPasswordDto } from './dto/process-statement-with-pa
 import { dirname } from 'path';
 
 export interface StatementProcessingJobData {
+  requestId?: string;
   userId: string;
   filePath: string;
   fileName: string;
@@ -48,6 +49,9 @@ export class DocumentProcessingProcessor {
         job.data.userId,
         file,
         job.data.dto,
+        {
+          requestId: job.data.requestId,
+        },
       );
 
       const processingTime = Date.now() - startTime;

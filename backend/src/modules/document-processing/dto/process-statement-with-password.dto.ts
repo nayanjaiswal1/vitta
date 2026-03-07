@@ -1,5 +1,6 @@
 import { IsOptional, IsBoolean, IsString, IsUUID, IsEnum, IsArray } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { DocumentProcessingProvider } from '@database/entities/document-processing-request.entity';
 
 export enum StatementProcessingMethod {
   AUTO = 'auto', // Try regex first, fallback to AI
@@ -48,6 +49,14 @@ export class ProcessStatementWithPasswordDto {
   @IsOptional()
   @IsEnum(StatementProcessingMethod)
   processingMethod?: StatementProcessingMethod;
+
+  @ApiPropertyOptional({
+    description: 'Preferred AI provider when AI parsing is used',
+    enum: [DocumentProcessingProvider.OPENAI, DocumentProcessingProvider.GEMINI],
+  })
+  @IsOptional()
+  @IsEnum(DocumentProcessingProvider)
+  aiProvider?: DocumentProcessingProvider.OPENAI | DocumentProcessingProvider.GEMINI;
 
   @ApiPropertyOptional({
     description: 'Store extraction data for future model training',

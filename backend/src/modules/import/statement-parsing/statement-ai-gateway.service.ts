@@ -41,6 +41,7 @@ export class StatementAiGatewayService {
 
   async extractWithFallback(
     document: NormalizedStatementDocument,
+    preferredProvider?: StatementAiProviderName,
   ): Promise<StatementAiExtractionResult | null> {
     const cacheKey = `${document.layoutFingerprint}:${document.extractedText.length}`;
     const cached = this.cache.get(cacheKey);
@@ -52,7 +53,14 @@ export class StatementAiGatewayService {
       };
     }
 
-    for (const providerName of this.providerOrder) {
+    const providerOrder = preferredProvider
+      ? [
+          preferredProvider,
+          ...this.providerOrder.filter((providerName) => providerName !== preferredProvider),
+        ]
+      : this.providerOrder;
+
+    for (const providerName of providerOrder) {
       const provider = this.providers[providerName];
       if (!provider?.isAvailable()) {
         continue;

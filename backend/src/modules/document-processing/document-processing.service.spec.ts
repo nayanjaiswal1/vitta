@@ -89,4 +89,35 @@ describe('DocumentProcessingService', () => {
       (service as any).ensureUniqueDocument('user-1', 'hash-123', false),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
+
+  it('queues review when a statement extracts no transactions', async () => {
+    reviewRepository.findOne.mockResolvedValue(null);
+    responseRepository.save.mockImplementation(async (value) => value);
+
+    const request = { id: 'req-2', userId: 'user-1' } as DocumentProcessingRequest;
+    const response = {
+      id: 'resp-2',
+      requestId: 'req-2',
+      responsePayload: {
+        validationIssues: [{ severity: 'error', message: 'No transactions were extracted.' }],
+      },
+      extractedData: {
+        transactions: [],
+        importedTransactionCount: 0,
+      },
+      provider: 'openai',
+      confidence: 82,
+    } as unknown as DocumentProcessingResponse;
+
+    await (service as any).queueReviewIfNeeded(request, response);
+
+    expect(reviewRepository.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requestId: 'req-2',
+        responseId: 'resp-2',
+        reason: 'statement_validation_error',
+      }),
+    );
+    expect(response.reviewRequired).toBeTruthy();
+  });
 });

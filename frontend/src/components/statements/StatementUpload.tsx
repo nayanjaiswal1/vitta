@@ -54,6 +54,24 @@ interface UploadState {
   jobId?: string | null;
 }
 
+const getStatementImportOutcome = (result: Record<string, unknown> | undefined) => {
+  const response = (result?.response as Record<string, any> | undefined) || undefined;
+  const parseResult = (result?.parseResult as Record<string, any> | undefined) || undefined;
+  const importedCount =
+    response?.extractedData?.importedTransactionCount ?? parseResult?.transactions?.length ?? 0;
+  const reviewRequired = Boolean(response?.reviewRequired);
+  const errorMessage =
+    response?.errorMessage || parseResult?.validationIssues?.[0]?.message || null;
+
+  return {
+    importedCount: Number(importedCount) || 0,
+    reviewRequired,
+    errorMessage,
+    method: parseResult?.method,
+    confidence: parseResult?.confidence,
+  };
+};
+
 export function StatementUpload({ accountId, accountName, onSuccess }: StatementUploadProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -80,16 +98,24 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
     onCompleted: (result) => {
       console.log('[StatementUpload] Job completed:', result);
       setUploadState((prev) => ({ ...prev, status: 'success', result: result.result }));
+      const outcome = getStatementImportOutcome(result.result);
 
       toast({
-        title: 'Statement Processed Successfully',
-        description: `Extracted ${result.result?.parseResult?.transactions?.length || 0} transactions`,
+        title: outcome.reviewRequired
+          ? 'Statement Needs Review'
+          : 'Statement Processed Successfully',
+        description: outcome.reviewRequired
+          ? outcome.errorMessage ||
+            'The statement was processed, but the extracted data needs review.'
+          : `Imported ${outcome.importedCount} transactions`,
+        variant: outcome.reviewRequired ? 'destructive' : 'default',
       });
 
       // Invalidate related queries
       queryClient.invalidateQueries({ queryKey: ['accounts', accountId] });
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({ queryKey: ['statements'] });
+      queryClient.invalidateQueries({ queryKey: ['statements', accountId] });
 
       onSuccess?.(result.result);
     },
@@ -136,19 +162,29 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
           title: 'Statement Queued for Processing',
           description: 'Your statement is being processed in the background...',
         });
+        queryClient.invalidateQueries({ queryKey: ['statements'] });
+        queryClient.invalidateQueries({ queryKey: ['statements', accountId] });
       } else {
         // Legacy synchronous response (fallback)
         setUploadState((prev) => ({ ...prev, status: 'success', result }));
+        const outcome = getStatementImportOutcome(result);
 
         toast({
-          title: 'Statement Processed Successfully',
-          description: `Extracted ${result.parseResult?.transactions?.length || 0} transactions`,
+          title: outcome.reviewRequired
+            ? 'Statement Needs Review'
+            : 'Statement Processed Successfully',
+          description: outcome.reviewRequired
+            ? outcome.errorMessage ||
+              'The statement was processed, but the extracted data needs review.'
+            : `Imported ${outcome.importedCount} transactions`,
+          variant: outcome.reviewRequired ? 'destructive' : 'default',
         });
 
         // Invalidate related queries
         queryClient.invalidateQueries({ queryKey: ['accounts', accountId] });
         queryClient.invalidateQueries({ queryKey: ['transactions'] });
         queryClient.invalidateQueries({ queryKey: ['statements'] });
+        queryClient.invalidateQueries({ queryKey: ['statements', accountId] });
 
         onSuccess?.(result);
       }
@@ -360,6 +396,7 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
       processingMethod: 'auto',
       error: undefined,
       result: undefined,
+      jobId: null,
     });
   }, []);
 
@@ -599,28 +636,39 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
           {/* Success */}
           {uploadState.status === 'success' && uploadState.result && (
             <Alert className="border-green-600 bg-green-50">
-              <CheckCircle2 className="h-4 w-4 text-green-600" />
+              {getStatementImportOutcome(uploadState.result).reviewRequired ? (
+                <AlertTriangle className="h-4 w-4 text-amber-600" />
+              ) : (
+                <CheckCircle2 className="h-4 w-4 text-green-600" />
+              )}
               <AlertDescription className="space-y-2">
-                <p className="font-semibold text-green-900">Statement Processed Successfully!</p>
+                <p className="font-semibold text-green-900">
+                  {getStatementImportOutcome(uploadState.result).reviewRequired
+                    ? 'Statement Processed, Review Required'
+                    : 'Statement Processed Successfully!'}
+                </p>
                 <div className="text-sm text-green-800 space-y-1">
                   <div className="flex items-center gap-2">
                     <TrendingUp className="h-4 w-4" />
                     <span>
-                      <strong>
-                        {(uploadState.result.parseResult as any)?.transactions?.length || 0}
-                      </strong>{' '}
-                      transactions extracted
+                      <strong>{getStatementImportOutcome(uploadState.result).importedCount}</strong>{' '}
+                      transactions imported
                     </span>
                   </div>
+                  {getStatementImportOutcome(uploadState.result).errorMessage && (
+                    <p className="text-amber-700">
+                      {getStatementImportOutcome(uploadState.result).errorMessage}
+                    </p>
+                  )}
                   <p>
                     Method:{' '}
                     <Badge variant="outline">
-                      {(uploadState.result.parseResult as any)?.method}
+                      {getStatementImportOutcome(uploadState.result).method}
                     </Badge>
                   </p>
                   <p>
                     Confidence:{' '}
-                    <strong>{(uploadState.result.parseResult as any)?.confidence}%</strong>
+                    <strong>{getStatementImportOutcome(uploadState.result).confidence}%</strong>
                   </p>
                 </div>
                 <Button size="sm" onClick={handleReset} className="mt-2">

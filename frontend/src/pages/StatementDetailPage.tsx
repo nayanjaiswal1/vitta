@@ -67,6 +67,18 @@ export function StatementDetailPage() {
     enabled: !!id,
   });
 
+  const { data: importedTransactions = [] } = useQuery({
+    queryKey: ['statement-transactions', id],
+    queryFn: async () =>
+      apiClient.get('/transactions', {
+        params: {
+          statementId: id,
+          limit: 1000,
+        },
+      }),
+    enabled: !!id,
+  });
+
   // Register statement filename in breadcrumb
   useEffect(() => {
     if (statement?.originalFileName && id) {
@@ -78,16 +90,21 @@ export function StatementDetailPage() {
 
   // Reprocess mutation
   const reprocessMutation = useMutation({
-    mutationFn: async (provider: string) =>
-      apiClient.post(`/document-processing/${id}/reprocess`, {
-        provider,
-      }),
+    mutationFn: async (payload: {
+      processingMethod: 'auto' | 'regex' | 'ai';
+      aiProvider?: 'openai' | 'gemini';
+    }) => apiClient.post(`/document-processing/${id}/reprocess`, payload),
     onSuccess: () => {
       toast({
         title: 'Statement Reprocessed',
-        description: 'The statement has been reprocessed successfully',
+        description: 'The statement has been reprocessed with the selected method',
       });
       queryClient.invalidateQueries({ queryKey: ['statement', id] });
+      queryClient.invalidateQueries({ queryKey: ['statement-transactions', id] });
+      queryClient.invalidateQueries({ queryKey: ['statements'] });
+      if (statement?.accountId) {
+        queryClient.invalidateQueries({ queryKey: ['statements', statement.accountId] });
+      }
       setShowReprocessDialog(false);
     },
     onError: (error: any) => {
@@ -146,9 +163,12 @@ export function StatementDetailPage() {
 
   const response = statement.responses?.[0];
   const extractedData = response?.extractedData;
-  const transactions = extractedData?.transactions || [];
+  const transactions = Array.isArray(importedTransactions) ? importedTransactions : [];
   const metadata = extractedData?.metadata || {};
   const currency = extractedData?.currency || 'INR';
+  const validationIssues = Array.isArray(response?.responsePayload?.validationIssues)
+    ? response.responsePayload.validationIssues
+    : [];
 
   // Currency formatter
   const formatCurrency = (amount: number) => {
@@ -161,11 +181,11 @@ export function StatementDetailPage() {
 
   // Calculate statistics
   const totalDebit = transactions
-    .filter((t) => t.type === 'debit')
-    .reduce((sum, t) => sum + t.amount, 0);
+    .filter((t) => t.type === 'expense')
+    .reduce((sum, t) => sum + Number(t.amount), 0);
   const totalCredit = transactions
-    .filter((t) => t.type === 'credit')
-    .reduce((sum, t) => sum + t.amount, 0);
+    .filter((t) => t.type === 'income')
+    .reduce((sum, t) => sum + Number(t.amount), 0);
 
   return (
     <div className="container mx-auto py-8 space-y-6">
@@ -198,7 +218,12 @@ export function StatementDetailPage() {
             <RefreshCw className="h-4 w-4 mr-2" />
             Reprocess
           </Button>
-          <Button variant="outline">
+          <Button
+            variant="outline"
+            onClick={() =>
+              window.open(`${apiClient.defaults.baseURL}/files/${statement.fileName}`, '_blank')
+            }
+          >
             <Download className="h-4 w-4 mr-2" />
             Download
           </Button>
@@ -286,7 +311,9 @@ export function StatementDetailPage() {
           <div>
             <p className="text-sm text-muted-foreground">Processing Method</p>
             <div className="flex items-center gap-2 mt-1">
-              {response?.provider === 'GEMINI' ? (
+              {response?.provider === 'OPENAI' || response?.provider === 'openai' ? (
+                <Brain className="h-4 w-4" />
+              ) : response?.provider === 'GEMINI' || response?.provider === 'gemini' ? (
                 <Brain className="h-4 w-4" />
               ) : (
                 <Zap className="h-4 w-4" />
@@ -344,6 +371,22 @@ export function StatementDetailPage() {
         </CardContent>
       </Card>
 
+      {response?.reviewRequired && (
+        <Card className="border-amber-200 bg-amber-50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-amber-900">
+              <AlertTriangle className="h-5 w-5" />
+              Review Required
+            </CardTitle>
+            <CardDescription className="text-amber-800">
+              {response.errorMessage ||
+                validationIssues[0]?.message ||
+                'This statement was processed, but the extraction result is not reliable enough yet.'}
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      )}
+
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-4">
@@ -357,7 +400,7 @@ export function StatementDetailPage() {
           <Card>
             <CardHeader>
               <CardTitle>Transactions</CardTitle>
-              <CardDescription>Transactions imported from the statement</CardDescription>
+              <CardDescription>Persisted transactions imported from the statement</CardDescription>
             </CardHeader>
             <CardContent>
               {transactions.length === 0 ? (
@@ -371,8 +414,8 @@ export function StatementDetailPage() {
                         <TableHead>Description</TableHead>
                         <TableHead>Type</TableHead>
                         <TableHead className="text-right">Amount</TableHead>
-                        <TableHead className="text-right">Balance</TableHead>
-                        <TableHead>Metadata</TableHead>
+                        <TableHead>Category</TableHead>
+                        <TableHead>Source</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -392,7 +435,7 @@ export function StatementDetailPage() {
                               <Badge
                                 variant="outline"
                                 className={
-                                  txn.type === 'debit'
+                                  txn.type === 'expense'
                                     ? 'bg-red-50 text-red-700 border-red-200'
                                     : 'bg-green-50 text-green-700 border-green-200'
                                 }
@@ -403,23 +446,15 @@ export function StatementDetailPage() {
                             <TableCell className="text-right">
                               <span
                                 className={`font-medium ${
-                                  txn.type === 'debit' ? 'text-red-600' : 'text-green-600'
+                                  txn.type === 'expense' ? 'text-red-600' : 'text-green-600'
                                 }`}
                               >
-                                {txn.type === 'debit' ? '-' : '+'}
-                                {formatCurrency(txn.amount).replace(/^[^\d-]+/, '')}
+                                {txn.type === 'expense' ? '-' : '+'}
+                                {formatCurrency(Number(txn.amount)).replace(/^[^\d-]+/, '')}
                               </span>
                             </TableCell>
-                            <TableCell className="text-right">
-                              {txn.balance !== undefined ? formatCurrency(txn.balance) : '-'}
-                            </TableCell>
-                            <TableCell>
-                              <div className="text-xs text-muted-foreground space-y-0.5">
-                                {txn.referenceNumber && <div>Ref: {txn.referenceNumber}</div>}
-                                {txn.checkNumber && <div>Chk: {txn.checkNumber}</div>}
-                                {txn.category && <div>Cat: {txn.category}</div>}
-                              </div>
-                            </TableCell>
+                            <TableCell>{txn.category?.name || '-'}</TableCell>
+                            <TableCell>{txn.source || '-'}</TableCell>
                           </TableRow>
                         ))}
                     </TableBody>
@@ -483,26 +518,46 @@ export function StatementDetailPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Reprocess Statement</AlertDialogTitle>
             <AlertDialogDescription>
-              Reprocess this statement with a different AI provider or parsing method. This will
-              create a new processing record.
+              Reparse this statement with a different statement parsing method. This creates a new
+              processing record and refreshes the imported transaction view.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="grid grid-cols-2 gap-4 py-4">
+          <div className="grid grid-cols-4 gap-4 py-4">
             <Button
               variant="outline"
-              onClick={() => reprocessMutation.mutate('GEMINI')}
+              onClick={() => reprocessMutation.mutate({ processingMethod: 'auto' })}
               disabled={reprocessMutation.isPending}
             >
-              <Brain className="h-4 w-4 mr-2" />
-              Gemini AI
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Auto
             </Button>
             <Button
               variant="outline"
-              onClick={() => reprocessMutation.mutate('OCR_SPACE')}
+              onClick={() => reprocessMutation.mutate({ processingMethod: 'regex' })}
               disabled={reprocessMutation.isPending}
             >
               <Zap className="h-4 w-4 mr-2" />
-              OCR Space
+              Regex
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() =>
+                reprocessMutation.mutate({ processingMethod: 'ai', aiProvider: 'gemini' })
+              }
+              disabled={reprocessMutation.isPending}
+            >
+              <Brain className="h-4 w-4 mr-2" />
+              Gemini
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() =>
+                reprocessMutation.mutate({ processingMethod: 'ai', aiProvider: 'openai' })
+              }
+              disabled={reprocessMutation.isPending}
+            >
+              <Brain className="h-4 w-4 mr-2" />
+              ChatGPT
             </Button>
           </div>
           <AlertDialogFooter>
