@@ -384,7 +384,18 @@ export default function TransactionsPage() {
 
   const handleBulkUpdate = async (changes: { id: string; data: Record<string, any> }[]) => {
     try {
-      await Promise.all(changes.map(({ id, data }) => transactionsApi.update(id, data)));
+      const versionById = new Map(
+        transactionData.map((transaction: any) => [transaction.id, transaction.version]),
+      );
+
+      await Promise.all(
+        changes.map(({ id, data }) =>
+          transactionsApi.update(id, {
+            ...data,
+            version: data.version ?? versionById.get(id),
+          }),
+        ),
+      );
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({ queryKey: ['accounts'] });
       toast.success(

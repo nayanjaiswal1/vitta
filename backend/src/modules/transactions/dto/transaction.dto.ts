@@ -1,6 +1,7 @@
 import {
   IsString,
   IsNumber,
+  IsInt,
   IsEnum,
   IsDate,
   IsOptional,
@@ -144,6 +145,15 @@ export class CreateTransactionDto {
 }
 
 export class UpdateTransactionDto {
+  @ApiPropertyOptional({
+    description: 'Expected transaction version for optimistic concurrency checks',
+    minimum: 1,
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  version?: number;
+
   @ApiPropertyOptional({ enum: TransactionType, description: 'Type of transaction' })
   @IsOptional()
   @IsEnum(TransactionType, { message: 'Type must be one of: income, expense, transfer' })

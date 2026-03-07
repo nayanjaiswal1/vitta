@@ -7,6 +7,7 @@
 
 export interface Transaction {
   id: string;
+  version?: number;
   date: string;
   description: string;
   amount: number;
@@ -26,7 +27,7 @@ export interface Transaction {
   isMerged?: boolean;
   mergedIntoId?: string;
   mergedAt?: string;
-  attachments?: string[];
+  attachments?: TransactionAttachment[];
   sourceType?: 'manual' | 'investment' | 'shared_expense' | 'recurring';
   sourceId?: string | null;
   source?: 'manual' | 'email' | 'file_import' | 'api' | 'chat';
@@ -58,12 +59,7 @@ export type TransactionSource = 'manual' | 'email' | 'file_import' | 'api' | 'ch
 export type TransactionSourceType = 'manual' | 'investment' | 'shared_expense' | 'recurring';
 export type TransactionDirection = 'income' | 'expense' | 'transfer';
 export type TransactionScope = 'personal' | 'shared' | 'group' | 'family' | 'lend' | 'borrow';
-export type TransactionStatus =
-  | 'draft'
-  | 'pending_review'
-  | 'confirmed'
-  | 'settled'
-  | 'cancelled';
+export type TransactionStatus = 'draft' | 'pending_review' | 'confirmed' | 'settled' | 'cancelled';
 export type PaymentMode =
   | 'cash'
   | 'credit_card'
@@ -205,7 +201,17 @@ export interface Account {
   updatedAt?: string;
 }
 
-export type AccountType = 'bank' | 'wallet' | 'cash' | 'card' | 'investment' | 'loan' | 'other' | 'checking' | 'savings' | 'credit_card';
+export type AccountType =
+  | 'bank'
+  | 'wallet'
+  | 'cash'
+  | 'card'
+  | 'investment'
+  | 'loan'
+  | 'other'
+  | 'checking'
+  | 'savings'
+  | 'credit_card';
 
 // ==================== Budget Types ====================
 
@@ -405,7 +411,15 @@ export interface Investment {
   updatedAt?: string;
 }
 
-export type InvestmentType = 'stocks' | 'mutual_funds' | 'bonds' | 'crypto' | 'fixed_deposit' | 'real_estate' | 'gold' | 'other';
+export type InvestmentType =
+  | 'stocks'
+  | 'mutual_funds'
+  | 'bonds'
+  | 'crypto'
+  | 'fixed_deposit'
+  | 'real_estate'
+  | 'gold'
+  | 'other';
 
 // ==================== Balance Snapshot Types ====================
 

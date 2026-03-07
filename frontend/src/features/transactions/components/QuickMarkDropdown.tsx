@@ -16,6 +16,7 @@ import { toast } from 'react-hot-toast';
 interface QuickMarkDropdownProps {
   transaction: {
     id: string;
+    version?: number;
     description: string;
     amount: number;
     type: 'income' | 'expense';
@@ -98,7 +99,10 @@ export function QuickMarkDropdown({
   // Update category mutation
   const updateCategoryMutation = useMutation({
     mutationFn: async ({ categoryId }: { categoryId: string }) => {
-      return transactionsApi.update(transaction.id, { categoryId });
+      return transactionsApi.update(transaction.id, {
+        categoryId,
+        version: transaction.version,
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });

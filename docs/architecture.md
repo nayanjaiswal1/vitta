@@ -64,6 +64,11 @@ Owner-protected source fields:
 
 Collaborators may update allowed collaborative fields, notes, settlement state, and split structures subject to policy.
 
+Phase 1 hardening adds two concrete enforcement points:
+
+- transaction updates may include an expected `version` so stale clients can be rejected with a conflict instead of silently overwriting newer edits
+- arbitrary metadata patches are sanitized server-side so reserved review, ownership, source, and lifecycle fields cannot be rewritten through metadata escape hatches
+
 ### Attachment and parsing platform
 
 Introduce a storage abstraction:

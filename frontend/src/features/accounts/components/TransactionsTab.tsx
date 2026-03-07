@@ -102,7 +102,18 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
 
   const handleBulkUpdate = async (changes: { id: string; data: any }[]) => {
     try {
-      await Promise.all(changes.map(({ id, data }) => transactionsApi.update(id, data)));
+      const versionById = new Map(
+        allTransactions.map((transaction: any) => [transaction.id, transaction.version]),
+      );
+
+      await Promise.all(
+        changes.map(({ id, data }) =>
+          transactionsApi.update(id, {
+            ...data,
+            version: data.version ?? versionById.get(id),
+          }),
+        ),
+      );
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({ queryKey: ['account', accountId] });
       toast.success('Transactions updated successfully');

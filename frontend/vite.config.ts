@@ -193,4 +193,9 @@ export default defineConfig({
     logOverride: { 'this-is-undefined-in-esm': 'silent' },
     treeShaking: true,
   },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: './src/test/setup.ts',
+  },
 });

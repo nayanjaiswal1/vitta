@@ -52,6 +52,7 @@
 Core fields:
 
 - `id`
+- `version`
 - `description`
 - `amount`
 - `currency`
@@ -155,6 +156,12 @@ Collaborative fields that may be edited with permission:
 - category
 - attachments
 - review state
+
+Mutation protocol:
+
+- update clients should send the last-read `version` with transaction mutations
+- backend rejects stale versions when provided and keeps the persisted row version authoritative
+- reserved lifecycle and ownership keys are not trusted from arbitrary metadata patches
 
 ## Chat Card Payload
 

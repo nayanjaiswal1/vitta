@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { getQueueToken } from '@nestjs/bull';
+import { ConflictException } from '@nestjs/common';
 import { TransactionsService } from './transactions.service';
 import { Transaction, TransactionLineItem, Account, AuditLog } from '@database/entities';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
@@ -51,7 +52,13 @@ describe('TransactionsService', () => {
   };
 
   const mockStorageService = {
-    storeUploadedFile: jest.fn(),
+    storeUploadedFile: jest.fn().mockResolvedValue({
+      fileName: 'receipt.pdf',
+      originalFileName: 'receipt.pdf',
+      mimeType: 'application/pdf',
+      storageKey: 'transactions/receipt.pdf',
+      url: '/uploads/transactions/receipt.pdf',
+    }),
     delete: jest.fn(),
   };
 
@@ -76,6 +83,7 @@ describe('TransactionsService', () => {
       id: 'uuid',
       userId: 'user-uuid',
       amount: 100,
+      version: 3,
       type: TransactionType.EXPENSE,
       description: 'Test transaction',
       date: new Date('2026-03-07T00:00:00.000Z'),
@@ -168,6 +176,109 @@ describe('TransactionsService', () => {
         expect.any(Object),
         expect.any(Object),
       );
+    });
+  });
+
+  describe('update', () => {
+    it('rejects stale transaction versions', async () => {
+      await expect(
+        service.update('uuid', 'user-uuid', {
+          version: 2,
+          notes: 'stale update',
+        } as any),
+      ).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    it('strips reserved metadata keys from updates', async () => {
+      const transactionRepo = {
+        findOne: jest.fn().mockResolvedValue({
+          id: 'uuid',
+          userId: 'user-uuid',
+          version: 3,
+          amount: 100,
+          type: TransactionType.EXPENSE,
+          description: 'Test transaction',
+          date: new Date('2026-03-07T00:00:00.000Z'),
+          accountId: 'acc-uuid',
+          categoryId: 'cat-uuid',
+          currency: 'INR',
+          metadata: { scope: 'personal', status: 'confirmed' },
+          account: { id: 'acc-uuid', userId: 'user-uuid', name: 'Primary account' },
+          category: { id: 'cat-uuid', name: 'General' },
+          tags: [],
+          isDeleted: false,
+        }),
+        save: jest.fn().mockImplementation(async (entity) => ({
+          ...entity,
+          version: entity.version + 1,
+        })),
+      };
+      const accountRepo = {
+        increment: jest.fn().mockResolvedValue({}),
+      };
+
+      mockDataSource.transaction.mockImplementationOnce((cb) =>
+        cb({
+          getRepository: jest.fn().mockImplementation((entity) => {
+            if (entity === Transaction) return transactionRepo;
+            if (entity === Account) return accountRepo;
+            return {};
+          }),
+        }),
+      );
+
+      await service.update('uuid', 'user-uuid', {
+        version: 3,
+        metadata: {
+          ownerUserId: 'malicious-user',
+          status: 'cancelled',
+          customFlag: true,
+        },
+      } as any);
+
+      expect(transactionRepo.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          metadata: expect.objectContaining({
+            scope: 'personal',
+            status: 'confirmed',
+            customFlag: true,
+          }),
+        }),
+      );
+      expect(transactionRepo.save).toHaveBeenCalledWith(
+        expect.not.objectContaining({
+          metadata: expect.objectContaining({
+            ownerUserId: 'malicious-user',
+          }),
+        }),
+      );
+    });
+  });
+
+  describe('addAttachments', () => {
+    it('stores uploaded attachments in metadata and audit log', async () => {
+      const file = {
+        originalname: 'receipt.pdf',
+        mimetype: 'application/pdf',
+      } as Express.Multer.File;
+
+      const result = await service.addAttachments('uuid', 'user-uuid', [file]);
+
+      expect(mockStorageService.storeUploadedFile).toHaveBeenCalledTimes(1);
+      expect(mockTransactionRepository.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          attachments: ['transactions/receipt.pdf'],
+          metadata: expect.objectContaining({
+            attachments: [
+              expect.objectContaining({
+                storageKey: 'transactions/receipt.pdf',
+              }),
+            ],
+          }),
+        }),
+      );
+      expect(mockAuditService.logTransactionChange).toHaveBeenCalled();
+      expect(result).toBeDefined();
     });
   });
 });

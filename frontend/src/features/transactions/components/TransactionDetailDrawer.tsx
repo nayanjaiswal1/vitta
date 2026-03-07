@@ -55,11 +55,18 @@ export default function TransactionDetailDrawer({
     participants.reduce(
       (sum, participant) => sum + Math.max(0, Number(participant.owedAmount || 0)),
       0,
-    ) || transaction.collaboration?.totals?.outstanding || 0;
-  const canManageCollaboration =
-    ['shared', 'group', 'family', 'lend', 'borrow'].includes(transaction.scope);
+    ) ||
+    transaction.collaboration?.totals?.outstanding ||
+    0;
+  const canManageCollaboration = ['shared', 'group', 'family', 'lend', 'borrow'].includes(
+    transaction.scope,
+  );
 
-  const handleParticipantChange = (index: number, field: 'owedAmount' | 'paidAmount', value: string) => {
+  const handleParticipantChange = (
+    index: number,
+    field: 'owedAmount' | 'paidAmount',
+    value: string,
+  ) => {
     const numericValue = Number(value || 0);
     setParticipants((current) =>
       current.map((participant, participantIndex) =>
@@ -75,6 +82,7 @@ export default function TransactionDetailDrawer({
     );
 
     updateMutation.mutate({
+      version: transaction.version,
       metadata: {
         ...transaction.metadata,
         collaboration: {
@@ -99,6 +107,7 @@ export default function TransactionDetailDrawer({
 
   const handleMarkSettled = () => {
     updateMutation.mutate({
+      version: transaction.version,
       status: 'settled',
       reviewRequired: false,
       reviewNotes: settlementNote || 'Settled from transaction detail drawer',
@@ -314,7 +323,8 @@ export default function TransactionDetailDrawer({
                   ))
                 ) : (
                   <p className="text-sm text-slate-500">
-                    No participants yet. This transaction can still be converted into a collaborative item.
+                    No participants yet. This transaction can still be converted into a
+                    collaborative item.
                   </p>
                 )}
               </div>

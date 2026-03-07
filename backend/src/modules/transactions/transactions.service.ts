@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ConflictException,
   Inject,
   forwardRef,
   Logger,
@@ -218,6 +219,8 @@ export class TransactionsService {
         throw new NotFoundException('Transaction not found');
       }
 
+      this.assertVersionCompatibility(transaction, updateDto.version);
+
       // Store old values for audit log
       const oldValues = this.serializeTransaction(transaction);
 
@@ -245,8 +248,10 @@ export class TransactionsService {
       }
 
       // Update transaction
+      const { version: _expectedVersion, ...transactionPatch } = updateDto;
+
       Object.assign(transaction, {
-        ...updateDto,
+        ...transactionPatch,
         updatedBy: userId,
         metadata: this.buildMetadataPatch(updateDto, transaction.metadata || {}),
       });
@@ -676,9 +681,30 @@ export class TransactionsService {
     dto: Partial<CreateTransactionDto & UpdateTransactionDto>,
     current: Record<string, any> = {},
   ) {
+    const metadataPatch = { ...(dto.metadata || {}) };
+    const reservedKeys = [
+      'attachments',
+      'ownerUserId',
+      'reviewNotes',
+      'reviewRequired',
+      'scope',
+      'sourceId',
+      'sourceType',
+      'status',
+      'userId',
+      'paymentMode',
+      'version',
+    ];
+
+    reservedKeys.forEach((key) => {
+      if (key in metadataPatch) {
+        delete metadataPatch[key];
+      }
+    });
+
     const nextMetadata = {
       ...current,
-      ...(dto.metadata || {}),
+      ...metadataPatch,
     };
 
     if (dto.scope !== undefined) nextMetadata.scope = dto.scope;
@@ -688,6 +714,21 @@ export class TransactionsService {
     if (dto.reviewNotes !== undefined) nextMetadata.reviewNotes = dto.reviewNotes;
 
     return nextMetadata;
+  }
+
+  private assertVersionCompatibility(transaction: Transaction, expectedVersion?: number) {
+    if (expectedVersion === undefined || expectedVersion === null) {
+      return;
+    }
+
+    if (transaction.version !== expectedVersion) {
+      throw new ConflictException({
+        message: 'Transaction has been updated since you last loaded it.',
+        code: 'TRANSACTION_VERSION_CONFLICT',
+        currentVersion: transaction.version,
+        expectedVersion,
+      });
+    }
   }
 
   private extractAttachments(metadata?: Record<string, any>) {
@@ -713,6 +754,7 @@ export class TransactionsService {
       reviewRequired:
         metadata.reviewRequired ?? metadata.status === TransactionStatus.PENDING_REVIEW,
       reviewNotes: metadata.reviewNotes || null,
+      ownerUserId: transaction.userId,
       merchantName: documentSummary?.merchantName || metadata.merchantName || null,
       documentSummary,
       collaboration: metadata.collaboration || null,
@@ -808,6 +850,7 @@ export class TransactionsService {
       location: transaction.location,
       status: transaction.metadata?.status || TransactionStatus.CONFIRMED,
       scope: transaction.metadata?.scope || this.deriveScope(transaction),
+      version: transaction.version,
     };
   }
 }

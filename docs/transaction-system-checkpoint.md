@@ -291,6 +291,11 @@ This replaces the idea of "multiple agents" with explicit implementation lanes t
 
 ### Completed in this pass
 
+- Phase 1 hardening executed against the existing transaction platform rather than assuming earlier checklist items were sufficient.
+- Added explicit transaction `version` handling to the shared/backend contract and surfaced versioned transaction updates in active web and mobile edit flows.
+- Added backend stale-write detection for transaction updates and stripped reserved ownership/review fields from free-form metadata patches to prevent policy bypass.
+- Added backend regression coverage for transaction version conflicts, metadata sanitization, attachment persistence, and chat-driven pending-review transaction creation.
+- Added frontend regression coverage for transaction drawer rendering/versioned collaboration updates and chat transaction-card navigation.
 - Added planning and architecture documents for backend, web, mobile, chat, and data model.
 - Expanded shared transaction contracts to include lifecycle, scope, payment mode, document summaries, collaboration metadata, attachments, activity, and chat transaction cards.
 - Added backend storage abstraction with local provider and future S3 boundary.
@@ -304,13 +309,16 @@ This replaces the idea of "multiple agents" with explicit implementation lanes t
 
 ### Verification results
 
+- `backend`: `npm test -- --runInBand src/modules/transactions/transactions.service.spec.ts src/modules/chat/chat.service.spec.ts` passed.
 - `backend`: `npm run build` passed.
 - `backend`: `npx jest src/modules/transactions/transactions.service.spec.ts --runInBand` passed.
+- `frontend`: `npx vitest run src/features/transactions/components/TransactionDetailDrawer.spec.tsx src/components/ai-chatbot/ChatMessages.spec.tsx` passed.
 - `frontend`: `npm run build` passed.
 - `mobile`: `npx tsc --noEmit` passed.
 
 ### Remaining gaps
 
+- `frontend` repo-wide `npm run typecheck` is still failing in many pre-existing modules outside this phase. Phase 1 improved transaction regression safety but did not resolve the broader TypeScript debt across admin, investments, settings, reports, and other feature areas.
 - Broader backend and frontend automated coverage is still limited outside the focused transaction path that was updated here.
 - Public attachment serving is implemented for local storage in application runtime, but production CDN/object-storage rollout still needs deployment configuration when S3 is enabled.
 
@@ -320,3 +328,4 @@ This replaces the idea of "multiple agents" with explicit implementation lanes t
 - Refactor rather than layer more ad hoc flows on top of current chat/transaction logic.
 - Keep platform behavior consistent by pushing domain rules into shared contracts and backend orchestration.
 - Prefer durable abstractions now for storage, chat state, and collaborative expense modeling to avoid another rewrite later.
+- Before widening later phases, keep propagating version-aware transaction mutations to remaining secondary web surfaces so optimistic conflict protection is consistently exercised.

@@ -218,8 +218,14 @@ export default function TransactionModal({
           throw new Error('Validation failed');
         }
         const payload = isMultiItem
-          ? { ...data, lineItems, categoryId: undefined, amount: undefined }
-          : data;
+          ? {
+              ...data,
+              version: transaction?.version,
+              lineItems,
+              categoryId: undefined,
+              amount: undefined,
+            }
+          : { ...data, version: transaction?.version };
         return transactionsApi.update(String(id), payload);
       },
     },

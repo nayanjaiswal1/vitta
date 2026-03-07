@@ -1,12 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-} from 'react-native';
+import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import {
   Text,
   TextInput,
@@ -70,6 +63,7 @@ export const EditTransactionScreen: React.FC = () => {
       {
         id,
         transaction: {
+          version: transaction?.version,
           type,
           amount: parsedAmount,
           description: description || merchant,
@@ -82,7 +76,7 @@ export const EditTransactionScreen: React.FC = () => {
       {
         onSuccess: () => navigation.goBack(),
         onError: () => Alert.alert('Error', 'Failed to update transaction.'),
-      }
+      },
     );
   };
 
@@ -166,9 +160,7 @@ export const EditTransactionScreen: React.FC = () => {
                 <Chip
                   key={cat.id}
                   selected={selectedCategory === cat.id}
-                  onPress={() =>
-                    setSelectedCategory(selectedCategory === cat.id ? '' : cat.id)
-                  }
+                  onPress={() => setSelectedCategory(selectedCategory === cat.id ? '' : cat.id)}
                   style={styles.chip}
                   selectedColor="#2563EB"
                 >
