@@ -302,6 +302,8 @@ export interface Account {
   isPrimary?: boolean;
   description?: string;
   institutionName?: string;
+  bankName?: string;
+  reconciliationStatus?: string;
   accountNumber?: string;
   userId: string;
   createdAt?: string;

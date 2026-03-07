@@ -131,72 +131,87 @@ export default function CreateBudgetPage() {
     : [];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/50">
-      <BudgetHeader budgetMonth={budgetMonth} onMonthChange={setBudgetMonth} />
+    <div className="min-h-screen relative bg-background overflow-hidden">
+      {/* Premium ambient background blobs */}
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[120px] pointer-events-none mix-blend-multiply dark:mix-blend-screen" />
+      <div className="absolute top-[40%] right-[-10%] w-[30%] h-[30%] bg-indigo-500/10 rounded-full blur-[100px] pointer-events-none mix-blend-multiply dark:mix-blend-screen" />
+      <div className="absolute bottom-[-10%] left-[20%] w-[40%] h-[40%] bg-purple-500/10 rounded-full blur-[120px] pointer-events-none mix-blend-multiply dark:mix-blend-screen" />
 
-      <CategorySearch
-        categories={availableCategories}
-        onAddCategory={addCategory}
-        onOpenAI={() => setShowAiModal(true)}
-        totalBudget={totalBudget}
-        symbol={symbol}
-      />
+      <div className="relative z-10">
+        <BudgetHeader budgetMonth={budgetMonth} onMonthChange={setBudgetMonth} />
 
-      <div className="max-w-6xl mx-auto px-6 md:px-8 py-6 pb-24">
-        {categoryBudgets.length === 0 ? (
-          <div className="bg-card rounded-2xl border border-border shadow-card p-12 md:p-16 text-center">
-            <div className="max-w-md mx-auto">
-              <div className="relative w-20 h-20 mx-auto mb-6">
-                <div className="absolute inset-0 bg-primary/20 rounded-2xl blur-xl"></div>
-                <div className="relative w-full h-full bg-gradient-to-br from-primary/20 to-primary/10 rounded-2xl flex items-center justify-center">
-                  <Sparkles className="h-10 w-10 text-primary" />
+        <div className="relative z-20 mt-4 backdrop-blur-sm bg-background/60 border-y border-border/50 sticky top-0 shadow-sm">
+          <CategorySearch
+            categories={availableCategories}
+            onAddCategory={addCategory}
+            onOpenAI={() => setShowAiModal(true)}
+            totalBudget={totalBudget}
+            symbol={symbol}
+          />
+        </div>
+
+        <div className="max-w-6xl mx-auto px-6 md:px-8 py-6 pb-24">
+          {categoryBudgets.length === 0 ? (
+            <div className="relative group rounded-3xl p-[1px] bg-gradient-to-b from-border/50 to-transparent overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-indigo-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
+              <div className="relative bg-card/80 backdrop-blur-xl rounded-3xl p-12 md:p-20 text-center border-none shadow-2xl shadow-black/5">
+                <div className="max-w-md mx-auto">
+                  <div className="relative w-24 h-24 mx-auto mb-8">
+                    <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 to-primary rounded-3xl blur-xl opacity-30 animate-pulse-glow"></div>
+                    <div className="relative w-full h-full bg-gradient-to-br from-background to-muted border border-border/50 shadow-inner rounded-3xl flex items-center justify-center transform transition-transform duration-500 hover:scale-110 hover:-rotate-3">
+                      <Sparkles className="h-12 w-12 text-primary drop-shadow-md" />
+                    </div>
+                  </div>
+                  <h3 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70 mb-4 tracking-tight">
+                    Design Your Financial Future
+                  </h3>
+                  <p className="text-base text-muted-foreground leading-relaxed mb-10">
+                    Search for categories above to build your budget piece by piece, or harness the
+                    power of AI to instantly craft a personalized budget based on your unique
+                    profile.
+                  </p>
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <button
+                      onClick={() => setShowAiModal(true)}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-gradient-to-r from-primary to-indigo-600 hover:from-primary/90 hover:to-indigo-600/90 text-white rounded-xl shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/40 hover:-translate-y-0.5 transition-all duration-300 font-semibold text-base"
+                    >
+                      <Sparkles className="h-5 w-5 animate-pulse" />
+                      Auto-Generate with AI
+                    </button>
+                  </div>
                 </div>
               </div>
-              <h3 className="text-2xl font-semibold text-foreground mb-3">
-                Start Building Your Budget
-              </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-8">
-                Search for categories above to add them manually, or let AI create a personalized
-                budget based on your income.
-              </p>
-              <button
-                onClick={() => setShowAiModal(true)}
-                className="inline-flex items-center gap-2.5 px-6 py-3 bg-gradient-primary text-primary-foreground rounded-button hover:shadow-button-hover transition-all duration-300 font-semibold text-sm"
-              >
-                <Sparkles className="h-5 w-5" />
-                Generate Budget with AI
-              </button>
             </div>
-          </div>
-        ) : (
-          <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden divide-y divide-border">
-            {categoryBudgets.map((cb, index) => (
-              <CategoryRow
-                key={cb.categoryId}
-                index={index + 1}
-                categoryName={cb.categoryName}
-                amount={cb.amount}
-                reasoning={cb.reasoning}
-                symbol={symbol}
-                onAmountChange={(amount) => updateAmount(cb.categoryId, amount)}
-                onRemove={() => removeCategory(cb.categoryId)}
-              />
-            ))}
-          </div>
+          ) : (
+            <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden divide-y divide-border">
+              {categoryBudgets.map((cb, index) => (
+                <CategoryRow
+                  key={cb.categoryId}
+                  index={index + 1}
+                  categoryName={cb.categoryName}
+                  amount={cb.amount}
+                  reasoning={cb.reasoning}
+                  symbol={symbol}
+                  onAmountChange={(amount) => updateAmount(cb.categoryId, amount)}
+                  onRemove={() => removeCategory(cb.categoryId)}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {categoryBudgets.length > 0 && (
+          <BudgetActions
+            totalBudget={totalBudget}
+            symbol={symbol}
+            onCancel={() => navigate('/budgets')}
+            onSave={handleSave}
+            canSave={canSave}
+            isSaving={saveBudgetMutation.isPending}
+            categoryCount={categoryBudgets.length}
+          />
         )}
       </div>
-
-      {categoryBudgets.length > 0 && (
-        <BudgetActions
-          totalBudget={totalBudget}
-          symbol={symbol}
-          onCancel={() => navigate('/budgets')}
-          onSave={handleSave}
-          canSave={canSave}
-          isSaving={saveBudgetMutation.isPending}
-          categoryCount={categoryBudgets.length}
-        />
-      )}
 
       <AIGenerateModal
         isOpen={showAiModal}

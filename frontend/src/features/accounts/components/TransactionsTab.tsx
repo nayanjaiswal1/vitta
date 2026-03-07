@@ -44,7 +44,12 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
   });
 
   const allTransactions = Array.isArray(transactionsResponse) ? transactionsResponse : [];
-  const accounts = Array.isArray(accountsResponse) ? accountsResponse : [];
+  const accountsRaw: any = accountsResponse;
+  const accounts = Array.isArray(accountsRaw)
+    ? accountsRaw
+    : Array.isArray(accountsRaw?.accounts)
+      ? accountsRaw.accounts
+      : [];
   const categories = Array.isArray(categoriesResponse) ? categoriesResponse : [];
   const tags = Array.isArray(tagsResponse) ? tagsResponse : [];
 
@@ -137,8 +142,7 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
   return (
     <div className="space-y-4">
       {/* Search and Filter */}
-      {/* Search and Filter */}
-      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-card p-4 rounded-xl border border-gray-100 shadow-card">
+      <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
         <div className="relative flex-1 w-full sm:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
@@ -146,7 +150,7 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search transactions..."
-            className="w-full pl-10 pr-10 py-2.5 bg-muted border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+            className="w-full pl-10 pr-10 py-2.5 bg-muted border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
           />
           {searchTerm && (
             <button
@@ -158,15 +162,15 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
           )}
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-2 sm:pb-0">
+        <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto">
           {(['all', 'income', 'expense'] as FilterType[]).map((type) => (
             <button
               key={type}
               onClick={() => setFilterType(type)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
                 filterType === type
-                  ? 'bg-blue-600 text-white shadow-card shadow-blue-600/20'
-                  : 'bg-white border border-border text-muted-foreground hover:bg-muted hover:border-border'
+                  ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900 shadow-sm'
+                  : 'bg-background border border-border text-muted-foreground hover:bg-muted'
               }`}
             >
               {type.charAt(0).toUpperCase() + type.slice(1)}

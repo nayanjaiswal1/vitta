@@ -42,25 +42,27 @@ export function CategorySearch({
   };
 
   return (
-    <div className="bg-card border-b border-border">
-      <div className="max-w-6xl mx-auto px-6 md:px-8 py-4">
-        <div className="flex items-center gap-4">
+    <div className="px-6 md:px-8 py-2">
+      <div className="max-w-6xl mx-auto">
+        <div className="flex flex-col md:flex-row items-center gap-4 bg-card/40 backdrop-blur-md p-2 rounded-2xl border border-white/20 dark:border-white/10 shadow-lg shadow-black/5">
           <button
             onClick={onOpenAI}
-            className="group relative overflow-hidden px-4 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg font-medium shadow-card-hover shadow-purple-500/25 hover:shadow-xl hover:shadow-purple-500/40 transition-all duration-300"
+            className="w-full md:w-auto overflow-hidden px-5 py-3.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-600 hover:via-purple-600 hover:to-pink-600 text-white rounded-xl font-medium shadow-md shadow-purple-500/20 hover:shadow-xl hover:shadow-purple-500/30 hover:-translate-y-0.5 transition-all duration-300"
           >
-            <div className="relative flex items-center gap-2">
-              <Sparkles className="h-4 w-4" />
-              <span className="text-sm">Generate with AI</span>
+            <div className="flex items-center justify-center gap-2">
+              <Sparkles className="h-4 w-4 animate-pulse" />
+              <span className="text-sm tracking-wide">AI Generate</span>
             </div>
           </button>
 
-          <div className="flex-1 relative" ref={searchRef}>
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <div className="flex-1 w-full relative" ref={searchRef}>
+            <div className="relative group">
+              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <Search className="h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors duration-300" />
+              </div>
               <input
                 type="text"
-                placeholder="Search categories..."
+                placeholder="Search to add categories manually..."
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
@@ -68,7 +70,7 @@ export function CategorySearch({
                 }}
                 onFocus={() => setShowDropdown(true)}
                 aria-label="Search categories"
-                className="w-full pl-11 pr-4 py-3 bg-muted border border-input rounded-lg text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:bg-background transition-all"
+                className="w-full pl-12 pr-4 py-3.5 bg-background/50 border-0 shadow-inner rounded-xl text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background transition-all duration-300"
               />
             </div>
 

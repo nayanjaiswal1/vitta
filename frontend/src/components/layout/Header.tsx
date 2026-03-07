@@ -1,14 +1,70 @@
 import { useState, useRef, useEffect } from 'react';
 import { useAuthStore } from '@stores/authStore';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { LogOut, User, Settings, CreditCard, Menu } from 'lucide-react';
+import { LogOut, User, Settings, CreditCard, Menu, ChevronRight } from 'lucide-react';
 import ThemeToggleButton from '@/components/theme/ThemeToggleButton';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { authApi } from '@services/api';
+import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 
 interface HeaderProps {
   onMenuClick?: () => void;
+}
+
+function Breadcrumb() {
+  const location = useLocation();
+  const { labels } = useBreadcrumbContext();
+
+  const isUUID = (s: string) =>
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+
+  const segments = location.pathname.split('/').filter(Boolean);
+
+  const crumbs: { label: string; path: string }[] = [];
+  let pathSoFar = '';
+
+  for (const segment of segments) {
+    pathSoFar += `/${segment}`;
+    // Check if there's a context-provided label for this path (e.g. account name for UUID segments)
+    const contextLabel = labels.find((l) => l.path === pathSoFar);
+    if (contextLabel) {
+      crumbs.push({ label: contextLabel.label, path: pathSoFar });
+    } else if (!isUUID(segment)) {
+      crumbs.push({
+        label: segment
+          .split('-')
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(' '),
+        path: pathSoFar,
+      });
+    }
+  }
+
+  if (crumbs.length === 0) return null;
+
+  return (
+    <nav
+      className="hidden lg:flex items-center gap-1.5 text-sm flex-1 min-w-0"
+      aria-label="Breadcrumb"
+    >
+      {crumbs.map((crumb, idx) => (
+        <span key={crumb.path} className="flex items-center gap-1.5 min-w-0">
+          {idx > 0 && <ChevronRight className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />}
+          {idx === crumbs.length - 1 ? (
+            <span className="font-semibold text-foreground truncate">{crumb.label}</span>
+          ) : (
+            <Link
+              to={crumb.path}
+              className="text-muted-foreground hover:text-foreground transition-colors truncate"
+            >
+              {crumb.label}
+            </Link>
+          )}
+        </span>
+      ))}
+    </nav>
+  );
 }
 
 export default function Header({ onMenuClick }: HeaderProps) {
@@ -68,8 +124,8 @@ export default function Header({ onMenuClick }: HeaderProps) {
         <Menu className="h-5 w-5 text-foreground" aria-hidden="true" />
       </button>
 
-      {/* Spacer for desktop - keeps right side aligned */}
-      <div className="hidden lg:block flex-1" />
+      {/* Breadcrumb for desktop - replaces the plain spacer */}
+      <Breadcrumb />
 
       {/* Right side controls */}
       <div className="flex items-center gap-3">

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { groupsApi } from '@services/api';
@@ -23,6 +23,7 @@ import { toast } from 'react-hot-toast';
 import { AddExpenseModal } from '../components/AddExpenseModal';
 import { AddMemberModal } from '../components/AddMemberModal';
 import { useAuthStore } from '@stores/authStore';
+import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 
 export default function GroupDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -35,6 +36,7 @@ export default function GroupDetailPage() {
   const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false);
   const [isAddExpenseModalOpen, setIsAddExpenseModalOpen] = useState(false);
   const currentUser = useAuthStore((state) => state.user);
+  const { setLabel, clearLabel } = useBreadcrumbContext();
 
   // Determine base path for navigation
   const basePath = location.pathname.includes('/shared-finance')
@@ -46,6 +48,16 @@ export default function GroupDetailPage() {
     queryFn: () => groupsApi.getOne(id!),
     enabled: !!id,
   });
+
+  // Register group name in breadcrumb
+  useEffect(() => {
+    if (group?.name && id) {
+      const path =
+        basePath === '/shared-finance/groups' ? `/shared-finance/groups/${id}` : `/groups/${id}`;
+      setLabel(path, group.name);
+      return () => clearLabel(path);
+    }
+  }, [group?.name, id, basePath, setLabel, clearLabel]);
 
   const { data: expenses } = useQuery({
     queryKey: ['group-expenses', id],

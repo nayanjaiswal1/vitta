@@ -20,7 +20,7 @@ export function BudgetActions({
   categoryCount,
 }: BudgetActionsProps) {
   return (
-    <div className="sticky bottom-0 bg-card border-t border-border shadow-2xl">
+    <div className="sticky bottom-0 bg-background/80 backdrop-blur-xl border-t border-border/50 shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.1)] z-50">
       <div className="max-w-6xl mx-auto px-6 md:px-8 py-6">
         <div className="flex items-center justify-between">
           <button
@@ -50,7 +50,7 @@ export function BudgetActions({
             <button
               onClick={onSave}
               disabled={!canSave || isSaving}
-              className="group relative overflow-hidden flex items-center gap-2.5 px-8 py-4 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed transition-all shadow-card-hover hover:shadow-xl font-semibold text-sm"
+              className="group relative overflow-hidden flex items-center justify-center gap-2.5 px-8 py-4 bg-gradient-to-r from-primary to-indigo-600 text-white rounded-xl hover:from-primary/90 hover:to-indigo-600/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 font-semibold text-base min-w-[200px]"
             >
               {isSaving ? (
                 <>

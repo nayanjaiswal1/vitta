@@ -1,5 +1,15 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
-import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Query,
+} from '@nestjs/common';
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { AccountsService } from './accounts.service';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
@@ -19,9 +29,39 @@ export class AccountsController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all accounts for current user' })
-  findAll(@CurrentUser('id') userId: string) {
-    return this.accountsService.findAll(userId);
+  @ApiOperation({ summary: 'Get all accounts for current user with filters and pagination' })
+  @ApiQuery({ name: 'searchTerm', required: false, type: String })
+  @ApiQuery({ name: 'accountType', required: false, type: String })
+  @ApiQuery({ name: 'reconciliationStatus', required: false, type: String })
+  @ApiQuery({ name: 'minBalance', required: false, type: Number })
+  @ApiQuery({ name: 'maxBalance', required: false, type: Number })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'sortBy', required: false, type: String })
+  @ApiQuery({ name: 'sortOrder', required: false, enum: ['asc', 'desc'] })
+  findAll(
+    @CurrentUser('id') userId: string,
+    @Query('searchTerm') searchTerm?: string,
+    @Query('accountType') accountType?: string,
+    @Query('reconciliationStatus') reconciliationStatus?: string,
+    @Query('minBalance') minBalance?: string,
+    @Query('maxBalance') maxBalance?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('sortBy') sortBy?: string,
+    @Query('sortOrder') sortOrder?: string,
+  ) {
+    return this.accountsService.findAll(userId, {
+      searchTerm: searchTerm?.trim() || undefined,
+      accountType: accountType?.trim() || undefined,
+      reconciliationStatus: reconciliationStatus?.trim() || undefined,
+      minBalance: minBalance ? Number(minBalance) : undefined,
+      maxBalance: maxBalance ? Number(maxBalance) : undefined,
+      page: page ? Math.max(1, Number(page)) : 1,
+      limit: limit ? Math.min(100, Math.max(1, Number(limit))) : 50,
+      sortBy: sortBy?.trim() || 'createdAt',
+      sortOrder: sortOrder === 'asc' ? 'ASC' : 'DESC',
+    });
   }
 
   @Get(':id')

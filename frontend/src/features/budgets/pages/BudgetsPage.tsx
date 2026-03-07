@@ -69,13 +69,8 @@ export default function BudgetsPage() {
     <div className="space-y-4">
       <UsageLimitBanner resource="maxBudgets" />
 
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-foreground">Budgets</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Track your monthly spending goals</p>
-        </div>
-
+      {/* Header Actions */}
+      <div className="flex w-full items-center justify-end mb-4">
         <div className="flex items-center gap-2">
           {/* Year Selector */}
           <div className="flex items-center bg-card border border-border rounded-lg">

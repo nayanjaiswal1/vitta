@@ -146,7 +146,7 @@ export default function TransactionModal({
   // Get form config with dynamic data and create handlers
   const formConfig = getTransactionFormConfig(
     transaction,
-    accounts || [],
+    Array.isArray(accounts) ? accounts : (accounts as any)?.accounts || [],
     categories || [],
     tags || [],
     handleCreateCategory,

@@ -8,7 +8,7 @@ import { AccountIcon } from './AccountIcon';
 import { AccountBalance } from './AccountBalance';
 import { ReconciliationStatusBadge } from './ReconciliationStatusBadge';
 import { AccountActions } from './AccountActions';
-import { AccountTypeBadge } from './AccountTypeBadge';
+import { AccountBadge } from './AccountBadge';
 import { ArrowRight } from 'lucide-react';
 
 interface AccountStackedViewProps {
@@ -46,8 +46,10 @@ export const AccountStackedView = memo<AccountStackedViewProps>(({ accounts, act
               <h3 className="text-lg font-bold text-foreground mb-1 group-hover:text-primary transition-colors">
                 {account.name}
               </h3>
-              {account.institutionName && (
-                <p className="text-sm text-muted-foreground mb-2">{account.institutionName}</p>
+              {(account.institutionName || account.bankName) && (
+                <p className="text-sm text-muted-foreground mb-2">
+                  {account.institutionName || account.bankName}
+                </p>
               )}
               <p className="text-xs text-muted-foreground font-mono">•••• {account.id.slice(-4)}</p>
             </div>
@@ -65,13 +67,16 @@ export const AccountStackedView = memo<AccountStackedViewProps>(({ accounts, act
 
             {/* Type & Status */}
             <div className="flex items-center gap-3 pt-2">
-              <AccountTypeBadge type={account.type} />
+              <AccountBadge type={account.type} />
               <ReconciliationStatusBadge status={account.reconciliationStatus} />
             </div>
 
             {/* View Details Link */}
             <div className="pt-2 border-t border-border-subtle">
-              <button className="text-sm font-medium text-primary hover:text-primary-hover flex items-center gap-1 group-hover:gap-2 transition-all">
+              <button
+                type="button"
+                className="text-sm font-medium text-primary hover:text-primary-hover flex items-center gap-1 group-hover:gap-2 transition-all"
+              >
                 <span>View Details</span>
                 <ArrowRight className="h-4 w-4" />
               </button>

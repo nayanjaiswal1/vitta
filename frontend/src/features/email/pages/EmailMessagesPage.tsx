@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from 'react-hot-toast';
 import api from '@/services/api';
 import { Link } from 'react-router-dom';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 interface EmailMessage {
   id: string;
@@ -119,13 +120,10 @@ const EmailMessagesPage: React.FC = () => {
 
   return (
     <div className="p-6 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold">Email Messages</h1>
-        <p className="text-muted-foreground mt-2">
-          View all synced emails with parsed transaction data
-        </p>
-      </div>
+      <PageTitle
+        title="Email Messages"
+        description="View all synced emails with parsed transaction data"
+      />
 
       {/* Filters */}
       <Card className="p-4 mb-6">

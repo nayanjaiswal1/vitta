@@ -18,8 +18,8 @@ interface AuditLog {
   action: string;
   entityType: string;
   entityId: string;
-  oldValues: Record<string, any>;
-  newValues: Record<string, any>;
+  oldValues?: Record<string, any>;
+  newValues?: Record<string, any>;
   changes: Record<string, { before: any; after: any }>;
   description?: string;
   createdAt: string;
@@ -262,16 +262,35 @@ export const ActivityLogPage: React.FC = () => {
 
   return (
     <div className="h-screen flex flex-col bg-white">
-      {/* Header */}
-      <div className="border-b border-border bg-white px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-semibold text-foreground">Activity Log</h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              Track system activities and changes
-            </p>
+      {/* Header & Tabs */}
+      <div className="border-b border-border bg-white px-6 pt-4">
+        <div className="flex items-end justify-between">
+          {/* Tabs */}
+          <div className="flex gap-4">
+            <button
+              onClick={() => setActiveTab('overview')}
+              className={`pb-2 px-1 text-sm font-medium border-b-2 transition-colors ${
+                activeTab === 'overview'
+                  ? 'border-gray-900 text-foreground'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Overview
+            </button>
+            <button
+              onClick={() => setActiveTab('logs')}
+              className={`pb-2 px-1 text-sm font-medium border-b-2 transition-colors ${
+                activeTab === 'logs'
+                  ? 'border-gray-900 text-foreground'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Activity Logs
+            </button>
           </div>
-          <div className="flex items-center gap-2">
+
+          {/* Actions */}
+          <div className="flex items-center gap-2 pb-2">
             <button
               onClick={() => refresh()}
               className="px-3 py-2 text-sm text-foreground hover:bg-gray-100 rounded border border-border"
@@ -288,30 +307,6 @@ export const ActivityLogPage: React.FC = () => {
               </button>
             )}
           </div>
-        </div>
-
-        {/* Tabs */}
-        <div className="flex gap-4 mt-4 border-b border-border">
-          <button
-            onClick={() => setActiveTab('overview')}
-            className={`pb-2 px-1 text-sm font-medium border-b-2 transition-colors ${
-              activeTab === 'overview'
-                ? 'border-gray-900 text-foreground'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Overview
-          </button>
-          <button
-            onClick={() => setActiveTab('logs')}
-            className={`pb-2 px-1 text-sm font-medium border-b-2 transition-colors ${
-              activeTab === 'logs'
-                ? 'border-gray-900 text-foreground'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Activity Logs
-          </button>
         </div>
       </div>
 

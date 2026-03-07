@@ -11,6 +11,7 @@ import {
 import { Button, Card } from '@/design-system';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 import { useCurrency } from '@/hooks/useCurrency';
+import { PageTitle } from '@/components/ui/PageTitle';
 import {
   useBalanceMatrix,
   useUpsertSnapshot,
@@ -169,40 +170,38 @@ export default function BalanceTrackerPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Balance Tracker</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Track daily account balances and create transactions from differences
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 bg-card border border-border rounded-lg px-3 py-2">
-            <button onClick={prevMonth} className="p-1 hover:bg-muted rounded transition-colors">
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <span className="font-medium text-sm min-w-[120px] text-center">
-              {monthName} {year}
-            </span>
-            <button onClick={nextMonth} className="p-1 hover:bg-muted rounded transition-colors">
-              <ChevronRight className="h-4 w-4" />
-            </button>
+      <PageTitle
+        title="Balance Tracker"
+        description="Track daily account balances and create transactions from differences"
+        actions={
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 bg-card border border-border rounded-lg px-3 py-2">
+              <button onClick={prevMonth} className="p-1 hover:bg-muted rounded transition-colors">
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <span className="font-medium text-sm min-w-[120px] text-center">
+                {monthName} {year}
+              </span>
+              <button onClick={nextMonth} className="p-1 hover:bg-muted rounded transition-colors">
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => calculateMutation.mutate({ year, month })}
+              disabled={calculateMutation.isPending}
+            >
+              {calculateMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              ) : (
+                <Calculator className="h-4 w-4 mr-2" />
+              )}
+              Auto-Fill
+            </Button>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => calculateMutation.mutate({ year, month })}
-            disabled={calculateMutation.isPending}
-          >
-            {calculateMutation.isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin mr-2" />
-            ) : (
-              <Calculator className="h-4 w-4 mr-2" />
-            )}
-            Auto-Fill
-          </Button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Table */}
       <Card variant="default" className="overflow-hidden">

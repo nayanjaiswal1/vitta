@@ -197,7 +197,8 @@ export default function AIChatbot() {
     const filePath = fileMessage?.fileInfo?.filePath;
 
     // Get default account (first account)
-    const defaultAccount = accounts?.[0];
+    const accountList = Array.isArray(accounts) ? accounts : (accounts as any)?.accounts || [];
+    const defaultAccount = accountList[0];
 
     if (!defaultAccount) {
       const errorMessage: Message = {

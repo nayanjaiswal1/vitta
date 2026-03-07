@@ -40,6 +40,7 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
           </h3>
           {hasActiveFilters && (
             <button
+              type="button"
               onClick={onClearFilters}
               className="flex items-center gap-1.5 h-8 px-3 text-[13px] leading-[18px] font-medium text-error hover:bg-error/10 rounded-button transition-colors"
             >

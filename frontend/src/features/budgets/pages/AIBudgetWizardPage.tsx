@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useCurrency } from '@/hooks/useCurrency';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 // Types
 interface FinancialInfo {
@@ -180,23 +181,19 @@ export default function AIBudgetWizardPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-4 sm:space-y-5">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <button
-          onClick={() => (step > 1 ? setStep(step - 1) : navigate('/budgets'))}
-          className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-muted-foreground transition-colors"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </button>
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground flex items-center gap-2">
-            <Sparkles className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600" />
-            AI Budget Wizard
-          </h1>
-          <p className="mt-0.5 text-xs sm:text-sm text-muted-foreground">
-            Create a personalized budget with AI assistance
-          </p>
-        </div>
-      </div>
+      <PageTitle
+        title="AI Budget Wizard"
+        description="Create a personalized budget with AI assistance"
+        actions={
+          <button
+            onClick={() => (step > 1 ? setStep(step - 1) : navigate('/budgets'))}
+            className="flex items-center gap-2 rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="h-5 w-5" />
+            <span className="text-sm font-medium">Back</span>
+          </button>
+        }
+      />
 
       {/* Progress Steps */}
       <div className="bg-card rounded-lg shadow p-4 sm:p-5">

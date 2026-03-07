@@ -1,156 +1,154 @@
-/**
- * AccountsPage - Main accounts management page
- * Refactored for enterprise-grade architecture
- */
-
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
-import { useAccounts } from '../hooks/useAccounts';
-import { useAccountFilters } from '../hooks/useAccountFilters';
-import { useAccountStatistics } from '../hooks/useAccountStatistics';
-import { useAccountModal } from '../hooks/useAccountModal';
-import { useConfirm } from '@hooks/useConfirm';
-import { AccountsPageHeader } from '../components/AccountsPageHeader';
+import { accountsApi } from '@services/api';
+import { AccountWithStatus, AccountFilters } from '../types';
+import { AccountsHeader } from '../components/AccountsHeader';
+import { AccountsList } from '../components/AccountsList';
+import { AccountsFooter } from '../components/AccountsFooter';
 import { AccountFiltersPanel } from '../components/AccountFiltersPanel';
-import { AccountsContent } from '../components/AccountsContent';
 import AccountModal from '../components/AccountModal';
-import { ConfirmDialog } from '@components/ui/ConfirmDialog';
-import { AccountsStatusBar } from '../components/AccountsStatusBar';
-import { AccountFilters, AccountViewMode, AccountWithStatus } from '../types';
+import { useAccountModal } from '../hooks/useAccountModal';
+import { AccountStackedView } from '../components/AccountStackedView';
 
-/**
- * AccountsPage - Orchestration only
- *
- * Responsibilities:
- * - Coordinate child components
- * - Manage filters and view mode
- * - Handle CRUD operations
- * - Route to detail pages
- *
- * Does NOT:
- * - Render UI directly (delegates to children)
- * - Contain business logic (uses hooks)
- * - Mix concerns (clean separation)
- */
+const PAGE_SIZE = 50;
+
+function useDebounce<T>(value: T, delay: number): T {
+  const [debouncedValue, setDebouncedValue] = useState<T>(value);
+  useEffect(() => {
+    const handler = setTimeout(() => setDebouncedValue(value), delay);
+    return () => clearTimeout(handler);
+  }, [value, delay]);
+  return debouncedValue;
+}
+
 export default function AccountsPage() {
   const navigate = useNavigate();
-
-  // Data fetching
-  const { data: accounts, isLoading, error, delete: deleteAccount, isDeleting } = useAccounts();
-
-  const isError = !!error;
-
-  // Filters
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
+  const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState<AccountFilters>({
     searchTerm: '',
     accountType: '',
     reconciliationStatus: '',
   });
-  const [showFilters, setShowFilters] = useState(false);
 
-  // View mode
-  const [viewMode, setViewMode] = useState<AccountViewMode>('table');
+  const debouncedFilters = useDebounce(filters, 300);
 
-  // Filtered data
-  const filteredAccounts = useAccountFilters(accounts as AccountWithStatus[], filters);
-  const statistics = useAccountStatistics(filteredAccounts);
-
-  // Modal management
-  const { modalState, accountData, openCreateModal, openEditModal, closeModal } = useAccountModal();
-
-  // Delete confirmation
-  const { confirm, confirmState, closeConfirm } = useConfirm();
-
-  // Action handlers
-  const handleView = (accountId: string) => {
-    navigate(`/accounts/${accountId}`);
-  };
-
-  const handleEdit = (account: AccountWithStatus) => {
-    openEditModal(account);
-  };
-
-  const handleDelete = (accountId: string, accountName: string) => {
-    confirm({
-      title: 'Delete Account',
-      message: `Are you sure you want to delete "${accountName}"? This will permanently delete all associated transactions. This action cannot be undone.`,
-      confirmLabel: 'Delete Account',
-      variant: 'danger',
-      onConfirm: async () => {
-        try {
-          await deleteAccount(accountId);
-          toast.success('Account deleted successfully');
-        } catch (error) {
-          toast.error('Failed to delete account');
-        }
+  const { data, isLoading, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useInfiniteQuery({
+      queryKey: ['accounts', debouncedFilters],
+      queryFn: ({ pageParam = 1 }) =>
+        accountsApi.getAll({ ...debouncedFilters, page: pageParam as number, limit: PAGE_SIZE }),
+      initialPageParam: 1,
+      getNextPageParam: (lastPage: any) => {
+        const pagination = lastPage?.pagination;
+        if (!pagination) return undefined;
+        return pagination.hasNextPage ? pagination.page + 1 : undefined;
       },
     });
-  };
 
-  const handleReconcile = (account: AccountWithStatus) => {
-    navigate(
-      `/reconciliation?accountId=${account.id}&accountName=${encodeURIComponent(account.name)}`,
-    );
-  };
+  const { modalState, accountData, openCreateModal, openEditModal, closeModal } = useAccountModal();
+
+  // Flatten all pages into a single accounts array
+  const accounts: AccountWithStatus[] = (data?.pages ?? []).flatMap((page: any) => {
+    const raw = page?.accounts ?? page;
+    return Array.isArray(raw) ? raw : [];
+  });
+
+  const firstPage = data?.pages?.[0] as any;
+  const apiSummary = firstPage?.summary;
+  const totalBalance = Number(apiSummary?.totalBalance) || 0;
+  const reconciledCount = accounts.filter((a) => a.reconciliationStatus === 'reconciled').length;
+
+  const handleRowClick = (id: string) => navigate(`/accounts/${id}`);
+  const handleExport = () => toast.success('Exporting accounts data...');
+  const handleActionView = (id: string) => navigate(`/accounts/${id}`);
+  const handleActionEdit = (acc: AccountWithStatus) => openEditModal(acc);
+  const handleActionDelete = () => toast('Delete coming soon, view item detail to delete');
+  const handleActionReconcile = () => toast('Reconcile coming soon');
 
   const actions = {
-    onView: handleView,
-    onEdit: handleEdit,
-    onDelete: handleDelete,
-    onReconcile: handleReconcile,
+    onView: handleActionView,
+    onEdit: handleActionEdit,
+    onDelete: handleActionDelete,
+    onReconcile: handleActionReconcile,
   };
 
-  const activeFiltersCount = [filters.accountType, filters.reconciliationStatus].filter(
-    Boolean,
-  ).length;
+  // Infinite scroll sentinel
+  const handleLoadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
-    <div className="max-w-screen-2xl mx-auto space-y-6">
-      <AccountsPageHeader
-        searchValue={filters.searchTerm}
-        onSearchChange={(value) => setFilters((f) => ({ ...f, searchTerm: value }))}
-        showFilters={showFilters}
-        onToggleFilters={() => setShowFilters((v) => !v)}
-        activeFiltersCount={activeFiltersCount}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-        onAddAccount={openCreateModal}
-        hasAccounts={filteredAccounts.length > 0}
-      />
-
-      {showFilters && (
-        <AccountFiltersPanel
-          filters={filters}
-          onFiltersChange={setFilters}
-          onClearFilters={() =>
-            setFilters({
-              searchTerm: '',
-              accountType: '',
-              reconciliationStatus: '',
-            })
-          }
+    <div className="max-w-[1400px] mx-auto space-y-6">
+      <div className="bg-white rounded-xl border border-gray-200 shadow-[0_2px_4px_rgba(0,0,0,0.02)] flex flex-col overflow-hidden">
+        <AccountsHeader
+          searchQuery={filters.searchTerm}
+          onSearchChange={(val) => setFilters((f) => ({ ...f, searchTerm: val }))}
+          showFilters={showFilters}
+          onToggleFilters={() => setShowFilters((prev) => !prev)}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          onAddAccount={openCreateModal}
+          isFetching={isFetching}
         />
-      )}
 
-      <AccountsContent
-        accounts={filteredAccounts}
-        isLoading={isLoading}
-        isError={isError}
-        viewMode={viewMode}
-        actions={actions}
-        onAddAccount={openCreateModal}
-      />
+        {showFilters && (
+          <div className="p-4 bg-gray-50 border-b border-gray-100">
+            <AccountFiltersPanel
+              filters={filters}
+              onFiltersChange={setFilters}
+              onClearFilters={() =>
+                setFilters({
+                  searchTerm: filters.searchTerm,
+                  accountType: '',
+                  reconciliationStatus: '',
+                })
+              }
+            />
+          </div>
+        )}
+
+        {viewMode === 'list' ? (
+          <AccountsList
+            accounts={accounts}
+            isLoading={isLoading}
+            onRowClick={handleRowClick}
+            onLoadMore={handleLoadMore}
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+          />
+        ) : (
+          <div className="p-6 bg-gray-50/50">
+            <AccountStackedView accounts={accounts} actions={actions} />
+            {hasNextPage && (
+              <div className="flex justify-center mt-4">
+                <button
+                  onClick={handleLoadMore}
+                  disabled={isFetchingNextPage}
+                  className="px-6 py-2 text-sm font-medium text-primary border border-primary rounded-lg hover:bg-primary/5 disabled:opacity-50 transition-colors"
+                >
+                  {isFetchingNextPage ? 'Loading...' : 'Load More'}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        <AccountsFooter
+          totalAccounts={apiSummary?.totalAccounts ?? accounts.length}
+          totalBalance={totalBalance}
+          reconciledCount={reconciledCount}
+          onExport={handleExport}
+        />
+      </div>
 
       <AccountModal
         account={modalState.mode === 'edit' ? accountData : null}
         isOpen={modalState.mode !== 'closed'}
         onClose={closeModal}
       />
-
-      <ConfirmDialog {...confirmState} onClose={closeConfirm} isLoading={isDeleting} />
-
-      {filteredAccounts.length > 0 && <AccountsStatusBar statistics={statistics} />}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card } from '@/components/ui/card';
@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'react-hot-toast';
 import api from '@/services/api';
+import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 interface ParsedTransaction {
   amount: number;
@@ -23,6 +25,7 @@ const EmailDetailPage: React.FC = () => {
   const { emailId } = useParams<{ emailId: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { setLabel, clearLabel } = useBreadcrumbContext();
 
   const [isEditing, setIsEditing] = useState(false);
   const [editedTransactions, setEditedTransactions] = useState<ParsedTransaction[]>([]);
@@ -36,6 +39,15 @@ const EmailDetailPage: React.FC = () => {
     },
     enabled: !!emailId,
   });
+
+  // Register email subject in breadcrumb
+  useEffect(() => {
+    if (email?.subject && emailId) {
+      const path = `/email/messages/${emailId}`;
+      setLabel(path, email.subject);
+      return () => clearLabel(path);
+    }
+  }, [email?.subject, emailId, setLabel, clearLabel]);
 
   // Update parsed data mutation
   const updateMutation = useMutation({
@@ -120,23 +132,16 @@ const EmailDetailPage: React.FC = () => {
 
   return (
     <div className="p-6 max-w-5xl mx-auto">
-      {/* Header */}
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <Button onClick={() => navigate('/email/messages')} variant="outline" size="sm">
-            ← Back to List
-          </Button>
-          <h1 className="text-3xl font-bold mt-2">Email Details</h1>
-        </div>
-
-        <div className="flex space-x-2">
-          {(email.parsingStatus === 'failed' || email.parsingStatus === 'skipped') && (
+      <PageTitle
+        title="Email Details"
+        actions={
+          (email.parsingStatus === 'failed' || email.parsingStatus === 'skipped') && (
             <Button onClick={() => reparseMutation.mutate()} disabled={reparseMutation.isPending}>
               {reparseMutation.isPending ? 'Reparsing...' : 'Reparse Email'}
             </Button>
-          )}
-        </div>
-      </div>
+          )
+        }
+      />
 
       {/* Email Information */}
       <Card className="p-6 mb-6">

@@ -497,7 +497,8 @@ export default function TransactionsPage() {
   };
 
   const getAccountName = (accountId: string) => {
-    const account = accounts?.find((a: any) => a.id === accountId);
+    const accountList = Array.isArray(accounts) ? accounts : (accounts as any)?.accounts || [];
+    const account = accountList.find((a: any) => a.id === accountId);
     return account?.name || 'Unknown';
   };
 
@@ -704,7 +705,7 @@ export default function TransactionsPage() {
       ) : (
         <ElegantTransactionTable
           transactions={transactions || []}
-          accounts={accounts || []}
+          accounts={Array.isArray(accounts) ? accounts : (accounts as any)?.accounts || []}
           categories={categories || []}
           tags={tags || []}
           onEdit={handleEdit}

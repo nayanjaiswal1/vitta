@@ -4,19 +4,40 @@ import {
   ForbiddenException,
   InternalServerErrorException,
   Logger,
-  BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
-import { Account, Transaction, AccountType } from '@database/entities';
+import { Account, AccountType, Transaction } from '@database/entities';
 import { encrypt, decrypt } from '@common/utils/encryption.util';
 import { AuditService } from '../audit/audit.service';
 import { AuditAction } from '@database/entities/audit-log.entity';
 import { CreateAccountDto, UpdateAccountDto } from './dto/account.dto';
 
+export interface AccountFilters {
+  searchTerm?: string;
+  accountType?: string;
+  reconciliationStatus?: string;
+  minBalance?: number;
+  maxBalance?: number;
+  page?: number;
+  limit?: number;
+  sortBy?: string;
+  sortOrder?: 'ASC' | 'DESC';
+}
+
 @Injectable()
 export class AccountsService {
   private readonly logger = new Logger(AccountsService.name);
+
+  // Columns allowed for sorting to prevent SQL injection
+  private readonly SORTABLE_COLUMNS = new Set([
+    'name',
+    'balance',
+    'type',
+    'createdAt',
+    'updatedAt',
+    'reconciliationStatus',
+  ]);
 
   constructor(
     @InjectRepository(Account)
@@ -28,9 +49,8 @@ export class AccountsService {
   ) {}
 
   async create(userId: string, createDto: CreateAccountDto) {
-    const accountData = { ...createDto, userId };
+    const accountData: Partial<Account> = { ...createDto, userId } as any;
 
-    // Encrypt statement password if provided
     if (accountData.statementPassword) {
       accountData.statementPassword = encrypt(accountData.statementPassword);
     }
@@ -38,18 +58,13 @@ export class AccountsService {
     const account = this.accountRepository.create(accountData);
     const saved = await this.accountRepository.save(account);
 
-    // Audit log (fire and forget)
     this.auditService
       .createAuditLog({
         userId,
         action: AuditAction.CREATE,
         entityType: 'Account',
         entityId: saved.id,
-        newValues: {
-          name: saved.name,
-          type: saved.type,
-          balance: saved.balance,
-        },
+        newValues: { name: saved.name, type: saved.type, balance: saved.balance },
         description: `Created account: ${saved.name}`,
       })
       .catch((err) => this.logger.error('Failed to create audit log', err));
@@ -57,69 +72,94 @@ export class AccountsService {
     return saved;
   }
 
-  async findAll(userId: string, includeTemp = false) {
-    const where: any = { userId, isActive: true };
+  async findAll(userId: string, filters: AccountFilters = {}) {
+    const {
+      searchTerm,
+      accountType,
+      reconciliationStatus,
+      minBalance,
+      maxBalance,
+      page = 1,
+      limit = 50,
+      sortBy = 'createdAt',
+      sortOrder = 'DESC',
+    } = filters;
 
-    // By default, exclude temporary accounts unless explicitly requested
-    if (!includeTemp) {
-      where.isTemporary = false;
+    const safeSort = this.SORTABLE_COLUMNS.has(sortBy) ? sortBy : 'createdAt';
+
+    const qb = this.accountRepository
+      .createQueryBuilder('account')
+      .where('account.userId = :userId', { userId })
+      .andWhere('account.isActive = :isActive', { isActive: true });
+
+    // Full-text search on name and bankName
+    if (searchTerm) {
+      qb.andWhere('(LOWER(account.name) LIKE :term OR LOWER(account.bankName) LIKE :term)', {
+        term: `%${searchTerm.toLowerCase()}%`,
+      });
     }
 
-    const accounts = await this.accountRepository.find({
-      where,
-      order: { createdAt: 'DESC' },
-    });
-
-    // Decrypt passwords for client (they will be re-encrypted when saving)
-    return accounts.map((account) => {
-      let decryptedPassword = null;
-      if (account.statementPassword) {
-        try {
-          decryptedPassword = decrypt(account.statementPassword);
-        } catch (error) {
-          this.logger.error(`Failed to decrypt password for account ${account.id}`, error);
-          // Keep password as null if decryption fails
-        }
-      }
-      return {
-        ...account,
-        statementPassword: decryptedPassword,
-      };
-    });
-  }
-
-  async findOne(id: string, userId: string) {
-    const account = await this.accountRepository.findOne({
-      where: { id, userId },
-    });
-    if (!account || !account.isActive) throw new NotFoundException('Account not found');
-
-    // Decrypt password for client
-    let decryptedPassword = null;
-    if (account.statementPassword) {
-      try {
-        decryptedPassword = decrypt(account.statementPassword);
-      } catch (error) {
-        this.logger.error(`Failed to decrypt password for account ${account.id}`, error);
-        throw new InternalServerErrorException(
-          'Failed to retrieve account password. The encryption key may have changed.',
-        );
-      }
+    if (accountType) {
+      qb.andWhere('account.type = :accountType', { accountType });
     }
+
+    if (reconciliationStatus) {
+      qb.andWhere('account.reconciliationStatus = :reconciliationStatus', {
+        reconciliationStatus,
+      });
+    }
+
+    if (minBalance !== undefined && !isNaN(minBalance)) {
+      qb.andWhere('account.balance >= :minBalance', { minBalance });
+    }
+
+    if (maxBalance !== undefined && !isNaN(maxBalance)) {
+      qb.andWhere('account.balance <= :maxBalance', { maxBalance });
+    }
+
+    // Summary query (runs on filtered set without pagination)
+    const summaryQb = qb
+      .clone()
+      .select([
+        'COUNT(*) AS "totalAccounts"',
+        'COALESCE(SUM(account.balance), 0) AS "totalBalance"',
+      ]);
+    const summaryRaw = await summaryQb.getRawOne();
+
+    // Paginated results
+    const offset = (page - 1) * limit;
+    qb.orderBy(`account.${safeSort}`, sortOrder).skip(offset).take(limit);
+
+    const accounts = await qb.getMany();
+
+    const decrypted = accounts.map((account) => this.decryptAccountPassword(account));
 
     return {
-      ...account,
-      statementPassword: decryptedPassword,
+      accounts: decrypted,
+      summary: {
+        totalAccounts: parseInt(summaryRaw?.totalAccounts ?? '0', 10),
+        totalBalance: parseFloat(summaryRaw?.totalBalance ?? '0'),
+      },
+      pagination: {
+        page,
+        limit,
+        total: parseInt(summaryRaw?.totalAccounts ?? '0', 10),
+        totalPages: Math.ceil(parseInt(summaryRaw?.totalAccounts ?? '0', 10) / limit),
+        hasNextPage: page * limit < parseInt(summaryRaw?.totalAccounts ?? '0', 10),
+      },
     };
   }
 
+  async findOne(id: string, userId: string) {
+    const account = await this.accountRepository.findOne({ where: { id, userId } });
+    if (!account || !account.isActive) throw new NotFoundException('Account not found');
+    return this.decryptAccountPassword(account);
+  }
+
   async update(id: string, userId: string, updateDto: UpdateAccountDto) {
-    const account = await this.accountRepository.findOne({
-      where: { id, userId },
-    });
+    const account = await this.accountRepository.findOne({ where: { id, userId } });
     if (!account) throw new NotFoundException('Account not found');
 
-    // Store old values for audit
     const oldValues = {
       name: account.name,
       type: account.type,
@@ -127,9 +167,8 @@ export class AccountsService {
       description: account.description,
     };
 
-    const updateData = { ...updateDto };
+    const updateData: Partial<Account> = { ...updateDto } as any;
 
-    // Encrypt statement password if provided
     if (updateData.statementPassword) {
       updateData.statementPassword = encrypt(updateData.statementPassword);
     }
@@ -137,7 +176,6 @@ export class AccountsService {
     Object.assign(account, updateData);
     const saved = await this.accountRepository.save(account);
 
-    // Audit log
     await this.auditService.createAuditLog({
       userId,
       action: AuditAction.UPDATE,
@@ -157,16 +195,13 @@ export class AccountsService {
   }
 
   async remove(id: string, userId: string) {
-    const account = await this.accountRepository.findOne({
-      where: { id, userId },
-    });
+    const account = await this.accountRepository.findOne({ where: { id, userId } });
     if (!account) throw new NotFoundException('Account not found');
 
     const accountName = account.name;
     account.isActive = false;
     const saved = await this.accountRepository.save(account);
 
-    // Audit log
     await this.auditService.createAuditLog({
       userId,
       action: AuditAction.DELETE,
@@ -180,8 +215,22 @@ export class AccountsService {
     return saved;
   }
 
+  async getSummary(userId: string) {
+    const result = await this.accountRepository
+      .createQueryBuilder('account')
+      .where('account.userId = :userId', { userId })
+      .andWhere('account.isActive = :isActive', { isActive: true })
+      .select('COUNT(*)', 'totalAccounts')
+      .addSelect('COALESCE(SUM(account.balance), 0)', 'totalBalance')
+      .getRawOne();
+
+    return {
+      totalAccounts: parseInt(result?.totalAccounts ?? '0', 10),
+      totalBalance: parseFloat(result?.totalBalance ?? '0'),
+    };
+  }
+
   async updateBalance(accountId: string, amount: number, userId: string) {
-    // Validate account belongs to user (REQUIRED for security)
     const account = await this.accountRepository.findOne({
       where: { id: accountId, userId },
     });
@@ -190,31 +239,23 @@ export class AccountsService {
       throw new ForbiddenException('Account not found or access denied');
     }
 
-    // Update balance atomically
     const result = await this.accountRepository.increment({ id: accountId }, 'balance', amount);
 
     if (result.affected === 0) {
       throw new InternalServerErrorException('Failed to update balance');
     }
 
-    // Log for audit
     this.logger.log(`Balance updated for account ${accountId}: ${amount > 0 ? '+' : ''}${amount}`);
-
     return result;
   }
 
-  /**
-   * Get saved statement password for an account
-   */
   async getStatementPassword(accountId: string, userId: string): Promise<string | null> {
     const account = await this.accountRepository.findOne({
       where: { id: accountId, userId },
       select: ['id', 'statementPassword'],
     });
 
-    if (!account || !account.statementPassword) {
-      return null;
-    }
+    if (!account || !account.statementPassword) return null;
 
     try {
       return decrypt(account.statementPassword);
@@ -226,17 +267,9 @@ export class AccountsService {
     }
   }
 
-  /**
-   * Save statement password for an account
-   */
   async saveStatementPassword(accountId: string, userId: string, password: string): Promise<void> {
-    const account = await this.accountRepository.findOne({
-      where: { id: accountId, userId },
-    });
-
-    if (!account) {
-      throw new NotFoundException('Account not found');
-    }
+    const account = await this.accountRepository.findOne({ where: { id: accountId, userId } });
+    if (!account) throw new NotFoundException('Account not found');
 
     account.statementPassword = password ? encrypt(password) : null;
     await this.accountRepository.save(account);
@@ -246,18 +279,10 @@ export class AccountsService {
     );
   }
 
-  /**
-   * Create a temporary account from email/statement parsing
-   */
   async createTempAccount(
     userId: string,
     source: string,
-    accountInfo: {
-      name?: string;
-      type?: string;
-      accountNumber?: string;
-      bankName?: string;
-    },
+    accountInfo: { name?: string; type?: string; accountNumber?: string; bankName?: string },
   ): Promise<Account> {
     const tempAccount = this.accountRepository.create({
       userId,
@@ -276,66 +301,45 @@ export class AccountsService {
     return saved;
   }
 
-  /**
-   * Link a temporary account to a real account and move all transactions
-   */
   async linkTempAccount(
     userId: string,
     tempAccountId: string,
     targetAccountId: string,
   ): Promise<{ movedTransactions: number }> {
-    return await this.dataSource.transaction(async (manager) => {
-      // Verify temp account exists and belongs to user
+    return this.dataSource.transaction(async (manager) => {
       const tempAccount = await manager.findOne(Account, {
         where: { id: tempAccountId, userId, isTemporary: true },
       });
+      if (!tempAccount) throw new NotFoundException('Temporary account not found');
 
-      if (!tempAccount) {
-        throw new NotFoundException('Temporary account not found');
-      }
-
-      // Verify target account exists and belongs to user
       const targetAccount = await manager.findOne(Account, {
         where: { id: targetAccountId, userId },
       });
+      if (!targetAccount) throw new NotFoundException('Target account not found');
 
-      if (!targetAccount) {
-        throw new NotFoundException('Target account not found');
-      }
-
-      // Move all transactions from temp account to target account
       const result = await manager.update(
         Transaction,
         { accountId: tempAccountId },
         { accountId: targetAccountId },
       );
 
-      const movedCount = result.affected || 0;
-
-      // Mark temp account as linked and inactive
       tempAccount.linkedToAccountId = targetAccountId;
       tempAccount.isActive = false;
       await manager.save(tempAccount);
 
+      const movedCount = result.affected || 0;
       this.logger.log(
         `Linked temp account ${tempAccountId} to ${targetAccountId}, moved ${movedCount} transactions`,
       );
-
       return { movedTransactions: movedCount };
     });
   }
 
-  /**
-   * Convert a temporary account to a permanent account
-   */
   async convertTempToPermanent(userId: string, tempAccountId: string): Promise<Account> {
     const tempAccount = await this.accountRepository.findOne({
       where: { id: tempAccountId, userId, isTemporary: true },
     });
-
-    if (!tempAccount) {
-      throw new NotFoundException('Temporary account not found');
-    }
+    if (!tempAccount) throw new NotFoundException('Temporary account not found');
 
     tempAccount.isTemporary = false;
     tempAccount.description = tempAccount.description?.replace(
@@ -348,13 +352,22 @@ export class AccountsService {
     return saved;
   }
 
-  /**
-   * Get all temporary accounts for a user
-   */
   async getTempAccounts(userId: string): Promise<Account[]> {
     return this.accountRepository.find({
       where: { userId, isTemporary: true, isActive: true },
       order: { createdAt: 'DESC' },
     });
+  }
+
+  private decryptAccountPassword(account: Account): Account & { statementPassword: string | null } {
+    let decryptedPassword: string | null = null;
+    if (account.statementPassword) {
+      try {
+        decryptedPassword = decrypt(account.statementPassword);
+      } catch (error) {
+        this.logger.error(`Failed to decrypt password for account ${account.id}`, error);
+      }
+    }
+    return { ...account, statementPassword: decryptedPassword };
   }
 }

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useHouseholds } from '../hooks/useHouseholds';
 import { Users, Home, Plus } from 'lucide-react';
 import CreateHouseholdDialog from '../components/CreateHouseholdDialog';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 export default function HouseholdsListPage() {
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
@@ -21,16 +22,16 @@ export default function HouseholdsListPage() {
   return (
     <div className="container mx-auto p-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Households</h1>
-          <p className="text-muted-foreground mt-1">Manage your household finances together</p>
-        </div>
-        <Button onClick={() => setCreateDialogOpen(true)}>
-          <Plus className="h-4 w-4 mr-2" />
-          Create Household
-        </Button>
-      </div>
+      <PageTitle
+        title="Households"
+        description="Manage your household finances together"
+        actions={
+          <Button onClick={() => setCreateDialogOpen(true)}>
+            <Plus className="h-4 w-4 mr-2" />
+            Create Household
+          </Button>
+        }
+      />
 
       {/* Households List */}
       {households && households.length > 0 ? (

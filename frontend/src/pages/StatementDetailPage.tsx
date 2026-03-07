@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -46,12 +46,14 @@ import { apiClient } from '@/services/api';
 import { useToast } from '@/hooks/use-toast';
 import { PDFViewer } from '@/components/statements/PDFViewer';
 import { TransactionBulkImport } from '@/components/statements/TransactionBulkImport';
+import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 
 export function StatementDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { setLabel, clearLabel } = useBreadcrumbContext();
   const [showReprocessDialog, setShowReprocessDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleteTransactions, setDeleteTransactions] = useState(false);
@@ -67,6 +69,15 @@ export function StatementDetailPage() {
     },
     enabled: !!id,
   });
+
+  // Register statement filename in breadcrumb
+  useEffect(() => {
+    if (statement?.originalFileName && id) {
+      const path = `/statements/${id}`;
+      setLabel(path, statement.originalFileName);
+      return () => clearLabel(path);
+    }
+  }, [statement?.originalFileName, id, setLabel, clearLabel]);
 
   // Reprocess mutation
   const reprocessMutation = useMutation({

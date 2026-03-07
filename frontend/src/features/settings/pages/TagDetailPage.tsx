@@ -1,16 +1,18 @@
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { tagsApi, transactionsApi } from '@services/api';
 import { ArrowLeft, TrendingUp, TrendingDown, Calendar, Tag } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { StatusBar } from '@/components/ui/StatusBar';
+import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 import { DollarSign } from 'lucide-react';
 
 export default function TagDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { formatLocale } = useCurrency();
+  const { setLabel, clearLabel } = useBreadcrumbContext();
 
   const { data: tag, isLoading: tagLoading } = useQuery({
     queryKey: ['tag', id],
@@ -23,6 +25,15 @@ export default function TagDetailPage() {
     queryFn: () => transactionsApi.getAll({ tagId: id }),
     enabled: !!id,
   });
+
+  // Register tag name in breadcrumb
+  useEffect(() => {
+    if (tag?.name && id) {
+      const path = `/settings/tags/${id}`;
+      setLabel(path, tag.name);
+      return () => clearLabel(path);
+    }
+  }, [tag?.name, id, setLabel, clearLabel]);
 
   // Calculate stats BEFORE any conditional returns
   const tagData = tag;

@@ -186,7 +186,7 @@ export default function DashboardPage() {
   // Prepare widget data (memoized to prevent unnecessary recalculations)
   const widgetData = useMemo(
     () => ({
-      accounts: accounts || [],
+      accounts: Array.isArray(accounts) ? accounts : (accounts as any)?.accounts || [],
       stats: stats || {},
       transactions: recentTransactions || [],
       budgets: budgets || [],

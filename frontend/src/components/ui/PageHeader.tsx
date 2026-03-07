@@ -1,6 +1,5 @@
 import { ReactNode } from 'react';
-import { Search, Filter, ChevronRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Search, Filter } from 'lucide-react';
 
 interface Breadcrumb {
   label: string;
@@ -77,36 +76,10 @@ export function PageHeader({
 
   return (
     <div className={`${className}`}>
-      {/* Breadcrumbs */}
-      {breadcrumbs && breadcrumbs.length > 0 && (
-        <nav
-          className="flex items-center gap-2 text-sm text-muted-foreground mb-2"
-          aria-label="Breadcrumb"
-        >
-          {breadcrumbs.map((crumb, index) => (
-            <div key={index} className="flex items-center gap-2">
-              {index > 0 && <ChevronRight className="h-4 w-4" />}
-              {crumb.href ? (
-                <Link to={crumb.href} className="hover:text-foreground transition-colors">
-                  {crumb.label}
-                </Link>
-              ) : (
-                <span
-                  className={index === breadcrumbs.length - 1 ? 'text-foreground font-medium' : ''}
-                >
-                  {crumb.label}
-                </span>
-              )}
-            </div>
-          ))}
-        </nav>
-      )}
-
-      {/* Title */}
-      {title && (
+      {/* Description */}
+      {description && (
         <div className="mb-4">
-          <h1 className="text-3xl font-bold text-foreground tracking-tight">{title}</h1>
-          {description && <p className="text-muted-foreground mt-1">{description}</p>}
+          <p className="text-muted-foreground">{description}</p>
         </div>
       )}
 

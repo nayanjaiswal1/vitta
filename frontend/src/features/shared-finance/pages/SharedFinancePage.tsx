@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import GroupsPage from '@/features/groups/pages/GroupsPage';
 import LendBorrowPage from '@/features/lend-borrow/pages/LendBorrowPage';
 import { Users, HandCoins } from 'lucide-react';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 export default function SharedFinancePage() {
   const location = useLocation();
@@ -37,12 +38,10 @@ export default function SharedFinancePage() {
   return (
     <div className="flex h-full flex-col space-y-6">
       {/* Page Title */}
-      <div className="flex-shrink-0">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Money & People</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Manage shared expenses with groups and track personal loans
-        </p>
-      </div>
+      <PageTitle
+        title="Money & People"
+        description="Manage shared expenses with groups and track personal loans"
+      />
 
       {/* Tabs */}
       <Tabs

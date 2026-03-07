@@ -39,7 +39,7 @@ export function useAccountModal() {
 
   return {
     modalState,
-    accountData: modalState.mode === 'edit' ? accountData?.data : null,
+    accountData: modalState.mode === 'edit' ? (accountData ?? null) : null,
     isLoadingAccount,
     openCreateModal,
     openEditModal,

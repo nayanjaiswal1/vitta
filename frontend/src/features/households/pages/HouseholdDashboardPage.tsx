@@ -15,6 +15,7 @@ import MembersSection from '../components/MembersSection';
 import SpendingLimitsSection from '../components/SpendingLimitsSection';
 import AllowancesSection from '../components/AllowancesSection';
 import InviteMemberDialog from '../components/InviteMemberDialog';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 export default function HouseholdDashboardPage() {
   const { id } = useParams<{ id: string }>();
@@ -53,37 +54,28 @@ export default function HouseholdDashboardPage() {
   return (
     <div className="container mx-auto p-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-            <Link to="/households" className="hover:text-foreground">
-              Households
-            </Link>
-            <span>/</span>
-            <span>{household.name}</span>
-          </div>
-          <h1 className="text-3xl font-bold">{household.name}</h1>
-          {household.description && (
-            <p className="text-muted-foreground mt-1">{household.description}</p>
-          )}
-        </div>
-        <div className="flex gap-2">
-          {isAdmin && (
-            <Button onClick={() => setInviteDialogOpen(true)}>
-              <UserPlus className="h-4 w-4 mr-2" />
-              Invite Member
-            </Button>
-          )}
-          {isAdmin && (
-            <Link to={`/households/${id}/settings`}>
-              <Button variant="outline">
-                <Settings className="h-4 w-4 mr-2" />
-                Settings
+      <PageTitle
+        title={household.name}
+        description={household.description || undefined}
+        actions={
+          <>
+            {isAdmin && (
+              <Button onClick={() => setInviteDialogOpen(true)}>
+                <UserPlus className="h-4 w-4 mr-2" />
+                Invite Member
               </Button>
-            </Link>
-          )}
-        </div>
-      </div>
+            )}
+            {isAdmin && (
+              <Link to={`/households/${id}/settings`}>
+                <Button variant="outline">
+                  <Settings className="h-4 w-4 mr-2" />
+                  Settings
+                </Button>
+              </Link>
+            )}
+          </>
+        }
+      />
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">

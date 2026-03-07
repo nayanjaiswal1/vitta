@@ -1,15 +1,17 @@
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { categoriesApi, transactionsApi } from '@services/api';
 import { ArrowLeft, TrendingUp, TrendingDown, Calendar, DollarSign } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { StatusBar } from '@/components/ui/StatusBar';
+import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 
 export default function CategoryDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { formatLocale } = useCurrency();
+  const { setLabel, clearLabel } = useBreadcrumbContext();
 
   const { data: category, isLoading: categoryLoading } = useQuery({
     queryKey: ['category', id],
@@ -22,6 +24,15 @@ export default function CategoryDetailPage() {
     queryFn: () => transactionsApi.getAll({ categoryId: id }),
     enabled: !!id,
   });
+
+  // Register category name in breadcrumb
+  useEffect(() => {
+    if (category?.name && id) {
+      const path = `/settings/categories/${id}`;
+      setLabel(path, category.name);
+      return () => clearLabel(path);
+    }
+  }, [category?.name, id, setLabel, clearLabel]);
 
   // Calculate stats BEFORE any conditional returns (React hooks must be called in same order)
   const categoryData = category;

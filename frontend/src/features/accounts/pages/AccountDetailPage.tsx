@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { accountsApi } from '@services/api';
 import {
@@ -12,7 +12,6 @@ import {
   Save,
   ArrowLeftRight,
   FileText,
-  ChevronRight,
 } from 'lucide-react';
 import { StatementsTab } from '../components/StatementsTab';
 import { TransactionsTab } from '../components/TransactionsTab';
@@ -20,6 +19,7 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Helmet } from 'react-helmet-async';
 import { toast } from 'react-hot-toast';
+import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 
 type TabValue = 'transactions' | 'statements';
 
@@ -29,6 +29,7 @@ export default function AccountDetailPage() {
   const location = useLocation();
   const { formatLocale } = useCurrency();
   const queryClient = useQueryClient();
+  const { setLabel, clearLabel } = useBreadcrumbContext();
 
   // Determine initial tab from URL path
   const getInitialTab = (): TabValue => {
@@ -57,6 +58,15 @@ export default function AccountDetailPage() {
     queryFn: () => accountsApi.getOne(id!),
     enabled: !!id,
   });
+
+  // Register account name in breadcrumb context
+  useEffect(() => {
+    if (account?.name && id) {
+      const path = `/accounts/${id}`;
+      setLabel(path, account.name);
+      return () => clearLabel(path);
+    }
+  }, [account?.name, id, setLabel, clearLabel]);
 
   // Update balance mutation
   const updateBalanceMutation = useMutation({
@@ -145,101 +155,84 @@ export default function AccountDetailPage() {
         <title>{account.name} – Finance Management System</title>
       </Helmet>
 
-      {/* Page Title & Breadcrumbs */}
-      {/* Breadcrumbs */}
-      <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-        <Link to="/accounts" className="hover:text-foreground transition-colors">
-          Accounts
-        </Link>
-        <ChevronRight className="h-4 w-4" />
-        <span className="font-medium text-foreground">{account.name}</span>
-      </nav>
-
       {/* Account Overview Card */}
-      <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 to-gray-800 text-white shadow-card-hover">
-        <div className="absolute top-0 right-0 -mt-16 -mr-16 h-64 w-64 rounded-full bg-white/5 blur-3xl"></div>
-        <div className="absolute bottom-0 left-0 -mb-16 -ml-16 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl"></div>
+      <div className="relative overflow-hidden rounded-2xl bg-[#0d1117] text-white shadow-xl">
+        <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-indigo-600/5 blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-64 h-64 rounded-full bg-blue-500/5 blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 p-4 md:p-5">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div className="flex items-center gap-4">
-              <div className="h-12 w-12 bg-white/10 backdrop-blur-md rounded-xl flex items-center justify-center shadow-inner border border-white/10">
-                <Icon className="w-6 h-6 text-blue-300" />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold tracking-tight text-white">{account.name}</h1>
-                <div className="flex items-center gap-2 mt-0.5 text-gray-400">
-                  <span className="capitalize px-1.5 py-0.5 rounded bg-white/5 border border-white/5 text-[10px] font-medium">
-                    {account.type}
-                  </span>
-                  {account.accountNumber && (
-                    <span className="text-xs font-mono opacity-70">
-                      •••• {account.accountNumber.slice(-4)}
-                    </span>
-                  )}
-                </div>
-              </div>
+        <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-5 py-4">
+          {/* Left: Icon + Name + Badge + Subtitle */}
+          <div className="flex items-center gap-4">
+            <div className="h-11 w-11 bg-white/10 backdrop-blur-md rounded-xl flex items-center justify-center border border-white/10 flex-shrink-0">
+              <Icon className="w-5 h-5 text-indigo-300" />
             </div>
-
-            <div className="flex flex-col items-end">
-              <p className="text-xs text-gray-400 font-medium mb-0.5 uppercase tracking-wider">
-                Current Balance
-              </p>
-
-              {isEditingBalance ? (
-                <div className="flex items-center gap-2 bg-white/10 p-1 rounded-lg backdrop-blur-sm">
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={editedBalance}
-                    onChange={(e) => setEditedBalance(e.target.value)}
-                    className="w-32 px-2 py-1 bg-gray-900/50 text-white border border-gray-600 rounded focus:outline-none focus:border-blue-400 text-lg font-bold font-mono"
-                    autoFocus
-                  />
-                  <button
-                    onClick={handleSaveBalance}
-                    disabled={updateBalanceMutation.isPending}
-                    className="p-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded transition-colors"
-                  >
-                    <Save className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={handleCancelEdit}
-                    className="p-1.5 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded transition-colors"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ) : (
-                <div className="group flex items-center gap-2">
-                  <span className="text-2xl font-bold text-white tracking-tight">
-                    {formatLocale(Number(account.balance ?? 0))}
-                  </span>
-                  <button
-                    onClick={handleEditBalance}
-                    className="opacity-0 group-hover:opacity-100 p-1.5 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-all"
-                    title="Edit Balance"
-                  >
-                    <Edit2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              )}
-
-              {account.lastReconciledAt && !isEditingBalance && (
-                <p className="text-[10px] text-muted-foreground mt-1">
-                  Updated: {new Date(account.lastReconciledAt).toLocaleDateString()}
+            <div>
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h1 className="text-lg font-bold tracking-tight text-white leading-none">
+                  {account.name}
+                </h1>
+                <span className="capitalize px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-[11px] font-semibold tracking-wide">
+                  {account.type}
+                </span>
+              </div>
+              {(account.description || account.accountNumber) && (
+                <p className="mt-1 text-sm text-gray-400 leading-none">
+                  {account.description ||
+                    (account.accountNumber ? `•••• ${account.accountNumber.slice(-4)}` : '')}
                 </p>
               )}
             </div>
           </div>
 
-          {account.description && (
-            <div className="mt-4 pt-3 border-t border-white/10">
-              <p className="text-gray-400 text-xs leading-relaxed max-w-2xl">
-                {account.description}
+          {/* Right: Balance */}
+          <div className="flex flex-col items-start sm:items-end flex-shrink-0">
+            <p className="text-[10px] text-gray-500 font-semibold uppercase tracking-widest mb-1">
+              Current Balance
+            </p>
+            {isEditingBalance ? (
+              <div className="flex items-center gap-2 bg-white/10 p-1 rounded-lg backdrop-blur-sm">
+                <input
+                  type="number"
+                  step="0.01"
+                  value={editedBalance}
+                  onChange={(e) => setEditedBalance(e.target.value)}
+                  className="w-32 px-2 py-1 bg-gray-900/50 text-white border border-gray-600 rounded focus:outline-none focus:border-indigo-400 text-xl font-bold font-mono"
+                  autoFocus
+                />
+                <button
+                  onClick={handleSaveBalance}
+                  disabled={updateBalanceMutation.isPending}
+                  className="p-1.5 bg-indigo-500 hover:bg-indigo-600 text-white rounded transition-colors"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={handleCancelEdit}
+                  className="p-1.5 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded transition-colors"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <div className="group flex items-center gap-2">
+                <span className="text-2xl font-bold text-white tracking-tight">
+                  {formatLocale(Number(account.balance ?? 0))}
+                </span>
+                <button
+                  onClick={handleEditBalance}
+                  className="opacity-0 group-hover:opacity-100 p-1.5 text-gray-500 hover:text-white hover:bg-white/10 rounded-lg transition-all"
+                  title="Edit Balance"
+                >
+                  <Edit2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+            {account.lastReconciledAt && !isEditingBalance && (
+              <p className="text-[10px] text-gray-600 mt-1">
+                Updated {new Date(account.lastReconciledAt).toLocaleDateString()}
               </p>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
 
