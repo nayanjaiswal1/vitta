@@ -54,6 +54,8 @@ Status: in progress
 
 ## Phase 2: Collaborative Balance And Settlement Engine
 
+Status: in progress
+
 ### Goals
 
 - Move from partial collaboration support to Splitwise-grade collaborative accounting.
@@ -74,6 +76,13 @@ Status: in progress
 - Web settlement and split editing UX upgraded beyond current drawer controls.
 - Mobile settlement actions and balances surfaced in native detail screens.
 - Shared types updated for balances, obligations, and settlement records.
+
+### Phase 2 implementation notes
+
+- Added a canonical transaction collaboration engine in the transaction module to normalize participants, compute equal/exact/percentage/shares splits, derive outstanding balances, and generate settlement suggestions.
+- Added transaction-level settlement recording so collaborative transactions can append immutable settlement records without rewriting protected source facts.
+- Web and mobile transaction detail surfaces now render computed balance summaries, suggested settlements, and recorded settlement history from backend-derived collaboration payloads.
+- Legacy `groups` and `shared-expenses` modules still contain parallel balance logic; they remain a follow-up refactor target after the transaction-centered engine is proven and propagated.
 
 ### Exit Criteria
 

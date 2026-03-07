@@ -113,10 +113,49 @@ export interface TransactionParticipant {
   displayName: string;
   isOwner?: boolean;
   isPayer?: boolean;
+  shareValue?: number;
   paidAmount?: number;
   owedAmount?: number;
   netBalance?: number;
   protectedFields?: string[];
+}
+
+export interface TransactionSettlementRecord {
+  id: string;
+  fromParticipantId: string;
+  toParticipantId: string;
+  amount: number;
+  currency?: string | null;
+  note?: string | null;
+  recordedByUserId?: string | null;
+  recordedAt: string;
+}
+
+export interface TransactionBalanceParticipantSummary {
+  participantId: string;
+  displayName: string;
+  paidAmount: number;
+  owedAmount: number;
+  netBalance: number;
+  outstandingBalance: number;
+  payable: number;
+  receivable: number;
+}
+
+export interface TransactionBalanceSummary {
+  participants: TransactionBalanceParticipantSummary[];
+  totalOutstanding: number;
+  totalReceivable: number;
+  totalPayable: number;
+  settlementCount: number;
+  isSettled: boolean;
+}
+
+export interface TransactionSettlementSuggestion {
+  fromParticipantId: string;
+  toParticipantId: string;
+  amount: number;
+  currency?: string | null;
 }
 
 export interface TransactionCollaboration {
@@ -130,6 +169,9 @@ export interface TransactionCollaboration {
     owed?: number;
     outstanding?: number;
   };
+  balanceSummary?: TransactionBalanceSummary;
+  settlementRecords?: TransactionSettlementRecord[];
+  settlementSuggestions?: TransactionSettlementSuggestion[];
 }
 
 export interface TransactionActivityEntry {

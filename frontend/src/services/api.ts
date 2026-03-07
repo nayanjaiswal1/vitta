@@ -239,6 +239,16 @@ export const transactionsApi = {
     api.post(`/transactions/${id}/attachments`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     }),
+  recordSettlement: (
+    id: string,
+    data: {
+      fromParticipantId: string;
+      toParticipantId: string;
+      amount: number;
+      note?: string;
+      recordedAt?: string;
+    },
+  ): ApiResponse<any> => api.post(`/transactions/${id}/settlements`, data),
   // Transaction suggestions/patterns
   getSuggestions: (description: string, limit?: number): ApiResponse<Suggestion[]> =>
     api.get('/transactions/suggestions/search', { params: { q: description, limit } }),

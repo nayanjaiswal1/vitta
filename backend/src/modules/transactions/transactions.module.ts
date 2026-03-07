@@ -5,6 +5,7 @@ import { TransactionsService } from './transactions.service';
 import { TransactionsController } from './transactions.controller';
 import { TransactionImportService } from './transaction-import.service';
 import { TransactionPatternService } from './transaction-pattern.service';
+import { TransactionCollaborationService } from './transaction-collaboration.service';
 import { TransactionJobsProcessor, TRANSACTION_JOBS_QUEUE } from './transaction-jobs.processor';
 import {
   Transaction,
@@ -51,10 +52,16 @@ import { AuditModule } from '../audit/audit.module';
   controllers: [TransactionsController],
   providers: [
     TransactionsService,
+    TransactionCollaborationService,
     TransactionImportService,
     TransactionPatternService,
     TransactionJobsProcessor,
   ],
-  exports: [TransactionsService, TransactionImportService, TransactionPatternService],
+  exports: [
+    TransactionsService,
+    TransactionCollaborationService,
+    TransactionImportService,
+    TransactionPatternService,
+  ],
 })
 export class TransactionsModule {}

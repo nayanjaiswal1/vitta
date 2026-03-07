@@ -5,10 +5,12 @@ import { describe, expect, it, vi } from 'vitest';
 import TransactionDetailDrawer from './TransactionDetailDrawer';
 
 const updateMock = vi.fn().mockResolvedValue({});
+const recordSettlementMock = vi.fn().mockResolvedValue({});
 
 vi.mock('@/services/api', () => ({
   transactionsApi: {
     update: (...args: unknown[]) => updateMock(...args),
+    recordSettlement: (...args: unknown[]) => recordSettlementMock(...args),
   },
 }));
 
@@ -63,6 +65,43 @@ describe('TransactionDetailDrawer', () => {
                 },
                 { id: 'p-2', displayName: 'Amit', kind: 'user', owedAmount: 1200, paidAmount: 0 },
               ],
+              balanceSummary: {
+                participants: [
+                  {
+                    participantId: 'p-1',
+                    displayName: 'Nayan',
+                    paidAmount: 2400,
+                    owedAmount: 1200,
+                    netBalance: 1200,
+                    outstandingBalance: 1200,
+                    payable: 0,
+                    receivable: 1200,
+                  },
+                  {
+                    participantId: 'p-2',
+                    displayName: 'Amit',
+                    paidAmount: 0,
+                    owedAmount: 1200,
+                    netBalance: -1200,
+                    outstandingBalance: -1200,
+                    payable: 1200,
+                    receivable: 0,
+                  },
+                ],
+                totalOutstanding: 1200,
+                totalReceivable: 1200,
+                totalPayable: 1200,
+                settlementCount: 0,
+                isSettled: false,
+              },
+              settlementSuggestions: [
+                {
+                  fromParticipantId: 'p-2',
+                  toParticipantId: 'p-1',
+                  amount: 1200,
+                  currency: 'INR',
+                },
+              ],
             },
             activity: [],
           }}
@@ -72,7 +111,7 @@ describe('TransactionDetailDrawer', () => {
 
     expect(screen.getByText('Team dinner')).toBeInTheDocument();
     expect(screen.getByText('pending review')).toBeInTheDocument();
-    expect(screen.getByText('Outstanding 2400.00')).toBeInTheDocument();
+    expect(screen.getByText('Outstanding 1200.00')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Save Split And Balances' }));
 
@@ -86,6 +125,19 @@ describe('TransactionDetailDrawer', () => {
               splitMethod: 'equal',
             }),
           }),
+        }),
+      );
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Record' }));
+
+    await waitFor(() => {
+      expect(recordSettlementMock).toHaveBeenCalledWith(
+        'txn-1',
+        expect.objectContaining({
+          fromParticipantId: 'p-2',
+          toParticipantId: 'p-1',
+          amount: 1200,
         }),
       );
     });

@@ -27,6 +27,7 @@ import {
   GetStatsDto,
   TransactionFilters,
 } from './dto/transaction.dto';
+import { RecordTransactionSettlementDto } from './dto/record-transaction-settlement.dto';
 import { ValidateAccountMatchDto } from './dto/validate-account-match.dto';
 import { BulkImportTransactionsDto } from './dto/bulk-import-transactions.dto';
 import { TransactionImportService } from './transaction-import.service';
@@ -106,6 +107,17 @@ export class TransactionsController {
     }
 
     return this.transactionsService.addAttachments(id, userId, files);
+  }
+
+  @Post(':id/settlements')
+  @Ownership(Transaction)
+  @ApiOperation({ summary: 'Record a settlement against a collaborative transaction' })
+  recordSettlement(
+    @Param('id') id: string,
+    @CurrentUser('id') userId: string,
+    @Body() settlementDto: RecordTransactionSettlementDto,
+  ) {
+    return this.transactionsService.recordSettlement(id, userId, settlementDto);
   }
 
   @Delete(':id')

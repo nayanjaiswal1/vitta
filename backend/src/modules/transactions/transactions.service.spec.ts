@@ -12,6 +12,7 @@ import { DataSource } from 'typeorm';
 import { TRANSACTION_JOBS_QUEUE } from './transaction-jobs.processor';
 import { TransactionType, TransactionSourceType } from '@database/entities';
 import { StorageService } from '@common/storage/storage.service';
+import { TransactionCollaborationService } from './transaction-collaboration.service';
 
 describe('TransactionsService', () => {
   let service: TransactionsService;
@@ -61,6 +62,8 @@ describe('TransactionsService', () => {
     }),
     delete: jest.fn(),
   };
+
+  const collaborationService = new TransactionCollaborationService();
 
   const mockManager = {
     create: jest.fn().mockImplementation((entity, dto) => dto),
@@ -142,6 +145,10 @@ describe('TransactionsService', () => {
         {
           provide: StorageService,
           useValue: mockStorageService,
+        },
+        {
+          provide: TransactionCollaborationService,
+          useValue: collaborationService,
         },
       ],
     }).compile();
@@ -278,6 +285,78 @@ describe('TransactionsService', () => {
         }),
       );
       expect(mockAuditService.logTransactionChange).toHaveBeenCalled();
+      expect(result).toBeDefined();
+    });
+  });
+
+  describe('recordSettlement', () => {
+    it('appends settlement records and recalculates collaboration balances', async () => {
+      const transactionRepo = {
+        findOne: jest.fn().mockResolvedValue({
+          id: 'uuid',
+          userId: 'user-uuid',
+          version: 3,
+          amount: 100,
+          type: TransactionType.EXPENSE,
+          description: 'Dinner',
+          date: new Date('2026-03-07T00:00:00.000Z'),
+          accountId: 'acc-uuid',
+          categoryId: 'cat-uuid',
+          currency: 'INR',
+          metadata: {
+            scope: 'shared',
+            collaboration: {
+              contextType: 'shared',
+              splitMethod: 'equal',
+              payerParticipantId: 'p1',
+              participants: [
+                { id: 'p1', displayName: 'You', userId: 'user-uuid', isOwner: true },
+                { id: 'p2', displayName: 'Amit' },
+              ],
+            },
+          },
+          account: { id: 'acc-uuid', userId: 'user-uuid', name: 'Primary account' },
+          category: { id: 'cat-uuid', name: 'General' },
+          tags: [],
+          isDeleted: false,
+        }),
+        save: jest.fn().mockImplementation(async (entity) => entity),
+      };
+
+      mockDataSource.transaction.mockImplementationOnce((cb) =>
+        cb({
+          getRepository: jest.fn().mockImplementation((entity) => {
+            if (entity === Transaction) return transactionRepo;
+            return {};
+          }),
+        }),
+      );
+
+      const result = await service.recordSettlement('uuid', 'user-uuid', {
+        fromParticipantId: 'p2',
+        toParticipantId: 'p1',
+        amount: 50,
+        note: 'Paid back',
+      });
+
+      expect(transactionRepo.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          metadata: expect.objectContaining({
+            collaboration: expect.objectContaining({
+              settlementRecords: [
+                expect.objectContaining({
+                  fromParticipantId: 'p2',
+                  toParticipantId: 'p1',
+                  amount: 50,
+                }),
+              ],
+              balanceSummary: expect.objectContaining({
+                isSettled: true,
+              }),
+            }),
+          }),
+        }),
+      );
       expect(result).toBeDefined();
     });
   });

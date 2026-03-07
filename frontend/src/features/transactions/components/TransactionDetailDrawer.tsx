@@ -44,6 +44,18 @@ export default function TransactionDetailDrawer({
     },
   });
 
+  const settlementMutation = useMutation({
+    mutationFn: (payload: any) => transactionsApi.recordSettlement(transaction.id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['transaction-drawer', transaction.id] });
+      toast.success('Settlement recorded');
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to record settlement');
+    },
+  });
+
   if (!open || !transaction) {
     return null;
   }
@@ -51,20 +63,30 @@ export default function TransactionDetailDrawer({
   const amountColor = transaction.type === 'income' ? 'text-emerald-600' : 'text-rose-600';
   const attachments = transaction.attachments || [];
   const activity = transaction.activity || [];
+  const balanceSummary = transaction.collaboration?.balanceSummary;
+  const settlementSuggestions = transaction.collaboration?.settlementSuggestions || [];
+  const settlementRecords = transaction.collaboration?.settlementRecords || [];
   const outstanding =
-    participants.reduce(
-      (sum, participant) => sum + Math.max(0, Number(participant.owedAmount || 0)),
-      0,
-    ) ||
-    transaction.collaboration?.totals?.outstanding ||
-    0;
+    balanceSummary?.totalOutstanding || transaction.collaboration?.totals?.outstanding || 0;
   const canManageCollaboration = ['shared', 'group', 'family', 'lend', 'borrow'].includes(
     transaction.scope,
   );
+  const participantNames = Object.fromEntries(
+    participants.map((participant) => [participant.id, participant.displayName]),
+  );
+
+  const allocationLabel =
+    splitMethod === 'percentage'
+      ? 'Percent'
+      : splitMethod === 'shares'
+        ? 'Shares'
+        : splitMethod === 'exact'
+          ? 'Owed'
+          : 'Auto';
 
   const handleParticipantChange = (
     index: number,
-    field: 'owedAmount' | 'paidAmount',
+    field: 'owedAmount' | 'paidAmount' | 'shareValue',
     value: string,
   ) => {
     const numericValue = Number(value || 0);
@@ -76,11 +98,6 @@ export default function TransactionDetailDrawer({
   };
 
   const handleSaveCollaboration = () => {
-    const totalOutstanding = participants.reduce(
-      (sum, participant) => sum + Math.max(0, Number(participant.owedAmount || 0)),
-      0,
-    );
-
     updateMutation.mutate({
       version: transaction.version,
       metadata: {
@@ -90,15 +107,6 @@ export default function TransactionDetailDrawer({
           contextType: transaction.scope,
           splitMethod,
           participants,
-          totals: {
-            ...(transaction.collaboration?.totals || {}),
-            outstanding: totalOutstanding,
-            owed: totalOutstanding,
-            paid: participants.reduce(
-              (sum, participant) => sum + Number(participant.paidAmount || 0),
-              0,
-            ),
-          },
         },
       },
       reviewNotes: settlementNote || transaction.reviewNotes || undefined,
@@ -129,6 +137,14 @@ export default function TransactionDetailDrawer({
           },
         },
       },
+    });
+  };
+
+  const handleRecordSuggestedSettlement = (suggestion: any) => {
+    settlementMutation.mutate({
+      ...suggestion,
+      note: `Suggested settlement for ${transaction.description}`,
+      recordedAt: new Date().toISOString(),
     });
   };
 
@@ -285,7 +301,7 @@ export default function TransactionDetailDrawer({
                   participants.map((participant, index) => (
                     <div
                       key={participant.id || index}
-                      className="grid gap-3 rounded-xl bg-slate-50 px-4 py-3 sm:grid-cols-[1.2fr_1fr_1fr]"
+                      className="grid gap-3 rounded-xl bg-slate-50 px-4 py-3 sm:grid-cols-[1.2fr_1fr_1fr_1fr]"
                     >
                       <div>
                         <p className="text-sm font-medium text-slate-900">
@@ -319,6 +335,30 @@ export default function TransactionDetailDrawer({
                           }
                         />
                       </label>
+                      <label className="text-xs text-slate-500">
+                        {allocationLabel}
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                          value={
+                            splitMethod === 'percentage' || splitMethod === 'shares'
+                              ? (participant.shareValue ?? 0)
+                              : (participant.owedAmount ?? 0)
+                          }
+                          disabled={splitMethod === 'equal'}
+                          onChange={(event) =>
+                            handleParticipantChange(
+                              index,
+                              splitMethod === 'percentage' || splitMethod === 'shares'
+                                ? 'shareValue'
+                                : 'owedAmount',
+                              event.target.value,
+                            )
+                          }
+                        />
+                      </label>
                     </div>
                   ))
                 ) : (
@@ -346,6 +386,104 @@ export default function TransactionDetailDrawer({
                   Mark Settled
                 </button>
               </div>
+
+              {balanceSummary ? (
+                <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h4 className="text-sm font-semibold text-slate-900">Computed Balances</h4>
+                    <span className="text-xs text-slate-500">
+                      {balanceSummary.isSettled ? 'All settled' : 'Settlement required'}
+                    </span>
+                  </div>
+                  <div className="mt-4 space-y-2">
+                    {balanceSummary.participants.map((summary: any) => (
+                      <div
+                        key={summary.participantId}
+                        className="grid gap-2 rounded-lg bg-slate-50 px-3 py-3 text-sm sm:grid-cols-4"
+                      >
+                        <span className="font-medium text-slate-900">{summary.displayName}</span>
+                        <span className="text-slate-600">
+                          Paid {Number(summary.paidAmount).toFixed(2)}
+                        </span>
+                        <span className="text-slate-600">
+                          Owes {Number(summary.owedAmount).toFixed(2)}
+                        </span>
+                        <span
+                          className={
+                            summary.outstandingBalance >= 0
+                              ? 'font-medium text-emerald-700'
+                              : 'font-medium text-rose-700'
+                          }
+                        >
+                          {summary.outstandingBalance >= 0 ? 'Receives' : 'Pays'}{' '}
+                          {Math.abs(Number(summary.outstandingBalance)).toFixed(2)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {settlementSuggestions.length > 0 ? (
+                <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4">
+                  <h4 className="text-sm font-semibold text-slate-900">Settlement Suggestions</h4>
+                  <div className="mt-3 space-y-2">
+                    {settlementSuggestions.map((suggestion: any, index: number) => (
+                      <div
+                        key={`${suggestion.fromParticipantId}-${suggestion.toParticipantId}-${index}`}
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-3 text-sm"
+                      >
+                        <span className="text-slate-700">
+                          {participantNames[suggestion.fromParticipantId] ||
+                            suggestion.fromParticipantId}{' '}
+                          pays{' '}
+                          {participantNames[suggestion.toParticipantId] ||
+                            suggestion.toParticipantId}
+                        </span>
+                        <div className="flex items-center gap-3">
+                          <span className="font-medium text-slate-900">
+                            {suggestion.currency || transaction.currency || 'USD'}{' '}
+                            {Number(suggestion.amount).toFixed(2)}
+                          </span>
+                          <button
+                            onClick={() => handleRecordSuggestedSettlement(suggestion)}
+                            disabled={settlementMutation.isPending}
+                            className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-60"
+                          >
+                            Record
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {settlementRecords.length > 0 ? (
+                <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4">
+                  <h4 className="text-sm font-semibold text-slate-900">Recorded Settlements</h4>
+                  <div className="mt-3 space-y-2">
+                    {settlementRecords.map((record: any) => (
+                      <div
+                        key={record.id}
+                        className="rounded-lg bg-slate-50 px-3 py-3 text-sm text-slate-700"
+                      >
+                        <p>
+                          {participantNames[record.fromParticipantId] || record.fromParticipantId}{' '}
+                          paid {participantNames[record.toParticipantId] || record.toParticipantId}
+                        </p>
+                        <p className="mt-1 font-medium text-slate-900">
+                          {record.currency || transaction.currency || 'USD'}{' '}
+                          {Number(record.amount).toFixed(2)}
+                        </p>
+                        {record.note ? (
+                          <p className="mt-1 text-xs text-slate-500">{record.note}</p>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </section>
           ) : null}
 

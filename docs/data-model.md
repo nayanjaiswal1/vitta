@@ -110,6 +110,9 @@ Collaboration:
   - `splitMethod`
   - `participants[]`
   - `totals`
+  - `balanceSummary`
+  - `settlementRecords[]`
+  - `settlementSuggestions[]`
 
 Activity:
 
@@ -132,11 +135,48 @@ Each participant is modeled as:
 - `displayName`
 - `isOwner`
 - `isPayer`
+- `shareValue?`
 - `owedAmount`
 - `paidAmount`
 - `netBalance`
 - `settlementStatus`
 - `protectedFields[]`
+
+## Balance Summary Model
+
+- `balanceSummary`
+  - `participants[]`
+    - `participantId`
+    - `displayName`
+    - `paidAmount`
+    - `owedAmount`
+    - `netBalance`
+    - `outstandingBalance`
+    - `payable`
+    - `receivable`
+  - `totalOutstanding`
+  - `totalReceivable`
+  - `totalPayable`
+  - `settlementCount`
+  - `isSettled`
+
+## Settlement Model
+
+- `settlementRecords[]`
+  - `id`
+  - `fromParticipantId`
+  - `toParticipantId`
+  - `amount`
+  - `currency`
+  - `note`
+  - `recordedByUserId`
+  - `recordedAt`
+
+- `settlementSuggestions[]`
+  - `fromParticipantId`
+  - `toParticipantId`
+  - `amount`
+  - `currency`
 
 ## Ownership Rules
 

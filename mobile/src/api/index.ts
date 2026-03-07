@@ -72,6 +72,19 @@ class ApiClient {
     return this.client.patch(`/transactions/${id}`, transaction);
   }
 
+  async recordTransactionSettlement(
+    id: string,
+    settlement: {
+      fromParticipantId: string;
+      toParticipantId: string;
+      amount: number;
+      note?: string;
+      recordedAt?: string;
+    },
+  ) {
+    return this.client.post(`/transactions/${id}/settlements`, settlement);
+  }
+
   async deleteTransaction(id: string) {
     return this.client.delete(`/transactions/${id}`);
   }

@@ -23,6 +23,7 @@ The canonical aggregate contains:
 - amount, currency, payment mode, and category
 - owner and source protections
 - optional collaborative split payload
+- optional computed collaboration balance payload and settlement history
 - optional document summary payload
 - optional linked lend/borrow metadata
 - audit trail references
@@ -68,6 +69,17 @@ Phase 1 hardening adds two concrete enforcement points:
 
 - transaction updates may include an expected `version` so stale clients can be rejected with a conflict instead of silently overwriting newer edits
 - arbitrary metadata patches are sanitized server-side so reserved review, ownership, source, and lifecycle fields cannot be rewritten through metadata escape hatches
+
+### Collaboration and settlement model
+
+Phase 2 introduces a canonical collaboration engine inside the transaction module:
+
+- one normalization path for collaborative transaction metadata
+- one deterministic split calculator supporting `equal`, `exact`, `percentage`, and `shares`
+- one balance summary model exposing payable, receivable, outstanding, and settlement recommendation data
+- one settlement-recording path that appends settlement history and recomputes outstanding balances without mutating original transaction facts
+
+Legacy group and shared-expense modules still contain older balance logic. They should converge onto this engine rather than continue evolving separate calculators.
 
 ### Attachment and parsing platform
 

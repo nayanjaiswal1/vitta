@@ -37,6 +37,8 @@ import {
 } from './dto/transaction.dto';
 import { StorageService } from '@common/storage/storage.service';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
+import { RecordTransactionSettlementDto } from './dto/record-transaction-settlement.dto';
+import { TransactionCollaborationService } from './transaction-collaboration.service';
 
 @Injectable()
 export class TransactionsService {
@@ -55,6 +57,7 @@ export class TransactionsService {
     private auditService: AuditService,
     private dataSource: DataSource,
     private storageService: StorageService,
+    private collaborationService: TransactionCollaborationService,
     @Inject(forwardRef(() => TransactionPatternService))
     private patternService: TransactionPatternService,
     @InjectQueue(TRANSACTION_JOBS_QUEUE)
@@ -85,7 +88,14 @@ export class TransactionsService {
         createdBy: userId,
         sourceType: createDto.sourceType || TransactionSourceType.MANUAL,
         sourceId: createDto.sourceId || null,
-        metadata: this.buildMetadataPatch(createDto, undefined),
+        metadata: this.buildMetadataPatch(
+          createDto,
+          undefined,
+          totalAmount,
+          userId,
+          createDto.type,
+          account.currency,
+        ),
       });
 
       const saved = await manager.save(transaction);
@@ -253,7 +263,14 @@ export class TransactionsService {
       Object.assign(transaction, {
         ...transactionPatch,
         updatedBy: userId,
-        metadata: this.buildMetadataPatch(updateDto, transaction.metadata || {}),
+        metadata: this.buildMetadataPatch(
+          updateDto,
+          transaction.metadata || {},
+          newAmount,
+          userId,
+          newType,
+          transaction.currency,
+        ),
       });
       const updated = await transactionRepo.save(transaction);
 
@@ -394,6 +411,61 @@ export class TransactionsService {
       savings: income - expense,
       transactionCount: transactions.length,
     };
+  }
+
+  async recordSettlement(
+    id: string,
+    userId: string,
+    settlementDto: RecordTransactionSettlementDto,
+  ) {
+    return this.dataSource.transaction(async (manager) => {
+      const transactionRepo = manager.getRepository(Transaction);
+      const transaction = await transactionRepo.findOne({
+        where: { id, userId, isDeleted: false },
+        relations: ['account', 'category', 'tags'],
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!transaction) {
+        throw new NotFoundException('Transaction not found');
+      }
+
+      const oldValues = this.serializeTransaction(transaction);
+      const metadata = transaction.metadata || {};
+      const scope = metadata.scope || this.deriveScope(transaction);
+
+      transaction.metadata = {
+        ...metadata,
+        collaboration: this.collaborationService.appendSettlementRecord(
+          metadata.collaboration,
+          {
+            ...settlementDto,
+            recordedAt: settlementDto.recordedAt || new Date().toISOString(),
+            recordedByUserId: userId,
+          },
+          {
+            amount: Number(transaction.amount),
+            scope,
+            ownerUserId: transaction.userId,
+            currency: transaction.currency,
+          },
+        ),
+      };
+
+      const saved = await transactionRepo.save(transaction);
+      const serialized = this.serializeTransaction(saved);
+
+      await this.auditService.logTransactionChange(
+        userId,
+        AuditAction.UPDATE,
+        saved.id,
+        oldValues,
+        serialized,
+        `Recorded settlement for transaction: ${saved.description || 'Untitled'}`,
+      );
+
+      return this.findOne(saved.id, userId);
+    });
   }
 
   /**
@@ -680,6 +752,10 @@ export class TransactionsService {
   private buildMetadataPatch(
     dto: Partial<CreateTransactionDto & UpdateTransactionDto>,
     current: Record<string, any> = {},
+    amount?: number,
+    ownerUserId?: string,
+    transactionType?: string,
+    currency?: string | null,
   ) {
     const metadataPatch = { ...(dto.metadata || {}) };
     const reservedKeys = [
@@ -713,6 +789,26 @@ export class TransactionsService {
     if (dto.reviewRequired !== undefined) nextMetadata.reviewRequired = dto.reviewRequired;
     if (dto.reviewNotes !== undefined) nextMetadata.reviewNotes = dto.reviewNotes;
 
+    if (metadataPatch.collaboration !== undefined || current?.collaboration) {
+      const scope = (dto.scope || current?.scope || this.mapTypeToScope(transactionType)) as
+        | TransactionScope
+        | undefined;
+
+      delete nextMetadata.collaboration;
+
+      if (scope && ownerUserId && amount !== undefined) {
+        nextMetadata.collaboration = this.collaborationService.normalizeCollaboration(
+          (metadataPatch.collaboration || current?.collaboration) as Record<string, any>,
+          {
+            amount,
+            scope,
+            ownerUserId,
+            currency,
+          },
+        );
+      }
+    }
+
     return nextMetadata;
   }
 
@@ -739,6 +835,15 @@ export class TransactionsService {
   private async serializeTransactionView(transaction: Transaction) {
     const metadata = transaction.metadata || {};
     const documentSummary = await this.getDocumentSummary(transaction);
+    const scope = metadata.scope || this.deriveScope(transaction);
+    const collaboration = metadata.collaboration
+      ? this.collaborationService.normalizeCollaboration(metadata.collaboration, {
+          amount: Number(transaction.amount),
+          scope,
+          ownerUserId: transaction.userId,
+          currency: transaction.currency,
+        })
+      : null;
     const activity = await this.auditLogRepository.find({
       where: { entityType: 'Transaction', entityId: transaction.id },
       order: { createdAt: 'DESC' },
@@ -748,7 +853,7 @@ export class TransactionsService {
     return {
       ...transaction,
       direction: transaction.type,
-      scope: metadata.scope || this.deriveScope(transaction),
+      scope,
       status: metadata.status || TransactionStatus.CONFIRMED,
       paymentMode: metadata.paymentMode || null,
       reviewRequired:
@@ -757,7 +862,7 @@ export class TransactionsService {
       ownerUserId: transaction.userId,
       merchantName: documentSummary?.merchantName || metadata.merchantName || null,
       documentSummary,
-      collaboration: metadata.collaboration || null,
+      collaboration,
       attachments: this.extractAttachments(metadata),
       attachmentCount: this.extractAttachments(metadata).length,
       activity: activity.map((entry) => ({
@@ -782,6 +887,12 @@ export class TransactionsService {
       return TransactionScope.SHARED;
     }
     return TransactionScope.PERSONAL;
+  }
+
+  private mapTypeToScope(type?: string) {
+    if (type === 'lend') return TransactionScope.LEND;
+    if (type === 'borrow') return TransactionScope.BORROW;
+    return undefined;
   }
 
   private async getDocumentSummary(transaction: Transaction) {

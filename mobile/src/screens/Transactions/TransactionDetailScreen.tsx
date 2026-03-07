@@ -2,7 +2,9 @@ import React from 'react';
 import { View, StyleSheet, ScrollView, Alert } from 'react-native';
 import { Text, ActivityIndicator, Button, Chip, Divider, Surface } from 'react-native-paper';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTransaction, useDeleteTransaction } from '../../hooks/useData';
+import api from '../../api';
 
 const TYPE_COLORS: Record<string, string> = {
   income: '#10B981',
@@ -20,6 +22,20 @@ export const TransactionDetailScreen: React.FC = () => {
 
   const { data: transaction, isLoading } = useTransaction(id);
   const deleteTransaction = useDeleteTransaction();
+  const queryClient = useQueryClient();
+  const recordSettlement = useMutation({
+    mutationFn: (settlement: {
+      fromParticipantId: string;
+      toParticipantId: string;
+      amount: number;
+      note?: string;
+      recordedAt?: string;
+    }) => api.recordTransactionSettlement(id, settlement),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transaction', id] });
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+    },
+  });
 
   const handleDelete = () => {
     Alert.alert('Delete Transaction', 'Are you sure you want to delete this transaction?', [
@@ -56,11 +72,27 @@ export const TransactionDetailScreen: React.FC = () => {
   const amountPrefix = transaction.type === 'income' ? '+' : '-';
   const participants = transaction.collaboration?.participants || [];
   const activity = transaction.activity || [];
+  const balanceSummary = transaction.collaboration?.balanceSummary;
+  const settlementSuggestions = transaction.collaboration?.settlementSuggestions || [];
+  const settlementRecords = transaction.collaboration?.settlementRecords || [];
+  const participantNames = Object.fromEntries(
+    participants.map((participant: any) => [participant.id, participant.displayName]),
+  );
+
+  const handleRecordSettlement = (suggestion: any) => {
+    recordSettlement.mutate({
+      ...suggestion,
+      note: `Suggested settlement for ${transaction.description}`,
+      recordedAt: new Date().toISOString(),
+    });
+  };
 
   return (
     <ScrollView style={styles.container}>
       <View style={[styles.hero, { backgroundColor: typeColor }]}>
-        <Text style={styles.heroLabel}>{(transaction.scope || transaction.type).toUpperCase()}</Text>
+        <Text style={styles.heroLabel}>
+          {(transaction.scope || transaction.type).toUpperCase()}
+        </Text>
         <Text style={styles.heroAmount}>
           {amountPrefix}
           {transaction.account?.currency || '$'}
@@ -163,6 +195,83 @@ export const TransactionDetailScreen: React.FC = () => {
                 <Surface key={participant.id} style={styles.infoCard}>
                   <Text style={styles.participantName}>{participant.displayName}</Text>
                   <Text style={styles.cardText}>{participant.kind}</Text>
+                </Surface>
+              ))}
+            </View>
+          </>
+        ) : null}
+
+        {balanceSummary ? (
+          <>
+            <Divider style={styles.divider} />
+            <View style={styles.columnRow}>
+              <Text style={styles.sectionTitle}>Balances</Text>
+              {balanceSummary.participants.map((summary: any) => (
+                <Surface key={summary.participantId} style={styles.infoCard}>
+                  <Text style={styles.participantName}>{summary.displayName}</Text>
+                  <Text style={styles.cardText}>Paid: {Number(summary.paidAmount).toFixed(2)}</Text>
+                  <Text style={styles.cardText}>Owes: {Number(summary.owedAmount).toFixed(2)}</Text>
+                  <Text style={styles.cardText}>
+                    {summary.outstandingBalance >= 0 ? 'Receives' : 'Pays'}:{' '}
+                    {Math.abs(Number(summary.outstandingBalance)).toFixed(2)}
+                  </Text>
+                </Surface>
+              ))}
+            </View>
+          </>
+        ) : null}
+
+        {settlementSuggestions.length > 0 ? (
+          <>
+            <Divider style={styles.divider} />
+            <View style={styles.columnRow}>
+              <Text style={styles.sectionTitle}>Settlement Suggestions</Text>
+              {settlementSuggestions.map((suggestion: any, index: number) => (
+                <Surface
+                  key={`${suggestion.fromParticipantId}-${suggestion.toParticipantId}-${index}`}
+                  style={styles.infoCard}
+                >
+                  <Text style={styles.cardText}>
+                    {participantNames[suggestion.fromParticipantId] || suggestion.fromParticipantId}{' '}
+                    pays{' '}
+                    {participantNames[suggestion.toParticipantId] || suggestion.toParticipantId}
+                  </Text>
+                  <Text style={styles.participantName}>
+                    {suggestion.currency || transaction.currency || '$'}{' '}
+                    {Number(suggestion.amount).toFixed(2)}
+                  </Text>
+                  <Button
+                    mode="outlined"
+                    compact
+                    loading={recordSettlement.isPending}
+                    disabled={recordSettlement.isPending}
+                    onPress={() => handleRecordSettlement(suggestion)}
+                    style={styles.inlineButton}
+                  >
+                    Record Settlement
+                  </Button>
+                </Surface>
+              ))}
+            </View>
+          </>
+        ) : null}
+
+        {settlementRecords.length > 0 ? (
+          <>
+            <Divider style={styles.divider} />
+            <View style={styles.columnRow}>
+              <Text style={styles.sectionTitle}>Recorded Settlements</Text>
+              {settlementRecords.map((record: any) => (
+                <Surface key={record.id} style={styles.infoCard}>
+                  <Text style={styles.cardText}>
+                    {participantNames[record.fromParticipantId] || record.fromParticipantId} paid{' '}
+                    {participantNames[record.toParticipantId] || record.toParticipantId}
+                  </Text>
+                  <Text style={styles.participantName}>
+                    {record.currency || transaction.currency || '$'}{' '}
+                    {Number(record.amount).toFixed(2)}
+                  </Text>
+                  {record.note ? <Text style={styles.cardText}>{record.note}</Text> : null}
                 </Surface>
               ))}
             </View>
@@ -303,6 +412,11 @@ const styles = StyleSheet.create({
   cardText: {
     fontSize: 13,
     color: '#475569',
+  },
+  inlineButton: {
+    marginTop: 10,
+    alignSelf: 'flex-start',
+    borderColor: '#CBD5E1',
   },
   participantName: {
     fontSize: 14,
