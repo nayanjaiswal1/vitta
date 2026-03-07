@@ -82,7 +82,8 @@ Status: in progress
 - Added a canonical transaction collaboration engine in the transaction module to normalize participants, compute equal/exact/percentage/shares splits, derive outstanding balances, and generate settlement suggestions.
 - Added transaction-level settlement recording so collaborative transactions can append immutable settlement records without rewriting protected source facts.
 - Web and mobile transaction detail surfaces now render computed balance summaries, suggested settlements, and recorded settlement history from backend-derived collaboration payloads.
-- Legacy `groups` and `shared-expenses` modules still contain parallel balance logic; they remain a follow-up refactor target after the transaction-centered engine is proven and propagated.
+- Legacy `groups` and `shared-expenses` services now project their balance caches and settlement suggestions through the same canonical collaboration engine instead of maintaining separate calculators.
+- Remaining Phase 2 work is broader product-surface convergence on the canonical collaboration contract, especially around legacy mobile/shared-finance flows and participant identity richness.
 
 ### Exit Criteria
 

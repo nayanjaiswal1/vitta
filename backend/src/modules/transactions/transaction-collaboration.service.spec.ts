@@ -90,4 +90,71 @@ describe('TransactionCollaborationService', () => {
       ]),
     );
   });
+
+  it('summarizes aggregate ledger balances and settlement suggestions', () => {
+    const ledger = service.summarizeLedger({
+      participants: [
+        { id: 'owner', displayName: 'You', userId: 'user-1', isOwner: true },
+        { id: 'friend', displayName: 'Amit' },
+        { id: 'sara', displayName: 'Sara' },
+      ],
+      entries: [
+        {
+          payerParticipantId: 'owner',
+          amount: 90,
+          owedAmounts: {
+            owner: 30,
+            friend: 30,
+            sara: 30,
+          },
+        },
+        {
+          payerParticipantId: 'friend',
+          amount: 30,
+          owedAmounts: {
+            owner: 15,
+            friend: 15,
+          },
+        },
+      ],
+      settlementRecords: [
+        {
+          fromParticipantId: 'sara',
+          toParticipantId: 'owner',
+          amount: 10,
+          recordedAt: '2026-03-07T00:00:00.000Z',
+        },
+      ],
+      currency: 'INR',
+    });
+
+    expect(ledger.balanceSummary.participants).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          participantId: 'owner',
+          outstandingBalance: 35,
+        }),
+        expect.objectContaining({
+          participantId: 'friend',
+          outstandingBalance: -15,
+        }),
+        expect.objectContaining({
+          participantId: 'sara',
+          outstandingBalance: -20,
+        }),
+      ]),
+    );
+    expect(ledger.settlementSuggestions).toEqual([
+      expect.objectContaining({
+        fromParticipantId: 'sara',
+        toParticipantId: 'owner',
+        amount: 20,
+      }),
+      expect.objectContaining({
+        fromParticipantId: 'friend',
+        toParticipantId: 'owner',
+        amount: 15,
+      }),
+    ]);
+  });
 });

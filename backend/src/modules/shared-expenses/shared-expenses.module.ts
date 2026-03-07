@@ -7,6 +7,7 @@ import {
   SharedExpenseParticipant,
   SharedExpenseTransaction,
 } from '@database/entities';
+import { TransactionsModule } from '../transactions/transactions.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import {
       SharedExpenseParticipant,
       SharedExpenseTransaction,
     ]),
+    TransactionsModule,
   ],
   controllers: [SharedExpensesController],
   providers: [SharedExpensesService],

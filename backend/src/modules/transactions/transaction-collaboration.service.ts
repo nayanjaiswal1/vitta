@@ -30,6 +30,12 @@ interface SettlementRecordInput {
   recordedAt?: string;
 }
 
+interface LedgerEntryInput {
+  payerParticipantId: string;
+  amount: number;
+  owedAmounts: Record<string, number>;
+}
+
 interface CollaborationInput {
   contextType?: 'shared' | 'group' | 'family' | 'lend' | 'borrow';
   contextId?: string | null;
@@ -49,6 +55,112 @@ interface CollaborationInput {
 @Injectable()
 export class TransactionCollaborationService {
   private readonly epsilon = 0.01;
+
+  summarizeLedger(options: {
+    participants: CollaborationParticipantInput[];
+    entries: LedgerEntryInput[];
+    settlementRecords?: SettlementRecordInput[];
+    currency?: string | null;
+  }) {
+    const participants = this.normalizeParticipants(
+      options.participants || [],
+      '',
+      null,
+    );
+
+    if (participants.length === 0) {
+      return {
+        participants: [],
+        balanceSummary: {
+          participants: [],
+          totalOutstanding: 0,
+          totalReceivable: 0,
+          totalPayable: 0,
+          settlementCount: 0,
+          isSettled: true,
+        },
+        settlementRecords: [],
+        settlementSuggestions: [],
+      };
+    }
+
+    const paidAmounts = participants.reduce<Record<string, number>>((accumulator, participant) => {
+      accumulator[participant.id] = 0;
+      return accumulator;
+    }, {});
+    const owedAmounts = participants.reduce<Record<string, number>>((accumulator, participant) => {
+      accumulator[participant.id] = 0;
+      return accumulator;
+    }, {});
+    const participantIds = new Set(participants.map((participant) => participant.id));
+
+    options.entries.forEach((entry) => {
+      const amount = this.roundCurrency(Number(entry.amount || 0));
+      if (amount <= 0) {
+        throw new BadRequestException('Ledger entry amount must be greater than 0');
+      }
+      if (!participantIds.has(entry.payerParticipantId)) {
+        throw new BadRequestException('Ledger entry payer must belong to the participant set');
+      }
+
+      const entryOwedTotal = Object.entries(entry.owedAmounts || {}).reduce(
+        (sum, [participantId, owedAmount]) => {
+          if (!participantIds.has(participantId)) {
+            throw new BadRequestException('Ledger entry participant must belong to the participant set');
+          }
+
+          const normalizedOwedAmount = this.roundCurrency(Number(owedAmount || 0));
+          if (normalizedOwedAmount < 0) {
+            throw new BadRequestException('Ledger entry owed amounts must not be negative');
+          }
+
+          owedAmounts[participantId] = this.roundCurrency(
+            (owedAmounts[participantId] || 0) + normalizedOwedAmount,
+          );
+          return sum + normalizedOwedAmount;
+        },
+        0,
+      );
+
+      if (!this.approxEqual(entryOwedTotal, amount)) {
+        throw new BadRequestException('Ledger entry owed amounts must equal the ledger amount');
+      }
+
+      paidAmounts[entry.payerParticipantId] = this.roundCurrency(
+        (paidAmounts[entry.payerParticipantId] || 0) + amount,
+      );
+    });
+
+    const balanceParticipants = participants.map((participant) => ({
+      ...participant,
+      isPayer: (paidAmounts[participant.id] || 0) > this.epsilon,
+      paidAmount: this.roundCurrency(paidAmounts[participant.id] || 0),
+      owedAmount: this.roundCurrency(owedAmounts[participant.id] || 0),
+      netBalance: this.roundCurrency((paidAmounts[participant.id] || 0) - (owedAmounts[participant.id] || 0)),
+    }));
+
+    const settlementRecords = (options.settlementRecords || []).map((record, index) =>
+      this.normalizeSettlementRecord(record, index, options.currency),
+    );
+    const balanceSummary = this.computeBalanceSummary(balanceParticipants, settlementRecords);
+
+    return {
+      participants: balanceParticipants,
+      balanceSummary: {
+        participants: balanceSummary.participants,
+        totalOutstanding: balanceSummary.totalOutstanding,
+        totalReceivable: balanceSummary.totalReceivable,
+        totalPayable: balanceSummary.totalPayable,
+        settlementCount: settlementRecords.length,
+        isSettled: balanceSummary.isSettled,
+      },
+      settlementRecords,
+      settlementSuggestions: this.computeSettlementSuggestions(
+        balanceSummary.effectiveBalances,
+        options.currency,
+      ),
+    };
+  }
 
   normalizeCollaboration(
     collaboration: CollaborationInput | null | undefined,

@@ -291,6 +291,10 @@ This replaces the idea of "multiple agents" with explicit implementation lanes t
 
 ### Completed in this pass
 
+- Migrated legacy `groups` and `shared-expenses` balance recomputation onto the canonical transaction collaboration engine so those modules no longer maintain independent settlement suggestion math.
+- Replaced incremental group-member balance mutation with full ledger recomputation from persisted transactions and settlement rows, improving correctness after edits/deletes and reducing drift risk.
+- Recomputed shared-expense participant balance caches through the same canonical ledger path, including settlement-row translation.
+- Corrected the web group detail balance tab to call the settlement-suggestions endpoint instead of treating raw member balances as settlement recommendations.
 - Phase 2 balance-engine implementation started with a canonical transaction collaboration service in the backend transaction module.
 - Added deterministic split normalization for `equal`, `exact`, `percentage`, and `shares` methods, plus computed payable/receivable balances and settlement suggestions.
 - Added transaction-level settlement recording with audit logging so collaborative balances can be reduced without rewriting the original transaction amount facts.
@@ -314,6 +318,7 @@ This replaces the idea of "multiple agents" with explicit implementation lanes t
 
 ### Verification results
 
+- `backend`: `npm test -- --runInBand src/modules/transactions/transaction-collaboration.service.spec.ts src/modules/groups/groups.service.spec.ts src/modules/shared-expenses/shared-expenses.service.spec.ts` passed.
 - `backend`: `npm test -- --runInBand src/modules/transactions/transaction-collaboration.service.spec.ts src/modules/transactions/transactions.service.spec.ts` passed.
 - `backend`: `npm test -- --runInBand src/modules/transactions/transactions.service.spec.ts src/modules/chat/chat.service.spec.ts` passed.
 - `backend`: `npm run build` passed.
@@ -325,7 +330,7 @@ This replaces the idea of "multiple agents" with explicit implementation lanes t
 
 ### Remaining gaps
 
-- The canonical collaboration engine currently powers transaction-centered collaboration flows; legacy `groups` and `shared-expenses` services still have duplicated balance logic and need migration onto the same engine.
+- The canonical collaboration engine now powers transaction, group, and shared-expense balance math, but legacy group/shared-expense APIs and mobile flows still expose older surface contracts and need broader contract consolidation.
 - `frontend` repo-wide `npm run typecheck` is still failing in many pre-existing modules outside this phase. Phase 1 improved transaction regression safety but did not resolve the broader TypeScript debt across admin, investments, settings, reports, and other feature areas.
 - Broader backend and frontend automated coverage is still limited outside the focused transaction path that was updated here.
 - Public attachment serving is implemented for local storage in application runtime, but production CDN/object-storage rollout still needs deployment configuration when S3 is enabled.
@@ -337,4 +342,4 @@ This replaces the idea of "multiple agents" with explicit implementation lanes t
 - Keep platform behavior consistent by pushing domain rules into shared contracts and backend orchestration.
 - Prefer durable abstractions now for storage, chat state, and collaborative expense modeling to avoid another rewrite later.
 - Before widening later phases, keep propagating version-aware transaction mutations to remaining secondary web surfaces so optimistic conflict protection is consistently exercised.
-- Next Phase 2 work should migrate group and shared-expense APIs onto the canonical collaboration engine instead of maintaining separate settlement math in parallel services.
+- Next Phase 2 work should converge legacy group/shared-expense product surfaces and mobile flows onto the canonical collaboration contract now that the underlying ledger math is unified.

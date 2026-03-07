@@ -22,6 +22,7 @@ import {
   UpdateSharedExpenseGroupDto,
   RecordPaymentDto,
 } from './dto/shared-expense.dto';
+import { TransactionCollaborationService } from '../transactions/transaction-collaboration.service';
 
 @Injectable()
 export class SharedExpensesService {
@@ -33,6 +34,7 @@ export class SharedExpensesService {
     @InjectRepository(SharedExpenseTransaction)
     private transactionRepository: Repository<SharedExpenseTransaction>,
     private dataSource: DataSource,
+    private readonly transactionCollaborationService: TransactionCollaborationService,
   ) {}
 
   // Check for existing 1-to-1 relationship (duplicate prevention)
@@ -147,15 +149,7 @@ export class SharedExpensesService {
       });
       await manager.save(transaction);
 
-      // 4. Update balances
-      if (dto.debtDirection === DebtDirection.LEND) {
-        userParticipant.balance = dto.amount; // User is owed
-        otherParticipant.balance = -dto.amount; // Other owes
-      } else {
-        userParticipant.balance = -dto.amount; // User owes
-        otherParticipant.balance = dto.amount; // Other is owed
-      }
-      await manager.save([userParticipant, otherParticipant]);
+      await this.recalculateBalances(savedGroup.id, manager);
 
       return savedGroup;
     });
@@ -294,34 +288,44 @@ export class SharedExpensesService {
   private async recalculateBalances(groupId: string, manager: any): Promise<void> {
     const transactions = await manager.find(SharedExpenseTransaction, {
       where: { groupId, deletedAt: null },
+      order: { date: 'ASC', createdAt: 'ASC' },
     });
 
     const participants = await manager.find(SharedExpenseParticipant, {
       where: { groupId },
     });
 
-    // Reset balances
-    const balances: Record<string, number> = {};
-    participants.forEach((p) => {
-      balances[p.id] = 0;
+    const aggregate = this.transactionCollaborationService.summarizeLedger({
+      participants: participants.map((participant) => ({
+        id: participant.id,
+        kind: participant.userId ? ('user' as const) : ('contact' as const),
+        userId: participant.userId || null,
+        displayName:
+          participant.participantName || participant.participantEmail || participant.userId || participant.id,
+        isOwner: participant.role === ParticipantRole.OWNER,
+      })),
+      entries: transactions
+        .filter((transaction) => !transaction.isSettlement)
+        .map((transaction) => ({
+          payerParticipantId: this.resolveSharedExpenseParticipantId(transaction.paidBy, participants),
+          amount: Number(transaction.amount),
+          owedAmounts: this.normalizeSharedExpenseSplits(transaction.splits || {}, participants),
+        })),
+      settlementRecords: transactions
+        .filter((transaction) => transaction.isSettlement)
+        .flatMap((transaction) => this.mapSharedExpenseSettlementRecords(transaction, participants)),
+      currency: transactions[0]?.currency || null,
     });
 
-    // Calculate balances from transactions
-    transactions.forEach((tx) => {
-      if (tx.isSettlement) return;
+    const nextParticipants = participants.map((participant) => ({
+      ...participant,
+      balance:
+        aggregate.balanceSummary.participants.find(
+          (summary) => summary.participantId === participant.id,
+        )?.outstandingBalance || 0,
+    }));
 
-      // Person who paid gets positive balance (they are owed)
-      balances[tx.paidBy] = (balances[tx.paidBy] || 0) + tx.amount;
-
-      // People who owe get negative balance
-      Object.entries(tx.splits).forEach(([participantId, amount]) => {
-        balances[participantId] = (balances[participantId] || 0) - (amount as number);
-      });
-    });
-
-    // Update participant balances
-    for (const participant of participants) {
-      participant.balance = balances[participant.id] || 0;
+    for (const participant of nextParticipants) {
       await manager.save(participant);
     }
   }
@@ -396,5 +400,48 @@ export class SharedExpensesService {
     }
 
     return Array.from(consolidated.values());
+  }
+
+  private normalizeSharedExpenseSplits(
+    splits: Record<string, number>,
+    participants: SharedExpenseParticipant[],
+  ) {
+    return Object.entries(splits).reduce<Record<string, number>>((accumulator, [participantRef, amount]) => {
+      const participantId = this.resolveSharedExpenseParticipantId(participantRef, participants);
+      accumulator[participantId] = Number(amount);
+      return accumulator;
+    }, {});
+  }
+
+  private mapSharedExpenseSettlementRecords(
+    transaction: SharedExpenseTransaction,
+    participants: SharedExpenseParticipant[],
+  ) {
+    const toParticipantId = this.resolveSharedExpenseParticipantId(transaction.paidBy, participants);
+
+    return Object.entries(transaction.splits || {}).map(([fromParticipantRef, amount], index) => ({
+      id: `${transaction.id}-settlement-${index + 1}`,
+      fromParticipantId: this.resolveSharedExpenseParticipantId(fromParticipantRef, participants),
+      toParticipantId,
+      amount: Number(amount),
+      currency: transaction.currency || null,
+      note: transaction.notes || null,
+      recordedByUserId: transaction.createdBy || null,
+      recordedAt: transaction.date?.toISOString?.() || transaction.createdAt?.toISOString?.(),
+    }));
+  }
+
+  private resolveSharedExpenseParticipantId(
+    participantRef: string,
+    participants: SharedExpenseParticipant[],
+  ) {
+    const participant = participants.find(
+      (entry) => entry.id === participantRef || (!!entry.userId && entry.userId === participantRef),
+    );
+    if (!participant) {
+      throw new BadRequestException(`Shared expense participant ${participantRef} not found`);
+    }
+
+    return participant.id;
   }
 }

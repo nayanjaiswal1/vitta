@@ -21,6 +21,7 @@ import {
   SettleUpDto,
 } from './dto/group-transaction.dto';
 import { NotificationsGateway } from '../notifications/notifications.gateway';
+import { TransactionCollaborationService } from '../transactions/transaction-collaboration.service';
 
 @Injectable()
 export class GroupsService {
@@ -32,6 +33,7 @@ export class GroupsService {
     @InjectRepository(GroupTransaction)
     private transactionRepository: Repository<GroupTransaction>,
     @Optional() private notificationsGateway: NotificationsGateway,
+    private readonly transactionCollaborationService: TransactionCollaborationService,
   ) {}
 
   // Helper method to safely broadcast events when WebSocket is enabled
@@ -218,8 +220,7 @@ export class GroupsService {
 
     const saved = await this.transactionRepository.save(transaction);
 
-    // Update member balances
-    await this.updateMemberBalances(groupId, saved);
+    await this.recalculateMemberBalances(groupId);
 
     // Broadcast event to all group members
     await this.broadcastGroupEvent(groupId, 'transaction:created', {
@@ -256,14 +257,10 @@ export class GroupsService {
       throw new NotFoundException('Transaction not found');
     }
 
-    // Reverse old balance changes
-    await this.reverseMemberBalances(groupId, transaction);
-
     Object.assign(transaction, { ...updateDto, updatedBy: userId });
     const updated = await this.transactionRepository.save(transaction);
 
-    // Apply new balance changes
-    await this.updateMemberBalances(groupId, updated);
+    await this.recalculateMemberBalances(groupId);
 
     // Broadcast event to all group members
     await this.broadcastGroupEvent(groupId, 'transaction:updated', {
@@ -286,11 +283,10 @@ export class GroupsService {
       throw new NotFoundException('Transaction not found');
     }
 
-    // Reverse balance changes
-    await this.reverseMemberBalances(groupId, transaction);
-
     transaction.isDeleted = true;
     const result = await this.transactionRepository.save(transaction);
+
+    await this.recalculateMemberBalances(groupId);
 
     // Broadcast event to all group members
     await this.broadcastGroupEvent(groupId, 'transaction:deleted', {
@@ -322,7 +318,7 @@ export class GroupsService {
     });
 
     const saved = await this.transactionRepository.save(settlement);
-    await this.updateMemberBalances(groupId, saved);
+    await this.recalculateMemberBalances(groupId);
 
     // Broadcast event to all group members
     await this.broadcastGroupEvent(groupId, 'settlement:recorded', {
@@ -341,98 +337,44 @@ export class GroupsService {
       where: { groupId, isActive: true },
       relations: ['user'],
     });
+    const aggregate = await this.buildGroupLedger(groupId, members);
 
     return members.map((member) => ({
       userId: member.userId,
-      name: `${member.user.firstName} ${member.user.lastName}`,
-      balance: member.balance,
-      owes: member.balance < 0 ? Math.abs(member.balance) : 0,
-      isOwed: member.balance > 0 ? member.balance : 0,
+      memberId: member.id,
+      name: this.getGroupMemberDisplayName(member),
+      balance: this.getOutstandingBalance(aggregate, member.id),
+      owes: this.getOutstandingBalance(aggregate, member.id) < 0
+        ? Math.abs(this.getOutstandingBalance(aggregate, member.id))
+        : 0,
+      isOwed: this.getOutstandingBalance(aggregate, member.id) > 0
+        ? this.getOutstandingBalance(aggregate, member.id)
+        : 0,
     }));
   }
 
   async getSettlementSuggestions(groupId: string, userId: string) {
     await this.checkMemberAccess(groupId, userId);
-
-    const balances = await this.getBalances(groupId, userId);
-
-    const debtors = balances.filter((b) => b.balance < 0).sort((a, b) => a.balance - b.balance);
-    const creditors = balances.filter((b) => b.balance > 0).sort((a, b) => b.balance - a.balance);
-
-    const suggestions = [];
-    let i = 0,
-      j = 0;
-
-    while (i < debtors.length && j < creditors.length) {
-      const debtor = debtors[i];
-      const creditor = creditors[j];
-
-      const amount = Math.min(Math.abs(debtor.balance), creditor.balance);
-
-      if (amount > 0.01) {
-        suggestions.push({
-          from: debtor.userId,
-          fromName: debtor.name,
-          to: creditor.userId,
-          toName: creditor.name,
-          amount: Number(amount.toFixed(2)),
-        });
-      }
-
-      debtor.balance += amount;
-      creditor.balance -= amount;
-
-      if (Math.abs(debtor.balance) < 0.01) i++;
-      if (creditor.balance < 0.01) j++;
-    }
-
-    return suggestions;
-  }
-
-  private async updateMemberBalances(groupId: string, transaction: GroupTransaction) {
-    const payer = await this.memberRepository.findOne({
-      where: { groupId, userId: transaction.paidBy },
+    const members = await this.memberRepository.find({
+      where: { groupId, isActive: true },
+      relations: ['user'],
     });
+    const aggregate = await this.buildGroupLedger(groupId, members);
 
-    if (!payer) return;
+    return aggregate.settlementSuggestions.map((suggestion) => {
+      const fromMember = members.find((member) => member.id === suggestion.fromParticipantId);
+      const toMember = members.find((member) => member.id === suggestion.toParticipantId);
 
-    // Payer gets credited for the full amount
-    payer.balance += transaction.amount;
-    await this.memberRepository.save(payer);
-
-    // Each member owes their split
-    for (const [userId, amount] of Object.entries(transaction.splits)) {
-      const member = await this.memberRepository.findOne({
-        where: { groupId, userId },
-      });
-
-      if (member) {
-        member.balance -= amount;
-        await this.memberRepository.save(member);
-      }
-    }
-  }
-
-  private async reverseMemberBalances(groupId: string, transaction: GroupTransaction) {
-    const payer = await this.memberRepository.findOne({
-      where: { groupId, userId: transaction.paidBy },
+      return {
+        from: fromMember?.userId || fromMember?.id || suggestion.fromParticipantId,
+        fromId: fromMember?.id || suggestion.fromParticipantId,
+        fromName: fromMember ? this.getGroupMemberDisplayName(fromMember) : suggestion.fromParticipantId,
+        to: toMember?.userId || toMember?.id || suggestion.toParticipantId,
+        toId: toMember?.id || suggestion.toParticipantId,
+        toName: toMember ? this.getGroupMemberDisplayName(toMember) : suggestion.toParticipantId,
+        amount: suggestion.amount,
+      };
     });
-
-    if (payer) {
-      payer.balance -= transaction.amount;
-      await this.memberRepository.save(payer);
-    }
-
-    for (const [userId, amount] of Object.entries(transaction.splits)) {
-      const member = await this.memberRepository.findOne({
-        where: { groupId, userId },
-      });
-
-      if (member) {
-        member.balance += amount;
-        await this.memberRepository.save(member);
-      }
-    }
   }
 
   private async checkMemberAccess(groupId: string, userId: string) {
@@ -532,7 +474,7 @@ export class GroupsService {
       });
 
       await this.transactionRepository.save(transaction);
-      await this.updateMemberBalances(savedGroup.id, transaction);
+      await this.recalculateMemberBalances(savedGroup.id);
     }
 
     return this.findOne(savedGroup.id, userId);
@@ -572,5 +514,136 @@ export class GroupsService {
         netPosition: Number((totalOwed - totalOwing).toFixed(2)),
       },
     };
+  }
+
+  private async recalculateMemberBalances(groupId: string) {
+    const members = await this.memberRepository.find({
+      where: { groupId, isActive: true },
+      relations: ['user'],
+    });
+    const aggregate = await this.buildGroupLedger(groupId, members);
+
+    const nextMembers = members.map((member) => ({
+      ...member,
+      balance: this.getOutstandingBalance(aggregate, member.id),
+    }));
+
+    if (nextMembers.length > 0) {
+      await this.memberRepository.save(nextMembers);
+    }
+
+    return aggregate;
+  }
+
+  private async buildGroupLedger(groupId: string, members: GroupMember[]) {
+    const transactions = await this.transactionRepository.find({
+      where: { groupId, isDeleted: false },
+      order: { date: 'ASC', createdAt: 'ASC' },
+    });
+    const memberById = new Map(members.map((member) => [member.id, member]));
+    const memberByUserId = new Map(
+      members.filter((member) => member.userId).map((member) => [member.userId, member]),
+    );
+
+    const ledgerParticipants = members.map((member) => ({
+      id: member.id,
+      kind: member.userId ? ('user' as const) : ('contact' as const),
+      userId: member.userId || null,
+      displayName: this.getGroupMemberDisplayName(member),
+      isOwner: member.role === GroupMemberRole.ADMIN,
+    }));
+
+    const entries = transactions
+      .filter((transaction) => !transaction.isSettlement)
+      .map((transaction) => ({
+        payerParticipantId: this.resolveGroupParticipantId(
+          transaction.paidBy,
+          memberById,
+          memberByUserId,
+        ),
+        amount: Number(transaction.amount),
+        owedAmounts: this.normalizeGroupSplits(transaction.splits || {}, memberById, memberByUserId),
+      }));
+
+    const settlementRecords = transactions
+      .filter((transaction) => transaction.isSettlement)
+      .flatMap((transaction) => this.mapGroupSettlementRecords(transaction, memberById, memberByUserId));
+
+    return this.transactionCollaborationService.summarizeLedger({
+      participants: ledgerParticipants,
+      entries,
+      settlementRecords,
+      currency: transactions[0]?.currency || null,
+    });
+  }
+
+  private mapGroupSettlementRecords(
+    transaction: GroupTransaction,
+    memberById: Map<string, GroupMember>,
+    memberByUserId: Map<string, GroupMember>,
+  ) {
+    const toParticipantId = this.resolveGroupParticipantId(
+      transaction.paidBy,
+      memberById,
+      memberByUserId,
+    );
+
+    return Object.entries(transaction.splits || {}).map(([fromMemberRef, amount], index) => ({
+      id: `${transaction.id}-settlement-${index + 1}`,
+      fromParticipantId: this.resolveGroupParticipantId(fromMemberRef, memberById, memberByUserId),
+      toParticipantId,
+      amount: Number(amount),
+      currency: transaction.currency || null,
+      note: transaction.notes || null,
+      recordedByUserId: transaction.createdBy || null,
+      recordedAt: transaction.date?.toISOString?.() || transaction.createdAt?.toISOString?.(),
+    }));
+  }
+
+  private normalizeGroupSplits(
+    splits: Record<string, number>,
+    memberById: Map<string, GroupMember>,
+    memberByUserId: Map<string, GroupMember>,
+  ) {
+    return Object.entries(splits).reduce<Record<string, number>>((accumulator, [memberRef, amount]) => {
+      const participantId = this.resolveGroupParticipantId(memberRef, memberById, memberByUserId);
+      accumulator[participantId] = Number(amount);
+      return accumulator;
+    }, {});
+  }
+
+  private resolveGroupParticipantId(
+    memberRef: string,
+    memberById: Map<string, GroupMember>,
+    memberByUserId: Map<string, GroupMember>,
+  ) {
+    const member = memberById.get(memberRef) || memberByUserId.get(memberRef);
+    if (!member) {
+      throw new BadRequestException(`Group participant ${memberRef} not found`);
+    }
+
+    return member.id;
+  }
+
+  private getOutstandingBalance(
+    aggregate: Awaited<ReturnType<GroupsService['buildGroupLedger']>>,
+    memberId: string,
+  ) {
+    return (
+      aggregate.balanceSummary.participants.find((participant) => participant.participantId === memberId)
+        ?.outstandingBalance || 0
+    );
+  }
+
+  private getGroupMemberDisplayName(member: GroupMember) {
+    if (member.isExternalContact) {
+      return member.externalName || member.externalEmail || member.externalPhone || member.id;
+    }
+
+    if (member.user) {
+      return `${member.user.firstName} ${member.user.lastName}`.trim();
+    }
+
+    return member.userId || member.id;
   }
 }

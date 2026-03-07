@@ -78,8 +78,9 @@ Phase 2 introduces a canonical collaboration engine inside the transaction modul
 - one deterministic split calculator supporting `equal`, `exact`, `percentage`, and `shares`
 - one balance summary model exposing payable, receivable, outstanding, and settlement recommendation data
 - one settlement-recording path that appends settlement history and recomputes outstanding balances without mutating original transaction facts
+- one aggregate-ledger summarizer that can recompute collaborative balances from stored expense rows and settlement rows in legacy modules
 
-Legacy group and shared-expense modules still contain older balance logic. They should converge onto this engine rather than continue evolving separate calculators.
+Group and shared-expense modules now use this engine for balance recomputation and settlement suggestions while preserving their existing tables and API shells. The remaining work is surface consolidation, not calculator duplication.
 
 ### Attachment and parsing platform
 

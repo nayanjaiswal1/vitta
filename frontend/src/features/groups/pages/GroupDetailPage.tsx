@@ -55,7 +55,7 @@ export default function GroupDetailPage() {
 
   const { data: balances } = useQuery({
     queryKey: ['group-balances', id],
-    queryFn: () => groupsApi.getBalances(id!),
+    queryFn: () => groupsApi.getSettlements(id!),
     enabled: !!id,
   });
 

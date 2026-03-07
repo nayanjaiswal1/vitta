@@ -14,6 +14,7 @@ import {
   GroupBudget,
 } from '@database/entities';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { TransactionsModule } from '../transactions/transactions.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
       GroupBudget,
     ]),
     NotificationsModule,
+    TransactionsModule,
   ],
   controllers: [GroupsController],
   providers: [

@@ -160,6 +160,11 @@ Each participant is modeled as:
   - `settlementCount`
   - `isSettled`
 
+Aggregate ledger rule:
+
+- group and shared-expense balance caches are compatibility projections derived from the same canonical participant ledger model
+- settlement rows remain append-only records and are translated into settlement records during balance recomputation
+
 ## Settlement Model
 
 - `settlementRecords[]`
