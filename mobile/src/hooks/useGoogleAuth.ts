@@ -1,93 +1,110 @@
-import { useState, useCallback } from 'react';
-import * as AuthSession from 'expo-auth-session';
+import { useState, useCallback, useEffect } from 'react';
 import * as WebBrowser from 'expo-web-browser';
+import * as Google from 'expo-auth-session/providers/google';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GOOGLE_CONFIG, API_CONFIG } from '../config/oauth';
 import api from '../api';
+import useStore from '../store';
 
 WebBrowser.maybeCompleteAuthSession();
-
-interface GoogleAuthResult {
-  user?: {
-    id: string;
-    email: string;
-    firstName: string;
-    lastName: string;
-  };
-  accessToken?: string;
-  refreshToken?: string;
-}
 
 export const useGoogleAuth = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const setToken = useStore((s) => s.setToken);
 
-  const signInWithGoogle = useCallback(async (): Promise<{
-    success: boolean;
-    message?: string;
-  }> => {
+  const [request, response, promptAsync] = Google.useAuthRequest({
+    clientId: GOOGLE_CONFIG.clientId,
+    redirectUri: GOOGLE_CONFIG.redirectUri,
+    scopes: GOOGLE_CONFIG.scopes,
+    extraParams: {
+      access_type: 'offline',
+      prompt: 'consent',
+    },
+  });
+
+  useEffect(() => {
+    if (response?.type === 'success') {
+      handleAuthResponse(response);
+    } else if (response?.type === 'cancel') {
+      setError('Sign in was cancelled');
+    } else if (response?.type === 'error') {
+      setError('Authentication failed');
+    }
+  }, [response]);
+
+  const handleAuthResponse = useCallback(
+    async (authResponse: any) => {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const code = authResponse.params.code;
+        const state = authResponse.params.state || '';
+
+        const backendResponse = await fetch(`${API_CONFIG.baseUrl}/auth/oauth/google`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            'X-Return-Tokens': 'true',
+          },
+          body: JSON.stringify({
+            code,
+            state,
+            redirectUri: GOOGLE_CONFIG.redirectUri,
+          }),
+        });
+
+        if (!backendResponse.ok) {
+          const errorData = await backendResponse.json().catch(() => ({}));
+          throw new Error(errorData.message || 'Failed to authenticate with Google');
+        }
+
+        const data: { user?: any; accessToken?: string; refreshToken?: string } =
+          await backendResponse.json();
+
+        if (data.accessToken) {
+          await AsyncStorage.setItem('fms_access_token', data.accessToken);
+          if (data.refreshToken) {
+            await AsyncStorage.setItem('fms_refresh_token', data.refreshToken);
+          }
+          api.setAuthToken(data.accessToken);
+          setToken(data.accessToken);
+        } else if (data.user) {
+          await AsyncStorage.setItem('fms_user', JSON.stringify(data.user));
+          setToken('google_oauth');
+        } else {
+          throw new Error('Authentication failed - no user data received');
+        }
+      } catch (err: any) {
+        const errorMessage = err.message || 'Failed to sign in with Google';
+        setError(errorMessage);
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [setToken],
+  );
+
+  const signInWithGoogle = useCallback(async () => {
     if (!GOOGLE_CONFIG.clientId) {
       setError('Google OAuth is not configured. Please contact support.');
       return { success: false, message: 'Google OAuth not configured' };
     }
 
-    setIsLoading(true);
     setError(null);
+    setIsLoading(true);
 
     try {
-      const state = btoa(
-        JSON.stringify({
-          timestamp: Date.now(),
-          mode: 'signin',
-        }),
-      );
+      const result = await promptAsync();
 
-      const authUrl = new URL(GOOGLE_CONFIG.authUrl);
-      authUrl.searchParams.set('client_id', GOOGLE_CONFIG.clientId);
-      authUrl.searchParams.set('redirect_uri', GOOGLE_CONFIG.redirectUri);
-      authUrl.searchParams.set('response_type', 'code');
-      authUrl.searchParams.set('scope', GOOGLE_CONFIG.scopes.join(' '));
-      authUrl.searchParams.set('access_type', 'offline');
-      authUrl.searchParams.set('state', state);
-      authUrl.searchParams.set('prompt', 'consent');
-
-      const result = await AuthSession.startAsync({
-        authUrl: authUrl.toString(),
-        returnUrl: GOOGLE_CONFIG.redirectUri,
-      });
-
-      if (result.type === 'success' && result.params.code) {
-        const code = result.params.code;
-        const returnedState = result.params.state || '';
-
-        const response = await fetch(`${API_CONFIG.baseUrl}/auth/oauth/google`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            code,
-            state: returnedState,
-            redirectUri: GOOGLE_CONFIG.redirectUri,
-          }),
-          credentials: 'include',
-        });
-
-        if (!response.ok) {
-          const errorData = await response.json().catch(() => ({}));
-          throw new Error(errorData.message || 'Failed to authenticate with Google');
-        }
-
-        const data: { user: any; accessToken?: string } = await response.json();
-
-        if (data.accessToken) {
-          api.setAuthToken(data.accessToken);
-        }
-
+      if (result.type === 'success') {
         return { success: true };
       } else if (result.type === 'cancel') {
         return { success: false, message: 'Sign in was cancelled' };
       } else {
-        throw new Error('Authentication failed');
+        return { success: false, message: 'Authentication failed' };
       }
     } catch (err: any) {
       const errorMessage = err.message || 'Failed to sign in with Google';
@@ -96,7 +113,7 @@ export const useGoogleAuth = () => {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [promptAsync]);
 
   const clearError = useCallback(() => {
     setError(null);

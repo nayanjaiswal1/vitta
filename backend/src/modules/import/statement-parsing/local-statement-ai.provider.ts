@@ -1,0 +1,93 @@
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import axios from 'axios';
+import { ParsedTransaction } from '../bank-statement-regex-parser.service';
+import { StatementAiProvider } from './statement-ai-provider.interface';
+import {
+  NormalizedStatementDocument,
+  StatementAiExtractionResult,
+} from './statement-parsing.types';
+
+@Injectable()
+export class LocalStatementAiProvider implements StatementAiProvider {
+  readonly name = 'local' as const;
+  private readonly endpoint?: string;
+  private readonly model: string;
+
+  constructor(private readonly configService: ConfigService) {
+    this.endpoint = this.configService.get<string>('LOCAL_LLM_ENDPOINT');
+    this.model = this.configService.get<string>('LOCAL_LLM_MODEL', 'llama3.1');
+  }
+
+  isAvailable(): boolean {
+    return Boolean(this.endpoint);
+  }
+
+  async extract(document: NormalizedStatementDocument): Promise<StatementAiExtractionResult> {
+    const response = await axios.post(
+      `${this.endpoint}/v1/chat/completions`,
+      {
+        model: this.model,
+        response_format: { type: 'json_object' },
+        temperature: 0.1,
+        messages: [
+          {
+            role: 'system',
+            content:
+              'Extract bank statement transactions into JSON with transactions, openingBalance, closingBalance, accountNumber, bankName, statementPeriod, confidence, and notes.',
+          },
+          {
+            role: 'user',
+            content: document.extractedText.slice(0, 120000),
+          },
+        ],
+      },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        timeout: 60000,
+      },
+    );
+
+    const content = response.data.choices?.[0]?.message?.content || '{}';
+    const parsed = JSON.parse(content);
+
+    return {
+      parserId: `ai-${this.name}`,
+      parserVersion: '1.0.0',
+      provider: this.name,
+      transactions: this.mapTransactions(parsed.transactions),
+      openingBalance:
+        parsed.openingBalance === undefined ? undefined : Number(parsed.openingBalance),
+      closingBalance:
+        parsed.closingBalance === undefined ? undefined : Number(parsed.closingBalance),
+      accountNumber: parsed.accountNumber,
+      bankName: parsed.bankName,
+      statementPeriod: parsed.statementPeriod,
+      confidence: Number(parsed.confidence) || 70,
+      coverage: document.expectedTransactionRows
+        ? (parsed.transactions?.length || 0) / document.expectedTransactionRows
+        : 1,
+      parserNotes: Array.isArray(parsed.notes) ? parsed.notes : undefined,
+      tokensUsed: response.data.usage?.total_tokens,
+    };
+  }
+
+  private mapTransactions(transactions: unknown): ParsedTransaction[] {
+    if (!Array.isArray(transactions)) {
+      return [];
+    }
+
+    return transactions.map((transaction: any) => ({
+      date: transaction.date,
+      description: transaction.description,
+      amount: Math.abs(Number(transaction.amount) || 0),
+      type: transaction.type === 'credit' ? 'credit' : 'debit',
+      balance:
+        transaction.balance === undefined ? undefined : Number(transaction.balance) || undefined,
+      reference: transaction.reference,
+      category: transaction.currency,
+    }));
+  }
+}

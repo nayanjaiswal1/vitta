@@ -111,9 +111,7 @@ export const LoginScreen: React.FC = () => {
             mode="outlined"
             onPress={async () => {
               const result = await signInWithGoogle();
-              if (result.success) {
-                setToken('google_oauth');
-              } else if (result.message && result.message !== 'Sign in was cancelled') {
+              if (!result.success && result.message && result.message !== 'Sign in was cancelled') {
                 setError(result.message);
               }
             }}

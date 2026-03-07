@@ -114,18 +114,19 @@ import { FlagForgeModule } from 'flagforge-backend';
     ScheduleModule.forRoot(),
 
     // Feature Modules
+    // FlagForge Feature Flags - must be registered first
+    TypeOrmModule.forFeature([FeatureFlag, TierFeatureAccess, UserFeatureOverride, User]),
     FeatureAccessModule, // Global module for subscription/feature access
     DynamicFeatureModule, // Global module for dynamic feature flags
     StorageModule,
 
     // FlagForge Feature Flags
-    TypeOrmModule.forFeature([FeatureFlag, TierFeatureAccess, UserFeatureOverride, User]),
-    FlagForgeModule.forRoot({
-      featureFlag: FeatureFlag,
-      tierFeatureAccess: TierFeatureAccess,
-      userFeatureOverride: UserFeatureOverride,
-      user: User,
-    }),
+    // FlagForgeModule.forRoot({
+    //   featureFlag: FeatureFlag,
+    //   tierFeatureAccess: TierFeatureAccess,
+    //   userFeatureOverride: UserFeatureOverride,
+    //   user: User,
+    // }),
 
     AuthModule,
     AccountsModule,

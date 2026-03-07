@@ -17,6 +17,7 @@ import {
   Reminder,
   Notification,
   PhoneVerification,
+  OAuthConnection,
 } from '@database/entities';
 import { SessionsModule } from '@modules/sessions/sessions.module';
 import { MailModule } from '@modules/mail/mail.module';
@@ -35,6 +36,7 @@ import { SmsModule } from '@modules/sms/sms.module';
       Reminder,
       Notification,
       PhoneVerification,
+      OAuthConnection,
     ]),
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
