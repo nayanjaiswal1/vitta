@@ -243,6 +243,11 @@ export const TransactionsScreen: React.FC = () => {
         style={styles.fab}
         onPress={() => navigation.navigate('AddTransaction')}
       />
+      <FAB
+        icon="message-text-outline"
+        style={styles.chatFab}
+        onPress={() => navigation.navigate('TransactionChat')}
+      />
     </View>
   );
 };
@@ -295,6 +300,12 @@ const styles = StyleSheet.create({
     right: 16,
     bottom: 16,
     backgroundColor: '#2563EB',
+  },
+  chatFab: {
+    position: 'absolute',
+    right: 16,
+    bottom: 86,
+    backgroundColor: '#0F172A',
   },
 });
 

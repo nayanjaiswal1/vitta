@@ -9,7 +9,10 @@ import {
   Query,
   UseGuards,
   BadRequestException,
+  UseInterceptors,
+  UploadedFiles,
 } from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { TransactionsService } from './transactions.service';
 import { TransactionPatternService } from './transaction-pattern.service';
@@ -27,7 +30,6 @@ import {
 import { ValidateAccountMatchDto } from './dto/validate-account-match.dto';
 import { BulkImportTransactionsDto } from './dto/bulk-import-transactions.dto';
 import { TransactionImportService } from './transaction-import.service';
-import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
 
 @ApiTags('Transactions')
 @ApiBearerAuth()
@@ -90,10 +92,35 @@ export class TransactionsController {
     return this.transactionsService.update(id, userId, updateDto);
   }
 
+  @Post(':id/attachments')
+  @Ownership(Transaction)
+  @UseInterceptors(FilesInterceptor('files', 5))
+  @ApiOperation({ summary: 'Upload attachments for a transaction' })
+  addAttachments(
+    @Param('id') id: string,
+    @CurrentUser('id') userId: string,
+    @UploadedFiles() files: Express.Multer.File[],
+  ) {
+    if (!files?.length) {
+      throw new BadRequestException('No attachment files were uploaded');
+    }
+
+    return this.transactionsService.addAttachments(id, userId, files);
+  }
+
   @Delete(':id')
   @Ownership(Transaction)
   remove(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.transactionsService.remove(id, userId);
+  }
+
+  @Post('bulk-delete')
+  @ApiOperation({ summary: 'Bulk delete transactions' })
+  bulkDelete(@CurrentUser('id') userId: string, @Body('ids') ids: string[]) {
+    if (!Array.isArray(ids) || ids.length === 0) {
+      throw new BadRequestException('ids must be a non-empty array');
+    }
+    return this.transactionsService.bulkRemove(userId, ids);
   }
 
   @Post(':id/merge')

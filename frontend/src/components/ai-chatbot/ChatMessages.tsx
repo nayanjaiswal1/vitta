@@ -17,6 +17,15 @@ export interface Message {
   action?: 'confirm_transaction' | 'cancel_extraction' | string;
   extractedData?: ExtractedData;
   fileInfo?: FileInfo;
+  transactionCard?: {
+    transactionId: string;
+    title: string;
+    subtitle?: string;
+    amount: number;
+    currency: string;
+    status?: string;
+    scope?: string;
+  };
 }
 
 export interface Suggestion {
@@ -34,6 +43,7 @@ interface ChatMessagesProps {
   isSubmitting: boolean;
   suggestions?: Suggestion[];
   handleSuggestion: (suggestion: string) => void;
+  onOpenTransaction?: (transactionId: string) => void;
 }
 
 export default function ChatMessages({
@@ -46,6 +56,7 @@ export default function ChatMessages({
   isSubmitting,
   suggestions,
   handleSuggestion,
+  onOpenTransaction,
 }: ChatMessagesProps) {
   return (
     <div className="flex-1 space-y-4 overflow-y-auto p-4">
@@ -87,7 +98,6 @@ export default function ChatMessages({
             )}
           </div>
 
-          {/* Extracted Data Card */}
           {msg.extractedData && (
             <div className="ml-9 mt-2">
               <ExtractedDataCard
@@ -98,10 +108,33 @@ export default function ChatMessages({
               />
             </div>
           )}
+
+          {msg.transactionCard && (
+            <div className="ml-9 mt-2">
+              <button
+                onClick={() => onOpenTransaction?.(msg.transactionCard!.transactionId)}
+                className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-slate-300 hover:shadow"
+              >
+                <p className="text-xs uppercase tracking-wide text-slate-500">
+                  {msg.transactionCard.scope || 'transaction'}
+                  {' • '}
+                  {msg.transactionCard.status || 'confirmed'}
+                </p>
+                <p className="mt-1 text-sm font-semibold text-slate-900">
+                  {msg.transactionCard.title}
+                </p>
+                {msg.transactionCard.subtitle ? (
+                  <p className="mt-1 text-sm text-slate-600">{msg.transactionCard.subtitle}</p>
+                ) : null}
+                <p className="mt-3 text-sm font-medium text-slate-900">
+                  {msg.transactionCard.currency} {Number(msg.transactionCard.amount).toFixed(2)}
+                </p>
+              </button>
+            </div>
+          )}
         </div>
       ))}
 
-      {/* Processing Indicator */}
       {processingStage !== 'idle' && processingStage !== 'done' && (
         <div className="flex items-start gap-2">
           <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-blue-100">
@@ -115,7 +148,6 @@ export default function ChatMessages({
 
       <div ref={messagesEndRef} />
 
-      {/* Quick Suggestions */}
       {messages.length === 1 &&
         suggestions &&
         Array.isArray(suggestions) &&

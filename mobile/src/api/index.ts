@@ -7,7 +7,7 @@ const BASE_URL =
   'http://10.0.2.2:3000/api'; // Android emulator → host machine; change for real device
 
 class ApiClient {
-  private client: AxiosInstance;
+  private client: any;
 
   constructor() {
     this.client = axios.create({
@@ -16,14 +16,26 @@ class ApiClient {
       headers: {
         'Content-Type': 'application/json',
       },
+      withCredentials: true,
     });
 
     this.client.interceptors.response.use(
-      (response) => response,
+      (response: any) => {
+        const responseData = response.data;
+        if (
+          responseData &&
+          typeof responseData === 'object' &&
+          'success' in responseData &&
+          'data' in responseData
+        ) {
+          return responseData.data;
+        }
+        return responseData;
+      },
       (error: AxiosError) => {
         console.error('API Error:', error.message);
         return Promise.reject(error);
-      }
+      },
     );
   }
 
@@ -35,174 +47,162 @@ class ApiClient {
     delete this.client.defaults.headers.common['Authorization'];
   }
 
+  async getProfile() {
+    return this.client.get('/auth/profile');
+  }
+
+  async getCurrentUser() {
+    return this.client.get('/auth/me');
+  }
+
   // Transactions
   async getTransactions(params?: Record<string, any>) {
-    const { data } = await this.client.get('/transactions', { params });
-    return data;
+    return this.client.get('/transactions', { params });
   }
 
   async getTransaction(id: string) {
-    const { data } = await this.client.get(`/transactions/${id}`);
-    return data;
+    return this.client.get(`/transactions/${id}`);
   }
 
   async createTransaction(transaction: any) {
-    const { data } = await this.client.post('/transactions', transaction);
-    return data;
+    return this.client.post('/transactions', transaction);
   }
 
   async updateTransaction(id: string, transaction: any) {
-    const { data } = await this.client.patch(`/transactions/${id}`, transaction);
-    return data;
+    return this.client.patch(`/transactions/${id}`, transaction);
   }
 
   async deleteTransaction(id: string) {
-    const { data } = await this.client.delete(`/transactions/${id}`);
-    return data;
+    return this.client.delete(`/transactions/${id}`);
   }
 
   // Accounts
   async getAccounts() {
-    const { data } = await this.client.get('/accounts');
-    return data;
+    return this.client.get('/accounts');
   }
 
   async getAccount(id: string) {
-    const { data } = await this.client.get(`/accounts/${id}`);
-    return data;
+    return this.client.get(`/accounts/${id}`);
   }
 
   async createAccount(account: any) {
-    const { data } = await this.client.post('/accounts', account);
-    return data;
+    return this.client.post('/accounts', account);
   }
 
   async updateAccount(id: string, account: any) {
-    const { data } = await this.client.patch(`/accounts/${id}`, account);
-    return data;
+    return this.client.patch(`/accounts/${id}`, account);
   }
 
   async deleteAccount(id: string) {
-    const { data } = await this.client.delete(`/accounts/${id}`);
-    return data;
+    return this.client.delete(`/accounts/${id}`);
   }
 
   // Budgets
   async getBudgets() {
-    const { data } = await this.client.get('/budgets');
-    return data;
+    return this.client.get('/budgets');
   }
 
   async getBudget(id: string) {
-    const { data } = await this.client.get(`/budgets/${id}`);
-    return data;
+    return this.client.get(`/budgets/${id}`);
   }
 
   async createBudget(budget: any) {
-    const { data } = await this.client.post('/budgets', budget);
-    return data;
+    return this.client.post('/budgets', budget);
   }
 
   async updateBudget(id: string, budget: any) {
-    const { data } = await this.client.patch(`/budgets/${id}`, budget);
-    return data;
+    return this.client.patch(`/budgets/${id}`, budget);
   }
 
   async deleteBudget(id: string) {
-    const { data } = await this.client.delete(`/budgets/${id}`);
-    return data;
+    return this.client.delete(`/budgets/${id}`);
   }
 
   // Groups / Shared Expenses
   async getGroups() {
-    const { data } = await this.client.get('/groups');
-    return data;
+    return this.client.get('/groups');
   }
 
   async getGroup(id: string) {
-    const { data } = await this.client.get(`/groups/${id}`);
-    return data;
+    return this.client.get(`/groups/${id}`);
   }
 
   async createGroup(group: any) {
-    const { data } = await this.client.post('/groups', group);
-    return data;
+    return this.client.post('/groups', group);
   }
 
   async addGroupExpense(groupId: string, expense: any) {
-    const { data } = await this.client.post(`/groups/${groupId}/expenses`, expense);
-    return data;
+    return this.client.post(`/groups/${groupId}/expenses`, expense);
   }
 
   async settleExpense(groupId: string, expenseId: string) {
-    const { data } = await this.client.post(`/groups/${groupId}/expenses/${expenseId}/settle`);
-    return data;
+    return this.client.post(`/groups/${groupId}/expenses/${expenseId}/settle`);
   }
 
   // Lend/Borrow
   async getLendBorrow() {
-    const { data } = await this.client.get('/lend-borrow');
-    return data;
+    return this.client.get('/lend-borrow');
   }
 
   async createLendBorrow(item: any) {
-    const { data } = await this.client.post('/lend-borrow', item);
-    return data;
+    return this.client.post('/lend-borrow', item);
   }
 
   async updateLendBorrow(id: string, item: any) {
-    const { data } = await this.client.patch(`/lend-borrow/${id}`, item);
-    return data;
+    return this.client.patch(`/lend-borrow/${id}`, item);
   }
 
   async markAsRepaid(id: string) {
-    const { data } = await this.client.post(`/lend-borrow/${id}/repay`);
-    return data;
+    return this.client.post(`/lend-borrow/${id}/repay`);
   }
 
   // Analytics
   async getSpendingBreakdown(params?: Record<string, any>) {
-    const { data } = await this.client.get('/analytics/spending-breakdown', { params });
-    return data;
+    return this.client.get('/analytics/spending-breakdown', { params });
   }
 
   async getDashboardStats() {
-    const { data } = await this.client.get('/dashboard');
-    return data;
+    return this.client.get('/dashboard');
   }
 
   // AI Features
   async parseMessage(message: string) {
-    const { data } = await this.client.post('/ai/parse-message', { message });
-    return data;
+    return this.client.post('/ai/parse-message', { message });
   }
 
   async categorizeTransaction(transaction: any) {
-    const { data } = await this.client.post('/ai/categorize', transaction);
-    return data;
+    return this.client.post('/ai/categorize', transaction);
   }
 
   // Auth
   async login(email: string, password: string) {
-    const { data } = await this.client.post('/auth/login', { email, password });
-    return data;
+    return this.client.post('/auth/login', { email, password });
   }
 
   async register(name: string, email: string, password: string) {
-    const { data } = await this.client.post('/auth/register', { name, email, password });
-    return data;
+    return this.client.post('/auth/register', { name, email, password });
   }
 
   // Categories
   async getCategories() {
-    const { data } = await this.client.get('/categories');
-    return data;
+    return this.client.get('/categories');
   }
 
   // Tags
   async getTags() {
-    const { data } = await this.client.get('/tags');
-    return data;
+    return this.client.get('/tags');
+  }
+
+  async createConversation(data?: Record<string, any>) {
+    return this.client.post('/chat/conversations', data || {});
+  }
+
+  async sendChatMessage(data: { message: string; conversationId?: string }) {
+    return this.client.post('/chat/message', data);
+  }
+
+  async getChatMessages(conversationId: string, params?: Record<string, any>) {
+    return this.client.get(`/chat/conversations/${conversationId}/messages`, { params });
   }
 }
 

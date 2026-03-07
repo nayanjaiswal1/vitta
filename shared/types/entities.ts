@@ -10,7 +10,15 @@ export interface Transaction {
   date: string;
   description: string;
   amount: number;
-  type: 'income' | 'expense';
+  type: 'income' | 'expense' | 'transfer' | 'lend' | 'borrow' | 'group';
+  direction?: TransactionDirection;
+  scope?: TransactionScope;
+  status?: TransactionStatus;
+  paymentMode?: PaymentMode | null;
+  reviewRequired?: boolean;
+  reviewNotes?: string | null;
+  ownerUserId?: string;
+  merchantName?: string | null;
   categoryId: string;
   accountId: string;
   notes?: string;
@@ -23,6 +31,10 @@ export interface Transaction {
   sourceId?: string | null;
   source?: 'manual' | 'email' | 'file_import' | 'api' | 'chat';
   metadata?: Record<string, unknown>;
+  documentSummary?: TransactionDocumentSummary | null;
+  collaboration?: TransactionCollaboration | null;
+  activity?: TransactionActivityEntry[];
+  attachmentCount?: number;
   tags?: Tag[];
   category?: Category;
   account?: Account;
@@ -44,6 +56,110 @@ export interface TransactionLineItem {
 export type TransactionType = 'income' | 'expense' | 'transfer';
 export type TransactionSource = 'manual' | 'email' | 'file_import' | 'api' | 'chat';
 export type TransactionSourceType = 'manual' | 'investment' | 'shared_expense' | 'recurring';
+export type TransactionDirection = 'income' | 'expense' | 'transfer';
+export type TransactionScope = 'personal' | 'shared' | 'group' | 'family' | 'lend' | 'borrow';
+export type TransactionStatus =
+  | 'draft'
+  | 'pending_review'
+  | 'confirmed'
+  | 'settled'
+  | 'cancelled';
+export type PaymentMode =
+  | 'cash'
+  | 'credit_card'
+  | 'debit_card'
+  | 'bank_transfer'
+  | 'upi'
+  | 'wallet'
+  | 'net_banking'
+  | 'auto_debit'
+  | 'cheque'
+  | 'bnpl'
+  | 'crypto'
+  | 'other';
+export type ParticipantKind = 'user' | 'contact' | 'ad_hoc';
+export type SplitMethod = 'equal' | 'exact' | 'percentage' | 'shares';
+
+export interface TransactionAttachment {
+  id: string;
+  fileName: string;
+  originalFileName: string;
+  mimeType: string;
+  storageKey: string;
+  url?: string;
+  documentId?: string | null;
+  documentType?: 'invoice' | 'receipt' | 'statement' | 'other';
+}
+
+export interface TransactionDocumentSummary {
+  merchantName?: string | null;
+  invoiceNumber?: string | null;
+  documentDate?: string | null;
+  subtotal?: number | null;
+  tax?: number | null;
+  tip?: number | null;
+  discount?: number | null;
+  total?: number | null;
+  currency?: string | null;
+  paymentMode?: PaymentMode | null;
+  lineItems?: string[];
+  provider?: string | null;
+  confidence?: number | string | null;
+  requestId?: string | null;
+  responseId?: string | null;
+}
+
+export interface TransactionParticipant {
+  id: string;
+  kind: ParticipantKind;
+  userId?: string | null;
+  contactId?: string | null;
+  displayName: string;
+  isOwner?: boolean;
+  isPayer?: boolean;
+  paidAmount?: number;
+  owedAmount?: number;
+  netBalance?: number;
+  protectedFields?: string[];
+}
+
+export interface TransactionCollaboration {
+  contextType?: 'shared' | 'group' | 'family' | 'lend' | 'borrow';
+  contextId?: string | null;
+  payerParticipantId?: string | null;
+  splitMethod?: SplitMethod;
+  participants?: TransactionParticipant[];
+  totals?: {
+    paid?: number;
+    owed?: number;
+    outstanding?: number;
+  };
+}
+
+export interface TransactionActivityEntry {
+  id: string;
+  action: string;
+  actorUserId?: string;
+  description?: string;
+  createdAt: string;
+  changes?: {
+    oldValues?: Record<string, unknown> | null;
+    newValues?: Record<string, unknown> | null;
+  };
+}
+
+export interface ChatTransactionCard {
+  kind: 'transaction_card';
+  transactionId: string;
+  title: string;
+  subtitle?: string;
+  amount: number;
+  currency: string;
+  status?: TransactionStatus;
+  scope?: TransactionScope;
+  participantsSummary?: string;
+  deepLink?: string;
+}
 
 // ==================== Category Types ====================
 

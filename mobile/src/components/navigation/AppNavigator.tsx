@@ -22,6 +22,7 @@ import { BudgetsScreen } from '../../screens/Budget/BudgetsScreen';
 import { TransactionDetailScreen } from '../../screens/Transactions/TransactionDetailScreen';
 import { AddTransactionScreen } from '../../screens/Transactions/AddTransactionScreen';
 import { EditTransactionScreen } from '../../screens/Transactions/EditTransactionScreen';
+import { TransactionChatScreen } from '../../screens/Transactions/TransactionChatScreen';
 
 // Account stack
 import { AccountDetailScreen } from '../../screens/Accounts/AccountDetailScreen';
@@ -105,6 +106,11 @@ function TransactionsStack() {
         name="AddTransaction"
         component={AddTransactionScreen}
         options={{ title: 'Add Transaction' }}
+      />
+      <Stack.Screen
+        name="TransactionChat"
+        component={TransactionChatScreen}
+        options={{ title: 'Transaction Chat' }}
       />
       <Stack.Screen
         name="EditTransaction"

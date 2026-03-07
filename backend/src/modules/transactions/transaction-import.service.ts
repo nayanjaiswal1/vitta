@@ -41,7 +41,7 @@ export interface BulkImportTransaction extends ParsedTransaction {
   editedType?: 'debit' | 'credit';
 
   // Categorization
-  transactionType?: TransactionType; // income, expense, transfer, lend, borrow, group
+  transactionType?: 'income' | 'expense' | 'transfer' | 'lend' | 'borrow';
   categoryId?: string;
   transferToAccountId?: string;
   tags?: string[];
@@ -625,7 +625,20 @@ export class TransactionImportService {
   private determineTransactionType(tx: BulkImportTransaction): TransactionType {
     // User override
     if (tx.transactionType) {
-      return tx.transactionType;
+      switch (tx.transactionType) {
+        case 'income':
+          return TransactionType.INCOME;
+        case 'expense':
+          return TransactionType.EXPENSE;
+        case 'transfer':
+          return TransactionType.TRANSFER;
+        case 'lend':
+          return TransactionType.LEND;
+        case 'borrow':
+          return TransactionType.BORROW;
+        default:
+          return TransactionType.EXPENSE;
+      }
     }
 
     // Self-transfer

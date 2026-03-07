@@ -1,0 +1,58 @@
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import * as fs from 'fs';
+import * as path from 'path';
+import { randomUUID } from 'crypto';
+import { StoredFile } from './storage.types';
+
+@Injectable()
+export class StorageService {
+  constructor(private readonly configService: ConfigService) {}
+
+  async storeUploadedFile(
+    file: Express.Multer.File,
+    options?: { folder?: string },
+  ): Promise<StoredFile> {
+    const uploadRoot = this.configService.get<string>('upload.uploadPath') || './uploads';
+    const folder = options?.folder || 'documents';
+    const targetDir = path.resolve(uploadRoot, folder);
+    await fs.promises.mkdir(targetDir, { recursive: true });
+
+    const extension = path.extname(file.originalname || '') || this.inferExtension(file.mimetype);
+    const fileName = `${Date.now()}-${randomUUID()}${extension}`;
+    const filePath = path.join(targetDir, fileName);
+
+    if (file.buffer) {
+      await fs.promises.writeFile(filePath, file.buffer);
+    } else if (file.path && fs.existsSync(file.path) && path.resolve(file.path) !== filePath) {
+      await fs.promises.copyFile(file.path, filePath);
+    } else {
+      throw new Error('Uploaded file payload was not available for storage.');
+    }
+
+    return {
+      storageProvider: 'local',
+      storageKey: path.join(folder, fileName).replace(/\\/g, '/'),
+      filePath,
+      fileName,
+      originalFileName: file.originalname,
+      mimeType: file.mimetype,
+      size: file.size,
+      url: `/uploads/${folder}/${fileName}`.replace(/\\/g, '/'),
+    };
+  }
+
+  private inferExtension(mimeType?: string): string {
+    switch (mimeType) {
+      case 'application/pdf':
+        return '.pdf';
+      case 'image/jpeg':
+      case 'image/jpg':
+        return '.jpg';
+      case 'image/png':
+        return '.png';
+      default:
+        return '';
+    }
+  }
+}

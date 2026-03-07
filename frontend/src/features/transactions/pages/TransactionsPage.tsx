@@ -30,6 +30,7 @@ import TransactionCards from '../components/TransactionCards';
 import FilterModal from '../components/FilterModal';
 import FileUploadModal from '../components/FileUploadModal';
 import { ElegantTransactionTable } from '../components/ElegantTransactionTable';
+import TransactionDetailDrawer from '../components/TransactionDetailDrawer';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useUrlParams } from '@/hooks/useUrlParams';
@@ -68,6 +69,7 @@ export default function TransactionsPage() {
 
   const filterMode = getParam('filter'); // 'open' to show filters
   const searchTerm = getParam('search');
+  const selectedTransactionId = getParam('transactionId');
 
   // Parse filters from URL using the hook
   const filters = useMemo(() => {
@@ -159,6 +161,12 @@ export default function TransactionsPage() {
     queryKey: ['transaction', transactionId],
     queryFn: () => transactionsApi.getById(transactionId!),
     enabled: !!transactionId && modalMode === 'edit',
+  });
+
+  const { data: drawerTransactionData } = useQuery({
+    queryKey: ['transaction-drawer', selectedTransactionId],
+    queryFn: () => transactionsApi.getById(selectedTransactionId!),
+    enabled: !!selectedTransactionId,
   });
 
   const deleteMutation = useMutation({
@@ -263,13 +271,16 @@ export default function TransactionsPage() {
   const handleRowClick = (transaction: any) => {
     // Use the navigation hook to handle click - navigates to source if available
     handleTransactionClick(transaction.id, () => {
-      // Fallback: open edit modal if no source link
-      handleEdit(transaction);
+      setParam('transactionId', transaction.id);
     });
   };
 
   const handleCloseModal = () => {
     navigate('/transactions' + (location.search || ''));
+  };
+
+  const handleCloseDrawer = () => {
+    removeParam('transactionId');
   };
 
   const handleOpenFilterModal = () => {
@@ -726,6 +737,13 @@ export default function TransactionsPage() {
       <FileUploadModal
         isOpen={isFileUploadModalOpen}
         onClose={() => setIsFileUploadModalOpen(false)}
+      />
+
+      <TransactionDetailDrawer
+        transaction={drawerTransactionData}
+        open={!!selectedTransactionId}
+        onClose={handleCloseDrawer}
+        onEdit={(transaction) => navigate(`/transactions/edit/${transaction.id}`)}
       />
 
       {/* Excel-style Status Bar */}

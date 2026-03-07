@@ -4,6 +4,8 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { Logger } from '@nestjs/common';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
+import * as express from 'express';
+import * as path from 'path';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@common/pipes/validation.pipe';
 import { AllExceptionsFilter } from '@common/filters/http-exception.filter';
@@ -30,6 +32,9 @@ async function bootstrap() {
     origin: configService.get<string>('app.corsOrigin'),
     credentials: true,
   });
+
+  const uploadRoot = configService.get<string>('upload.uploadPath') || './uploads';
+  app.use('/uploads', express.static(path.resolve(uploadRoot)));
 
   // Global pipes, filters, and interceptors
   app.useGlobalPipes(ValidationPipe);

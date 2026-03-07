@@ -21,6 +21,38 @@ export enum TransactionType {
   TRANSFER = 'transfer',
 }
 
+export enum TransactionStatus {
+  DRAFT = 'draft',
+  PENDING_REVIEW = 'pending_review',
+  CONFIRMED = 'confirmed',
+  SETTLED = 'settled',
+  CANCELLED = 'cancelled',
+}
+
+export enum TransactionScope {
+  PERSONAL = 'personal',
+  SHARED = 'shared',
+  GROUP = 'group',
+  FAMILY = 'family',
+  LEND = 'lend',
+  BORROW = 'borrow',
+}
+
+export enum PaymentMode {
+  CASH = 'cash',
+  CREDIT_CARD = 'credit_card',
+  DEBIT_CARD = 'debit_card',
+  BANK_TRANSFER = 'bank_transfer',
+  UPI = 'upi',
+  WALLET = 'wallet',
+  NET_BANKING = 'net_banking',
+  AUTO_DEBIT = 'auto_debit',
+  CHEQUE = 'cheque',
+  BNPL = 'bnpl',
+  CRYPTO = 'crypto',
+  OTHER = 'other',
+}
+
 export class CreateTransactionDto {
   @ApiProperty({ enum: TransactionType, description: 'Type of transaction' })
   @IsEnum(TransactionType, { message: 'Type must be one of: income, expense, transfer' })
@@ -70,6 +102,30 @@ export class CreateTransactionDto {
   @IsOptional()
   @IsObject()
   metadata?: Record<string, any>;
+
+  @ApiPropertyOptional({ enum: TransactionStatus })
+  @IsOptional()
+  @IsEnum(TransactionStatus)
+  status?: TransactionStatus;
+
+  @ApiPropertyOptional({ enum: TransactionScope })
+  @IsOptional()
+  @IsEnum(TransactionScope)
+  scope?: TransactionScope;
+
+  @ApiPropertyOptional({ enum: PaymentMode })
+  @IsOptional()
+  @IsEnum(PaymentMode)
+  paymentMode?: PaymentMode;
+
+  @ApiPropertyOptional({ description: 'Save item for manual review' })
+  @IsOptional()
+  reviewRequired?: boolean;
+
+  @ApiPropertyOptional({ description: 'Review note or confidence guidance' })
+  @IsOptional()
+  @IsString()
+  reviewNotes?: string;
 
   @ApiPropertyOptional({ description: 'Line items for split transactions', type: [Object] })
   @IsOptional()
@@ -141,6 +197,30 @@ export class UpdateTransactionDto {
   @IsOptional()
   @IsObject()
   metadata?: Record<string, any>;
+
+  @ApiPropertyOptional({ enum: TransactionStatus })
+  @IsOptional()
+  @IsEnum(TransactionStatus)
+  status?: TransactionStatus;
+
+  @ApiPropertyOptional({ enum: TransactionScope })
+  @IsOptional()
+  @IsEnum(TransactionScope)
+  scope?: TransactionScope;
+
+  @ApiPropertyOptional({ enum: PaymentMode })
+  @IsOptional()
+  @IsEnum(PaymentMode)
+  paymentMode?: PaymentMode | null;
+
+  @ApiPropertyOptional({ description: 'Save item for manual review' })
+  @IsOptional()
+  reviewRequired?: boolean;
+
+  @ApiPropertyOptional({ description: 'Review note or confidence guidance' })
+  @IsOptional()
+  @IsString()
+  reviewNotes?: string | null;
 }
 
 export class GetStatsDto {

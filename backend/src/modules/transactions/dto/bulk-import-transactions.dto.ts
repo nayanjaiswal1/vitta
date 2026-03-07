@@ -11,7 +11,6 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
-import { TransactionType } from '@database/entities/transaction.entity';
 
 export class BulkImportTransactionDto {
   @ApiProperty()
@@ -69,10 +68,10 @@ export class BulkImportTransactionDto {
   editedType?: 'debit' | 'credit';
 
   // Categorization
-  @ApiProperty({ enum: TransactionType, required: false })
-  @IsEnum(TransactionType)
+  @ApiProperty({ enum: ['income', 'expense', 'transfer', 'lend', 'borrow'], required: false })
+  @IsEnum(['income', 'expense', 'transfer', 'lend', 'borrow'])
   @IsOptional()
-  transactionType?: TransactionType;
+  transactionType?: 'income' | 'expense' | 'transfer' | 'lend' | 'borrow';
 
   @ApiProperty({ required: false })
   @IsUUID()

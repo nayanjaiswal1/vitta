@@ -27,6 +27,7 @@ import { ThrottlerGuard } from '@nestjs/throttler';
 // Modules
 import { FeatureAccessModule } from '@common/modules/feature-access.module';
 import { DynamicFeatureModule } from '@common/modules/dynamic-feature.module';
+import { StorageModule } from '@common/storage/storage.module';
 import { AuthModule } from '@modules/auth/auth.module';
 import { AccountsModule } from '@modules/accounts/accounts.module';
 import { TransactionsModule } from '@modules/transactions/transactions.module';
@@ -114,6 +115,7 @@ import { FlagForgeModule } from 'flagforge-backend';
     // Feature Modules
     FeatureAccessModule, // Global module for subscription/feature access
     DynamicFeatureModule, // Global module for dynamic feature flags
+    StorageModule,
 
     // FlagForge Feature Flags
     TypeOrmModule.forFeature([FeatureFlag, TierFeatureAccess, UserFeatureOverride, User]),

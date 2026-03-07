@@ -2,18 +2,18 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { getQueueToken } from '@nestjs/bull';
 import { TransactionsService } from './transactions.service';
-import { Transaction, TransactionLineItem, Account } from '@database/entities';
+import { Transaction, TransactionLineItem, Account, AuditLog } from '@database/entities';
+import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
 import { AccountsService } from '../accounts/accounts.service';
 import { AuditService } from '../audit/audit.service';
 import { TransactionPatternService } from './transaction-pattern.service';
 import { DataSource } from 'typeorm';
 import { TRANSACTION_JOBS_QUEUE } from './transaction-jobs.processor';
 import { TransactionType, TransactionSourceType } from '@database/entities';
+import { StorageService } from '@common/storage/storage.service';
 
 describe('TransactionsService', () => {
   let service: TransactionsService;
-  let accountsService: AccountsService;
-
   const mockTransactionRepository = {
     create: jest.fn().mockImplementation((dto) => dto),
     save: jest
@@ -28,6 +28,14 @@ describe('TransactionsService', () => {
     save: jest.fn(),
   };
 
+  const mockDocumentProcessingResponseRepository = {
+    findOne: jest.fn().mockResolvedValue(null),
+  };
+
+  const mockAuditLogRepository = {
+    find: jest.fn().mockResolvedValue([]),
+  };
+
   const mockAccountsService = {
     updateBalance: jest.fn().mockResolvedValue({}),
   };
@@ -40,6 +48,11 @@ describe('TransactionsService', () => {
 
   const mockQueue = {
     add: jest.fn().mockResolvedValue({}),
+  };
+
+  const mockStorageService = {
+    storeUploadedFile: jest.fn(),
+    delete: jest.fn(),
   };
 
   const mockManager = {
@@ -58,6 +71,27 @@ describe('TransactionsService', () => {
   };
 
   beforeEach(async () => {
+    jest.clearAllMocks();
+    mockTransactionRepository.findOne.mockResolvedValue({
+      id: 'uuid',
+      userId: 'user-uuid',
+      amount: 100,
+      type: TransactionType.EXPENSE,
+      description: 'Test transaction',
+      date: new Date('2026-03-07T00:00:00.000Z'),
+      accountId: 'acc-uuid',
+      categoryId: 'cat-uuid',
+      currency: 'INR',
+      metadata: {},
+      account: { id: 'acc-uuid', userId: 'user-uuid', name: 'Primary account' },
+      category: { id: 'cat-uuid', name: 'General' },
+      tags: [],
+      lineItems: [],
+      isDeleted: false,
+      sourceType: TransactionSourceType.MANUAL,
+      sourceId: null,
+    });
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         TransactionsService,
@@ -68,6 +102,14 @@ describe('TransactionsService', () => {
         {
           provide: getRepositoryToken(TransactionLineItem),
           useValue: mockLineItemRepository,
+        },
+        {
+          provide: getRepositoryToken(DocumentProcessingResponse),
+          useValue: mockDocumentProcessingResponseRepository,
+        },
+        {
+          provide: getRepositoryToken(AuditLog),
+          useValue: mockAuditLogRepository,
         },
         {
           provide: AccountsService,
@@ -89,11 +131,14 @@ describe('TransactionsService', () => {
           provide: getQueueToken(TRANSACTION_JOBS_QUEUE),
           useValue: mockQueue,
         },
+        {
+          provide: StorageService,
+          useValue: mockStorageService,
+        },
       ],
     }).compile();
 
     service = module.get<TransactionsService>(TransactionsService);
-    accountsService = module.get<AccountsService>(AccountsService);
   });
 
   it('should be defined', () => {

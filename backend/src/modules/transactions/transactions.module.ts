@@ -13,6 +13,7 @@ import {
   Tag,
   Category,
   TransactionPattern,
+  AuditLog,
 } from '@database/entities';
 import { DocumentProcessingRequest } from '@database/entities/document-processing-request.entity';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
@@ -28,6 +29,7 @@ import { AuditModule } from '../audit/audit.module';
       Account,
       Tag,
       Category,
+      AuditLog,
       DocumentProcessingRequest,
       DocumentProcessingResponse,
     ]),

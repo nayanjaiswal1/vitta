@@ -16,6 +16,7 @@ import {
   TransactionLineItem,
   TransactionSource,
   TransactionSourceType,
+  AuditLog,
 } from '@database/entities';
 import { AccountsService } from '../accounts/accounts.service';
 import { AuditService } from '../audit/audit.service';
@@ -30,7 +31,11 @@ import {
   CreateTransactionDto,
   UpdateTransactionDto,
   TransactionFilters,
+  TransactionScope,
+  TransactionStatus,
 } from './dto/transaction.dto';
+import { StorageService } from '@common/storage/storage.service';
+import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
 
 @Injectable()
 export class TransactionsService {
@@ -41,9 +46,14 @@ export class TransactionsService {
     private transactionRepository: Repository<Transaction>,
     @InjectRepository(TransactionLineItem)
     private lineItemRepository: Repository<TransactionLineItem>,
+    @InjectRepository(DocumentProcessingResponse)
+    private documentProcessingResponseRepository: Repository<DocumentProcessingResponse>,
+    @InjectRepository(AuditLog)
+    private auditLogRepository: Repository<AuditLog>,
     private accountsService: AccountsService,
     private auditService: AuditService,
     private dataSource: DataSource,
+    private storageService: StorageService,
     @Inject(forwardRef(() => TransactionPatternService))
     private patternService: TransactionPatternService,
     @InjectQueue(TRANSACTION_JOBS_QUEUE)
@@ -74,6 +84,7 @@ export class TransactionsService {
         createdBy: userId,
         sourceType: createDto.sourceType || TransactionSourceType.MANUAL,
         sourceId: createDto.sourceId || null,
+        metadata: this.buildMetadataPatch(createDto, undefined),
       });
 
       const saved = await manager.save(transaction);
@@ -117,7 +128,7 @@ export class TransactionsService {
         },
       );
 
-      return saved;
+      return this.findOne(saved.id, userId) as unknown as Transaction;
     });
   }
 
@@ -145,13 +156,17 @@ export class TransactionsService {
     const MAX_LIMIT = 1000;
     const DEFAULT_LIMIT = 50;
 
-    return this.transactionRepository.find({
+    const transactions = await this.transactionRepository.find({
       where,
       relations: ['account', 'category', 'tags', 'lineItems', 'lineItems.category'],
       order: { date: 'DESC', createdAt: 'DESC' },
       take: Math.min(filters?.limit || DEFAULT_LIMIT, MAX_LIMIT),
       skip: filters?.offset || 0,
     });
+
+    return Promise.all(
+      transactions.map((transaction) => this.serializeTransactionView(transaction)),
+    );
   }
 
   async findOne(id: string, userId: string) {
@@ -160,7 +175,7 @@ export class TransactionsService {
       relations: ['account', 'category', 'tags', 'lineItems', 'lineItems.category'],
     });
     if (!transaction) throw new NotFoundException('Transaction not found');
-    return transaction;
+    return this.serializeTransactionView(transaction);
   }
 
   async getTransactionSource(id: string, userId: string) {
@@ -230,7 +245,11 @@ export class TransactionsService {
       }
 
       // Update transaction
-      Object.assign(transaction, { ...updateDto, updatedBy: userId });
+      Object.assign(transaction, {
+        ...updateDto,
+        updatedBy: userId,
+        metadata: this.buildMetadataPatch(updateDto, transaction.metadata || {}),
+      });
       const updated = await transactionRepo.save(transaction);
 
       // Queue audit log job (outside transaction to avoid deadlocks)
@@ -254,12 +273,19 @@ export class TransactionsService {
         },
       );
 
-      return updated;
+      return this.findOne(updated.id, userId) as unknown as Transaction;
     });
   }
 
   async remove(id: string, userId: string) {
-    const transaction = await this.findOne(id, userId);
+    const transaction = await this.transactionRepository.findOne({
+      where: { id, userId, isDeleted: false },
+      relations: ['account', 'category', 'tags'],
+    });
+
+    if (!transaction) {
+      throw new NotFoundException('Transaction not found');
+    }
 
     // Store old values for audit log
     const oldValues = this.serializeTransaction(transaction);
@@ -281,7 +307,63 @@ export class TransactionsService {
       `Deleted transaction: ${transaction.description || 'Untitled'}`,
     );
 
-    return deleted;
+    return this.serializeTransactionView(deleted);
+  }
+
+  async bulkRemove(userId: string, ids: string[]) {
+    const uniqueIds = [...new Set(ids)];
+    const results = await Promise.all(uniqueIds.map((id) => this.remove(id, userId)));
+
+    return {
+      deletedCount: results.length,
+      ids: results.map((result: any) => result.id),
+    };
+  }
+
+  async addAttachments(id: string, userId: string, files: Express.Multer.File[]) {
+    const transaction = await this.transactionRepository.findOne({
+      where: { id, userId, isDeleted: false },
+    });
+
+    if (!transaction) {
+      throw new NotFoundException('Transaction not found');
+    }
+
+    const storedFiles = await Promise.all(
+      files.map((file) => this.storageService.storeUploadedFile(file, { folder: 'transactions' })),
+    );
+
+    const existingAttachments = this.extractAttachments(transaction.metadata);
+    const nextAttachments = [
+      ...existingAttachments,
+      ...storedFiles.map((storedFile) => ({
+        id: storedFile.storageKey,
+        fileName: storedFile.fileName,
+        originalFileName: storedFile.originalFileName,
+        mimeType: storedFile.mimeType,
+        storageKey: storedFile.storageKey,
+        url: storedFile.url,
+      })),
+    ];
+
+    transaction.attachments = nextAttachments.map((attachment) => attachment.storageKey);
+    transaction.metadata = {
+      ...(transaction.metadata || {}),
+      attachments: nextAttachments,
+    };
+
+    await this.transactionRepository.save(transaction);
+
+    await this.auditService.logTransactionChange(
+      userId,
+      AuditAction.UPDATE,
+      transaction.id,
+      null,
+      { attachmentsAdded: nextAttachments.length },
+      `Added ${storedFiles.length} attachment(s) to transaction: ${transaction.description}`,
+    );
+
+    return this.findOne(transaction.id, userId);
   }
 
   async getStats(userId: string, startDate: Date, endDate: Date) {
@@ -507,7 +589,9 @@ export class TransactionsService {
       relations: ['account', 'category'],
     });
 
-    return mergedTransactions;
+    return Promise.all(
+      mergedTransactions.map((transaction) => this.serializeTransactionView(transaction)),
+    );
   }
 
   /**
@@ -588,6 +672,110 @@ export class TransactionsService {
     };
   }
 
+  private buildMetadataPatch(
+    dto: Partial<CreateTransactionDto & UpdateTransactionDto>,
+    current: Record<string, any> = {},
+  ) {
+    const nextMetadata = {
+      ...current,
+      ...(dto.metadata || {}),
+    };
+
+    if (dto.scope !== undefined) nextMetadata.scope = dto.scope;
+    if (dto.status !== undefined) nextMetadata.status = dto.status;
+    if (dto.paymentMode !== undefined) nextMetadata.paymentMode = dto.paymentMode;
+    if (dto.reviewRequired !== undefined) nextMetadata.reviewRequired = dto.reviewRequired;
+    if (dto.reviewNotes !== undefined) nextMetadata.reviewNotes = dto.reviewNotes;
+
+    return nextMetadata;
+  }
+
+  private extractAttachments(metadata?: Record<string, any>) {
+    const attachments = metadata?.attachments;
+    return Array.isArray(attachments) ? attachments : [];
+  }
+
+  private async serializeTransactionView(transaction: Transaction) {
+    const metadata = transaction.metadata || {};
+    const documentSummary = await this.getDocumentSummary(transaction);
+    const activity = await this.auditLogRepository.find({
+      where: { entityType: 'Transaction', entityId: transaction.id },
+      order: { createdAt: 'DESC' },
+      take: 25,
+    });
+
+    return {
+      ...transaction,
+      direction: transaction.type,
+      scope: metadata.scope || this.deriveScope(transaction),
+      status: metadata.status || TransactionStatus.CONFIRMED,
+      paymentMode: metadata.paymentMode || null,
+      reviewRequired:
+        metadata.reviewRequired ?? metadata.status === TransactionStatus.PENDING_REVIEW,
+      reviewNotes: metadata.reviewNotes || null,
+      merchantName: documentSummary?.merchantName || metadata.merchantName || null,
+      documentSummary,
+      collaboration: metadata.collaboration || null,
+      attachments: this.extractAttachments(metadata),
+      attachmentCount: this.extractAttachments(metadata).length,
+      activity: activity.map((entry) => ({
+        id: entry.id,
+        action: entry.action,
+        actorUserId: entry.userId,
+        description: entry.description,
+        createdAt: entry.createdAt?.toISOString?.() || String(entry.createdAt),
+        changes: {
+          oldValues: entry.oldValues || null,
+          newValues: entry.newValues || null,
+        },
+      })),
+    };
+  }
+
+  private deriveScope(transaction: Transaction) {
+    if (transaction.type === 'lend') return TransactionScope.LEND;
+    if (transaction.type === 'borrow') return TransactionScope.BORROW;
+    if (transaction.groupTransactionId) return TransactionScope.GROUP;
+    if (transaction.sourceType === TransactionSourceType.SHARED_EXPENSE) {
+      return TransactionScope.SHARED;
+    }
+    return TransactionScope.PERSONAL;
+  }
+
+  private async getDocumentSummary(transaction: Transaction) {
+    if (!transaction.statementId) {
+      return transaction.metadata?.documentSummary || null;
+    }
+
+    const response = await this.documentProcessingResponseRepository.findOne({
+      where: { requestId: transaction.statementId },
+      order: { createdAt: 'DESC' },
+    });
+
+    const extractedData = response?.userEditedData || response?.extractedData;
+    if (!extractedData) {
+      return transaction.metadata?.documentSummary || null;
+    }
+
+    return {
+      merchantName: extractedData.merchantName || extractedData.vendorName || null,
+      invoiceNumber: extractedData.invoiceNumber || extractedData.receiptNumber || null,
+      documentDate: extractedData.date || null,
+      subtotal: extractedData.subtotal || null,
+      tax: extractedData.tax || null,
+      tip: extractedData.tip || null,
+      discount: extractedData.discount || null,
+      total: extractedData.total || extractedData.amount || transaction.amount,
+      currency: extractedData.currency || transaction.currency,
+      paymentMode: extractedData.paymentMethod || transaction.metadata?.paymentMode || null,
+      lineItems: extractedData.items || [],
+      provider: response?.provider || null,
+      confidence: response?.confidence || null,
+      requestId: transaction.statementId,
+      responseId: response?.id || null,
+    };
+  }
+
   /**
    * Serialize transaction for audit logging
    * Extracts relevant fields and formats relations
@@ -618,6 +806,8 @@ export class TransactionsService {
         })) || [],
       notes: transaction.notes,
       location: transaction.location,
+      status: transaction.metadata?.status || TransactionStatus.CONFIRMED,
+      scope: transaction.metadata?.scope || this.deriveScope(transaction),
     };
   }
 }

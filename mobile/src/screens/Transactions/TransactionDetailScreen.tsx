@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, Alert } from 'react-native';
-import { Text, ActivityIndicator, Button, Chip, Divider } from 'react-native-paper';
+import { Text, ActivityIndicator, Button, Chip, Divider, Surface } from 'react-native-paper';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useTransaction, useDeleteTransaction } from '../../hooks/useData';
 
@@ -53,16 +53,18 @@ export const TransactionDetailScreen: React.FC = () => {
   }
 
   const typeColor = TYPE_COLORS[transaction.type] || '#64748B';
-  const isExpense = ['expense', 'lend', 'borrow', 'group', 'transfer'].includes(transaction.type);
   const amountPrefix = transaction.type === 'income' ? '+' : '-';
+  const participants = transaction.collaboration?.participants || [];
+  const activity = transaction.activity || [];
 
   return (
     <ScrollView style={styles.container}>
-      {/* Amount Hero */}
       <View style={[styles.hero, { backgroundColor: typeColor }]}>
-        <Text style={styles.heroLabel}>{transaction.type.toUpperCase()}</Text>
+        <Text style={styles.heroLabel}>{(transaction.scope || transaction.type).toUpperCase()}</Text>
         <Text style={styles.heroAmount}>
-          {amountPrefix}${transaction.amount.toFixed(2)}
+          {amountPrefix}
+          {transaction.account?.currency || '$'}
+          {Number(transaction.amount).toFixed(2)}
         </Text>
         <Text style={styles.heroDate}>
           {new Date(transaction.date).toLocaleDateString('en-US', {
@@ -75,10 +77,23 @@ export const TransactionDetailScreen: React.FC = () => {
       </View>
 
       <View style={styles.detailsCard}>
-        {/* Merchant / Description */}
+        <View style={styles.row}>
+          <Text style={styles.label}>Status</Text>
+          <Chip compact>{transaction.status || 'confirmed'}</Chip>
+        </View>
+        <Divider style={styles.divider} />
+
+        <View style={styles.row}>
+          <Text style={styles.label}>Scope</Text>
+          <Chip compact>{transaction.scope || 'personal'}</Chip>
+        </View>
+        <Divider style={styles.divider} />
+
         <View style={styles.row}>
           <Text style={styles.label}>Merchant</Text>
-          <Text style={styles.value}>{transaction.merchant || '—'}</Text>
+          <Text style={styles.value}>
+            {transaction.merchant || transaction.merchantName || '—'}
+          </Text>
         </View>
         <Divider style={styles.divider} />
 
@@ -105,34 +120,69 @@ export const TransactionDetailScreen: React.FC = () => {
         <Divider style={styles.divider} />
 
         <View style={styles.row}>
-          <Text style={styles.label}>Type</Text>
-          <Chip
-            style={{ backgroundColor: typeColor + '20' }}
-            textStyle={{ color: typeColor, fontWeight: '600' }}
-            compact
-          >
-            {transaction.type.charAt(0).toUpperCase() + transaction.type.slice(1)}
-          </Chip>
+          <Text style={styles.label}>Payment Mode</Text>
+          <Text style={styles.value}>{transaction.paymentMode || 'Not set'}</Text>
         </View>
 
-        {/* Multi-product items */}
-        {transaction.items && transaction.items.length > 0 && (
+        {transaction.reviewNotes ? (
           <>
             <Divider style={styles.divider} />
-            <Text style={styles.itemsTitle}>Items</Text>
-            {transaction.items.map((item: any) => (
-              <View key={item.id} style={styles.itemRow}>
-                <Text style={styles.itemName}>{item.name}</Text>
-                <View style={styles.itemRight}>
-                  {item.category && (
-                    <Text style={styles.itemCategory}>{item.category.name}</Text>
-                  )}
-                  <Text style={styles.itemAmount}>${item.amount.toFixed(2)}</Text>
-                </View>
-              </View>
-            ))}
+            <View style={styles.columnRow}>
+              <Text style={styles.sectionTitle}>Review Notes</Text>
+              <Text style={styles.bodyText}>{transaction.reviewNotes}</Text>
+            </View>
           </>
-        )}
+        ) : null}
+
+        {transaction.documentSummary ? (
+          <>
+            <Divider style={styles.divider} />
+            <View style={styles.columnRow}>
+              <Text style={styles.sectionTitle}>Document Summary</Text>
+              <Surface style={styles.infoCard}>
+                <Text style={styles.cardText}>
+                  Merchant: {transaction.documentSummary.merchantName || 'Not detected'}
+                </Text>
+                <Text style={styles.cardText}>
+                  Invoice: {transaction.documentSummary.invoiceNumber || 'Not detected'}
+                </Text>
+                <Text style={styles.cardText}>
+                  Confidence: {String(transaction.documentSummary.confidence ?? 'Unknown')}
+                </Text>
+              </Surface>
+            </View>
+          </>
+        ) : null}
+
+        {participants.length > 0 ? (
+          <>
+            <Divider style={styles.divider} />
+            <View style={styles.columnRow}>
+              <Text style={styles.sectionTitle}>Participants</Text>
+              {participants.map((participant: any) => (
+                <Surface key={participant.id} style={styles.infoCard}>
+                  <Text style={styles.participantName}>{participant.displayName}</Text>
+                  <Text style={styles.cardText}>{participant.kind}</Text>
+                </Surface>
+              ))}
+            </View>
+          </>
+        ) : null}
+
+        {activity.length > 0 ? (
+          <>
+            <Divider style={styles.divider} />
+            <View style={styles.columnRow}>
+              <Text style={styles.sectionTitle}>Activity</Text>
+              {activity.slice(0, 5).map((item: any) => (
+                <Surface key={item.id} style={styles.infoCard}>
+                  <Text style={styles.participantName}>{item.description || item.action}</Text>
+                  <Text style={styles.cardText}>{new Date(item.createdAt).toLocaleString()}</Text>
+                </Surface>
+              ))}
+            </View>
+          </>
+        ) : null}
       </View>
 
       <View style={styles.actions}>
@@ -146,21 +196,11 @@ export const TransactionDetailScreen: React.FC = () => {
         </Button>
         <Button
           mode="outlined"
-          icon="account-group"
-          onPress={() =>
-            navigation.navigate('More', {
-              screen: 'AddGroupExpense',
-              params: {
-                prefill: {
-                  amount: transaction.amount,
-                  description: transaction.merchant || transaction.description,
-                },
-              },
-            })
-          }
+          icon="message-text-outline"
+          onPress={() => navigation.navigate('TransactionChat')}
           style={styles.groupBtn}
         >
-          Group
+          Chat
         </Button>
         <Button
           mode="outlined"
@@ -224,9 +264,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
   },
+  columnRow: {
+    gap: 10,
+    paddingVertical: 12,
+  },
   label: {
     fontSize: 14,
     color: '#64748B',
+  },
+  sectionTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#1E293B',
   },
   value: {
     fontSize: 14,
@@ -239,40 +288,27 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#94A3B8',
   },
+  bodyText: {
+    fontSize: 14,
+    color: '#1E293B',
+  },
   divider: {
     backgroundColor: '#F1F5F9',
   },
-  itemsTitle: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#1E293B',
-    marginTop: 4,
-    marginBottom: 8,
+  infoCard: {
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: '#F8FAFC',
   },
-  itemRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+  cardText: {
+    fontSize: 13,
+    color: '#475569',
   },
-  itemName: {
-    fontSize: 14,
-    color: '#1E293B',
-    flex: 1,
-  },
-  itemRight: {
-    alignItems: 'flex-end',
-  },
-  itemCategory: {
-    fontSize: 11,
-    color: '#94A3B8',
-  },
-  itemAmount: {
+  participantName: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1E293B',
+    color: '#0F172A',
+    marginBottom: 4,
   },
   actions: {
     flexDirection: 'row',

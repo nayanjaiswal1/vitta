@@ -37,8 +37,15 @@ export interface Transaction {
   date: string;
   description?: string;
   merchant?: string;
+  merchantName?: string | null;
   amount: number;
   type: 'income' | 'expense' | 'transfer' | 'lend' | 'borrow' | 'group';
+  direction?: import('@shared/types').TransactionDirection;
+  scope?: import('@shared/types').TransactionScope;
+  status?: import('@shared/types').TransactionStatus;
+  paymentMode?: import('@shared/types').PaymentMode | null;
+  reviewRequired?: boolean;
+  reviewNotes?: string | null;
   categoryId?: string;
   accountId?: string;
   notes?: string;
@@ -46,6 +53,10 @@ export interface Transaction {
   category?: Category;
   account?: Account;
   items?: TransactionItem[];
+  attachments?: import('@shared/types').TransactionAttachment[];
+  documentSummary?: import('@shared/types').TransactionDocumentSummary | null;
+  collaboration?: import('@shared/types').TransactionCollaboration | null;
+  activity?: import('@shared/types').TransactionActivityEntry[];
   groupExpenseId?: string;
   lendBorrowId?: string;
   createdAt?: string;

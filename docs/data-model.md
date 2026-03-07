@@ -1,0 +1,182 @@
+# Transaction Data Model
+
+## Canonical Enums
+
+### Transaction lifecycle
+
+- `draft`
+- `pending_review`
+- `confirmed`
+- `settled`
+- `cancelled`
+
+### Transaction scope
+
+- `personal`
+- `shared`
+- `group`
+- `family`
+- `lend`
+- `borrow`
+
+### Transaction direction
+
+- `income`
+- `expense`
+- `transfer`
+
+### Payment mode
+
+- `cash`
+- `credit_card`
+- `debit_card`
+- `bank_transfer`
+- `upi`
+- `wallet`
+- `net_banking`
+- `auto_debit`
+- `cheque`
+- `bnpl`
+- `crypto`
+- `other`
+
+### Split method
+
+- `equal`
+- `exact`
+- `percentage`
+- `shares`
+
+## Canonical Transaction Shape
+
+Core fields:
+
+- `id`
+- `description`
+- `amount`
+- `currency`
+- `direction`
+- `scope`
+- `status`
+- `paymentMode`
+- `date`
+- `ownerUserId`
+- `accountId`
+- `categoryId`
+- `notes`
+- `source`
+- `sourceType`
+- `sourceId`
+- `reviewRequired`
+- `reviewNotes`
+
+Attachments:
+
+- `attachments[]`
+  - `id`
+  - `fileName`
+  - `mimeType`
+  - `storageKey`
+  - `url`
+  - `documentId`
+  - `documentType`
+
+Document summary:
+
+- `documentSummary`
+  - `merchantName`
+  - `invoiceNumber`
+  - `documentDate`
+  - `subtotal`
+  - `tax`
+  - `tip`
+  - `discount`
+  - `total`
+  - `currency`
+  - `paymentMode`
+  - `lineItems[]`
+  - `provider`
+  - `confidence`
+  - `requestId`
+  - `responseId`
+
+Collaboration:
+
+- `collaboration`
+  - `contextType`
+  - `contextId`
+  - `payerParticipantId`
+  - `splitMethod`
+  - `participants[]`
+  - `totals`
+
+Activity:
+
+- `activity[]`
+  - `id`
+  - `action`
+  - `actorUserId`
+  - `description`
+  - `createdAt`
+  - `changes`
+
+## Participant Model
+
+Each participant is modeled as:
+
+- `id`
+- `kind`: `user` | `contact` | `ad_hoc`
+- `userId?`
+- `contactId?`
+- `displayName`
+- `isOwner`
+- `isPayer`
+- `owedAmount`
+- `paidAmount`
+- `netBalance`
+- `settlementStatus`
+- `protectedFields[]`
+
+## Ownership Rules
+
+Protected core fields:
+
+- `amount`
+- `ownerUserId`
+- `direction`
+- `accountId`
+
+Collaborative fields that may be edited with permission:
+
+- splits
+- participants
+- settlement state
+- notes
+- category
+- attachments
+- review state
+
+## Chat Card Payload
+
+- `kind: 'transaction_card'`
+- `transactionId`
+- `title`
+- `subtitle`
+- `amount`
+- `currency`
+- `status`
+- `scope`
+- `participantsSummary`
+- `deepLink`
+
+## Persistence Notes
+
+The current backend schema is incomplete for the full model. Near-term implementation uses:
+
+- transaction table core fields
+- transaction metadata for canonical extension fields
+- document-processing request/response tables for parsing provenance
+- audit log table for activity timeline
+- existing group/shared/lend-borrow tables where linkage already exists
+
+Future migration work should promote stable metadata fields into first-class columns once schema changes are scheduled.

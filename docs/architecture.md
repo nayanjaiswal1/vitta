@@ -1,0 +1,162 @@
+# Transaction Management Architecture
+
+## Goal
+
+Implement a production-ready transaction system with one canonical transaction contract shared across backend, web, and mobile. The design must support:
+
+- personal, shared, group, family, lend, and borrow scopes
+- document-backed transaction capture
+- guided chat-based creation
+- review workflows
+- collaborative balances and split math
+- auditability and ownership protection
+
+## Architectural Decisions
+
+### Canonical transaction aggregate
+
+The core backend aggregate is a transaction record plus related collaboration, attachment, document, and audit metadata. The transaction remains the primary navigation object everywhere.
+
+The canonical aggregate contains:
+
+- core transaction identity and lifecycle
+- amount, currency, payment mode, and category
+- owner and source protections
+- optional collaborative split payload
+- optional document summary payload
+- optional linked lend/borrow metadata
+- audit trail references
+
+### Scope model
+
+Use a single `scope` enum for the business context:
+
+- `personal`
+- `shared`
+- `group`
+- `family`
+- `lend`
+- `borrow`
+
+Use separate `direction` / `type` semantics for cashflow behavior:
+
+- `income`
+- `expense`
+- `transfer`
+
+This keeps reporting and collaboration orthogonal.
+
+### Review and ownership model
+
+Transactions can be created in:
+
+- `draft`
+- `pending_review`
+- `confirmed`
+- `settled`
+- `cancelled`
+
+Owner-protected source fields:
+
+- core amount
+- source ownership
+- original payer-of-record when the transaction is personal source data
+
+Collaborators may update allowed collaborative fields, notes, settlement state, and split structures subject to policy.
+
+### Attachment and parsing platform
+
+Introduce a storage abstraction:
+
+- `StorageProvider` interface
+- `LocalStorageProvider` implementation now
+- future `S3StorageProvider` without feature-level rewrites
+
+Document parsing remains provider-based. User preference selects the parsing provider when permitted by plan/policy.
+
+Persist only finance-useful document-derived data:
+
+- merchant/vendor name
+- invoice or receipt number
+- issue date
+- total, subtotal, tax, tip, discount
+- currency
+- payment mode if visible
+- line items only when materially useful
+- confidence and provenance
+
+Do not persist unnecessary raw OCR-derived content into transaction metadata.
+
+### Chat orchestration
+
+Chat is a persisted server-side flow using conversation metadata as the working state machine. Each conversation can maintain:
+
+- draft transaction payload
+- missing required fields
+- document extraction references
+- selected provider
+- linked transaction ids created from chat
+
+Assistant messages may emit:
+
+- follow-up prompts
+- extraction summaries
+- transaction cards
+- review-state guidance
+
+### UX architecture
+
+Web:
+
+- list-first layout
+- primary detail in right drawer
+- edit in dedicated form surface
+- chat cards deep-link to the same drawer state
+
+Mobile:
+
+- list screen
+- full-screen native detail
+- full-screen chat flow
+- transaction cards navigate to detail screen
+
+## Integration Boundaries
+
+### Shared contracts
+
+`shared/` owns:
+
+- enums
+- DTO-like app-facing models
+- chat card payloads
+- collaborative participant and split models
+
+### Backend
+
+`backend/` owns:
+
+- persistence
+- orchestration
+- permissions
+- audit logging
+- storage and parsing integrations
+
+### Frontend and mobile
+
+UI clients own:
+
+- rendering
+- optimistic interaction
+- local draft UX
+- navigation state
+
+Business rules should not fork between clients.
+
+## Implementation Sequence
+
+1. Normalize shared transaction/chat/document contracts.
+2. Refactor backend serialization and chat orchestration around the canonical model.
+3. Add storage abstraction and attachment metadata shaping.
+4. Implement web list/detail drawer and chat transaction cards.
+5. Align mobile list/detail and add chat transaction flow.
+6. Verify with lint, build, and targeted tests.

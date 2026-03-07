@@ -6,8 +6,10 @@ import { OpenAI } from 'openai';
 import {
   Transaction,
   Category,
+  Account,
   TransactionType,
   TransactionSource,
+  TransactionSourceType,
   ChatConversation,
   ChatMessage,
   ChatMessageRole,
@@ -27,9 +29,14 @@ import { NlpParserService } from '../nlp/nlp-parser.service';
 import { IntentClassifierService } from '../nlp/intent-classifier.service';
 import { EntityLinkerService } from '../nlp/entity-linker.service';
 import { MessageIntent, EnrichedMessageDto } from '../nlp/dto/parsed-message.dto';
-import * as fs from 'fs';
-import * as path from 'path';
 import pdfParse = require('pdf-parse');
+import { TransactionsService } from '../transactions/transactions.service';
+import {
+  PaymentMode,
+  TransactionScope,
+  TransactionStatus,
+} from '../transactions/dto/transaction.dto';
+import { StorageService } from '@common/storage/storage.service';
 
 export interface ChatMessageDto {
   role: 'system' | 'user' | 'assistant';
@@ -52,15 +59,19 @@ export class ChatService {
     private transactionRepository: Repository<Transaction>,
     @InjectRepository(Category)
     private categoryRepository: Repository<Category>,
+    @InjectRepository(Account)
+    private accountRepository: Repository<Account>,
     @InjectRepository(ChatConversation)
     private conversationRepository: Repository<ChatConversation>,
     @InjectRepository(ChatMessage)
     private messageRepository: Repository<ChatMessage>,
     private configService: ConfigService,
     private documentProcessingService: DocumentProcessingService,
+    private transactionsService: TransactionsService,
     private nlpParser: NlpParserService,
     private intentClassifier: IntentClassifierService,
     private entityLinker: EntityLinkerService,
+    private storageService: StorageService,
   ) {
     const apiKey = this.configService.get<string>('OPENAI_API_KEY');
     if (apiKey) {
@@ -137,7 +148,7 @@ export class ChatService {
 
       switch (enriched.intent) {
         case MessageIntent.CREATE_TRANSACTION:
-          actionResult = await this.handleCreateTransaction(userId, enriched);
+          actionResult = await this.handleCreateTransaction(userId, enriched, context.metadata);
           aiResponse = this.generateTransactionConfirmation(enriched, actionResult);
           break;
 
@@ -193,7 +204,19 @@ export class ChatService {
       });
 
       // Step 5: Update conversation context
-      context.metadata = await this.entityLinker.updateContext(enriched, context.metadata);
+      context.metadata = {
+        ...(await this.entityLinker.updateContext(enriched, context.metadata)),
+        draftTransaction: actionResult?.draftTransaction || context.metadata?.draftTransaction,
+        missingFields: actionResult?.missingFields || [],
+        createdTransactionIds: actionResult?.transaction?.id
+          ? [
+              ...new Set([
+                ...((context.metadata?.createdTransactionIds as string[]) || []),
+                actionResult.transaction.id,
+              ]),
+            ]
+          : context.metadata?.createdTransactionIds || [],
+      };
 
       // Update conversation metadata in database
       if (conversation) {
@@ -285,6 +308,15 @@ export class ChatService {
 
   async processDocument(userId: string, file: Express.Multer.File, dto: ProcessDocumentDto) {
     try {
+      const storedFile = await this.storageService.storeUploadedFile(file, { folder: 'chat' });
+
+      const storedUpload: Express.Multer.File = {
+        ...file,
+        path: storedFile.filePath,
+        filename: storedFile.fileName,
+        destination: storedFile.filePath,
+      } as Express.Multer.File;
+
       // Use DocumentProcessingService for multi-provider support
       // Convert provider to lowercase to match enum values (gemini, openai, ocr_space)
       const provider = dto.provider
@@ -293,13 +325,22 @@ export class ChatService {
 
       const result = await this.documentProcessingService.processDocument({
         userId,
-        file,
+        file: storedUpload,
         provider,
+      });
+
+      const extractedData = result.response.extractedData as Record<string, any>;
+      const draftTransaction = await this.createDraftFromDocument(userId, dto.accountId, {
+        ...extractedData,
+        provider: result.response.provider,
+        requestId: result.request.id,
+        responseId: result.response.id,
       });
 
       return {
         success: true,
-        extractedData: result.response.extractedData,
+        extractedData,
+        draftTransaction,
         requestId: result.request.id,
         responseId: result.response.id,
         provider: result.response.provider,
@@ -309,6 +350,8 @@ export class ChatService {
           filePath: result.request.filePath,
           mimeType: file.mimetype,
           size: file.size,
+          storageKey: storedFile.storageKey,
+          url: storedFile.url,
         },
         conversationId: dto.conversationId,
       };
@@ -549,50 +592,83 @@ ${text.substring(0, 5000)}
     }
   }
 
-  private async handleCreateTransaction(userId: string, enriched: EnrichedMessageDto) {
-    if (!enriched.amount) {
+  private async handleCreateTransaction(
+    userId: string,
+    enriched: EnrichedMessageDto,
+    conversationMetadata?: Record<string, any>,
+  ) {
+    const baseDraft = (conversationMetadata?.draftTransaction || {}) as Record<string, any>;
+    const draftTransaction: Record<string, any> = await this.buildDraftTransaction(userId, {
+      ...baseDraft,
+      amount: enriched.amount ?? baseDraft.amount,
+      description: enriched.description || baseDraft.description || 'Transaction',
+      type: enriched.transactionType || baseDraft.type || TransactionType.EXPENSE,
+      date: enriched.date || baseDraft.date || new Date().toISOString().split('T')[0],
+      accountId: enriched.accountId || baseDraft.accountId,
+      categoryId: enriched.categoryId || baseDraft.categoryId,
+      mentions: enriched.mentions || baseDraft.mentions || [],
+      participantIds: enriched.participantIds || baseDraft.participantIds || [],
+      paymentMode: baseDraft.paymentMode || null,
+      scope: baseDraft.scope || this.deriveScopeFromIntent(enriched),
+      notes: baseDraft.notes || null,
+    });
+
+    const missingFields = this.getMissingFields(draftTransaction);
+    const shouldSavePending =
+      !!draftTransaction.amount && !!draftTransaction.accountId && missingFields.length > 0;
+
+    if (missingFields.length > 0 && !shouldSavePending) {
       return {
         success: false,
         needsMoreInfo: true,
-        message: 'Please specify the amount for the transaction.',
+        missingFields,
+        draftTransaction,
+        message: this.buildFollowUpQuestion(missingFields),
       };
     }
 
-    const transactionData: any = {
-      userId,
-      amount: enriched.amount,
-      description: enriched.description || 'Transaction',
-      type: enriched.transactionType || TransactionType.EXPENSE,
-      date: enriched.date || new Date().toISOString().split('T')[0],
-      source: TransactionSource.CHAT,
-    };
-
-    if (enriched.accountId) {
-      transactionData.accountId = enriched.accountId;
-    }
-
-    if (enriched.categoryId) {
-      transactionData.categoryId = enriched.categoryId;
-    }
-
     try {
-      const transaction = this.transactionRepository.create(transactionData);
-      const saved = await this.transactionRepository.save(transaction);
-
-      // If there are tags, we'd need to link them (requires tag relation handling)
-      // For now, we'll include tag info in response
+      const created = await this.transactionsService.create(userId, {
+        type: draftTransaction.type,
+        amount: draftTransaction.amount,
+        description: draftTransaction.description,
+        date: new Date(draftTransaction.date),
+        accountId: draftTransaction.accountId,
+        categoryId: draftTransaction.categoryId,
+        notes: draftTransaction.notes || undefined,
+        sourceType: TransactionSourceType.MANUAL,
+        scope: draftTransaction.scope,
+        paymentMode: draftTransaction.paymentMode || undefined,
+        status: shouldSavePending ? TransactionStatus.PENDING_REVIEW : TransactionStatus.CONFIRMED,
+        reviewRequired: shouldSavePending,
+        reviewNotes: shouldSavePending
+          ? `Missing fields: ${missingFields.join(', ')}`
+          : undefined,
+        metadata: {
+          collaboration: this.buildCollaborationMetadata(draftTransaction),
+          merchantName: draftTransaction.merchantName || null,
+          chatDraftSource: true,
+        },
+      } as any);
 
       return {
         success: true,
-        transaction: saved,
-        message: `Transaction created successfully!`,
-        tags: enriched.tagIds,
-        participants: enriched.participantIds,
+        transaction: created,
+        draftTransaction: null,
+        missingFields: [],
+        needsMoreInfo: false,
+        pendingReview: shouldSavePending,
+        transactionCard: this.buildTransactionCard(created as any),
+        message: shouldSavePending
+          ? 'I saved this as pending review so you can confirm the remaining fields.'
+          : 'Transaction created successfully.',
       };
     } catch (error) {
       return {
         success: false,
         error: error.message,
+        draftTransaction,
+        missingFields,
         message: 'Failed to create transaction. Please check the details.',
       };
     }
@@ -690,7 +766,11 @@ Use @mentions for people/groups and #hashtags for tags!`;
       return result.message || 'Failed to create transaction.';
     }
 
-    const parts = [`✅ Transaction recorded: ${enriched.currency || '₹'}${enriched.amount}`];
+    if (result.pendingReview) {
+      return `Saved as pending review: ${result.transaction.description} for ${result.transaction.currency || enriched.currency || '$'}${result.transaction.amount}`;
+    }
+
+    const parts = [`Recorded ${enriched.currency || '$'}${enriched.amount}`];
 
     if (enriched.description) {
       parts.push(`for ${enriched.description}`);
@@ -705,6 +785,169 @@ Use @mentions for people/groups and #hashtags for tags!`;
     }
 
     return parts.join(' ');
+  }
+
+  private async buildDraftTransaction(
+    userId: string,
+    draft: Record<string, any>,
+  ): Promise<Record<string, any>> {
+    let accountId = draft.accountId;
+
+    if (!accountId) {
+      const defaultAccount = await this.accountRepository.findOne({
+        where: { userId },
+        order: { createdAt: 'ASC' },
+      });
+      accountId = defaultAccount?.id;
+    }
+
+    return {
+      ...draft,
+      accountId,
+      scope: draft.scope || TransactionScope.PERSONAL,
+      paymentMode: draft.paymentMode || null,
+    };
+  }
+
+  private getMissingFields(draftTransaction: Record<string, any>) {
+    const missingFields: string[] = [];
+
+    if (!draftTransaction.amount) missingFields.push('amount');
+    if (!draftTransaction.accountId) missingFields.push('account');
+    if (!draftTransaction.scope) missingFields.push('scope');
+
+    if (
+      [TransactionScope.SHARED, TransactionScope.GROUP, TransactionScope.FAMILY].includes(
+        draftTransaction.scope,
+      ) &&
+      !(draftTransaction.mentions?.length || draftTransaction.participantIds?.length)
+    ) {
+      missingFields.push('participants');
+    }
+
+    if (
+      [TransactionScope.LEND, TransactionScope.BORROW].includes(draftTransaction.scope) &&
+      !(draftTransaction.mentions?.length || draftTransaction.participantIds?.length)
+    ) {
+      missingFields.push('counterparty');
+    }
+
+    return missingFields;
+  }
+
+  private buildFollowUpQuestion(missingFields: string[]) {
+    if (missingFields.includes('amount')) {
+      return 'What amount should I record?';
+    }
+    if (missingFields.includes('account')) {
+      return 'Which account or payment source should I use for this transaction?';
+    }
+    if (missingFields.includes('participants')) {
+      return 'Who should be included in this shared expense?';
+    }
+    if (missingFields.includes('counterparty')) {
+      return 'Who is the counterparty for this lend or borrow record?';
+    }
+    if (missingFields.includes('scope')) {
+      return 'Should I save this as personal, shared, group, family, lend, or borrow?';
+    }
+    return `I still need ${missingFields.join(', ')} before I can confirm this transaction.`;
+  }
+
+  private deriveScopeFromIntent(enriched: EnrichedMessageDto) {
+    if (String(enriched.transactionType) === 'group_expense') return TransactionScope.GROUP;
+    if (enriched.groupId) return TransactionScope.GROUP;
+    if ((enriched.mentions?.length || 0) > 0 || (enriched.participantIds?.length || 0) > 0) {
+      return TransactionScope.SHARED;
+    }
+    return TransactionScope.PERSONAL;
+  }
+
+  private buildCollaborationMetadata(draftTransaction: Record<string, any>) {
+    if (
+      ![TransactionScope.SHARED, TransactionScope.GROUP, TransactionScope.FAMILY].includes(
+        draftTransaction.scope,
+      )
+    ) {
+      return null;
+    }
+
+    const mentions: string[] = draftTransaction.mentions || [];
+    return {
+      contextType: draftTransaction.scope,
+      splitMethod: 'equal',
+      participants: mentions.map((mention, index) => ({
+        id: `${draftTransaction.scope}-${index}`,
+        kind: 'ad_hoc',
+        displayName: mention,
+      })),
+    };
+  }
+
+  private buildTransactionCard(transaction: any) {
+    return {
+      kind: 'transaction_card',
+      transactionId: transaction.id,
+      title: transaction.description,
+      subtitle: transaction.category?.name || transaction.scope || 'Transaction',
+      amount: transaction.amount,
+      currency: transaction.currency || 'USD',
+      status: transaction.status,
+      scope: transaction.scope,
+      participantsSummary:
+        transaction.collaboration?.participants
+          ?.map((participant: any) => participant.displayName)
+          .join(', ') || undefined,
+      deepLink: `/transactions?transactionId=${transaction.id}`,
+    };
+  }
+
+  private async createDraftFromDocument(
+    userId: string,
+    accountId: string | undefined,
+    extractedData: Record<string, any>,
+  ) {
+    let resolvedAccountId = accountId;
+    if (!resolvedAccountId) {
+      const defaultAccount = await this.accountRepository.findOne({
+        where: { userId },
+        order: { createdAt: 'ASC' },
+      });
+      resolvedAccountId = defaultAccount?.id;
+    }
+
+    return {
+      amount: extractedData.total || extractedData.amount || null,
+      description:
+        extractedData.description ||
+        extractedData.merchantName ||
+        extractedData.vendorName ||
+        'Receipt',
+      merchantName: extractedData.merchantName || extractedData.vendorName || null,
+      date: extractedData.date || new Date().toISOString().split('T')[0],
+      categoryId: extractedData.categoryId || null,
+      accountId: resolvedAccountId || null,
+      type: extractedData.type === 'income' ? TransactionType.INCOME : TransactionType.EXPENSE,
+      scope: TransactionScope.PERSONAL,
+      paymentMode: (extractedData.paymentMethod as PaymentMode | undefined) || null,
+      documentSummary: {
+        merchantName: extractedData.merchantName || extractedData.vendorName || null,
+        invoiceNumber: extractedData.invoiceNumber || extractedData.receiptNumber || null,
+        documentDate: extractedData.date || null,
+        subtotal: extractedData.subtotal || null,
+        tax: extractedData.tax || null,
+        tip: extractedData.tip || null,
+        discount: extractedData.discount || null,
+        total: extractedData.total || extractedData.amount || null,
+        currency: extractedData.currency || null,
+        paymentMode: extractedData.paymentMethod || null,
+        lineItems: extractedData.items || [],
+        provider: extractedData.provider || null,
+        confidence: extractedData.confidence || null,
+        requestId: extractedData.requestId || null,
+        responseId: extractedData.responseId || null,
+      },
+    };
   }
 
   // ==================== Conversation Management Methods ====================

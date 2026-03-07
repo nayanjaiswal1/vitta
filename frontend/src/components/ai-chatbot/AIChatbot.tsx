@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { chatApi, transactionsApi, accountsApi } from '@services/api';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { FeatureFlag } from '@/config/subscription-config';
+import { useNavigate } from 'react-router-dom';
 
 // Components
 import ChatFloatingButton from './ChatFloatingButton';
@@ -13,12 +14,13 @@ import { Transaction } from '@/types';
 import ChatInput from './ChatInput';
 
 export default function AIChatbot() {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { hasAccess } = useFeatureAccess(FeatureFlag.AI_ASSISTANT);
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [message, setMessage] = useState('');
-  const [activeConversationId] = useState<string | null>(null);
+  const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [selectedProvider, setSelectedProvider] = useState('ocr_space');
   const [processingStage, setProcessingStage] = useState<
     'idle' | 'uploading' | 'processing' | 'extracting' | 'done'
@@ -103,11 +105,13 @@ export default function AIChatbot() {
   const sendMessageMutation = useMutation({
     mutationFn: (data: { message: string; conversationId?: string }) => chatApi.sendMessage(data),
     onSuccess: (response) => {
+      setActiveConversationId(response.conversationId || activeConversationId);
       const assistantMessage: Message = {
         role: 'assistant',
-        content: response.data.message,
-        action: response.data.action,
+        content: response.message,
+        action: response.action,
         timestamp: new Date(),
+        transactionCard: response.actionResult?.transactionCard,
       };
       setMessages((prev) => [...prev, assistantMessage]);
     },
@@ -307,6 +311,9 @@ export default function AIChatbot() {
                   })) || []
                 }
                 handleSuggestion={handleSuggestion}
+                onOpenTransaction={(transactionId) =>
+                  navigate(`/transactions?transactionId=${transactionId}`)
+                }
               />
 
               <ChatInput

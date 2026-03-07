@@ -5,7 +5,7 @@ import * as twilio from 'twilio';
 @Injectable()
 export class SmsService {
   private readonly logger = new Logger(SmsService.name);
-  private twilioClient: twilio.Twilio | null = null;
+  private twilioClient: any = null;
   private fromNumber: string;
   private isEnabled: boolean = false;
 
