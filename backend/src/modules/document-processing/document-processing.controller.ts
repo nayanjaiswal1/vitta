@@ -79,7 +79,7 @@ export class DocumentProcessingController {
   async processDocument(
     @GetUser('id') userId: string,
     @UploadedFile() file: Express.Multer.File,
-    @Body('provider') provider?: DocumentProcessingProvider,
+    @Body() body?: { provider?: DocumentProcessingProvider; allowDuplicate?: boolean },
   ) {
     if (!file) {
       throw new Error('No file uploaded');
@@ -88,7 +88,8 @@ export class DocumentProcessingController {
     const result = await this.documentProcessingService.processDocument({
       userId,
       file,
-      provider,
+      provider: body?.provider,
+      allowDuplicate: body?.allowDuplicate,
     });
 
     return {
@@ -556,6 +557,43 @@ export class DocumentProcessingController {
     return {
       success: true,
       data: result,
+    };
+  }
+
+  @Get('review-queue')
+  async getReviewQueue(
+    @GetUser('id') userId: string,
+    @Query('status') status?: string,
+    @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
+  ) {
+    const queue = await this.documentProcessingService.getReviewQueue(userId, {
+      status: status as any,
+      limit: limit ? parseInt(limit, 10) : undefined,
+      offset: offset ? parseInt(offset, 10) : undefined,
+    });
+
+    return {
+      success: true,
+      data: queue,
+    };
+  }
+
+  @Patch('review/:id/resolve')
+  async resolveReview(
+    @GetUser('id') userId: string,
+    @Param('id') reviewId: string,
+    @Body('resolutionNotes') resolutionNotes?: string,
+  ) {
+    const resolved = await this.documentProcessingService.resolveReview(
+      userId,
+      reviewId,
+      resolutionNotes,
+    );
+
+    return {
+      success: true,
+      data: resolved,
     };
   }
 }

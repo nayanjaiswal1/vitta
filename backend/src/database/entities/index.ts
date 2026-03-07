@@ -75,3 +75,7 @@ export { UserFeatureOverride } from './user-feature-override.entity';
 export { AccountBalanceSnapshot } from './account-balance-snapshot.entity';
 export { OAuthConnection, OAuthProvider } from './oauth-connection.entity';
 export { PhoneVerification, PhoneVerificationType } from './phone-verification.entity';
+export {
+  DocumentProcessingReview,
+  DocumentReviewStatus,
+} from './document-processing-review.entity';

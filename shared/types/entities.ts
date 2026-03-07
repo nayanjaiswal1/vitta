@@ -158,6 +158,71 @@ export interface TransactionSettlementSuggestion {
   currency?: string | null;
 }
 
+// ==================== Document Processing ====================
+
+export type DocumentProcessingProvider = 'openai' | 'gemini' | 'ocr_space';
+
+export type DocumentProcessingStatus = 'pending' | 'processing' | 'completed' | 'failed';
+
+export type DocumentReviewStatus = 'pending' | 'resolved';
+
+export interface DocumentProcessingRequest {
+  id: string;
+  userId: string;
+  fileName: string;
+  originalFileName: string;
+  filePath: string;
+  fileSize: number;
+  mimeType: string;
+  provider: DocumentProcessingProvider;
+  status: DocumentProcessingStatus;
+  subscriptionTier?: string;
+  accountId?: string;
+  fileHash?: string;
+  requestPayload?: Record<string, unknown>;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface DocumentProcessingResponse {
+  id: string;
+  requestId: string;
+  provider: DocumentProcessingProvider;
+  responsePayload: Record<string, unknown>;
+  extractedData: Record<string, unknown>;
+  documentSummary?: Record<string, unknown> | null;
+  fieldProvenance?: Record<string, unknown> | null;
+  userEditedData?: Record<string, unknown> | null;
+  wasEdited?: boolean;
+  editedFields?: string[] | null;
+  editedAt?: string | null;
+  editedByUserId?: string | null;
+  confidence?: number;
+  processingTimeMs?: number;
+  tokensUsed?: number;
+  cost?: number;
+  errorMessage?: string | null;
+  reviewRequired?: boolean;
+  completedAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface DocumentProcessingReview {
+  id: string;
+  requestId: string;
+  responseId: string;
+  userId: string;
+  status: DocumentReviewStatus;
+  reason: string;
+  priority?: string | null;
+  resolutionNotes?: string | null;
+  resolvedByUserId?: string | null;
+  resolvedAt?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface TransactionCollaboration {
   contextType?: 'shared' | 'group' | 'family' | 'lend' | 'borrow';
   contextId?: string | null;

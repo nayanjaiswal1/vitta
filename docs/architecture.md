@@ -105,6 +105,12 @@ Persist only finance-useful document-derived data:
 
 Do not persist unnecessary raw OCR-derived content into transaction metadata.
 
+### Document processing review pipeline
+
+- Store document request file hashes to flag duplicate uploads and avoid reprocessing identical PDFs.
+- Persist document summaries and field-level provenance metadata on responses so clients can explain where each extracted field came from.
+- Low-confidence or incomplete parses automatically create review queue entries; APIs expose pending reviews and resolve actions so reviewers can correct data before it hits transactions.
+
 ### Chat orchestration
 
 Chat is a persisted server-side flow using conversation metadata as the working state machine. Each conversation can maintain:

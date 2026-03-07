@@ -221,6 +221,29 @@ Mutation protocol:
 - `participantsSummary`
 - `deepLink`
 
+## Document Processing Model
+
+### Request
+
+- `fileHash`: SHA256 fingerprint of the uploaded document to detect duplicates before scheduling processing.
+- `provider`: the selected OCR/AI provider (`openai`, `gemini`, `ocr_space`).
+- `status`: `pending`, `processing`, `completed`, or `failed`.
+- `requestPayload`: JSON blob containing input hints such as requested provider or duplicate override.
+
+### Response
+
+- `responsePayload` / `extractedData`: raw provider output plus normalized fields.
+- `documentSummary`: clean summary of merchant, totals, currency, provider, and confidence used by the UI.
+- `fieldProvenance`: map of extracted fields to the provider/confidence that produced them (enhances explainability).
+- `reviewRequired`: true when the response falls below confidence thresholds or misses essential fields.
+
+### Review Task
+
+- `reason`: why the parse was flagged (low confidence, missing fields, etc.).
+- `status`: `pending` until someone resolves the item, then `resolved`.
+- `resolutionNotes`: optional guidance captured at resolution.
+- Review tasks expose APIs for inboxing, resolving, and clearing the `reviewRequired` flag on responses so only trusted data makes it to transactions.
+
 ## Persistence Notes
 
 The current backend schema is incomplete for the full model. Near-term implementation uses:

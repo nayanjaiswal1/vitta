@@ -33,6 +33,12 @@ export class DocumentProcessingResponse {
   @Column({ type: 'jsonb' })
   extractedData: Record<string, any>;
 
+  @Column({ type: 'jsonb', nullable: true })
+  documentSummary: Record<string, any>;
+
+  @Column({ type: 'jsonb', nullable: true })
+  fieldProvenance: Record<string, any>;
+
   // User edit tracking
   @Column({ type: 'jsonb', nullable: true })
   userEditedData: Record<string, any>;
@@ -60,6 +66,9 @@ export class DocumentProcessingResponse {
 
   @Column({ type: 'decimal', precision: 10, scale: 6, default: 0 })
   cost: number;
+
+  @Column({ default: false })
+  reviewRequired: boolean;
 
   @Column({ type: 'text', nullable: true })
   errorMessage: string;

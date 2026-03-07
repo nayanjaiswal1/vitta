@@ -13,6 +13,10 @@ import {
   DocumentProcessingStatus,
 } from '@database/entities/document-processing-request.entity';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
+import {
+  DocumentProcessingReview,
+  DocumentReviewStatus,
+} from '@database/entities/document-processing-review.entity';
 import { SubscriptionTier } from '@database/entities/user.entity';
 import { User } from '@database/entities';
 import { AiService } from '../ai/ai.service';
@@ -28,6 +32,7 @@ import {
   StatementProcessingMethod,
 } from './dto/process-statement-with-password.dto';
 import { encrypt, decrypt } from '@/common/utils/encryption.util';
+import { createHash } from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -35,6 +40,7 @@ export interface ProcessDocumentDto {
   userId: string;
   file: Express.Multer.File;
   provider?: DocumentProcessingProvider;
+  allowDuplicate?: boolean;
 }
 
 export interface ReprocessDocumentDto {
@@ -68,6 +74,9 @@ export interface ParseResult {
   [key: string]: unknown;
 }
 
+const REVIEW_CONFIDENCE_THRESHOLD = 75;
+const ESSENTIAL_DOCUMENT_FIELDS = ['merchantName', 'amount', 'date'];
+
 @Injectable()
 export class DocumentProcessingService {
   private readonly logger = new Logger(DocumentProcessingService.name);
@@ -75,6 +84,8 @@ export class DocumentProcessingService {
   constructor(
     @InjectRepository(DocumentProcessingRequest)
     private requestRepository: Repository<DocumentProcessingRequest>,
+    @InjectRepository(DocumentProcessingReview)
+    private reviewRepository: Repository<DocumentProcessingReview>,
     @InjectRepository(DocumentProcessingResponse)
     private responseRepository: Repository<DocumentProcessingResponse>,
     @InjectRepository(User)
@@ -99,13 +110,16 @@ export class DocumentProcessingService {
     request: DocumentProcessingRequest;
     response: DocumentProcessingResponse;
   }> {
-    const { userId, file, provider: requestedProvider } = dto;
+    const { userId, file, provider: requestedProvider, allowDuplicate } = dto;
 
     // Get user and subscription tier
     const user = await this.userRepository.findOne({ where: { id: userId } });
     if (!user) {
       throw new NotFoundException('User not found');
     }
+
+    const fileHash = await this.computeFileHash(file);
+    await this.ensureUniqueDocument(userId, fileHash, allowDuplicate);
 
     // Determine provider based on tier and request
     const provider = await this.determineProvider(user, requestedProvider);
@@ -122,6 +136,11 @@ export class DocumentProcessingService {
       status: DocumentProcessingStatus.PENDING,
       subscriptionTier: user.subscriptionTier || 'FREE',
       providerHistory: [provider],
+      fileHash,
+      requestPayload: {
+        provider: requestedProvider || provider,
+        allowDuplicate: !!allowDuplicate,
+      },
     });
 
     await this.requestRepository.save(request);
@@ -146,7 +165,21 @@ export class DocumentProcessingService {
         cost: result.cost,
       });
 
+      response.documentSummary = this.buildDocumentSummary(
+        response.extractedData,
+        response.provider,
+        response.confidence,
+      );
+      response.fieldProvenance = this.buildFieldProvenance(
+        response.extractedData,
+        response.provider,
+        response.confidence,
+      );
+      response.reviewRequired = false;
+
       await this.responseRepository.save(response);
+
+      await this.queueReviewIfNeeded(request, response);
 
       // Update request status
       request.status = DocumentProcessingStatus.COMPLETED;
@@ -330,6 +363,7 @@ export class DocumentProcessingService {
     response.editedByUserId = userId;
 
     await this.responseRepository.save(response);
+    await this.syncTrainingDataCorrection(response.requestId, editedData, editedFields);
 
     return response;
   }
@@ -828,16 +862,6 @@ export class DocumentProcessingService {
         this.logger.log(`Updated metadata for account ${account.id}`);
       }
 
-      // Store training data with comprehensive metadata
-      if (dto.storeTrainingData !== false) {
-        try {
-          await this.storeTrainingDataWithMetadata(userId, file, parseResult, metadata);
-        } catch (error) {
-          this.logger.error(`Failed to store training data: ${error.message}`);
-          // Don't fail the entire job if training data storage fails
-        }
-      }
-
       // Create document processing request
       const request = this.requestRepository.create({
         userId,
@@ -861,6 +885,14 @@ export class DocumentProcessingService {
       });
 
       await this.requestRepository.save(request);
+
+      if (dto.storeTrainingData !== false) {
+        try {
+          await this.storeTrainingDataWithMetadata(userId, parseResult, metadata, request.id);
+        } catch (error) {
+          this.logger.error(`Failed to store training data: ${error.message}`);
+        }
+      }
 
       // Create document processing response
       const response = this.responseRepository.create({
@@ -934,13 +966,14 @@ export class DocumentProcessingService {
    */
   private async storeTrainingDataWithMetadata(
     userId: string,
-    file: Express.Multer.File,
     parseResult: ParseResult,
     metadata: Record<string, unknown>,
+    documentRequestId?: string,
   ): Promise<void> {
     try {
       const trainingData = this.trainingDataRepository.create({
         userId,
+        documentRequestId,
         rawPdfText: (parseResult.pdfData?.text as string) || '',
         extractedTables: parseResult.pdfData?.tables || null,
         pdfMetadata: parseResult.pdfData?.metadata || null,
@@ -973,6 +1006,8 @@ export class DocumentProcessingService {
         tokensUsed: (parseResult.tokensUsed as number) || null,
         processingCost: (parseResult.cost as number) || null,
         transactionCount: (parseResult.transactions as any[])?.length || 0,
+        extractionErrors: JSON.stringify(parseResult.validationIssues || []),
+        parserNotes: JSON.stringify(parseResult.parserNotes || []),
         userConsentedToTraining: true,
         dataAnonymized: false,
       });
@@ -986,6 +1021,41 @@ export class DocumentProcessingService {
       // Don't fail the entire process if training data storage fails
       this.logger.error(`Failed to store training data: ${error.message}`, error.stack);
     }
+  }
+
+  private async syncTrainingDataCorrection(
+    requestId: string,
+    editedData: Record<string, unknown>,
+    editedFields: string[],
+  ): Promise<void> {
+    const trainingRecord = await this.trainingDataRepository.findOne({
+      where: { documentRequestId: requestId },
+      order: { createdAt: 'DESC' },
+    });
+
+    if (!trainingRecord) {
+      return;
+    }
+
+    const correctedTransactions = Array.isArray((editedData as any).transactions)
+      ? (editedData as any).transactions.length
+      : trainingRecord.correctTransactionCount;
+    const originalTransactions = trainingRecord.transactionCount || correctedTransactions || 0;
+
+    trainingRecord.userCorrectedData = editedData;
+    trainingRecord.correctedFields = editedFields;
+    trainingRecord.wasEdited = true;
+    trainingRecord.editedAt = new Date();
+    trainingRecord.correctTransactionCount = correctedTransactions;
+    trainingRecord.extractionAccuracy =
+      originalTransactions > 0 && correctedTransactions !== undefined
+        ? Math.min(100, (correctedTransactions / originalTransactions) * 100)
+        : trainingRecord.extractionAccuracy;
+    trainingRecord.qualityLevel = 'gold';
+    trainingRecord.isValidForTraining = true;
+    trainingRecord.trainingWeight = Math.max(trainingRecord.trainingWeight || 1, 1.25);
+
+    await this.trainingDataRepository.save(trainingRecord);
   }
 
   /**
@@ -1093,5 +1163,168 @@ export class DocumentProcessingService {
       deletedTransactionsCount,
       deletedFile,
     };
+  }
+
+  async getReviewQueue(
+    userId: string,
+    options?: { status?: DocumentReviewStatus; limit?: number; offset?: number },
+  ) {
+    const status = options?.status || DocumentReviewStatus.PENDING;
+    return this.reviewRepository.find({
+      where: { userId, status },
+      relations: ['request', 'response'],
+      order: { createdAt: 'DESC' },
+      skip: options?.offset || 0,
+      take: options?.limit || 50,
+    });
+  }
+
+  async resolveReview(
+    userId: string,
+    reviewId: string,
+    resolutionNotes?: string,
+  ): Promise<DocumentProcessingReview> {
+    const review = await this.reviewRepository.findOne({
+      where: { id: reviewId },
+      relations: ['response'],
+    });
+
+    if (!review) {
+      throw new NotFoundException('Review task not found');
+    }
+
+    if (review.userId !== userId) {
+      throw new ForbiddenException('You do not own this review');
+    }
+
+    review.status = DocumentReviewStatus.RESOLVED;
+    review.resolutionNotes = resolutionNotes || null;
+    review.resolvedByUserId = userId;
+    review.resolvedAt = new Date();
+    await this.reviewRepository.save(review);
+
+    if (review.response) {
+      review.response.reviewRequired = false;
+      await this.responseRepository.save(review.response);
+    }
+
+    return review;
+  }
+
+  private buildDocumentSummary(
+    extractedData: Record<string, unknown>,
+    provider?: string,
+    confidence?: number,
+  ) {
+    return {
+      provider,
+      confidence,
+      merchantName: extractedData?.merchantName || extractedData?.vendor || null,
+      total: extractedData?.total ?? extractedData?.amount ?? null,
+      currency: extractedData?.currency || extractedData?.paymentCurrency || null,
+      documentDate: extractedData?.date || extractedData?.transactionDate || null,
+      accountNumber: extractedData?.accountNumber || null,
+      items: extractedData?.items || [],
+      source: extractedData?.source || 'document',
+    };
+  }
+
+  private buildFieldProvenance(
+    extractedData: Record<string, unknown>,
+    provider?: string,
+    confidence?: number,
+  ) {
+    const fields = ['merchantName', 'amount', 'date', 'category', 'total', 'paymentMethod'];
+    const provenance: Record<string, { provider?: string; confidence?: number }> = {};
+    fields.forEach((field) => {
+      if (extractedData?.[field] !== undefined) {
+        provenance[field] = { provider, confidence };
+      }
+    });
+    return provenance;
+  }
+
+  private async queueReviewIfNeeded(
+    request: DocumentProcessingRequest,
+    response: DocumentProcessingResponse,
+  ) {
+    const reviewMeta = this.shouldQueueReview(response);
+
+    if (!reviewMeta) {
+      return;
+    }
+
+    response.reviewRequired = true;
+    await this.responseRepository.save(response);
+
+    const existing = await this.reviewRepository.findOne({
+      where: {
+        responseId: response.id,
+        status: DocumentReviewStatus.PENDING,
+      },
+    });
+
+    if (existing) {
+      return;
+    }
+
+    const review = this.reviewRepository.create({
+      requestId: request.id,
+      responseId: response.id,
+      userId: request.userId,
+      reason: reviewMeta.reason,
+      priority: reviewMeta.priority,
+    });
+    await this.reviewRepository.save(review);
+  }
+
+  private shouldQueueReview(response: DocumentProcessingResponse) {
+    const confidence = Number(response.confidence ?? 0);
+
+    if (confidence < REVIEW_CONFIDENCE_THRESHOLD) {
+      return { reason: 'low_confidence', priority: 'high' };
+    }
+
+    const missingFields = ESSENTIAL_DOCUMENT_FIELDS.filter(
+      (field) => response.extractedData?.[field] === null || response.extractedData?.[field] === undefined,
+    );
+
+    if (missingFields.length > 0) {
+      return {
+        reason: `missing_fields:${missingFields.join(',')}`,
+        priority: 'medium',
+      };
+    }
+
+    return null;
+  }
+
+  private computeFileHash(file: Express.Multer.File): Promise<string> {
+    if (file.buffer) {
+      return Promise.resolve(createHash('sha256').update(file.buffer).digest('hex'));
+    }
+
+    return new Promise((resolve, reject) => {
+      const hash = createHash('sha256');
+      const stream = fs.createReadStream(file.path);
+      stream.on('data', (chunk) => hash.update(chunk));
+      stream.on('error', reject);
+      stream.on('end', () => resolve(hash.digest('hex')));
+    });
+  }
+
+  private async ensureUniqueDocument(userId: string, fileHash: string, allowDuplicate?: boolean) {
+    if (allowDuplicate || !fileHash) {
+      return;
+    }
+
+    const existing = await this.requestRepository.findOne({
+      where: { userId, fileHash },
+      order: { createdAt: 'DESC' },
+    });
+
+    if (existing) {
+      throw new BadRequestException('Duplicate document detected for this user');
+    }
   }
 }

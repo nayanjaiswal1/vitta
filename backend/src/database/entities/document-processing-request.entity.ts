@@ -28,6 +28,7 @@ export enum DocumentProcessingProvider {
 @Entity('document_processing_requests')
 @Index(['userId', 'createdAt'])
 @Index(['provider', 'status'])
+@Index(['userId', 'fileHash'])
 export class DocumentProcessingRequest {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -53,6 +54,9 @@ export class DocumentProcessingRequest {
 
   @Column()
   mimeType: string;
+
+  @Column({ nullable: true })
+  fileHash: string;
 
   @Column({
     type: 'enum',

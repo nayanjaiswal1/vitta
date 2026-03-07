@@ -6,6 +6,7 @@ import { DocumentProcessingService } from './document-processing.service';
 import { DocumentProcessingProcessor } from './document-processing.processor';
 import { DocumentProcessingRequest } from '@database/entities/document-processing-request.entity';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
+import { DocumentProcessingReview } from '@database/entities/document-processing-review.entity';
 import { BankStatementTrainingData } from '@database/entities/bank-statement-training-data.entity';
 import { User, Account } from '@database/entities';
 import { AiModule } from '../ai/ai.module';
@@ -17,6 +18,7 @@ import { AccountsModule } from '../accounts/accounts.module';
     TypeOrmModule.forFeature([
       DocumentProcessingRequest,
       DocumentProcessingResponse,
+      DocumentProcessingReview,
       BankStatementTrainingData,
       User,
       Account,

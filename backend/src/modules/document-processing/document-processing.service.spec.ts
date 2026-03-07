@@ -1,0 +1,83 @@
+import { BadRequestException } from '@nestjs/common';
+import { DocumentProcessingRequest } from '@database/entities/document-processing-request.entity';
+import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
+import { DocumentProcessingService } from './document-processing.service';
+
+jest.mock('../import/bank-statement-parser.service', () => ({
+  BankStatementParserService: jest.fn().mockImplementation(() => ({})),
+}));
+jest.mock('../import/statement-metadata-extractor.service', () => ({
+  StatementMetadataExtractorService: jest.fn().mockImplementation(() => ({})),
+}));
+jest.mock('../accounts/account-matching.service', () => ({
+  AccountMatchingService: jest.fn().mockImplementation(() => ({})),
+}));
+
+describe('DocumentProcessingService', () => {
+  let service: DocumentProcessingService;
+  const requestRepository = {
+    findOne: jest.fn(),
+    save: jest.fn(),
+  };
+  const responseRepository = {
+    save: jest.fn(),
+  };
+  const reviewRepository = {
+    findOne: jest.fn(),
+    save: jest.fn(),
+    create: jest.fn((value) => value),
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+
+    service = new DocumentProcessingService(
+      requestRepository as any,
+      reviewRepository as any,
+      responseRepository as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+    );
+  });
+
+  it('queues review when confidence is below the threshold', async () => {
+    reviewRepository.findOne.mockResolvedValue(null);
+    responseRepository.save.mockImplementation(async (value) => value);
+
+    const request = { id: 'req-1', userId: 'user-1' } as DocumentProcessingRequest;
+    const response = {
+      id: 'resp-1',
+      requestId: 'req-1',
+      responsePayload: {},
+      extractedData: { merchantName: 'Cafe', amount: 20, date: '2026-03-01' },
+      provider: 'openai',
+      confidence: 50,
+    } as unknown as DocumentProcessingResponse;
+
+    await (service as any).queueReviewIfNeeded(request, response);
+
+    expect(reviewRepository.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requestId: 'req-1',
+        responseId: 'resp-1',
+        reason: 'low_confidence',
+      }),
+    );
+    expect(response.reviewRequired).toBeTruthy();
+  });
+
+  it('throws when a duplicate document hash exists', async () => {
+    requestRepository.findOne.mockResolvedValue({ id: 'existing' });
+    await expect(
+      (service as any).ensureUniqueDocument('user-1', 'hash-123', false),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+});

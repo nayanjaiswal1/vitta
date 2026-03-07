@@ -315,6 +315,7 @@ This replaces the idea of "multiple agents" with explicit implementation lanes t
 - Added collaborative split editing and settlement actions in the web transaction drawer.
 - Added mobile transaction chat screen and upgraded mobile transaction detail to the canonical model.
 - Fixed backend transaction service tests to match the refactored service dependency graph.
+- Document processing now records file hashes to prevent duplicate uploads, stores document summary/provenance metadata on responses, and creates review queue entries for low-confidence parses with dedicated APIs for listing and resolving those reviews.
 
 ### Verification results
 

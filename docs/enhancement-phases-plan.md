@@ -113,6 +113,7 @@ Status: in progress
 - Review inbox for low-confidence or incomplete parsed transactions.
 - Attachment/document metadata model extended for provenance and confidence.
 - Better document summary and traceability in transaction detail.
+- Document processing now records file hashes for duplicate detection, stores document provenance + summary data, and surfaces review queue APIs for low-confidence responses.
 
 ### Exit Criteria
 
