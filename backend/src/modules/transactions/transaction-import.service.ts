@@ -1,6 +1,6 @@
-import { Injectable, Logger, BadRequestException, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, In } from 'typeorm';
+import { DataSource, Repository, Between } from 'typeorm';
 import {
   Transaction,
   TransactionType,
@@ -8,10 +8,9 @@ import {
 } from '@database/entities/transaction.entity';
 import { Account } from '@database/entities/account.entity';
 import { Tag } from '@database/entities/tag.entity';
-import { Category } from '@database/entities/category.entity';
 import { DocumentProcessingRequest } from '@database/entities/document-processing-request.entity';
-import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
 import { ParsedTransaction } from '../import/bank-statement-regex-parser.service';
+import { TransactionsService } from './transactions.service';
 
 export interface AccountValidationResult {
   isValid: boolean;
@@ -88,12 +87,10 @@ export class TransactionImportService {
     private accountRepository: Repository<Account>,
     @InjectRepository(Tag)
     private tagRepository: Repository<Tag>,
-    @InjectRepository(Category)
-    private categoryRepository: Repository<Category>,
     @InjectRepository(DocumentProcessingRequest)
     private documentProcessingRequestRepository: Repository<DocumentProcessingRequest>,
-    @InjectRepository(DocumentProcessingResponse)
-    private documentProcessingResponseRepository: Repository<DocumentProcessingResponse>,
+    private readonly dataSource: DataSource,
+    private readonly transactionsService: TransactionsService,
   ) {}
 
   /**
@@ -218,7 +215,7 @@ export class TransactionImportService {
       where: {
         userId,
         accountId,
-        date: In([startDate, txDate, endDate]),
+        date: Between(startDate, endDate),
         isDeleted: false,
       },
     });
@@ -299,7 +296,7 @@ export class TransactionImportService {
     });
 
     // Check for matching debits and credits on same date/amount
-    for (const [key, indices] of transactionsByDateAmount) {
+    for (const [, indices] of transactionsByDateAmount) {
       if (indices.length < 2) continue;
 
       for (let i = 0; i < indices.length; i++) {
@@ -390,102 +387,107 @@ export class TransactionImportService {
     // Detect self-transfers first
     await this.detectSelfTransfers(userId, transactions);
 
-    // Track linked transactions for self-transfers
     const importedTransactions = new Map<number, Transaction>();
+    const batchSignatures = new Set<string>();
 
-    // Import transactions
-    for (let i = 0; i < transactions.length; i++) {
-      const tx = transactions[i];
+    await this.dataSource.transaction(async (manager) => {
+      const transactionRepo = manager.getRepository(Transaction);
 
-      try {
-        // Skip if marked
-        if (tx.skip) {
-          result.skipped++;
-          continue;
-        }
+      for (let i = 0; i < transactions.length; i++) {
+        const tx = transactions[i];
 
-        // Check for duplicates
-        const duplicateCheck = await this.checkDuplicate(userId, accountId, tx, statementId);
-        if (duplicateCheck.isDuplicate) {
-          result.duplicates++;
-          result.warnings.push(
-            `Transaction on ${tx.date} for ${tx.amount} skipped: ${duplicateCheck.reason}`,
+        try {
+          if (tx.skip) {
+            result.skipped++;
+            continue;
+          }
+
+          const signature = [
+            new Date(tx.editedDate || tx.date).toISOString().split('T')[0],
+            (tx.editedDescription || tx.description || '').trim().toLowerCase(),
+            Number(tx.editedAmount || tx.amount).toFixed(2),
+            tx.editedType || tx.type,
+          ].join('|');
+
+          if (batchSignatures.has(signature)) {
+            result.duplicates++;
+            result.warnings.push(`Transaction ${i} skipped: duplicate within import batch`);
+            continue;
+          }
+
+          const duplicateCheck = await this.checkDuplicate(userId, accountId, tx, statementId);
+          if (duplicateCheck.isDuplicate) {
+            result.duplicates++;
+            result.warnings.push(
+              `Transaction on ${tx.date} for ${tx.amount} skipped: ${duplicateCheck.reason}`,
+            );
+            continue;
+          }
+
+          batchSignatures.add(signature);
+
+          const savedTransaction = await this.transactionsService.createCanonicalInManager(
+            manager,
+            userId,
+            {
+              accountId,
+              amount: tx.editedAmount || tx.amount,
+              categoryId: tx.categoryId,
+              date: new Date(tx.editedDate || tx.date),
+              description: tx.editedDescription || tx.description,
+              groupTransactionId: tx.groupTransactionId,
+              isSelfTransfer: tx.isSelfTransfer || false,
+              lendBorrowId: tx.lendBorrowId,
+              linkedTransactionId: null,
+              metadata: {
+                originalParsedData: tx,
+                statementBalance: tx.balance,
+              },
+              notes: tx.notes,
+              referenceNumber: tx.reference,
+              source: TransactionSource.FILE_IMPORT,
+              statementId,
+              tagIds: [...(tx.tags || []), ...(statementTag ? [statementTag.id] : [])],
+              transferToAccountId: tx.transferToAccountId,
+              type: this.determineTransactionType(tx),
+            },
           );
+
+          importedTransactions.set(i, savedTransaction);
+          result.transactionIds.push(savedTransaction.id);
+          result.imported++;
+        } catch (error) {
+          this.logger.error(`Error importing transaction ${i}:`, error);
+          result.errors++;
+          result.warnings.push(`Transaction ${i} failed: ${error.message}`);
+        }
+      }
+
+      for (let i = 0; i < transactions.length; i++) {
+        const tx = transactions[i];
+
+        if (!tx.isSelfTransfer || tx.linkedTransactionIndex === undefined) {
           continue;
         }
 
-        // Determine transaction type
-        const transactionType = this.determineTransactionType(tx);
-
-        // Create transaction
-        const transaction = this.transactionRepository.create({
-          userId,
-          accountId,
-          statementId,
-          date: new Date(tx.editedDate || tx.date),
-          description: tx.editedDescription || tx.description,
-          amount: tx.editedAmount || tx.amount,
-          type: transactionType,
-          source: TransactionSource.FILE_IMPORT,
-          referenceNumber: tx.reference,
-          categoryId: tx.categoryId,
-          notes: tx.notes,
-          isSelfTransfer: tx.isSelfTransfer || false,
-          transferToAccountId: tx.transferToAccountId,
-          lendBorrowId: tx.lendBorrowId,
-          groupTransactionId: tx.groupTransactionId,
-          metadata: {
-            originalParsedData: tx,
-            statementBalance: tx.balance,
-          },
-        });
-
-        const savedTransaction = await this.transactionRepository.save(transaction);
-        importedTransactions.set(i, savedTransaction);
-        result.transactionIds.push(savedTransaction.id);
-        result.imported++;
-
-        // Add tags
-        if (tx.tags?.length > 0 || statementTag) {
-          const tagIds = [...(tx.tags || [])];
-          if (statementTag) tagIds.push(statementTag.id);
-
-          const tags = await this.tagRepository.find({
-            where: { id: In(tagIds), userId },
-          });
-
-          savedTransaction.tags = tags;
-          await this.transactionRepository.save(savedTransaction);
-        }
-      } catch (error) {
-        this.logger.error(`Error importing transaction ${i}:`, error);
-        result.errors++;
-        result.warnings.push(`Transaction ${i} failed: ${error.message}`);
-      }
-    }
-
-    // Link self-transfer pairs
-    for (let i = 0; i < transactions.length; i++) {
-      const tx = transactions[i];
-
-      if (tx.isSelfTransfer && tx.linkedTransactionIndex !== undefined) {
         const transaction = importedTransactions.get(i);
         const linkedTransaction = importedTransactions.get(tx.linkedTransactionIndex);
 
-        if (transaction && linkedTransaction) {
-          transaction.linkedTransactionId = linkedTransaction.id;
-          await this.transactionRepository.save(transaction);
+        if (!transaction || !linkedTransaction) {
+          continue;
+        }
 
-          // Track the pair
-          if (tx.type === 'debit') {
-            result.selfTransferPairs.push({
-              debitId: transaction.id,
-              creditId: linkedTransaction.id,
-            });
-          }
+        transaction.linkedTransactionId = linkedTransaction.id;
+        await transactionRepo.save(transaction);
+
+        if (tx.type === 'debit') {
+          result.selfTransferPairs.push({
+            debitId: transaction.id,
+            creditId: linkedTransaction.id,
+          });
         }
       }
-    }
+    });
 
     this.logger.log(
       `Bulk import completed: ${result.imported} imported, ${result.skipped} skipped, ${result.duplicates} duplicates, ${result.errors} errors`,
@@ -545,8 +547,6 @@ export class TransactionImportService {
     if (s1 === s2) return 1.0;
 
     const longer = s1.length > s2.length ? s1 : s2;
-    const shorter = s1.length > s2.length ? s2 : s1;
-
     if (longer.length === 0) return 1.0;
 
     const editDistance = this.levenshteinDistance(s1, s2);

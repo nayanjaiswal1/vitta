@@ -10,7 +10,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
-import { Repository, Between, FindOptionsWhere, In, DataSource } from 'typeorm';
+import { Repository, Between, FindOptionsWhere, In, DataSource, EntityManager } from 'typeorm';
 import {
   Transaction,
   Account,
@@ -18,6 +18,7 @@ import {
   TransactionSource,
   TransactionSourceType,
   AuditLog,
+  Tag,
 } from '@database/entities';
 import { AccountsService } from '../accounts/accounts.service';
 import { AuditService } from '../audit/audit.service';
@@ -34,11 +35,41 @@ import {
   TransactionFilters,
   TransactionScope,
   TransactionStatus,
+  PaymentMode,
 } from './dto/transaction.dto';
 import { StorageService } from '@common/storage/storage.service';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
 import { RecordTransactionSettlementDto } from './dto/record-transaction-settlement.dto';
 import { TransactionCollaborationService } from './transaction-collaboration.service';
+
+export interface CanonicalTransactionCreateInput {
+  type: string;
+  amount: number;
+  description: string;
+  date: Date;
+  accountId: string;
+  categoryId?: string | null;
+  notes?: string;
+  location?: string;
+  tagIds?: string[];
+  metadata?: Record<string, any>;
+  status?: TransactionStatus;
+  scope?: TransactionScope;
+  paymentMode?: PaymentMode | null;
+  reviewRequired?: boolean;
+  reviewNotes?: string | null;
+  lineItems?: { amount: number; categoryId?: string; description?: string }[];
+  sourceType?: TransactionSourceType;
+  sourceId?: string | null;
+  source?: TransactionSource;
+  statementId?: string | null;
+  referenceNumber?: string | null;
+  transferToAccountId?: string | null;
+  isSelfTransfer?: boolean;
+  linkedTransactionId?: string | null;
+  lendBorrowId?: string | null;
+  groupTransactionId?: string | null;
+}
 
 @Injectable()
 export class TransactionsService {
@@ -65,82 +96,177 @@ export class TransactionsService {
   ) {}
 
   async create(userId: string, createDto: CreateTransactionDto): Promise<Transaction> {
-    // Validate account ownership BEFORE starting transaction
-    const accountRepository = this.dataSource.getRepository(Account);
-    const account = await accountRepository.findOne({
-      where: { id: createDto.accountId, userId },
+    const createdIds = await this.dataSource.transaction(async (manager) => {
+      const saved = await this.createCanonicalInManager(manager, userId, {
+        ...createDto,
+        source: TransactionSource.MANUAL,
+      });
+      return [saved.id];
     });
+
+    const [created] = await this.loadTransactionsForSideEffects(userId, createdIds);
+    await this.runPostCreateSideEffects(userId, [created]);
+    return this.serializeTransactionView(created) as unknown as Transaction;
+  }
+
+  async createCanonicalInManager(
+    manager: EntityManager,
+    userId: string,
+    input: CanonicalTransactionCreateInput,
+    accountCache?: Map<string, Account>,
+  ): Promise<Transaction> {
+    const accountRepository = manager.getRepository(Account);
+    const tagRepository = manager.getRepository(Tag);
+    let account = accountCache?.get(input.accountId);
+
+    if (!account) {
+      account = await accountRepository.findOne({
+        where: { id: input.accountId, userId },
+      });
+      if (accountCache && account) {
+        accountCache.set(input.accountId, account);
+      }
+    }
 
     if (!account) {
       throw new BadRequestException('Account not found or access denied');
     }
 
-    return this.dataSource.transaction(async (manager) => {
-      // Calculate total amount from line items if provided
-      const totalAmount = createDto.lineItems?.length
-        ? createDto.lineItems.reduce((sum: number, item) => sum + Number(item.amount), 0)
-        : createDto.amount;
+    const totalAmount = input.lineItems?.length
+      ? input.lineItems.reduce((sum: number, item) => sum + Number(item.amount), 0)
+      : input.amount;
 
-      const transaction = manager.create(Transaction, {
-        ...createDto,
-        amount: totalAmount,
+    const transaction = manager.create(Transaction, {
+      description: input.description,
+      amount: totalAmount,
+      type: input.type as Transaction['type'],
+      date: input.date,
+      accountId: input.accountId,
+      currency: account.currency || 'USD',
+      categoryId: input.categoryId || null,
+      notes: input.notes,
+      location: input.location,
+      userId,
+      createdBy: userId,
+      source: input.source || TransactionSource.MANUAL,
+      sourceType: input.sourceType || TransactionSourceType.MANUAL,
+      sourceId: input.sourceId || null,
+      statementId: input.statementId || null,
+      referenceNumber: input.referenceNumber || null,
+      transferToAccountId: input.transferToAccountId || null,
+      isSelfTransfer: input.isSelfTransfer || false,
+      linkedTransactionId: input.linkedTransactionId || null,
+      lendBorrowId: input.lendBorrowId || null,
+      groupTransactionId: input.groupTransactionId || null,
+      metadata: this.buildMetadataPatch(
+        input as Partial<CreateTransactionDto & UpdateTransactionDto>,
+        undefined,
+        totalAmount,
         userId,
-        createdBy: userId,
-        sourceType: createDto.sourceType || TransactionSourceType.MANUAL,
-        sourceId: createDto.sourceId || null,
-        metadata: this.buildMetadataPatch(
-          createDto,
-          undefined,
-          totalAmount,
+        input.type,
+        account.currency,
+      ),
+    });
+
+    const saved = await manager.save(transaction);
+
+    if (input.tagIds?.length) {
+      const tags = await tagRepository.find({
+        where: {
+          id: In(input.tagIds),
           userId,
-          createDto.type,
-          account.currency,
-        ),
+        },
       });
 
-      const saved = await manager.save(transaction);
+      if (tags.length > 0) {
+        saved.tags = tags;
+        await manager.save(saved);
+      }
+    }
 
-      // Create line items if provided
-      if (createDto.lineItems?.length) {
-        const lineItems = createDto.lineItems.map((item, index: number) =>
-          manager.create(TransactionLineItem, {
-            transactionId: saved.id,
-            categoryId: item.categoryId,
-            description: item.description,
-            amount: item.amount,
-            sortOrder: index,
-          }),
-        );
-        await manager.save(lineItems);
+    if (input.lineItems?.length) {
+      const lineItems = input.lineItems.map((item, index: number) =>
+        manager.create(TransactionLineItem, {
+          transactionId: saved.id,
+          categoryId: item.categoryId,
+          description: item.description,
+          amount: item.amount,
+          sortOrder: index,
+        }),
+      );
+      await manager.save(lineItems);
+    }
+
+    const balanceChange = input.type === 'expense' ? -totalAmount : totalAmount;
+    await accountRepository.increment({ id: input.accountId }, 'balance', balanceChange);
+
+    return saved;
+  }
+
+  async createBatchFromIngestion(
+    userId: string,
+    inputs: CanonicalTransactionCreateInput[],
+  ): Promise<Transaction[]> {
+    const createdIds = await this.dataSource.transaction(async (manager) => {
+      const accountCache = new Map<string, Account>();
+      const savedTransactions: Transaction[] = [];
+
+      for (const input of inputs) {
+        const saved = await this.createCanonicalInManager(manager, userId, input, accountCache);
+        savedTransactions.push(saved);
       }
 
-      // Update account balance (account ownership already validated)
-      const balanceChange = createDto.type === 'expense' ? -totalAmount : totalAmount;
-      await this.accountsService.updateBalance(createDto.accountId, balanceChange, userId);
-
-      // Create audit log
-      await this.auditService.logTransactionChange(
-        userId,
-        AuditAction.CREATE,
-        saved.id,
-        null,
-        this.serializeTransaction(saved),
-        `Created transaction: ${saved.description || 'Untitled'}`,
-      );
-
-      // Queue pattern learning job (async, don't block response)
-      await this.transactionJobsQueue.add(
-        'pattern-learning',
-        { transactionId: saved.id } as PatternLearningJob,
-        {
-          attempts: 1, // Pattern learning is non-critical, don't retry
-          removeOnComplete: true,
-          removeOnFail: true,
-        },
-      );
-
-      return this.findOne(saved.id, userId) as unknown as Transaction;
+      return savedTransactions.map((transaction) => transaction.id);
     });
+
+    const created = await this.loadTransactionsForSideEffects(userId, createdIds);
+    await this.runPostCreateSideEffects(userId, created);
+    return Promise.all(
+      created.map((transaction) => this.serializeTransactionView(transaction)),
+    ) as unknown as Transaction[];
+  }
+
+  async removeStatementTransactions(userId: string, statementId: string): Promise<number> {
+    const removedTransactions = await this.dataSource.transaction(async (manager) => {
+      const transactionRepo = manager.getRepository(Transaction);
+      const accountRepo = manager.getRepository(Account);
+
+      const transactions = await transactionRepo.find({
+        where: { userId, statementId, isDeleted: false },
+      });
+
+      for (const transaction of transactions) {
+        const balanceChange =
+          transaction.type === 'expense' ? -Number(transaction.amount) : Number(transaction.amount);
+        await accountRepo.increment({ id: transaction.accountId }, 'balance', -balanceChange);
+        transaction.isDeleted = true;
+        transaction.updatedBy = userId;
+      }
+
+      if (transactions.length > 0) {
+        await transactionRepo.save(transactions);
+      }
+
+      return transactions.map((transaction) => ({
+        id: transaction.id,
+        description: transaction.description,
+      }));
+    });
+
+    await Promise.all(
+      removedTransactions.map((transaction) =>
+        this.auditService.logTransactionChange(
+          userId,
+          AuditAction.DELETE,
+          transaction.id,
+          null,
+          null,
+          `Deleted statement-linked transaction: ${transaction.description || 'Untitled'}`,
+        ),
+      ),
+    );
+
+    return removedTransactions.length;
   }
 
   async findAll(userId: string, filters?: TransactionFilters) {
@@ -830,6 +956,56 @@ export class TransactionsService {
   private extractAttachments(metadata?: Record<string, any>) {
     const attachments = metadata?.attachments;
     return Array.isArray(attachments) ? attachments : [];
+  }
+
+  private async loadTransactionsForSideEffects(userId: string, ids: string[]) {
+    const uniqueIds = [...new Set(ids)];
+    const transactions = await this.transactionRepository.find({
+      where: {
+        id: In(uniqueIds),
+        userId,
+        isDeleted: false,
+      },
+      relations: ['account', 'category', 'tags', 'lineItems', 'lineItems.category'],
+    });
+
+    const byId = new Map(transactions.map((transaction) => [transaction.id, transaction]));
+    return uniqueIds.map((id) => {
+      const transaction = byId.get(id);
+      if (!transaction) {
+        throw new NotFoundException(`Transaction ${id} not found after creation`);
+      }
+      return transaction;
+    });
+  }
+
+  private async runPostCreateSideEffects(
+    userId: string,
+    transactions: Transaction[],
+    queuePatterns: boolean = true,
+  ) {
+    for (const transaction of transactions) {
+      await this.auditService.logTransactionChange(
+        userId,
+        AuditAction.CREATE,
+        transaction.id,
+        null,
+        this.serializeTransaction(transaction),
+        `Created transaction: ${transaction.description || 'Untitled'}`,
+      );
+
+      if (queuePatterns) {
+        await this.transactionJobsQueue.add(
+          'pattern-learning',
+          { transactionId: transaction.id } as PatternLearningJob,
+          {
+            attempts: 1,
+            removeOnComplete: true,
+            removeOnFail: true,
+          },
+        );
+      }
+    }
   }
 
   private async serializeTransactionView(transaction: Transaction) {

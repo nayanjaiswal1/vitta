@@ -19,6 +19,7 @@ import {
   SendMessageDto,
   ProcessCommandDto,
   ProcessDocumentDto,
+  ConfirmProcessedDocumentDto,
   CreateConversationDto,
   UpdateConversationDto,
   GetConversationsDto,
@@ -164,5 +165,14 @@ export class ChatController {
     }
 
     return this.chatService.processDocument(userId, file, dto);
+  }
+
+  @Post('confirm-document')
+  @ApiOperation({
+    summary: 'Confirm a processed invoice/receipt as transaction and expense records',
+  })
+  @ApiResponse({ status: 200, description: 'Document confirmed successfully' })
+  confirmDocument(@CurrentUser('id') userId: string, @Body() dto: ConfirmProcessedDocumentDto) {
+    return this.chatService.confirmDocumentTransaction(userId, dto);
   }
 }

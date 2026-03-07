@@ -1,16 +1,13 @@
-import { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { chatApi, transactionsApi, accountsApi } from '@services/api';
+import { accountsApi, chatApi } from '@services/api';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { FeatureFlag } from '@/config/subscription-config';
 import { useNavigate } from 'react-router-dom';
-
-// Components
 import ChatFloatingButton from './ChatFloatingButton';
 import ChatHeader from './ChatHeader';
 import ChatMessages, { Message } from './ChatMessages';
-import ExtractedDataCard, { ExtractedData } from './ExtractedDataCard';
-import { Transaction } from '@/types';
+import { ExtractedData } from './ExtractedDataCard';
 import ChatInput from './ChatInput';
 
 export default function AIChatbot() {
@@ -22,6 +19,7 @@ export default function AIChatbot() {
   const [message, setMessage] = useState('');
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [selectedProvider, setSelectedProvider] = useState('ocr_space');
+  const [selectedAccountId, setSelectedAccountId] = useState('');
   const [processingStage, setProcessingStage] = useState<
     'idle' | 'uploading' | 'processing' | 'extracting' | 'done'
   >('idle');
@@ -42,29 +40,36 @@ export default function AIChatbot() {
     enabled: isOpen && hasAccess,
   });
 
+  const accountList = Array.isArray(accounts) ? accounts : (accounts as any)?.accounts || [];
+
   const uploadDocumentMutation = useMutation({
     mutationFn: ({ file, provider }: { file: File; provider?: string }) => {
       setProcessingStage('uploading');
-      return chatApi.uploadDocument(file, activeConversationId || undefined, undefined, provider);
+      return chatApi.uploadDocument(
+        file,
+        activeConversationId || undefined,
+        selectedAccountId || undefined,
+        provider,
+      );
     },
     onSuccess: (response) => {
       setProcessingStage('done');
 
-      // Add user message showing file uploaded
       const userMessage: Message = {
         role: 'user',
-        content: `📎 Uploaded: ${response.fileInfo.fileName}`,
+        content: `Uploaded: ${response.fileInfo.fileName}`,
         timestamp: new Date(),
         fileInfo: response.fileInfo,
       };
 
-      // Add assistant message with extracted data
       const assistantMessage: Message = {
         role: 'assistant',
         content:
           "I've extracted the transaction details from your document. Please review and confirm:",
         timestamp: new Date(),
         extractedData: response.extractedData,
+        requestId: response.requestId,
+        responseId: response.responseId,
       };
 
       setMessages((prev) => [...prev, userMessage, assistantMessage]);
@@ -81,14 +86,27 @@ export default function AIChatbot() {
     },
   });
 
-  const createTransactionMutation = useMutation({
-    mutationFn: (data: Partial<Transaction>) => transactionsApi.create(data),
-    onSuccess: () => {
+  const confirmDocumentMutation = useMutation({
+    mutationFn: (data: {
+      requestId: string;
+      responseId?: string;
+      accountId: string;
+      extractedData: ExtractedData;
+    }) =>
+      chatApi.confirmDocument({
+        requestId: data.requestId,
+        responseId: data.responseId,
+        accountId: data.accountId,
+        conversationId: activeConversationId || undefined,
+        extractedData: data.extractedData,
+      }),
+    onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       const successMessage: Message = {
         role: 'assistant',
-        content: '✅ Transaction added successfully!',
+        content: response.message || 'Transaction added successfully.',
         timestamp: new Date(),
+        transactionCard: response.transactionCard,
       };
       setMessages((prev) => [...prev, successMessage]);
     },
@@ -125,7 +143,6 @@ export default function AIChatbot() {
     const files = e.target.files;
     if (files && files.length > 0) {
       const file = files[0];
-      // Validate file type and size
       const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
       if (!allowedTypes.includes(file.type)) {
         alert('Only JPG, PNG, and PDF files are allowed');
@@ -137,7 +154,6 @@ export default function AIChatbot() {
       }
       setSelectedFile(file);
     }
-    // Reset file input
     if (e.target) {
       e.target.value = '';
     }
@@ -148,7 +164,6 @@ export default function AIChatbot() {
   };
 
   const handleSend = async () => {
-    // If a file is selected, upload it instead of sending a message
     if (selectedFile) {
       const fileToUpload = selectedFile;
       setSelectedFile(null);
@@ -174,33 +189,31 @@ export default function AIChatbot() {
   };
 
   const handleFileSelected = async (file: File, provider?: string) => {
+    if (!selectedAccountId) {
+      const errorMessage: Message = {
+        role: 'assistant',
+        content: 'Select an account before uploading an invoice or receipt.',
+        timestamp: new Date(),
+      };
+      setMessages((prev) => [...prev, errorMessage]);
+      return;
+    }
+
     setProcessingStage('processing');
-
-    // Simulate progress stages
     setTimeout(() => setProcessingStage('extracting'), 1000);
-
     await uploadDocumentMutation.mutateAsync({ file, provider: provider || selectedProvider });
   };
 
   const handleConfirmTransaction = async (extractedData: ExtractedData) => {
-    // Get the last message with extracted data to update it
     const updatedMessages = messages.map((msg, index) => {
       if (index === messages.length - 1 && msg.extractedData) {
-        return { ...msg, extractedData: null }; // Remove extracted data card
+        return { ...msg, extractedData: undefined };
       }
       return msg;
     });
     setMessages(updatedMessages);
 
-    // Find the file info from the previous message
-    const fileMessage = messages.find((msg) => msg.fileInfo);
-    const filePath = fileMessage?.fileInfo?.filePath;
-
-    // Get default account (first account)
-    const accountList = Array.isArray(accounts) ? accounts : (accounts as any)?.accounts || [];
-    const defaultAccount = accountList[0];
-
-    if (!defaultAccount) {
+    if (!accountList.length) {
       const errorMessage: Message = {
         role: 'assistant',
         content: 'Please create at least one account first before adding transactions.',
@@ -210,28 +223,39 @@ export default function AIChatbot() {
       return;
     }
 
-    // Create transaction
-    const transactionData = {
-      description: extractedData.description,
-      amount: extractedData.amount,
-      type: (extractedData.type === 'income' ? 'income' : 'expense') as 'income' | 'expense',
-      date: extractedData.date || new Date().toISOString().split('T')[0],
-      accountId: defaultAccount.id,
-      categoryId: extractedData.categoryId,
-      notes: extractedData.items ? `Items: ${extractedData.items.join(', ')}` : null,
-      attachments: filePath ? [filePath] : [],
-      metadata: {
-        source: 'document_upload',
-        merchantName: extractedData.merchantName,
-        confidence: extractedData.confidence,
-      },
-    };
+    if (!selectedAccountId) {
+      const errorMessage: Message = {
+        role: 'assistant',
+        content: 'Select an account before confirming this document.',
+        timestamp: new Date(),
+      };
+      setMessages((prev) => [...prev, errorMessage]);
+      return;
+    }
 
-    await createTransactionMutation.mutateAsync(transactionData as any);
+    const latestDocumentMessage = [...messages]
+      .reverse()
+      .find((entry) => entry.requestId && entry.extractedData);
+
+    if (!latestDocumentMessage?.requestId) {
+      const errorMessage: Message = {
+        role: 'assistant',
+        content: 'The uploaded document request could not be found. Upload the file again.',
+        timestamp: new Date(),
+      };
+      setMessages((prev) => [...prev, errorMessage]);
+      return;
+    }
+
+    await confirmDocumentMutation.mutateAsync({
+      requestId: latestDocumentMessage.requestId,
+      responseId: latestDocumentMessage.responseId,
+      accountId: selectedAccountId,
+      extractedData,
+    });
   };
 
   const handleCancelExtraction = () => {
-    // Remove the last message with extracted data
     setMessages((prev) =>
       prev.filter((msg, index) => index !== prev.length - 1 || !msg.extractedData),
     );
@@ -254,7 +278,6 @@ export default function AIChatbot() {
     }
   }, [messages, isOpen, isMinimized]);
 
-  // Simulate processing stages
   useEffect(() => {
     if (processingStage === 'uploading') {
       setTimeout(() => setProcessingStage('processing'), 500);
@@ -263,7 +286,12 @@ export default function AIChatbot() {
     }
   }, [processingStage]);
 
-  // Don't render if user doesn't have access
+  useEffect(() => {
+    if (accountList.length === 1 && !selectedAccountId) {
+      setSelectedAccountId(accountList[0].id);
+    }
+  }, [accountList, selectedAccountId]);
+
   if (!hasAccess) {
     return null;
   }
@@ -304,7 +332,7 @@ export default function AIChatbot() {
                 getProcessingMessage={getProcessingMessage}
                 handleConfirmTransaction={handleConfirmTransaction}
                 handleCancelExtraction={handleCancelExtraction}
-                isSubmitting={createTransactionMutation.isPending}
+                isSubmitting={confirmDocumentMutation.isPending}
                 suggestions={
                   suggestions?.map((s: any) => ({
                     text: s.data?.text || s.type,
@@ -330,6 +358,12 @@ export default function AIChatbot() {
                 selectedProvider={selectedProvider}
                 setSelectedProvider={setSelectedProvider}
                 processingStage={processingStage}
+                accounts={accountList.map((account: any) => ({
+                  id: account.id,
+                  name: account.name,
+                }))}
+                selectedAccountId={selectedAccountId}
+                setSelectedAccountId={setSelectedAccountId}
               />
             </>
           )}

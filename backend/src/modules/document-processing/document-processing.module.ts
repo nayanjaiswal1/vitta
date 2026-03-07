@@ -12,6 +12,7 @@ import { User, Account } from '@database/entities';
 import { AiModule } from '../ai/ai.module';
 import { ImportModule } from '../import/import.module';
 import { AccountsModule } from '../accounts/accounts.module';
+import { TransactionsModule } from '../transactions/transactions.module';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { AccountsModule } from '../accounts/accounts.module';
     AiModule,
     ImportModule, // Import for bank statement parsers
     AccountsModule, // Import for AccountMatchingService
+    TransactionsModule,
   ],
   controllers: [DocumentProcessingController],
   providers: [DocumentProcessingService, DocumentProcessingProcessor],

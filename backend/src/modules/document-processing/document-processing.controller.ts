@@ -319,6 +319,12 @@ export class DocumentProcessingController {
           description: 'Additional password hints to try',
           example: ['MyBank123', 'Password@2024'],
         },
+        overrideWrongAccount: {
+          type: 'boolean',
+          description:
+            'Proceed even when the uploaded statement appears to belong to another account',
+          default: false,
+        },
       },
     },
   })
@@ -399,6 +405,8 @@ export class DocumentProcessingController {
     if (dto.autoGeneratePasswords === ('false' as any)) dto.autoGeneratePasswords = false;
     if (dto.storeTrainingData === ('true' as any)) dto.storeTrainingData = true;
     if (dto.storeTrainingData === ('false' as any)) dto.storeTrainingData = false;
+    if (dto.overrideWrongAccount === ('true' as any)) dto.overrideWrongAccount = true;
+    if (dto.overrideWrongAccount === ('false' as any)) dto.overrideWrongAccount = false;
 
     this.logger.log(
       `[processStatement] Queueing statement: ${file.originalname} for user ${userId}, ` +

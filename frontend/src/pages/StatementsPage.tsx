@@ -104,26 +104,20 @@ export function StatementsPage() {
     refetch,
   } = useQuery({
     queryKey: ['statements-history'],
-    queryFn: async () => {
-      const response = await apiClient.get('/document-processing/history');
-      return response.data.data as StatementHistoryItem[];
-    },
+    queryFn: async () =>
+      apiClient.get('/document-processing/history') as Promise<StatementHistoryItem[]>,
   });
 
   const statements = statementsData || [];
 
   // Delete mutation
   const deleteMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const response = await apiClient.delete(
-        `/document-processing/${id}?deleteTransactions=${deleteTransactions}`,
-      );
-      return response.data;
-    },
+    mutationFn: async (id: string) =>
+      apiClient.delete(`/document-processing/${id}?deleteTransactions=${deleteTransactions}`),
     onSuccess: (data) => {
       toast({
         title: 'Statement Deleted',
-        description: `Statement deleted successfully. ${data.data.deletedTransactionsCount} transactions removed.`,
+        description: `Statement deleted successfully. ${data.deletedTransactionsCount} transactions removed.`,
       });
       queryClient.invalidateQueries({ queryKey: ['statements-history'] });
       setDeleteDialogOpen(false);

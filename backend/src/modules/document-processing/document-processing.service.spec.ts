@@ -16,6 +16,7 @@ jest.mock('../accounts/account-matching.service', () => ({
 describe('DocumentProcessingService', () => {
   let service: DocumentProcessingService;
   const requestRepository = {
+    create: jest.fn((value) => value),
     findOne: jest.fn(),
     save: jest.fn(),
   };
@@ -26,6 +27,12 @@ describe('DocumentProcessingService', () => {
     findOne: jest.fn(),
     save: jest.fn(),
     create: jest.fn((value) => value),
+  };
+  const transactionDocumentIngestionService = {
+    importStatementTransactions: jest.fn(),
+  };
+  const transactionsService = {
+    removeStatementTransactions: jest.fn(),
   };
 
   beforeEach(() => {
@@ -45,6 +52,8 @@ describe('DocumentProcessingService', () => {
       {} as any,
       {} as any,
       {} as any,
+      transactionDocumentIngestionService as any,
+      transactionsService as any,
     );
   });
 

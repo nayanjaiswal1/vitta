@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { apiClient } from '@services/api';
 import {
   FileText,
@@ -11,13 +11,9 @@ import {
   Eye,
   RefreshCw,
   TrendingUp,
-  AlertCircle,
-  Download,
   RotateCcw,
 } from 'lucide-react';
-import { useCurrency } from '@/hooks/useCurrency';
 import { StatementUpload } from '@/components/statements/StatementUpload';
-import { useJobStatus } from '@/hooks/useJobStatus';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 
@@ -56,12 +52,9 @@ interface StatementItem {
 type StatusFilter = 'all' | 'completed' | 'processing' | 'failed';
 
 export const StatementsTab = ({ accountId, accountName = 'Account' }: StatementsTabProps) => {
-  const { formatLocale } = useCurrency();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [showUpload, setShowUpload] = useState(false);
-  const [processingJobs, setProcessingJobs] = useState<Set<string>>(new Set());
 
   // Fetch all statements
   const {
@@ -71,18 +64,9 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
   } = useQuery({
     queryKey: ['statements', accountId],
     queryFn: async () => {
-      console.log('[StatementsTab] Fetching statements for accountId:', accountId);
-      const response = await apiClient.get('/document-processing/history', {
+      return apiClient.get('/document-processing/history', {
         params: { accountId },
       });
-      console.log('[StatementsTab] Full response:', response);
-      console.log('[StatementsTab] response.data:', response.data);
-      console.log('[StatementsTab] response.data.data:', response.data?.data);
-
-      // Handle different response structures
-      const statements = response.data?.data || response.data || [];
-      console.log('[StatementsTab] Returning statements:', statements);
-      return statements;
     },
     refetchInterval: (data) => {
       // Auto-refresh every 2 seconds if there are processing statements
@@ -97,9 +81,6 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
 
   const allStatements: StatementItem[] = statementsResponse || [];
 
-  console.log('[StatementsTab] allStatements:', allStatements);
-  console.log('[StatementsTab] allStatements.length:', allStatements.length);
-
   // Filter by status
   const statements = allStatements.filter((item) => {
     const itemStatus = item.status.toUpperCase();
@@ -113,12 +94,10 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
 
   // Retry/reprocess mutation
   const reprocessMutation = useMutation({
-    mutationFn: async ({ statementId, provider }: { statementId: string; provider: string }) => {
-      const response = await apiClient.post(`/document-processing/${statementId}/reprocess`, {
+    mutationFn: async ({ statementId, provider }: { statementId: string; provider: string }) =>
+      apiClient.post(`/document-processing/${statementId}/reprocess`, {
         provider,
-      });
-      return response.data;
-    },
+      }),
     onSuccess: () => {
       toast.success('Statement reprocessing started');
       refetch();

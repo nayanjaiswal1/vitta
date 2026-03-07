@@ -45,7 +45,6 @@ import { format } from 'date-fns';
 import { apiClient } from '@/services/api';
 import { useToast } from '@/hooks/use-toast';
 import { PDFViewer } from '@/components/statements/PDFViewer';
-import { TransactionBulkImport } from '@/components/statements/TransactionBulkImport';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 
 export function StatementDetailPage() {
@@ -63,9 +62,7 @@ export function StatementDetailPage() {
   const { data: statement, isLoading } = useQuery({
     queryKey: ['statement', id],
     queryFn: async () => {
-      const response = await apiClient.get(`/document-processing/${id}`);
-      console.log('[StatementDetailPage] API Response:', response.data);
-      return response.data?.data || response.data;
+      return apiClient.get(`/document-processing/${id}`);
     },
     enabled: !!id,
   });
@@ -81,12 +78,10 @@ export function StatementDetailPage() {
 
   // Reprocess mutation
   const reprocessMutation = useMutation({
-    mutationFn: async (provider: string) => {
-      const response = await apiClient.post(`/document-processing/${id}/reprocess`, {
+    mutationFn: async (provider: string) =>
+      apiClient.post(`/document-processing/${id}/reprocess`, {
         provider,
-      });
-      return response.data;
-    },
+      }),
     onSuccess: () => {
       toast({
         title: 'Statement Reprocessed',
@@ -106,16 +101,12 @@ export function StatementDetailPage() {
 
   // Delete mutation
   const deleteMutation = useMutation({
-    mutationFn: async () => {
-      const response = await apiClient.delete(
-        `/document-processing/${id}?deleteTransactions=${deleteTransactions}`,
-      );
-      return response.data;
-    },
+    mutationFn: async () =>
+      apiClient.delete(`/document-processing/${id}?deleteTransactions=${deleteTransactions}`),
     onSuccess: (data) => {
       toast({
         title: 'Statement Deleted',
-        description: `Statement deleted successfully. ${data.data.deletedTransactionsCount} transactions removed.`,
+        description: `Statement deleted successfully. ${data.deletedTransactionsCount} transactions removed.`,
       });
       queryClient.invalidateQueries({ queryKey: ['statements'] });
       if (statement.accountId) {
@@ -355,46 +346,18 @@ export function StatementDetailPage() {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="import">Import Transactions</TabsTrigger>
-          <TabsTrigger value="transactions">Parsed ({transactions.length})</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="transactions">Imported ({transactions.length})</TabsTrigger>
           <TabsTrigger value="metadata">Metadata</TabsTrigger>
           <TabsTrigger value="pdf">View PDF</TabsTrigger>
           <TabsTrigger value="raw-data">Raw Data</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="import">
-          {statement.accountId && transactions.length > 0 ? (
-            <TransactionBulkImport
-              statementId={statement.id}
-              accountId={statement.accountId}
-              parsedTransactions={transactions}
-              parsedAccountNumber={extractedData?.accountNumber}
-              parsedBankName={extractedData?.bankName}
-              onImportComplete={() => {
-                toast({
-                  title: 'Success',
-                  description: 'Transactions imported successfully',
-                });
-                queryClient.invalidateQueries({ queryKey: ['transactions'] });
-              }}
-            />
-          ) : (
-            <Card>
-              <CardContent className="py-8 text-center text-muted-foreground">
-                {!statement.accountId
-                  ? 'Please assign this statement to an account before importing transactions'
-                  : 'No transactions to import'}
-              </CardContent>
-            </Card>
-          )}
-        </TabsContent>
-
         <TabsContent value="transactions">
           <Card>
             <CardHeader>
               <CardTitle>Transactions</CardTitle>
-              <CardDescription>All extracted transactions from the statement</CardDescription>
+              <CardDescription>Transactions imported from the statement</CardDescription>
             </CardHeader>
             <CardContent>
               {transactions.length === 0 ? (

@@ -14,6 +14,9 @@ interface ChatInputProps {
   selectedProvider: string;
   setSelectedProvider: (provider: string) => void;
   processingStage: string;
+  accounts: Array<{ id: string; name: string }>;
+  selectedAccountId: string;
+  setSelectedAccountId: (accountId: string) => void;
 }
 
 export default function ChatInput({
@@ -29,6 +32,9 @@ export default function ChatInput({
   selectedProvider,
   setSelectedProvider,
   processingStage,
+  accounts,
+  selectedAccountId,
+  setSelectedAccountId,
 }: ChatInputProps) {
   return (
     <div className="border-t p-3">
@@ -52,6 +58,22 @@ export default function ChatInput({
           </div>
 
           {/* Processor Selector */}
+          <div className="flex items-center gap-2">
+            <label className="text-xs font-medium text-gray-700 whitespace-nowrap">Account:</label>
+            <select
+              value={selectedAccountId}
+              onChange={(e) => setSelectedAccountId(e.target.value)}
+              className="flex-1 text-xs px-2 py-1.5 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="">Select account</option>
+              {accounts.map((account) => (
+                <option key={account.id} value={account.id}>
+                  {account.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="flex items-center gap-2">
             <label className="text-xs font-medium text-gray-700 whitespace-nowrap">
               Processor:

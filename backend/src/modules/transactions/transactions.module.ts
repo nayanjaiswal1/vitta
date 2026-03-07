@@ -6,6 +6,7 @@ import { TransactionsController } from './transactions.controller';
 import { TransactionImportService } from './transaction-import.service';
 import { TransactionPatternService } from './transaction-pattern.service';
 import { TransactionCollaborationService } from './transaction-collaboration.service';
+import { TransactionDocumentIngestionService } from './transaction-document-ingestion.service';
 import { TransactionJobsProcessor, TRANSACTION_JOBS_QUEUE } from './transaction-jobs.processor';
 import {
   Transaction,
@@ -15,6 +16,7 @@ import {
   Category,
   TransactionPattern,
   AuditLog,
+  Expense,
 } from '@database/entities';
 import { DocumentProcessingRequest } from '@database/entities/document-processing-request.entity';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
@@ -31,6 +33,7 @@ import { AuditModule } from '../audit/audit.module';
       Tag,
       Category,
       AuditLog,
+      Expense,
       DocumentProcessingRequest,
       DocumentProcessingResponse,
     ]),
@@ -53,6 +56,7 @@ import { AuditModule } from '../audit/audit.module';
   providers: [
     TransactionsService,
     TransactionCollaborationService,
+    TransactionDocumentIngestionService,
     TransactionImportService,
     TransactionPatternService,
     TransactionJobsProcessor,
@@ -60,6 +64,7 @@ import { AuditModule } from '../audit/audit.module';
   exports: [
     TransactionsService,
     TransactionCollaborationService,
+    TransactionDocumentIngestionService,
     TransactionImportService,
     TransactionPatternService,
   ],

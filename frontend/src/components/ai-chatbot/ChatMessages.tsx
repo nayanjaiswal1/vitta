@@ -17,6 +17,8 @@ export interface Message {
   action?: 'confirm_transaction' | 'cancel_extraction' | string;
   extractedData?: ExtractedData;
   fileInfo?: FileInfo;
+  requestId?: string;
+  responseId?: string;
   transactionCard?: {
     transactionId: string;
     title: string;

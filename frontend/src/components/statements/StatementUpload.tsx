@@ -121,7 +121,7 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
   const uploadMutation = useMutation({
     mutationFn: (formData: FormData) => reportsApi.processStatement(formData),
     onSuccess: (response) => {
-      const result = response.data;
+      const result = response;
 
       // Check if this is a background job response (has jobId)
       if (result.jobId) {

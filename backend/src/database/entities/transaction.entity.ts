@@ -17,6 +17,7 @@ import { Account } from './account.entity';
 import { Category } from './category.entity';
 import { Tag } from './tag.entity';
 import { TransactionLineItem } from './transaction-line-item.entity';
+import { Expense } from './expense.entity';
 
 export enum TransactionType {
   INCOME = 'income',
@@ -164,6 +165,9 @@ export class Transaction {
 
   @OneToMany(() => TransactionLineItem, (lineItem) => lineItem.transaction)
   lineItems: TransactionLineItem[];
+
+  @OneToMany(() => Expense, (expense) => expense.transaction)
+  expenses: Expense[];
 
   @Column({ default: false })
   isDeleted: boolean;

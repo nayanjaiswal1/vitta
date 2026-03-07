@@ -89,10 +89,7 @@ export function AccountStatementsPage() {
   // Fetch account details
   const { data: account, isLoading: accountLoading } = useQuery({
     queryKey: ['account', accountId],
-    queryFn: async () => {
-      const response = await apiClient.get(`/accounts/${accountId}`);
-      return response.data as Account;
-    },
+    queryFn: async () => apiClient.get(`/accounts/${accountId}`) as Promise<Account>,
     enabled: !!accountId,
   });
 
@@ -103,21 +100,15 @@ export function AccountStatementsPage() {
     refetch,
   } = useQuery({
     queryKey: ['account-statements', accountId],
-    queryFn: async () => {
-      const response = await apiClient.get('/document-processing/history', {
+    queryFn: async () =>
+      apiClient.get('/document-processing/history', {
         params: { accountId },
-      });
-      console.log('[AccountStatementsPage] Fetched statements:', response.data);
-      return response.data.data as StatementHistoryItem[];
-    },
+      }) as Promise<StatementHistoryItem[]>,
     enabled: !!accountId,
     staleTime: 0, // Always fetch fresh data
   });
 
-  const statements = statementsData || [];
-
-  console.log('[AccountStatementsPage] statements:', statements);
-  console.log('[AccountStatementsPage] statements.length:', statements.length);
+  const statements: StatementHistoryItem[] = statementsData || [];
 
   // Filter and sort statements
   const filteredStatements = statements

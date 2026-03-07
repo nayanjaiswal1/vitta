@@ -27,6 +27,8 @@ import { StatementMetadataExtractorService } from '../import/statement-metadata-
 import { AccountMatchingService } from '../accounts/account-matching.service';
 import { BankStatementTrainingData } from '@/database/entities/bank-statement-training-data.entity';
 import { Account } from '@/database/entities/account.entity';
+import { TransactionDocumentIngestionService } from '../transactions/transaction-document-ingestion.service';
+import { TransactionsService } from '../transactions/transactions.service';
 import {
   ProcessStatementWithPasswordDto,
   StatementProcessingMethod,
@@ -41,6 +43,7 @@ export interface ProcessDocumentDto {
   file: Express.Multer.File;
   provider?: DocumentProcessingProvider;
   allowDuplicate?: boolean;
+  accountId?: string;
 }
 
 export interface ReprocessDocumentDto {
@@ -101,6 +104,8 @@ export class DocumentProcessingService {
     private readonly bankStatementParser: BankStatementParserService,
     private readonly statementMetadataExtractor: StatementMetadataExtractorService,
     private readonly accountMatchingService: AccountMatchingService,
+    private readonly transactionDocumentIngestionService: TransactionDocumentIngestionService,
+    private readonly transactionsService: TransactionsService,
   ) {}
 
   /**
@@ -110,12 +115,16 @@ export class DocumentProcessingService {
     request: DocumentProcessingRequest;
     response: DocumentProcessingResponse;
   }> {
-    const { userId, file, provider: requestedProvider, allowDuplicate } = dto;
+    const { userId, file, provider: requestedProvider, allowDuplicate, accountId } = dto;
 
     // Get user and subscription tier
     const user = await this.userRepository.findOne({ where: { id: userId } });
     if (!user) {
       throw new NotFoundException('User not found');
+    }
+
+    if (!dto.accountId) {
+      throw new BadRequestException('Statement upload requires an accountId');
     }
 
     const fileHash = await this.computeFileHash(file);
@@ -135,11 +144,13 @@ export class DocumentProcessingService {
       provider,
       status: DocumentProcessingStatus.PENDING,
       subscriptionTier: user.subscriptionTier || 'FREE',
+      accountId: accountId || null,
       providerHistory: [provider],
       fileHash,
       requestPayload: {
         provider: requestedProvider || provider,
         allowDuplicate: !!allowDuplicate,
+        accountId: accountId || null,
       },
     });
 
@@ -740,6 +751,9 @@ export class DocumentProcessingService {
       throw new NotFoundException('User not found');
     }
 
+    const fileHash = await this.computeFileHash(file);
+    await this.ensureUniqueDocument(userId, fileHash, false);
+
     // Get account if provided (to retrieve stored password)
     let account: Account | null = null;
     let storedPassword: string | undefined;
@@ -810,7 +824,11 @@ export class DocumentProcessingService {
         validationWarnings = accountValidation.warnings;
 
         // If wrong account with high confidence, throw error (user can override)
-        if (!accountValidation.isCorrectAccount && accountValidation.confidence > 80) {
+        if (
+          !dto.overrideWrongAccount &&
+          !accountValidation.isCorrectAccount &&
+          accountValidation.confidence > 80
+        ) {
           this.logger.warn(`Account mismatch detected: ${accountValidation.warnings[0].message}`);
 
           throw new BadRequestException({
@@ -862,29 +880,81 @@ export class DocumentProcessingService {
         this.logger.log(`Updated metadata for account ${account.id}`);
       }
 
-      // Create document processing request
-      const request = this.requestRepository.create({
-        userId,
-        accountId: dto.accountId,
-        fileName: `${Date.now()}-${file.originalname}`,
-        originalFileName: file.originalname,
-        filePath: file.path,
-        fileSize: file.size,
-        mimeType: file.mimetype,
-        provider:
-          parseResult.method === 'ai'
-            ? DocumentProcessingProvider.GEMINI
-            : DocumentProcessingProvider.OCR_SPACE,
-        status: DocumentProcessingStatus.COMPLETED,
-        subscriptionTier: user.subscriptionTier || SubscriptionTier.FREE,
-        providerHistory: [
-          parseResult.method === 'ai'
-            ? DocumentProcessingProvider.GEMINI
-            : DocumentProcessingProvider.OCR_SPACE,
-        ],
+      const statementProvider =
+        parseResult.method === 'ai' || parseResult.method === 'hybrid'
+          ? DocumentProcessingProvider.GEMINI
+          : DocumentProcessingProvider.OCR_SPACE;
+
+      const persisted = await this.dataSource.transaction(async (manager) => {
+        const request = manager.getRepository(DocumentProcessingRequest).create({
+          userId,
+          accountId: dto.accountId,
+          fileName: `${Date.now()}-${file.originalname}`,
+          originalFileName: file.originalname,
+          filePath: file.path,
+          fileSize: file.size,
+          mimeType: file.mimetype,
+          provider: statementProvider,
+          status: DocumentProcessingStatus.COMPLETED,
+          subscriptionTier: user.subscriptionTier || SubscriptionTier.FREE,
+          providerHistory: [statementProvider],
+          fileHash,
+          requestPayload: {
+            processingMethod: dto.processingMethod || StatementProcessingMethod.AUTO,
+            rememberPassword: !!dto.rememberPassword,
+            overrideWrongAccount: !!dto.overrideWrongAccount,
+          },
+        });
+
+        await manager.getRepository(DocumentProcessingRequest).save(request);
+
+        const response = manager.getRepository(DocumentProcessingResponse).create({
+          requestId: request.id,
+          provider: statementProvider,
+          responsePayload: {
+            validationIssues: parseResult.validationIssues || [],
+            comparisonData: parseResult.comparisonData || null,
+          },
+          extractedData: {
+            transactions: parseResult.transactions,
+            accountNumber: parseResult.accountNumber,
+            bankName: parseResult.bankName,
+            openingBalance: parseResult.openingBalance,
+            closingBalance: parseResult.closingBalance,
+            statementPeriod: parseResult.statementPeriod,
+            metadata: metadata,
+          },
+          confidence: parseResult.confidence,
+          processingTimeMs: parseResult.processingTimeMs,
+          tokensUsed: parseResult.tokensUsed,
+          cost: parseResult.cost,
+        });
+
+        await manager.getRepository(DocumentProcessingResponse).save(response);
+
+        const importedTransactions =
+          await this.transactionDocumentIngestionService.importStatementTransactionsInManager(
+            manager,
+            {
+              userId,
+              accountId: dto.accountId!,
+              request,
+              response,
+              parsedTransactions: (parseResult.transactions as any[]) || [],
+            },
+          );
+
+        response.extractedData = {
+          ...response.extractedData,
+          importedTransactionIds: importedTransactions.map((transaction) => transaction.id),
+          importedTransactionCount: importedTransactions.length,
+        };
+        await manager.getRepository(DocumentProcessingResponse).save(response);
+
+        return { request, response, importedTransactions };
       });
 
-      await this.requestRepository.save(request);
+      const { request, response, importedTransactions } = persisted;
 
       if (dto.storeTrainingData !== false) {
         try {
@@ -894,33 +964,9 @@ export class DocumentProcessingService {
         }
       }
 
-      // Create document processing response
-      const response = this.responseRepository.create({
-        requestId: request.id,
-        provider:
-          parseResult.method === 'ai'
-            ? DocumentProcessingProvider.GEMINI
-            : DocumentProcessingProvider.OCR_SPACE,
-        responsePayload: {}, // Required field - empty object for bank statements
-        extractedData: {
-          transactions: parseResult.transactions,
-          accountNumber: parseResult.accountNumber,
-          bankName: parseResult.bankName,
-          openingBalance: parseResult.openingBalance,
-          closingBalance: parseResult.closingBalance,
-          statementPeriod: parseResult.statementPeriod,
-          metadata: metadata,
-        },
-        confidence: parseResult.confidence,
-        processingTimeMs: parseResult.processingTimeMs,
-        tokensUsed: parseResult.tokensUsed,
-        cost: parseResult.cost,
-      });
-
-      await this.responseRepository.save(response);
-
       this.logger.log(
-        `Statement processing completed: ${parseResult.transactions.length} transactions, ` +
+        `Statement processing completed: ${parseResult.transactions.length} parsed, ` +
+          `${importedTransactions.length} imported, ` +
           `${parseResult.method} method, ${parseResult.confidence}% confidence`,
       );
 
@@ -1122,15 +1168,10 @@ export class DocumentProcessingService {
 
     // Delete associated transactions if requested
     if (deleteTransactions) {
-      const { Transaction } = await import('@database/entities/transaction.entity');
-      const transactionRepository = this.dataSource.getRepository(Transaction);
-
-      const result = await transactionRepository.delete({
-        statementId,
+      deletedTransactionsCount = await this.transactionsService.removeStatementTransactions(
         userId,
-      });
-
-      deletedTransactionsCount = result.affected || 0;
+        statementId,
+      );
       this.logger.log(
         `Deleted ${deletedTransactionsCount} transactions for statement ${statementId}`,
       );
@@ -1286,7 +1327,8 @@ export class DocumentProcessingService {
     }
 
     const missingFields = ESSENTIAL_DOCUMENT_FIELDS.filter(
-      (field) => response.extractedData?.[field] === null || response.extractedData?.[field] === undefined,
+      (field) =>
+        response.extractedData?.[field] === null || response.extractedData?.[field] === undefined,
     );
 
     if (missingFields.length > 0) {

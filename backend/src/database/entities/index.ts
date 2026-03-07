@@ -69,6 +69,13 @@ export { EmailMessage, ParsingStatus } from './email-message.entity';
 export { ChatConversation } from './chat-conversation.entity';
 export { ChatMessage, ChatMessageRole } from './chat-message.entity';
 export { TransactionPattern } from './transaction-pattern.entity';
+export { Expense, ExpenseStatus } from './expense.entity';
+export {
+  DocumentProcessingRequest,
+  DocumentProcessingProvider,
+  DocumentProcessingStatus,
+} from './document-processing-request.entity';
+export { DocumentProcessingResponse } from './document-processing-response.entity';
 export { FeatureFlag } from './feature-flag.entity';
 export { TierFeatureAccess } from './tier-feature-access.entity';
 export { UserFeatureOverride } from './user-feature-override.entity';

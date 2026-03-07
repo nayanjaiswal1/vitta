@@ -8,7 +8,6 @@ import {
   Category,
   Account,
   TransactionType,
-  TransactionSource,
   TransactionSourceType,
   ChatConversation,
   ChatMessage,
@@ -18,6 +17,7 @@ import {
   SendMessageDto,
   ProcessCommandDto,
   ProcessDocumentDto,
+  ConfirmProcessedDocumentDto,
   CreateConversationDto,
   UpdateConversationDto,
   GetConversationsDto,
@@ -37,6 +37,7 @@ import {
   TransactionStatus,
 } from '../transactions/dto/transaction.dto';
 import { StorageService } from '@common/storage/storage.service';
+import { TransactionDocumentIngestionService } from '../transactions/transaction-document-ingestion.service';
 
 export interface ChatMessageDto {
   role: 'system' | 'user' | 'assistant';
@@ -68,6 +69,7 @@ export class ChatService {
     private configService: ConfigService,
     private documentProcessingService: DocumentProcessingService,
     private transactionsService: TransactionsService,
+    private transactionDocumentIngestionService: TransactionDocumentIngestionService,
     private nlpParser: NlpParserService,
     private intentClassifier: IntentClassifierService,
     private entityLinker: EntityLinkerService,
@@ -327,6 +329,7 @@ export class ChatService {
         userId,
         file: storedUpload,
         provider,
+        accountId: dto.accountId,
       });
 
       const extractedData = result.response.extractedData as Record<string, any>;
@@ -521,14 +524,11 @@ ${text.substring(0, 5000)}
 
   private async executeCreateTransaction(userId: string, data: any) {
     try {
-      const transaction = this.transactionRepository.create({
+      const saved = (await this.transactionsService.create(userId, {
         ...data,
-        userId,
-        date: data.date || new Date().toISOString().split('T')[0],
-        source: TransactionSource.CHAT,
-      });
-
-      const saved = (await this.transactionRepository.save(transaction)) as unknown as Transaction;
+        date: new Date(data.date || new Date().toISOString().split('T')[0]),
+        sourceType: TransactionSourceType.MANUAL,
+      })) as unknown as Transaction;
 
       return {
         success: true,
@@ -542,6 +542,29 @@ ${text.substring(0, 5000)}
         message: 'Failed to create transaction. Please provide more details.',
       };
     }
+  }
+
+  async confirmDocumentTransaction(userId: string, dto: ConfirmProcessedDocumentDto) {
+    const result = await this.transactionDocumentIngestionService.confirmDocumentExpense({
+      userId,
+      requestId: dto.requestId,
+      responseId: dto.responseId,
+      accountId: dto.accountId,
+      extractedData: dto.extractedData,
+    });
+
+    return {
+      success: true,
+      transaction: result.transaction,
+      expenses: result.expenses,
+      requestId: result.request.id,
+      responseId: result.response.id,
+      idempotent: result.idempotent,
+      transactionCard: this.buildTransactionCard(result.transaction),
+      message: result.idempotent
+        ? 'Document was already confirmed. Returning the existing transaction.'
+        : 'Document confirmed successfully.',
+    };
   }
 
   private async getAccountBalance(userId: string, accountId?: string) {
@@ -641,9 +664,7 @@ ${text.substring(0, 5000)}
         paymentMode: draftTransaction.paymentMode || undefined,
         status: shouldSavePending ? TransactionStatus.PENDING_REVIEW : TransactionStatus.CONFIRMED,
         reviewRequired: shouldSavePending,
-        reviewNotes: shouldSavePending
-          ? `Missing fields: ${missingFields.join(', ')}`
-          : undefined,
+        reviewNotes: shouldSavePending ? `Missing fields: ${missingFields.join(', ')}` : undefined,
         metadata: {
           collaboration: this.buildCollaborationMetadata(draftTransaction),
           merchantName: draftTransaction.merchantName || null,

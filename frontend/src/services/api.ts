@@ -533,6 +533,13 @@ export const chatApi = {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
+  confirmDocument: (data: {
+    requestId: string;
+    responseId?: string;
+    accountId: string;
+    conversationId?: string;
+    extractedData?: Record<string, any>;
+  }): ApiResponse<any> => api.post('/chat/confirm-document', data),
 };
 
 export const documentProcessingApi = {

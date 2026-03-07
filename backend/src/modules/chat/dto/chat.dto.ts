@@ -107,3 +107,27 @@ export class ProcessDocumentDto {
   @IsString()
   provider?: string;
 }
+
+export class ConfirmProcessedDocumentDto {
+  @ApiProperty({ example: 'uuid' })
+  @IsString()
+  requestId: string;
+
+  @ApiPropertyOptional({ example: 'uuid' })
+  @IsOptional()
+  @IsString()
+  responseId?: string;
+
+  @ApiProperty({ example: 'uuid' })
+  @IsString()
+  accountId: string;
+
+  @ApiPropertyOptional({ example: 'uuid' })
+  @IsOptional()
+  @IsString()
+  conversationId?: string;
+
+  @ApiPropertyOptional({ example: { amount: 42.5, merchantName: 'Cafe' } })
+  @IsOptional()
+  extractedData?: Record<string, any>;
+}

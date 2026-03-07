@@ -65,6 +65,14 @@ export class ProcessStatementWithPasswordDto {
   @IsArray()
   @IsString({ each: true })
   passwordHints?: string[];
+
+  @ApiPropertyOptional({
+    description: 'Bypass wrong-account validation after explicit user confirmation',
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  overrideWrongAccount?: boolean;
 }
 
 export class RetryStatementPasswordDto {

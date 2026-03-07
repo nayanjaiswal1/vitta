@@ -64,12 +64,31 @@ describe('TransactionsService', () => {
   };
 
   const collaborationService = new TransactionCollaborationService();
+  const mockManagerAccountRepository = {
+    findOne: jest.fn().mockResolvedValue({ id: 'acc-uuid', userId: 'user-uuid', currency: 'INR' }),
+    increment: jest.fn().mockResolvedValue({}),
+  };
+  const mockManagerTagRepository = {
+    findBy: jest.fn().mockResolvedValue([]),
+  };
+  const mockManagerTransactionRepository = {
+    create: jest.fn().mockImplementation((dto) => dto),
+    save: jest
+      .fn()
+      .mockImplementation((transaction) => Promise.resolve({ id: 'uuid', ...transaction })),
+    findOne: jest.fn(),
+  };
 
   const mockManager = {
     create: jest.fn().mockImplementation((entity, dto) => dto),
     save: jest.fn().mockImplementation((item) => Promise.resolve({ id: 'uuid', ...item })),
-    getRepository: jest.fn().mockReturnValue({
-      findOne: jest.fn().mockResolvedValue({ id: 'acc-uuid', userId: 'user-uuid' }),
+    getRepository: jest.fn().mockImplementation((entity) => {
+      if (entity === Account) return mockManagerAccountRepository;
+      if ((entity as { name?: string })?.name === 'Tag') return mockManagerTagRepository;
+      if (entity === Transaction) return mockManagerTransactionRepository;
+      return {
+        findOne: jest.fn().mockResolvedValue({ id: 'acc-uuid', userId: 'user-uuid' }),
+      };
     }),
   };
 
@@ -82,6 +101,37 @@ describe('TransactionsService', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    mockManagerAccountRepository.findOne.mockResolvedValue({
+      id: 'acc-uuid',
+      userId: 'user-uuid',
+      currency: 'INR',
+    });
+    mockManagerAccountRepository.increment.mockResolvedValue({});
+    mockManagerTagRepository.findBy.mockResolvedValue([]);
+    mockManagerTransactionRepository.create.mockImplementation((dto) => dto);
+    mockManagerTransactionRepository.save.mockImplementation((transaction) =>
+      Promise.resolve({ id: 'uuid', ...transaction }),
+    );
+    mockManagerTransactionRepository.findOne.mockResolvedValue({
+      id: 'uuid',
+      userId: 'user-uuid',
+      amount: 100,
+      version: 3,
+      type: TransactionType.EXPENSE,
+      description: 'Test transaction',
+      date: new Date('2026-03-07T00:00:00.000Z'),
+      accountId: 'acc-uuid',
+      categoryId: 'cat-uuid',
+      currency: 'INR',
+      metadata: {},
+      account: { id: 'acc-uuid', userId: 'user-uuid', name: 'Primary account' },
+      category: { id: 'cat-uuid', name: 'General' },
+      tags: [],
+      lineItems: [],
+      isDeleted: false,
+      sourceType: TransactionSourceType.MANUAL,
+      sourceId: null,
+    });
     mockTransactionRepository.findOne.mockResolvedValue({
       id: 'uuid',
       userId: 'user-uuid',
@@ -102,6 +152,28 @@ describe('TransactionsService', () => {
       sourceType: TransactionSourceType.MANUAL,
       sourceId: null,
     });
+    mockTransactionRepository.find.mockResolvedValue([
+      {
+        id: 'uuid',
+        userId: 'user-uuid',
+        amount: 100,
+        version: 1,
+        type: TransactionType.EXPENSE,
+        description: 'Test transaction',
+        date: new Date('2026-03-07T00:00:00.000Z'),
+        accountId: 'acc-uuid',
+        categoryId: 'cat-uuid',
+        currency: 'INR',
+        metadata: {},
+        account: { id: 'acc-uuid', userId: 'user-uuid', name: 'Primary account' },
+        category: { id: 'cat-uuid', name: 'General' },
+        tags: [],
+        lineItems: [],
+        isDeleted: false,
+        sourceType: TransactionSourceType.MANUAL,
+        sourceId: null,
+      },
+    ]);
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -176,7 +248,11 @@ describe('TransactionsService', () => {
 
       expect(result).toBeDefined();
       expect(mockDataSource.transaction).toHaveBeenCalled();
-      expect(mockAccountsService.updateBalance).toHaveBeenCalledWith('acc-uuid', -100, userId);
+      expect(mockManagerAccountRepository.increment).toHaveBeenCalledWith(
+        { id: 'acc-uuid' },
+        'balance',
+        -100,
+      );
       expect(mockAuditService.logTransactionChange).toHaveBeenCalled();
       expect(mockQueue.add).toHaveBeenCalledWith(
         'pattern-learning',
