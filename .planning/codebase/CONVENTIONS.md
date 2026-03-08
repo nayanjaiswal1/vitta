@@ -1,210 +1,205 @@
 # Coding Conventions
 
-**Analysis Date:** 2026-03-05
+**Analysis Date:** 2026-03-08
 
 ## Naming Patterns
 
-**Files:**
-- Backend services/controllers: `PascalCase` - e.g., `TransactionsService.ts`, `TransactionsController.ts`
-- Backend modules: `PascalCase` - e.g., `TransactionsModule.ts`
-- Backend entities: `PascalCase` - e.g., `Transaction.entity.ts`
-- Backend DTOs: `PascalCase` - e.g., `CreateTransactionDto.ts`
-- Frontend components: `PascalCase` - e.g., `TransactionModal.tsx`
-- Frontend pages: `PascalCase` - e.g., `TransactionsPage.tsx`
-- Frontend hooks: `camelCase` with `use` prefix - e.g., `useCurrency.ts`, `useConfirm.ts`
-- Frontend utilities: `camelCase` - e.g., `currency.ts`
+**Files (Backend):**
+
+- PascalCase for all TypeScript files: `UsersService.ts`, `TransactionEntity.ts`
+- DTOs use `.dto.ts` suffix: `CreateUserDto.ts`, `UpdateTransactionDto.ts`
+- Entities use `.entity.ts` suffix: `User.entity.ts`, `Account.entity.ts`
+- Spec files use `.spec.ts` suffix: `transactions.service.spec.ts`
+
+**Files (Frontend):**
+
+- PascalCase for components: `TransactionDetailDrawer.tsx`, `ChatMessages.tsx`
+- camelCase for hooks: `useTransactions.ts`, `useAuth2FA.ts`
+- camelCase for utilities: `transactionIcons.ts`
+- kebab-case for non-class files where applicable
+- Spec files use `.spec.tsx` suffix: `TransactionDetailDrawer.spec.tsx`
 
 **Functions:**
-- Backend: `camelCase` - e.g., `findAll()`, `createTransaction()`
-- Frontend: `camelCase` - e.g., `handleSubmit()`, `formatCurrency()`
-- React component functions: `PascalCase` - e.g., `function TransactionsPage()`
+
+- camelCase: `findById()`, `searchUsers()`, `createTransaction()`
+- Verb-prefixed: `findBy*`, `create*`, `update*`, `delete*`, `get*`
+- Service methods descriptive: `searchUsers()`, `recordSettlement()`
 
 **Variables:**
-- All contexts: `camelCase` - e.g., `userId`, `transactionList`
-- Private class properties: `camelCase` with optional `_` prefix - e.g., `private readonly logger`
 
-**Types:**
-- TypeScript interfaces/enums: `PascalCase` - e.g., `TransactionType`, `CreateTransactionDto`
-- Frontend type definitions: `PascalCase` - e.g., `TransactionFilters`
+- camelCase: `userId`, `transactionAmount`, `queryClient`
+- Private class properties prefixed with `_` (rarely used)
+
+**Types/Interfaces:**
+
+- PascalCase: `User`, `Transaction`, `TransactionType`
+- Often prefixed with entity name: `UserDto`, `TransactionCreateInput`
 
 ## Code Style
 
 **Formatting:**
-- Tool: **Prettier** (enforced)
-- Configuration: `.prettierrc` at project root
-  - Single quotes: `true`
-  - Trailing commas: `all`
-  - Semicolons: `true`
-  - Print width: `100`
-  - Tab width: `2`
-  - Use tabs: `false`
-  - Arrow parens: `always`
-  - End of line: `lf`
+
+- Tool: Prettier (enforced)
+- Settings in `.prettierrc`:
+  ```json
+  {
+    "singleQuote": true,
+    "trailingComma": "all",
+    "semi": true,
+    "printWidth": 100,
+    "tabWidth": 2,
+    "useTabs": false,
+    "arrowParens": "always",
+    "endOfLine": "lf"
+  }
+  ```
 
 **Linting:**
-- Backend: **ESLint** with `@typescript-eslint`
-  - Config: `backend/.eslintrc.js`
-  - Key rules:
-    - `@typescript-eslint/no-explicit-any`: `warn`
-    - `@typescript-eslint/no-unused-vars`: `["warn", { "argsIgnorePattern": "^_" }]`
-    - Interface name prefix: `off`
-    - Explicit function return type: `off`
-    - Explicit module boundary types: `off`
 
-- Frontend: **ESLint** with `@typescript-eslint` and `react-hooks`
-  - Config: `frontend/.eslintrc.json`
-  - Key rules:
-    - `@typescript-eslint/no-explicit-any`: `off`
-    - `@typescript-eslint/no-unused-vars`: `["warn", { "argsIgnorePattern": "^_" }]`
-    - `react-hooks/exhaustive-deps`: `warn`
-    - Design system enforcement: Hardcoded colors, inline styles, and Tailwind color scales are restricted
+**Backend (.eslintrc.js):**
 
-**TypeScript Configuration:**
-- Backend: `backend/tsconfig.json`
-  - Target: `ES2021`
-  - Strict: `false`
-  - Paths: `@/*`, `@config/*`, `@common/*`, `@modules/*`, `@database/*`, `@jobs/*`
+- Parser: `@typescript-eslint/parser`
+- Extends: `plugin:@typescript-eslint/recommended`, `plugin:prettier/recommended`
+- Key rules:
+  - `@typescript-eslint/no-explicit-any`: warn
+  - `@typescript-eslint/no-unused-vars`: ['warn', { argsIgnorePattern: '^_' }]
 
-- Frontend: `frontend/tsconfig.json`
-  - Target: `ES2020`
-  - Strict: `false`
-  - Paths: `@/*`, `@components/*`, `@config/*`, `@features/*`, `@hooks/*`, `@services/*`, `@stores/*`, `@utils/*`, `@types/*`, `@shared/*`
+**Frontend (.eslintrc.json):**
+
+- Extends: `eslint:recommended`, `plugin:@typescript-eslint/recommended`, `plugin:react-hooks/recommended`, `plugin:prettier/recommended`
+- Design system enforcement (errors/warnings for):
+  - No hardcoded hex colors (must use semantic tokens)
+  - No hardcoded RGB/HSL colors
+  - No Tailwind color scales (e.g., `bg-blue-500` - must use semantic tokens)
+  - No `dark:` variants
+  - No inline styles
+  - No old UI component imports (must import from `@/design-system`)
 
 ## Import Organization
 
-**Order:**
-1. External libraries (React, NestJS, etc.)
-2. Path aliases (`@/*`)
-3. Relative imports (local modules)
-4. Type imports
+**Backend Order:**
+
+1. NestJS/core imports: `@nestjs/common`, `@nestjs/core`
+2. TypeORM imports: `typeorm`, `@nestjs/typeorm`
+3. External packages: `class-validator`, `class-transformer`
+4. Database entities: `@database/entities`
+5. Shared types: `@shared/*`
+6. Module-local imports (relative): `./`, `../`
+
+**Frontend Order:**
+
+1. React ecosystem: `react`, `react-dom`, `react-router-dom`
+2. UI libraries: `@mui/material`, `@radix-ui/*`, `@tanstack/react-query`
+3. Internal absolute imports: `@/`, `@features/`, `@components/`
+4. Relative imports
 
 **Path Aliases:**
-- Backend uses: `@/`, `@config/`, `@common/`, `@modules/`, `@database/`, `@jobs/`, `@shared/`
-- Frontend uses: `@/`, `@components/`, `@config/`, `@features/`, `@hooks/`, `@services/`, `@stores/`, `@utils/`, `@types/`, `@shared/`
 
-**Example (Backend):**
-```typescript
-import { Injectable, NotFoundException, Logger } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Transaction } from '@database/entities';
-import { AccountsService } from '../accounts/accounts.service';
-import { CreateTransactionDto } from './dto/transaction.dto';
+**Backend (tsconfig + jest config):**
+
+```
+@/             → <rootDir>/
+@config/       → <rootDir>/config/
+@common/       → <rootDir>/common/
+@modules/      → <rootDir>/modules/
+@database/     → <rootDir>/database/
+@jobs/         → <rootDir>/jobs/
+@shared/       → <rootDir>/../shared/
 ```
 
-**Example (Frontend):**
-```typescript
-import { useState, useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { useQuery, useMutation } from '@tanstack/react-query';
-import { transactionsApi, accountsApi } from '@services/api';
-import TransactionModal from '../components/TransactionModal';
-import { useConfirm } from '@/hooks/useConfirm';
+**Frontend (vite.config.ts):**
+
+```
+@/             → ./src/
+@components/   → ./src/components/
+@config/       → ./src/config/
+@features/     → ./src/features/
+@hooks/        → ./src/hooks/
+@services/     → ./src/services/
+@stores/       → ./src/stores/
+@utils/        → ./src/utils/
+@types/        → ./src/types/
+@pages/        → ./src/pages/
 ```
 
 ## Error Handling
 
 **Backend (NestJS):**
-- Uses NestJS built-in exceptions: `NotFoundException`, `BadRequestException`, `UnauthorizedException`, `ForbiddenException`, `InternalServerErrorException`
-- Custom error handling via service layer throwing appropriate exceptions
-- Example:
-  ```typescript
-  if (!account) {
-    throw new BadRequestException('Account not found or access denied');
-  }
-  ```
+
+- Use built-in HTTP exceptions: `NotFoundException`, `ConflictException`, `BadRequestException`, `UnauthorizedException`
+- Custom exception filters for validation errors
+- Class-validator DTOs with decorator-based validation
+- Global exception filter for standardized error responses
 
 **Frontend:**
-- Uses React Query for async state management
-- Error handling via `react-hot-toast` for notifications
-- Example:
-  ```typescript
-  import { toast } from 'react-hot-toast';
-  toast.error('Failed to load transactions');
-  ```
+
+- React Query for server state error handling
+- Toast notifications via `sonner`: `toast.success()`, `toast.error()`
+- Form validation via `react-hook-form` + `zod`
 
 ## Logging
 
 **Backend:**
-- Framework: **Winston** with daily rotate file transport
-- Pattern: Class-based logger using `Logger` from `@nestjs/common`
-- Example:
-  ```typescript
-  @Injectable()
-  export class TransactionsService {
-    private readonly logger = new Logger(TransactionsService.name);
-    
-    // Usage:
-    this.logger.log(`Transaction created: ${transaction.id}`);
-    this.logger.error(`Failed to create transaction: ${error.message}`, error.stack);
-    this.logger.warn(`Account mismatch detected: ${warning}`);
-    this.logger.debug(`Processing transaction: ${transactionId}`);
-  }
-  ```
+
+- Framework: `winston` with daily rotate file transport
+- Logger instances per module via dependency injection
+- Structured logging with context
+- Error tracking: log levels (info, warn, error, debug)
 
 **Frontend:**
-- No structured logging framework
-- Uses console for development debugging
+
+- Console logging in development only
+- Production builds strip `console.log` via terser
 
 ## Comments
 
 **When to Comment:**
-- JSDoc comments for public methods and classes
+
+- JSDoc for public service methods: describes purpose, params, returns
 - Inline comments for complex business logic
-- TODO/FIXME comments for technical debt
-- Example:
-  ```typescript
-  /**
-   * Find user by ID
-   * @param id - The user UUID
-   * @returns User object or null if not found
-   */
-  async findById(id: string): Promise<User | null> {
-    // Validate account ownership BEFORE starting transaction
-    const account = await accountRepository.findOne({...});
-  }
-  ```
+- TODO comments for technical debt (explicit, searchable)
+
+**JSDoc/TSDoc:**
+
+- Used on service classes and public methods
+- Example: `/** Find user by ID */`
 
 ## Function Design
 
-**Size:** No strict limits, but functions should be reasonably sized with single responsibility
+**Size:**
+
+- Keep functions focused, single responsibility
+- Complex operations extracted to private methods
 
 **Parameters:**
-- Backend DTOs use class-validator for validation
-- Frontend uses react-hook-form with Zod resolvers
+
+- Use DTOs/objects for multiple parameters
+- Limit primitive parameters to 3-4 max
 
 **Return Values:**
-- Backend: Return Promises (async/await) for database operations
-- Frontend: Return data from React Query hooks
+
+- Always typed (Promise<T> for async)
+- Return `null` or empty arrays appropriately
 
 ## Module Design
 
 **Backend (NestJS):**
-- Module pattern: Controllers handle HTTP, Services handle business logic
-- Dependency injection via constructor
-- Example:
-  ```typescript
-  @Injectable()
-  export class TransactionsService {
-    constructor(
-      @InjectRepository(Transaction)
-      private transactionRepository: Repository<Transaction>,
-      private accountsService: AccountsService,
-    ) {}
-  }
-  ```
 
-**Frontend:**
-- Feature-based directory structure: `frontend/src/features/{feature}/`
-- Components organized in: `components/`, `pages/`, `hooks/`, `config/`
-- State management via Zustand stores and React Query
+- Feature modules under `src/modules/`
+- Each module has: controller, service, entity, dto, module
+- Dependency injection via decorators
+
+**Frontend (React):**
+
+- Feature-based organization in `src/features/`
+- Each feature has: `components/`, `hooks/`, `api/`, `types/`, `config/`
+- Shared UI in `src/components/`
 
 **Exports:**
-- Named exports preferred for services and utilities
-- Default exports for React page components
 
-**Barrel Files:** Not heavily used; direct imports preferred
+- Barrel files (`index.ts`) for clean public APIs
+- Named exports preferred
 
 ---
 
-*Convention analysis: 2026-03-05*
+_Convention analysis: 2026-03-08_

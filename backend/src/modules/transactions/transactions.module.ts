@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BullModule } from '@nestjs/bull';
 import { TransactionsService } from './transactions.service';
@@ -22,6 +22,7 @@ import { DocumentProcessingRequest } from '@database/entities/document-processin
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
 import { AccountsModule } from '../accounts/accounts.module';
 import { AuditModule } from '../audit/audit.module';
+import { DocumentProcessingModule } from '../document-processing/document-processing.module';
 
 @Module({
   imports: [
@@ -37,20 +38,35 @@ import { AuditModule } from '../audit/audit.module';
       DocumentProcessingRequest,
       DocumentProcessingResponse,
     ]),
-    BullModule.registerQueue({
-      name: TRANSACTION_JOBS_QUEUE,
-      defaultJobOptions: {
-        attempts: 3,
-        backoff: {
-          type: 'exponential',
-          delay: 2000,
+    BullModule.registerQueue(
+      {
+        name: TRANSACTION_JOBS_QUEUE,
+        defaultJobOptions: {
+          attempts: 3,
+          backoff: {
+            type: 'exponential',
+            delay: 2000,
+          },
+          removeOnComplete: true,
+          removeOnFail: false,
         },
-        removeOnComplete: true,
-        removeOnFail: false,
       },
-    }),
+      {
+        name: 'statement-processing',
+        defaultJobOptions: {
+          attempts: 3,
+          backoff: {
+            type: 'exponential',
+            delay: 5000,
+          },
+          removeOnComplete: 100,
+          removeOnFail: 200,
+        },
+      },
+    ),
     AccountsModule,
     AuditModule,
+    forwardRef(() => DocumentProcessingModule),
   ],
   controllers: [TransactionsController],
   providers: [

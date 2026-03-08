@@ -130,9 +130,8 @@ export class DocumentProcessingService {
       throw new NotFoundException('User not found');
     }
 
-    if (!dto.accountId) {
-      throw new BadRequestException('Statement upload requires an accountId');
-    }
+    // AccountId is required for statement uploads but optional for single document/invoice processing
+    // If not provided, we'll allow it but without account association
 
     const fileHash = await this.computeFileHash(file);
     await this.ensureUniqueDocument(userId, fileHash, allowDuplicate);

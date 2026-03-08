@@ -1,133 +1,144 @@
 # Technology Stack
 
-**Analysis Date:** 2026-03-05
+**Analysis Date:** 2026-03-08
 
 ## Languages
 
 **Primary:**
-- TypeScript 5.3.3 - Used across all projects (backend, frontend, mobile)
+
+- TypeScript 5.3.3 - Backend API (NestJS), Frontend (React), Mobile (React Native/Expo)
+- JavaScript - Legacy support in some packages
 
 **Secondary:**
-- JavaScript - Legacy support in some configurations
+
+- Python (scripts only) - Not detected in core codebase
 
 ## Runtime
 
 **Environment:**
-- Node.js 20.x (development target)
-- React Native 0.83.2 (mobile)
+
+- Node.js (latest LTS) - Backend and frontend development
 
 **Package Manager:**
-- npm (all projects)
+
+- npm - Used across all projects
 - Lockfile: `package-lock.json` (present in all projects)
 
 ## Frameworks
 
-### Backend (NestJS)
-- **NestJS** 10.3.3 - Core framework for building scalable Node.js applications
-- **Express** 10.3.3 - HTTP server adapter
-- **TypeORM** 0.3.20 - Database ORM
+**Backend:**
 
-### Frontend (React + Vite)
-- **React** 18.2.0 - UI library
-- **Vite** 5.1.3 - Build tool and dev server
-- **React Router DOM** 6.22.1 - Client-side routing
-- **Zustand** 4.5.1 - State management
-- **TanStack Query** 5.22.2 - Server state management
+- NestJS 10.3.3 - Core API framework
+- Express.js 10.3.3 - Underlying HTTP server
 
-### Mobile (React Native + Expo)
-- **Expo** 55.0.4 - Development platform
-- **React Native** 0.83.2 - Mobile framework
-- **React Navigation** 7.x - Navigation
+**Frontend:**
 
-### Testing
-- **Jest** 29.7.0 - Backend unit testing
-- **Vitest** 1.3.0 - Frontend testing
-- **React Testing Library** 14.2.1 - Frontend component testing
+- React 18.2.0 - UI framework
+- Vite 5.1.3 - Build tool and dev server
+
+**Mobile:**
+
+- Expo 55.0.5 - React Native development framework
+- React Native 0.83.2 - Mobile runtime
+
+**Testing:**
+
+- Backend: Jest 29.7.0 with ts-jest
+- Frontend: Vitest 1.3.0
+
+**Build/Dev:**
+
+- NestJS CLI 10.3.2 - Backend scaffolding
+- TypeScript 5.3.3 - Type checking and transpilation
 
 ## Key Dependencies
 
-### Backend Critical
-- **@nestjs/typeorm** 10.0.2 - TypeORM integration
-- **@nestjs/jwt** 10.2.0 - JWT authentication
-- **@nestjs/passport** 10.0.3 - Passport authentication
-- **pg** 8.11.3 - PostgreSQL driver
-- **redis** 4.6.13 - Redis client
-- **@nestjs/bull** 10.1.1 - Queue processing (BullMQ)
-- **@nestjs/schedule** 4.0.1 - Cron jobs
-- **class-validator** 0.14.1 - DTO validation
-- **class-transformer** 0.5.1 - DTO transformation
+**API & Data:**
 
-### AI & Document Processing
-- **openai** 4.28.0 - OpenAI GPT API client
-- **googleapis** 166.0.0 - Google AI APIs (Gemini)
-- **pdf-lib** 1.17.1 - PDF manipulation
-- **pdfkit** 0.17.2 - PDF generation
-- **exceljs** 4.4.0 - Excel file handling
-- **xlsx** 0.18.5 - Excel parsing
-- **cheerio** 1.1.2 - HTML parsing
+- TypeORM 0.3.20 - Database ORM
+- PostgreSQL client (pg 8.11.3) - Database driver
+- Redis 4.6.13 - Caching and session storage
+- Socket.io 4.8.1 - Real-time communication
 
-### Authentication & Security
-- **passport-jwt** 4.0.1 - JWT strategy
-- **passport-local** 1.0.0 - Local auth
-- **bcryptjs** 3.0.3 - Password hashing
-- **speakeasy** 2.0.0 - TOTP (2FA)
-- **stripe** 20.1.2 - Payment processing
+**Authentication & Security:**
 
-### Email & Communication
-- **nodemailer** 6.9.9 - Email sending
-- **imap** 0.8.19 - IMAP access
-- **mailparser** 3.6.9 - Email parsing
+- Passport.js 0.7.0 - Auth strategies
+- JWT (@nestjs/jwt 10.2.0) - Token management
+- Bcryptjs 3.0.3 - Password hashing
+- Helmet 7.1.0 - Security headers
 
-### Frontend UI
-- **@mui/material** 7.3.5 - Material UI components
-- **@radix-ui/react-*** - Various Radix UI primitives
-- **recharts** 2.12.0 - Charting library
-- **react-hook-form** 7.66.0 - Form handling
-- **zod** 3.25.76 - Schema validation
-- **tailwindcss** 3.4.1 - CSS framework
-- **lucide-react** 0.323.0 - Icons
+**AI & Document Processing:**
 
-### Mobile Specific
-- **react-native-paper** 5.15.0 - Material design
-- **react-native-chart-kit** 6.12.0 - Charts
-- **@react-native-async-storage/async-storage** 3.0.1 - Local storage
-- **zustand** 5.0.11 - State management
+- OpenAI 4.28.0 - AI-powered features
+- Google Gemini (googleapis 166.0.0) - Alternative AI
+- PDF.js (pdfjs-dist 5.4.394) - PDF rendering
+- PDFKit 0.17.2 - PDF generation
+- Cheerio 1.1.2 - HTML parsing
+- XLSX 0.18.5 - Excel file handling
+- ExcelJS 4.4.0 - Excel file generation
+- csv-parser 3.0.0 - CSV parsing
+
+**Email & Communication:**
+
+- Nodemailer 6.9.9 - Email sending
+- IMAP (imap 0.8.19) - Email receiving
+- Mailparser 3.6.9 - Email parsing
+- Twilio 5.4.3 - SMS notifications
+
+**Payments:**
+
+- Stripe 20.1.2 - Payment processing
+
+**File Storage:**
+
+- AWS S3 SDK (@aws-sdk/client-s3 3.576.0) - Cloud storage
+
+**UI & State Management:**
+
+- Material UI (@mui/material 7.3.5) - Component library
+- Radix UI primitives - Headless UI components
+- TanStack Query 5.22.2 - Server state management
+- Zustand 4.5.1 - Client state management
+- React Router 6.22.1 - Navigation
+- Tailwind CSS 3.4.1 - Styling
+- Recharts 2.12.0 - Data visualization
+- React Hook Form 7.66.0 - Form handling
+- Zod 3.25.76 - Schema validation
+
+**Internationalization:**
+
+- i18next 25.6.2 - Internationalization
+- react-i18next 16.3.0 - React bindings
 
 ## Configuration
 
-### Environment Configuration
-- **@nestjs/config** 3.2.0 - Environment variable management
-- Configuration via `.env` files
-- Environment-specific configs in `backend/src/config/`
+**Environment:**
 
-### Key Configuration Files
-- `backend/tsconfig.json` - TypeScript config
-- `backend/src/config/database.config.ts` - Database setup
-- `backend/src/config/redis.config.ts` - Redis setup
-- `backend/src/config/jwt.config.ts` - JWT settings
-- `backend/src/config/oauth.config.ts` - OAuth providers
-- `frontend/vite.config.ts` - Vite build config
-- `frontend/tailwind.config.js` - Tailwind CSS config
+- dotenv 17.2.3 - Environment variable loading
+- Config via @nestjs/config 3.2.0 - Backend configuration management
 
-### Build & Linting
-- **Prettier** 3.2.5 - Code formatting
-- **ESLint** 8.56.0 - Code linting
-- Prettier config: `.prettierrc` (2 spaces, single quotes, semicolons)
+**Build:**
+
+- `backend/tsconfig.json` - TypeScript config (ES2021, strict mode disabled)
+- `frontend/vite.config.ts` - Vite bundler config with PWA, compression
+- `frontend/tsconfig.json` - Frontend TypeScript config
 
 ## Platform Requirements
 
-### Development
-- Node.js 20.x
-- Docker & Docker Compose (for services)
-- PostgreSQL 16
-- Redis 7
+**Development:**
 
-### Production
-- Node.js runtime
-- PostgreSQL database
-- Redis for caching/sessions
-- SMTP server for emails
+- Docker & Docker Compose - Local development stack
+- Node.js 18+ - Runtime
+- PostgreSQL 16 - Database
+- Redis 7 - Caching
+
+**Production:**
+
+- Node.js server - Backend hosting
+- PostgreSQL database - Data persistence
+- Redis - Session/caching
+- S3-compatible storage - File storage
 
 ---
 
-*Stack analysis: 2026-03-05*
+_Stack analysis: 2026-03-08_

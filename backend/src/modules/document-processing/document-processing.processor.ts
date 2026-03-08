@@ -15,6 +15,17 @@ export interface StatementProcessingJobData {
   dto: ProcessStatementWithPasswordDto;
 }
 
+export interface DocumentProcessingJobData {
+  requestId?: string;
+  userId: string;
+  filePath: string;
+  fileName: string;
+  fileSize: number;
+  mimeType: string;
+  accountId?: string;
+  provider?: string;
+}
+
 @Processor('statement-processing')
 export class DocumentProcessingProcessor {
   private readonly logger = new Logger(DocumentProcessingProcessor.name);
@@ -30,7 +41,6 @@ export class DocumentProcessingProcessor {
     const startTime = Date.now();
 
     try {
-      // Create a mock Express.Multer.File from the saved file
       const file: Express.Multer.File = {
         fieldname: 'file',
         originalname: job.data.fileName,
@@ -44,7 +54,6 @@ export class DocumentProcessingProcessor {
         stream: null,
       } as Express.Multer.File;
 
-      // Process the statement
       const result = await this.documentProcessingService.processStatementWithPassword(
         job.data.userId,
         file,
@@ -61,7 +70,6 @@ export class DocumentProcessingProcessor {
           `Confidence: ${result.parseResult?.confidence}%`,
       );
 
-      // Update job progress to 100%
       await job.progress(100);
 
       return {
@@ -79,26 +87,76 @@ export class DocumentProcessingProcessor {
     }
   }
 
+  @Process('process-document')
+  async handleDocumentProcessing(job: Job<DocumentProcessingJobData>) {
+    this.logger.log(
+      `[Job ${job.id}] Processing document: ${job.data.fileName} for user ${job.data.userId}`,
+    );
+
+    const startTime = Date.now();
+
+    try {
+      const file: Express.Multer.File = {
+        fieldname: 'file',
+        originalname: job.data.fileName,
+        encoding: '7bit',
+        mimetype: job.data.mimeType,
+        size: job.data.fileSize,
+        path: job.data.filePath,
+        filename: job.data.fileName,
+        destination: dirname(job.data.filePath),
+        buffer: null,
+        stream: null,
+      } as Express.Multer.File;
+
+      const result = await this.documentProcessingService.processDocument({
+        userId: job.data.userId,
+        file,
+        accountId: job.data.accountId,
+        provider: job.data.provider as any,
+      });
+
+      const processingTime = Date.now() - startTime;
+      this.logger.log(
+        `[Job ${job.id}] ✅ Document processed successfully in ${processingTime}ms. ` +
+          `Provider: ${result.response.provider}`,
+      );
+
+      await job.progress(100);
+
+      return {
+        success: true,
+        extractedData: result.response.extractedData,
+        requestId: result.request.id,
+        responseId: result.response.id,
+        provider: result.response.provider,
+        confidence: result.response.confidence,
+        processingTimeMs: processingTime,
+      };
+    } catch (error) {
+      const processingTime = Date.now() - startTime;
+      this.logger.error(
+        `[Job ${job.id}] ❌ Document processing failed after ${processingTime}ms: ${error.message}`,
+        error.stack,
+      );
+      throw error;
+    }
+  }
+
   @OnQueueActive()
-  onActive(job: Job<StatementProcessingJobData>) {
-    this.logger.log(`[Job ${job.id}] Started processing statement: ${job.data.fileName}`);
+  onActive(job: Job<StatementProcessingJobData | DocumentProcessingJobData>) {
+    this.logger.log(`[Job ${job.id}] Started processing: ${job.data.fileName}`);
   }
 
   @OnQueueCompleted()
-  onCompleted(
-    job: Job<StatementProcessingJobData>,
-    result: { result?: { parseResult?: { transactions?: unknown[] } } },
-  ) {
-    this.logger.log(
-      `[Job ${job.id}] ✅ Completed processing statement: ${job.data.fileName}. ` +
-        `Transactions extracted: ${result.result?.parseResult?.transactions?.length || 0}`,
-    );
+  onCompleted(job: Job<StatementProcessingJobData | DocumentProcessingJobData>, result: any) {
+    this.logger.log(`[Job ${job.id}] Completed processing: ${job.data.fileName}`);
   }
 
   @OnQueueFailed()
-  onFailed(job: Job<StatementProcessingJobData>, error: Error) {
+  onFailed(job: Job<StatementProcessingJobData | DocumentProcessingJobData>, error: Error) {
     this.logger.error(
-      `[Job ${job.id}] ❌ Failed processing statement: ${job.data.fileName}. Error: ${error.message}`,
+      `[Job ${job.id}] ❌ Failed processing: ${job.data.fileName}. Error: ${error.message}`,
     );
   }
 }

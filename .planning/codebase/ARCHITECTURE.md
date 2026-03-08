@@ -1,191 +1,243 @@
 # Architecture
 
-**Analysis Date:** 2026-03-05
+**Analysis Date:** 2026-03-08
 
 ## Pattern Overview
 
-**Overall:** Modular Monolith with Feature-Based Organization
+**Overall:** Modular Monolith with Feature-Based Architecture
 
-This is a full-stack Finance Management System using a modular monolith architecture. The backend uses NestJS with a feature-module organization pattern, while the frontend uses React with a feature-based directory structure. Both tiers share TypeScript types through a `shared` package.
+The application follows a **modular monolith** architecture using **NestJS** for the backend and **React + Vite** for the frontend. The codebase is organized around feature modules that encapsulate related functionality, making the system scalable and maintainable.
 
 **Key Characteristics:**
-- **Backend:** NestJS modular architecture with TypeORM for database operations
-- **Frontend:** React SPA with Vite, using TanStack Query for data fetching and React Router for navigation
-- **Shared:** Cross-app TypeScript types in `shared/` directory
-- **Mobile:** React Native/Expo app for mobile access
+
+- Feature modules are self-contained units with controllers, services, and entities
+- Shared types in `shared/` provide single source of truth for domain models
+- RESTful API with Swagger documentation at `/api/docs`
+- JWT-based authentication with role-based access control (RBAC)
+- Feature flag system for progressive rollouts and tier-based access
 
 ## Layers
 
 ### Backend Layers
 
-**1. Entry Layer:**
-- Location: `backend/src/main.ts`
-- Responsibilities: Application bootstrap, global middleware setup, Swagger documentation
-- Triggers: `npm run start:dev` or `npm run start`
+**1. Controller Layer (`backend/src/modules/*/[module].controller.ts`):**
 
-**2. Module Layer:**
-- Location: `backend/src/modules/*`
-- Responsibilities: Feature-specific business logic, API endpoints, service orchestration
-- Contains: Controllers, Services, DTOs, Entities
-- Key modules: `auth`, `transactions`, `accounts`, `budgets`, `groups`, `ai`, `notifications`
+- Purpose: Handle HTTP requests and responses
+- Location: `backend/src/modules/`
+- Contains: REST endpoints decorated with `@Controller()`, `@Get()`, `@Post()`, etc.
+- Depends on: Service layer
+- Used by: Frontend API clients, external services
 
-**3. Database Layer:**
-- Location: `backend/src/database/entities/*`
-- Responsibilities: TypeORM entities, migrations, database schema definition
-- Entities: User, Account, Transaction, Budget, Group, etc.
+**2. Service Layer (`backend/src/modules/*/[module].service.ts`):**
 
-**4. Common Layer:**
-- Location: `backend/src/common/*`
-- Responsibilities: Cross-cutting concerns - guards, decorators, interceptors, services
-- Contains: JWT auth guard, roles guard, ownership guard, caching, logging
+- Purpose: Business logic and data transformation
+- Location: `backend/src/modules/`
+- Contains: Core business operations, database queries via TypeORM
+- Depends on: Entity layer, other services
+- Used by: Controllers, other services
 
-**5. Configuration Layer:**
-- Location: `backend/src/config/*`
-- Responsibilities: Application configuration (database, JWT, Redis, uploads)
-- Uses: NestJS ConfigModule with registerAs pattern
+**3. Entity Layer (`backend/src/database/entities/*.entity.ts`):**
+
+- Purpose: Database schema definitions using TypeORM
+- Location: `backend/src/database/entities/`
+- Contains: TypeORM entity classes with decorators for table mappings
+- Depends on: None (base layer)
+- Used by: Services, controllers via TypeORM
+
+**4. Common/Shared Layer (`backend/src/common/`):**
+
+- Purpose: Cross-cutting concerns used across modules
+- Location: `backend/src/common/`
+- Contains: Guards (`guards/`), Decorators (`decorators/`), Pipes (`pipes/`), Interceptors (`interceptors/`), Filters (`filters/`), Storage (`storage/`), Utilities (`utils/`)
+- Depends on: Configuration
+- Used by: All modules
+
+**5. Configuration Layer (`backend/src/config/`):**
+
+- Purpose: Application configuration management
+- Location: `backend/src/config/`
+- Contains: Config files for database, JWT, Redis, uploads, storage
+- Depends on: Environment variables
+- Used by: All modules via NestJS ConfigModule
 
 ### Frontend Layers
 
-**1. Entry Layer:**
-- Location: `frontend/src/App.tsx`
-- Responsibilities: Route configuration, auth initialization, error boundaries
-- Uses: React Router v6 with lazy loading
+**1. Page/View Layer (`frontend/src/features/[feature]/pages/*.tsx`):**
 
-**2. Feature Layer:**
-- Location: `frontend/src/features/*`
-- Responsibilities: Domain-specific pages and components
-- Contains: Pages, components, config specific to each domain
+- Purpose: Route-level components handling page rendering
+- Location: `frontend/src/features/*/pages/`
+- Contains: Full-page React components
+- Depends on: Components, hooks, stores
+- Used by: React Router via `routes.config.tsx`
 
-**3. Component Layer:**
-- Location: `frontend/src/components/*`
-- Responsibilities: Reusable UI components
-- Subdirs: `ui/`, `layout/`, `form/`, `virtual/`, `ai-chatbot/`
+**2. Component Layer (`frontend/src/features/*/components/*`, `frontend/src/components/`):**
 
-**4. Hook Layer:**
-- Location: `frontend/src/hooks/*`
-- Responsibilities: Reusable stateful logic
-- Custom hooks: `useAuthInit`, `useCrud`, `useWebSocket`, `useFilters`
+- Purpose: Reusable UI components
+- Location: `frontend/src/features/*/components/`, `frontend/src/components/`
+- Contains: Functional React components
+- Depends on: Design system tokens, hooks
+- Used by: Pages, other components
 
-**5. State Layer:**
-- Location: `frontend/src/stores/*`
-- Responsibilities: Global client state
-- Uses: Zustand for state management
+**3. Hook Layer (`frontend/src/hooks/*.ts`):**
 
-**6. Lib Layer:**
-- Location: `frontend/src/lib/*`
-- Responsibilities: API client, utilities, query keys
-- Contains: Axios instance, API utilities
+- Purpose: State management and side effects
+- Location: `frontend/src/hooks/`
+- Contains: Custom React hooks
+- Depends on: API services, stores
+- Used by: Components, pages
+
+**4. Store Layer (`frontend/src/stores/*.ts`):**
+
+- Purpose: Global state management using Zustand
+- Location: `frontend/src/stores/`
+- Contains: State stores for auth, subscriptions, preferences
+- Depends on: API services
+- Used by: Hooks, components, pages
+
+**5. API Layer (`frontend/src/services/*.ts`):**
+
+- Purpose: HTTP client abstraction for backend communication
+- Location: `frontend/src/services/`
+- Contains: Axios-based API clients
+- Depends on: React Query (TanStack Query)
+- Used by: Hooks, stores
+
+**6. Design System Layer (`frontend/src/design-system/`):**
+
+- Purpose: Theming and design tokens
+- Location: `frontend/src/design-system/`
+- Contains: Theme definitions, color/spacing/typography tokens
+- Depends on: CSS variables
+- Used by: Components
 
 ## Data Flow
 
-### API Request Flow (Backend)
+### API Request Flow (User Creates Transaction):
 
-```
-HTTP Request → Main.ts (Bootstrap)
-           → Global Prefix (/api)
-           → JWT Auth Guard (validates token)
-           → Role Guard (checks permissions)
-           → Controller (@Controller)
-           → Service (business logic)
-           → TypeORM Entity (database)
-           → Response Interceptor (transform response)
-           → Client
-```
+1. **Frontend**: User fills form → calls hook (e.g., `useTransactions`) → calls API service (`transactions.api.ts`)
+2. **HTTP**: Axios sends POST to `/api/transactions`
+3. **Controller**: `TransactionsController.create()` receives request with `@CurrentUser()` decorator extracting user ID
+4. **Guard**: `JwtAuthGuard` validates JWT token, `RolesGuard` checks permissions
+5. **Pipe**: `ValidationPipe` validates DTO (`CreateTransactionDto`)
+6. **Service**: `TransactionsService.create()` processes business logic
+7. **Entity**: TypeORM creates `Transaction` record in PostgreSQL
+8. **Response**: Data flows back through interceptor (`TransformInterceptor`) → controller → frontend
+9. **Frontend**: React Query invalidates cache → UI updates via subscription
 
-### Frontend Data Flow
+### Frontend State Flow:
 
-```
-User Action → React Component
-          → Hook (useXxx)
-          → TanStack Query (useQuery/useMutation)
-          → API Client (axios instance)
-          → Backend API
-          → Response → Query Cache Update → UI Re-render
-```
-
-### Authentication Flow
-
-1. User submits credentials via `LoginPage`
-2. POST to `/api/auth/login`
-3. Backend validates, returns JWT tokens in httpOnly cookies
-4. Frontend stores JWT in localStorage for API calls
-5. `useAuthInit` hook checks for existing session on app mount
-6. Auth store (`authStore.ts`) maintains global auth state
-
-### Real-time Updates (WebSocket)
-
-```
-Backend Event → WebSocket Gateway (notifications.gateway.ts)
-            → Frontend WebSocket Hook (useWebSocket.ts)
-            → Subscription Store Update → UI Update
-```
+1. **Page Load**: `App.tsx` checks auth via `useAuthInit()` hook
+2. **Auth State**: Stored in Zustand (`authStore.ts`)
+3. **Data Fetching**: React Query caches server state
+4. **Subscriptions**: WebSocket or polling updates store
+5. **UI Update**: React re-renders affected components
 
 ## Key Abstractions
 
-**Backend:**
+### Backend
 
-| Abstraction | Purpose | Examples |
-|-------------|---------|----------|
-| Module | Feature boundary and DI container | `TransactionsModule`, `AuthModule` |
-| Service | Business logic | `TransactionsService`, `AccountsService` |
-| Controller | HTTP endpoints | `TransactionsController`, `GroupsController` |
-| Entity | Database model | `Transaction`, `Account`, `User` |
-| Guard | Permission checks | `JwtAuthGuard`, `RolesGuard`, `OwnershipGuard` |
-| Decorator | Metadata injection | `@CurrentUser()`, `@Ownership()` |
-| Interceptor | Request/response transformation | `TransformInterceptor`, `CacheInterceptor` |
-| Pipe | Data validation | `ValidationPipe` |
+**Feature Module:**
 
-**Frontend:**
+- Purpose: Encapsulates a domain area (e.g., Transactions, Accounts)
+- Examples: `backend/src/modules/transactions/`, `backend/src/modules/budgets/`
+- Pattern: Controller + Service + Module (standard NestJS)
 
-| Abstraction | Purpose | Examples |
-|-------------|---------|----------|
-| Feature | Domain organization | `transactions`, `budgets`, `groups` |
-| Page | Route component | `TransactionsPage`, `DashboardPage` |
-| Component | UI building block | `TransactionModal`, `ElegantTable` |
-| Hook | Stateful logic | `useCrud`, `useWebSocket`, `useFilters` |
-| Store | Global state | `authStore`, `subscriptionStore` |
-| Config | Static configuration | `routes.config`, `api.config` |
+**DTO (Data Transfer Object):**
+
+- Purpose: Input validation and type safety for API requests
+- Location: `backend/src/modules/[module]/dto/*.dto.ts`
+- Pattern: Class with class-validator decorators
+
+**Entity:**
+
+- Purpose: Database table mapping
+- Location: `backend/src/database/entities/*.entity.ts`
+- Pattern: TypeORM @Entity() decorated classes
+
+### Frontend
+
+**Feature Module:**
+
+- Purpose: Self-contained feature with pages, components, hooks, and config
+- Location: `frontend/src/features/[feature-name]/`
+- Pattern: `pages/`, `components/`, `hooks/`, `config/`, `utils/`
+
+**Custom Hook:**
+
+- Purpose: Encapsulate logic and stateful behavior
+- Location: `frontend/src/hooks/use*.ts`
+- Pattern: `useXxx` naming, return tuple or object
+
+**Zustand Store:**
+
+- Purpose: Global client state
+- Location: `frontend/src/stores/*.ts`
+- Pattern: Create store function with initial state
 
 ## Entry Points
 
-**Backend:**
-- `backend/src/main.ts` - Application entry, middleware, Swagger setup
-- `backend/src/app.module.ts` - Root module, imports all feature modules
-- `backend/src/config/*` - Configuration loaders
+### Backend
 
-**Frontend:**
-- `frontend/src/main.tsx` - React DOM render
-- `frontend/src/App.tsx` - Router setup, auth initialization
-- `frontend/src/config/routes.config.tsx` - Route definitions
+**Main Entry:**
 
-**Shared:**
-- `shared/types/index.ts` - Shared TypeScript types
-- `shared/types/entities.ts` - Entity type definitions
+- Location: `backend/src/main.ts`
+- Triggers: `npm run start:dev` or Docker container startup
+- Responsibilities: Create NestJS app, configure middleware, setup Swagger, start HTTP server
+
+**App Module:**
+
+- Location: `backend/src/app.module.ts`
+- Triggers: Imported by main.ts during bootstrap
+- Responsibilities: Register all feature modules, configure database, Redis, Bull queues, rate limiting, global guards
+
+### Frontend
+
+**Main Entry:**
+
+- Location: `frontend/src/main.tsx`
+- Triggers: Browser loads the application
+- Responsibilities: Render React app with providers (QueryClient, BrowserRouter, ThemeProvider, HelmetProvider)
+
+**App Component:**
+
+- Location: `frontend/src/App.tsx`
+- Triggers: Rendered by main.tsx
+- Responsibilities: Route configuration, auth state handling, protected/public route separation
 
 ## Error Handling
 
-**Backend:**
-- Global exception filter: `backend/src/common/filters/http-exception.filter.ts`
-- Custom exceptions thrown in services
-- HTTP status codes with standardized error responses
+**Backend Strategy:**
 
-**Frontend:**
-- Error boundary: `frontend/src/components/error-boundary/ErrorBoundary.tsx`
-- Axios interceptor handles 401 responses (redirect to login)
-- TanStack Query handles server errors
+- Global exception filter (`AllExceptionsFilter`) catches all unhandled exceptions
+- Transform interceptor wraps responses in standardized format
+- Validation pipe enforces DTO validation with class-validator
+- Custom exceptions throw appropriate HTTP status codes
+
+**Frontend Strategy:**
+
+- ErrorBoundary components at app/page level
+- React Query error handling in hooks
+- Toast notifications for user feedback
+- Error reporting service for tracking
 
 ## Cross-Cutting Concerns
 
-**Authentication:** JWT via httpOnly cookies (backend) + localStorage (frontend API)
-**Authorization:** Role-based + ownership-based guards
-**Logging:** Winston logger with NestJS integration
-**Validation:** DTOs with class-validator
-**Caching:** Redis with NestJS CacheModule
-**Rate Limiting:** NestJS ThrottlerModule
-**API Documentation:** Swagger/OpenAPI via @nestjs/swagger
-**Task Queue:** BullMQ for background jobs
-**Real-time:** WebSocket Gateway for notifications
+**Logging:** Winston logger via `logger.module.ts` with configurable transports
+
+**Validation:** class-validator with global ValidationPipe
+
+**Authentication:** JWT via @nestjs/jwt with httpOnly cookies, optional local storage fallback
+
+**Authorization:** Role-based guards (RolesGuard), ownership guards (OwnershipGuard), feature access guards
+
+**Caching:** Redis via @nestjs/cache-manager, in-memory cache fallback
+
+**Rate Limiting:** @nestjs/throttler with configurable TTL and limits
+
+**Async Processing:** Bull queues for background jobs (statement processing, notifications)
+
+**Scheduling:** @nestjs/schedule for cron jobs
 
 ---
 
-*Architecture analysis: 2026-03-05*
+_Architecture analysis: 2026-03-08_

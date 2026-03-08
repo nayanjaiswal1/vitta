@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BullModule } from '@nestjs/bull';
 import { DocumentProcessingController } from './document-processing.controller';
@@ -39,7 +39,7 @@ import { TransactionsModule } from '../transactions/transactions.module';
     AiModule,
     ImportModule, // Import for bank statement parsers
     AccountsModule, // Import for AccountMatchingService
-    TransactionsModule,
+    forwardRef(() => TransactionsModule),
   ],
   controllers: [DocumentProcessingController],
   providers: [DocumentProcessingService, DocumentProcessingProcessor],

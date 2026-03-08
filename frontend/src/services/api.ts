@@ -298,6 +298,10 @@ export const transactionsApi = {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
+  confirmParsed: (data: {
+    accountId: string;
+    extractedData: Record<string, any>;
+  }): ApiResponse<any> => api.post('/transactions/confirm-parsed', data),
 };
 
 export const categoriesApi = {

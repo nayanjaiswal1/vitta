@@ -1,263 +1,389 @@
 # Testing Patterns
 
-**Analysis Date:** 2026-03-05
+**Analysis Date:** 2026-03-08
 
 ## Test Framework
 
-**Backend:**
-- Runner: **Jest** (v29.7.0)
-- Config: Defined in `backend/package.json` under `jest` key
-- Test pattern: `*.spec.ts`
+### Backend
 
-**Frontend:**
-- Runner: **Vitest** (v1.3.0)
-- Config: Not found (uses Vitest defaults)
-- Test pattern: Not established (no test files found)
+**Runner:** Jest 29.7.0
 
-**Run Commands:**
+- Config: Inline in `package.json` (lines 152-177)
+- Pattern: `*.spec.ts`
+
+**Commands:**
 
 ```bash
-# Backend tests
-cd backend && npm test              # Run all tests
-cd backend && npm run test:watch    # Watch mode
-cd backend && npm run test:cov      # Coverage
-cd backend && npm run test:e2e      # E2E tests
-
-# Frontend tests
-cd frontend && npm test             # Run all tests
-cd frontend && npm run test:ui      # UI mode
-cd frontend && npm run test:cov     # Coverage
+npm test                           # Run all tests
+npm run test:watch                # Watch mode
+npm run test:cov                  # Coverage report
+npm run test:e2e                 # E2E tests (jest-e2e.json)
 ```
+
+**Key Config:**
+
+```json
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": "src",
+  "testRegex": ".*\\.spec\\.ts$",
+  "transform": {
+    "^.+\\.(t|j)s$": "ts-jest"
+  },
+  "collectCoverageFrom": ["**/*.(t|j)s"],
+  "moduleNameMapper": {
+    "^@/(.*)$": "<rootDir>/$1",
+    "^@config/(.*)$": "<rootDir>/config/$1",
+    "^@common/(.*)$": "<rootDir>/common/$1",
+    "^@modules/(.*)$": "<rootDir>/modules/$1",
+    "^@database/(.*)$": "<rootDir>/database/$1",
+    "^@jobs/(.*)$": "<rootDir>/jobs/$1",
+    "^@shared/(.*)$": "<rootDir>/../shared/$1"
+  },
+  "coverageDirectory": "../coverage",
+  "testEnvironment": "node"
+}
+```
+
+### Frontend
+
+**Runner:** Vitest 1.3.0
+
+- Config: Inline in `vite.config.ts` (lines 196-200)
+- Pattern: `*.spec.ts`, `*.spec.tsx`
+
+**Commands:**
+
+```bash
+npm test               # Run all tests
+npm run test:ui        # UI mode
+npm run test:cov       # Coverage report
+```
+
+**Key Config (vite.config.ts):**
+
+```typescript
+test: {
+  environment: 'jsdom',
+  globals: true,
+  setupFiles: './src/test/setup.ts',
+}
+```
+
+**Test Setup:**
+
+- File: `frontend/src/test/setup.ts`
+- Imports: `@testing-library/jest-dom`
 
 ## Test File Organization
 
 **Backend:**
-- Location: Co-located with source files in `src/`
-- Pattern: `*.spec.ts` suffix
-- Example: `backend/src/modules/transactions/transactions.service.spec.ts`
+
+- Location: Co-located with source files in `src/modules/*/`
+- Example: `src/modules/transactions/transactions.service.spec.ts`
+- E2E tests: `test/` directory with `jest-e2e.json`
 
 **Frontend:**
-- Location: Not established
-- No test files found in the frontend directory
-- Recommended pattern: `*.test.ts` or `*.test.tsx` co-located with components
+
+- Location: Co-located with components
+- Example: `src/features/transactions/components/TransactionDetailDrawer.spec.tsx`
+- Setup: `src/test/setup.ts`
 
 ## Test Structure
 
-**Backend - Jest Pattern:**
+### Backend (Jest)
+
 ```typescript
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { TransactionsService } from './transactions.service';
-import { Transaction } from '@database/entities';
+import { ServiceName } from './serviceName.service';
+import { EntityName } from '@database/entities';
 
-describe('TransactionsService', () => {
-  let service: TransactionsService;
+describe('ServiceName', () => {
+  let service: ServiceName;
 
   // Mock repositories
-  const mockTransactionRepository = {
+  const mockRepository = {
     create: jest.fn().mockImplementation((dto) => dto),
-    save: jest.fn().mockImplementation((transaction) => 
-      Promise.resolve({ id: 'uuid', ...transaction })
-    ),
+    save: jest.fn().mockImplementation((entity) => Promise.resolve({ id: 'uuid', ...entity })),
     findOne: jest.fn(),
     find: jest.fn(),
   };
 
+  // Setup
   beforeEach(async () => {
+    jest.clearAllMocks(); // Important: clear mocks before each test
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        TransactionsService,
+        ServiceName,
         {
-          provide: getRepositoryToken(Transaction),
-          useValue: mockTransactionRepository,
+          provide: getRepositoryToken(EntityName),
+          useValue: mockRepository,
         },
       ],
     }).compile();
 
-    service = module.get<TransactionsService>(TransactionsService);
+    service = module.get<ServiceName>(ServiceName);
   });
 
+  // Test existence
   it('should be defined', () => {
     expect(service).toBeDefined();
   });
 
-  describe('create', () => {
-    it('should create a transaction', async () => {
-      const createDto = { amount: 100, description: 'Test' };
-      const result = await service.create('user-uuid', createDto as any);
+  // Describe blocks for each method
+  describe('methodName', () => {
+    it('should do something specific', async () => {
+      const result = await service.methodName(param);
       expect(result).toBeDefined();
     });
   });
 });
 ```
 
-**Frontend - Vitest Pattern:**
-- Not established - no test files found in frontend
+### Frontend (Vitest)
+
+```typescript
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { describe, expect, it, vi } from 'vitest';
+import ComponentName from './ComponentName';
+
+// Mock external dependencies
+vi.mock('@/services/api', () => ({
+  apiMethod: vi.fn().mockResolvedValue({}),
+}));
+
+vi.mock('sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn() },
+}));
+
+describe('ComponentName', () => {
+  it('renders and handles interaction', async () => {
+    const user = userEvent.setup();
+    const queryClient = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <ComponentName prop="value" />
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByText('Expected')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Action' }));
+
+    await waitFor(() => {
+      expect(mockFn).toHaveBeenCalled();
+    });
+  });
+});
+```
 
 ## Mocking
 
-**Backend:**
+### Backend Mocking Patterns
 
-1. **Repository Mocks:**
-   ```typescript
-   const mockTransactionRepository = {
-     create: jest.fn().mockImplementation((dto) => dto),
-     save: jest.fn().mockImplementation((transaction) => 
-       Promise.resolve({ id: 'uuid', ...transaction })
-     ),
-     findOne: jest.fn().mockResolvedValue(null),
-     find: jest.fn().mockResolvedValue([]),
-   };
-   ```
+**Repository Mocks:**
 
-2. **Service Mocks:**
-   ```typescript
-   const mockAccountsService = {
-     updateBalance: jest.fn().mockResolvedValue({}),
-   };
-   ```
+```typescript
+const mockTransactionRepository = {
+  create: jest.fn().mockImplementation((dto) => dto),
+  save: jest
+    .fn()
+    .mockImplementation((transaction) => Promise.resolve({ id: 'uuid', ...transaction })),
+  findOne: jest.fn(),
+  find: jest.fn(),
+};
+```
 
-3. **Queue Mocks (Bull):**
-   ```typescript
-   const mockQueue = {
-     add: jest.fn().mockResolvedValue({}),
-   };
-   ```
+**Service Mocks:**
 
-4. **Database Transaction Mocks:**
-   ```typescript
-   const mockManager = {
-     create: jest.fn().mockImplementation((entity, dto) => dto),
-     save: jest.fn().mockImplementation((item) => 
-       Promise.resolve({ id: 'uuid', ...item })
-     ),
-     getRepository: jest.fn().mockReturnValue({
-       findOne: jest.fn().mockResolvedValue({ id: 'acc-uuid', userId: 'user-uuid' }),
-     }),
-   };
-   
-   const mockDataSource = {
-     transaction: jest.fn().mockImplementation((cb) => cb(mockManager)),
-     getRepository: jest.fn().mockReturnValue({...}),
-   };
-   ```
+```typescript
+const mockAccountsService = {
+  updateBalance: jest.fn().mockResolvedValue({}),
+};
+```
 
-5. **NestJS Testing Module Providers:**
-   ```typescript
-   {
-     provide: getRepositoryToken(Transaction),
-     useValue: mockTransactionRepository,
-   },
-   {
-     provide: AccountsService,
-     useValue: mockAccountsService,
-   },
-   {
-     provide: DataSource,
-     useValue: mockDataSource,
-   },
-   ```
+**Queue Mocks (Bull):**
 
-**Frontend:**
-- Testing libraries available: `@testing-library/jest-dom`, `@testing-library/react`, `@testing-library/user-event`
-- No test files found to demonstrate patterns
+```typescript
+const mockQueue = {
+  add: jest.fn().mockResolvedValue({}),
+};
+```
+
+**DataSource Mocks (TypeORM transactions):**
+
+```typescript
+const mockDataSource = {
+  transaction: jest.fn().mockImplementation((cb) => cb(mockManager)),
+  getRepository: jest.fn().mockReturnValue({...}),
+};
+```
+
+### Frontend Mocking Patterns
+
+**API Mocks:**
+
+```typescript
+vi.mock('@/services/api', () => ({
+  transactionsApi: {
+    update: vi.fn().mockResolvedValue({}),
+    recordSettlement: vi.fn().mockResolvedValue({}),
+  },
+}));
+```
+
+**Toast Mocks:**
+
+```typescript
+vi.mock('sonner', () => ({
+  toast: {
+    success: vi.fn(),
+    error: vi.fn(),
+  },
+}));
+```
+
+**What to Mock:**
+
+- External API calls (`@/services/api`)
+- Toast notifications (`sonner`)
+- Complex third-party libraries
+- Services with external dependencies
+
+**What NOT to Mock:**
+
+- Simple utility functions
+- Components being tested
+- Basic React hooks (`useState`, `useEffect` tested via component tests)
 
 ## Fixtures and Factories
 
 **Backend:**
-- Test fixtures defined inline in test files using mock objects
-- No centralized fixture files found
 
-**Example:**
-```typescript
-const mockTransactionRepository = {
-  create: jest.fn().mockImplementation((dto) => dto),
-  save: jest.fn().mockImplementation((transaction) => 
-    Promise.resolve({ id: 'uuid', ...transaction })
-  ),
-};
-```
+- Inline test data in test files
+- Complex mocks created in `beforeEach` or within test
 
 **Frontend:**
-- No test fixtures found
+
+- Inline mock data passed as props
+- No formal fixture files observed
 
 ## Coverage
 
-**Requirements:** Not enforced - no coverage threshold configured
+**Backend:**
+
+- Target: Not explicitly enforced
+- Command: `npm run test:cov`
+- Output: `coverage/` directory
+- Collects from: All `.ts` files in `src/`
+
+**Frontend:**
+
+- Target: Not explicitly enforced
+- Command: `npm run test:cov` or `npm run test:coverage`
+- Configured via Vitest
 
 **View Coverage:**
+
 ```bash
 # Backend
 cd backend && npm run test:cov
 
-# Frontend  
+# Frontend
 cd frontend && npm run test:cov
-```
-
-**Backend Coverage Config (from package.json):**
-```json
-{
-  "collectCoverageFrom": ["**/*.(t|j)s"],
-  "coverageDirectory": "../coverage"
-}
 ```
 
 ## Test Types
 
-**Unit Tests:**
-- Scope: Individual services, controllers
-- Approach: Mock dependencies, test business logic in isolation
-- Example: Testing `TransactionsService.create()` with mocked repository
+### Unit Tests
 
-**Integration Tests:**
-- Not extensively used
-- Database transactions tested via mock DataSource
+**Backend:**
 
-**E2E Tests:**
-- Configuration: `backend/test/jest-e2e.json`
-- Pattern: `*.e2e.spec.ts`
-- Command: `npm run test:e2e`
+- Services tested in isolation
+- Repository methods mocked
+- Focus on business logic
 
 **Frontend:**
-- No established testing patterns
-- Testing libraries installed but not utilized
+
+- Component rendering
+- User interaction flows
+- State updates
+
+### Integration Tests
+
+**Backend:**
+
+- E2E tests in `test/` directory
+- Full request/response cycle with `supertest`
+
+### E2E Tests
+
+**Frontend:**
+
+- Not extensively used currently
+- Focus on component-level testing via Vitest
 
 ## Common Patterns
 
-**Async Testing:**
+### Async Testing (Backend)
+
 ```typescript
-it('should create a transaction and update account balance', async () => {
+it('should create a transaction', async () => {
   const result = await service.create(userId, createDto);
   expect(result).toBeDefined();
   expect(mockDataSource.transaction).toHaveBeenCalled();
-  expect(mockAccountsService.updateBalance).toHaveBeenCalled();
 });
 ```
 
-**Error Testing:**
-- Not demonstrated in existing tests (no error test cases found)
+### Async Testing (Frontend)
 
-**Testing Private Methods:**
-- Not recommended; tests should focus on public API
-- If needed, can test via public methods that use them
+```typescript
+await user.click(screen.getByRole('button', { name: 'Save' }));
 
-## Recommendations
+await waitFor(() => {
+  expect(mockApiCall).toHaveBeenCalledWith(expectedParams);
+});
+```
 
-1. **Frontend Testing:** Establish test file structure and patterns
-   - Add tests for hooks: `frontend/src/hooks/*.test.ts`
-   - Add tests for components: `frontend/src/features/**/*.test.tsx`
-   - Add tests for utilities: `frontend/src/utils/*.test.ts`
+### Error Testing
 
-2. **Backend Test Coverage:** Increase coverage beyond single service
-   - Add controller tests
-   - Add integration tests with real database (TestContainers)
-   - Add error case tests
+```typescript
+it('rejects stale transaction versions', async () => {
+  await expect(service.update('uuid', 'user-uuid', { version: 2 })).rejects.toBeInstanceOf(
+    ConflictException,
+  );
+});
+```
 
-3. **E2E Testing:** Utilize existing `jest-e2e.json` configuration
+### Version Conflict Testing
 
-4. **Test Utilities:** Create shared test utilities/fixtures
-   - `backend/src/common/test-utils/`
+```typescript
+it('strips reserved metadata keys from updates', async () => {
+  await service.update('uuid', 'user-uuid', {
+    version: 3,
+    metadata: { ownerUserId: 'malicious-user', customFlag: true },
+  });
+
+  expect(repository.save).toHaveBeenCalledWith(
+    expect.objectContaining({
+      metadata: expect.not.objectContaining({
+        metadata: expect.objectContaining({ ownerUserId: 'malicious-user' }),
+      }),
+    }),
+  );
+});
+```
 
 ---
 
-*Testing analysis: 2026-03-05*
+_Testing analysis: 2026-03-08_

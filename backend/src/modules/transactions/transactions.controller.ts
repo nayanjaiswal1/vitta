@@ -11,8 +11,13 @@ import {
   BadRequestException,
   UseInterceptors,
   UploadedFiles,
+  UploadedFile,
+  Inject,
+  forwardRef,
 } from '@nestjs/common';
-import { FilesInterceptor } from '@nestjs/platform-express';
+import { FilesInterceptor, FileInterceptor } from '@nestjs/platform-express';
+import { InjectQueue } from '@nestjs/bull';
+import { Queue } from 'bull';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { TransactionsService } from './transactions.service';
 import { TransactionPatternService } from './transaction-pattern.service';
@@ -31,6 +36,12 @@ import { RecordTransactionSettlementDto } from './dto/record-transaction-settlem
 import { ValidateAccountMatchDto } from './dto/validate-account-match.dto';
 import { BulkImportTransactionsDto } from './dto/bulk-import-transactions.dto';
 import { TransactionImportService } from './transaction-import.service';
+import {
+  DocumentProcessingService,
+  ProcessDocumentDto,
+} from '../document-processing/document-processing.service';
+import { StorageService } from '@common/storage/storage.service';
+import { TransactionType } from './dto/transaction.dto';
 
 @ApiTags('Transactions')
 @ApiBearerAuth()
@@ -41,11 +52,138 @@ export class TransactionsController {
     private readonly transactionsService: TransactionsService,
     private readonly transactionImportService: TransactionImportService,
     private readonly patternService: TransactionPatternService,
+    @Inject(forwardRef(() => DocumentProcessingService))
+    private readonly documentProcessingService: DocumentProcessingService,
+    private readonly storageService: StorageService,
+    @InjectQueue('statement-processing')
+    private readonly processingQueue: Queue,
   ) {}
 
   @Post()
   create(@CurrentUser('id') userId: string, @Body() createDto: CreateTransactionDto) {
     return this.transactionsService.create(userId, createDto);
+  }
+
+  @Post('parse-file')
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiOperation({ summary: 'Parse invoice/receipt file and extract transaction data' })
+  async parseFile(
+    @CurrentUser('id') userId: string,
+    @UploadedFile() file: Express.Multer.File,
+    @Body() dto: ProcessDocumentDto,
+  ) {
+    if (!file) {
+      throw new BadRequestException('No file uploaded');
+    }
+
+    const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+    if (!allowedMimeTypes.includes(file.mimetype)) {
+      throw new BadRequestException('Invalid file type. Only JPG, PNG, and PDF files are allowed.');
+    }
+
+    const maxSize = 10 * 1024 * 1024;
+    if (file.size > maxSize) {
+      throw new BadRequestException('File size exceeds 10MB limit');
+    }
+
+    const storedFile = await this.storageService.storeUploadedFile(file, {
+      folder: 'transactions',
+    });
+
+    const job = await this.processingQueue.add('process-document', {
+      userId,
+      filePath: storedFile.filePath,
+      fileName: file.originalname,
+      fileSize: file.size,
+      mimeType: file.mimetype,
+      accountId: dto.accountId,
+      provider: dto.provider,
+    });
+
+    return {
+      success: true,
+      message: 'Document processing started',
+      jobId: job.id,
+      status: 'queued',
+      fileName: file.originalname,
+    };
+  }
+
+  @Get('parse-file/job/:jobId')
+  @ApiOperation({ summary: 'Get document processing job status' })
+  async getParseJobStatus(@Param('jobId') jobId: string) {
+    const job = await this.processingQueue.getJob(jobId);
+
+    if (!job) {
+      throw new BadRequestException('Job not found');
+    }
+
+    const state = await job.getState();
+    const progress = job.progress();
+    const result = job.returnvalue;
+    const failedReason = job.failedReason;
+
+    return {
+      id: job.id,
+      status: state,
+      progress,
+      result,
+      failedReason,
+    };
+  }
+
+  @Get('parse-file/history')
+  @ApiOperation({ summary: 'Get document processing history' })
+  async getParseHistory(
+    @CurrentUser('id') userId: string,
+    @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
+  ) {
+    const requests = await this.documentProcessingService.getUserHistory(
+      userId,
+      limit ? parseInt(limit) : 20,
+      offset ? parseInt(offset) : 0,
+    );
+
+    const documentRequests = requests.filter(
+      (r) =>
+        r.mimeType === 'image/jpeg' ||
+        r.mimeType === 'image/jpg' ||
+        r.mimeType === 'image/png' ||
+        r.mimeType === 'application/pdf',
+    );
+
+    return {
+      success: true,
+      data: documentRequests,
+    };
+  }
+
+  @Post('confirm-parsed')
+  @ApiOperation({ summary: 'Confirm and save parsed document data as a transaction' })
+  async confirmParsed(
+    @CurrentUser('id') userId: string,
+    @Body() dto: { accountId: string; extractedData: Record<string, any> },
+  ) {
+    const { accountId, extractedData } = dto;
+
+    const createDto: CreateTransactionDto = {
+      type: extractedData.type === 'income' ? TransactionType.INCOME : TransactionType.EXPENSE,
+      amount: Math.abs(extractedData.amount),
+      description: extractedData.description || extractedData.merchantName || 'Document import',
+      date: extractedData.date ? new Date(extractedData.date) : new Date(),
+      accountId,
+      categoryId: extractedData.categoryId || undefined,
+      notes: extractedData.merchantName ? `Merchant: ${extractedData.merchantName}` : undefined,
+    };
+
+    const transaction = await this.transactionsService.create(userId, createDto);
+
+    return {
+      success: true,
+      transaction,
+      message: 'Transaction created successfully from document',
+    };
   }
 
   @Get()
