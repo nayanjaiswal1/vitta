@@ -31,7 +31,6 @@ import TransactionHistoryModal from '../components/TransactionHistoryModal';
 import TransactionCards from '../components/TransactionCards';
 import FilterModal from '../components/FilterModal';
 import FileUploadModal from '../components/FileUploadModal';
-import DocumentHistoryModal from '../components/DocumentHistoryModal';
 import { ElegantTransactionTable } from '../components/ElegantTransactionTable';
 import TransactionDetailDrawer from '../components/TransactionDetailDrawer';
 import { LinkTransactionModal } from '../components/LinkTransactionModal';
@@ -59,7 +58,6 @@ export default function TransactionsPage() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [historyTransaction, setHistoryTransaction] = useState<any>(null);
   const [isFileUploadModalOpen, setIsFileUploadModalOpen] = useState(false);
-  const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
   const [linkTransaction, setLinkTransaction] = useState<any>(null);
   const isMobile = useIsMobile();
   const { handleTransactionClick } = useTransactionNavigation();
@@ -651,12 +649,6 @@ export default function TransactionsPage() {
             onClick: () => navigate('/transactions/new'),
             variant: 'primary' as const,
           },
-          {
-            label: 'Upload History',
-            icon: Clock,
-            onClick: () => setIsHistoryModalOpen(true),
-            variant: 'secondary' as const,
-          },
         ]}
       />
 
@@ -777,11 +769,6 @@ export default function TransactionsPage() {
       <FileUploadModal
         isOpen={isFileUploadModalOpen}
         onClose={() => setIsFileUploadModalOpen(false)}
-      />
-
-      <DocumentHistoryModal
-        isOpen={isHistoryModalOpen}
-        onClose={() => setIsHistoryModalOpen(false)}
       />
 
       <TransactionDetailDrawer
