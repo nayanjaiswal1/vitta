@@ -626,21 +626,9 @@ export default function TransactionsPage() {
               ]
             : []),
           {
-            label: 'Upload Invoice',
+            label: 'Import Invoice',
             icon: Upload,
             onClick: () => setIsFileUploadModalOpen(true),
-            variant: 'secondary' as const,
-          },
-          {
-            label: 'Group Expense',
-            icon: Users,
-            onClick: () => navigate('/groups/expenses/new'),
-            variant: 'secondary' as const,
-          },
-          {
-            label: 'Lend/Borrow',
-            icon: DollarSign,
-            onClick: () => navigate('/lend-borrow/new'),
             variant: 'secondary' as const,
           },
           {

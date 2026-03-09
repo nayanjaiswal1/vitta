@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import {
   X,
   Receipt,
@@ -10,10 +11,18 @@ import {
   ArrowRight,
   DollarSign,
   Link2,
+  TrendingUp,
+  Repeat,
+  Calendar,
+  CreditCard,
+  Tag,
+  Building,
+  Edit,
+  ExternalLink,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { transactionsApi } from '@/services/api';
-import { useNavigate } from 'react-router-dom';
+import { sourceTypeIconMap, sourceTypeLabels, sourceTypeColors } from '../utils/transactionIcons';
 
 interface TransactionDetailDrawerProps {
   transaction: any;
@@ -51,10 +60,10 @@ export default function TransactionDetailDrawer({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({ queryKey: ['transaction-drawer', transaction.id] });
-      toast.success('Transaction collaboration updated');
+      toast.success('Transaction updated');
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to update collaboration');
+    onError: () => {
+      toast.error('Failed to update transaction');
     },
   });
 
@@ -62,94 +71,49 @@ export default function TransactionDetailDrawer({
     mutationFn: (payload: any) => transactionsApi.recordSettlement(transaction.id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['transaction-drawer', transaction.id] });
       toast.success('Settlement recorded');
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to record settlement');
+    onError: () => {
+      toast.error('Failed to record settlement');
     },
   });
 
-  if (!open || !transaction) {
-    return null;
-  }
+  const attachments = transaction?.attachments || [];
+  const activity = transaction?.activity || [];
+  const collaboration = transaction?.collaboration;
+  const canManageCollaboration = collaboration && collaboration.type;
+  const outstanding = collaboration?.outstanding || 0;
 
-  const amountColor = transaction.type === 'income' ? 'text-emerald-600' : 'text-rose-600';
-  const attachments = transaction.attachments || [];
-  const activity = transaction.activity || [];
-  const balanceSummary = transaction.collaboration?.balanceSummary;
-  const settlementSuggestions = transaction.collaboration?.settlementSuggestions || [];
-  const settlementRecords = transaction.collaboration?.settlementRecords || [];
-  const outstanding =
-    balanceSummary?.totalOutstanding || transaction.collaboration?.totals?.outstanding || 0;
-  const canManageCollaboration = ['shared', 'group', 'family', 'lend', 'borrow'].includes(
-    transaction.scope,
-  );
-  const participantNames = Object.fromEntries(
-    participants.map((participant) => [participant.id, participant.displayName]),
-  );
+  const amountColor = transaction?.type === 'income' ? 'text-green-600' : 'text-red-600';
 
   const allocationLabel =
     splitMethod === 'percentage'
-      ? 'Percent'
+      ? '%'
       : splitMethod === 'shares'
         ? 'Shares'
         : splitMethod === 'exact'
-          ? 'Owed'
-          : 'Auto';
+          ? 'Amount'
+          : 'Amount';
 
-  const handleParticipantChange = (
-    index: number,
-    field: 'owedAmount' | 'paidAmount' | 'shareValue',
-    value: string,
-  ) => {
-    const numericValue = Number(value || 0);
-    setParticipants((current) =>
-      current.map((participant, participantIndex) =>
-        participantIndex === index ? { ...participant, [field]: numericValue } : participant,
-      ),
-    );
-  };
-
-  const handleSaveCollaboration = () => {
-    updateMutation.mutate({
-      version: transaction.version,
-      metadata: {
-        ...transaction.metadata,
-        collaboration: {
-          ...(transaction.collaboration || {}),
-          contextType: transaction.scope,
-          splitMethod,
-          participants,
-        },
-      },
-      reviewNotes: settlementNote || transaction.reviewNotes || undefined,
+  const participantNames: Record<string, string> = {};
+  if (participants.length > 0) {
+    participants.forEach((p: any) => {
+      participantNames[p.id] = p.displayName || p.name || 'Unknown';
     });
+  }
+
+  const handleParticipantChange = (index: number, field: string, value: any) => {
+    const updated = [...participants];
+    updated[index] = { ...updated[index], [field]: value };
+    setParticipants(updated);
   };
 
-  const handleMarkSettled = () => {
+  const handleSaveParticipants = () => {
     updateMutation.mutate({
-      version: transaction.version,
-      status: 'settled',
-      reviewRequired: false,
-      reviewNotes: settlementNote || 'Settled from transaction detail drawer',
-      metadata: {
-        ...transaction.metadata,
-        collaboration: {
-          ...(transaction.collaboration || {}),
-          contextType: transaction.scope,
-          splitMethod,
-          participants: participants.map((participant) => ({
-            ...participant,
-            owedAmount: 0,
-            netBalance: 0,
-          })),
-          totals: {
-            ...(transaction.collaboration?.totals || {}),
-            outstanding: 0,
-            owed: 0,
-          },
-        },
+      collaboration: {
+        type: collaboration.type,
+        splitMethod,
+        participants,
       },
     });
   };
@@ -162,117 +126,285 @@ export default function TransactionDetailDrawer({
     });
   };
 
+  if (!transaction) return null;
+
+  const linkedType = transaction.sourceType;
+  const linkedId = transaction.sourceId;
+  const isLinked = linkedType && linkedType !== 'manual' && linkedId;
+
+  const LinkedIcon = sourceTypeIconMap[linkedType];
+  const linkedLabel = sourceTypeLabels[linkedType] || 'Linked';
+  const linkedColorClass = sourceTypeColors[linkedType] || 'bg-gray-100 text-gray-700';
+
+  const handleNavigateToSource = () => {
+    if (!isLinked) return;
+
+    const routes: Record<string, string> = {
+      investment: `/investments/${linkedId}`,
+      shared_expense: `/groups/expenses/${linkedId}`,
+      lend_borrow: `/lend-borrow/${linkedId}`,
+      group: `/groups/${linkedId}`,
+      recurring: `/transactions/${linkedId}/recurring`,
+    };
+
+    const route = routes[linkedType];
+    if (route) {
+      navigate(route);
+    }
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/35">
+    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/30">
       <button className="flex-1" aria-label="Close transaction detail" onClick={onClose} />
-      <aside className="h-full w-full max-w-2xl overflow-y-auto border-l border-slate-200 bg-white shadow-2xl">
-        <div className="sticky top-0 z-10 flex items-start justify-between border-b border-slate-200 bg-white/95 px-6 py-5 backdrop-blur">
-          <div>
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium uppercase tracking-wide text-slate-700">
-                {transaction.scope || 'personal'}
-              </span>
-              <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium uppercase tracking-wide text-amber-700">
-                {transaction.status || 'confirmed'}
-              </span>
-              {transaction.reviewRequired ? (
-                <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-medium uppercase tracking-wide text-rose-700">
-                  pending review
+
+      <aside className="h-full w-full max-w-xl overflow-y-auto border-l border-slate-200 bg-white shadow-2xl">
+        {/* Header */}
+        <div className="sticky top-0 z-10 border-b border-slate-200 bg-white">
+          <div className="flex items-start justify-between p-5">
+            <div className="flex-1">
+              {/* Transaction Type Badge */}
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-medium uppercase tracking-wide ${
+                    transaction.type === 'income'
+                      ? 'bg-green-100 text-green-700'
+                      : 'bg-red-100 text-red-700'
+                  }`}
+                >
+                  {transaction.type}
                 </span>
-              ) : null}
+
+                {transaction.scope && transaction.scope !== 'personal' && (
+                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium uppercase tracking-wide text-slate-700">
+                    {transaction.scope}
+                  </span>
+                )}
+
+                {transaction.status && transaction.status !== 'confirmed' && (
+                  <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium uppercase tracking-wide text-amber-700">
+                    {transaction.status}
+                  </span>
+                )}
+
+                {/* Linked Entity Badge */}
+                {isLinked && (
+                  <button
+                    onClick={handleNavigateToSource}
+                    className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium uppercase tracking-wide transition hover:opacity-80 ${linkedColorClass}`}
+                  >
+                    <Link2 className="h-3 w-3" />
+                    {linkedLabel}
+                    <ExternalLink className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+
+              {/* Description */}
+              <h2 className="text-xl font-semibold text-slate-900 line-clamp-2">
+                {transaction.description}
+              </h2>
+
+              {/* Amount */}
+              <p className={`mt-2 text-2xl font-bold ${amountColor}`}>
+                {transaction.type === 'income' ? '+' : '-'}
+                {transaction.currency || '$'} {Number(transaction.amount || 0).toFixed(2)}
+              </p>
             </div>
-            <h2 className="text-2xl font-semibold text-slate-900">{transaction.description}</h2>
-            <p className={`mt-2 text-3xl font-semibold ${amountColor}`}>
-              {transaction.currency || 'USD'} {Number(transaction.amount).toFixed(2)}
-            </p>
+
+            <button
+              onClick={onClose}
+              className="rounded-full border border-slate-200 p-2 text-slate-500 transition hover:bg-slate-100"
+            >
+              <X className="h-5 w-5" />
+            </button>
           </div>
-          <button
-            onClick={onClose}
-            className="rounded-full border border-slate-200 p-2 text-slate-500 transition hover:bg-slate-50"
-          >
-            <X className="h-5 w-5" />
-          </button>
         </div>
 
-        <div className="space-y-6 px-6 py-6">
-          <section className="grid gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:grid-cols-2">
-            <div>
-              <p className="text-xs uppercase tracking-wide text-slate-500">Date</p>
-              <p className="mt-1 text-sm font-medium text-slate-900">
-                {new Date(transaction.date).toLocaleDateString()}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-wide text-slate-500">Payment Mode</p>
-              <p className="mt-1 text-sm font-medium text-slate-900">
-                {transaction.paymentMode || 'Not set'}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-wide text-slate-500">Category</p>
-              <p className="mt-1 text-sm font-medium text-slate-900">
-                {transaction.category?.name || 'Uncategorized'}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-wide text-slate-500">Account</p>
-              <p className="mt-1 text-sm font-medium text-slate-900">
-                {transaction.account?.name || 'Unknown'}
-              </p>
-            </div>
-            {transaction.reviewNotes ? (
-              <div className="sm:col-span-2">
-                <p className="text-xs uppercase tracking-wide text-slate-500">Review Notes</p>
-                <p className="mt-1 text-sm text-slate-800">{transaction.reviewNotes}</p>
+        {/* Content */}
+        <div className="space-y-4 p-5">
+          {/* Quick Info Grid */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+              <Calendar className="h-5 w-5 text-slate-400" />
+              <div>
+                <p className="text-xs text-slate-500">Date</p>
+                <p className="text-sm font-medium text-slate-900">
+                  {new Date(transaction.date).toLocaleDateString()}
+                </p>
               </div>
-            ) : null}
-            {transaction.notes ? (
-              <div className="sm:col-span-2">
-                <p className="text-xs uppercase tracking-wide text-slate-500">Notes</p>
-                <p className="mt-1 text-sm text-slate-800">{transaction.notes}</p>
-              </div>
-            ) : null}
-          </section>
+            </div>
 
-          {transaction.documentSummary ? (
-            <section className="rounded-2xl border border-slate-200 p-5">
-              <div className="mb-4 flex items-center gap-2">
-                <Receipt className="h-4 w-4 text-slate-500" />
-                <h3 className="text-sm font-semibold text-slate-900">Document Summary</h3>
+            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+              <CreditCard className="h-5 w-5 text-slate-400" />
+              <div>
+                <p className="text-xs text-slate-500">Payment</p>
+                <p className="text-sm font-medium text-slate-900">
+                  {transaction.paymentMode || 'Not set'}
+                </p>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2">
+            </div>
+
+            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+              <Tag className="h-5 w-5 text-slate-400" />
+              <div>
+                <p className="text-xs text-slate-500">Category</p>
+                <p className="text-sm font-medium text-slate-900">
+                  {transaction.category?.name || 'Uncategorized'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+              <Building className="h-5 w-5 text-slate-400" />
+              <div>
+                <p className="text-xs text-slate-500">Account</p>
+                <p className="text-sm font-medium text-slate-900">
+                  {transaction.account?.name || 'Unknown'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Linked Entity Section */}
+          {isLinked && (
+            <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100">
+                    {LinkedIcon && <LinkedIcon className="h-5 w-5 text-blue-600" />}
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-slate-900">{linkedLabel}</p>
+                    <p className="text-xs text-slate-500">Click to view details</p>
+                  </div>
+                </div>
+                <button
+                  onClick={handleNavigateToSource}
+                  className="flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
+                >
+                  View
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Document Summary */}
+          {transaction.documentSummary && (
+            <div className="rounded-xl border border-slate-200 p-4">
+              <div className="mb-3 flex items-center gap-2">
+                <Receipt className="h-4 w-4 text-slate-500" />
+                <h3 className="text-sm font-semibold text-slate-900">Document</h3>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-sm">
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Merchant</p>
-                  <p className="mt-1 text-sm text-slate-900">
+                  <p className="text-xs text-slate-500">Merchant</p>
+                  <p className="font-medium text-slate-900">
                     {transaction.documentSummary.merchantName || 'Not detected'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Provider</p>
-                  <p className="mt-1 text-sm text-slate-900">
-                    {transaction.documentSummary.provider || 'Unknown'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Invoice Number</p>
-                  <p className="mt-1 text-sm text-slate-900">
-                    {transaction.documentSummary.invoiceNumber || 'Not detected'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Confidence</p>
-                  <p className="mt-1 text-sm text-slate-900">
-                    {transaction.documentSummary.confidence ?? 'Unknown'}
+                  <p className="text-xs text-slate-500">Invoice #</p>
+                  <p className="font-medium text-slate-900">
+                    {transaction.documentSummary.invoiceNumber || 'N/A'}
                   </p>
                 </div>
               </div>
-            </section>
-          ) : null}
+            </div>
+          )}
 
-          {/* Line Items / Expenses Section */}
+          {/* Notes */}
+          {(transaction.notes || transaction.reviewNotes) && (
+            <div className="rounded-xl border border-slate-200 p-4">
+              {transaction.reviewNotes && (
+                <div className="mb-2">
+                  <p className="text-xs font-medium text-amber-600">Review Notes</p>
+                  <p className="text-sm text-slate-800">{transaction.reviewNotes}</p>
+                </div>
+              )}
+              {transaction.notes && (
+                <div>
+                  <p className="text-xs font-medium text-slate-500">Notes</p>
+                  <p className="text-sm text-slate-800">{transaction.notes}</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Collaboration */}
+          {canManageCollaboration && (
+            <div className="rounded-xl border border-slate-200 p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Users className="h-4 w-4 text-slate-500" />
+                  <h3 className="text-sm font-semibold text-slate-900">
+                    {collaboration.type === 'shared_expense' ? 'Shared Expense' : 'Lend/Borrow'}
+                  </h3>
+                </div>
+                <span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700">
+                  Outstanding: {transaction.currency || '$'}
+                  {Number(outstanding).toFixed(2)}
+                </span>
+              </div>
+
+              <div className="mb-3 grid gap-2">
+                <label className="text-xs text-slate-500">
+                  Split Method
+                  <select
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
+                    value={splitMethod}
+                    onChange={(e) => setSplitMethod(e.target.value)}
+                  >
+                    <option value="equal">Equal</option>
+                    <option value="exact">Exact</option>
+                    <option value="percentage">Percentage</option>
+                    <option value="shares">Shares</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className="space-y-2">
+                {participants.map((participant: any, index: number) => (
+                  <div
+                    key={participant.id || index}
+                    className="flex items-center justify-between rounded-lg bg-slate-50 p-2"
+                  >
+                    <div>
+                      <p className="text-sm font-medium text-slate-900">
+                        {participant.displayName}
+                      </p>
+                      <p className="text-xs text-slate-500">{participant.kind}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-medium text-slate-900">
+                        Owes: {transaction.currency || '$'}
+                        {(participant.owedAmount || 0).toFixed(2)}
+                      </p>
+                      <p className="text-xs text-green-600">
+                        Paid: {transaction.currency || '$'}
+                        {(participant.paidAmount || 0).toFixed(2)}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {participants.length > 0 && (
+                <button
+                  onClick={handleSaveParticipants}
+                  disabled={updateMutation.isPending}
+                  className="mt-3 w-full rounded-lg bg-slate-900 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-50"
+                >
+                  {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Line Items / Expenses */}
           {transaction.lineItems && transaction.lineItems.length > 0 && (
-            <section className="rounded-2xl border border-slate-200 p-5">
-              <div className="mb-4 flex items-center justify-between gap-2">
+            <div className="rounded-xl border border-slate-200 p-4">
+              <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Receipt className="h-4 w-4 text-slate-500" />
                   <h3 className="text-sm font-semibold text-slate-900">
@@ -280,7 +412,8 @@ export default function TransactionDetailDrawer({
                   </h3>
                 </div>
                 <span className="text-sm font-medium text-slate-700">
-                  Total: {transaction.currency || 'USD'} {Number(transaction.amount).toFixed(2)}
+                  Total: {transaction.currency || '$'}
+                  {Number(transaction.amount).toFixed(2)}
                 </span>
               </div>
               <div className="space-y-2">
@@ -289,9 +422,9 @@ export default function TransactionDetailDrawer({
                     key={item.id || index}
                     className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2"
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
                       <div
-                        className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-medium text-white"
+                        className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-medium text-white"
                         style={{ backgroundColor: item.category?.color || '#6b7280' }}
                       >
                         {item.category?.name?.charAt(0)?.toUpperCase() || '?'}
@@ -306,287 +439,96 @@ export default function TransactionDetailDrawer({
                       </div>
                     </div>
                     <p className="text-sm font-medium text-slate-900">
-                      {transaction.currency || 'USD'} {Number(item.amount).toFixed(2)}
+                      {transaction.currency || '$'} {Number(item.amount).toFixed(2)}
                     </p>
                   </div>
                 ))}
               </div>
-            </section>
+            </div>
           )}
 
-          {canManageCollaboration ? (
-            <section className="rounded-2xl border border-slate-200 p-5">
-              <div className="mb-4 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Users className="h-4 w-4 text-slate-500" />
-                  <h3 className="text-sm font-semibold text-slate-900">Collaboration</h3>
-                </div>
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
-                  Outstanding {Number(outstanding).toFixed(2)}
-                </span>
-              </div>
-
-              <div className="mb-4 grid gap-3 sm:grid-cols-2">
-                <label className="text-sm text-slate-700">
-                  <span className="mb-1 block text-xs uppercase tracking-wide text-slate-500">
-                    Split Method
-                  </span>
-                  <select
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2"
-                    value={splitMethod}
-                    onChange={(event) => setSplitMethod(event.target.value)}
-                  >
-                    <option value="equal">Equal</option>
-                    <option value="exact">Exact</option>
-                    <option value="percentage">Percentage</option>
-                    <option value="shares">Shares</option>
-                  </select>
-                </label>
-                <label className="text-sm text-slate-700">
-                  <span className="mb-1 block text-xs uppercase tracking-wide text-slate-500">
-                    Settlement Note
-                  </span>
-                  <input
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2"
-                    value={settlementNote}
-                    onChange={(event) => setSettlementNote(event.target.value)}
-                    placeholder="Add a review or settlement note"
-                  />
-                </label>
-              </div>
-
-              <div className="space-y-3">
-                {participants.length > 0 ? (
-                  participants.map((participant, index) => (
-                    <div
-                      key={participant.id || index}
-                      className="grid gap-3 rounded-xl bg-slate-50 px-4 py-3 sm:grid-cols-[1.2fr_1fr_1fr_1fr]"
-                    >
-                      <div>
-                        <p className="text-sm font-medium text-slate-900">
-                          {participant.displayName}
-                        </p>
-                        <p className="text-xs text-slate-500">{participant.kind}</p>
-                      </div>
-                      <label className="text-xs text-slate-500">
-                        Owed
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-                          value={participant.owedAmount ?? 0}
-                          onChange={(event) =>
-                            handleParticipantChange(index, 'owedAmount', event.target.value)
-                          }
-                        />
-                      </label>
-                      <label className="text-xs text-slate-500">
-                        Paid
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-                          value={participant.paidAmount ?? 0}
-                          onChange={(event) =>
-                            handleParticipantChange(index, 'paidAmount', event.target.value)
-                          }
-                        />
-                      </label>
-                      <label className="text-xs text-slate-500">
-                        {allocationLabel}
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-                          value={
-                            splitMethod === 'percentage' || splitMethod === 'shares'
-                              ? (participant.shareValue ?? 0)
-                              : (participant.owedAmount ?? 0)
-                          }
-                          disabled={splitMethod === 'equal'}
-                          onChange={(event) =>
-                            handleParticipantChange(
-                              index,
-                              splitMethod === 'percentage' || splitMethod === 'shares'
-                                ? 'shareValue'
-                                : 'owedAmount',
-                              event.target.value,
-                            )
-                          }
-                        />
-                      </label>
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-sm text-slate-500">
-                    No participants yet. This transaction can still be converted into a
-                    collaborative item.
-                  </p>
-                )}
-              </div>
-
-              <div className="mt-4 flex flex-wrap gap-3">
-                <button
-                  onClick={handleSaveCollaboration}
-                  disabled={updateMutation.isPending}
-                  className="rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60"
-                >
-                  Save Split And Balances
-                </button>
-                <button
-                  onClick={handleMarkSettled}
-                  disabled={updateMutation.isPending}
-                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-60"
-                >
-                  <CheckCircle2 className="h-4 w-4" />
-                  Mark Settled
-                </button>
-              </div>
-
-              {balanceSummary ? (
-                <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h4 className="text-sm font-semibold text-slate-900">Computed Balances</h4>
-                    <span className="text-xs text-slate-500">
-                      {balanceSummary.isSettled ? 'All settled' : 'Settlement required'}
-                    </span>
-                  </div>
-                  <div className="mt-4 space-y-2">
-                    {balanceSummary.participants.map((summary: any) => (
-                      <div
-                        key={summary.participantId}
-                        className="grid gap-2 rounded-lg bg-slate-50 px-3 py-3 text-sm sm:grid-cols-4"
-                      >
-                        <span className="font-medium text-slate-900">{summary.displayName}</span>
-                        <span className="text-slate-600">
-                          Paid {Number(summary.paidAmount).toFixed(2)}
-                        </span>
-                        <span className="text-slate-600">
-                          Owes {Number(summary.owedAmount).toFixed(2)}
-                        </span>
-                        <span
-                          className={
-                            summary.outstandingBalance >= 0
-                              ? 'font-medium text-emerald-700'
-                              : 'font-medium text-rose-700'
-                          }
-                        >
-                          {summary.outstandingBalance >= 0 ? 'Receives' : 'Pays'}{' '}
-                          {Math.abs(Number(summary.outstandingBalance)).toFixed(2)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-
-              {settlementSuggestions.length > 0 ? (
-                <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4">
-                  <h4 className="text-sm font-semibold text-slate-900">Settlement Suggestions</h4>
-                  <div className="mt-3 space-y-2">
-                    {settlementSuggestions.map((suggestion: any, index: number) => (
-                      <div
-                        key={`${suggestion.fromParticipantId}-${suggestion.toParticipantId}-${index}`}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-3 text-sm"
-                      >
-                        <span className="text-slate-700">
-                          {participantNames[suggestion.fromParticipantId] ||
-                            suggestion.fromParticipantId}{' '}
-                          pays{' '}
-                          {participantNames[suggestion.toParticipantId] ||
-                            suggestion.toParticipantId}
-                        </span>
-                        <div className="flex items-center gap-3">
-                          <span className="font-medium text-slate-900">
-                            {suggestion.currency || transaction.currency || 'USD'}{' '}
-                            {Number(suggestion.amount).toFixed(2)}
-                          </span>
-                          <button
-                            onClick={() => handleRecordSuggestedSettlement(suggestion)}
-                            disabled={settlementMutation.isPending}
-                            className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-60"
-                          >
-                            Record
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-
-              {settlementRecords.length > 0 ? (
-                <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4">
-                  <h4 className="text-sm font-semibold text-slate-900">Recorded Settlements</h4>
-                  <div className="mt-3 space-y-2">
-                    {settlementRecords.map((record: any) => (
-                      <div
-                        key={record.id}
-                        className="rounded-lg bg-slate-50 px-3 py-3 text-sm text-slate-700"
-                      >
-                        <p>
-                          {participantNames[record.fromParticipantId] || record.fromParticipantId}{' '}
-                          paid {participantNames[record.toParticipantId] || record.toParticipantId}
-                        </p>
-                        <p className="mt-1 font-medium text-slate-900">
-                          {record.currency || transaction.currency || 'USD'}{' '}
-                          {Number(record.amount).toFixed(2)}
-                        </p>
-                        {record.note ? (
-                          <p className="mt-1 text-xs text-slate-500">{record.note}</p>
-                        ) : null}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-            </section>
-          ) : null}
-
-          {attachments.length > 0 ? (
-            <section className="rounded-2xl border border-slate-200 p-5">
-              <div className="mb-4 flex items-center gap-2">
+          {/* Attachments */}
+          {attachments.length > 0 && (
+            <div className="rounded-xl border border-slate-200 p-4">
+              <div className="mb-3 flex items-center gap-2">
                 <FileText className="h-4 w-4 text-slate-500" />
                 <h3 className="text-sm font-semibold text-slate-900">Attachments</h3>
               </div>
-              <div className="space-y-2">
-                {attachments.map((attachment: any) => {
-                  const label =
-                    attachment.originalFileName || attachment.fileName || attachment.storageKey;
-                  const href = attachment.url || attachment.storageKey;
-
-                  return (
-                    <a
-                      key={attachment.id || attachment.storageKey}
-                      href={href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="block rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-800 transition hover:bg-slate-100"
-                    >
-                      {label}
-                    </a>
-                  );
-                })}
+              <div className="space-y-1">
+                {attachments.map((attachment: any) => (
+                  <a
+                    key={attachment.id || attachment.storageKey}
+                    href={attachment.url || attachment.storageKey}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-100"
+                  >
+                    {attachment.originalFileName || attachment.fileName || 'Attachment'}
+                  </a>
+                ))}
               </div>
-            </section>
-          ) : null}
+            </div>
+          )}
 
-          <section className="rounded-2xl border border-slate-200 p-5">
-            <div className="mb-4 flex items-center gap-2">
+          {/* Quick Actions */}
+          <div className="rounded-xl border border-slate-200 p-4">
+            <h3 className="mb-3 text-sm font-semibold text-slate-900">Actions</h3>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => onEdit(transaction)}
+                className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                <Edit className="h-4 w-4" />
+                Edit
+              </button>
+
+              {onLink && (
+                <button
+                  onClick={() => onLink(transaction)}
+                  className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                >
+                  <Link2 className="h-4 w-4" />
+                  Link
+                </button>
+              )}
+
+              {!isLinked && (
+                <>
+                  <button
+                    onClick={() =>
+                      navigate(`/groups/expenses/new?fromTransaction=${transaction.id}`)
+                    }
+                    className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                  >
+                    <Users className="h-4 w-4" />
+                    Group
+                  </button>
+                  <button
+                    onClick={() => navigate(`/lend-borrow/new?fromTransaction=${transaction.id}`)}
+                    className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                  >
+                    <DollarSign className="h-4 w-4" />
+                    Lend/Borrow
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Activity */}
+          <div className="rounded-xl border border-slate-200 p-4">
+            <div className="mb-3 flex items-center gap-2">
               <Clock3 className="h-4 w-4 text-slate-500" />
               <h3 className="text-sm font-semibold text-slate-900">Activity</h3>
             </div>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {activity.length > 0 ? (
-                activity.map((item: any) => (
-                  <div key={item.id} className="rounded-xl bg-slate-50 px-4 py-3">
+                activity.slice(0, 5).map((item: any) => (
+                  <div key={item.id} className="rounded-lg bg-slate-50 px-3 py-2">
                     <p className="text-sm font-medium text-slate-900">
                       {item.description || item.action}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="text-xs text-slate-500">
                       {new Date(item.createdAt).toLocaleString()}
                     </p>
                   </div>
@@ -595,95 +537,6 @@ export default function TransactionDetailDrawer({
                 <p className="text-sm text-slate-500">No activity yet.</p>
               )}
             </div>
-          </section>
-
-          {/* Quick Actions */}
-          <section className="rounded-2xl border border-slate-200 p-5">
-            <h3 className="mb-4 text-sm font-semibold text-slate-900">Quick Actions</h3>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => {
-                  if (onLink) {
-                    onLink(transaction);
-                  } else {
-                    onClose();
-                    navigate(`/groups/expenses/new?fromTransaction=${transaction.id}`);
-                  }
-                }}
-                className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-              >
-                <Users className="h-4 w-4" />
-                Group Expense
-              </button>
-              <button
-                onClick={() => {
-                  if (onLink) {
-                    onLink(transaction);
-                  } else {
-                    onClose();
-                    navigate(`/lend-borrow/new?fromTransaction=${transaction.id}`);
-                  }
-                }}
-                className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-              >
-                <DollarSign className="h-4 w-4" />
-                Lend/Borrow
-              </button>
-              <button
-                onClick={() => {
-                  if (onLink) {
-                    onLink(transaction);
-                  } else {
-                    onClose();
-                    navigate(`/investments/new?fromTransaction=${transaction.id}`);
-                  }
-                }}
-                className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-              >
-                <ArrowRight className="h-4 w-4" />
-                Investment
-              </button>
-              <button
-                onClick={() => {
-                  if (onLink) {
-                    onLink(transaction);
-                  } else {
-                    onClose();
-                    navigate(`/transactions/${transaction.id}/recurring/new`);
-                  }
-                }}
-                className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-              >
-                <Clock3 className="h-4 w-4" />
-                Recurring
-              </button>
-              <button
-                onClick={() => {
-                  if (onLink) {
-                    onLink(transaction);
-                  }
-                }}
-                className="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700 transition hover:bg-blue-100"
-              >
-                <Link2 className="h-4 w-4" />
-                Link to Other Entity
-              </button>
-            </div>
-          </section>
-
-          <div className="flex gap-3 pb-4">
-            <button
-              onClick={() => onEdit(transaction)}
-              className="rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-slate-800"
-            >
-              Edit Transaction
-            </button>
-            <button
-              onClick={onClose}
-              className="rounded-xl border border-slate-300 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-            >
-              Close
-            </button>
           </div>
         </div>
       </aside>

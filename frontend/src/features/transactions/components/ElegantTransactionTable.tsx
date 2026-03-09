@@ -25,6 +25,7 @@ import {
   sourceIconMap,
   sourceLabels,
   sourceTypeLabels,
+  sourceTypeColors,
 } from '../utils/transactionIcons';
 import type { Transaction, Category, Account } from '@/types/entities';
 

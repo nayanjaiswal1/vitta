@@ -162,6 +162,9 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
           title: 'Statement Queued for Processing',
           description: 'Your statement is being processed in the background...',
         });
+
+        // Call onSuccess so parent knows upload was successful
+        onSuccess?.(result);
         queryClient.invalidateQueries({ queryKey: ['statements'] });
         queryClient.invalidateQueries({ queryKey: ['statements', accountId] });
       } else {
@@ -552,7 +555,15 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
               </div>
 
               <div className="flex gap-2">
-                <Button onClick={() => handleUpload()} className="flex-1">
+                <Button
+                  onClick={() => handleUpload()}
+                  className="flex-1"
+                  disabled={
+                    uploadMutation.isPending ||
+                    uploadState.status === 'uploading' ||
+                    uploadState.status === 'queued'
+                  }
+                >
                   <Upload className="h-4 w-4 mr-2" />
                   Process Statement
                 </Button>
