@@ -141,10 +141,10 @@ export default function TransactionDetailDrawer({
 
     const routes: Record<string, string> = {
       investment: `/investments/${linkedId}`,
-      shared_expense: `/groups/expenses/${linkedId}`,
+      shared_expense: `/groups/${linkedId}`,
       lend_borrow: `/lend-borrow/${linkedId}`,
       group: `/groups/${linkedId}`,
-      recurring: `/transactions/${linkedId}/recurring`,
+      recurring: `/transactions/${linkedId}`,
     };
 
     const route = routes[linkedType];
@@ -495,9 +495,7 @@ export default function TransactionDetailDrawer({
               {!isLinked && (
                 <>
                   <button
-                    onClick={() =>
-                      navigate(`/groups/expenses/new?fromTransaction=${transaction.id}`)
-                    }
+                    onClick={() => navigate(`/groups/new?fromTransaction=${transaction.id}`)}
                     className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
                   >
                     <Users className="h-4 w-4" />

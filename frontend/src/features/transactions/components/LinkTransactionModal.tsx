@@ -108,7 +108,7 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
             return;
           }
           navigate(
-            `/groups/expenses/new?fromTransaction=${transaction.id}&groupId=${selectedGroupId}&splitMethod=${splitMethod}`,
+            `/groups/${selectedGroupId}?fromTransaction=${transaction.id}&splitMethod=${splitMethod}`,
           );
           break;
 
@@ -118,9 +118,7 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
             setIsSubmitting(false);
             return;
           }
-          navigate(
-            `/groups/expenses/new?fromTransaction=${transaction.id}&groupId=${selectedGroupId}&type=shared`,
-          );
+          navigate(`/groups/${selectedGroupId}?fromTransaction=${transaction.id}&type=shared`);
           break;
 
         case 'lend':
@@ -153,7 +151,7 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
 
         case 'recurring':
           navigate(
-            `/transactions/${transaction.id}/recurring/new?frequency=${recurringFrequency}&startDate=${recurringStartDate}`,
+            `/transactions?fromTransaction=${transaction.id}&recurring=true&frequency=${recurringFrequency}&startDate=${recurringStartDate}`,
           );
           break;
       }

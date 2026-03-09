@@ -353,10 +353,10 @@ export function ElegantTransactionTable({
               // Default navigation based on source type
               const routes: Record<string, string> = {
                 investment: `/investments/${sourceId}`,
-                shared_expense: `/groups/expenses/${sourceId}`,
+                shared_expense: `/groups/${sourceId}`,
                 lend_borrow: `/lend-borrow/${sourceId}`,
                 group: `/groups/${sourceId}`,
-                recurring: `/transactions/${sourceId}/recurring`,
+                recurring: `/transactions/${sourceId}`,
               };
               const route = routes[sourceType];
               if (route) {
