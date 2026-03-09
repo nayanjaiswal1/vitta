@@ -303,6 +303,8 @@ export const transactionsApi = {
     extractedData: Record<string, any>;
     status?: 'pending' | 'confirmed';
   }): ApiResponse<any> => api.post('/transactions/confirm-parsed', data),
+  getParseJobStatus: (jobId: string): ApiResponse<any> =>
+    api.get(`/transactions/parse-file/job/${jobId}`),
 };
 
 export const categoriesApi = {
