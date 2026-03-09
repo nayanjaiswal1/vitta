@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useRef, useCallback, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ColumnDef } from '@tanstack/react-table';
 import { ElegantTable } from '@/components/ui/ElegantTable';
 import { format, isSameDay, isSameYear } from 'date-fns';
@@ -48,6 +49,8 @@ interface ElegantTransactionTableProps {
   onRowClick?: (transaction: Transaction) => void;
   onConvertToGroupExpense?: (transaction: Transaction) => void;
   onConvertToLendBorrow?: (transaction: Transaction) => void;
+  onNavigateToSource?: (sourceType: string, sourceId: string) => void;
+  onLink?: (transaction: Transaction) => void;
   loading?: boolean;
   hiddenColumns?: string[];
 }
@@ -67,10 +70,13 @@ export function ElegantTransactionTable({
   onRowClick,
   onConvertToGroupExpense,
   onConvertToLendBorrow,
+  onNavigateToSource,
+  onLink,
   loading,
   hiddenColumns = [],
 }: ElegantTransactionTableProps) {
   const { formatLocale } = useCurrency();
+  const navigate = useNavigate();
   const [editingCell, setEditingCell] = useState<{
     id: string;
     field: string;
@@ -338,10 +344,31 @@ export function ElegantTransactionTable({
           const SourceIcon = sourceTypeIconMap[sourceType] || Link2;
           const label = sourceTypeLabels[sourceType] || 'Linked';
 
+          const handleClick = (e: React.MouseEvent) => {
+            e.stopPropagation();
+            if (onNavigateToSource) {
+              onNavigateToSource(sourceType, sourceId);
+            } else {
+              // Default navigation based on source type
+              const routes: Record<string, string> = {
+                investment: `/investments/${sourceId}`,
+                shared_expense: `/groups/expenses/${sourceId}`,
+                lend_borrow: `/lend-borrow/${sourceId}`,
+                group: `/groups/${sourceId}`,
+                recurring: `/transactions/${sourceId}/recurring`,
+              };
+              const route = routes[sourceType];
+              if (route) {
+                navigate(route);
+              }
+            }
+          };
+
           return (
             <div
               className={`${cellStyle} gap-1.5 cursor-pointer hover:bg-accent`}
-              title={`View ${label}`}
+              title={`View ${label} - Click to open`}
+              onClick={handleClick}
             >
               <Link2 className="h-3.5 w-3.5 text-primary flex-shrink-0" />
               <SourceIcon className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
@@ -650,6 +677,13 @@ export function ElegantTransactionTable({
         action: 'history',
         icon: <History className="h-4 w-4" />,
       });
+    // Add Link option
+    if (onLink)
+      actions.push({
+        label: 'Link to Other Entity',
+        action: 'link',
+        icon: <Link2 className="h-4 w-4" />,
+      });
     if (onConvertToGroupExpense)
       actions.push({
         label: 'Convert to Group Expense',
@@ -664,7 +698,7 @@ export function ElegantTransactionTable({
       });
     actions.push({ label: 'Delete', action: 'delete', icon: <Trash2 className="h-4 w-4" /> });
     return actions;
-  }, [onHistory, onConvertToGroupExpense, onConvertToLendBorrow]);
+  }, [onHistory, onConvertToGroupExpense, onConvertToLendBorrow, onLink]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [attachmentRowId, setAttachmentRowId] = useState<string | null>(null);
@@ -692,6 +726,9 @@ export function ElegantTransactionTable({
         break;
       case 'convertToLendBorrow':
         onConvertToLendBorrow?.(row);
+        break;
+      case 'link':
+        onLink?.(row);
         break;
     }
   };

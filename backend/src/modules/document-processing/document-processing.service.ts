@@ -280,7 +280,7 @@ export class DocumentProcessingService {
         const effectiveMethod =
           processingMethod ||
           (newProvider ? this.mapProviderToStatementMethod(newProvider) : undefined) ||
-          StatementProcessingMethod.AUTO;
+          StatementProcessingMethod.AI;
         const effectiveAiProvider =
           newProvider === DocumentProcessingProvider.OPENAI ||
           newProvider === DocumentProcessingProvider.GEMINI
@@ -876,7 +876,7 @@ export class DocumentProcessingService {
         password: dto.password, // This tells parser if user provided explicit password
         passwords: passwords.length > 0 ? passwords : undefined,
         accountName: account?.name,
-        processingMethod: dto.processingMethod || StatementProcessingMethod.AUTO,
+        processingMethod: dto.processingMethod || StatementProcessingMethod.AI,
         aiProvider:
           dto.aiProvider === DocumentProcessingProvider.OPENAI ||
           dto.aiProvider === DocumentProcessingProvider.GEMINI
@@ -1010,7 +1010,7 @@ export class DocumentProcessingService {
         persistedRequest.fileHash = fileHash;
         persistedRequest.requestPayload = {
           ...(persistedRequest.requestPayload || {}),
-          processingMethod: dto.processingMethod || StatementProcessingMethod.AUTO,
+          processingMethod: dto.processingMethod || StatementProcessingMethod.AI,
           aiProvider: dto.aiProvider || null,
           rememberPassword: !!dto.rememberPassword,
           autoGeneratePasswords: dto.autoGeneratePasswords !== false,
@@ -1552,7 +1552,7 @@ export class DocumentProcessingService {
       subscriptionTier: user.subscriptionTier || SubscriptionTier.FREE,
       providerHistory: [provider],
       requestPayload: {
-        processingMethod: dto.processingMethod || StatementProcessingMethod.AUTO,
+        processingMethod: dto.processingMethod || StatementProcessingMethod.AI,
         aiProvider: dto.aiProvider || null,
         rememberPassword: !!dto.rememberPassword,
         autoGeneratePasswords: dto.autoGeneratePasswords !== false,

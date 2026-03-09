@@ -23,14 +23,18 @@ import {
   DollarSign,
   Mail,
   RefreshCw,
+  Clock,
+  Users,
 } from 'lucide-react';
 import TransactionModal from '../components/TransactionModal';
 import TransactionHistoryModal from '../components/TransactionHistoryModal';
 import TransactionCards from '../components/TransactionCards';
 import FilterModal from '../components/FilterModal';
 import FileUploadModal from '../components/FileUploadModal';
+import DocumentHistoryModal from '../components/DocumentHistoryModal';
 import { ElegantTransactionTable } from '../components/ElegantTransactionTable';
 import TransactionDetailDrawer from '../components/TransactionDetailDrawer';
+import { LinkTransactionModal } from '../components/LinkTransactionModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useUrlParams } from '@/hooks/useUrlParams';
@@ -55,6 +59,8 @@ export default function TransactionsPage() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [historyTransaction, setHistoryTransaction] = useState<any>(null);
   const [isFileUploadModalOpen, setIsFileUploadModalOpen] = useState(false);
+  const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
+  const [linkTransaction, setLinkTransaction] = useState<any>(null);
   const isMobile = useIsMobile();
   const { handleTransactionClick } = useTransactionNavigation();
 
@@ -622,10 +628,34 @@ export default function TransactionsPage() {
               ]
             : []),
           {
+            label: 'Upload Invoice',
+            icon: Upload,
+            onClick: () => setIsFileUploadModalOpen(true),
+            variant: 'secondary' as const,
+          },
+          {
+            label: 'Group Expense',
+            icon: Users,
+            onClick: () => navigate('/groups/expenses/new'),
+            variant: 'secondary' as const,
+          },
+          {
+            label: 'Lend/Borrow',
+            icon: DollarSign,
+            onClick: () => navigate('/lend-borrow/new'),
+            variant: 'secondary' as const,
+          },
+          {
             label: 'Add Transaction',
             icon: Plus,
             onClick: () => navigate('/transactions/new'),
             variant: 'primary' as const,
+          },
+          {
+            label: 'Upload History',
+            icon: Clock,
+            onClick: () => setIsHistoryModalOpen(true),
+            variant: 'secondary' as const,
           },
         ]}
       />
@@ -720,8 +750,6 @@ export default function TransactionsPage() {
           loading={isLoading}
         />
       )}
-
-      {/* Modals */}
       <TransactionModal
         transaction={modalMode === 'edit' ? selectedTransactionData : null}
         isOpen={!!modalMode}
@@ -751,11 +779,24 @@ export default function TransactionsPage() {
         onClose={() => setIsFileUploadModalOpen(false)}
       />
 
+      <DocumentHistoryModal
+        isOpen={isHistoryModalOpen}
+        onClose={() => setIsHistoryModalOpen(false)}
+      />
+
       <TransactionDetailDrawer
         transaction={drawerTransactionData}
         open={!!selectedTransactionId}
         onClose={handleCloseDrawer}
         onEdit={(transaction) => navigate(`/transactions/edit/${transaction.id}`)}
+        onLink={(transaction) => setLinkTransaction(transaction)}
+      />
+
+      {/* Link Transaction Modal */}
+      <LinkTransactionModal
+        isOpen={!!linkTransaction}
+        onClose={() => setLinkTransaction(null)}
+        transaction={linkTransaction}
       />
 
       {/* Excel-style Status Bar */}

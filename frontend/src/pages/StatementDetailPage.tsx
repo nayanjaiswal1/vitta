@@ -170,6 +170,22 @@ export function StatementDetailPage() {
     ? response.responsePayload.validationIssues
     : [];
 
+  // Generate AI-friendly display name
+  const getDisplayName = () => {
+    if (extractedData?.bankName) {
+      const period = extractedData?.statementPeriod;
+      if (period) {
+        const fromDate = format(new Date(period.from), 'MMM yyyy');
+        const toDate = format(new Date(period.to), 'MMM yyyy');
+        return `${extractedData.bankName} - ${fromDate} to ${toDate}`;
+      }
+      return extractedData.bankName;
+    }
+    return statement.originalFileName;
+  };
+
+  const displayName = getDisplayName();
+
   // Currency formatter
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {

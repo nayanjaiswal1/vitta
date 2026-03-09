@@ -12,6 +12,7 @@ import * as os from 'os';
 import { v4 as uuidv4 } from 'uuid';
 import { BankStatementParserService } from './bank-statement-parser.service';
 import { AccountMatchingService } from '../accounts/account-matching.service';
+import { StatementProcessingMethod } from '../document-processing/dto/process-statement-with-password.dto';
 
 @Injectable()
 export class ImportService {
@@ -371,7 +372,7 @@ export class ImportService {
         userId: user.id,
         user,
         filePath: tempFilePath,
-        processingMethod: undefined, // Use auto/hybrid
+        processingMethod: StatementProcessingMethod.AI, // Use AI for better accuracy
       });
 
       // Try to match account

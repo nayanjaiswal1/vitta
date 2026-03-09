@@ -41,7 +41,7 @@ import {
   ProcessDocumentDto,
 } from '../document-processing/document-processing.service';
 import { StorageService } from '@common/storage/storage.service';
-import { TransactionType } from './dto/transaction.dto';
+import { TransactionType, TransactionStatus } from './dto/transaction.dto';
 
 @ApiTags('Transactions')
 @ApiBearerAuth()
@@ -163,26 +163,58 @@ export class TransactionsController {
   @ApiOperation({ summary: 'Confirm and save parsed document data as a transaction' })
   async confirmParsed(
     @CurrentUser('id') userId: string,
-    @Body() dto: { accountId: string; extractedData: Record<string, any> },
+    @Body()
+    dto: {
+      accountId: string;
+      extractedData: Record<string, any>;
+      status?: 'pending' | 'confirmed';
+    },
   ) {
-    const { accountId, extractedData } = dto;
+    const { accountId, extractedData, status = 'confirmed' } = dto;
+
+    // Check if there are multiple items (line items from invoice)
+    const items = extractedData.items || extractedData.lineItems;
+    let totalAmount = Math.abs(extractedData.amount);
+    let lineItems: any[] = [];
+
+    if (Array.isArray(items) && items.length > 0) {
+      // Calculate total from line items
+      totalAmount = items.reduce(
+        (sum: number, item: any) => sum + Math.abs(Number(item.amount) || 0),
+        0,
+      );
+      lineItems = items.map((item: any) => ({
+        categoryId: item.categoryId,
+        description: item.description || item.name,
+        amount: Math.abs(item.amount),
+      }));
+    }
 
     const createDto: CreateTransactionDto = {
       type: extractedData.type === 'income' ? TransactionType.INCOME : TransactionType.EXPENSE,
-      amount: Math.abs(extractedData.amount),
+      amount: totalAmount,
       description: extractedData.description || extractedData.merchantName || 'Document import',
       date: extractedData.date ? new Date(extractedData.date) : new Date(),
       accountId,
       categoryId: extractedData.categoryId || undefined,
       notes: extractedData.merchantName ? `Merchant: ${extractedData.merchantName}` : undefined,
+      status: status === 'pending' ? TransactionStatus.PENDING_REVIEW : TransactionStatus.CONFIRMED,
     };
+
+    // Add line items if present
+    if (lineItems.length > 0) {
+      (createDto as any).lineItems = lineItems;
+    }
 
     const transaction = await this.transactionsService.create(userId, createDto);
 
     return {
       success: true,
       transaction,
-      message: 'Transaction created successfully from document',
+      message:
+        status === 'pending'
+          ? 'Transaction created with parsing pending - review required'
+          : 'Transaction created successfully from document',
     };
   }
 

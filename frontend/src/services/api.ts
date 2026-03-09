@@ -301,6 +301,7 @@ export const transactionsApi = {
   confirmParsed: (data: {
     accountId: string;
     extractedData: Record<string, any>;
+    status?: 'pending' | 'confirmed';
   }): ApiResponse<any> => api.post('/transactions/confirm-parsed', data),
 };
 

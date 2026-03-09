@@ -1,14 +1,26 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { X, Receipt, Users, Clock3, FileText, CheckCircle2 } from 'lucide-react';
+import {
+  X,
+  Receipt,
+  Users,
+  Clock3,
+  FileText,
+  CheckCircle2,
+  ArrowRight,
+  DollarSign,
+  Link2,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { transactionsApi } from '@/services/api';
+import { useNavigate } from 'react-router-dom';
 
 interface TransactionDetailDrawerProps {
   transaction: any;
   open: boolean;
   onClose: () => void;
   onEdit: (transaction: any) => void;
+  onLink?: (transaction: any) => void;
 }
 
 export default function TransactionDetailDrawer({
@@ -16,8 +28,10 @@ export default function TransactionDetailDrawer({
   open,
   onClose,
   onEdit,
+  onLink,
 }: TransactionDetailDrawerProps) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [splitMethod, setSplitMethod] = useState('equal');
   const [participants, setParticipants] = useState<any[]>([]);
   const [settlementNote, setSettlementNote] = useState('');
@@ -254,6 +268,51 @@ export default function TransactionDetailDrawer({
               </div>
             </section>
           ) : null}
+
+          {/* Line Items / Expenses Section */}
+          {transaction.lineItems && transaction.lineItems.length > 0 && (
+            <section className="rounded-2xl border border-slate-200 p-5">
+              <div className="mb-4 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Receipt className="h-4 w-4 text-slate-500" />
+                  <h3 className="text-sm font-semibold text-slate-900">
+                    Expenses ({transaction.lineItems.length})
+                  </h3>
+                </div>
+                <span className="text-sm font-medium text-slate-700">
+                  Total: {transaction.currency || 'USD'} {Number(transaction.amount).toFixed(2)}
+                </span>
+              </div>
+              <div className="space-y-2">
+                {transaction.lineItems.map((item: any, index: number) => (
+                  <div
+                    key={item.id || index}
+                    className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-medium text-white"
+                        style={{ backgroundColor: item.category?.color || '#6b7280' }}
+                      >
+                        {item.category?.name?.charAt(0)?.toUpperCase() || '?'}
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-slate-900">
+                          {item.description || item.category?.name || 'Expense'}
+                        </p>
+                        {item.category && (
+                          <p className="text-xs text-slate-500">{item.category.name}</p>
+                        )}
+                      </div>
+                    </div>
+                    <p className="text-sm font-medium text-slate-900">
+                      {transaction.currency || 'USD'} {Number(item.amount).toFixed(2)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           {canManageCollaboration ? (
             <section className="rounded-2xl border border-slate-200 p-5">
@@ -535,6 +594,80 @@ export default function TransactionDetailDrawer({
               ) : (
                 <p className="text-sm text-slate-500">No activity yet.</p>
               )}
+            </div>
+          </section>
+
+          {/* Quick Actions */}
+          <section className="rounded-2xl border border-slate-200 p-5">
+            <h3 className="mb-4 text-sm font-semibold text-slate-900">Quick Actions</h3>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => {
+                  if (onLink) {
+                    onLink(transaction);
+                  } else {
+                    onClose();
+                    navigate(`/groups/expenses/new?fromTransaction=${transaction.id}`);
+                  }
+                }}
+                className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                <Users className="h-4 w-4" />
+                Group Expense
+              </button>
+              <button
+                onClick={() => {
+                  if (onLink) {
+                    onLink(transaction);
+                  } else {
+                    onClose();
+                    navigate(`/lend-borrow/new?fromTransaction=${transaction.id}`);
+                  }
+                }}
+                className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                <DollarSign className="h-4 w-4" />
+                Lend/Borrow
+              </button>
+              <button
+                onClick={() => {
+                  if (onLink) {
+                    onLink(transaction);
+                  } else {
+                    onClose();
+                    navigate(`/investments/new?fromTransaction=${transaction.id}`);
+                  }
+                }}
+                className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                <ArrowRight className="h-4 w-4" />
+                Investment
+              </button>
+              <button
+                onClick={() => {
+                  if (onLink) {
+                    onLink(transaction);
+                  } else {
+                    onClose();
+                    navigate(`/transactions/${transaction.id}/recurring/new`);
+                  }
+                }}
+                className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                <Clock3 className="h-4 w-4" />
+                Recurring
+              </button>
+              <button
+                onClick={() => {
+                  if (onLink) {
+                    onLink(transaction);
+                  }
+                }}
+                className="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700 transition hover:bg-blue-100"
+              >
+                <Link2 className="h-4 w-4" />
+                Link to Other Entity
+              </button>
             </div>
           </section>
 

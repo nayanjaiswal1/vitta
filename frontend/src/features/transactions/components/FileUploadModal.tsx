@@ -115,11 +115,21 @@ export default function FileUploadModal({
     },
   });
 
+  const [saveAsPending, setSaveAsPending] = useState(false);
+
   const confirmMutation = useMutation({
-    mutationFn: (data: { accountId: string; extractedData: ExtractedData }) =>
-      transactionsApi.confirmParsed(data),
-    onSuccess: () => {
-      toast.success('Transaction created successfully!');
+    mutationFn: (data: {
+      accountId: string;
+      extractedData: ExtractedData;
+      status?: 'pending' | 'confirmed';
+    }) => transactionsApi.confirmParsed(data),
+    onSuccess: (response) => {
+      const data = response.data || response;
+      if (data.transaction?.status === 'pending') {
+        toast.success('Transaction saved as pending - needs review');
+      } else {
+        toast.success('Transaction created successfully!');
+      }
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       resetAndClose();
     },
@@ -185,7 +195,11 @@ export default function FileUploadModal({
       return;
     }
     setStage('confirming');
-    confirmMutation.mutate({ accountId, extractedData: editedData! });
+    confirmMutation.mutate({
+      accountId,
+      extractedData: editedData!,
+      status: saveAsPending ? 'pending' : 'confirmed',
+    });
   };
 
   const handleEdit = () => setIsEditing(true);
@@ -477,6 +491,19 @@ export default function FileUploadModal({
                 </>
               ) : (
                 <>
+                  <div className="mt-3 flex w-full items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2">
+                    <input
+                      type="checkbox"
+                      id="saveAsPending"
+                      checked={saveAsPending}
+                      onChange={(e) => setSaveAsPending(e.target.checked)}
+                      className="h-4 w-4 rounded border-gray-300 text-amber-600 focus:ring-amber-500"
+                    />
+                    <label htmlFor="saveAsPending" className="text-sm text-amber-800">
+                      Save as pending (needs review) - use if data extraction seems incorrect
+                    </label>
+                  </div>
+
                   <button
                     onClick={handleConfirm}
                     disabled={confirmMutation.isPending}

@@ -5,7 +5,7 @@ import { DocumentProcessingProvider } from '@database/entities/document-processi
 export enum StatementProcessingMethod {
   AUTO = 'auto', // Try regex first, fallback to AI
   REGEX = 'regex', // Force regex-based parsing
-  AI = 'ai', // Force AI-based parsing (Gemini/OpenAI)
+  AI = 'ai', // Force AI-based parsing (Gemini/OpenAI) - DEFAULT for better accuracy
 }
 
 export class ProcessStatementWithPasswordDto {
@@ -44,7 +44,7 @@ export class ProcessStatementWithPasswordDto {
   @ApiPropertyOptional({
     description: 'Processing method to use',
     enum: StatementProcessingMethod,
-    default: StatementProcessingMethod.AUTO,
+    default: StatementProcessingMethod.AI,
   })
   @IsOptional()
   @IsEnum(StatementProcessingMethod)

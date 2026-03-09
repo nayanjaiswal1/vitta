@@ -105,6 +105,68 @@ export class BankStatementRegexParserService {
       });
     }
 
+    // Pattern for rows with keywords like "reward", "cashback", "refund", "avl balance", "available"
+    // Example: 01/12/2024  REWARD  500.00  or  01/12/2024  CASHBACK REWARD  100.00
+    const rewardPattern =
+      /(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\s+(REWARD|CASHBACK|REFUND|BONUS|REWARDS?|CASH\s*BACK)/gi;
+    while ((match = rewardPattern.exec(text)) !== null) {
+      const date = match[1];
+      const keyword = match[2];
+
+      // Look for amount after the keyword (within reasonable distance)
+      const afterKeyword = text.slice(
+        match.index + match[0].length,
+        match.index + match[0].length + 50,
+      );
+      const amountMatch = afterKeyword.match(/([\d,]+\.\d{2})/);
+
+      if (amountMatch) {
+        transactions.push({
+          date: this.normalizeDate(date),
+          description: keyword.trim(),
+          amount: this.parseAmount(amountMatch[1]),
+          type: 'credit', // Rewards are credits
+        });
+      }
+    }
+
+    // Pattern for "avl balance" / "available balance" rows (running balance)
+    // These are NOT transactions but metadata - we should capture the balance value
+    // Example: 01/12/2024  TRANSACTION DESC  100.00  AVL BALANCE 5000.00
+    const balancePattern =
+      /(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\s+(.+?)\s+([\d,]+\.\d{2})\s+(?:AVL|AVAILABLE)?\s*BALANCE\s+([\d,]+\.\d{2})/gi;
+    while ((match = balancePattern.exec(text)) !== null) {
+      const [, date, description, amount, balance] = match;
+
+      // Check if this looks like a transaction (not just a balance reference)
+      const descLower = description.toLowerCase();
+      if (
+        !descLower.includes('avl') &&
+        !descLower.includes('available') &&
+        !descLower.includes('balance')
+      ) {
+        const parsedAmount = this.parseAmount(amount);
+        const type = parsedAmount >= 0 ? 'credit' : 'debit';
+
+        // Check if this transaction already exists
+        const exists = transactions.some(
+          (t) =>
+            t.date === this.normalizeDate(date) &&
+            t.description.toLowerCase().includes(description.trim().toLowerCase().slice(0, 10)),
+        );
+
+        if (!exists) {
+          transactions.push({
+            date: this.normalizeDate(date),
+            description: description.trim(),
+            amount: Math.abs(parsedAmount),
+            type,
+            balance: this.parseAmount(balance),
+          });
+        }
+      }
+    }
+
     // Pattern 1.5: Indian bank format with separate Debit/Credit columns
     // Example: 01/12/2024  UPI-Payment  1000.00  -  5000.00
     const pattern1_5 =
@@ -380,40 +442,90 @@ export class BankStatementRegexParserService {
   /**
    * Normalize date to YYYY-MM-DD format
    * Intelligently handles DD/MM vs MM/DD ambiguity
+   * Supports multiple date formats
    */
   private normalizeDate(dateStr: string): string {
+    if (!dateStr) return dateStr;
+
+    const trimmedDate = dateStr.trim();
+
     // Try to parse various date formats
     const formats = [
       { regex: /(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/, order: 'YMD' }, // YYYY-MM-DD
       { regex: /(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/, order: 'DMY' }, // DD/MM/YYYY or MM/DD/YYYY
       { regex: /(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})/, order: 'DMY' }, // DD/MM/YY
-      { regex: /(\d{1,2})[\-\/](\w{3})[\-\/](\d{2,4})/, order: 'DMY_TEXT' }, // DD-MMM-YYYY
+      { regex: /(\d{1,2})[\-\/](\w{3})[\-\/](\d{2,4})/, order: 'DMY_TEXT' }, // DD-MMM-YYYY or DD/MMM/YYYY
+      { regex: /(\w{3})[\s,]+(\d{1,2})[\s,]+(\d{4})/, order: 'MDY_TEXT' }, // Jan 01, 2024 or January 1, 2024
+      { regex: /(\d{1,2})[\s]+(\w{3})[\s]+(\d{4})/, order: 'DMY_TEXT2' }, // 01 Jan 2024
+      { regex: /(\d{1,2})[\s]+(\w+)\s+(\d{4})/i, order: 'DMY_FULL_MONTH' }, // 01 January 2024
+      { regex: /(\w+)\s+(\d{1,2}),?\s+(\d{4})/i, order: 'MDY_FULL_MONTH' }, // January 1, 2024
     ];
 
+    // Month mappings
+    const monthMap: { [key: string]: string } = {
+      jan: '01',
+      january: '01',
+      feb: '02',
+      february: '02',
+      mar: '03',
+      march: '03',
+      apr: '04',
+      april: '04',
+      may: '05',
+      jun: '06',
+      june: '06',
+      jul: '07',
+      july: '07',
+      aug: '08',
+      august: '08',
+      sep: '09',
+      sept: '09',
+      september: '09',
+      oct: '10',
+      october: '10',
+      nov: '11',
+      november: '11',
+      dec: '12',
+      december: '12',
+    };
+
     for (const format of formats) {
-      const match = dateStr.match(format.regex);
+      const match = trimmedDate.match(format.regex);
       if (match) {
         const [, part1, part2, part3] = match;
 
-        // Handle month abbreviations
-        if (format.order === 'DMY_TEXT') {
-          const monthMap: { [key: string]: string } = {
-            jan: '01',
-            feb: '02',
-            mar: '03',
-            apr: '04',
-            may: '05',
-            jun: '06',
-            jul: '07',
-            aug: '08',
-            sep: '09',
-            oct: '10',
-            nov: '11',
-            dec: '12',
-          };
-          const month = monthMap[part2.toLowerCase()];
-          const year = part3.length === 2 ? `20${part3}` : part3;
-          return `${year}-${month}-${part1.padStart(2, '0')}`;
+        // Handle month abbreviations and full month names
+        if (
+          format.order === 'DMY_TEXT' ||
+          format.order === 'MDY_TEXT' ||
+          format.order === 'DMY_TEXT2' ||
+          format.order === 'DMY_FULL_MONTH' ||
+          format.order === 'MDY_FULL_MONTH'
+        ) {
+          let month: string;
+          let day: string;
+          let year: string;
+
+          if (format.order === 'MDY_TEXT' || format.order === 'MDY_FULL_MONTH') {
+            // Month first: Jan 01, 2024 or January 1, 2024
+            month = monthMap[part1.toLowerCase()] || monthMap[part1.toLowerCase().slice(0, 3)];
+            day = part2.padStart(2, '0');
+            year = part3.length === 2 ? `20${part3}` : part3;
+          } else if (format.order === 'DMY_TEXT2' || format.order === 'DMY_FULL_MONTH') {
+            // Day first: 01 Jan 2024 or 01 January 2024
+            day = part1.padStart(2, '0');
+            month = monthMap[part2.toLowerCase()] || monthMap[part2.toLowerCase().slice(0, 3)];
+            year = part3.length === 2 ? `20${part3}` : part3;
+          } else {
+            // DD-MMM-YYYY format
+            month = monthMap[part2.toLowerCase()] || monthMap[part2.toLowerCase().slice(0, 3)];
+            day = part1.padStart(2, '0');
+            year = part3.length === 2 ? `20${part3}` : part3;
+          }
+
+          if (month && day && year) {
+            return `${year}-${month}-${day}`;
+          }
         }
 
         // Handle YYYY-MM-DD

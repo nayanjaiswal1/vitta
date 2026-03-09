@@ -23,6 +23,11 @@ export const transactionSchema = z.object({
     .enum(['manual', 'investment', 'shared_expense', 'lend_borrow', 'group', 'recurring'])
     .optional(),
   sourceId: z.string().optional().nullable(),
+  scope: z
+    .enum(['personal', 'shared', 'group', 'family', 'lend', 'borrow'])
+    .optional()
+    .default('personal'),
+  status: z.enum(['pending', 'confirmed', 'settled', 'cancelled']).optional(),
 });
 
 export type TransactionFormData = z.infer<typeof transactionSchema>;
@@ -157,6 +162,21 @@ export function getTransactionFormConfig(
               { value: 'shared_expense', label: 'Shared Expense' },
               { value: 'lend_borrow', label: 'Lend/Borrow (Person)' },
               { value: 'group', label: 'Group Expense' },
+              { value: 'recurring', label: 'Recurring Transaction' },
+            ],
+          },
+          {
+            name: 'scope',
+            label: 'Transaction Scope',
+            type: 'select',
+            description: 'Who can see this transaction',
+            options: [
+              { value: 'personal', label: 'Personal (Only me)' },
+              { value: 'shared', label: 'Shared (Household)' },
+              { value: 'group', label: 'Group Expense' },
+              { value: 'family', label: 'Family' },
+              { value: 'lend', label: 'Lend (I lent money)' },
+              { value: 'borrow', label: 'Borrow (I owe money)' },
             ],
           },
         ],
@@ -187,6 +207,8 @@ export function getTransactionFormConfig(
       notes: transaction?.notes || '',
       sourceType: transaction?.sourceType || 'manual',
       sourceId: transaction?.sourceId || null,
+      scope: transaction?.scope || 'personal',
+      status: transaction?.status || 'confirmed',
     },
   };
 }
