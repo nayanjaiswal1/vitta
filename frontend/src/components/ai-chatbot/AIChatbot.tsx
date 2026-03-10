@@ -9,6 +9,7 @@ import ChatHeader from './ChatHeader';
 import ChatMessages, { Message } from './ChatMessages';
 import { ExtractedData } from './ExtractedDataCard';
 import ChatInput from './ChatInput';
+import { useStreamingChat } from '@/features/chat/hooks/useStreamingChat';
 
 export default function AIChatbot() {
   const navigate = useNavigate();
@@ -41,6 +42,46 @@ export default function AIChatbot() {
   });
 
   const accountList = Array.isArray(accounts) ? accounts : (accounts as any)?.accounts || [];
+
+  // Use streaming chat hook
+  const { sendMessage, isStreaming } = useStreamingChat({
+    onChunk: (_content) => {
+      // Messages are updated automatically in the hook
+    },
+    onComplete: (_fullContent) => {
+      // Stream complete
+    },
+    onError: (err) => {
+      const errorMessage: Message = {
+        role: 'assistant',
+        content: `Sorry, I encountered an error: ${err.message}`,
+        timestamp: new Date(),
+      };
+      setMessages((prev) => [...prev, errorMessage]);
+    },
+  });
+
+  // Load conversation history when conversationId changes
+  useEffect(() => {
+    if (activeConversationId && isOpen) {
+      chatApi
+        .getConversationMessages(activeConversationId)
+        .then((response: any) => {
+          const historicalMessages: Message[] = (response.data || []).map((msg: any) => ({
+            role: msg.role as 'user' | 'assistant',
+            content: msg.content,
+            timestamp: new Date(msg.createdAt),
+            intent: msg.intent,
+            action: msg.actionResult?.transactionCard ? msg.intent : undefined,
+            transactionCard: msg.actionResult?.transactionCard,
+          }));
+          setMessages(historicalMessages);
+        })
+        .catch(() => {
+          // Ignore errors loading history
+        });
+    }
+  }, [activeConversationId, isOpen]);
 
   const uploadDocumentMutation = useMutation({
     mutationFn: ({ file, provider }: { file: File; provider?: string }) => {
@@ -120,21 +161,6 @@ export default function AIChatbot() {
     },
   });
 
-  const sendMessageMutation = useMutation({
-    mutationFn: (data: { message: string; conversationId?: string }) => chatApi.sendMessage(data),
-    onSuccess: (response) => {
-      setActiveConversationId(response.conversationId || activeConversationId);
-      const assistantMessage: Message = {
-        role: 'assistant',
-        content: response.message,
-        action: response.action,
-        timestamp: new Date(),
-        transactionCard: response.actionResult?.transactionCard,
-      };
-      setMessages((prev) => [...prev, assistantMessage]);
-    },
-  });
-
   const handlePaperclipClick = () => {
     fileInputRef.current?.click();
   };
@@ -180,12 +206,11 @@ export default function AIChatbot() {
     };
 
     setMessages((prev) => [...prev, userMessage]);
+    const messageToSend = message;
     setMessage('');
 
-    await sendMessageMutation.mutateAsync({
-      message,
-      conversationId: activeConversationId || undefined,
-    });
+    // Use streaming chat
+    await sendMessage(messageToSend, activeConversationId || undefined);
   };
 
   const handleFileSelected = async (file: File, provider?: string) => {
@@ -349,7 +374,7 @@ export default function AIChatbot() {
                 message={message}
                 setMessage={setMessage}
                 handleSend={handleSend}
-                isPending={sendMessageMutation.isPending}
+                isPending={isStreaming}
                 fileInputRef={fileInputRef}
                 handlePaperclipClick={handlePaperclipClick}
                 handleFileInputChange={handleFileInputChange}
