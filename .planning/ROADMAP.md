@@ -30,7 +30,7 @@
 
 Plans:
 
-- [ ] 01-01-PLAN.md — Streaming chat interface with conversation persistence
+- [x] 01-01-PLAN.md — Streaming chat interface with conversation persistence
 - [ ] 01-02-PLAN.md — Citation system and action parsing for chat
 - [ ] 01-03-PLAN.md — Data quality dashboard with categorization metrics
 
@@ -81,7 +81,7 @@ Plans:
 
 | Phase                  | Requirements                                                                             | Status      |
 | ---------------------- | ---------------------------------------------------------------------------------------- | ----------- |
-| 1 - AI Chatbot Core    | CHAT-01, CHAT-02, CHAT-03, CHAT-04, CHAT-05, CHAT-06, DATA-01, DATA-02, DATA-03, DATA-04 | Planned     |
+| 1 - AI Chatbot Core    | CHAT-01, CHAT-02, CHAT-03, CHAT-04, CHAT-05, CHAT-06, DATA-01, DATA-02, DATA-03, DATA-04 | In Progress |
 | 2 - Email Integration  | EMAI-01, EMAI-02, EMAI-03, EMAI-04, EMAI-05, EMAI-06                                     | Not started |
 | 3 - Household Features | HOUS-01, HOUS-02, HOUS-03, HOUS-04, HOUS-05, HOUS-06                                     | Not started |
 
@@ -91,11 +91,11 @@ Plans:
 
 ## Progress
 
-| Phase                 | Plans Complete | Status      | Completed |
-| --------------------- | -------------- | ----------- | --------- |
-| 1. AI Chatbot Core    | 3/3            | Planned     | -         |
-| 2. Email Integration  | 0/3            | Not started | -         |
-| 3. Household Features | 0/3            | Not started | -         |
+| Phase                 | Plans Complete | Status      | Completed  |
+| --------------------- | -------------- | ----------- | ---------- |
+| 1. AI Chatbot Core    | 1/3            | In Progress | 2026-03-10 |
+| 2. Email Integration  | 0/3            | Not started | -          |
+| 3. Household Features | 0/3            | Not started | -          |
 
 ---
 
