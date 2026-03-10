@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import { OpenAI } from 'openai';
+import { Response } from 'express';
 import {
   Transaction,
   Category,
@@ -250,6 +251,98 @@ export class ChatService {
       };
     } catch (error) {
       throw new BadRequestException('Chat failed: ' + error.message);
+    }
+  }
+
+  async streamMessage(userId: string, sendDto: SendMessageDto, res: Response) {
+    let conversationId = sendDto.conversationId;
+    let conversation: ChatConversation | null = null;
+
+    // Get or create conversation
+    if (conversationId) {
+      conversation = await this.conversationRepository.findOne({
+        where: { id: conversationId, userId },
+      });
+
+      if (!conversation) {
+        throw new NotFoundException('Conversation not found');
+      }
+    } else {
+      // Auto-create conversation on first message
+      const newConv = await this.createConversation(userId, {
+        title: await this.generateConversationTitle(sendDto.message),
+      });
+      conversationId = newConv.id;
+      conversation = await this.conversationRepository.findOne({
+        where: { id: conversationId },
+      });
+    }
+
+    // Load conversation context
+    let context = this.conversations.get(conversationId);
+    if (!context) {
+      const messages = await this.messageRepository.find({
+        where: { conversationId },
+        order: { createdAt: 'ASC' },
+      });
+
+      context = {
+        userId,
+        messages: messages.map((msg) => ({
+          role: msg.role as 'system' | 'user' | 'assistant',
+          content: msg.content,
+        })),
+        metadata: conversation?.metadata || sendDto.context || {},
+      };
+      this.conversations.set(conversationId, context);
+    }
+
+    // Save user message to database
+    await this.saveMessage(conversationId, ChatMessageRole.USER, sendDto.message);
+
+    // Check OpenAI availability
+    this.checkOpenAIAvailability();
+
+    // Add user message to context
+    context.messages.push({ role: 'user', content: sendDto.message });
+
+    // Send start event
+    res.write(`data: ${JSON.stringify({ type: 'start', conversationId })}\n\n`);
+
+    try {
+      // Create streaming completion
+      const stream = await this.openai.chat.completions.create({
+        model: 'gpt-3.5-turbo',
+        messages: context.messages as any,
+        temperature: 0.7,
+        max_tokens: 500,
+        stream: true,
+      });
+
+      let fullResponse = '';
+
+      // Stream chunks to response
+      for await (const chunk of stream) {
+        const content = chunk.choices[0]?.delta?.content || '';
+        if (content) {
+          fullResponse += content;
+          res.write(`data: ${JSON.stringify({ type: 'chunk', content })}\n\n`);
+        }
+      }
+
+      // Save assistant message to database
+      await this.saveMessage(conversationId, ChatMessageRole.ASSISTANT, fullResponse);
+
+      // Update context
+      context.messages.push({ role: 'assistant', content: fullResponse });
+
+      // Send done event
+      res.write(`data: ${JSON.stringify({ type: 'done', conversationId })}\n\n`);
+      res.end();
+    } catch (error) {
+      // Send error in SSE format
+      res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
+      res.end();
     }
   }
 

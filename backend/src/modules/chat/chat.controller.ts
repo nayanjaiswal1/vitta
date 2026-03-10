@@ -11,9 +11,12 @@ import {
   BadRequestException,
   Query,
   Patch,
+  Res,
+  Req,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse, ApiConsumes } from '@nestjs/swagger';
+import { Response, Request } from 'express';
 import { ChatService } from './chat.service';
 import {
   SendMessageDto,
@@ -100,6 +103,29 @@ export class ChatController {
   @ApiResponse({ status: 200, description: 'Returns AI response and actions' })
   sendMessage(@CurrentUser('id') userId: string, @Body() sendDto: SendMessageDto) {
     return this.chatService.sendMessage(userId, sendDto);
+  }
+
+  @Post('stream')
+  @ApiOperation({ summary: 'Send chat message with streaming response' })
+  @ApiResponse({ status: 200, description: 'Returns streaming SSE response', type: String })
+  async streamMessage(
+    @CurrentUser('id') userId: string,
+    @Body() sendDto: SendMessageDto,
+    @Res() res: Response,
+  ) {
+    // Set SSE headers
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+
+    try {
+      await this.chatService.streamMessage(userId, sendDto, res);
+    } catch (error) {
+      // Send error in SSE format
+      res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
+      res.end();
+    }
   }
 
   @Get('conversations/:conversationId/history')
