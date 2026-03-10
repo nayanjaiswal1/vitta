@@ -26,7 +26,13 @@
 6. User can see a data quality dashboard showing what percentage of transactions are auto-categorized vs manually categorized
 7. When user manually changes a category, future AI predictions for similar transactions improve
 
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+
+- [ ] 01-01-PLAN.md — Streaming chat interface with conversation persistence
+- [ ] 01-02-PLAN.md — Citation system and action parsing for chat
+- [ ] 01-03-PLAN.md — Data quality dashboard with categorization metrics
 
 ---
 
@@ -75,7 +81,7 @@
 
 | Phase                  | Requirements                                                                             | Status      |
 | ---------------------- | ---------------------------------------------------------------------------------------- | ----------- |
-| 1 - AI Chatbot Core    | CHAT-01, CHAT-02, CHAT-03, CHAT-04, CHAT-05, CHAT-06, DATA-01, DATA-02, DATA-03, DATA-04 | Not started |
+| 1 - AI Chatbot Core    | CHAT-01, CHAT-02, CHAT-03, CHAT-04, CHAT-05, CHAT-06, DATA-01, DATA-02, DATA-03, DATA-04 | Planned     |
 | 2 - Email Integration  | EMAI-01, EMAI-02, EMAI-03, EMAI-04, EMAI-05, EMAI-06                                     | Not started |
 | 3 - Household Features | HOUS-01, HOUS-02, HOUS-03, HOUS-04, HOUS-05, HOUS-06                                     | Not started |
 
@@ -87,7 +93,7 @@
 
 | Phase                 | Plans Complete | Status      | Completed |
 | --------------------- | -------------- | ----------- | --------- |
-| 1. AI Chatbot Core    | 0/3            | Not started | -         |
+| 1. AI Chatbot Core    | 0/3            | Planned     | -         |
 | 2. Email Integration  | 0/3            | Not started | -         |
 | 3. Household Features | 0/3            | Not started | -         |
 
