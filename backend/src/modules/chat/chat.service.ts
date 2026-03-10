@@ -1,6 +1,6 @@
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between } from 'typeorm';
+import { Repository, Between, ILike } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import { OpenAI } from 'openai';
 import { Response } from 'express';
@@ -39,6 +39,7 @@ import {
 } from '../transactions/dto/transaction.dto';
 import { StorageService } from '@common/storage/storage.service';
 import { TransactionDocumentIngestionService } from '../transactions/transaction-document-ingestion.service';
+import { CitationBuilder, Citation } from './utils/citation-builder';
 
 export interface ChatMessageDto {
   role: 'system' | 'user' | 'assistant';
@@ -300,24 +301,85 @@ export class ChatService {
     // Save user message to database
     await this.saveMessage(conversationId, ChatMessageRole.USER, sendDto.message);
 
-    // Check OpenAI availability
-    this.checkOpenAIAvailability();
+    // Check for transaction-related query that needs citations
+    const query = sendDto.message.toLowerCase();
+    const transactionKeywords = [
+      'spent',
+      'spending',
+      'expense',
+      'income',
+      'balance',
+      'transaction',
+      'transactions',
+      'how much',
+      'total',
+      'category',
+      'groceries',
+      'food',
+      'utilities',
+      'last week',
+      'last month',
+      'this month',
+      'today',
+    ];
+
+    const needsCitations = transactionKeywords.some((keyword) => query.includes(keyword));
 
     // Add user message to context
     context.messages.push({ role: 'user', content: sendDto.message });
+
+    // Check OpenAI availability
+    this.checkOpenAIAvailability();
 
     // Send start event
     res.write(`data: ${JSON.stringify({ type: 'start', conversationId })}\n\n`);
 
     try {
-      // Create streaming completion
-      const stream = await this.openai.chat.completions.create({
-        model: 'gpt-3.5-turbo',
-        messages: context.messages as any,
-        temperature: 0.7,
-        max_tokens: 500,
-        stream: true,
-      });
+      let stream;
+
+      if (needsCitations) {
+        // Use citation-enabled streaming for transaction queries
+        const { citations } = await this.findRelevantTransactions(userId, sendDto.message);
+
+        // Build context with citations
+        const citationBuilder = new CitationBuilder();
+        const { transactions } = await this.findRelevantTransactions(userId, sendDto.message);
+        citationBuilder.addSources(transactions);
+        const contextText = citationBuilder.formatContext();
+        const citationInstructions = citationBuilder.getCitationInstructions();
+
+        // Create enhanced messages with transaction context
+        const enhancedMessages = [
+          {
+            role: 'system',
+            content: `You are a helpful financial assistant. ${citationInstructions}`,
+          },
+          ...context.messages.slice(0, -1), // Exclude the user message we just added
+          {
+            role: 'user',
+            content: contextText
+              ? `${sendDto.message}\n\nHere are your recent transactions:\n${contextText}\n\nPlease cite transactions using [N] notation when referencing specific transactions.`
+              : sendDto.message,
+          },
+        ];
+
+        stream = await this.openai.chat.completions.create({
+          model: 'gpt-3.5-turbo',
+          messages: enhancedMessages as any,
+          temperature: 0.7,
+          max_tokens: 500,
+          stream: true,
+        });
+      } else {
+        // Standard streaming for non-transaction queries
+        stream = await this.openai.chat.completions.create({
+          model: 'gpt-3.5-turbo',
+          messages: context.messages as any,
+          temperature: 0.7,
+          max_tokens: 500,
+          stream: true,
+        });
+      }
 
       let fullResponse = '';
 
@@ -1062,6 +1124,313 @@ Use @mentions for people/groups and #hashtags for tags!`;
         responseId: extractedData.responseId || null,
       },
     };
+  }
+
+  // ==================== Transaction Retrieval with Citations ====================
+
+  /**
+   * Find relevant transactions based on user query
+   * Filters by date, amount range, and category if mentioned
+   */
+  async findRelevantTransactions(
+    userId: string,
+    query: string,
+    limit: number = 50,
+  ): Promise<{ transactions: Transaction[]; citations: Citation[] }> {
+    const where: any = { userId, isDeleted: false };
+
+    // Extract amount range from query
+    const amountRange = this.extractAmountRange(query);
+    if (amountRange) {
+      where.amount = Between(amountRange.min, amountRange.max);
+    }
+
+    // Extract category from query
+    const categoryName = this.extractCategoryFromQuery(query);
+    if (categoryName) {
+      const category = await this.categoryRepository.findOne({
+        where: { userId, name: ILike(`%${categoryName}%`) },
+      });
+      if (category) {
+        where.categoryId = category.id;
+      }
+    }
+
+    // Extract date range from query
+    const dateRange = this.extractDateRange(query);
+    if (dateRange) {
+      where.date = Between(dateRange.start, dateRange.end);
+    }
+
+    // Get transactions sorted by date
+    const transactions = await this.transactionRepository.find({
+      where,
+      relations: ['category'],
+      order: { date: 'DESC' },
+      take: limit,
+    });
+
+    // Build citations
+    const citationBuilder = new CitationBuilder();
+    citationBuilder.addSources(transactions);
+    const citations = citationBuilder.getCitations();
+
+    return { transactions, citations };
+  }
+
+  /**
+   * Extract amount range from natural language query
+   */
+  private extractAmountRange(query: string): { min: number; max: number } | null {
+    const lowerQuery = query.toLowerCase();
+
+    // Match patterns like "between 100 and 500", "under 100", "over 500"
+    const betweenMatch = lowerQuery.match(/between\s*(\d+)\s*(?:and|&)\s*(\d+)/);
+    if (betweenMatch) {
+      return {
+        min: Number(betweenMatch[1]),
+        max: Number(betweenMatch[2]),
+      };
+    }
+
+    const underMatch = lowerQuery.match(/(?:under|less than|below)\s*(\d+)/);
+    if (underMatch) {
+      return { min: 0, max: Number(underMatch[1]) };
+    }
+
+    const overMatch = lowerQuery.match(/(?:over|more than|above)\s*(\d+)/);
+    if (overMatch) {
+      return { min: Number(overMatch[1]), max: 999999 };
+    }
+
+    // Match specific amount mentions like "500" or "$500"
+    const exactMatch = query.match(/\$?(\d+)/);
+    if (exactMatch) {
+      const amount = Number(exactMatch[1]);
+      // Only use as range if query indicates range intent
+      if (lowerQuery.includes('spent') || lowerQuery.includes('spent')) {
+        return { min: amount * 0.9, max: amount * 1.1 };
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * Extract category from natural language query
+   */
+  private extractCategoryFromQuery(query: string): string | null {
+    const categories = [
+      'groceries',
+      'food',
+      'dining',
+      'restaurant',
+      'utilities',
+      'electricity',
+      'water',
+      'gas',
+      'transport',
+      'transportation',
+      'travel',
+      'entertainment',
+      'shopping',
+      'clothing',
+      'health',
+      'medical',
+      'education',
+      'salary',
+      'income',
+    ];
+
+    const lowerQuery = query.toLowerCase();
+    for (const category of categories) {
+      if (lowerQuery.includes(category)) {
+        return category;
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * Extract date range from natural language query
+   */
+  private extractDateRange(query: string): { start: Date; end: Date } | null {
+    const lowerQuery = query.toLowerCase();
+    const now = new Date();
+
+    if (lowerQuery.includes('today')) {
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+      return { start, end };
+    }
+
+    if (lowerQuery.includes('yesterday')) {
+      const yesterday = new Date(now);
+      yesterday.setDate(yesterday.getDate() - 1);
+      const start = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate());
+      const end = new Date(
+        yesterday.getFullYear(),
+        yesterday.getMonth(),
+        yesterday.getDate(),
+        23,
+        59,
+        59,
+      );
+      return { start, end };
+    }
+
+    if (lowerQuery.includes('last week')) {
+      const start = new Date(now);
+      start.setDate(start.getDate() - 7);
+      return { start, end: now };
+    }
+
+    if (lowerQuery.includes('last month')) {
+      const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const end = new Date(now.getFullYear(), now.getMonth(), 0);
+      return { start, end };
+    }
+
+    if (lowerQuery.includes('this month')) {
+      const start = new Date(now.getFullYear(), now.getMonth(), 1);
+      return { start, end: now };
+    }
+
+    return null;
+  }
+
+  /**
+   * Parse action commands from natural language
+   * Detects patterns like "add $50 groceries" or "add transaction"
+   */
+  parseActionCommand(query: string): {
+    action: 'create_transaction' | null;
+    data: { amount?: number; description?: string; category?: string };
+  } {
+    const lowerQuery = query.toLowerCase();
+
+    // Pattern: "add $[amount] [description]" or "add [amount] for [description]"
+    const addTransactionPattern = /add\s+\$?(\d+)(?:\s+(?:for|to))?\s*(.+)/i;
+    const match = lowerQuery.match(addTransactionPattern);
+
+    if (match) {
+      return {
+        action: 'create_transaction',
+        data: {
+          amount: Number(match[1]),
+          description: match[2].trim(),
+        },
+      };
+    }
+
+    // Pattern: "paid $[amount] [description]" or "spent $[amount] on [description]"
+    const spentPattern = /(?:paid|spent)\s+\$?(\d+)(?:\s+(?:on|for))?\s*(.+)/i;
+    const spentMatch = lowerQuery.match(spentPattern);
+
+    if (spentMatch) {
+      return {
+        action: 'create_transaction',
+        data: {
+          amount: Number(spentMatch[1]),
+          description: spentMatch[2].trim(),
+        },
+      };
+    }
+
+    // Pattern: "received $[amount] [description]" or "income $[amount] from [description]"
+    const incomePattern = /(?:received|income|got)\s+\$?(\d+)(?:\s+(?:from))?\s*(.+)/i;
+    const incomeMatch = lowerQuery.match(incomePattern);
+
+    if (incomeMatch) {
+      return {
+        action: 'create_transaction',
+        data: {
+          amount: Number(incomeMatch[1]),
+          description: incomeMatch[2].trim(),
+        },
+      };
+    }
+
+    return { action: null, data: {} };
+  }
+
+  /**
+   * Create streaming response with transaction citations
+   */
+  async createStreamingResponseWithCitations(
+    userId: string,
+    conversationId: string,
+    query: string,
+    context: ConversationContext,
+    res: Response,
+  ): Promise<void> {
+    this.checkOpenAIAvailability();
+
+    // Find relevant transactions
+    const { transactions, citations } = await this.findRelevantTransactions(userId, query);
+
+    // Build context with citations
+    const citationBuilder = new CitationBuilder();
+    citationBuilder.addSources(transactions);
+    const contextText = citationBuilder.formatContext();
+    const citationInstructions = citationBuilder.getCitationInstructions();
+
+    // Build system prompt with transaction context
+    const systemPrompt =
+      context.messages.length > 0
+        ? context.messages[0].content
+        : 'You are a helpful financial assistant.';
+
+    // Add transaction context to messages
+    const enhancedMessages = [
+      { role: 'system', content: `${systemPrompt}\n\n${citationInstructions}` },
+      ...context.messages.slice(1),
+      {
+        role: 'user',
+        content: contextText
+          ? `${query}\n\nHere are your recent transactions:\n${contextText}\n\nPlease cite transactions using [N] notation when referencing specific transactions.`
+          : query,
+      },
+    ];
+
+    // Send start event with citations metadata
+    res.write(`data: ${JSON.stringify({ type: 'start', citations: citations })}\n\n`);
+
+    try {
+      // Create streaming completion with citations
+      const stream = await this.openai.chat.completions.create({
+        model: 'gpt-3.5-turbo',
+        messages: enhancedMessages as any,
+        temperature: 0.7,
+        max_tokens: 500,
+        stream: true,
+      });
+
+      let fullResponse = '';
+
+      // Stream chunks to response
+      for await (const chunk of stream) {
+        const content = chunk.choices[0]?.delta?.content || '';
+        if (content) {
+          fullResponse += content;
+          res.write(`data: ${JSON.stringify({ type: 'chunk', content })}\n\n`);
+        }
+      }
+
+      // Save assistant message with citations metadata
+      await this.saveMessage(conversationId, ChatMessageRole.ASSISTANT, fullResponse, {
+        metadata: { citations },
+      });
+
+      // Send done event with final citations
+      res.write(`data: ${JSON.stringify({ type: 'done', citations })}\n\n`);
+      res.end();
+    } catch (error) {
+      // Send error in SSE format
+      res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
+      res.end();
+    }
   }
 
   // ==================== Conversation Management Methods ====================
