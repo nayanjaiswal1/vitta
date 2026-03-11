@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { useStreamingChat, ChatMessage } from '../hooks/useStreamingChat';
+import {
+  useStreamingChat,
+  ChatMessage as ChatMessageType,
+  ChatAction,
+} from '../hooks/useStreamingChat';
+import { ChatMessage } from './ChatMessage';
 import { chatApi } from '@services/api';
 
 export interface ChatInterfaceProps {
@@ -36,6 +41,17 @@ export function ChatInterface({ conversationId, className }: ChatInterfaceProps)
     setInput('');
   };
 
+  const handleConfirmAction = async (action: ChatAction) => {
+    // Handle action confirmation
+    console.log('Confirming action:', action);
+    // TODO: Implement action confirmation via API
+  };
+
+  const handleCancelAction = () => {
+    console.log('Action cancelled');
+    // TODO: Handle action cancellation
+  };
+
   return (
     <div className={`flex flex-col ${className || ''}`}>
       {/* Messages Display */}
@@ -47,24 +63,17 @@ export function ChatInterface({ conversationId, className }: ChatInterfaceProps)
           </div>
         )}
 
-        {messages.map((msg: ChatMessage) => (
-          <div
+        {messages.map((msg: ChatMessageType) => (
+          <ChatMessage
             key={msg.id}
-            className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-          >
-            <div
-              className={`max-w-[80%] rounded-lg px-4 py-2 ${
-                msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'
-              }`}
-            >
-              <p className="whitespace-pre-wrap">{msg.content}</p>
-              {msg.createdAt && (
-                <span className="text-xs opacity-70 mt-1 block">
-                  {new Date(msg.createdAt).toLocaleTimeString()}
-                </span>
-              )}
-            </div>
-          </div>
+            role={msg.role}
+            content={msg.content}
+            createdAt={msg.createdAt}
+            citations={msg.citations}
+            action={msg.action}
+            onConfirmAction={handleConfirmAction}
+            onCancelAction={handleCancelAction}
+          />
         ))}
 
         {isStreaming && (

@@ -5,6 +5,32 @@ export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   createdAt?: Date;
+  citations?: Citation[];
+  action?: ChatAction;
+}
+
+export interface Citation {
+  index: number;
+  transactionId: string;
+  transactionDetails?: TransactionDetails;
+}
+
+export interface TransactionDetails {
+  id: string;
+  date: string;
+  description: string;
+  amount: number;
+  category?: string;
+  type: 'income' | 'expense';
+}
+
+export interface ChatAction {
+  type: 'create_transaction' | 'confirm_transaction' | 'cancel';
+  data?: {
+    amount?: number;
+    description?: string;
+    category?: string;
+  };
 }
 
 export interface UseStreamingChatOptions {
