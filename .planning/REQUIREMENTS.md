@@ -47,26 +47,26 @@ Requirements for this milestone. Each maps to roadmap phases.
 
 ## Traceability
 
-| Requirement | Phase   | Status  |
-| ----------- | ------- | ------- |
-| SCHM-01     | Phase 1 | Pending |
-| SCHM-02     | Phase 1 | Pending |
-| SCHM-03     | Phase 1 | Pending |
-| SCHM-04     | Phase 1 | Pending |
-| SCHM-05     | Phase 1 | Pending |
-| SCHM-06     | Phase 1 | Pending |
-| PERF-01     | Phase 2 | Pending |
-| PERF-02     | Phase 2 | Pending |
-| PERF-03     | Phase 2 | Pending |
-| PERF-04     | Phase 2 | Pending |
-| INTY-01     | Phase 3 | Pending |
-| INTY-02     | Phase 3 | Pending |
-| INTY-03     | Phase 3 | Pending |
-| INTY-04     | Phase 3 | Pending |
-| TYPE-01     | Phase 4 | Pending |
-| TYPE-02     | Phase 4 | Pending |
-| TYPE-03     | Phase 4 | Pending |
-| TYPE-04     | Phase 4 | Pending |
+| Requirement | Phase   | Status      |
+| ----------- | ------- | ----------- |
+| SCHM-01     | Phase 1 | In Progress |
+| SCHM-02     | Phase 1 | In Progress |
+| SCHM-03     | Phase 1 | In Progress |
+| SCHM-04     | Phase 1 | In Progress |
+| SCHM-05     | Phase 1 | In Progress |
+| SCHM-06     | Phase 1 | In Progress |
+| PERF-01     | Phase 2 | Pending     |
+| PERF-02     | Phase 2 | Pending     |
+| PERF-03     | Phase 2 | Pending     |
+| PERF-04     | Phase 2 | Pending     |
+| INTY-01     | Phase 3 | Pending     |
+| INTY-02     | Phase 3 | Pending     |
+| INTY-03     | Phase 3 | Pending     |
+| INTY-04     | Phase 3 | Pending     |
+| TYPE-01     | Phase 4 | Pending     |
+| TYPE-02     | Phase 4 | Pending     |
+| TYPE-03     | Phase 4 | Pending     |
+| TYPE-04     | Phase 4 | Pending     |
 
 **Coverage:**
 
