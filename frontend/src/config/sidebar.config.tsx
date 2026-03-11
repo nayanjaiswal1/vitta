@@ -9,6 +9,7 @@ import {
   Activity,
   Settings,
   Server,
+  Database,
 } from 'lucide-react';
 import { FeatureFlag } from './subscription-config';
 
@@ -99,6 +100,12 @@ export const menuGroups: SidebarMenuGroup[] = [
         href: '/analytics',
         icon: BarChart3,
         feature: FeatureFlag.ADVANCED_ANALYTICS,
+      },
+      {
+        id: 'data-quality',
+        label: 'Data Quality',
+        href: '/data-quality',
+        icon: Database,
       },
     ],
   },

@@ -39,6 +39,7 @@ const CategoryDetailPage = lazy(() => import('@features/settings/pages/CategoryD
 const TagDetailPage = lazy(() => import('@features/settings/pages/TagDetailPage'));
 const ActivityLogPage = lazy(() => import('@features/audit/pages/ActivityLogPage'));
 const BalanceTrackerPage = lazy(() => import('@features/balance-tracker/pages/BalanceTrackerPage'));
+const DataQualityPage = lazy(() => import('@features/data-quality/pages/DataQualityPage'));
 const JobsPage = lazy(() => import('@features/admin/pages/JobsPage'));
 const SuperAdminPage = lazy(() => import('../pages/SuperAdminPage'));
 const GoodbyePage = lazy(() => import('../pages/GoodbyePage'));
@@ -276,6 +277,10 @@ export const protectedRoutes: RouteObject[] = [
         <AIPage />
       </FeatureGate>
     ),
+  },
+  {
+    path: '/data-quality',
+    element: <DataQualityPage />,
   },
   {
     path: '/import',
