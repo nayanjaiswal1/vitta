@@ -20,8 +20,8 @@ Requirements for this milestone. Each maps to roadmap phases.
 
 - [ ] **PERF-01**: Add composite indexes for common query patterns (userId + date, accountId + date)
 - [ ] **PERF-02**: Add indexes on foreign key columns that are frequently queried
-- [ ] **PERF-03**: Add partial indexes for soft-deleted records
-- [ ] **PERF-04**: Analyze and optimize N+1 query patterns in services
+- [x] **PERF-03**: Add partial indexes for soft-deleted records
+- [x] **PERF-04**: Analyze and optimize N+1 query patterns in services
 
 ### Data Integrity
 
@@ -57,8 +57,8 @@ Requirements for this milestone. Each maps to roadmap phases.
 | SCHM-06     | Phase 1 | In Progress |
 | PERF-01     | Phase 2 | Pending     |
 | PERF-02     | Phase 2 | Pending     |
-| PERF-03     | Phase 2 | Pending     |
-| PERF-04     | Phase 2 | Pending     |
+| PERF-03     | Phase 2 | Complete |
+| PERF-04     | Phase 2 | Complete |
 | INTY-01     | Phase 3 | Pending     |
 | INTY-02     | Phase 3 | Pending     |
 | INTY-03     | Phase 3 | Pending     |
