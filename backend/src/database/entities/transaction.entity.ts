@@ -43,6 +43,38 @@ export enum TransactionSourceType {
   RECURRING = 'recurring',
 }
 
+export enum TransactionStatus {
+  DRAFT = 'draft',
+  PENDING_REVIEW = 'pending_review',
+  CONFIRMED = 'confirmed',
+  SETTLED = 'settled',
+  CANCELLED = 'cancelled',
+}
+
+export enum TransactionScope {
+  PERSONAL = 'personal',
+  SHARED = 'shared',
+  GROUP = 'group',
+  FAMILY = 'family',
+  LEND = 'lend',
+  BORROW = 'borrow',
+}
+
+export enum TransactionDirection {
+  INCOME = 'income',
+  EXPENSE = 'expense',
+  TRANSFER = 'transfer',
+}
+
+export enum PaymentMode {
+  CASH = 'cash',
+  CARD = 'card',
+  BANK_TRANSFER = 'bank_transfer',
+  CHECK = 'check',
+  DIGITAL_WALLET = 'digital_wallet',
+  OTHER = 'other',
+}
+
 @Entity('transactions')
 @Index(['userId', 'isDeleted', 'date'])
 @Index(['userId', 'isDeleted', 'type'])
@@ -133,6 +165,45 @@ export class Transaction {
 
   @Column({ nullable: true })
   linkedTransactionId: string; // For self-transfers, links to the corresponding transaction
+
+  // Review fields
+  @Column({ default: false })
+  reviewRequired: boolean;
+
+  @Column({ type: 'text', nullable: true })
+  reviewNotes: string;
+
+  // Transaction status
+  @Column({
+    type: 'enum',
+    enum: TransactionStatus,
+    default: TransactionStatus.CONFIRMED,
+  })
+  status: TransactionStatus;
+
+  // Transaction scope
+  @Column({
+    type: 'enum',
+    enum: TransactionScope,
+    default: TransactionScope.PERSONAL,
+  })
+  scope: TransactionScope;
+
+  // Transaction direction
+  @Column({
+    type: 'enum',
+    enum: TransactionDirection,
+    default: TransactionDirection.EXPENSE,
+  })
+  direction: TransactionDirection;
+
+  // Payment mode
+  @Column({
+    type: 'enum',
+    enum: PaymentMode,
+    default: PaymentMode.OTHER,
+  })
+  paymentMode: PaymentMode;
 
   @Column()
   userId: string;
