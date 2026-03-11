@@ -2,7 +2,7 @@
 
 ## Phases
 
-- [ ] **Phase 1: AI Chatbot Core** - Natural language finance queries with data quality validation
+- [x] **Phase 1: AI Chatbot Core** - Natural language finance queries with data quality validation
 - [ ] **Phase 2: Email Integration** - Gmail transaction extraction with error handling
 - [ ] **Phase 3: Household Features** - Family/household management with privacy controls and allowances
 
@@ -32,7 +32,7 @@ Plans:
 
 - [x] 01-01-PLAN.md — Streaming chat interface with conversation persistence
 - [x] 01-02-PLAN.md — Citation system and action parsing for chat
-- [ ] 01-03-PLAN.md — Data quality dashboard with categorization metrics
+- [x] 01-03-PLAN.md — Data quality dashboard with categorization metrics
 
 ---
 
