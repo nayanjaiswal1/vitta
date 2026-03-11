@@ -9,9 +9,9 @@ Requirements for this milestone. Each maps to roadmap phases.
 
 ### Schema Corrections
 
-- [ ] **SCHM-01**: Add missing `phone` and `phoneVerified` columns to users table
-- [ ] **SCHM-02**: Add missing `reviewRequired`, `reviewNotes`, `status`, `scope`, `direction` columns to transactions table
-- [ ] **SCHM-03**: Add missing `paymentMode` column to transactions table
+- [x] **SCHM-01**: Add missing `phone` and `phoneVerified` columns to users table
+- [x] **SCHM-02**: Add missing `reviewRequired`, `reviewNotes`, `status`, `scope`, `direction` columns to transactions table
+- [x] **SCHM-03**: Add missing `paymentMode` column to transactions table
 - [ ] **SCHM-04**: Add missing columns to accounts table (isPrimary, description, institutionName, bankName)
 - [ ] **SCHM-05**: Add missing columns to categories table (parentId, description)
 - [ ] **SCHM-06**: Add missing `status` enum values to subscriptions
@@ -49,9 +49,9 @@ Requirements for this milestone. Each maps to roadmap phases.
 
 | Requirement | Phase   | Status      |
 | ----------- | ------- | ----------- |
-| SCHM-01     | Phase 1 | In Progress |
-| SCHM-02     | Phase 1 | In Progress |
-| SCHM-03     | Phase 1 | In Progress |
+| SCHM-01     | Phase 1 | Completed   |
+| SCHM-02     | Phase 1 | Completed   |
+| SCHM-03     | Phase 1 | Completed   |
 | SCHM-04     | Phase 1 | In Progress |
 | SCHM-05     | Phase 1 | In Progress |
 | SCHM-06     | Phase 1 | In Progress |

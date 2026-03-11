@@ -30,8 +30,8 @@
 
 Plans:
 
-- [ ] 02-01-PLAN.md — User phone fields and transaction review/status fields
-- [ ] 02-02-PLAN.md — Account, category, and subscription fields
+- [x] 02-01-PLAN.md — User phone fields and transaction review/status fields
+- [x] 02-02-PLAN.md — Account, category, and subscription fields
 
 ---
 
@@ -96,7 +96,7 @@ Plans:
 
 | Phase                  | Requirements                                         | Status      |
 | ---------------------- | ---------------------------------------------------- | ----------- |
-| 1 - Schema Corrections | SCHM-01, SCHM-02, SCHM-03, SCHM-04, SCHM-05, SCHM-06 | Not started |
+| 1 - Schema Corrections | SCHM-01, SCHM-02, SCHM-03, SCHM-04, SCHM-05, SCHM-06 | Complete    |
 | 2 - Performance        | PERF-01, PERF-02, PERF-03, PERF-04                   | Not started |
 | 3 - Data Integrity     | INTY-01, INTY-02, INTY-03, INTY-04                   | Not started |
 | 4 - Type Safety        | TYPE-01, TYPE-02, TYPE-03, TYPE-04                   | Not started |
@@ -107,12 +107,12 @@ Plans:
 
 ## Progress
 
-| Phase                 | Plans Complete | Status      | Completed |
-| --------------------- | -------------- | ----------- | --------- |
-| 1. Schema Corrections | 0/2            | Not started | -         |
-| 2. Performance        | 0/2            | Not started | -         |
-| 3. Data Integrity     | 0/2            | Not started | -         |
-| 4. Type Safety        | 0/2            | Not started | -         |
+| Phase                 | Plans Complete | Status      | Completed  |
+| --------------------- | -------------- | ----------- | ---------- |
+| 1. Schema Corrections | 1/2            | In progress | 2026-03-11 |
+| 2. Performance        | 0/2            | Not started | -          |
+| 3. Data Integrity     | 0/2            | Not started | -          |
+| 4. Type Safety        | 0/2            | Not started | -          |
 
 ---
 
