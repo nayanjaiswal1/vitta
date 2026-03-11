@@ -31,7 +31,7 @@
 Plans:
 
 - [x] 01-01-PLAN.md — Streaming chat interface with conversation persistence
-- [ ] 01-02-PLAN.md — Citation system and action parsing for chat
+- [x] 01-02-PLAN.md — Citation system and action parsing for chat
 - [ ] 01-03-PLAN.md — Data quality dashboard with categorization metrics
 
 ---
