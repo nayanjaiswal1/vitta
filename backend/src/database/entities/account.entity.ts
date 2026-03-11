@@ -96,6 +96,9 @@ export class Account {
   @Column({ type: 'uuid', nullable: true })
   linkedToAccountId: string; // If temp account, which real account it's linked to
 
+  @Column({ default: false })
+  isPrimary: boolean; // True if this is the user's primary account
+
   // Statement metadata for matching and verification
   @Column({ type: 'jsonb', nullable: true })
   statementMetadata: {
