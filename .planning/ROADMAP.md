@@ -2,7 +2,7 @@
 
 ## Phases
 
-- [ ] **Phase 1: Schema Corrections** - Fix entity-to-migration mismatches
+- [x] **Phase 1: Schema Corrections** - Fix entity-to-migration mismatches
 - [ ] **Phase 2: Performance Optimization** - Add indexes and optimize queries
 - [ ] **Phase 3: Data Integrity** - Add constraints and improve relationships
 - [ ] **Phase 4: Type Safety** - Align TypeScript types with database schema
@@ -51,6 +51,11 @@ Plans:
 4. No N+1 queries in transaction listing endpoints
 
 **Plans**: 2 plans
+
+Plans:
+
+- [x] 03-01-PLAN.md — Composite indexes and foreign key indexes
+- [ ] 03-02-PLAN.md — Partial indexes and N+1 query optimization
 
 ---
 
@@ -110,7 +115,7 @@ Plans:
 | Phase                 | Plans Complete | Status      | Completed  |
 | --------------------- | -------------- | ----------- | ---------- |
 | 1. Schema Corrections | 2/2            | Complete    | 2026-03-11 |
-| 2. Performance        | 0/2            | Not started | -          |
+| 2. Performance        | 1/2            | In Progress | 2026-03-11 |
 | 3. Data Integrity     | 0/2            | Not started | -          |
 | 4. Type Safety        | 0/2            | Not started | -          |
 
