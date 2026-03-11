@@ -66,6 +66,7 @@ import { JobMonitorModule } from '@modules/job-monitor/job-monitor.module';
 import { SettingsModule } from '@modules/settings/settings.module';
 import { OAuthModule } from '@modules/oauth/oauth.module';
 import { BalanceSnapshotsModule } from '@modules/balance-snapshots/balance-snapshots.module';
+import { DataQualityModule } from '@modules/data-quality/data-quality.module';
 import { FlagForgeModule } from 'flagforge-backend';
 
 @Module({
@@ -165,6 +166,7 @@ import { FlagForgeModule } from 'flagforge-backend';
     OAuthModule,
     HouseholdsModule,
     BalanceSnapshotsModule,
+    DataQualityModule,
   ],
   providers: [
     {
