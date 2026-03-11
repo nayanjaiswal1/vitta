@@ -78,6 +78,14 @@ accounts, auth, ai, analytics, budgets, categories, chat, document-processing, e
 | Socket.IO              | Real-time updates requirement    | ✓ Good  |
 | OpenAI for AI features | Best-in-class for NLP tasks      | ✓ Good  |
 
----
+## Current Milestone: v1.1 Schema Fixes & Optimization
 
-_Last updated: 2026-03-08 after project initialization_
+**Goal:** Fix broken database schema issues and optimize for performance across the entire application
+
+**Target features:**
+
+- Fix entity-to-migration mismatches and type inconsistencies
+- Add missing indexes for query performance
+- Optimize database queries and relationships
+- Clean up orphaned data and broken references
+- Improve schema documentation and type safety

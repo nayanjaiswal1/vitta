@@ -1,102 +1,114 @@
-# Roadmap: AI-Based Finance Management System
+# Roadmap: Schema Fixes & Optimization
 
 ## Phases
 
-- [x] **Phase 1: AI Chatbot Core** - Natural language finance queries with data quality validation
-- [ ] **Phase 2: Email Integration** - Gmail transaction extraction with error handling
-- [ ] **Phase 3: Household Features** - Family/household management with privacy controls and allowances
+- [ ] **Phase 1: Schema Corrections** - Fix entity-to-migration mismatches
+- [ ] **Phase 2: Performance Optimization** - Add indexes and optimize queries
+- [ ] **Phase 3: Data Integrity** - Add constraints and improve relationships
+- [ ] **Phase 4: Type Safety** - Align TypeScript types with database schema
 
 ## Phase Details
 
-### Phase 1: AI Chatbot Core
+### Phase 1: Schema Corrections
 
-**Goal**: Users can ask natural language questions about their finances and receive accurate, cited responses
+**Goal**: Fix broken schema - align entities with migrations by adding missing columns
 
 **Depends on**: Nothing (first phase)
 
-**Requirements**: CHAT-01, CHAT-02, CHAT-03, CHAT-04, CHAT-05, CHAT-06, DATA-01, DATA-02, DATA-03, DATA-04
+**Requirements**: SCHM-01, SCHM-02, SCHM-03, SCHM-04, SCHM-05, SCHM-06
 
 **Success Criteria** (what must be TRUE):
 
-1. User can type a question like "How much did I spend on groceries last month?" and receive a written answer with dollar amount
-2. User can perform actions via chat such as "Add $50 groceries" and the transaction appears in their records
-3. User can return to the chat after closing the browser and see their previous conversation history
-4. AI responses that reference specific transactions include visible source references (e.g., "Based on your transaction on March 5, 2026...")
-5. Chat responses stream word-by-word rather than appearing all at once
-6. User can see a data quality dashboard showing what percentage of transactions are auto-categorized vs manually categorized
-7. When user manually changes a category, future AI predictions for similar transactions improve
+1. Typeorm sync detects no schema differences between entities and database
+2. All user phone fields are properly persisted to database
+3. Transaction review fields (reviewRequired, reviewNotes, status, scope, direction) are stored correctly
+4. Payment mode is properly stored and retrieved
+5. Account primary flag and descriptions are persisted
+6. Category hierarchies work correctly with parent relationships
 
-**Plans**: 3 plans
-
-Plans:
-
-- [x] 01-01-PLAN.md — Streaming chat interface with conversation persistence
-- [x] 01-02-PLAN.md — Citation system and action parsing for chat
-- [x] 01-03-PLAN.md — Data quality dashboard with categorization metrics
+**Plans**: 2 plans
 
 ---
 
-### Phase 2: Email Integration
+### Phase 2: Performance Optimization
 
-**Goal**: Users can connect Gmail and automatically extract transactions from bank emails
+**Goal**: Improve query performance with strategic indexes
 
 **Depends on**: Phase 1
 
-**Requirements**: EMAI-01, EMAI-02, EMAI-03, EMAI-04, EMAI-05, EMAI-06
+**Requirements**: PERF-01, PERF-02, PERF-03, PERF-04\*\* (what must
 
-**Success Criteria** (what must be TRUE):
+\*\*Success Criteria be TRUE):
 
-1. User can click "Connect Gmail" and complete OAuth flow without leaving the app
-2. After connecting, user receives notification when transactions are imported from their emails
-3. If email extraction fails (unreadable format), user sees clear error message in their dashboard
-4. When duplicate transaction detected (same amount, date, description), system skips it and notes it in import log
-5. User can go to settings and specify which email senders to monitor (e.g., "chase.com", "amex.com")
+1. Common transaction queries (by user + date range) use index
+2. Account balance queries perform efficiently
+3. Soft-deleted queries don't impact performance
+4. No N+1 queries in transaction listing endpoints
 
-**Plans**: TBD
+**Plans**: 2 plans
 
 ---
 
-### Phase 3: Household Features
+### Phase 3: Data Integrity
 
-**Goal**: Families can share finances with granular privacy controls and allowance tracking
+**Goal**: Add constraints to prevent invalid data
 
 **Depends on**: Phase 2
 
-**Requirements**: HOUS-01, HOUS-02, HOUS-03, HOUS-04, HOUS-05, HOUS-06
+**Requirements**: INTY-01, INTY-02, INTY-03, INTY-04
 
 **Success Criteria** (what must be TRUE):
 
-1. User can create a household and invite other users by email to join
-2. Household owner can assign other members roles: admin, member, or viewer with different permissions
-3. User can mark each transaction as private (only them), household (all members), or shared (specific members)
-4. Household admin can set monthly allowance amount for each member (e.g., $200 for teenager)
-5. Parent can view a dashboard showing each child's spending against their allowance limit
-6. System sends alert when member has spent 80% or more of their allowance
+1. Foreign keys prevent orphaned records
+2. Unique constraints prevent duplicate emails/phones
+3. Invalid enum values are rejected at DB level
+4. Computed columns are properly maintained
 
-**Plans**: TBD
+**Plans**: 2 plans
+
+---
+
+### Phase 4: Type Safety
+
+**Goal**: Align TypeScript types with database schema
+
+**Depends on**: Phase 3
+
+**Requirements**: TYPE-01, TYPE-02, TYPE-03, TYPE-04
+
+**Success Criteria** (what must be TRUE):
+
+1. No `any` types in entity definitions
+2. TypeScript enums match PostgreSQL enums exactly
+3. Delete operations properly cascade or restrict
+4. Default values in DB match entity defaults
+
+**Plans**: 2 plans
 
 ---
 
 ## Coverage
 
-| Phase                  | Requirements                                                                             | Status      |
-| ---------------------- | ---------------------------------------------------------------------------------------- | ----------- |
-| 1 - AI Chatbot Core    | CHAT-01, CHAT-02, CHAT-03, CHAT-04, CHAT-05, CHAT-06, DATA-01, DATA-02, DATA-03, DATA-04 | In Progress |
-| 2 - Email Integration  | EMAI-01, EMAI-02, EMAI-03, EMAI-04, EMAI-05, EMAI-06                                     | Not started |
-| 3 - Household Features | HOUS-01, HOUS-02, HOUS-03, HOUS-04, HOUS-05, HOUS-06                                     | Not started |
+| Phase                  | Requirements                                         | Status      |
+| ---------------------- | ---------------------------------------------------- | ----------- |
+| 1 - Schema Corrections | SCHM-01, SCHM-02, SCHM-03, SCHM-04, SCHM-05, SCHM-06 | Not started |
+| 2 - Performance        | PERF-01, PERF-02, PERF-03, PERF-04                   | Not started |
+| 3 - Data Integrity     | INTY-01, INTY-02, INTY-03, INTY-04                   | Not started |
+| 4 - Type Safety        | TYPE-01, TYPE-02, TYPE-03, TYPE-04                   | Not started |
 
-**Total**: 22/22 requirements mapped ✓
+**Total**: 18/18 requirements mapped ✓
 
 ---
 
 ## Progress
 
-| Phase                 | Plans Complete | Status      | Completed  |
-| --------------------- | -------------- | ----------- | ---------- |
-| 1. AI Chatbot Core    | 1/3            | In Progress | 2026-03-10 |
-| 2. Email Integration  | 0/3            | Not started | -          |
-| 3. Household Features | 0/3            | Not started | -          |
+| Phase                 | Plans Complete | Status      | Completed |
+| --------------------- | -------------- | ----------- | --------- |
+| 1. Schema Corrections | 0/2            | Not started | -         |
+| 2. Performance        | 0/2            | Not started | -         |
+| 3. Data Integrity     | 0/2            | Not started | -         |
+| 4. Type Safety        | 0/2            | Not started | -         |
 
 ---
 
-_Last updated: 2026-03-09_
+_Last updated: 2026-03-11_
