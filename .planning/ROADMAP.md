@@ -28,6 +28,11 @@
 
 **Plans**: 2 plans
 
+Plans:
+
+- [ ] 02-01-PLAN.md — User phone fields and transaction review/status fields
+- [ ] 02-02-PLAN.md — Account, category, and subscription fields
+
 ---
 
 ### Phase 2: Performance Optimization
