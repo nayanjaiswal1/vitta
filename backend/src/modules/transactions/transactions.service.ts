@@ -10,13 +10,22 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
-import { Repository, Between, FindOptionsWhere, In, DataSource, EntityManager } from 'typeorm';
+import {
+  Repository,
+  Between,
+  FindOptionsWhere,
+  In,
+  DataSource,
+  EntityManager,
+  SelectQueryBuilder,
+} from 'typeorm';
 import {
   Transaction,
   Account,
   TransactionLineItem,
   TransactionSource,
   TransactionSourceType,
+  TransactionType,
   AuditLog,
   Tag,
 } from '@database/entities';
@@ -197,7 +206,7 @@ export class TransactionsService {
       await manager.save(lineItems);
     }
 
-    const balanceChange = input.type === 'expense' ? -totalAmount : totalAmount;
+    const balanceChange = input.type === TransactionType.EXPENSE ? -totalAmount : totalAmount;
     await accountRepository.increment({ id: input.accountId }, 'balance', balanceChange);
 
     return saved;
@@ -237,7 +246,9 @@ export class TransactionsService {
 
       for (const transaction of transactions) {
         const balanceChange =
-          transaction.type === 'expense' ? -Number(transaction.amount) : Number(transaction.amount);
+          transaction.type === TransactionType.EXPENSE
+            ? -Number(transaction.amount)
+            : Number(transaction.amount);
         await accountRepo.increment({ id: transaction.accountId }, 'balance', -balanceChange);
         transaction.isDeleted = true;
         transaction.updatedBy = userId;
@@ -301,9 +312,84 @@ export class TransactionsService {
       skip: filters?.offset || 0,
     });
 
+    // Batch fetch related data to avoid N+1 queries
+    const transactionIds = transactions.map((t) => t.id);
+    const statementIds = transactions.map((t) => t.statementId).filter((id): id is string => !!id);
+
+    // Fetch all audit logs for these transactions in one query
+    const auditLogsMap = await this.batchFetchAuditLogs(transactionIds);
+
+    // Fetch all document summaries for these transactions in one query
+    const documentSummariesMap = await this.batchFetchDocumentSummaries(statementIds);
+
+    // Serialize with pre-fetched data
     return Promise.all(
-      transactions.map((transaction) => this.serializeTransactionView(transaction)),
+      transactions.map((transaction) =>
+        this.serializeTransactionViewWithData(
+          transaction,
+          auditLogsMap.get(transaction.id) || [],
+          documentSummariesMap.get(transaction.statementId) || null,
+        ),
+      ),
     );
+  }
+
+  /**
+   * Batch fetch audit logs for multiple transactions to avoid N+1 queries
+   */
+  private async batchFetchAuditLogs(transactionIds: string[]): Promise<Map<string, AuditLog[]>> {
+    if (transactionIds.length === 0) {
+      return new Map();
+    }
+
+    const auditLogs = await this.auditLogRepository
+      .createQueryBuilder('audit')
+      .where('audit.entityType = :entityType', { entityType: 'Transaction' })
+      .andWhere('audit.entityId IN (:...transactionIds)', { transactionIds })
+      .orderBy('audit.createdAt', 'DESC')
+      .getMany();
+
+    // Group by entityId
+    const map = new Map<string, AuditLog[]>();
+    for (const log of auditLogs) {
+      const existing = map.get(log.entityId) || [];
+      existing.push(log);
+      map.set(log.entityId, existing);
+    }
+
+    // Limit to 25 per transaction
+    for (const [id, logs] of map) {
+      map.set(id, logs.slice(0, 25));
+    }
+
+    return map;
+  }
+
+  /**
+   * Batch fetch document summaries for multiple transactions to avoid N+1 queries
+   */
+  private async batchFetchDocumentSummaries(
+    statementIds: string[],
+  ): Promise<Map<string, DocumentProcessingResponse | null>> {
+    if (statementIds.length === 0) {
+      return new Map();
+    }
+
+    const responses = await this.documentProcessingResponseRepository
+      .createQueryBuilder('response')
+      .where('response.requestId IN (:...statementIds)', { statementIds })
+      .orderBy('response.createdAt', 'DESC')
+      .getMany();
+
+    // Keep only the most recent response per statementId
+    const latestResponses = new Map<string, DocumentProcessingResponse>();
+    for (const response of responses) {
+      if (response.requestId && !latestResponses.has(response.requestId)) {
+        latestResponses.set(response.requestId, response);
+      }
+    }
+
+    return latestResponses;
   }
 
   async findOne(id: string, userId: string) {
@@ -362,10 +448,10 @@ export class TransactionsService {
 
       // Calculate balance changes atomically
       const oldBalanceChange =
-        transaction.type === 'expense' ? -transaction.amount : transaction.amount;
+        transaction.type === TransactionType.EXPENSE ? -transaction.amount : transaction.amount;
       const newAmount = updateDto.amount !== undefined ? updateDto.amount : transaction.amount;
       const newType = updateDto.type !== undefined ? updateDto.type : transaction.type;
-      const newBalanceChange = newType === 'expense' ? -newAmount : newAmount;
+      const newBalanceChange = newType === TransactionType.EXPENSE ? -newAmount : newAmount;
       const balanceDelta = newBalanceChange - oldBalanceChange;
 
       // Handle account changes
@@ -439,7 +525,8 @@ export class TransactionsService {
     const oldValues = this.serializeTransaction(transaction);
 
     // Reverse balance change
-    const balanceChange = transaction.type === 'expense' ? -transaction.amount : transaction.amount;
+    const balanceChange =
+      transaction.type === TransactionType.EXPENSE ? -transaction.amount : transaction.amount;
     await this.accountsService.updateBalance(transaction.accountId, -balanceChange, userId);
 
     transaction.isDeleted = true;
@@ -515,27 +602,41 @@ export class TransactionsService {
   }
 
   async getStats(userId: string, startDate: Date, endDate: Date) {
-    const transactions = await this.transactionRepository.find({
-      where: {
-        userId,
-        isDeleted: false,
-        date: Between(startDate, endDate),
-      },
-    });
+    // Use SQL aggregation instead of fetching all records and filtering in JS
+    const stats = await this.transactionRepository
+      .createQueryBuilder('transaction')
+      .select('transaction.type', 'type')
+      .addSelect('COUNT(*)', 'count')
+      .addSelect('COALESCE(SUM(transaction.amount), 0)', 'total')
+      .where('transaction.userId = :userId', { userId })
+      .andWhere('transaction.isDeleted = :isDeleted', { isDeleted: false })
+      .andWhere('transaction.date BETWEEN :startDate AND :endDate', {
+        startDate,
+        endDate,
+      })
+      .groupBy('transaction.type')
+      .getRawMany();
 
-    const income = transactions
-      .filter((t) => t.type === 'income')
-      .reduce((sum, t) => sum + Number(t.amount), 0);
+    let income = 0;
+    let expense = 0;
+    let transactionCount = 0;
 
-    const expense = transactions
-      .filter((t) => t.type === 'expense')
-      .reduce((sum, t) => sum + Number(t.amount), 0);
+    for (const row of stats) {
+      const amount = parseFloat(row.total) || 0;
+      transactionCount += parseInt(row.count, 10) || 0;
+
+      if (row.type === TransactionType.INCOME) {
+        income = amount;
+      } else if (row.type === TransactionType.EXPENSE) {
+        expense = amount;
+      }
+    }
 
     return {
       income,
       expense,
       savings: income - expense,
-      transactionCount: transactions.length,
+      transactionCount,
     };
   }
 
@@ -648,7 +749,8 @@ export class TransactionsService {
         duplicate.mergedAt = now;
 
         // Reverse balance change for merged transaction atomically
-        const balanceChange = duplicate.type === 'expense' ? -duplicate.amount : duplicate.amount;
+        const balanceChange =
+          duplicate.type === TransactionType.EXPENSE ? -duplicate.amount : duplicate.amount;
         await accountRepo.increment({ id: duplicate.accountId }, 'balance', -balanceChange);
       }
 
@@ -720,7 +822,8 @@ export class TransactionsService {
     transaction.mergedAt = undefined;
 
     // Restore balance
-    const balanceChange = transaction.type === 'expense' ? -transaction.amount : transaction.amount;
+    const balanceChange =
+      transaction.type === TransactionType.EXPENSE ? -transaction.amount : transaction.amount;
     await this.accountsService.updateBalance(transaction.accountId, balanceChange, userId);
 
     const restored = await this.transactionRepository.save(transaction);
@@ -851,7 +954,7 @@ export class TransactionsService {
     }
 
     // Determine if it's lend or borrow based on transaction type
-    const isLend = transaction.type === 'expense'; // Expense means money going out (lending)
+    const isLend = transaction.type === TransactionType.EXPENSE; // Expense means money going out (lending)
 
     // Return transaction data for lend/borrow creation
     return {
@@ -1102,6 +1205,92 @@ export class TransactionsService {
       confidence: response?.confidence || null,
       requestId: transaction.statementId,
       responseId: response?.id || null,
+    };
+  }
+
+  /**
+   * Optimized serialize method that uses pre-fetched audit logs and document summaries
+   * to avoid N+1 queries when loading multiple transactions
+   */
+  private async serializeTransactionViewWithData(
+    transaction: Transaction,
+    activity: AuditLog[],
+    documentSummary: DocumentProcessingResponse | null,
+  ) {
+    const metadata = transaction.metadata || {};
+    const scope = metadata.scope || this.deriveScope(transaction);
+
+    // Build document summary from pre-fetched data
+    const resolvedDocumentSummary = documentSummary
+      ? this.buildDocumentSummaryFromResponse(transaction, documentSummary)
+      : metadata.documentSummary || null;
+
+    const collaboration = metadata.collaboration
+      ? this.collaborationService.normalizeCollaboration(metadata.collaboration, {
+          amount: Number(transaction.amount),
+          scope,
+          ownerUserId: transaction.userId,
+          currency: transaction.currency,
+        })
+      : null;
+
+    return {
+      ...transaction,
+      direction: transaction.type,
+      scope,
+      status: metadata.status || TransactionStatus.CONFIRMED,
+      paymentMode: metadata.paymentMode || null,
+      reviewRequired:
+        metadata.reviewRequired ?? metadata.status === TransactionStatus.PENDING_REVIEW,
+      reviewNotes: metadata.reviewNotes || null,
+      ownerUserId: transaction.userId,
+      merchantName: resolvedDocumentSummary?.merchantName || metadata.merchantName || null,
+      documentSummary: resolvedDocumentSummary,
+      collaboration,
+      attachments: this.extractAttachments(metadata),
+      attachmentCount: this.extractAttachments(metadata).length,
+      activity: activity.map((entry) => ({
+        id: entry.id,
+        action: entry.action,
+        actorUserId: entry.userId,
+        description: entry.description,
+        createdAt: entry.createdAt?.toISOString?.() || String(entry.createdAt),
+        changes: {
+          oldValues: entry.oldValues || null,
+          newValues: entry.newValues || null,
+        },
+      })),
+    };
+  }
+
+  /**
+   * Build document summary object from pre-fetched response
+   */
+  private buildDocumentSummaryFromResponse(
+    transaction: Transaction,
+    response: DocumentProcessingResponse,
+  ): Record<string, any> | null {
+    const extractedData = response.userEditedData || response.extractedData;
+    if (!extractedData) {
+      return transaction.metadata?.documentSummary || null;
+    }
+
+    return {
+      merchantName: extractedData.merchantName || extractedData.vendorName || null,
+      invoiceNumber: extractedData.invoiceNumber || extractedData.receiptNumber || null,
+      documentDate: extractedData.date || null,
+      subtotal: extractedData.subtotal || null,
+      tax: extractedData.tax || null,
+      tip: extractedData.tip || null,
+      discount: extractedData.discount || null,
+      total: extractedData.total || extractedData.amount || transaction.amount,
+      currency: extractedData.currency || transaction.currency,
+      paymentMode: extractedData.paymentMethod || transaction.metadata?.paymentMode || null,
+      lineItems: extractedData.items || [],
+      provider: response.provider || null,
+      confidence: response.confidence || null,
+      requestId: transaction.statementId,
+      responseId: response.id || null,
     };
   }
 
