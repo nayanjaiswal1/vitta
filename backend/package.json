@@ -71,6 +71,7 @@
     "date-fns": "^3.3.1",
     "exceljs": "^4.4.0",
     "fast-csv": "^5.0.5",
+    "flagforge-backend": "file:../packages/flagforge-backend",
     "form-data": "^4.0.5",
     "google-auth-library": "^10.5.0",
     "googleapis": "^166.0.0",
@@ -103,10 +104,12 @@
     "uuid": "^9.0.1",
     "winston": "^3.19.0",
     "winston-daily-rotate-file": "^5.0.0",
-    "flagforge-backend": "file:../packages/flagforge-backend",
-    "xlsx": "^0.18.5"
+    "xlsx": "^0.18.5",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@aws-sdk/client-s3": "^3.576.0",
+    "@aws-sdk/s3-request-presigner": "^3.576.0",
     "@nestjs/cli": "^10.3.2",
     "@nestjs/schematics": "^10.1.1",
     "@nestjs/testing": "^10.3.3",
@@ -145,9 +148,7 @@
     "ts-loader": "^9.5.1",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
-    "typescript": "^5.3.3",
-    "@aws-sdk/client-s3": "^3.576.0",
-    "@aws-sdk/s3-request-presigner": "^3.576.0"
+    "typescript": "^5.3.3"
   },
   "jest": {
     "moduleFileExtensions": [
