@@ -18,7 +18,6 @@ import { CreatePrivacyRuleDto } from '../dto/create-privacy-rule.dto';
 import { RedisLockService } from '@common/services/redis-lock.service';
 import { AuditService } from '@modules/audit/services/audit.service';
 import DataLoader from 'dataloader';
-import { NotificationType } from '@database/entities/notification.entity';
 import { AuditAction } from '@database/entities/audit-log.entity';
 
 export interface VisibleTransaction extends Transaction {

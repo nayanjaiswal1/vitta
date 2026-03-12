@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useJobs } from '../hooks/useJobs';
 import { Job, JobStatus, JobType } from '../types';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle } from '@/design-system/Card';
+import { Badge } from '@/design-system/Badge';
+import { Button } from '@/design-system/Button';
+import { Input } from '@/design-system/Input';
 import {
   Table,
   TableBody,
@@ -12,14 +12,14 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from '@/design-system/Table';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@/design-system/Select';
 import {
   Eye,
   RefreshCw,

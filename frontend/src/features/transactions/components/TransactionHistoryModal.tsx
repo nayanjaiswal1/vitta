@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, History, Download } from 'lucide-react';
-import Modal from '@/components/ui/Modal';
+import { Modal } from '@/design-system/Modal';
 import { auditApi } from '@services/api';
 import { AuditTrail } from '@components/audit/AuditTrail';
 import { useCurrency } from '@/hooks/useCurrency';
@@ -41,8 +41,8 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
       onClose={onClose}
       title={
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-            <History className="w-5 h-5 text-blue-600" />
+          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+            <History className="w-5 h-5 text-primary" />
           </div>
           <div>
             <div className="text-lg font-semibold text-foreground">Transaction History</div>
@@ -77,8 +77,8 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
             <span
               className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                 transaction.type === 'income'
-                  ? 'bg-green-100 text-green-800'
-                  : 'bg-red-100 text-red-800'
+                  ? 'bg-success/10 text-success'
+                  : 'bg-danger/10 text-danger'
               }`}
             >
               {transaction.type}

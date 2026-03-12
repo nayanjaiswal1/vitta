@@ -203,7 +203,7 @@ export class BudgetsService {
     for (const budget of budgets) {
       if (budget.alertEnabled) {
         // budget.spent is already attached by findActive
-        const spent = (budget as any).spent || 0;
+        const spent = (budget as Budget & { spent: number }).spent || 0;
         const percentage = (spent / budget.amount) * 100;
         if (percentage >= budget.alertThreshold) {
           alerts.push({

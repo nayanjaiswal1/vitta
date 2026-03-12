@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 import { ParsedTransaction } from '../bank-statement-regex-parser.service';
@@ -13,6 +13,7 @@ export class LocalStatementAiProvider implements StatementAiProvider {
   readonly name = 'local' as const;
   private readonly endpoint?: string;
   private readonly model: string;
+  private readonly logger = new Logger(LocalStatementAiProvider.name);
 
   constructor(private readonly configService: ConfigService) {
     this.endpoint = this.configService.get<string>('LOCAL_LLM_ENDPOINT');
@@ -51,25 +52,34 @@ export class LocalStatementAiProvider implements StatementAiProvider {
     );
 
     const content = response.data.choices?.[0]?.message?.content || '{}';
-    const parsed = JSON.parse(content);
+    let parsed: Record<string, unknown>;
+    try {
+      parsed = JSON.parse(content);
+    } catch (error) {
+      this.logger.error('Failed to parse AI response as JSON', error);
+      throw new BadRequestException('Invalid JSON response from AI provider');
+    }
+
+    const parsedData = parsed as Record<string, unknown>;
+    const transactions = parsedData.transactions as unknown[] | undefined;
 
     return {
       parserId: `ai-${this.name}`,
       parserVersion: '1.0.0',
       provider: this.name,
-      transactions: this.mapTransactions(parsed.transactions),
+      transactions: this.mapTransactions(transactions),
       openingBalance:
-        parsed.openingBalance === undefined ? undefined : Number(parsed.openingBalance),
+        parsedData.openingBalance === undefined ? undefined : Number(parsedData.openingBalance),
       closingBalance:
-        parsed.closingBalance === undefined ? undefined : Number(parsed.closingBalance),
-      accountNumber: parsed.accountNumber,
-      bankName: parsed.bankName,
-      statementPeriod: parsed.statementPeriod,
-      confidence: Number(parsed.confidence) || 70,
+        parsedData.closingBalance === undefined ? undefined : Number(parsedData.closingBalance),
+      accountNumber: parsedData.accountNumber as string | undefined,
+      bankName: parsedData.bankName as string | undefined,
+      statementPeriod: parsedData.statementPeriod as { from: string; to: string } | undefined,
+      confidence: Number(parsedData.confidence) || 70,
       coverage: document.expectedTransactionRows
-        ? (parsed.transactions?.length || 0) / document.expectedTransactionRows
+        ? (transactions?.length || 0) / document.expectedTransactionRows
         : 1,
-      parserNotes: Array.isArray(parsed.notes) ? parsed.notes : undefined,
+      parserNotes: Array.isArray(parsedData.notes) ? parsedData.notes : undefined,
       tokensUsed: response.data.usage?.total_tokens,
     };
   }

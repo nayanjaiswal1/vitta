@@ -24,7 +24,7 @@ export const Dialog = ({ isOpen, onClose, title, children, onSave, saveLoading }
           <button
             onClick={onSave}
             disabled={saveLoading}
-            className="flex-1 px-4 py-2 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50"
+            className="flex-1 px-4 py-2 text-sm font-medium bg-primary/10 hover:bg-primary/10 text-white rounded-lg disabled:opacity-50"
           >
             {saveLoading ? 'Saving...' : 'Save'}
           </button>

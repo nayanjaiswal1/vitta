@@ -18,9 +18,9 @@ export const getAnalyticsSummaryCards = (data: AnalyticsSummaryData): SummaryCar
       label: 'Total Income',
       value: data.totalIncome,
       icon: <TrendingUp className="h-5 w-5" />,
-      iconBgColor: 'bg-green-100',
-      iconColor: 'text-green-600',
-      valueColor: 'text-green-600',
+      iconBgColor: 'bg-success/10',
+      iconColor: 'text-success',
+      valueColor: 'text-success',
       formatter: (value) => {
         const num = Number(value ?? 0);
         return `${getCurrencySymbol()}${num.toFixed(2)}`;
@@ -31,9 +31,9 @@ export const getAnalyticsSummaryCards = (data: AnalyticsSummaryData): SummaryCar
       label: 'Total Expenses',
       value: data.totalExpense,
       icon: <TrendingDown className="h-5 w-5" />,
-      iconBgColor: 'bg-red-100',
-      iconColor: 'text-red-600',
-      valueColor: 'text-red-600',
+      iconBgColor: 'bg-danger/10',
+      iconColor: 'text-danger',
+      valueColor: 'text-danger',
       formatter: (value) => {
         const num = Number(value ?? 0);
         return `${getCurrencySymbol()}${num.toFixed(2)}`;
@@ -44,9 +44,9 @@ export const getAnalyticsSummaryCards = (data: AnalyticsSummaryData): SummaryCar
       label: 'Net Savings',
       value: data.netSavings,
       icon: <DollarSign className="h-5 w-5" />,
-      iconBgColor: data.netSavings >= 0 ? 'bg-blue-100' : 'bg-yellow-100',
-      iconColor: data.netSavings >= 0 ? 'text-blue-600' : 'text-yellow-600',
-      valueColor: data.netSavings >= 0 ? 'text-blue-600' : 'text-yellow-600',
+      iconBgColor: data.netSavings >= 0 ? 'bg-primary/10' : 'bg-warning/10',
+      iconColor: data.netSavings >= 0 ? 'text-primary' : 'text-warning',
+      valueColor: data.netSavings >= 0 ? 'text-primary' : 'text-warning',
       formatter: (value) => {
         const num = Number(value ?? 0);
         return `${getCurrencySymbol()}${num.toFixed(2)}`;

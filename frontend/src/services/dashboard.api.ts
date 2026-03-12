@@ -16,17 +16,21 @@ export interface DashboardSummary {
 
 export const dashboardApi = {
   getCategoryStats: (params?: { startDate?: string; endDate?: string }): Promise<CategoryStat[]> =>
-    api.get<CategoryStat[]>('/dashboard/category-stats', { params }) as Promise<CategoryStat[]>,
+    api.get<CategoryStat[]>('/dashboard/category-stats', { params }) as unknown as Promise<
+      CategoryStat[]
+    >,
 
-  getBills: (): Promise<Bill[]> => api.get<Bill[]>('/dashboard/bills') as Promise<Bill[]>,
+  getBills: (): Promise<Bill[]> =>
+    api.get<Bill[]>('/dashboard/bills') as unknown as Promise<Bill[]>,
 
-  getGoals: (): Promise<Goal[]> => api.get<Goal[]>('/dashboard/goals') as Promise<Goal[]>,
+  getGoals: (): Promise<Goal[]> =>
+    api.get<Goal[]>('/dashboard/goals') as unknown as Promise<Goal[]>,
 
   getCashFlow: (period?: 'week' | 'month' | 'year'): Promise<CashFlowData[]> =>
     api.get<CashFlowData[]>('/dashboard/cash-flow', {
       params: { period: period || 'month' },
-    }) as Promise<CashFlowData[]>,
+    }) as unknown as Promise<CashFlowData[]>,
 
   getSummary: (): Promise<DashboardSummary> =>
-    api.get<DashboardSummary>('/dashboard/summary') as Promise<DashboardSummary>,
+    api.get<DashboardSummary>('/dashboard/summary') as unknown as Promise<DashboardSummary>,
 };

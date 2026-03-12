@@ -44,8 +44,8 @@ interface PageHeaderProps {
 }
 
 export function PageHeader({
-  title,
-  breadcrumbs,
+  title: _title,
+  breadcrumbs: _breadcrumbs,
   description,
   searchValue = '',
   onSearchChange,

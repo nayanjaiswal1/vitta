@@ -412,38 +412,32 @@ export class NlpParserService {
 
   private calculateConfidence(parsed: ParsedMessageDto): number {
     let confidence = 0;
-    let factors = 0;
 
     // Intent confidence
     if (parsed.intent !== MessageIntent.UNKNOWN) {
       confidence += 0.2;
     }
-    factors++;
 
     // Amount confidence
     if (parsed.amount) {
       confidence += 0.25;
     }
-    factors++;
 
     // Transaction type confidence
     if (parsed.transactionType) {
       confidence += 0.15;
     }
-    factors++;
 
     // Entities confidence
     const entityCount = parsed.entities?.length || 0;
     if (entityCount > 0) {
       confidence += Math.min(0.3, entityCount * 0.1);
     }
-    factors++;
 
     // Description confidence
     if (parsed.description && parsed.description.length > 2) {
       confidence += 0.1;
     }
-    factors++;
 
     return Math.min(1.0, confidence);
   }

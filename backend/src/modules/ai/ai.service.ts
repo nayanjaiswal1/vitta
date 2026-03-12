@@ -147,7 +147,13 @@ If a field cannot be determined, use null.`;
         throw new Error('Could not parse receipt data');
       }
 
-      const parsedData = JSON.parse(jsonMatch[0]);
+      let parsedData: Record<string, unknown>;
+      try {
+        parsedData = JSON.parse(jsonMatch[0]);
+      } catch (parseError) {
+        throw new Error('Could not parse receipt data: invalid JSON');
+      }
+
       return {
         success: true,
         data: parsedData,
@@ -210,7 +216,11 @@ Return ONLY the JSON object.`;
         throw new Error('Could not parse receipt data');
       }
 
-      return JSON.parse(jsonMatch[0]);
+      try {
+        return JSON.parse(jsonMatch[0]);
+      } catch (parseError) {
+        throw new Error('Could not parse receipt data: invalid JSON');
+      }
     } catch (error) {
       throw new BadRequestException('Failed to extract data from image: ' + error.message);
     }
@@ -334,8 +344,20 @@ Return ONLY the JSON object.`;
    * Calculate duplicate confidence score using multi-factor matching
    */
   private calculateDuplicateConfidence(
-    t1: any,
-    t2: any,
+    t1: {
+      amount: number | string;
+      date: Date | string;
+      description: string;
+      accountId: string;
+      categoryId?: string;
+    },
+    t2: {
+      amount: number | string;
+      date: Date | string;
+      description: string;
+      accountId: string;
+      categoryId?: string;
+    },
     timeWindow: number,
     includeCategories: boolean,
   ): number {
@@ -633,7 +655,7 @@ Provide a clear, concise answer to the user's question. If you need to calculate
           acc[catName].transactions.push(t);
           return acc;
         },
-        {} as Record<string, { total: number; count: number; transactions: any[] }>,
+        {} as Record<string, { total: number; count: number; transactions: Transaction[] }>,
       );
 
     const prompt = `You are a financial optimization AI. Based on the spending patterns, provide ${limit} smart, actionable suggestions for saving money or improving financial habits.
@@ -791,11 +813,23 @@ Use only categories and tags from the provided lists. Ensure all category names 
         throw new Error('Could not parse budget data');
       }
 
-      const budgetPlan = JSON.parse(jsonMatch[0]);
+      let budgetPlan: Record<string, unknown>;
+      try {
+        budgetPlan = JSON.parse(jsonMatch[0]);
+      } catch (parseError) {
+        throw new Error('Could not parse budget data: invalid JSON');
+      }
+
+      const budgets = budgetPlan.budgets as Array<{
+        categoryName: string;
+        amount: number;
+        tags: string[];
+        reasoning: string;
+      }>;
 
       // Validate and enhance the budget plan with actual category/tag IDs
       const validatedBudgets = [];
-      for (const budget of budgetPlan.budgets) {
+      for (const budget of budgets) {
         const category = categories.find(
           (c) => c.name.toLowerCase() === budget.categoryName.toLowerCase(),
         );

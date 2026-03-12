@@ -46,8 +46,8 @@ Select.displayName = 'Select';
 
 export const SelectTrigger = ({
   children,
-  id,
-  className,
+  id: _id,
+  className: _className,
 }: {
   children: React.ReactNode;
   id?: string;
@@ -60,8 +60,8 @@ export const SelectValue = ({ placeholder }: { placeholder?: string }) => (
 );
 export const SelectContent = ({
   children,
-  id,
-  className,
+  id: _id,
+  className: _className,
 }: {
   children: React.ReactNode;
   id?: string;

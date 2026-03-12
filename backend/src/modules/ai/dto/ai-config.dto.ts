@@ -4,7 +4,6 @@ import {
   IsOptional,
   IsBoolean,
   IsNumber,
-  IsObject,
   ValidateNested,
   Min,
 } from 'class-validator';

@@ -97,7 +97,7 @@ export class EmailClassificationService {
   /**
    * Check if email is a merchant order confirmation
    */
-  private isMerchantOrder(from: string, subject: string, body: string): boolean {
+  private isMerchantOrder(from: string, subject: string, _body: string): boolean {
     const fromLower = from.toLowerCase();
     const subjectLower = subject.toLowerCase();
 

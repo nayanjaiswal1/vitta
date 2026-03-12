@@ -164,7 +164,7 @@ export default function ChatInputWithAutocomplete({
     const textAfterCursor = value.substring(cursorPos);
 
     const words = textBeforeCursor.split(/\s/);
-    const lastWord = words.pop() || '';
+    words.pop();
     const prefix = words.join(' ') + (words.length > 0 ? ' ' : '');
 
     const symbol = autocompleteType === 'hash' ? '#' : '@';
@@ -238,10 +238,10 @@ export default function ChatInputWithAutocomplete({
 
   const getTypeBadge = (type: string) => {
     const badges = {
-      category: { label: 'Category', color: 'bg-blue-100 text-blue-700' },
-      tag: { label: 'Tag', color: 'bg-purple-100 text-purple-700' },
-      group: { label: 'Group', color: 'bg-green-100 text-green-700' },
-      person: { label: 'Person', color: 'bg-orange-100 text-orange-700' },
+      category: { label: 'Category', color: 'bg-primary/10 text-primary' },
+      tag: { label: 'Tag', color: 'bg-accent/10 text-accent' },
+      group: { label: 'Group', color: 'bg-success/10 text-success' },
+      person: { label: 'Person', color: 'bg-warning/10 text-warning' },
     };
     const badge = badges[type as keyof typeof badges];
     return <span className={`text-xs px-2 py-0.5 rounded-full ${badge.color}`}>{badge.label}</span>;
@@ -265,10 +265,10 @@ export default function ChatInputWithAutocomplete({
       {showAutocomplete && autocompleteOptions.length > 0 && (
         <div
           ref={autocompleteRef}
-          className="absolute bottom-full left-0 right-0 mb-2 bg-white border border-gray-300 rounded-lg shadow-lg max-h-64 overflow-y-auto z-[9999]"
+          className="absolute bottom-full left-0 right-0 mb-2 bg-white border border-border rounded-lg shadow-lg max-h-64 overflow-y-auto z-[9999]"
         >
-          <div className="p-2 border-b border-gray-200 bg-gray-50 sticky top-0">
-            <p className="text-xs text-gray-600 flex items-center gap-2">
+          <div className="p-2 border-b border-border bg-muted sticky top-0">
+            <p className="text-xs text-muted-foreground flex items-center gap-2">
               {autocompleteType === 'hash' ? (
                 <>
                   <Hash className="h-3 w-3" />
@@ -290,14 +290,16 @@ export default function ChatInputWithAutocomplete({
                 type="button"
                 onClick={() => selectOption(option)}
                 onMouseEnter={() => setSelectedIndex(index)}
-                className={`w-full px-3 py-2 text-left hover:bg-gray-100 flex items-center justify-between gap-2 transition-colors ${
+                className={`w-full px-3 py-2 text-left hover:bg-muted flex items-center justify-between gap-2 transition-colors ${
                   index === selectedIndex
-                    ? 'bg-blue-50 border-l-2 border-blue-500'
+                    ? 'bg-primary/10 border-l-2 border-primary'
                     : 'border-l-2 border-transparent'
                 }`}
               >
                 <div className="flex items-center gap-2 flex-1 min-w-0">
-                  <div className="flex-shrink-0 text-gray-500">{getOptionIcon(option.type)}</div>
+                  <div className="flex-shrink-0 text-muted-foreground">
+                    {getOptionIcon(option.type)}
+                  </div>
                   <span
                     className="font-medium truncate text-sm"
                     style={{ color: option.color || undefined }}

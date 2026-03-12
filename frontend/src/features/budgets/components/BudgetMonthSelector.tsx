@@ -21,21 +21,21 @@ export function BudgetMonthSelector({
       {/* Month */}
       <div>
         <label className="flex items-center gap-2 text-sm font-semibold text-foreground mb-3">
-          <Calendar className="h-4 w-4 text-blue-600" />
+          <Calendar className="h-4 w-4 text-primary" />
           Budget Month
         </label>
         <input
           type="month"
           value={budgetMonth}
           onChange={(e) => setBudgetMonth(e.target.value)}
-          className="w-full px-4 py-3 border-2 border-border rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-base"
+          className="w-full px-4 py-3 border-2 border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-primary/20 transition-all text-base"
         />
       </div>
 
       {/* Income */}
       <div>
         <label className="flex items-center gap-2 text-sm font-semibold text-foreground mb-3">
-          <DollarSign className="h-4 w-4 text-green-600" />
+          <DollarSign className="h-4 w-4 text-success" />
           Monthly Income
           <span className="text-xs font-normal text-muted-foreground">(for AI generation)</span>
         </label>

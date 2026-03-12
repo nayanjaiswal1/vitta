@@ -3,8 +3,11 @@ import { SubscriptionTier } from '@/config/subscription-config';
 import { AdminUser as User } from '../types';
 
 export const TIER_CONFIG = {
-  [SubscriptionTier.FREE]: { color: 'bg-gray-100 text-gray-600 border-gray-200', icon: Users },
-  [SubscriptionTier.BASIC]: { color: 'bg-blue-50 text-blue-600 border-blue-200', icon: Shield },
+  [SubscriptionTier.FREE]: { color: 'bg-muted/10 text-muted border-gray-200', icon: Users },
+  [SubscriptionTier.BASIC]: {
+    color: 'bg-primary/1050 text-primary600 border-primary/20200',
+    icon: Shield,
+  },
   [SubscriptionTier.PREMIUM]: {
     color: 'bg-purple-50 text-purple-600 border-purple-200',
     icon: Sparkles,
@@ -22,20 +25,25 @@ export const TABS = [
   { id: 'settings' as const, label: 'Settings', icon: Settings },
 ];
 
-export const STATS = [
-  { icon: Users, color: 'blue', label: 'Total Users', getValue: (users: User[]) => users.length },
+export const STATS: Array<{
+  icon: typeof Users;
+  color: 'primary' | 'success' | 'warning' | 'destructive' | 'info';
+  label: string;
+  getValue: (users: User[]) => number;
+}> = [
+  { icon: Users, color: 'info', label: 'Total Users', getValue: (users: User[]) => users.length },
   {
     icon: DollarSign,
-    color: 'green',
+    color: 'success',
     label: 'Paid Users',
     getValue: (users: User[]) =>
       users.filter((u) => u.subscriptionTier !== SubscriptionTier.FREE).length,
   },
   {
     icon: Flag,
-    color: 'purple',
+    color: 'primary',
     label: 'Features',
     getValue: () => Object.keys(Flag).length,
   },
-  { icon: Settings, color: 'amber', label: 'Tiers', getValue: () => 4 },
+  { icon: Settings, color: 'warning', label: 'Tiers', getValue: () => 4 },
 ];

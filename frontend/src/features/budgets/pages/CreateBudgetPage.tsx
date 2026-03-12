@@ -133,9 +133,9 @@ export default function CreateBudgetPage() {
   return (
     <div className="min-h-screen relative bg-background overflow-hidden">
       {/* Premium ambient background blobs */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[120px] pointer-events-none mix-blend-multiply dark:mix-blend-screen" />
-      <div className="absolute top-[40%] right-[-10%] w-[30%] h-[30%] bg-indigo-500/10 rounded-full blur-[100px] pointer-events-none mix-blend-multiply dark:mix-blend-screen" />
-      <div className="absolute bottom-[-10%] left-[20%] w-[40%] h-[40%] bg-purple-500/10 rounded-full blur-[120px] pointer-events-none mix-blend-multiply dark:mix-blend-screen" />
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[120px] pointer-events-none mix-blend-multiply mix-blend-screen" />
+      <div className="absolute top-[40%] right-[-10%] w-[30%] h-[30%] bg-indigo-500/10 rounded-full blur-[100px] pointer-events-none mix-blend-multiply mix-blend-screen" />
+      <div className="absolute bottom-[-10%] left-[20%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[120px] pointer-events-none mix-blend-multiply mix-blend-screen" />
 
       <div className="relative z-10">
         <BudgetHeader budgetMonth={budgetMonth} onMonthChange={setBudgetMonth} />

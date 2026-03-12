@@ -42,7 +42,7 @@ export class TierFeatureAccess {
   isEnabled: boolean; // Can temporarily disable for specific tier
 
   @Column({ type: 'json', nullable: true })
-  restrictions: Record<string, any>; // Additional restrictions (usage limits, etc.)
+  restrictions: Record<string, unknown>; // Additional restrictions (usage limits, etc.)
 
   @CreateDateColumn()
   createdAt: Date;

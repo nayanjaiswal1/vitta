@@ -4,7 +4,6 @@ import {
   SubscriptionTier,
   getTierLimits,
   getTierFeatures,
-  TIER_LIMITS,
 } from '../../common/config/subscription-config';
 
 export async function seedSubscriptionPlans(dataSource: DataSource): Promise<void> {

@@ -173,10 +173,10 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
                 <div
                   className={`w-12 h-12 rounded-full flex items-center justify-center font-bold ${
                     currentStep > step.number
-                      ? 'bg-green-600 text-white'
+                      ? 'bg-success/10 text-white'
                       : currentStep === step.number
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-200 text-muted-foreground'
+                        ? 'bg-primary/10 text-white'
+                        : 'bg-muted/10 text-muted-foreground'
                   }`}
                 >
                   {currentStep > step.number ? <CheckCircle className="w-6 h-6" /> : step.number}
@@ -189,7 +189,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
               {index < steps.length - 1 && (
                 <div
                   className={`flex-1 h-1 mx-4 rounded ${
-                    currentStep > step.number ? 'bg-green-600' : 'bg-gray-200'
+                    currentStep > step.number ? 'bg-success/10' : 'bg-muted/10'
                   }`}
                 />
               )}
@@ -206,39 +206,39 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">
-                  Start Date <span className="text-red-500">*</span>
+                  Start Date <span className="text-danger">*</span>
                 </label>
                 <input
                   type="date"
                   value={startData.startDate}
                   onChange={(e) => setStartData({ ...startData, startDate: e.target.value })}
-                  className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary/20"
                   required
                 />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">
-                  End Date <span className="text-red-500">*</span>
+                  End Date <span className="text-danger">*</span>
                 </label>
                 <input
                   type="date"
                   value={startData.endDate}
                   onChange={(e) => setStartData({ ...startData, endDate: e.target.value })}
-                  className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary/20"
                   required
                 />
               </div>
             </div>
             <div>
               <label className="block text-sm font-medium text-foreground mb-2">
-                Statement Balance <span className="text-red-500">*</span>
+                Statement Balance <span className="text-danger">*</span>
               </label>
               <input
                 type="number"
                 step="0.01"
                 value={startData.statementBalance}
                 onChange={(e) => setStartData({ ...startData, statementBalance: e.target.value })}
-                className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary/20"
                 placeholder="0.00"
                 required
               />
@@ -253,7 +253,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
               <button
                 onClick={handleStart}
                 disabled={isLoading}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                className="px-6 py-2 bg-primary/10 text-white rounded-lg hover:bg-primary/10 flex items-center gap-2 disabled:bg-muted/10 disabled:cursor-not-allowed"
               >
                 Next
                 <ChevronRight className="w-4 h-4" />
@@ -276,7 +276,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
               </button>
               <button
                 onClick={handleCancel}
-                className="px-6 py-2 border border-red-300 text-red-700 rounded-lg hover:bg-red-50"
+                className="px-6 py-2 border border-red-300 text-danger rounded-lg hover:bg-danger/10"
               >
                 Cancel
               </button>
@@ -302,7 +302,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
               </button>
               <button
                 onClick={() => setCurrentStep(4)}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+                className="px-6 py-2 bg-primary/10 text-white rounded-lg hover:bg-primary/10 flex items-center gap-2"
               >
                 Review
                 <ChevronRight className="w-4 h-4" />

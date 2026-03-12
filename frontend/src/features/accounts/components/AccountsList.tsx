@@ -13,23 +13,23 @@ interface AccountsListProps {
 
 function AccountSkeleton() {
   return (
-    <tr className="border-b border-gray-100">
+    <tr className="border-b border-border">
       <td className="px-6 py-4">
         <div className="flex items-center gap-4">
-          <div className="w-10 h-10 rounded-lg bg-gray-100 animate-pulse" />
+          <div className="w-10 h-10 rounded-lg bg-muted/10 animate-pulse" />
           <div className="space-y-2">
-            <div className="h-4 w-32 bg-gray-100 rounded animate-pulse" />
-            <div className="h-3 w-16 bg-gray-100 rounded animate-pulse" />
+            <div className="h-4 w-32 bg-muted/10 rounded animate-pulse" />
+            <div className="h-3 w-16 bg-muted/10 rounded animate-pulse" />
           </div>
         </div>
       </td>
       <td className="px-6 py-4">
-        <div className="h-6 w-20 bg-gray-100 rounded animate-pulse" />
+        <div className="h-6 w-20 bg-muted/10 rounded animate-pulse" />
       </td>
       <td className="px-6 py-4">
         <div className="space-y-2">
-          <div className="h-4 w-24 bg-gray-100 rounded animate-pulse" />
-          <div className="h-3 w-12 bg-gray-100 rounded animate-pulse" />
+          <div className="h-4 w-24 bg-muted/10 rounded animate-pulse" />
+          <div className="h-3 w-12 bg-muted/10 rounded animate-pulse" />
         </div>
       </td>
       <td className="px-6 py-4" />
@@ -68,11 +68,11 @@ export function AccountsList({
 
   const thead = (
     <thead>
-      <tr className="border-b border-gray-100">
+      <tr className="border-b border-border">
         {TABLE_HEADERS.map((h) => (
           <th
             key={h}
-            className={`px-6 py-4 text-[11px] font-bold tracking-wider text-gray-400 uppercase${h === 'Actions' ? ' text-right' : ''}`}
+            className={`px-6 py-4 text-[11px] font-bold tracking-wider text-muted uppercase${h === 'Actions' ? ' text-right' : ''}`}
           >
             {h}
           </th>
@@ -107,7 +107,7 @@ export function AccountsList({
 
           {safeAccounts.length === 0 && (
             <tr>
-              <td colSpan={4} className="px-6 py-12 text-center text-sm text-gray-500">
+              <td colSpan={4} className="px-6 py-12 text-center text-sm text-muted">
                 No accounts found. Create one to get started.
               </td>
             </tr>
@@ -118,8 +118,8 @@ export function AccountsList({
             <tr ref={sentinelRef}>
               <td colSpan={4} className="px-6 py-3">
                 {isFetchingNextPage && (
-                  <div className="flex items-center justify-center gap-2 text-sm text-gray-400">
-                    <div className="w-4 h-4 border-2 border-gray-300 border-t-primary rounded-full animate-spin" />
+                  <div className="flex items-center justify-center gap-2 text-sm text-muted">
+                    <div className="w-4 h-4 border-2 border-border border-t-primary rounded-full animate-spin" />
                     Loading more accounts...
                   </div>
                 )}

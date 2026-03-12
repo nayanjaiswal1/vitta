@@ -105,7 +105,7 @@ export interface ReportConfig {
   chartTypes?: string[];
 
   // Custom fields
-  customFields?: Record<string, any>;
+  customFields?: Record<string, unknown>;
 }
 
 export interface ReportSchedule {

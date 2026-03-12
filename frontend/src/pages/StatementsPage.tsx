@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { Button } from '@/design-system/Button';
+import { Badge } from '@/design-system/Badge';
+import { Input } from '@/design-system/Input';
+import { Label } from '@/design-system/Label';
 import {
   Table,
   TableBody,
@@ -12,14 +12,14 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from '@/design-system/Table';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@/design-system/Select';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -29,14 +29,14 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+} from '@/design-system/AlertDialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
   DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
+} from '@/design-system/DropdownMenu';
 import {
   FileText,
   Download,
@@ -104,16 +104,22 @@ export function StatementsPage() {
     refetch,
   } = useQuery({
     queryKey: ['statements-history'],
-    queryFn: async () =>
-      apiClient.get('/document-processing/history') as Promise<StatementHistoryItem[]>,
+    queryFn: async () => {
+      const response = await apiClient.get('/document-processing/history');
+      return response.data as StatementHistoryItem[];
+    },
   });
 
   const statements = statementsData || [];
 
   // Delete mutation
   const deleteMutation = useMutation({
-    mutationFn: async (id: string) =>
-      apiClient.delete(`/document-processing/${id}?deleteTransactions=${deleteTransactions}`),
+    mutationFn: async (id: string) => {
+      const response = await apiClient.delete(
+        `/document-processing/${id}?deleteTransactions=${deleteTransactions}`,
+      );
+      return response.data;
+    },
     onSuccess: (data) => {
       toast({
         title: 'Statement Deleted',
@@ -179,28 +185,28 @@ export function StatementsPage() {
     switch (status.toUpperCase()) {
       case 'COMPLETED':
         return (
-          <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+          <Badge variant="outline" className="bg-success/10 text-success border-green-200">
             <CheckCircle2 className="h-3 w-3 mr-1" />
             Completed
           </Badge>
         );
       case 'FAILED':
         return (
-          <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">
+          <Badge variant="outline" className="bg-danger/10 text-danger border-red-200">
             <XCircle className="h-3 w-3 mr-1" />
             Failed
           </Badge>
         );
       case 'PROCESSING':
         return (
-          <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+          <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
             <RefreshCw className="h-3 w-3 mr-1 animate-spin" />
             Processing
           </Badge>
         );
       default:
         return (
-          <Badge variant="outline" className="bg-gray-50 text-gray-700 border-gray-200">
+          <Badge variant="outline" className="bg-muted/10 text-muted border-border">
             {status}
           </Badge>
         );
@@ -212,8 +218,8 @@ export function StatementsPage() {
 
     const colors = {
       ai: 'bg-purple-50 text-purple-700 border-purple-200',
-      regex: 'bg-blue-50 text-blue-700 border-blue-200',
-      hybrid: 'bg-green-50 text-green-700 border-green-200',
+      regex: 'bg-primary/10 text-primary border-primary/20',
+      hybrid: 'bg-success/10 text-success border-green-200',
     };
 
     return (
@@ -382,14 +388,14 @@ export function StatementsPage() {
                         <TableCell>
                           {response?.confidence !== undefined ? (
                             <div className="flex items-center gap-1">
-                              <div className={`h-2 w-16 rounded-full bg-gray-200 overflow-hidden`}>
+                              <div className={`h-2 w-16 rounded-full bg-muted/10 overflow-hidden`}>
                                 <div
                                   className={`h-full ${
                                     response.confidence >= 80
-                                      ? 'bg-green-500'
+                                      ? 'bg-success/10'
                                       : response.confidence >= 60
-                                        ? 'bg-yellow-500'
-                                        : 'bg-red-500'
+                                        ? 'bg-warning/10'
+                                        : 'bg-danger/10'
                                   }`}
                                   style={{ width: `${response.confidence}%` }}
                                 />
@@ -434,7 +440,7 @@ export function StatementsPage() {
                               )}
                               <DropdownMenuSeparator />
                               <DropdownMenuItem
-                                className="text-red-600 focus:text-red-600"
+                                className="text-danger focus:text-danger"
                                 onClick={() => handleDeleteClick(statement.id)}
                               >
                                 <Trash2 className="h-4 w-4 mr-2" />
@@ -503,7 +509,7 @@ export function StatementsPage() {
             <AlertDialogAction
               onClick={handleDeleteConfirm}
               disabled={deleteMutation.isPending}
-              className="bg-red-600 hover:bg-red-700"
+              className="bg-danger/10 hover:bg-danger/10"
             >
               {deleteMutation.isPending ? (
                 <>

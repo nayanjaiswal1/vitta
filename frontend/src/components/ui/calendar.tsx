@@ -9,7 +9,7 @@ export interface CalendarProps {
 }
 
 export const Calendar: React.FC<CalendarProps> = ({
-  mode = 'single',
+  mode: _mode = 'single',
   selected,
   onSelect,
   disabled,

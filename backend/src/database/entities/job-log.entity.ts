@@ -37,7 +37,7 @@ export class JobLog {
   message: string;
 
   @Column({ type: 'jsonb', nullable: true })
-  context: Record<string, any>;
+  context: Record<string, unknown>;
 
   @Column({ type: 'text', nullable: true })
   stackTrace: string;

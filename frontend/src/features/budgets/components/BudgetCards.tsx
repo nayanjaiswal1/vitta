@@ -39,7 +39,7 @@ export default function BudgetCards({
   if (budgets.length === 0) {
     return (
       <div className="rounded-lg border border-border bg-card p-8 text-center">
-        <TrendingUp className="mx-auto h-12 w-12 text-gray-400" />
+        <TrendingUp className="mx-auto h-12 w-12 text-muted" />
         <p className="mt-4 text-lg font-medium text-foreground">No budgets yet</p>
         <p className="mt-2 text-sm text-muted-foreground">
           Create your first budget to start tracking spending
@@ -75,14 +75,14 @@ export default function BudgetCards({
               <div className="flex gap-1 sm:gap-2 flex-shrink-0">
                 <button
                   onClick={() => onEdit(budget)}
-                  className="rounded-lg p-2 text-gray-400 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                  className="rounded-lg p-2 text-muted hover:bg-primary/10 hover:text-primary transition-colors"
                   aria-label="Edit budget"
                 >
                   <Edit className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => onDelete(budget.id)}
-                  className="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600 transition-colors"
+                  className="rounded-lg p-2 text-muted hover:bg-danger/10 hover:text-danger transition-colors"
                   aria-label="Delete budget"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -117,7 +117,7 @@ export default function BudgetCards({
               </div>
 
               {/* Progress Bar */}
-              <div className="mt-2 h-2.5 sm:h-3 w-full overflow-hidden rounded-full bg-gray-200">
+              <div className="mt-2 h-2.5 sm:h-3 w-full overflow-hidden rounded-full bg-muted/10">
                 <div
                   className={`h-full transition-all ${getBudgetProgressColor(percentage)}`}
                   style={{ width: `${Math.min(percentage, 100)}%` }}
@@ -126,7 +126,7 @@ export default function BudgetCards({
 
               {/* Remaining/Over Budget */}
               {isOverBudget ? (
-                <div className="mt-2 flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-red-600">
+                <div className="mt-2 flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-danger">
                   <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" />
                   <span>
                     Over by {symbol()}

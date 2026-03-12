@@ -4,6 +4,7 @@ import { accountsApi, categoriesApi, tagsApi } from '@services/api';
 import Modal from '@components/ui/Modal';
 import { DateFilters } from './filters/DateFilters';
 import { AmountFilters } from './filters/AmountFilters';
+import { extractArrayData } from '@/utils/response';
 
 interface FilterModalProps {
   filters: any;
@@ -89,7 +90,7 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
               name="type"
               value={localFilters.type || ''}
               onChange={handleChange}
-              className="block w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="block w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="">All</option>
               <option value="income">Income</option>
@@ -105,16 +106,14 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
               name="accountId"
               value={localFilters.accountId || ''}
               onChange={handleChange}
-              className="block w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="block w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="">All Accounts</option>
-              {(Array.isArray(accounts) ? accounts : (accounts as any)?.accounts || []).map(
-                (account: any) => (
-                  <option key={account.id} value={account.id}>
-                    {account.name}
-                  </option>
-                ),
-              )}
+              {extractArrayData(accounts).map((account) => (
+                <option key={account.id} value={account.id}>
+                  {account.name}
+                </option>
+              ))}
             </select>
           </div>
           <div>
@@ -129,7 +128,7 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
               name="categoryId"
               value={localFilters.categoryId || ''}
               onChange={handleChange}
-              className="block w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="block w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="">All Categories</option>
               {Array.isArray(categories) &&
@@ -149,7 +148,7 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
               name="tagId"
               value={localFilters.tagId || ''}
               onChange={handleChange}
-              className="block w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="block w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="">All Tags</option>
               {Array.isArray(tags) &&
@@ -188,7 +187,7 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
           <button
             type="button"
             onClick={handleApply}
-            className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+            className="rounded-lg bg-primary/10 px-4 py-2.5 text-sm font-medium text-white hover:bg-primary/10 transition-colors"
           >
             Apply Filters
           </button>

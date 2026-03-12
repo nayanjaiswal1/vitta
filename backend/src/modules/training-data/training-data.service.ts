@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between } from 'typeorm';
+import { Repository } from 'typeorm';
 import { BankStatementTrainingData } from '@/database/entities/bank-statement-training-data.entity';
 
 export interface TrainingDataFilters {

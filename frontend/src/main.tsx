@@ -35,14 +35,14 @@ registerServiceWorker({
       (t) => (
         <div className="flex flex-col gap-2">
           <span className="font-semibold">New version available!</span>
-          <span className="text-sm text-gray-600">Click to reload and update the app.</span>
+          <span className="text-sm text-muted">Click to reload and update the app.</span>
           <button
             onClick={() => {
               registration.waiting?.postMessage({ type: 'SKIP_WAITING' });
               window.location.reload();
               toast.dismiss(t.id);
             }}
-            className="mt-2 rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="mt-2 rounded bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10"
           >
             Reload Now
           </button>

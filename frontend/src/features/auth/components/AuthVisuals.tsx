@@ -84,7 +84,7 @@ export function AuthVisuals({
             </div>
 
             {/* Enhanced Chart */}
-            <div className="relative h-32 w-full mb-5 rounded-xl bg-slate-800/40 p-3 border border-white/5">
+            <div className="relative h-32 w-full mb-5 rounded-xl bg-muted-dark/40 p-3 border border-white/5">
               <div className="absolute inset-x-3 top-3 bottom-3 flex flex-col justify-between pointer-events-none">
                 {[0, 1, 2].map((i) => (
                   <div key={i} className="h-px w-full border-t border-dashed border-slate-600/30" />
@@ -167,8 +167,8 @@ export function AuthVisuals({
           <div className="absolute -left-2 bottom-8 z-30 animate-float [animation-delay:1.5s] rounded-xl border border-white/15 bg-gradient-to-br from-slate-900/98 to-slate-800/95 p-3.5 shadow-2xl shadow-black/40 backdrop-blur-lg -rotate-2 ring-1 ring-white/10 hover:rotate-0 transition-transform">
             <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-blue-500/5 via-transparent to-transparent pointer-events-none" />
             <div className="flex items-center gap-3.5 relative">
-              <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-blue-500/30 to-cyan-500/20 flex items-center justify-center border border-blue-500/30 shadow-card-hover shadow-blue-500/10">
-                <Wallet className="h-5 w-5 text-blue-400" />
+              <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-blue-500/30 to-cyan-500/20 flex items-center justify-center border border-primary/20/30 shadow-card-hover shadow-blue-500/10">
+                <Wallet className="h-5 w-5 text-primary" />
               </div>
               <div>
                 <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">

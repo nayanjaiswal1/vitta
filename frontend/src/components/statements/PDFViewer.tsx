@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { Button } from '@/design-system/Button';
+import { Alert, AlertDescription } from '@/design-system/Alert';
 import { FileText, Download, ZoomIn, ZoomOut, AlertTriangle } from 'lucide-react';
 
 interface PDFViewerProps {
@@ -55,7 +55,7 @@ export function PDFViewer({ fileUrl, fileName }: PDFViewerProps) {
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : (
-          <div className="border rounded-lg overflow-auto bg-gray-50" style={{ height: '600px' }}>
+          <div className="border rounded-lg overflow-auto bg-muted/10" style={{ height: '600px' }}>
             <iframe
               src={fileUrl}
               className="w-full h-full"

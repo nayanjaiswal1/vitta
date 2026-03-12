@@ -55,26 +55,26 @@ export default function EmailTab() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'connected':
-        return <CheckCircle className="h-5 w-5 text-green-600" />;
+        return <CheckCircle className="h-5 w-5 text-success" />;
       case 'error':
-        return <XCircle className="h-5 w-5 text-red-600" />;
+        return <XCircle className="h-5 w-5 text-danger" />;
       case 'syncing':
-        return <RefreshCw className="h-5 w-5 animate-spin text-blue-600" />;
+        return <RefreshCw className="h-5 w-5 animate-spin text-primary" />;
       default:
-        return <AlertCircle className="h-5 w-5 text-yellow-600" />;
+        return <AlertCircle className="h-5 w-5 text-warning" />;
     }
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'connected':
-        return 'text-green-600';
+        return 'text-success';
       case 'error':
-        return 'text-red-600';
+        return 'text-danger';
       case 'syncing':
-        return 'text-blue-600';
+        return 'text-primary';
       default:
-        return 'text-yellow-600';
+        return 'text-warning';
     }
   };
 
@@ -89,12 +89,12 @@ export default function EmailTab() {
       </div>
 
       {/* Info Banner */}
-      <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
+      <div className="rounded-lg border border-primary/20 bg-primary/10 p-4">
         <div className="flex gap-3">
-          <Mail className="h-6 w-6 flex-shrink-0 text-blue-600" />
+          <Mail className="h-6 w-6 flex-shrink-0 text-primary" />
           <div>
-            <p className="font-medium text-blue-900">How Email Import Works</p>
-            <ul className="mt-2 space-y-1 text-sm text-blue-800">
+            <p className="font-medium text-primary">How Email Import Works</p>
+            <ul className="mt-2 space-y-1 text-sm text-primary">
               <li>• Connect your Gmail, Outlook, or Yahoo account</li>
               <li>• We scan your inbox for transaction receipts and confirmations</li>
               <li>• Purchases, bills, and payments are automatically extracted</li>
@@ -108,7 +108,7 @@ export default function EmailTab() {
       <div className="flex justify-end">
         <button
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10"
         >
           <Plus className="h-4 w-4" />
           Connect Email Account
@@ -129,7 +129,7 @@ export default function EmailTab() {
           </p>
           <button
             onClick={() => setIsModalOpen(true)}
-            className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="mt-4 rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10"
           >
             Connect Your First Account
           </button>
@@ -142,8 +142,8 @@ export default function EmailTab() {
               className="flex flex-col gap-4 rounded-lg border bg-card p-4 md:flex-row md:items-center md:justify-between md:p-6"
             >
               <div className="flex items-start gap-3 md:gap-4">
-                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-blue-100 md:h-12 md:w-12">
-                  <Mail className="h-5 w-5 text-blue-600 md:h-6 md:w-6" />
+                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 md:h-12 md:w-12">
+                  <Mail className="h-5 w-5 text-primary md:h-6 md:w-6" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -169,7 +169,7 @@ export default function EmailTab() {
                     )}
                   </div>
                   {connection.errorMessage && (
-                    <p className="mt-1 text-sm text-red-600 break-words">
+                    <p className="mt-1 text-sm text-danger break-words">
                       {connection.errorMessage}
                     </p>
                   )}
@@ -188,7 +188,7 @@ export default function EmailTab() {
                 </button>
                 <button
                   onClick={() => handleDisconnect(connection.id)}
-                  className="flex items-center justify-center gap-2 rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
+                  className="flex items-center justify-center gap-2 rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-danger hover:bg-danger/10"
                 >
                   <Trash2 className="h-4 w-4" />
                   Disconnect

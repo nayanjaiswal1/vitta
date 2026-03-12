@@ -1,7 +1,7 @@
 import { AlertTriangle, TrendingUp } from 'lucide-react';
 import { useSubscriptionStatus } from '@/hooks/useFeatureAccess';
 import { TierLimits } from '@/config/subscription-config';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface UsageLimitBannerProps {
   resource: keyof TierLimits;
@@ -55,14 +55,14 @@ export function UsageLimitBanner({ resource, onUpgrade }: UsageLimitBannerProps)
         isAtLimit
           ? 'border-destructive bg-destructive/5'
           : isNearLimit
-            ? 'border-orange-500 bg-orange-50 dark:bg-orange-950'
-            : 'border-yellow-500 bg-yellow-50 dark:bg-yellow-950'
+            ? 'border-warning bg-warning/10'
+            : 'border-yellow-500 bg-warning/10'
       }`}
     >
       <div className="flex items-start gap-3">
         <AlertTriangle
           className={`h-5 w-5 mt-0.5 ${
-            isAtLimit ? 'text-destructive' : isNearLimit ? 'text-orange-600' : 'text-yellow-600'
+            isAtLimit ? 'text-destructive' : isNearLimit ? 'text-warning' : 'text-warning'
           }`}
         />
         <div className="flex-1">
@@ -88,9 +88,9 @@ export function UsageLimitBanner({ resource, onUpgrade }: UsageLimitBannerProps)
 
       {/* Progress bar */}
       {!isAtLimit && (
-        <div className="mt-3 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+        <div className="mt-3 h-2 bg-muted/10 rounded-full overflow-hidden">
           <div
-            className={`h-full transition-all ${isNearLimit ? 'bg-orange-500' : 'bg-yellow-500'}`}
+            className={`h-full transition-all ${isNearLimit ? 'bg-warning' : 'bg-warning/10'}`}
             style={{ width: `${Math.min(percentage, 100)}%` }}
           />
         </div>

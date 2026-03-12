@@ -21,7 +21,6 @@ import { UpdateHouseholdDto } from '../dto/update-household.dto';
 import { RedisLockService } from '@common/services/redis-lock.service';
 import { AuditService } from '@modules/audit/services/audit.service';
 
-import { NotificationType } from '@database/entities/notification.entity';
 import { AuditAction } from '@database/entities/audit-log.entity';
 
 @Injectable()

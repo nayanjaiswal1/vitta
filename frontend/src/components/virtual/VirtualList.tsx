@@ -120,8 +120,8 @@ export function VirtualList<T = any>({
       <div className={`rounded-lg bg-white shadow ${className}`} style={{ height }}>
         <div className="flex items-center justify-center h-full">
           <div className="flex items-center gap-2">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"></div>
-            <span className="text-sm text-gray-600">Loading...</span>
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary/20 border-t-transparent"></div>
+            <span className="text-sm text-muted">Loading...</span>
           </div>
         </div>
       </div>
@@ -328,8 +328,8 @@ export function InfiniteVirtualList<T = any>({
       <div className={`rounded-lg bg-white shadow ${className}`} style={{ height }}>
         <div className="flex items-center justify-center h-full">
           <div className="flex items-center gap-2">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"></div>
-            <span className="text-sm text-gray-600">Loading...</span>
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary/20 border-t-transparent"></div>
+            <span className="text-sm text-muted">Loading...</span>
           </div>
         </div>
       </div>

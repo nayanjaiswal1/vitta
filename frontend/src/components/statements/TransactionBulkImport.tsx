@@ -1,19 +1,19 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { Button } from '@/design-system/Button';
+import { Badge } from '@/design-system/Badge';
+import { Checkbox } from '@/design-system/Checkbox';
+import { Input } from '@/design-system/Input';
+import { Label } from '@/design-system/Label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import Modal from '@/components/ui/Modal';
+} from '@/design-system/Select';
+import { Modal } from '@/design-system/Modal';
 import {
   AlertCircle,
   CheckCircle2,
@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 import { apiClient } from '@/services/api';
 import { useToast } from '@/hooks/use-toast';
-import { ElegantTable } from '@/components/ui/ElegantTable';
+import { ElegantTable } from '@/design-system/ElegantTable';
 import { ColumnDef } from '@tanstack/react-table';
 
 interface ParsedTransaction {
@@ -360,7 +360,7 @@ export function TransactionBulkImport({
                 {tx.isSelfTransfer && (
                   <Badge
                     variant="outline"
-                    className="text-[10px] px-1 py-0 h-4 border-blue-200 text-blue-700 bg-blue-50"
+                    className="text-[10px] px-1 py-0 h-4 border-primary/20 text-primary bg-primary/10"
                   >
                     <ArrowRightLeft className="h-2 w-2 mr-1" />
                     Self-Transfer
@@ -731,7 +731,7 @@ export function TransactionBulkImport({
               <Card>
                 <CardContent className="pt-6">
                   <div className="text-center">
-                    <CheckCircle2 className="h-8 w-8 text-green-600 mx-auto mb-2" />
+                    <CheckCircle2 className="h-8 w-8 text-success mx-auto mb-2" />
                     <div className="text-2xl font-bold">{importResults.imported}</div>
                     <div className="text-xs text-muted-foreground">Imported</div>
                   </div>
@@ -751,7 +751,7 @@ export function TransactionBulkImport({
               <Card>
                 <CardContent className="pt-6">
                   <div className="text-center">
-                    <X className="h-8 w-8 text-gray-600 mx-auto mb-2" />
+                    <X className="h-8 w-8 text-muted mx-auto mb-2" />
                     <div className="text-2xl font-bold">{importResults.skipped}</div>
                     <div className="text-xs text-muted-foreground">Skipped</div>
                   </div>
@@ -761,7 +761,7 @@ export function TransactionBulkImport({
               <Card>
                 <CardContent className="pt-6">
                   <div className="text-center">
-                    <AlertTriangle className="h-8 w-8 text-red-600 mx-auto mb-2" />
+                    <AlertTriangle className="h-8 w-8 text-danger mx-auto mb-2" />
                     <div className="text-2xl font-bold">{importResults.errors}</div>
                     <div className="text-xs text-muted-foreground">Errors</div>
                   </div>
@@ -786,7 +786,7 @@ export function TransactionBulkImport({
                 <h4 className="font-medium mb-2">Details:</h4>
                 <div className="space-y-1 max-h-60 overflow-y-auto">
                   {importResults.warnings.map((warning: string, i: number) => (
-                    <div key={i} className="text-sm text-muted-foreground bg-gray-50 p-2 rounded">
+                    <div key={i} className="text-sm text-muted-foreground bg-muted/10 p-2 rounded">
                       {warning}
                     </div>
                   ))}

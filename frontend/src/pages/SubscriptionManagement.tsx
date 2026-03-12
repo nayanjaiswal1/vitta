@@ -72,7 +72,7 @@ export default function SubscriptionManagement() {
       <h1 className="text-3xl font-bold mb-6">Subscription Management</h1>
 
       {/* Tabs */}
-      <div className="border-b border-gray-200 mb-6">
+      <div className="border-b border-border mb-6">
         <nav className="flex space-x-8">
           {(['overview', 'usage', 'addons', 'billing'] as const).map((tab) => (
             <button
@@ -80,8 +80,8 @@ export default function SubscriptionManagement() {
               onClick={() => setActiveTab(tab)}
               className={`py-4 px-1 border-b-2 font-medium text-sm ${
                 activeTab === tab
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  ? 'border-primary/20 text-primary'
+                  : 'border-transparent text-muted hover:text-muted hover:border-border'
               }`}
             >
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -146,12 +146,12 @@ function OverviewTab({
           <div>
             <p className="text-2xl font-bold">{tier}</p>
             {isTrialing && (
-              <span className="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded mt-2">
+              <span className="inline-block bg-primary/10 text-primary text-xs px-2 py-1 rounded mt-2">
                 Trial Active
               </span>
             )}
             {!hasActiveSubscription && (
-              <span className="inline-block bg-red-100 text-red-800 text-xs px-2 py-1 rounded mt-2">
+              <span className="inline-block bg-danger/10 text-danger text-xs px-2 py-1 rounded mt-2">
                 Subscription Inactive
               </span>
             )}
@@ -160,7 +160,7 @@ function OverviewTab({
             <button
               onClick={onCancel}
               disabled={loading}
-              className="px-4 py-2 border border-red-300 text-red-700 rounded hover:bg-red-50 disabled:opacity-50"
+              className="px-4 py-2 border border-red-300 text-danger rounded hover:bg-danger/10 disabled:opacity-50"
             >
               Cancel Subscription
             </button>
@@ -180,13 +180,13 @@ function OverviewTab({
               <div
                 key={t.tier}
                 className={`border rounded-lg p-6 ${
-                  isCurrent ? 'border-blue-500 bg-blue-50' : 'border-gray-200'
+                  isCurrent ? 'border-primary/20 bg-primary/10' : 'border-border'
                 }`}
               >
                 <h3 className="text-lg font-semibold mb-2">{t.name}</h3>
                 <p className="text-3xl font-bold mb-4">
                   ${t.price}
-                  <span className="text-sm text-gray-500">/mo</span>
+                  <span className="text-sm text-muted">/mo</span>
                 </p>
                 <ul className="space-y-2 mb-4 text-sm">
                   <li>✓ {features.length} Features</li>
@@ -198,13 +198,13 @@ function OverviewTab({
                   <button
                     onClick={() => onUpgrade(t.tier)}
                     disabled={loading}
-                    className="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600 disabled:opacity-50"
+                    className="w-full bg-primary text-white py-2 rounded hover:bg-primary-hover disabled:opacity-50"
                   >
                     {loading ? 'Processing...' : 'Upgrade'}
                   </button>
                 )}
                 {isCurrent && (
-                  <div className="text-center text-blue-600 font-medium">Current Plan</div>
+                  <div className="text-center text-primary font-medium">Current Plan</div>
                 )}
               </div>
             );
@@ -241,19 +241,19 @@ function UsageTab({ tier, effectiveLimits, limitStatus }: any) {
             <div key={metric.key}>
               <div className="flex justify-between mb-1">
                 <span className="text-sm font-medium">{metric.label}</span>
-                <span className="text-sm text-gray-600">
+                <span className="text-sm text-muted">
                   {current} / {limit === null ? '∞' : limit}
                 </span>
               </div>
               {limit !== null && (
-                <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className="w-full bg-muted/10 rounded-full h-2">
                   <div
                     className={`h-2 rounded-full ${
                       exceeded
-                        ? 'bg-red-500'
+                        ? 'bg-danger/10'
                         : percentage && percentage > 80
-                          ? 'bg-yellow-500'
-                          : 'bg-green-500'
+                          ? 'bg-warning/10'
+                          : 'bg-success/10'
                     }`}
                     style={{ width: `${Math.min(percentage || 0, 100)}%` }}
                   />
@@ -307,7 +307,7 @@ function AddonsTab({ activeAddons, onAddAddon, onRemoveAddon }: any) {
       <div className="bg-white rounded-lg shadow p-6">
         <h2 className="text-xl font-semibold mb-4">Active Add-ons</h2>
         {activeAddons.length === 0 ? (
-          <p className="text-gray-500">No active add-ons</p>
+          <p className="text-muted">No active add-ons</p>
         ) : (
           <div className="space-y-2">
             {activeAddons.map((addon: AddonType) => {
@@ -316,11 +316,11 @@ function AddonsTab({ activeAddons, onAddAddon, onRemoveAddon }: any) {
                 <div key={addon} className="flex items-center justify-between p-4 border rounded">
                   <div>
                     <p className="font-medium">{addonInfo?.name}</p>
-                    <p className="text-sm text-gray-500">{addonInfo?.description}</p>
+                    <p className="text-sm text-muted">{addonInfo?.description}</p>
                   </div>
                   <button
                     onClick={() => onRemoveAddon(addon)}
-                    className="px-4 py-2 text-red-600 border border-red-300 rounded hover:bg-red-50"
+                    className="px-4 py-2 text-danger border border-red-300 rounded hover:bg-danger/10"
                   >
                     Remove
                   </button>
@@ -340,18 +340,18 @@ function AddonsTab({ activeAddons, onAddAddon, onRemoveAddon }: any) {
             return (
               <div key={addon.type} className="border rounded-lg p-6">
                 <h3 className="text-lg font-semibold mb-2">{addon.name}</h3>
-                <p className="text-gray-600 mb-4">{addon.description}</p>
+                <p className="text-muted mb-4">{addon.description}</p>
                 <div className="flex items-center justify-between">
                   <span className="text-xl font-bold">${addon.price}/mo</span>
                   {!isActive && (
                     <button
                       onClick={() => onAddAddon(addon.type)}
-                      className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+                      className="px-4 py-2 bg-primary/10 text-white rounded hover:bg-primary/10"
                     >
                       Add
                     </button>
                   )}
-                  {isActive && <span className="text-green-600 font-medium">Active</span>}
+                  {isActive && <span className="text-success font-medium">Active</span>}
                 </div>
               </div>
             );
@@ -369,15 +369,15 @@ function BillingTab({ subscription }: any) {
       <h2 className="text-xl font-semibold mb-4">Billing Information</h2>
       <div className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700">Billing Cycle</label>
+          <label className="block text-sm font-medium text-muted">Billing Cycle</label>
           <p className="mt-1">{subscription?.billingCycle || 'N/A'}</p>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">Current Price</label>
+          <label className="block text-sm font-medium text-muted">Current Price</label>
           <p className="mt-1">${subscription?.price || 0}/month</p>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">Next Billing Date</label>
+          <label className="block text-sm font-medium text-muted">Next Billing Date</label>
           <p className="mt-1">
             {subscription?.endDate ? new Date(subscription.endDate).toLocaleDateString() : 'N/A'}
           </p>

@@ -24,15 +24,15 @@ export const ACCOUNT_TYPE_CONFIG: Record<string, AccountTypeConfig> = {
   checking: {
     icon: Landmark,
     label: 'Checking',
-    color: 'text-blue-600',
-    bgColor: 'bg-blue-50',
-    borderColor: 'border-blue-200',
+    color: 'text-primary600',
+    bgColor: 'bg-primary/1050',
+    borderColor: 'border-primary/20200',
   },
   savings: {
     icon: Building2,
     label: 'Savings',
-    color: 'text-green-600',
-    bgColor: 'bg-green-50',
+    color: 'text-success',
+    bgColor: 'bg-success/10',
     borderColor: 'border-green-200',
   },
   credit_card: {
@@ -66,8 +66,8 @@ export const ACCOUNT_TYPE_CONFIG: Record<string, AccountTypeConfig> = {
   other: {
     icon: Wallet,
     label: 'Other',
-    color: 'text-gray-600',
-    bgColor: 'bg-gray-50',
+    color: 'text-muted',
+    bgColor: 'bg-muted/10',
     borderColor: 'border-gray-200',
   },
 
@@ -75,9 +75,9 @@ export const ACCOUNT_TYPE_CONFIG: Record<string, AccountTypeConfig> = {
   bank: {
     icon: Landmark,
     label: 'Bank',
-    color: 'text-blue-600',
-    bgColor: 'bg-blue-50',
-    borderColor: 'border-blue-200',
+    color: 'text-primary600',
+    bgColor: 'bg-primary/1050',
+    borderColor: 'border-primary/20200',
   },
   card: {
     icon: CreditCard,
@@ -89,8 +89,8 @@ export const ACCOUNT_TYPE_CONFIG: Record<string, AccountTypeConfig> = {
   wallet: {
     icon: Wallet,
     label: 'Wallet',
-    color: 'text-gray-600',
-    bgColor: 'bg-gray-50',
+    color: 'text-muted',
+    bgColor: 'bg-muted/10',
     borderColor: 'border-gray-200',
   },
 };

@@ -298,10 +298,10 @@ export default function AnalyticsPageRedesigned() {
       )}
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-6 dark:border-red-800 dark:bg-red-900/20">
+        <div className="rounded-lg border border-red-200 bg-danger/10 p-6 border-red-800 bg-danger/10/20">
           <div className="flex items-center gap-3">
-            <AlertCircle className="h-5 w-5 text-red-600 dark:text-red-400" />
-            <p className="text-sm text-red-600 dark:text-red-400">
+            <AlertCircle className="h-5 w-5 text-danger text-danger" />
+            <p className="text-sm text-danger text-danger">
               Failed to load analytics data. Please try again.
             </p>
           </div>
@@ -387,19 +387,19 @@ export default function AnalyticsPageRedesigned() {
                   >
                     <span className="text-sm font-medium text-foreground">{month.month}</span>
                     <div className="flex gap-6 text-sm">
-                      <span className="text-green-600 dark:text-green-400">
+                      <span className="text-success text-success">
                         <span className="font-medium">Income:</span> {symbol()}
                         {(month.income ?? 0).toFixed(2)}
                       </span>
-                      <span className="text-red-600 dark:text-red-400">
+                      <span className="text-danger text-danger">
                         <span className="font-medium">Expenses:</span> {symbol()}
                         {(month.expenses ?? 0).toFixed(2)}
                       </span>
                       <span
                         className={`font-semibold ${
                           (month.netCashFlow ?? 0) >= 0
-                            ? 'text-blue-600 dark:text-blue-400'
-                            : 'text-yellow-600 dark:text-yellow-400'
+                            ? 'text-primary text-primary'
+                            : 'text-warning text-warning'
                         }`}
                       >
                         <span className="font-medium">Net:</span> {symbol()}
@@ -443,7 +443,7 @@ export default function AnalyticsPageRedesigned() {
                       </div>
                       <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                         <div
-                          className="h-full bg-blue-600 transition-all"
+                          className="h-full bg-primary/10 transition-all"
                           style={{ width: `${Math.min(category.percentage, 100)}%` }}
                         />
                       </div>

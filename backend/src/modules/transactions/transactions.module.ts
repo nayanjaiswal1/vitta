@@ -3,6 +3,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { BullModule } from '@nestjs/bull';
 import { TransactionsService } from './transactions.service';
 import { TransactionsController } from './transactions.controller';
+import { StatementProcessingController } from './controllers/statement-processing.controller';
+import { BulkImportController } from './controllers/bulk-import.controller';
+import { FileUploadController } from './controllers/file-upload.controller';
+import { TransactionPatternsController } from './controllers/transaction-patterns.controller';
+import { TransactionSuggestionsController } from './controllers/transaction-suggestions.controller';
 import { TransactionImportService } from './transaction-import.service';
 import { TransactionPatternService } from './transaction-pattern.service';
 import { TransactionCollaborationService } from './transaction-collaboration.service';
@@ -68,7 +73,14 @@ import { DocumentProcessingModule } from '../document-processing/document-proces
     AuditModule,
     forwardRef(() => DocumentProcessingModule),
   ],
-  controllers: [TransactionsController],
+  controllers: [
+    TransactionsController,
+    StatementProcessingController,
+    BulkImportController,
+    FileUploadController,
+    TransactionPatternsController,
+    TransactionSuggestionsController,
+  ],
   providers: [
     TransactionsService,
     TransactionCollaborationService,

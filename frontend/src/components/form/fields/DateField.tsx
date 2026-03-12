@@ -42,15 +42,15 @@ function DateFieldComponent<TFieldValues extends FieldValues>({
             w-full rounded-lg border px-4 py-2.5 pr-10 text-sm transition-all
             ${
               error
-                ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-red-500'
-                : 'border-gray-300 bg-white focus:border-blue-500 focus:ring-blue-500'
+                ? 'border-red-300 bg-danger/10 focus:border-red-500 focus:ring-red-500'
+                : 'border-border bg-white focus:border-primary/20 focus:ring-primary'
             }
-            ${field.disabled || field.readonly ? 'cursor-not-allowed bg-gray-50 text-gray-500' : ''}
+            ${field.disabled || field.readonly ? 'cursor-not-allowed bg-muted/10 text-muted' : ''}
             focus:outline-none focus:ring-2 focus:ring-opacity-50
             ${field.className || ''}
           `}
         />
-        <Calendar className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+        <Calendar className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
       </div>
     </FieldWrapper>
   );

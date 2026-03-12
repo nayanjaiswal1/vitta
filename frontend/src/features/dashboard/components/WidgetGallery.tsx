@@ -66,7 +66,7 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
               <h2 className="text-2xl font-bold text-foreground">Widget Gallery</h2>
               <button
                 onClick={onClose}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                className="p-2 hover:bg-muted/10 rounded-lg transition-colors"
               >
                 <X className="h-5 w-5 text-muted-foreground" />
               </button>
@@ -74,13 +74,13 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
 
             {/* Search */}
             <div className="relative mb-4">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted" />
               <input
                 type="text"
                 placeholder="Search widgets..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full pl-10 pr-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
               />
             </div>
 
@@ -90,8 +90,8 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
                 onClick={() => setSelectedCategory('all')}
                 className={`px-4 py-2 rounded-lg whitespace-nowrap transition-colors ${
                   selectedCategory === 'all'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-foreground hover:bg-gray-200'
+                    ? 'bg-primary/10 text-white'
+                    : 'bg-muted/10 text-foreground hover:bg-muted/10'
                 }`}
               >
                 All Widgets
@@ -102,8 +102,8 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
                   onClick={() => setSelectedCategory(key as WidgetCategory)}
                   className={`px-4 py-2 rounded-lg whitespace-nowrap transition-colors ${
                     selectedCategory === key
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-foreground hover:bg-gray-200'
+                      ? 'bg-primary/10 text-white'
+                      : 'bg-muted/10 text-foreground hover:bg-muted/10'
                   }`}
                 >
                   {label}
@@ -121,14 +121,14 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
                   <div
                     key={widget.id}
                     className={`border rounded-lg p-4 hover:shadow-card-hover transition-all ${
-                      added ? 'border-green-500 bg-green-50' : 'border-border'
+                      added ? 'border-green-500 bg-success/10' : 'border-border'
                     }`}
                   >
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex-1">
                         <h3 className="font-semibold text-foreground mb-1">{widget.name}</h3>
                         <p className="text-sm text-muted-foreground mb-2">{widget.description}</p>
-                        <span className="inline-block px-2 py-1 text-xs font-medium text-blue-600 bg-blue-100 rounded">
+                        <span className="inline-block px-2 py-1 text-xs font-medium text-primary bg-primary/10 rounded">
                           {categoryLabels[widget.category]}
                         </span>
                       </div>
@@ -139,8 +139,8 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
                       disabled={added}
                       className={`w-full mt-3 flex items-center justify-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                         added
-                          ? 'bg-green-100 text-green-700 cursor-not-allowed'
-                          : 'bg-blue-600 text-white hover:bg-blue-700'
+                          ? 'bg-success/10 text-success cursor-not-allowed'
+                          : 'bg-primary/10 text-white hover:bg-primary/10'
                       }`}
                     >
                       {added ? (
@@ -162,7 +162,7 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
 
             {filteredWidgets.length === 0 && (
               <div className="text-center py-12">
-                <Search className="h-12 w-12 text-gray-400 mx-auto mb-3" />
+                <Search className="h-12 w-12 text-muted mx-auto mb-3" />
                 <p className="text-muted-foreground">No widgets found matching your search</p>
               </div>
             )}

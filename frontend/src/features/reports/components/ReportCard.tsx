@@ -1,14 +1,14 @@
 import { Report } from '../types';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { Button } from '@/design-system/Button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Badge } from '@/components/ui/badge';
+} from '@/design-system/DropdownMenu';
+import { Badge } from '@/design-system/Badge';
 import {
   FileText,
   MoreVertical,
@@ -50,21 +50,21 @@ export default function ReportCard({
 
   const getTypeBadgeColor = (type: string) => {
     const colors: Record<string, string> = {
-      monthly_summary: 'bg-blue-100 text-blue-800',
+      monthly_summary: 'bg-primary/10 text-primary',
       tax_report: 'bg-purple-100 text-purple-800',
-      year_over_year: 'bg-green-100 text-green-800',
-      month_over_month: 'bg-green-100 text-green-800',
-      quarter_over_quarter: 'bg-green-100 text-green-800',
-      budget_vs_actual: 'bg-yellow-100 text-yellow-800',
+      year_over_year: 'bg-success/10 text-success',
+      month_over_month: 'bg-success/10 text-success',
+      quarter_over_quarter: 'bg-success/10 text-success',
+      budget_vs_actual: 'bg-warning/10 text-warning',
       category_spending: 'bg-orange-100 text-orange-800',
       investment_performance: 'bg-indigo-100 text-indigo-800',
       group_expense_settlement: 'bg-pink-100 text-pink-800',
       cash_flow: 'bg-cyan-100 text-cyan-800',
       net_worth: 'bg-emerald-100 text-emerald-800',
-      profit_loss: 'bg-red-100 text-red-800',
-      custom: 'bg-gray-100 text-gray-800',
+      profit_loss: 'bg-danger/10 text-danger',
+      custom: 'bg-muted/10 text-muted',
     };
-    return colors[type] || 'bg-gray-100 text-gray-800';
+    return colors[type] || 'bg-muted/10 text-muted';
   };
 
   return (
@@ -74,7 +74,7 @@ export default function ReportCard({
           <div className="flex-1">
             <div className="flex items-center gap-2">
               <CardTitle className="text-lg">{report.name}</CardTitle>
-              {report.isFavorite && <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />}
+              {report.isFavorite && <Star className="h-4 w-4 fill-yellow-400 text-warning" />}
             </div>
             <CardDescription className="mt-1">{report.description}</CardDescription>
           </div>

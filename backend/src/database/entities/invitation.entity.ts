@@ -50,7 +50,7 @@ export class Invitation {
   type: InvitationType;
 
   @Column({ type: 'jsonb', nullable: true })
-  metadata: any;
+  metadata: Record<string, unknown>;
 
   @Column({ nullable: true })
   acceptedAt: Date;

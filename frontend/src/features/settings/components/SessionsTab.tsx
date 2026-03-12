@@ -4,6 +4,7 @@ import { sessionsApi } from '@services/api';
 import { Monitor, Smartphone, Tablet, MapPin, Clock, AlertTriangle, LogOut } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import toast from 'react-hot-toast';
+import { getAxiosErrorMessage } from '@/utils/response';
 
 interface DeviceInfo {
   browser: string;
@@ -132,7 +133,7 @@ export default function SessionsTab() {
             <div>
               <h4 className="font-medium text-destructive">Error loading sessions</h4>
               <p className="mt-1 text-sm text-destructive/80">
-                {(error as any).response?.data?.message || 'Failed to load sessions'}
+                {getAxiosErrorMessage(error, 'Failed to load sessions')}
               </p>
               <button
                 onClick={() => refetch()}

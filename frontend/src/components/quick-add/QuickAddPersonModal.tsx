@@ -152,16 +152,16 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
       <div className="w-full max-w-md rounded-lg bg-white shadow-xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200 px-5 pt-4 pb-2">
+        <div className="flex items-center justify-between border-b border-border px-5 pt-4 pb-2">
           <div className="flex items-center gap-2">
-            <Zap className="h-5 w-5 text-yellow-500" />
-            <h2 className="text-lg font-semibold text-gray-900">
+            <Zap className="h-5 w-5 text-warning" />
+            <h2 className="text-lg font-semibold text-muted">
               Quick Add {mode === 'lend' ? 'Lend' : mode === 'borrow' ? 'Borrow' : 'Expense'}
             </h2>
           </div>
           <button
             onClick={handleClose}
-            className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            className="rounded-lg p-1 text-muted hover:bg-muted/10 hover:text-muted"
           >
             <X className="h-5 w-5" />
           </button>
@@ -172,15 +172,15 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
           <div className="mb-6 flex items-center justify-center gap-2">
             <div
               className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
-                step === 'person' ? 'bg-blue-600 text-white' : 'bg-green-600 text-white'
+                step === 'person' ? 'bg-primary/10 text-white' : 'bg-success/10 text-white'
               }`}
             >
               1
             </div>
-            <div className={`h-1 w-16 ${step === 'amount' ? 'bg-blue-600' : 'bg-gray-200'}`} />
+            <div className={`h-1 w-16 ${step === 'amount' ? 'bg-primary/10' : 'bg-muted/10'}`} />
             <div
               className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
-                step === 'amount' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-400'
+                step === 'amount' ? 'bg-primary/10 text-white' : 'bg-muted/10 text-muted'
               }`}
             >
               2
@@ -191,57 +191,57 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
           {step === 'person' && (
             <div className="space-y-4">
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Name <span className="text-red-500">*</span>
+                <label className="mb-2 block text-sm font-medium text-muted">
+                  Name <span className="text-danger">*</span>
                 </label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+                  <User className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Friend's name"
-                    className="w-full rounded-lg border border-gray-300 py-2 pl-10 pr-4 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-border py-2 pl-10 pr-4 focus:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary"
                     autoFocus
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label className="mb-2 block text-sm font-medium text-muted">
                   Email (optional)
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+                  <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="email@example.com"
-                    className="w-full rounded-lg border border-gray-300 py-2 pl-10 pr-4 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-border py-2 pl-10 pr-4 focus:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label className="mb-2 block text-sm font-medium text-muted">
                   Phone (optional)
                 </label>
                 <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+                  <Phone className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
                   <input
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+1 234 567 8900"
-                    className="w-full rounded-lg border border-gray-300 py-2 pl-10 pr-4 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-border py-2 pl-10 pr-4 focus:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
               </div>
 
               <button
                 onClick={handleNext}
-                className="w-full rounded-lg bg-blue-600 px-4 py-3 font-medium text-white hover:bg-blue-700"
+                className="w-full rounded-lg bg-primary/10 px-4 py-3 font-medium text-white hover:bg-primary/10"
               >
                 Next: Add Amount
               </button>
@@ -252,18 +252,18 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
           {step === 'amount' && (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Amount <span className="text-red-500">*</span>
+                <label className="mb-2 block text-sm font-medium text-muted">
+                  Amount <span className="text-danger">*</span>
                 </label>
                 <div className="relative">
-                  <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+                  <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
                   <input
                     type="number"
                     step="0.01"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder="0.00"
-                    className="w-full rounded-lg border border-gray-300 py-3 pl-10 pr-4 text-2xl font-semibold focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-border py-3 pl-10 pr-4 text-2xl font-semibold focus:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary"
                     autoFocus
                   />
                 </div>
@@ -275,7 +275,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
                       key={preset}
                       type="button"
                       onClick={() => setAmount(preset.toString())}
-                      className="rounded-lg border border-gray-300 px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                      className="rounded-lg border border-border px-3 py-1 text-sm font-medium text-muted hover:bg-muted/10"
                     >
                       ${preset}
                     </button>
@@ -284,7 +284,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label className="mb-2 block text-sm font-medium text-muted">
                   Description (optional)
                 </label>
                 <input
@@ -292,7 +292,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="What's this for?"
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-border px-3 py-2 focus:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
@@ -300,7 +300,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
                 <button
                   type="button"
                   onClick={() => setStep('person')}
-                  className="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 hover:bg-gray-50"
+                  className="flex-1 rounded-lg border border-border bg-white px-4 py-2 font-medium text-muted hover:bg-muted/10"
                 >
                   Back
                 </button>
@@ -309,7 +309,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
                   disabled={
                     createLendBorrowMutation.isPending || createGroupWithExpenseMutation.isPending
                   }
-                  className="flex-1 rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="flex-1 rounded-lg bg-primary/10 px-4 py-2 font-medium text-white hover:bg-primary/10 disabled:opacity-50"
                 >
                   {createLendBorrowMutation.isPending || createGroupWithExpenseMutation.isPending
                     ? 'Creating...'

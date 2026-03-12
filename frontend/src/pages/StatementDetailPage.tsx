@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { Button } from '@/design-system/Button';
+import { Badge } from '@/design-system/Badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design-system/Tabs';
 import {
   Table,
   TableBody,
@@ -12,7 +12,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from '@/design-system/Table';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,7 +22,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+} from '@/design-system/AlertDialog';
 import {
   FileText,
   RefreshCw,
@@ -62,20 +62,23 @@ export function StatementDetailPage() {
   const { data: statement, isLoading } = useQuery({
     queryKey: ['statement', id],
     queryFn: async () => {
-      return apiClient.get(`/document-processing/${id}`);
+      const response = await apiClient.get(`/document-processing/${id}`);
+      return response.data;
     },
     enabled: !!id,
   });
 
   const { data: importedTransactions = [] } = useQuery({
     queryKey: ['statement-transactions', id],
-    queryFn: async () =>
-      apiClient.get('/transactions', {
+    queryFn: async () => {
+      const response = await apiClient.get('/transactions', {
         params: {
           statementId: id,
           limit: 1000,
         },
-      }),
+      });
+      return response.data;
+    },
     enabled: !!id,
   });
 
@@ -93,7 +96,10 @@ export function StatementDetailPage() {
     mutationFn: async (payload: {
       processingMethod: 'auto' | 'regex' | 'ai';
       aiProvider?: 'openai' | 'gemini';
-    }) => apiClient.post(`/document-processing/${id}/reprocess`, payload),
+    }) => {
+      const response = await apiClient.post(`/document-processing/${id}/reprocess`, payload);
+      return response.data;
+    },
     onSuccess: () => {
       toast({
         title: 'Statement Reprocessed',
@@ -118,8 +124,12 @@ export function StatementDetailPage() {
 
   // Delete mutation
   const deleteMutation = useMutation({
-    mutationFn: async () =>
-      apiClient.delete(`/document-processing/${id}?deleteTransactions=${deleteTransactions}`),
+    mutationFn: async () => {
+      const response = await apiClient.delete(
+        `/document-processing/${id}?deleteTransactions=${deleteTransactions}`,
+      );
+      return response.data;
+    },
     onSuccess: (data) => {
       toast({
         title: 'Statement Deleted',
@@ -246,7 +256,7 @@ export function StatementDetailPage() {
           <Button
             variant="outline"
             onClick={() => setShowDeleteDialog(true)}
-            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+            className="text-danger hover:text-danger hover:bg-danger/10"
           >
             <Trash2 className="h-4 w-4 mr-2" />
             Delete
@@ -262,7 +272,7 @@ export function StatementDetailPage() {
           </CardHeader>
           <CardContent className="pb-3">
             <div className="flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-blue-600" />
+              <TrendingUp className="h-4 w-4 text-primary" />
               <span className="text-xl font-bold">{transactions.length}</span>
             </div>
           </CardContent>
@@ -274,8 +284,8 @@ export function StatementDetailPage() {
           </CardHeader>
           <CardContent className="pb-3">
             <div className="flex items-center gap-2">
-              <TrendingDown className="h-4 w-4 text-red-600" />
-              <span className="text-xl font-bold text-red-600">{formatCurrency(totalDebit)}</span>
+              <TrendingDown className="h-4 w-4 text-danger" />
+              <span className="text-xl font-bold text-danger">{formatCurrency(totalDebit)}</span>
             </div>
           </CardContent>
         </Card>
@@ -286,10 +296,8 @@ export function StatementDetailPage() {
           </CardHeader>
           <CardContent className="pb-3">
             <div className="flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-green-600" />
-              <span className="text-xl font-bold text-green-600">
-                {formatCurrency(totalCredit)}
-              </span>
+              <TrendingUp className="h-4 w-4 text-success" />
+              <span className="text-xl font-bold text-success">{formatCurrency(totalCredit)}</span>
             </div>
           </CardContent>
         </Card>
@@ -303,10 +311,10 @@ export function StatementDetailPage() {
               <CheckCircle2
                 className={`h-4 w-4 ${
                   response?.confidence >= 80
-                    ? 'text-green-600'
+                    ? 'text-success'
                     : response?.confidence >= 60
-                      ? 'text-yellow-600'
-                      : 'text-red-600'
+                      ? 'text-warning'
+                      : 'text-danger'
                 }`}
               />
               <span className="text-xl font-bold">{response?.confidence || 0}%</span>
@@ -452,8 +460,8 @@ export function StatementDetailPage() {
                                 variant="outline"
                                 className={
                                   txn.type === 'expense'
-                                    ? 'bg-red-50 text-red-700 border-red-200'
-                                    : 'bg-green-50 text-green-700 border-green-200'
+                                    ? 'bg-danger/10 text-danger border-red-200'
+                                    : 'bg-success/10 text-success border-green-200'
                                 }
                               >
                                 {txn.type}
@@ -462,7 +470,7 @@ export function StatementDetailPage() {
                             <TableCell className="text-right">
                               <span
                                 className={`font-medium ${
-                                  txn.type === 'expense' ? 'text-red-600' : 'text-green-600'
+                                  txn.type === 'expense' ? 'text-danger' : 'text-success'
                                 }`}
                               >
                                 {txn.type === 'expense' ? '-' : '+'}
@@ -627,7 +635,7 @@ export function StatementDetailPage() {
             <AlertDialogAction
               onClick={() => deleteMutation.mutate()}
               disabled={deleteMutation.isPending}
-              className="bg-red-600 hover:bg-red-700"
+              className="bg-danger/10 hover:bg-danger/10"
             >
               {deleteMutation.isPending ? (
                 <>

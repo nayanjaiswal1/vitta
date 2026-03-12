@@ -37,25 +37,25 @@ export const AccountsLoadingState = memo(() => {
               <tr key={i} className="animate-pulse">
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-4">
-                    <div className="h-10 w-10 bg-gray-200 rounded-xl" />
+                    <div className="h-10 w-10 bg-muted/10 rounded-xl" />
                     <div className="space-y-2 flex-1">
-                      <div className="h-4 bg-gray-200 rounded w-32" />
-                      <div className="h-3 bg-gray-100 rounded w-24" />
+                      <div className="h-4 bg-muted/10 rounded w-32" />
+                      <div className="h-3 bg-muted/10 rounded w-24" />
                     </div>
                   </div>
                 </td>
                 <td className="px-6 py-4">
-                  <div className="h-6 bg-gray-200 rounded-md w-20" />
+                  <div className="h-6 bg-muted/10 rounded-md w-20" />
                 </td>
                 <td className="px-6 py-4">
-                  <div className="h-5 bg-gray-200 rounded w-24" />
+                  <div className="h-5 bg-muted/10 rounded w-24" />
                 </td>
                 <td className="px-6 py-4">
-                  <div className="h-6 bg-gray-200 rounded-md w-28" />
+                  <div className="h-6 bg-muted/10 rounded-md w-28" />
                 </td>
                 <td className="px-6 py-4 text-right">
                   <div className="flex justify-end">
-                    <div className="h-10 w-10 bg-gray-200 rounded-lg" />
+                    <div className="h-10 w-10 bg-muted/10 rounded-lg" />
                   </div>
                 </td>
               </tr>

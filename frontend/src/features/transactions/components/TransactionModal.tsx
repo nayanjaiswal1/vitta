@@ -18,6 +18,7 @@ import { useFormProtection } from '@hooks/useFormProtection';
 import { getTransactionFormConfig, TransactionFormData } from '../config/transactionFormConfig';
 import { MultiItemTransactionForm } from './MultiItemTransactionForm';
 import { SourceLinkSelector } from './SourceLinkSelector';
+import { extractArrayData } from '@/utils/response';
 import { TransactionSuggestions } from './TransactionSuggestions';
 import { Checkbox } from '@components/ui/checkbox';
 import { Label } from '@components/ui/label';
@@ -146,7 +147,7 @@ export default function TransactionModal({
   // Get form config with dynamic data and create handlers
   const formConfig = getTransactionFormConfig(
     transaction,
-    Array.isArray(accounts) ? accounts : (accounts as any)?.accounts || [],
+    extractArrayData(accounts),
     categories || [],
     tags || [],
     handleCreateCategory,
@@ -249,12 +250,12 @@ export default function TransactionModal({
       <div className="space-y-4">
         {/* Email Source Info - Show if transaction came from email */}
         {transaction?.source === 'email' && transaction?.metadata && (
-          <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+          <div className="p-4 bg-primary/10 border border-primary/20 rounded-lg">
             <div className="flex items-start gap-3">
-              <Mail className="h-5 w-5 text-blue-600 mt-0.5" />
+              <Mail className="h-5 w-5 text-primary mt-0.5" />
               <div className="flex-1">
-                <h4 className="text-sm font-semibold text-blue-900 mb-1">Extracted from Email</h4>
-                <div className="text-sm text-blue-700 space-y-1">
+                <h4 className="text-sm font-semibold text-primary mb-1">Extracted from Email</h4>
+                <div className="text-sm text-primary space-y-1">
                   {transaction.metadata.from && (
                     <p>
                       <span className="font-medium">From:</span> {transaction.metadata.from}
@@ -283,7 +284,7 @@ export default function TransactionModal({
                       navigate(`/email/messages/${transaction.metadata.emailMessageId}`);
                       onClose();
                     }}
-                    className="mt-2 text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1"
+                    className="mt-2 text-sm text-primary hover:text-primary font-medium flex items-center gap-1"
                   >
                     View original email <ExternalLink className="h-3.5 w-3.5" />
                   </button>

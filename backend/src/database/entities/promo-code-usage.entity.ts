@@ -40,7 +40,7 @@ export class PromoCodeUsage {
   finalAmount: number;
 
   @Column({ type: 'jsonb', nullable: true })
-  metadata: Record<string, any>; // Store subscription ID, order details, etc.
+  metadata: Record<string, unknown>; // Store subscription ID, order details, etc.
 
   @CreateDateColumn()
   usedAt: Date;

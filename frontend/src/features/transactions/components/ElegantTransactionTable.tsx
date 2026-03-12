@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useRef, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ColumnDef } from '@tanstack/react-table';
-import { ElegantTable } from '@/components/ui/ElegantTable';
+import { ElegantTable } from '@/design-system/ElegantTable';
 import { format, isSameDay, isSameYear } from 'date-fns';
 import {
   Edit,
@@ -100,7 +100,7 @@ export function ElegantTransactionTable({
   const getAccountData = (accountId: string): Account => {
     const account = accounts?.find((a: any) => a.id === accountId);
     if (account) return account;
-    return { id: '', name: 'Unknown', icon: null, type: 'default' };
+    return { id: '', name: 'Unknown', icon: null, type: 'other' };
   };
 
   const sortedTransactions = useMemo(() => {
@@ -436,7 +436,7 @@ export function ElegantTransactionTable({
                   {displayValue}
                   {source === 'email' && row.original.metadata?.confidence && (
                     <span className="text-xs text-muted-foreground font-normal">
-                      ({Math.round(row.original.metadata.confidence * 100)}%)
+                      ({Math.round((row.original.metadata?.confidence as number) * 100)}%)
                     </span>
                   )}
                 </span>

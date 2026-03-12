@@ -94,7 +94,7 @@ export function SourceLinkSelector({
       <select
         id="sourceId"
         {...register('sourceId')}
-        className="w-full rounded-md border border-border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+        className="w-full rounded-md border border-border px-3 py-2 text-sm focus:border-primary/20 focus:outline-none focus:ring-1 focus:ring-primary"
       >
         <option value="">Select from list...</option>
         {options.map((option) => (

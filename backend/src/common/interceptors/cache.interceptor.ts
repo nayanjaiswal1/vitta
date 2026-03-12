@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Observable, of } from 'rxjs';
+import { Request } from 'express';
 import { tap } from 'rxjs/operators';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
@@ -31,7 +32,7 @@ export class CacheInterceptor implements NestInterceptor {
     private reflector: Reflector,
   ) {}
 
-  async intercept(context: ExecutionContext, next: CallHandler): Promise<Observable<any>> {
+  async intercept(context: ExecutionContext, next: CallHandler): Promise<Observable<unknown>> {
     const request = context.switchToHttp().getRequest();
     const handler = context.getHandler();
 
@@ -90,12 +91,12 @@ export class CacheInterceptor implements NestInterceptor {
   /**
    * Build cache key from template
    */
-  private buildCacheKey(template: string, request: any, userSpecific: boolean): string {
+  private buildCacheKey(template: string, request: Request, userSpecific: boolean): string {
     let key = template;
 
     // Replace userId
-    if (userSpecific && request.user?.userId) {
-      key = key.replace('{userId}', request.user.userId);
+    if (userSpecific && (request.user as Record<string, unknown>)?.userId) {
+      key = key.replace('{userId}', (request.user as Record<string, unknown>).userId as string);
     }
 
     // Replace id from params
@@ -117,7 +118,7 @@ export class CacheInterceptor implements NestInterceptor {
   /**
    * Invalidate cache keys
    */
-  private async invalidateCacheKeys(keys: string[], request: any): Promise<void> {
+  private async invalidateCacheKeys(keys: string[], request: Request): Promise<void> {
     try {
       for (const keyTemplate of keys) {
         const key = this.buildCacheKey(keyTemplate, request, true);

@@ -6,11 +6,11 @@ import { getCurrencySymbol } from '@/stores/preferencesStore';
 const getStatusIcon = (status: string) => {
   switch (status) {
     case 'settled':
-      return <CheckCircle className="h-5 w-5 text-green-600" />;
+      return <CheckCircle className="h-5 w-5 text-success" />;
     case 'partial':
-      return <Clock className="h-5 w-5 text-yellow-600" />;
+      return <Clock className="h-5 w-5 text-warning" />;
     case 'pending':
-      return <AlertCircle className="h-5 w-5 text-red-600" />;
+      return <AlertCircle className="h-5 w-5 text-danger" />;
     default:
       return null;
   }
@@ -19,11 +19,11 @@ const getStatusIcon = (status: string) => {
 const getStatusColor = (status: string) => {
   switch (status) {
     case 'settled':
-      return 'text-green-600';
+      return 'text-success';
     case 'partial':
-      return 'text-yellow-600';
+      return 'text-warning';
     case 'pending':
-      return 'text-red-600';
+      return 'text-danger';
     default:
       return 'text-muted-foreground';
   }
@@ -42,7 +42,7 @@ export const getLendBorrowColumns = (
     render: (value) => (
       <span
         className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
-          value === 'lend' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+          value === 'lend' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
         }`}
       >
         {value === 'lend' ? 'Lend' : 'Borrow'}
@@ -130,7 +130,7 @@ export const getLendBorrowColumns = (
           <>
             <button
               onClick={() => onRecordPayment(row)}
-              className="text-sm text-green-600 hover:text-green-900"
+              className="text-sm text-success hover:text-success"
             >
               Record Payment
             </button>
@@ -151,14 +151,14 @@ export const getLendBorrowColumns = (
         )}
         <button
           onClick={() => onEdit(row)}
-          className="text-blue-600 hover:text-blue-900"
+          className="text-primary hover:text-primary"
           disabled={row.convertedToGroup}
         >
           <Edit className="inline h-4 w-4" />
         </button>
         <button
           onClick={() => onDelete(row.id)}
-          className="text-red-600 hover:text-red-900"
+          className="text-danger hover:text-danger"
           disabled={row.convertedToGroup}
         >
           <Trash2 className="inline h-4 w-4" />

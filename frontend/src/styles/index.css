@@ -3,7 +3,6 @@
 @tailwind utilities;
 
 @layer base {
-
   /* CSS Variables - Light Mode (Default) */
   :root {
     --background: 0 0% 100%;
@@ -32,7 +31,12 @@
     --radius: 0.5rem;
 
     /* Gradient definitions */
-    --gradient-dawn: linear-gradient(135deg, hsl(210 100% 97%) 0%, hsl(220 100% 98%) 50%, hsl(200 100% 97%) 100%);
+    --gradient-dawn: linear-gradient(
+      135deg,
+      hsl(210 100% 97%) 0%,
+      hsl(220 100% 98%) 50%,
+      hsl(200 100% 97%) 100%
+    );
     --gradient-primary: linear-gradient(135deg, hsl(221.2 83.2% 53.3%) 0%, hsl(217 91% 60%) 100%);
     --gradient-accent: linear-gradient(135deg, hsl(270 50% 40%) 0%, hsl(310 48% 45%) 100%);
   }
@@ -64,7 +68,12 @@
     --ring: 224.3 76.3% 48%;
 
     /* Dark mode gradient adjustments */
-    --gradient-dawn: linear-gradient(135deg, hsl(222.2 84% 8%) 0%, hsl(220 84% 10%) 50%, hsl(218 84% 8%) 100%);
+    --gradient-dawn: linear-gradient(
+      135deg,
+      hsl(222.2 84% 8%) 0%,
+      hsl(220 84% 10%) 50%,
+      hsl(218 84% 8%) 100%
+    );
     --gradient-primary: linear-gradient(135deg, hsl(217.2 91.2% 59.8%) 0%, hsl(213 91% 65%) 100%);
     --gradient-accent: linear-gradient(135deg, hsl(270 60% 50%) 0%, hsl(310 58% 55%) 100%);
   }
@@ -131,7 +140,9 @@
   .currency {
     font-family: 'JetBrains Mono', 'Courier New', monospace;
     font-variant-numeric: tabular-nums slashed-zero;
-    font-feature-settings: "zero" 1, "ss02" 1;
+    font-feature-settings:
+      'zero' 1,
+      'ss02' 1;
   }
 
   /* Smooth scroll behavior */
@@ -154,10 +165,10 @@
   /* Remove focus outline on mouse click, but preserve for keyboard navigation (a11y) */
   button:focus:not(:focus-visible),
   a:focus:not(:focus-visible),
-  input[type="button"]:focus:not(:focus-visible),
-  input[type="submit"]:focus:not(:focus-visible),
-  input[type="reset"]:focus:not(:focus-visible),
-  [role="button"]:focus:not(:focus-visible),
+  input[type='button']:focus:not(:focus-visible),
+  input[type='submit']:focus:not(:focus-visible),
+  input[type='reset']:focus:not(:focus-visible),
+  [role='button']:focus:not(:focus-visible),
   select:focus:not(:focus-visible) {
     outline: none;
     box-shadow: none;
@@ -168,14 +179,13 @@
   a:focus-visible,
   input:focus-visible,
   select:focus-visible,
-  [role="button"]:focus-visible {
+  [role='button']:focus-visible {
     outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
   }
 }
 
 @layer components {
-
   /* Standardized spacing utilities */
   .section-spacing {
     @apply space-y-6 md:space-y-8;
@@ -227,7 +237,9 @@
     @apply placeholder:text-muted-foreground focus-visible:outline-none;
     @apply focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
     @apply disabled:cursor-not-allowed disabled:opacity-50;
-    transition: border-color 200ms, box-shadow 200ms;
+    transition:
+      border-color 200ms,
+      box-shadow 200ms;
   }
 
   /* Atmospheric card with gradient border */
@@ -245,7 +257,9 @@
     border-radius: var(--radius);
     padding: 1px;
     background: var(--gradient-accent);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     opacity: 0.5;
@@ -323,16 +337,15 @@
 @layer utilities {
   /* Hide scrollbar but keep functionality */
   .scrollbar-hide {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
   }
 
   .scrollbar-hide::-webkit-scrollbar {
-    display: none;  /* Chrome, Safari, Opera */
+    display: none; /* Chrome, Safari, Opera */
   }
 
   @keyframes float {
-
     0%,
     100% {
       transform: translateY(0px);
@@ -348,7 +361,6 @@
   }
 
   @keyframes pulse-glow {
-
     0%,
     100% {
       opacity: 0.5;

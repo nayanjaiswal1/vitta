@@ -44,13 +44,13 @@ export default function ResetPasswordPage() {
     const validCount = Object.values(passwordValidation).filter(Boolean).length;
 
     if (validCount === 4 && password.length >= 12) {
-      return { score: 100, label: 'Strong', color: 'bg-green-500' };
+      return { score: 100, label: 'Strong', color: 'bg-success' };
     } else if (validCount === 4) {
-      return { score: 75, label: 'Good', color: 'bg-blue-500' };
+      return { score: 75, label: 'Good', color: 'bg-primary' };
     } else if (validCount >= 2) {
-      return { score: 50, label: 'Fair', color: 'bg-yellow-500' };
+      return { score: 50, label: 'Fair', color: 'bg-warning' };
     } else {
-      return { score: 25, label: 'Weak', color: 'bg-red-500' };
+      return { score: 25, label: 'Weak', color: 'bg-error' };
     }
   }, [password, passwordValidation]);
 
@@ -121,73 +121,76 @@ export default function ResetPasswordPage() {
                 onSubmit={handleSubmit}
                 isLoading={resetPasswordMutation.isPending}
                 submitLabel="Reset Password"
-                renderFieldExtra={(field: any, form: any) => {
-                  if (field.name === 'password') {
-                    // Watch password field to update local state for strength meter
-                    const currentPassword = form.watch('password');
-                    if (currentPassword !== password) {
-                      setPassword(currentPassword || '');
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                renderFieldExtra={
+                  ((field: any, form: any) => {
+                    if (field.name === 'password') {
+                      // Watch password field to update local state for strength meter
+                      const currentPassword = form.watch('password');
+                      if (currentPassword !== password) {
+                        setPassword(currentPassword || '');
+                      }
+
+                      return (
+                        <div className="mt-3 space-y-3">
+                          {/* Password Strength Indicator */}
+                          {password && (
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs text-muted-foreground">Strength</span>
+                                <span
+                                  className={`text-xs font-medium ${
+                                    passwordStrength.score >= 75
+                                      ? 'text-success'
+                                      : passwordStrength.score >= 50
+                                        ? 'text-warning'
+                                        : 'text-destructive'
+                                  }`}
+                                >
+                                  {passwordStrength.label}
+                                </span>
+                              </div>
+                              <div className="w-full bg-secondary rounded-full h-1.5 overflow-hidden">
+                                <div
+                                  className={`h-full transition-all duration-300 ${passwordStrength.color}`}
+                                  style={{ width: `${passwordStrength.score}%` }}
+                                />
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Password Requirements */}
+                          {password && (
+                            <div className="rounded-lg bg-secondary/50 p-3 space-y-2 border border-border/50">
+                              <p className="text-xs font-medium text-muted-foreground">
+                                Requirements:
+                              </p>
+                              <div className="space-y-1">
+                                <ValidationItem
+                                  isValid={passwordValidation.minLength}
+                                  text="At least 8 characters"
+                                />
+                                <ValidationItem
+                                  isValid={passwordValidation.hasUppercase}
+                                  text="One uppercase letter"
+                                />
+                                <ValidationItem
+                                  isValid={passwordValidation.hasLowercase}
+                                  text="One lowercase letter"
+                                />
+                                <ValidationItem
+                                  isValid={passwordValidation.hasNumberOrSpecial}
+                                  text="One number or special character"
+                                />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
                     }
-
-                    return (
-                      <div className="mt-3 space-y-3">
-                        {/* Password Strength Indicator */}
-                        {password && (
-                          <div className="space-y-1.5">
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs text-muted-foreground">Strength</span>
-                              <span
-                                className={`text-xs font-medium ${
-                                  passwordStrength.score >= 75
-                                    ? 'text-green-600'
-                                    : passwordStrength.score >= 50
-                                      ? 'text-yellow-600'
-                                      : 'text-destructive'
-                                }`}
-                              >
-                                {passwordStrength.label}
-                              </span>
-                            </div>
-                            <div className="w-full bg-secondary rounded-full h-1.5 overflow-hidden">
-                              <div
-                                className={`h-full transition-all duration-300 ${passwordStrength.color}`}
-                                style={{ width: `${passwordStrength.score}%` }}
-                              />
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Password Requirements */}
-                        {password && (
-                          <div className="rounded-lg bg-secondary/50 p-3 space-y-2 border border-border/50">
-                            <p className="text-xs font-medium text-muted-foreground">
-                              Requirements:
-                            </p>
-                            <div className="space-y-1">
-                              <ValidationItem
-                                isValid={passwordValidation.minLength}
-                                text="At least 8 characters"
-                              />
-                              <ValidationItem
-                                isValid={passwordValidation.hasUppercase}
-                                text="One uppercase letter"
-                              />
-                              <ValidationItem
-                                isValid={passwordValidation.hasLowercase}
-                                text="One lowercase letter"
-                              />
-                              <ValidationItem
-                                isValid={passwordValidation.hasNumberOrSpecial}
-                                text="One number or special character"
-                              />
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  }
-                  return null;
-                }}
+                    return null;
+                  }) as any
+                }
               >
                 {resetPasswordMutation.error && (
                   <div className="rounded-md bg-destructive/10 border border-destructive/20 p-3 mb-4 animate-in slide-in-from-top-1">
@@ -258,7 +261,7 @@ export default function ResetPasswordPage() {
                 <div className="absolute inset-8 rounded-full border border-white/20 animate-[spin_15s_linear_infinite_reverse]" />
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="w-20 h-20 bg-white/10 rounded-full backdrop-blur-xl border border-white/20 flex items-center justify-center">
-                    <div className="w-3 h-3 bg-green-500 rounded-full shadow-[0_0_20px_rgba(34,197,94,0.5)] animate-pulse" />
+                    <div className="w-3 h-3 bg-success rounded-full shadow-[0_0_20px_hsl(var(--success)_0.5)] animate-pulse" />
                   </div>
                 </div>
               </div>
@@ -275,11 +278,11 @@ function ValidationItem({ isValid, text }: { isValid: boolean; text: string }) {
   return (
     <div className="flex items-center text-xs">
       {isValid ? (
-        <Check className="h-3 w-3 mr-2 text-green-600" />
+        <Check className="h-3 w-3 mr-2 text-success" />
       ) : (
         <X className="h-3 w-3 mr-2 text-muted-foreground" />
       )}
-      <span className={isValid ? 'text-green-600' : 'text-muted-foreground'}>{text}</span>
+      <span className={isValid ? 'text-success' : 'text-muted-foreground'}>{text}</span>
     </div>
   );
 }

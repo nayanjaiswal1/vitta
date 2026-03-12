@@ -39,7 +39,7 @@ export class FeatureFlag {
   isSystem: boolean; // System flags cannot be deleted
 
   @Column({ type: 'json', nullable: true })
-  metadata: Record<string, any>; // Additional configuration
+  metadata: Record<string, unknown>; // Additional configuration
 
   @OneToMany(() => TierFeatureAccess, (access) => access.featureFlag, {
     cascade: true,

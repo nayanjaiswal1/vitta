@@ -14,7 +14,7 @@ import {
   BillingCycle,
 } from '../../database/entities/subscription.entity';
 import { UsageTracking } from '../../database/entities/usage-tracking.entity';
-import { Invoice, InvoiceStatus } from '../../database/entities/invoice.entity';
+import { Invoice } from '../../database/entities/invoice.entity';
 import { User } from '../../database/entities/user.entity';
 import { FeatureAccessService } from '../../common/services/feature-access.service';
 
@@ -26,17 +26,11 @@ interface StripeSubscriptionResponse {
   trial_start?: number;
   trial_end?: number;
 }
-import {
-  FeatureFlag,
-  getTierLimits,
-  AddonType,
-  TierLimits,
-} from '../../common/config/subscription-config';
+import { FeatureFlag, getTierLimits, TierLimits } from '../../common/config/subscription-config';
 import {
   UpgradeSubscriptionDto,
   CancelSubscriptionDto,
   ReactivateSubscriptionDto,
-  UpdatePaymentMethodDto,
 } from './dto/subscription.dto';
 import { StripeService } from '../payments/stripe.service';
 
@@ -263,7 +257,6 @@ export class SubscriptionsService {
         }
       }
 
-      const now = new Date();
       subscription.tier = dto.tier;
       subscription.status = SubscriptionStatus.ACTIVE;
       subscription.billingCycle = dto.billingCycle;

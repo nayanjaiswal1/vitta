@@ -1,0 +1,33 @@
+export function extractArrayData<T>(
+  response: T[] | { data: T[] } | { accounts: T[] } | undefined | null,
+): T[] {
+  if (!response) return [];
+  if (Array.isArray(response)) return response;
+  if ('data' in response && Array.isArray(response.data)) return response.data;
+  if ('accounts' in response && Array.isArray(response.accounts)) return response.accounts;
+  return [];
+}
+
+export function extractData<T>(response: T | { data: T } | undefined | null): T | undefined {
+  if (!response) return undefined;
+  if ('data' in response) return response.data;
+  return response;
+}
+
+export function getErrorMessage(error: unknown, fallback = 'An error occurred'): string {
+  if (!error) return fallback;
+  if (typeof error === 'string') return error;
+  if (typeof error === 'object' && 'message' in error) {
+    return ((error as { message: unknown }).message as string) || fallback;
+  }
+  return fallback;
+}
+
+export function getAxiosErrorMessage(error: unknown, fallback = 'An error occurred'): string {
+  if (!error) return fallback;
+  const err = error as {
+    response?: { data?: { message?: string; error?: string } };
+    message?: string;
+  };
+  return err.response?.data?.message || err.response?.data?.error || err.message || fallback;
+}

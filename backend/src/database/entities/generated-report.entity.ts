@@ -53,7 +53,7 @@ export class GeneratedReport {
   fileSize: number;
 
   @Column({ type: 'jsonb', nullable: true })
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
 
   @Column({ type: 'text', nullable: true })
   error: string;

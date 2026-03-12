@@ -96,27 +96,27 @@ export class WinstonLoggerService implements LoggerService {
     });
   }
 
-  log(message: any, context?: string): void {
-    this.logger.info(message, { context: context || this.context });
+  log(message: unknown, context?: string): void {
+    this.logger.info(String(message), { context: context || this.context });
   }
 
-  error(message: any, trace?: string, context?: string): void {
-    this.logger.error(message, {
+  error(message: unknown, trace?: string, context?: string): void {
+    this.logger.error(String(message), {
       context: context || this.context,
       trace,
     });
   }
 
-  warn(message: any, context?: string): void {
-    this.logger.warn(message, { context: context || this.context });
+  warn(message: unknown, context?: string): void {
+    this.logger.warn(String(message), { context: context || this.context });
   }
 
-  debug(message: any, context?: string): void {
-    this.logger.debug(message, { context: context || this.context });
+  debug(message: unknown, context?: string): void {
+    this.logger.debug(String(message), { context: context || this.context });
   }
 
-  verbose(message: any, context?: string): void {
-    this.logger.verbose(message, { context: context || this.context });
+  verbose(message: unknown, context?: string): void {
+    this.logger.verbose(String(message), { context: context || this.context });
   }
 
   /**
@@ -136,7 +136,7 @@ export class WinstonLoggerService implements LoggerService {
   /**
    * Log with custom metadata
    */
-  logWithMeta(level: string, message: string, meta: Record<string, any>): void {
+  logWithMeta(level: string, message: string, meta: Record<string, unknown>): void {
     this.logger.log(level, message, { ...meta, context: this.context });
   }
 
@@ -156,7 +156,7 @@ export class WinstonLoggerService implements LoggerService {
   /**
    * Log database query
    */
-  logDatabaseQuery(query: string, duration: number, error?: any): void {
+  logDatabaseQuery(query: string, duration: number, error?: Error): void {
     if (error) {
       this.logger.error('Database Query Failed', {
         context: 'Database',

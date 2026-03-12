@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, MoreThan, Between } from 'typeorm';
+import { Repository, Between } from 'typeorm';
 import { Transaction, TransactionType } from '../../database/entities/transaction.entity';
 import { Category } from '../../database/entities/category.entity';
 import { Reminder } from '../../database/entities/reminder.entity';
@@ -95,9 +95,9 @@ export class DashboardService {
     const reminders = await this.reminderRepository.find({
       where: {
         userId,
-        dueDate: Between(now, thirtyDaysFromNow) as any,
-        status: 'active' as any,
-      },
+        dueDate: Between(now, thirtyDaysFromNow),
+        status: 'active',
+      } as any,
       order: { dueDate: 'ASC' },
       take: 10,
     });
@@ -125,7 +125,7 @@ export class DashboardService {
       where: {
         userId,
         isActive: true,
-      } as any,
+      },
       take: 5,
     });
 

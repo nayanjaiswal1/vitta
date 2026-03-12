@@ -183,7 +183,7 @@ export class SubscriptionsController {
     }
 
     // Apply promo code (record usage)
-    const usage = await this.promoCodeService.applyPromoCode({
+    await this.promoCodeService.applyPromoCode({
       code: promoDto.code,
       userId,
       amount: promoDto.amount || 0,

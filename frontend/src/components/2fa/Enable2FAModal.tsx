@@ -102,14 +102,14 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
         <div className="space-y-6">
           {enableMutation.isPending ? (
             <div className="flex justify-center py-8">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"></div>
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
             </div>
           ) : enableMutation.error ? (
-            <div className="rounded-md bg-red-50 p-4">
+            <div className="rounded-md bg-error p-4">
               <div className="flex">
-                <AlertCircle className="h-5 w-5 text-red-400" />
+                <AlertCircle className="h-5 w-5 text-error" />
                 <div className="ml-3">
-                  <p className="text-sm text-red-800">
+                  <p className="text-sm text-error">
                     Failed to generate 2FA setup. Please try again.
                   </p>
                 </div>
@@ -117,7 +117,7 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
             </div>
           ) : qrData ? (
             <>
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-muted-foreground">
                 <p className="mb-4">
                   Scan the QR code below with your authenticator app (Google Authenticator, Authy,
                   etc.)
@@ -131,7 +131,7 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
 
               {/* Secret Key */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-muted-foreground mb-2">
                   Or enter this key manually:
                 </label>
                 <div className="flex items-center gap-2">
@@ -139,11 +139,11 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
                     type="text"
                     value={qrData.secret}
                     readOnly
-                    className="flex-1 rounded-md border border-gray-300 px-3 py-2 font-mono text-sm bg-gray-50"
+                    className="flex-1 rounded-md border border-border px-3 py-2 font-mono text-sm bg-muted"
                   />
                   <button
                     onClick={handleCopySecret}
-                    className="flex items-center gap-2 rounded-md bg-gray-100 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200"
+                    className="flex items-center gap-2 rounded-md bg-muted px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted/80"
                   >
                     {copied ? <CheckCircle className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                     {copied ? 'Copied!' : 'Copy'}
@@ -153,7 +153,7 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
 
               {/* Verification Code Input */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">
+                <label className="block text-sm font-medium text-muted-foreground mb-3">
                   Enter the 6-digit code from your authenticator app:
                 </label>
                 <TwoFactorInput
@@ -165,11 +165,11 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
               </div>
 
               {verifyMutation.error && (
-                <div className="rounded-md bg-red-50 p-4">
+                <div className="rounded-md bg-error p-4">
                   <div className="flex">
-                    <AlertCircle className="h-5 w-5 text-red-400" />
+                    <AlertCircle className="h-5 w-5 text-error" />
                     <div className="ml-3">
-                      <p className="text-sm text-red-800">
+                      <p className="text-sm text-error">
                         Invalid verification code. Please try again.
                       </p>
                     </div>
@@ -181,14 +181,14 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
               <div className="flex gap-3 pt-4">
                 <button
                   onClick={onClose}
-                  className="flex-1 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  className="flex-1 rounded-md border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleVerify}
                   disabled={code.length !== 6 || verifyMutation.isPending}
-                  className="flex-1 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-blue-300"
+                  className="flex-1 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:bg-primary/50"
                 >
                   {verifyMutation.isPending ? 'Verifying...' : 'Verify and Enable'}
                 </button>
@@ -200,18 +200,18 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
 
       {step === 'backup' && (
         <div className="space-y-6">
-          <div className="rounded-md bg-green-50 p-4">
+          <div className="rounded-md bg-success p-4">
             <div className="flex">
-              <CheckCircle className="h-5 w-5 text-green-400" />
+              <CheckCircle className="h-5 w-5 text-success" />
               <div className="ml-3">
-                <p className="text-sm font-medium text-green-800">
+                <p className="text-sm font-medium text-success">
                   Two-Factor Authentication enabled successfully!
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="text-sm text-gray-600">
+          <div className="text-sm text-muted-foreground">
             <p className="mb-2">
               Save these backup codes in a secure location. You can use them to access your account
               if you lose access to your authenticator app.
@@ -220,7 +220,7 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
           </div>
 
           {/* Backup Codes */}
-          <div className="rounded-lg border border-gray-300 bg-gray-50 p-4">
+          <div className="rounded-lg border border-border bg-muted p-4">
             <div className="grid grid-cols-2 gap-2 font-mono text-sm">
               {backupCodes.map((code, index) => (
                 <div key={index} className="rounded bg-white px-3 py-2 text-center">
@@ -234,14 +234,14 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
           <div className="flex gap-3">
             <button
               onClick={handleCopyBackupCodes}
-              className="flex flex-1 items-center justify-center gap-2 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="flex flex-1 items-center justify-center gap-2 rounded-md border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted"
             >
               {copied ? <CheckCircle className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               {copied ? 'Copied!' : 'Copy Codes'}
             </button>
             <button
               onClick={handleDownloadBackupCodes}
-              className="flex flex-1 items-center justify-center gap-2 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="flex flex-1 items-center justify-center gap-2 rounded-md border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted"
             >
               <Download className="h-4 w-4" />
               Download
@@ -250,7 +250,7 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
 
           <button
             onClick={handleComplete}
-            className="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover"
           >
             Done
           </button>

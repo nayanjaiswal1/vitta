@@ -56,10 +56,10 @@ export class AuditLog {
   entityId: string;
 
   @Column({ type: 'jsonb', nullable: true })
-  oldValues: Record<string, any>;
+  oldValues: Record<string, unknown>;
 
   @Column({ type: 'jsonb', nullable: true })
-  newValues: Record<string, any>;
+  newValues: Record<string, unknown>;
 
   @Column({ nullable: true })
   ipAddress: string;

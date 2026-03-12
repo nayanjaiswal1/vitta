@@ -23,10 +23,10 @@ export function QuickAddFAB() {
               onClick={() => handleOpenModal('lend')}
               className="group flex items-center gap-3 rounded-full bg-white shadow-lg transition-all hover:shadow-xl"
             >
-              <span className="whitespace-nowrap rounded-l-full bg-white px-4 py-2 text-sm font-medium text-gray-700 opacity-0 transition-opacity group-hover:opacity-100">
+              <span className="whitespace-nowrap rounded-l-full bg-white px-4 py-2 text-sm font-medium text-muted opacity-0 transition-opacity group-hover:opacity-100">
                 Lend Money
               </span>
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-500 text-white">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-success/10 text-white">
                 <TrendingUp className="h-5 w-5" />
               </div>
             </button>
@@ -36,10 +36,10 @@ export function QuickAddFAB() {
               onClick={() => handleOpenModal('borrow')}
               className="group flex items-center gap-3 rounded-full bg-white shadow-lg transition-all hover:shadow-xl"
             >
-              <span className="whitespace-nowrap rounded-l-full bg-white px-4 py-2 text-sm font-medium text-gray-700 opacity-0 transition-opacity group-hover:opacity-100">
+              <span className="whitespace-nowrap rounded-l-full bg-white px-4 py-2 text-sm font-medium text-muted opacity-0 transition-opacity group-hover:opacity-100">
                 Borrow Money
               </span>
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-500 text-white">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-danger/10 text-white">
                 <TrendingDown className="h-5 w-5" />
               </div>
             </button>
@@ -49,10 +49,10 @@ export function QuickAddFAB() {
               onClick={() => handleOpenModal('group-expense')}
               className="group flex items-center gap-3 rounded-full bg-white shadow-lg transition-all hover:shadow-xl"
             >
-              <span className="whitespace-nowrap rounded-l-full bg-white px-4 py-2 text-sm font-medium text-gray-700 opacity-0 transition-opacity group-hover:opacity-100">
+              <span className="whitespace-nowrap rounded-l-full bg-white px-4 py-2 text-sm font-medium text-muted opacity-0 transition-opacity group-hover:opacity-100">
                 Share Expense
               </span>
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-purple-500 text-white">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-white">
                 <Users className="h-5 w-5" />
               </div>
             </button>
@@ -63,7 +63,7 @@ export function QuickAddFAB() {
         <button
           onClick={() => setIsOpen(!isOpen)}
           className={`flex h-14 w-14 items-center justify-center rounded-full shadow-lg transition-all hover:shadow-xl ${
-            isOpen ? 'bg-gray-700 rotate-45' : 'bg-gradient-to-r from-blue-600 to-purple-600'
+            isOpen ? 'bg-muted/10 rotate-45' : 'bg-gradient-to-r from-blue-600 to-purple-600'
           }`}
         >
           {isOpen ? <X className="h-6 w-6 text-white" /> : <Zap className="h-6 w-6 text-white" />}

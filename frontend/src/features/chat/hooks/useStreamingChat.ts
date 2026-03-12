@@ -117,10 +117,12 @@ export function useStreamingChat(options?: UseStreamingChatOptions): UseStreamin
         let fullContent = '';
         let conversationIdResult: string | undefined;
 
-        while (true) {
+        let shouldContinue = true;
+        while (shouldContinue) {
           const { done, value } = await reader.read();
 
           if (done) {
+            shouldContinue = false;
             break;
           }
 

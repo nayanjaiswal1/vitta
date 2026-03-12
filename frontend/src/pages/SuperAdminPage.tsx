@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 import { SubscriptionTier } from '@/config/subscription-config';
-import { User, SystemSettings } from '@/features/admin/types';
+import { AdminUser, SystemSettings } from '@/features/admin/types';
 import { TABS, STATS } from '@/features/admin/config/constants';
 import {
   StatCard,
@@ -138,21 +138,21 @@ export default function SuperAdminPage() {
     <div className="space-y-4">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-semibold text-gray-900">Super Admin</h1>
-        <p className="text-sm text-gray-500 mt-0.5">Manage users and system settings</p>
+        <h1 className="text-2xl font-semibold text-foreground">Super Admin</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">Manage users and system settings</p>
       </div>
 
       {/* Error Banner */}
       {usersError && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <p className="text-sm font-medium text-red-900 mb-2">Failed to load users</p>
-          <p className="text-sm text-red-700">
+        <div className="bg-error border border-error/20 rounded-lg p-4">
+          <p className="text-sm font-medium text-error mb-2">Failed to load users</p>
+          <p className="text-sm text-error">
             {(usersError as any)?.response?.data?.message ||
               (usersError as any)?.message ||
               'Unknown error'}
           </p>
           {(usersError as any)?.response?.status === 403 && (
-            <p className="text-sm text-red-600 mt-2">
+            <p className="text-sm text-error mt-2">
               Your account doesn't have admin permissions. Please contact a super admin to grant you
               access.
             </p>
@@ -168,8 +168,8 @@ export default function SuperAdminPage() {
       </div>
 
       {/* Tabs */}
-      <div className="bg-white border border-gray-200 rounded-lg">
-        <div className="border-b border-gray-200 px-4">
+      <div className="bg-white border border-border rounded-lg">
+        <div className="border-b border-border px-4">
           <div className="flex gap-6 -mb-px">
             {TABS.map((tab) => {
               const Icon = tab.icon;
@@ -179,8 +179,8 @@ export default function SuperAdminPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-2 py-3 border-b-2 text-sm font-medium transition-colors ${
                     activeTab === tab.id
-                      ? 'border-blue-600 text-blue-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700'
+                      ? 'border-primary text-primary'
+                      : 'border-transparent text-muted-foreground hover:text-muted-foreground'
                   }`}
                 >
                   <Icon className="w-4 h-4" />

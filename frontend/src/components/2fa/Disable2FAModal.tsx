@@ -52,7 +52,7 @@ export default function Disable2FAModal({ isOpen, onClose, onSuccess }: Disable2
           </div>
         </div>
 
-        <div className="text-sm text-gray-600">
+        <div className="text-sm text-muted-foreground">
           <p>
             To confirm you want to disable two-factor authentication, please enter the 6-digit code
             from your authenticator app:
@@ -71,11 +71,11 @@ export default function Disable2FAModal({ isOpen, onClose, onSuccess }: Disable2
 
         {/* Error Message */}
         {disableMutation.error && (
-          <div className="rounded-md bg-red-50 p-4">
+          <div className="rounded-md bg-error p-4">
             <div className="flex">
-              <AlertCircle className="h-5 w-5 text-red-400" />
+              <AlertCircle className="h-5 w-5 text-error" />
               <div className="ml-3">
-                <p className="text-sm text-red-800">Invalid verification code. Please try again.</p>
+                <p className="text-sm text-error">Invalid verification code. Please try again.</p>
               </div>
             </div>
           </div>
@@ -86,14 +86,14 @@ export default function Disable2FAModal({ isOpen, onClose, onSuccess }: Disable2
           <button
             onClick={onClose}
             disabled={disableMutation.isPending}
-            className="flex-1 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:bg-gray-50 disabled:cursor-not-allowed"
+            className="flex-1 rounded-md border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted disabled:bg-muted disabled:cursor-not-allowed"
           >
             Cancel
           </button>
           <button
             onClick={handleDisable}
             disabled={code.length !== 6 || disableMutation.isPending}
-            className="flex-1 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:bg-red-300"
+            className="flex-1 rounded-md bg-destructive px-4 py-2 text-sm font-medium text-white hover:bg-destructive-hover disabled:bg-destructive/50"
           >
             {disableMutation.isPending ? 'Disabling...' : 'Disable 2FA'}
           </button>

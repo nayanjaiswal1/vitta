@@ -147,8 +147,8 @@ export function QuickMarkDropdown({
         disabled={isLoading}
         className={
           variant === 'icon'
-            ? 'flex items-center justify-center rounded-md p-1.5 text-muted-foreground hover:bg-gray-100 hover:text-foreground'
-            : 'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-gray-100'
+            ? 'flex items-center justify-center rounded-md p-1.5 text-muted-foreground hover:bg-muted/10 hover:text-foreground'
+            : 'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted/10'
         }
         title="Quick mark"
       >
@@ -172,19 +172,19 @@ export function QuickMarkDropdown({
         <div className="absolute right-0 top-full z-50 mt-1 w-64 rounded-lg border border-border bg-white py-1 shadow-card-hover">
           {isAlreadyLinked ? (
             <div className="px-4 py-3 text-center text-sm text-muted-foreground">
-              <Check className="mx-auto mb-1 h-5 w-5 text-green-500" />
+              <Check className="mx-auto mb-1 h-5 w-5 text-success" />
               Already linked to {transaction.sourceType}
             </div>
           ) : (
             <>
               {/* Add to Group */}
-              <div className="border-b border-gray-100">
+              <div className="border-b border-border">
                 <button
                   onClick={() => setActiveSection(activeSection === 'group' ? null : 'group')}
                   className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-muted"
                 >
                   <span className="flex items-center gap-2">
-                    <Users className="h-4 w-4 text-blue-500" />
+                    <Users className="h-4 w-4 text-primary" />
                     Add to Group Expense
                   </span>
                   <ChevronDown
@@ -192,7 +192,7 @@ export function QuickMarkDropdown({
                   />
                 </button>
                 {activeSection === 'group' && (
-                  <div className="border-t border-gray-100 bg-muted py-1">
+                  <div className="border-t border-border bg-muted py-1">
                     {!Array.isArray(groups) || groups.length === 0 ? (
                       <div className="px-4 py-2 text-sm text-muted-foreground">
                         No groups available
@@ -203,10 +203,10 @@ export function QuickMarkDropdown({
                           key={group.id}
                           onClick={() => addToGroupMutation.mutate({ groupId: group.id })}
                           disabled={addToGroupMutation.isPending}
-                          className="flex w-full items-center gap-2 px-6 py-2 text-left text-sm hover:bg-gray-100"
+                          className="flex w-full items-center gap-2 px-6 py-2 text-left text-sm hover:bg-muted/10"
                         >
-                          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-100">
-                            <Users className="h-3 w-3 text-blue-600" />
+                          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10">
+                            <Users className="h-3 w-3 text-primary" />
                           </div>
                           <span className="truncate">{group.name}</span>
                         </button>
@@ -217,7 +217,7 @@ export function QuickMarkDropdown({
               </div>
 
               {/* Lend/Borrow */}
-              <div className="border-b border-gray-100">
+              <div className="border-b border-border">
                 <button
                   onClick={() => setActiveSection(activeSection === 'lend' ? null : 'lend')}
                   className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-muted"
@@ -231,24 +231,24 @@ export function QuickMarkDropdown({
                   />
                 </button>
                 {activeSection === 'lend' && (
-                  <div className="border-t border-gray-100 bg-muted py-1">
+                  <div className="border-t border-border bg-muted py-1">
                     <button
                       onClick={() => createLendBorrowMutation.mutate({ type: 'lend' })}
                       disabled={createLendBorrowMutation.isPending}
-                      className="flex w-full items-center gap-2 px-6 py-2 text-left text-sm hover:bg-gray-100"
+                      className="flex w-full items-center gap-2 px-6 py-2 text-left text-sm hover:bg-muted/10"
                     >
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-green-100">
-                        <UserPlus className="h-3 w-3 text-green-600" />
+                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-success/10">
+                        <UserPlus className="h-3 w-3 text-success" />
                       </div>
                       <span>I lent money</span>
                     </button>
                     <button
                       onClick={() => createLendBorrowMutation.mutate({ type: 'borrow' })}
                       disabled={createLendBorrowMutation.isPending}
-                      className="flex w-full items-center gap-2 px-6 py-2 text-left text-sm hover:bg-gray-100"
+                      className="flex w-full items-center gap-2 px-6 py-2 text-left text-sm hover:bg-muted/10"
                     >
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-red-100">
-                        <UserPlus className="h-3 w-3 text-red-600" />
+                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-danger/10">
+                        <UserPlus className="h-3 w-3 text-danger" />
                       </div>
                       <span>I borrowed money</span>
                     </button>
@@ -263,7 +263,7 @@ export function QuickMarkDropdown({
                   className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-muted"
                 >
                   <span className="flex items-center gap-2">
-                    <Wallet className="h-4 w-4 text-purple-500" />
+                    <Wallet className="h-4 w-4 text-accent" />
                     Change Category
                   </span>
                   <ChevronDown
@@ -271,14 +271,14 @@ export function QuickMarkDropdown({
                   />
                 </button>
                 {activeSection === 'category' && (
-                  <div className="border-t border-gray-100 bg-muted py-1 max-h-48 overflow-y-auto">
+                  <div className="border-t border-border bg-muted py-1 max-h-48 overflow-y-auto">
                     {Array.isArray(categories) &&
                       categories.map((category: any) => (
                         <button
                           key={category.id}
                           onClick={() => updateCategoryMutation.mutate({ categoryId: category.id })}
                           disabled={updateCategoryMutation.isPending}
-                          className={`flex w-full items-center gap-2 px-6 py-2 text-left text-sm hover:bg-gray-100 ${
+                          className={`flex w-full items-center gap-2 px-6 py-2 text-left text-sm hover:bg-muted/10 ${
                             transaction.categoryId === category.id ? 'bg-purple-50' : ''
                           }`}
                         >

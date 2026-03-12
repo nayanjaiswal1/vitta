@@ -79,9 +79,7 @@ export class JobSchedulerService {
       }
 
       // Filter connections with autoSync enabled
-      const autoSyncConnections = connections.filter(
-        (conn) => conn.preferences?.autoSync === true,
-      );
+      const autoSyncConnections = connections.filter((conn) => conn.preferences?.autoSync === true);
 
       if (autoSyncConnections.length === 0) {
         this.logger.debug('No connections with autoSync enabled');

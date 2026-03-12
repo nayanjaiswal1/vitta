@@ -18,12 +18,12 @@ export function SwitchField<TFieldValues extends FieldValues>({
   return (
     <div className="flex items-start justify-between gap-4">
       <div className="flex-1">
-        <label className="block text-sm font-medium text-gray-700">
+        <label className="block text-sm font-medium text-muted">
           {field.label}
-          {field.required && <span className="ml-1 text-red-500">*</span>}
+          {field.required && <span className="ml-1 text-danger">*</span>}
         </label>
-        {field.description && <p className="mt-0.5 text-xs text-gray-500">{field.description}</p>}
-        {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+        {field.description && <p className="mt-0.5 text-xs text-muted">{field.description}</p>}
+        {error && <p className="mt-1 text-xs text-danger">{error}</p>}
       </div>
       <button
         type="button"
@@ -39,9 +39,9 @@ export function SwitchField<TFieldValues extends FieldValues>({
         }}
         className={`
           relative inline-flex h-6 w-11 items-center rounded-full transition-colors
-          ${value ? 'bg-blue-600' : 'bg-gray-300'}
+          ${value ? 'bg-primary/10' : 'bg-muted/10'}
           ${field.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
-          focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
+          focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2
         `}
       >
         <span

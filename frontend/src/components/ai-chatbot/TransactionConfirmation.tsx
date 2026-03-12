@@ -51,16 +51,16 @@ export default function TransactionConfirmation({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 space-y-3">
+    <div className="bg-background rounded-lg border border-border p-4 space-y-3">
       {/* Header */}
-      <div className="flex items-center justify-between pb-2 border-b border-gray-200 dark:border-gray-700">
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-          <CheckCircle className="w-4 h-4 text-green-500" />
+      <div className="flex items-center justify-between pb-2 border-b border-border">
+        <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+          <CheckCircle className="w-4 h-4 text-success" />
           Confirm Transaction
         </h3>
         <button
           onClick={onCancel}
-          className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+          className="text-muted-foreground hover:text-muted-foreground hover:text-muted"
         >
           <X className="w-4 h-4" />
         </button>
@@ -69,13 +69,13 @@ export default function TransactionConfirmation({
       {/* Amount */}
       <div className="flex items-center justify-between group">
         <div className="flex items-center gap-2 flex-1">
-          <DollarSign className="w-4 h-4 text-gray-400" />
+          <DollarSign className="w-4 h-4 text-muted-foreground" />
           {editMode === 'amount' ? (
             <input
               type="number"
               value={editValue}
               onChange={(e) => setEditValue(parseFloat(e.target.value))}
-              className="px-2 py-1 border rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600"
+              className="px-2 py-1 border rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-muted/10 border-border"
               autoFocus
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleSaveEdit('amount');
@@ -83,7 +83,7 @@ export default function TransactionConfirmation({
               }}
             />
           ) : (
-            <span className="font-semibold text-lg text-gray-900 dark:text-white">
+            <span className="font-semibold text-lg text-foreground text-white">
               {parsedData.currency || '₹'}
               {parsedData.amount?.toFixed(2) || '0.00'}
             </span>
@@ -93,18 +93,18 @@ export default function TransactionConfirmation({
           <div className="flex gap-1">
             <button
               onClick={() => handleSaveEdit('amount')}
-              className="text-green-600 hover:text-green-700"
+              className="text-success hover:text-success"
             >
               <CheckCircle className="w-4 h-4" />
             </button>
-            <button onClick={handleCancelEdit} className="text-red-600 hover:text-red-700">
+            <button onClick={handleCancelEdit} className="text-error hover:text-danger">
               <X className="w-4 h-4" />
             </button>
           </div>
         ) : (
           <button
             onClick={() => handleStartEdit('amount', parsedData.amount)}
-            className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-gray-600"
+            className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-muted-foreground"
           >
             <Edit2 className="w-3 h-3" />
           </button>
@@ -115,13 +115,13 @@ export default function TransactionConfirmation({
       {parsedData.description && (
         <div className="flex items-center justify-between group">
           <div className="flex items-center gap-2 flex-1">
-            <Tag className="w-4 h-4 text-gray-400" />
+            <Tag className="w-4 h-4 text-muted-foreground" />
             {editMode === 'description' ? (
               <input
                 type="text"
                 value={editValue}
                 onChange={(e) => setEditValue(e.target.value)}
-                className="px-2 py-1 border rounded text-sm w-full focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600"
+                className="px-2 py-1 border rounded text-sm w-full focus:outline-none focus:ring-2 focus:ring-primary bg-muted/10 border-border"
                 autoFocus
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleSaveEdit('description');
@@ -129,7 +129,7 @@ export default function TransactionConfirmation({
                 }}
               />
             ) : (
-              <span className="text-sm text-gray-700 dark:text-gray-300">
+              <span className="text-sm text-muted-foreground text-muted">
                 {parsedData.description}
               </span>
             )}
@@ -138,18 +138,18 @@ export default function TransactionConfirmation({
             <div className="flex gap-1">
               <button
                 onClick={() => handleSaveEdit('description')}
-                className="text-green-600 hover:text-green-700"
+                className="text-success hover:text-success"
               >
                 <CheckCircle className="w-4 h-4" />
               </button>
-              <button onClick={handleCancelEdit} className="text-red-600 hover:text-red-700">
+              <button onClick={handleCancelEdit} className="text-error hover:text-danger">
                 <X className="w-4 h-4" />
               </button>
             </div>
           ) : (
             <button
               onClick={() => handleStartEdit('description', parsedData.description)}
-              className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-gray-600"
+              className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-muted-foreground"
             >
               <Edit2 className="w-3 h-3" />
             </button>
@@ -159,8 +159,8 @@ export default function TransactionConfirmation({
 
       {/* Date */}
       <div className="flex items-center gap-2">
-        <Calendar className="w-4 h-4 text-gray-400" />
-        <span className="text-sm text-gray-600 dark:text-gray-400">
+        <Calendar className="w-4 h-4 text-muted-foreground" />
+        <span className="text-sm text-muted text-muted-foreground">
           {formatDate(parsedData.date)}
         </span>
       </div>
@@ -168,12 +168,12 @@ export default function TransactionConfirmation({
       {/* Hashtags/Tags */}
       {parsedData.hashtags && parsedData.hashtags.length > 0 && (
         <div className="flex items-start gap-2">
-          <Hash className="w-4 h-4 text-gray-400 mt-0.5" />
+          <Hash className="w-4 h-4 text-muted-foreground mt-0.5" />
           <div className="flex flex-wrap gap-1">
             {parsedData.hashtags.map((tag, index) => (
               <span
                 key={index}
-                className="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
+                className="px-2 py-0.5 text-xs font-medium rounded-full bg-primary/10 bg-primary/10/30 text-primary text-primary"
               >
                 #{tag}
               </span>
@@ -185,12 +185,12 @@ export default function TransactionConfirmation({
       {/* Mentions/Participants */}
       {parsedData.mentions && parsedData.mentions.length > 0 && (
         <div className="flex items-start gap-2">
-          <Users className="w-4 h-4 text-gray-400 mt-0.5" />
+          <Users className="w-4 h-4 text-muted-foreground mt-0.5" />
           <div className="flex flex-wrap gap-1">
             {parsedData.mentions.map((mention, index) => (
               <span
                 key={index}
-                className="px-2 py-0.5 text-xs font-medium rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
+                className="px-2 py-0.5 text-xs font-medium rounded-full bg-accent/10 text-accent"
               >
                 @{mention}
               </span>
@@ -201,13 +201,13 @@ export default function TransactionConfirmation({
 
       {/* Linked Entities Info */}
       {parsedData.linkedEntities && parsedData.linkedEntities.length > 0 && (
-        <div className="pt-2 border-t border-gray-100 dark:border-gray-700">
-          <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Detected:</p>
+        <div className="pt-2 border-t border-border border-border">
+          <p className="text-xs text-muted text-muted-foreground mb-1">Detected:</p>
           <div className="space-y-1">
             {parsedData.linkedEntities.map((entity, index) => (
               <div
                 key={index}
-                className="text-xs text-gray-600 dark:text-gray-400 flex items-center gap-2"
+                className="text-xs text-muted text-muted-foreground flex items-center gap-2"
               >
                 <span className="capitalize">{entity.type}:</span>
                 <span className="font-medium">{entity.name}</span>
@@ -221,14 +221,14 @@ export default function TransactionConfirmation({
       <div className="flex gap-2 pt-2">
         <button
           onClick={() => onConfirm(parsedData)}
-          className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+          className="flex-1 px-4 py-2 bg-primary/10 hover:bg-primary/10 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
         >
           <CheckCircle className="w-4 h-4" />
           Confirm & Add
         </button>
         <button
           onClick={onCancel}
-          className="px-4 py-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg transition-colors"
+          className="px-4 py-2 border border-border border-border hover:bg-muted/10 hover:bg-muted/10 text-muted-foreground text-muted text-sm font-medium rounded-lg transition-colors"
         >
           Cancel
         </button>

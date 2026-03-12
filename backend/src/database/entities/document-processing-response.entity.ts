@@ -28,20 +28,20 @@ export class DocumentProcessingResponse {
   provider: string;
 
   @Column({ type: 'jsonb' })
-  responsePayload: Record<string, any>;
+  responsePayload: Record<string, unknown>;
 
   @Column({ type: 'jsonb' })
-  extractedData: Record<string, any>;
+  extractedData: Record<string, unknown>;
 
   @Column({ type: 'jsonb', nullable: true })
-  documentSummary: Record<string, any>;
+  documentSummary: Record<string, unknown>;
 
   @Column({ type: 'jsonb', nullable: true })
-  fieldProvenance: Record<string, any>;
+  fieldProvenance: Record<string, unknown>;
 
   // User edit tracking
   @Column({ type: 'jsonb', nullable: true })
-  userEditedData: Record<string, any>;
+  userEditedData: Record<string, unknown>;
 
   @Column({ default: false })
   wasEdited: boolean;

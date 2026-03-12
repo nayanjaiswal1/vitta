@@ -29,7 +29,7 @@ interface StatusConfig {
  * - All colors meet 4.5:1 contrast ratio (WCAG AA)
  * - Reconciled: text-success-800 on bg-success-50 (5.1:1)
  * - In Progress: text-amber-800 on bg-amber-50 (5.3:1)
- * - Not Reconciled: text-foreground on bg-gray-100 (4.9:1)
+ * - Not Reconciled: text-foreground on bg-muted/10 (4.9:1)
  */
 export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
   ({ status = 'none', showIcon = true, size = 'md', className = '' }) => {
@@ -53,7 +53,7 @@ export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
       none: {
         label: 'Not Reconciled',
         icon: AlertCircle,
-        bgColor: 'bg-gray-100',
+        bgColor: 'bg-muted/10',
         textColor: 'text-foreground', // WCAG AA: 4.9:1
         borderColor: 'border-border',
         ariaLabel: 'Account not yet reconciled',
@@ -61,7 +61,7 @@ export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
       not_started: {
         label: 'Not Reconciled',
         icon: AlertCircle,
-        bgColor: 'bg-gray-100',
+        bgColor: 'bg-muted/10',
         textColor: 'text-foreground',
         borderColor: 'border-border',
         ariaLabel: 'Account not yet reconciled',

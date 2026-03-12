@@ -99,7 +99,7 @@ export class BudgetsController {
 
   @Post(':id/refresh')
   @ApiOperation({ summary: 'Refresh budget spending calculation' })
-  refreshSpending(@Param('id') id: string, @CurrentUser('id') userId: string) {
+  refreshSpending(@Param('id') id: string, @CurrentUser('id') _userId: string) {
     return this.budgetsService.updateSpentAmount(id);
   }
 }

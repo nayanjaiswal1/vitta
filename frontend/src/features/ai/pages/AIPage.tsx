@@ -72,19 +72,19 @@ export default function AIPage() {
               className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               {msg.role === 'assistant' && (
-                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-blue-100">
-                  <Bot className="h-5 w-5 text-blue-600" />
+                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
+                  <Bot className="h-5 w-5 text-primary" />
                 </div>
               )}
               <div
                 className={`max-w-[70%] rounded-lg px-4 py-3 ${
-                  msg.role === 'user' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-foreground'
+                  msg.role === 'user' ? 'bg-primary text-white' : 'bg-muted text-foreground'
                 }`}
               >
                 <p className="whitespace-pre-wrap text-sm">{msg.content}</p>
                 {msg.action && (
                   <div className="mt-3 rounded border-t border-border pt-3">
-                    <div className="flex items-center gap-2 text-xs text-green-600">
+                    <div className="flex items-center gap-2 text-xs text-success">
                       <CheckCircle className="h-4 w-4" />
                       <span>Action completed: {msg.action.action}</span>
                     </div>
@@ -95,7 +95,7 @@ export default function AIPage() {
                 </p>
               </div>
               {msg.role === 'user' && (
-                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-gray-200">
+                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-muted/80">
                   <User className="h-5 w-5 text-muted-foreground" />
                 </div>
               )}
@@ -109,13 +109,13 @@ export default function AIPage() {
           <div className="border-t p-4">
             <p className="mb-3 text-sm font-medium text-foreground">Quick suggestions:</p>
             <div className="flex flex-wrap gap-2">
-              {suggestions.slice(0, 4).map((suggestion: string, index: number) => (
+              {suggestions.slice(0, 4).map((suggestion: any, index: number) => (
                 <button
                   key={index}
-                  onClick={() => handleSuggestion(suggestion)}
-                  className="rounded-full bg-gray-100 px-4 py-2 text-sm text-foreground hover:bg-gray-200"
+                  onClick={() => handleSuggestion(suggestion.data?.text || suggestion.type)}
+                  className="rounded-full bg-muted px-4 py-2 text-sm text-foreground hover:bg-muted/80"
                 >
-                  {suggestion}
+                  {suggestion.data?.text || suggestion.type}
                 </button>
               ))}
             </div>
@@ -131,12 +131,12 @@ export default function AIPage() {
               onChange={(e) => setMessage(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleSend()}
               placeholder="Type a message... (e.g., 'I spent $50 on groceries today')"
-              className="flex-1 rounded-lg border border-border px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="flex-1 rounded-lg border border-border px-4 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
             <button
               onClick={handleSend}
               disabled={!message.trim() || sendMessageMutation.isPending}
-              className="flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              className="flex items-center gap-2 rounded-lg bg-primary px-6 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-50"
             >
               {sendMessageMutation.isPending ? (
                 'Sending...'
@@ -163,13 +163,13 @@ export default function AIPage() {
           icon={FileText}
           title="Parse Receipt"
           description="Extract transaction details from receipts"
-          color="bg-green-100 text-green-600"
+          color="bg-success/10 text-success"
         />
         <AIToolCard
           icon={CheckCircle}
           title="Detect Duplicates"
           description="Find and merge duplicate transactions"
-          color="bg-blue-100 text-blue-600"
+          color="bg-primary/10 text-primary"
         />
       </div>
     </div>

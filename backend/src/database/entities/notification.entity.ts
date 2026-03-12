@@ -59,7 +59,7 @@ export class Notification {
   status: NotificationStatus;
 
   @Column({ type: 'jsonb', nullable: true })
-  data: Record<string, any>;
+  data: Record<string, unknown>;
 
   @Column({ nullable: true })
   link: string;

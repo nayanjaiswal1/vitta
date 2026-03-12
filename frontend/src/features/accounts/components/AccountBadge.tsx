@@ -24,7 +24,7 @@ export function AccountBadge({ type }: { type: AccountType }) {
   const Icon = getAccountIcon(type);
 
   return (
-    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold tracking-wider text-gray-600 bg-gray-100 rounded border border-gray-200">
+    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold tracking-wider text-muted bg-muted/10 rounded border border-border">
       <Icon className="w-3.5 h-3.5" />
       {displayType}
     </span>

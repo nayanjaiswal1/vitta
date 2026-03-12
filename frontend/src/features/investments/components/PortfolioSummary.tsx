@@ -60,34 +60,34 @@ export function PortfolioSummary({ stats }: PortfolioSummaryProps) {
         label="Total Invested"
         value={`${symbol()}${totalInvested.toFixed(2)}`}
         icon={DollarSign}
-        bgColor="bg-blue-100"
-        iconColor="text-blue-600"
+        bgColor="bg-primary/10"
+        iconColor="text-primary"
       />
 
       <StatCard
         label="Current Value"
         value={`${symbol()}${totalCurrentValue.toFixed(2)}`}
         icon={TrendingUp}
-        bgColor="bg-green-100"
-        iconColor="text-green-600"
+        bgColor="bg-success/10"
+        iconColor="text-success"
       />
 
       <StatCard
         label="Total Return"
         value={`${isROIPositive ? '+' : ''}${symbol()}${totalROI.toFixed(2)}`}
         icon={isROIPositive ? TrendingUp : TrendingDown}
-        bgColor={isROIPositive ? 'bg-green-100' : 'bg-red-100'}
-        iconColor={isROIPositive ? 'text-green-600' : 'text-red-600'}
-        valueColor={isROIPositive ? 'text-green-600' : 'text-red-600'}
+        bgColor={isROIPositive ? 'bg-success/10' : 'bg-danger/10'}
+        iconColor={isROIPositive ? 'text-success' : 'text-danger'}
+        valueColor={isROIPositive ? 'text-success' : 'text-danger'}
       />
 
       <StatCard
         label="ROI %"
         value={`${isROIPercentagePositive ? '+' : ''}${totalROIPercentage.toFixed(2)}%`}
         icon={Percent}
-        bgColor={isROIPercentagePositive ? 'bg-green-100' : 'bg-red-100'}
-        iconColor={isROIPercentagePositive ? 'text-green-600' : 'text-red-600'}
-        valueColor={isROIPercentagePositive ? 'text-green-600' : 'text-red-600'}
+        bgColor={isROIPercentagePositive ? 'bg-success/10' : 'bg-danger/10'}
+        iconColor={isROIPercentagePositive ? 'text-success' : 'text-danger'}
+        valueColor={isROIPercentagePositive ? 'text-success' : 'text-danger'}
       />
     </div>
   );

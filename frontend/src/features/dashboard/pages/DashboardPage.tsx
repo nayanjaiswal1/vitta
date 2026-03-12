@@ -28,6 +28,7 @@ import { WidgetWrapper } from '../components/WidgetWrapper';
 import { WidgetConfigModal } from '../components/WidgetConfigModal';
 import { getWidgetDefinition } from '../config/widgetRegistry';
 import { WidgetConfig } from '../api/dashboard-preferences.api';
+import { extractArrayData } from '@/utils/response';
 
 // Widget Components
 import { AccountBalancesWidget } from '../components/widgets/AccountBalancesWidget';
@@ -89,7 +90,7 @@ export default function DashboardPage() {
   // Data queries
   const { data: accounts } = useQuery({
     queryKey: queryKeys.accounts.list(),
-    queryFn: accountsApi.getAll,
+    queryFn: () => accountsApi.getAll(),
   });
 
   const startDate = format(startOfMonth(new Date()), 'yyyy-MM-dd');
@@ -186,7 +187,7 @@ export default function DashboardPage() {
   // Prepare widget data (memoized to prevent unnecessary recalculations)
   const widgetData = useMemo(
     () => ({
-      accounts: Array.isArray(accounts) ? accounts : (accounts as any)?.accounts || [],
+      accounts: extractArrayData(accounts),
       stats: stats || {},
       transactions: recentTransactions || [],
       budgets: budgets || [],

@@ -60,12 +60,12 @@ export default function RegisterPage() {
         description: 'No hidden fees or premium tiers. All features included.',
       },
       {
-        icon: <Zap className="w-4 h-4 text-yellow-300" />,
+        icon: <Zap className="w-4 h-4 text-warning" />,
         title: 'Quick Setup',
         description: 'Get started in under 2 minutes with our simple onboarding.',
       },
       {
-        icon: <ShieldCheck className="w-4 h-4 text-blue-300" />,
+        icon: <ShieldCheck className="w-4 h-4 text-primary" />,
         title: 'Privacy First',
         description: 'Your data is encrypted and never shared with third parties.',
       },
@@ -89,14 +89,14 @@ export default function RegisterPage() {
       }
     >
       {isDemoUser && (
-        <div className="rounded-lg bg-blue-500/10 border border-blue-500/20 p-4 mb-4">
+        <div className="rounded-lg bg-primary/10/10 border border-primary/20/20 p-4 mb-4">
           <div className="flex items-start gap-3">
-            <Info className="h-5 w-5 text-blue-500 flex-shrink-0 mt-0.5" />
+            <Info className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <p className="text-sm font-medium text-blue-700 dark:text-blue-300">
+              <p className="text-sm font-medium text-primary text-primary">
                 Upgrading from Demo Mode
               </p>
-              <p className="text-xs text-blue-600 dark:text-blue-400">
+              <p className="text-xs text-primary text-primary">
                 Your demo session will end once you create a real account. Demo data won't be
                 transferred.
               </p>

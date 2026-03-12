@@ -1,17 +1,17 @@
 import { useState, useEffect } from 'react';
 import { ReportSchedule, ReportScheduleFrequency } from '../types';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { Button } from '@/design-system/Button';
+import { Label } from '@/design-system/Label';
+import { Input } from '@/design-system/Input';
+import { Switch } from '@/design-system/Switch';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@/design-system/Select';
 import { Calendar, Clock } from 'lucide-react';
 
 interface ReportSchedulerProps {

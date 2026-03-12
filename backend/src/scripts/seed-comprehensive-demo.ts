@@ -1,9 +1,10 @@
 import { resolve } from 'path';
 import dataSource from '../config/database.config';
 import * as bcrypt from 'bcryptjs';
+import * as dotenv from 'dotenv';
 
 // Load environment variables
-require('dotenv').config({ path: resolve(__dirname, '../../.env') });
+dotenv.config({ path: resolve(__dirname, '../../.env') });
 
 const DEMO_PASSWORD = process.env.DEMO_USER_PASSWORD || 'demo123';
 
@@ -173,12 +174,6 @@ async function seedComprehensiveDemo() {
 
     // ==================== 6. CREATE TRANSACTIONS ====================
     console.log('💳 Creating transactions...');
-
-    // Helper to get random category
-    const getRandomCategory = (type: 'income' | 'expense') => {
-      const cats = categories[type] || [];
-      return cats[Math.floor(Math.random() * cats.length)];
-    };
 
     // Helper to get date
     const getDate = (monthsAgo: number, day: number) => {

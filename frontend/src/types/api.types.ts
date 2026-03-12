@@ -135,6 +135,9 @@ export interface InsightsResponse {
     totalExpenses: number;
     netSavings: number;
     topCategory: string;
+    totalInsights?: number;
+    byType?: Record<string, number>;
+    bySeverity?: Record<string, number>;
   };
   insights: Array<{
     type: string;
@@ -147,16 +150,51 @@ export interface InsightsResponse {
     startDate: string;
     endDate: string;
   };
+  financialHealth?: FinancialHealth;
+  savingsOpportunities?: Array<{
+    id: string;
+    category: string;
+    description: string;
+    potentialSavings: number;
+    difficulty: 'easy' | 'medium' | 'hard';
+    timeframe: 'immediate' | 'short_term' | 'long_term';
+    actionable: string;
+  }>;
+  categoryTrends?: Array<{
+    category: string;
+    currentMonth: number;
+    lastMonth: number;
+    change: number;
+    trend: 'increasing' | 'decreasing' | 'stable';
+  }>;
+  predictions?: {
+    nextMonthExpenses: number;
+    expectedSavings: number;
+    budgetRisks: string[];
+    confidence: number;
+  };
 }
 
 export interface FinancialHealth {
   score: number;
   grade: 'A' | 'B' | 'C' | 'D' | 'F';
-  factors: Array<{
+  status?: 'excellent' | 'good' | 'fair' | 'needs_improvement';
+  factors?: Array<{
     name: string;
     score: number;
     impact: 'positive' | 'negative' | 'neutral';
   }>;
+  breakdown?: {
+    savingsRate: { score: number; value: number };
+    budgetAdherence: { score: number; value: number };
+    expenseRatio: { score: number; value: number };
+    stability: { score: number; value: number };
+  };
+  trend?: {
+    change: number;
+    direction: 'up' | 'down' | 'stable';
+  };
+  recommendations?: string[];
 }
 
 // ==================== Import API Types ====================
@@ -324,6 +362,7 @@ export interface Portfolio {
   returnPercentage: number;
   totalCurrentValue: number;
   totalROI: number;
+  totalROIPercentage: number;
   investments: Investment[];
 }
 

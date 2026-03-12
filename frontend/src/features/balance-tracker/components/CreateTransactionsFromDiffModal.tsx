@@ -5,6 +5,7 @@ import { Button } from '@/design-system';
 import { transactionsApi, categoriesApi } from '@services/api';
 import { useCurrency } from '@/hooks/useCurrency';
 import { toast } from 'react-hot-toast';
+import { extractArrayData } from '@/utils/response';
 
 interface TransactionRow {
   id: string;
@@ -47,8 +48,8 @@ export function CreateTransactionsFromDiffModal({
   });
 
   const filteredCategories = useMemo(() => {
-    const cats = Array.isArray(categories) ? categories : (categories as any)?.data || [];
-    return cats.filter((c: any) => c.type === type || c.type === 'both');
+    const cats = extractArrayData(categories);
+    return cats.filter((c) => c.type === type || c.type === 'both');
   }, [categories, type]);
 
   const totalAllocated = rows.reduce((sum, row) => {

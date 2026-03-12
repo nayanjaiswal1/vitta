@@ -2,16 +2,16 @@ import { useState, useEffect } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { X, Users, DollarSign, TrendingUp, Repeat, Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Button } from '@/design-system/Button';
+import { Input } from '@/design-system/Input';
+import { Label } from '@/design-system/Label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@/design-system/Select';
 import { toast } from 'sonner';
 import { groupsApi, lendBorrowApi, investmentsApi, sharedExpensesApi } from '@services/api';
 import { useCurrency } from '@/hooks/useCurrency';
@@ -171,7 +171,7 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
         {/* Header */}
         <div className="flex items-center justify-between border-b px-6 py-4">
           <h2 className="text-lg font-semibold">Link Transaction</h2>
-          <button onClick={handleClose} className="rounded-full p-1 hover:bg-gray-100">
+          <button onClick={handleClose} className="rounded-full p-1 hover:bg-muted/10">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -179,10 +179,10 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
         {/* Content */}
         <div className="space-y-4 px-6 py-4">
           {/* Transaction Info */}
-          <div className="rounded-lg bg-gray-50 p-3">
-            <p className="text-sm text-gray-500">Linking transaction:</p>
+          <div className="rounded-lg bg-muted/10 p-3">
+            <p className="text-sm text-muted">Linking transaction:</p>
             <p className="font-medium">{transaction?.description || 'Unknown'}</p>
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-muted">
               {symbol}
               {Number(transaction?.amount || 0).toFixed(2)}
             </p>
@@ -205,8 +205,8 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
                   onClick={() => setLinkType(type.value as LinkType)}
                   className={`flex items-center gap-2 rounded-lg border p-3 text-sm transition ${
                     linkType === type.value
-                      ? 'border-blue-500 bg-blue-50 text-blue-700'
-                      : 'border-gray-200 hover:border-gray-300'
+                      ? 'border-primary/20 bg-primary/10 text-primary'
+                      : 'border-border hover:border-border'
                   }`}
                 >
                   <type.icon className="h-4 w-4" />

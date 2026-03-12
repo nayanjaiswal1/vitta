@@ -62,11 +62,7 @@ export class TransactionCollaborationService {
     settlementRecords?: SettlementRecordInput[];
     currency?: string | null;
   }) {
-    const participants = this.normalizeParticipants(
-      options.participants || [],
-      '',
-      null,
-    );
+    const participants = this.normalizeParticipants(options.participants || [], '', null);
 
     if (participants.length === 0) {
       return {
@@ -106,7 +102,9 @@ export class TransactionCollaborationService {
       const entryOwedTotal = Object.entries(entry.owedAmounts || {}).reduce(
         (sum, [participantId, owedAmount]) => {
           if (!participantIds.has(participantId)) {
-            throw new BadRequestException('Ledger entry participant must belong to the participant set');
+            throw new BadRequestException(
+              'Ledger entry participant must belong to the participant set',
+            );
           }
 
           const normalizedOwedAmount = this.roundCurrency(Number(owedAmount || 0));
@@ -136,7 +134,9 @@ export class TransactionCollaborationService {
       isPayer: (paidAmounts[participant.id] || 0) > this.epsilon,
       paidAmount: this.roundCurrency(paidAmounts[participant.id] || 0),
       owedAmount: this.roundCurrency(owedAmounts[participant.id] || 0),
-      netBalance: this.roundCurrency((paidAmounts[participant.id] || 0) - (owedAmounts[participant.id] || 0)),
+      netBalance: this.roundCurrency(
+        (paidAmounts[participant.id] || 0) - (owedAmounts[participant.id] || 0),
+      ),
     }));
 
     const settlementRecords = (options.settlementRecords || []).map((record, index) =>

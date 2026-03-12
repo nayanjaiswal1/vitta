@@ -46,6 +46,7 @@ import { StatusBar } from '@/components/ui/StatusBar';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useTransactionNavigation } from '../hooks/useTransactionNavigation';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { extractArrayData } from '@/utils/response';
 
 type ExportFormat = 'csv' | 'excel' | 'pdf';
 
@@ -109,17 +110,17 @@ export default function TransactionsPage() {
 
   const { data: accounts } = useQuery({
     queryKey: ['accounts'],
-    queryFn: accountsApi.getAll,
+    queryFn: () => accountsApi.getAll(),
   });
 
   const { data: categories } = useQuery({
     queryKey: ['categories'],
-    queryFn: categoriesApi.getAll,
+    queryFn: () => categoriesApi.getAll(),
   });
 
   const { data: tags } = useQuery({
     queryKey: ['tags'],
-    queryFn: tagsApi.getAll,
+    queryFn: () => tagsApi.getAll(),
   });
 
   // Check if user has email connections
@@ -419,7 +420,7 @@ export default function TransactionsPage() {
     confirm({
       title: 'Convert to Group Expense',
       message: `Convert this transaction (${transaction.description}) to a group expense? You'll be redirected to create the group expense.`,
-      variant: 'default',
+      variant: 'info',
       confirmLabel: 'Convert',
       onConfirm: async () => {
         await convertToGroupExpenseMutation.mutateAsync(transaction.id);
@@ -431,7 +432,7 @@ export default function TransactionsPage() {
     confirm({
       title: 'Convert to Lend/Borrow',
       message: `Convert this transaction (${transaction.description}) to a lend/borrow record? You'll be redirected to create the lend/borrow entry.`,
-      variant: 'default',
+      variant: 'info',
       confirmLabel: 'Convert',
       onConfirm: async () => {
         await convertToLendBorrowMutation.mutateAsync(transaction.id);
@@ -501,8 +502,8 @@ export default function TransactionsPage() {
   };
 
   const getAccountName = (accountId: string) => {
-    const accountList = Array.isArray(accounts) ? accounts : (accounts as any)?.accounts || [];
-    const account = accountList.find((a: any) => a.id === accountId);
+    const accountList = extractArrayData(accounts);
+    const account = accountList.find((a) => a.id === accountId);
     return account?.name || 'Unknown';
   };
 
@@ -513,15 +514,15 @@ export default function TransactionsPage() {
   ).length;
 
   // Calculate metrics for status bar
-  const transactionData = Array.isArray(transactions) ? transactions : [];
+  const transactionData = extractArrayData(transactions);
   const totalIncome = transactionData
-    .filter((t: any) => t.type === 'income')
-    .reduce((sum: number, t: any) => sum + Number(t.amount), 0);
+    .filter((t) => t.type === 'income')
+    .reduce((sum, t) => sum + Number(t.amount), 0);
   const totalExpense = transactionData
-    .filter((t: any) => t.type === 'expense')
-    .reduce((sum: number, t: any) => sum + Number(t.amount), 0);
+    .filter((t) => t.type === 'expense')
+    .reduce((sum, t) => sum + Number(t.amount), 0);
   const netAmount = totalIncome - totalExpense;
-  const unverifiedCount = transactionData.filter((t: any) => !t.isVerified).length;
+  const unverifiedCount = transactionData.filter((t) => !t.isVerified).length;
 
   const statusBarItems = useMemo(
     () => [
@@ -715,7 +716,7 @@ export default function TransactionsPage() {
       ) : (
         <ElegantTransactionTable
           transactions={transactions || []}
-          accounts={Array.isArray(accounts) ? accounts : (accounts as any)?.accounts || []}
+          accounts={extractArrayData(accounts)}
           categories={categories || []}
           tags={tags || []}
           onEdit={handleEdit}

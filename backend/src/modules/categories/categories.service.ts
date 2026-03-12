@@ -6,7 +6,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, TreeRepository, IsNull, DataSource, In } from 'typeorm';
+import { Repository, TreeRepository, IsNull, DataSource } from 'typeorm';
 import { Category, CategoryType, Transaction, UserCategoryPreference } from '@database/entities';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto';
 
@@ -47,7 +47,7 @@ export class CategoriesService {
     return this.categoryRepository.save(category);
   }
 
-  async findAll(userId: string, includeDefault = true) {
+  async findAll(userId: string, _includeDefault = true) {
     // Get all default categories (shared across all users)
     // Use getRawMany to get parentId directly from database
     const defaultCategories = await this.categoryRepository
@@ -108,7 +108,7 @@ export class CategoriesService {
     // Combine and add isReadOnly field for frontend
     const allCategories = [...visibleDefaults, ...customCategories];
 
-    const result = allCategories.map((cat: any) => ({
+    const result = allCategories.map((cat: Category) => ({
       ...cat,
       isReadOnly: cat.isDefault && cat.userId === null, // Default categories are read-only
     }));

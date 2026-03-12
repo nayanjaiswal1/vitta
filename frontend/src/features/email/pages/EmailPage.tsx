@@ -92,26 +92,26 @@ export default function EmailPage() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'connected':
-        return <CheckCircle className="h-5 w-5 text-green-600" />;
+        return <CheckCircle className="h-5 w-5 text-success" />;
       case 'error':
-        return <XCircle className="h-5 w-5 text-red-600" />;
+        return <XCircle className="h-5 w-5 text-danger" />;
       case 'syncing':
-        return <RefreshCw className="h-5 w-5 animate-spin text-blue-600" />;
+        return <RefreshCw className="h-5 w-5 animate-spin text-primary" />;
       default:
-        return <AlertCircle className="h-5 w-5 text-yellow-600" />;
+        return <AlertCircle className="h-5 w-5 text-warning" />;
     }
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'connected':
-        return 'text-green-600';
+        return 'text-success';
       case 'error':
-        return 'text-red-600';
+        return 'text-danger';
       case 'syncing':
-        return 'text-blue-600';
+        return 'text-primary';
       default:
-        return 'text-yellow-600';
+        return 'text-warning';
     }
   };
 
@@ -131,7 +131,7 @@ export default function EmailPage() {
           <button
             onClick={handleSyncAll}
             disabled={syncMutation.isPending}
-            className="flex items-center gap-2 rounded-lg border border-blue-300 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-50"
+            className="flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-medium text-primary hover:bg-primary/10 disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${syncMutation.isPending ? 'animate-spin' : ''}`} />
             Sync All Accounts
@@ -139,7 +139,7 @@ export default function EmailPage() {
         )}
         <button
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10"
         >
           <Plus className="h-4 w-4" />
           Connect Email Account
@@ -147,12 +147,12 @@ export default function EmailPage() {
       </div>
 
       {/* Info Banner */}
-      <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
+      <div className="rounded-lg border border-primary/20 bg-primary/10 p-4">
         <div className="flex gap-3">
-          <Mail className="h-6 w-6 flex-shrink-0 text-blue-600" />
+          <Mail className="h-6 w-6 flex-shrink-0 text-primary" />
           <div>
-            <p className="font-medium text-blue-900">How Email Import Works</p>
-            <ul className="mt-2 space-y-1 text-sm text-blue-800">
+            <p className="font-medium text-primary">How Email Import Works</p>
+            <ul className="mt-2 space-y-1 text-sm text-primary">
               <li>• Connect your Gmail, Outlook, or Yahoo account</li>
               <li>• We scan your inbox for transaction receipts and confirmations</li>
               <li>• Purchases, bills, and payments are automatically extracted</li>
@@ -169,14 +169,14 @@ export default function EmailPage() {
         </div>
       ) : connections?.length === 0 ? (
         <div className="rounded-lg bg-card p-12 text-center shadow">
-          <Mail className="mx-auto h-12 w-12 text-gray-400" />
+          <Mail className="mx-auto h-12 w-12 text-muted" />
           <p className="mt-4 text-lg font-medium text-foreground">No email accounts connected</p>
           <p className="mt-2 text-sm text-muted-foreground">
             Connect your email to start importing transactions automatically
           </p>
           <button
             onClick={() => setIsModalOpen(true)}
-            className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="mt-4 rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10"
           >
             Connect Your First Account
           </button>
@@ -189,8 +189,8 @@ export default function EmailPage() {
               className="flex items-center justify-between rounded-lg bg-card p-6 shadow"
             >
               <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100">
-                  <Mail className="h-6 w-6 text-blue-600" />
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+                  <Mail className="h-6 w-6 text-primary" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
@@ -208,7 +208,7 @@ export default function EmailPage() {
                     </span>
                     {connection.lastSyncedAt && (
                       <>
-                        <span className="text-gray-300">•</span>
+                        <span className="text-muted">•</span>
                         <span className="text-sm text-muted-foreground">
                           Last synced {new Date(connection.lastSyncedAt).toLocaleString()}
                         </span>
@@ -216,7 +216,7 @@ export default function EmailPage() {
                     )}
                   </div>
                   {connection.errorMessage && (
-                    <p className="mt-1 text-sm text-red-600">{connection.errorMessage}</p>
+                    <p className="mt-1 text-sm text-danger">{connection.errorMessage}</p>
                   )}
                 </div>
               </div>
@@ -233,7 +233,7 @@ export default function EmailPage() {
                 </button>
                 <button
                   onClick={() => handleDisconnect(connection.id)}
-                  className="flex items-center gap-2 rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
+                  className="flex items-center gap-2 rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-danger hover:bg-danger/10"
                 >
                   <Trash2 className="h-4 w-4" />
                   Disconnect

@@ -31,16 +31,16 @@ export function DashboardCustomizer({ isCustomizing, onToggleCustomizing }: Prop
       {isCustomizing ? (
         <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-40 bg-card rounded-lg shadow-2xl border border-border">
           <div className="flex items-center gap-2 px-4 py-3">
-            <div className="flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-700 rounded-lg">
+            <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 text-primary rounded-lg">
               <Settings className="h-4 w-4" />
               <span className="text-sm font-medium">Customizing Dashboard</span>
             </div>
 
-            <div className="h-6 w-px bg-gray-300" />
+            <div className="h-6 w-px bg-muted/10" />
 
             <button
               onClick={() => setShowGallery(true)}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary/10 rounded-lg hover:bg-primary/10 transition-colors"
             >
               <Plus className="h-4 w-4" />
               Add Widget
@@ -54,11 +54,11 @@ export function DashboardCustomizer({ isCustomizing, onToggleCustomizing }: Prop
               Reset to Default
             </button>
 
-            <div className="h-6 w-px bg-gray-300" />
+            <div className="h-6 w-px bg-muted/10" />
 
             <button
               onClick={handleDone}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-success/10 rounded-lg hover:bg-success/10 transition-colors"
             >
               <Save className="h-4 w-4" />
               Done
@@ -89,8 +89,8 @@ export function DashboardCustomizer({ isCustomizing, onToggleCustomizing }: Prop
 
             <div className="relative bg-card rounded-lg shadow-xl max-w-md w-full p-6">
               <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
-                  <RotateCcw className="h-6 w-6 text-yellow-600" />
+                <div className="flex-shrink-0 w-12 h-12 bg-warning/10 rounded-full flex items-center justify-center">
+                  <RotateCcw className="h-6 w-6 text-warning" />
                 </div>
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold text-foreground mb-2">
@@ -111,7 +111,7 @@ export function DashboardCustomizer({ isCustomizing, onToggleCustomizing }: Prop
                     <button
                       onClick={handleReset}
                       disabled={isResetting}
-                      className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+                      className="flex-1 px-4 py-2 bg-danger/10 text-white rounded-lg hover:bg-danger/10 transition-colors disabled:opacity-50"
                     >
                       {isResetting ? 'Resetting...' : 'Reset'}
                     </button>
@@ -125,18 +125,18 @@ export function DashboardCustomizer({ isCustomizing, onToggleCustomizing }: Prop
 
       {/* Help Tooltip */}
       {isCustomizing && (
-        <div className="fixed top-20 right-6 z-40 bg-blue-50 border border-blue-200 rounded-lg p-4 max-w-sm shadow-card-hover animate-fade-in-left">
+        <div className="fixed top-20 right-6 z-40 bg-primary/10 border border-primary/20 rounded-lg p-4 max-w-sm shadow-card-hover animate-fade-in-left">
           <div className="flex items-start justify-between mb-2">
-            <h4 className="font-semibold text-blue-900">Customization Mode</h4>
+            <h4 className="font-semibold text-primary">Customization Mode</h4>
             <button
               onClick={() => {}}
-              className="text-blue-600 hover:text-blue-800"
+              className="text-primary hover:text-primary"
               aria-label="Close help"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
-          <ul className="text-sm text-blue-800 space-y-2">
+          <ul className="text-sm text-primary space-y-2">
             <li className="flex items-start gap-2">
               <GripVertical className="h-4 w-4 flex-shrink-0 mt-0.5" />
               <span>Drag the handle to reorder widgets</span>
@@ -158,8 +158,8 @@ export function DashboardCustomizer({ isCustomizing, onToggleCustomizing }: Prop
               <span>Add new widgets from gallery</span>
             </li>
           </ul>
-          <div className="mt-4 pt-3 border-t border-blue-200">
-            <p className="text-xs text-blue-700">
+          <div className="mt-4 pt-3 border-t border-primary/20">
+            <p className="text-xs text-primary">
               Changes are saved automatically. Click <strong>Done</strong> when finished.
             </p>
           </div>

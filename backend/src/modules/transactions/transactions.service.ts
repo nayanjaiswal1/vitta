@@ -10,15 +10,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
-import {
-  Repository,
-  Between,
-  FindOptionsWhere,
-  In,
-  DataSource,
-  EntityManager,
-  SelectQueryBuilder,
-} from 'typeorm';
+import { Repository, Between, FindOptionsWhere, In, DataSource, EntityManager } from 'typeorm';
 import {
   Transaction,
   Account,
@@ -469,8 +461,9 @@ export class TransactionsService {
         }
       }
 
-      // Update transaction
-      const { version: _expectedVersion, ...transactionPatch } = updateDto;
+      // Update transaction (exclude version field - it's used for concurrency check but not stored)
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { version: _unusedVersion, ...transactionPatch } = updateDto;
 
       Object.assign(transaction, {
         ...transactionPatch,
@@ -601,6 +594,106 @@ export class TransactionsService {
     return this.findOne(transaction.id, userId);
   }
 
+  async getAttachments(id: string, userId: string) {
+    const transaction = await this.transactionRepository.findOne({
+      where: { id, userId, isDeleted: false },
+    });
+
+    if (!transaction) {
+      throw new NotFoundException('Transaction not found');
+    }
+
+    const attachments = this.extractAttachments(transaction.metadata);
+    return attachments;
+  }
+
+  async getAttachment(id: string, fileId: string, userId: string) {
+    const transaction = await this.transactionRepository.findOne({
+      where: { id, userId, isDeleted: false },
+    });
+
+    if (!transaction) {
+      throw new NotFoundException('Transaction not found');
+    }
+
+    const attachments = this.extractAttachments(transaction.metadata);
+    const attachment = attachments.find((a) => a.id === fileId || a.storageKey === fileId);
+
+    if (!attachment) {
+      throw new NotFoundException('Attachment not found');
+    }
+
+    return attachment;
+  }
+
+  async getAttachmentUrl(id: string, fileId: string, userId: string) {
+    const attachment = await this.getAttachment(id, fileId, userId);
+
+    // Get signed URL if available
+    const url = await this.storageService.getFileUrl(attachment.storageKey, 3600);
+
+    return {
+      ...attachment,
+      url,
+    };
+  }
+
+  async deleteAttachment(id: string, fileId: string, userId: string) {
+    const transaction = await this.transactionRepository.findOne({
+      where: { id, userId, isDeleted: false },
+    });
+
+    if (!transaction) {
+      throw new NotFoundException('Transaction not found');
+    }
+
+    const attachments = this.extractAttachments(transaction.metadata);
+    const attachmentIndex = attachments.findIndex(
+      (a) => a.id === fileId || a.storageKey === fileId,
+    );
+
+    if (attachmentIndex === -1) {
+      throw new NotFoundException('Attachment not found');
+    }
+
+    const [removedAttachment] = attachments.splice(attachmentIndex, 1);
+
+    // Delete from storage
+    try {
+      await this.storageService.deleteFile(removedAttachment.storageKey);
+    } catch (error) {
+      // Continue even if storage deletion fails
+      Logger.warn(`Failed to delete file from storage: ${removedAttachment.storageKey}`);
+    }
+
+    // Update transaction
+    transaction.attachments = attachments.map((a) => a.storageKey);
+    transaction.metadata = {
+      ...(transaction.metadata || {}),
+      attachments,
+    };
+
+    await this.transactionRepository.save(transaction);
+
+    await this.auditService.logTransactionChange(
+      userId,
+      AuditAction.UPDATE,
+      transaction.id,
+      null,
+      { attachmentDeleted: removedAttachment.fileName },
+      `Deleted attachment: ${removedAttachment.fileName} from transaction: ${transaction.description}`,
+    );
+
+    return { success: true, deleted: removedAttachment };
+  }
+
+  private extractAttachments(metadata: Record<string, any>): any[] {
+    if (!metadata || !metadata.attachments) {
+      return [];
+    }
+    return metadata.attachments;
+  }
+
   async getStats(userId: string, startDate: Date, endDate: Date) {
     // Use SQL aggregation instead of fetching all records and filtering in JS
     const stats = await this.transactionRepository
@@ -658,8 +751,8 @@ export class TransactionsService {
       }
 
       const oldValues = this.serializeTransaction(transaction);
-      const metadata = transaction.metadata || {};
-      const scope = metadata.scope || this.deriveScope(transaction);
+      const metadata = (transaction.metadata as Record<string, unknown>) || {};
+      const scope = (metadata.scope as TransactionScope) || this.deriveScope(transaction);
 
       transaction.metadata = {
         ...metadata,
@@ -1056,11 +1149,6 @@ export class TransactionsService {
     }
   }
 
-  private extractAttachments(metadata?: Record<string, any>) {
-    const attachments = metadata?.attachments;
-    return Array.isArray(attachments) ? attachments : [];
-  }
-
   private async loadTransactionsForSideEffects(userId: string, ids: string[]) {
     const uniqueIds = [...new Set(ids)];
     const transactions = await this.transactionRepository.find({
@@ -1112,16 +1200,19 @@ export class TransactionsService {
   }
 
   private async serializeTransactionView(transaction: Transaction) {
-    const metadata = transaction.metadata || {};
+    const metadata = (transaction.metadata as Record<string, unknown>) || {};
     const documentSummary = await this.getDocumentSummary(transaction);
-    const scope = metadata.scope || this.deriveScope(transaction);
+    const scope = (metadata.scope as TransactionScope) || this.deriveScope(transaction);
     const collaboration = metadata.collaboration
-      ? this.collaborationService.normalizeCollaboration(metadata.collaboration, {
-          amount: Number(transaction.amount),
-          scope,
-          ownerUserId: transaction.userId,
-          currency: transaction.currency,
-        })
+      ? this.collaborationService.normalizeCollaboration(
+          metadata.collaboration as Record<string, unknown>,
+          {
+            amount: Number(transaction.amount),
+            scope,
+            ownerUserId: transaction.userId,
+            currency: transaction.currency,
+          },
+        )
       : null;
     const activity = await this.auditLogRepository.find({
       where: { entityType: 'Transaction', entityId: transaction.id },
@@ -1133,13 +1224,14 @@ export class TransactionsService {
       ...transaction,
       direction: transaction.type,
       scope,
-      status: metadata.status || TransactionStatus.CONFIRMED,
-      paymentMode: metadata.paymentMode || null,
+      status: (metadata.status as TransactionStatus) || TransactionStatus.CONFIRMED,
+      paymentMode: (metadata.paymentMode as string | null) || null,
       reviewRequired:
-        metadata.reviewRequired ?? metadata.status === TransactionStatus.PENDING_REVIEW,
-      reviewNotes: metadata.reviewNotes || null,
+        (metadata.reviewRequired as boolean) ??
+        metadata.status === TransactionStatus.PENDING_REVIEW,
+      reviewNotes: (metadata.reviewNotes as string | null) || null,
       ownerUserId: transaction.userId,
-      merchantName: documentSummary?.merchantName || metadata.merchantName || null,
+      merchantName: documentSummary?.merchantName || (metadata.merchantName as string) || null,
       documentSummary,
       collaboration,
       attachments: this.extractAttachments(metadata),
@@ -1174,9 +1266,16 @@ export class TransactionsService {
     return undefined;
   }
 
-  private async getDocumentSummary(transaction: Transaction) {
+  private async getDocumentSummary(
+    transaction: Transaction,
+  ): Promise<Record<string, unknown> | null> {
     if (!transaction.statementId) {
-      return transaction.metadata?.documentSummary || null;
+      return (
+        ((transaction.metadata as Record<string, unknown>)?.documentSummary as Record<
+          string,
+          unknown
+        > | null) || null
+      );
     }
 
     const response = await this.documentProcessingResponseRepository.findOne({
@@ -1186,21 +1285,31 @@ export class TransactionsService {
 
     const extractedData = response?.userEditedData || response?.extractedData;
     if (!extractedData) {
-      return transaction.metadata?.documentSummary || null;
+      return (
+        ((transaction.metadata as Record<string, unknown>)?.documentSummary as Record<
+          string,
+          unknown
+        > | null) || null
+      );
     }
 
+    const extracted = extractedData as Record<string, unknown>;
     return {
-      merchantName: extractedData.merchantName || extractedData.vendorName || null,
-      invoiceNumber: extractedData.invoiceNumber || extractedData.receiptNumber || null,
-      documentDate: extractedData.date || null,
-      subtotal: extractedData.subtotal || null,
-      tax: extractedData.tax || null,
-      tip: extractedData.tip || null,
-      discount: extractedData.discount || null,
-      total: extractedData.total || extractedData.amount || transaction.amount,
-      currency: extractedData.currency || transaction.currency,
-      paymentMode: extractedData.paymentMethod || transaction.metadata?.paymentMode || null,
-      lineItems: extractedData.items || [],
+      merchantName: (extracted.merchantName as string) || (extracted.vendorName as string) || null,
+      invoiceNumber:
+        (extracted.invoiceNumber as string) || (extracted.receiptNumber as string) || null,
+      documentDate: (extracted.date as string) || null,
+      subtotal: (extracted.subtotal as number) || null,
+      tax: (extracted.tax as number) || null,
+      tip: (extracted.tip as number) || null,
+      discount: (extracted.discount as number) || null,
+      total: (extracted.total as number) || (extracted.amount as number) || transaction.amount,
+      currency: (extracted.currency as string) || transaction.currency,
+      paymentMode:
+        (extracted.paymentMethod as string) ||
+        ((transaction.metadata as Record<string, unknown>)?.paymentMode as string) ||
+        null,
+      lineItems: (extracted.items as unknown[]) || [],
       provider: response?.provider || null,
       confidence: response?.confidence || null,
       requestId: transaction.statementId,
@@ -1217,34 +1326,41 @@ export class TransactionsService {
     activity: AuditLog[],
     documentSummary: DocumentProcessingResponse | null,
   ) {
-    const metadata = transaction.metadata || {};
-    const scope = metadata.scope || this.deriveScope(transaction);
+    const metadata = (transaction.metadata as Record<string, unknown>) || {};
+    const scope = (metadata.scope as TransactionScope) || this.deriveScope(transaction);
 
     // Build document summary from pre-fetched data
     const resolvedDocumentSummary = documentSummary
       ? this.buildDocumentSummaryFromResponse(transaction, documentSummary)
-      : metadata.documentSummary || null;
+      : (metadata.documentSummary as DocumentProcessingResponse | null) || null;
 
     const collaboration = metadata.collaboration
-      ? this.collaborationService.normalizeCollaboration(metadata.collaboration, {
-          amount: Number(transaction.amount),
-          scope,
-          ownerUserId: transaction.userId,
-          currency: transaction.currency,
-        })
+      ? this.collaborationService.normalizeCollaboration(
+          metadata.collaboration as Record<string, unknown>,
+          {
+            amount: Number(transaction.amount),
+            scope,
+            ownerUserId: transaction.userId,
+            currency: transaction.currency,
+          },
+        )
       : null;
 
     return {
       ...transaction,
       direction: transaction.type,
       scope,
-      status: metadata.status || TransactionStatus.CONFIRMED,
-      paymentMode: metadata.paymentMode || null,
+      status: (metadata.status as TransactionStatus) || TransactionStatus.CONFIRMED,
+      paymentMode: (metadata.paymentMode as string | null) || null,
       reviewRequired:
-        metadata.reviewRequired ?? metadata.status === TransactionStatus.PENDING_REVIEW,
-      reviewNotes: metadata.reviewNotes || null,
+        (metadata.reviewRequired as boolean) ??
+        metadata.status === TransactionStatus.PENDING_REVIEW,
+      reviewNotes: (metadata.reviewNotes as string | null) || null,
       ownerUserId: transaction.userId,
-      merchantName: resolvedDocumentSummary?.merchantName || metadata.merchantName || null,
+      merchantName:
+        (resolvedDocumentSummary as Record<string, unknown>)?.merchantName ||
+        (metadata.merchantName as string) ||
+        null,
       documentSummary: resolvedDocumentSummary,
       collaboration,
       attachments: this.extractAttachments(metadata),

@@ -121,8 +121,8 @@ export function TransactionSuggestions({
   };
 
   const getConfidenceColor = (confidence: number) => {
-    if (confidence >= 80) return 'text-green-600 bg-green-50';
-    if (confidence >= 60) return 'text-blue-600 bg-blue-50';
+    if (confidence >= 80) return 'text-success bg-success/10';
+    if (confidence >= 60) return 'text-primary bg-primary/10';
     return 'text-muted-foreground bg-muted';
   };
 
@@ -137,7 +137,7 @@ export function TransactionSuggestions({
     >
       {isLoading && (
         <div className="p-4 text-center text-sm text-muted-foreground">
-          <div className="inline-block animate-spin rounded-full h-4 w-4 border-b-2 border-gray-900"></div>
+          <div className="inline-block animate-spin rounded-full h-4 w-4 border-b-2 border-border"></div>
           <span className="ml-2">Finding suggestions...</span>
         </div>
       )}
@@ -152,7 +152,7 @@ export function TransactionSuggestions({
             {onClose && (
               <button
                 onClick={onClose}
-                className="text-gray-400 hover:text-muted-foreground"
+                className="text-muted hover:text-muted-foreground"
                 aria-label="Close suggestions"
               >
                 <X className="h-4 w-4" />
@@ -167,7 +167,7 @@ export function TransactionSuggestions({
                 onClick={() => handleSelectSuggestion(suggestion)}
                 className={`w-full px-4 py-3 text-left transition-colors ${
                   index === selectedIndex
-                    ? 'bg-blue-50 border-l-4 border-blue-500'
+                    ? 'bg-primary/10 border-l-4 border-primary/20'
                     : 'hover:bg-muted border-l-4 border-transparent'
                 }`}
               >
@@ -220,10 +220,10 @@ export function TransactionSuggestions({
                     <span
                       className={`inline-block px-2 py-1 text-xs font-medium rounded ${
                         suggestion.type === 'income'
-                          ? 'bg-green-100 text-green-700'
+                          ? 'bg-success/10 text-success'
                           : suggestion.type === 'expense'
-                            ? 'bg-red-100 text-red-700'
-                            : 'bg-blue-100 text-blue-700'
+                            ? 'bg-danger/10 text-danger'
+                            : 'bg-primary/10 text-primary'
                       }`}
                     >
                       {suggestion.type}

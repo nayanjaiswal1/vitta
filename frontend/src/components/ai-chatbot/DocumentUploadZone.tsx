@@ -101,9 +101,9 @@ export default function DocumentUploadZone({
 
   const getFileIcon = (file: File) => {
     if (file.type.startsWith('image/')) {
-      return <ImageIcon className="h-8 w-8 text-blue-500" />;
+      return <ImageIcon className="h-8 w-8 text-primary" />;
     }
-    return <FileText className="h-8 w-8 text-red-500" />;
+    return <FileText className="h-8 w-8 text-error" />;
   };
 
   const formatFileSize = (bytes: number) => {
@@ -116,14 +116,14 @@ export default function DocumentUploadZone({
 
   if (selectedFile) {
     return (
-      <div className="rounded-lg border-2 border-gray-200 bg-gray-50 p-4">
+      <div className="rounded-lg border-2 border-border bg-muted p-4">
         <div className="flex items-start gap-3">
           {getFileIcon(selectedFile)}
           <div className="flex-1">
-            <p className="font-medium text-gray-900">{selectedFile.name}</p>
-            <p className="text-sm text-gray-500">{formatFileSize(selectedFile.size)}</p>
+            <p className="font-medium text-foreground">{selectedFile.name}</p>
+            <p className="text-sm text-muted-foreground">{formatFileSize(selectedFile.size)}</p>
             {isProcessing && (
-              <div className="mt-2 flex items-center gap-2 text-sm text-blue-600">
+              <div className="mt-2 flex items-center gap-2 text-sm text-primary">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 <span>Processing document...</span>
               </div>
@@ -132,10 +132,10 @@ export default function DocumentUploadZone({
           {!isProcessing && (
             <button
               onClick={handleRemoveFile}
-              className="rounded p-1 hover:bg-gray-200"
+              className="rounded p-1 hover:bg-muted/50"
               aria-label="Remove file"
             >
-              <X className="h-5 w-5 text-gray-500" />
+              <X className="h-5 w-5 text-muted-foreground" />
             </button>
           )}
         </div>
@@ -155,8 +155,8 @@ export default function DocumentUploadZone({
         onDrop={handleDrop}
         className={`cursor-pointer rounded-lg border-2 border-dashed p-6 text-center transition-colors ${
           isDragging
-            ? 'border-blue-500 bg-blue-50'
-            : 'border-gray-300 bg-gray-50 hover:border-gray-400 hover:bg-gray-100'
+            ? 'border-primary bg-primary/10'
+            : 'border-border bg-muted hover:border-muted-foreground hover:bg-muted/80'
         }`}
       >
         <input
@@ -168,10 +168,12 @@ export default function DocumentUploadZone({
           disabled={isProcessing}
         />
         <label htmlFor="document-upload" className="cursor-pointer">
-          <Upload className="mx-auto h-10 w-10 text-gray-400" />
-          <p className="mt-2 text-sm font-medium text-gray-700">Drop invoice or receipt here</p>
-          <p className="mt-1 text-xs text-gray-500">or click to browse</p>
-          <p className="mt-2 text-xs text-gray-400">JPG, PNG, PDF • Max 10MB</p>
+          <Upload className="mx-auto h-10 w-10 text-muted-foreground" />
+          <p className="mt-2 text-sm font-medium text-muted-foreground">
+            Drop invoice or receipt here
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">or click to browse</p>
+          <p className="mt-2 text-xs text-muted-foreground">JPG, PNG, PDF • Max 10MB</p>
         </label>
       </div>
     </div>

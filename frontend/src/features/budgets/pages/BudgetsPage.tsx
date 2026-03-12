@@ -16,6 +16,7 @@ import { useSubscriptionStatus } from '@/hooks/useFeatureAccess';
 import { UsageLimitBanner } from '@/components/feature-gate';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 import { Button, Card } from '@/design-system';
+import { extractArrayData } from '@/utils/response';
 
 export default function BudgetsPage() {
   useSetPageTitle('Budgets');
@@ -28,8 +29,7 @@ export default function BudgetsPage() {
     queryKey: ['monthly-summaries', selectedYear],
     queryFn: async () => {
       const response = await budgetsApi.getMonthlySummaries(selectedYear);
-      const data = Array.isArray(response) ? response : (response as any)?.data;
-      return Array.isArray(data) ? data : [];
+      return extractArrayData(response);
     },
   });
 

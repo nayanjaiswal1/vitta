@@ -1171,48 +1171,52 @@ export class DocumentProcessingService {
     documentRequestId?: string,
   ): Promise<void> {
     try {
-      const trainingData = this.trainingDataRepository.create({
-        userId,
-        documentRequestId,
-        rawPdfText: (parseResult.pdfData?.text as string) || '',
-        extractedTables: parseResult.pdfData?.tables || null,
-        pdfMetadata: parseResult.pdfData?.metadata || null,
-        extractionMethod: (parseResult.method as string) || 'unknown',
-        aiExtractedData: parseResult.method === 'ai' ? parseResult.transactions : null,
-        aiConfidence: (parseResult.confidence as number) || 0,
-        bankName: (parseResult.bankName as string) || null,
-        accountNumber: (parseResult.accountNumber as string) || null,
-        statementFormat: (parseResult.pdfData?.tables as any[])?.length > 0 ? 'table' : 'text',
-        statementStartDate: parseResult.statementPeriod?.from
-          ? new Date(parseResult.statementPeriod.from as string | Date)
-          : null,
-        statementEndDate: parseResult.statementPeriod?.to
-          ? new Date(parseResult.statementPeriod.to as string | Date)
-          : null,
+      const entity = new BankStatementTrainingData();
+      entity.userId = userId;
+      entity.documentRequestId = documentRequestId || undefined;
+      entity.rawPdfText = (parseResult.pdfData?.text as string) || '';
+      entity.extractedTables =
+        (parseResult.pdfData?.tables as unknown as Record<string, unknown>) || null;
+      entity.pdfMetadata =
+        (parseResult.pdfData?.metadata as unknown as Record<string, unknown>) || null;
+      entity.extractionMethod = (parseResult.method as string) || 'unknown';
+      entity.aiExtractedData =
+        parseResult.method === 'ai'
+          ? (parseResult.transactions as unknown as Record<string, unknown>)
+          : null;
+      entity.aiConfidence = (parseResult.confidence as number) || 0;
+      entity.bankName = (parseResult.bankName as string) || null;
+      entity.accountNumber = (parseResult.accountNumber as string) || null;
+      entity.statementFormat =
+        (parseResult.pdfData?.tables as any[])?.length > 0 ? 'table' : 'text';
+      entity.statementStartDate = parseResult.statementPeriod?.from
+        ? new Date(parseResult.statementPeriod.from as string | Date)
+        : null;
+      entity.statementEndDate = parseResult.statementPeriod?.to
+        ? new Date(parseResult.statementPeriod.to as string | Date)
+        : null;
 
-        // Extended metadata
-        extendedMetadata: metadata,
+      entity.extendedMetadata = metadata;
 
-        overallConfidence: (parseResult.confidence as number) || 0,
-        isValidForTraining: ((parseResult.confidence as number) || 0) >= 80,
-        trainingWeight: ((parseResult.confidence as number) || 0) / 100,
-        qualityLevel:
-          ((parseResult.confidence as number) || 0) >= 90
-            ? 'high'
-            : ((parseResult.confidence as number) || 0) >= 70
-              ? 'medium'
-              : 'low',
-        processingTimeMs: (parseResult.processingTimeMs as number) || null,
-        tokensUsed: (parseResult.tokensUsed as number) || null,
-        processingCost: (parseResult.cost as number) || null,
-        transactionCount: (parseResult.transactions as any[])?.length || 0,
-        extractionErrors: JSON.stringify(parseResult.validationIssues || []),
-        parserNotes: JSON.stringify(parseResult.parserNotes || []),
-        userConsentedToTraining: true,
-        dataAnonymized: false,
-      });
+      entity.overallConfidence = (parseResult.confidence as number) || 0;
+      entity.isValidForTraining = ((parseResult.confidence as number) || 0) >= 80;
+      entity.trainingWeight = ((parseResult.confidence as number) || 0) / 100;
+      entity.qualityLevel =
+        ((parseResult.confidence as number) || 0) >= 90
+          ? 'high'
+          : ((parseResult.confidence as number) || 0) >= 70
+            ? 'medium'
+            : 'low';
+      entity.processingTimeMs = (parseResult.processingTimeMs as number) || null;
+      entity.tokensUsed = (parseResult.tokensUsed as number) || null;
+      entity.processingCost = (parseResult.cost as number) || null;
+      entity.transactionCount = (parseResult.transactions as any[])?.length || 0;
+      entity.extractionErrors = JSON.stringify(parseResult.validationIssues || []);
+      entity.parserNotes = JSON.stringify(parseResult.parserNotes || []);
+      entity.userConsentedToTraining = true;
+      entity.dataAnonymized = false;
 
-      await this.trainingDataRepository.save(trainingData);
+      await this.trainingDataRepository.save(entity);
 
       this.logger.log(
         `Stored training data with ${Object.keys(metadata).filter((k) => metadata[k]).length} metadata fields`,

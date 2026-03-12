@@ -82,7 +82,19 @@ export class OcrSpaceService {
   /**
    * Call OCR.space API
    */
-  private async callOcrSpaceApi(fileBuffer: Buffer, mimeType: string): Promise<any> {
+  private async callOcrSpaceApi(
+    fileBuffer: Buffer,
+    mimeType: string,
+  ): Promise<{
+    ParsedResults?: Array<{
+      ParsedText: string;
+      TextOverlay?: {
+        Lines?: Array<{ MaxHeight?: number }>;
+      };
+    }>;
+    IsErroredOnProcessing: boolean;
+    ErrorMessage?: string[];
+  }> {
     const formData = new FormData();
     formData.append('file', fileBuffer, {
       filename: 'document.jpg',
@@ -120,13 +132,12 @@ export class OcrSpaceService {
   /**
    * Extract text from OCR.space response
    */
-  private extractText(ocrResult: any): string {
+  private extractText(ocrResult: { ParsedResults?: Array<{ ParsedText: string }> }): string {
     if (!ocrResult.ParsedResults || ocrResult.ParsedResults.length === 0) {
       return '';
     }
 
-    // Combine all parsed text
-    return ocrResult.ParsedResults.map((result: any) => result.ParsedText)
+    return ocrResult.ParsedResults.map((result: { ParsedText: string }) => result.ParsedText)
       .join('\n')
       .trim();
   }
@@ -134,8 +145,30 @@ export class OcrSpaceService {
   /**
    * Parse OCR text to extract structured transaction data
    */
-  private parseTextToStructuredData(text: string): any {
-    const data: any = {
+  private parseTextToStructuredData(text: string): {
+    merchantName: string | null;
+    amount: number | null;
+    currency: string;
+    date: string | null;
+    category: string;
+    items: Array<{ name: string; price: number; quantity?: number }>;
+    total: number | null;
+    tax: number | null;
+    tip: number | null;
+    paymentMethod: string | null;
+  } {
+    const data: {
+      merchantName: string | null;
+      amount: number | null;
+      currency: string;
+      date: string | null;
+      category: string;
+      items: Array<{ name: string; price: number; quantity?: number }>;
+      total: number | null;
+      tax: number | null;
+      tip: number | null;
+      paymentMethod: string | null;
+    } = {
       merchantName: null,
       amount: null,
       currency: 'USD',
@@ -401,15 +434,24 @@ export class OcrSpaceService {
   /**
    * Calculate confidence score
    */
-  private calculateConfidence(data: any, ocrResult: any): number {
+  private calculateConfidence(
+    data: {
+      merchantName: string | null;
+      amount: number | null;
+      date: string | null;
+      items: Array<{ name: string; price: number; quantity?: number }>;
+      category: string;
+      currency: string;
+    },
+    _ocrResult: {
+      ParsedResults?: Array<{
+        TextOverlay?: {
+          Lines?: Array<{ MaxHeight?: number }>;
+        };
+      }>;
+    },
+  ): number {
     let score = 0;
-
-    // Base score from OCR confidence
-    const ocrConfidence =
-      ocrResult.ParsedResults?.[0]?.TextOverlay?.Lines?.reduce(
-        (acc: number, line: any) => acc + (line.MaxHeight || 0),
-        0,
-      ) || 0;
 
     // Data completeness score
     if (data.merchantName) score += 20;

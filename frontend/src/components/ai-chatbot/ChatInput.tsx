@@ -42,28 +42,30 @@ export default function ChatInput({
       {selectedFile && (
         <div className="mb-3 space-y-2">
           {/* File Info */}
-          <div className="flex items-center gap-2 rounded-lg bg-blue-50 border border-blue-200 px-3 py-2">
-            <Paperclip className="h-4 w-4 text-blue-600 flex-shrink-0" />
+          <div className="flex items-center gap-2 rounded-lg bg-primary/10 border border-primary/20 px-3 py-2">
+            <Paperclip className="h-4 w-4 text-primary flex-shrink-0" />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-blue-900 truncate">{selectedFile.name}</p>
-              <p className="text-xs text-blue-600">{(selectedFile.size / 1024).toFixed(1)} KB</p>
+              <p className="text-sm font-medium text-primary truncate">{selectedFile.name}</p>
+              <p className="text-xs text-primary">{(selectedFile.size / 1024).toFixed(1)} KB</p>
             </div>
             <button
               onClick={handleRemoveFile}
-              className="flex-shrink-0 rounded p-1 hover:bg-blue-100"
+              className="flex-shrink-0 rounded p-1 hover:bg-primary/10"
               aria-label="Remove file"
             >
-              <X className="h-4 w-4 text-blue-600" />
+              <X className="h-4 w-4 text-primary" />
             </button>
           </div>
 
           {/* Processor Selector */}
           <div className="flex items-center gap-2">
-            <label className="text-xs font-medium text-gray-700 whitespace-nowrap">Account:</label>
+            <label className="text-xs font-medium text-muted-foreground whitespace-nowrap">
+              Account:
+            </label>
             <select
               value={selectedAccountId}
               onChange={(e) => setSelectedAccountId(e.target.value)}
-              className="flex-1 text-xs px-2 py-1.5 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="flex-1 text-xs px-2 py-1.5 border border-border rounded-md bg-white text-foreground focus:ring-2 focus:ring-primary focus:border-transparent"
             >
               <option value="">Select account</option>
               {accounts.map((account) => (
@@ -75,13 +77,13 @@ export default function ChatInput({
           </div>
 
           <div className="flex items-center gap-2">
-            <label className="text-xs font-medium text-gray-700 whitespace-nowrap">
+            <label className="text-xs font-medium text-muted-foreground whitespace-nowrap">
               Processor:
             </label>
             <select
               value={selectedProvider}
               onChange={(e) => setSelectedProvider(e.target.value)}
-              className="flex-1 text-xs px-2 py-1.5 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="flex-1 text-xs px-2 py-1.5 border border-border rounded-md bg-white text-foreground focus:ring-2 focus:ring-primary focus:border-transparent"
             >
               <option value="ocr_space">📄 Free OCR (Basic)</option>
               <option value="gemini">✨ Google Gemini (Fast)</option>
@@ -90,7 +92,7 @@ export default function ChatInput({
           </div>
 
           {/* Upload Instruction */}
-          <p className="text-xs text-center text-gray-600 italic">
+          <p className="text-xs text-center text-muted-foreground italic">
             Click Send to upload and process →
           </p>
         </div>
@@ -110,7 +112,7 @@ export default function ChatInput({
         <button
           onClick={handlePaperclipClick}
           disabled={processingStage !== 'idle'}
-          className="flex items-center justify-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center justify-center rounded-lg border border-border bg-white px-3 py-2 text-muted-foreground hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
           aria-label="Upload document"
           title="Upload invoice or receipt"
         >
@@ -122,12 +124,12 @@ export default function ChatInput({
           onSubmit={handleSend}
           placeholder="Type @ or # for suggestions..."
           disabled={isPending}
-          className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="flex-1 rounded-lg border border-border px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
         />
         <button
           onClick={handleSend}
           disabled={(!message.trim() && !selectedFile) || isPending || processingStage !== 'idle'}
-          className="flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-white hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed"
           aria-label={selectedFile ? 'Upload file' : 'Send message'}
           title={selectedFile ? 'Upload file' : 'Send message'}
         >

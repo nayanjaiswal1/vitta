@@ -26,24 +26,24 @@ export class BankStatementTrainingData {
   rawPdfText: string;
 
   @Column({ type: 'jsonb', nullable: true })
-  extractedTables: any; // Structured table data from PDF
+  extractedTables: Record<string, unknown>; // Structured table data from PDF
 
   @Column({ type: 'jsonb', nullable: true })
-  pdfMetadata: any; // PDF metadata (page count, creation date, etc.)
+  pdfMetadata: Record<string, unknown>; // PDF metadata (page count, creation date, etc.)
 
   // AI extraction results
   @Column({ type: 'text', nullable: true })
   extractionMethod: string; // 'regex', 'gemini', 'openai', 'ocr'
 
   @Column({ type: 'jsonb', nullable: true })
-  aiExtractedData: any; // Raw AI extraction output
+  aiExtractedData: Record<string, unknown>; // Raw AI extraction output
 
   @Column({ type: 'float', nullable: true })
   aiConfidence: number; // AI confidence score (0-100)
 
   // User corrections - Gold standard data
   @Column({ type: 'jsonb', nullable: true })
-  userCorrectedData: any; // User-edited/verified data
+  userCorrectedData: Record<string, unknown>; // User-edited/verified data
 
   @Column({ type: 'jsonb', nullable: true })
   correctedFields: string[]; // List of fields that were corrected

@@ -267,7 +267,7 @@ export class AdminService {
     };
   }
 
-  async updateSystemSettings(settings: any) {
+  async updateSystemSettings(settings: Record<string, unknown>) {
     // In a real implementation, this would save to a database
     // For now, just return the settings as confirmation
     return {
@@ -277,7 +277,8 @@ export class AdminService {
   }
 
   private sanitizeUser(user: User) {
-    const { password, ...sanitized } = user as any;
+    const sanitized = { ...user };
+    delete (sanitized as Record<string, unknown>)['password'];
     return sanitized;
   }
 }

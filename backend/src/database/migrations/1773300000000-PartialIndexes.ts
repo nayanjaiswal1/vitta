@@ -1,5 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
+// Disable transaction wrapping for this migration since it uses CREATE INDEX CONCURRENTLY
 export class PartialIndexes1773300000000 implements MigrationInterface {
   name = 'PartialIndexes1773300000000';
 

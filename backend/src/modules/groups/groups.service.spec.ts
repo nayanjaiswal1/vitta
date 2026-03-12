@@ -91,8 +91,9 @@ describe('GroupsService', () => {
       }
 
       return Promise.resolve(
-        members.find((member) => member.groupId === where.groupId && member.userId === where.userId) ||
-          null,
+        members.find(
+          (member) => member.groupId === where.groupId && member.userId === where.userId,
+        ) || null,
       );
     });
     memberRepository.find.mockResolvedValue(members);

@@ -50,9 +50,9 @@ export interface JobProgress {
 
 export interface JobResult {
   success: boolean;
-  data?: any;
+  data?: Record<string, unknown>;
   error?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 @Entity('jobs')
@@ -81,7 +81,7 @@ export class Job {
   priority: JobPriority;
 
   @Column({ type: 'jsonb' })
-  data: Record<string, any>;
+  data: Record<string, unknown>;
 
   @Column({ type: 'jsonb', nullable: true })
   progress: JobProgress;
@@ -132,7 +132,7 @@ export class Job {
   rateLimitKey: string;
 
   @Column({ type: 'jsonb', nullable: true })
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
 
   @OneToMany(() => JobLog, (jobLog) => jobLog.job)
   logs: JobLog[];

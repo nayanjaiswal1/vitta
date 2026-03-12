@@ -39,7 +39,7 @@ export const EditSubscriptionDialog = ({
           <select
             value={tier}
             onChange={(e) => onTierChange(e.target.value as SubscriptionTier)}
-            className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
           >
             {Object.values(SubscriptionTier).map((t) => (
               <option key={t} value={t}>
@@ -51,8 +51,8 @@ export const EditSubscriptionDialog = ({
 
         <div className="mb-5">
           <h3 className="text-sm font-semibold text-foreground mb-2">Feature Overrides</h3>
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3">
-            <p className="text-xs text-blue-700">Enable specific features regardless of tier.</p>
+          <div className="bg-primary/10 border border-primary/20 rounded-lg p-3 mb-3">
+            <p className="text-xs text-primary">Enable specific features regardless of tier.</p>
           </div>
           <div className="space-y-2 max-h-48 overflow-y-auto">
             {Object.values(FeatureFlag)
@@ -60,7 +60,7 @@ export const EditSubscriptionDialog = ({
               .map((flag) => (
                 <label
                   key={flag}
-                  className="flex items-center justify-between p-2.5 bg-muted rounded-lg hover:bg-gray-100 cursor-pointer"
+                  className="flex items-center justify-between p-2.5 bg-muted rounded-lg hover:bg-muted/10 cursor-pointer"
                 >
                   <span className="text-sm text-foreground">{flag.replace(/_/g, ' ')}</span>
                   <input
@@ -72,7 +72,7 @@ export const EditSubscriptionDialog = ({
                         [flag]: e.target.checked,
                       })
                     }
-                    className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                    className="w-4 h-4 text-primary rounded focus:ring-2 focus:ring-primary"
                   />
                 </label>
               ))}
@@ -90,7 +90,7 @@ export const EditSubscriptionDialog = ({
           <button
             onClick={onSave}
             disabled={saving}
-            className="flex-1 px-4 py-2 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50"
+            className="flex-1 px-4 py-2 text-sm font-medium bg-primary/10 hover:bg-primary/10 text-white rounded-lg disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save Changes'}
           </button>

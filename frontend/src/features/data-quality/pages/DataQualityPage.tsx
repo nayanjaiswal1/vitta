@@ -27,7 +27,7 @@ export default function DataQualityPage() {
     queryKey: ['data-quality-metrics'],
     queryFn: async () => {
       const response = await api.get<CategorizationMetrics>('/data-quality/metrics');
-      return response;
+      return response.data;
     },
   });
 

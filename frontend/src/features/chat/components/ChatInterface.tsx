@@ -84,7 +84,7 @@ export function ChatInterface({ conversationId, className }: ChatInterfaceProps)
           </div>
         )}
 
-        {error && <div className="text-red-500 text-sm p-2">Error: {error.message}</div>}
+        {error && <div className="text-danger text-sm p-2">Error: {error.message}</div>}
 
         <div ref={messagesEndRef} />
       </div>

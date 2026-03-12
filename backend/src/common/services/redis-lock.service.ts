@@ -78,10 +78,15 @@ export class RedisLockService {
   private async tryAcquire(key: string, token: string, ttl: number): Promise<boolean> {
     try {
       // Use SET NX PX (set if not exists with expiry)
-      const store = (this.cacheManager as any).store;
+      const store = (
+        this.cacheManager as unknown as { store: { client?: unknown; getClient: () => unknown } }
+      ).store;
       const client = store.client || store.getClient();
+      const redisClient = client as {
+        set: (key: string, value: string, px: string, ttl: number, nx: string) => Promise<string>;
+      };
 
-      const result = await client.set(key, token, 'PX', ttl, 'NX');
+      const result = await redisClient.set(key, token, 'PX', ttl, 'NX');
       return result === 'OK';
     } catch (error) {
       // Fallback to cache manager (less accurate)
@@ -98,10 +103,15 @@ export class RedisLockService {
    */
   private async release(key: string, token: string): Promise<void> {
     try {
-      const store = (this.cacheManager as any).store;
+      const store = (
+        this.cacheManager as unknown as { store: { client?: unknown; getClient: () => unknown } }
+      ).store;
       const client = store.client || store.getClient();
+      const redisClient = client as {
+        eval: (script: string, numKeys: number, key: string, token: string) => Promise<number>;
+      };
 
-      await client.eval(this.LUA_RELEASE_SCRIPT, 1, key, token);
+      await redisClient.eval(this.LUA_RELEASE_SCRIPT, 1, key, token);
     } catch (error) {
       // Fallback
       const current = await this.cacheManager.get(key);
@@ -116,10 +126,21 @@ export class RedisLockService {
    */
   private async extend(key: string, token: string, ttl: number): Promise<boolean> {
     try {
-      const store = (this.cacheManager as any).store;
+      const store = (
+        this.cacheManager as unknown as { store: { client?: unknown; getClient: () => unknown } }
+      ).store;
       const client = store.client || store.getClient();
+      const redisClient = client as {
+        eval: (
+          script: string,
+          numKeys: number,
+          key: string,
+          token: string,
+          ttl: number,
+        ) => Promise<number>;
+      };
 
-      const result = await client.eval(this.LUA_EXTEND_SCRIPT, 1, key, token, ttl);
+      const result = await redisClient.eval(this.LUA_EXTEND_SCRIPT, 1, key, token, ttl);
       return result === 1;
     } catch (error) {
       return false;

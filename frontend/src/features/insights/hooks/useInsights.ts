@@ -1,12 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { insightsApi } from '@services/api';
-import { InsightsResponse, InsightsOptions } from '../types/insights.types';
+import { InsightsOptions } from '../types/insights.types';
 import { toast } from 'react-hot-toast';
 
 export const useInsights = (options?: InsightsOptions) => {
   return useQuery({
     queryKey: ['insights', options],
-    queryFn: () => insightsApi.getAll(options) as Promise<InsightsResponse>,
+    queryFn: () => insightsApi.getAll(options),
     staleTime: 1000 * 60 * 60, // 1 hour
   });
 };

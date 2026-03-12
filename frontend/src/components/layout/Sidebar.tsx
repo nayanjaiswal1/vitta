@@ -5,7 +5,7 @@ import * as Collapsible from '@radix-ui/react-collapsible';
 import { useAuthStore } from '@stores/authStore';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { FeatureFlag } from '@/config/subscription-config';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/design-system';
 import { Lock, ChevronDown } from 'lucide-react';
 import {
   coreMenuItems,

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useCrud } from '@hooks/useCrud';
+import { useCrud, CrudApiWrapped } from '@hooks/useCrud';
 import { budgetsApi } from '@services/api';
 
 export interface Budget {
@@ -22,6 +22,7 @@ export interface BudgetFilters {
   year?: number;
   month?: number;
   categoryId?: string;
+  [key: string]: unknown;
 }
 
 /**
@@ -31,8 +32,8 @@ export interface BudgetFilters {
 export function useBudgets(params?: BudgetFilters) {
   return useCrud<Budget>({
     queryKey: 'budgets',
-    api: budgetsApi,
-    queryParams: params,
+    api: budgetsApi as unknown as CrudApiWrapped<Budget>,
+    queryParams: params as Record<string, unknown>,
     relatedQueryType: 'budget',
   });
 }

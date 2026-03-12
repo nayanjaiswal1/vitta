@@ -46,7 +46,7 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
               <h2 className="text-lg font-semibold text-foreground">Configure Widget</h2>
               <button
                 onClick={onClose}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                className="p-2 hover:bg-muted/10 rounded-lg transition-colors"
               >
                 <X className="h-5 w-5 text-muted-foreground" />
               </button>
@@ -72,7 +72,7 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={definition.name}
-                className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
               />
             </div>
 
@@ -86,7 +86,7 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
                     onClick={() => setSize(sizeOption)}
                     className={`px-4 py-2 rounded-lg border transition-colors ${
                       size === sizeOption
-                        ? 'border-blue-600 bg-blue-50 text-blue-700'
+                        ? 'border-primary/20 bg-primary/10 text-primary'
                         : 'border-border bg-white text-foreground hover:bg-muted'
                     }`}
                   >
@@ -109,7 +109,7 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
                   <select
                     value={config.dateRange || '30days'}
                     onChange={(e) => setConfig({ ...config, dateRange: e.target.value })}
-                    className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
                   >
                     <option value="7days">Last 7 Days</option>
                     <option value="30days">Last 30 Days</option>
@@ -128,7 +128,7 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
               <select
                 value={config.refreshInterval || 0}
                 onChange={(e) => setConfig({ ...config, refreshInterval: Number(e.target.value) })}
-                className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
               >
                 <option value={0}>Manual Only</option>
                 <option value={30}>30 seconds</option>
@@ -149,7 +149,7 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
             </button>
             <button
               onClick={handleSave}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
+              className="px-4 py-2 bg-primary/10 text-white rounded-lg hover:bg-primary/10 transition-colors flex items-center gap-2"
             >
               <Save className="h-4 w-4" />
               Save Changes

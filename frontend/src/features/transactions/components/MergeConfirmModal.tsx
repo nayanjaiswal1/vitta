@@ -1,6 +1,6 @@
 import { AlertTriangle, CheckCircle } from 'lucide-react';
 import Modal from '../../../components/ui/Modal';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system/Button';
 
 interface Transaction {
   id: string;

@@ -8,7 +8,6 @@ import {
   IsDateString,
   IsInt,
   Min,
-  Max,
 } from 'class-validator';
 import { SplitType } from '@database/entities';
 import { RecurrenceFrequency, RecurrenceStatus } from '@database/entities';

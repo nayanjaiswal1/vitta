@@ -125,7 +125,7 @@ export function VirtualTable<T = any>({
   onRowClick,
   height = '600px',
   className = '',
-  enableDynamicSize = false,
+  enableDynamicSize: _enableDynamicSize = false,
   overscan = 5,
   showLoadingIndicator = false,
   hasMore = false,
@@ -169,8 +169,8 @@ export function VirtualTable<T = any>({
       <div className={`overflow-hidden rounded-lg bg-white shadow ${className}`}>
         <div className="flex items-center justify-center py-12">
           <div className="flex items-center gap-2">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"></div>
-            <span className="text-sm text-gray-600">Loading...</span>
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary/20 border-t-transparent"></div>
+            <span className="text-sm text-muted">Loading...</span>
           </div>
         </div>
       </div>
@@ -193,7 +193,7 @@ export function VirtualTable<T = any>({
       aria-labelledby={captionId}
     >
       {/* Table Header */}
-      <div className="border-b border-gray-200 bg-gray-50">
+      <div className="border-b border-border bg-muted/10">
         <table id={tableId} className="min-w-full" role="table">
           <caption id={captionId} className="sr-only">
             Data table with {data.length} rows
@@ -206,7 +206,7 @@ export function VirtualTable<T = any>({
                     type="checkbox"
                     checked={isAllSelected}
                     onChange={onSelectAll}
-                    className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
                     aria-label={isAllSelected ? 'Deselect all rows' : 'Select all rows'}
                   />
                 </th>
@@ -216,7 +216,7 @@ export function VirtualTable<T = any>({
                   key={column.key}
                   scope="col"
                   role="columnheader"
-                  className={`px-6 py-3 text-xs font-medium uppercase tracking-wider text-gray-500 ${
+                  className={`px-6 py-3 text-xs font-medium uppercase tracking-wider text-muted ${
                     column.align === 'right'
                       ? 'text-right'
                       : column.align === 'center'
@@ -233,7 +233,7 @@ export function VirtualTable<T = any>({
                 <th
                   scope="col"
                   role="columnheader"
-                  className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500"
+                  className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-muted"
                 >
                   Actions
                 </th>

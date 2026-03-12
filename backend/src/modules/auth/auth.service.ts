@@ -7,8 +7,8 @@ import {
   InternalServerErrorException,
   Logger,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
+import { Repository, DataSource, LessThan } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
@@ -38,7 +38,6 @@ import {
   PhoneVerification,
   PhoneVerificationType,
 } from '@database/entities';
-import { LessThan } from 'typeorm';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { Login2FADto } from './dto/login-2fa.dto';
@@ -64,6 +63,8 @@ export class AuthService {
   private readonly logger = new Logger(AuthService.name);
 
   constructor(
+    @InjectDataSource()
+    private dataSource: DataSource,
     @InjectRepository(User)
     private userRepository: Repository<User>,
     @InjectRepository(Account)
@@ -101,25 +102,33 @@ export class AuthService {
     email: string,
     reason: string,
   ): Promise<boolean> {
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
     try {
       // Delete all user-related data (order matters due to foreign keys)
-      await this.notificationRepository.delete({ userId });
-      await this.reminderRepository.delete({ userId });
-      await this.tagRepository.delete({ userId });
-      await this.investmentRepository.delete({ userId });
-      await this.budgetRepository.delete({ userId });
-      await this.transactionRepository.delete({ userId });
-      await this.accountRepository.delete({ userId });
-      await this.categoryRepository.delete({ userId });
+      await queryRunner.manager.delete(Notification, { userId });
+      await queryRunner.manager.delete(Reminder, { userId });
+      await queryRunner.manager.delete(Tag, { userId });
+      await queryRunner.manager.delete(Investment, { userId });
+      await queryRunner.manager.delete(Budget, { userId });
+      await queryRunner.manager.delete(Transaction, { userId });
+      await queryRunner.manager.delete(Account, { userId });
+      await queryRunner.manager.delete(Category, { userId });
 
       // Delete user
-      await this.userRepository.delete({ id: userId });
+      await queryRunner.manager.delete(User, { id: userId });
 
+      await queryRunner.commitTransaction();
       this.logger.log(`Cleaned up demo user ${email} (${reason})`);
       return true;
     } catch (error) {
+      await queryRunner.rollbackTransaction();
       this.logger.error(`Failed to cleanup demo user ${userId}`, error);
       return false;
+    } finally {
+      await queryRunner.release();
     }
   }
 
@@ -876,11 +885,12 @@ export class AuthService {
         timestamp: stateData.timestamp,
         mode: stateData.mode,
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       if (error instanceof BadRequestException) {
         throw error;
       }
-      this.logger.error('Invalid OAuth state parameter', { error: error.message });
+      const err = error as Error;
+      this.logger.error('Invalid OAuth state parameter', { error: err.message });
       throw new BadRequestException('Invalid OAuth state. Please try signing in again.');
     }
   }
@@ -991,14 +1001,7 @@ export class AuthService {
         headers: { Authorization: `Bearer ${access_token}` },
       });
 
-      const {
-        email,
-        name,
-        given_name,
-        family_name,
-        picture,
-        id: providerId,
-      } = userInfoResponse.data;
+      const { email, name, given_name, family_name, id: providerId } = userInfoResponse.data;
 
       if (!email) {
         this.logger.error('Google OAuth returned no email', { userInfo: userInfoResponse.data });
@@ -1057,14 +1060,22 @@ export class AuthService {
         ...tokens,
         googleRefreshToken: refresh_token, // Return refresh token for storage on client if needed
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
+      if (error instanceof BadRequestException || error instanceof InternalServerErrorException) {
+        throw error;
+      }
+      const err = error as {
+        message: string;
+        response?: { data?: unknown; status?: number };
+        config?: { url?: string };
+      };
       // Log detailed error for debugging
       this.logger.error('Google OAuth failed', {
-        error: error.message,
-        response: error.response?.data,
-        status: error.response?.status,
+        error: err.message,
+        response: err.response?.data,
+        status: err.response?.status,
         config: {
-          url: error.config?.url,
+          url: err.config?.url,
           hasCode: !!code,
           codePreview: code ? `${code.substring(0, 10)}...` : 'none',
         },
@@ -1076,8 +1087,11 @@ export class AuthService {
       }
 
       // Handle specific OAuth errors
-      if (error.response?.status === 400) {
-        const googleError = error.response?.data?.error;
+      const errorWithResponse = error as {
+        response?: { status?: number; data?: { error?: string; error_description?: string } };
+      };
+      if (errorWithResponse.response?.status === 400) {
+        const googleError = errorWithResponse.response?.data?.error;
 
         if (googleError === 'invalid_grant') {
           throw new BadRequestException(
@@ -1092,8 +1106,8 @@ export class AuthService {
       }
 
       const errorMessage =
-        error.response?.data?.error_description ||
-        error.response?.data?.error ||
+        errorWithResponse.response?.data?.error_description ||
+        errorWithResponse.response?.data?.error ||
         'Google authentication failed';
 
       throw new BadRequestException(errorMessage);
@@ -1112,10 +1126,14 @@ export class AuthService {
       const result = await this.googleOAuth(code);
 
       // Set httpOnly cookies with secure settings
+      // SameSite=strict provides CSRF protection by only allowing the cookie to be sent
+      // in first-party contexts (same site requests). Cross-site requests will not include
+      // the cookie, preventing CSRF attacks.
+      const sameSite: 'strict' | 'lax' = isProduction ? 'strict' : 'lax';
       const cookieOptions = {
         httpOnly: true,
         secure: isProduction,
-        sameSite: (isProduction ? 'strict' : 'lax') as 'strict' | 'lax',
+        sameSite,
         path: '/',
       };
 
@@ -1140,10 +1158,11 @@ export class AuthService {
       });
 
       return res.redirect(redirectUrl.toString());
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const err = error as { message: string; stack?: string };
       this.logger.error('Google OAuth callback failed', {
-        error: error.message,
-        stack: error.stack,
+        error: err.message,
+        stack: err.stack,
       });
 
       // Redirect to frontend with generic error (no sensitive details)
@@ -1625,7 +1644,7 @@ export class AuthService {
       });
 
       // Combine and deduplicate users to delete
-      const usersToDelete = new Map<string, any>();
+      const usersToDelete = new Map<string, { id: string; email: string; reason: string }>();
 
       oldDemoUsers.forEach((user) => {
         usersToDelete.set(user.id, { id: user.id, email: user.email, reason: 'age > 24h' });

@@ -4,8 +4,8 @@ import { SubscriptionTier, FeatureFlag, FEATURE_ACCESS } from '@/config/subscrip
 export const FeaturesTab = () => {
   return (
     <div className="space-y-4">
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <p className="text-sm text-blue-700">Feature availability across subscription tiers.</p>
+      <div className="bg-primary/10 border border-primary/20 rounded-lg p-3">
+        <p className="text-sm text-primary">Feature availability across subscription tiers.</p>
       </div>
 
       <div className="overflow-x-auto">
@@ -31,12 +31,12 @@ export const FeaturesTab = () => {
                   {Object.values(SubscriptionTier).map((tier) => (
                     <td key={tier} className="py-3 px-3 text-center">
                       {tiers.includes(tier) ? (
-                        <div className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-green-100">
-                          <Check className="w-3.5 h-3.5 text-green-600" />
+                        <div className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-success/10">
+                          <Check className="w-3.5 h-3.5 text-success" />
                         </div>
                       ) : (
-                        <div className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-100">
-                          <Ban className="w-3.5 h-3.5 text-gray-400" />
+                        <div className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-muted/10">
+                          <Ban className="w-3.5 h-3.5 text-muted" />
                         </div>
                       )}
                     </td>

@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { StatementsTab } from '../components/StatementsTab';
 import { TransactionsTab } from '../components/TransactionsTab';
-import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { LoadingSpinner } from '@/design-system/LoadingSpinner';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Helmet } from 'react-helmet-async';
 import { toast } from 'react-hot-toast';
@@ -158,7 +158,7 @@ export default function AccountDetailPage() {
       {/* Account Overview Card */}
       <div className="relative overflow-hidden rounded-2xl bg-[#0d1117] text-white shadow-xl">
         <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-indigo-600/5 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 rounded-full bg-blue-500/5 blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-64 h-64 rounded-full bg-primary/10/5 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-5 py-4">
           {/* Left: Icon + Name + Badge + Subtitle */}
@@ -176,7 +176,7 @@ export default function AccountDetailPage() {
                 </span>
               </div>
               {(account.description || account.accountNumber) && (
-                <p className="mt-1 text-sm text-gray-400 leading-none">
+                <p className="mt-1 text-sm text-muted leading-none">
                   {account.description ||
                     (account.accountNumber ? `•••• ${account.accountNumber.slice(-4)}` : '')}
                 </p>
@@ -186,7 +186,7 @@ export default function AccountDetailPage() {
 
           {/* Right: Balance */}
           <div className="flex flex-col items-start sm:items-end flex-shrink-0">
-            <p className="text-[10px] text-gray-500 font-semibold uppercase tracking-widest mb-1">
+            <p className="text-[10px] text-muted font-semibold uppercase tracking-widest mb-1">
               Current Balance
             </p>
             {isEditingBalance ? (
@@ -196,7 +196,7 @@ export default function AccountDetailPage() {
                   step="0.01"
                   value={editedBalance}
                   onChange={(e) => setEditedBalance(e.target.value)}
-                  className="w-32 px-2 py-1 bg-gray-900/50 text-white border border-gray-600 rounded focus:outline-none focus:border-indigo-400 text-xl font-bold font-mono"
+                  className="w-32 px-2 py-1 bg-muted/10/50 text-white border border-border rounded focus:outline-none focus:border-indigo-400 text-xl font-bold font-mono"
                   autoFocus
                 />
                 <button
@@ -208,7 +208,7 @@ export default function AccountDetailPage() {
                 </button>
                 <button
                   onClick={handleCancelEdit}
-                  className="p-1.5 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded transition-colors"
+                  className="p-1.5 bg-muted/10 hover:bg-muted/10 text-muted rounded transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -220,7 +220,7 @@ export default function AccountDetailPage() {
                 </span>
                 <button
                   onClick={handleEditBalance}
-                  className="opacity-0 group-hover:opacity-100 p-1.5 text-gray-500 hover:text-white hover:bg-white/10 rounded-lg transition-all"
+                  className="opacity-0 group-hover:opacity-100 p-1.5 text-muted hover:text-white hover:bg-white/10 rounded-lg transition-all"
                   title="Edit Balance"
                 >
                   <Edit2 className="w-3.5 h-3.5" />
@@ -228,7 +228,7 @@ export default function AccountDetailPage() {
               </div>
             )}
             {account.lastReconciledAt && !isEditingBalance && (
-              <p className="text-[10px] text-gray-600 mt-1">
+              <p className="text-[10px] text-muted mt-1">
                 Updated {new Date(account.lastReconciledAt).toLocaleDateString()}
               </p>
             )}

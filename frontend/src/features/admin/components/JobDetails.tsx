@@ -6,11 +6,11 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ScrollArea } from '@/components/ui/scroll-area';
+} from '@/design-system/Dialog';
+import { Badge } from '@/design-system/Badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/design-system/Card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design-system/Tabs';
+import { ScrollArea } from '@/design-system/ScrollArea';
 import { Loader2, AlertCircle, Info, AlertTriangle, Bug } from 'lucide-react';
 import { format } from 'date-fns';
 
@@ -31,13 +31,13 @@ export default function JobDetails({ job, open, onClose }: JobDetailsProps) {
   const getLogIcon = (level: JobLogLevel) => {
     switch (level) {
       case JobLogLevel.ERROR:
-        return <AlertCircle className="h-4 w-4 text-red-500" />;
+        return <AlertCircle className="h-4 w-4 text-danger" />;
       case JobLogLevel.WARNING:
-        return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
+        return <AlertTriangle className="h-4 w-4 text-warning" />;
       case JobLogLevel.DEBUG:
         return <Bug className="h-4 w-4 text-muted-foreground" />;
       default:
-        return <Info className="h-4 w-4 text-blue-500" />;
+        return <Info className="h-4 w-4 text-primary" />;
     }
   };
 
@@ -110,9 +110,9 @@ export default function JobDetails({ job, open, onClose }: JobDetailsProps) {
                         <span className="text-sm text-muted-foreground">Percentage</span>
                         <span className="text-sm">{currentJob.progress.percentage}%</span>
                       </div>
-                      <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div className="w-full h-2 bg-muted/10 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-blue-500"
+                          className="h-full bg-primary/10"
                           style={{ width: `${currentJob.progress.percentage}%` }}
                         />
                       </div>
@@ -256,7 +256,7 @@ export default function JobDetails({ job, open, onClose }: JobDetailsProps) {
                       <div className="space-y-4">
                         <div>
                           <h4 className="text-sm font-medium mb-2">Error Message</h4>
-                          <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">
+                          <p className="text-sm text-danger bg-danger/10 p-3 rounded-lg">
                             {currentJob.error}
                           </p>
                         </div>

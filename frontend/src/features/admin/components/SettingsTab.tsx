@@ -31,7 +31,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
                   enableNewUserRegistrations: e.target.checked,
                 })
               }
-              className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+              className="w-4 h-4 text-primary rounded focus:ring-2 focus:ring-primary"
             />
           </label>
 
@@ -46,7 +46,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
                   allowFreeTrial: e.target.checked,
                 })
               }
-              className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+              className="w-4 h-4 text-primary rounded focus:ring-2 focus:ring-primary"
             />
           </label>
 
@@ -61,7 +61,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
                   enableEmailNotifications: e.target.checked,
                 })
               }
-              className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+              className="w-4 h-4 text-primary rounded focus:ring-2 focus:ring-primary"
             />
           </label>
 
@@ -76,7 +76,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
                   maintenanceMode: e.target.checked,
                 })
               }
-              className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+              className="w-4 h-4 text-primary rounded focus:ring-2 focus:ring-primary"
             />
           </label>
         </div>
@@ -97,7 +97,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
                   freeTrialDays: parseInt(e.target.value) || 0,
                 })
               }
-              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
 
@@ -114,7 +114,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
                   maxAccountsFree: parseInt(e.target.value) || 0,
                 })
               }
-              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
 
@@ -131,7 +131,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
                   maxTransactionsFree: parseInt(e.target.value) || 0,
                 })
               }
-              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
         </div>
@@ -140,7 +140,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
       <button
         onClick={onSave}
         disabled={saving}
-        className="px-4 py-2 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50"
+        className="px-4 py-2 text-sm font-medium bg-primary/10 hover:bg-primary/10 text-white rounded-lg disabled:opacity-50"
       >
         {saving ? 'Saving...' : 'Save Settings'}
       </button>

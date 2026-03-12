@@ -344,12 +344,14 @@ export class GroupsService {
       memberId: member.id,
       name: this.getGroupMemberDisplayName(member),
       balance: this.getOutstandingBalance(aggregate, member.id),
-      owes: this.getOutstandingBalance(aggregate, member.id) < 0
-        ? Math.abs(this.getOutstandingBalance(aggregate, member.id))
-        : 0,
-      isOwed: this.getOutstandingBalance(aggregate, member.id) > 0
-        ? this.getOutstandingBalance(aggregate, member.id)
-        : 0,
+      owes:
+        this.getOutstandingBalance(aggregate, member.id) < 0
+          ? Math.abs(this.getOutstandingBalance(aggregate, member.id))
+          : 0,
+      isOwed:
+        this.getOutstandingBalance(aggregate, member.id) > 0
+          ? this.getOutstandingBalance(aggregate, member.id)
+          : 0,
     }));
   }
 
@@ -368,7 +370,9 @@ export class GroupsService {
       return {
         from: fromMember?.userId || fromMember?.id || suggestion.fromParticipantId,
         fromId: fromMember?.id || suggestion.fromParticipantId,
-        fromName: fromMember ? this.getGroupMemberDisplayName(fromMember) : suggestion.fromParticipantId,
+        fromName: fromMember
+          ? this.getGroupMemberDisplayName(fromMember)
+          : suggestion.fromParticipantId,
         to: toMember?.userId || toMember?.id || suggestion.toParticipantId,
         toId: toMember?.id || suggestion.toParticipantId,
         toName: toMember ? this.getGroupMemberDisplayName(toMember) : suggestion.toParticipantId,
@@ -562,12 +566,18 @@ export class GroupsService {
           memberByUserId,
         ),
         amount: Number(transaction.amount),
-        owedAmounts: this.normalizeGroupSplits(transaction.splits || {}, memberById, memberByUserId),
+        owedAmounts: this.normalizeGroupSplits(
+          transaction.splits || {},
+          memberById,
+          memberByUserId,
+        ),
       }));
 
     const settlementRecords = transactions
       .filter((transaction) => transaction.isSettlement)
-      .flatMap((transaction) => this.mapGroupSettlementRecords(transaction, memberById, memberByUserId));
+      .flatMap((transaction) =>
+        this.mapGroupSettlementRecords(transaction, memberById, memberByUserId),
+      );
 
     return this.transactionCollaborationService.summarizeLedger({
       participants: ledgerParticipants,
@@ -605,11 +615,14 @@ export class GroupsService {
     memberById: Map<string, GroupMember>,
     memberByUserId: Map<string, GroupMember>,
   ) {
-    return Object.entries(splits).reduce<Record<string, number>>((accumulator, [memberRef, amount]) => {
-      const participantId = this.resolveGroupParticipantId(memberRef, memberById, memberByUserId);
-      accumulator[participantId] = Number(amount);
-      return accumulator;
-    }, {});
+    return Object.entries(splits).reduce<Record<string, number>>(
+      (accumulator, [memberRef, amount]) => {
+        const participantId = this.resolveGroupParticipantId(memberRef, memberById, memberByUserId);
+        accumulator[participantId] = Number(amount);
+        return accumulator;
+      },
+      {},
+    );
   }
 
   private resolveGroupParticipantId(
@@ -630,8 +643,9 @@ export class GroupsService {
     memberId: string,
   ) {
     return (
-      aggregate.balanceSummary.participants.find((participant) => participant.participantId === memberId)
-        ?.outstandingBalance || 0
+      aggregate.balanceSummary.participants.find(
+        (participant) => participant.participantId === memberId,
+      )?.outstandingBalance || 0
     );
   }
 

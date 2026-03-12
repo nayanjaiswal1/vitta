@@ -54,16 +54,14 @@ export const ProviderSelector: React.FC<ProviderSelectorProps> = ({
 
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-        AI Provider
-      </label>
+      <label className="block text-sm font-medium text-muted-foreground">AI Provider</label>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
-        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg
-                   bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100
-                   focus:ring-2 focus:ring-blue-500 focus:border-transparent
+        className="w-full px-3 py-2 border border-border rounded-lg
+                   bg-background text-foreground
+                   focus:ring-2 focus:ring-primary focus:border-transparent
                    disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {availableProviders.map(([key, provider]) => (
@@ -75,7 +73,7 @@ export const ProviderSelector: React.FC<ProviderSelectorProps> = ({
 
       {/* Upgrade prompt for unavailable providers */}
       {userTier !== 'PREMIUM' && (
-        <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+        <div className="text-xs text-muted-foreground mt-1">
           {userTier === 'FREE' && (
             <p>
               🔒 Upgrade to <strong>BASIC</strong> for Gemini or <strong>PREMIUM</strong> for OpenAI
@@ -91,8 +89,8 @@ export const ProviderSelector: React.FC<ProviderSelectorProps> = ({
 
       {/* Selected provider info */}
       {value && PROVIDERS[value as keyof typeof PROVIDERS] && (
-        <div className="mt-2 p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-xs">
-          <p className="text-gray-700 dark:text-gray-300">
+        <div className="mt-2 p-2 bg-primary/10 rounded-lg text-xs">
+          <p className="text-muted-foreground">
             <strong>
               {PROVIDERS[value as keyof typeof PROVIDERS].icon}{' '}
               {PROVIDERS[value as keyof typeof PROVIDERS].name}

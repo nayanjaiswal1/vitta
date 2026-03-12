@@ -1,8 +1,5 @@
 import { SharedExpensesService } from './shared-expenses.service';
-import {
-  ParticipantRole,
-  SharedExpenseSplitType,
-} from '@database/entities';
+import { ParticipantRole, SharedExpenseSplitType } from '@database/entities';
 import { TransactionCollaborationService } from '../transactions/transaction-collaboration.service';
 
 describe('SharedExpensesService', () => {
@@ -60,7 +57,7 @@ describe('SharedExpensesService', () => {
   });
 
   it('recalculates shared-expense balances through the canonical collaboration engine', async () => {
-    manager.find.mockImplementation(async (entity, options) => {
+    manager.find.mockImplementation(async (entity, _options) => {
       if (entity.name === 'SharedExpenseTransaction') {
         return [
           {

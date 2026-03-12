@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { useReport } from '../hooks/useReports';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { Button } from '@/design-system/Button';
+import { Alert, AlertDescription } from '@/design-system/Alert';
+import { Skeleton } from '@/design-system/Skeleton';
 import { RefreshCw, AlertCircle } from 'lucide-react';
 import {
   Table,
@@ -12,7 +12,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from '@/design-system/Table';
 
 interface ReportPreviewProps {
   reportId: string;

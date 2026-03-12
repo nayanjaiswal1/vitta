@@ -73,9 +73,9 @@ export default function PaymentModal({ record, isOpen, onClose }: PaymentModalPr
               {Number(record?.paidAmount ?? 0).toFixed(2)}
             </span>
           </div>
-          <div className="flex justify-between border-t border-blue-200 pt-2">
+          <div className="flex justify-between border-t border-primary/20 pt-2">
             <span className="font-semibold text-foreground">Remaining:</span>
-            <span className="font-semibold text-blue-600">
+            <span className="font-semibold text-primary">
               {symbol()}
               {remaining.toFixed(2)}
             </span>

@@ -18,7 +18,7 @@ export interface WidgetConfig {
   config?: {
     title?: string;
     dateRange?: string;
-    filters?: Record<string, any>;
+    filters?: Record<string, unknown>;
     categories?: string[];
     refreshInterval?: number;
   };

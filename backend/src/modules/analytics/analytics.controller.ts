@@ -1,11 +1,7 @@
 import { Controller, Get, Query, UseGuards, Param } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { AnalyticsService } from './analytics.service';
-import {
-  DateRangeQueryDto,
-  CategoryAnalyticsQueryDto,
-  AccountAnalyticsQueryDto,
-} from './dto/analytics.dto';
+import { DateRangeQueryDto } from './dto/analytics.dto';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 

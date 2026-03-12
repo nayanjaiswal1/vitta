@@ -3,21 +3,13 @@ import {
   IsOptional,
   IsEnum,
   IsBoolean,
-  IsInt,
   IsEmail,
   IsUUID,
   IsNumber,
   IsArray,
-  ValidateNested,
   IsDateString,
 } from 'class-validator';
-import { Type } from 'class-transformer';
-import {
-  SharedExpenseType,
-  DebtDirection,
-  ParticipantRole,
-  SharedExpenseSplitType,
-} from '@database/entities';
+import { SharedExpenseType, DebtDirection, SharedExpenseSplitType } from '@database/entities';
 
 export class CreatePersonalDebtDto {
   @IsString()

@@ -1,14 +1,14 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
-import { Checkbox } from '@/components/ui/checkbox';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Progress } from '@/components/ui/progress';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { Button } from '@/design-system/Button';
+import { Alert, AlertDescription } from '@/design-system/Alert';
+import { Badge } from '@/design-system/Badge';
+import { Label } from '@/design-system/Label';
+import { Input } from '@/design-system/Input';
+import { Checkbox } from '@/design-system/Checkbox';
+import { RadioGroup, RadioGroupItem } from '@/design-system/RadioGroup';
+import { Progress } from '@/design-system/Progress';
 import {
   Upload,
   FileText,
@@ -446,7 +446,7 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
           {uploadState.file && uploadState.status === 'idle' && (
             <div className="space-y-4">
               <div className="flex items-center gap-3 p-4 border rounded-lg">
-                <FileText className="h-10 w-10 text-blue-600" />
+                <FileText className="h-10 w-10 text-primary" />
                 <div className="flex-1">
                   <p className="font-medium">{uploadState.file.name}</p>
                   <p className="text-sm text-muted-foreground">
@@ -560,8 +560,7 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
                   className="flex-1"
                   disabled={
                     uploadMutation.isPending ||
-                    uploadState.status === 'uploading' ||
-                    uploadState.status === 'queued'
+                    (uploadState.status !== 'idle' && uploadState.status !== 'password_required')
                   }
                 >
                   <Upload className="h-4 w-4 mr-2" />
@@ -580,9 +579,9 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
                 {uploadState.status === 'uploading' ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
                 ) : uploadState.status === 'queued' ? (
-                  <Clock className="h-5 w-5 text-blue-600 animate-pulse" />
+                  <Clock className="h-5 w-5 text-primary animate-pulse" />
                 ) : (
-                  <RefreshCw className="h-5 w-5 text-blue-600 animate-spin" />
+                  <RefreshCw className="h-5 w-5 text-primary animate-spin" />
                 )}
                 <span className="font-medium">
                   {uploadState.status === 'uploading' && 'Uploading file...'}
@@ -646,19 +645,19 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
 
           {/* Success */}
           {uploadState.status === 'success' && uploadState.result && (
-            <Alert className="border-green-600 bg-green-50">
+            <Alert className="border-success bg-success">
               {getStatementImportOutcome(uploadState.result).reviewRequired ? (
                 <AlertTriangle className="h-4 w-4 text-amber-600" />
               ) : (
-                <CheckCircle2 className="h-4 w-4 text-green-600" />
+                <CheckCircle2 className="h-4 w-4 text-success" />
               )}
               <AlertDescription className="space-y-2">
-                <p className="font-semibold text-green-900">
+                <p className="font-semibold text-success">
                   {getStatementImportOutcome(uploadState.result).reviewRequired
                     ? 'Statement Processed, Review Required'
                     : 'Statement Processed Successfully!'}
                 </p>
-                <div className="text-sm text-green-800 space-y-1">
+                <div className="text-sm text-success space-y-1">
                   <div className="flex items-center gap-2">
                     <TrendingUp className="h-4 w-4" />
                     <span>

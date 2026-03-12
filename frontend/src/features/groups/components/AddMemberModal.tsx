@@ -7,7 +7,7 @@ import Modal from '@components/ui/Modal';
 import { toast } from 'react-hot-toast';
 import { useDebounce } from '@hooks/useDebounce';
 import { UserRow, FormInput, ActionButtons } from '@/components/shared';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system/Button';
 
 interface AddMemberModalProps {
   isOpen: boolean;

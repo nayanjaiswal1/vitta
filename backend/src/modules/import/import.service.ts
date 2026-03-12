@@ -317,14 +317,6 @@ export class ImportService {
     // Common column names to look for
     const dateTerms = ['date', 'transaction date', 'posted date', 'post date', 'txn date'];
     const amountTerms = ['amount', 'debit', 'credit', 'value', 'transaction amount', 'amt'];
-    const descTerms = [
-      'description',
-      'memo',
-      'details',
-      'narration',
-      'desc',
-      'transaction description',
-    ];
 
     for (let i = 0; i < Math.min(data.length, 20); i++) {
       const row = data[i];

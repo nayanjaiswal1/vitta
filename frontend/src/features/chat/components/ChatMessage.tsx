@@ -41,7 +41,7 @@ export function ChatMessage({
           <button
             key={index}
             type="button"
-            className="citation-marker mx-0.5 text-xs font-semibold text-blue-600 hover:text-blue-800 cursor-pointer align-top"
+            className="citation-marker mx-0.5 text-xs font-semibold text-primary hover:text-primary cursor-pointer align-top"
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -86,14 +86,14 @@ export function ChatMessage({
             <button
               type="button"
               onClick={() => onConfirmAction?.(action)}
-              className="px-3 py-1.5 text-sm bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
+              className="px-3 py-1.5 text-sm bg-success/10 text-white rounded-md hover:bg-success/10 transition-colors"
             >
               Confirm
             </button>
             <button
               type="button"
               onClick={onCancelAction}
-              className="px-3 py-1.5 text-sm bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition-colors"
+              className="px-3 py-1.5 text-sm bg-muted/10 text-muted rounded-md hover:bg-muted/10 transition-colors"
             >
               Cancel
             </button>
@@ -120,21 +120,21 @@ export function ChatMessage({
     const isIncome = details.type === 'income';
 
     return (
-      <div className="absolute z-10 mt-1 w-64 p-3 bg-white border border-gray-200 rounded-lg shadow-lg text-sm">
-        <div className="font-medium text-gray-900 mb-1">{details.description}</div>
-        <div className="space-y-1 text-gray-600">
+      <div className="absolute z-10 mt-1 w-64 p-3 bg-white border border-border rounded-lg shadow-lg text-sm">
+        <div className="font-medium text-muted mb-1">{details.description}</div>
+        <div className="space-y-1 text-muted">
           <p>
-            <span className="text-gray-500">Date:</span> {details.date}
+            <span className="text-muted">Date:</span> {details.date}
           </p>
           <p>
-            <span className="text-gray-500">Amount:</span>{' '}
-            <span className={isIncome ? 'text-green-600' : 'text-red-600'}>
+            <span className="text-muted">Amount:</span>{' '}
+            <span className={isIncome ? 'text-success' : 'text-danger'}>
               {isIncome ? '+' : '-'}${details.amount.toFixed(2)}
             </span>
           </p>
           {details.category && (
             <p>
-              <span className="text-gray-500">Category:</span> {details.category}
+              <span className="text-muted">Category:</span> {details.category}
             </p>
           )}
         </div>

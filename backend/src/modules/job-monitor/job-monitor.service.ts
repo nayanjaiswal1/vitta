@@ -331,7 +331,7 @@ export class JobMonitorService {
       const result = await this.jobRepository
         .createQueryBuilder()
         .delete()
-        .whereInIds(idsToDelete.map(job => job.id))
+        .whereInIds(idsToDelete.map((job) => job.id))
         .execute();
 
       this.logger.log(`Cleaned ${result.affected} old jobs`);

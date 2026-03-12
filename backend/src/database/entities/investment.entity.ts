@@ -59,7 +59,7 @@ export class Investment {
   isActive: boolean;
 
   @Column({ type: 'jsonb', nullable: true })
-  additionalData: Record<string, any>;
+  additionalData: Record<string, unknown>;
 
   @Column()
   userId: string;

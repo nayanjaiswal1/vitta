@@ -1,5 +1,4 @@
 import * as crypto from 'crypto';
-import { Logger } from '@nestjs/common';
 import * as dotenv from 'dotenv';
 
 // Load env vars immediately so they are available when this module is evaluated
@@ -10,17 +9,13 @@ dotenv.config();
  * Uses AES-256-GCM for encryption
  */
 
-const logger = new Logger('Encryption');
-
-// Validate encryption key is set - required in all environments
+const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY;
 if (!process.env.ENCRYPTION_KEY) {
   throw new Error(
     'ENCRYPTION_KEY environment variable is required. ' +
       'Generate a secure 32-byte key using: openssl rand -hex 32',
   );
 }
-
-const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY;
 
 // Validate key length
 if (ENCRYPTION_KEY.length !== 32) {

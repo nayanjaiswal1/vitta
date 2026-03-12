@@ -56,7 +56,7 @@ export class Household {
 
   // Metadata
   @Column({ type: 'jsonb', default: {} })
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
 
   // Version for optimistic locking
   @Column({ type: 'int', default: 1 })

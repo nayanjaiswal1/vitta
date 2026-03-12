@@ -1,9 +1,9 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UserIcon, UsersIcon } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Card, CardContent } from '@/design-system/Card';
+import { Badge } from '@/design-system/Badge';
+import { Avatar, AvatarFallback } from '@/design-system/Avatar';
 import { useSharedExpenses } from '../hooks/useSharedExpenses';
 import { SharedExpenseDisplayData } from '../types';
 import { getCurrencySymbol } from '@/stores/preferencesStore';
@@ -35,7 +35,7 @@ export function SharedExpensesList({ filter = 'all' }: SharedExpensesListProps) 
   if (error) {
     return (
       <div className="flex items-center justify-center py-8">
-        <div className="text-red-500">Error loading expenses</div>
+        <div className="text-danger">Error loading expenses</div>
       </div>
     );
   }
@@ -75,7 +75,7 @@ export function SharedExpensesList({ filter = 'all' }: SharedExpensesListProps) 
                     style={{ color: `var(--${expense.iconColor}-600, #4b5563)` }}
                   />
                 ) : (
-                  <UsersIcon className="text-blue-600" />
+                  <UsersIcon className="text-primary" />
                 )}
               </AvatarFallback>
             </Avatar>

@@ -42,7 +42,7 @@ export default function DemoPage() {
   }, []);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800 px-4 py-8">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 from-slate-950 via-slate-900 to-slate-800 px-4 py-8">
       <div className="w-full max-w-lg space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
@@ -71,7 +71,7 @@ export default function DemoPage() {
               )}
               {demoLoginMutation.isSuccess && (
                 <>
-                  <CheckCircle2 className="h-5 w-5 text-green-500" />
+                  <CheckCircle2 className="h-5 w-5 text-success" />
                   <span className="text-sm font-semibold text-foreground">
                     Demo loaded! Redirecting...
                   </span>

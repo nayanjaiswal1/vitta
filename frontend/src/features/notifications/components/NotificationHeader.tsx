@@ -16,7 +16,7 @@ export function NotificationHeader({
       {unreadCount && unreadCount > 0 && (
         <div className="flex items-center gap-3">
           <span className="text-sm text-muted-foreground">Unread:</span>
-          <span className="inline-flex items-center justify-center rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-medium text-white">
+          <span className="inline-flex items-center justify-center rounded-full bg-danger/10 px-2.5 py-0.5 text-xs font-medium text-white">
             {unreadCount}
           </span>
         </div>

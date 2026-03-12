@@ -53,7 +53,6 @@ export class PasswordHandlerService {
       fileBuffer.byteLength,
     );
 
-    let lastError: any;
     let attemptsCount = 0;
 
     // Try each password
@@ -126,7 +125,7 @@ export class PasswordHandlerService {
           metadata: metadata?.info || null,
         };
       } catch (error) {
-        lastError = error;
+        // lastError stored for potential debugging if needed later
 
         // Log the error details for debugging
         this.logger.debug(

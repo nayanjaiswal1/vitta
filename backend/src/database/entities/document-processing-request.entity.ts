@@ -80,7 +80,7 @@ export class DocumentProcessingRequest {
   accountId: string;
 
   @Column({ type: 'jsonb', nullable: true })
-  requestPayload: Record<string, any>;
+  requestPayload: Record<string, unknown>;
 
   // Retry chain support
   @Column({ nullable: true })

@@ -5,7 +5,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, IsNull } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Tag } from '@database/entities';
 import { CreateTagDto, UpdateTagDto } from './dto/tag.dto';
 

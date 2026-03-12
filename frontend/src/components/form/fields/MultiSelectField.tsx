@@ -50,8 +50,8 @@ export function MultiSelectField<TFieldValues extends FieldValues>({
                   inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-all
                   ${
                     isSelected
-                      ? 'bg-blue-600 text-white hover:bg-blue-700'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      ? 'bg-primary/10 text-white hover:bg-primary/10'
+                      : 'bg-muted/10 text-muted hover:bg-muted/10'
                   }
                   ${field.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
                 `}

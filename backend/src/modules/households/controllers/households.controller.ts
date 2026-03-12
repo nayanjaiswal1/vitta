@@ -21,12 +21,6 @@ import { AllowanceService } from '../services/allowance.service';
 import { PrivacyService } from '../services/privacy.service';
 import { CreateHouseholdDto } from '../dto/create-household.dto';
 import { UpdateHouseholdDto } from '../dto/update-household.dto';
-import { CreateSpendingLimitDto } from '../dto/create-spending-limit.dto';
-import { UpdateSpendingLimitDto } from '../dto/update-spending-limit.dto';
-import { CreateAllowanceDto } from '../dto/create-allowance.dto';
-import { UpdateAllowanceDto } from '../dto/update-allowance.dto';
-import { CreatePrivacyRuleDto } from '../dto/create-privacy-rule.dto';
-import { UpdatePrivacyRuleDto } from '../dto/update-privacy-rule.dto';
 import { HouseholdRole } from '../entities/household-membership.entity';
 
 @ApiTags('Households')

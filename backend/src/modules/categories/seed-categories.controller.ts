@@ -7,6 +7,16 @@ import { RolesGuard } from '@common/guards/roles.guard';
 import { Category, CategoryType, UserRole } from '@database/entities';
 import { defaultCategories } from '@database/seeds/default-categories.seed';
 
+interface CategorySeedData {
+  name: string;
+  type: CategoryType;
+  icon: string;
+  color: string;
+  isDefault: boolean;
+  description?: string;
+  children?: CategorySeedData[];
+}
+
 @Controller('categories/seed')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class SeedCategoriesController {
@@ -32,8 +42,8 @@ export class SeedCategoriesController {
 
     let createdCount = 0;
 
-    for (const categoryData of defaultCategories) {
-      const { children, ...parentData } = categoryData as any;
+    for (const categoryData of defaultCategories as CategorySeedData[]) {
+      const { children, ...parentData } = categoryData;
 
       // Create parent category
       const parent = this.categoryRepository.create({

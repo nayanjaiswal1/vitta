@@ -27,8 +27,8 @@ function OldButton() {
     <button
       className={`
         px-4 py-2 rounded-lg font-medium
-        ${isDarkMode ? 'bg-blue-400 text-gray-900' : 'bg-blue-600 text-white'}
-        hover:${isDarkMode ? 'bg-blue-300' : 'bg-blue-700'}
+        ${isDarkMode ? 'bg-primary/10 text-muted' : 'bg-primary/10 text-white'}
+        hover:${isDarkMode ? 'bg-primary/10' : 'bg-primary/10'}
       `}
     >
       Click Me
@@ -52,15 +52,15 @@ function NewButton() {
 // ❌ BEFORE: Hardcoded spacing, dark mode classes
 function OldCard() {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
-      <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Account Balance</h3>
-      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Your current account balance</p>
+    <div className="bg-white bg-muted/10 rounded-lg shadow-md p-6 border border-border border-border">
+      <h3 className="text-2xl font-bold text-muted text-white mb-2">Account Balance</h3>
+      <p className="text-sm text-muted text-muted mb-4">Your current account balance</p>
       <div className="pt-4">
-        <p className="text-3xl font-mono font-bold text-green-600 dark:text-green-400">$1,234.56</p>
+        <p className="text-3xl font-mono font-bold text-success text-success">$1,234.56</p>
       </div>
       <div className="flex justify-end gap-2 mt-4">
-        <button className="px-3 py-1 text-sm bg-gray-100 dark:bg-gray-700 rounded">Cancel</button>
-        <button className="px-3 py-1 text-sm bg-blue-600 text-white rounded">Confirm</button>
+        <button className="px-3 py-1 text-sm bg-muted/10 bg-muted/10 rounded">Cancel</button>
+        <button className="px-3 py-1 text-sm bg-primary/10 text-white rounded">Confirm</button>
       </div>
     </div>
   );
@@ -97,12 +97,10 @@ function NewCard() {
 function OldColorUsage() {
   return (
     <div>
-      <div className="bg-blue-500 text-white p-4">Primary content</div>
-      <div className="bg-red-500 text-white p-4">Destructive action</div>
-      <div className="bg-green-500 text-white p-4">Success message</div>
-      <div className="bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white p-4">
-        Muted content
-      </div>
+      <div className="bg-primary/10 text-white p-4">Primary content</div>
+      <div className="bg-danger/10 text-white p-4">Destructive action</div>
+      <div className="bg-success/10 text-white p-4">Success message</div>
+      <div className="bg-muted/10 bg-muted/10 text-muted text-white p-4">Muted content</div>
     </div>
   );
 }
@@ -126,7 +124,7 @@ function NewColorUsage() {
 // ❌ BEFORE: Manual hover states
 function OldInteractiveCard() {
   return (
-    <div className="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 hover:shadow-lg transition-all cursor-pointer">
+    <div className="bg-white bg-muted/10 p-6 rounded-lg border border-border border-border hover:border-primary/20 hover:shadow-lg transition-all cursor-pointer">
       Click me
     </div>
   );
@@ -179,7 +177,7 @@ function OldTypography() {
       <h1 className="text-4xl font-extrabold">Heading 1</h1>
       <h2 className="text-3xl font-bold">Heading 2</h2>
       <p className="text-base font-normal">Body text</p>
-      <p className="text-sm text-gray-600 dark:text-gray-400">Muted text</p>
+      <p className="text-sm text-muted text-muted">Muted text</p>
       <code className="font-mono text-sm">Code text</code>
     </div>
   );
@@ -210,12 +208,12 @@ function OldForm() {
         <label className="block text-sm font-medium mb-1">Email</label>
         <input
           type="email"
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800"
+          className="w-full px-3 py-2 border border-border border-border rounded-md bg-white bg-muted/10"
         />
       </div>
       <button
         type="submit"
-        className="w-full bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+        className="w-full bg-primary/10 text-white px-4 py-2 rounded-md hover:bg-primary/10"
       >
         Submit
       </button>
@@ -253,36 +251,34 @@ function OldDashboardWidget() {
   return (
     <div
       className={`
-        ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}
+        ${isDark ? 'bg-muted/10 border-border' : 'bg-white border-border'}
         rounded-lg border p-6 shadow-sm
       `}
     >
       <div className="flex items-center justify-between mb-4">
-        <h3 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+        <h3 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-muted'}`}>
           Total Balance
         </h3>
-        <button className="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700">
+        <button className="px-3 py-1 text-sm bg-primary/10 text-white rounded hover:bg-primary/10">
           View Details
         </button>
       </div>
 
       <div className="space-y-3">
         <div>
-          <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Assets</p>
-          <p className="text-2xl font-bold text-green-500">$10,234.56</p>
+          <p className={`text-sm ${isDark ? 'text-muted' : 'text-muted'}`}>Assets</p>
+          <p className="text-2xl font-bold text-success">$10,234.56</p>
         </div>
         <div>
-          <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Liabilities</p>
-          <p className="text-2xl font-bold text-red-500">-$2,456.78</p>
+          <p className={`text-sm ${isDark ? 'text-muted' : 'text-muted'}`}>Liabilities</p>
+          <p className="text-2xl font-bold text-danger">-$2,456.78</p>
         </div>
       </div>
 
-      <div className={`mt-4 pt-4 border-t ${isDark ? 'border-gray-700' : 'border-gray-200'}`}>
+      <div className={`mt-4 pt-4 border-t ${isDark ? 'border-border' : 'border-border'}`}>
         <div className="flex justify-between items-center">
-          <p className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
-            Net Worth
-          </p>
-          <p className="text-3xl font-bold text-blue-600">$7,777.78</p>
+          <p className={`text-sm font-medium ${isDark ? 'text-muted' : 'text-muted'}`}>Net Worth</p>
+          <p className="text-3xl font-bold text-primary">$7,777.78</p>
         </div>
       </div>
     </div>

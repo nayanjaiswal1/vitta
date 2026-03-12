@@ -178,10 +178,10 @@ export default function MentionAutocomplete({
   return (
     <div
       ref={autocompleteRef}
-      className="absolute bottom-full left-0 right-0 mb-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg overflow-hidden max-h-48 overflow-y-auto"
+      className="absolute bottom-full left-0 right-0 mb-2 bg-background border border-border rounded-lg shadow-lg overflow-hidden max-h-48 overflow-y-auto"
     >
-      <div className="p-2 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
-        <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+      <div className="p-2 bg-muted border-b border-border">
+        <span className="text-xs font-medium text-muted-foreground">
           {trigger === '@' ? 'Mention people or groups' : 'Add tags'}
         </span>
       </div>
@@ -192,21 +192,17 @@ export default function MentionAutocomplete({
           onClick={() => handleSelect(suggestion)}
           className={`w-full px-3 py-2 text-left flex items-center gap-2 transition-colors ${
             index === selectedIndex
-              ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400'
-              : 'hover:bg-gray-50 dark:hover:bg-gray-700/50 text-gray-700 dark:text-gray-300'
+              ? 'bg-primary/10 text-primary'
+              : 'hover:bg-muted text-muted-foreground'
           }`}
         >
           {trigger === '@' ? <Users className="w-4 h-4" /> : <Hash className="w-4 h-4" />}
           <span className="flex-1 font-medium">{suggestion.name}</span>
           {suggestion.type === 'group' && (
-            <span className="text-xs px-2 py-0.5 rounded bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400">
-              Group
-            </span>
+            <span className="text-xs px-2 py-0.5 rounded bg-accent/10 text-accent">Group</span>
           )}
           {suggestion.type === 'user' && (
-            <span className="text-xs px-2 py-0.5 rounded bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400">
-              User
-            </span>
+            <span className="text-xs px-2 py-0.5 rounded bg-success/10 text-success">User</span>
           )}
         </button>
       ))}

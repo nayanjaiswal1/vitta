@@ -26,7 +26,7 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
 
   const renderValue = (value: unknown, isOld: boolean = false) => {
     if (value === null || value === undefined) {
-      return <span className="text-gray-400 italic">None</span>;
+      return <span className="text-muted italic">None</span>;
     }
 
     switch (detectedType) {
@@ -45,7 +45,7 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
 
   const renderTextValue = (value: unknown, isOld: boolean) => {
     return (
-      <span className={isOld ? 'line-through text-red-600' : 'text-green-600 font-medium'}>
+      <span className={isOld ? 'line-through text-danger' : 'text-success font-medium'}>
         {String(value)}
       </span>
     );
@@ -79,12 +79,12 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
       <span
         className={`font-medium ${
           isOld
-            ? 'text-red-600 line-through'
+            ? 'text-danger line-through'
             : isIncrease
-              ? 'text-green-600'
+              ? 'text-success'
               : isDecrease
-                ? 'text-red-600'
-                : 'text-blue-600'
+                ? 'text-danger'
+                : 'text-primary'
         }`}
       >
         {typeof value === 'number'
@@ -99,7 +99,7 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
   const renderDateValue = (value: unknown) => {
     try {
       const date = typeof value === 'string' ? new Date(value) : (value as Date);
-      return <span className="text-blue-600 font-medium">{format(date, 'MMM dd, yyyy')}</span>;
+      return <span className="text-primary font-medium">{format(date, 'MMM dd, yyyy')}</span>;
     } catch {
       return <span>{String(value)}</span>;
     }
@@ -107,18 +107,18 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
 
   const renderObjectValue = (value: unknown) => {
     if (typeof value === 'object' && value !== null && 'name' in value) {
-      return <span className="text-blue-600 font-medium">{(value as { name: string }).name}</span>;
+      return <span className="text-primary font-medium">{(value as { name: string }).name}</span>;
     }
-    return <span className="text-blue-600 font-medium">{JSON.stringify(value)}</span>;
+    return <span className="text-primary font-medium">{JSON.stringify(value)}</span>;
   };
 
   const renderArrayValue = (value: unknown) => {
     const arr = value as unknown[];
     if (arr.length === 0) {
-      return <span className="text-gray-400 italic">None</span>;
+      return <span className="text-muted italic">None</span>;
     }
     return (
-      <span className="text-blue-600 font-medium">
+      <span className="text-primary font-medium">
         {arr
           .map((item) =>
             typeof item === 'object' && item !== null && 'name' in item ? (item as any).name : item,
@@ -146,9 +146,9 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
       <div className="space-y-1">
         {removed.length > 0 && (
           <div className="flex items-center gap-2">
-            <span className="text-red-600 text-sm">Removed:</span>
+            <span className="text-danger text-sm">Removed:</span>
             {removed.map((name, index) => (
-              <span key={index} className="text-red-600 line-through text-sm">
+              <span key={index} className="text-danger line-through text-sm">
                 {name}
                 {index < removed.length - 1 && ','}
               </span>
@@ -157,9 +157,9 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
         )}
         {added.length > 0 && (
           <div className="flex items-center gap-2">
-            <span className="text-green-600 text-sm">Added:</span>
+            <span className="text-success text-sm">Added:</span>
             {added.map((name, index) => (
-              <span key={index} className="text-green-600 font-medium text-sm">
+              <span key={index} className="text-success font-medium text-sm">
                 {name}
                 {index < added.length - 1 && ','}
               </span>
@@ -176,8 +176,8 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
   }
 
   return (
-    <div className="flex items-start gap-2 py-2 border-b border-gray-100 last:border-b-0">
-      <span className="text-gray-600 font-medium min-w-[120px]">{formattedFieldName}:</span>
+    <div className="flex items-start gap-2 py-2 border-b border-border last:border-b-0">
+      <span className="text-muted font-medium min-w-[120px]">{formattedFieldName}:</span>
       <div className="flex-1">
         {detectedType === 'array' && before && after ? (
           renderArrayDiff()
@@ -186,7 +186,7 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
             {before !== null && before !== undefined && (
               <>
                 {renderValue(before, true)}
-                <span className="text-gray-400">→</span>
+                <span className="text-muted">→</span>
               </>
             )}
             {renderValue(after, false)}

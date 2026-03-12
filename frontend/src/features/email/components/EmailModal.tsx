@@ -43,7 +43,7 @@ export default function EmailModal({ isOpen, onClose }: EmailModalProps) {
         <button
           onClick={handleConnectGoogle}
           disabled={isConnecting}
-          className="flex w-full items-center justify-center gap-3 rounded-lg border-2 border-border bg-white px-6 py-4 text-foreground transition-all hover:border-blue-500 hover:bg-blue-50 disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-3 rounded-lg border-2 border-border bg-white px-6 py-4 text-foreground transition-all hover:border-primary/20 hover:bg-primary/10 disabled:opacity-50"
         >
           <svg className="h-6 w-6" viewBox="0 0 24 24">
             <path
@@ -69,12 +69,12 @@ export default function EmailModal({ isOpen, onClose }: EmailModalProps) {
         </button>
 
         {/* Info Text */}
-        <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
+        <div className="rounded-lg border border-primary/20 bg-primary/10 p-4">
           <div className="flex gap-3">
-            <Mail className="h-5 w-5 flex-shrink-0 text-blue-600" />
-            <div className="text-sm text-blue-900">
+            <Mail className="h-5 w-5 flex-shrink-0 text-primary" />
+            <div className="text-sm text-primary">
               <p className="font-medium">Secure OAuth Connection</p>
-              <p className="mt-1 text-blue-800">
+              <p className="mt-1 text-primary">
                 We'll securely access your Gmail inbox to scan for transaction receipts. You can
                 revoke access at any time from your Google account settings.
               </p>
@@ -88,7 +88,7 @@ export default function EmailModal({ isOpen, onClose }: EmailModalProps) {
           <div className="space-y-2 opacity-50">
             <button
               disabled
-              className="flex w-full items-center justify-center gap-3 rounded-lg border-2 border-border bg-gray-100 px-6 py-4 text-muted-foreground"
+              className="flex w-full items-center justify-center gap-3 rounded-lg border-2 border-border bg-muted/10 px-6 py-4 text-muted-foreground"
             >
               <svg className="h-6 w-6" viewBox="0 0 24 24" fill="#0078D4">
                 <path d="M23.15 2.587L18.104.513a1.75 1.75 0 00-1.296 0L11.858 2.35 6.91.513a1.75 1.75 0 00-1.296 0L.563 2.587A1.75 1.75 0 000 4.136v15.363a1.75 1.75 0 001.049 1.605l5.052 2.074a1.75 1.75 0 001.296 0l4.95-1.837 4.95 1.837a1.75 1.75 0 001.296 0l5.052-2.074A1.75 1.75 0 0024 19.499V4.136a1.75 1.75 0 00-1.049-1.549z" />
@@ -97,7 +97,7 @@ export default function EmailModal({ isOpen, onClose }: EmailModalProps) {
             </button>
             <button
               disabled
-              className="flex w-full items-center justify-center gap-3 rounded-lg border-2 border-border bg-gray-100 px-6 py-4 text-muted-foreground"
+              className="flex w-full items-center justify-center gap-3 rounded-lg border-2 border-border bg-muted/10 px-6 py-4 text-muted-foreground"
             >
               <svg className="h-6 w-6" viewBox="0 0 24 24" fill="#6001D2">
                 <path d="M22.177 6.815H1.823A1.823 1.823 0 000 8.638v6.724a1.823 1.823 0 001.823 1.823h20.354A1.823 1.823 0 0024 15.362V8.638a1.823 1.823 0 00-1.823-1.823zm-19.93 9.018l4.087-3.986-4.087-3.986V7.639l5.634 5.493-5.634 5.494v-2.793zm19.506 0l-4.087-3.986 4.087-3.986V7.639l-5.634 5.493 5.634 5.494v-2.793z" />

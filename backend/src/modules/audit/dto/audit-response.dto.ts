@@ -6,9 +6,9 @@ export class AuditLogDto {
   action: AuditAction;
   entityType: string;
   entityId: string;
-  oldValues: Record<string, any>;
-  newValues: Record<string, any>;
-  changes: Record<string, { before: any; after: any }>;
+  oldValues: Record<string, unknown>;
+  newValues: Record<string, unknown>;
+  changes: Record<string, { before: unknown; after: unknown }>;
   ipAddress?: string;
   userAgent?: string;
   description?: string;
@@ -36,8 +36,8 @@ export class CreateAuditLogDto {
   action: AuditAction;
   entityType: string;
   entityId?: string;
-  oldValues?: Record<string, any>;
-  newValues?: Record<string, any>;
+  oldValues?: Record<string, unknown>;
+  newValues?: Record<string, unknown>;
   ipAddress?: string;
   userAgent?: string;
   description?: string;

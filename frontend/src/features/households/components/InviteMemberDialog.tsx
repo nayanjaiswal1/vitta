@@ -8,9 +8,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+} from '@/design-system/AlertDialog';
+import { Input } from '@/design-system/Input';
+import { Button } from '@/design-system/Button';
 
 interface InviteMemberDialogProps {
   householdId: string;

@@ -35,13 +35,13 @@ export function NotificationTypesInfo() {
           icon={Target}
           title="Budget Alerts"
           description="Get notified when you reach 75%, 90%, or exceed your budgets"
-          color="text-yellow-600"
+          color="text-warning"
         />
         <NotificationTypeCard
           icon={Bell}
           title="Payment Reminders"
           description="Never miss a payment with customizable reminders"
-          color="text-blue-600"
+          color="text-primary"
         />
         <NotificationTypeCard
           icon={Users}
@@ -53,7 +53,7 @@ export function NotificationTypesInfo() {
           icon={TrendingUp}
           title="Investment Changes"
           description="Track significant changes in your investment portfolio"
-          color="text-green-600"
+          color="text-success"
         />
       </div>
     </div>

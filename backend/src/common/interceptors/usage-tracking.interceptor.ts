@@ -10,6 +10,7 @@ import { Reflector } from '@nestjs/core';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { SubscriptionsService } from '../../modules/subscriptions/subscriptions.service';
+import { TierLimits } from '../config/subscription-config';
 
 /**
  * Interceptor to track resource usage
@@ -24,7 +25,7 @@ export class UsageTrackingInterceptor implements NestInterceptor {
     private subscriptionsService: SubscriptionsService,
   ) {}
 
-  async intercept(context: ExecutionContext, next: CallHandler): Promise<Observable<any>> {
+  async intercept(context: ExecutionContext, next: CallHandler): Promise<Observable<unknown>> {
     const resource = this.reflector.get<string>('trackUsage', context.getHandler());
 
     if (!resource) {
@@ -41,7 +42,7 @@ export class UsageTrackingInterceptor implements NestInterceptor {
     // Check if user has reached limit BEFORE creating the resource
     const hasReachedLimit = await this.subscriptionsService.checkUsageLimit(
       userId,
-      resource as any,
+      resource as keyof TierLimits,
     );
 
     if (hasReachedLimit) {

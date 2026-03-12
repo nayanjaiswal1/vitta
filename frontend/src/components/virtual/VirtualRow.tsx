@@ -259,7 +259,7 @@ function VirtualTableRowComponent<T = any>({
     <tr
       ref={measureElement}
       data-index={virtualItem.index}
-      className={`virtual-table-row ${isSelected ? 'selected bg-blue-50' : ''} ${className} hover:bg-gray-50 transition-colors`}
+      className={`virtual-table-row ${isSelected ? 'selected bg-primary/10' : ''} ${className} hover:bg-muted/10 transition-colors`}
       style={rowStyle}
       onClick={handleRowClick}
       role="row"
@@ -272,7 +272,7 @@ function VirtualTableRowComponent<T = any>({
             checked={isSelected}
             onChange={handleCheckboxChange}
             onClick={(e) => e.stopPropagation()}
-            className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
             aria-label={`Select row ${index + 1}`}
           />
         </td>

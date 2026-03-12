@@ -67,11 +67,15 @@ export class GeminiService {
       const processingTimeMs = Date.now() - startTime;
 
       // Parse the response
-      const extractedData = this.parseGeminiResponse(response.text);
+      const responseData = response as {
+        text?: string;
+        usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
+      };
+      const extractedData = this.parseGeminiResponse(responseData.text || '');
 
       // Calculate cost (Gemini 2.5 Flash pricing: input $0.15/1M tokens, output $0.60/1M tokens)
-      const inputTokens = response.usageMetadata?.promptTokenCount || 0;
-      const outputTokens = response.usageMetadata?.candidatesTokenCount || 0;
+      const inputTokens = responseData.usageMetadata?.promptTokenCount || 0;
+      const outputTokens = responseData.usageMetadata?.candidatesTokenCount || 0;
       const cost = (inputTokens / 1000000) * 0.15 + (outputTokens / 1000000) * 0.6;
 
       this.logger.log(
@@ -94,7 +98,11 @@ export class GeminiService {
   /**
    * Call Gemini API with latest model (supports images and PDFs)
    */
-  private async callGeminiAPI(base64Data: string, mimeType: string, prompt: string): Promise<any> {
+  private async callGeminiAPI(
+    base64Data: string,
+    mimeType: string,
+    prompt: string,
+  ): Promise<unknown> {
     const url = `${this.baseUrl}/models/${this.model}:generateContent?key=${this.apiKey}`;
 
     const payload = {
@@ -210,7 +218,20 @@ Use null for any field that cannot be determined. Be precise with numeric values
   /**
    * Parse Gemini response to extract structured data
    */
-  private parseGeminiResponse(responseText: string): any {
+  private parseGeminiResponse(responseText: string): {
+    merchantName: string | null;
+    amount: number | null;
+    currency: string;
+    date: string | null;
+    category: string;
+    items: Array<{ name: string; price: number; quantity?: number }>;
+    total: number | null;
+    subtotal: number | null;
+    tax: number | null;
+    tip: number | null;
+    paymentMethod: string | null;
+    confidence: number;
+  } {
     try {
       // Remove markdown code blocks if present
       let cleanedText = responseText.trim();
@@ -224,17 +245,32 @@ Use null for any field that cannot be determined. Be precise with numeric values
       const data = JSON.parse(cleanedText);
 
       // Normalize and validate the data
+      const rawItems = Array.isArray(data.items) ? data.items : [];
+      const items: Array<{ name: string; price: number; quantity?: number }> = rawItems
+        .map((item: unknown) => ({
+          name: ((item as Record<string, unknown>)?.name as string) || '',
+          price: ((item as Record<string, unknown>)?.price as number) || 0,
+          quantity: (item as Record<string, unknown>)?.quantity as number | undefined,
+        }))
+        .filter((item) => item.name && item.price > 0);
+      const subtotal =
+        this.parseAmount(data.subtotal) ||
+        this.parseAmount(data.total) ||
+        this.parseAmount(data.amount) ||
+        null;
       return {
         merchantName: data.merchantName || null,
         amount: this.parseAmount(data.amount || data.total),
         currency: data.currency || 'USD',
         date: this.parseDate(data.date),
         category: data.category || 'uncategorized',
-        items: Array.isArray(data.items) ? data.items : [],
+        items,
         total: this.parseAmount(data.total || data.amount),
+        subtotal,
         tax: this.parseAmount(data.tax),
         tip: this.parseAmount(data.tip),
         paymentMethod: data.paymentMethod || null,
+        confidence: 0.8,
       };
     } catch (error) {
       this.logger.error('Failed to parse Gemini response', {
@@ -251,9 +287,11 @@ Use null for any field that cannot be determined. Be precise with numeric values
         category: 'uncategorized',
         items: [],
         total: null,
+        subtotal: null,
         tax: null,
         tip: null,
         paymentMethod: null,
+        confidence: 0,
       };
     }
   }
@@ -261,7 +299,7 @@ Use null for any field that cannot be determined. Be precise with numeric values
   /**
    * Parse amount to number
    */
-  private parseAmount(value: any): number | null {
+  private parseAmount(value: unknown): number | null {
     if (value === null || value === undefined) return null;
     const parsed = parseFloat(String(value).replace(/[^0-9.-]/g, ''));
     return isNaN(parsed) ? null : parsed;
@@ -287,7 +325,14 @@ Use null for any field that cannot be determined. Be precise with numeric values
   /**
    * Calculate confidence score based on extracted data completeness
    */
-  private calculateConfidence(data: any): number {
+  private calculateConfidence(data: {
+    merchantName: string | null;
+    amount: number | null;
+    date: string | null;
+    category: string;
+    items: Array<{ name: string; price: number; quantity?: number }>;
+    currency: string;
+  }): number {
     let score = 0;
     const weights = {
       merchantName: 20,

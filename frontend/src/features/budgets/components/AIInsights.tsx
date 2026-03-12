@@ -35,29 +35,29 @@ export function AIInsights({ aiResponse }: AIInsightsProps) {
       {/* Summary Cards */}
       <div className="grid md:grid-cols-3 gap-4">
         {/* Distribution */}
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-5 border-2 border-blue-200">
+        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-5 border-2 border-primary/20">
           <div className="flex items-center gap-2 mb-3">
-            <PieChart className="h-5 w-5 text-blue-600" />
-            <h3 className="font-bold text-blue-900">Distribution</h3>
+            <PieChart className="h-5 w-5 text-primary" />
+            <h3 className="font-bold text-primary">Distribution</h3>
           </div>
           <div className="space-y-2">
             <div className="flex justify-between items-center">
-              <span className="text-sm text-blue-800">Needs</span>
-              <span className="font-bold text-blue-900">
+              <span className="text-sm text-primary">Needs</span>
+              <span className="font-bold text-primary">
                 {symbol()}
                 {aiResponse.summary.distribution.needs.toLocaleString()}
               </span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-sm text-blue-800">Wants</span>
-              <span className="font-bold text-blue-900">
+              <span className="text-sm text-primary">Wants</span>
+              <span className="font-bold text-primary">
                 {symbol()}
                 {aiResponse.summary.distribution.wants.toLocaleString()}
               </span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-sm text-blue-800">Savings</span>
-              <span className="font-bold text-blue-900">
+              <span className="text-sm text-primary">Savings</span>
+              <span className="font-bold text-primary">
                 {symbol()}
                 {aiResponse.summary.distribution.savings.toLocaleString()}
               </span>
@@ -112,27 +112,27 @@ export function AIInsights({ aiResponse }: AIInsightsProps) {
         {/* Budget Summary */}
         <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-5 border-2 border-green-200">
           <div className="flex items-center gap-2 mb-3">
-            <TrendingUp className="h-5 w-5 text-green-600" />
-            <h3 className="font-bold text-green-900">Budget Summary</h3>
+            <TrendingUp className="h-5 w-5 text-success" />
+            <h3 className="font-bold text-success">Budget Summary</h3>
           </div>
           <div className="space-y-2">
             <div className="flex justify-between items-center">
-              <span className="text-sm text-green-800">Income</span>
-              <span className="font-bold text-green-900">
+              <span className="text-sm text-success">Income</span>
+              <span className="font-bold text-success">
                 {symbol()}
                 {aiResponse.income.toLocaleString()}
               </span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-sm text-green-800">Allocated</span>
-              <span className="font-bold text-green-900">
+              <span className="text-sm text-success">Allocated</span>
+              <span className="font-bold text-success">
                 {symbol()}
                 {aiResponse.summary.totalAllocated.toLocaleString()}
               </span>
             </div>
             <div className="flex justify-between items-center pt-2 border-t-2 border-green-200">
-              <span className="text-sm font-bold text-green-800">Remaining</span>
-              <span className="font-bold text-green-900">
+              <span className="text-sm font-bold text-success">Remaining</span>
+              <span className="font-bold text-success">
                 {symbol()}
                 {aiResponse.summary.remaining.toLocaleString()}
               </span>

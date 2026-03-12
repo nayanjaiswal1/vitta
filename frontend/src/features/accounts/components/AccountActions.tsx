@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
   DropdownMenuLabel,
-} from '@/components/ui/dropdown-menu';
+} from '@/design-system/DropdownMenu';
 
 interface AccountActionsProps {
   account: AccountWithStatus;
@@ -62,7 +62,7 @@ export const AccountActions = memo<AccountActionsProps>(
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
-                className="h-10 w-10 rounded-lg hover:bg-gray-100 transition-colors duration-150 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                className="h-10 w-10 rounded-lg hover:bg-muted/10 transition-colors duration-150 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                 aria-label={`Actions for ${account.name}`}
               >
                 <MoreVertical className="h-5 w-5 text-muted-foreground" strokeWidth={2} />
@@ -110,7 +110,7 @@ export const AccountActions = memo<AccountActionsProps>(
         </button>
         <button
           onClick={handleEdit}
-          className="h-10 w-10 rounded-lg text-foreground hover:bg-gray-100 transition-colors duration-150 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+          className="h-10 w-10 rounded-lg text-foreground hover:bg-muted/10 transition-colors duration-150 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
           aria-label={`Edit ${account.name}`}
           title="Edit"
         >

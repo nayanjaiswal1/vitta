@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsPhoneNumber, IsNotEmpty, IsOptional, MinLength } from 'class-validator';
+import { IsString, IsPhoneNumber, IsNotEmpty, MinLength } from 'class-validator';
 
 export class SendPhoneVerificationDto {
   @ApiProperty({ example: '+1234567890', description: 'Phone number in E.164 format' })

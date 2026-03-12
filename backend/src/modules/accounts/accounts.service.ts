@@ -49,7 +49,17 @@ export class AccountsService {
   ) {}
 
   async create(userId: string, createDto: CreateAccountDto) {
-    const accountData: Partial<Account> = { ...createDto, userId } as any;
+    const accountData: Partial<Account> = {
+      name: createDto.name,
+      type: createDto.type,
+      balance: createDto.balance,
+      currency: createDto.currency,
+      bankName: createDto.institution,
+      accountNumber: createDto.accountNumber,
+      description: createDto.description,
+      statementPassword: createDto.statementPassword,
+      userId,
+    };
 
     if (accountData.statementPassword) {
       accountData.statementPassword = encrypt(accountData.statementPassword);
@@ -167,7 +177,18 @@ export class AccountsService {
       description: account.description,
     };
 
-    const updateData: Partial<Account> = { ...updateDto } as any;
+    const updateData: Partial<Account> = {
+      ...(updateDto.name !== undefined && { name: updateDto.name }),
+      ...(updateDto.type !== undefined && { type: updateDto.type }),
+      ...(updateDto.balance !== undefined && { balance: updateDto.balance }),
+      ...(updateDto.currency !== undefined && { currency: updateDto.currency }),
+      ...(updateDto.institution !== undefined && { bankName: updateDto.institution }),
+      ...(updateDto.accountNumber !== undefined && { accountNumber: updateDto.accountNumber }),
+      ...(updateDto.description !== undefined && { description: updateDto.description }),
+      ...(updateDto.statementPassword !== undefined && {
+        statementPassword: updateDto.statementPassword,
+      }),
+    };
 
     if (updateData.statementPassword) {
       updateData.statementPassword = encrypt(updateData.statementPassword);

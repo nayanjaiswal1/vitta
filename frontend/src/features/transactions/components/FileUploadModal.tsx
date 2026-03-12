@@ -219,9 +219,9 @@ export default function FileUploadModal({
             : 'low'
         : confidence;
     const colors = {
-      high: 'bg-green-100 text-green-800',
-      medium: 'bg-yellow-100 text-yellow-800',
-      low: 'bg-red-100 text-red-800',
+      high: 'bg-success/10 text-success',
+      medium: 'bg-warning/10 text-warning',
+      low: 'bg-danger/10 text-danger',
     };
     return colors[confidenceStr as keyof typeof colors] || colors.medium;
   };
@@ -238,7 +238,7 @@ export default function FileUploadModal({
             {stage === 'review' && 'Review Extracted Data'}
             {stage === 'confirming' && 'Saving Transaction...'}
           </h3>
-          <button onClick={resetAndClose} className="text-gray-400 hover:text-muted-foreground">
+          <button onClick={resetAndClose} className="text-muted hover:text-muted-foreground">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -251,26 +251,26 @@ export default function FileUploadModal({
               onDragOver={handleDrag}
               onDrop={handleDrop}
               className={`rounded-lg border-2 border-dashed p-8 text-center transition-colors ${
-                dragActive ? 'border-blue-500 bg-blue-50' : 'border-border bg-muted'
+                dragActive ? 'border-primary/20 bg-primary/10' : 'border-border bg-muted'
               }`}
             >
               {file ? (
                 <div className="flex flex-col items-center gap-2">
-                  <FileText className="h-12 w-12 text-blue-600" />
+                  <FileText className="h-12 w-12 text-primary" />
                   <p className="text-sm font-medium text-foreground">{file.name}</p>
                   <p className="text-xs text-muted-foreground">
                     {(file.size / 1024).toFixed(2)} KB
                   </p>
                   <button
                     onClick={() => setFile(null)}
-                    className="mt-2 text-sm text-red-600 hover:text-red-700"
+                    className="mt-2 text-sm text-danger hover:text-danger"
                   >
                     Remove
                   </button>
                 </div>
               ) : (
                 <>
-                  <Upload className="mx-auto h-12 w-12 text-gray-400" />
+                  <Upload className="mx-auto h-12 w-12 text-muted" />
                   <p className="mt-2 text-sm font-medium text-foreground">
                     Drop your file here, or click to browse
                   </p>
@@ -286,7 +286,7 @@ export default function FileUploadModal({
                   />
                   <label
                     htmlFor="file-upload"
-                    className="mt-4 inline-block cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                    className="mt-4 inline-block cursor-pointer rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10"
                   >
                     Choose File
                   </label>
@@ -294,9 +294,9 @@ export default function FileUploadModal({
               )}
             </div>
 
-            <div className="rounded-lg bg-blue-50 p-4">
-              <p className="text-sm font-medium text-blue-900">How it works:</p>
-              <ul className="mt-2 space-y-1 text-xs text-blue-800">
+            <div className="rounded-lg bg-primary/10 p-4">
+              <p className="text-sm font-medium text-primary">How it works:</p>
+              <ul className="mt-2 space-y-1 text-xs text-primary">
                 <li>• AI will extract transaction details from your file</li>
                 <li>• Amount, date, description, and merchant will be auto-detected</li>
                 <li>• Category will be suggested based on the content</li>
@@ -314,7 +314,7 @@ export default function FileUploadModal({
               <button
                 onClick={handleUpload}
                 disabled={!file || parseMutation.isPending}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                className="rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10 disabled:opacity-50"
               >
                 {parseMutation.isPending ? 'Uploading...' : 'Upload & Parse'}
               </button>
@@ -324,9 +324,9 @@ export default function FileUploadModal({
 
         {stage === 'parsing' && (
           <div className="flex flex-col items-center justify-center py-12">
-            <div className="h-12 w-12 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
+            <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary/20 border-t-transparent" />
             <p className="mt-4 text-sm text-muted-foreground">AI is analyzing your document...</p>
-            <p className="mt-2 text-xs text-gray-400 flex items-center gap-1">
+            <p className="mt-2 text-xs text-muted flex items-center gap-1">
               <Clock className="h-3 w-3" />
               This may take a few seconds
             </p>
@@ -334,11 +334,11 @@ export default function FileUploadModal({
         )}
 
         {stage === 'review' && editedData && (
-          <div className="rounded-lg border-2 border-blue-200 bg-blue-50 p-4">
+          <div className="rounded-lg border-2 border-primary/20 bg-primary/10 p-4">
             <div className="mb-3 flex items-start justify-between">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5 text-blue-600" />
-                <h3 className="font-semibold text-blue-900">Data Extracted</h3>
+                <CheckCircle2 className="h-5 w-5 text-primary" />
+                <h3 className="font-semibold text-primary">Data Extracted</h3>
               </div>
               <div className="flex items-center gap-2">
                 <span
@@ -349,10 +349,10 @@ export default function FileUploadModal({
                 {!isEditing && (
                   <button
                     onClick={handleEdit}
-                    className="rounded p-1 hover:bg-blue-100"
+                    className="rounded p-1 hover:bg-primary/10"
                     aria-label="Edit data"
                   >
-                    <Edit2 className="h-4 w-4 text-blue-600" />
+                    <Edit2 className="h-4 w-4 text-primary" />
                   </button>
                 )}
               </div>
@@ -360,9 +360,9 @@ export default function FileUploadModal({
 
             <div className="space-y-3">
               <div className="flex items-start gap-2">
-                <Store className="mt-0.5 h-4 w-4 text-gray-500" />
+                <Store className="mt-0.5 h-4 w-4 text-muted" />
                 <div className="flex-1">
-                  <p className="text-xs text-gray-600">Merchant</p>
+                  <p className="text-xs text-muted">Merchant</p>
                   {isEditing ? (
                     <input
                       type="text"
@@ -370,11 +370,11 @@ export default function FileUploadModal({
                       onChange={(e) =>
                         setEditedData({ ...editedData, merchantName: e.target.value })
                       }
-                      className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+                      className="w-full rounded border border-border px-2 py-1 text-sm"
                       placeholder="Merchant name"
                     />
                   ) : (
-                    <p className="font-medium text-gray-900">
+                    <p className="font-medium text-muted">
                       {editedData.merchantName || 'Not specified'}
                     </p>
                   )}
@@ -382,9 +382,9 @@ export default function FileUploadModal({
               </div>
 
               <div className="flex items-start gap-2">
-                <DollarSign className="mt-0.5 h-4 w-4 text-gray-500" />
+                <DollarSign className="mt-0.5 h-4 w-4 text-muted" />
                 <div className="flex-1">
-                  <p className="text-xs text-gray-600">Amount</p>
+                  <p className="text-xs text-muted">Amount</p>
                   {isEditing ? (
                     <input
                       type="number"
@@ -393,27 +393,27 @@ export default function FileUploadModal({
                       onChange={(e) =>
                         setEditedData({ ...editedData, amount: parseFloat(e.target.value) })
                       }
-                      className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+                      className="w-full rounded border border-border px-2 py-1 text-sm"
                     />
                   ) : (
-                    <p className="font-medium text-gray-900">${editedData.amount.toFixed(2)}</p>
+                    <p className="font-medium text-muted">${editedData.amount.toFixed(2)}</p>
                   )}
                 </div>
               </div>
 
               <div className="flex items-start gap-2">
-                <Calendar className="mt-0.5 h-4 w-4 text-gray-500" />
+                <Calendar className="mt-0.5 h-4 w-4 text-muted" />
                 <div className="flex-1">
-                  <p className="text-xs text-gray-600">Date</p>
+                  <p className="text-xs text-muted">Date</p>
                   {isEditing ? (
                     <input
                       type="date"
                       value={editedData.date || ''}
                       onChange={(e) => setEditedData({ ...editedData, date: e.target.value })}
-                      className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+                      className="w-full rounded border border-border px-2 py-1 text-sm"
                     />
                   ) : (
-                    <p className="font-medium text-gray-900">
+                    <p className="font-medium text-muted">
                       {editedData.date
                         ? new Date(editedData.date).toLocaleDateString()
                         : 'Not specified'}
@@ -423,19 +423,19 @@ export default function FileUploadModal({
               </div>
 
               <div className="flex items-start gap-2">
-                <Tag className="mt-0.5 h-4 w-4 text-gray-500" />
+                <Tag className="mt-0.5 h-4 w-4 text-muted" />
                 <div className="flex-1">
-                  <p className="text-xs text-gray-600">Category</p>
+                  <p className="text-xs text-muted">Category</p>
                   {isEditing ? (
                     <input
                       type="text"
                       value={editedData.category}
                       onChange={(e) => setEditedData({ ...editedData, category: e.target.value })}
-                      className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+                      className="w-full rounded border border-border px-2 py-1 text-sm"
                       placeholder="Category"
                     />
                   ) : (
-                    <p className="font-medium text-gray-900">{editedData.category}</p>
+                    <p className="font-medium text-muted">{editedData.category}</p>
                   )}
                 </div>
               </div>
@@ -443,31 +443,31 @@ export default function FileUploadModal({
               <div className="flex items-start gap-2">
                 <div className="mt-0.5 h-4 w-4" />
                 <div className="flex-1">
-                  <p className="text-xs text-gray-600">Description</p>
+                  <p className="text-xs text-muted">Description</p>
                   {isEditing ? (
                     <textarea
                       value={editedData.description}
                       onChange={(e) =>
                         setEditedData({ ...editedData, description: e.target.value })
                       }
-                      className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+                      className="w-full rounded border border-border px-2 py-1 text-sm"
                       rows={2}
                       placeholder="Transaction description"
                     />
                   ) : (
-                    <p className="text-sm text-gray-900">{editedData.description}</p>
+                    <p className="text-sm text-muted">{editedData.description}</p>
                   )}
                 </div>
               </div>
             </div>
 
-            <div className="mt-4 rounded-lg border border-gray-200 bg-white p-3">
-              <label className="block text-xs font-medium text-gray-600 mb-1">Account</label>
+            <div className="mt-4 rounded-lg border border-border bg-white p-3">
+              <label className="block text-xs font-medium text-muted mb-1">Account</label>
               <input
                 type="text"
                 value={accountId}
                 onChange={(e) => setAccountId(e.target.value)}
-                className="w-full rounded border border-gray-300 px-2 py-1.5 text-sm"
+                className="w-full rounded border border-border px-2 py-1.5 text-sm"
                 placeholder="Enter account ID"
               />
             </div>
@@ -477,14 +477,14 @@ export default function FileUploadModal({
                 <>
                   <button
                     onClick={handleSaveEdit}
-                    className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-green-600 px-3 py-2 text-sm font-medium text-white hover:bg-green-700"
+                    className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-success/10 px-3 py-2 text-sm font-medium text-white hover:bg-success/10"
                   >
                     <Check className="h-4 w-4" />
                     Save Changes
                   </button>
                   <button
                     onClick={handleCancelEdit}
-                    className="flex items-center justify-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                    className="flex items-center justify-center gap-1 rounded-lg border border-border bg-white px-3 py-2 text-sm font-medium text-muted hover:bg-muted/10"
                   >
                     Cancel
                   </button>
@@ -497,7 +497,7 @@ export default function FileUploadModal({
                       id="saveAsPending"
                       checked={saveAsPending}
                       onChange={(e) => setSaveAsPending(e.target.checked)}
-                      className="h-4 w-4 rounded border-gray-300 text-amber-600 focus:ring-amber-500"
+                      className="h-4 w-4 rounded border-border text-amber-600 focus:ring-amber-500"
                     />
                     <label htmlFor="saveAsPending" className="text-sm text-amber-800">
                       Save as pending (needs review) - use if data extraction seems incorrect
@@ -507,7 +507,7 @@ export default function FileUploadModal({
                   <button
                     onClick={handleConfirm}
                     disabled={confirmMutation.isPending}
-                    className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                    className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-primary/10 px-3 py-2 text-sm font-medium text-white hover:bg-primary/10 disabled:opacity-50"
                   >
                     {confirmMutation.isPending ? (
                       <>
@@ -524,7 +524,7 @@ export default function FileUploadModal({
                   <button
                     onClick={() => setStage('upload')}
                     disabled={confirmMutation.isPending}
-                    className="flex items-center justify-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                    className="flex items-center justify-center gap-1 rounded-lg border border-border bg-white px-3 py-2 text-sm font-medium text-muted hover:bg-muted/10 disabled:opacity-50"
                   >
                     Back
                   </button>
@@ -536,7 +536,7 @@ export default function FileUploadModal({
 
         {stage === 'confirming' && (
           <div className="flex flex-col items-center justify-center py-12">
-            <div className="h-12 w-12 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
+            <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary/20 border-t-transparent" />
             <p className="mt-4 text-sm text-muted-foreground">Saving transaction...</p>
           </div>
         )}

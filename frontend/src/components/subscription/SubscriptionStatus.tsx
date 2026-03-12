@@ -18,20 +18,20 @@ const TIER_CONFIG = {
   },
   [SubscriptionTier.BASIC]: {
     label: 'Basic',
-    color: 'text-blue-600 dark:text-blue-400',
-    bgColor: 'bg-blue-50 dark:bg-blue-950',
+    color: 'text-primary',
+    bgColor: 'bg-primary/10',
     icon: TrendingUp,
   },
   [SubscriptionTier.PREMIUM]: {
     label: 'Premium',
-    color: 'text-purple-600 dark:text-purple-400',
-    bgColor: 'bg-purple-50 dark:bg-purple-950',
+    color: 'text-accent',
+    bgColor: 'bg-accent/10',
     icon: Crown,
   },
   [SubscriptionTier.ENTERPRISE]: {
     label: 'Enterprise',
-    color: 'text-amber-600 dark:text-amber-400',
-    bgColor: 'bg-amber-50 dark:bg-amber-950',
+    color: 'text-warning',
+    bgColor: 'bg-warning/10',
     icon: Crown,
   },
 };
@@ -99,7 +99,7 @@ export function SubscriptionStatus({
 
       {/* Status */}
       {!isActive && (
-        <div className="flex items-center gap-2 text-sm text-orange-600 dark:text-orange-400">
+        <div className="flex items-center gap-2 text-sm text-orange-600 text-orange-400">
           <AlertCircle className="h-4 w-4" />
           <span>Subscription inactive or expired</span>
         </div>
@@ -117,7 +117,7 @@ export function SubscriptionStatus({
                   className={cn(
                     'font-medium',
                     transactionUsage > 90
-                      ? 'text-red-600'
+                      ? 'text-danger'
                       : transactionUsage > 80
                         ? 'text-orange-600'
                         : 'text-muted-foreground',
@@ -131,7 +131,7 @@ export function SubscriptionStatus({
                   className={cn(
                     'h-full transition-all',
                     transactionUsage > 90
-                      ? 'bg-red-500'
+                      ? 'bg-danger/10'
                       : transactionUsage > 80
                         ? 'bg-orange-500'
                         : 'bg-primary',
@@ -151,7 +151,7 @@ export function SubscriptionStatus({
                   className={cn(
                     'font-medium',
                     accountUsage > 90
-                      ? 'text-red-600'
+                      ? 'text-danger'
                       : accountUsage > 80
                         ? 'text-orange-600'
                         : 'text-muted-foreground',
@@ -165,7 +165,7 @@ export function SubscriptionStatus({
                   className={cn(
                     'h-full transition-all',
                     accountUsage > 90
-                      ? 'bg-red-500'
+                      ? 'bg-danger/10'
                       : accountUsage > 80
                         ? 'bg-orange-500'
                         : 'bg-primary',

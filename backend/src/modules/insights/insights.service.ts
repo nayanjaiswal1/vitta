@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException, Inject, Logger } from '@nestjs/common';
+import { Injectable, Inject, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between, MoreThanOrEqual } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
@@ -880,7 +880,6 @@ export class InsightsService {
     const income = transactions.filter((t) => t.type === 'income');
 
     // Calculate monthly averages
-    const monthlyExpenses = expenses.reduce((sum, t) => sum + Number(t.amount), 0) / 3;
     const monthlyIncome = income.reduce((sum, t) => sum + Number(t.amount), 0) / 3;
 
     // Category predictions
@@ -941,7 +940,7 @@ export class InsightsService {
     userId: string,
     startDate: Date,
     endDate: Date,
-    existingInsights: InsightDto[],
+    _existingInsights: InsightDto[],
   ): Promise<InsightDto[]> {
     if (!this.openai) {
       return [];

@@ -14,7 +14,7 @@ export interface AccountMismatchWarning {
   severity: 'info' | 'warning' | 'error';
   message: string;
   suggestedAccountId?: string;
-  details?: any;
+  details?: Record<string, unknown>;
 }
 
 @Injectable()
@@ -458,7 +458,7 @@ export class AccountMatchingService {
     statementData: {
       accountNumber?: string;
       bankName?: string;
-      metadata?: any;
+      metadata?: Record<string, unknown>;
     },
   ): Promise<void> {
     const account = await this.accountRepository.findOne({

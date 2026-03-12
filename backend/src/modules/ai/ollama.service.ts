@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosInstance } from 'axios';
+import { ExtractedTransactionData } from './ai-provider.service';
 
 export interface OllamaGenerateRequest {
   model: string;
@@ -130,7 +131,7 @@ export class OllamaService {
       subject: string;
       body: string;
     },
-  ): Promise<any> {
+  ): Promise<ExtractedTransactionData> {
     const systemPrompt = `You are an expert at extracting financial transaction data from emails.
 Extract transaction information and return a JSON object with the following structure:
 {

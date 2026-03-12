@@ -1,6 +1,7 @@
 #!/usr/bin/env ts-node
 import { resolve } from 'path';
-require('dotenv').config({ path: resolve(__dirname, '../../.env') });
+import * as dotenv from 'dotenv';
+dotenv.config({ path: resolve(__dirname, '../../.env') });
 
 import { DataSource } from 'typeorm';
 import { dataSourceOptions } from '../config/database.config';

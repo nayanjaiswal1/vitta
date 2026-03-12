@@ -149,7 +149,7 @@ export class DocumentProcessingProcessor {
   }
 
   @OnQueueCompleted()
-  onCompleted(job: Job<StatementProcessingJobData | DocumentProcessingJobData>, result: any) {
+  onCompleted(job: Job<StatementProcessingJobData | DocumentProcessingJobData>, _result: any) {
     this.logger.log(`[Job ${job.id}] Completed processing: ${job.data.fileName}`);
   }
 

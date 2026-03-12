@@ -24,9 +24,9 @@ const getAccountIconDetails = (type: string) => {
     case 'checking':
     case 'savings':
     case 'bank':
-      return { Icon: Landmark, color: 'text-blue-600', bg: 'bg-blue-50' };
+      return { Icon: Landmark, color: 'text-primary', bg: 'bg-primary/10' };
     default:
-      return { Icon: Wallet, color: 'text-gray-600', bg: 'bg-gray-50' };
+      return { Icon: Wallet, color: 'text-muted', bg: 'bg-muted/10' };
   }
 };
 
@@ -41,7 +41,7 @@ export function AccountRow({ account, onClick }: AccountRowProps) {
 
   return (
     <tr
-      className="border-b border-gray-100 hover:bg-gray-50/50 transition-colors group cursor-pointer"
+      className="border-b border-border hover:bg-muted/10/50 transition-colors group cursor-pointer"
       onClick={() => onClick?.(account.id)}
     >
       <td className="px-6 py-4">
@@ -51,7 +51,7 @@ export function AccountRow({ account, onClick }: AccountRowProps) {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[14px] font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
+              <span className="text-[14px] font-semibold text-muted group-hover:text-primary transition-colors">
                 {account.name}
               </span>
               {account.reconciliationStatus === 'reconciled' ? (
@@ -61,7 +61,7 @@ export function AccountRow({ account, onClick }: AccountRowProps) {
               )}
             </div>
             {account.bankName && (
-              <div className="text-[12px] text-gray-500 mt-0.5">{account.bankName}</div>
+              <div className="text-[12px] text-muted mt-0.5">{account.bankName}</div>
             )}
           </div>
         </div>
@@ -71,7 +71,7 @@ export function AccountRow({ account, onClick }: AccountRowProps) {
       </td>
       <td className="px-6 py-4">
         <span
-          className={`text-[14px] font-bold ${Number(account.balance) < 0 ? 'text-rose-600' : 'text-gray-900'}`}
+          className={`text-[14px] font-bold ${Number(account.balance) < 0 ? 'text-rose-600' : 'text-muted'}`}
         >
           {formatLocale(Number(account.balance))}
         </span>

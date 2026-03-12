@@ -72,7 +72,7 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
         {!isDeleting && (
           <button
             onClick={handleClose}
-            className="absolute right-4 top-4 text-gray-400 hover:text-muted-foreground"
+            className="absolute right-4 top-4 text-muted hover:text-muted-foreground"
           >
             <X className="h-5 w-5" />
           </button>
@@ -80,8 +80,8 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
 
         {/* Header */}
         <div className="px-5 pt-4 pb-2 border-b border-border flex items-center space-x-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
-            <AlertTriangle className="h-6 w-6 text-red-600" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-danger/10">
+            <AlertTriangle className="h-6 w-6 text-danger" />
           </div>
           <h2 className="text-lg font-semibold text-foreground">Delete Account</h2>
         </div>
@@ -89,42 +89,42 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
         {/* Step 1: Warning */}
         {step === 1 && (
           <div className="px-5 pt-4 pb-4 space-y-4">
-            <div className="rounded-lg bg-red-50 p-4">
-              <h3 className="mb-2 font-semibold text-red-900">
+            <div className="rounded-lg bg-danger/10 p-4">
+              <h3 className="mb-2 font-semibold text-danger">
                 Warning: This action is permanent and cannot be undone!
               </h3>
-              <p className="text-sm text-red-800">
+              <p className="text-sm text-danger">
                 All your data will be permanently deleted, including:
               </p>
             </div>
 
             <ul className="space-y-2 text-sm text-foreground">
               <li className="flex items-center space-x-2">
-                <span className="text-red-500">✗</span>
+                <span className="text-danger">✗</span>
                 <span>All your transactions and financial records</span>
               </li>
               <li className="flex items-center space-x-2">
-                <span className="text-red-500">✗</span>
+                <span className="text-danger">✗</span>
                 <span>All your accounts and balances</span>
               </li>
               <li className="flex items-center space-x-2">
-                <span className="text-red-500">✗</span>
+                <span className="text-danger">✗</span>
                 <span>All your budgets and financial goals</span>
               </li>
               <li className="flex items-center space-x-2">
-                <span className="text-red-500">✗</span>
+                <span className="text-danger">✗</span>
                 <span>All your investments and portfolio data</span>
               </li>
               <li className="flex items-center space-x-2">
-                <span className="text-red-500">✗</span>
+                <span className="text-danger">✗</span>
                 <span>Your membership in all groups (you'll be removed)</span>
               </li>
               <li className="flex items-center space-x-2">
-                <span className="text-red-500">✗</span>
+                <span className="text-danger">✗</span>
                 <span>All your personal data and preferences</span>
               </li>
               <li className="flex items-center space-x-2">
-                <span className="text-red-500">✗</span>
+                <span className="text-danger">✗</span>
                 <span>All your custom categories and tags</span>
               </li>
             </ul>
@@ -138,7 +138,7 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
               </button>
               <button
                 onClick={() => setStep(2)}
-                className="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-700"
+                className="rounded-lg bg-danger/10 px-4 py-2 text-white hover:bg-danger/10"
               >
                 Continue
               </button>
@@ -176,7 +176,7 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
               <button
                 onClick={() => setStep(3)}
                 disabled={!password || isDeleting}
-                className="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg bg-danger/10 px-4 py-2 text-white hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Continue
               </button>
@@ -187,9 +187,9 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
         {/* Step 3: Final Confirmation */}
         {step === 3 && (
           <div className="space-y-4">
-            <div className="rounded-lg bg-red-50 p-4">
-              <h3 className="mb-2 font-semibold text-red-900">Final Step</h3>
-              <p className="text-sm text-red-800">
+            <div className="rounded-lg bg-danger/10 p-4">
+              <h3 className="mb-2 font-semibold text-danger">Final Step</h3>
+              <p className="text-sm text-danger">
                 To confirm deletion, please type <strong>DELETE</strong> in the box below:
               </p>
             </div>
@@ -208,8 +208,8 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
               />
             </div>
 
-            <div className="rounded-lg bg-yellow-50 p-3">
-              <p className="text-xs text-yellow-800">
+            <div className="rounded-lg bg-warning/10 p-3">
+              <p className="text-xs text-warning">
                 After deletion, you can create a new account if you change your mind, but your
                 previous data cannot be recovered.
               </p>
@@ -226,7 +226,7 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
               <button
                 onClick={handleDeleteAccount}
                 disabled={confirmText !== 'DELETE' || isDeleting}
-                className="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg bg-danger/10 px-4 py-2 text-white hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isDeleting ? 'Deleting...' : 'Delete My Account'}
               </button>

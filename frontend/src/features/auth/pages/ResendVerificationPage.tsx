@@ -36,8 +36,8 @@ export function ResendVerificationPage() {
               <div className="text-center space-y-4">
                 <div className="flex justify-center">
                   <div className="relative">
-                    <div className="absolute inset-0 bg-green-500/20 blur-2xl rounded-full" />
-                    <CheckCircle2 className="relative w-16 h-16 text-green-500 mx-auto" />
+                    <div className="absolute inset-0 bg-success/10/20 blur-2xl rounded-full" />
+                    <CheckCircle2 className="relative w-16 h-16 text-success mx-auto" />
                   </div>
                 </div>
                 <div className="space-y-2">

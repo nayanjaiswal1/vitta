@@ -167,9 +167,9 @@ export default function TagDetailPage() {
                   <div className="flex-1">
                     <div className="flex items-center gap-3">
                       {transaction.type === 'income' ? (
-                        <TrendingUp className="h-5 w-5 text-green-600 dark:text-green-400" />
+                        <TrendingUp className="h-5 w-5 text-success text-success" />
                       ) : (
-                        <TrendingDown className="h-5 w-5 text-red-600 dark:text-red-400" />
+                        <TrendingDown className="h-5 w-5 text-danger text-danger" />
                       )}
                       <div className="flex-1">
                         <h4 className="font-medium text-foreground">{transaction.description}</h4>
@@ -185,8 +185,8 @@ export default function TagDetailPage() {
                     <p
                       className={`text-lg font-semibold ${
                         transaction.type === 'income'
-                          ? 'text-green-600 dark:text-green-400'
-                          : 'text-red-600 dark:text-red-400'
+                          ? 'text-success text-success'
+                          : 'text-danger text-danger'
                       }`}
                     >
                       {transaction.type === 'income' ? '+' : '-'}

@@ -47,13 +47,13 @@ export class ChatMessage {
   confidence: number;
 
   @Column({ name: 'parsed_data', type: 'jsonb', nullable: true })
-  parsedData: Record<string, any>;
+  parsedData: Record<string, unknown>;
 
   @Column({ name: 'action_result', type: 'jsonb', nullable: true })
-  actionResult: Record<string, any>;
+  actionResult: Record<string, unknown>;
 
   @Column({ type: 'jsonb', nullable: true })
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

@@ -57,20 +57,20 @@ export default function ExtractedDataCard({
             : 'low'
         : confidence;
     const colors = {
-      high: 'bg-green-100 text-green-800',
-      medium: 'bg-yellow-100 text-yellow-800',
-      low: 'bg-red-100 text-red-800',
+      high: 'bg-success/10 text-success',
+      medium: 'bg-warning/10 text-warning',
+      low: 'bg-error/10 text-error',
     };
     return colors[confidenceStr as keyof typeof colors] || colors.medium;
   };
 
   return (
-    <div className="rounded-lg border-2 border-blue-200 bg-blue-50 p-4">
+    <div className="rounded-lg border-2 border-primary/20 bg-primary/10 p-4">
       {/* Header */}
       <div className="mb-3 flex items-start justify-between">
         <div className="flex items-center gap-2">
-          <CheckCircle2 className="h-5 w-5 text-blue-600" />
-          <h3 className="font-semibold text-blue-900">Data Extracted</h3>
+          <CheckCircle2 className="h-5 w-5 text-primary" />
+          <h3 className="font-semibold text-primary">Data Extracted</h3>
         </div>
         <div className="flex items-center gap-2">
           <span
@@ -81,10 +81,10 @@ export default function ExtractedDataCard({
           {!isEditing && (
             <button
               onClick={handleEdit}
-              className="rounded p-1 hover:bg-blue-100"
+              className="rounded p-1 hover:bg-primary/10"
               aria-label="Edit data"
             >
-              <Edit2 className="h-4 w-4 text-blue-600" />
+              <Edit2 className="h-4 w-4 text-primary" />
             </button>
           )}
         </div>
@@ -94,30 +94,28 @@ export default function ExtractedDataCard({
       <div className="space-y-3">
         {/* Merchant */}
         <div className="flex items-start gap-2">
-          <Store className="mt-0.5 h-4 w-4 text-gray-500" />
+          <Store className="mt-0.5 h-4 w-4 text-muted" />
           <div className="flex-1">
-            <p className="text-xs text-gray-600">Merchant</p>
+            <p className="text-xs text-muted">Merchant</p>
             {isEditing ? (
               <input
                 type="text"
                 value={editedData.merchantName || ''}
                 onChange={(e) => setEditedData({ ...editedData, merchantName: e.target.value })}
-                className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+                className="w-full rounded border border-border px-2 py-1 text-sm"
                 placeholder="Merchant name"
               />
             ) : (
-              <p className="font-medium text-gray-900">
-                {editedData.merchantName || 'Not specified'}
-              </p>
+              <p className="font-medium text-muted">{editedData.merchantName || 'Not specified'}</p>
             )}
           </div>
         </div>
 
         {/* Amount */}
         <div className="flex items-start gap-2">
-          <DollarSign className="mt-0.5 h-4 w-4 text-gray-500" />
+          <DollarSign className="mt-0.5 h-4 w-4 text-muted" />
           <div className="flex-1">
-            <p className="text-xs text-gray-600">Amount</p>
+            <p className="text-xs text-muted">Amount</p>
             {isEditing ? (
               <input
                 type="number"
@@ -126,28 +124,28 @@ export default function ExtractedDataCard({
                 onChange={(e) =>
                   setEditedData({ ...editedData, amount: parseFloat(e.target.value) })
                 }
-                className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+                className="w-full rounded border border-border px-2 py-1 text-sm"
               />
             ) : (
-              <p className="font-medium text-gray-900">${editedData.amount.toFixed(2)}</p>
+              <p className="font-medium text-muted">${editedData.amount.toFixed(2)}</p>
             )}
           </div>
         </div>
 
         {/* Date */}
         <div className="flex items-start gap-2">
-          <Calendar className="mt-0.5 h-4 w-4 text-gray-500" />
+          <Calendar className="mt-0.5 h-4 w-4 text-muted" />
           <div className="flex-1">
-            <p className="text-xs text-gray-600">Date</p>
+            <p className="text-xs text-muted">Date</p>
             {isEditing ? (
               <input
                 type="date"
                 value={editedData.date || ''}
                 onChange={(e) => setEditedData({ ...editedData, date: e.target.value })}
-                className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+                className="w-full rounded border border-border px-2 py-1 text-sm"
               />
             ) : (
-              <p className="font-medium text-gray-900">
+              <p className="font-medium text-muted">
                 {editedData.date ? new Date(editedData.date).toLocaleDateString() : 'Today'}
               </p>
             )}
@@ -156,19 +154,19 @@ export default function ExtractedDataCard({
 
         {/* Category */}
         <div className="flex items-start gap-2">
-          <Tag className="mt-0.5 h-4 w-4 text-gray-500" />
+          <Tag className="mt-0.5 h-4 w-4 text-muted" />
           <div className="flex-1">
-            <p className="text-xs text-gray-600">Category</p>
+            <p className="text-xs text-muted">Category</p>
             {isEditing ? (
               <input
                 type="text"
                 value={editedData.category}
                 onChange={(e) => setEditedData({ ...editedData, category: e.target.value })}
-                className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+                className="w-full rounded border border-border px-2 py-1 text-sm"
                 placeholder="Category"
               />
             ) : (
-              <p className="font-medium text-gray-900">{editedData.category}</p>
+              <p className="font-medium text-muted">{editedData.category}</p>
             )}
           </div>
         </div>
@@ -177,17 +175,17 @@ export default function ExtractedDataCard({
         <div className="flex items-start gap-2">
           <div className="mt-0.5 h-4 w-4" />
           <div className="flex-1">
-            <p className="text-xs text-gray-600">Description</p>
+            <p className="text-xs text-muted">Description</p>
             {isEditing ? (
               <textarea
                 value={editedData.description}
                 onChange={(e) => setEditedData({ ...editedData, description: e.target.value })}
-                className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+                className="w-full rounded border border-border px-2 py-1 text-sm"
                 rows={2}
                 placeholder="Transaction description"
               />
             ) : (
-              <p className="text-sm text-gray-900">{editedData.description}</p>
+              <p className="text-sm text-muted">{editedData.description}</p>
             )}
           </div>
         </div>
@@ -195,8 +193,8 @@ export default function ExtractedDataCard({
         {/* Items (if available) */}
         {editedData.items && editedData.items.length > 0 && (
           <div className="rounded bg-white p-2">
-            <p className="mb-1 text-xs font-medium text-gray-600">Items</p>
-            <ul className="list-inside list-disc space-y-1 text-xs text-gray-700">
+            <p className="mb-1 text-xs font-medium text-muted">Items</p>
+            <ul className="list-inside list-disc space-y-1 text-xs text-muted">
               {editedData.items.map((item, index) => (
                 <li key={index}>{item}</li>
               ))}
@@ -211,14 +209,14 @@ export default function ExtractedDataCard({
           <>
             <button
               onClick={handleSaveEdit}
-              className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-green-600 px-3 py-2 text-sm font-medium text-white hover:bg-green-700"
+              className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-success px-3 py-2 text-sm font-medium text-white hover:bg-success-hover"
             >
               <Check className="h-4 w-4" />
               Save Changes
             </button>
             <button
               onClick={handleCancelEdit}
-              className="flex items-center justify-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="flex items-center justify-center gap-1 rounded-lg border border-border bg-white px-3 py-2 text-sm font-medium text-muted hover:bg-muted/10"
             >
               <X className="h-4 w-4" />
               Cancel
@@ -229,7 +227,7 @@ export default function ExtractedDataCard({
             <button
               onClick={handleConfirm}
               disabled={isSubmitting}
-              className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>
@@ -246,7 +244,7 @@ export default function ExtractedDataCard({
             <button
               onClick={onCancel}
               disabled={isSubmitting}
-              className="flex items-center justify-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="flex items-center justify-center gap-1 rounded-lg border border-border bg-white px-3 py-2 text-sm font-medium text-muted hover:bg-muted/10 disabled:opacity-50"
             >
               <X className="h-4 w-4" />
               Cancel

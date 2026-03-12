@@ -3,7 +3,7 @@
 ## Phases
 
 - [x] **Phase 1: Schema Corrections** - Fix entity-to-migration mismatches
-- [ ] **Phase 2: Performance Optimization** - Add indexes and optimize queries
+- [x] **Phase 2: Performance Optimization** - Add indexes and optimize queries
 - [ ] **Phase 3: Data Integrity** - Add constraints and improve relationships
 - [ ] **Phase 4: Type Safety** - Align TypeScript types with database schema
 
@@ -41,9 +41,9 @@ Plans:
 
 **Depends on**: Phase 1
 
-**Requirements**: PERF-01, PERF-02, PERF-03, PERF-04\*\* (what must
+**Requirements**: PERF-01, PERF-02, PERF-03, PERF-04
 
-\*\*Success Criteria be TRUE):
+**Success Criteria** (what must be TRUE):
 
 1. Common transaction queries (by user + date range) use index
 2. Account balance queries perform efficiently
@@ -55,7 +55,7 @@ Plans:
 Plans:
 
 - [x] 03-01-PLAN.md — Composite indexes and foreign key indexes
-- [ ] 03-02-PLAN.md — Partial indexes and N+1 query optimization
+- [x] 03-02-PLAN.md — Partial indexes and N+1 query optimization
 
 ---
 
@@ -76,6 +76,11 @@ Plans:
 
 **Plans**: 2 plans
 
+Plans:
+
+- [ ] 04-01-PLAN.md — Foreign key and unique constraints
+- [ ] 04-02-PLAN.md — Enum constraints and computed columns
+
 ---
 
 ### Phase 4: Type Safety
@@ -95,6 +100,11 @@ Plans:
 
 **Plans**: 2 plans
 
+Plans:
+
+- [ ] 05-01-PLAN.md — Remove any types and align enums
+- [ ] 05-02-PLAN.md — Verify delete cascades and default values
+
 ---
 
 ## Coverage
@@ -102,11 +112,11 @@ Plans:
 | Phase                  | Requirements                                         | Status      |
 | ---------------------- | ---------------------------------------------------- | ----------- |
 | 1 - Schema Corrections | SCHM-01, SCHM-02, SCHM-03, SCHM-04, SCHM-05, SCHM-06 | Complete    |
-| 2 - Performance        | PERF-01, PERF-02, PERF-03, PERF-04                   | Not started |
+| 2 - Performance        | PERF-01, PERF-02, PERF-03, PERF-04                   | Complete    |
 | 3 - Data Integrity     | INTY-01, INTY-02, INTY-03, INTY-04                   | Not started |
 | 4 - Type Safety        | TYPE-01, TYPE-02, TYPE-03, TYPE-04                   | Not started |
 
-**Total**: 18/18 requirements mapped ✓
+**Total**: 16/16 requirements mapped ✓
 
 ---
 
@@ -115,10 +125,10 @@ Plans:
 | Phase                 | Plans Complete | Status      | Completed  |
 | --------------------- | -------------- | ----------- | ---------- |
 | 1. Schema Corrections | 2/2            | Complete    | 2026-03-11 |
-| 2. Performance        | 1/2            | In Progress | 2026-03-11 |
+| 2. Performance        | 2/2            | Complete    | 2026-03-11 |
 | 3. Data Integrity     | 0/2            | Not started | -          |
 | 4. Type Safety        | 0/2            | Not started | -          |
 
 ---
 
-_Last updated: 2026-03-11_
+_Last updated: 2026-03-12_

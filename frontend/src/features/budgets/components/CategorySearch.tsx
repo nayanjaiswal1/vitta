@@ -44,7 +44,7 @@ export function CategorySearch({
   return (
     <div className="px-6 md:px-8 py-2">
       <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row items-center gap-4 bg-card/40 backdrop-blur-md p-2 rounded-2xl border border-white/20 dark:border-white/10 shadow-lg shadow-black/5">
+        <div className="flex flex-col md:flex-row items-center gap-4 bg-card/40 backdrop-blur-md p-2 rounded-2xl border border-white/20 border-white/10 shadow-lg shadow-black/5">
           <button
             onClick={onOpenAI}
             className="w-full md:w-auto overflow-hidden px-5 py-3.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-600 hover:via-purple-600 hover:to-pink-600 text-white rounded-xl font-medium shadow-md shadow-purple-500/20 hover:shadow-xl hover:shadow-purple-500/30 hover:-translate-y-0.5 transition-all duration-300"

@@ -7,18 +7,18 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+} from '@/design-system/Dialog';
+import { Button } from '@/design-system/Button';
+import { Input } from '@/design-system/Input';
+import { Label } from '@/design-system/Label';
+import { Textarea } from '@/design-system/Textarea';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@/design-system/Select';
 import { useCreateHousehold } from '../hooks/useHouseholds';
 import type { CreateHouseholdDto } from '../types';
 

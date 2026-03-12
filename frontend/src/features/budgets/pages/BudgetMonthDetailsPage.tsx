@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { budgetsApi, categoriesApi } from '@services/api';
 import { useCurrency } from '@/hooks/useCurrency';
+import { extractArrayData } from '@/utils/response';
 import { format } from 'date-fns';
 import {
   AlertTriangle,
@@ -45,8 +46,7 @@ export default function BudgetMonthDetailsPage() {
     queryKey: ['budgets', year, month],
     queryFn: async () => {
       const response = await budgetsApi.getBudgetsByMonth(Number(year), Number(month));
-      const data = Array.isArray(response) ? response : (response as any)?.data;
-      return Array.isArray(data) ? data : [];
+      return extractArrayData(response);
     },
   });
 

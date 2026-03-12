@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Button } from '@/design-system/Button';
+import { Input } from '@/design-system/Input';
+import { Label } from '@/design-system/Label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@/design-system/Select';
 import { useCurrency } from '@/hooks/useCurrency';
 
 interface LineItem {
@@ -115,7 +115,7 @@ export function MultiItemTransactionForm({
               onClick={() => handleRemoveItem(index)}
               className="mt-5"
             >
-              <Trash2 className="w-4 h-4 text-red-500" />
+              <Trash2 className="w-4 h-4 text-danger" />
             </Button>
           </div>
         ))}

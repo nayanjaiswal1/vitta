@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useReportTemplates } from '../hooks/useReports';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { Button } from '@/design-system/Button';
+import { Badge } from '@/design-system/Badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design-system/Tabs';
 import {
   Dialog,
   DialogContent,
@@ -11,9 +11,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+} from '@/design-system/Dialog';
+import { Input } from '@/design-system/Input';
+import { Label } from '@/design-system/Label';
 import { Plus, FileText, TrendingUp, BarChart3, PieChart, DollarSign } from 'lucide-react';
 
 const categoryIcons: Record<string, any> = {
@@ -25,8 +25,8 @@ const categoryIcons: Record<string, any> = {
 };
 
 const categoryColors: Record<string, string> = {
-  financial: 'bg-blue-100 text-blue-800',
-  comparison: 'bg-green-100 text-green-800',
+  financial: 'bg-primary/10 text-primary',
+  comparison: 'bg-success/10 text-success',
   analysis: 'bg-purple-100 text-purple-800',
   investment: 'bg-indigo-100 text-indigo-800',
   group: 'bg-pink-100 text-pink-800',

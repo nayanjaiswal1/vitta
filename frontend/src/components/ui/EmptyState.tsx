@@ -4,7 +4,7 @@
  */
 
 import { LucideIcon, Inbox, FileQuestion, SearchX, AlertCircle } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system/Button';
 import { cn } from '@/lib/utils';
 
 interface EmptyStateProps {

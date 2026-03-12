@@ -116,8 +116,8 @@ export class EmailMessage {
   manualEdits: {
     editedBy?: string;
     editedAt?: Date;
-    originalData?: any;
-    editedData?: any;
+    originalData?: Record<string, unknown>;
+    editedData?: Record<string, unknown>;
     notes?: string;
   };
 

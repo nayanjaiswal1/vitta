@@ -25,9 +25,9 @@ export const Logo: React.FC<LogoProps> = ({
         >
           <defs>
             <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="hsl(221.2 83.2% 53.3%)" /> {/* primary */}
-              <stop offset="50%" stopColor="hsl(265 83% 55%)" /> {/* transition */}
-              <stop offset="100%" stopColor="hsl(310 50% 45%)" /> {/* card gradient end */}
+              <stop offset="0%" stopColor="hsl(var(--primary))" /> {/* primary */}
+              <stop offset="50%" stopColor="hsl(var(--accent))" /> {/* transition */}
+              <stop offset="100%" stopColor="hsl(var(--accent))" /> {/* card gradient end */}
             </linearGradient>
 
             <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
@@ -62,10 +62,10 @@ export const Logo: React.FC<LogoProps> = ({
               fill="none"
             />
             {/* Nodes */}
-            <circle cx="30" cy="65" r="4" fill="hsl(221.2 83.2% 53.3%)" />
-            <circle cx="45" cy="50" r="4" fill="hsl(240 83% 54%)" />
-            <circle cx="60" cy="60" r="4" fill="hsl(260 83% 54%)" />
-            <circle cx="75" cy="35" r="4" fill="hsl(280 83% 54%)" />
+            <circle cx="30" cy="65" r="4" fill="hsl(var(--primary))" />
+            <circle cx="45" cy="50" r="4" fill="hsl(var(--primary))" />
+            <circle cx="60" cy="60" r="4" fill="hsl(var(--accent))" />
+            <circle cx="75" cy="35" r="4" fill="hsl(var(--accent))" />
           </g>
 
           {/* Subtle fill for depth */}

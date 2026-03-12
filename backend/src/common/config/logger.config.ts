@@ -23,7 +23,7 @@ export interface LogEntry {
   context?: string;
   message: string;
   trace?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /**

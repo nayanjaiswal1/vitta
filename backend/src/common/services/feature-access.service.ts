@@ -207,7 +207,16 @@ export class FeatureAccessService {
     }
   > {
     const effectiveLimits = this.getEffectiveLimits(tier, activeAddons);
-    const status: any = {};
+    const status: Record<
+      string,
+      {
+        limit: number | null;
+        current: number;
+        remaining: number | null;
+        exceeded: boolean;
+        percentage: number | null;
+      }
+    > = {};
 
     for (const key of Object.keys(effectiveLimits) as Array<keyof TierLimits>) {
       const limit = effectiveLimits[key];

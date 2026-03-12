@@ -34,7 +34,7 @@ export class BalanceSnapshotsService {
     const snapshots = await this.snapshotRepo.find({
       where: {
         userId,
-        snapshotDate: Between(startStr as any, endStr as any),
+        snapshotDate: Between(new Date(startStr), new Date(endStr)),
       },
       order: { snapshotDate: 'ASC' },
     });
@@ -83,15 +83,6 @@ export class BalanceSnapshotsService {
       throw new Error('Account not found');
     }
 
-    // Find previous snapshot for this account (before this date)
-    const previousSnapshot = await this.snapshotRepo.findOne({
-      where: {
-        userId,
-        accountId: dto.accountId,
-      },
-      order: { snapshotDate: 'DESC' },
-    });
-
     // Find the most recent snapshot BEFORE the given date
     const prevBefore = await this.snapshotRepo
       .createQueryBuilder('s')
@@ -106,7 +97,7 @@ export class BalanceSnapshotsService {
       where: {
         userId,
         accountId: dto.accountId,
-        snapshotDate: dto.date as any,
+        snapshotDate: new Date(dto.date),
       },
     });
 
@@ -121,7 +112,7 @@ export class BalanceSnapshotsService {
         this.snapshotRepo.create({
           userId,
           accountId: dto.accountId,
-          snapshotDate: dto.date as any,
+          snapshotDate: new Date(dto.date),
           balance: dto.balance,
           isManualEntry: true,
           notes: dto.notes,
@@ -221,7 +212,7 @@ export class BalanceSnapshotsService {
           where: {
             userId,
             accountId: account.id,
-            snapshotDate: day.date as any,
+            snapshotDate: new Date(day.date),
           },
         });
 
@@ -230,7 +221,7 @@ export class BalanceSnapshotsService {
             this.snapshotRepo.create({
               userId,
               accountId: account.id,
-              snapshotDate: day.date as any,
+              snapshotDate: new Date(day.date),
               balance: day.balance,
               isManualEntry: false,
             }),

@@ -1,6 +1,6 @@
 import { PieChart, BarChart3, TrendingUp, Table } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
+import { Card, CardContent, CardHeader, CardTitle } from '@/design-system/Card';
+import { Progress } from '@/design-system/Progress';
 
 interface CategorizationMetrics {
   totalCategorized: number;
@@ -98,10 +98,10 @@ export function QualityMetrics({ metrics, isLoading }: QualityMetricsProps) {
               value={metrics.accuracyRate}
               className={`mt-2 h-2 ${
                 metrics.accuracyRate >= 85
-                  ? '[&>*]:bg-green-500'
+                  ? '[&>*]:bg-success/10'
                   : metrics.accuracyRate >= 60
-                    ? '[&>*]:bg-yellow-500'
-                    : '[&>*]:bg-red-500'
+                    ? '[&>*]:bg-warning/10'
+                    : '[&>*]:bg-danger/10'
               }`}
             />
           </CardContent>
@@ -126,7 +126,7 @@ export function QualityMetrics({ metrics, isLoading }: QualityMetricsProps) {
                     ? (metrics.highConfidenceCount / metrics.totalCategorized) * 100
                     : 0
                 }
-                className="h-3 [&>*]:bg-green-500"
+                className="h-3 [&>*]:bg-success/10"
               />
             </div>
             <div>
@@ -140,7 +140,7 @@ export function QualityMetrics({ metrics, isLoading }: QualityMetricsProps) {
                     ? (metrics.mediumConfidenceCount / metrics.totalCategorized) * 100
                     : 0
                 }
-                className="h-3 [&>*]:bg-yellow-500"
+                className="h-3 [&>*]:bg-warning/10"
               />
             </div>
             <div>
@@ -154,7 +154,7 @@ export function QualityMetrics({ metrics, isLoading }: QualityMetricsProps) {
                     ? (metrics.lowConfidenceCount / metrics.totalCategorized) * 100
                     : 0
                 }
-                className="h-3 [&>*]:bg-red-500"
+                className="h-3 [&>*]:bg-danger/10"
               />
             </div>
           </div>
@@ -186,10 +186,10 @@ export function QualityMetrics({ metrics, isLoading }: QualityMetricsProps) {
                         <span
                           className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
                             cat.accuracy >= 85
-                              ? 'bg-green-100 text-green-800'
+                              ? 'bg-success/10 text-success'
                               : cat.accuracy >= 60
-                                ? 'bg-yellow-100 text-yellow-800'
-                                : 'bg-red-100 text-red-800'
+                                ? 'bg-warning/10 text-warning'
+                                : 'bg-danger/10 text-danger'
                           }`}
                         >
                           {cat.accuracy}%

@@ -36,6 +36,9 @@ async function bootstrap() {
   const uploadRoot = configService.get<string>('upload.uploadPath') || './uploads';
   const storageProvider = configService.get<string>('storage.provider') || 'local';
 
+  // SECURITY NOTE: /uploads static serving does not include authorization checks.
+  // TODO: Implement middleware to verify user ownership before serving files.
+  // Current risk: Anyone with the file URL can access uploaded files without authentication.
   if (storageProvider === 'local') {
     app.use('/uploads', express.static(path.resolve(uploadRoot)));
   }
@@ -47,7 +50,7 @@ async function bootstrap() {
 
   const port = configService.get<number>('app.port') || 3000;
   const isProduction = configService.get<string>('app.nodeEnv') === 'production';
-  const enableSwagger = !isProduction || process.env.ENABLE_SWAGGER === 'true';
+  const enableSwagger = !isProduction;
 
   if (enableSwagger) {
     // Swagger documentation

@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/design-system';
 import { ConfigurableForm } from '@/components/form/ConfigurableForm';
 import { FormConfig } from '@/lib/form/types';
 import { AlertCircle } from 'lucide-react';

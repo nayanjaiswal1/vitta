@@ -1,7 +1,7 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/design-system/Card';
 import { useJobStatistics } from '../hooks/useJobs';
 import { Activity, CheckCircle2, XCircle, Clock, TrendingUp, Loader2 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/design-system/Badge';
 import { formatDuration } from 'date-fns';
 
 export default function JobStatistics() {
@@ -114,28 +114,14 @@ export default function JobStatistics() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {stats.byType.map((typeStats) => (
-              <div key={typeStats.type} className="flex items-center justify-between">
+            {Object.entries(stats.byType).map(([type, count]) => (
+              <div key={type} className="flex items-center justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium">
-                      {typeStats.type.replace(/_/g, ' ').toUpperCase()}
+                      {type.replace(/_/g, ' ').toUpperCase()}
                     </span>
-                    <Badge variant="outline">{typeStats.count} total</Badge>
-                  </div>
-                  <div className="flex items-center gap-4 mt-1">
-                    <span className="text-xs text-success flex items-center gap-1">
-                      <CheckCircle2 className="h-3 w-3" />
-                      {typeStats.completed}
-                    </span>
-                    <span className="text-xs text-destructive flex items-center gap-1">
-                      <XCircle className="h-3 w-3" />
-                      {typeStats.failed}
-                    </span>
-                    <span className="text-xs text-muted-foreground flex items-center gap-1">
-                      <Clock className="h-3 w-3" />
-                      {formatMs(typeStats.avgDuration)}
-                    </span>
+                    <Badge variant="outline">{count} total</Badge>
                   </div>
                 </div>
               </div>

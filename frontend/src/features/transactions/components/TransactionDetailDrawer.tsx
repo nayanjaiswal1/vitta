@@ -84,7 +84,7 @@ export default function TransactionDetailDrawer({
   const canManageCollaboration = collaboration && collaboration.type;
   const outstanding = collaboration?.outstanding || 0;
 
-  const amountColor = transaction?.type === 'income' ? 'text-green-600' : 'text-red-600';
+  const amountColor = transaction?.type === 'income' ? 'text-success' : 'text-danger';
 
   const allocationLabel =
     splitMethod === 'percentage'
@@ -134,7 +134,7 @@ export default function TransactionDetailDrawer({
 
   const LinkedIcon = sourceTypeIconMap[linkedType];
   const linkedLabel = sourceTypeLabels[linkedType] || 'Linked';
-  const linkedColorClass = sourceTypeColors[linkedType] || 'bg-gray-100 text-gray-700';
+  const linkedColorClass = sourceTypeColors[linkedType] || 'bg-muted/10 text-muted';
 
   const handleNavigateToSource = () => {
     if (!isLinked) return;
@@ -167,15 +167,15 @@ export default function TransactionDetailDrawer({
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-medium uppercase tracking-wide ${
                     transaction.type === 'income'
-                      ? 'bg-green-100 text-green-700'
-                      : 'bg-red-100 text-red-700'
+                      ? 'bg-success/10 text-success'
+                      : 'bg-danger/10 text-danger'
                   }`}
                 >
                   {transaction.type}
                 </span>
 
                 {transaction.scope && transaction.scope !== 'personal' && (
-                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium uppercase tracking-wide text-slate-700">
+                  <span className="rounded-full bg-muted/10 px-3 py-1 text-xs font-medium uppercase tracking-wide text-muted-dark">
                     {transaction.scope}
                   </span>
                 )}
@@ -213,7 +213,7 @@ export default function TransactionDetailDrawer({
 
             <button
               onClick={onClose}
-              className="rounded-full border border-slate-200 p-2 text-slate-500 transition hover:bg-slate-100"
+              className="rounded-full border border-slate-200 p-2 text-muted transition hover:bg-muted/10"
             >
               <X className="h-5 w-5" />
             </button>
@@ -224,40 +224,40 @@ export default function TransactionDetailDrawer({
         <div className="space-y-4 p-5">
           {/* Quick Info Grid */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+            <div className="flex items-center gap-3 rounded-xl bg-muted/5 p-3">
               <Calendar className="h-5 w-5 text-slate-400" />
               <div>
-                <p className="text-xs text-slate-500">Date</p>
+                <p className="text-xs text-muted">Date</p>
                 <p className="text-sm font-medium text-slate-900">
                   {new Date(transaction.date).toLocaleDateString()}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+            <div className="flex items-center gap-3 rounded-xl bg-muted/5 p-3">
               <CreditCard className="h-5 w-5 text-slate-400" />
               <div>
-                <p className="text-xs text-slate-500">Payment</p>
+                <p className="text-xs text-muted">Payment</p>
                 <p className="text-sm font-medium text-slate-900">
                   {transaction.paymentMode || 'Not set'}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+            <div className="flex items-center gap-3 rounded-xl bg-muted/5 p-3">
               <Tag className="h-5 w-5 text-slate-400" />
               <div>
-                <p className="text-xs text-slate-500">Category</p>
+                <p className="text-xs text-muted">Category</p>
                 <p className="text-sm font-medium text-slate-900">
                   {transaction.category?.name || 'Uncategorized'}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+            <div className="flex items-center gap-3 rounded-xl bg-muted/5 p-3">
               <Building className="h-5 w-5 text-slate-400" />
               <div>
-                <p className="text-xs text-slate-500">Account</p>
+                <p className="text-xs text-muted">Account</p>
                 <p className="text-sm font-medium text-slate-900">
                   {transaction.account?.name || 'Unknown'}
                 </p>
@@ -267,20 +267,20 @@ export default function TransactionDetailDrawer({
 
           {/* Linked Entity Section */}
           {isLinked && (
-            <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
+            <div className="rounded-xl border border-primary/20 bg-primary/10 p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100">
-                    {LinkedIcon && <LinkedIcon className="h-5 w-5 text-blue-600" />}
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                    {LinkedIcon && <LinkedIcon className="h-5 w-5 text-primary" />}
                   </div>
                   <div>
                     <p className="text-sm font-medium text-slate-900">{linkedLabel}</p>
-                    <p className="text-xs text-slate-500">Click to view details</p>
+                    <p className="text-xs text-muted">Click to view details</p>
                   </div>
                 </div>
                 <button
                   onClick={handleNavigateToSource}
-                  className="flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
+                  className="flex items-center gap-1 rounded-lg bg-primary/10 px-3 py-2 text-sm font-medium text-white transition hover:bg-primary/10"
                 >
                   View
                   <ArrowRight className="h-4 w-4" />
@@ -293,18 +293,18 @@ export default function TransactionDetailDrawer({
           {transaction.documentSummary && (
             <div className="rounded-xl border border-slate-200 p-4">
               <div className="mb-3 flex items-center gap-2">
-                <Receipt className="h-4 w-4 text-slate-500" />
+                <Receipt className="h-4 w-4 text-muted" />
                 <h3 className="text-sm font-semibold text-slate-900">Document</h3>
               </div>
               <div className="grid grid-cols-2 gap-2 text-sm">
                 <div>
-                  <p className="text-xs text-slate-500">Merchant</p>
+                  <p className="text-xs text-muted">Merchant</p>
                   <p className="font-medium text-slate-900">
                     {transaction.documentSummary.merchantName || 'Not detected'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500">Invoice #</p>
+                  <p className="text-xs text-muted">Invoice #</p>
                   <p className="font-medium text-slate-900">
                     {transaction.documentSummary.invoiceNumber || 'N/A'}
                   </p>
@@ -324,7 +324,7 @@ export default function TransactionDetailDrawer({
               )}
               {transaction.notes && (
                 <div>
-                  <p className="text-xs font-medium text-slate-500">Notes</p>
+                  <p className="text-xs font-medium text-muted">Notes</p>
                   <p className="text-sm text-slate-800">{transaction.notes}</p>
                 </div>
               )}
@@ -336,7 +336,7 @@ export default function TransactionDetailDrawer({
             <div className="rounded-xl border border-slate-200 p-4">
               <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Users className="h-4 w-4 text-slate-500" />
+                  <Users className="h-4 w-4 text-muted" />
                   <h3 className="text-sm font-semibold text-slate-900">
                     {collaboration.type === 'shared_expense' ? 'Shared Expense' : 'Lend/Borrow'}
                   </h3>
@@ -348,7 +348,7 @@ export default function TransactionDetailDrawer({
               </div>
 
               <div className="mb-3 grid gap-2">
-                <label className="text-xs text-slate-500">
+                <label className="text-xs text-muted">
                   Split Method
                   <select
                     className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
@@ -367,20 +367,20 @@ export default function TransactionDetailDrawer({
                 {participants.map((participant: any, index: number) => (
                   <div
                     key={participant.id || index}
-                    className="flex items-center justify-between rounded-lg bg-slate-50 p-2"
+                    className="flex items-center justify-between rounded-lg bg-muted/5 p-2"
                   >
                     <div>
                       <p className="text-sm font-medium text-slate-900">
                         {participant.displayName}
                       </p>
-                      <p className="text-xs text-slate-500">{participant.kind}</p>
+                      <p className="text-xs text-muted">{participant.kind}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-sm font-medium text-slate-900">
                         Owes: {transaction.currency || '$'}
                         {(participant.owedAmount || 0).toFixed(2)}
                       </p>
-                      <p className="text-xs text-green-600">
+                      <p className="text-xs text-success">
                         Paid: {transaction.currency || '$'}
                         {(participant.paidAmount || 0).toFixed(2)}
                       </p>
@@ -393,7 +393,7 @@ export default function TransactionDetailDrawer({
                 <button
                   onClick={handleSaveParticipants}
                   disabled={updateMutation.isPending}
-                  className="mt-3 w-full rounded-lg bg-slate-900 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-50"
+                  className="mt-3 w-full rounded-lg bg-slate-900 py-2 text-sm font-medium text-white transition hover:bg-muted-dark disabled:opacity-50"
                 >
                   {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -406,12 +406,12 @@ export default function TransactionDetailDrawer({
             <div className="rounded-xl border border-slate-200 p-4">
               <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Receipt className="h-4 w-4 text-slate-500" />
+                  <Receipt className="h-4 w-4 text-muted" />
                   <h3 className="text-sm font-semibold text-slate-900">
                     Expenses ({transaction.lineItems.length})
                   </h3>
                 </div>
-                <span className="text-sm font-medium text-slate-700">
+                <span className="text-sm font-medium text-muted-dark">
                   Total: {transaction.currency || '$'}
                   {Number(transaction.amount).toFixed(2)}
                 </span>
@@ -420,7 +420,7 @@ export default function TransactionDetailDrawer({
                 {transaction.lineItems.map((item: any, index: number) => (
                   <div
                     key={item.id || index}
-                    className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2"
+                    className="flex items-center justify-between rounded-lg bg-muted/5 px-3 py-2"
                   >
                     <div className="flex items-center gap-2">
                       <div
@@ -434,7 +434,7 @@ export default function TransactionDetailDrawer({
                           {item.description || item.category?.name || 'Expense'}
                         </p>
                         {item.category && (
-                          <p className="text-xs text-slate-500">{item.category.name}</p>
+                          <p className="text-xs text-muted">{item.category.name}</p>
                         )}
                       </div>
                     </div>
@@ -451,7 +451,7 @@ export default function TransactionDetailDrawer({
           {attachments.length > 0 && (
             <div className="rounded-xl border border-slate-200 p-4">
               <div className="mb-3 flex items-center gap-2">
-                <FileText className="h-4 w-4 text-slate-500" />
+                <FileText className="h-4 w-4 text-muted" />
                 <h3 className="text-sm font-semibold text-slate-900">Attachments</h3>
               </div>
               <div className="space-y-1">
@@ -461,7 +461,7 @@ export default function TransactionDetailDrawer({
                     href={attachment.url || attachment.storageKey}
                     target="_blank"
                     rel="noreferrer"
-                    className="block rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-100"
+                    className="block rounded-lg bg-muted/5 px-3 py-2 text-sm text-muted-dark transition hover:bg-muted/10"
                   >
                     {attachment.originalFileName || attachment.fileName || 'Attachment'}
                   </a>
@@ -476,7 +476,7 @@ export default function TransactionDetailDrawer({
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => onEdit(transaction)}
-                className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-muted-dark transition hover:bg-muted/5"
               >
                 <Edit className="h-4 w-4" />
                 Edit
@@ -485,7 +485,7 @@ export default function TransactionDetailDrawer({
               {onLink && (
                 <button
                   onClick={() => onLink(transaction)}
-                  className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                  className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-muted-dark transition hover:bg-muted/5"
                 >
                   <Link2 className="h-4 w-4" />
                   Link
@@ -496,14 +496,14 @@ export default function TransactionDetailDrawer({
                 <>
                   <button
                     onClick={() => navigate(`/groups/new?fromTransaction=${transaction.id}`)}
-                    className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                    className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-muted-dark transition hover:bg-muted/5"
                   >
                     <Users className="h-4 w-4" />
                     Group
                   </button>
                   <button
                     onClick={() => navigate(`/lend-borrow/new?fromTransaction=${transaction.id}`)}
-                    className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                    className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-muted-dark transition hover:bg-muted/5"
                   >
                     <DollarSign className="h-4 w-4" />
                     Lend/Borrow
@@ -516,23 +516,23 @@ export default function TransactionDetailDrawer({
           {/* Activity */}
           <div className="rounded-xl border border-slate-200 p-4">
             <div className="mb-3 flex items-center gap-2">
-              <Clock3 className="h-4 w-4 text-slate-500" />
+              <Clock3 className="h-4 w-4 text-muted" />
               <h3 className="text-sm font-semibold text-slate-900">Activity</h3>
             </div>
             <div className="space-y-2">
               {activity.length > 0 ? (
                 activity.slice(0, 5).map((item: any) => (
-                  <div key={item.id} className="rounded-lg bg-slate-50 px-3 py-2">
+                  <div key={item.id} className="rounded-lg bg-muted/5 px-3 py-2">
                     <p className="text-sm font-medium text-slate-900">
                       {item.description || item.action}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted">
                       {new Date(item.createdAt).toLocaleString()}
                     </p>
                   </div>
                 ))
               ) : (
-                <p className="text-sm text-slate-500">No activity yet.</p>
+                <p className="text-sm text-muted">No activity yet.</p>
               )}
             </div>
           </div>

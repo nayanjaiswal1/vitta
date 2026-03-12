@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, MoreThan } from 'typeorm';
 import { Transaction, AiCategorizationFeedback, Category } from '@database/entities';
 import { z } from 'zod';
 
@@ -99,7 +99,8 @@ export class DataQualityService {
       const transactionFeedback = feedbackMap.get(transaction.id);
 
       // Check metadata for confidence score
-      const confidence = transaction.metadata?.aiConfidence;
+      const metadata = transaction.metadata as Record<string, unknown> | undefined;
+      const confidence = metadata?.aiConfidence as number | undefined;
 
       if (transactionFeedback) {
         // If there's feedback, it's manual (user reviewed/corrected)
@@ -233,7 +234,8 @@ export class DataQualityService {
       } else {
         stats.auto++;
         // For auto-categorized, we consider correct if confidence is high
-        const confidence = transaction.metadata?.aiConfidence;
+        const metadata = transaction.metadata as Record<string, unknown> | undefined;
+        const confidence = metadata?.aiConfidence as number | undefined;
         if (confidence !== undefined && confidence >= 0.85) {
           stats.correct++;
         }
@@ -266,7 +268,7 @@ export class DataQualityService {
     const feedback = await this.feedbackRepository.find({
       where: {
         userId,
-        createdAt: require('typeorm').MoreThan(startDate),
+        createdAt: MoreThan(startDate),
       },
     });
 

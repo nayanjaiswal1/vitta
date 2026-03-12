@@ -14,7 +14,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { Response } from 'express';
+import { Response, Request } from 'express';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -23,16 +23,12 @@ import { Verify2FADto } from './dto/verify-2fa.dto';
 import { PasswordResetRequestDto } from './dto/password-reset-request.dto';
 import { PasswordResetDto } from './dto/password-reset.dto';
 import { GoogleOAuthDto } from './dto/google-oauth.dto';
-import {
-  SendPhoneVerificationDto,
-  VerifyPhoneCodeDto,
-  PhoneLoginDto,
-  PhoneRegisterDto,
-} from './dto/phone.dto';
 import { Public } from '@common/decorators/public.decorator';
 import { BlockDemo } from '@common/decorators/block-demo.decorator';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
+import { User } from '@database/entities';
+import { COOKIE_EXPIRY } from '@shared/constants';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -44,12 +40,17 @@ export class AuthController {
   private setAuthCookies(res: Response, accessToken: string, refreshToken: string): void {
     const isProduction = process.env.NODE_ENV === 'production';
 
+    // SameSite=strict provides CSRF protection by only allowing the cookie to be sent
+    // in first-party contexts (same site requests). Cross-site requests will not include
+    // the cookie, preventing CSRF attacks.
+    const sameSite: 'strict' | 'lax' = isProduction ? 'strict' : 'lax';
+
     // Set access token cookie (aligned with JWT_EXPIRATION in .env - 7 days)
     res.cookie('accessToken', accessToken, {
       httpOnly: true,
       secure: isProduction, // Only use secure in production (HTTPS)
-      sameSite: isProduction ? 'strict' : 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days (matches JWT_EXPIRATION)
+      sameSite,
+      maxAge: COOKIE_EXPIRY.ACCESS_TOKEN,
       path: '/',
     });
 
@@ -57,8 +58,8 @@ export class AuthController {
     res.cookie('refreshToken', refreshToken, {
       httpOnly: true,
       secure: isProduction,
-      sameSite: isProduction ? 'strict' : 'lax',
-      maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days (matches JWT_REFRESH_EXPIRATION)
+      sameSite,
+      maxAge: COOKIE_EXPIRY.REFRESH_TOKEN,
       path: '/',
     });
   }
@@ -90,7 +91,7 @@ export class AuthController {
   @ApiResponse({ status: 409, description: 'Email already registered' })
   async register(
     @Body() registerDto: RegisterDto,
-    @Req() req: any,
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
     const userAgent = req.headers['user-agent'] || 'Unknown';
@@ -109,13 +110,13 @@ export class AuthController {
   @Public()
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { ttl: 900000, limit: 5 } }) // 5 attempts per 15 minutes
+  @Throttle({ default: { ttl: 900000, limit: 3 } }) // 3 attempts per 15 minutes
   @ApiOperation({ summary: 'Login user' })
   @ApiResponse({ status: 200, description: 'User successfully logged in' })
   @ApiResponse({ status: 401, description: 'Invalid credentials' })
   async login(
     @Body() loginDto: LoginDto,
-    @Req() req: any,
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
     const userAgent = req.headers['user-agent'] || 'Unknown';
@@ -145,7 +146,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Login as demo user' })
   @ApiResponse({ status: 200, description: 'Demo user successfully logged in' })
   @ApiResponse({ status: 503, description: 'Demo mode not available' })
-  async demoLogin(@Req() req: any, @Res({ passthrough: true }) res: Response) {
+  async demoLogin(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const userAgent = req.headers['user-agent'] || 'Unknown';
     const ipAddress = req.ip || req.connection.remoteAddress || 'Unknown';
     const result = await this.authService.demoLogin(userAgent, ipAddress);
@@ -166,7 +167,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Refresh access token' })
   @ApiResponse({ status: 200, description: 'Token successfully refreshed' })
   @ApiResponse({ status: 401, description: 'Invalid refresh token' })
-  async refresh(@Req() req: any, @Res({ passthrough: true }) res: Response) {
+  async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     // Get refresh token from cookie
     const refreshToken = req.cookies?.refreshToken;
 
@@ -201,7 +202,7 @@ export class AuthController {
   @ApiResponse({ status: 400, description: 'Invalid OAuth code or configuration' })
   async googleOAuthPost(
     @Body() googleOAuthDto: GoogleOAuthDto,
-    @Req() req: any,
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
     const userAgent = req.headers['user-agent'] || 'Unknown';
@@ -281,13 +282,14 @@ export class AuthController {
   @Public()
   @Post('login/2fa')
   @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { ttl: 900000, limit: 3 } }) // 3 attempts per 15 minutes
   @ApiOperation({ summary: 'Login with 2FA code' })
   @ApiResponse({ status: 200, description: 'User successfully logged in' })
   @ApiResponse({ status: 400, description: '2FA not enabled for account' })
   @ApiResponse({ status: 401, description: 'Invalid credentials or 2FA code' })
   async login2FA(
     @Body() login2FADto: Login2FADto,
-    @Req() req: any,
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
     const userAgent = req.headers['user-agent'] || 'Unknown';
@@ -360,7 +362,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Get current user' })
   @ApiResponse({ status: 200, description: 'Returns current user data with allowed features' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  async getCurrentUser(@CurrentUser() user: any) {
+  async getCurrentUser(@CurrentUser() user: User) {
     // The JWT strategy already adds allowedFeatures to the user object
     return {
       user,
@@ -375,14 +377,15 @@ export class AuthController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Logout user' })
   @ApiResponse({ status: 200, description: 'User successfully logged out' })
-  async logout(@CurrentUser() user: any, @Res({ passthrough: true }) res: Response) {
+  async logout(@CurrentUser() user: User, @Res({ passthrough: true }) res: Response) {
     const isDemo = user.isDemo || false;
     const userId = user.id;
 
     // Revoke the session if sessionId is present
-    if (user.sessionId) {
+    const userWithSession = user as User & { sessionId?: string };
+    if (userWithSession.sessionId) {
       try {
-        await this.authService.revokeSession(user.sessionId, userId);
+        await this.authService.revokeSession(userWithSession.sessionId, userId);
       } catch (error) {
         // Session might already be revoked or not found, continue with logout
         this.logger.warn(`Error revoking session during logout: ${error.message}`);

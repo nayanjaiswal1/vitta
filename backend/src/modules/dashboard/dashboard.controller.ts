@@ -16,11 +16,12 @@ export class DashboardController {
    */
   @Get('category-stats')
   async getCategoryStats(
-    @Request() req: any,
+    @Request() req: Record<string, unknown>,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
   ) {
-    const userId = req.user?.id || req.user?.userId;
+    const user = req.user as { id?: string; userId?: string } | undefined;
+    const userId = user?.id || user?.userId;
 
     const now = new Date();
     const start = startDate ? new Date(startDate) : new Date(now.getFullYear(), now.getMonth(), 1);
@@ -54,8 +55,12 @@ export class DashboardController {
    * Get cash flow data
    */
   @Get('cash-flow')
-  async getCashFlow(@Request() req: any, @Query('period') period?: 'week' | 'month' | 'year') {
-    const userId = req.user?.id || req.user?.userId;
+  async getCashFlow(
+    @Request() req: Record<string, unknown>,
+    @Query('period') period?: 'week' | 'month' | 'year',
+  ) {
+    const user = req.user as { id?: string; userId?: string } | undefined;
+    const userId = user?.id || user?.userId;
     return this.dashboardService.getCashFlow(userId, period || 'month');
   }
 

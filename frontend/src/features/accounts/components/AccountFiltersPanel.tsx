@@ -4,8 +4,7 @@
 
 import { memo } from 'react';
 import { X } from 'lucide-react';
-import { AccountFilters, ReconciliationStatus } from '../types';
-import { AccountType } from '@/types/entities';
+import { AccountFilters } from '../types';
 
 interface AccountFiltersPanelProps {
   filters: AccountFilters;

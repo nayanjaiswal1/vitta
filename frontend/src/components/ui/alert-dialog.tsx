@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 export const AlertDialog = ({
   children,
   open,
-  onOpenChange,
+  onOpenChange: _onOpenChange,
 }: {
   children: React.ReactNode;
   open?: boolean;
@@ -15,7 +15,7 @@ export const AlertDialog = ({
 
 export const AlertDialogTrigger = ({
   children,
-  asChild,
+  asChild: _asChild,
 }: {
   children: React.ReactNode;
   asChild?: boolean;

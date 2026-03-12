@@ -1,6 +1,6 @@
 import { Lock, Crown, Zap, TrendingUp } from 'lucide-react';
 import { SubscriptionTier, FeatureFlag } from '@/config/subscription-config';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 const TIER_INFO = {
   [SubscriptionTier.FREE]: { name: 'Free', price: 0, billingCycle: 'month' },
@@ -27,10 +27,10 @@ const TIER_ICONS = {
 };
 
 const TIER_COLORS = {
-  [SubscriptionTier.FREE]: 'text-gray-600 bg-gray-100',
-  [SubscriptionTier.BASIC]: 'text-blue-600 bg-blue-100',
-  [SubscriptionTier.PREMIUM]: 'text-purple-600 bg-purple-100',
-  [SubscriptionTier.ENTERPRISE]: 'text-orange-600 bg-orange-100',
+  [SubscriptionTier.FREE]: 'text-muted bg-muted/10',
+  [SubscriptionTier.BASIC]: 'text-primary bg-primary/10',
+  [SubscriptionTier.PREMIUM]: 'text-accent bg-accent/10',
+  [SubscriptionTier.ENTERPRISE]: 'text-warning bg-warning/10',
 };
 
 /**

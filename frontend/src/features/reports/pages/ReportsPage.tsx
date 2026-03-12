@@ -2,16 +2,16 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useReports, useGeneratedReports } from '../hooks/useReports';
 import { Report, ReportFormat, CreateReportDto, UpdateReportDto } from '../types';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import Modal from '@/components/ui/Modal';
+import { Button } from '@/design-system/Button';
+import { Input } from '@/design-system/Input';
+import { Modal } from '@/design-system/Modal';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@/design-system/Select';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,9 +21,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
+} from '@/design-system/AlertDialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design-system/Tabs';
+import { Badge } from '@/design-system/Badge';
 import ReportList from '../components/ReportList';
 import ReportBuilder from '../components/ReportBuilder';
 import ReportTemplates from '../components/ReportTemplates';

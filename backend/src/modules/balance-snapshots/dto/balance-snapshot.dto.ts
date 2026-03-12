@@ -4,7 +4,6 @@ import {
   IsDateString,
   IsUUID,
   IsOptional,
-  IsBoolean,
   IsArray,
   ValidateNested,
 } from 'class-validator';

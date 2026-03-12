@@ -135,7 +135,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
     switch (statusUpper) {
       case 'COMPLETED':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-700">
+          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-success/10 text-success">
             <CheckCircle className="w-3 h-3" />
             Completed
           </span>
@@ -144,21 +144,21 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
       case 'WAITING':
       case 'ACTIVE':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-blue-100 text-blue-700">
+          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-primary/10 text-primary">
             <RefreshCw className="w-3 h-3 animate-spin" />
             Processing
           </span>
         );
       case 'FAILED':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-red-100 text-red-700">
+          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-danger/10 text-danger">
             <XCircle className="w-3 h-3" />
             Failed
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-gray-100 text-foreground">
+          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-muted/10 text-foreground">
             {status}
           </span>
         );
@@ -170,14 +170,14 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
     const colors = {
       gemini: 'bg-purple-100 text-purple-700',
       ai: 'bg-purple-100 text-purple-700',
-      regex: 'bg-blue-100 text-blue-700',
-      hybrid: 'bg-green-100 text-green-700',
+      regex: 'bg-primary/10 text-primary',
+      hybrid: 'bg-success/10 text-success',
       ocr_space: 'bg-orange-100 text-orange-700',
     };
     const methodLower = method.toLowerCase();
     return (
       <span
-        className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded ${colors[methodLower] || 'bg-gray-100 text-foreground'}`}
+        className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded ${colors[methodLower] || 'bg-muted/10 text-foreground'}`}
       >
         {method.toUpperCase()}
       </span>
@@ -211,7 +211,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
     return (
       <div className="space-y-3">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="animate-pulse bg-gray-100 h-32 rounded-lg"></div>
+          <div key={i} className="animate-pulse bg-muted/10 h-32 rounded-lg"></div>
         ))}
       </div>
     );
@@ -239,14 +239,14 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
           </div>
         ) : (
           <div className="py-16 text-center bg-muted rounded-lg">
-            <FileText className="mx-auto h-12 w-12 text-gray-400 mb-3" />
+            <FileText className="mx-auto h-12 w-12 text-muted mb-3" />
             <p className="text-foreground font-medium mb-1">No statements uploaded</p>
             <p className="text-sm text-muted-foreground mb-4">
               Upload bank statements to start processing and view transactions
             </p>
             <button
               onClick={() => setShowUpload(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-white rounded-lg hover:bg-primary/10 transition-colors text-sm font-medium"
             >
               <Upload className="w-4 h-4" />
               Upload Statement
@@ -290,8 +290,8 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                   onClick={() => setStatusFilter(status)}
                   className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                     statusFilter === status
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-foreground hover:bg-gray-200'
+                      ? 'bg-primary/10 text-white'
+                      : 'bg-muted/10 text-foreground hover:bg-muted/10'
                   }`}
                 >
                   {status === 'all' ? 'All' : status.charAt(0).toUpperCase() + status.slice(1)}
@@ -317,14 +317,14 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
             <div className="flex items-center gap-2">
               <button
                 onClick={() => refetch()}
-                className="flex items-center gap-2 px-3 py-2 text-foreground bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium"
+                className="flex items-center gap-2 px-3 py-2 text-foreground bg-muted/10 rounded-lg hover:bg-muted/10 transition-colors text-sm font-medium"
               >
                 <RefreshCw className="w-4 h-4" />
                 Refresh
               </button>
               <button
                 onClick={() => setShowUpload(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium whitespace-nowrap"
+                className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-white rounded-lg hover:bg-primary/10 transition-colors text-sm font-medium whitespace-nowrap"
               >
                 <Upload className="w-4 h-4" />
                 Upload Statement
@@ -370,19 +370,19 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                         <div
                           className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
                             isCurrentlyProcessing
-                              ? 'bg-blue-100'
+                              ? 'bg-primary/10'
                               : isFailed
-                                ? 'bg-red-100'
-                                : 'bg-green-100'
+                                ? 'bg-danger/10'
+                                : 'bg-success/10'
                           }`}
                         >
                           <FileText
                             className={`h-5 w-5 ${
                               isCurrentlyProcessing
-                                ? 'text-blue-600'
+                                ? 'text-primary'
                                 : isFailed
-                                  ? 'text-red-600'
-                                  : 'text-green-600'
+                                  ? 'text-danger'
+                                  : 'text-success'
                             }`}
                           />
                         </div>
@@ -432,7 +432,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground">Transactions</p>
-                          <p className="text-sm font-medium text-green-600 flex items-center gap-1">
+                          <p className="text-sm font-medium text-success flex items-center gap-1">
                             <TrendingUp className="h-3 w-3" />
                             {extractedTransactionCount}
                           </p>
@@ -440,14 +440,14 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                         <div>
                           <p className="text-xs text-muted-foreground">Confidence</p>
                           <div className="flex items-center gap-2">
-                            <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div className="flex-1 h-2 bg-muted/10 rounded-full overflow-hidden">
                               <div
                                 className={`h-full ${
                                   (response?.confidence || 0) >= 80
-                                    ? 'bg-green-500'
+                                    ? 'bg-success/10'
                                     : (response?.confidence || 0) >= 60
-                                      ? 'bg-yellow-500'
-                                      : 'bg-red-500'
+                                      ? 'bg-warning/10'
+                                      : 'bg-danger/10'
                                 }`}
                                 style={{ width: `${response?.confidence || 0}%` }}
                               />
@@ -463,7 +463,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                     {/* Processing Message */}
                     {isCurrentlyProcessing && (
                       <div className="mt-3 pt-3 border-t border-border">
-                        <div className="flex items-center gap-2 text-sm text-blue-600">
+                        <div className="flex items-center gap-2 text-sm text-primary">
                           <RefreshCw className="h-4 w-4 animate-spin" />
                           <span>
                             {isPending
@@ -493,7 +493,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                         {!isCurrentlyProcessing && (
                           <button
                             onClick={() => navigate(`/statements/${statement.id}`)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-foreground bg-gray-100 rounded hover:bg-gray-200 transition-colors"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-foreground bg-muted/10 rounded hover:bg-muted/10 transition-colors"
                           >
                             <Eye className="w-4 h-4" />
                             View Details
@@ -508,7 +508,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                               })
                             }
                             disabled={reprocessMutation.isPending}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-100 rounded hover:bg-blue-200 transition-colors disabled:opacity-50"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-primary bg-primary/10 rounded hover:bg-primary/10 transition-colors disabled:opacity-50"
                           >
                             <RotateCcw className="w-4 h-4" />
                             Retry

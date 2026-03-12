@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { Button } from '@/design-system/Button';
+import { Badge } from '@/design-system/Badge';
+import { Input } from '@/design-system/Input';
+import { Label } from '@/design-system/Label';
 import {
   Table,
   TableBody,
@@ -13,14 +13,14 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from '@/design-system/Table';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@/design-system/Select';
 import {
   FileText,
   Upload,
@@ -144,14 +144,14 @@ export function AccountStatementsPage() {
     switch (status.toUpperCase()) {
       case 'COMPLETED':
         return (
-          <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+          <Badge variant="outline" className="bg-success/10 text-success border-green-200">
             <CheckCircle2 className="h-3 w-3 mr-1" />
             Completed
           </Badge>
         );
       case 'FAILED':
         return (
-          <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">
+          <Badge variant="outline" className="bg-danger/10 text-danger border-red-200">
             <XCircle className="h-3 w-3 mr-1" />
             Failed
           </Badge>
@@ -160,14 +160,14 @@ export function AccountStatementsPage() {
       case 'ACTIVE':
       case 'WAITING':
         return (
-          <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+          <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
             <RefreshCw className="h-3 w-3 mr-1 animate-spin" />
             Processing
           </Badge>
         );
       default:
         return (
-          <Badge variant="outline" className="bg-gray-50 text-gray-700 border-gray-200">
+          <Badge variant="outline" className="bg-muted/10 text-muted border-border">
             {status}
           </Badge>
         );
@@ -180,8 +180,8 @@ export function AccountStatementsPage() {
     const colors = {
       gemini: 'bg-purple-50 text-purple-700 border-purple-200',
       ai: 'bg-purple-50 text-purple-700 border-purple-200',
-      regex: 'bg-blue-50 text-blue-700 border-blue-200',
-      hybrid: 'bg-green-50 text-green-700 border-green-200',
+      regex: 'bg-primary/10 text-primary border-primary/20',
+      hybrid: 'bg-success/10 text-success border-green-200',
       ocr_space: 'bg-orange-50 text-orange-700 border-orange-200',
     };
 
@@ -252,7 +252,7 @@ export function AccountStatementsPage() {
           </CardHeader>
           <CardContent className="pb-3">
             <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-blue-600" />
+              <FileText className="h-4 w-4 text-primary" />
               <span className="text-xl font-bold">{statements.length}</span>
             </div>
           </CardContent>
@@ -264,7 +264,7 @@ export function AccountStatementsPage() {
           </CardHeader>
           <CardContent className="pb-3">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-green-600" />
+              <CheckCircle2 className="h-4 w-4 text-success" />
               <span className="text-xl font-bold">
                 {statements.filter((s) => s.status === 'COMPLETED').length}
               </span>
@@ -278,7 +278,7 @@ export function AccountStatementsPage() {
           </CardHeader>
           <CardContent className="pb-3">
             <div className="flex items-center gap-2">
-              <RefreshCw className="h-4 w-4 text-blue-600" />
+              <RefreshCw className="h-4 w-4 text-primary" />
               <span className="text-xl font-bold">
                 {statements.filter((s) => s.status === 'PROCESSING').length}
               </span>
@@ -292,7 +292,7 @@ export function AccountStatementsPage() {
           </CardHeader>
           <CardContent className="pb-3">
             <div className="flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-green-600" />
+              <TrendingUp className="h-4 w-4 text-success" />
               <span className="text-xl font-bold">${account.balance?.toFixed(2) || '0.00'}</span>
             </div>
           </CardContent>
@@ -470,14 +470,14 @@ export function AccountStatementsPage() {
                         <TableCell>
                           {response?.confidence !== undefined ? (
                             <div className="flex items-center gap-1">
-                              <div className={`h-2 w-16 rounded-full bg-gray-200 overflow-hidden`}>
+                              <div className={`h-2 w-16 rounded-full bg-muted/10 overflow-hidden`}>
                                 <div
                                   className={`h-full ${
                                     response.confidence >= 80
-                                      ? 'bg-green-500'
+                                      ? 'bg-success/10'
                                       : response.confidence >= 60
-                                        ? 'bg-yellow-500'
-                                        : 'bg-red-500'
+                                        ? 'bg-warning/10'
+                                        : 'bg-danger/10'
                                   }`}
                                   style={{ width: `${response.confidence}%` }}
                                 />

@@ -10,6 +10,7 @@ import ChatMessages, { Message } from './ChatMessages';
 import { ExtractedData } from './ExtractedDataCard';
 import ChatInput from './ChatInput';
 import { useStreamingChat } from '@/features/chat/hooks/useStreamingChat';
+import { extractArrayData, getAxiosErrorMessage } from '@/utils/response';
 
 export default function AIChatbot() {
   const navigate = useNavigate();
@@ -18,7 +19,7 @@ export default function AIChatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [message, setMessage] = useState('');
-  const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
+  const [activeConversationId] = useState<string | null>(null);
   const [selectedProvider, setSelectedProvider] = useState('ocr_space');
   const [selectedAccountId, setSelectedAccountId] = useState('');
   const [processingStage, setProcessingStage] = useState<
@@ -41,7 +42,7 @@ export default function AIChatbot() {
     enabled: isOpen && hasAccess,
   });
 
-  const accountList = Array.isArray(accounts) ? accounts : (accounts as any)?.accounts || [];
+  const accountList = extractArrayData(accounts);
 
   // Use streaming chat hook
   const { sendMessage, isStreaming } = useStreamingChat({
@@ -120,7 +121,7 @@ export default function AIChatbot() {
       setProcessingStage('idle');
       const errorMessage: Message = {
         role: 'assistant',
-        content: `Sorry, I couldn't process the document. ${(error as any).response?.data?.message || 'Please try again.'}`,
+        content: `Sorry, I couldn't process the document. ${getAxiosErrorMessage(error, 'Please try again.')}`,
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, errorMessage]);
@@ -154,7 +155,7 @@ export default function AIChatbot() {
     onError: (error: Error) => {
       const errorMessage: Message = {
         role: 'assistant',
-        content: `Failed to create transaction: ${(error as any).response?.data?.message || 'Please try again.'}`,
+        content: `Failed to create transaction: ${getAxiosErrorMessage(error, 'Please try again.')}`,
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, errorMessage]);

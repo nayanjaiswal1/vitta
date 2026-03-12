@@ -221,10 +221,10 @@ export class AuditService {
    * Compute field-level changes between old and new values
    */
   private computeChanges(
-    oldValues: Record<string, any>,
-    newValues: Record<string, any>,
-  ): Record<string, { before: any; after: any }> {
-    const changes: Record<string, { before: any; after: any }> = {};
+    oldValues: Record<string, unknown>,
+    newValues: Record<string, unknown>,
+  ): Record<string, { before: unknown; after: unknown }> {
+    const changes: Record<string, { before: unknown; after: unknown }> = {};
 
     if (!oldValues || !newValues) {
       return changes;
@@ -258,8 +258,8 @@ export class AuditService {
     userId: string,
     action: AuditAction,
     transactionId: string,
-    oldValues?: any,
-    newValues?: any,
+    oldValues?: Record<string, unknown>,
+    newValues?: Record<string, unknown>,
     description?: string,
   ): Promise<void> {
     await this.createAuditLog({

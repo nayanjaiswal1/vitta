@@ -11,6 +11,15 @@ export interface CrudApi<T> {
   delete: (id: string) => Promise<void>;
 }
 
+// Alternative interface for APIs that return wrapped responses
+export interface CrudApiWrapped<T> {
+  getAll: (params?: Record<string, unknown>) => any;
+  getOne?: (id: string) => any;
+  create: (data: Partial<T>) => any;
+  update: (id: string, data: Partial<T>) => any;
+  delete: (id: string) => any;
+}
+
 interface UseCrudOptions<T> {
   queryKey: string;
   api: CrudApi<T>;

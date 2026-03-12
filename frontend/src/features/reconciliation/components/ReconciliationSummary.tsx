@@ -29,25 +29,25 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
       <div
         className={`p-6 rounded-lg ${
           isBalanced
-            ? 'bg-green-50 border border-green-200'
-            : 'bg-yellow-50 border border-yellow-200'
+            ? 'bg-success/10 border border-green-200'
+            : 'bg-warning/10 border border-yellow-200'
         }`}
       >
         <div className="flex items-start gap-4">
           {isBalanced ? (
-            <CheckCircle className="w-8 h-8 text-green-600 flex-shrink-0" />
+            <CheckCircle className="w-8 h-8 text-success flex-shrink-0" />
           ) : (
-            <AlertCircle className="w-8 h-8 text-yellow-600 flex-shrink-0" />
+            <AlertCircle className="w-8 h-8 text-warning flex-shrink-0" />
           )}
           <div className="flex-1">
             <h3
               className={`text-lg font-semibold mb-2 ${
-                isBalanced ? 'text-green-900' : 'text-yellow-900'
+                isBalanced ? 'text-success' : 'text-warning'
               }`}
             >
               {isBalanced ? 'Reconciliation Balanced!' : 'Discrepancy Found'}
             </h3>
-            <p className={isBalanced ? 'text-green-700' : 'text-yellow-700'}>
+            <p className={isBalanced ? 'text-success' : 'text-warning'}>
               {isBalanced
                 ? 'Your account is perfectly reconciled. All transactions match the statement.'
                 : `There is a difference of ${symbol()}${Math.abs(difference).toFixed(2)} between your account and the statement.`}
@@ -60,8 +60,8 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-card p-4 rounded-lg shadow border border-border">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <DollarSign className="w-5 h-5 text-blue-600" />
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <DollarSign className="w-5 h-5 text-primary" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Statement Balance</p>
@@ -75,8 +75,8 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
 
         <div className="bg-card p-4 rounded-lg shadow border border-border">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <DollarSign className="w-5 h-5 text-green-600" />
+            <div className="p-2 bg-success/10 rounded-lg">
+              <DollarSign className="w-5 h-5 text-success" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Reconciled Balance</p>
@@ -90,14 +90,12 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
 
         <div className="bg-card p-4 rounded-lg shadow border border-border">
           <div className="flex items-center gap-3 mb-2">
-            <div className={`p-2 ${isBalanced ? 'bg-green-100' : 'bg-red-100'} rounded-lg`}>
-              <AlertCircle
-                className={`w-5 h-5 ${isBalanced ? 'text-green-600' : 'text-red-600'}`}
-              />
+            <div className={`p-2 ${isBalanced ? 'bg-success/10' : 'bg-danger/10'} rounded-lg`}>
+              <AlertCircle className={`w-5 h-5 ${isBalanced ? 'text-success' : 'text-danger'}`} />
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Difference</p>
-              <p className={`text-lg font-bold ${isBalanced ? 'text-green-600' : 'text-red-600'}`}>
+              <p className={`text-lg font-bold ${isBalanced ? 'text-success' : 'text-danger'}`}>
                 {symbol()}
                 {Math.abs(difference).toFixed(2)}
               </p>
@@ -131,8 +129,8 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
               </p>
               <p className="text-sm text-muted-foreground mt-1">Total Transactions</p>
             </div>
-            <div className="text-center p-4 bg-green-50 rounded-lg">
-              <p className="text-3xl font-bold text-green-600">{reconciliation.matchedCount}</p>
+            <div className="text-center p-4 bg-success/10 rounded-lg">
+              <p className="text-3xl font-bold text-success">{reconciliation.matchedCount}</p>
               <p className="text-sm text-muted-foreground mt-1">Matched</p>
             </div>
             <div className="text-center p-4 bg-orange-50 rounded-lg">
@@ -169,7 +167,7 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
           <button
             onClick={onComplete}
             disabled={reconciliation.unmatchedCount > 0 && !isBalanced}
-            className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+            className="px-6 py-2 bg-success/10 text-white rounded-lg hover:bg-success/10 transition-colors disabled:bg-muted/10 disabled:cursor-not-allowed"
           >
             Complete Reconciliation
           </button>
@@ -178,8 +176,8 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
 
       {/* Completion Info */}
       {reconciliation.status === 'completed' && reconciliation.completedAt && (
-        <div className="bg-green-50 p-4 rounded-lg border border-green-200">
-          <div className="flex items-center gap-2 text-green-800">
+        <div className="bg-success/10 p-4 rounded-lg border border-green-200">
+          <div className="flex items-center gap-2 text-success">
             <CheckCircle className="w-5 h-5" />
             <span className="text-sm font-medium">
               Reconciliation completed on {new Date(reconciliation.completedAt).toLocaleString()}

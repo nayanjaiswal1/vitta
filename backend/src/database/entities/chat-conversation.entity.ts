@@ -26,7 +26,7 @@ export class ChatConversation {
   title: string;
 
   @Column({ type: 'jsonb', nullable: true })
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
 
   @Column({ name: 'is_archived', default: false })
   isArchived: boolean;
@@ -43,5 +43,5 @@ export class ChatConversation {
   @OneToMany('ChatMessage', 'conversation', {
     cascade: true,
   })
-  messages: any[];
+  messages: Record<string, unknown>[];
 }

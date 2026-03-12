@@ -95,7 +95,7 @@ export default function ChatMessages({
             </div>
             {msg.role === 'user' && (
               <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-muted">
-                <User className="h-4 w-4 text-gray-600" />
+                <User className="h-4 w-4 text-muted-foreground" />
               </div>
             )}
           </div>
@@ -115,20 +115,22 @@ export default function ChatMessages({
             <div className="ml-9 mt-2">
               <button
                 onClick={() => onOpenTransaction?.(msg.transactionCard!.transactionId)}
-                className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-slate-300 hover:shadow"
+                className="w-full max-w-md rounded-2xl border border-border bg-background p-4 text-left shadow-sm transition hover:border-border-strong hover:shadow"
               >
-                <p className="text-xs uppercase tracking-wide text-slate-500">
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">
                   {msg.transactionCard.scope || 'transaction'}
                   {' • '}
                   {msg.transactionCard.status || 'confirmed'}
                 </p>
-                <p className="mt-1 text-sm font-semibold text-slate-900">
+                <p className="mt-1 text-sm font-semibold text-foreground">
                   {msg.transactionCard.title}
                 </p>
                 {msg.transactionCard.subtitle ? (
-                  <p className="mt-1 text-sm text-slate-600">{msg.transactionCard.subtitle}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {msg.transactionCard.subtitle}
+                  </p>
                 ) : null}
-                <p className="mt-3 text-sm font-medium text-slate-900">
+                <p className="mt-3 text-sm font-medium text-foreground">
                   {msg.transactionCard.currency} {Number(msg.transactionCard.amount).toFixed(2)}
                 </p>
               </button>
@@ -139,11 +141,11 @@ export default function ChatMessages({
 
       {processingStage !== 'idle' && processingStage !== 'done' && (
         <div className="flex items-start gap-2">
-          <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-blue-100">
-            <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+          <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
+            <Loader2 className="h-4 w-4 animate-spin text-primary" />
           </div>
-          <div className="rounded-lg bg-gray-100 px-3 py-2">
-            <p className="text-sm text-gray-900">{getProcessingMessage()}</p>
+          <div className="rounded-lg bg-muted px-3 py-2">
+            <p className="text-sm text-foreground">{getProcessingMessage()}</p>
           </div>
         </div>
       )}
@@ -155,7 +157,7 @@ export default function ChatMessages({
         Array.isArray(suggestions) &&
         suggestions.length > 0 && (
           <div className="border-t px-4 py-3">
-            <p className="mb-2 text-xs font-medium text-gray-700">Quick suggestions:</p>
+            <p className="mb-2 text-xs font-medium text-muted-foreground">Quick suggestions:</p>
             <div className="flex flex-wrap gap-2">
               {suggestions.slice(0, 3).map((suggestion: Suggestion, index: number) => (
                 <button
@@ -165,7 +167,7 @@ export default function ChatMessages({
                       (suggestion as any).command || suggestion.text || (suggestion as any),
                     )
                   }
-                  className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700 hover:bg-gray-200"
+                  className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground hover:bg-muted/80"
                 >
                   {suggestion.text || (suggestion as any)}
                 </button>

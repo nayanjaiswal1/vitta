@@ -1,4 +1,4 @@
-import { useCrud } from '@hooks/useCrud';
+import { useCrud, CrudApiWrapped } from '@hooks/useCrud';
 import { groupsApi } from '@services/api';
 
 export interface Group {
@@ -17,6 +17,6 @@ export interface Group {
 export function useGroups() {
   return useCrud<Group>({
     queryKey: 'groups',
-    api: groupsApi,
+    api: groupsApi as unknown as CrudApiWrapped<Group>,
   });
 }

@@ -506,10 +506,13 @@ export interface Investment {
   id: string;
   name: string;
   type: InvestmentType;
+  symbol?: string;
   investedAmount: number;
   currentValue: number;
+  quantity?: number;
   currency?: string;
   investmentDate: string;
+  purchaseDate?: string;
   maturityDate?: string;
   broker?: string;
   accountNumber?: string;

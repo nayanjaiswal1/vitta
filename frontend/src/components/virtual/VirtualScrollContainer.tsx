@@ -126,7 +126,7 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = ({
   if (!isLoading && !hasMore) {
     return (
       <div
-        className={`flex items-center justify-center py-4 text-sm text-gray-500 ${className}`}
+        className={`flex items-center justify-center py-4 text-sm text-muted ${className}`}
         role="status"
         aria-live="polite"
       >
@@ -144,8 +144,8 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = ({
         aria-busy="true"
       >
         <div className="flex items-center gap-2">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"></div>
-          <span className="text-sm text-gray-600">{message || 'Loading...'}</span>
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary/20 border-t-transparent"></div>
+          <span className="text-sm text-muted">{message || 'Loading...'}</span>
         </div>
       </div>
     );
@@ -177,9 +177,9 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       className={`flex flex-col items-center justify-center py-12 px-4 ${className}`}
       role="status"
     >
-      {icon && <div className="mb-4 text-gray-300">{icon}</div>}
-      <h3 className="text-lg font-medium text-gray-900 mb-2">{title}</h3>
-      <p className="text-sm text-gray-500 text-center mb-4">{message}</p>
+      {icon && <div className="mb-4 text-muted">{icon}</div>}
+      <h3 className="text-lg font-medium text-muted mb-2">{title}</h3>
+      <p className="text-sm text-muted text-center mb-4">{message}</p>
       {action && <div>{action}</div>}
     </div>
   );
@@ -206,7 +206,7 @@ export const ScrollToTopButton: React.FC<ScrollToTopButtonProps> = ({
   return (
     <button
       onClick={onClick}
-      className={`fixed bottom-8 right-8 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition-all hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${className}`}
+      className={`fixed bottom-8 right-8 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-white shadow-lg transition-all hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${className}`}
       aria-label={ariaLabel}
       type="button"
     >

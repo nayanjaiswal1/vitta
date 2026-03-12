@@ -136,11 +136,11 @@ export function VirtualCardList<T = any>({
   // Render loading state
   if (loading && items.length === 0) {
     return (
-      <div className={`rounded-lg bg-gray-50 ${className}`} style={{ height }}>
+      <div className={`rounded-lg bg-muted/10 ${className}`} style={{ height }}>
         <div className="flex items-center justify-center h-full">
           <div className="flex items-center gap-2">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"></div>
-            <span className="text-sm text-gray-600">Loading...</span>
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary/20 border-t-transparent"></div>
+            <span className="text-sm text-muted">Loading...</span>
           </div>
         </div>
       </div>
@@ -150,7 +150,7 @@ export function VirtualCardList<T = any>({
   // Render empty state
   if (!loading && items.length === 0) {
     return (
-      <div className={`rounded-lg bg-gray-50 ${className}`} style={{ height }}>
+      <div className={`rounded-lg bg-muted/10 ${className}`} style={{ height }}>
         <EmptyState message={emptyMessage} />
       </div>
     );
@@ -197,7 +197,7 @@ export function VirtualCardList<T = any>({
                 className={`
                   ${cardClassName}
                   ${selectable ? 'cursor-pointer' : ''}
-                  ${isSelected ? 'ring-2 ring-blue-500' : ''}
+                  ${isSelected ? 'ring-2 ring-primary' : ''}
                   transition-all
                 `}
                 onClick={
@@ -288,11 +288,11 @@ export function VirtualCardGrid<T = any>({
   // Render loading state
   if (loading && items.length === 0) {
     return (
-      <div className={`rounded-lg bg-gray-50 ${className}`} style={{ height }}>
+      <div className={`rounded-lg bg-muted/10 ${className}`} style={{ height }}>
         <div className="flex items-center justify-center h-full">
           <div className="flex items-center gap-2">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"></div>
-            <span className="text-sm text-gray-600">Loading...</span>
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary/20 border-t-transparent"></div>
+            <span className="text-sm text-muted">Loading...</span>
           </div>
         </div>
       </div>
@@ -302,7 +302,7 @@ export function VirtualCardGrid<T = any>({
   // Render empty state
   if (!loading && items.length === 0) {
     return (
-      <div className={`rounded-lg bg-gray-50 ${className}`} style={{ height }}>
+      <div className={`rounded-lg bg-muted/10 ${className}`} style={{ height }}>
         <EmptyState message={emptyMessage} />
       </div>
     );
@@ -360,7 +360,7 @@ export function VirtualCardGrid<T = any>({
                       className={`
                         ${cardClassName}
                         ${selectable ? 'cursor-pointer' : ''}
-                        ${isSelected ? 'ring-2 ring-blue-500' : ''}
+                        ${isSelected ? 'ring-2 ring-primary' : ''}
                         transition-all
                       `}
                       onClick={() => handleCardClick(item, itemIndex)}

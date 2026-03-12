@@ -110,7 +110,7 @@ export default function LendBorrowPage() {
     confirm({
       title: 'Convert to Shared Expense Group',
       message: `Convert this ${record.type} record with ${record.personName} into a 2-person shared expense group? This will allow you to track multiple expenses together.`,
-      variant: 'primary',
+      variant: 'info',
       confirmLabel: 'Convert to Group',
       onConfirm: async () => {
         await convertToGroupMutation.mutateAsync(record.id);

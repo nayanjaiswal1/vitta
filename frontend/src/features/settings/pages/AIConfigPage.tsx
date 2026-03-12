@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import { Card } from '@/design-system/Card';
+import { Button } from '@/design-system/Button';
+import { Input } from '@/design-system/Input';
+import { Textarea } from '@/design-system/Textarea';
 import { toast } from 'react-hot-toast';
 import api from '@/services/api';
 
@@ -206,7 +206,7 @@ const AIConfigPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setShowApiKey(!showApiKey)}
-                        className="absolute right-2 top-2 text-sm text-blue-600"
+                        className="absolute right-2 top-2 text-sm text-primary"
                       >
                         {showApiKey ? 'Hide' : 'Show'}
                       </button>

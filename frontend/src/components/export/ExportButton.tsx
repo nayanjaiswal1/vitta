@@ -10,6 +10,7 @@ import {
 } from '@mui/material';
 import { FileDownload, Description, TableChart, PictureAsPdf } from '@mui/icons-material';
 import { toast } from 'react-hot-toast';
+import { getErrorMessage } from '@/utils/response';
 
 export type ExportFormat = 'csv' | 'excel' | 'pdf';
 export type ExportEntity = 'transactions' | 'budgets' | 'analytics' | 'accounts';
@@ -58,7 +59,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({
     } catch (error: unknown) {
       console.error('Export error:', error);
       toast.error(
-        (error as any).message || `Failed to export ${entityType} as ${format.toUpperCase()}`,
+        getErrorMessage(error, `Failed to export ${entityType} as ${format.toUpperCase()}`),
       );
     } finally {
       setLoading(false);
@@ -108,7 +109,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({
         <button
           onClick={handleClick}
           disabled={loading}
-          className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          className="px-4 py-2 bg-primary/10 text-white rounded-md hover:bg-primary/10 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
         >
           {loading ? (
             <>

@@ -133,7 +133,7 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
     return (
       <div className="space-y-3">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="animate-pulse bg-gray-100 h-16 rounded-lg"></div>
+          <div key={i} className="animate-pulse bg-muted/10 h-16 rounded-lg"></div>
         ))}
       </div>
     );
@@ -144,7 +144,7 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
       {/* Search and Filter */}
       <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
         <div className="relative flex-1 w-full sm:max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
           <input
             type="text"
             value={searchTerm}
@@ -155,7 +155,7 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
           {searchTerm && (
             <button
               onClick={() => setSearchTerm('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-muted-foreground p-1 hover:bg-gray-200 rounded-full transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-muted-foreground p-1 hover:bg-muted/10 rounded-full transition-colors"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -169,7 +169,7 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
               onClick={() => setFilterType(type)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
                 filterType === type
-                  ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900 shadow-sm'
+                  ? 'bg-muted/10 text-white bg-white text-muted shadow-sm'
                   : 'bg-background border border-border text-muted-foreground hover:bg-muted'
               }`}
             >

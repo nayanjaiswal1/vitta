@@ -58,10 +58,10 @@ export class ImportLog {
   duplicateRecords: number;
 
   @Column({ type: 'jsonb', nullable: true })
-  errors: Record<string, any>[];
+  errors: Record<string, unknown>[];
 
   @Column({ type: 'jsonb', nullable: true })
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
 
   @Column({ nullable: true })
   startedAt: Date;

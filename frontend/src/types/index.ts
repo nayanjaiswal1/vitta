@@ -16,4 +16,5 @@ export * from '../features/admin/types/index';
 export * from '../features/shared-expenses/types/index';
 
 // Re-export shared types for convenience
+// Note: Investment is already re-exported from ./entities
 export type { Transaction, Category, Account, Budget, Tag, User } from '@shared/types';

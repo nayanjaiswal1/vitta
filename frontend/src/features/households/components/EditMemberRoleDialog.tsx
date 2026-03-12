@@ -8,7 +8,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+} from '@/design-system/AlertDialog';
 
 interface EditMemberRoleDialogProps {
   householdId: string;

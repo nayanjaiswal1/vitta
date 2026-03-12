@@ -19,17 +19,17 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
     const statusConfig: Record<string, { label: string; color: string; icon: any }> = {
       completed: {
         label: 'Completed',
-        color: 'bg-green-100 text-green-800',
+        color: 'bg-success/10 text-success',
         icon: CheckCircle,
       },
       in_progress: {
         label: 'In Progress',
-        color: 'bg-blue-100 text-blue-800',
+        color: 'bg-primary/10 text-primary',
         icon: Clock,
       },
       cancelled: {
         label: 'Cancelled',
-        color: 'bg-gray-100 text-gray-800',
+        color: 'bg-muted/10 text-muted',
         icon: XCircle,
       },
     };
@@ -51,11 +51,11 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
     return (
       <div className="bg-card rounded-lg shadow p-8">
         <div className="animate-pulse space-y-4">
-          <div className="h-4 bg-gray-200 rounded w-1/4"></div>
+          <div className="h-4 bg-muted/10 rounded w-1/4"></div>
           <div className="space-y-3">
-            <div className="h-16 bg-gray-200 rounded"></div>
-            <div className="h-16 bg-gray-200 rounded"></div>
-            <div className="h-16 bg-gray-200 rounded"></div>
+            <div className="h-16 bg-muted/10 rounded"></div>
+            <div className="h-16 bg-muted/10 rounded"></div>
+            <div className="h-16 bg-muted/10 rounded"></div>
           </div>
         </div>
       </div>
@@ -65,7 +65,7 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
   if (!history || history.length === 0) {
     return (
       <div className="bg-card rounded-lg shadow p-8 text-center">
-        <Clock className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+        <Clock className="w-12 h-12 text-muted mx-auto mb-3" />
         <h3 className="text-lg font-medium text-foreground mb-2">No Reconciliation History</h3>
         <p className="text-muted-foreground">
           You haven't reconciled this account yet. Start your first reconciliation to see the
@@ -90,7 +90,7 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
                   {reconciliation.difference !== undefined &&
                     reconciliation.difference !== null &&
                     Math.abs(reconciliation.difference) < 0.01 && (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-800">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-success/10 text-success">
                         <CheckCircle className="w-3 h-3" />
                         Balanced
                       </span>
@@ -139,8 +139,8 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
                           <div
                             className={`font-medium ${
                               Math.abs(reconciliation.difference) < 0.01
-                                ? 'text-green-600'
-                                : 'text-red-600'
+                                ? 'text-success'
+                                : 'text-danger'
                             }`}
                           >
                             {symbol()}
@@ -161,7 +161,7 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
               {onViewDetails && (
                 <button
                   onClick={() => onViewDetails(reconciliation.id)}
-                  className="ml-4 px-3 py-2 text-sm text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded flex items-center gap-1"
+                  className="ml-4 px-3 py-2 text-sm text-primary hover:text-primary hover:bg-primary/10 rounded flex items-center gap-1"
                 >
                   <Eye className="w-4 h-4" />
                   View

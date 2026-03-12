@@ -571,7 +571,7 @@ export class AnalyticsService {
     const trends = [];
     let balance = monthlyBalances.get(Array.from(monthlyBalances.keys()).sort()[0]) || 0;
 
-    for (const [month, _] of Array.from(monthlyBalances.entries()).sort((a, b) =>
+    for (const [month] of Array.from(monthlyBalances.entries()).sort((a, b) =>
       a[0].localeCompare(b[0]),
     )) {
       const monthTransactions = transactions.filter((t) => {

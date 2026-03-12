@@ -17,13 +17,13 @@ export function AccountsFooter({
   const { formatLocale } = useCurrency();
 
   return (
-    <div className="flex items-center justify-between px-6 py-4 text-[13px] text-gray-500 bg-white rounded-b-xl border-t border-gray-100">
+    <div className="flex items-center justify-between px-6 py-4 text-[13px] text-muted bg-white rounded-b-xl border-t border-border">
       <div className="flex items-center gap-4">
         <span>Showing {totalAccounts} accounts</span>
         <button
           type="button"
           onClick={onExport}
-          className="flex items-center gap-1.5 font-medium hover:text-gray-900 transition-colors"
+          className="flex items-center gap-1.5 font-medium hover:text-muted transition-colors"
         >
           <Download className="w-4 h-4" />
           Export Data
@@ -32,11 +32,11 @@ export function AccountsFooter({
       <div className="flex items-center gap-6">
         <span>
           Total Balance:{' '}
-          <span className="font-semibold text-gray-900">{formatLocale(totalBalance)}</span>
+          <span className="font-semibold text-muted">{formatLocale(totalBalance)}</span>
         </span>
         <span>
           Reconciled:{' '}
-          <span className="font-semibold text-gray-900">
+          <span className="font-semibold text-muted">
             {reconciledCount}/{totalAccounts}
           </span>
         </span>

@@ -107,12 +107,12 @@ export default function OAuthTab() {
       </div>
 
       {/* Important Notice */}
-      <div className="rounded-lg border-2 border-blue-200 bg-blue-50 p-4">
+      <div className="rounded-lg border-2 border-primary/20 bg-primary/10 p-4">
         <div className="flex items-start gap-3">
-          <Info className="h-5 w-5 flex-shrink-0 text-blue-600 mt-0.5" />
+          <Info className="h-5 w-5 flex-shrink-0 text-primary mt-0.5" />
           <div>
-            <h4 className="font-semibold text-blue-900">This is NOT for signing in</h4>
-            <p className="mt-1 text-sm text-blue-800">
+            <h4 className="font-semibold text-primary">This is NOT for signing in</h4>
+            <p className="mt-1 text-sm text-primary">
               This section is for linking external accounts (like Google) to your{' '}
               <strong>existing</strong> FMS account for future features like Gmail transaction
               import. To log in, use the regular email/password on the login page.
@@ -125,8 +125,8 @@ export default function OAuthTab() {
       <div className="rounded-lg border border-border bg-card p-6">
         <div className="flex items-start justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
-              <Chrome className="h-6 w-6 text-red-600" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-danger/10">
+              <Chrome className="h-6 w-6 text-danger" />
             </div>
             <div>
               <h4 className="font-semibold text-foreground">Google Account</h4>
@@ -135,8 +135,8 @@ export default function OAuthTab() {
               </p>
 
               {!isGoogleConfigured && (
-                <div className="mt-2 rounded-md bg-yellow-50 p-3">
-                  <p className="text-sm text-yellow-800">
+                <div className="mt-2 rounded-md bg-warning/10 p-3">
+                  <p className="text-sm text-warning">
                     Google OAuth is not configured. Add{' '}
                     <code className="font-mono text-xs">VITE_GOOGLE_CLIENT_ID</code> to your
                     environment variables.
@@ -145,7 +145,7 @@ export default function OAuthTab() {
                     href="https://console.cloud.google.com/apis/credentials"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-2 inline-flex items-center gap-1 text-sm text-yellow-900 underline"
+                    className="mt-2 inline-flex items-center gap-1 text-sm text-warning underline"
                   >
                     Get credentials <ExternalLink className="h-3 w-3" />
                   </a>
@@ -154,8 +154,8 @@ export default function OAuthTab() {
 
               {connections?.data?.find((c: any) => c.provider === 'google') ? (
                 <div className="mt-2 flex items-center gap-2">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
-                  <span className="text-sm font-medium text-green-600">Connected</span>
+                  <CheckCircle className="h-5 w-5 text-success" />
+                  <span className="text-sm font-medium text-success">Connected</span>
                 </div>
               ) : null}
             </div>
@@ -165,7 +165,7 @@ export default function OAuthTab() {
             {connections?.data?.find((c: any) => c.provider === 'google') ? (
               <button
                 onClick={() => handleDisconnect('google')}
-                className="rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
+                className="rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-danger hover:bg-danger/10"
               >
                 Disconnect
               </button>
@@ -173,7 +173,7 @@ export default function OAuthTab() {
               <button
                 onClick={handleGoogleLogin}
                 disabled={isConnecting || !isGoogleConfigured}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                className="rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10 disabled:opacity-50"
               >
                 {isConnecting ? 'Connecting...' : 'Connect'}
               </button>
@@ -183,21 +183,21 @@ export default function OAuthTab() {
       </div>
 
       {/* OAuth Setup Instructions */}
-      <div className="rounded-lg bg-blue-50 p-4">
-        <h4 className="font-medium text-blue-900">Setup Instructions</h4>
-        <ol className="mt-2 space-y-1 text-sm text-blue-800">
+      <div className="rounded-lg bg-primary/10 p-4">
+        <h4 className="font-medium text-primary">Setup Instructions</h4>
+        <ol className="mt-2 space-y-1 text-sm text-primary">
           <li>1. Create a project in Google Cloud Console</li>
           <li>2. Enable Google+ API</li>
           <li>3. Create OAuth 2.0 credentials</li>
           <li>
             4. Add authorized redirect URI:{' '}
-            <code className="rounded bg-blue-100 px-1 font-mono text-xs">
+            <code className="rounded bg-primary/10 px-1 font-mono text-xs">
               {API_CONFIG.oauth.google.redirectUri}
             </code>
           </li>
           <li>
             5. Add Client ID to your{' '}
-            <code className="rounded bg-blue-100 px-1 font-mono text-xs">.env</code> file
+            <code className="rounded bg-primary/10 px-1 font-mono text-xs">.env</code> file
           </li>
         </ol>
       </div>
@@ -207,19 +207,19 @@ export default function OAuthTab() {
         <h4 className="font-semibold text-foreground">Why Link Accounts?</h4>
         <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
           <li className="flex items-start gap-2">
-            <CheckCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-green-600" />
+            <CheckCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-success" />
             <span>Prepare for future Gmail transaction import feature</span>
           </li>
           <li className="flex items-start gap-2">
-            <CheckCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-green-600" />
+            <CheckCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-success" />
             <span>Securely connect without sharing passwords</span>
           </li>
           <li className="flex items-start gap-2">
-            <CheckCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-green-600" />
+            <CheckCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-success" />
             <span>Easy to disconnect at any time</span>
           </li>
           <li className="flex items-start gap-2">
-            <CheckCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-green-600" />
+            <CheckCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-success" />
             <span>One-time setup for future integrations</span>
           </li>
         </ul>

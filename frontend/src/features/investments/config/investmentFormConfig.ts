@@ -4,9 +4,22 @@ import { format } from 'date-fns';
 
 export const investmentSchema = z.object({
   name: z.string().min(1, 'Investment name is required').max(200),
-  type: z.enum(['stock', 'bond', 'mutual_fund', 'etf', 'crypto', 'real_estate', 'other'], {
-    required_error: 'Type is required',
-  }),
+  type: z.enum(
+    [
+      'stocks',
+      'bonds',
+      'mutual_funds',
+      'etf',
+      'crypto',
+      'real_estate',
+      'fixed_deposit',
+      'gold',
+      'other',
+    ],
+    {
+      required_error: 'Type is required',
+    },
+  ),
   symbol: z.string().optional(),
   investedAmount: z.number().positive('Invested amount must be greater than 0'),
   currentValue: z.number().positive('Current value must be greater than 0'),

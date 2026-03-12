@@ -13,7 +13,7 @@ interface AccountGridCardProps {
 
 export function AccountGridCard({
   account,
-  index,
+  index: _index,
   onEdit,
   onDelete,
   onReconcile,

@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, LessThanOrEqual } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Reminder, ReminderStatus } from '@database/entities';
 import { CreateReminderDto, UpdateReminderDto } from './dto/reminder.dto';
 

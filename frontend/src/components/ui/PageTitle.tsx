@@ -12,7 +12,12 @@ interface PageTitleProps {
   description?: string;
 }
 
-export function PageTitle({ title, breadcrumbs, actions, description }: PageTitleProps) {
+export function PageTitle({
+  title: _title,
+  breadcrumbs: _breadcrumbs,
+  actions,
+  description,
+}: PageTitleProps) {
   return (
     <div className="mb-6">
       {/* Description and Actions */}

@@ -143,7 +143,7 @@ export class AdminController {
   @Patch('system-settings')
   @ApiOperation({ summary: 'Update system settings' })
   @ApiResponse({ status: 200, description: 'System settings updated' })
-  updateSystemSettings(@Body() settings: any) {
+  updateSystemSettings(@Body() settings: Record<string, unknown>) {
     return this.adminService.updateSystemSettings(settings);
   }
 }

@@ -36,20 +36,20 @@ export class OwnershipGuard implements CanActivate {
 
     const repository = this.dataSource.getRepository(ownershipMetadata.entity);
     const entity = await repository.findOne({
-      where: { id: entityId } as any,
+      where: { id: entityId } as Record<string, unknown>,
     });
 
     if (!entity) {
-      throw new NotFoundException(`${ownershipMetadata.entity.name} not found`);
+      throw new NotFoundException(`Entity not found`);
     }
 
     // Most entities have userId or user relation
-    const ownerId = entity.userId || (entity.user && entity.user.id);
+    const entityAny = entity as Record<string, unknown>;
+    const ownerId =
+      entityAny.userId || (entityAny.user && (entityAny.user as Record<string, unknown>).id);
 
     if (!ownerId || ownerId !== user.id) {
-      throw new ForbiddenException(
-        `You do not own this ${ownershipMetadata.entity.name.toLowerCase()}`,
-      );
+      throw new ForbiddenException(`You do not own this resource`);
     }
 
     return true;

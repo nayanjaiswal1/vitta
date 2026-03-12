@@ -56,8 +56,8 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
   };
 
   const getDifferenceColor = () => {
-    if (Math.abs(difference) < 0.01) return 'text-green-600';
-    return difference > 0 ? 'text-blue-600' : 'text-red-600';
+    if (Math.abs(difference) < 0.01) return 'text-success';
+    return difference > 0 ? 'text-primary' : 'text-danger';
   };
 
   const getDifferenceIcon = () => {
@@ -72,12 +72,12 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
   return (
     <div className="space-y-6">
       {/* Info Banner */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+      <div className="bg-primary/10 border border-primary/20 rounded-lg p-4">
         <div className="flex items-start gap-3">
-          <AlertCircle className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+          <AlertCircle className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
           <div>
-            <h4 className="text-sm font-medium text-blue-900 mb-1">Balance Reconciliation</h4>
-            <p className="text-sm text-blue-700">
+            <h4 className="text-sm font-medium text-primary mb-1">Balance Reconciliation</h4>
+            <p className="text-sm text-primary">
               Enter your actual account balance from your bank statement or online banking. The
               system will calculate the difference and help you identify missing transactions.
             </p>
@@ -96,10 +96,10 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
           <p className="text-xs text-muted-foreground mt-1">Based on recorded transactions</p>
         </div>
 
-        <div className="bg-white border-2 border-blue-500 rounded-lg p-4">
+        <div className="bg-white border-2 border-primary/20 rounded-lg p-4">
           <div className="flex items-center gap-2 mb-2">
-            <DollarSign className="h-4 w-4 text-blue-600" />
-            <p className="text-sm font-medium text-blue-600">Actual Balance</p>
+            <DollarSign className="h-4 w-4 text-primary" />
+            <p className="text-sm font-medium text-primary">Actual Balance</p>
           </div>
           <input
             type="number"
@@ -113,7 +113,7 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
         </div>
 
         <div
-          className={`rounded-lg p-4 ${Math.abs(difference) < 0.01 ? 'bg-green-50' : 'bg-orange-50'}`}
+          className={`rounded-lg p-4 ${Math.abs(difference) < 0.01 ? 'bg-success/10' : 'bg-orange-50'}`}
         >
           <div className="flex items-center gap-2 mb-2">
             {getDifferenceIcon()}
@@ -142,7 +142,7 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Add notes about this balance adjustment..."
             rows={3}
-            className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
           />
         </div>
       )}
@@ -153,7 +153,7 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
           <button
             onClick={handleUpdateBalance}
             disabled={updateBalanceMutation.isPending}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-white rounded-lg hover:bg-primary/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <Save className="h-4 w-4" />
             {updateBalanceMutation.isPending ? 'Updating...' : 'Update Balance'}
@@ -177,23 +177,23 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
         </h4>
         <ul className="space-y-2 text-sm text-foreground">
           <li className="flex items-start gap-2">
-            <span className="text-blue-600 font-bold">1.</span>
+            <span className="text-primary font-bold">1.</span>
             <span>Check your bank statement or online banking for the current balance</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-blue-600 font-bold">2.</span>
+            <span className="text-primary font-bold">2.</span>
             <span>Enter that balance in the "Actual Balance" field above</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-blue-600 font-bold">3.</span>
+            <span className="text-primary font-bold">3.</span>
             <span>Review the difference - it shows what transactions are missing</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-blue-600 font-bold">4.</span>
+            <span className="text-primary font-bold">4.</span>
             <span>Click "Update Balance" to sync with your actual balance</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-blue-600 font-bold">5.</span>
+            <span className="text-primary font-bold">5.</span>
             <span>Add the missing transactions manually or import them from a statement</span>
           </li>
         </ul>

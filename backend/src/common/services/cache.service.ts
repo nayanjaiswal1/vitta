@@ -128,7 +128,7 @@ export class CacheService {
   /**
    * Get cache statistics (if supported by cache store)
    */
-  async getStats(): Promise<any> {
+  async getStats(): Promise<Record<string, unknown>> {
     // This would depend on the cache store implementation
     // For Redis, you could use INFO command
     return {
@@ -156,7 +156,7 @@ export class CacheService {
   /**
    * Cache dashboard data
    */
-  async cacheDashboard(userId: string, data: any): Promise<void> {
+  async cacheDashboard(userId: string, data: Record<string, unknown>): Promise<void> {
     const key = this.buildUserKey(userId, 'dashboard');
     await this.set(key, data, 300); // 5 minutes
   }
@@ -164,7 +164,7 @@ export class CacheService {
   /**
    * Get cached dashboard data
    */
-  async getCachedDashboard(userId: string): Promise<any> {
+  async getCachedDashboard(userId: string): Promise<Record<string, unknown> | null> {
     const key = this.buildUserKey(userId, 'dashboard');
     return this.get(key);
   }
@@ -172,7 +172,11 @@ export class CacheService {
   /**
    * Cache analytics data
    */
-  async cacheAnalytics(userId: string, period: string, data: any): Promise<void> {
+  async cacheAnalytics(
+    userId: string,
+    period: string,
+    data: Record<string, unknown>,
+  ): Promise<void> {
     const key = this.buildUserKey(userId, `analytics:${period}`);
     await this.set(key, data, 900); // 15 minutes
   }
@@ -180,7 +184,10 @@ export class CacheService {
   /**
    * Get cached analytics data
    */
-  async getCachedAnalytics(userId: string, period: string): Promise<any> {
+  async getCachedAnalytics(
+    userId: string,
+    period: string,
+  ): Promise<Record<string, unknown> | null> {
     const key = this.buildUserKey(userId, `analytics:${period}`);
     return this.get(key);
   }
@@ -188,7 +195,7 @@ export class CacheService {
   /**
    * Cache budget summaries
    */
-  async cacheBudgetSummary(userId: string, data: any): Promise<void> {
+  async cacheBudgetSummary(userId: string, data: Record<string, unknown>): Promise<void> {
     const key = this.buildUserKey(userId, 'budget-summary');
     await this.set(key, data, 600); // 10 minutes
   }
@@ -196,7 +203,7 @@ export class CacheService {
   /**
    * Get cached budget summary
    */
-  async getCachedBudgetSummary(userId: string): Promise<any> {
+  async getCachedBudgetSummary(userId: string): Promise<Record<string, unknown> | null> {
     const key = this.buildUserKey(userId, 'budget-summary');
     return this.get(key);
   }
@@ -204,7 +211,7 @@ export class CacheService {
   /**
    * Cache account balances
    */
-  async cacheAccountBalances(userId: string, data: any): Promise<void> {
+  async cacheAccountBalances(userId: string, data: Record<string, unknown>): Promise<void> {
     const key = this.buildUserKey(userId, 'account-balances');
     await this.set(key, data, 300); // 5 minutes
   }
@@ -212,7 +219,7 @@ export class CacheService {
   /**
    * Get cached account balances
    */
-  async getCachedAccountBalances(userId: string): Promise<any> {
+  async getCachedAccountBalances(userId: string): Promise<Record<string, unknown> | null> {
     const key = this.buildUserKey(userId, 'account-balances');
     return this.get(key);
   }
@@ -220,7 +227,7 @@ export class CacheService {
   /**
    * Cache category statistics
    */
-  async cacheCategoryStats(userId: string, data: any): Promise<void> {
+  async cacheCategoryStats(userId: string, data: Record<string, unknown>): Promise<void> {
     const key = this.buildUserKey(userId, 'category-stats');
     await this.set(key, data, 1800); // 30 minutes
   }
@@ -228,7 +235,7 @@ export class CacheService {
   /**
    * Get cached category statistics
    */
-  async getCachedCategoryStats(userId: string): Promise<any> {
+  async getCachedCategoryStats(userId: string): Promise<Record<string, unknown> | null> {
     const key = this.buildUserKey(userId, 'category-stats');
     return this.get(key);
   }

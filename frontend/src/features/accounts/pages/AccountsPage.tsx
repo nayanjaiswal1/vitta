@@ -82,7 +82,7 @@ export default function AccountsPage() {
 
   return (
     <div className="max-w-[1400px] mx-auto space-y-6">
-      <div className="bg-white rounded-xl border border-gray-200 shadow-[0_2px_4px_rgba(0,0,0,0.02)] flex flex-col overflow-hidden">
+      <div className="bg-white rounded-xl border border-border shadow-[0_2px_4px_rgba(0,0,0,0.02)] flex flex-col overflow-hidden">
         <AccountsHeader
           searchQuery={filters.searchTerm}
           onSearchChange={(val) => setFilters((f) => ({ ...f, searchTerm: val }))}
@@ -95,7 +95,7 @@ export default function AccountsPage() {
         />
 
         {showFilters && (
-          <div className="p-4 bg-gray-50 border-b border-gray-100">
+          <div className="p-4 bg-muted/10 border-b border-border">
             <AccountFiltersPanel
               filters={filters}
               onFiltersChange={setFilters}
@@ -120,7 +120,7 @@ export default function AccountsPage() {
             isFetchingNextPage={isFetchingNextPage}
           />
         ) : (
-          <div className="p-6 bg-gray-50/50">
+          <div className="p-6 bg-muted/10/50">
             <AccountStackedView accounts={accounts} actions={actions} />
             {hasNextPage && (
               <div className="flex justify-center mt-4">

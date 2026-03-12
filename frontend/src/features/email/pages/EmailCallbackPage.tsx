@@ -63,7 +63,7 @@ export default function EmailCallbackPage() {
       <div className="w-full max-w-md rounded-lg bg-card p-8 shadow-card-hover">
         {status === 'loading' && (
           <div className="text-center">
-            <Loader2 className="mx-auto h-12 w-12 animate-spin text-blue-600" />
+            <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
             <h2 className="mt-4 text-xl font-semibold text-foreground">Connecting your email...</h2>
             <p className="mt-2 text-sm text-muted-foreground">
               Please wait while we complete the connection
@@ -73,8 +73,8 @@ export default function EmailCallbackPage() {
 
         {status === 'success' && (
           <div className="text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
-              <CheckCircle className="h-8 w-8 text-green-600" />
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-success/10">
+              <CheckCircle className="h-8 w-8 text-success" />
             </div>
             <h2 className="mt-4 text-xl font-semibold text-foreground">Successfully Connected!</h2>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -85,8 +85,8 @@ export default function EmailCallbackPage() {
 
         {status === 'error' && (
           <div className="text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
-              <XCircle className="h-8 w-8 text-red-600" />
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-danger/10">
+              <XCircle className="h-8 w-8 text-danger" />
             </div>
             <h2 className="mt-4 text-xl font-semibold text-foreground">Connection Failed</h2>
             <p className="mt-2 text-sm text-muted-foreground">{errorMessage}</p>

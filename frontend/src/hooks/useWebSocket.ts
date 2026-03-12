@@ -119,7 +119,7 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
     return () => {
       disconnect();
     };
-  }, [autoConnect]);
+  }, [autoConnect, connect, disconnect]);
 
   return {
     socket: socketRef.current,

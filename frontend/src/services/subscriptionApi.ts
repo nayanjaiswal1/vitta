@@ -74,11 +74,24 @@ export const subscriptionApi = {
     // Ensure we always return a valid object (never undefined)
     if (!response.data) {
       return {
+        id: '',
         tier: SubscriptionTier.FREE,
         status: 'active' as const,
         billingCycle: 'monthly' as const,
         currentPeriodStart: new Date().toISOString(),
         currentPeriodEnd: new Date().toISOString(),
+        limits: {
+          maxTransactionsPerMonth: null,
+          maxTransactionsTotal: null,
+          maxAccounts: null,
+          maxCategories: null,
+          maxBudgets: null,
+          maxGoals: null,
+          maxRecurringTransactions: null,
+          maxFileUploads: null,
+          aiInsightsLimit: null,
+          maxPortfolios: null,
+        },
       };
     }
     return response.data;

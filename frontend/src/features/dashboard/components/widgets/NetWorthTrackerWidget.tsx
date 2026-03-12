@@ -35,7 +35,7 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
         <h3 className="text-base font-semibold text-foreground">
           {config?.title || 'Net Worth Tracker'}
         </h3>
-        <TrendingUp className="h-5 w-5 text-purple-500" />
+        <TrendingUp className="h-5 w-5 text-accent" />
       </div>
 
       <div className="mb-4">
@@ -45,7 +45,7 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
           {currentNetWorth.toFixed(2)}
         </p>
         {previousData && (
-          <p className={`text-sm ${isPositive ? 'text-green-600' : 'text-red-600'}`}>
+          <p className={`text-sm ${isPositive ? 'text-success' : 'text-danger'}`}>
             {isPositive ? '+' : ''}
             {symbol()}
             {change.toFixed(2)} ({isPositive ? '+' : ''}
@@ -55,16 +55,16 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
       </div>
 
       <div className="grid grid-cols-2 gap-3 mb-4">
-        <div className="p-2 bg-blue-50 rounded">
+        <div className="p-2 bg-primary/10 rounded">
           <p className="text-xs text-muted-foreground">Assets</p>
-          <p className="text-sm font-semibold text-blue-600">
+          <p className="text-sm font-semibold text-primary">
             {symbol()}
             {(Number(latestData?.assets) || 0).toFixed(2)}
           </p>
         </div>
-        <div className="p-2 bg-red-50 rounded">
+        <div className="p-2 bg-danger/10 rounded">
           <p className="text-xs text-muted-foreground">Liabilities</p>
-          <p className="text-sm font-semibold text-red-600">
+          <p className="text-sm font-semibold text-danger">
             {symbol()}
             {(Number(latestData?.liabilities) || 0).toFixed(2)}
           </p>
@@ -98,7 +98,7 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
 
       <button
         onClick={() => navigate('/analytics')}
-        className="mt-3 w-full text-sm text-blue-600 hover:text-blue-800 font-medium"
+        className="mt-3 w-full text-sm text-primary hover:text-primary font-medium"
       >
         View Detailed Report
       </button>

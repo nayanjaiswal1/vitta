@@ -20,6 +20,7 @@ import {
 import { FileDownload, Close } from '@mui/icons-material';
 import { format } from 'date-fns';
 import { toast } from 'react-hot-toast';
+import { getErrorMessage } from '@/utils/response';
 import { ExportFormat, ExportEntity } from './ExportButton';
 
 export interface ExportOptions {
@@ -77,7 +78,7 @@ const ExportMenu: React.FC<ExportMenuProps> = ({
       onClose();
     } catch (error: unknown) {
       console.error('Export error:', error);
-      toast.error((error as any).message || `Failed to export ${entityType}`);
+      toast.error(getErrorMessage(error, `Failed to export ${entityType}`));
     } finally {
       setLoading(false);
     }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/design-system';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system/Button';
 import {
   useHousehold,
   useHouseholdSummary,

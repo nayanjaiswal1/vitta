@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Like, In } from 'typeorm';
+import { Repository } from 'typeorm';
 import { TransactionPattern, Transaction, TransactionType } from '@database/entities';
 import { Cron, CronExpression } from '@nestjs/schedule';
 
@@ -42,9 +42,6 @@ export class TransactionPatternService {
     if (!description || description.length < 2) {
       return [];
     }
-
-    // Split description into keywords
-    const keywords = this.extractKeywords(description.toLowerCase());
 
     // Find patterns that match keywords
     const patterns = await this.patternRepository

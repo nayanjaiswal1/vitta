@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design-system/Tabs';
 import GroupsPage from '@/features/groups/pages/GroupsPage';
 import LendBorrowPage from '@/features/lend-borrow/pages/LendBorrowPage';
 import { Users, HandCoins } from 'lucide-react';

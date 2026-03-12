@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Card } from '@/design-system/Card';
+import { Button } from '@/design-system/Button';
+import { Badge } from '@/design-system/Badge';
 import { toast } from 'react-hot-toast';
 import api from '@/services/api';
 import { Link } from 'react-router-dom';
@@ -175,7 +175,7 @@ const EmailMessagesPage: React.FC = () => {
       ) : !data?.emails || data.emails.length === 0 ? (
         <Card className="p-12 text-center">
           <p className="text-muted-foreground">No emails found</p>
-          <p className="text-sm text-gray-400 mt-2">Sync your email to see messages here</p>
+          <p className="text-sm text-muted mt-2">Sync your email to see messages here</p>
         </Card>
       ) : (
         <div className="space-y-4">
@@ -196,13 +196,13 @@ const EmailMessagesPage: React.FC = () => {
                       </span>
                     )}
 
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-muted">
                       {new Date(email.emailDate).toLocaleDateString()}
                     </span>
                   </div>
 
                   {/* Email Info */}
-                  <Link to={`/email/messages/${email.id}`} className="block hover:text-blue-600">
+                  <Link to={`/email/messages/${email.id}`} className="block hover:text-primary">
                     <h3 className="font-semibold text-lg">{email.subject}</h3>
                     <p className="text-sm text-muted-foreground mt-1">{email.from}</p>
                   </Link>
@@ -222,7 +222,7 @@ const EmailMessagesPage: React.FC = () => {
                               <div className="flex items-center space-x-3">
                                 <span
                                   className={`font-medium ${
-                                    tx.type === 'expense' ? 'text-red-600' : 'text-green-600'
+                                    tx.type === 'expense' ? 'text-danger' : 'text-success'
                                   }`}
                                 >
                                   {tx.type === 'expense' ? '-' : '+'}${tx.amount.toFixed(2)}
@@ -240,8 +240,8 @@ const EmailMessagesPage: React.FC = () => {
 
                   {/* Error Message */}
                   {email.parsingError && (
-                    <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded">
-                      <p className="text-sm text-red-700">
+                    <div className="mt-3 p-3 bg-danger/10 border border-red-200 rounded">
+                      <p className="text-sm text-danger">
                         <strong>Error:</strong> {email.parsingError}
                       </p>
                     </div>

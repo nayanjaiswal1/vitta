@@ -15,7 +15,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { StatusBar } from '@/components/ui/StatusBar';
-import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { LoadingSpinner } from '@/design-system/LoadingSpinner';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';

@@ -20,7 +20,6 @@ import {
   CreateGroupExpenseDto,
   AddTransactionDto,
   UpdateSharedExpenseGroupDto,
-  RecordPaymentDto,
 } from './dto/shared-expense.dto';
 import { TransactionCollaborationService } from '../transactions/transaction-collaboration.service';
 
@@ -301,19 +300,27 @@ export class SharedExpensesService {
         kind: participant.userId ? ('user' as const) : ('contact' as const),
         userId: participant.userId || null,
         displayName:
-          participant.participantName || participant.participantEmail || participant.userId || participant.id,
+          participant.participantName ||
+          participant.participantEmail ||
+          participant.userId ||
+          participant.id,
         isOwner: participant.role === ParticipantRole.OWNER,
       })),
       entries: transactions
         .filter((transaction) => !transaction.isSettlement)
         .map((transaction) => ({
-          payerParticipantId: this.resolveSharedExpenseParticipantId(transaction.paidBy, participants),
+          payerParticipantId: this.resolveSharedExpenseParticipantId(
+            transaction.paidBy,
+            participants,
+          ),
           amount: Number(transaction.amount),
           owedAmounts: this.normalizeSharedExpenseSplits(transaction.splits || {}, participants),
         })),
       settlementRecords: transactions
         .filter((transaction) => transaction.isSettlement)
-        .flatMap((transaction) => this.mapSharedExpenseSettlementRecords(transaction, participants)),
+        .flatMap((transaction) =>
+          this.mapSharedExpenseSettlementRecords(transaction, participants),
+        ),
       currency: transactions[0]?.currency || null,
     });
 
@@ -406,18 +413,24 @@ export class SharedExpensesService {
     splits: Record<string, number>,
     participants: SharedExpenseParticipant[],
   ) {
-    return Object.entries(splits).reduce<Record<string, number>>((accumulator, [participantRef, amount]) => {
-      const participantId = this.resolveSharedExpenseParticipantId(participantRef, participants);
-      accumulator[participantId] = Number(amount);
-      return accumulator;
-    }, {});
+    return Object.entries(splits).reduce<Record<string, number>>(
+      (accumulator, [participantRef, amount]) => {
+        const participantId = this.resolveSharedExpenseParticipantId(participantRef, participants);
+        accumulator[participantId] = Number(amount);
+        return accumulator;
+      },
+      {},
+    );
   }
 
   private mapSharedExpenseSettlementRecords(
     transaction: SharedExpenseTransaction,
     participants: SharedExpenseParticipant[],
   ) {
-    const toParticipantId = this.resolveSharedExpenseParticipantId(transaction.paidBy, participants);
+    const toParticipantId = this.resolveSharedExpenseParticipantId(
+      transaction.paidBy,
+      participants,
+    );
 
     return Object.entries(transaction.splits || {}).map(([fromParticipantRef, amount], index) => ({
       id: `${transaction.id}-settlement-${index + 1}`,

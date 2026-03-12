@@ -82,11 +82,11 @@ export const sourceTypeLabels: Record<string, string> = {
 
 export const sourceTypeColors: Record<string, string> = {
   investment: 'bg-purple-100 text-purple-700 border-purple-200',
-  shared_expense: 'bg-blue-100 text-blue-700 border-blue-200',
+  shared_expense: 'bg-primary/10100 text-primary700 border-primary/20200',
   recurring: 'bg-amber-100 text-amber-700 border-amber-200',
-  lend_borrow: 'bg-green-100 text-green-700 border-green-200',
+  lend_borrow: 'bg-success/10 text-success border-green-200',
   group: 'bg-indigo-100 text-indigo-700 border-indigo-200',
-  manual: 'bg-gray-100 text-gray-700 border-gray-200',
+  manual: 'bg-muted/10 text-muted border-gray-200',
 };
 
 /**
