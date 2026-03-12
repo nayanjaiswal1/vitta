@@ -1,0 +1,142 @@
+import axios, { AxiosResponse } from 'axios';
+import { useAuthStore } from '@stores/authStore';
+import { API_CONFIG } from '@config/api.config';
+
+// Helper type to unwrap Axios response since our interceptor returns response.data
+type UnwrapAxios<T> = T extends Promise<AxiosResponse<infer U>> ? Promise<U> : T;
+
+// Since the response interceptor unwraps response.data, our API methods return the unwrapped data directly
+type ApiResponse<T = any> = Promise<T>;
+
+export const api = axios.create({
+  baseURL: API_CONFIG.baseURL,
+  timeout: API_CONFIG.timeout,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Track if a refresh is in progress to prevent multiple simultaneous refresh attempts
+let isRefreshing = false;
+let failedQueue: Array<{ resolve: (value?: any) => void; reject: (reason?: any) => void }> = [];
+
+const processQueue = (error: any = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve();
+    }
+  });
+  failedQueue = [];
+};
+
+// Request interceptor - cookies are sent automatically
+api.interceptors.request.use(
+  (config) => {
+    // Ensure credentials are included for cookie-based auth
+    config.withCredentials = true;
+    return config;
+  },
+  (error) => Promise.reject(error),
+);
+
+// Response interceptor - unwraps response.data.data automatically (backend wraps in {success, data, message, timestamp})
+api.interceptors.response.use(
+  (response) => {
+    // Backend wraps responses in {success, data, message, timestamp}
+    // We need to extract the actual data from the wrapper
+    const responseData = response.data;
+
+    // Check if response is wrapped in our backend format
+    if (
+      responseData &&
+      typeof responseData === 'object' &&
+      'success' in responseData &&
+      'data' in responseData
+    ) {
+      // Return the unwrapped data (could be array, object, or primitive)
+      return responseData.data;
+    }
+
+    // Fallback: return response.data as-is (shouldn't happen with our backend)
+    return responseData;
+  },
+  async (error) => {
+    const originalRequest = error.config;
+
+    // Don't retry if:
+    // 1. Already retried (_retry flag is set)
+    // 2. Request is to the refresh endpoint itself (prevent infinite loop)
+    // 3. Request is to login/register endpoints
+    const isRefreshEndpoint = originalRequest.url?.includes('/auth/refresh');
+    const isAuthEndpoint =
+      originalRequest.url?.includes('/auth/login') ||
+      originalRequest.url?.includes('/auth/register');
+
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      !isRefreshEndpoint &&
+      !isAuthEndpoint
+    ) {
+      // If already refreshing, queue this request
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        })
+          .then(() => {
+            originalRequest.withCredentials = true;
+            return api(originalRequest);
+          })
+          .catch((err) => Promise.reject(err));
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      try {
+        // Attempt to refresh token using cookie-based refresh endpoint
+        await axios.post(
+          `${API_CONFIG.baseURL}${API_CONFIG.endpoints.auth.refresh}`,
+          {},
+          { withCredentials: true },
+        );
+
+        // Refresh succeeded, process queued requests
+        processQueue();
+        isRefreshing = false;
+
+        // Retry the original request with new cookie
+        originalRequest.withCredentials = true;
+        return api(originalRequest);
+      } catch (refreshError) {
+        // Refresh failed - clear queue and logout
+        processQueue(refreshError);
+        isRefreshing = false;
+
+        // Only redirect once to prevent multiple redirects
+        const authStore = useAuthStore.getState();
+        if (authStore.isAuthenticated) {
+          authStore.logout();
+          window.location.href = '/login';
+        }
+        return Promise.reject(refreshError);
+      }
+    }
+
+    // If it's a 401 on the refresh endpoint itself, just logout
+    if (error.response?.status === 401 && isRefreshEndpoint) {
+      const authStore = useAuthStore.getState();
+      if (authStore.isAuthenticated) {
+        authStore.logout();
+        window.location.href = '/login';
+      }
+    }
+
+    return Promise.reject(error);
+  },
+);
+
+// Re-export for convenience
+export type { ApiResponse };

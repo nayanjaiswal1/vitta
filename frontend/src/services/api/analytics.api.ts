@@ -1,0 +1,14 @@
+import { api, ApiResponse } from './core';
+
+export const analyticsApi = {
+  getSummary: (params: { startDate: string; endDate: string }): ApiResponse<any> =>
+    api.get('/analytics/summary', { params }),
+  getOverview: (params: any): ApiResponse<any> => api.get('/analytics/overview', { params }),
+  getCategoryBreakdown: (params: any): ApiResponse<any[]> =>
+    api.get('/analytics/spending/by-category', { params }),
+  getTrends: (params: any): ApiResponse<any[]> => api.get('/analytics/trends/monthly', { params }),
+  getComparison: (params: any): ApiResponse<any> => api.get('/analytics/comparison', { params }),
+  getAccountHistory: (accountId: string, params: any): ApiResponse<any[]> =>
+    api.get(`/analytics/account-history/${accountId}`, { params }),
+  getNetWorth: (): ApiResponse<any> => api.get('/analytics/net-worth'),
+};
