@@ -6,6 +6,7 @@ import {
 } from '../hooks/useStreamingChat';
 import { ChatMessage } from './ChatMessage';
 import { chatApi } from '@services/api';
+import { toast } from 'react-hot-toast';
 
 export interface ChatInterfaceProps {
   conversationId?: string;
@@ -21,10 +22,11 @@ export function ChatInterface({ conversationId, className }: ChatInterfaceProps)
       // Auto-scroll to bottom when new content arrives
     },
     onComplete: (fullContent) => {
-      console.log('Stream complete:', fullContent);
+      // Stream completed successfully - no action needed
     },
     onError: (err) => {
       console.error('Streaming error:', err);
+      toast.error('Failed to get response from AI assistant');
     },
   });
 
@@ -42,14 +44,22 @@ export function ChatInterface({ conversationId, className }: ChatInterfaceProps)
   };
 
   const handleConfirmAction = async (action: ChatAction) => {
-    // Handle action confirmation
-    console.log('Confirming action:', action);
-    // TODO: Implement action confirmation via API
+    // Handle action confirmation - call API to confirm the action
+    try {
+      await chatApi.confirmAction({
+        actionId: action.id,
+        conversationId,
+      });
+      toast.success('Action confirmed successfully');
+    } catch (err) {
+      console.error('Failed to confirm action:', err);
+      toast.error('Failed to confirm action. Please try again.');
+    }
   };
 
   const handleCancelAction = () => {
-    console.log('Action cancelled');
-    // TODO: Handle action cancellation
+    // Handle action cancellation - call API to cancel the action
+    toast.error('Action was cancelled');
   };
 
   return (

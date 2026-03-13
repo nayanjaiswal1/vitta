@@ -1,8 +1,14 @@
 import { api, ApiResponse } from './core';
 import type { GroupWithMembers, AddMemberResponse } from '@/types';
 
+export interface GroupsFilters {
+  search?: string;
+  limit?: number;
+  offset?: number;
+}
+
 export const groupsApi = {
-  getAll: (): ApiResponse<any[]> => api.get('/groups'),
+  getAll: (filters?: GroupsFilters): ApiResponse<any[]> => api.get('/groups', filters),
   getOne: (id: string): ApiResponse<GroupWithMembers> => api.get(`/groups/${id}`),
   getUnifiedBalances: (): ApiResponse<any[]> => api.get('/groups/unified-balances'),
   create: (data: any): ApiResponse<any> => api.post('/groups', data),

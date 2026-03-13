@@ -60,13 +60,30 @@ export class GroupsService {
     return this.findOne(savedGroup.id, userId);
   }
 
-  async findAll(userId: string) {
-    const memberships = await this.memberRepository.find({
-      where: { userId, isActive: true },
-      relations: ['group'],
-    });
+  async findAll(userId: string, filters?: { search?: string; limit?: number; offset?: number }) {
+    const queryBuilder = this.memberRepository
+      .createQueryBuilder('member')
+      .leftJoinAndSelect('member.group', 'group')
+      .where('member.userId = :userId', { userId })
+      .andWhere('member.isActive = :isActive', { isActive: true })
+      .andWhere('group.isActive = :groupIsActive', { groupIsActive: true });
 
-    return memberships.filter((m) => m.group.isActive).map((m) => m.group);
+    if (filters?.search) {
+      queryBuilder.andWhere('(group.name ILIKE :search OR group.description ILIKE :search)', {
+        search: `%${filters.search}%`,
+      });
+    }
+
+    const DEFAULT_LIMIT = 50;
+    const MAX_LIMIT = 1000;
+
+    queryBuilder
+      .take(Math.min(filters?.limit || DEFAULT_LIMIT, MAX_LIMIT))
+      .skip(filters?.offset || 0);
+
+    const memberships = await queryBuilder.getMany();
+
+    return memberships.map((m) => m.group);
   }
 
   async findOne(id: string, userId: string) {

@@ -1,14 +1,10 @@
 import { useState, useMemo } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import {
-  transactionsApi,
-  accountsApi,
-  categoriesApi,
-  tagsApi,
-  exportApi,
-  emailApi,
-} from '@services/api';
+import { transactionsApi, accountsApi, categoriesApi, exportApi } from '@services/api';
+import { useTags } from '@/features/tags/hooks/useTags';
+import { useTransactionById } from '../hooks/useTransactionById';
+import { useEmailConnectionsManagement } from '@/features/email/hooks/useEmailConnections';
 import {
   Plus,
   Search,
@@ -38,7 +34,7 @@ import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useUrlParams } from '@/hooks/useUrlParams';
 import { toast } from 'react-hot-toast';
-import { toast as sonnerToast } from 'sonner';
+import { toast } from 'react-hot-toast';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { UsageLimitBanner, ProtectedAction } from '@/components/feature-gate';
 import { FeatureFlag } from '@/config/subscription-config';
@@ -47,6 +43,11 @@ import { useCurrency } from '@/hooks/useCurrency';
 import { useTransactionNavigation } from '../hooks/useTransactionNavigation';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { extractArrayData } from '@/utils/response';
+import {
+  useCreateTransaction,
+  useUpdateTransaction,
+  useDeleteTransaction,
+} from '../hooks/useTransactionMutations';
 
 type ExportFormat = 'csv' | 'excel' | 'pdf';
 
@@ -103,7 +104,7 @@ export default function TransactionsPage() {
 
   // Get duplicate count
   const { data: duplicatesData } = useQuery({
-    queryKey: ['duplicates-count'],
+    queryKey: queryKeys.transactions.duplicatesCount(),
     queryFn: () => transactionsApi.getAll({ isMerged: false }),
     staleTime: 60000, // Cache for 1 minute
   });
@@ -118,69 +119,20 @@ export default function TransactionsPage() {
     queryFn: () => categoriesApi.getAll(),
   });
 
-  const { data: tags } = useQuery({
-    queryKey: ['tags'],
-    queryFn: () => tagsApi.getAll(),
-  });
+  const { data: tags } = useTags();
 
   // Check if user has email connections
-  const { data: emailConnections } = useQuery({
-    queryKey: ['email-connections'],
-    queryFn: emailApi.getConnections,
-  });
+  const { data: emailConnections, syncAll, isSyncing } = useEmailConnectionsManagement();
 
   const hasEmailConnections = (emailConnections?.length || 0) > 0;
 
-  // Email sync mutation
-  const emailSyncMutation = useMutation({
-    mutationFn: () => emailApi.syncAll(),
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['email-connections'] });
-
-      const responseData = data?.data;
-      const transactionsSaved = responseData?.totalTransactionsSaved || 0;
-      const emailsProcessed = responseData?.totalEmailsProcessed || 0;
-      const connectionsProcessed = responseData?.connectionsProcessed || 0;
-
-      if (transactionsSaved > 0) {
-        sonnerToast.success('Email Sync Complete', {
-          description: `Found ${transactionsSaved} new transaction${transactionsSaved > 1 ? 's' : ''} from ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''} across ${connectionsProcessed} account${connectionsProcessed > 1 ? 's' : ''}`,
-          duration: 5000,
-        });
-      } else {
-        sonnerToast.info('Email Sync Complete', {
-          description: `No new transactions found in ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''}`,
-        });
-      }
-    },
-    onError: (error: any) => {
-      sonnerToast.error('Email Sync Failed', {
-        description: error?.response?.data?.message || 'Failed to sync emails. Please try again.',
-      });
-    },
-  });
-
   // Fetch selected transaction for edit mode
-  const { data: selectedTransactionData } = useQuery({
-    queryKey: ['transaction', transactionId],
-    queryFn: () => transactionsApi.getById(transactionId!),
-    enabled: !!transactionId && modalMode === 'edit',
-  });
+  const { data: selectedTransactionData } = useTransactionById(transactionId!);
 
-  const { data: drawerTransactionData } = useQuery({
-    queryKey: ['transaction-drawer', selectedTransactionId],
-    queryFn: () => transactionsApi.getById(selectedTransactionId!),
-    enabled: !!selectedTransactionId,
-  });
+  const { data: drawerTransactionData } = useTransactionById(selectedTransactionId!);
 
-  const deleteMutation = useMutation({
-    mutationFn: transactionsApi.delete,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['accounts'] });
-    },
-  });
+  const deleteTransaction = useDeleteTransaction();
+  const updateTransaction = useUpdateTransaction();
 
   const bulkDeleteMutation = useMutation({
     mutationFn: transactionsApi.bulkDelete,
@@ -204,18 +156,6 @@ export default function TransactionsPage() {
     },
   });
 
-  const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => transactionsApi.update(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['accounts'] });
-      toast.success('Transaction updated successfully');
-    },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to update transaction');
-    },
-  });
-
   const addAttachmentMutation = useMutation({
     mutationFn: ({ id, files }: { id: string; files: FileList }) => {
       const formData = new FormData();
@@ -236,7 +176,7 @@ export default function TransactionsPage() {
   const convertToGroupExpenseMutation = useMutation({
     mutationFn: (id: string) => transactionsApi.convertToGroupExpense(id),
     onSuccess: (data) => {
-      sonnerToast.success('Ready to convert to group expense', {
+      toast.success('Ready to convert to group expense', {
         description: 'Redirecting to create group expense...',
       });
       // Navigate to groups page with pre-filled data
@@ -254,7 +194,7 @@ export default function TransactionsPage() {
   const convertToLendBorrowMutation = useMutation({
     mutationFn: (id: string) => transactionsApi.convertToLendBorrow(id),
     onSuccess: (data) => {
-      sonnerToast.success('Ready to convert to lend/borrow', {
+      toast.success('Ready to convert to lend/borrow', {
         description: 'Redirecting to create lend/borrow record...',
       });
       // Navigate to lend-borrow page with pre-filled data
@@ -349,7 +289,7 @@ export default function TransactionsPage() {
       variant: 'danger',
       confirmLabel: 'Delete',
       onConfirm: async () => {
-        await deleteMutation.mutateAsync(id);
+        await deleteTransaction.mutateAsync(id);
       },
     });
   };
@@ -618,11 +558,11 @@ export default function TransactionsPage() {
             ? [
                 {
                   label: 'Sync Emails',
-                  icon: emailSyncMutation.isPending ? RefreshCw : Mail,
-                  onClick: () => emailSyncMutation.mutate(),
+                  icon: isSyncing ? RefreshCw : Mail,
+                  onClick: () => syncAll(),
                   variant: 'secondary' as const,
-                  disabled: emailSyncMutation.isPending,
-                  className: emailSyncMutation.isPending ? 'animate-spin' : '',
+                  disabled: isSyncing,
+                  className: isSyncing ? 'animate-spin' : '',
                 },
               ]
             : []),

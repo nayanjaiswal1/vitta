@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from 'react-hot-toast';
 import * as householdsApi from '../api/households.api';
+import { queryKeys } from '@/lib/queryKeys';
 import type {
   CreateHouseholdDto,
   UpdateHouseholdDto,
@@ -14,20 +15,9 @@ import type {
   UpdateMemberRoleDto,
 } from '../types';
 
-// Query keys
-export const householdKeys = {
-  all: ['households'] as const,
-  lists: () => [...householdKeys.all, 'list'] as const,
-  list: (filters?: any) => [...householdKeys.lists(), { filters }] as const,
-  details: () => [...householdKeys.all, 'detail'] as const,
-  detail: (id: string) => [...householdKeys.details(), id] as const,
-  summary: (id: string) => [...householdKeys.detail(id), 'summary'] as const,
-  members: (id: string) => [...householdKeys.detail(id), 'members'] as const,
-  invitations: (id: string) => [...householdKeys.detail(id), 'invitations'] as const,
-  spendingLimits: (id: string) => [...householdKeys.detail(id), 'spending-limits'] as const,
-  allowances: (id: string) => [...householdKeys.detail(id), 'allowances'] as const,
-  privacyRules: (id: string) => [...householdKeys.detail(id), 'privacy-rules'] as const,
-};
+// Use centralized query keys
+const householdKeys = queryKeys.households;
+const invitationKeys = queryKeys.invitations;
 
 // Households
 export const useHouseholds = () => {
@@ -243,7 +233,7 @@ export const useRevokeInvitation = (householdId: string) => {
 
 export const useInvitationByToken = (token: string) => {
   return useQuery({
-    queryKey: ['invitation', token],
+    queryKey: invitationKeys.byToken(token),
     queryFn: () => householdsApi.getInvitationByToken(token),
     enabled: !!token,
   });

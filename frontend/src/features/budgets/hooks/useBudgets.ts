@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCrud, CrudApiWrapped } from '@hooks/useCrud';
 import { budgetsApi } from '@services/api';
+import { queryKeys } from '@/lib/queryKeys';
 
 export interface Budget {
   id: string;
@@ -44,7 +45,7 @@ export function useBudgets(params?: BudgetFilters) {
  */
 export function useBudgetProgress(budgetId: string) {
   return useQuery({
-    queryKey: ['budget-progress', budgetId],
+    queryKey: queryKeys.budgetProgress.byBudget(budgetId),
     queryFn: () => budgetsApi.getProgress(budgetId),
     enabled: !!budgetId,
     staleTime: 60 * 1000, // 1 minute
@@ -58,7 +59,7 @@ export function useBudgetProgress(budgetId: string) {
  */
 export function useBudgetAlerts() {
   return useQuery({
-    queryKey: ['budget-alerts'],
+    queryKey: queryKeys.budgetAlerts.list(),
     queryFn: () => budgetsApi.checkAlerts(),
     staleTime: 2 * 60 * 1000, // 2 minutes
     refetchInterval: 5 * 60 * 1000, // Auto-refresh every 5 minutes
@@ -71,7 +72,7 @@ export function useBudgetAlerts() {
  */
 export function useBudgetMonthlySummaries(year?: number) {
   return useQuery({
-    queryKey: ['monthly-summaries', year],
+    queryKey: queryKeys.monthlySummaries.byYear(year || new Date().getFullYear()),
     queryFn: () => budgetsApi.getMonthlySummaries(year),
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
@@ -83,7 +84,7 @@ export function useBudgetMonthlySummaries(year?: number) {
  */
 export function useBudgetsByMonth(year: number, month: number) {
   return useQuery({
-    queryKey: ['budgets-by-month', year, month],
+    queryKey: queryKeys.budgetsByMonth.list(year, month),
     queryFn: () => budgetsApi.getBudgetsByMonth(year, month),
     enabled: !!year && !!month,
     staleTime: 5 * 60 * 1000, // 5 minutes

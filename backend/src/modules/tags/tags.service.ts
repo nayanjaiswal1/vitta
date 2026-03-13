@@ -37,22 +37,36 @@ export class TagsService {
     return this.tagRepository.save(tag);
   }
 
-  async findAll(userId: string, includeDefault = true) {
+  async findAll(
+    userId: string,
+    filters?: { includeDefault?: boolean; search?: string; limit?: number; offset?: number },
+  ) {
+    const includeDefault = filters?.includeDefault !== false;
+    const DEFAULT_LIMIT = 50;
+    const MAX_LIMIT = 1000;
+
+    let queryBuilder = this.tagRepository.createQueryBuilder('tag');
+
     if (includeDefault) {
-      // Include both user's custom tags and default tags
-      // Use query builder to properly handle OR condition with IsNull
-      return this.tagRepository
-        .createQueryBuilder('tag')
-        .where('(tag.userId = :userId OR tag.userId IS NULL)', { userId })
-        .orderBy('tag.name', 'ASC')
-        .getMany();
+      queryBuilder.where('(tag.userId = :userId OR tag.userId IS NULL)', { userId });
     } else {
-      // Only user's custom tags
-      return this.tagRepository.find({
-        where: { userId },
-        order: { name: 'ASC' },
+      queryBuilder.where('tag.userId = :userId', { userId });
+    }
+
+    if (filters?.search) {
+      queryBuilder = queryBuilder.andWhere('tag.name ILIKE :search', {
+        search: `%${filters.search}%`,
       });
     }
+
+    queryBuilder.orderBy('tag.name', 'ASC');
+
+    if (filters?.limit || filters?.offset) {
+      queryBuilder.take(Math.min(filters.limit || DEFAULT_LIMIT, MAX_LIMIT));
+      queryBuilder.skip(filters.offset || 0);
+    }
+
+    return queryBuilder.getMany();
   }
 
   async findOne(id: string, userId: string) {

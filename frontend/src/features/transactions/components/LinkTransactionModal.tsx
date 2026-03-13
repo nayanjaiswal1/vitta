@@ -12,9 +12,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/design-system/Select';
-import { toast } from 'sonner';
-import { groupsApi, lendBorrowApi, investmentsApi, sharedExpensesApi } from '@services/api';
+import { toast } from 'react-hot-toast';
+import { sharedExpensesApi } from '@services/api';
 import { useCurrency } from '@/hooks/useCurrency';
+import { useGroups } from '@/features/groups/hooks/useGroups';
+import { useLendBorrow } from '@/features/lend-borrow/hooks/useLendBorrow';
+import { useInvestments } from '@/features/investments/hooks/useInvestments';
 
 interface LinkTransactionModalProps {
   isOpen: boolean;
@@ -43,25 +46,13 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
   const [recurringStartDate, setRecurringStartDate] = useState('');
 
   // Fetch groups
-  const { data: groups = [] } = useQuery({
-    queryKey: ['groups'],
-    queryFn: () => groupsApi.getAll(),
-    enabled: isOpen && (linkType === 'group_expense' || linkType === 'shared_expense'),
-  });
+  const { data: groups = [] } = useGroups();
 
   // Fetch lend-borrow records
-  const { data: lendBorrowRecords = [] } = useQuery({
-    queryKey: ['lend-borrow'],
-    queryFn: () => lendBorrowApi.getAll(),
-    enabled: isOpen && (linkType === 'lend' || linkType === 'borrow'),
-  });
+  const { data: lendBorrowRecords = [] } = useLendBorrow();
 
   // Fetch investments
-  const { data: investments = [] } = useQuery({
-    queryKey: ['investments'],
-    queryFn: () => investmentsApi.getAll(),
-    enabled: isOpen && linkType === 'investment',
-  });
+  const { data: investments = [] } = useInvestments();
 
   // Reset form when transaction changes
   useEffect(() => {

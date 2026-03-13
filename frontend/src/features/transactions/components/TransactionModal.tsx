@@ -1,16 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import {
-  accountsApi,
-  categoriesApi,
-  tagsApi,
-  transactionsApi,
-  investmentsApi,
-  lendBorrowApi,
-  groupsApi,
-  sharedExpensesApi,
-} from '@services/api';
+import { accountsApi, categoriesApi, transactionsApi } from '@services/api';
+import { useTags } from '@/features/tags/hooks/useTags';
+import { useInvestments } from '@/features/investments/hooks/useInvestments';
+import { useLendBorrow } from '@/features/lend-borrow/hooks/useLendBorrow';
+import { useGroups } from '@/features/groups/hooks/useGroups';
+import { useSharedExpenses } from '@/features/shared-expenses/hooks/useSharedExpenses';
 import Modal from '@components/ui/Modal';
 import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { useEntityForm } from '@hooks/useEntityForm';
@@ -22,8 +18,11 @@ import { extractArrayData } from '@/utils/response';
 import { TransactionSuggestions } from './TransactionSuggestions';
 import { Checkbox } from '@components/ui/checkbox';
 import { Label } from '@components/ui/label';
-import { toast } from 'sonner';
+import { toast } from 'react-hot-toast';
 import { Upload, Mail, ExternalLink } from 'lucide-react';
+import { useCreateTransaction, useUpdateTransaction } from '../hooks/useTransactionMutations';
+import { useCreateCategory } from '../../categories/hooks/useCategoryMutations';
+import { useCreateTag } from '../../tags/hooks/useTagMutations';
 
 interface TransactionModalProps {
   transaction?: any;
@@ -51,6 +50,11 @@ export default function TransactionModal({
   const [descriptionInput, setDescriptionInput] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [formValues, setFormValues] = useState<Partial<TransactionFormData>>({});
+
+  const createTransaction = useCreateTransaction();
+  const updateTransaction = useUpdateTransaction();
+  const createCategory = useCreateCategory();
+  const createTag = useCreateTag();
 
   // Form protection to prevent accidental data loss
   const { setIsDirty, checkBeforeClose, reset } = useFormProtection({
@@ -85,42 +89,25 @@ export default function TransactionModal({
     queryFn: categoriesApi.getAll,
   });
 
-  const { data: tags } = useQuery({
-    queryKey: ['tags'],
-    queryFn: tagsApi.getAll,
-  });
+  const { data: tags } = useTags();
 
   // Fetch source data for linking
-  const { data: investments } = useQuery({
-    queryKey: ['investments'],
-    queryFn: investmentsApi.getAll,
-  });
+  const { data: investments } = useInvestments();
 
-  const { data: lendBorrowRecords } = useQuery({
-    queryKey: ['lend-borrow'],
-    queryFn: () => lendBorrowApi.getAll(),
-  });
+  const { data: lendBorrowRecords } = useLendBorrow();
 
-  const { data: groups } = useQuery({
-    queryKey: ['groups'],
-    queryFn: groupsApi.getAll,
-  });
+  const { data: groups } = useGroups();
 
-  const { data: sharedExpenses } = useQuery({
-    queryKey: ['shared-expenses'],
-    queryFn: () => sharedExpensesApi.getAll(),
-  });
+  const { data: sharedExpenses } = useSharedExpenses();
 
   // Handler to create new category
   const handleCreateCategory = async (name: string): Promise<string> => {
     try {
-      const response = await categoriesApi.create({
+      const response = await createCategory.mutateAsync({
         name,
-        type: 'expense', // Default to expense, user can change later
-        color: '#' + Math.floor(Math.random() * 16777215).toString(16), // Random color
+        type: 'expense',
+        color: '#' + Math.floor(Math.random() * 16777215).toString(16),
       });
-      // Invalidate categories query to refetch
-      queryClient.invalidateQueries({ queryKey: ['categories'] });
       return response.id;
     } catch (error) {
       console.error('Failed to create category:', error);
@@ -131,12 +118,10 @@ export default function TransactionModal({
   // Handler to create new tag
   const handleCreateTag = async (name: string): Promise<string> => {
     try {
-      const response = await tagsApi.create({
+      const response = await createTag.mutateAsync({
         name,
-        color: '#' + Math.floor(Math.random() * 16777215).toString(16), // Random color
+        color: '#' + Math.floor(Math.random() * 16777215).toString(16),
       });
-      // Invalidate tags query to refetch
-      queryClient.invalidateQueries({ queryKey: ['tags'] });
       return response.id;
     } catch (error) {
       console.error('Failed to create tag:', error);
@@ -212,7 +197,7 @@ export default function TransactionModal({
         const payload = isMultiItem
           ? { ...data, lineItems, categoryId: undefined, amount: undefined }
           : data;
-        return transactionsApi.create(payload);
+        return createTransaction.mutateAsync(payload);
       },
       update: async (id, data) => {
         if (isMultiItem && !validateLineItems()) {
@@ -227,7 +212,7 @@ export default function TransactionModal({
               amount: undefined,
             }
           : { ...data, version: transaction?.version };
-        return transactionsApi.update(String(id), payload);
+        return updateTransaction.mutateAsync({ id: String(id), data: payload });
       },
     },
     queryKey: ['transactions'],

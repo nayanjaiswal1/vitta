@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { budgetsApi } from '@services/api';
+import { useBudgetByPeriod } from '../hooks/useBudgetByPeriod';
 import {
   Plus,
   Calendar,
@@ -25,13 +26,7 @@ export default function BudgetsPage() {
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const { hasReachedLimit } = useSubscriptionStatus();
 
-  const { data: monthlySummaries, isLoading } = useQuery({
-    queryKey: ['monthly-summaries', selectedYear],
-    queryFn: async () => {
-      const response = await budgetsApi.getMonthlySummaries(selectedYear);
-      return extractArrayData(response);
-    },
-  });
+  const { data: monthlySummaries, isLoading } = useBudgetByPeriod(selectedYear);
 
   const isLimitReached = hasReachedLimit('maxBudgets');
 

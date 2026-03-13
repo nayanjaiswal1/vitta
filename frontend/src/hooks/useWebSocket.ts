@@ -32,7 +32,6 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
   const connect = useCallback(() => {
     // Don't connect if WebSocket is disabled
     if (!API_CONFIG.websocket.enabled) {
-      console.log('WebSocket is disabled via configuration');
       return;
     }
 
@@ -54,7 +53,6 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
       });
 
       socketRef.current.on('connect', () => {
-        console.log('WebSocket connected:', socketRef.current?.id);
         // Emit authenticate after connection
         if (socketRef.current && user) {
           socketRef.current.emit('authenticate', user.id);
@@ -63,7 +61,6 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
       });
 
       socketRef.current.on('disconnect', () => {
-        console.log('WebSocket disconnected');
         optionsRef.current.onDisconnect?.();
       });
 

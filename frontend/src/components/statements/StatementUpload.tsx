@@ -92,11 +92,8 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
       !!uploadState.jobId &&
       (uploadState.status === 'queued' || uploadState.status === 'processing'),
     pollInterval: 2000,
-    onProgress: (progress) => {
-      console.log('[StatementUpload] Job progress:', progress);
-    },
+    onProgress: (progress) => {},
     onCompleted: (result) => {
-      console.log('[StatementUpload] Job completed:', result);
       setUploadState((prev) => ({ ...prev, status: 'success', result: result.result }));
       const outcome = getStatementImportOutcome(result.result);
 
@@ -151,7 +148,6 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
 
       // Check if this is a background job response (has jobId)
       if (result.jobId) {
-        console.log('[StatementUpload] Job queued:', result.jobId);
         setUploadState((prev) => ({
           ...prev,
           status: 'queued',
@@ -323,15 +319,6 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
       } else {
         formData.append('autoGeneratePasswords', 'true'); // Auto-generate if no password provided
       }
-
-      console.log('[StatementUpload] Form data:', {
-        file: uploadState.file.name,
-        accountId,
-        processingMethod: uploadState.processingMethod,
-        passwordProvided: !!passwordToUse,
-        passwordLength: passwordToUse?.length || 0,
-        autoGeneratePasswords: passwordToUse && passwordToUse.trim() ? 'false' : 'true',
-      });
 
       setUploadState((prev) => ({
         ...prev,

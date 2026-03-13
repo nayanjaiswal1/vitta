@@ -10,7 +10,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
-import { Repository, Between, FindOptionsWhere, In, DataSource, EntityManager } from 'typeorm';
+import { Repository, In, DataSource, EntityManager } from 'typeorm';
 import {
   Transaction,
   Account,
@@ -44,7 +44,7 @@ import { RecordTransactionSettlementDto } from './dto/record-transaction-settlem
 import { TransactionCollaborationService } from './transaction-collaboration.service';
 
 export interface CanonicalTransactionCreateInput {
-  type: string;
+  type: any;
   amount: number;
   description: string;
   date: Date;
@@ -273,36 +273,72 @@ export class TransactionsService {
   }
 
   async findAll(userId: string, filters?: TransactionFilters) {
-    const where: FindOptionsWhere<Transaction> = {
-      userId,
-      isDeleted: false,
-    };
-
-    if (filters?.startDate && filters?.endDate) {
-      where.date = Between(new Date(filters.startDate), new Date(filters.endDate));
-    }
-
-    if (filters?.type) where.type = filters.type;
-    if (filters?.categoryId) where.categoryId = filters.categoryId;
-    if (filters?.accountId) where.accountId = filters.accountId;
-    if (filters?.statementId) where.statementId = filters.statementId;
-    if (filters?.source) where.source = filters.source as TransactionSource;
-
-    // Filter to hide self-transfers
-    if (filters?.hideSelfTransfers === 'true' || filters?.hideSelfTransfers === true) {
-      where.isSelfTransfer = false;
-    }
-
     const MAX_LIMIT = 1000;
     const DEFAULT_LIMIT = 50;
 
-    const transactions = await this.transactionRepository.find({
-      where,
-      relations: ['account', 'category', 'tags', 'lineItems', 'lineItems.category'],
-      order: { date: 'DESC', createdAt: 'DESC' },
-      take: Math.min(filters?.limit || DEFAULT_LIMIT, MAX_LIMIT),
-      skip: filters?.offset || 0,
-    });
+    const queryBuilder = this.transactionRepository
+      .createQueryBuilder('transaction')
+      .leftJoinAndSelect('transaction.account', 'account')
+      .leftJoinAndSelect('transaction.category', 'category')
+      .leftJoinAndSelect('transaction.tags', 'tags')
+      .leftJoinAndSelect('transaction.lineItems', 'lineItems')
+      .leftJoinAndSelect('lineItems.category', 'lineItemCategory')
+      .where('transaction.userId = :userId', { userId })
+      .andWhere('transaction.isDeleted = :isDeleted', { isDeleted: false });
+
+    if (filters?.startDate && filters?.endDate) {
+      queryBuilder.andWhere('transaction.date BETWEEN :startDate AND :endDate', {
+        startDate: new Date(filters.startDate),
+        endDate: new Date(filters.endDate),
+      });
+    }
+
+    if (filters?.type) {
+      queryBuilder.andWhere('transaction.type = :type', { type: filters.type });
+    }
+
+    if (filters?.categoryId) {
+      queryBuilder.andWhere('transaction.categoryId = :categoryId', {
+        categoryId: filters.categoryId,
+      });
+    }
+
+    if (filters?.accountId) {
+      queryBuilder.andWhere('transaction.accountId = :accountId', { accountId: filters.accountId });
+    }
+
+    if (filters?.statementId) {
+      queryBuilder.andWhere('transaction.statementId = :statementId', {
+        statementId: filters.statementId,
+      });
+    }
+
+    if (filters?.source) {
+      queryBuilder.andWhere('transaction.source = :source', { source: filters.source });
+    }
+
+    if (filters?.hideSelfTransfers === 'true' || filters?.hideSelfTransfers === true) {
+      queryBuilder.andWhere('transaction.isSelfTransfer = :isSelfTransfer', {
+        isSelfTransfer: false,
+      });
+    }
+
+    if (filters?.search) {
+      queryBuilder.andWhere(
+        '(transaction.description ILIKE :search OR category.name ILIKE :search OR account.name ILIKE :search)',
+        { search: `%${filters.search}%` },
+      );
+    }
+
+    const sortField = filters?.sortBy || 'date';
+    const sortOrder = filters?.sortOrder || 'DESC';
+    queryBuilder.orderBy(`transaction.${sortField}`, sortOrder as 'ASC' | 'DESC');
+
+    queryBuilder
+      .take(Math.min(filters?.limit || DEFAULT_LIMIT, MAX_LIMIT))
+      .skip(filters?.offset || 0);
+
+    const transactions = await queryBuilder.getMany();
 
     // Batch fetch related data to avoid N+1 queries
     const transactionIds = transactions.map((t) => t.id);

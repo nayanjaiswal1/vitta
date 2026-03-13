@@ -32,8 +32,25 @@ export class InvestmentsController {
 
   @Get()
   @ApiOperation({ summary: 'Get all investments' })
-  findAll(@CurrentUser('id') userId: string, @Query('isActive') isActive?: boolean) {
-    return this.investmentsService.findAll(userId, isActive);
+  findAll(
+    @CurrentUser('id') userId: string,
+    @Query('isActive') isActive?: boolean,
+    @Query('search') search?: string,
+    @Query('type') type?: InvestmentType,
+    @Query('limit') limit?: number,
+    @Query('offset') offset?: number,
+    @Query('sortBy') sortBy?: string,
+    @Query('sortOrder') sortOrder?: 'ASC' | 'DESC',
+  ) {
+    return this.investmentsService.findAll(userId, {
+      isActive,
+      search,
+      type,
+      limit,
+      offset,
+      sortBy,
+      sortOrder,
+    });
   }
 
   @Get('portfolio')

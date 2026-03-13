@@ -1,6 +1,7 @@
 import { tagsApi } from '@services/api';
 import { EntityCrudModal } from '@components/modals/EntityCrudModal';
 import { getTagFormConfig, TagFormData } from '../../tags/config/tagFormConfig';
+import { useCreateTag, useUpdateTag } from '../../tags/hooks/useTagMutations';
 
 interface TagModalProps {
   tag?: any;
@@ -9,6 +10,9 @@ interface TagModalProps {
 }
 
 export default function TagModal({ tag, isOpen, onClose }: TagModalProps) {
+  const createTag = useCreateTag();
+  const updateTag = useUpdateTag();
+
   return (
     <EntityCrudModal<TagFormData>
       entity={tag}
@@ -16,8 +20,8 @@ export default function TagModal({ tag, isOpen, onClose }: TagModalProps) {
       onClose={onClose}
       formConfig={getTagFormConfig(tag)}
       api={{
-        create: tagsApi.create,
-        update: (id, data) => tagsApi.update(String(id), data),
+        create: (data) => createTag.mutateAsync(data),
+        update: (id, data) => updateTag.mutateAsync({ id: String(id), data }),
       }}
       queryKey={['tags']}
       entityName="Tag"

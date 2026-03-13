@@ -6,6 +6,7 @@ import { transactionsApi, categoriesApi } from '@services/api';
 import { useCurrency } from '@/hooks/useCurrency';
 import { toast } from 'react-hot-toast';
 import { extractArrayData } from '@/utils/response';
+import { useCreateTransaction } from '@/features/transactions/hooks/useTransactionMutations';
 
 interface TransactionRow {
   id: string;
@@ -36,6 +37,8 @@ export function CreateTransactionsFromDiffModal({
   const absDiff = Math.abs(difference);
   const isExpense = difference < 0;
   const type = isExpense ? 'expense' : 'income';
+
+  const createTransaction = useCreateTransaction();
 
   const [rows, setRows] = useState<TransactionRow[]>([
     { id: crypto.randomUUID(), categoryId: '', amount: String(absDiff), description: '' },
@@ -98,7 +101,7 @@ export function CreateTransactionsFromDiffModal({
     setIsSaving(true);
     try {
       for (const row of validRows) {
-        await transactionsApi.create({
+        await createTransaction.mutateAsync({
           type,
           amount: parseFloat(row.amount),
           description:
@@ -111,9 +114,6 @@ export function CreateTransactionsFromDiffModal({
       }
 
       toast.success(`Created ${validRows.length} transaction${validRows.length > 1 ? 's' : ''}`);
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['balance-snapshots'] });
-      queryClient.invalidateQueries({ queryKey: ['accounts'] });
       onClose();
     } catch {
       toast.error('Failed to create transactions');

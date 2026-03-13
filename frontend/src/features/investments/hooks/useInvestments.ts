@@ -1,14 +1,10 @@
-import { useCrud, CrudApiWrapped } from '@hooks/useCrud';
-import { investmentsApi } from '@services/api';
+import { useQuery } from '@tanstack/react-query';
+import { investmentsApi, InvestmentsFilters } from '@services/api/investments.api';
 import type { Investment } from '@/types';
 
-/**
- * Hook for managing investments
- * Provides all CRUD operations and state management for investments
- */
-export function useInvestments() {
-  return useCrud<Investment>({
-    queryKey: 'investments',
-    api: investmentsApi as unknown as CrudApiWrapped<Investment>,
+export function useInvestments(filters?: InvestmentsFilters) {
+  return useQuery({
+    queryKey: ['investments', filters],
+    queryFn: () => investmentsApi.getAll(filters),
   });
 }

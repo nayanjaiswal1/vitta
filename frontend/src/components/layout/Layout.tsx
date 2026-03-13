@@ -19,12 +19,8 @@ export default function Layout() {
   const { on } = useWebSocket({
     namespace: '/notifications',
     autoConnect: API_CONFIG.websocket.enabled,
-    onConnect: () => {
-      console.log('✅ Connected to real-time notifications');
-    },
-    onDisconnect: () => {
-      console.log('⚠️ Disconnected from real-time notifications. Retrying...');
-    },
+    onConnect: () => {},
+    onDisconnect: () => {},
     onError: (error) => {
       console.error('❌ WebSocket connection error:', error);
     },
@@ -37,13 +33,11 @@ export default function Layout() {
     }
 
     on('notification', (notification) => {
-      console.log('🔔 Received notification:', notification);
       // Invalidate notifications cache to refetch
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
     });
 
     on('unreadCount', (data) => {
-      console.log('📬 Updated unread count:', data.count);
       // Update unread count query
       queryClient.setQueryData(['notifications-unread-count'], data);
     });

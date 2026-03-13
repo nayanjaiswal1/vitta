@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { accountsApi, categoriesApi, tagsApi } from '@services/api';
+import { accountsApi, categoriesApi } from '@services/api';
+import { useTags } from '@/features/tags/hooks/useTags';
 import Modal from '@components/ui/Modal';
 import { DateFilters } from './filters/DateFilters';
 import { AmountFilters } from './filters/AmountFilters';
@@ -26,10 +27,7 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
     queryFn: categoriesApi.getAll,
   });
 
-  const { data: tags } = useQuery({
-    queryKey: ['tags'],
-    queryFn: tagsApi.getAll,
-  });
+  const { data: tags } = useTags();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;

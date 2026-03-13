@@ -32,8 +32,14 @@ export class TagsController {
   @Get()
   @ApiOperation({ summary: 'Get all tags' })
   @ApiResponse({ status: 200, description: 'Tags retrieved successfully' })
-  findAll(@CurrentUser('id') userId: string, @Query('includeDefault') includeDefault?: boolean) {
-    return this.tagsService.findAll(userId, includeDefault !== false);
+  findAll(
+    @CurrentUser('id') userId: string,
+    @Query('includeDefault') includeDefault?: boolean,
+    @Query('search') search?: string,
+    @Query('limit') limit?: number,
+    @Query('offset') offset?: number,
+  ) {
+    return this.tagsService.findAll(userId, { includeDefault, search, limit, offset });
   }
 
   @Get('search')

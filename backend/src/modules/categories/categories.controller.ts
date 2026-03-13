@@ -33,8 +33,15 @@ export class CategoriesController {
   @Get()
   @ApiOperation({ summary: 'Get all categories' })
   @ApiResponse({ status: 200, description: 'Categories retrieved successfully' })
-  findAll(@CurrentUser('id') userId: string, @Query('includeDefault') includeDefault?: boolean) {
-    return this.categoriesService.findAll(userId, includeDefault !== false);
+  findAll(
+    @CurrentUser('id') userId: string,
+    @Query('includeDefault') includeDefault?: boolean,
+    @Query('search') search?: string,
+    @Query('type') type?: string,
+    @Query('limit') limit?: number,
+    @Query('offset') offset?: number,
+  ) {
+    return this.categoriesService.findAll(userId, { includeDefault, search, type, limit, offset });
   }
 
   @Get('tree')

@@ -2,6 +2,12 @@ import { useEffect, useCallback, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useWebSocket } from './useWebSocket';
 import { API_CONFIG } from '@/config/api.config';
+import { queryKeys } from '@/lib/queryKeys';
+
+interface WebSocketEventData {
+  groupId: string;
+  [key: string]: unknown;
+}
 
 export function useGroupWebSocket(groupId: string) {
   const queryClient = useQueryClient();
@@ -19,81 +25,73 @@ export function useGroupWebSocket(groupId: string) {
     offRef.current = off;
   }, [on, off]);
 
-  // Create stable handlers using useCallback
   const handleTransactionCreated = useCallback(
-    (data: any) => {
-      console.log('Transaction created:', data);
+    (data: WebSocketEventData) => {
       if (data.groupId === groupId) {
-        queryClient.invalidateQueries({ queryKey: ['groups', groupId] });
-        queryClient.invalidateQueries({ queryKey: ['group-transactions', groupId] });
-        queryClient.invalidateQueries({ queryKey: ['group-balances', groupId] });
+        queryClient.invalidateQueries({ queryKey: queryKeys.groups.detail(groupId) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.groups.transactions(groupId) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.groups.balances(groupId) });
       }
     },
     [groupId, queryClient],
   );
 
   const handleTransactionUpdated = useCallback(
-    (data: any) => {
-      console.log('Transaction updated:', data);
+    (data: WebSocketEventData) => {
       if (data.groupId === groupId) {
-        queryClient.invalidateQueries({ queryKey: ['groups', groupId] });
-        queryClient.invalidateQueries({ queryKey: ['group-transactions', groupId] });
-        queryClient.invalidateQueries({ queryKey: ['group-balances', groupId] });
+        queryClient.invalidateQueries({ queryKey: queryKeys.groups.detail(groupId) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.groups.transactions(groupId) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.groups.balances(groupId) });
       }
     },
     [groupId, queryClient],
   );
 
   const handleTransactionDeleted = useCallback(
-    (data: any) => {
-      console.log('Transaction deleted:', data);
+    (data: WebSocketEventData) => {
       if (data.groupId === groupId) {
-        queryClient.invalidateQueries({ queryKey: ['groups', groupId] });
-        queryClient.invalidateQueries({ queryKey: ['group-transactions', groupId] });
-        queryClient.invalidateQueries({ queryKey: ['group-balances', groupId] });
+        queryClient.invalidateQueries({ queryKey: queryKeys.groups.detail(groupId) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.groups.transactions(groupId) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.groups.balances(groupId) });
       }
     },
     [groupId, queryClient],
   );
 
   const handleMemberJoined = useCallback(
-    (data: any) => {
-      console.log('Member joined:', data);
+    (data: WebSocketEventData) => {
       if (data.groupId === groupId) {
-        queryClient.invalidateQueries({ queryKey: ['group-members', groupId] });
-        queryClient.invalidateQueries({ queryKey: ['group-balances', groupId] });
+        queryClient.invalidateQueries({ queryKey: queryKeys.groups.members(groupId) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.groups.balances(groupId) });
       }
     },
     [groupId, queryClient],
   );
 
   const handleMemberLeft = useCallback(
-    (data: any) => {
-      console.log('Member left:', data);
+    (data: WebSocketEventData) => {
       if (data.groupId === groupId) {
-        queryClient.invalidateQueries({ queryKey: ['group-members', groupId] });
-        queryClient.invalidateQueries({ queryKey: ['group-balances', groupId] });
+        queryClient.invalidateQueries({ queryKey: queryKeys.groups.members(groupId) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.groups.balances(groupId) });
       }
     },
     [groupId, queryClient],
   );
 
   const handleSettlementRecorded = useCallback(
-    (data: any) => {
-      console.log('Settlement recorded:', data);
+    (data: WebSocketEventData) => {
       if (data.groupId === groupId) {
-        queryClient.invalidateQueries({ queryKey: ['group-balances', groupId] });
-        queryClient.invalidateQueries({ queryKey: ['group-transactions', groupId] });
+        queryClient.invalidateQueries({ queryKey: queryKeys.groups.balances(groupId) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.groups.transactions(groupId) });
       }
     },
     [groupId, queryClient],
   );
 
   const handlePresenceUpdate = useCallback(
-    (data: any) => {
-      console.log('Presence updated:', data);
+    (data: WebSocketEventData) => {
       if (data.groupId === groupId) {
-        queryClient.invalidateQueries({ queryKey: ['group-presence', groupId] });
+        queryClient.invalidateQueries({ queryKey: queryKeys.groups.presence(groupId) });
       }
     },
     [groupId, queryClient],

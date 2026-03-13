@@ -69,16 +69,50 @@ export class BudgetsService {
     return this.findOne(saved.id, userId);
   }
 
-  async findAll(userId: string, isActive = true) {
-    const where: { userId: string; isActive?: boolean } = { userId };
+  async findAll(
+    userId: string,
+    filters?: {
+      isActive?: boolean;
+      search?: string;
+      categoryId?: string;
+      limit?: number;
+      offset?: number;
+    },
+  ) {
+    const isActive = filters?.isActive ?? true;
+    const DEFAULT_LIMIT = 50;
+    const MAX_LIMIT = 1000;
+
+    let queryBuilder = this.budgetRepository
+      .createQueryBuilder('budget')
+      .leftJoinAndSelect('budget.category', 'category')
+      .where('budget.userId = :userId', { userId });
+
     if (isActive !== undefined) {
-      where.isActive = isActive;
+      queryBuilder = queryBuilder.andWhere('budget.isActive = :isActive', { isActive });
     }
 
-    const budgets = await this.budgetRepository.find({
-      where,
-      order: { createdAt: 'DESC' },
-    });
+    if (filters?.categoryId) {
+      queryBuilder = queryBuilder.andWhere('budget.categoryId = :categoryId', {
+        categoryId: filters.categoryId,
+      });
+    }
+
+    if (filters?.search) {
+      queryBuilder = queryBuilder.andWhere(
+        '(budget.name ILIKE :search OR category.name ILIKE :search)',
+        { search: `%${filters.search}%` },
+      );
+    }
+
+    queryBuilder.orderBy('budget.createdAt', 'DESC');
+
+    if (filters?.limit || filters?.offset) {
+      queryBuilder.take(Math.min(filters.limit || DEFAULT_LIMIT, MAX_LIMIT));
+      queryBuilder.skip(filters.offset || 0);
+    }
+
+    const budgets = await queryBuilder.getMany();
 
     // Attach calculated spent amounts (batch optimized to prevent N+1 queries)
     const spentMap = await this.calculateBudgetsSpentBatch(budgets);

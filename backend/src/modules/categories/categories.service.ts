@@ -47,10 +47,19 @@ export class CategoriesService {
     return this.categoryRepository.save(category);
   }
 
-  async findAll(userId: string, _includeDefault = true) {
+  async findAll(
+    userId: string,
+    filters?: {
+      includeDefault?: boolean;
+      search?: string;
+      type?: string;
+      limit?: number;
+      offset?: number;
+    },
+  ) {
     // Get all default categories (shared across all users)
     // Use getRawMany to get parentId directly from database
-    const defaultCategories = await this.categoryRepository
+    let defaultCategoriesQuery = this.categoryRepository
       .createQueryBuilder('category')
       .select([
         'category.id',
@@ -70,11 +79,18 @@ export class CategoriesService {
       ])
       .where('category.isActive = :isActive', { isActive: true })
       .andWhere('category.isDefault = :isDefault', { isDefault: true })
-      .andWhere('category.userId IS NULL')
-      .getMany();
+      .andWhere('category.userId IS NULL');
+
+    if (filters?.search) {
+      defaultCategoriesQuery = defaultCategoriesQuery.andWhere('category.name ILIKE :search', {
+        search: `%${filters.search}%`,
+      });
+    }
+
+    const defaultCategories = await defaultCategoriesQuery.getMany();
 
     // Get user's custom categories
-    const customCategories = await this.categoryRepository
+    let customCategoriesQuery = this.categoryRepository
       .createQueryBuilder('category')
       .select([
         'category.id',
@@ -93,8 +109,15 @@ export class CategoriesService {
         'category.updatedAt',
       ])
       .where('category.isActive = :isActive', { isActive: true })
-      .andWhere('category.userId = :userId', { userId })
-      .getMany();
+      .andWhere('category.userId = :userId', { userId });
+
+    if (filters?.search) {
+      customCategoriesQuery = customCategoriesQuery.andWhere('category.name ILIKE :search', {
+        search: `%${filters.search}%`,
+      });
+    }
+
+    const customCategories = await customCategoriesQuery.getMany();
 
     // Get user's hidden categories
     const hiddenPreferences = await this.userCategoryPreferenceRepository.find({

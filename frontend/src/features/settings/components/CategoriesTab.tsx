@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { categoriesApi, api } from '@services/api';
@@ -8,14 +7,14 @@ import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'react-hot-toast';
 import { useAuthStore } from '@stores/authStore';
+import { useEntityModal } from '@/hooks/useEntityModal';
 
 export default function CategoriesTab() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const { confirmState, confirm, closeConfirm } = useConfirm();
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<any>(null);
+  const categoryModal = useEntityModal<any>();
 
   const isAdmin = user?.role === 'admin' || user?.role === 'super_admin';
 
@@ -48,11 +47,6 @@ export default function CategoriesTab() {
       toast.error(error.response?.data?.message || 'Failed to create default categories');
     },
   });
-
-  const handleEdit = (category: any) => {
-    setSelectedCategory(category);
-    setIsModalOpen(true);
-  };
 
   const handleDelete = async (id: string, name: string) => {
     confirm({
@@ -110,7 +104,7 @@ export default function CategoriesTab() {
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleEdit(category);
+                    categoryModal.openEdit(category);
                   }}
                   className="p-2 text-primary hover:bg-primary/10 rounded-md transition-colors"
                   aria-label="Edit category"
@@ -162,10 +156,7 @@ export default function CategoriesTab() {
             </button>
           )}
           <button
-            onClick={() => {
-              setSelectedCategory(null);
-              setIsModalOpen(true);
-            }}
+            onClick={() => categoryModal.openCreate()}
             className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <Plus className="h-4 w-4" />
@@ -192,12 +183,9 @@ export default function CategoriesTab() {
       )}
 
       <CategoryModal
-        isOpen={isModalOpen}
-        category={selectedCategory}
-        onClose={() => {
-          setIsModalOpen(false);
-          setSelectedCategory(null);
-        }}
+        isOpen={categoryModal.open}
+        category={categoryModal.entity}
+        onClose={categoryModal.close}
       />
 
       <ConfirmDialog {...confirmState} onClose={closeConfirm} />

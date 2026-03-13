@@ -43,6 +43,38 @@ export class MailService {
     this.logger.log(`Mail service initialized with ${mailHost}:${mailPort}`);
   }
 
+  async sendMail(options: {
+    to: string;
+    subject: string;
+    html?: string;
+    text?: string;
+  }): Promise<void> {
+    const from = this.configService.get<string>('MAIL_FROM') || 'noreply@fms.com';
+
+    const mailOptions = {
+      from,
+      to: options.to,
+      subject: options.subject,
+      html: options.html,
+      text: options.text,
+    };
+
+    try {
+      if (!this.transporter) {
+        this.logger.log(
+          `[DEV] Email would be sent to: ${options.to}\n` + `Subject: ${options.subject}`,
+        );
+        return;
+      }
+
+      await this.transporter.sendMail(mailOptions);
+      this.logger.log(`Email sent successfully to ${options.to}: ${options.subject}`);
+    } catch (error) {
+      this.logger.error(`Failed to send email to ${options.to}:`, error);
+      throw error;
+    }
+  }
+
   async sendPasswordResetEmail(to: string, resetToken: string, firstName: string) {
     const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:5173';
     const resetUrl = `${frontendUrl}/reset-password?token=${resetToken}`;

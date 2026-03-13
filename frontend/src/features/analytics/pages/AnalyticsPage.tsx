@@ -9,6 +9,8 @@ import { toast } from 'react-hot-toast';
 import { useCurrency } from '@/hooks/useCurrency';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useNavigate } from 'react-router-dom';
+import { useCategoryStats } from '../hooks/useCategoryStats';
+import { useNetWorth } from '../hooks/useNetWorth';
 
 type ExportFormat = 'csv' | 'pdf';
 
@@ -31,9 +33,9 @@ export default function AnalyticsPageRedesigned() {
     queryFn: () => analyticsApi.getOverview({ startDate, endDate }),
   });
 
-  const { data: categoryData, isLoading: categoryLoading } = useQuery({
-    queryKey: ['category-breakdown', startDate, endDate],
-    queryFn: () => analyticsApi.getCategoryBreakdown({ startDate, endDate }),
+  const { data: categoryData, isLoading: categoryLoading } = useCategoryStats({
+    startDate,
+    endDate,
   });
 
   const { data: trendsData, isLoading: trendsLoading } = useQuery({
@@ -146,10 +148,7 @@ export default function AnalyticsPageRedesigned() {
         }
       : null;
 
-  const { data: netWorth } = useQuery({
-    queryKey: ['net-worth'],
-    queryFn: analyticsApi.getNetWorth,
-  });
+  const { data: netWorth } = useNetWorth();
 
   const handleDatePreset = (preset: DatePreset) => {
     const { start, end } = getDateRangeFromPreset(preset);

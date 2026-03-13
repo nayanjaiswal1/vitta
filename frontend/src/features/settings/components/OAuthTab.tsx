@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { API_CONFIG } from '@config/api.config';
 import { Chrome, CheckCircle, ExternalLink, Info } from 'lucide-react';
@@ -10,11 +10,16 @@ export default function OAuthTab() {
   const queryClient = useQueryClient();
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const [isConnecting, setIsConnecting] = useState(false);
+  const popupCheckInterval = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const { data: connections, isLoading } = useQuery({
-    queryKey: ['oauth-connections'],
-    queryFn: () => oauthApi.getConnections(),
-  });
+  // Cleanup interval on unmount
+  useEffect(() => {
+    return () => {
+      if (popupCheckInterval.current) {
+        clearInterval(popupCheckInterval.current);
+      }
+    };
+  }, []);
 
   const handleGoogleLogin = () => {
     const { clientId, redirectUri, scope, authUrl } = API_CONFIG.oauth.google;
@@ -57,11 +62,13 @@ export default function OAuthTab() {
       if (event.origin !== window.location.origin) return;
 
       if (event.data.type === 'GOOGLE_OAUTH_SUCCESS') {
+        clearInterval(popupCheckInterval.current!);
         setIsConnecting(false);
         queryClient.invalidateQueries({ queryKey: ['oauth-connections'] });
         window.removeEventListener('message', handleMessage);
         popup?.close();
       } else if (event.data.type === 'GOOGLE_OAUTH_ERROR') {
+        clearInterval(popupCheckInterval.current!);
         setIsConnecting(false);
         alert('Failed to connect Google account. Please try again.');
         window.removeEventListener('message', handleMessage);
@@ -71,10 +78,10 @@ export default function OAuthTab() {
 
     window.addEventListener('message', handleMessage);
 
-    // Handle popup close
-    const checkPopup = setInterval(() => {
+    // Handle popup close - store interval in ref for cleanup
+    popupCheckInterval.current = setInterval(() => {
       if (popup?.closed) {
-        clearInterval(checkPopup);
+        clearInterval(popupCheckInterval.current!);
         setIsConnecting(false);
         window.removeEventListener('message', handleMessage);
       }

@@ -5,6 +5,7 @@ import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { useEntityForm } from '@hooks/useEntityForm';
 import { useFormProtection } from '@hooks/useFormProtection';
 import { getBudgetFormConfig, BudgetFormData } from '../config/budgetFormConfig';
+import { useCreateBudget, useUpdateBudget } from '../hooks/useBudgetMutations';
 
 interface BudgetModalProps {
   budget?: any;
@@ -27,11 +28,14 @@ export default function BudgetModal({ budget, isOpen, onClose }: BudgetModalProp
     confirmMessage: 'You have unsaved changes. Are you sure you want to close this form?',
   });
 
+  const createBudget = useCreateBudget();
+  const updateBudget = useUpdateBudget();
+
   // Use entity form hook
   const { handleSubmit, isLoading } = useEntityForm<BudgetFormData>({
     api: {
-      create: budgetsApi.create,
-      update: (id, data) => budgetsApi.update(String(id), data),
+      create: (data) => createBudget.mutateAsync(data),
+      update: (id, data) => updateBudget.mutateAsync({ id: String(id), data }),
     },
     queryKey: ['budgets'],
     entityId: budget?.id,

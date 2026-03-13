@@ -5,6 +5,7 @@ import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { useEntityForm } from '@hooks/useEntityForm';
 import { useFormProtection } from '@hooks/useFormProtection';
 import { getInvestmentFormConfig, InvestmentFormData } from '../config/investmentFormConfig';
+import { queryKeys } from '@/lib/queryKeys';
 
 interface InvestmentModalProps {
   investment?: any;
@@ -26,11 +27,11 @@ export default function InvestmentModal({ investment, isOpen, onClose }: Investm
       create: investmentsApi.create,
       update: (id, data) => investmentsApi.update(String(id), data),
     },
-    queryKey: ['investments'],
+    queryKey: queryKeys.investments.all,
     entityId: investment?.id,
     onSuccess: () => {
       // Also invalidate portfolio query
-      queryClient.invalidateQueries({ queryKey: ['portfolio'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.investments.portfolio() });
       reset(); // Clear dirty state on successful submit
       onClose();
     },

@@ -300,7 +300,7 @@ export class AllowanceService {
       relations: ['member', 'household', 'payoutAccount'],
     });
 
-    console.log(`Processing ${dueAllowances.length} due allowances`);
+    this.logger.log(`Processing ${dueAllowances.length} due allowances`);
 
     for (const allowance of dueAllowances) {
       await this.processAllowance(allowance);
@@ -315,17 +315,13 @@ export class AllowanceService {
       await this.dataSource.transaction(async (manager) => {
         // Create transaction if auto-create enabled
         if (allowance.autoCreate && allowance.payoutAccountId) {
-          await this.transactionService.create(
-            allowance.memberId,
-            {
-              accountId: allowance.payoutAccountId,
-              amount: allowance.amount,
-              type: 'income',
-              description: allowance.description || 'Allowance payment',
-              date: new Date(),
-              // You'll need an allowance category ID
-            } as any, // TODO: Fix CreateTransactionDto type
-          );
+          await this.transactionService.create(allowance.memberId, {
+            accountId: allowance.payoutAccountId,
+            amount: allowance.amount,
+            type: 'income' as any,
+            description: allowance.description || 'Allowance payment',
+            date: new Date(),
+          });
         }
 
         // Calculate next payment date

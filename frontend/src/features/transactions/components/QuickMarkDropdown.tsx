@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { groupsApi, lendBorrowApi, transactionsApi, categoriesApi } from '@services/api';
 import { toast } from 'react-hot-toast';
+import { useUpdateTransaction } from '../hooks/useTransactionMutations';
+import { useGroups } from '@/features/groups/hooks/useGroups';
 
 interface QuickMarkDropdownProps {
   transaction: {
@@ -39,17 +41,15 @@ export function QuickMarkDropdown({
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Fetch data for quick actions
-  const { data: groups } = useQuery({
-    queryKey: ['groups'],
-    queryFn: groupsApi.getAll,
-    enabled: isOpen,
-  });
+  const { data: groups } = useGroups();
 
   const { data: categories } = useQuery({
     queryKey: ['categories'],
     queryFn: categoriesApi.getAll,
     enabled: isOpen && activeSection === 'category',
   });
+
+  const updateTransaction = useUpdateTransaction();
 
   // Add to group expense mutation
   const addToGroupMutation = useMutation({
@@ -96,25 +96,6 @@ export function QuickMarkDropdown({
     },
   });
 
-  // Update category mutation
-  const updateCategoryMutation = useMutation({
-    mutationFn: async ({ categoryId }: { categoryId: string }) => {
-      return transactionsApi.update(transaction.id, {
-        categoryId,
-        version: transaction.version,
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      toast.success('Category updated');
-      setIsOpen(false);
-      onSuccess?.();
-    },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to update category');
-    },
-  });
-
   // Close dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -131,7 +112,7 @@ export function QuickMarkDropdown({
   const isLoading =
     addToGroupMutation.isPending ||
     createLendBorrowMutation.isPending ||
-    updateCategoryMutation.isPending;
+    updateTransaction.isPending;
 
   const isAlreadyLinked = transaction.sourceType && transaction.sourceType !== 'manual';
 
@@ -276,8 +257,13 @@ export function QuickMarkDropdown({
                       categories.map((category: any) => (
                         <button
                           key={category.id}
-                          onClick={() => updateCategoryMutation.mutate({ categoryId: category.id })}
-                          disabled={updateCategoryMutation.isPending}
+                          onClick={() =>
+                            updateTransaction.mutate({
+                              id: transaction.id,
+                              data: { categoryId: category.id, version: transaction.version },
+                            })
+                          }
+                          disabled={updateTransaction.isPending}
                           className={`flex w-full items-center gap-2 px-6 py-2 text-left text-sm hover:bg-muted/10 ${
                             transaction.categoryId === category.id ? 'bg-purple-50' : ''
                           }`}

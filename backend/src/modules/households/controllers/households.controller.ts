@@ -21,6 +21,9 @@ import { AllowanceService } from '../services/allowance.service';
 import { PrivacyService } from '../services/privacy.service';
 import { CreateHouseholdDto } from '../dto/create-household.dto';
 import { UpdateHouseholdDto } from '../dto/update-household.dto';
+import { CreateAllowanceDto } from '../dto/create-allowance.dto';
+import { UpdateAllowanceDto } from '../dto/update-allowance.dto';
+import { CreatePrivacyRuleDto } from '../dto/create-privacy-rule.dto';
 import { HouseholdRole } from '../entities/household-membership.entity';
 
 @ApiTags('Households')
@@ -118,14 +121,14 @@ export class HouseholdsController {
     return this.householdService.transferOwnership(id, userId, newOwnerId);
   }
 
-  // TODO: Implement financial summary endpoint
-  // @Get(':id/summary')
-  // @UseGuards(JwtAuthGuard, HouseholdMemberGuard)
-  // @ApiOperation({ summary: 'Get household financial summary' })
-  // @ApiResponse({ status: 200, description: 'Summary retrieved successfully' })
-  // async getHouseholdSummary(@Param('id', ParseUUIDPipe) id: string) {
-  //   return this.householdService.getHouseholdSummary(id);
-  // }
+  @Get(':id/summary')
+  @UseGuards(JwtAuthGuard, HouseholdMemberGuard)
+  @ApiOperation({ summary: 'Get household financial summary' })
+  @ApiResponse({ status: 200, description: 'Summary retrieved successfully' })
+  async getHouseholdSummary(@Param('id', ParseUUIDPipe) id: string, @Request() req) {
+    const userId = req.user.id;
+    return this.householdService.getHouseholdSummary(id, userId);
+  }
 
   // ==================== SPENDING LIMITS ====================
   // TODO: Update these endpoints to match actual service method signatures
@@ -188,33 +191,45 @@ export class HouseholdsController {
   */
 
   // ==================== ALLOWANCES ====================
-  // TODO: Implement allowance endpoints
 
-  /* @Post(':householdId/allowances')
+  @Post(':householdId/allowances')
   @UseGuards(JwtAuthGuard, HouseholdAdminGuard)
   @ApiOperation({ summary: 'Create allowance' })
   @ApiResponse({ status: 201, description: 'Allowance created successfully' })
   async createAllowance(
     @Param('householdId', ParseUUIDPipe) householdId: string,
     @Body() createDto: CreateAllowanceDto,
+    @Request() req,
   ) {
-    return this.allowanceService.createAllowance(householdId, createDto);
+    const userId = req.user.id;
+    return this.allowanceService.create(createDto, userId, householdId);
   }
 
   @Get(':householdId/allowances')
   @UseGuards(JwtAuthGuard, HouseholdMemberGuard)
   @ApiOperation({ summary: 'List allowances' })
   @ApiResponse({ status: 200, description: 'Allowances retrieved successfully' })
-  async listAllowances(@Param('householdId', ParseUUIDPipe) householdId: string) {
-    return this.allowanceService.getHouseholdAllowances(householdId);
+  async listAllowances(@Param('householdId', ParseUUIDPipe) householdId: string, @Request() req) {
+    const userId = req.user.id;
+    return this.allowanceService.findAll(householdId, userId);
   }
 
   @Get(':householdId/allowances/:allowanceId')
   @UseGuards(JwtAuthGuard, HouseholdMemberGuard)
   @ApiOperation({ summary: 'Get allowance details' })
   @ApiResponse({ status: 200, description: 'Allowance retrieved successfully' })
-  async getAllowance(@Param('allowanceId', ParseUUIDPipe) allowanceId: string) {
-    return this.allowanceService.getAllowance(allowanceId);
+  async getAllowance(
+    @Param('householdId', ParseUUIDPipe) householdId: string,
+    @Param('allowanceId', ParseUUIDPipe) allowanceId: string,
+    @Request() req,
+  ) {
+    const userId = req.user.id;
+    const allowances = await this.allowanceService.findAll(householdId, userId);
+    const allowance = allowances.find((a) => a.id === allowanceId);
+    if (!allowance) {
+      throw new ForbiddenException('Allowance not found');
+    }
+    return allowance;
   }
 
   @Patch(':householdId/allowances/:allowanceId')
@@ -222,27 +237,32 @@ export class HouseholdsController {
   @ApiOperation({ summary: 'Update allowance' })
   @ApiResponse({ status: 200, description: 'Allowance updated successfully' })
   async updateAllowance(
+    @Param('householdId', ParseUUIDPipe) householdId: string,
     @Param('allowanceId', ParseUUIDPipe) allowanceId: string,
     @Body() updateDto: UpdateAllowanceDto,
+    @Request() req,
   ) {
-    return this.allowanceService.updateAllowance(allowanceId, updateDto);
+    const userId = req.user.id;
+    return this.allowanceService.update(allowanceId, updateDto, userId, householdId);
   }
 
   @Delete(':householdId/allowances/:allowanceId')
   @UseGuards(JwtAuthGuard, HouseholdAdminGuard)
   @ApiOperation({ summary: 'Delete allowance' })
   @ApiResponse({ status: 200, description: 'Allowance deleted successfully' })
-  async deleteAllowance(@Param('allowanceId', ParseUUIDPipe) allowanceId: string) {
-    await this.allowanceService.deleteAllowance(allowanceId);
+  async deleteAllowance(
+    @Param('householdId', ParseUUIDPipe) householdId: string,
+    @Param('allowanceId', ParseUUIDPipe) allowanceId: string,
+    @Request() req,
+  ) {
+    const userId = req.user.id;
+    await this.allowanceService.delete(allowanceId, userId, householdId);
     return { message: 'Allowance deleted successfully' };
   }
 
-  */
-
   // ==================== PRIVACY RULES ====================
-  // TODO: Implement privacy rules endpoints to match actual service methods
 
-  /* @Post(':householdId/privacy-rules')
+  @Post(':householdId/privacy-rules')
   @UseGuards(JwtAuthGuard, HouseholdMemberGuard)
   @ApiOperation({ summary: 'Create privacy rule' })
   @ApiResponse({ status: 201, description: 'Privacy rule created successfully' })
@@ -252,6 +272,6 @@ export class HouseholdsController {
     @Request() req,
   ) {
     const userId = req.user.id;
-    return this.privacyService.createOrUpdate(householdId, userId, createDto);
-  } */
+    return this.privacyService.createOrUpdate(createDto, userId, householdId);
+  }
 }

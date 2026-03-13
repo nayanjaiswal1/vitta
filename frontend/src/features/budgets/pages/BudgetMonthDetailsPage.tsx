@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { budgetsApi, categoriesApi } from '@services/api';
+import { useBudgetByPeriod } from '../hooks/useBudgetByPeriod';
 import { useCurrency } from '@/hooks/useCurrency';
 import { extractArrayData } from '@/utils/response';
 import { format } from 'date-fns';
@@ -26,6 +27,8 @@ import { toast } from 'react-hot-toast';
 import { DynamicIcon } from '@/components/ui/DynamicIcon';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 import { PageTitle } from '@/components/ui/PageTitle';
+import { useDeleteBudget } from '../hooks/useBudgetMutations';
+import { useEntityModal } from '@/hooks/useEntityModal';
 
 export default function BudgetMonthDetailsPage() {
   const { year, month } = useParams<{ year: string; month: string }>();
@@ -33,8 +36,7 @@ export default function BudgetMonthDetailsPage() {
   const { symbol } = useCurrency();
   const queryClient = useQueryClient();
   const { confirmState, confirm, closeConfirm } = useConfirm();
-  const [selectedBudget, setSelectedBudget] = useState<any>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const budgetModal = useEntityModal<any>();
   const [viewMode, setViewMode] = useState<'card' | 'table'>('card');
 
   // Set page title dynamically
@@ -42,35 +44,14 @@ export default function BudgetMonthDetailsPage() {
   const monthName = format(monthDate, 'MMMM yyyy');
   useSetPageTitle(`Budgets / ${monthName}`);
 
-  const { data: budgets, isLoading } = useQuery({
-    queryKey: ['budgets', year, month],
-    queryFn: async () => {
-      const response = await budgetsApi.getBudgetsByMonth(Number(year), Number(month));
-      return extractArrayData(response);
-    },
-  });
+  const { data: budgets, isLoading } = useBudgetByPeriod(Number(year), Number(month));
 
   const { data: categories } = useQuery({
     queryKey: ['categories'],
     queryFn: categoriesApi.getAll,
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: budgetsApi.delete,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['budgets'] });
-      queryClient.invalidateQueries({ queryKey: ['monthly-summaries'] });
-      toast.success('Budget deleted successfully');
-    },
-    onError: (error: any) => {
-      toast.error(error.message || 'Failed to delete budget');
-    },
-  });
-
-  const handleEdit = (budget: any) => {
-    setSelectedBudget(budget);
-    setIsModalOpen(true);
-  };
+  const deleteBudget = useDeleteBudget();
 
   const handleDelete = (id: string) => {
     confirm({
@@ -79,14 +60,9 @@ export default function BudgetMonthDetailsPage() {
       variant: 'danger',
       confirmLabel: 'Delete',
       onConfirm: async () => {
-        await deleteMutation.mutateAsync(id);
+        await deleteBudget.mutateAsync(id);
       },
     });
-  };
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setSelectedBudget(null);
   };
 
   const getCategoryName = (categoryId: string) => {
@@ -291,7 +267,7 @@ export default function BudgetMonthDetailsPage() {
 
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button
-                          onClick={() => handleEdit(budget)}
+                          onClick={() => budgetModal.openEdit(budget)}
                           className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
                           title="Edit Budget"
                         >
@@ -514,7 +490,7 @@ export default function BudgetMonthDetailsPage() {
                           <td className="pl-4 pr-2 py-4 whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1">
                               <button
-                                onClick={() => handleEdit(budget)}
+                                onClick={() => budgetModal.openEdit(budget)}
                                 className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
                                 title="Edit Budget"
                               >
@@ -556,7 +532,11 @@ export default function BudgetMonthDetailsPage() {
         )}
       </div>
 
-      <BudgetModal isOpen={isModalOpen} budget={selectedBudget} onClose={handleCloseModal} />
+      <BudgetModal
+        isOpen={budgetModal.open}
+        budget={budgetModal.entity}
+        onClose={budgetModal.close}
+      />
 
       <ConfirmDialog {...confirmState} onClose={closeConfirm} />
     </div>

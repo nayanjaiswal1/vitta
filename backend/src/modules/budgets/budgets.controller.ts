@@ -31,8 +31,15 @@ export class BudgetsController {
 
   @Get()
   @ApiOperation({ summary: 'Get all budgets' })
-  findAll(@CurrentUser('id') userId: string, @Query('isActive') isActive?: boolean) {
-    return this.budgetsService.findAll(userId, isActive);
+  findAll(
+    @CurrentUser('id') userId: string,
+    @Query('isActive') isActive?: boolean,
+    @Query('search') search?: string,
+    @Query('categoryId') categoryId?: string,
+    @Query('limit') limit?: number,
+    @Query('offset') offset?: number,
+  ) {
+    return this.budgetsService.findAll(userId, { isActive, search, categoryId, limit, offset });
   }
 
   @Get('active')

@@ -131,6 +131,11 @@ export enum FeatureFlag {
   GROUPS = 'GROUPS',
   LEND_BORROW = 'LEND_BORROW',
   INVESTMENTS = 'INVESTMENTS',
+
+  // Dangerous Operations (require explicit enablement)
+  ACCOUNT_DELETION = 'ACCOUNT_DELETION',
+  DATA_EXPORT = 'DATA_EXPORT',
+  BATCH_OPERATIONS = 'BATCH_OPERATIONS',
 }
 
 // ============================================================================
@@ -513,6 +518,11 @@ export const FEATURE_ACCESS: Record<FeatureFlag, SubscriptionTier[]> = {
     SubscriptionTier.ENTERPRISE,
   ],
   [FeatureFlag.INVESTMENTS]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+
+  // Dangerous Operations
+  [FeatureFlag.ACCOUNT_DELETION]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.DATA_EXPORT]: [SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE],
+  [FeatureFlag.BATCH_OPERATIONS]: [SubscriptionTier.ENTERPRISE],
 };
 
 // ============================================================================

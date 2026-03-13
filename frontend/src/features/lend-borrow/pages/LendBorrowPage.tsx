@@ -1,7 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
-import { lendBorrowApi } from '@services/api';
 import { Plus, DollarSign, TrendingUp, TrendingDown, AlertCircle } from 'lucide-react';
 import { StatusBar } from '@/components/ui/StatusBar';
 import { useCurrency } from '@/hooks/useCurrency';
@@ -15,6 +14,9 @@ import { Filters } from '@components/filters';
 import { getLendBorrowColumns } from '../config/lendBorrowTable.config';
 import { getLendBorrowFilters } from '../config/lendBorrowFilters.config';
 import { queryKeys } from '@/lib/queryKeys';
+import { useLendBorrow } from '../hooks/useLendBorrow';
+import { useEntityModal } from '@/hooks/useEntityModal';
+import { lendBorrowApi } from '@services/api';
 
 export default function LendBorrowPage() {
   const navigate = useNavigate();
@@ -22,8 +24,7 @@ export default function LendBorrowPage() {
   const location = useLocation();
   const queryClient = useQueryClient();
   const { confirmState, confirm, closeConfirm } = useConfirm();
-  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
-  const [selectedRecord, setSelectedRecord] = useState<any>(null);
+  const paymentModal = useEntityModal<any>();
   const [filters, setFilters] = useState<Record<string, any>>({});
   const [searchTerm, setSearchTerm] = useState('');
   const [showFilters, setShowFilters] = useState(false);
@@ -102,8 +103,7 @@ export default function LendBorrowPage() {
   };
 
   const handleRecordPayment = (record: any) => {
-    setSelectedRecord(record);
-    setIsPaymentModalOpen(true);
+    paymentModal.openEdit(record);
   };
 
   const handleConvertToGroup = async (record: any) => {
@@ -251,12 +251,9 @@ export default function LendBorrowPage() {
       />
 
       <PaymentModal
-        isOpen={isPaymentModalOpen}
-        record={selectedRecord}
-        onClose={() => {
-          setIsPaymentModalOpen(false);
-          setSelectedRecord(null);
-        }}
+        isOpen={paymentModal.open}
+        record={paymentModal.entity}
+        onClose={paymentModal.close}
       />
 
       <ConfirmDialog {...confirmState} onClose={closeConfirm} />

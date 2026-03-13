@@ -81,6 +81,13 @@ export function useVirtualScroll<T = any>(options: UseVirtualScrollOptions<T>) {
   const parentRef = useRef<HTMLDivElement>(null);
   const scrollingRef = useRef<number>(0);
 
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      clearTimeout(scrollingRef.current);
+    };
+  }, []);
+
   // Create virtualizer instance
   const virtualizer = useVirtualizer({
     count: items.length,

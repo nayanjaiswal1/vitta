@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { tagsApi } from '@services/api';
@@ -6,13 +5,14 @@ import { Plus, Edit, Trash2 } from 'lucide-react';
 import TagModal from './TagModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { useDeleteTag } from '@/features/tags/hooks/useTagMutations';
+import { useEntityModal } from '@/hooks/useEntityModal';
 
 export default function TagsTab() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { confirmState, confirm, closeConfirm } = useConfirm();
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedTag, setSelectedTag] = useState<any>(null);
+  const tagModal = useEntityModal<any>();
 
   const { data: tagsResponse, isLoading } = useQuery({
     queryKey: ['tags'],
@@ -21,17 +21,7 @@ export default function TagsTab() {
 
   const tags = Array.isArray(tagsResponse) ? tagsResponse : tagsResponse?.data || [];
 
-  const deleteMutation = useMutation({
-    mutationFn: tagsApi.delete,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tags'] });
-    },
-  });
-
-  const handleEdit = (tag: any) => {
-    setSelectedTag(tag);
-    setIsModalOpen(true);
-  };
+  const deleteTag = useDeleteTag();
 
   const handleDelete = async (id: string, name: string) => {
     confirm({
@@ -40,7 +30,7 @@ export default function TagsTab() {
       variant: 'danger',
       confirmLabel: 'Delete',
       onConfirm: async () => {
-        await deleteMutation.mutateAsync(id);
+        await deleteTag.mutateAsync(id);
       },
     });
   };
@@ -53,10 +43,7 @@ export default function TagsTab() {
           <p className="text-sm text-muted-foreground">Label and organize your transactions</p>
         </div>
         <button
-          onClick={() => {
-            setSelectedTag(null);
-            setIsModalOpen(true);
-          }}
+          onClick={() => tagModal.openCreate()}
           className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
         >
           <Plus className="h-4 w-4" />
@@ -90,7 +77,7 @@ export default function TagsTab() {
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleEdit(tag);
+                      tagModal.openEdit(tag);
                     }}
                     className="rounded p-1.5 hover:bg-white hover:bg-opacity-20 transition-colors"
                     aria-label="Edit tag"
@@ -113,14 +100,7 @@ export default function TagsTab() {
         </div>
       )}
 
-      <TagModal
-        isOpen={isModalOpen}
-        tag={selectedTag}
-        onClose={() => {
-          setIsModalOpen(false);
-          setSelectedTag(null);
-        }}
-      />
+      <TagModal isOpen={tagModal.open} tag={tagModal.entity} onClose={tagModal.close} />
 
       <ConfirmDialog {...confirmState} onClose={closeConfirm} />
     </div>

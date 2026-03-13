@@ -17,6 +17,7 @@ import { GmailOAuthService } from './gmail-oauth.service';
 import { EmailParserService } from './email-parser.service';
 import { EmailCategorizationService } from './email-categorization.service';
 import { AiProviderService } from '@modules/ai/ai-provider.service';
+import { MailService } from '../mail/mail.service';
 
 @Injectable()
 export class EmailService {
@@ -35,12 +36,12 @@ export class EmailService {
     private emailParserService: EmailParserService,
     private emailCategorizationService: EmailCategorizationService,
     private aiProviderService: AiProviderService,
+    private mailService: MailService,
     private dataSource: DataSource,
   ) {}
 
   /**
-   * Send transactional email (stub implementation)
-   * TODO: Implement actual email sending logic with templates
+   * Send transactional email using the MailService
    */
   async send(options: {
     to: string;
@@ -50,9 +51,18 @@ export class EmailService {
     html?: string;
     text?: string;
   }): Promise<void> {
-    // Stub implementation - log for now
-    this.logger.log(`Email would be sent to ${options.to} with subject: ${options.subject}`);
-    // TODO: Integrate with email provider (SendGrid, AWS SES, etc.)
+    try {
+      await this.mailService.sendMail({
+        to: options.to,
+        subject: options.subject,
+        html: options.html,
+        text: options.text,
+      });
+      this.logger.log(`Email sent successfully to ${options.to} with subject: ${options.subject}`);
+    } catch (error) {
+      this.logger.error(`Failed to send email to ${options.to}: ${error.message}`);
+      throw error;
+    }
   }
 
   /**

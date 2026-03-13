@@ -55,18 +55,6 @@ export default function ChatInputWithAutocomplete({
     staleTime: 5 * 60 * 1000,
   });
 
-  // Debug logging
-  useEffect(() => {
-    console.log('Autocomplete data:', {
-      categories: categories?.length || 0,
-      tags: tags?.length || 0,
-      groups: groups?.length || 0,
-      showAutocomplete,
-      autocompleteType,
-      query: autocompleteQuery,
-    });
-  }, [categories, tags, groups, showAutocomplete, autocompleteType, autocompleteQuery]);
-
   // Parse autocomplete options
   const getAutocompleteOptions = (): AutocompleteOption[] => {
     if (!autocompleteType) return [];
@@ -135,16 +123,12 @@ export default function ChatInputWithAutocomplete({
     const words = textBeforeCursor.split(/\s/);
     const currentWord = words.pop() || '';
 
-    console.log('Cursor check:', { currentWord, cursorPos });
-
     if (currentWord.startsWith('#')) {
-      console.log('Hash detected!');
       setAutocompleteType('hash');
       setAutocompleteQuery(currentWord.substring(1));
       setShowAutocomplete(true);
       setSelectedIndex(0);
     } else if (currentWord.startsWith('@')) {
-      console.log('Mention detected!');
       setAutocompleteType('mention');
       setAutocompleteQuery(currentWord.substring(1));
       setShowAutocomplete(true);

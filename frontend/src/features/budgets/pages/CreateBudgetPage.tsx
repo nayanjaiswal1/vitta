@@ -12,6 +12,7 @@ import { CategorySearch } from '../components/CategorySearch';
 import { CategoryRow } from '../components/CategoryRow';
 import { AIGenerateModal } from '../components/AIGenerateModal';
 import { BudgetActions } from '../components/BudgetActions';
+import { useCreateBudget } from '../hooks/useBudgetMutations';
 
 interface CategoryBudget {
   categoryId: string;
@@ -37,6 +38,8 @@ export default function CreateBudgetPage() {
     queryKey: ['categories'],
     queryFn: categoriesApi.getAll,
   });
+
+  const createBudget = useCreateBudget();
 
   const generateAIMutation = useMutation({
     mutationFn: async () => {
@@ -67,7 +70,7 @@ export default function CreateBudgetPage() {
       const monthLabel = startDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 
       const promises = categoryBudgets.map((cb) =>
-        budgetsApi.create({
+        createBudget.mutateAsync({
           name: `${cb.categoryName} - ${monthLabel}`,
           amount: cb.amount,
           period: 'monthly',
@@ -82,7 +85,6 @@ export default function CreateBudgetPage() {
       return Promise.all(promises);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['budgets'] });
       toast.success('Budget created successfully');
       navigate('/budgets');
     },

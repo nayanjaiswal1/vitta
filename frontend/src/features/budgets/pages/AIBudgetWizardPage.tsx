@@ -17,6 +17,7 @@ import {
 import { toast } from 'react-hot-toast';
 import { useCurrency } from '@/hooks/useCurrency';
 import { PageTitle } from '@/components/ui/PageTitle';
+import { useCreateBudget } from '../hooks/useBudgetMutations';
 
 // Types
 interface FinancialInfo {
@@ -82,6 +83,8 @@ export default function AIBudgetWizardPage() {
   const [editedBudgets, setEditedBudgets] = useState<GeneratedBudget[]>([]);
   const [newExpense, setNewExpense] = useState('');
 
+  const createBudget = useCreateBudget();
+
   // Mutation to generate budget
   const generateMutation = useMutation({
     mutationFn: aiApi.generateBudget,
@@ -108,7 +111,7 @@ export default function AIBudgetWizardPage() {
       const endDate = new Date(year, month, 0); // Last day of the month
 
       const promises = budgets.map((budget) =>
-        budgetsApi.create({
+        createBudget.mutateAsync({
           name: `${budget.categoryName} - ${startDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`,
           amount: budget.amount,
           period: 'monthly',
@@ -125,7 +128,6 @@ export default function AIBudgetWizardPage() {
       return Promise.all(promises);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['budgets'] });
       toast.success('Budgets saved successfully!');
       navigate('/budgets');
     },

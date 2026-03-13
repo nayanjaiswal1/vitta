@@ -1,11 +1,11 @@
-import { useState, useMemo } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { groupsApi } from '@services/api';
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Plus, Users, DollarSign, TrendingUp, ArrowRight } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import GroupModal from '../components/GroupModal';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useCurrency } from '@/hooks/useCurrency';
+import { useGroups } from '../hooks/useGroups';
 
 export default function GroupsPage() {
   const queryClient = useQueryClient();
@@ -19,28 +19,7 @@ export default function GroupsPage() {
     location.pathname === '/groups/new' || location.pathname === '/shared-finance/groups/new';
   const modalMode = isNewModal ? 'new' : null;
 
-  const { data: allGroups, isLoading } = useQuery({
-    queryKey: ['groups'],
-    queryFn: groupsApi.getAll,
-  });
-
-  // Filter groups based on search
-  const groups = useMemo(() => {
-    if (!allGroups || !Array.isArray(allGroups)) return [];
-
-    let filtered = allGroups;
-
-    // Apply search filter
-    if (searchTerm) {
-      filtered = filtered.filter(
-        (group: any) =>
-          group.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          group.description?.toLowerCase().includes(searchTerm.toLowerCase()),
-      );
-    }
-
-    return filtered;
-  }, [allGroups, searchTerm]);
+  const { data: allGroups, isLoading } = useGroups({ search: searchTerm || undefined });
 
   const handleGroupClick = (groupId: string) => {
     // Use new route structure
@@ -91,7 +70,7 @@ export default function GroupsPage() {
         <div className="rounded-lg bg-card border border-border p-12 text-center shadow">
           <p className="text-muted-foreground">Loading groups...</p>
         </div>
-      ) : groups.length === 0 ? (
+      ) : (allGroups as any[])?.length === 0 ? (
         <div className="rounded-lg bg-card border border-border p-12 text-center shadow">
           <Users className="mx-auto h-12 w-12 text-muted-foreground" />
           <p className="mt-4 text-lg font-medium text-foreground">No groups yet</p>
@@ -112,7 +91,7 @@ export default function GroupsPage() {
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {groups.map((group: any) => {
+          {(allGroups as any[])?.map((group: any) => {
             const totalMembers = group.members?.length || 0;
             const totalExpenses = group.totalExpenses || 0;
             const yourBalance = group.yourBalance || 0;

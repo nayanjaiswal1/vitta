@@ -1,8 +1,19 @@
 import { api, ApiResponse } from './core';
 import type { Investment, Portfolio } from '@/types';
 
+export interface InvestmentsFilters {
+  isActive?: boolean;
+  search?: string;
+  type?: string;
+  limit?: number;
+  offset?: number;
+  sortBy?: string;
+  sortOrder?: 'ASC' | 'DESC';
+}
+
 export const investmentsApi = {
-  getAll: (): ApiResponse<Investment[]> => api.get('/investments'),
+  getAll: (filters?: InvestmentsFilters): ApiResponse<Investment[]> =>
+    api.get('/investments', filters),
   getOne: (id: string): ApiResponse<Investment> => api.get(`/investments/${id}`),
   getById: (id: string): ApiResponse<Investment> => api.get(`/investments/${id}`),
   create: (data: any): ApiResponse<Investment> => api.post('/investments', data),

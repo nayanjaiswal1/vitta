@@ -1,6 +1,7 @@
 import { QueryClient, QueryCache, MutationCache } from '@tanstack/react-query';
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
 import { persistQueryClient } from '@tanstack/react-query-persist-client';
+import { queryKeys } from '@/lib/queryKeys';
 
 /**
  * Optimized React Query configuration with:
@@ -88,9 +89,14 @@ export const queryClient = new QueryClient({
       gcTime: 1000 * 60 * 30, // 30 minutes (formerly cacheTime)
 
       // Retry configuration
-      retry: (failureCount, error: any) => {
+      retry: (failureCount, error: unknown) => {
         // Don't retry on 4xx errors (client errors)
-        if (error?.response?.status >= 400 && error?.response?.status < 500) {
+        const err = error as { response?: { status?: number } };
+        if (
+          err?.response?.status !== undefined &&
+          err.response.status >= 400 &&
+          err.response.status < 500
+        ) {
           return false;
         }
         // Retry up to 2 times for other errors
@@ -135,7 +141,7 @@ export const persistOptions = {
   buster: 'v1', // Increment to invalidate all persisted cache
   dehydrateOptions: {
     // Only persist successful queries
-    shouldDehydrateQuery: (query: any) => {
+    shouldDehydrateQuery: (query) => {
       return query.state.status === 'success';
     },
   },
@@ -173,29 +179,29 @@ export function invalidateRelatedQueries(
   switch (mutationType) {
     case 'transaction':
       // Invalidate transaction-related queries
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      queryClient.invalidateQueries({ queryKey: ['analytics'] });
-      queryClient.invalidateQueries({ queryKey: ['insights'] });
-      queryClient.invalidateQueries({ queryKey: ['accounts'] }); // Balance changes
-      queryClient.invalidateQueries({ queryKey: ['budgets'] }); // Spending changes
+      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.insights.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.accounts.all }); // Balance changes
+      queryClient.invalidateQueries({ queryKey: queryKeys.budgets.all }); // Spending changes
       break;
 
     case 'account':
-      queryClient.invalidateQueries({ queryKey: ['accounts'] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      queryClient.invalidateQueries({ queryKey: ['analytics'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.accounts.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });
       break;
 
     case 'budget':
-      queryClient.invalidateQueries({ queryKey: ['budgets'] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      queryClient.invalidateQueries({ queryKey: ['analytics'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.budgets.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });
       break;
 
     case 'category':
-      queryClient.invalidateQueries({ queryKey: ['categories'] });
-      queryClient.invalidateQueries({ queryKey: ['analytics'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });
       break;
   }
 }
@@ -204,21 +210,24 @@ export function invalidateRelatedQueries(
  * Prefetch common data
  * Use this for navigation patterns
  */
-export async function prefetchDashboardData(queryClient: QueryClient, api: any) {
+export async function prefetchDashboardData(
+  queryClient: QueryClient,
+  api: { getDashboard: () => Promise<unknown> },
+) {
   // Prefetch in parallel
   await Promise.all([
     queryClient.prefetchQuery({
-      queryKey: ['dashboard'],
+      queryKey: queryKeys.dashboard.all,
       queryFn: api.getDashboard,
       staleTime: CACHE_CONFIG.dashboard.staleTime,
     }),
     queryClient.prefetchQuery({
-      queryKey: ['accounts'],
+      queryKey: queryKeys.accounts.all,
       queryFn: api.getAccounts,
       staleTime: CACHE_CONFIG.accounts.staleTime,
     }),
     queryClient.prefetchQuery({
-      queryKey: ['transactions', { limit: 10 }],
+      queryKey: queryKeys.transactions.list({ limit: 10 }),
       queryFn: () => api.getTransactions({ limit: 10 }),
       staleTime: CACHE_CONFIG.transactions.staleTime,
     }),

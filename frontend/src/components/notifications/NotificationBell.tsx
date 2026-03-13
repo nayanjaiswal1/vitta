@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Bell, Check, Trash2, CheckCheck } from 'lucide-react';
 import { notificationsApi } from '@/services/api';
+import { queryKeys } from '@/lib/queryKeys';
 import { Popover, PopoverContent, PopoverTrigger } from '@/design-system';
 import { formatDistanceToNow } from 'date-fns';
 import { Notification } from '@/types/entities';
@@ -12,7 +13,7 @@ export function NotificationBell() {
 
   // Fetch notifications
   const { data: notificationsData, isLoading } = useQuery({
-    queryKey: ['notifications', { limit: 10 }],
+    queryKey: queryKeys.notifications.list({ limit: 10 }),
     queryFn: () => notificationsApi.getAll({ limit: 10 }),
     refetchInterval: 30000, // Refetch every 30 seconds
   });
@@ -22,7 +23,7 @@ export function NotificationBell() {
 
   // Fetch unread count
   const { data: unreadCountData } = useQuery({
-    queryKey: ['notifications-unread-count'],
+    queryKey: queryKeys.notifications.unreadCount(),
     queryFn: () => notificationsApi.getUnreadCount(),
     refetchInterval: 30000,
   });
@@ -33,8 +34,8 @@ export function NotificationBell() {
   const markAsReadMutation = useMutation({
     mutationFn: (id: string) => notificationsApi.markAsRead(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      queryClient.invalidateQueries({ queryKey: ['notifications-unread-count'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.unreadCount() });
     },
   });
 
@@ -42,8 +43,8 @@ export function NotificationBell() {
   const markAllAsReadMutation = useMutation({
     mutationFn: () => notificationsApi.markAllAsRead(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      queryClient.invalidateQueries({ queryKey: ['notifications-unread-count'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.unreadCount() });
     },
   });
 
@@ -51,8 +52,8 @@ export function NotificationBell() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => notificationsApi.delete(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      queryClient.invalidateQueries({ queryKey: ['notifications-unread-count'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.unreadCount() });
     },
   });
 

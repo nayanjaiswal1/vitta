@@ -9,7 +9,7 @@ import {
   GenerateReportDto,
   QueryReportsDto,
 } from '../types';
-import { toast } from 'sonner';
+import { toast } from 'react-hot-toast';
 
 /**
  * Hook for managing reports with full CRUD operations plus custom actions

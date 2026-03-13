@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCrud } from '@hooks/useCrud';
 import { transactionsApi } from '@services/api';
+import { queryKeys } from '@/lib/queryKeys';
 import { toast } from 'react-hot-toast';
 import type { Transaction } from '@/types/entities';
 
@@ -36,7 +37,7 @@ export function useTransactionsManagement(params?: TransactionsFilters) {
 
   // Fetch transactions with filters
   const transactionsQuery = useQuery({
-    queryKey: ['transactions', params],
+    queryKey: queryKeys.transactions.list(params),
     queryFn: () => transactionsApi.getAll(params),
     staleTime: 30 * 1000, // 30 seconds
   });
@@ -45,8 +46,8 @@ export function useTransactionsManagement(params?: TransactionsFilters) {
   const deleteMutation = useMutation({
     mutationFn: transactionsApi.delete,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.accounts.all });
       toast.success('Transaction deleted successfully');
     },
     onError: (error: any) => {
@@ -59,8 +60,8 @@ export function useTransactionsManagement(params?: TransactionsFilters) {
   const bulkDeleteMutation = useMutation({
     mutationFn: transactionsApi.bulkDelete,
     onSuccess: (_, ids) => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.accounts.all });
       toast.success(`${ids.length} transactions deleted successfully`);
     },
     onError: (error: any) => {
@@ -73,8 +74,8 @@ export function useTransactionsManagement(params?: TransactionsFilters) {
   const unmergeMutation = useMutation({
     mutationFn: transactionsApi.unmergeTransaction,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['duplicates'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.duplicates() });
       toast.success('Transaction unmerged successfully');
     },
     onError: (error: any) => {
@@ -88,8 +89,8 @@ export function useTransactionsManagement(params?: TransactionsFilters) {
     mutationFn: ({ id, data }: { id: string; data: Partial<Transaction> }) =>
       transactionsApi.update(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.accounts.all });
       toast.success('Transaction updated successfully');
     },
     onError: (error: any) => {
@@ -106,7 +107,7 @@ export function useTransactionsManagement(params?: TransactionsFilters) {
       return transactionsApi.addAttachments(id, formData);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all });
       toast.success('Attachments added successfully');
     },
     onError: (error: any) => {
@@ -119,8 +120,8 @@ export function useTransactionsManagement(params?: TransactionsFilters) {
   const convertToGroupExpenseMutation = useMutation({
     mutationFn: (id: string) => transactionsApi.convertToGroupExpense(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['groups'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.groups.all });
       toast.success('Converted to group expense successfully');
     },
     onError: (error: any) => {
@@ -133,8 +134,8 @@ export function useTransactionsManagement(params?: TransactionsFilters) {
   const convertToLendBorrowMutation = useMutation({
     mutationFn: (id: string) => transactionsApi.convertToLendBorrow(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['groups'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.groups.all });
       toast.success('Converted to lend/borrow successfully');
     },
     onError: (error: any) => {
@@ -148,8 +149,8 @@ export function useTransactionsManagement(params?: TransactionsFilters) {
     mutationFn: ({ primaryId, duplicateIds }: { primaryId: string; duplicateIds: string[] }) =>
       transactionsApi.mergeTransactions(primaryId, duplicateIds),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['duplicates'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.duplicates() });
       toast.success('Transactions merged successfully');
     },
     onError: (error: any) => {

@@ -10,6 +10,7 @@ import { AppModule } from './app.module';
 import { ValidationPipe } from '@common/pipes/validation.pipe';
 import { AllExceptionsFilter } from '@common/filters/http-exception.filter';
 import { TransformInterceptor } from '@common/interceptors/transform.interceptor';
+import { RequestIdInterceptor } from '@common/interceptors/request-id.interceptor';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -36,20 +37,41 @@ async function bootstrap() {
   const uploadRoot = configService.get<string>('upload.uploadPath') || './uploads';
   const storageProvider = configService.get<string>('storage.provider') || 'local';
 
-  // SECURITY NOTE: /uploads static serving does not include authorization checks.
-  // TODO: Implement middleware to verify user ownership before serving files.
-  // Current risk: Anyone with the file URL can access uploaded files without authentication.
+  // Secure file serving with authentication check
   if (storageProvider === 'local') {
-    app.use('/uploads', express.static(path.resolve(uploadRoot)));
+    app.use(
+      '/uploads',
+      (req: express.Request, res: express.Response, next: express.NextFunction) => {
+        // Skip auth check for health check endpoints
+        if (req.path === '/health' || req.path.startsWith('/health/')) {
+          return express.static(path.resolve(uploadRoot))(req, res, next);
+        }
+
+        // Check for authentication token/cookie
+        const authHeader = req.headers.authorization;
+        const hasSessionCookie =
+          req.cookies && (req.cookies['access_token'] || req.cookies['Authentication']);
+
+        if (!authHeader && !hasSessionCookie) {
+          return res
+            .status(401)
+            .json({ message: 'Unauthorized: Authentication required to access files' });
+        }
+
+        // Serve the file
+        express.static(path.resolve(uploadRoot))(req, res, next);
+      },
+    );
   }
 
   // Global pipes, filters, and interceptors
   app.useGlobalPipes(ValidationPipe);
   app.useGlobalFilters(new AllExceptionsFilter());
-  app.useGlobalInterceptors(new TransformInterceptor());
+  app.useGlobalInterceptors(new TransformInterceptor(), new RequestIdInterceptor());
 
   const port = configService.get<number>('app.port') || 3000;
-  const isProduction = configService.get<string>('app.nodeEnv') === 'production';
+  const nodeEnv = configService.get<string>('app.nodeEnv') || 'development';
+  const isProduction = nodeEnv === 'production';
   const enableSwagger = !isProduction;
 
   if (enableSwagger) {

@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, FindOptionsWhere } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Investment, InvestmentType } from '@database/entities';
 import { CreateInvestmentDto, UpdateInvestmentDto } from './dto/investment.dto';
 
@@ -20,16 +20,50 @@ export class InvestmentsService {
     return this.investmentRepository.save(investment);
   }
 
-  async findAll(userId: string, isActive = true) {
-    const where: FindOptionsWhere<Investment> = { userId };
+  async findAll(
+    userId: string,
+    filters?: {
+      isActive?: boolean;
+      search?: string;
+      type?: InvestmentType;
+      limit?: number;
+      offset?: number;
+      sortBy?: string;
+      sortOrder?: 'ASC' | 'DESC';
+    },
+  ) {
+    const isActive = filters?.isActive ?? true;
+    const DEFAULT_LIMIT = 50;
+    const MAX_LIMIT = 1000;
+
+    const queryBuilder = this.investmentRepository
+      .createQueryBuilder('investment')
+      .where('investment.userId = :userId', { userId });
+
     if (isActive !== undefined) {
-      where.isActive = isActive;
+      queryBuilder.andWhere('investment.isActive = :isActive', { isActive });
     }
 
-    return this.investmentRepository.find({
-      where,
-      order: { investmentDate: 'DESC' },
-    });
+    if (filters?.type) {
+      queryBuilder.andWhere('investment.type = :type', { type: filters.type });
+    }
+
+    if (filters?.search) {
+      queryBuilder.andWhere(
+        '(investment.name ILIKE :search OR investment.symbol ILIKE :search OR investment.type ILIKE :search)',
+        { search: `%${filters.search}%` },
+      );
+    }
+
+    const sortField = filters?.sortBy || 'investmentDate';
+    const sortOrder = filters?.sortOrder || 'DESC';
+    queryBuilder.orderBy(`investment.${sortField}`, sortOrder as 'ASC' | 'DESC');
+
+    queryBuilder
+      .take(Math.min(filters?.limit || DEFAULT_LIMIT, MAX_LIMIT))
+      .skip(filters?.offset || 0);
+
+    return queryBuilder.getMany();
   }
 
   async findByType(userId: string, type: InvestmentType) {
@@ -79,7 +113,7 @@ export class InvestmentsService {
   }
 
   async getPortfolioSummary(userId: string) {
-    const investments = await this.findAll(userId, true);
+    const investments = await this.findAll(userId, { isActive: true });
 
     const totalInvested = investments.reduce((sum, inv) => sum + Number(inv.investedAmount), 0);
     const totalCurrent = investments.reduce((sum, inv) => sum + Number(inv.currentValue), 0);
@@ -139,7 +173,7 @@ export class InvestmentsService {
   }
 
   async getPerformanceMetrics(userId: string) {
-    const investments = await this.findAll(userId, true);
+    const investments = await this.findAll(userId, { isActive: true });
 
     // Calculate returns for all investments
     const investmentsWithReturns = investments.map((inv) => ({

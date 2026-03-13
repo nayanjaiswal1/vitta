@@ -6,16 +6,18 @@ import {
   Inject,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource, IsNull } from 'typeorm';
+import { Repository, DataSource, IsNull, In } from 'typeorm';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Household } from '../entities/household.entity';
+import { HouseholdAccount } from '../entities/household-account.entity';
 import {
   HouseholdMembership,
   HouseholdRole,
   MembershipStatus,
 } from '../entities/household-membership.entity';
+import { Transaction } from '@database/entities/transaction.entity';
 import { CreateHouseholdDto } from '../dto/create-household.dto';
 import { UpdateHouseholdDto } from '../dto/update-household.dto';
 import { RedisLockService } from '@common/services/redis-lock.service';
@@ -30,6 +32,8 @@ export class HouseholdService {
     private householdRepo: Repository<Household>,
     @InjectRepository(HouseholdMembership)
     private membershipRepo: Repository<HouseholdMembership>,
+    @InjectRepository(Transaction)
+    private transactionRepository: Repository<Transaction>,
     private dataSource: DataSource,
     @Inject(CACHE_MANAGER)
     private cacheManager: Cache,
@@ -386,5 +390,107 @@ export class HouseholdService {
   async isAdmin(householdId: string, userId: string): Promise<boolean> {
     const membership = await this.getMembership(householdId, userId);
     return membership && [HouseholdRole.OWNER, HouseholdRole.CO_ADMIN].includes(membership.role);
+  }
+
+  /**
+   * Get household financial summary
+   */
+  async getHouseholdSummary(
+    householdId: string,
+    userId: string,
+  ): Promise<{
+    household: Household;
+    memberCount: number;
+    accountCount: number;
+    totalBalance: number;
+    totalIncome: number;
+    totalExpenses: number;
+    monthlyIncome: number;
+    monthlyExpenses: number;
+    recentTransactions: Transaction[];
+  }> {
+    const membership = await this.getMembership(householdId, userId);
+    if (!membership) {
+      throw new NotFoundException('Household not found');
+    }
+
+    const household = await this.householdRepo.findOne({
+      where: { id: householdId, deletedAt: IsNull() },
+    });
+
+    if (!household) {
+      throw new NotFoundException('Household not found');
+    }
+
+    const memberCount = await this.membershipRepo.count({
+      where: { householdId, status: MembershipStatus.ACTIVE },
+    });
+
+    const accountCount = await this.householdRepo.manager.count(HouseholdAccount, {
+      where: { householdId, removedAt: IsNull() },
+    });
+
+    const now = new Date();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    const householdAccountIds = await this.householdRepo.manager.find(HouseholdAccount, {
+      where: { householdId, removedAt: IsNull(), includeInHouseholdTotals: true },
+      select: ['accountId'],
+    });
+
+    const accountIds = householdAccountIds.map((ha) => ha.accountId);
+
+    if (accountIds.length === 0) {
+      return {
+        household,
+        memberCount,
+        accountCount: 0,
+        totalBalance: 0,
+        totalIncome: 0,
+        totalExpenses: 0,
+        monthlyIncome: 0,
+        monthlyExpenses: 0,
+        recentTransactions: [],
+      };
+    }
+
+    const [totals, monthlyTotals, recentTransactions] = await Promise.all([
+      this.transactionRepository
+        .createQueryBuilder('t')
+        .select("SUM(CASE WHEN t.type = 'INCOME' THEN t.amount ELSE 0 END)", 'totalIncome')
+        .addSelect("SUM(CASE WHEN t.type = 'EXPENSE' THEN t.amount ELSE 0 END)", 'totalExpenses')
+        .addSelect('SUM(t.amount)', 'totalBalance')
+        .where('t.accountId IN (:...accountIds)', { accountIds })
+        .andWhere('t.status = :status', { status: 'COMPLETED' })
+        .getRawOne(),
+      this.transactionRepository
+        .createQueryBuilder('t')
+        .select("SUM(CASE WHEN t.type = 'INCOME' THEN t.amount ELSE 0 END)", 'monthlyIncome')
+        .addSelect("SUM(CASE WHEN t.type = 'EXPENSE' THEN t.amount ELSE 0 END)", 'monthlyExpenses')
+        .where('t.accountId IN (:...accountIds)', { accountIds })
+        .andWhere('t.status = :status', { status: 'COMPLETED' })
+        .andWhere('t.date >= :startOfMonth', { startOfMonth })
+        .getRawOne(),
+      this.transactionRepository.find({
+        where: { accountId: In(accountIds) },
+        relations: ['category', 'account'],
+        order: { date: 'DESC', createdAt: 'DESC' },
+        take: 10,
+      }),
+    ]);
+
+    return {
+      household,
+      memberCount,
+      accountCount,
+      totalBalance: totals?.totalBalance ? parseFloat(totals.totalBalance) : 0,
+      totalIncome: totals?.totalIncome ? parseFloat(totals.totalIncome) : 0,
+      totalExpenses: totals?.totalExpenses ? parseFloat(totals.totalExpenses) : 0,
+      monthlyIncome: monthlyTotals?.monthlyIncome ? parseFloat(monthlyTotals.monthlyIncome) : 0,
+      monthlyExpenses: monthlyTotals?.monthlyExpenses
+        ? parseFloat(monthlyTotals.monthlyExpenses)
+        : 0,
+      recentTransactions,
+    };
   }
 }

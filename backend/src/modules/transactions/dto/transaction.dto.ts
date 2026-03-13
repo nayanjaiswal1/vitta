@@ -254,4 +254,7 @@ export interface TransactionFilters {
   hideSelfTransfers?: boolean | string;
   limit?: number;
   offset?: number;
+  search?: string;
+  sortBy?: string;
+  sortOrder?: 'ASC' | 'DESC';
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/design-system';
 import { Button } from '@/design-system/Button';
+import { useAuthStore } from '@stores/authStore';
 import {
   useHousehold,
   useHouseholdSummary,
@@ -21,13 +22,18 @@ export default function HouseholdDashboardPage() {
   const { id } = useParams<{ id: string }>();
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
 
+  // Get current user from auth context
+  const { user } = useAuthStore();
+  const currentUserId = user?.id;
+
   const { data: household, isLoading: householdLoading } = useHousehold(id!);
   const { data: summary, isLoading: summaryLoading } = useHouseholdSummary(id!);
   const { data: members } = useMembers(id!);
   const { data: spendingLimits } = useSpendingLimits(id!);
   const { data: allowances } = useAllowances(id!);
 
-  const currentUserMembership = members?.find((m) => m.userId === 'current-user-id'); // TODO: Get from auth context
+  // Find current user's membership in the household
+  const currentUserMembership = members?.find((m) => m.userId === currentUserId);
   const isAdmin =
     currentUserMembership?.role === HouseholdRole.OWNER ||
     currentUserMembership?.role === HouseholdRole.CO_ADMIN;

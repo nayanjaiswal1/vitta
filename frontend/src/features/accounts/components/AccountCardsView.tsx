@@ -12,7 +12,8 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { transactionsApi, reconciliationApi } from '@services/api';
+import { transactionsApi } from '@services/api';
+import { useReconciliationHistory } from '../hooks/useReconciliation';
 import { useCurrency } from '@/hooks/useCurrency';
 
 interface AccountCardsViewProps {
@@ -50,11 +51,7 @@ export function AccountCardsView({
     enabled: !!selectedAccountId,
   });
 
-  const { data: reconciliationHistory } = useQuery({
-    queryKey: ['reconciliation-history', selectedAccountId],
-    queryFn: () => reconciliationApi.getHistory(selectedAccountId!),
-    enabled: !!selectedAccountId,
-  });
+  const { data: reconciliationHistory } = useReconciliationHistory(selectedAccountId!);
 
   const transactionsList = transactions || [];
   const statementsList = reconciliationHistory || [];

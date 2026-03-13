@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { investmentsApi } from '@services/api';
@@ -11,6 +11,8 @@ import { InvestmentsTable } from '../components/InvestmentsTable';
 import { StatusBar } from '@/components/ui/StatusBar';
 import { useCurrency } from '@/hooks/useCurrency';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { useInvestments } from '../hooks/useInvestments';
+import { queryKeys } from '@/lib/queryKeys';
 
 export default function InvestmentsPage() {
   const navigate = useNavigate();
@@ -28,43 +30,23 @@ export default function InvestmentsPage() {
   const modalMode = isNewModal ? 'new' : isEditModal ? 'edit' : null;
   const investmentId = id;
 
-  const { data: allInvestments, isLoading } = useQuery({
-    queryKey: ['investments'],
-    queryFn: investmentsApi.getAll,
+  // Fetch investments with backend filtering
+  const { data: allInvestments, isLoading } = useInvestments({
+    search: searchTerm || undefined,
+    type: typeFilter || undefined,
   });
 
-  // Filter investments based on search and filters
-  const investments = useMemo(() => {
-    if (!allInvestments) return allInvestments;
-
-    let filtered = allInvestments;
-
-    // Apply search filter
-    if (searchTerm) {
-      filtered = filtered.filter(
-        (inv: any) =>
-          inv.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          inv.symbol?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          inv.type?.toLowerCase().includes(searchTerm.toLowerCase()),
-      );
-    }
-
-    // Apply type filter
-    if (typeFilter) {
-      filtered = filtered.filter((inv: any) => inv.type === typeFilter);
-    }
-
-    return filtered;
-  }, [allInvestments, searchTerm, typeFilter]);
+  // Use investments directly from backend (already filtered)
+  const investments = allInvestments;
 
   const { data: portfolio } = useQuery({
-    queryKey: ['portfolio'],
+    queryKey: queryKeys.investments.portfolio(),
     queryFn: investmentsApi.getPortfolio,
   });
 
   // Fetch selected investment for edit mode
   const { data: selectedInvestmentData } = useQuery({
-    queryKey: ['investment', investmentId],
+    queryKey: queryKeys.investments.detail(investmentId!),
     queryFn: () => investmentsApi.getById(investmentId!),
     enabled: !!investmentId && modalMode === 'edit',
   });
@@ -72,8 +54,8 @@ export default function InvestmentsPage() {
   const deleteMutation = useMutation({
     mutationFn: investmentsApi.delete,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['investments'] });
-      queryClient.invalidateQueries({ queryKey: ['portfolio'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.investments.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.investments.portfolio() });
     },
   });
 

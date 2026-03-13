@@ -11,17 +11,9 @@ import { AccountFiltersPanel } from '../components/AccountFiltersPanel';
 import AccountModal from '../components/AccountModal';
 import { useAccountModal } from '../hooks/useAccountModal';
 import { AccountStackedView } from '../components/AccountStackedView';
+import { useDebounce } from '@/hooks/useDebounce';
 
 const PAGE_SIZE = 50;
-
-function useDebounce<T>(value: T, delay: number): T {
-  const [debouncedValue, setDebouncedValue] = useState<T>(value);
-  useEffect(() => {
-    const handler = setTimeout(() => setDebouncedValue(value), delay);
-    return () => clearTimeout(handler);
-  }, [value, delay]);
-  return debouncedValue;
-}
 
 export default function AccountsPage() {
   const navigate = useNavigate();

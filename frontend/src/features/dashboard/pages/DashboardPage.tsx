@@ -21,6 +21,9 @@ import { queryKeys } from '@/lib/queryKeys';
 // Hooks
 import { useWidgetPreferences } from '../hooks/useWidgetPreferences';
 import { useDashboardLayout } from '../hooks/useDashboardLayout';
+import { useNetWorth } from '../../analytics/hooks/useNetWorth';
+import { useCashFlow } from '../../analytics/hooks/useCashFlow';
+import { useCategoryStats } from '../../analytics/hooks/useCategoryStats';
 
 // Components
 import { DashboardCustomizer } from '../components/DashboardCustomizer';
@@ -116,10 +119,7 @@ export default function DashboardPage() {
     queryFn: investmentsApi.getPortfolio,
   });
 
-  const { data: netWorth } = useQuery({
-    queryKey: queryKeys.dashboard.netWorth(),
-    queryFn: analyticsApi.getNetWorth,
-  });
+  const { data: netWorth } = useNetWorth();
 
   const handleExport = async (exportFormat: ExportFormat) => {
     try {
@@ -160,29 +160,19 @@ export default function DashboardPage() {
   };
 
   // Fetch dashboard widget data
-  const { data: categoryStats } = useQuery({
-    queryKey: ['dashboard-category-stats', startDate, endDate],
-    queryFn: () =>
-      dashboardApi.getCategoryStats({
-        startDate,
-        endDate,
-      }),
-  });
+  const { data: categoryStats } = useCategoryStats({ startDate, endDate });
 
   const { data: bills } = useQuery({
-    queryKey: ['dashboard-bills'],
+    queryKey: queryKeys.dashboard.bills(),
     queryFn: () => dashboardApi.getBills(),
   });
 
   const { data: goals } = useQuery({
-    queryKey: ['dashboard-goals'],
+    queryKey: queryKeys.dashboard.goals(),
     queryFn: () => dashboardApi.getGoals(),
   });
 
-  const { data: cashFlow } = useQuery({
-    queryKey: ['dashboard-cashflow', 'month'],
-    queryFn: () => dashboardApi.getCashFlow('month'),
-  });
+  const { data: cashFlow } = useCashFlow({ period: 'month' });
 
   // Prepare widget data (memoized to prevent unnecessary recalculations)
   const widgetData = useMemo(

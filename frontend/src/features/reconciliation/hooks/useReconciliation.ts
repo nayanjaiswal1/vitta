@@ -9,6 +9,7 @@ import {
   AdjustBalanceDto,
 } from '../api/reconciliation.api';
 import { toast } from 'react-hot-toast';
+import { handleMutationError } from '@/utils/error-handler';
 
 export const useReconciliation = (reconciliationId?: string) => {
   const queryClient = useQueryClient();
@@ -27,8 +28,8 @@ export const useReconciliation = (reconciliationId?: string) => {
       toast.success('Reconciliation started successfully');
       queryClient.invalidateQueries({ queryKey: ['accounts'] });
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to start reconciliation');
+    onError: (error) => {
+      handleMutationError(error, 'Failed to start reconciliation');
     },
   });
 
@@ -45,8 +46,8 @@ export const useReconciliation = (reconciliationId?: string) => {
       toast.success('Statement uploaded and transactions matched');
       queryClient.invalidateQueries({ queryKey: ['reconciliation', reconciliationId] });
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to upload statement');
+    onError: (error) => {
+      handleMutationError(error, 'Failed to upload statement');
     },
   });
 
@@ -63,8 +64,8 @@ export const useReconciliation = (reconciliationId?: string) => {
       toast.success('Transaction matched successfully');
       queryClient.invalidateQueries({ queryKey: ['reconciliation', reconciliationId] });
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to match transaction');
+    onError: (error) => {
+      handleMutationError(error, 'Failed to match transaction');
     },
   });
 
@@ -81,8 +82,8 @@ export const useReconciliation = (reconciliationId?: string) => {
       toast.success('Transaction unmatched successfully');
       queryClient.invalidateQueries({ queryKey: ['reconciliation', reconciliationId] });
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to unmatch transaction');
+    onError: (error) => {
+      handleMutationError(error, 'Failed to unmatch transaction');
     },
   });
 
@@ -101,8 +102,8 @@ export const useReconciliation = (reconciliationId?: string) => {
       queryClient.invalidateQueries({ queryKey: ['accounts'] });
       queryClient.invalidateQueries({ queryKey: ['reconciliation-history'] });
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to complete reconciliation');
+    onError: (error) => {
+      handleMutationError(error, 'Failed to complete reconciliation');
     },
   });
 
@@ -115,8 +116,8 @@ export const useReconciliation = (reconciliationId?: string) => {
       queryClient.invalidateQueries({ queryKey: ['reconciliation', reconciliationId] });
       queryClient.invalidateQueries({ queryKey: ['accounts'] });
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to cancel reconciliation');
+    onError: (error) => {
+      handleMutationError(error, 'Failed to cancel reconciliation');
     },
   });
 
@@ -133,8 +134,8 @@ export const useReconciliation = (reconciliationId?: string) => {
       toast.success('Balance adjusted successfully');
       queryClient.invalidateQueries({ queryKey: ['reconciliation', reconciliationId] });
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to adjust balance');
+    onError: (error) => {
+      handleMutationError(error, 'Failed to adjust balance');
     },
   });
 

@@ -5,6 +5,7 @@ import {
   getCategoryFormConfig,
   CategoryFormData,
 } from '../../categories/config/categoryFormConfig';
+import { useCreateCategory, useUpdateCategory } from '../../categories/hooks/useCategoryMutations';
 
 interface CategoryModalProps {
   category?: any;
@@ -19,6 +20,9 @@ export default function CategoryModal({ category, isOpen, onClose }: CategoryMod
     queryFn: categoriesApi.getAll,
   });
 
+  const createCategory = useCreateCategory();
+  const updateCategory = useUpdateCategory();
+
   return (
     <EntityCrudModal<CategoryFormData>
       entity={category}
@@ -26,8 +30,8 @@ export default function CategoryModal({ category, isOpen, onClose }: CategoryMod
       onClose={onClose}
       formConfig={getCategoryFormConfig(category, categories || [])}
       api={{
-        create: categoriesApi.create,
-        update: (id, data) => categoriesApi.update(String(id), data),
+        create: (data) => createCategory.mutateAsync(data),
+        update: (id, data) => updateCategory.mutateAsync({ id: String(id), data }),
       }}
       queryKey={['categories']}
       entityName="Category"

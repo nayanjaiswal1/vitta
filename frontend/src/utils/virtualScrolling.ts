@@ -167,7 +167,6 @@ export class PerformanceMonitor {
 
   log(label: string): void {
     const metrics = this.getMetrics(label);
-    console.log(`[Performance: ${label}]`, metrics);
   }
 }
 

@@ -1,10 +1,15 @@
 import { Controller, Post, Get, Body, Param, UseGuards, Request } from '@nestjs/common';
+import { Request as ExpressRequest } from 'express';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { UserSearchService } from './user-search.service';
 import { UserConnectionService } from './user-connection.service';
 import { InvitationsService } from '../invitations/invitations.service';
 import { UserSearchDto, InviteUserDto } from './dto/user-search.dto';
 import { ConnectionType } from '@database/entities';
+
+interface AuthenticatedRequest extends ExpressRequest {
+  user: { id: string; [key: string]: unknown };
+}
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)
@@ -16,13 +21,13 @@ export class UserSearchController {
   ) {}
 
   @Post('search')
-  async searchUsers(@Request() req: any, @Body() searchDto: UserSearchDto) {
+  async searchUsers(@Request() req: AuthenticatedRequest, @Body() searchDto: UserSearchDto) {
     const userId = req.user.id;
     return this.userSearchService.searchUsers(userId, searchDto);
   }
 
   @Get('connections')
-  async getConnections(@Request() req: any) {
+  async getConnections(@Request() req: AuthenticatedRequest) {
     const userId = req.user.id;
     const connections = await this.userConnectionService.getConnections(userId);
 

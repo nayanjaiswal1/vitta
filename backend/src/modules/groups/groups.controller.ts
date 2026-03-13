@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Query,
+} from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { GroupsService } from './groups.service';
 import { GroupCommentsService } from './group-comments.service';
@@ -40,8 +50,13 @@ export class GroupsController {
 
   @Get()
   @ApiOperation({ summary: 'Get all groups user is a member of' })
-  findAll(@CurrentUser('id') userId: string) {
-    return this.groupsService.findAll(userId);
+  findAll(
+    @CurrentUser('id') userId: string,
+    @Query('search') search?: string,
+    @Query('limit') limit?: number,
+    @Query('offset') offset?: number,
+  ) {
+    return this.groupsService.findAll(userId, { search, limit, offset });
   }
 
   @Get('unified-balances')

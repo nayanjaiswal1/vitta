@@ -20,9 +20,10 @@ import {
   Edit,
   ExternalLink,
 } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from 'react-hot-toast';
 import { transactionsApi } from '@/services/api';
 import { sourceTypeIconMap, sourceTypeLabels, sourceTypeColors } from '../utils/transactionIcons';
+import { useUpdateTransaction } from '../hooks/useTransactionMutations';
 
 interface TransactionDetailDrawerProps {
   transaction: any;
@@ -45,6 +46,8 @@ export default function TransactionDetailDrawer({
   const [participants, setParticipants] = useState<any[]>([]);
   const [settlementNote, setSettlementNote] = useState('');
 
+  const updateTransaction = useUpdateTransaction();
+
   useEffect(() => {
     if (!transaction) {
       return;
@@ -54,18 +57,6 @@ export default function TransactionDetailDrawer({
     setParticipants(transaction.collaboration?.participants || []);
     setSettlementNote(transaction.reviewNotes || '');
   }, [transaction]);
-
-  const updateMutation = useMutation({
-    mutationFn: (payload: any) => transactionsApi.update(transaction.id, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['transaction-drawer', transaction.id] });
-      toast.success('Transaction updated');
-    },
-    onError: () => {
-      toast.error('Failed to update transaction');
-    },
-  });
 
   const settlementMutation = useMutation({
     mutationFn: (payload: any) => transactionsApi.recordSettlement(transaction.id, payload),
@@ -109,11 +100,14 @@ export default function TransactionDetailDrawer({
   };
 
   const handleSaveParticipants = () => {
-    updateMutation.mutate({
-      collaboration: {
-        type: collaboration.type,
-        splitMethod,
-        participants,
+    updateTransaction.mutate({
+      id: transaction.id,
+      data: {
+        collaboration: {
+          type: collaboration.type,
+          splitMethod,
+          participants,
+        },
       },
     });
   };
@@ -392,10 +386,10 @@ export default function TransactionDetailDrawer({
               {participants.length > 0 && (
                 <button
                   onClick={handleSaveParticipants}
-                  disabled={updateMutation.isPending}
+                  disabled={updateTransaction.isPending}
                   className="mt-3 w-full rounded-lg bg-slate-900 py-2 text-sm font-medium text-white transition hover:bg-muted-dark disabled:opacity-50"
                 >
-                  {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
+                  {updateTransaction.isPending ? 'Saving...' : 'Save Changes'}
                 </button>
               )}
             </div>

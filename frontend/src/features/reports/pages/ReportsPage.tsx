@@ -29,7 +29,7 @@ import ReportBuilder from '../components/ReportBuilder';
 import ReportTemplates from '../components/ReportTemplates';
 import ReportPreview from '../components/ReportPreview';
 import { Plus, Search, Star, FileText, Download, Trash2, Eye } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from 'react-hot-toast';
 import { format } from 'date-fns';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { reportsApi } from '@services/api';

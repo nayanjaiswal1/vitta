@@ -51,7 +51,6 @@ export const useAuthInit = () => {
       // Clear the persisted auth state since session is invalid
       setUser(null);
       setInitialized(true);
-      console.log('No active session found, clearing persisted auth state');
     }
   }, [data, isError, isLoading]);
 

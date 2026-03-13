@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { subscriptionApi } from '@/services/subscriptionApi';
+import { queryKeys } from '@/lib/queryKeys';
 import { useSubscriptionStore } from '@/stores/subscriptionStore';
 import { SubscriptionTier } from '@/config/subscription-config';
 
@@ -14,7 +15,7 @@ export function useSubscriptionSync() {
 
   // Fetch subscription data
   const { data: subscriptionData, isLoading: isLoadingSubscription } = useQuery({
-    queryKey: ['subscription'],
+    queryKey: queryKeys.subscription.current(),
     queryFn: subscriptionApi.getCurrent,
     staleTime: 1000 * 60 * 5, // 5 minutes
     refetchOnWindowFocus: true,
@@ -22,7 +23,7 @@ export function useSubscriptionSync() {
 
   // Fetch usage data
   const { data: usageData, isLoading: isLoadingUsage } = useQuery({
-    queryKey: ['subscription-usage'],
+    queryKey: queryKeys.subscription.usage(),
     queryFn: subscriptionApi.getUsage,
     staleTime: 1000 * 60 * 2, // 2 minutes
     refetchInterval: 1000 * 60 * 5, // Refetch every 5 minutes
@@ -38,8 +39,8 @@ export function useSubscriptionSync() {
       billingCycle?: 'monthly' | 'yearly';
     }) => subscriptionApi.upgrade(tier, billingCycle),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['subscription'] });
-      queryClient.invalidateQueries({ queryKey: ['subscription-usage'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscription.current() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscription.usage() });
     },
   });
 
@@ -47,7 +48,7 @@ export function useSubscriptionSync() {
   const downgradeMutation = useMutation({
     mutationFn: (tier: SubscriptionTier) => subscriptionApi.downgrade(tier),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['subscription'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscription.current() });
     },
   });
 
@@ -55,7 +56,7 @@ export function useSubscriptionSync() {
   const cancelMutation = useMutation({
     mutationFn: subscriptionApi.cancel,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['subscription'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscription.current() });
     },
   });
 
@@ -110,23 +111,23 @@ export function useAddons() {
   const queryClient = useQueryClient();
 
   const { data: addons, isLoading } = useQuery({
-    queryKey: ['subscription-addons'],
+    queryKey: queryKeys.subscription.addons(),
     queryFn: subscriptionApi.getAddons,
   });
 
   const purchaseMutation = useMutation({
     mutationFn: (addonId: string) => subscriptionApi.purchaseAddon(addonId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['subscription'] });
-      queryClient.invalidateQueries({ queryKey: ['subscription-addons'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscription.current() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscription.addons() });
     },
   });
 
   const removeMutation = useMutation({
     mutationFn: (addonId: string) => subscriptionApi.removeAddon(addonId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['subscription'] });
-      queryClient.invalidateQueries({ queryKey: ['subscription-addons'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscription.current() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscription.addons() });
     },
   });
 

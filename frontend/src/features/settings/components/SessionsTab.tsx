@@ -1,82 +1,38 @@
-import { useState, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { sessionsApi } from '@services/api';
+import { useSessionsManagement, type Session } from '../hooks/useSessions';
 import { Monitor, Smartphone, Tablet, MapPin, Clock, AlertTriangle, LogOut } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import toast from 'react-hot-toast';
 import { getAxiosErrorMessage } from '@/utils/response';
-
-interface DeviceInfo {
-  browser: string;
-  browserVersion: string;
-  os: string;
-  osVersion: string;
-  deviceType: 'Desktop' | 'Mobile' | 'Tablet';
-}
-
-interface Session {
-  id: string;
-  deviceInfo: DeviceInfo;
-  ipAddress: string;
-  location?: string;
-  lastActive: string;
-  createdAt: string;
-  isActive: boolean;
-  isCurrent: boolean;
-}
+import { useEntityModal } from '@/hooks/useEntityModal';
 
 export default function SessionsTab() {
-  const queryClient = useQueryClient();
-  const [showRevokeAllConfirm, setShowRevokeAllConfirm] = useState(false);
-  const [revokeSessionId, setRevokeSessionId] = useState<string | null>(null);
+  const revokeAllModal = useEntityModal<void>();
+  const revokeSessionModal = useEntityModal<{ sessionId: string }>();
 
-  // Fetch sessions
   const {
-    data: sessions = [],
+    sessions = [],
     isLoading,
     error,
     refetch,
-  } = useQuery<Session[]>({
-    queryKey: ['sessions'],
-    queryFn: async () => {
-      const response = await sessionsApi.getAll();
-      return response;
-    },
-    refetchInterval: 30000, // Auto-refresh every 30 seconds
-  });
+    revokeSession,
+    revokeAll,
+    isRevoking,
+    isRevokingAll,
+  } = useSessionsManagement();
 
-  // Revoke single session mutation
-  const revokeMutation = useMutation({
-    mutationFn: (sessionId: string) => sessionsApi.revoke(sessionId),
-    onSuccess: () => {
-      toast.success('Session revoked successfully');
-      queryClient.invalidateQueries({ queryKey: ['sessions'] });
-      setRevokeSessionId(null);
-    },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to revoke session');
-    },
-  });
+  const handleRevokeSessionClick = (sessionId: string) => {
+    revokeSessionModal.openEdit({ sessionId });
+  };
 
-  // Revoke all sessions mutation
-  const revokeAllMutation = useMutation({
-    mutationFn: () => sessionsApi.revokeAll(),
-    onSuccess: (data: any) => {
-      toast.success(data.message || 'All other sessions revoked successfully');
-      queryClient.invalidateQueries({ queryKey: ['sessions'] });
-      setShowRevokeAllConfirm(false);
-    },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to revoke sessions');
-    },
-  });
-
-  const handleRevokeSession = (sessionId: string) => {
-    revokeMutation.mutate(sessionId);
+  const confirmRevokeSession = () => {
+    if (revokeSessionModal.entity?.sessionId) {
+      revokeSession(revokeSessionModal.entity.sessionId);
+    }
+    revokeSessionModal.close();
   };
 
   const handleRevokeAll = () => {
-    revokeAllMutation.mutate();
+    revokeAll();
+    revokeAllModal.close();
   };
 
   const getDeviceIcon = (deviceType: string) => {
@@ -108,8 +64,8 @@ export default function SessionsTab() {
 
         {otherSessions.length > 0 && (
           <button
-            onClick={() => setShowRevokeAllConfirm(true)}
-            disabled={revokeAllMutation.isPending}
+            onClick={() => revokeAllModal.openCreate()}
+            disabled={isRevokingAll}
             className="rounded-lg border border-destructive/50 px-4 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 disabled:opacity-50 sm:flex-shrink-0 transition-colors"
           >
             <span className="hidden sm:inline">Logout All Other Devices</span>
@@ -217,8 +173,8 @@ export default function SessionsTab() {
 
                   {!session.isCurrent && (
                     <button
-                      onClick={() => setRevokeSessionId(session.id)}
-                      disabled={revokeMutation.isPending}
+                      onClick={() => handleRevokeSessionClick(session.id)}
+                      disabled={isRevoking}
                       className="flex items-center justify-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground hover:bg-accent/50 disabled:opacity-50 sm:flex-shrink-0 transition-colors"
                     >
                       <LogOut className="h-4 w-4" />
@@ -242,7 +198,7 @@ export default function SessionsTab() {
       )}
 
       {/* Revoke Session Confirmation Modal */}
-      {revokeSessionId && (
+      {revokeSessionModal.open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-md rounded-lg bg-card border border-border p-4 md:p-6 shadow-xl">
             <h3 className="text-lg font-semibold text-foreground">Revoke Session</h3>
@@ -253,18 +209,18 @@ export default function SessionsTab() {
 
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
               <button
-                onClick={() => setRevokeSessionId(null)}
-                disabled={revokeMutation.isPending}
+                onClick={() => revokeSessionModal.close()}
+                disabled={isRevoking}
                 className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
               >
                 Cancel
               </button>
               <button
-                onClick={() => handleRevokeSession(revokeSessionId)}
-                disabled={revokeMutation.isPending}
+                onClick={confirmRevokeSession}
+                disabled={isRevoking}
                 className="rounded-lg bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50 transition-colors"
               >
-                {revokeMutation.isPending ? 'Revoking...' : 'Revoke Session'}
+                {isRevoking ? 'Revoking...' : 'Revoke Session'}
               </button>
             </div>
           </div>
@@ -272,7 +228,7 @@ export default function SessionsTab() {
       )}
 
       {/* Revoke All Sessions Confirmation Modal */}
-      {showRevokeAllConfirm && (
+      {revokeAllModal.open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-md rounded-lg bg-card border border-border p-4 md:p-6 shadow-xl">
             <h3 className="text-lg font-semibold text-foreground">Logout All Other Devices</h3>
@@ -283,18 +239,18 @@ export default function SessionsTab() {
 
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
               <button
-                onClick={() => setShowRevokeAllConfirm(false)}
-                disabled={revokeAllMutation.isPending}
+                onClick={() => revokeAllModal.close()}
+                disabled={isRevokingAll}
                 className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleRevokeAll}
-                disabled={revokeAllMutation.isPending}
+                disabled={isRevokingAll}
                 className="rounded-lg bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50 transition-colors"
               >
-                {revokeAllMutation.isPending ? 'Logging out...' : 'Logout All Devices'}
+                {isRevokingAll ? 'Logging out...' : 'Logout All Devices'}
               </button>
             </div>
           </div>

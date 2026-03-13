@@ -1,72 +1,16 @@
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { emailApi } from '@services/api';
+import { useEmailConnectionsManagement } from '../hooks/useEmailConnections';
 import { Plus, Mail, RefreshCw, Trash2, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import EmailModal from '../components/EmailModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { toast } from 'sonner';
 
 export default function EmailPage() {
-  const queryClient = useQueryClient();
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { data: connections, isLoading } = useQuery({
-    queryKey: ['email-connections'],
-    queryFn: emailApi.getConnections,
-  });
-
-  const disconnectMutation = useMutation({
-    mutationFn: emailApi.disconnect,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['email-connections'] });
-    },
-  });
-
-  const syncMutation = useMutation({
-    mutationFn: emailApi.sync,
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['email-connections'] });
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-
-      // Show success notification with details
-      const responseData = data?.data;
-      const transactionsSaved =
-        responseData?.transactionsSaved || responseData?.totalTransactionsSaved || 0;
-      const emailsProcessed =
-        responseData?.emailsProcessed || responseData?.totalEmailsProcessed || 0;
-      const connectionsProcessed = responseData?.connectionsProcessed || 0;
-
-      if (transactionsSaved > 0) {
-        const description =
-          connectionsProcessed > 1
-            ? `Found ${transactionsSaved} new transaction${transactionsSaved > 1 ? 's' : ''} from ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''} across ${connectionsProcessed} account${connectionsProcessed > 1 ? 's' : ''}`
-            : `Found ${transactionsSaved} new transaction${transactionsSaved > 1 ? 's' : ''} from ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''}`;
-
-        toast.success('Email Sync Complete', {
-          description,
-          duration: 5000,
-        });
-      } else if (emailsProcessed > 0) {
-        toast.info('Email Sync Complete', {
-          description: `Scanned ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''}, but no new transactions found`,
-        });
-      } else {
-        toast.info('Email Sync Complete', {
-          description:
-            connectionsProcessed > 0
-              ? `No new emails to process in ${connectionsProcessed} account${connectionsProcessed > 1 ? 's' : ''}`
-              : 'No new emails to process',
-        });
-      }
-    },
-    onError: (error: any) => {
-      toast.error('Email Sync Failed', {
-        description: error?.response?.data?.message || 'Failed to sync emails. Please try again.',
-      });
-    },
-  });
+  const { connections, isLoading, disconnect, sync, syncAll, isDisconnecting, isSyncing } =
+    useEmailConnectionsManagement();
 
   const handleDisconnect = async (id: string) => {
     confirm({
@@ -76,17 +20,17 @@ export default function EmailPage() {
       variant: 'warning',
       confirmLabel: 'Disconnect',
       onConfirm: async () => {
-        await disconnectMutation.mutateAsync(id);
+        await disconnect(id);
       },
     });
   };
 
   const handleSync = async (id?: string) => {
-    await syncMutation.mutateAsync(id);
+    await sync(id);
   };
 
   const handleSyncAll = async () => {
-    await syncMutation.mutateAsync(undefined);
+    await syncAll();
   };
 
   const getStatusIcon = (status: string) => {
@@ -130,10 +74,10 @@ export default function EmailPage() {
         {connections?.length > 0 && (
           <button
             onClick={handleSyncAll}
-            disabled={syncMutation.isPending}
+            disabled={isSyncing}
             className="flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-medium text-primary hover:bg-primary/10 disabled:opacity-50"
           >
-            <RefreshCw className={`h-4 w-4 ${syncMutation.isPending ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 ${isSyncing ? 'animate-spin' : ''}`} />
             Sync All Accounts
           </button>
         )}
@@ -223,7 +167,7 @@ export default function EmailPage() {
               <div className="flex gap-2">
                 <button
                   onClick={() => handleSync(connection.id)}
-                  disabled={connection.status === 'syncing' || syncMutation.isPending}
+                  disabled={connection.status === 'syncing' || isSyncing}
                   className="flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted disabled:opacity-50"
                 >
                   <RefreshCw

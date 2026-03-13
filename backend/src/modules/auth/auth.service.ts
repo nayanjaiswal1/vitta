@@ -15,6 +15,16 @@ import * as bcrypt from 'bcryptjs';
 import * as speakeasy from 'speakeasy';
 import * as QRCode from 'qrcode';
 import { Cron, CronExpression } from '@nestjs/schedule';
+
+// Auth constants
+const AUTH_CONSTANTS = {
+  PASSWORD_SALT_ROUNDS: 10,
+  EMAIL_VERIFICATION_TOKEN_EXPIRY_MS: 24 * 60 * 60 * 1000, // 24 hours
+  REFRESH_TOKEN_EXPIRY_MS: 30 * 24 * 60 * 60 * 1000, // 30 days
+  PASSWORD_RESET_TOKEN_EXPIRY_MS: 60 * 60 * 1000, // 1 hour
+  VERIFICATION_TOKEN_BYTES: 32,
+} as const;
+
 import {
   User,
   Account,
@@ -141,10 +151,13 @@ export class AuthService {
       throw new ConflictException('Email already registered');
     }
 
-    const hashedPassword = await bcrypt.hash(registerDto.password, 10);
+    const hashedPassword = await bcrypt.hash(
+      registerDto.password,
+      AUTH_CONSTANTS.PASSWORD_SALT_ROUNDS,
+    );
 
     // Generate email verification token (32 random bytes = 256 bits of entropy)
-    const verificationToken = randomBytes(32).toString('hex');
+    const verificationToken = randomBytes(AUTH_CONSTANTS.VERIFICATION_TOKEN_BYTES).toString('hex');
     const hashedVerificationToken = createHash('sha256').update(verificationToken).digest('hex');
 
     const user = this.userRepository.create({
@@ -154,7 +167,9 @@ export class AuthService {
       lastName: registerDto.lastName,
       emailVerified: false,
       emailVerificationToken: hashedVerificationToken,
-      emailVerificationTokenExpiry: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours from now
+      emailVerificationTokenExpiry: new Date(
+        Date.now() + AUTH_CONSTANTS.EMAIL_VERIFICATION_TOKEN_EXPIRY_MS,
+      ),
     });
 
     await this.userRepository.save(user);
@@ -832,10 +847,9 @@ export class AuthService {
       // Update the session with the new refresh token
       await this.sessionsService.updateSessionRefreshToken(session.id, newRefreshToken);
 
-      // Include sessionId in access token payload
+      // Include only necessary info in access token payload (not sensitive data)
       const accessTokenPayload = {
         sub: user.id,
-        email: user.email,
         sessionId: session.id,
       };
 

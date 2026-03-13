@@ -1,10 +1,15 @@
 import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { transactionsApi, accountsApi, categoriesApi, tagsApi } from '@services/api';
+import { transactionsApi, accountsApi, categoriesApi } from '@services/api';
 import { Search, X } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { ElegantTransactionTable } from '@/features/transactions/components/ElegantTransactionTable';
 import { toast } from 'react-hot-toast';
+import { useTags } from '@/features/tags/hooks/useTags';
+import {
+  useUpdateTransaction,
+  useDeleteTransaction,
+} from '@/features/transactions/hooks/useTransactionMutations';
 
 interface TransactionsTabProps {
   accountId: string;
@@ -18,10 +23,22 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<FilterType>('all');
 
-  // Fetch transactions
+  // Fetch transactions with backend filtering
   const { data: transactionsResponse, isLoading: isLoadingTransactions } = useQuery({
-    queryKey: ['transactions', { accountId }],
-    queryFn: () => transactionsApi.getAll({ accountId }),
+    queryKey: [
+      'transactions',
+      {
+        accountId,
+        type: filterType !== 'all' ? filterType : undefined,
+        search: searchTerm || undefined,
+      },
+    ],
+    queryFn: () =>
+      transactionsApi.getAll({
+        accountId,
+        type: filterType !== 'all' ? filterType : undefined,
+        search: searchTerm || undefined,
+      }),
     enabled: !!accountId,
   });
 
@@ -38,10 +55,7 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
   });
 
   // Fetch tags
-  const { data: tagsResponse } = useQuery({
-    queryKey: ['tags'],
-    queryFn: () => tagsApi.getAll(),
-  });
+  const { data: tagsResponse } = useTags();
 
   const allTransactions = Array.isArray(transactionsResponse) ? transactionsResponse : [];
   const accountsRaw: any = accountsResponse;
@@ -54,54 +68,16 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
   const tags = Array.isArray(tagsResponse) ? tagsResponse : [];
 
   // Mutations
-  const updateTransactionMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => transactionsApi.update(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['account', accountId] });
-      toast.success('Transaction updated');
-    },
-    onError: () => toast.error('Failed to update transaction'),
-  });
-
-  const deleteTransactionMutation = useMutation({
-    mutationFn: (id: string) => transactionsApi.delete(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['account', accountId] });
-      toast.success('Transaction deleted');
-    },
-    onError: () => toast.error('Failed to delete transaction'),
-  });
-
-  // Filter transactions
-  const transactions = useMemo(() => {
-    let filtered = [...allTransactions];
-
-    if (filterType !== 'all') {
-      filtered = filtered.filter((txn: any) => txn.type === filterType);
-    }
-
-    if (searchTerm) {
-      filtered = filtered.filter(
-        (txn: any) =>
-          txn.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          txn.category?.name?.toLowerCase().includes(searchTerm.toLowerCase()),
-      );
-    }
-
-    return filtered;
-  }, [allTransactions, searchTerm, filterType]);
+  const updateTransaction = useUpdateTransaction();
+  const deleteTransaction = useDeleteTransaction();
 
   const handleEdit = (transaction: any) => {
-    // This is handled by inline editing in the table usually,
-    // but if the table triggers this for a full edit modal:
-    console.log('Edit transaction', transaction);
+    // Edit handled inline in table
   };
 
   const handleDelete = (id: string) => {
     if (window.confirm('Are you sure you want to delete this transaction?')) {
-      deleteTransactionMutation.mutate(id);
+      deleteTransaction.mutate(id);
     }
   };
 

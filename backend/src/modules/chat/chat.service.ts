@@ -31,7 +31,10 @@ import { IntentClassifierService } from '../nlp/intent-classifier.service';
 import { EntityLinkerService } from '../nlp/entity-linker.service';
 import { MessageIntent, EnrichedMessageDto } from '../nlp/dto/parsed-message.dto';
 import pdfParse = require('pdf-parse');
-import { TransactionsService } from '../transactions/transactions.service';
+import {
+  TransactionsService,
+  CanonicalTransactionCreateInput,
+} from '../transactions/transactions.service';
 import {
   PaymentMode,
   TransactionScope,
@@ -806,7 +809,7 @@ ${text.substring(0, 5000)}
     }
 
     try {
-      const created = await this.transactionsService.create(userId, {
+      const transactionInput: CanonicalTransactionCreateInput = {
         type: draftTransaction.type,
         amount: draftTransaction.amount,
         description: draftTransaction.description,
@@ -825,7 +828,9 @@ ${text.substring(0, 5000)}
           merchantName: draftTransaction.merchantName || null,
           chatDraftSource: true,
         },
-      } as any);
+      };
+
+      const created = await this.transactionsService.create(userId, transactionInput);
 
       return {
         success: true,
@@ -834,7 +839,7 @@ ${text.substring(0, 5000)}
         missingFields: [],
         needsMoreInfo: false,
         pendingReview: shouldSavePending,
-        transactionCard: this.buildTransactionCard(created as any),
+        transactionCard: this.buildTransactionCard(created),
         message: shouldSavePending
           ? 'I saved this as pending review so you can confirm the remaining fields.'
           : 'Transaction created successfully.',

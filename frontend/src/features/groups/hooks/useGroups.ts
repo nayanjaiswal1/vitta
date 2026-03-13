@@ -1,5 +1,5 @@
-import { useCrud, CrudApiWrapped } from '@hooks/useCrud';
-import { groupsApi } from '@services/api';
+import { useQuery } from '@tanstack/react-query';
+import { groupsApi, GroupsFilters } from '@services/api/groups.api';
 
 export interface Group {
   id: string;
@@ -10,13 +10,9 @@ export interface Group {
   updatedAt?: string;
 }
 
-/**
- * Hook for managing groups
- * Provides all CRUD operations and state management for groups
- */
-export function useGroups() {
-  return useCrud<Group>({
-    queryKey: 'groups',
-    api: groupsApi as unknown as CrudApiWrapped<Group>,
+export function useGroups(filters?: GroupsFilters) {
+  return useQuery({
+    queryKey: ['groups', filters],
+    queryFn: () => groupsApi.getAll(filters),
   });
 }
