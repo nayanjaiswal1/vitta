@@ -541,44 +541,6 @@ export class BudgetsService {
     return spentMap;
   }
 
-  /**
-   * Get spent amount for a single budget with date range filtering
-   */
-  private async getSpentForBudget(budget: Budget, precomputedTotal?: number): Promise<number> {
-    // If we have a precomputed total (from batch query), filter by date range
-    if (precomputedTotal !== undefined) {
-      // Re-query with date filter (optimization: could batch this too)
-      const baseWhere = {
-        userId: budget.userId,
-        type: TransactionType.EXPENSE,
-        date: Between(budget.startDate, budget.endDate),
-        isDeleted: false,
-      };
-
-      if (budget.type === 'category' && budget.categoryId) {
-        const transactions = await this.transactionRepository.find({
-          where: { ...baseWhere, categoryId: budget.categoryId },
-        });
-        return transactions.reduce((sum, t) => sum + Number(t.amount), 0);
-      } else if (budget.type === 'tag' && budget.tagId) {
-        const transactions = await this.transactionRepository
-          .createQueryBuilder('transaction')
-          .innerJoin('transaction.tags', 'tag', 'tag.id = :tagId', { tagId: budget.tagId })
-          .where('transaction.userId = :userId', { userId: budget.userId })
-          .andWhere('transaction.type = :type', { type: TransactionType.EXPENSE })
-          .andWhere('transaction.date BETWEEN :startDate AND :endDate', {
-            startDate: budget.startDate,
-            endDate: budget.endDate,
-          })
-          .andWhere('transaction.isDeleted = :isDeleted', { isDeleted: false })
-          .getMany();
-        return transactions.reduce((sum, t) => sum + Number(t.amount), 0);
-      }
-    }
-
-    return this.calculateBudgetSpent(budget);
-  }
-
   private async calculateBudgetSpent(budget: Budget): Promise<number> {
     const baseWhere = {
       userId: budget.userId,

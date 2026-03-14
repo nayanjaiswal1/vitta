@@ -12,8 +12,12 @@ import { AllExceptionsFilter } from '@common/filters/http-exception.filter';
 import { TransformInterceptor } from '@common/interceptors/transform.interceptor';
 import { RequestIdInterceptor } from '@common/interceptors/request-id.interceptor';
 
+// Track app instance and HTTP server for graceful shutdown
+let app: any = null;
+let httpServer: any = null;
+
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
+  app = await NestFactory.create(AppModule, {
     // Required for Stripe webhook signature verification.
     rawBody: true,
     logger: ['error', 'warn', 'log', 'debug', 'verbose'],
@@ -21,6 +25,62 @@ async function bootstrap() {
 
   const configService = app.get(ConfigService);
   const logger = new Logger('Bootstrap');
+
+  // Graceful shutdown handling
+  const signals: NodeJS.Signals[] = ['SIGTERM', 'SIGINT'];
+
+  const shutdown = async (signal: NodeJS.Signals) => {
+    logger.log(`Received ${signal}, starting graceful shutdown...`);
+
+    try {
+      // Close HTTP server (stop accepting new connections)
+      httpServer = app.getHttpServer();
+      httpServer.close(() => {
+        logger.log('HTTP server closed');
+      });
+
+      // Allow in-flight requests to complete (with timeout)
+      const shutdownTimeout = setTimeout(() => {
+        logger.log('Forcing shutdown after timeout');
+        process.exit(0);
+      }, 30000); // 30 second timeout
+
+      // Close Bull queue connections
+      logger.log('Closing Bull queue connections...');
+      const bullQueues = app.get('BullModuleQueues');
+      if (bullQueues && bullQueues.length > 0) {
+        await Promise.all(
+          bullQueues.map(async (queue: any) => {
+            try {
+              await queue.close();
+              logger.log(`Closed queue: ${queue.name}`);
+            } catch (queueError) {
+              logger.error(`Error closing queue ${queue?.name}:`, queueError);
+            }
+          }),
+        );
+      }
+
+      // Close database connections
+      logger.log('Closing database connections...');
+      const dataSource = app.get('DataSource');
+      if (dataSource && dataSource.isInitialized) {
+        await dataSource.destroy();
+        logger.log('Database connections closed');
+      }
+
+      clearTimeout(shutdownTimeout);
+      logger.log('Graceful shutdown completed');
+      process.exit(0);
+    } catch (error) {
+      logger.error('Error during graceful shutdown', error);
+      process.exit(1);
+    }
+  };
+
+  signals.forEach((signal) => {
+    process.on(signal, () => shutdown(signal));
+  });
 
   // Global prefix
   const apiPrefix = configService.get<string>('app.apiPrefix') || 'api';

@@ -1,4 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { groupsApi } from '@services/api';
 import { DollarSign, Users, Check, Percent, Hash, Equal, Calculator, Calendar } from 'lucide-react';
@@ -37,6 +40,16 @@ interface ParticipantSplit {
   isParticipating: boolean;
 }
 
+const addExpenseSchema = z.object({
+  description: z.string().min(1, 'Description is required'),
+  amount: z.string().min(1, 'Amount is required'),
+  date: z.string().min(1, 'Date is required'),
+  paidBy: z.string().min(1, 'Please select who paid'),
+  splitType: z.enum(['equal', 'exact', 'percentage', 'shares']),
+});
+
+type AddExpenseFormData = z.infer<typeof addExpenseSchema>;
+
 export function AddExpenseModal({
   isOpen,
   onClose,
@@ -47,22 +60,37 @@ export function AddExpenseModal({
   const queryClient = useQueryClient();
   const { symbol, formatLocale } = useCurrency();
 
-  // Form state
-  const [description, setDescription] = useState('');
-  const [amount, setAmount] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
-  const [paidBy, setPaidBy] = useState('');
-  const [splitType, setSplitType] = useState<SplitType>('equal');
+  const {
+    register,
+    handleSubmit,
+    reset,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm<AddExpenseFormData>({
+    resolver: zodResolver(addExpenseSchema),
+    defaultValues: {
+      description: '',
+      amount: '',
+      date: new Date().toISOString().split('T')[0],
+      paidBy: '',
+      splitType: 'equal',
+    },
+  });
+
+  const amount = watch('amount');
+  const paidBy = watch('paidBy');
+  const splitType = watch('splitType');
+
   const [participantSplits, setParticipantSplits] = useState<ParticipantSplit[]>([]);
 
-  // Initialize participant splits when members change
   useEffect(() => {
     if (members.length > 0) {
       const currentMember = members.find(
         (m) => m.userId === currentUserId || m.user?.id === currentUserId,
       );
       if (currentMember && !paidBy) {
-        setPaidBy(currentMember.userId || currentMember.id);
+        setValue('paidBy', currentMember.userId || currentMember.id);
       }
 
       setParticipantSplits(
@@ -75,9 +103,8 @@ export function AddExpenseModal({
         })),
       );
     }
-  }, [members, currentUserId, paidBy]);
+  }, [members, currentUserId, paidBy, setValue]);
 
-  // Calculate splits based on type
   const calculateSplits = useMemo(() => {
     const amountNum = parseFloat(amount) || 0;
     const participating = participantSplits.filter((p) => p.isParticipating);
@@ -113,7 +140,6 @@ export function AddExpenseModal({
     }
   }, [amount, splitType, participantSplits]);
 
-  // Validation
   const totalSplitAmount = useMemo(() => {
     return calculateSplits.reduce((sum, p) => sum + (p.isParticipating ? p.amount : 0), 0);
   }, [calculateSplits]);
@@ -122,13 +148,13 @@ export function AddExpenseModal({
     const amountNum = parseFloat(amount) || 0;
     const diff = Math.abs(totalSplitAmount - amountNum);
     return (
-      description.trim() &&
+      amount?.trim() &&
       amountNum > 0 &&
       paidBy &&
       participantSplits.some((p) => p.isParticipating) &&
       diff < 0.01
     );
-  }, [description, amount, paidBy, participantSplits, totalSplitAmount]);
+  }, [amount, paidBy, participantSplits, totalSplitAmount]);
 
   const addExpenseMutation = useMutation({
     mutationFn: (data: any) => groupsApi.createExpense(groupId, data),
@@ -145,18 +171,14 @@ export function AddExpenseModal({
   });
 
   const handleClose = () => {
-    setDescription('');
-    setAmount('');
-    setDate(new Date().toISOString().split('T')[0]);
-    setPaidBy('');
-    setSplitType('equal');
+    reset();
     onClose();
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!isValid) return;
+  const onSubmit = (data: AddExpenseFormData) => {
+    if (!data.amount || !data.paidBy) return;
 
+    const amountNum = parseFloat(data.amount);
     const splits: Record<string, number> = {};
     calculateSplits.forEach((p) => {
       if (p.isParticipating && p.amount > 0) {
@@ -165,11 +187,11 @@ export function AddExpenseModal({
     });
 
     addExpenseMutation.mutate({
-      description,
-      amount: parseFloat(amount),
-      date,
-      paidBy,
-      splitType: splitType === 'equal' ? 'equal' : 'custom',
+      description: data.description,
+      amount: amountNum,
+      date: data.date,
+      paidBy: data.paidBy,
+      splitType: data.splitType === 'equal' ? 'equal' : 'custom',
       splits,
     });
   };
@@ -199,42 +221,39 @@ export function AddExpenseModal({
     return member.user ? `${member.user.firstName} ${member.user.lastName}` : 'Unknown';
   };
 
-  // Amount presets
   const presets = [10, 20, 50, 100, 200, 500];
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title="Add Expense" size="lg">
-      <form onSubmit={handleSubmit} className="space-y-5">
-        {/* Description */}
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <FormInput
           label="Description"
           type="text"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
+          {...register('description')}
           placeholder="e.g., Dinner, Groceries, Rent..."
           autoFocus
+          error={errors.description?.message}
         />
 
-        {/* Amount */}
         <div>
           <FormInput
             label="Amount"
             type="number"
             step="0.01"
             min="0"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
+            {...register('amount')}
             placeholder="0.00"
             leftIcon={DollarSign}
             size="lg"
             className="text-xl font-semibold"
+            error={errors.amount?.message}
           />
           <div className="mt-2 flex flex-wrap gap-2">
             {presets.map((preset) => (
               <button
                 key={preset}
                 type="button"
-                onClick={() => setAmount(preset.toString())}
+                onClick={() => setValue('amount', preset.toString())}
                 className="rounded-lg border border-border px-3 py-1 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
               >
                 {symbol()}
@@ -244,17 +263,16 @@ export function AddExpenseModal({
           </div>
         </div>
 
-        {/* Date */}
         <FormInput
           label="Date"
           type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
+          {...register('date')}
           leftIcon={Calendar}
+          error={errors.date?.message}
         />
 
-        {/* Who Paid */}
         <div>
+          <input type="hidden" {...register('paidBy')} />
           <label className="mb-1.5 block text-sm font-medium text-foreground">Paid by</label>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {members.map((member) => {
@@ -264,7 +282,7 @@ export function AddExpenseModal({
                 <button
                   key={memberId}
                   type="button"
-                  onClick={() => setPaidBy(memberId)}
+                  onClick={() => setValue('paidBy', memberId)}
                   className={`flex items-center gap-2 rounded-lg border p-2.5 text-left transition-colors ${
                     isSelected
                       ? 'border-primary bg-primary/5 text-foreground'
@@ -284,10 +302,13 @@ export function AddExpenseModal({
               );
             })}
           </div>
+          {errors.paidBy && (
+            <p className="mt-1 text-sm text-destructive">{errors.paidBy.message}</p>
+          )}
         </div>
 
-        {/* Split Type Tabs */}
         <div>
+          <input type="hidden" {...register('splitType')} />
           <label className="mb-1.5 block text-sm font-medium text-foreground">Split method</label>
           <div className="grid grid-cols-4 gap-1 rounded-lg bg-muted p-1">
             {[
@@ -299,7 +320,7 @@ export function AddExpenseModal({
               <button
                 key={type}
                 type="button"
-                onClick={() => setSplitType(type)}
+                onClick={() => setValue('splitType', type)}
                 className={`flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                   splitType === type
                     ? 'bg-background text-foreground shadow'
@@ -313,7 +334,6 @@ export function AddExpenseModal({
           </div>
         </div>
 
-        {/* Participants */}
         <div>
           <div className="mb-2 flex items-center justify-between">
             <label className="text-sm font-medium text-foreground">Split between</label>
@@ -338,7 +358,6 @@ export function AddExpenseModal({
                     split.isParticipating ? 'bg-muted/50' : 'opacity-50'
                   }`}
                 >
-                  {/* Checkbox */}
                   <button
                     type="button"
                     onClick={() => toggleParticipant(memberId)}
@@ -351,12 +370,10 @@ export function AddExpenseModal({
                     {split.isParticipating && <Check className="h-4 w-4" />}
                   </button>
 
-                  {/* Name */}
                   <span className="flex-1 text-sm font-medium text-foreground">
                     {getMemberName(member)}
                   </span>
 
-                  {/* Input based on split type */}
                   {split.isParticipating && splitType !== 'equal' && (
                     <div className="flex items-center gap-2">
                       {splitType === 'exact' && (
@@ -434,7 +451,6 @@ export function AddExpenseModal({
                     </div>
                   )}
 
-                  {/* Calculated Amount */}
                   <span
                     className={`w-20 text-right text-sm font-medium ${
                       split.isParticipating ? 'text-foreground' : 'text-muted-foreground'
@@ -447,7 +463,6 @@ export function AddExpenseModal({
             })}
           </div>
 
-          {/* Total validation */}
           {parseFloat(amount) > 0 && (
             <div
               className={`mt-2 flex items-center justify-between rounded-lg p-2 text-sm ${
@@ -468,7 +483,6 @@ export function AddExpenseModal({
           )}
         </div>
 
-        {/* Actions */}
         <ActionButtons
           onCancel={handleClose}
           submitLabel={addExpenseMutation.isPending ? 'Adding...' : 'Add Expense'}

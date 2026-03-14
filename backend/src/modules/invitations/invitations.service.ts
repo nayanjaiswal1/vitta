@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { Repository } from 'typeorm';
@@ -70,11 +70,11 @@ export class InvitationsService {
     });
 
     if (!invitation) {
-      throw new Error('Invitation not found');
+      throw new NotFoundException('Invitation not found');
     }
 
     if (invitation.status !== InvitationStatus.PENDING) {
-      throw new Error('Invitation is no longer pending');
+      throw new BadRequestException('Invitation is no longer pending');
     }
 
     invitation.status = InvitationStatus.ACCEPTED;
@@ -112,11 +112,11 @@ export class InvitationsService {
     });
 
     if (!invitation) {
-      throw new Error('Invitation not found');
+      throw new NotFoundException('Invitation not found');
     }
 
     if (invitation.status !== InvitationStatus.PENDING) {
-      throw new Error('Can only resend pending invitations');
+      throw new BadRequestException('Can only resend pending invitations');
     }
 
     // Extend expiry by 30 days
@@ -138,7 +138,7 @@ export class InvitationsService {
     });
 
     if (!invitation) {
-      throw new Error('Invitation not found');
+      throw new NotFoundException('Invitation not found');
     }
 
     invitation.status = InvitationStatus.CANCELLED;

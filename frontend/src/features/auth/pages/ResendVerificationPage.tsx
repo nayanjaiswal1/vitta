@@ -2,27 +2,25 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { api } from '@services/api';
 import { API_CONFIG } from '@config/api.config';
-import { Mail, ArrowLeft, CheckCircle2, Loader2, AlertCircle } from 'lucide-react';
+import { Mail, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
+import { ConfigurableForm } from '@/components/form/ConfigurableForm';
+import {
+  resendVerificationConfig,
+  ResendVerificationFormData,
+} from '@/form-config/resendVerification.config';
 
 export function ResendVerificationPage() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setIsLoading(true);
-
+  const onSubmit = async (data: ResendVerificationFormData) => {
     try {
-      const response = await api.post(API_CONFIG.endpoints.auth.resendVerification, { email });
+      setError(null);
+      await api.post(API_CONFIG.endpoints.auth.resendVerification, { email: data.email });
       setIsSuccess(true);
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Failed to send verification email');
-    } finally {
-      setIsLoading(false);
+      throw new Error(err?.response?.data?.message || 'Failed to send verification email');
     }
   };
 
@@ -79,22 +77,12 @@ export function ResendVerificationPage() {
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="space-y-2">
-                  <label htmlFor="email" className="block text-sm font-medium text-foreground">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
-                    placeholder="you@example.com"
-                    required
-                  />
-                </div>
-
+              <ConfigurableForm
+                config={resendVerificationConfig}
+                onSubmit={onSubmit}
+                submitLabel="Send Verification Email"
+                showCancel={false}
+              >
                 {error && (
                   <div className="rounded-lg bg-destructive/10 border border-destructive/20 p-3 animate-in slide-in-from-top-1">
                     <div className="flex items-center gap-2">
@@ -103,34 +91,17 @@ export function ResendVerificationPage() {
                     </div>
                   </div>
                 )}
+              </ConfigurableForm>
 
-                <div className="space-y-3">
-                  <button
-                    type="submit"
-                    disabled={isLoading}
-                    className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2"
-                  >
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        Sending...
-                      </>
-                    ) : (
-                      'Send Verification Email'
-                    )}
-                  </button>
-
-                  <div className="text-center">
-                    <Link
-                      to="/login"
-                      className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      <ArrowLeft className="mr-2 h-4 w-4" />
-                      Back to login
-                    </Link>
-                  </div>
-                </div>
-              </form>
+              <div className="text-center">
+                <Link
+                  to="/login"
+                  className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Back to login
+                </Link>
+              </div>
             </>
           )}
         </div>

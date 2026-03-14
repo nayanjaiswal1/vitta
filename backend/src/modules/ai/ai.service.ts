@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, BadRequestException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
@@ -12,6 +12,7 @@ import {
   NaturalLanguageQueryDto,
   GenerateBudgetDto,
 } from './dto/ai.dto';
+import { AI_CONSTANTS } from '@shared/constants/auth.constants';
 
 /**
  * AI Service for OpenAI-powered features
@@ -34,6 +35,7 @@ import {
  */
 @Injectable()
 export class AiService {
+  private readonly logger = new Logger(AiService.name);
   private openai: OpenAI;
   private model: string;
 
@@ -50,10 +52,16 @@ export class AiService {
   ) {
     const apiKey = this.configService.get<string>('OPENAI_API_KEY');
     if (apiKey) {
-      this.openai = new OpenAI({ apiKey });
+      this.openai = new OpenAI({
+        apiKey,
+        maxRetries: 3,
+      });
     }
-    // Get configurable model, default to gpt-4o-mini (best cost/performance balance)
     this.model = this.configService.get<string>('OPENAI_MODEL', 'gpt-4o-mini');
+  }
+
+  private sanitizeForPrompt(input: string): string {
+    return input.replace(/[<>]/g, '').replace(/\{|\}/g, '').slice(0, 1000);
   }
 
   /**
@@ -74,9 +82,9 @@ export class AiService {
     const prompt = `You are a financial categorization assistant. Categorize the following transaction into one of the available categories.
 
 Transaction Details:
-- Description: ${dto.description}
+- Description: ${this.sanitizeForPrompt(dto.description)}
 - Amount: $${dto.amount}
-${dto.merchantName ? `- Merchant: ${dto.merchantName}` : ''}
+${dto.merchantName ? `- Merchant: ${this.sanitizeForPrompt(dto.merchantName)}` : ''}
 
 Available Categories:
 ${categoryList}
@@ -102,7 +110,13 @@ Return ONLY the exact category name that best matches this transaction. If no ca
         confidence: matchedCategory ? 'high' : 'low',
       };
     } catch (error) {
-      throw new BadRequestException('Failed to categorize transaction: ' + error.message);
+      this.logger.error('Failed to categorize transaction', {
+        error: error.message,
+        stack: error.stack,
+        userId,
+        amount: dto.amount,
+      });
+      throw new BadRequestException('Failed to categorize transaction. Please try again.');
     }
   }
 
@@ -115,7 +129,7 @@ Return ONLY the exact category name that best matches this transaction. If no ca
     const prompt = `You are a receipt parsing assistant. Extract transaction details from the following receipt data and return them in JSON format.
 
 Receipt Data:
-${dto.receiptData}
+${this.sanitizeForPrompt(dto.receiptData)}
 
 Extract and return ONLY a valid JSON object with these fields:
 {
@@ -159,7 +173,11 @@ If a field cannot be determined, use null.`;
         data: parsedData,
       };
     } catch (error) {
-      throw new BadRequestException('Failed to parse receipt: ' + error.message);
+      this.logger.error('Failed to parse receipt', {
+        error: error.message,
+        stack: error.stack,
+      });
+      throw new BadRequestException('Failed to parse receipt. Please try again.');
     }
   }
 
@@ -228,20 +246,37 @@ Return ONLY the JSON object.`;
 
   /**
    * Detect duplicate transactions with enhanced multi-factor matching
+   * Uses SQL-based candidate selection to avoid O(n²) memory issues
    */
   async detectDuplicates(userId: string, dto: DetectDuplicatesDto) {
     const threshold = dto.threshold || 60;
     const timeWindow = dto.timeWindow || 3;
     const includeCategories = dto.includeCategories !== false;
 
-    // Get all user transactions that are not merged
-    const allTransactions = await this.transactionRepository.find({
-      where: { userId, isDeleted: false, isMerged: false },
-      relations: ['account', 'category'],
-      order: { date: 'DESC' },
-    });
+    const candidates = await this.transactionRepository
+      .createQueryBuilder('t1')
+      .leftJoinAndSelect('t1.account', 'account')
+      .leftJoinAndSelect('t1.category', 'category')
+      .where('t1.userId = :userId', { userId })
+      .andWhere('t1.isDeleted = :isDeleted', { isDeleted: false })
+      .andWhere('t1.isMerged = :isMerged', { isMerged: false })
+      .andWhere(
+        `
+        EXISTS (
+          SELECT 1 FROM transactions t2
+          WHERE t2."userId" = t1."userId"
+          AND t2.id != t1.id
+          AND t2."isDeleted" = false
+          AND t2."isMerged" = false
+          AND ABS(t1.amount - t2.amount) < t1.amount * 0.01
+          AND ABS(EXTRACT(DAY FROM t1.date - t2.date)) <= :timeWindow
+        )
+      `,
+      )
+      .setParameter('timeWindow', timeWindow)
+      .take(1000)
+      .getMany();
 
-    // Group potential duplicates
     const duplicateGroups: Array<{
       transactions: Array<{
         id: string;
@@ -259,28 +294,29 @@ Return ONLY the JSON object.`;
 
     const processedIds = new Set<string>();
 
-    for (let i = 0; i < allTransactions.length; i++) {
-      const transaction = allTransactions[i];
-
+    for (const transaction of candidates) {
       if (processedIds.has(transaction.id)) continue;
 
       const duplicates = [];
 
-      // Check against remaining transactions
-      for (let j = i + 1; j < allTransactions.length; j++) {
-        const candidate = allTransactions[j];
-
-        if (processedIds.has(candidate.id)) continue;
-
-        // Check if this pair is in exclusion list
+      const potentialMatches = candidates.filter((c) => {
+        if (c.id === transaction.id || processedIds.has(c.id)) return false;
         if (
-          transaction.duplicateExclusions?.includes(candidate.id) ||
-          candidate.duplicateExclusions?.includes(transaction.id)
+          transaction.duplicateExclusions?.includes(c.id) ||
+          c.duplicateExclusions?.includes(transaction.id)
         ) {
-          continue;
+          return false;
         }
+        const confidence = this.calculateDuplicateConfidence(
+          transaction,
+          c,
+          timeWindow,
+          includeCategories,
+        );
+        return confidence >= threshold;
+      });
 
-        // Calculate multi-factor confidence score
+      for (const candidate of potentialMatches) {
         const confidence = this.calculateDuplicateConfidence(
           transaction,
           candidate,
@@ -295,16 +331,15 @@ Return ONLY the JSON object.`;
             amount: Number(candidate.amount),
             date: candidate.date,
             accountId: candidate.accountId,
-            accountName: candidate.account?.name || 'Unknown',
+            accountName: (candidate as any).account?.name || 'Unknown',
             categoryId: candidate.categoryId,
-            categoryName: candidate.category?.name || 'Uncategorized',
+            categoryName: (candidate as any).category?.name || 'Uncategorized',
             confidence: Math.round(confidence),
           });
           processedIds.add(candidate.id);
         }
       }
 
-      // If we found duplicates, create a group
       if (duplicates.length > 0) {
         const groupConfidence =
           duplicates.reduce((sum, d) => sum + d.confidence, 0) / duplicates.length;
@@ -317,10 +352,10 @@ Return ONLY the JSON object.`;
               amount: Number(transaction.amount),
               date: transaction.date,
               accountId: transaction.accountId,
-              accountName: transaction.account?.name || 'Unknown',
+              accountName: (transaction as any).account?.name || 'Unknown',
               categoryId: transaction.categoryId,
-              categoryName: transaction.category?.name || 'Uncategorized',
-              confidence: 100, // Primary transaction
+              categoryName: (transaction as any).category?.name || 'Uncategorized',
+              confidence: 100,
             },
             ...duplicates,
           ],
@@ -331,7 +366,6 @@ Return ONLY the JSON object.`;
       }
     }
 
-    // Sort by confidence (highest first)
     duplicateGroups.sort((a, b) => b.confidence - a.confidence);
 
     return {
@@ -423,7 +457,7 @@ Return ONLY the JSON object.`;
 
     const endDate = dto.endDate ? new Date(dto.endDate) : new Date();
 
-    // Get user's financial data
+    // Get user's financial data with pagination to prevent memory issues
     const [transactions, budgets] = await Promise.all([
       this.transactionRepository.find({
         where: {
@@ -432,11 +466,19 @@ Return ONLY the JSON object.`;
           isDeleted: false,
         },
         relations: ['category'],
+        take: AI_CONSTANTS.MAX_TRANSACTIONS_FOR_INSIGHTS,
+        order: { date: 'DESC' },
       }),
       this.budgetRepository.find({
         where: { userId, isActive: true },
       }),
     ]);
+
+    if (transactions.length >= AI_CONSTANTS.MAX_TRANSACTIONS_FOR_INSIGHTS) {
+      this.logger.warn(
+        `Transaction count exceeded ${AI_CONSTANTS.MAX_TRANSACTIONS_FOR_INSIGHTS} for user ${userId}. Results may be incomplete.`,
+      );
+    }
 
     // Calculate summary statistics
     const income = transactions
@@ -635,11 +677,19 @@ Provide a clear, concise answer to the user's question. If you need to calculate
           isDeleted: false,
         },
         relations: ['category'],
+        take: AI_CONSTANTS.MAX_TRANSACTIONS_FOR_INSIGHTS,
+        order: { date: 'DESC' },
       }),
       this.budgetRepository.find({
         where: { userId },
       }),
     ]);
+
+    if (transactions.length >= AI_CONSTANTS.MAX_TRANSACTIONS_FOR_INSIGHTS) {
+      this.logger.warn(
+        `Transaction count exceeded ${AI_CONSTANTS.MAX_TRANSACTIONS_FOR_INSIGHTS} for user ${userId}. Results may be incomplete.`,
+      );
+    }
 
     // Analyze spending patterns
     const categorySpending = transactions

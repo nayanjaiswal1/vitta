@@ -1,45 +1,60 @@
 # Edge Cases and Failure Scenarios
 
+This document details edge cases, failure modes, and unexpected scenarios the system may encounter, along with how the code handles each.
+
+---
+
 ## 1. Concurrency Issues
 
-### 1.1 Simultaneous Transaction Updates
+### 1.1 Concurrent Transaction Updates
 
-**Scenario**: User opens transaction in two browser tabs, edits both, saves both
+**Scenario**: User opens transaction in two browser tabs and saves different changes simultaneously.
 
-**Code Location**: `backend/src/modules/transactions/transactions.service.ts:456-541`
+**Code Location**: `backend/src/modules/transactions/transactions.service.ts:489-581`
 
 **Behavior**:
 
 - First request acquires pessimistic lock, updates successfully
-- Second request waits for lock, then reads already-modified data
-- Version check fails (expectedVersion no longer matches)
-- User gets "Transaction has been updated since you last loaded it" error
+- Second request waits for lock, then reads stale version
+- `assertVersionCompatibility` at line 505 detects version mismatch
+- Throws `ConflictException` with `TRANSACTION_VERSION_CONFLICT` code
 
-**Mitigation**: Already implemented with version checking. User must refresh and retry.
+**Current Handling**: ✅ Adequate - version-based optimistic locking implemented
 
-### 1.2 Bulk Delete Race Condition
+---
 
-**Scenario**: User deletes same transaction twice rapidly via bulk delete
+### 1.2 Concurrent Transaction Deletes
 
-**Code Location**: `backend/src/modules/transactions/transactions.service.ts:577-585`
+**Scenario**: User sends delete request while another delete is in progress.
 
-```typescript
-async bulkRemove(userId: string, ids: string[]) {
-  const uniqueIds = [...new Set(ids)];
-  const results = await Promise.all(uniqueIds.map((id) => this.remove(id, userId)));
-  // Each remove() runs in parallel - no coordination
-}
-```
+**Code Location**: `backend/src/modules/transactions/transactions.service.ts:583-615`
 
-**Behavior**: Race between checking existence and deletion. First succeeds, second throws NotFoundException. Partial failure possible.
+**Behavior**:
 
-**Mitigation**: Should use transaction with proper locking.
+- First delete marks transaction as deleted, reverses balance
+- Second delete finds `isDeleted: true`, throws NotFoundException
 
-### 1.3 Demo User Email Collision
+**Current Handling**: ⚠️ Missing pessimistic lock - could cause double balance reversal in race condition
 
-**Scenario**: Two demo logins at exact same millisecond
+---
 
-**Code Location**: `backend/src/modules/auth/auth.service.ts:247-249`
+### 1.3 Bulk Delete Race Condition
+
+**Scenario**: User bulk deletes transactions while individual transactions are being modified.
+
+**Code Location**: `backend/src/modules/transactions/transactions.service.ts:617-637`
+
+**Behavior**: Sequential processing with try-catch per item - partial success possible
+
+**Current Handling**: ⚠️ Non-atomic - some deletes may succeed, others fail silently in error array
+
+---
+
+### 1.4 Demo User Session Collision
+
+**Scenario**: Two users get demo accounts with same timestamp+random suffix.
+
+**Code Location**: `backend/src/modules/auth/auth.service.ts:272-274`
 
 ```typescript
 const timestamp = Date.now();
@@ -47,120 +62,446 @@ const randomSuffix = Math.floor(Math.random() * 10000);
 const demoEmail = `demo_${timestamp}_${randomSuffix}@fms.app`;
 ```
 
-**Behavior**: Small chance (1 in 10,000) of collision at same millisecond. Would cause unique constraint violation.
+**Behavior**:
 
-**Mitigation**: Add UUID to email or use database sequence.
+- `Math.random()` has ~10,000 possible values
+- With high traffic, collision probability increases
+- Database unique constraint on email would fail on collision
+
+**Current Handling**: ⚠️ Inadequate - should use UUID or handle unique constraint failure with retry
 
 ---
 
 ## 2. Malformed Inputs
 
-### 2.1 Invalid Transaction Type
+### 2.1 Invalid JWT Token
 
-**Scenario**: API receives transaction with type = "invalid_type"
+**Scenario**: User presents expired, malformed, or tampered JWT token.
 
-**Code Location**: `backend/src/modules/transactions/transactions.service.ts:143`
+**Code Location**: `backend/src/common/guards/jwt-auth.guard.ts:24-35`
+
+**Behavior**:
+
+- `handleRequest` catches auth errors
+- Throws `UnauthorizedException('Invalid or expired token')`
+
+**Current Handling**: ✅ Adequate
+
+---
+
+### 2.2 SQL Injection via Sort Parameter
+
+**Scenario**: Attacker passes `sortBy=id; DROP TABLE users;--`
+
+**Code Location**: `backend/src/modules/accounts/accounts.service.ts:96`
 
 ```typescript
-type: input.type as Transaction['type'],  // Direct cast without validation
+const safeSort = this.SORTABLE_COLUMNS.has(sortBy) ? sortBy : 'createdAt';
 ```
 
-**Behavior**: TypeScript cast bypasses runtime validation. If invalid string reaches database, enum column rejects with database error.
+**Behavior**: Whitelist validation prevents injection
 
-**Edge Case**: If enum changes in future, existing data becomes unreadable.
+**Current Handling**: ✅ Good - whitelist approach
 
-### 2.2 Negative Amount Handling
+---
 
-**Scenario**: User sends amount = -100 for expense
+### 2.3 JSONB Query in Idempotency Check
 
-**Code Location**: `backend/src/modules/transactions/transactions.service.ts:140-142`
+**Scenario**: `idempotencyKey` passed but metadata column is NULL.
 
-```typescript
-amount: totalAmount,  // No validation that amount is positive
-```
+**Code Location**: `backend/src/modules/transactions/transactions.service.ts:105-115`
 
-**Behavior**: Negative expense doubles as negative (adds to balance instead of subtracting).
-
-**Current**: The business logic assumes type determines sign:
+**Behavior**:
 
 ```typescript
-const balanceChange = input.type === TransactionType.EXPENSE ? -totalAmount : totalAmount;
-```
-
-If type is EXPENSE but amount is negative, balance increases instead of decreases.
-
-### 2.3 SQL Injection via Search Filter
-
-**Scenario**: User searches with malicious ILIKE pattern
-
-**Code Location**: `backend/src/modules/transactions/transactions.service.ts:326-330`
-
-```typescript
-if (filters?.search) {
-  queryBuilder.andWhere(
-    '(transaction.description ILIKE :search OR category.name ILIKE :search OR account.name ILIKE :search)',
-    { search: `%${filters.search}%` }, // Parameterized - SAFE
-  );
+where: {
+  userId,
+  metadata: { idempotencyKey: createDto.idempotencyKey } as any,
 }
 ```
 
-**Status**: Parameterized query - properly protected.
+When metadata is NULL, this query may not match correctly.
 
-### 2.4 Very Long Description
+**Current Handling**: ⚠️ Fragile - relies on JSONB containing the key
 
-**Scenario**: User provides description > database column limit
+---
 
-**Code Location**: `backend/src/database/entities/transaction.entity.ts:87-88`
+### 2.4 Invalid Date Formats in Import
 
-```typescript
-@Column()
-description: string;  // No length constraint defined
-```
+**Scenario**: CSV contains dates like "NOT_A_DATE" or "2024-13-45"
 
-**Behavior**: Database accepts, but may cause issues with indexing or display.
+**Code Location**: `backend/src/modules/import/import.service.ts:537-573`
 
-### 2.5 Future-dated Transactions
-
-**Scenario**: User creates transaction with date = 2050-01-01
-
-**Code Location**: `backend/src/modules/transactions/transactions.service.ts:144`
+**Behavior**:
 
 ```typescript
-date: input.date,  // No date validation
+private parseDate(dateStr: string): string {
+  const date = new Date(dateStr);
+  if (!isNaN(date.getTime())) {
+    return date.toISOString().split('T')[0];
+  }
+  // Falls back to current date as last resort
+  return new Date().toISOString().split('T')[0];
+}
 ```
 
-**Behavior**: Accepted, but may cause issues with reporting periods, budget calculations.
+**Current Handling**: ⚠️ Silently converts invalid dates to today - data corruption risk
+
+---
+
+### 2.5 Negative Amount Handling
+
+**Scenario**: Import file contains negative amounts with implicit type (e.g., "-50.00" for expense)
+
+**Code Location**: `backend/src/modules/import/import.service.ts:514-522`
+
+```typescript
+if (parsedAmount < 0) {
+  txType = 'expense';
+  parsedAmount = Math.abs(parsedAmount);
+} else {
+  txType = 'income'; // Default assumption
+}
+```
+
+**Current Handling**: ⚠️ Ambiguous - positive amounts default to income, which is wrong for credit card imports
 
 ---
 
 ## 3. Partial Failures
 
-### 3.1 Transaction Create Succeeds, Side Effect Fails
+### 3.1 Import Fails Mid-Way
 
-**Scenario**: Transaction created but audit log job fails
+**Scenario**: Importing 500 transactions, fails at transaction #250.
 
-**Code Location**: `backend/src/modules/transactions/transactions.service.ts:520-537`
+**Code Location**: `backend/src/modules/import/import.service.ts:121-140`
+
+**Behavior**:
+
+- First 249 transactions saved successfully
+- Transaction 250 fails, logged to errors array
+- Processing continues with 251-500
+
+**Current Handling**: ⚠️ No rollback - partial data persists, inconsistent state
+
+---
+
+### 3.2 Email Sync Partial Success
+
+**Scenario**: Email sync processes 100 emails, fails on email #50.
+
+**Code Location**: `backend/src/modules/email/email.service.ts:269-332`
+
+**Behavior**:
+
+- Try-catch per email (lines 283-331)
+- Individual email failures don't stop entire sync
+- `parsingStatus` marked FAILED for failed emails
+
+**Current Handling**: ✅ Good - granular error handling
+
+---
+
+### 3.3 OAuth Token Refresh Failure
+
+**Scenario**: Refresh token is invalid/expired during email sync.
+
+**Code Location**: `backend/src/modules/email/email.service.ts:513-532`
+
+**Behavior**:
+
+- `ensureValidToken` checks expiry, refreshes if needed
+- If refresh fails: throws `BadRequestException('Refresh token not available')`
+- Connection status marked ERROR
+
+**Current Handling**: ✅ Adequate - explicit error handling
+
+---
+
+### 3.4 AI Service Unavailable During Categorization
+
+**Scenario**: OpenAI API returns 503 during auto-categorization.
+
+**Code Location**: `backend/src/modules/email/email-categorization.service.ts`
+
+**Behavior**: Without fallback, transactions saved without categorization
+
+**Current Handling**: ⚠️ Unknown - need to verify fallback behavior
+
+---
+
+## 4. Dependency Outages
+
+### 4.1 Database Connection Lost
+
+**Scenario**: Database becomes unavailable mid-request.
+
+**Behavior**:
+
+- TypeORM throws connection error
+- Unhandled = 500 error to user
+
+**Current Handling**: ❌ No retry mechanism, no circuit breaker
+
+---
+
+### 4.2 OpenAI API Rate Limited
+
+**Scenario**: User has high transaction volume, hits OpenAI rate limit.
+
+**Code Location**: `backend/src/modules/ai/ai.service.ts`
+
+**Behavior**:
+
+- OpenAI client has `maxRetries: 3`
+- But no explicit handling of 429 responses
+- Request fails after retries
+
+**Current Handling**: ⚠️ Relies on library defaults, not actively handling rate limits
+
+---
+
+### 4.3 Email Provider API Failure
+
+**Scenario**: Gmail API returns error during email fetch.
+
+**Code Location**: `backend/src/modules/email/email.service.ts:204-366`
+
+**Behavior**:
+
+- Entire sync fails
+- Connection status marked ERROR
+- Error message stored
+
+**Current Handling**: ✅ Fail-fast with clear error state
+
+---
+
+### 4.4 Storage Service Down
+
+**Scenario**: S3/local storage unavailable when uploading transaction attachment.
+
+**Code Location**: `backend/src/modules/transactions/transactions.service.ts:648-650`
 
 ```typescript
-await this.transactionJobsQueue.add(
-  'audit-log',
-  { ... } as AuditLogJob,
-  {
-    attempts: 3,  // Retry configured
-    backoff: { type: 'exponential', delay: 2000 },
-  },
+const storedFiles = await Promise.all(
+  files.map((file) => this.storageService.storeUploadedFile(file, {...}))
 );
 ```
 
-**Behavior**: Transaction committed, audit log queued with retries. If all retries fail, transaction exists without audit trail - **data integrity issue**.
+**Behavior**: Throws error, transaction not updated
 
-**Mitigation**: Consider using transactional outbox pattern.
+**Current Handling**: ❌ No fallback - attachment upload failure blocks entire operation
 
-### 3.2 Balance Update Fails After Transaction Save
+---
 
-**Scenario**: Transaction saved but account balance increment fails
+## 5. Large-Scale Data Conditions
 
-**Code Location**: `backend/src/modules/transactions/transactions.service.ts:201-203`
+### 5.1 Large Transaction History Query
+
+**Scenario**: User with 100,000+ transactions requests analytics.
+
+**Code Location**: `backend/src/modules/ai/ai.service.ts:460-472`
+
+```typescript
+const transactions = await this.transactionRepository.find({
+  where: { userId, date: Between(startDate, endDate), isDeleted: false },
+  relations: ['category'],
+}); // No pagination!
+```
+
+**Behavior**: Loads potentially millions of records into memory
+
+**Current Handling**: ❌ Will cause memory exhaustion or timeout
+
+---
+
+### 5.2 Bulk Import Size Limits
+
+**Scenario**: User attempts to import 50,000 transactions.
+
+**Code Location**: `backend/src/modules/import/import.service.ts`
+
+**Behavior**:
+
+- No explicit size limit validation
+- Processes sequentially in memory
+- Will timeout or exhaust memory
+
+**Current Handling**: ❌ No protection
+
+---
+
+### 5.3 Large Email Sync
+
+**Scenario**: User syncs emails for first time with no history ID - 10,000+ emails.
+
+**Code Location**: `backend/src/modules/email/email.service.ts:221-222`
+
+```typescript
+const batchSize = parseInt(process.env.EMAIL_SYNC_BATCH_SIZE || '50', 10);
+const maxPages = parseInt(process.env.EMAIL_SYNC_MAX_PAGES || '10', 10);
+```
+
+**Behavior**: Limited to 50\*10 = 500 emails max per sync
+
+**Current Handling**: ✅ Adequate - pagination limits in place
+
+---
+
+### 5.4 Search with No Results
+
+**Scenario**: User searches with wildcard that matches nothing.
+
+**Code Location**: `backend/src/modules/transactions/transactions.service.ts:351-356`
+
+```typescript
+if (filters?.search) {
+  queryBuilder.andWhere(
+    '(transaction.description ILIKE :search OR category.name ILIKE :search OR account.name ILIKE :search)',
+    { search: `%${filters.search}%` },
+  );
+}
+```
+
+**Behavior**: Returns empty array - correct behavior
+
+**Current Handling**: ✅ Good
+
+---
+
+## 6. Unexpected API Responses
+
+### 6.1 OpenAI Returns Invalid JSON
+
+**Scenario**: AI model returns malformed response.
+
+**Code Location**: `backend/src/modules/ai/ai.service.ts:158-161`
+
+```typescript
+const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+if (!jsonMatch) {
+  throw new Error('Could not parse receipt data');
+}
+```
+
+**Behavior**: Extracts JSON substring using regex fallback
+
+**Current Handling**: ✅ Good - defensive parsing
+
+---
+
+### 6.2 Google OAuth Returns No Email
+
+**Scenario**: Compromised OAuth flow returns empty email.
+
+**Code Location**: `backend/src/modules/auth/auth.service.ts:1045-1048`
+
+```typescript
+if (!email) {
+  this.logger.error('Google OAuth returned no email', {...});
+  throw new BadRequestException('Unable to retrieve email from Google');
+}
+```
+
+**Current Handling**: ✅ Good - explicit validation
+
+---
+
+### 6.3 Transaction Merge Target Deleted
+
+**Scenario**: User attempts to merge transaction that was already deleted.
+
+**Code Location**: `backend/src/modules/transactions/transactions.service.ts:891-898`
+
+```typescript
+const primaryTransaction = await transactionRepo.findOne({
+  where: { id: primaryTransactionId, userId, isDeleted: false },
+});
+
+if (!primaryTransaction) {
+  throw new NotFoundException('Primary transaction not found');
+}
+```
+
+**Current Handling**: ✅ Good - validates existence
+
+---
+
+### 6.4 Category Deletion with Existing Transactions
+
+**Scenario**: Admin deletes category that has associated transactions.
+
+**Code Location**: Database entity `category.entity.ts`
+
+```typescript
+@ManyToOne(() => Category, (category) => category.transactions, { onDelete: 'SET NULL' })
+```
+
+**Behavior**: Category ID set to NULL, transaction data preserved
+
+**Current Handling**: ✅ Good - soft delete with SET NULL
+
+---
+
+## 7. Time-Based Edge Cases
+
+### 7.1 Password Reset Token Expiry During Request
+
+**Scenario**: User requests password reset, waits 61 minutes (token expires 60 min), then submits.
+
+**Code Location**: `backend/src/modules/auth/auth.service.ts:1555-1562`
+
+```typescript
+if (
+  !matchedUser ||
+  !matchedUser.passwordResetExpiry ||
+  matchedUser.passwordResetExpiry < new Date()
+) {
+  throw new BadRequestException('Invalid or expired reset token');
+}
+```
+
+**Current Handling**: ✅ Good - checks expiry
+
+---
+
+### 7.2 Demo User Not Accessed for 2+ Hours
+
+**Scenario**: Demo user created, user doesn't interact for 2 hours.
+
+**Code Location**: `backend/src/modules/auth/auth.service.ts:145-168`
+
+```typescript
+const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
+const expiredDemoUsers = await this.userRepository.find({
+  where: { isDemo: true, lastLoginAt: LessThan(twoHoursAgo) },
+});
+```
+
+**Current Handling**: ✅ Good - cron job cleanup
+
+---
+
+### 7.3 Timezone Handling in Date Parsing
+
+**Scenario**: User in UTC+12 uploads statement with dates.
+
+**Code Location**: `backend/src/modules/import/import.service.ts:537-573`
+
+**Behavior**: Uses `new Date()` which interprets in local server timezone
+
+**Current Handling**: ⚠️ Ambiguous - could cause date shift
+
+---
+
+## 8. State Corruption Scenarios
+
+### 8.1 Account Balance Inconsistency
+
+**Scenario**: Balance update fails after transaction saved.
+
+**Code Location**: `backend/src/modules/transactions/transactions.service.ts:227-229`
 
 ```typescript
 const saved = await manager.save(transaction);
@@ -168,319 +509,133 @@ const balanceChange = input.type === TransactionType.EXPENSE ? -totalAmount : to
 await accountRepository.increment({ id: input.accountId }, 'balance', balanceChange);
 ```
 
-**Behavior**: All within transaction - if balance update fails, entire transaction rolls back. **Safe**.
+**Behavior**: Transaction saved, balance update could fail independently
 
-### 3.3 Multi-item Transaction Partial Save
-
-**Scenario**: Creating transaction with 10 line items, item 5 fails
-
-**Code Location**: `backend/src/modules/transactions/transactions.service.ts:188-199`
-
-```typescript
-if (input.lineItems?.length) {
-  const lineItems = input.lineItems.map(...)
-  await manager.save(lineItems);  // All or nothing within transaction
-}
-```
-
-**Behavior**: Within transaction - safe. Either all line items saved or none.
-
-### 3.4 OAuth State Validation Failure
-
-**Scenario**: User initiates OAuth, waits 15 minutes, completes flow
-
-**Code Location**: `backend/src/modules/auth/auth.service.ts:885-910`
-
-```typescript
-private validateOAuthState(state: string): void {
-  const MAX_STATE_AGE = 10 * 60 * 1000; // 10 minutes
-  if (stateAge > MAX_STATE_AGE) {
-    throw new BadRequestException('OAuth state has expired...');
-  }
-}
-```
-
-**Behavior**: After 10 minutes, authentication fails. User must restart OAuth flow.
+**Current Handling**: ⚠️ Both in same transaction - atomic, BUT increment could fail after save
 
 ---
 
-## 4. Dependency Outages
+### 8.2 Corrupted Encryption Key
 
-### 4.1 Database Connection Lost Mid-Request
+**Scenario**: Encryption key changed, encrypted data becomes unreadable.
 
-**Scenario**: Database becomes unavailable during transaction creation
-
-**Behavior**:
-
-- Connection pool exhaustion
-- Requests time out
-- Health check should detect
-
-**Mitigation**: Implement circuit breaker pattern for database.
-
-### 4.2 Redis Cache Unavailable
-
-**Scenario**: Redis goes down after transaction service starts
-
-**Code Location**: `backend/src/common/services/cache.service.ts`
-
-**Behavior**: All cache operations silently return null. System continues but without caching - **performance degradation**.
-
-### 4.3 OpenAI API Unavailable
-
-**Scenario**: OpenAI API returns 500 or times out
-
-**Code Location**: `backend/src/modules/ai/ai.service.ts:86-106`
+**Code Location**: `backend/src/modules/accounts/accounts.service.ts:280-286`
 
 ```typescript
 try {
-  const completion = await this.openai.chat.completions.create({...});
+  return decrypt(account.statementPassword);
 } catch (error) {
-  throw new BadRequestException('Failed to categorize transaction: ' + error.message);
+  this.logger.error(`Failed to decrypt password for account ${accountId}`, error);
+  throw new InternalServerErrorException('Failed to retrieve account password...');
 }
 ```
 
-**Behavior**: User gets error, cannot use AI features. No retry.
+**Behavior**: User loses access to statement password permanently
 
-### 4.4 Email Service Down
-
-**Scenario**: Email provider (SendGrid/etc) returns error
-
-**Code Location**: `backend/src/modules/auth/auth.service.ts:178-186`
-
-```typescript
-try {
-  await this.mailService.sendVerificationEmail(...);
-} catch (error) {
-  // Log error but don't fail registration
-  this.logger.error('Failed to send verification email', ...);
-}
-```
-
-**Behavior**: Registration succeeds but user doesn't get verification email. Can resend later.
+**Current Handling**: ⚠️ No key rotation support, no recovery mechanism
 
 ---
 
-## 5. Large-Scale Data Conditions
+---
 
-### 5.1 User with 100,000+ Transactions
+## 9. Additional Edge Cases
 
-**Scenario**: Power user with years of data runs duplicate detection
+### 9.1 Backup Code Verification Always Fails
 
-**Code Location**: `backend/src/modules/ai/ai.service.ts:238-242`
+**Scenario**: User tries to login with backup code.
+
+**Code Location**: `backend/src/modules/auth/auth.service.ts:1414-1430`
 
 ```typescript
-const allTransactions = await this.transactionRepository.find({
-  where: { userId, isDeleted: false, isMerged: false },
-  // Loads ALL into memory
+const backupCodeIndex = user.twoFactorBackupCodes.findIndex(async (hashedCode) => {
+  return await bcrypt.compare(login2FADto.twoFactorCode, hashedCode);
 });
-
-// O(n²) comparison
-for (let i = 0; i < allTransactions.length; i++) {
-  for (let j = i + 1; j < allTransactions.length; j++) {
 ```
 
-**Behavior**:
+**Behavior**: `findIndex` callback returns a Promise, which is always truthy. `findIndex` returns -1 always.
 
-- Loads 100K transactions into memory
-- 100K × 100K / 2 = 5 billion comparisons
-- Will timeout or crash
-
-**Edge Case**: Memory exhaustion, request timeout.
-
-### 5.2 Pagination Limit Bypass
-
-**Scenario**: Attacker sends `limit: 1000000`
-
-**Code Location**: `backend/src/modules/transactions/transactions.service.ts:337-338`
-
-```typescript
-const MAX_LIMIT = 1000;
-queryBuilder.take(Math.min(filters?.limit || DEFAULT_LIMIT, MAX_LIMIT));
-```
-
-**Status**: Protected with MAX_LIMIT = 1000.
-
-### 5.3 Very Large Batch Import
-
-**Scenario**: User imports 10,000 transactions via CSV
-
-**Code Location**: `backend/src/modules/transactions/transactions.service.ts:207-228`
-
-```typescript
-async createBatchFromIngestion(inputs: CanonicalTransactionCreateInput[]) {
-  const createdIds = await this.dataSource.transaction(async (manager) => {
-    for (const input of inputs) {  // Sequential processing
-      const saved = await this.createCanonicalInManager(manager, userId, input, accountCache);
-    }
-  });
-}
-```
-
-**Behavior**: Sequential processing, 10K items will be slow. No progress tracking.
-
-### 5.4 Account with Extremely High Balance
-
-**Scenario**: Amount exceeds decimal precision
-
-**Code Location**: `backend/src/database/entities/transaction.entity.ts:90-91`
-
-```typescript
-@Column({ type: 'decimal', precision: 15, scale: 2 })
-amount: number;
-```
-
-**Edge Case**: Max value is 999,999,999,999,999.99 (15 digits). Overflow would fail at database level.
+**Current Handling**: ❌ Backup codes never work
 
 ---
 
-## 6. Unexpected API Responses
+### 9.2 Proxy IP Spoofing
 
-### 6.1 OpenAI Returns Malformed JSON
+**Scenario**: User behind corporate proxy or load balancer.
 
-**Scenario**: AI response is not valid JSON
-
-**Code Location**: `backend/src/modules/ai/ai.service.ts:150-155`
+**Code Location**: `backend/src/modules/auth/auth.controller.ts:98`
 
 ```typescript
-try {
-  parsedData = JSON.parse(jsonMatch[0]);
-} catch (parseError) {
-  throw new Error('Could not parse receipt data: invalid JSON');
-}
+const ipAddress = req.ip || req.connection.remoteAddress || 'Unknown';
 ```
 
-**Behavior**: Parse error, user gets error message.
+**Behavior**: Returns internal IP like `10.x.x.x` instead of real client IP.
 
-### 6.2 OpenAI Returns Empty Response
-
-**Scenario**: AI API returns no content
-
-**Code Location**: `backend/src/modules/ai/ai.service.ts:94-95`
-
-```typescript
-const suggestedCategoryName = completion.choices[0]?.message?.content?.trim();
-const matchedCategory = categories.find(...);
-```
-
-**Behavior**: Returns "Uncategorized" with low confidence. Handles gracefully.
-
-### 6.3 JWT Token Malformed
-
-**Scenario**: User manipulates JWT payload
-
-**Code Location**: `backend/src/common/guards/jwt-auth.guard.ts`
-
-**Behavior**: JWT validation fails, UnauthorizedException.
-
-### 6.4 Database Returns Duplicate IDs
-
-**Scenario**: Bug in query returns same transaction twice
-
-**Code Location**: `backend/src/modules/transactions/transactions.service.ts:341`
-
-```typescript
-const transactions = await queryBuilder.getMany();
-```
-
-**Behavior**: Duplicates would cause display issues. No deduplication.
+**Current Handling**: ❌ No X-Forwarded-For parsing
 
 ---
 
-## 7. Time-Based Edge Cases
+### 9.3 XSS Exposes All Cached Data
 
-### 7.1 Leap Year Date Handling
+**Scenario**: Malicious script injected via transaction description.
 
-**Scenario**: Transaction date = 2024-02-29 (valid), then user views in non-leap year
+**Code Location**: `frontend/src/config/queryClient.ts:129-152`
 
-**Behavior**: Date stored correctly, should display fine.
+**Behavior**: localStorage contains all cached transaction data in plaintext.
 
-### 7.2 Timezone Differences
-
-**Scenario**: User in UTC+8 creates transaction at midnight local time
-
-**Code Location**: `backend/src/database/entities/transaction.entity.ts:96-97`
-
-```typescript
-@Column({ type: 'date' })
-date: Date;  // Stored as date without timezone
-```
-
-**Edge Case**: Date may shift when viewed in different timezone.
-
-### 7.3 Year 2038 Problem (32-bit systems)
-
-**Scenario**: Timestamps stored in 32-bit int
-
-**Behavior**: TypeScript Date and PostgreSQL handle dates beyond 2038 correctly.
-
-### 7.4 Token Expiry During Use
-
-**Scenario**: User starts long operation, access token expires mid-way
-
-**Behavior**: Request fails with 401. Should implement token refresh interceptor.
+**Current Handling**: ❌ No encryption, no sanitization
 
 ---
 
-## 8. Security Edge Cases
+### 9.4 Stolen Refresh Token Valid Indefinitely
 
-### 8.1 Token Reuse After Password Change
+**Scenario**: Attacker obtains user's refresh token.
 
-**Scenario**: User changes password, old tokens should be invalidated
+**Code Location**: `backend/src/modules/auth/auth.service.ts:880-882`
 
-**Code Location**: `backend/src/modules/auth/auth.service.ts:1539-1546`
+**Behavior**: Old refresh token not invalidated on refresh.
 
-Only resets password, doesn't revoke sessions.
-
-**Edge Case**: User's old access token remains valid until natural expiry.
-
-### 8.2 Demo User Escalation
-
-**Scenario**: Attacker tries to access demo user's data from regular account
-
-**Behavior**: Ownership checks should prevent. Not tested.
-
-### 8.3 CSRF via OAuth State
-
-**Scenario**: Attacker crafts malicious OAuth state parameter
-
-**Code Location**: `backend/src/modules/auth/auth.service.ts:885-910`
-
-**Status**: State validated with timestamp and expiration. Protected.
+**Current Handling**: ❌ No token rotation - token valid for 30 days
 
 ---
 
-## 9. Recovery Scenarios
+### 9.5 Orphaned Storage Files
 
-### 9.1 App Crash During Transaction Save
+**Scenario**: File deletion fails but transaction update succeeds.
 
-**Scenario**: Server crashes after `manager.save()` but before commit
+**Code Location**: `backend/src/modules/transactions/transactions.service.ts:750-756`
 
-**Behavior**: Transaction rolled back by database. No partial state.
+**Behavior**: File remains in storage, database reference removed.
 
-### 9.2 Orphaned Demo Users
-
-**Scenario**: User closes browser without logging out
-
-**Behavior**: Demo user remains until manual cleanup. No automatic expiry.
-
-### 9.3 Stuck Jobs in Queue
-
-**Scenario**: Bull queue job never completes, stuck in delayed state
-
-**Behavior**: Will retry based on configuration. Could accumulate stuck jobs without monitoring.
+**Current Handling**: ❌ No cleanup job, no retry
 
 ---
 
-## Summary of Unhandled Edge Cases
+### 9.6 Demo Accounts Never Cleaned
 
-| Edge Case                         | Severity | Currently Handled |
-| --------------------------------- | -------- | ----------------- |
-| O(n²) duplicate detection         | Critical | No                |
-| Token reuse after password change | Major    | No                |
-| Demo user cleanup                 | Major    | No                |
-| Negative amount on expense        | Major    | No                |
-| OAuth state replay                | Low      | Yes               |
-| Cache failure silent              | Moderate | No                |
-| N+1 audit log queries             | Moderate | Partial           |
-| Very large batch imports          | Moderate | No                |
+**Scenario**: User closes browser without logging out.
+
+**Code Location**: `backend/src/modules/auth/auth.controller.ts:398-412`
+
+**Behavior**: `setImmediate` cleanup may never execute.
+
+**Current Handling**: ⚠️ Relies on cron job only
+
+---
+
+## Summary Table
+
+| Scenario                       | Severity | Current Handling     |
+| ------------------------------ | -------- | -------------------- |
+| Concurrent transaction updates | High     | ✅ Good              |
+| Concurrent deletes             | High     | ⚠️ Needs lock        |
+| Import partial failure         | Critical | ❌ Needs transaction |
+| AI API unavailable             | Medium   | ⚠️ Unknown           |
+| Database connection lost       | Critical | ❌ Needs retry       |
+| Large query (100k+ records)    | Critical | ❌ Needs pagination  |
+| Demo email collision           | Low      | ⚠️ Needs retry       |
+| Invalid date in import         | Medium   | ⚠️ Silently converts |
+| Encryption key corruption      | High     | ❌ No recovery       |
+| Backup code verification       | Critical | ❌ Broken logic      |
+| Proxy IP spoofing              | Medium   | ❌ No handling       |
+| XSS cache exposure             | Critical | ❌ No encryption     |
+| Stolen refresh token           | High     | ❌ No rotation       |

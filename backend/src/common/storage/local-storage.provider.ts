@@ -54,6 +54,33 @@ export class LocalStorageProvider implements StorageProvider {
     return `/uploads/${storageKey}`.replace(/\\/g, '/');
   }
 
+  async listFiles(folder?: string): Promise<string[]> {
+    const uploadRoot = this.configService.get<string>('upload.uploadPath') || './uploads';
+    const targetDir = path.resolve(uploadRoot, folder || '');
+
+    if (!fs.existsSync(targetDir)) {
+      return [];
+    }
+
+    const files: string[] = [];
+
+    const walkDir = async (dir: string) => {
+      const entries = await fs.promises.readdir(dir, { withFileTypes: true });
+      for (const entry of entries) {
+        const fullPath = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          await walkDir(fullPath);
+        } else if (entry.isFile()) {
+          const relativePath = path.relative(uploadRoot, fullPath).replace(/\\/g, '/');
+          files.push(relativePath);
+        }
+      }
+    };
+
+    await walkDir(targetDir);
+    return files;
+  }
+
   private inferExtension(mimeType?: string): string {
     switch (mimeType) {
       case 'application/pdf':

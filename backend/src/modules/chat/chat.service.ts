@@ -89,7 +89,6 @@ export class ChatService {
   async sendMessage(userId: string, sendDto: SendMessageDto) {
     let conversationId = sendDto.conversationId;
     let conversation: ChatConversation | null = null;
-    let isNewConversation = false;
 
     // Get or create conversation
     if (conversationId) {
@@ -109,7 +108,6 @@ export class ChatService {
       conversation = await this.conversationRepository.findOne({
         where: { id: conversationId },
       });
-      isNewConversation = true;
     }
 
     // Load conversation context for OpenAI
@@ -342,7 +340,7 @@ export class ChatService {
 
       if (needsCitations) {
         // Use citation-enabled streaming for transaction queries
-        const { citations } = await this.findRelevantTransactions(userId, sendDto.message);
+        await this.findRelevantTransactions(userId, sendDto.message);
 
         // Build context with citations
         const citationBuilder = new CitationBuilder();
@@ -453,7 +451,7 @@ export class ChatService {
     }
   }
 
-  async getSuggestions(userId: string) {
+  async getSuggestions(_userId: string) {
     // Return common suggestions for quick actions
     return {
       data: [
@@ -899,7 +897,7 @@ ${text.substring(0, 5000)}
     };
   }
 
-  private async handleAnalysis(userId: string, enriched: EnrichedMessageDto) {
+  private async handleAnalysis(_userId: string, _enriched: EnrichedMessageDto) {
     // Simple analysis - could be enhanced with actual analytics service
     return {
       message:
@@ -908,7 +906,7 @@ ${text.substring(0, 5000)}
     };
   }
 
-  private async handleGroupOperation(userId: string, enriched: EnrichedMessageDto) {
+  private async handleGroupOperation(_userId: string, enriched: EnrichedMessageDto) {
     if (!enriched.groupId) {
       return {
         message: 'Please specify a group using @GroupName',

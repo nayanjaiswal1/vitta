@@ -101,64 +101,35 @@ function App() {
   const wrappedPublicRoutes = publicRoutes.map(wrapRouteWithProtection);
 
   return (
-    <PageTitleProvider>
-      <Routes>
-        {/* Public auth routes - No lazy loading for auth flows */}
-        <Route path="/login" element={!isAuthenticated ? <LoginPage /> : <Navigate to="/" />} />
-        <Route
-          path="/register"
-          element={!isAuthenticated || isDemoUser ? <RegisterPage /> : <Navigate to="/" />}
-        />
-        <Route
-          path="/forgot-password"
-          element={!isAuthenticated ? <ForgotPasswordPage /> : <Navigate to="/" />}
-        />
-        <Route
-          path="/reset-password"
-          element={!isAuthenticated ? <ResetPasswordPage /> : <Navigate to="/" />}
-        />
-        <Route path="/verify-email" element={<VerifyEmailPage />} />
-        <Route
-          path="/resend-verification"
-          element={!isAuthenticated ? <ResendVerificationPage /> : <Navigate to="/" />}
-        />
-        <Route path="/auth/callback/google" element={<GoogleCallbackPage />} />
-        <Route path="/demo" element={<DemoPage />} />
+    // Global error boundary at app level - catches any unhandled errors
+    <ErrorBoundary level="app">
+      <PageTitleProvider>
+        <Routes>
+          {/* Public auth routes - No lazy loading for auth flows */}
+          <Route path="/login" element={!isAuthenticated ? <LoginPage /> : <Navigate to="/" />} />
+          <Route
+            path="/register"
+            element={!isAuthenticated || isDemoUser ? <RegisterPage /> : <Navigate to="/" />}
+          />
+          <Route
+            path="/forgot-password"
+            element={!isAuthenticated ? <ForgotPasswordPage /> : <Navigate to="/" />}
+          />
+          <Route
+            path="/reset-password"
+            element={!isAuthenticated ? <ResetPasswordPage /> : <Navigate to="/" />}
+          />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
+          <Route
+            path="/resend-verification"
+            element={!isAuthenticated ? <ResendVerificationPage /> : <Navigate to="/" />}
+          />
+          <Route path="/auth/callback/google" element={<GoogleCallbackPage />} />
+          <Route path="/demo" element={<DemoPage />} />
 
-        {/* Public routes from config */}
-        {wrappedPublicRoutes.map((route, index) => {
-          const key = route.path || `public-${index}`;
-          if (route.children) {
-            return (
-              <Route key={key} path={route.path} element={route.element}>
-                {route.children.map((child, childIndex) => (
-                  <Route
-                    key={child.path || `child-${childIndex}`}
-                    path={child.path}
-                    index={child.index}
-                    element={child.element}
-                  />
-                ))}
-              </Route>
-            );
-          }
-          return <Route key={key} path={route.path} index={route.index} element={route.element} />;
-        })}
-
-        {/* Protected routes - All lazy loaded with suspense and error boundaries */}
-        <Route
-          element={
-            isAuthenticated ? (
-              <SubscriptionInitializer>
-                <Layout />
-              </SubscriptionInitializer>
-            ) : (
-              <Navigate to="/login" />
-            )
-          }
-        >
-          {wrappedProtectedRoutes.map((route, index) => {
-            const key = route.path || `protected-${index}`;
+          {/* Public routes from config */}
+          {wrappedPublicRoutes.map((route, index) => {
+            const key = route.path || `public-${index}`;
             if (route.children) {
               return (
                 <Route key={key} path={route.path} element={route.element}>
@@ -177,12 +148,46 @@ function App() {
               <Route key={key} path={route.path} index={route.index} element={route.element} />
             );
           })}
-        </Route>
 
-        {/* Fallback */}
-        <Route path="*" element={<Navigate to="/" />} />
-      </Routes>
-    </PageTitleProvider>
+          {/* Protected routes - All lazy loaded with suspense and error boundaries */}
+          <Route
+            element={
+              isAuthenticated ? (
+                <SubscriptionInitializer>
+                  <Layout />
+                </SubscriptionInitializer>
+              ) : (
+                <Navigate to="/login" />
+              )
+            }
+          >
+            {wrappedProtectedRoutes.map((route, index) => {
+              const key = route.path || `protected-${index}`;
+              if (route.children) {
+                return (
+                  <Route key={key} path={route.path} element={route.element}>
+                    {route.children.map((child, childIndex) => (
+                      <Route
+                        key={child.path || `child-${childIndex}`}
+                        path={child.path}
+                        index={child.index}
+                        element={child.element}
+                      />
+                    ))}
+                  </Route>
+                );
+              }
+              return (
+                <Route key={key} path={route.path} index={route.index} element={route.element} />
+              );
+            })}
+          </Route>
+
+          {/* Fallback */}
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </PageTitleProvider>
+    </ErrorBoundary>
   );
 }
 

@@ -31,7 +31,6 @@ export class AiProviderService {
   constructor(
     @InjectRepository(AiConfig)
     private aiConfigRepository: Repository<AiConfig>,
-    private aiService: AiService,
     private ollamaService: OllamaService,
   ) {}
 

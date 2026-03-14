@@ -9,10 +9,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/design-system/AlertDialog';
-import { Input } from '@/design-system/Input';
 import { Button } from '@/design-system/Button';
 import { toast } from 'react-hot-toast';
 import { householdsApi } from '@services/api';
+import { ConfigurableForm } from '@/components/form/ConfigurableForm';
+import { inviteMemberConfig, InviteMemberFormData } from '@/form-config/inviteMember.config';
 
 interface InviteMemberDialogProps {
   householdId: string;
@@ -20,25 +21,22 @@ interface InviteMemberDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+interface InviteFormData {
+  email: string;
+}
+
 export default function InviteMemberDialog({
   householdId,
   open,
   onOpenChange,
 }: InviteMemberDialogProps) {
-  const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleInvite = async () => {
-    if (!email) {
-      toast.error('Please enter an email address');
-      return;
-    }
-
+  const onSubmit = async (data: InviteMemberFormData) => {
     setIsLoading(true);
     try {
-      await householdsApi.inviteMember(householdId, { email });
-      toast.success(`Invitation sent to ${email}`);
-      setEmail('');
+      await householdsApi.inviteMember(householdId, { email: data.email });
+      toast.success(`Invitation sent to ${data.email}`);
       onOpenChange(false);
     } catch (error) {
       console.error('Failed to send invitation:', error);
@@ -58,19 +56,22 @@ export default function InviteMemberDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <div className="py-4">
-          <Input
-            type="email"
-            placeholder="Email address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            disabled={isLoading}
+          <ConfigurableForm
+            config={inviteMemberConfig}
+            onSubmit={onSubmit}
+            submitLabel="Send Invitation"
+            cancelLabel="Cancel"
+            showCancel={false}
+            hideButtons
           />
         </div>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => setEmail('')}>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={handleInvite} disabled={isLoading}>
+          <AlertDialogCancel type="button" onClick={() => onOpenChange(false)}>
+            Cancel
+          </AlertDialogCancel>
+          <Button form="configurable-form" type="submit" disabled={isLoading}>
             {isLoading ? 'Sending...' : 'Send Invitation'}
-          </AlertDialogAction>
+          </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

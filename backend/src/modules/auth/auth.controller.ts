@@ -11,10 +11,12 @@ import {
   Req,
   UnauthorizedException,
   Logger,
+  Inject,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Response, Request } from 'express';
+import { Queue } from 'bull';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -28,14 +30,20 @@ import { BlockDemo } from '@common/decorators/block-demo.decorator';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { User } from '@database/entities';
-import { COOKIE_EXPIRY } from '@shared/constants';
+import { COOKIE_EXPIRY } from '@shared/constants/index';
+import { InjectQueue } from '@nestjs/bull';
+import { AUTH_JOBS_QUEUE, DemoUserCleanupJob } from './auth-jobs.processor';
 
 @ApiTags('Authentication')
 @Controller('auth')
 export class AuthController {
   private readonly logger = new Logger(AuthController.name);
 
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    @InjectQueue(AUTH_JOBS_QUEUE)
+    private readonly authJobsQueue: Queue,
+  ) {}
 
   private setAuthCookies(res: Response, accessToken: string, refreshToken: string): void {
     const isProduction = process.env.NODE_ENV === 'production';
@@ -95,7 +103,7 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const userAgent = req.headers['user-agent'] || 'Unknown';
-    const ipAddress = req.ip || req.connection.remoteAddress || 'Unknown';
+    const ipAddress = this.getClientIp(req);
     const result = await this.authService.register(registerDto, userAgent, ipAddress);
 
     // Set httpOnly cookies for tokens
@@ -120,7 +128,7 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const userAgent = req.headers['user-agent'] || 'Unknown';
-    const ipAddress = req.ip || req.connection.remoteAddress || 'Unknown';
+    const ipAddress = this.getClientIp(req);
     const result = await this.authService.login(loginDto, userAgent, ipAddress);
 
     // Handle 2FA case
@@ -395,25 +403,42 @@ export class AuthController {
     // Clear auth cookies
     this.clearAuthCookies(res);
 
-    // Schedule demo user cleanup asynchronously (fire and forget - don't block response)
+    // Schedule demo user cleanup via Bull queue (guaranteed execution)
     if (isDemo) {
       this.logger.log(`Scheduling cleanup for demo user ${userId}`);
-      // Use setImmediate (Node.js) to schedule cleanup after response is sent
-      // This ensures cleanup happens after the event loop returns the response
-      setImmediate(() => {
-        this.authService
-          .deleteDemoUser(userId)
-          .then(() => {
-            this.logger.log(`Successfully cleaned up demo user ${userId} after logout`);
-          })
-          .catch((error) => {
-            this.logger.error(`Failed to cleanup demo user ${userId} after logout`, error);
-          });
+      await this.authJobsQueue.add('demo-user-cleanup', { userId } as DemoUserCleanupJob, {
+        attempts: 3,
+        backoff: {
+          type: 'exponential',
+          delay: 2000,
+        },
+        removeOnComplete: true,
+        removeOnFail: false,
       });
     }
 
     return {
       message: 'Logged out successfully',
     };
+  }
+
+  /**
+   * Extract client IP address from request, properly handling X-Forwarded-For header
+   * for requests behind load balancers or proxies
+   */
+  private getClientIp(req: Request): string {
+    // Check X-Forwarded-For header first (set by load balancers/proxies)
+    const forwardedFor = req.headers['x-forwarded-for'];
+    if (forwardedFor) {
+      // X-Forwarded-For can contain multiple IPs: client, proxy1, proxy2
+      // The first IP is the original client IP
+      const ips = (Array.isArray(forwardedFor) ? forwardedFor[0] : forwardedFor)
+        .split(',')
+        .map((ip) => ip.trim());
+      return ips[0] || req.socket.remoteAddress || 'Unknown';
+    }
+
+    // Fallback to direct IP
+    return req.ip || req.socket.remoteAddress || 'Unknown';
   }
 }

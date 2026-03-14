@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { accountsApi, categoriesApi } from '@services/api';
 import { useTags } from '@/features/tags/hooks/useTags';
 import Modal from '@components/ui/Modal';
-import { DateFilters } from './filters/DateFilters';
-import { AmountFilters } from './filters/AmountFilters';
+import { FilterForm } from '@/components/form/FilterForm';
+import { getFilterFormConfig, FilterFormData } from '../config/filterFormConfig';
 import { extractArrayData } from '@/utils/response';
 
 interface FilterModalProps {
@@ -15,8 +15,6 @@ interface FilterModalProps {
 }
 
 export default function FilterModal({ filters, isOpen, onApply, onClose }: FilterModalProps) {
-  const [localFilters, setLocalFilters] = useState(filters);
-
   const { data: accounts } = useQuery({
     queryKey: ['accounts'],
     queryFn: accountsApi.getAll,
@@ -29,37 +27,11 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
 
   const { data: tags } = useTags();
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setLocalFilters((prev: any) => ({
-      ...prev,
-      [name]: value || undefined,
-    }));
-  };
-
-  const handleDateChange = (startDate?: string, endDate?: string) => {
-    setLocalFilters((prev: any) => ({
-      ...prev,
-      startDate,
-      endDate,
-    }));
-  };
-
-  const handleAmountChange = (minAmount?: string, maxAmount?: string) => {
-    setLocalFilters((prev: any) => ({
-      ...prev,
-      minAmount,
-      maxAmount,
-    }));
-  };
-
-  const handleClear = () => {
-    setLocalFilters({});
-  };
-
-  const handleApply = () => {
-    onApply(localFilters);
-  };
+  const formConfig = getFilterFormConfig(
+    extractArrayData(accounts),
+    Array.isArray(categories) ? categories : [],
+    Array.isArray(tags) ? tags : [],
+  );
 
   return (
     <Modal
@@ -69,128 +41,7 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
       description="Apply filters to find specific transactions"
       size="xl"
     >
-      <div className="space-y-6">
-        {/* Date Filters */}
-        <DateFilters
-          startDate={localFilters.startDate}
-          endDate={localFilters.endDate}
-          onDateChange={handleDateChange}
-        />
-
-        {/* Type, Account, Category, Tag */}
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="type" className="block text-sm font-medium text-foreground mb-1.5">
-              Type
-            </label>
-            <select
-              id="type"
-              name="type"
-              value={localFilters.type || ''}
-              onChange={handleChange}
-              className="block w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary/20"
-            >
-              <option value="">All</option>
-              <option value="income">Income</option>
-              <option value="expense">Expense</option>
-            </select>
-          </div>
-          <div>
-            <label htmlFor="accountId" className="block text-sm font-medium text-foreground mb-1.5">
-              Account
-            </label>
-            <select
-              id="accountId"
-              name="accountId"
-              value={localFilters.accountId || ''}
-              onChange={handleChange}
-              className="block w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary/20"
-            >
-              <option value="">All Accounts</option>
-              {extractArrayData(accounts).map((account) => (
-                <option key={account.id} value={account.id}>
-                  {account.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label
-              htmlFor="categoryId"
-              className="block text-sm font-medium text-foreground mb-1.5"
-            >
-              Category
-            </label>
-            <select
-              id="categoryId"
-              name="categoryId"
-              value={localFilters.categoryId || ''}
-              onChange={handleChange}
-              className="block w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary/20"
-            >
-              <option value="">All Categories</option>
-              {Array.isArray(categories) &&
-                categories.map((category: any) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="tagId" className="block text-sm font-medium text-foreground mb-1.5">
-              Tag
-            </label>
-            <select
-              id="tagId"
-              name="tagId"
-              value={localFilters.tagId || ''}
-              onChange={handleChange}
-              className="block w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary/20"
-            >
-              <option value="">All Tags</option>
-              {Array.isArray(tags) &&
-                tags.map((tag: any) => (
-                  <option key={tag.id} value={tag.id}>
-                    {tag.name}
-                  </option>
-                ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Amount Filters */}
-        <AmountFilters
-          minAmount={localFilters.minAmount}
-          maxAmount={localFilters.maxAmount}
-          onAmountChange={handleAmountChange}
-        />
-
-        {/* Actions */}
-        <div className="flex justify-end gap-3 pt-4 border-t border-border">
-          <button
-            type="button"
-            onClick={handleClear}
-            className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"
-          >
-            Clear All
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={handleApply}
-            className="rounded-lg bg-primary/10 px-4 py-2.5 text-sm font-medium text-white hover:bg-primary/10 transition-colors"
-          >
-            Apply Filters
-          </button>
-        </div>
-      </div>
+      <FilterForm config={formConfig} onApply={onApply} onClose={onClose} initialValues={filters} />
     </Modal>
   );
 }

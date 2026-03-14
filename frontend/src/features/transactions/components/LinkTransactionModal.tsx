@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { X, Users, DollarSign, TrendingUp, Repeat, Loader2 } from 'lucide-react';
@@ -27,23 +28,59 @@ interface LinkTransactionModalProps {
 
 type LinkType = 'group_expense' | 'lend' | 'borrow' | 'investment' | 'shared_expense' | 'recurring';
 
+interface LinkFormData {
+  linkType: LinkType | '';
+  selectedGroupId: string;
+  splitMethod: string;
+  personName: string;
+  personEmail: string;
+  lendAmount: string;
+  lendNotes: string;
+  selectedInvestmentId: string;
+  investmentAmount: string;
+  recurringFrequency: string;
+  recurringStartDate: string;
+}
+
 export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTransactionModalProps) {
   const navigate = useNavigate();
   const { symbol } = useCurrency();
-  const [linkType, setLinkType] = useState<LinkType | ''>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Form states
-  const [selectedGroupId, setSelectedGroupId] = useState('');
-  const [splitMethod, setSplitMethod] = useState('equal');
-  const [personName, setPersonName] = useState('');
-  const [personEmail, setPersonEmail] = useState('');
-  const [lendAmount, setLendAmount] = useState('');
-  const [lendNotes, setLendNotes] = useState('');
-  const [selectedInvestmentId, setSelectedInvestmentId] = useState('');
-  const [investmentAmount, setInvestmentAmount] = useState('');
-  const [recurringFrequency, setRecurringFrequency] = useState('monthly');
-  const [recurringStartDate, setRecurringStartDate] = useState('');
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm<LinkFormData>({
+    defaultValues: {
+      linkType: '',
+      selectedGroupId: '',
+      splitMethod: 'equal',
+      personName: '',
+      personEmail: '',
+      lendAmount: '',
+      lendNotes: '',
+      selectedInvestmentId: '',
+      investmentAmount: '',
+      recurringFrequency: 'monthly',
+      recurringStartDate: new Date().toISOString().split('T')[0],
+    },
+  });
+
+  const linkType = watch('linkType');
+  const selectedGroupId = watch('selectedGroupId');
+  const splitMethod = watch('splitMethod');
+  const personName = watch('personName');
+  const personEmail = watch('personEmail');
+  const lendAmount = watch('lendAmount');
+  const lendNotes = watch('lendNotes');
+  const selectedInvestmentId = watch('selectedInvestmentId');
+  const investmentAmount = watch('investmentAmount');
+  const recurringFrequency = watch('recurringFrequency');
+  const recurringStartDate = watch('recurringStartDate');
 
   // Fetch groups
   const { data: groups = [] } = useGroups();
@@ -57,24 +94,26 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
   // Reset form when transaction changes
   useEffect(() => {
     if (transaction) {
-      setLendAmount(transaction.amount?.toString() || '');
-      setInvestmentAmount(transaction.amount?.toString() || '');
-      setRecurringStartDate(transaction.date || new Date().toISOString().split('T')[0]);
+      setValue('lendAmount', transaction.amount?.toString() || '');
+      setValue('investmentAmount', transaction.amount?.toString() || '');
+      setValue('recurringStartDate', transaction.date || new Date().toISOString().split('T')[0]);
     }
-  }, [transaction]);
+  }, [transaction, setValue]);
 
   const resetForm = () => {
-    setLinkType('');
-    setSelectedGroupId('');
-    setSplitMethod('equal');
-    setPersonName('');
-    setPersonEmail('');
-    setLendAmount(transaction?.amount?.toString() || '');
-    setLendNotes('');
-    setSelectedInvestmentId('');
-    setInvestmentAmount(transaction?.amount?.toString() || '');
-    setRecurringFrequency('monthly');
-    setRecurringStartDate(transaction?.date || new Date().toISOString().split('T')[0]);
+    reset({
+      linkType: '',
+      selectedGroupId: '',
+      splitMethod: 'equal',
+      personName: '',
+      personEmail: '',
+      lendAmount: transaction?.amount?.toString() || '',
+      lendNotes: '',
+      selectedInvestmentId: '',
+      investmentAmount: transaction?.amount?.toString() || '',
+      recurringFrequency: 'monthly',
+      recurringStartDate: transaction?.date || new Date().toISOString().split('T')[0],
+    });
   };
 
   const handleClose = () => {
@@ -82,8 +121,8 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
     onClose();
   };
 
-  const handleSubmit = async () => {
-    if (!linkType) {
+  const onSubmit = async (data: LinkFormData) => {
+    if (!data.linkType) {
       toast.error('Please select a link type');
       return;
     }
@@ -91,58 +130,58 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
     setIsSubmitting(true);
 
     try {
-      switch (linkType) {
+      switch (data.linkType) {
         case 'group_expense':
-          if (!selectedGroupId) {
+          if (!data.selectedGroupId) {
             toast.error('Please select a group');
             setIsSubmitting(false);
             return;
           }
           navigate(
-            `/groups/${selectedGroupId}?fromTransaction=${transaction.id}&splitMethod=${splitMethod}`,
+            `/groups/${data.selectedGroupId}?fromTransaction=${transaction.id}&splitMethod=${data.splitMethod}`,
           );
           break;
 
         case 'shared_expense':
-          if (!selectedGroupId) {
+          if (!data.selectedGroupId) {
             toast.error('Please select a group');
             setIsSubmitting(false);
             return;
           }
-          navigate(`/groups/${selectedGroupId}?fromTransaction=${transaction.id}&type=shared`);
+          navigate(`/groups/${data.selectedGroupId}?fromTransaction=${transaction.id}&type=shared`);
           break;
 
         case 'lend':
-          if (!personName) {
+          if (!data.personName) {
             toast.error('Please enter person name');
             setIsSubmitting(false);
             return;
           }
           navigate(
-            `/lend-borrow/new?fromTransaction=${transaction.id}&type=lend&personName=${encodeURIComponent(personName)}&personEmail=${encodeURIComponent(personEmail)}&amount=${lendAmount}&notes=${encodeURIComponent(lendNotes)}`,
+            `/lend-borrow/new?fromTransaction=${transaction.id}&type=lend&personName=${encodeURIComponent(data.personName)}&personEmail=${encodeURIComponent(data.personEmail)}&amount=${data.lendAmount}&notes=${encodeURIComponent(data.lendNotes)}`,
           );
           break;
 
         case 'borrow':
-          if (!personName) {
+          if (!data.personName) {
             toast.error('Please enter person name');
             setIsSubmitting(false);
             return;
           }
           navigate(
-            `/lend-borrow/new?fromTransaction=${transaction.id}&type=borrow&personName=${encodeURIComponent(personName)}&personEmail=${encodeURIComponent(personEmail)}&amount=${lendAmount}&notes=${encodeURIComponent(lendNotes)}`,
+            `/lend-borrow/new?fromTransaction=${transaction.id}&type=borrow&personName=${encodeURIComponent(data.personName)}&personEmail=${encodeURIComponent(data.personEmail)}&amount=${data.lendAmount}&notes=${encodeURIComponent(data.lendNotes)}`,
           );
           break;
 
         case 'investment':
           navigate(
-            `/investments/new?fromTransaction=${transaction.id}&investmentId=${selectedInvestmentId}&amount=${investmentAmount}`,
+            `/investments/new?fromTransaction=${transaction.id}&investmentId=${data.selectedInvestmentId}&amount=${data.investmentAmount}`,
           );
           break;
 
         case 'recurring':
           navigate(
-            `/transactions?fromTransaction=${transaction.id}&recurring=true&frequency=${recurringFrequency}&startDate=${recurringStartDate}`,
+            `/transactions?fromTransaction=${transaction.id}&recurring=true&frequency=${data.recurringFrequency}&startDate=${data.recurringStartDate}`,
           );
           break;
       }
@@ -193,7 +232,7 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
               ].map((type) => (
                 <button
                   key={type.value}
-                  onClick={() => setLinkType(type.value as LinkType)}
+                  onClick={() => setValue('linkType', type.value as LinkType)}
                   className={`flex items-center gap-2 rounded-lg border p-3 text-sm transition ${
                     linkType === type.value
                       ? 'border-primary/20 bg-primary/10 text-primary'
@@ -214,7 +253,10 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
 
               <div>
                 <Label>Select Group</Label>
-                <Select value={selectedGroupId} onValueChange={setSelectedGroupId}>
+                <Select
+                  value={selectedGroupId}
+                  onValueChange={(val) => setValue('selectedGroupId', val)}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Choose a group" />
                   </SelectTrigger>
@@ -231,7 +273,7 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
 
               <div>
                 <Label>Split Method</Label>
-                <Select value={splitMethod} onValueChange={setSplitMethod}>
+                <Select value={splitMethod} onValueChange={(val) => setValue('splitMethod', val)}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -253,7 +295,10 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
 
               <div>
                 <Label>Select Group</Label>
-                <Select value={selectedGroupId} onValueChange={setSelectedGroupId}>
+                <Select
+                  value={selectedGroupId}
+                  onValueChange={(val) => setValue('selectedGroupId', val)}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Choose a group" />
                   </SelectTrigger>
@@ -282,39 +327,24 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
               <div>
                 <Label>Person Name *</Label>
                 <Input
-                  value={personName}
-                  onChange={(e) => setPersonName(e.target.value)}
+                  {...register('personName', { required: true })}
                   placeholder="Enter person's name"
                 />
               </div>
 
               <div>
                 <Label>Person Email (optional)</Label>
-                <Input
-                  type="email"
-                  value={personEmail}
-                  onChange={(e) => setPersonEmail(e.target.value)}
-                  placeholder="person@email.com"
-                />
+                <Input type="email" {...register('personEmail')} placeholder="person@email.com" />
               </div>
 
               <div>
                 <Label>Amount</Label>
-                <Input
-                  type="number"
-                  value={lendAmount}
-                  onChange={(e) => setLendAmount(e.target.value)}
-                  placeholder="0.00"
-                />
+                <Input type="number" {...register('lendAmount')} placeholder="0.00" />
               </div>
 
               <div>
                 <Label>Notes (optional)</Label>
-                <Input
-                  value={lendNotes}
-                  onChange={(e) => setLendNotes(e.target.value)}
-                  placeholder="Any additional notes"
-                />
+                <Input {...register('lendNotes')} placeholder="Any additional notes" />
               </div>
             </div>
           )}
@@ -326,7 +356,10 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
 
               <div>
                 <Label>Select Investment (optional - create new if none)</Label>
-                <Select value={selectedInvestmentId} onValueChange={setSelectedInvestmentId}>
+                <Select
+                  value={selectedInvestmentId}
+                  onValueChange={(val) => setValue('selectedInvestmentId', val)}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Choose existing or create new" />
                   </SelectTrigger>
@@ -344,12 +377,7 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
 
               <div>
                 <Label>Amount to Add</Label>
-                <Input
-                  type="number"
-                  value={investmentAmount}
-                  onChange={(e) => setInvestmentAmount(e.target.value)}
-                  placeholder="0.00"
-                />
+                <Input type="number" {...register('investmentAmount')} placeholder="0.00" />
               </div>
             </div>
           )}
@@ -361,7 +389,10 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
 
               <div>
                 <Label>Frequency</Label>
-                <Select value={recurringFrequency} onValueChange={setRecurringFrequency}>
+                <Select
+                  value={recurringFrequency}
+                  onValueChange={(val) => setValue('recurringFrequency', val)}
+                >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -377,11 +408,7 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
 
               <div>
                 <Label>Start Date</Label>
-                <Input
-                  type="date"
-                  value={recurringStartDate}
-                  onChange={(e) => setRecurringStartDate(e.target.value)}
-                />
+                <Input type="date" {...register('recurringStartDate')} />
               </div>
             </div>
           )}
@@ -392,7 +419,7 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
           <Button variant="outline" onClick={handleClose}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={isSubmitting || !linkType}>
+          <Button onClick={handleSubmit(onSubmit)} disabled={isSubmitting || !linkType}>
             {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Continue
           </Button>

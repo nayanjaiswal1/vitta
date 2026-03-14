@@ -118,21 +118,29 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
                     : undefined,
                 }}
               >
-                {section.fields.map((field, fieldIndex) => (
-                  <div
-                    key={`${sectionIndex}-${fieldIndex}`}
-                    style={{
-                      gridColumn: field.grid?.colSpan ? `span ${field.grid.colSpan}` : undefined,
-                      gridRow: field.grid?.rowSpan ? `span ${field.grid.rowSpan}` : undefined,
-                    }}
-                  >
-                    <FormField
-                      field={field}
-                      form={form as any}
-                      renderFieldExtra={renderFieldExtra}
-                    />
-                  </div>
-                ))}
+                {section.fields.map((field, fieldIndex) => {
+                  const shouldShowField =
+                    !field.condition ||
+                    (typeof field.condition === 'function' ? field.condition(values) : true);
+
+                  if (!shouldShowField) return null;
+
+                  return (
+                    <div
+                      key={`${sectionIndex}-${fieldIndex}`}
+                      style={{
+                        gridColumn: field.grid?.colSpan ? `span ${field.grid.colSpan}` : undefined,
+                        gridRow: field.grid?.rowSpan ? `span ${field.grid.rowSpan}` : undefined,
+                      }}
+                    >
+                      <FormField
+                        field={field as any}
+                        form={form as any}
+                        renderFieldExtra={renderFieldExtra}
+                      />
+                    </div>
+                  );
+                })}
               </div>
             </div>
           );

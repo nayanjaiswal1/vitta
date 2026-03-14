@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { X, AlertTriangle } from 'lucide-react';
 import { gdprApi } from '@/services/api';
 import { useAuthStore } from '@/stores/authStore';
@@ -10,52 +13,49 @@ interface DeleteAccountModalProps {
   onClose: () => void;
 }
 
+const deleteAccountSchema = z.object({
+  password: z.string().min(1, 'Password is required'),
+  confirmText: z.string().refine((val) => val === 'DELETE', {
+    message: 'Please type DELETE to confirm',
+  }),
+});
+
+type DeleteAccountFormData = z.infer<typeof deleteAccountSchema>;
+
 export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountModalProps) {
   const [step, setStep] = useState(1);
-  const [password, setPassword] = useState('');
-  const [confirmText, setConfirmText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
   const { logout } = useAuthStore();
   const queryClient = useQueryClient();
 
-  const handleClose = () => {
-    if (isDeleting) return;
-    setStep(1);
-    setPassword('');
-    setConfirmText('');
-    onClose();
-  };
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<DeleteAccountFormData>({
+    resolver: zodResolver(deleteAccountSchema),
+    defaultValues: {
+      password: '',
+      confirmText: '',
+    },
+  });
 
-  const handleDeleteAccount = async () => {
-    if (confirmText !== 'DELETE') {
-      toast.error('Please type DELETE to confirm');
-      return;
-    }
-
-    if (!password) {
-      toast.error('Please enter your password');
-      return;
-    }
-
+  const onSubmit = async (data: DeleteAccountFormData) => {
     setIsDeleting(true);
 
     try {
-      await gdprApi.deleteAccount(password);
+      await gdprApi.deleteAccount(data.password);
 
-      // Clear React Query cache
       queryClient.clear();
 
-      // Clear all local storage
       localStorage.clear();
       sessionStorage.clear();
 
-      // Logout
       logout();
 
-      // Show success message before redirect
       toast.success('Account successfully deleted');
 
-      // Hard redirect to goodbye page to ensure clean state
       window.location.href = '/goodbye';
     } catch (error: any) {
       toast.error(error.response?.data?.message || 'Failed to delete account');
@@ -63,12 +63,18 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
     }
   };
 
+  const handleClose = () => {
+    if (isDeleting) return;
+    setStep(1);
+    reset();
+    onClose();
+  };
+
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
       <div className="relative w-full max-w-lg rounded-lg bg-white shadow-xl">
-        {/* Close button */}
         {!isDeleting && (
           <button
             onClick={handleClose}
@@ -78,7 +84,6 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
           </button>
         )}
 
-        {/* Header */}
         <div className="px-5 pt-4 pb-2 border-b border-border flex items-center space-x-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-danger/10">
             <AlertTriangle className="h-6 w-6 text-danger" />
@@ -86,7 +91,6 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
           <h2 className="text-lg font-semibold text-foreground">Delete Account</h2>
         </div>
 
-        {/* Step 1: Warning */}
         {step === 1 && (
           <div className="px-5 pt-4 pb-4 space-y-4">
             <div className="rounded-lg bg-danger/10 p-4">
@@ -117,7 +121,7 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
               </li>
               <li className="flex items-center space-x-2">
                 <span className="text-danger">✗</span>
-                <span>Your membership in all groups (you'll be removed)</span>
+                <span>Your membership in all groups (you&apos;ll be removed)</span>
               </li>
               <li className="flex items-center space-x-2">
                 <span className="text-danger">✗</span>
@@ -146,9 +150,8 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
           </div>
         )}
 
-        {/* Step 2: Password Confirmation */}
         {step === 2 && (
-          <div className="space-y-4">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 p-5">
             <p className="text-sm text-foreground">
               Please enter your password to confirm account deletion:
             </p>
@@ -157,16 +160,19 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
               <label className="mb-1 block text-sm font-medium text-foreground">Password</label>
               <input
                 type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                {...register('password')}
                 className="w-full rounded-lg border border-border px-4 py-2 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500"
                 placeholder="Enter your password"
                 disabled={isDeleting}
               />
+              {errors.password && (
+                <p className="mt-1 text-sm text-destructive">{errors.password.message}</p>
+              )}
             </div>
 
             <div className="mt-6 flex justify-end space-x-3">
               <button
+                type="button"
                 onClick={() => setStep(1)}
                 disabled={isDeleting}
                 className="rounded-lg border border-border px-4 py-2 text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
@@ -174,19 +180,18 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
                 Back
               </button>
               <button
-                onClick={() => setStep(3)}
-                disabled={!password || isDeleting}
+                type="submit"
+                disabled={isDeleting}
                 className="rounded-lg bg-danger/10 px-4 py-2 text-white hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Continue
               </button>
             </div>
-          </div>
+          </form>
         )}
 
-        {/* Step 3: Final Confirmation */}
         {step === 3 && (
-          <div className="space-y-4">
+          <div className="space-y-4 p-5">
             <div className="rounded-lg bg-danger/10 p-4">
               <h3 className="mb-2 font-semibold text-danger">Final Step</h3>
               <p className="text-sm text-danger">
@@ -194,43 +199,48 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
               </p>
             </div>
 
-            <div>
-              <label className="mb-1 block text-sm font-medium text-foreground">
-                Type DELETE to confirm
-              </label>
-              <input
-                type="text"
-                value={confirmText}
-                onChange={(e) => setConfirmText(e.target.value)}
-                className="w-full rounded-lg border border-border px-4 py-2 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500"
-                placeholder="DELETE"
-                disabled={isDeleting}
-              />
-            </div>
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <div>
+                <label className="mb-1 block text-sm font-medium text-foreground">
+                  Type DELETE to confirm
+                </label>
+                <input
+                  type="text"
+                  {...register('confirmText')}
+                  className="w-full rounded-lg border border-border px-4 py-2 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500"
+                  placeholder="DELETE"
+                  disabled={isDeleting}
+                />
+                {errors.confirmText && (
+                  <p className="mt-1 text-sm text-destructive">{errors.confirmText.message}</p>
+                )}
+              </div>
 
-            <div className="rounded-lg bg-warning/10 p-3">
-              <p className="text-xs text-warning">
-                After deletion, you can create a new account if you change your mind, but your
-                previous data cannot be recovered.
-              </p>
-            </div>
+              <div className="rounded-lg bg-warning/10 p-3 mt-4">
+                <p className="text-xs text-warning">
+                  After deletion, you can create a new account if you change your mind, but your
+                  previous data cannot be recovered.
+                </p>
+              </div>
 
-            <div className="mt-6 flex justify-end space-x-3">
-              <button
-                onClick={() => setStep(2)}
-                disabled={isDeleting}
-                className="rounded-lg border border-border px-4 py-2 text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Back
-              </button>
-              <button
-                onClick={handleDeleteAccount}
-                disabled={confirmText !== 'DELETE' || isDeleting}
-                className="rounded-lg bg-danger/10 px-4 py-2 text-white hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {isDeleting ? 'Deleting...' : 'Delete My Account'}
-              </button>
-            </div>
+              <div className="mt-6 flex justify-end space-x-3">
+                <button
+                  type="button"
+                  onClick={() => setStep(2)}
+                  disabled={isDeleting}
+                  className="rounded-lg border border-border px-4 py-2 text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Back
+                </button>
+                <button
+                  type="submit"
+                  disabled={isDeleting}
+                  className="rounded-lg bg-danger/10 px-4 py-2 text-white hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isDeleting ? 'Deleting...' : 'Delete My Account'}
+                </button>
+              </div>
+            </form>
           </div>
         )}
       </div>

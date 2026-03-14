@@ -1,11 +1,9 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between, In, MoreThanOrEqual, LessThanOrEqual } from 'typeorm';
 import { Transaction, TransactionType } from '../../database/entities/transaction.entity';
 import { Budget } from '../../database/entities/budget.entity';
 import { Account } from '../../database/entities/account.entity';
-import { Category } from '../../database/entities/category.entity';
-import { Tag } from '../../database/entities/tag.entity';
 import { ExportTransactionsDto } from './dto/export-transactions.dto';
 import { ExportBudgetsDto } from './dto/export-budgets.dto';
 import { ExportAnalyticsDto } from './dto/export-analytics.dto';
@@ -24,10 +22,6 @@ export class ExportService {
     private budgetRepository: Repository<Budget>,
     @InjectRepository(Account)
     private accountRepository: Repository<Account>,
-    @InjectRepository(Category)
-    private categoryRepository: Repository<Category>,
-    @InjectRepository(Tag)
-    private tagRepository: Repository<Tag>,
   ) {}
 
   // ==================== Transaction Exports ====================
@@ -227,7 +221,7 @@ export class ExportService {
 
     // Table Rows
     doc.font('Helvetica');
-    transactions.slice(0, 100).forEach((transaction, i) => {
+    transactions.slice(0, 100).forEach((transaction) => {
       // Check if we need a new page
       if (y > pageHeight - 50) {
         doc.addPage();

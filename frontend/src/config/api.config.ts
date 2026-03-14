@@ -8,6 +8,12 @@ export const API_CONFIG = {
     import.meta.env.VITE_API_URL && import.meta.env.VITE_API_URL !== 'VITE_API_URL_PLACEHOLDER'
       ? import.meta.env.VITE_API_URL
       : '/api',
+
+  /**
+   * Request timeout in milliseconds
+   * Default: 30 seconds
+   * This prevents requests from hanging indefinitely
+   */
   timeout: 30000,
 
   endpoints: {

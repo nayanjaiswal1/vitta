@@ -83,9 +83,15 @@ import { DataQualityModule } from '@modules/data-quality/data-quality.module';
       inject: [ConfigService],
     }),
 
-    // Rate limiting
+    // Rate limiting - tiered limits for better protection
     ThrottlerModule.forRoot([
       {
+        name: 'short',
+        ttl: 10000,
+        limit: 20,
+      },
+      {
+        name: 'medium',
         ttl: 60000,
         limit: 100,
       },

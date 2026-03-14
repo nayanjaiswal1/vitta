@@ -25,4 +25,12 @@ export class StorageService {
 
     return '';
   }
+
+  async listFiles(folder?: string): Promise<string[]> {
+    if (this.provider.listFiles) {
+      return this.provider.listFiles(folder);
+    }
+
+    return [];
+  }
 }

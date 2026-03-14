@@ -50,7 +50,7 @@ export class DocumentProcessingController {
     FileInterceptor('file', {
       storage: diskStorage({
         destination: './uploads/documents',
-        filename: (req, file, cb) => {
+        filename: (_req, file, cb) => {
           const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
           cb(null, `${uniqueSuffix}${extname(file.originalname)}`);
         },
@@ -58,7 +58,7 @@ export class DocumentProcessingController {
       limits: {
         fileSize: 10 * 1024 * 1024, // 10MB limit
       },
-      fileFilter: (req, file, cb) => {
+      fileFilter: (_req, file, cb) => {
         // Accept images and PDFs
         const allowedMimes = [
           'image/jpeg',
@@ -248,13 +248,13 @@ export class DocumentProcessingController {
     FileInterceptor('file', {
       storage: diskStorage({
         destination: './uploads',
-        filename: (req, file, cb) => {
+        filename: (_req, file, cb) => {
           const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
           cb(null, uniqueSuffix + '-' + file.originalname);
         },
       }),
       limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
-      fileFilter: (req, file, cb) => {
+      fileFilter: (_req, file, cb) => {
         if (file.mimetype === 'application/pdf') {
           cb(null, true);
         } else {

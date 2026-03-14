@@ -1,4 +1,8 @@
-import { useState, useEffect } from 'react';
+import React from 'react';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import {
   Report,
   CreateReportDto,
@@ -27,6 +31,22 @@ import { format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+const reportSchema = z.object({
+  name: z.string().min(1, 'Report name is required'),
+  description: z.string().optional(),
+  type: z.nativeEnum(ReportType),
+  config: z.object({
+    dataSources: z.array(z.nativeEnum(ReportDataSource)).optional(),
+    metrics: z.array(z.nativeEnum(ReportMetric)).optional(),
+    groupBy: z.array(z.nativeEnum(ReportGroupBy)).optional(),
+    sortOrder: z.enum(['asc', 'desc']).optional(),
+    includeCharts: z.boolean().optional(),
+    filters: z.record(z.any()).optional(),
+  }),
+});
+
+type ReportFormData = z.infer<typeof reportSchema>;
+
 interface ReportBuilderProps {
   report?: Report;
   onSave: (data: CreateReportDto | UpdateReportDto) => void;
@@ -35,20 +55,32 @@ interface ReportBuilderProps {
 }
 
 export default function ReportBuilder({ report, onSave, onCancel, isLoading }: ReportBuilderProps) {
-  const [formData, setFormData] = useState<CreateReportDto>({
-    name: report?.name || '',
-    description: report?.description || '',
-    type: report?.type || ReportType.CUSTOM,
-    config: report?.config || {
-      dataSources: [ReportDataSource.TRANSACTIONS],
-      metrics: [ReportMetric.SUM],
-      filters: {},
-      includeCharts: true,
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm<ReportFormData>({
+    resolver: zodResolver(reportSchema),
+    defaultValues: {
+      name: report?.name || '',
+      description: report?.description || '',
+      type: report?.type || ReportType.CUSTOM,
+      config: report?.config || {
+        dataSources: [ReportDataSource.TRANSACTIONS],
+        metrics: [ReportMetric.SUM],
+        filters: {},
+        includeCharts: true,
+      },
     },
   });
 
-  const [startDate, setStartDate] = useState<Date>();
-  const [endDate, setEndDate] = useState<Date>();
+  const [startDate, setStartDate] = React.useState<Date>();
+  const [endDate, setEndDate] = React.useState<Date>();
+
+  const config = watch('config');
 
   useEffect(() => {
     if (report?.config.filters?.dateRange) {
@@ -57,15 +89,13 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
     }
   }, [report]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    const data = {
-      ...formData,
+  const onSubmit = (data: ReportFormData) => {
+    const submitData = {
+      ...data,
       config: {
-        ...formData.config,
+        ...data.config,
         filters: {
-          ...formData.config.filters,
+          ...data.config.filters,
           dateRange:
             startDate && endDate
               ? {
@@ -76,46 +106,35 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
         },
       },
     };
-
-    onSave(data);
-  };
-
-  const updateConfig = (key: string, value: any) => {
-    setFormData({
-      ...formData,
-      config: {
-        ...formData.config,
-        [key]: value,
-      },
-    });
+    onSave(submitData);
   };
 
   const toggleDataSource = (source: ReportDataSource) => {
-    const current = formData.config.dataSources || [];
+    const current = config.dataSources || [];
     const updated = current.includes(source)
       ? current.filter((s) => s !== source)
       : [...current, source];
-    updateConfig('dataSources', updated);
+    setValue('config.dataSources', updated);
   };
 
   const toggleMetric = (metric: ReportMetric) => {
-    const current = formData.config.metrics || [];
+    const current = config.metrics || [];
     const updated = current.includes(metric)
       ? current.filter((m) => m !== metric)
       : [...current, metric];
-    updateConfig('metrics', updated);
+    setValue('config.metrics', updated);
   };
 
   const toggleGroupBy = (groupBy: ReportGroupBy) => {
-    const current = formData.config.groupBy || [];
+    const current = config.groupBy || [];
     const updated = current.includes(groupBy)
       ? current.filter((g) => g !== groupBy)
       : [...current, groupBy];
-    updateConfig('groupBy', updated);
+    setValue('config.groupBy', updated);
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>Report Details</CardTitle>
@@ -124,29 +143,20 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="name">Report Name</Label>
-            <Input
-              id="name"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              required
-            />
+            <Input id="name" {...register('name')} required />
+            {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="description">Description</Label>
-            <Textarea
-              id="description"
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              rows={3}
-            />
+            <Textarea id="description" {...register('description')} rows={3} />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="type">Report Type</Label>
             <Select
-              value={formData.type}
-              onValueChange={(value) => setFormData({ ...formData, type: value as ReportType })}
+              value={watch('type')}
+              onValueChange={(value) => setValue('type', value as ReportType)}
             >
               <SelectTrigger>
                 <SelectValue />
@@ -177,7 +187,7 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
               <div key={source} className="flex items-center space-x-2">
                 <Checkbox
                   id={source}
-                  checked={formData.config.dataSources?.includes(source)}
+                  checked={config.dataSources?.includes(source)}
                   onCheckedChange={() => toggleDataSource(source)}
                 />
                 <Label htmlFor={source} className="font-normal cursor-pointer">
@@ -200,7 +210,7 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
               <div key={metric} className="flex items-center space-x-2">
                 <Checkbox
                   id={metric}
-                  checked={formData.config.metrics?.includes(metric)}
+                  checked={config.metrics?.includes(metric)}
                   onCheckedChange={() => toggleMetric(metric)}
                 />
                 <Label htmlFor={metric} className="font-normal cursor-pointer">
@@ -235,7 +245,11 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar mode="single" selected={startDate} onSelect={setStartDate} />
+                  <Calendar
+                    mode="single"
+                    selected={startDate}
+                    onSelect={(date) => setStartDate(date as Date | undefined)}
+                  />
                 </PopoverContent>
               </Popover>
 
@@ -253,7 +267,11 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar mode="single" selected={endDate} onSelect={setEndDate} />
+                  <Calendar
+                    mode="single"
+                    selected={endDate}
+                    onSelect={(date) => setEndDate(date as Date | undefined)}
+                  />
                 </PopoverContent>
               </Popover>
             </div>
@@ -274,7 +292,7 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
                 <div key={groupBy} className="flex items-center space-x-2">
                   <Checkbox
                     id={`group-${groupBy}`}
-                    checked={formData.config.groupBy?.includes(groupBy)}
+                    checked={config.groupBy?.includes(groupBy)}
                     onCheckedChange={() => toggleGroupBy(groupBy)}
                   />
                   <Label htmlFor={`group-${groupBy}`} className="font-normal cursor-pointer">
@@ -288,8 +306,8 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
           <div className="space-y-2">
             <Label htmlFor="sortOrder">Sort Order</Label>
             <Select
-              value={formData.config.sortOrder || 'desc'}
-              onValueChange={(value) => updateConfig('sortOrder', value)}
+              value={config.sortOrder || 'desc'}
+              onValueChange={(value) => setValue('config.sortOrder', value as 'asc' | 'desc')}
             >
               <SelectTrigger>
                 <SelectValue />
@@ -304,8 +322,8 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
           <div className="flex items-center space-x-2">
             <Checkbox
               id="includeCharts"
-              checked={formData.config.includeCharts}
-              onCheckedChange={(checked) => updateConfig('includeCharts', checked)}
+              checked={config.includeCharts}
+              onCheckedChange={(checked) => setValue('config.includeCharts', !!checked)}
             />
             <Label htmlFor="includeCharts" className="font-normal cursor-pointer">
               Include charts and visualizations

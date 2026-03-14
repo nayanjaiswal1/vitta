@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { groupsApi, lendBorrowApi } from '@services/api';
 import { X, User, Mail, Phone, DollarSign, Zap } from 'lucide-react';
@@ -12,15 +15,15 @@ interface QuickAddPersonModalProps {
   mode: 'lend' | 'borrow' | 'group-expense';
 }
 
-interface CreateGroupData {
-  personName: string;
-  personEmail?: string;
-  personPhone?: string;
-  amount: string;
-  description: string;
-  paidBy?: string;
-  currentUserId?: string;
-}
+const quickAddPersonSchema = z.object({
+  personName: z.string().min(1, 'Name is required'),
+  personEmail: z.string().email('Invalid email').optional().or(z.literal('')),
+  personPhone: z.string().optional(),
+  amount: z.string().min(1, 'Amount is required'),
+  description: z.string().optional(),
+});
+
+type QuickAddFormData = z.infer<typeof quickAddPersonSchema>;
 
 export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonModalProps) {
   const navigate = useNavigate();
@@ -28,14 +31,29 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
   const currentUser = useAuthStore((state) => state.user);
   const [step, setStep] = useState<'person' | 'amount'>('person');
 
-  // Person details
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
+  const {
+    register,
+    handleSubmit,
+    reset,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm<QuickAddFormData>({
+    resolver: zodResolver(quickAddPersonSchema),
+    defaultValues: {
+      personName: '',
+      personEmail: '',
+      personPhone: '',
+      amount: '',
+      description: '',
+    },
+  });
 
-  // Transaction details
-  const [amount, setAmount] = useState('');
-  const [description, setDescription] = useState('');
+  const personName = watch('personName');
+  const amount = watch('amount');
+  const description = watch('description');
+  const personEmail = watch('personEmail');
+  const personPhone = watch('personPhone');
 
   const createLendBorrowMutation = useMutation({
     mutationFn: lendBorrowApi.create,
@@ -47,8 +65,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
   });
 
   const createGroupWithExpenseMutation = useMutation({
-    mutationFn: async (data: CreateGroupData) => {
-      // First create group with external contact
+    mutationFn: async (data: QuickAddFormData) => {
       const response = await groupsApi.create({
         name: `${data.personName}`,
         description: `Quick group with ${data.personName}`,
@@ -57,7 +74,6 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
 
       const groupId = response.id;
 
-      // Add external member
       await groupsApi.addMember(groupId, {
         isExternalContact: true,
         externalName: data.personName,
@@ -66,7 +82,6 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
         role: 'member',
       });
 
-      // Add initial expense
       const group = await groupsApi.getOne(groupId);
       const externalMember = group.members?.find((m: any) => m.isExternalContact);
       const currentMember = group.members?.find((m: any) => !m.isExternalContact);
@@ -95,26 +110,20 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
 
   const handleClose = () => {
     setStep('person');
-    setName('');
-    setEmail('');
-    setPhone('');
-    setAmount('');
-    setDescription('');
+    reset();
     onClose();
   };
 
   const handleNext = () => {
-    if (!name.trim()) {
+    if (!personName.trim()) {
       toast.error('Please enter a name');
       return;
     }
     setStep('amount');
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!amount || parseFloat(amount) <= 0) {
+  const onSubmit = (data: QuickAddFormData) => {
+    if (!data.amount || parseFloat(data.amount) <= 0) {
       toast.error('Please enter a valid amount');
       return;
     }
@@ -122,25 +131,24 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
     if (mode === 'lend' || mode === 'borrow') {
       createLendBorrowMutation.mutate({
         type: mode,
-        personName: name,
-        personEmail: email || undefined,
-        personPhone: phone || undefined,
-        amount: parseFloat(amount),
-        description: description || `Quick ${mode}`,
+        personName: data.personName,
+        personEmail: data.personEmail || undefined,
+        personPhone: data.personPhone || undefined,
+        amount: parseFloat(data.amount),
+        description: data.description || `Quick ${mode}`,
         date: new Date().toISOString().split('T')[0],
         status: 'pending',
       });
     } else {
-      // Group expense - create group and add transaction
       createGroupWithExpenseMutation.mutate({
-        personName: name,
-        personEmail: email || undefined,
-        personPhone: phone || undefined,
-        amount,
-        description: description || 'Quick expense',
+        personName: data.personName,
+        personEmail: data.personEmail || undefined,
+        personPhone: data.personPhone || undefined,
+        amount: data.amount,
+        description: data.description || 'Quick expense',
         paidBy: currentUser?.id,
         currentUserId: currentUser?.id,
-      });
+      } as any);
     }
   };
 
@@ -151,7 +159,6 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
       <div className="w-full max-w-md rounded-lg bg-white shadow-xl">
-        {/* Header */}
         <div className="flex items-center justify-between border-b border-border px-5 pt-4 pb-2">
           <div className="flex items-center gap-2">
             <Zap className="h-5 w-5 text-warning" />
@@ -168,7 +175,6 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
         </div>
 
         <div className="px-5 pt-4 pb-4">
-          {/* Step indicator */}
           <div className="mb-6 flex items-center justify-center gap-2">
             <div
               className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
@@ -187,7 +193,6 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
             </div>
           </div>
 
-          {/* Step 1: Person Details */}
           {step === 'person' && (
             <div className="space-y-4">
               <div>
@@ -198,13 +203,15 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
                   <User className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
                   <input
                     type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    {...register('personName', { required: true })}
                     placeholder="Friend's name"
                     className="w-full rounded-lg border border-border py-2 pl-10 pr-4 focus:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary"
                     autoFocus
                   />
                 </div>
+                {errors.personName && (
+                  <p className="mt-1 text-sm text-destructive">{errors.personName.message}</p>
+                )}
               </div>
 
               <div>
@@ -215,12 +222,14 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
                   <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
                   <input
                     type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    {...register('personEmail')}
                     placeholder="email@example.com"
                     className="w-full rounded-lg border border-border py-2 pl-10 pr-4 focus:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
+                {errors.personEmail && (
+                  <p className="mt-1 text-sm text-destructive">{errors.personEmail.message}</p>
+                )}
               </div>
 
               <div>
@@ -231,8 +240,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
                   <Phone className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
                   <input
                     type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    {...register('personPhone')}
                     placeholder="+1 234 567 8900"
                     className="w-full rounded-lg border border-border py-2 pl-10 pr-4 focus:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary"
                   />
@@ -248,9 +256,8 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
             </div>
           )}
 
-          {/* Step 2: Amount */}
           {step === 'amount' && (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div>
                 <label className="mb-2 block text-sm font-medium text-muted">
                   Amount <span className="text-danger">*</span>
@@ -260,21 +267,22 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
                   <input
                     type="number"
                     step="0.01"
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
+                    {...register('amount')}
                     placeholder="0.00"
                     className="w-full rounded-lg border border-border py-3 pl-10 pr-4 text-2xl font-semibold focus:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary"
                     autoFocus
                   />
                 </div>
+                {errors.amount && (
+                  <p className="mt-1 text-sm text-destructive">{errors.amount.message}</p>
+                )}
 
-                {/* Quick presets */}
                 <div className="mt-2 flex flex-wrap gap-2">
                   {presets.map((preset) => (
                     <button
                       key={preset}
                       type="button"
-                      onClick={() => setAmount(preset.toString())}
+                      onClick={() => setValue('amount', preset.toString())}
                       className="rounded-lg border border-border px-3 py-1 text-sm font-medium text-muted hover:bg-muted/10"
                     >
                       ${preset}
@@ -289,8 +297,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
                 </label>
                 <input
                   type="text"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  {...register('description')}
                   placeholder="What's this for?"
                   className="w-full rounded-lg border border-border px-3 py-2 focus:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary"
                 />

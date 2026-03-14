@@ -244,7 +244,7 @@ export class TransactionDocumentIngestionService {
         date: normalizedDate,
         description: transaction.description.trim(),
         type:
-          transaction.transactionType ||
+          (transaction.transactionType as TransactionType) ||
           (transaction.type === 'credit' ? TransactionType.INCOME : TransactionType.EXPENSE),
         source: TransactionSource.FILE_IMPORT,
         sourceType: TransactionSourceType.MANUAL,

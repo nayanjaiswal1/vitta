@@ -6,9 +6,6 @@
 export { VirtualTable } from './VirtualTable';
 export type { VirtualTableProps, VirtualTableColumn } from './VirtualTable';
 
-export { VirtualList, InfiniteVirtualList } from './VirtualList';
-export type { VirtualListProps, InfiniteVirtualListProps } from './VirtualList';
-
 export { VirtualCardList, VirtualCardGrid } from './VirtualCardList';
 export type { VirtualCardListProps, VirtualCardGridProps } from './VirtualCardList';
 

@@ -47,6 +47,9 @@ export class Session {
   @Column({ nullable: true })
   refreshToken: string;
 
+  @Column({ default: 1 })
+  tokenVersion: number;
+
   @CreateDateColumn()
   createdAt: Date;
 

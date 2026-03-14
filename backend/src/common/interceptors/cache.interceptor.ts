@@ -143,9 +143,10 @@ export class CacheInterceptor implements NestInterceptor {
    * Delete cache keys by pattern (Redis specific)
    * This would need to be implemented with Redis commands
    */
-  private async deletePattern(pattern: string): Promise<void> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  private async deletePattern(_pattern: string): Promise<void> {
     // Implementation would depend on cache-manager-redis-store
     // For now, just log
-    this.logger.debug(`Would delete pattern: ${pattern}`);
+    this.logger.debug(`Would delete pattern: ${_pattern}`);
   }
 }

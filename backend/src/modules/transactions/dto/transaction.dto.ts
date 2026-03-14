@@ -142,6 +142,11 @@ export class CreateTransactionDto {
   @IsOptional()
   @IsUUID('4')
   sourceId?: string;
+
+  @ApiPropertyOptional({ description: 'Idempotency key to prevent duplicate creation' })
+  @IsOptional()
+  @IsString()
+  idempotencyKey?: string;
 }
 
 export class UpdateTransactionDto {

@@ -20,6 +20,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   private readonly logger = new Logger(JwtStrategy.name);
 
   constructor(
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     private configService: ConfigService,
     @InjectRepository(User)
     private userRepository: Repository<User>,

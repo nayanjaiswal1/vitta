@@ -6,10 +6,8 @@ import {
   TransactionType,
   Budget,
   Account,
-  Category,
   Investment,
   LendBorrow,
-  Group,
 } from '@database/entities';
 import { DateRangeQueryDto, DateRangePreset } from './dto/analytics.dto';
 
@@ -22,14 +20,10 @@ export class AnalyticsService {
     private budgetRepository: Repository<Budget>,
     @InjectRepository(Account)
     private accountRepository: Repository<Account>,
-    @InjectRepository(Category)
-    private categoryRepository: Repository<Category>,
     @InjectRepository(Investment)
     private investmentRepository: Repository<Investment>,
     @InjectRepository(LendBorrow)
     private lendBorrowRepository: Repository<LendBorrow>,
-    @InjectRepository(Group)
-    private groupRepository: Repository<Group>,
   ) {}
 
   /**

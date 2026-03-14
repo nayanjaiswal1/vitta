@@ -1,8 +1,10 @@
-# Production Code Review - AI-Based FMS
+# Production Code Review: AI-Based Financial Management System
 
 ## Executive Summary
 
-This is a comprehensive NestJS + React financial management system with AI features. The codebase shows significant development effort but has several critical production-readiness issues that require attention.
+This review analyzes the backend (NestJS) and frontend (React + Vite) codebase of an AI-powered financial management system. The system includes transaction management, AI categorization, email parsing, document processing, and multi-user features.
+
+**Overall Assessment**: The codebase shows good architectural patterns with some significant production-readiness issues requiring immediate attention, particularly around security, error handling, and observability.
 
 ---
 
@@ -10,400 +12,454 @@ This is a comprehensive NestJS + React financial management system with AI featu
 
 ### 1.1 Race Conditions in Transaction Updates
 
-**File**: `backend/src/modules/transactions/transactions.service.ts:456-541`
+**File**: `backend/src/modules/transactions/transactions.service.ts:489-581`
 
-The `update` method uses `pessimistic_write` lock but has a potential issue:
+**Issue**: The `update` method uses pessimistic locking correctly, but the `remove` method at line 583 does NOT use locking:
 
 ```typescript
-// Line 462-466: Lock is acquired but version check happens AFTER lock
-const transaction = await transactionRepo.findOne({
+async remove(id: string, userId: string) {
+  const transaction = await this.transactionRepository.findOne({
+    where: { id, userId, isDeleted: false },
+    relations: ['account', 'category', 'tags'],
+  });
+  // No pessimistic lock here - race condition possible
+```
+
+**Impact**: Concurrent delete requests on the same transaction could result in double balance reversals or orphaned records.
+
+**Fix**:
+
+```typescript
+const transaction = await this.transactionRepository.findOne({
   where: { id, userId, isDeleted: false },
   relations: ['account', 'category', 'tags'],
   lock: { mode: 'pessimistic_write' },
 });
-
-this.assertVersionCompatibility(transaction, updateDto.version); // Check happens AFTER lock
 ```
 
-**Issue**: If two requests try to update the same transaction simultaneously, the second request will wait for the lock, then read the already-modified data. The version check will fail even though the user might be looking at stale data. This is correct behavior but the error message should be more actionable.
+### 1.2 Idempotency Key Not Properly Enforced
 
-### 1.2 Missing Null Checks in Account Operations
+**File**: `backend/src/modules/transactions/transactions.service.ts:105-115`
 
-**File**: `backend/src/modules/transactions/transactions.service.ts:201-202`
+**Issue**: The idempotency check queries `metadata: { idempotencyKey: ... }` as JSONB but this pattern is fragile - if metadata is null or structured differently, the check fails silently.
 
-```typescript
-const balanceChange = input.type === TransactionType.EXPENSE ? -totalAmount : totalAmount;
-await accountRepository.increment({ id: input.accountId }, 'balance', balanceChange);
-```
+**Impact**: Duplicate transactions could be created on network retries.
 
-**Issue**: If `input.type` is undefined, it defaults to income (positive balance change). No validation ensures type is always defined.
+### 1.3 Missing Transaction Atomicity in Import Service
 
-### 1.3 Type Coercion Issues
+**File**: `backend/src/modules/import/import.service.ts:121-140`
 
-**File**: `backend/src/modules/transactions/transactions.service.ts:47`
+**Issue**: The `confirmImport` method processes transactions in a loop without wrapping in a transaction:
 
 ```typescript
-export interface CanonicalTransactionCreateInput {
-  type: any;  // Should be TransactionType
-```
-
-Using `any` defeats TypeScript's type safety. This pattern exists in multiple DTOs.
-
-### 1.4 Potential Memory Leak in Demo User Creation
-
-**File**: `backend/src/modules/auth/auth.service.ts:242-284`
-
-```typescript
-async demoLogin(userAgent?: string, ipAddress?: string) {
-  const timestamp = Date.now();
-  const randomSuffix = Math.floor(Math.random() * 10000);
-  const demoEmail = `demo_${timestamp}_${randomSuffix}@fms.app`;
-  // Creates user and seeds data
+for (const txData of confirmDto.transactions) {
+  try {
+    const transaction = this.transactionRepository.create({...});
+    const saved = await this.transactionRepository.save(transaction);
+    successfulTransactions.push(saved);
+  } catch (error) {
+    failedTransactions.push({...});
+  }
 }
 ```
 
-**Issue**: No cleanup mechanism for demo users that don't log out. The comment mentions "auto-cleanup after 2 hours of inactivity" but there's no visible scheduled job for this.
+**Impact**: If import fails midway, partial data remains without rollback capability. Balance calculations could become inconsistent.
 
 ---
 
 ## 2. Architecture Issues
 
-### 2.1 Monolithic App Module
+### 2.1 Missing Ownership Guards on Critical Operations
 
-**File**: `backend/src/app.module.ts`
+**File**: Multiple controllers
 
-The app module imports **30+ modules** directly. This creates:
-
-- Long startup time
-- Circular dependency risks
-- Difficult testing
-- Poor separation of concerns
-
-**Recommendation**: Consider feature-based module partitioning with dynamic module loading.
-
-### 2.2 Global Guards Applied to All Endpoints
-
-**File**: `backend/src/app.module.ts:170-191`
+**Issue**: While `@UseGuards(JwtAuthGuard)` is applied to most endpoints, there are no resource-level ownership guards. Every service method manually checks `userId`:
 
 ```typescript
-providers: [
-  { provide: APP_GUARD, useClass: ThrottlerGuard },
-  { provide: APP_GUARD, useClass: JwtAuthGuard },
-  { provide: APP_GUARD, useClass: RolesGuard },
-  { provide: APP_GUARD, useClass: OwnershipGuard },
-  { provide: APP_GUARD, useClass: DemoRestrictionGuard },
-],
+// In accounts.service.ts:252
+async updateBalance(accountId: string, amount: number, userId: string) {
+  const account = await this.accountRepository.findOne({
+    where: { id: accountId, userId },  // Manual ownership check
+  });
 ```
 
-All guards run on every request. `OwnershipGuard` particularly is expensive as it needs to check resource ownership for each request. This should be applied selectively.
+This pattern is repeated across all services - error-prone and violates DRY.
 
-### 2.3 Swallowed Errors in Cache Service
+**Recommendation**: Implement a generic `OwnershipGuard` that can validate resource ownership declaratively.
 
-**File**: `backend/src/common/services/cache.service.ts:18-28`
-
-```typescript
-async get<T>(key: string): Promise<T | null> {
-  try {
-    const result = await this.cacheManager.get<T>(key);
-    return result !== undefined ? result : null;
-  } catch (error) {
-    this.logger.error(`Cache get error for key ${key}`, ...);
-    return null;  // Silent fallback - cache failures are hidden
-  }
-}
-```
-
-**Issue**: Cache failures return null silently, which could be confused with cache miss. This hides real infrastructure problems.
-
-### 2.4 Mixed Concerns in Transaction Service
+### 2.2 Service Coupling - TransactionsService Knows Too Much
 
 **File**: `backend/src/modules/transactions/transactions.service.ts`
 
-The service handles:
+**Issue**: `TransactionsService` directly imports and calls `AccountsService.updateBalance()`:
 
-- CRUD operations
-- Business logic (balance updates)
-- Serialization
-- Audit logging
-- Queue jobs
+```typescript
+await this.accountsService.updateBalance(transaction.accountId, -balanceChange, userId);
+```
 
-**Recommendation**: Split into TransactionService, TransactionBusinessLogic, TransactionSerialization.
+This creates tight coupling. If `AccountsService` changes its interface, `TransactionsService` breaks.
+
+**Recommendation**: Use domain events or a dedicated `BalanceService` abstraction.
+
+### 2.3 No API Versioning Strategy
+
+**Issue**: All endpoints use `/api/v1/` (implicit) with no versioning mechanism. Breaking changes require careful coordination.
+
+**Recommendation**: Implement URL-based versioning (`/api/v1/`, `/api/v2/`) or header-based versioning.
 
 ---
 
 ## 3. Security Issues
 
-### 3.1 Insufficient Rate Limiting
+### 3.1 CRITICAL: 2FA Backup Codes Stored as Simple Array
 
-**File**: `backend/src/app.module.ts:86-92`
+**File**: `backend/src/database/entities/user.entity.ts:112-113`
 
 ```typescript
-ThrottlerModule.forRoot([
-  {
-    ttl: 60000,
-    limit: 100,  // 100 requests per minute globally
-  },
-]),
+@Column({ type: 'simple-array', nullable: true })
+twoFactorBackupCodes: string[];
 ```
 
-This is a global limit - all users share 100 req/min. A single user can exhaust this. Should be per-user:
+**Issue**: Backup codes are stored as plaintext in the database. If the database is compromised, attackers can use these backup codes directly.
+
+**Impact**: P0 - Full account takeover possible via backup codes.
+
+**Fix**:
 
 ```typescript
-ThrottlerModule.forRoot([
-  {
-    ttl: 60000,
-    limit: 100,
-    storage: new ThrottlerStorageRedisService(),
-  },
-]);
-```
-
-### 3.2 Hardcoded Fallback Secrets
-
-**File**: `backend/src/config/jwt.config.ts:19`
-
-```typescript
-getSecret('JWT_SECRET', 'dev-secret-key-not-for-production', isProduction),
-```
-
-While it throws in production if missing, having fallback secrets in code is risky - developers might accidentally run in production with dev keys.
-
-### 3.3 Missing Input Validation on AI Prompts
-
-**File**: `backend/src/modules/ai/ai.service.ts:74-84`
-
-```typescript
-const prompt = `You are a financial categorization assistant. Categorize the following transaction...
-
-Transaction Details:
-- Description: ${dto.description}
-- Amount: ${dto.amount}
-```
-
-**Issue**: User-provided `dto.description` is directly interpolated into prompts sent to OpenAI. While not a direct injection risk (LLM API), it could lead to prompt injection attacks. Should sanitize or use structured input.
-
-### 3.4 Refresh Token Stored in User Record
-
-**File**: `backend/src/modules/auth/auth.service.ts:1224-1226`
-
-```typescript
-// Store refresh token on user (for backward compatibility)
-user.refreshToken = refreshToken;
-await this.userRepository.save(user);
-```
-
-**Issue**: Storing refresh tokens in the user record is a security anti-pattern. If the database is compromised, all refresh tokens are exposed. Should only store in sessions table.
-
-### 3.5 Swagger Enabled in Production
-
-**File**: `backend/src/main.ts:75-98`
-
-```typescript
-const enableSwagger = !isProduction;
-if (enableSwagger) {
-  // Swagger setup
+// Hash backup codes like passwords
+async hashBackupCodes(codes: string[]): Promise<string[]> {
+  return Promise.all(codes.map(code => bcrypt.hash(code, 10)));
 }
 ```
 
-This is correctly disabled in production, but the check is based on `NODE_ENV`. Should explicitly check for production environment to be more robust.
+### 3.2 Missing Rate Limiting on Auth Endpoints
+
+**File**: `backend/src/modules/auth/auth.controller.ts`
+
+**Issue**: No rate limiting on `login`, `register`, `requestPasswordReset` endpoints. Vulnerable to brute force attacks.
+
+**Impact**: P0 - Credential stuffing and enumeration attacks possible.
+
+**Fix**: Add `@nestjs/throttler`:
+
+```typescript
+@Controller('auth')
+@UseGuards(ThrottlerGuard)
+export class AuthController {
+  @Post('login')
+  @Throttle({ default: { limit: 5, ttl: 60000 } }) // 5 attempts per minute
+  async login(...) {}
+}
+```
+
+### 3.3 Demo User Creation Without Rate Limiting
+
+**File**: `backend/src/modules/auth/auth.service.ts:267-309`
+
+**Issue**: `demoLogin()` creates unlimited demo accounts without CAPTCHA or rate limiting. Could be abused for resource exhaustion.
+
+**Impact**: P1 - Denial of service / resource exhaustion.
+
+### 3.4 OAuth State Validation Too Permissive
+
+**File**: `backend/src/modules/auth/auth.service.ts:910-935`
+
+```typescript
+private validateOAuthState(state: string): void {
+  try {
+    const stateData = JSON.parse(Buffer.from(state, 'base64').toString('utf-8'));
+    // State expires after 10 minutes - good
+  } catch (error) {
+    // Swallows error and continues - BAD
+    this.logger.error('Invalid OAuth state parameter', { error: err.message });
+    throw new BadRequestException('Invalid OAuth state. Please try signing in again.');
+  }
+}
+```
+
+**Issue**: The catch block throws but after logging - this is correct, but there's no protection against timing attacks on state validation.
+
+### 3.5 Sensitive Data in JWT Payload
+
+**File**: `backend/src/modules/auth/auth.service.ts:1217-1258`
+
+```typescript
+const refreshTokenPayload = { sub: user.id, email: user.email }; // Email in JWT
+const accessTokenPayload = {
+  sub: user.id,
+  email: user.email, // Email duplicated
+  ...(sessionId && { sessionId }),
+};
+```
+
+**Issue**: Email is included in access token. While not exposed to frontend typically, this increases token size unnecessarily and could leak via logs.
+
+**Recommendation**: Keep JWT minimal - only `sub` (user ID) is needed for authentication.
+
+### 3.6 Statement Password Encryption Key Rotation Not Supported
+
+**File**: `backend/src/modules/accounts/accounts.service.ts:271-287`
+
+```typescript
+async getStatementPassword(accountId: string, userId: string): Promise<string | null> {
+  try {
+    return decrypt(account.statementPassword);
+  } catch (error) {
+    // If key rotation happens, this fails permanently
+    this.logger.error(`Failed to decrypt password for account ${accountId}`, error);
+  }
+}
+```
+
+**Issue**: No key rotation mechanism. If encryption key changes, all statement passwords become unrecoverable.
 
 ---
 
 ## 4. Performance Issues
 
-### 4.1 N+1 Query in serializeTransactionView
+### 4.1 N+1 Query in Email Sync
 
-**File**: `backend/src/modules/transactions/transactions.service.ts:1238-1287`
+**File**: `backend/src/modules/email/email.service.ts:595-692`
 
 ```typescript
-private async serializeTransactionView(transaction: Transaction) {
-  // ...
-  const activity = await this.auditLogRepository.find({  // N+1 query per transaction
-    where: { entityType: 'Transaction', entityId: transaction.id },
-    order: { createdAt: 'DESC' },
-    take: 25,
-  });
-  // ...
+for (const extracted of extractedTransactions) {
+  // Each iteration does multiple queries:
+  const exactMatch = await this.transactionRepository.findOne({...}); // Query 1
+  const similarTransactions = await this.transactionRepository.createQueryBuilder(...).getMany(); // Query 2
+  const categorization = await this.emailCategorizationService.categorizeTransaction(...); // Query 3+
 }
 ```
 
-When serializing multiple transactions, this causes N+1 queries. The service has `batchFetchAuditLogs` method but it's not used in `serializeTransactionView`.
+**Impact**: For 100 transactions, this could execute 300+ queries sequentially.
 
-### 4.2 Expensive AI Operations Without Pagination
-
-**File**: `backend/src/modules/ai/ai.service.ts:232-341`
+**Fix**: Batch the duplicate detection:
 
 ```typescript
-async detectDuplicates(userId: string, dto: DetectDuplicatesDto) {
-  // Get ALL user transactions
-  const allTransactions = await this.transactionRepository.find({
-    where: { userId, isDeleted: false, isMerged: false },
-    // No pagination!
-  });
+// Collect all amounts and dates first
+const amounts = extractedTransactions.map((t) => t.amount);
+const dateRanges = extractedTransactions.map((t) => ({
+  start: new Date(t.date.setDate(t.date.getDate() - 2)),
+  end: new Date(t.date.setDate(t.date.getDate() + 2)),
+}));
 
-  // O(n²) comparison algorithm
-  for (let i = 0; i < allTransactions.length; i++) {
-    for (let j = i + 1; j < allTransactions.length; j++) {
+// Single query with IN clause
+const existingTransactions = await this.transactionRepository
+  .createQueryBuilder('t')
+  .where('t.userId = :userId', { userId })
+  .andWhere('t.amount IN (:...amounts)', { amounts })
+  .andWhere('t.date BETWEEN ...') // Complex but doable
+  .getMany();
 ```
 
-For users with thousands of transactions, this will be extremely slow. Should implement pagination or use SQL-based duplicate detection.
+### 4.2 Missing Pagination on AI Insights
 
-### 4.3 Missing Database Query Timeouts
-
-**File**: `backend/src/config/database.config.ts`
-
-No query timeout configured. Long-running queries can exhaust the connection pool.
+**File**: `backend/src/modules/ai/ai.service.ts:449-575`
 
 ```typescript
-extra: {
-  max: 20,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 2000,
-  // Missing: statement_timeout
+const transactions = await this.transactionRepository.find({
+  where: {
+    userId,
+    date: Between(startDate, endDate),
+    isDeleted: false,
+  },
+  relations: ['category'],
+}); // No limit!
+```
+
+**Impact**: Users with large transaction histories could trigger memory exhaustion or timeout.
+
+**Fix**: Add pagination:
+
+```typescript
+take: 1000, // Limit to prevent memory issues
+skip: 0,
+```
+
+### 4.3 Synchronous Email Parsing Blocks Request
+
+**File**: `backend/src/modules/email/email.service.ts:269-332`
+
+```typescript
+for (const message of messages) {
+  // All processing is synchronous
+  const transactions = await this.emailParserService.parseTransactions(...);
+  const orders = await this.emailParserService.parseOrders(...);
 }
 ```
 
-### 4.4 Cache Not Invalidated on Transaction Update
+**Impact**: Large email syncs block the HTTP response, risking timeouts.
 
-**File**: `backend/src/modules/transactions/transactions.service.ts`
+**Recommendation**: Offload to Bull queue:
 
-When transactions are created/updated/deleted, the cache service methods exist but aren't called. Dashboard and analytics data will be stale.
+```typescript
+await this.emailSyncQueue.add(
+  'parse-email',
+  {
+    userId,
+    connectionId: connection.id,
+    messages: messages.map((m) => m.id),
+  },
+  { attempts: 3 },
+);
+```
 
-### 4.5 No Request Batching for External APIs
+### 4.4 Bulk Remove Uses Sequential Processing
 
-**File**: `backend/src/modules/ai/ai.service.ts`
+**File**: `backend/src/modules/transactions/transactions.service.ts:617-637`
 
-Each AI call (categorization, insights, etc.) makes individual OpenAI API calls. For bulk operations, should implement batching to reduce API overhead.
+```typescript
+for (const id of uniqueIds) {
+  try {
+    const result = await this.remove(id, userId); // Sequential!
+  } catch (error) {...}
+}
+```
+
+**Impact**: O(n) database operations for n transactions.
+
+**Fix**: Use batch delete with individual success tracking:
+
+```typescript
+const deleteResults = await this.dataSource.transaction(async (manager) => {
+  return Promise.allSettled(uniqueIds.map((id) => manager.softDelete(Transaction, { id, userId })));
+});
+```
 
 ---
 
 ## 5. Reliability Issues
 
-### 5.1 No Retry Logic for External API Calls
+### 5.1 Missing Retry on External API Calls
 
 **File**: `backend/src/modules/ai/ai.service.ts`
 
-OpenAI API calls have no retry logic:
+**Issue**: OpenAI calls have no retry mechanism despite `maxRetries: 3` being passed to the client:
 
 ```typescript
-const completion = await this.openai.chat.completions.create({
-  model: this.model,
-  messages: [{ role: 'user', content: prompt }],
-  // No retry configuration!
+this.openai = new OpenAI({
+  apiKey,
+  maxRetries: 3, // Set but not visible how it's used
 });
 ```
 
-Should use a retry library with exponential backoff for network resilience.
+**Concern**: No explicit retry handling for transient failures (rate limits, network errors).
 
-### 5.2 Missing Idempotency for Transaction Creation
+### 5.2 No Dead Letter Queue for Failed Jobs
 
-**File**: `backend/src/modules/transactions/transactions.service.ts:99-111`
+**File**: `backend/src/modules/transactions/transactions.service.ts:560-577`
 
 ```typescript
-async create(userId: string, createDto: CreateTransactionDto): Promise<Transaction> {
-  const createdIds = await this.dataSource.transaction(async (manager) => {
-    const saved = await this.createCanonicalInManager(manager, userId, {...});
-    return [saved.id];
-  });
-  // No idempotency key check
+await this.transactionJobsQueue.add('audit-log', {...}, {
+  attempts: 3,
+  backoff: { type: 'exponential', delay: 2000 },
+  // Missing: removeOnFail: false - failed jobs are lost!
+});
+```
+
+**Issue**: After 3 retries, failed audit logs are removed from queue without manual intervention possibility.
+
+**Fix**:
+
+```typescript
+{
+  attempts: 3,
+  backoff: { type: 'exponential', delay: 2000 },
+  removeOnFail: false, // Keep in queue for investigation
 }
 ```
 
-If a request times out but transaction was created, retrying will create duplicates. Should implement idempotency keys.
+### 5.3 No Graceful Shutdown Handling
 
-### 5.3 Transaction Update Returns Different Type
+**Issue**: No lifecycle hooks for graceful shutdown. In-flight requests could be terminated abruptly during deployments.
 
-**File**: `backend/src/modules/transactions/transactions.service.ts:539`
-
-```typescript
-return this.findOne(updated.id, userId) as unknown as Transaction;
-```
-
-Using `as unknown as Transaction` is a code smell. The serialization mismatch should be fixed properly.
-
-### 5.4 Silent Failure in Demo User Cleanup
-
-**File**: `backend/src/modules/auth/auth.service.ts:110-143`
+**Recommendation**: Add `onModuleDestroy` hooks:
 
 ```typescript
-private async cleanupDemoUserData(...): Promise<boolean> {
-  try {
-    // ... cleanup
-    return true;
-  } catch (error) {
-    await queryRunner.rollbackTransaction();
-    this.logger.error(`Failed to cleanup demo user ${userId}`, error);
-    return false;  // Silent failure
-  }
+async onModuleDestroy() {
+  await this.transactionJobsQueue.close();
+  await this.dataSource.destroy();
 }
 ```
 
-If cleanup fails, there's no retry mechanism. Orphaned demo users will accumulate.
+### 5.4 Temp File Cleanup Not Guaranteed
 
-### 5.5 Missing Health Checks for External Dependencies
+**File**: `backend/src/modules/import/import.service.ts:356-416`
 
-**File**: `backend/src/modules/health/health.module.ts`
+```typescript
+const tempFilePath = path.join(os.tmpdir(), `${uuidv4()}.pdf`);
+try {
+  // Process file
+} finally {
+  // Cleanup - but if process crashes, file remains
+}
+```
 
-The health module should check:
+**Impact**: Disk space leaks on long-running servers.
 
-- Database connectivity
-- Redis connectivity
-- OpenAI API availability
-- Session service
+**Fix**: Use temp file cleaner cron job or `fs.watch` for cleanup.
 
 ---
 
 ## 6. Maintainability Issues
 
-### 6.1 Duplicate Serialization Logic
+### 6.1 Massive AuthService File
 
-**File**: `backend/src/modules/transactions/transactions.service.ts`
+**File**: `backend/src/modules/auth/auth.service.ts` - 1600+ lines
 
-Two similar methods:
+**Issue**: Single file contains authentication, 2FA, OAuth, demo users, sessions, email verification, password reset - everything auth-related.
 
-- `serializeTransactionView` (line 1238)
-- `serializeTransactionViewWithData` (line 1360)
+**Impact**: Difficult to maintain, test, and onboard new engineers.
 
-Both do similar work with slight variations. Should be consolidated.
+**Recommendation**: Split into:
 
-### 6.2 Magic Numbers Throughout Codebase
+- `AuthService` (login, register, tokens)
+- `TwoFactorService` (2FA operations)
+- `OAuthService` (Google, etc.)
+- `DemoUserService` (demo logic)
+- `PasswordService` (reset flows)
 
-**Examples**:
+### 6.2 Inconsistent Error Handling
 
-- `backend/src/modules/auth/auth.service.ts:129`: `window: 2` (2FA time window)
-- `backend/src/modules/transactions/transactions.service.ts:337-338`: `MAX_LIMIT = 1000`, `DEFAULT_LIMIT = 50`
-- `backend/src/modules/transactions/transactions.service.ts:388`: `logs.slice(0, 25)` (hardcoded audit limit)
-
-**Recommendation**: Extract to constants file.
-
-### 6.3 Inconsistent Error Handling
-
-**File**: `backend/src/modules/ai/ai.service.ts:104-106`
+**Issue**: Some places throw specific exceptions, others use generic errors:
 
 ```typescript
-} catch (error) {
-  throw new BadRequestException('Failed to categorize transaction: ' + error.message);
-}
+// auth.service.ts - good
+throw new UnauthorizedException('Invalid credentials');
+
+// import.service.ts - vague
+throw new BadRequestException('Import failed: ' + error.message);
 ```
 
-Error messages leak internal details. Should log internally and return generic message.
+**Recommendation**: Create domain-specific exceptions and standardized error responses.
 
-### 6.4 Unused Interfaces
+### 6.3 Magic Numbers Throughout
 
-**File**: `backend/src/modules/transactions/transactions.service.ts:46-73`
+**Example**: `auth.service.ts:1522`
 
 ```typescript
-export interface CanonicalTransactionCreateInput {
-  type: any;
-  // ...
-}
+user.passwordResetExpiry = new Date(Date.now() + 3600000); // What is this?
 ```
 
-Interface is exported but used internally. Also uses `any` type.
+**Recommendation**: Use named constants:
 
-### 6.5 Large File Size
+```typescript
+const PASSWORD_RESET_EXPIRY_MS = 3600000; // 1 hour
+// Or better: import from constants file
+```
 
-`transactions.service.ts` is 1484 lines. Should be split into smaller, focused services.
+### 6.4 Type Safety Gaps
+
+**File**: Multiple files use `any`
+
+```typescript
+// import.service.ts:55
+let transactions: any[] = [];
+// email.service.ts:439
+message: any,
+```
+
+**Impact**: Runtime errors, poor IDE support, difficult refactoring.
 
 ---
 
@@ -411,127 +467,228 @@ Interface is exported but used internally. Also uses `any` type.
 
 ### 7.1 Missing Request Tracing
 
-No integration with OpenTelemetry or similar for distributed tracing. Critical for debugging production issues across services.
+**Issue**: No correlation IDs for tracing requests across services.
 
-### 7.2 Insufficient Logging in Critical Paths
-
-**File**: `backend/src/modules/transactions/transactions.service.ts:100-111`
+**Recommendation**: Add middleware:
 
 ```typescript
-async create(userId: string, createDto: CreateTransactionDto): Promise<Transaction> {
-  const createdIds = await this.dataSource.transaction(async (manager) => {
-    // No logging of transaction start
-    const saved = await this.createCanonicalInManager(manager, userId, {...});
-    return [saved.id];
-  });
-  // No logging of successful creation
+@Injectable()
+export class TracingMiddleware implements NestMiddleware {
+  use(req: Request, res: Response, next: NextFunction) {
+    const correlationId = req.headers['x-correlation-id'] || uuid();
+    req.headers['x-correlation-id'] = correlationId;
+    next();
+  }
 }
 ```
 
-Should log: transaction start, balance changes, final result.
+### 7.2 Inconsistent Logging Levels
 
-### 7.3 No Metrics for AI API Usage
+**Issue**: Mix of `logger.log`, `logger.error`, `logger.warn`, `logger.debug`:
 
-No Prometheus/Grafana metrics for:
+```typescript
+this.logger.log(`...`); // Most places
+Logger.warn(`...`); // transactions.service.ts:754 - wrong usage!
+```
 
-- OpenAI API latency
-- OpenAI API error rates
-- Token usage (cost tracking)
-- Rate limit hits
+**Fix**: Always use injected logger instance.
 
-### 7.4 Missing Alerting Configuration
+### 7.3 No Business Metrics
 
-No infrastructure for alerting on:
+**Issue**: No metrics for:
 
-- High error rates
-- Slow response times
-- Resource exhaustion
-- Unusual activity patterns
+- Failed login attempts
+- Import success rates
+- AI categorization confidence
+- Email sync performance
+
+**Recommendation**: Add Prometheus metrics:
+
+```typescript
+@Counter('auth_login_total', 'Total login attempts', ['status'])
+export class AuthMetrics {}
+```
+
+### 7.4 No Health Checks for Dependencies
+
+**File**: `backend/src/modules/health/health.service.ts`
+
+**Issue**: Basic health check exists but doesn't verify:
+
+- Database connectivity
+- Redis (if used)
+- External AI service availability
 
 ---
 
-## 8. Frontend Issues
+## 8. Frontend Concerns
 
-### 8.1 Optimistic Updates Without Rollback Notification
+### 8.1 Token Storage Security
 
-**File**: `frontend/src/hooks/useCrud.ts:82-88`
+**File**: `frontend/src/stores/authStore.ts:41-42`
 
 ```typescript
-onError: (err, newItem, context) => {
-  if (context?.previousData) {
-    queryClient.setQueryData([queryKey, queryParams], context.previousData);
-  }
-  console.error('Create failed:', err); // Only console.error
-};
+storage: createJSONStorage(() => sessionStorage),
 ```
 
-User is not notified when optimistic update fails and rolls back. Should show toast notification.
+**Assessment**: Using sessionStorage is reasonable (better than localStorage), but tokens could still be accessed via XSS.
 
-### 8.2 Service Worker Registration in Development
+**Recommendation**: Consider httpOnly cookies for access token (already implemented in OAuth callback).
 
-**File**: `frontend/src/main.tsx:27`
+### 8.2 Missing Error Boundaries
+
+**Issue**: No React error boundaries. A component error crashes the entire app.
+
+**Recommendation**: Add global error boundary.
+
+### 8.3 No Request Timeout Configuration
+
+**File**: `frontend/src/services/api.ts`
+
+**Issue**: API calls have no explicit timeout. Browser defaults apply (often 5+ minutes for fetch).
+
+**Fix**: Add timeout to axios/fetch configuration.
+
+---
+
+## 9. Additional Findings from Current Review
+
+### 9.1 Backup Code Verification Logic Bug
+
+**File**: `backend/src/modules/auth/auth.service.ts:1414-1430`
+
+**Issue**: The backup code verification has a critical bug - `findIndex` with async callback:
 
 ```typescript
-registerServiceWorker({
-  onSuccess: () => {
-    console.log('Service worker registered...');
-  },
+const backupCodeIndex = user.twoFactorBackupCodes.findIndex(async (hashedCode) => {
+  return await bcrypt.compare(login2FADto.twoFactorCode, hashedCode);
 });
 ```
 
-Service workers should only register in production, not development.
+**Impact**: `findIndex` callback returns a Promise (always truthy), so backup code verification will never work correctly.
 
-### 8.3 No Error Boundary Around Router
+### 9.2 Untrusted IP Address Extraction
 
-**File**: `frontend/src/main.tsx:66-68`
+**File**: `backend/src/modules/auth/auth.controller.ts:98`
+
+**Issue**: IP addresses from `req.ip` without trusted proxy validation:
 
 ```typescript
-<BrowserRouter>
-  <App />
-</BrowserRouter>
+const ipAddress = req.ip || req.connection.remoteAddress || 'Unknown';
 ```
 
-Should wrap Router in ErrorBoundary to catch routing errors.
+**Impact**: Behind load balancers, this returns internal IPs, not real client IPs.
+
+### 9.3 Frontend Query Cache Persists Sensitive Data
+
+**File**: `frontend/src/config/queryClient.ts:129-152`
+
+**Issue**: Query cache persisted to localStorage without encryption:
+
+```typescript
+const localStoragePersister = createSyncStoragePersister({
+  storage: window.localStorage,
+  key: 'fms-query-cache',
+});
+```
+
+**Impact**: XSS can read all cached financial data.
+
+### 9.4 Encryption Key Loaded at Module Level
+
+**File**: `backend/src/common/utils/encryption.util.ts:4-5`
+
+**Issue**: Dotenv loaded at import time:
+
+```typescript
+dotenv.config(); // Runs on module evaluation
+```
+
+**Impact**: Cannot be tree-shaken, side effects on import.
+
+### 9.5 No Token Rotation on Refresh
+
+**File**: `backend/src/modules/auth/auth.service.ts:852-901`
+
+**Issue**: Refresh token not invalidated after use - no token rotation:
+
+```typescript
+// Previous token remains valid until expiration
+await this.sessionsService.updateSessionRefreshToken(session.id, newRefreshToken);
+```
+
+**Impact**: Leaked refresh tokens remain valid for 30 days.
+
+### 9.6 File Deletion Failure Silently Continues
+
+**File**: `backend/src/modules/transactions/transactions.service.ts:750-756`
+
+**Issue**: Storage deletion failure doesn't prevent operation:
+
+```typescript
+try {
+  await this.storageService.deleteFile(removedAttachment.storageKey);
+} catch (error) {
+  // Continue - orphaned files accumulate
+}
+```
+
+**Impact**: Orphaned files in storage with no cleanup mechanism.
+
+### 9.7 Demo User Cleanup Not Guaranteed
+
+**File**: `backend/src/modules/auth/auth.controller.ts:398-412`
+
+**Issue**: Demo cleanup uses fire-and-forget pattern:
+
+```typescript
+setImmediate(() => {
+  this.authService.deleteDemoUser(userId) // No guarantee of execution
+    .catch(...) // Errors only logged
+});
+```
+
+**Impact**: Orphaned demo accounts accumulate if users don't explicitly logout.
 
 ---
 
-## Summary Table
+## Summary of Critical Issues (P0-P1)
 
-| Category        | Critical | Major | Moderate | Minor |
-| --------------- | -------- | ----- | -------- | ----- |
-| Correctness     | 2        | 2     | 1        | -     |
-| Architecture    | 1        | 2     | 1        | -     |
-| Security        | 1        | 2     | 2        | -     |
-| Performance     | 2        | 2     | 1        | -     |
-| Reliability     | 1        | 2     | 2        | -     |
-| Maintainability | -        | 2     | 3        | -     |
-| Observability   | 1        | 2     | 1        | -     |
-| Frontend        | 1        | 1     | 1        | -     |
+| Priority | Issue                                | Location                    |
+| -------- | ------------------------------------ | --------------------------- |
+| P0       | 2FA backup codes stored plaintext    | user.entity.ts:112          |
+| P0       | No rate limiting on auth endpoints   | auth.controller.ts          |
+| P0       | No ownership guards on resources     | All controllers             |
+| P0       | Backup code verification bug         | auth.service.ts:1414        |
+| P1       | Race condition in transaction delete | transactions.service.ts:583 |
+| P1       | Demo user creation unbounded         | auth.service.ts:267         |
+| P1       | N+1 queries in email sync            | email.service.ts:595        |
+| P1       | No graceful shutdown handling        | All services                |
+| P1       | Failed jobs lost permanently         | transactions.service.ts:560 |
 
 ---
 
-## Recommendations Priority
+## Recommendations Priority Order
 
-### Immediate (This Sprint)
+1. **Immediate (Before Production)**:
+   - Hash 2FA backup codes
+   - Add rate limiting to auth endpoints
+   - Add ownership guards or resource-level authorization
+   - Add transaction atomicity to import service
 
-1. Fix rate limiting to be per-user
-2. Add retry logic to OpenAI API calls
-3. Add idempotency to transaction creation
-4. Fix N+1 query in transaction serialization
-5. Add proper error notifications for optimistic updates
+2. **Short-term (Sprint 1-2)**:
+   - Split AuthService into focused services
+   - Add request tracing and correlation IDs
+   - Fix race conditions in transaction operations
+   - Implement pagination on AI endpoints
 
-### Short-term (Next Month)
+3. **Medium-term**:
+   - Add dead letter queue handling
+   - Implement graceful shutdown hooks
+   - Add Prometheus metrics
+   - Enhance health checks
 
-1. Implement request tracing (OpenTelemetry)
-2. Split large transaction service
-3. Add Prometheus metrics for AI usage
-4. Implement demo user cleanup job
-5. Add input sanitization for AI prompts
-
-### Long-term (Quarter)
-
-1. Implement feature-based module architecture
-2. Add comprehensive alerting
-3. Implement API versioning
-4. Add comprehensive load testing
-5. Document runbooks for common issues
+4. **Long-term**:
+   - Implement API versioning
+   - Add comprehensive e2e tests
+   - Performance optimization passes

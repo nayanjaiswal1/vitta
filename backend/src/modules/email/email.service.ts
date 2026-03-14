@@ -1,6 +1,6 @@
 import { Injectable, BadRequestException, NotFoundException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource } from 'typeorm';
+import { Repository } from 'typeorm';
 import {
   EmailConnection,
   EmailProvider,
@@ -37,7 +37,6 @@ export class EmailService {
     private emailCategorizationService: EmailCategorizationService,
     private aiProviderService: AiProviderService,
     private mailService: MailService,
-    private dataSource: DataSource,
   ) {}
 
   /**
@@ -591,60 +590,109 @@ export class EmailService {
       defaultAccount = await this.accountRepository.save(defaultAccount);
     }
 
+    // Batch duplicate detection: collect all amounts and date ranges first
+    const transactionDateMap = new Map<string, { extracted: any; date: Date }>();
+    const amounts: number[] = [];
+    const dateRanges: { amount: number; dateStart: Date; dateEnd: Date }[] = [];
+
+    // Prepare all transactions with their dates
+    for (const extracted of extractedTransactions) {
+      const transactionDate = new Date(extracted.date);
+      const key = `${extracted.amount}-${extracted.description}-${transactionDate.toISOString().split('T')[0]}`;
+      transactionDateMap.set(key, { extracted, date: transactionDate });
+      amounts.push(extracted.amount);
+
+      // Calculate date range for fuzzy matching (±2 days)
+      const dateStart = new Date(transactionDate);
+      dateStart.setDate(dateStart.getDate() - 2);
+      const dateEnd = new Date(transactionDate);
+      dateEnd.setDate(dateEnd.getDate() + 2);
+      dateRanges.push({ amount: extracted.amount, dateStart, dateEnd });
+    }
+
+    // Batch query 1: Find exact matches (same amount, description, and date)
+    const exactMatchPromises = extractedTransactions.map(async (extracted) => {
+      const transactionDate = new Date(extracted.date);
+      return this.transactionRepository.findOne({
+        where: {
+          userId,
+          description: extracted.description,
+          amount: extracted.amount,
+          date: transactionDate,
+        },
+      });
+    });
+    const exactMatches = await Promise.all(exactMatchPromises);
+    const exactMatchSet = new Set(exactMatches.filter(Boolean).map((t) => t!.id));
+
+    // Batch query 2: Find potential fuzzy matches using IN clause for amounts
+    const uniqueAmounts = [...new Set(amounts)];
+    const potentialFuzzyMatches = await this.transactionRepository
+      .createQueryBuilder('transaction')
+      .where('transaction.userId = :userId', { userId })
+      .andWhere('transaction.amount IN (:...amounts)', { amounts: uniqueAmounts })
+      .getMany();
+
+    // Filter fuzzy matches in memory (same amount and date within ±2 days)
+    const fuzzyMatchSet = new Set<string>();
+    for (const extracted of extractedTransactions) {
+      const transactionDate = new Date(extracted.date);
+      const dateStart = new Date(transactionDate);
+      dateStart.setDate(dateStart.getDate() - 2);
+      const dateEnd = new Date(transactionDate);
+      dateEnd.setDate(dateEnd.getDate() + 2);
+
+      const similarTransactions = potentialFuzzyMatches.filter((tx) => {
+        if (tx.amount !== extracted.amount) return false;
+        const txDate = new Date(tx.date);
+        return txDate >= dateStart && txDate <= dateEnd;
+      });
+
+      if (similarTransactions.length > 0) {
+        const isSimilar = similarTransactions.some((tx) => {
+          const similarity = this.calculateStringSimilarity(
+            tx.description.toLowerCase(),
+            extracted.description.toLowerCase(),
+          );
+          return similarity > 0.7; // 70% similarity threshold
+        });
+
+        if (isSimilar) {
+          fuzzyMatchSet.add(`${extracted.amount}-${extracted.description}`);
+        }
+      }
+    }
+
+    // Process transactions, skipping duplicates
     const savedTransactions: Transaction[] = [];
 
     for (const extracted of extractedTransactions) {
       try {
-        // Enhanced duplicate detection across all sources
         const transactionDate = new Date(extracted.date);
+        const fuzzyKey = `${extracted.amount}-${extracted.description}`;
 
-        // Check for exact duplicates (same amount, description, and date)
-        const exactMatch = await this.transactionRepository.findOne({
-          where: {
-            userId,
-            description: extracted.description,
-            amount: extracted.amount,
-            date: transactionDate,
-          },
+        // Skip exact duplicates
+        const isExactDuplicate = exactMatches.some((match) => {
+          if (!match) return false;
+          return (
+            match.description === extracted.description &&
+            match.amount === extracted.amount &&
+            new Date(match.date).toISOString().split('T')[0] ===
+              transactionDate.toISOString().split('T')[0]
+          );
         });
 
-        if (exactMatch) {
+        if (isExactDuplicate) {
           this.logger.log(`Exact duplicate transaction found, skipping: ${extracted.description}`);
           continue;
         }
 
-        // Check for fuzzy duplicates (same amount and similar date ±2 days)
-        const dateStart = new Date(transactionDate);
-        dateStart.setDate(dateStart.getDate() - 2);
-        const dateEnd = new Date(transactionDate);
-        dateEnd.setDate(dateEnd.getDate() + 2);
-
-        const similarTransactions = await this.transactionRepository
-          .createQueryBuilder('transaction')
-          .where('transaction.userId = :userId', { userId })
-          .andWhere('transaction.amount = :amount', { amount: extracted.amount })
-          .andWhere('transaction.date BETWEEN :dateStart AND :dateEnd', {
-            dateStart: dateStart.toISOString().split('T')[0],
-            dateEnd: dateEnd.toISOString().split('T')[0],
-          })
-          .getMany();
-
-        if (similarTransactions.length > 0) {
-          // Check if description is similar (fuzzy match)
-          const isSimilar = similarTransactions.some((tx) => {
-            const similarity = this.calculateStringSimilarity(
-              tx.description.toLowerCase(),
-              extracted.description.toLowerCase(),
-            );
-            return similarity > 0.7; // 70% similarity threshold
-          });
-
-          if (isSimilar) {
-            this.logger.log(
-              `Fuzzy duplicate transaction found, skipping: ${extracted.description} (similar to existing transaction within ±2 days)`,
-            );
-            continue;
-          }
+        // Skip fuzzy duplicates
+        if (fuzzyMatchSet.has(fuzzyKey)) {
+          this.logger.log(
+            `Fuzzy duplicate transaction found, skipping: ${extracted.description} (similar to existing transaction within ±2 days)`,
+          );
+          continue;
         }
 
         // Auto-categorize transaction

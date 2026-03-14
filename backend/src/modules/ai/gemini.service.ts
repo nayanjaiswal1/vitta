@@ -44,7 +44,7 @@ export class GeminiService {
    * Supports images (JPG, PNG, WEBP) and PDFs (up to 1000 pages, 50MB)
    */
   async processDocument(
-    filePath: string,
+    _filePath: string,
     fileBuffer: Buffer,
     mimeType: string,
   ): Promise<GeminiExtractionResult> {

@@ -4,6 +4,7 @@ import {
   PutObjectCommand,
   DeleteObjectCommand,
   GetObjectCommand,
+  ListObjectsV2Command,
   S3Client,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
@@ -82,6 +83,35 @@ export class S3StorageProvider implements StorageProvider {
     });
 
     return getSignedUrl(this.client, command, { expiresIn });
+  }
+
+  async listFiles(folder?: string): Promise<string[]> {
+    const prefix = folder ? `${folder}/` : '';
+
+    const files: string[] = [];
+    let continuationToken: string | undefined;
+
+    do {
+      const response = await this.client.send(
+        new ListObjectsV2Command({
+          Bucket: this.bucket,
+          Prefix: prefix,
+          ContinuationToken: continuationToken,
+        }),
+      );
+
+      if (response.Contents) {
+        for (const item of response.Contents) {
+          if (item.Key) {
+            files.push(item.Key);
+          }
+        }
+      }
+
+      continuationToken = response.NextContinuationToken;
+    } while (continuationToken);
+
+    return files;
   }
 
   private inferExtension(mimeType?: string): string {

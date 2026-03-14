@@ -28,7 +28,14 @@ export class OwnershipGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest();
     const user = request.user;
-    const entityId = request.params[ownershipMetadata.idParam || 'id'];
+
+    // Support @OwnerParam decorator for declarative parameter specification
+    const ownerParam = this.reflector.get<string>(OWNERSHIP_KEY + ':param', context.getHandler());
+    const ownerField = this.reflector.get<string>(OWNERSHIP_KEY + ':field', context.getHandler());
+
+    // Use decorator value if provided, otherwise fall back to metadata
+    const idParam = ownerParam || ownershipMetadata.idParam || 'id';
+    const entityId = request.params[idParam];
 
     if (!user || !entityId) {
       return false;
@@ -43,10 +50,13 @@ export class OwnershipGuard implements CanActivate {
       throw new NotFoundException(`Entity not found`);
     }
 
+    // Support custom owner field via @OwnerField decorator or metadata
+    const fieldToCheck = ownerField || ownershipMetadata.ownerField || 'userId';
+
     // Most entities have userId or user relation
     const entityAny = entity as Record<string, unknown>;
     const ownerId =
-      entityAny.userId || (entityAny.user && (entityAny.user as Record<string, unknown>).id);
+      entityAny[fieldToCheck] || (entityAny.user && (entityAny.user as Record<string, unknown>).id);
 
     if (!ownerId || ownerId !== user.id) {
       throw new ForbiddenException(`You do not own this resource`);

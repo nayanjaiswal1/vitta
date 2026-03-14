@@ -110,6 +110,7 @@ export class User {
   twoFactorEnabled: boolean;
 
   @Column({ type: 'simple-array', nullable: true })
+  /** @deprecated Backup codes are hashed with bcrypt before storage */
   twoFactorBackupCodes: string[];
 
   @Column({ nullable: true })

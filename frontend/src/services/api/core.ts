@@ -1,6 +1,9 @@
-import axios, { AxiosResponse } from 'axios';
+import axios, { AxiosError, AxiosResponse } from 'axios';
 import { useAuthStore } from '@stores/authStore';
 import { API_CONFIG } from '@config/api.config';
+
+// Timeout error code for explicit handling
+const TIMEOUT_ERROR_CODE = 'ECONNABORTED';
 
 // Helper type to unwrap Axios response since our interceptor returns response.data
 type UnwrapAxios<T> = T extends Promise<AxiosResponse<infer U>> ? Promise<U> : T;
@@ -10,6 +13,7 @@ type ApiResponse<T = any> = Promise<T>;
 
 export const api = axios.create({
   baseURL: API_CONFIG.baseURL,
+  // Explicit timeout - requests will abort after this duration
   timeout: API_CONFIG.timeout,
   headers: {
     'Content-Type': 'application/json',
@@ -36,6 +40,8 @@ api.interceptors.request.use(
   (config) => {
     // Ensure credentials are included for cookie-based auth
     config.withCredentials = true;
+    // Explicitly set timeout on each request (defense in depth)
+    config.timeout = API_CONFIG.timeout;
     return config;
   },
   (error) => Promise.reject(error),
@@ -62,8 +68,14 @@ api.interceptors.response.use(
     // Fallback: return response.data as-is (shouldn't happen with our backend)
     return responseData;
   },
-  async (error) => {
+  async (error: AxiosError) => {
     const originalRequest = error.config;
+
+    // Handle timeout errors explicitly
+    if (error.code === TIMEOUT_ERROR_CODE) {
+      console.error('Request timeout:', error.message);
+      return Promise.reject(new Error('Request timed out. Please try again.'));
+    }
 
     // Don't retry if:
     // 1. Already retried (_retry flag is set)

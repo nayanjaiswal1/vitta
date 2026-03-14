@@ -23,38 +23,39 @@ const LoadingFallback = () => (
   </div>
 );
 
-// Register service worker for offline support and caching
-registerServiceWorker({
-  onSuccess: () => {
-    console.log('Service worker registered successfully. Content is cached for offline use.');
-  },
-  onUpdate: (registration) => {
-    console.log('New version available!');
-    // Show toast notification for app update
-    toast(
-      (t) => (
-        <div className="flex flex-col gap-2">
-          <span className="font-semibold">New version available!</span>
-          <span className="text-sm text-muted">Click to reload and update the app.</span>
-          <button
-            onClick={() => {
-              registration.waiting?.postMessage({ type: 'SKIP_WAITING' });
-              window.location.reload();
-              toast.dismiss(t.id);
-            }}
-            className="mt-2 rounded bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10"
-          >
-            Reload Now
-          </button>
-        </div>
-      ),
-      {
-        duration: Infinity,
-        position: 'bottom-right',
-      },
-    );
-  },
-});
+// Register service worker for offline support and caching (production only)
+if (import.meta.env.PROD) {
+  registerServiceWorker({
+    onSuccess: () => {
+      console.log('Service worker registered successfully. Content is cached for offline use.');
+    },
+    onUpdate: (registration) => {
+      console.log('New version available!');
+      toast(
+        (t) => (
+          <div className="flex flex-col gap-2">
+            <span className="font-semibold">New version available!</span>
+            <span className="text-sm text-muted">Click to reload and update the app.</span>
+            <button
+              onClick={() => {
+                registration.waiting?.postMessage({ type: 'SKIP_WAITING' });
+                window.location.reload();
+                toast.dismiss(t.id);
+              }}
+              className="mt-2 rounded bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10"
+            >
+              Reload Now
+            </button>
+          </div>
+        ),
+        {
+          duration: Infinity,
+          position: 'bottom-right',
+        },
+      );
+    },
+  });
+}
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

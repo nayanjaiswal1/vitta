@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient, UseQueryOptions } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
 import { getCacheConfig, invalidateRelatedQueries } from '@config/queryClient';
 
 // Note: Our API responses are unwrapped by the axios interceptor
@@ -80,11 +81,10 @@ export function useCrud<T extends { id?: string }>({
       return { previousData };
     },
     onError: (err, newItem, context) => {
-      // Rollback on error
       if (context?.previousData) {
         queryClient.setQueryData([queryKey, queryParams], context.previousData);
       }
-      console.error('Create failed:', err);
+      toast.error('Failed to create item. Please try again.');
     },
     onSuccess: (result, variables, context) => {
       if (enableOptimistic && context?.previousData) {
@@ -130,11 +130,10 @@ export function useCrud<T extends { id?: string }>({
       return { previousData };
     },
     onError: (err, variables, context) => {
-      // Rollback on error
       if (context?.previousData) {
         queryClient.setQueryData([queryKey, queryParams], context.previousData);
       }
-      console.error('Update failed:', err);
+      toast.error('Failed to update item. Please try again.');
     },
     onSuccess: (result) => {
       // Invalidate related queries
@@ -169,11 +168,10 @@ export function useCrud<T extends { id?: string }>({
       return { previousData };
     },
     onError: (err, id, context) => {
-      // Rollback on error
       if (context?.previousData) {
         queryClient.setQueryData([queryKey, queryParams], context.previousData);
       }
-      console.error('Delete failed:', err);
+      toast.error('Failed to delete item. Please try again.');
     },
     onSuccess: () => {
       // Invalidate related queries

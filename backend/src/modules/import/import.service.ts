@@ -1,7 +1,20 @@
-import { Injectable, BadRequestException, NotFoundException, Logger } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { ImportLog, Transaction, ImportStatus, ImportType, User } from '@database/entities';
+import {
+  Injectable,
+  BadRequestException,
+  NotFoundException,
+  Logger,
+  InternalServerErrorException,
+} from '@nestjs/common';
+import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
+import { Repository, DataSource } from 'typeorm';
+import {
+  ImportLog,
+  Transaction,
+  ImportStatus,
+  ImportType,
+  User,
+  Account,
+} from '@database/entities';
 import { CreateImportDto, ParseFileDto, ConfirmImportDto } from './dto/import.dto';
 import csvParser from 'csv-parser';
 import * as xlsx from 'xlsx';
@@ -11,8 +24,33 @@ import * as path from 'path';
 import * as os from 'os';
 import { v4 as uuidv4 } from 'uuid';
 import { BankStatementParserService } from './bank-statement-parser.service';
-import { AccountMatchingService } from '../accounts/account-matching.service';
+import { AccountMatchingService, AccountMatchResult } from '../accounts/account-matching.service';
 import { StatementProcessingMethod } from '../document-processing/dto/process-statement-with-password.dto';
+import { FILE_CONSTANTS, IMPORT_CONSTANTS } from '@shared/constants';
+
+export interface ParsedTransaction {
+  date: string;
+  description: string;
+  amount: number;
+  type: 'income' | 'expense';
+  categoryId?: string;
+}
+
+export interface RowMappingConfig {
+  dateColumn?: string;
+  descriptionColumn?: string;
+  amountColumn?: string;
+  typeColumn?: string;
+}
+
+export interface ParsedFileResult {
+  transactions: ParsedTransaction[];
+  method: string;
+  suggestedAccount:
+    | Account
+    | { isNew: true; accountNumber?: string; bankName?: string; confidence?: number }
+    | null;
+}
 
 @Injectable()
 export class ImportService {
@@ -23,6 +61,10 @@ export class ImportService {
     private importLogRepository: Repository<ImportLog>,
     @InjectRepository(Transaction)
     private transactionRepository: Repository<Transaction>,
+    @InjectRepository(Account)
+    private accountRepository: Repository<Account>,
+    @InjectDataSource()
+    private dataSource: DataSource,
     private readonly bankStatementParserService: BankStatementParserService,
     private readonly accountMatchingService: AccountMatchingService,
   ) {}
@@ -52,9 +94,12 @@ export class ImportService {
       const base64Data = parseDto.fileContent.split(',')[1] || parseDto.fileContent;
       const buffer = Buffer.from(base64Data, 'base64');
 
-      let transactions: any[] = [];
+      let transactions: ParsedTransaction[] = [];
       let method = 'basic';
-      let suggestedAccount = null;
+      let suggestedAccount:
+        | Account
+        | { isNew: true; accountNumber?: string; bankName?: string; confidence?: number }
+        | null = null;
 
       switch (parseDto.fileType) {
         case ImportType.CSV:
@@ -77,7 +122,7 @@ export class ImportService {
         success: true,
         transactionCount: transactions.length,
         transactions,
-        preview: transactions.slice(0, 10),
+        preview: transactions.slice(0, FILE_CONSTANTS.PREVIEW_COUNT),
         method,
         suggestedAccount,
       };
@@ -89,7 +134,9 @@ export class ImportService {
           'Invalid file format. Please ensure the file is valid CSV/Excel.',
         );
       } else if (error.code === 'LIMIT_FILE_SIZE') {
-        throw new BadRequestException('File size exceeds maximum allowed (10MB).');
+        throw new BadRequestException(
+          `File size exceeds maximum allowed (${FILE_CONSTANTS.MAX_SIZE_MB}MB).`,
+        );
       } else {
         throw new BadRequestException(
           'Failed to parse file. Please check the file format and try again.',
@@ -111,49 +158,79 @@ export class ImportService {
     }
 
     try {
-      importLog.status = ImportStatus.PROCESSING;
-      importLog.totalRecords = confirmDto.transactions.length;
-      await this.importLogRepository.save(importLog);
+      await this.dataSource.transaction(async (manager) => {
+        importLog.status = ImportStatus.PROCESSING;
+        importLog.totalRecords = confirmDto.transactions.length;
+        await manager.save(importLog);
 
-      const successfulTransactions = [];
-      const failedTransactions = [];
+        const successfulTransactions = [];
+        const failedTransactions = [];
 
-      for (const txData of confirmDto.transactions) {
-        try {
-          // Create transaction
-          const transaction = this.transactionRepository.create({
-            ...txData,
-            userId,
-            accountId: txData.accountId || confirmDto.defaultAccountId,
-            source: 'import',
-            importId: importLog.id,
-          });
+        for (const txData of confirmDto.transactions) {
+          try {
+            const accountId = txData.accountId || confirmDto.defaultAccountId;
 
-          const saved = await this.transactionRepository.save(transaction);
-          successfulTransactions.push(saved);
-        } catch (error) {
-          failedTransactions.push({
-            data: txData,
-            error: error.message,
-          });
+            const account = await manager.findOne(Account, {
+              where: { id: accountId, userId },
+            });
+
+            if (!account) {
+              throw new NotFoundException(`Account not found: ${accountId}`);
+            }
+
+            const transaction = manager.create(Transaction, {
+              ...txData,
+              userId,
+              accountId,
+              source: 'import',
+              importId: importLog.id,
+            });
+
+            const saved = await manager.save(transaction);
+
+            const balanceChange = txData.type === 'income' ? txData.amount : -txData.amount;
+            await manager.increment(Account, { id: accountId }, 'balance', balanceChange);
+
+            successfulTransactions.push(saved);
+          } catch (error) {
+            failedTransactions.push({
+              data: txData,
+              error: error.message,
+            });
+
+            if (
+              failedTransactions.length >
+              confirmDto.transactions.length * IMPORT_CONSTANTS.MAX_FAILURE_RATE
+            ) {
+              throw new BadRequestException(
+                `Too many failures (${failedTransactions.length}), aborting import`,
+              );
+            }
+          }
         }
-      }
 
-      // Update import log
-      importLog.status =
-        failedTransactions.length === 0 ? ImportStatus.COMPLETED : ImportStatus.PARTIALLY_COMPLETED;
-      importLog.successfulRecords = successfulTransactions.length;
-      importLog.failedRecords = failedTransactions.length;
-      importLog.completedAt = new Date();
-      await this.importLogRepository.save(importLog);
+        importLog.status =
+          failedTransactions.length === 0
+            ? ImportStatus.COMPLETED
+            : ImportStatus.PARTIALLY_COMPLETED;
+        importLog.successfulRecords = successfulTransactions.length;
+        importLog.failedRecords = failedTransactions.length;
+        importLog.completedAt = new Date();
+        importLog.errors = failedTransactions.length > 0 ? failedTransactions : undefined;
+        await manager.save(importLog);
+      });
+
+      const finalImportLog = await this.importLogRepository.findOne({
+        where: { id: importLog.id },
+      });
 
       return {
-        importId: importLog.id,
-        status: importLog.status,
-        totalRecords: importLog.totalRecords,
-        successfulRecords: importLog.successfulRecords,
-        failedRecords: importLog.failedRecords,
-        failedTransactions,
+        importId: finalImportLog.id,
+        status: finalImportLog.status,
+        totalRecords: finalImportLog.totalRecords,
+        successfulRecords: finalImportLog.successfulRecords,
+        failedRecords: finalImportLog.failedRecords,
+        failedTransactions: finalImportLog.errors,
       };
     } catch (error) {
       importLog.status = ImportStatus.FAILED;
@@ -167,7 +244,7 @@ export class ImportService {
    * Get import history
    */
   async getImportHistory(userId: string, status?: ImportStatus, type?: ImportType) {
-    const where: any = { userId };
+    const where: Record<string, unknown> = { userId };
     if (status) where.status = status;
     if (type) where.type = type;
 
@@ -193,14 +270,14 @@ export class ImportService {
     // Note: Transaction entity doesn't have importId field yet
     const transactions = await this.transactionRepository.find({
       where: { userId },
-      take: 100,
+      take: FILE_CONSTANTS.TRANSACTION_FETCH_LIMIT,
       order: { date: 'DESC' },
     });
 
     return {
       importLog,
       transactions,
-      sampleTransactions: transactions.slice(0, 10),
+      sampleTransactions: transactions.slice(0, FILE_CONSTANTS.PREVIEW_COUNT),
     };
   }
 
@@ -232,14 +309,17 @@ export class ImportService {
   /**
    * Parse CSV file
    */
-  private async parseCSV(buffer: Buffer, mappingConfig?: any): Promise<any[]> {
+  private async parseCSV(
+    buffer: Buffer,
+    mappingConfig?: RowMappingConfig,
+  ): Promise<ParsedTransaction[]> {
     return new Promise((resolve, reject) => {
-      const transactions: any[] = [];
+      const transactions: ParsedTransaction[] = [];
       const stream = Readable.from(buffer);
 
       stream
         .pipe(csvParser())
-        .on('data', (row) => {
+        .on('data', (row: Record<string, string>) => {
           try {
             const transaction = this.mapRowToTransaction(row, mappingConfig || {});
             if (transaction) {
@@ -260,13 +340,22 @@ export class ImportService {
   /**
    * Parse Excel file
    */
-  private async parseExcel(buffer: Buffer, mappingConfig?: any): Promise<any[]> {
+  private async parseExcel(
+    buffer: Buffer,
+    mappingConfig?: RowMappingConfig,
+  ): Promise<ParsedTransaction[]> {
     const workbook = xlsx.read(buffer, { type: 'buffer' });
     const firstSheetName = workbook.SheetNames[0];
     const worksheet = workbook.Sheets[firstSheetName];
 
     // Convert to JSON with header: 1 to get raw array of arrays first to find header
-    const rawData = xlsx.utils.sheet_to_json(worksheet, { header: 1 }) as any[][];
+    const rawData = xlsx.utils.sheet_to_json(worksheet, { header: 1 }) as (
+      | string
+      | number
+      | boolean
+      | null
+      | undefined
+    )[][];
 
     // Find header row
     const { headerRowIndex, columnMap } = this.findHeaderRow(rawData);
@@ -277,14 +366,14 @@ export class ImportService {
     }
 
     // Parse data starting from the row after header
-    const transactions: any[] = [];
+    const transactions: ParsedTransaction[] = [];
 
     for (let i = headerRowIndex + 1; i < rawData.length; i++) {
       const row = rawData[i];
       if (!row || row.length === 0) continue;
 
       // Create a row object based on the found headers
-      const rowObj: any = {};
+      const rowObj: Record<string, string | number | boolean | null | undefined> = {};
       Object.entries(columnMap).forEach(([key, index]) => {
         if (index !== undefined && row[index] !== undefined) {
           rowObj[key] = row[index];
@@ -310,7 +399,7 @@ export class ImportService {
   /**
    * Find header row in raw data
    */
-  private findHeaderRow(data: any[][]): {
+  private findHeaderRow(data: (string | number | boolean | null | undefined)[][]): {
     headerRowIndex: number;
     columnMap: Record<string, number>;
   } {
@@ -349,10 +438,7 @@ export class ImportService {
   /**
    * Parse PDF file (bank statements) using BankStatementParserService
    */
-  private async parsePDF(
-    buffer: Buffer,
-    user: User,
-  ): Promise<{ transactions: any[]; method: string; suggestedAccount: any }> {
+  private async parsePDF(buffer: Buffer, user: User): Promise<ParsedFileResult> {
     const tempFilePath = path.join(os.tmpdir(), `${uuidv4()}.pdf`);
 
     try {
@@ -368,7 +454,10 @@ export class ImportService {
       });
 
       // Try to match account
-      let suggestedAccount = null;
+      let suggestedAccount:
+        | Account
+        | { isNew: true; accountNumber?: string; bankName?: string; confidence?: number }
+        | null = null;
       if (result.accountNumber || result.bankName) {
         const match = await this.accountMatchingService.findBestMatchingAccount(user.id, {
           accountNumber: result.accountNumber,
@@ -384,12 +473,14 @@ export class ImportService {
             accountNumber: result.accountNumber,
             bankName: result.bankName,
             confidence: result.confidence,
-          };
+          } as
+            | Account
+            | { isNew: true; accountNumber?: string; bankName?: string; confidence?: number };
         }
       }
 
       // Map transactions to format expected by ImportService
-      const transactions = result.transactions.map((tx) => ({
+      const transactions: ParsedTransaction[] = result.transactions.map((tx) => ({
         date: tx.date,
         description: tx.description,
         amount: tx.amount,
@@ -419,7 +510,10 @@ export class ImportService {
   /**
    * Map CSV/Excel row to transaction object
    */
-  private mapRowToTransaction(row: any, mappingConfig: any) {
+  private mapRowToTransaction(
+    row: Record<string, string | number | boolean | null | undefined>,
+    mappingConfig: RowMappingConfig,
+  ): ParsedTransaction | null {
     const dateCol = mappingConfig.dateColumn;
     const descCol = mappingConfig.descriptionColumn;
     const amountCol = mappingConfig.amountColumn;
@@ -457,6 +551,16 @@ export class ImportService {
       'Post Date',
       'Txn Date',
     ]);
+
+    if (!date) {
+      return null;
+    }
+
+    const parsedDate = this.parseDate(String(date));
+    if (!parsedDate) {
+      this.logger.warn(`Invalid date format: ${date}`);
+      return null;
+    }
     const description = findColumn([
       descCol,
       'Description',
@@ -498,7 +602,7 @@ export class ImportService {
     }
 
     // Determine transaction type
-    let txType = 'expense';
+    let txType: 'income' | 'expense' = 'expense';
     if (type) {
       const typeStr = String(type).toLowerCase();
       if (typeStr.includes('income') || typeStr.includes('credit') || typeStr.includes('deposit')) {
@@ -524,7 +628,7 @@ export class ImportService {
     }
 
     return {
-      date: this.parseDate(String(date)),
+      date: parsedDate,
       description: String(description).trim(),
       amount: parsedAmount,
       type: txType,
@@ -533,42 +637,73 @@ export class ImportService {
 
   /**
    * Parse date from various formats
+   * Returns null if date is invalid instead of silently using today
    */
-  private parseDate(dateStr: string): string {
-    const date = new Date(dateStr);
-    if (!isNaN(date.getTime())) {
-      return date.toISOString().split('T')[0];
+  private parseDate(dateStr: string): string | null {
+    const trimmed = dateStr.trim();
+    if (!trimmed) {
+      return null;
     }
 
-    // Try common formats
+    const date = new Date(trimmed);
+    if (!isNaN(date.getTime())) {
+      const year = date.getFullYear();
+      if (year > 2000 && year < 2100) {
+        return date.toISOString().split('T')[0];
+      }
+    }
+
     const formats = [
-      /(\d{1,2})\/(\d{1,2})\/(\d{2,4})/, // MM/DD/YYYY or DD/MM/YYYY
-      /(\d{4})-(\d{1,2})-(\d{1,2})/, // YYYY-MM-DD
-      /(\d{1,2})-(\d{1,2})-(\d{2,4})/, // DD-MM-YYYY
+      { regex: /(\d{1,2})\/(\d{1,2})\/(\d{2,4})/, handler: this.handleMdyFormat.bind(this) },
+      { regex: /(\d{4})-(\d{1,2})-(\d{1,2})/, handler: this.handleYmdFormat.bind(this) },
+      { regex: /(\d{1,2})-(\d{1,2})-(\d{2,4})/, handler: this.handleDmyFormat.bind(this) },
     ];
 
     for (const format of formats) {
-      const match = dateStr.match(format);
+      const match = trimmed.match(format.regex);
       if (match) {
-        let year = parseInt(match[3]);
-        if (year < 100) {
-          year += 2000;
-        }
-        const month = parseInt(match[1]);
-        const day = parseInt(match[2]);
-
-        // Determine if it's MM/DD or DD/MM based on values
-        if (month > 12) {
-          // It's DD/MM
-          return `${year}-${String(day).padStart(2, '0')}-${String(month).padStart(2, '0')}`;
-        } else {
-          // It's MM/DD
-          return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const result = format.handler(match);
+        if (result) {
+          return result;
         }
       }
     }
 
-    // Return current date as fallback
-    return new Date().toISOString().split('T')[0];
+    return null;
+  }
+
+  private handleMdyFormat(match: RegExpMatchArray): string | null {
+    const year = this.normalizeYear(parseInt(match[3]));
+    const month = parseInt(match[1]);
+    const day = parseInt(match[2]);
+    return this.createValidDate(year, month, day);
+  }
+
+  private handleYmdFormat(match: RegExpMatchArray): string | null {
+    const year = parseInt(match[1]);
+    const month = parseInt(match[2]);
+    const day = parseInt(match[3]);
+    return this.createValidDate(year, month, day);
+  }
+
+  private handleDmyFormat(match: RegExpMatchArray): string | null {
+    const year = this.normalizeYear(parseInt(match[3]));
+    const month = parseInt(match[2]);
+    const day = parseInt(match[1]);
+    return this.createValidDate(year, month, day);
+  }
+
+  private normalizeYear(year: number): number {
+    if (year < 100) return year + 2000;
+    if (year < 1000) return year + 1900;
+    return year;
+  }
+
+  private createValidDate(year: number, month: number, day: number): string | null {
+    const date = new Date(year, month - 1, day);
+    if (date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day) {
+      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+    return null;
   }
 }

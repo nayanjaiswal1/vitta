@@ -11,6 +11,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { Repository, In, DataSource, EntityManager } from 'typeorm';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import {
   Transaction,
   Account,
@@ -21,6 +22,7 @@ import {
   AuditLog,
   Tag,
 } from '@database/entities';
+import { TRANSACTION_CONSTANTS } from '@shared/constants/auth.constants';
 import { AccountsService } from '../accounts/accounts.service';
 import { AuditService } from '../audit/audit.service';
 import { AuditAction } from '@database/entities/audit-log.entity';
@@ -44,7 +46,7 @@ import { RecordTransactionSettlementDto } from './dto/record-transaction-settlem
 import { TransactionCollaborationService } from './transaction-collaboration.service';
 
 export interface CanonicalTransactionCreateInput {
-  type: any;
+  type: string;
   amount: number;
   description: string;
   date: Date;
@@ -70,6 +72,7 @@ export interface CanonicalTransactionCreateInput {
   linkedTransactionId?: string | null;
   lendBorrowId?: string | null;
   groupTransactionId?: string | null;
+  idempotencyKey?: string;
 }
 
 @Injectable()
@@ -96,11 +99,30 @@ export class TransactionsService {
     private transactionJobsQueue: Queue,
   ) {}
 
-  async create(userId: string, createDto: CreateTransactionDto): Promise<Transaction> {
+  async create(
+    userId: string,
+    createDto: CreateTransactionDto | CanonicalTransactionCreateInput,
+  ): Promise<Transaction> {
+    if (createDto.idempotencyKey) {
+      const existing = await this.transactionRepository.findOne({
+        where: {
+          userId,
+          metadata: { idempotencyKey: createDto.idempotencyKey } as any,
+        },
+      });
+      if (existing) {
+        return this.serializeTransactionView(existing) as unknown as Transaction;
+      }
+    }
+
     const createdIds = await this.dataSource.transaction(async (manager) => {
       const saved = await this.createCanonicalInManager(manager, userId, {
         ...createDto,
         source: TransactionSource.MANUAL,
+        metadata: {
+          ...createDto.metadata,
+          idempotencyKey: createDto.idempotencyKey,
+        },
       });
       return [saved.id];
     });
@@ -118,6 +140,11 @@ export class TransactionsService {
   ): Promise<Transaction> {
     const accountRepository = manager.getRepository(Account);
     const tagRepository = manager.getRepository(Tag);
+
+    if (!Object.values(TransactionType).includes(input.type as TransactionType)) {
+      throw new BadRequestException(`Invalid transaction type: ${input.type}`);
+    }
+
     let account = accountCache?.get(input.accountId);
 
     if (!account) {
@@ -273,8 +300,7 @@ export class TransactionsService {
   }
 
   async findAll(userId: string, filters?: TransactionFilters) {
-    const MAX_LIMIT = 1000;
-    const DEFAULT_LIMIT = 50;
+    const { MAX_LIMIT, DEFAULT_LIMIT } = TRANSACTION_CONSTANTS;
 
     const queryBuilder = this.transactionRepository
       .createQueryBuilder('transaction')
@@ -385,9 +411,10 @@ export class TransactionsService {
       map.set(log.entityId, existing);
     }
 
-    // Limit to 25 per transaction
+    // Limit to configured audit log limit per transaction
+    const { AUDIT_LOG_LIMIT } = TRANSACTION_CONSTANTS;
     for (const [id, logs] of map) {
-      map.set(id, logs.slice(0, 25));
+      map.set(id, logs.slice(0, AUDIT_LOG_LIMIT));
     }
 
     return map;
@@ -426,7 +453,14 @@ export class TransactionsService {
       relations: ['account', 'category', 'tags', 'lineItems', 'lineItems.category'],
     });
     if (!transaction) throw new NotFoundException('Transaction not found');
-    return this.serializeTransactionView(transaction);
+
+    const auditLogsMap = await this.batchFetchAuditLogs([id]);
+
+    return this.serializeTransactionViewWithData(
+      transaction,
+      auditLogsMap.get(transaction.id) || [],
+      null,
+    );
   }
 
   async getTransactionSource(id: string, userId: string) {
@@ -470,6 +504,13 @@ export class TransactionsService {
       }
 
       this.assertVersionCompatibility(transaction, updateDto.version);
+
+      if (
+        updateDto.type !== undefined &&
+        !Object.values(TransactionType).includes(updateDto.type)
+      ) {
+        throw new BadRequestException(`Invalid transaction type: ${updateDto.type}`);
+      }
 
       // Store old values for audit log
       const oldValues = this.serializeTransaction(transaction);
@@ -544,6 +585,7 @@ export class TransactionsService {
     const transaction = await this.transactionRepository.findOne({
       where: { id, userId, isDeleted: false },
       relations: ['account', 'category', 'tags'],
+      lock: { mode: 'pessimistic_write' },
     });
 
     if (!transaction) {
@@ -576,11 +618,23 @@ export class TransactionsService {
 
   async bulkRemove(userId: string, ids: string[]) {
     const uniqueIds = [...new Set(ids)];
-    const results = await Promise.all(uniqueIds.map((id) => this.remove(id, userId)));
+
+    const results = [];
+    const errors = [];
+
+    for (const id of uniqueIds) {
+      try {
+        const result = await this.remove(id, userId);
+        results.push(result);
+      } catch (error) {
+        errors.push({ id, error: error.message });
+      }
+    }
 
     return {
       deletedCount: results.length,
       ids: results.map((result: any) => result.id),
+      errors: errors.length > 0 ? errors : undefined,
     };
   }
 
@@ -1250,10 +1304,11 @@ export class TransactionsService {
           },
         )
       : null;
+    const { AUDIT_LOG_LIMIT } = TRANSACTION_CONSTANTS;
     const activity = await this.auditLogRepository.find({
       where: { entityType: 'Transaction', entityId: transaction.id },
       order: { createdAt: 'DESC' },
-      take: 25,
+      take: AUDIT_LOG_LIMIT,
     });
 
     return {
@@ -1480,5 +1535,82 @@ export class TransactionsService {
       scope: transaction.metadata?.scope || this.deriveScope(transaction),
       version: transaction.version,
     };
+  }
+
+  // ==================== Scheduled Maintenance ====================
+
+  /**
+   * Clean orphaned storage files
+   * Runs daily at 2 AM to find and delete files that exist in storage
+   * but are no longer referenced in any transaction's metadata
+   */
+  @Cron(CronExpression.EVERY_DAY_AT_2AM)
+  async cleanupOrphanedStorageFiles(): Promise<void> {
+    this.logger.log('Starting orphaned storage files cleanup...');
+
+    try {
+      // Get all storage keys currently referenced in transactions
+      const referencedKeys = await this.getAllReferencedStorageKeys();
+
+      // Get all files in the transactions storage folder
+      const storedFiles = (await this.storageService.listFiles?.('transactions')) || [];
+
+      // Find orphaned files (in storage but not in database)
+      const orphanedFiles = storedFiles.filter((file) => !referencedKeys.has(file));
+
+      if (orphanedFiles.length === 0) {
+        this.logger.log('No orphaned storage files found');
+        return;
+      }
+
+      this.logger.log(`Found ${orphanedFiles.length} orphaned storage files, deleting...`);
+
+      // Delete orphaned files
+      let deletedCount = 0;
+      for (const file of orphanedFiles) {
+        try {
+          await this.storageService.deleteFile(file);
+          deletedCount++;
+        } catch (error) {
+          this.logger.warn(
+            `Failed to delete orphaned file ${file}: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
+      }
+
+      this.logger.log(`Successfully deleted ${deletedCount} orphaned storage files`);
+    } catch (error) {
+      this.logger.error(
+        'Failed to cleanup orphaned storage files',
+        error instanceof Error ? error.stack : String(error),
+      );
+    }
+  }
+
+  /**
+   * Get all storage keys currently referenced in transaction attachments
+   */
+  private async getAllReferencedStorageKeys(): Promise<Set<string>> {
+    const transactions = await this.transactionRepository
+      .createQueryBuilder('transaction')
+      .select(['transaction.metadata'])
+      .where('transaction.metadata IS NOT NULL')
+      .andWhere('transaction.metadata::text LIKE :pattern', { pattern: '%attachments%' })
+      .getMany();
+
+    const keys = new Set<string>();
+
+    for (const transaction of transactions) {
+      const metadata = (transaction.metadata as Record<string, unknown>) || {};
+      const attachments = (metadata.attachments as Array<Record<string, string>>) || [];
+
+      for (const attachment of attachments) {
+        if (attachment.storageKey) {
+          keys.add(attachment.storageKey);
+        }
+      }
+    }
+
+    return keys;
   }
 }

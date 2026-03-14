@@ -174,8 +174,8 @@ export class EmailClassificationService {
    * Parse merchant order from email content
    */
   async parseMerchantOrder(
-    from: string,
-    subject: string,
+    _from: string,
+    _subject: string,
     body: string,
   ): Promise<ParsedOrder | null> {
     try {

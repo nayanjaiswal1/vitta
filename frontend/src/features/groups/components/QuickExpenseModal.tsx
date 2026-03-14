@@ -1,10 +1,25 @@
-import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { groupsApi } from '@services/api';
-import { DollarSign, Users } from 'lucide-react';
-import { useCurrency } from '@/hooks/useCurrency';
 import Modal from '@components/ui/Modal';
-import { SelectableCard, FormInput, ActionButtons } from '@/components/shared';
+import { ActionButtons } from '@/components/shared';
+import {
+  AmountInput,
+  MemberSelector,
+  SplitTypeSelector,
+  TwoStepForm,
+  StepContent,
+  StepNavigation,
+} from '@/components/form';
+import { z } from 'zod';
+
+const quickExpenseSchema = z.object({
+  amount: z.string().min(1, 'Amount is required'),
+  description: z.string().optional(),
+  paidBy: z.string().min(1, 'Please select who paid'),
+  splitType: z.enum(['equal', 'you-paid', 'they-paid']),
+});
+
+type QuickExpenseFormData = z.infer<typeof quickExpenseSchema>;
 
 interface QuickExpenseModalProps {
   isOpen: boolean;
@@ -13,13 +28,10 @@ interface QuickExpenseModalProps {
   members: any[];
 }
 
+const presets = [10, 20, 50, 100, 200, 500];
+
 export function QuickExpenseModal({ isOpen, onClose, groupId, members }: QuickExpenseModalProps) {
   const queryClient = useQueryClient();
-  const { symbol } = useCurrency();
-  const [amount, setAmount] = useState('');
-  const [description, setDescription] = useState('');
-  const [paidBy, setPaidBy] = useState('');
-  const [splitType, setSplitType] = useState<'equal' | 'you-paid' | 'they-paid'>('equal');
 
   const addTransactionMutation = useMutation({
     mutationFn: (data: any) => groupsApi.addTransaction(groupId, data),
@@ -27,161 +39,179 @@ export function QuickExpenseModal({ isOpen, onClose, groupId, members }: QuickEx
       queryClient.invalidateQueries({ queryKey: ['group', groupId] });
       queryClient.invalidateQueries({ queryKey: ['group-transactions', groupId] });
       queryClient.invalidateQueries({ queryKey: ['group-balances', groupId] });
-      handleClose();
+      onClose();
     },
   });
 
-  const handleClose = () => {
-    setAmount('');
-    setDescription('');
-    setPaidBy('');
-    setSplitType('equal');
-    onClose();
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!amount || !paidBy) return;
-
-    const amountNum = parseFloat(amount);
+  const onSubmit = (data: QuickExpenseFormData) => {
+    const amountNum = parseFloat(data.amount);
     const splits: Record<string, number> = {};
 
-    // Calculate splits based on type
-    if (splitType === 'equal') {
+    if (data.splitType === 'equal') {
       const perPerson = amountNum / members.length;
       members.forEach((member) => {
         const memberId = member.userId || member.id;
         splits[memberId] = perPerson;
       });
-    } else if (splitType === 'you-paid') {
-      // You paid, other person owes all
-      const otherMember = members.find((m) => (m.userId || m.id) !== paidBy);
+    } else if (data.splitType === 'you-paid') {
+      const otherMember = members.find((m) => (m.userId || m.id) !== data.paidBy);
       if (otherMember) {
         splits[otherMember.userId || otherMember.id] = amountNum;
       }
-    } else if (splitType === 'they-paid') {
-      // They paid, you owe all
-      splits[paidBy] = amountNum;
+    } else if (data.splitType === 'they-paid') {
+      splits[data.paidBy] = amountNum;
     }
 
     addTransactionMutation.mutate({
-      description: description || 'Quick expense',
+      description: data.description || 'Quick expense',
       amount: amountNum,
       date: new Date().toISOString().split('T')[0],
-      paidBy,
+      paidBy: data.paidBy,
       splitType: 'custom',
       splits,
     });
   };
 
-  // Quick presets
-  const presets = [10, 20, 50, 100, 200, 500];
+  const splitTypes =
+    members.length === 2
+      ? [
+          {
+            type: 'equal' as const,
+            label: 'Split Equally',
+            description: 'Everyone pays equal share',
+          },
+          {
+            type: 'you-paid' as const,
+            label: 'You paid',
+            description: 'They owe you the full amount',
+          },
+          {
+            type: 'they-paid' as const,
+            label: 'They paid',
+            description: 'You owe them the full amount',
+          },
+        ]
+      : [
+          {
+            type: 'equal' as const,
+            label: 'Split Equally',
+            description: 'Everyone pays equal share',
+          },
+        ];
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title="Quick Expense" size="md">
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Amount Input */}
-        <div>
-          <FormInput
-            label="Amount"
-            type="number"
-            step="0.01"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            placeholder="0.00"
-            leftIcon={DollarSign}
-            size="lg"
-            autoFocus
-            className="text-2xl font-semibold"
-          />
-
-          {/* Quick Amount Presets */}
-          <div className="mt-2 flex flex-wrap gap-2">
-            {presets.map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => setAmount(preset.toString())}
-                className="rounded-lg border border-border px-3 py-1 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
-              >
-                {symbol()}
-                {preset}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Description (Optional) */}
-        <FormInput
-          label="Description (optional)"
-          type="text"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder="e.g., Lunch, Coffee, Groceries..."
-        />
-
-        {/* Who Paid */}
-        <div>
-          <label className="mb-2 block text-sm font-medium text-foreground">Who paid?</label>
-          <div className="space-y-2">
-            {members.map((member) => (
-              <SelectableCard
-                key={member.id}
-                isSelected={paidBy === (member.userId || member.id)}
-                onClick={() => setPaidBy(member.userId || member.id)}
-                title={
-                  member.isExternalContact
-                    ? member.externalName
-                    : `${member.user?.firstName} ${member.user?.lastName}` || 'You'
-                }
-                icon={Users}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Split Type (Simple Options) */}
-        <div>
-          <label className="mb-2 block text-sm font-medium text-foreground">How to split?</label>
-          <div className="space-y-2">
-            <SelectableCard
-              isSelected={splitType === 'equal'}
-              onClick={() => setSplitType('equal')}
-              title="Split Equally"
-              description="Everyone pays equal share"
-            />
-
-            {members.length === 2 && (
-              <>
-                <SelectableCard
-                  isSelected={splitType === 'you-paid'}
-                  onClick={() => setSplitType('you-paid')}
-                  title="You paid for them"
-                  description="They owe you the full amount"
-                />
-
-                <SelectableCard
-                  isSelected={splitType === 'they-paid'}
-                  onClick={() => setSplitType('they-paid')}
-                  title="They paid for you"
-                  description="You owe them the full amount"
-                />
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Actions */}
-        <ActionButtons
-          onCancel={handleClose}
-          submitLabel={addTransactionMutation.isPending ? 'Adding...' : 'Add Expense'}
-          isLoading={addTransactionMutation.isPending}
-          isDisabled={!amount || !paidBy}
-          submitType="submit"
-          className="pt-4"
-        />
-      </form>
+    <Modal isOpen={isOpen} onClose={onClose} title="Quick Expense" size="md">
+      <TwoStepFormWrapper
+        members={members}
+        presets={presets}
+        splitTypes={splitTypes}
+        onSubmit={onSubmit}
+        isLoading={addTransactionMutation.isPending}
+        onCancel={onClose}
+      />
     </Modal>
+  );
+}
+
+import { useForm, FormProvider } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+function TwoStepFormWrapper({
+  members,
+  presets,
+  splitTypes,
+  onSubmit,
+  isLoading,
+  onCancel,
+}: {
+  members: any[];
+  presets: number[];
+  splitTypes: Array<{
+    type: 'equal' | 'you-paid' | 'they-paid';
+    label: string;
+    description?: string;
+  }>;
+  onSubmit: (data: QuickExpenseFormData) => void;
+  isLoading: boolean;
+  onCancel: () => void;
+}) {
+  const [step, setStep] = useState(1);
+  const methods = useForm<QuickExpenseFormData>({
+    resolver: zodResolver(quickExpenseSchema),
+    defaultValues: { amount: '', description: '', paidBy: '', splitType: 'equal' },
+  });
+
+  const { handleSubmit, watch, setValue, trigger } = methods;
+  const amount = watch('amount');
+  const paidBy = watch('paidBy');
+
+  const handleNext = async () => {
+    const isValid = await trigger(['amount', 'paidBy']);
+    if (isValid) setStep(2);
+  };
+
+  const handleBack = () => setStep(1);
+
+  const handleClose = () => {
+    setStep(1);
+    methods.reset();
+    onCancel();
+  };
+
+  return (
+    <FormProvider {...methods}>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <TwoStepForm
+          steps={[
+            { number: 1, title: 'Amount' },
+            { number: 2, title: 'Details' },
+          ]}
+          currentStep={step}
+        >
+          <StepContent step={1} currentStep={step}>
+            <div className="space-y-4">
+              <AmountInput name="amount" label="Amount" presets={presets} required />
+
+              <div>
+                <label className="mb-2 block text-sm font-medium text-foreground">
+                  Description (optional)
+                </label>
+                <input
+                  type="text"
+                  {...methods.register('description')}
+                  placeholder="e.g., Lunch, Coffee..."
+                  className="w-full rounded-lg border border-border px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+              </div>
+
+              <MemberSelector name="paidBy" members={members} label="Who paid?" required />
+
+              <StepNavigation
+                currentStep={step}
+                totalSteps={2}
+                onNext={handleNext}
+                isNextDisabled={!amount || !paidBy}
+                nextLabel="Next: Split"
+              />
+            </div>
+          </StepContent>
+
+          <StepContent step={2} currentStep={step}>
+            <div className="space-y-4">
+              <SplitTypeSelector name="splitType" splitTypes={splitTypes as any} />
+
+              <StepNavigation
+                currentStep={step}
+                totalSteps={2}
+                onBack={handleBack}
+                onSubmit={handleSubmit(onSubmit)}
+                isSubmitting={isLoading}
+                submitLabel={isLoading ? 'Adding...' : 'Add Expense'}
+              />
+            </div>
+          </StepContent>
+        </TwoStepForm>
+      </form>
+    </FormProvider>
   );
 }

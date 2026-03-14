@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { ReportSchedule, ReportScheduleFrequency } from '../types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
-import { Button } from '@/design-system/Button';
 import { Label } from '@/design-system/Label';
 import { Input } from '@/design-system/Input';
 import { Switch } from '@/design-system/Switch';
@@ -14,22 +16,58 @@ import {
 } from '@/design-system/Select';
 import { Calendar, Clock } from 'lucide-react';
 
+const scheduleSchema = z.object({
+  enabled: z.boolean(),
+  frequency: z.nativeEnum(ReportScheduleFrequency),
+  dayOfWeek: z.number().optional(),
+  dayOfMonth: z.number().optional(),
+  time: z.string(),
+  emailRecipients: z.string(),
+});
+
+type ScheduleFormData = z.infer<typeof scheduleSchema>;
+
 interface ReportSchedulerProps {
   schedule?: ReportSchedule;
   onChange: (schedule: ReportSchedule) => void;
 }
 
+const daysOfWeek = [
+  { value: 0, label: 'Sunday' },
+  { value: 1, label: 'Monday' },
+  { value: 2, label: 'Tuesday' },
+  { value: 3, label: 'Wednesday' },
+  { value: 4, label: 'Thursday' },
+  { value: 5, label: 'Friday' },
+  { value: 6, label: 'Saturday' },
+];
+
 export default function ReportScheduler({ schedule, onChange }: ReportSchedulerProps) {
-  const [enabled, setEnabled] = useState(schedule?.enabled || false);
-  const [frequency, setFrequency] = useState<ReportScheduleFrequency>(
-    schedule?.frequency || ReportScheduleFrequency.MONTHLY,
-  );
-  const [dayOfWeek, setDayOfWeek] = useState(schedule?.dayOfWeek || 1);
-  const [dayOfMonth, setDayOfMonth] = useState(schedule?.dayOfMonth || 1);
-  const [time, setTime] = useState(schedule?.time || '09:00');
-  const [emailRecipients, setEmailRecipients] = useState<string>(
-    schedule?.emailRecipients?.join(', ') || '',
-  );
+  const {
+    register,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm<ScheduleFormData>({
+    resolver: zodResolver(scheduleSchema),
+    defaultValues: {
+      enabled: schedule?.enabled ?? false,
+      frequency: schedule?.frequency ?? ReportScheduleFrequency.MONTHLY,
+      dayOfWeek: schedule?.dayOfWeek ?? 1,
+      dayOfMonth: schedule?.dayOfMonth ?? 1,
+      time: schedule?.time ?? '09:00',
+      emailRecipients: schedule?.emailRecipients?.join(', ') ?? '',
+    },
+  });
+
+  const [enabled, frequency, dayOfWeek, dayOfMonth, time, emailRecipients] = watch([
+    'enabled',
+    'frequency',
+    'dayOfWeek',
+    'dayOfMonth',
+    'time',
+    'emailRecipients',
+  ]);
 
   useEffect(() => {
     const newSchedule: ReportSchedule = {
@@ -44,17 +82,7 @@ export default function ReportScheduler({ schedule, onChange }: ReportSchedulerP
         .filter((e) => e),
     };
     onChange(newSchedule);
-  }, [enabled, frequency, dayOfWeek, dayOfMonth, time, emailRecipients]);
-
-  const daysOfWeek = [
-    { value: 0, label: 'Sunday' },
-    { value: 1, label: 'Monday' },
-    { value: 2, label: 'Tuesday' },
-    { value: 3, label: 'Wednesday' },
-    { value: 4, label: 'Thursday' },
-    { value: 5, label: 'Friday' },
-    { value: 6, label: 'Saturday' },
-  ];
+  }, [enabled, frequency, dayOfWeek, dayOfMonth, time, emailRecipients, onChange]);
 
   return (
     <Card>
@@ -75,7 +103,11 @@ export default function ReportScheduler({ schedule, onChange }: ReportSchedulerP
             </Label>
             <p className="text-sm text-muted-foreground">Turn on automatic report generation</p>
           </div>
-          <Switch id="schedule-enabled" checked={enabled} onCheckedChange={setEnabled} />
+          <Switch
+            id="schedule-enabled"
+            checked={enabled}
+            onCheckedChange={(checked) => setValue('enabled', checked)}
+          />
         </div>
 
         {enabled && (
@@ -84,7 +116,7 @@ export default function ReportScheduler({ schedule, onChange }: ReportSchedulerP
               <Label htmlFor="frequency">Frequency</Label>
               <Select
                 value={frequency}
-                onValueChange={(value) => setFrequency(value as ReportScheduleFrequency)}
+                onValueChange={(value) => setValue('frequency', value as ReportScheduleFrequency)}
               >
                 <SelectTrigger id="frequency">
                   <SelectValue />
@@ -103,8 +135,8 @@ export default function ReportScheduler({ schedule, onChange }: ReportSchedulerP
               <div className="space-y-2">
                 <Label htmlFor="dayOfWeek">Day of Week</Label>
                 <Select
-                  value={dayOfWeek.toString()}
-                  onValueChange={(value) => setDayOfWeek(parseInt(value))}
+                  value={dayOfWeek?.toString() ?? '1'}
+                  onValueChange={(value) => setValue('dayOfWeek', parseInt(value))}
                 >
                   <SelectTrigger id="dayOfWeek">
                     <SelectValue />
@@ -124,8 +156,8 @@ export default function ReportScheduler({ schedule, onChange }: ReportSchedulerP
               <div className="space-y-2">
                 <Label htmlFor="dayOfMonth">Day of Month</Label>
                 <Select
-                  value={dayOfMonth.toString()}
-                  onValueChange={(value) => setDayOfMonth(parseInt(value))}
+                  value={dayOfMonth?.toString() ?? '1'}
+                  onValueChange={(value) => setValue('dayOfMonth', parseInt(value))}
                 >
                   <SelectTrigger id="dayOfMonth">
                     <SelectValue />
@@ -149,7 +181,7 @@ export default function ReportScheduler({ schedule, onChange }: ReportSchedulerP
                 <Clock className="h-4 w-4" />
                 Time
               </Label>
-              <Input id="time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+              <Input id="time" type="time" {...register('time')} />
             </div>
 
             <div className="space-y-2">
@@ -158,9 +190,11 @@ export default function ReportScheduler({ schedule, onChange }: ReportSchedulerP
                 id="emailRecipients"
                 type="text"
                 placeholder="email1@example.com, email2@example.com"
-                value={emailRecipients}
-                onChange={(e) => setEmailRecipients(e.target.value)}
+                {...register('emailRecipients')}
               />
+              {errors.emailRecipients && (
+                <p className="text-sm text-destructive">{errors.emailRecipients.message}</p>
+              )}
               <p className="text-sm text-muted-foreground">
                 Separate multiple email addresses with commas
               </p>

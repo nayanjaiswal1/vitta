@@ -7,6 +7,8 @@ import {
   Path,
   FieldError,
 } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { ZodType } from 'zod';
 import { toast } from 'react-hot-toast';
 
 export interface FormField<T extends FieldValues = FieldValues> {
@@ -26,6 +28,7 @@ interface FormProps<T extends FieldValues> {
   fields: FormField<T>[];
   onSubmit: (data: T) => void | Promise<void>;
   defaultValues?: DefaultValues<T>;
+  schema?: ZodType<T>;
   isLoading?: boolean;
   submitLabel?: string;
   cancelLabel?: string;
@@ -37,13 +40,18 @@ export default function Form<T extends FieldValues>({
   fields,
   onSubmit,
   defaultValues,
+  schema,
   isLoading = false,
   submitLabel = 'Submit',
   cancelLabel = 'Cancel',
   onCancel,
   renderCustomField,
 }: FormProps<T>) {
-  const form = useForm<T>({ defaultValues, mode: 'onChange' });
+  const form = useForm<T>({
+    resolver: schema ? zodResolver(schema) : undefined,
+    defaultValues,
+    mode: 'onChange',
+  });
   const {
     register,
     handleSubmit,

@@ -12,6 +12,29 @@ import { queryKeys } from '@/lib/queryKeys';
  * - Background refresh
  */
 
+/**
+ * ⚠️ SECURITY WARNING - XSS Risk ⚠️
+ *
+ * Query cache is persisted to localStorage WITHOUT encryption.
+ * This data is accessible via JavaScript and vulnerable to XSS attacks.
+ *
+ * RISKS:
+ * - Any malicious script injected into the app can read the cached data
+ * - Sensitive data (account balances, transactions, personal info) could be exfiltrated
+ * - User session tokens if accidentally cached
+ *
+ * MITIGATIONS:
+ * - Never cache sensitive data (use `shouldDehydrateQuery` to filter)
+ * - Keep cache TTL short (already configured at max 24 hours)
+ * - Implement Content Security Policy (CSP) headers
+ * - Use httpOnly cookies for auth (already implemented) instead of localStorage
+ * - Consider migrating to sessionStorage for less persistent storage
+ *
+ * BETTER ALTERNATIVE:
+ * - Switch to server-side caching with httpOnly cookie session storage
+ * - Use encrypted session storage if client-side caching is required
+ */
+
 // Configure cache times based on data volatility
 export const CACHE_CONFIG = {
   // Real-time data - shorter cache

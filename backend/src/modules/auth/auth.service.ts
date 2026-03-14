@@ -15,15 +15,9 @@ import * as bcrypt from 'bcryptjs';
 import * as speakeasy from 'speakeasy';
 import * as QRCode from 'qrcode';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import { v4 as uuidv4 } from 'uuid';
 
-// Auth constants
-const AUTH_CONSTANTS = {
-  PASSWORD_SALT_ROUNDS: 10,
-  EMAIL_VERIFICATION_TOKEN_EXPIRY_MS: 24 * 60 * 60 * 1000, // 24 hours
-  REFRESH_TOKEN_EXPIRY_MS: 30 * 24 * 60 * 60 * 1000, // 30 days
-  PASSWORD_RESET_TOKEN_EXPIRY_MS: 60 * 60 * 1000, // 1 hour
-  VERIFICATION_TOKEN_BYTES: 32,
-} as const;
+import { AUTH_CONSTANTS } from '@shared/constants/auth.constants';
 
 import {
   User,
@@ -142,6 +136,31 @@ export class AuthService {
     }
   }
 
+  @Cron(CronExpression.EVERY_HOUR)
+  async cleanupExpiredDemoUsers() {
+    const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
+
+    const expiredDemoUsers = await this.userRepository.find({
+      where: {
+        isDemo: true,
+        lastLoginAt: LessThan(twoHoursAgo),
+      },
+      select: ['id', 'email'],
+    });
+
+    for (const user of expiredDemoUsers) {
+      try {
+        await this.cleanupDemoUserData(user.id, user.email, 'expired');
+      } catch (error) {
+        this.logger.error(`Failed to cleanup demo user ${user.id}`, error);
+      }
+    }
+
+    if (expiredDemoUsers.length > 0) {
+      this.logger.log(`Cleaned up ${expiredDemoUsers.length} expired demo users`);
+    }
+  }
+
   async register(registerDto: RegisterDto, userAgent?: string, ipAddress?: string) {
     const existingUser = await this.userRepository.findOne({
       where: { email: registerDto.email },
@@ -168,7 +187,7 @@ export class AuthService {
       emailVerified: false,
       emailVerificationToken: hashedVerificationToken,
       emailVerificationTokenExpiry: new Date(
-        Date.now() + AUTH_CONSTANTS.EMAIL_VERIFICATION_TOKEN_EXPIRY_MS,
+        Date.now() + AUTH_CONSTANTS.TOKEN_EXPIRY.EMAIL_VERIFICATION_MS,
       ),
     });
 
@@ -240,32 +259,46 @@ export class AuthService {
   }
 
   async demoLogin(userAgent?: string, ipAddress?: string) {
-    // OLD STATIC DEMO USER LOGIC REMOVED
-    // We now create a fresh ephemeral user for every demo session
-    // to handle concurrent users without data conflict.
+    let demoUser: User;
+    let attempts = 0;
+    const MAX_ATTEMPTS = AUTH_CONSTANTS.DEMO.MAX_CREATE_ATTEMPTS;
 
-    const timestamp = Date.now();
-    const randomSuffix = Math.floor(Math.random() * 10000);
-    const demoEmail = `demo_${timestamp}_${randomSuffix}@fms.app`;
+    do {
+      const uniqueId = uuidv4().substring(0, 8);
+      const demoEmail = `demo_${uniqueId}@${AUTH_CONSTANTS.DEMO.EMAIL_DOMAIN}`;
 
-    // Create ephemeral demo user
-    const demoUser = this.userRepository.create({
-      email: demoEmail,
-      password: await bcrypt.hash('demo123', 10),
-      firstName: 'Demo',
-      lastName: 'User',
-      isDemo: true,
-      isActive: true,
-      emailVerified: true,
-      role: UserRole.USER,
-      currency: 'USD',
-      language: 'en',
-      region: 'US',
-      subscriptionTier: SubscriptionTier.PREMIUM,
-      lastLoginAt: new Date(),
-    });
+      const existing = await this.userRepository.findOne({
+        where: { email: demoEmail },
+      });
 
-    await this.userRepository.save(demoUser);
+      if (!existing) {
+        demoUser = this.userRepository.create({
+          email: demoEmail,
+          password: await bcrypt.hash('demo123', AUTH_CONSTANTS.PASSWORD_SALT_ROUNDS),
+          firstName: 'Demo',
+          lastName: 'User',
+          isDemo: true,
+          isActive: true,
+          emailVerified: true,
+          role: UserRole.USER,
+          currency: 'USD',
+          language: 'en',
+          region: 'US',
+          subscriptionTier: SubscriptionTier.PREMIUM,
+          lastLoginAt: new Date(),
+        });
+
+        await this.userRepository.save(demoUser);
+        break;
+      }
+
+      attempts++;
+      if (attempts >= MAX_ATTEMPTS) {
+        throw new InternalServerErrorException(
+          'Failed to create demo user after multiple attempts',
+        );
+      }
+    } while (true);
 
     // Seed data for this specific user
     try {
@@ -837,15 +870,34 @@ export class AuthService {
         throw new UnauthorizedException('Session not found or expired');
       }
 
-      // Generate new tokens with the existing session
-      const newRefreshTokenPayload = { sub: user.id, email: user.email };
+      // Validate token version to ensure token hasn't been rotated already
+      // This prevents reuse of old refresh tokens after rotation
+      if (payload.tokenVersion !== session.tokenVersion) {
+        // Token version mismatch - old token was already rotated, invalidate this session
+        await this.sessionsService.invalidateSession(session.id);
+        throw new UnauthorizedException('Token has been revoked');
+      }
+
+      // Increment token version to invalidate the old refresh token (token rotation)
+      const newTokenVersion = session.tokenVersion + 1;
+
+      // Generate new tokens with the updated token version
+      const newRefreshTokenPayload = {
+        sub: user.id,
+        email: user.email,
+        tokenVersion: newTokenVersion,
+      };
       const newRefreshToken = this.jwtService.sign(newRefreshTokenPayload, {
         secret: this.configService.get<string>('jwt.refreshSecret'),
         expiresIn: this.configService.get<string>('jwt.refreshExpiresIn'),
       });
 
-      // Update the session with the new refresh token
-      await this.sessionsService.updateSessionRefreshToken(session.id, newRefreshToken);
+      // Update the session with the new refresh token and incremented token version
+      await this.sessionsService.updateSessionRefreshToken(
+        session.id,
+        newRefreshToken,
+        newTokenVersion,
+      );
 
       // Include only necessary info in access token payload (not sensitive data)
       const accessTokenPayload = {
@@ -1190,23 +1242,35 @@ export class AuthService {
   }
 
   private async generateTokens(user: User, userAgent?: string, ipAddress?: string) {
-    // Generate refresh token first
-    const refreshTokenPayload = { sub: user.id, email: user.email };
-    const refreshToken = this.jwtService.sign(refreshTokenPayload, {
-      secret: this.configService.get<string>('jwt.refreshSecret'),
-      expiresIn: this.configService.get<string>('jwt.refreshExpiresIn'),
-    });
-
-    // Create session if userAgent and ipAddress are provided
+    // Create session first to get token version for refresh token
     let sessionId: string | undefined;
+    let tokenVersion = 1;
+
     if (userAgent && ipAddress) {
       const session = await this.sessionsService.createSession(
         user.id,
         userAgent,
         ipAddress,
-        refreshToken,
+        '', // Placeholder - will update after generating refresh token
       );
       sessionId = session.id;
+      tokenVersion = session.tokenVersion;
+    }
+
+    // Generate refresh token with token version for rotation support
+    const refreshTokenPayload = {
+      sub: user.id,
+      email: user.email,
+      tokenVersion,
+    };
+    const refreshToken = this.jwtService.sign(refreshTokenPayload, {
+      secret: this.configService.get<string>('jwt.refreshSecret'),
+      expiresIn: this.configService.get<string>('jwt.refreshExpiresIn'),
+    });
+
+    // Update session with the actual refresh token
+    if (sessionId) {
+      await this.sessionsService.updateSessionRefreshToken(sessionId, refreshToken, tokenVersion);
     }
 
     // Include sessionId in access token payload
@@ -1365,13 +1429,40 @@ export class AuthService {
       throw new BadRequestException('2FA is not enabled for this account');
     }
 
-    // Verify 2FA code
-    const verified = speakeasy.totp.verify({
+    let verified = false;
+    let usedBackupCode: string | null = null;
+
+    // First, try TOTP verification
+    verified = speakeasy.totp.verify({
       secret: user.twoFactorSecret,
       encoding: 'base32',
       token: login2FADto.twoFactorCode,
       window: 2,
     });
+
+    // If TOTP fails, check if it's a backup code
+    if (!verified && user.twoFactorBackupCodes && user.twoFactorBackupCodes.length > 0) {
+      // Use for loop instead of findIndex with async callback (findIndex doesn't await)
+      for (let i = 0; i < user.twoFactorBackupCodes.length; i++) {
+        const isValid = await bcrypt.compare(
+          login2FADto.twoFactorCode,
+          user.twoFactorBackupCodes[i],
+        );
+
+        if (isValid) {
+          verified = true;
+          usedBackupCode = user.twoFactorBackupCodes[i];
+
+          user.twoFactorBackupCodes = user.twoFactorBackupCodes.filter((_, index) => index !== i);
+          await this.userRepository.save(user);
+
+          this.logger.log(
+            `Backup code used for user ${user.id}. ${user.twoFactorBackupCodes.length} codes remaining.`,
+          );
+          break;
+        }
+      }
+    }
 
     if (!verified) {
       throw new UnauthorizedException('Invalid 2FA code');

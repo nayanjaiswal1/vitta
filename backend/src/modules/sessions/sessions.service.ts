@@ -31,6 +31,7 @@ export class SessionsService {
       lastActive: new Date(),
       isActive: true,
       refreshToken,
+      tokenVersion: 1, // Initial token version for token rotation
     });
 
     return await this.sessionRepository.save(session);
@@ -118,11 +119,25 @@ export class SessionsService {
   }
 
   /**
-   * Update session refresh token
+   * Update session refresh token and token version (for token rotation)
    */
-  async updateSessionRefreshToken(sessionId: string, refreshToken: string): Promise<void> {
+  async updateSessionRefreshToken(
+    sessionId: string,
+    refreshToken: string,
+    tokenVersion?: number,
+  ): Promise<void> {
     await this.sessionRepository.update(sessionId, {
       refreshToken,
+      ...(tokenVersion !== undefined && { tokenVersion }),
+    });
+  }
+
+  /**
+   * Invalidate a session (e.g., when token reuse is detected)
+   */
+  async invalidateSession(sessionId: string): Promise<void> {
+    await this.sessionRepository.update(sessionId, {
+      isActive: false,
     });
   }
 

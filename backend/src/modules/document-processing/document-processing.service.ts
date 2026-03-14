@@ -625,7 +625,7 @@ export class DocumentProcessingService {
    * Process with OpenAI (using existing AI service)
    */
   private async processWithOpenAI(
-    filePath: string,
+    _filePath: string,
     fileBuffer: Buffer,
     mimeType: string,
   ): Promise<{

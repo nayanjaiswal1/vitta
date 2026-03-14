@@ -65,7 +65,7 @@ import { DocumentProcessingModule } from '../document-processing/document-proces
             delay: 5000,
           },
           removeOnComplete: 100,
-          removeOnFail: 200,
+          removeOnFail: false,
         },
       },
     ),

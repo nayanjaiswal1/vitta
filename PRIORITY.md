@@ -1,172 +1,137 @@
-# Issue Priority Classification
+# Priority Matrix
+
+This document categorizes all identified issues by severity with justification.
+
+---
 
 ## P0 — Critical (Security/Data Corruption/Production Outage)
 
-### Issue 1: O(n²) Duplicate Detection Algorithm
-
-- **File**: `backend/src/modules/ai/ai.service.ts:232-341`
-- **Problem**: Loads ALL user transactions into memory then does O(n²) comparison. Users with 100K+ transactions will cause memory exhaustion or timeout.
-- **Impact**: Production outage for power users
-- **Complexity**: High (requires SQL refactoring)
-
-### Issue 2: Per-User Rate Limiting Missing
-
-- **File**: `backend/src/app.module.ts:86-92`
-- **Problem**: Global rate limit (100 req/min) shared by all users. One user can DOS everyone.
-- **Impact**: Production outage / Security vulnerability
-- **Complexity**: Medium (NestJS throttler configuration)
-
-### Issue 3: No Idempotency on Transaction Creation
-
-- **File**: `backend/src/modules/transactions/transactions.service.ts:99-111`
-- **Problem**: Request timeout after create causes duplicate transactions on retry.
-- **Impact**: Data corruption (duplicate transactions)
-- **Complexity**: Medium (requires idempotency key pattern)
+| #   | Issue                             | Location                    | Technical Reasoning                                                                                                                                       |
+| --- | --------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **2FA Backup Codes Plaintext**    | `user.entity.ts:112-113`    | Backup codes stored as simple-array without hashing. Database compromise = full account takeover. No way to detect misuse since they're single-use.       |
+| 2   | **No Rate Limiting on Auth**      | `auth.controller.ts`        | Login, register, password reset have no throttling. Vulnerable to credential stuffing, enumeration attacks. 5 failed attempts/minute per IP should block. |
+| 3   | **No Ownership Guards**           | All controllers             | Every service manually checks `userId` on every operation. Easy to miss checks, no centralized enforcement. Risk of IDOR vulnerabilities.                 |
+| 4   | **Import Not Atomic**             | `import.service.ts:121-140` | Partial import failure leaves database in inconsistent state. Account balances don't match transactions. Data corruption risk.                            |
+| 5   | **Large Query Memory Exhaustion** | `ai.service.ts:460-472`     | No `take()` limit on transaction query. 100k+ records loads into memory, causes OOM or timeout.                                                           |
+| 6   | **Backup Code Verification Bug**  | `auth.service.ts:1414`      | findIndex with async callback returns Promise (always truthy), so findIndex returns -1. Backup codes never work.                                          |
 
 ---
 
 ## P1 — Major (Performance/Reliability Risks)
 
-### Issue 4: N+1 Query in Transaction Serialization
-
-- **File**: `backend/src/modules/transactions/transactions.service.ts:1238-1287`
-- **Problem**: Each transaction triggers separate audit log query. With 50 transactions = 50 queries.
-- **Impact**: Performance degradation, slow page loads
-- **Complexity**: Low (use existing batch method)
-
-### Issue 5: No Retry on OpenAI API Calls
-
-- **File**: `backend/src/modules/ai/ai.service.ts`
-- **Problem**: Single OpenAI call failure crashes entire operation. No resilience to transient failures.
-- **Impact**: Poor reliability, user frustration
-- **Complexity**: Low (add max_retries)
-
-### Issue 6: Demo Users Never Cleaned Up
-
-- **File**: `backend/src/modules/auth/auth.service.ts:242-284`
-- **Problem**: Demo users accumulate indefinitely. Comment mentions 2-hour cleanup but no implementation.
-- **Impact**: Database bloat, resource waste
-- **Complexity**: Low (add Cron job)
-
-### Issue 7: Invalid Transaction Type Not Validated
-
-- **File**: `backend/src/modules/transactions/transactions.service.ts:140-142`
-- **Problem**: Uses `as TransactionType` cast bypassing type safety. Negative amounts on expenses cause incorrect balance changes.
-- **Impact**: Incorrect financial data
-- **Complexity**: Low (add enum validation)
+| #   | Issue                            | Location                      | Technical Reasoning                                                                                             |
+| --- | -------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 7   | **Race Condition in Delete**     | `transactions.service.ts:583` | Missing pessimistic lock on delete. Concurrent deletes can double-reverse balance.                              |
+| 8   | **Demo User Creation Unbounded** | `auth.service.ts:267`         | No CAPTCHA, no rate limit on demo login. Could create thousands of demo accounts for resource exhaustion.       |
+| 9   | **N+1 in Email Sync**            | `email.service.ts:595`        | Each transaction does 3+ queries sequentially. 100 transactions = 300+ DB calls. Performance bottleneck.        |
+| 10  | **No Graceful Shutdown**         | All services                  | In-flight requests terminated on deployment. Users lose data mid-operation.                                     |
+| 11  | **Failed Jobs Lost**             | `transactions.service.ts:560` | `removeOnFail: true` by default. Failed audit logs disappear after 3 retries, no recovery.                      |
+| 12  | **Encryption Key Rotation**      | `accounts.service.ts:280`     | No key rotation mechanism. If encryption key changes, all statement passwords become unrecoverable permanently. |
+| 13  | **No Token Rotation**            | `auth.service.ts:880`         | Refresh tokens not invalidated on use. Stolen tokens valid for 30 days.                                         |
+| 14  | **Untrusted IP Extraction**      | `auth.controller.ts:98`       | req.ip used without X-Forwarded-For parsing. Behind proxies, returns internal IPs.                              |
+| 15  | **Query Cache XSS Exposure**     | `queryClient.ts:129`          | localStorage cache with sensitive financial data. XSS can read all data.                                        |
 
 ---
 
 ## P2 — Moderate (Maintainability/Design Issues)
 
-### Issue 8: Magic Numbers Throughout Codebase
-
-- **Locations**: Multiple files
-- **Problem**: Hardcoded values (50, 1000, 25, 2, etc.) scattered without explanation.
-- **Impact**: Maintenance difficulty, configuration errors
-- **Complexity**: Low (extract to constants)
-
-### Issue 9: Bulk Delete Race Condition
-
-- **File**: `backend/src/modules/transactions/transactions.service.ts:577-585`
-- **Problem**: Parallel deletes without coordination can cause partial failures.
-- **Impact**: Confusing error messages, partial deletes
-- **Complexity**: Low (sequential processing)
-
-### Issue 10: User Input in AI Prompts Not Sanitized
-
-- **File**: `backend/src/modules/ai/ai.service.ts:74-84`
-- **Problem**: User-provided description directly interpolated into prompts.
-- **Impact**: Potential prompt injection risk
-- **Complexity**: Low (add sanitization function)
-
-### Issue 11: Error Messages Leak Internal Details
-
-- **File**: `backend/src/modules/ai/ai.service.ts:104-106`
-- **Problem**: Error messages expose stack traces and internal state.
-- **Impact**: Information disclosure
-- **Complexity**: Low (separate logging from user message)
-
-### Issue 12: Cache Failures Silent
-
-- **File**: `backend/src/common/services/cache.service.ts:18-28`
-- **Problem**: Cache errors return null, hiding infrastructure issues.
-- **Impact**: Poor observability, harder debugging
-- **Complexity**: Low (add metrics/flags)
+| #   | Issue                             | Location                      | Technical Reasoning                                                        |
+| --- | --------------------------------- | ----------------------------- | -------------------------------------------------------------------------- |
+| 16  | **Massive AuthService**           | `auth.service.ts:1600+`       | Single file 1600+ lines. Hard to test, onboard, maintain. Should be split. |
+| 17  | **Magic Numbers**                 | Throughout                    | `3600000`, `2 * 60 * 60 * 1000` scattered. Should use named constants.     |
+| 18  | **Inconsistent Error Handling**   | Multiple files                | Some throw specific exceptions, others generic. Makes debugging harder.    |
+| 19  | **Type Safety Gaps**              | Multiple files                | `any` types throughout. Runtime errors, poor IDE support.                  |
+| 20  | **No API Versioning**             | All endpoints                 | All `/api/*` with no version. Breaking changes require coordination.       |
+| 21  | **Invalid Dates Silent Fallback** | `import.service.ts:571`       | Invalid dates convert to today silently. Data corruption, wrong analytics. |
+| 22  | **Demo Email Collision**          | `auth.service.ts:272`         | `Math.random()` collision possible under load. Should use UUID.            |
+| 23  | **Demo Cleanup Not Guaranteed**   | `auth.controller.ts:398`      | setImmediate cleanup may never execute. Demo accounts accumulate.          |
+| 24  | **Orphaned Storage Files**        | `transactions.service.ts:750` | File deletion failures leave orphans. No cleanup job.                      |
 
 ---
 
 ## P3 — Minor (Style/Readability)
 
-### Issue 13: Type Coercion with `any`
-
-- **File**: `backend/src/modules/transactions/transactions.service.ts:47`
-- **Problem**: `type: any` defeats TypeScript safety.
-- **Impact**: Runtime errors, poor IDE support
-- **Complexity**: Low (use proper type)
-
-### Issue 14: Frontend No Error Toast on Optimistic Failure
-
-- **File**: `frontend/src/hooks/useCrud.ts:82-88`
-- **Problem**: Failed optimistic updates only log to console.
-- **Impact**: Poor UX
-- **Complexity**: Low (add toast.error)
-
-### Issue 15: Service Worker in Development
-
-- **File**: `frontend/src/main.tsx:27`
-- **Problem**: Service worker registers even in dev mode.
-- **Impact**: Confusion, potential caching issues
-- **Complexity**: Trivial (add env check)
+| #   | Issue                          | Location            | Technical Reasoning                                                            |
+| --- | ------------------------------ | ------------------- | ------------------------------------------------------------------------------ |
+| 25  | **Inconsistent Logging**       | Throughout          | Mix of `logger.log` and `Logger.warn` (wrong usage). Should be consistent.     |
+| 26  | **Missing JSDoc**              | Many services       | Complex business logic undocumented. Hard for new developers.                  |
+| 27  | **No Request Correlation IDs** | All controllers     | Can't trace requests across services. Makes debugging distributed issues hard. |
+| 28  | **No Health Check Depth**      | `health.service.ts` | Doesn't check DB, Redis, external services. Health endpoint lies.              |
 
 ---
 
-## Prioritized Action Matrix
+## Summary by Category
 
-| Priority | Count | Estimated Effort | Business Impact |
-| -------- | ----- | ---------------- | --------------- |
-| P0       | 3     | 3-5 days         | Critical        |
-| P1       | 4     | 2-3 days         | High            |
-| P2       | 5     | 2 days           | Medium          |
-| P3       | 3     | 0.5 days         | Low             |
+### Security (P0-P1)
 
-### Recommended Sprint Planning
+- 2FA backup codes plaintext
+- Backup code verification bug
+- No rate limiting
+- No ownership guards
+- Demo user unbounded
+- No token rotation
+- Query cache XSS exposure
 
-**Sprint 1 (P0 fixes)**:
+### Data Integrity (P0-P1)
 
-- Day 1-2: Fix rate limiting (Issue #2)
-- Day 3-4: Add idempotency keys (Issue #3)
-- Day 5: Fix duplicate detection (Issue #1) - may need design discussion
+- Import not atomic
+- Race condition delete
+- Invalid dates silent fallback
+- Encryption key rotation
 
-**Sprint 2 (P1 fixes)**:
+### Performance (P1)
 
-- Day 1: Fix N+1 queries (Issue #4)
-- Day 2: Add OpenAI retry (Issue #5)
-- Day 3: Implement demo cleanup job (Issue #6)
-- Day 4: Add type validation (Issue #7)
+- N+1 queries email sync
+- Large query no pagination
 
-**Sprint 3 (P2 fixes)**:
+### Reliability (P1-P2)
 
-- Day 1-2: Extract constants (Issue #8)
-- Day 3: Fix bulk delete (Issue #9)
-- Day 4: Sanitize AI input (Issue #10)
-- Day 5: Improve error handling (Issues #11, #12)
+- No graceful shutdown
+- Failed jobs lost
+- Demo email collision
+- Demo cleanup not guaranteed
+- Orphaned storage files
 
-**Sprint 4 (P3 + Technical Debt)**:
+### Maintainability (P2-P3)
 
-- Fix type issues
-- Improve frontend UX
-- Add comprehensive tests
-- Documentation
+- Massive AuthService
+- Magic numbers
+- Type safety gaps
+- Inconsistent errors
+
+### Observability (P3)
+
+- No correlation IDs
+- Shallow health checks
 
 ---
 
-## Risk Assessment
+## Recommended Immediate Actions
 
-Without P0 fixes:
+### Before Next Release (P0)
 
-- **Rate limiting**: High risk of production outage from traffic spike or attack
-- **Idempotency**: Risk of data corruption from network issues
-- **Duplicate detection**: Risk of complete failure for power users
+1. Hash 2FA backup codes
+2. Fix backup code verification bug
+3. Add rate limiting
+4. Add transaction atomicity to import
+5. Add pagination to AI endpoints
 
-These should be addressed immediately in production.
+### Within 2 Sprints (P1)
+
+1. Implement ownership guards
+2. Fix race condition in delete
+3. Add demo rate limiting
+4. Fix N+1 in email sync
+5. Configure dead letter queue
+6. Add token rotation
+7. Fix IP extraction behind proxies
+8. Encrypt query cache
+
+### Within Quarter (P2)
+
+1. Split AuthService
+2. Extract constants
+3. Add graceful shutdown
+4. Implement API versioning
+5. Add demo cleanup guarantees
+6. Add storage cleanup job

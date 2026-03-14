@@ -42,8 +42,6 @@ export class AccountsService {
   constructor(
     @InjectRepository(Account)
     private accountRepository: Repository<Account>,
-    @InjectRepository(Transaction)
-    private transactionRepository: Repository<Transaction>,
     private dataSource: DataSource,
     private auditService: AuditService,
   ) {}

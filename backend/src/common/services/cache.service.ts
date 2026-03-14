@@ -20,11 +20,24 @@ export class CacheService {
       const result = await this.cacheManager.get<T>(key);
       return result !== undefined ? result : null;
     } catch (error) {
-      this.logger.error(
-        `Cache get error for key ${key}`,
-        error instanceof Error ? error.stack : error,
-      );
+      this.logger.warn(`Cache unavailable for key ${key}, falling back to source`);
       return null;
+    }
+  }
+
+  /**
+   * Get item from cache with cache status indicator
+   */
+  async getWithStatus<T>(key: string): Promise<{ data: T | null; fromCache: boolean }> {
+    try {
+      const result = await this.cacheManager.get<T>(key);
+      return {
+        data: result !== undefined ? result : null,
+        fromCache: result !== undefined,
+      };
+    } catch (error) {
+      this.logger.warn(`Cache unavailable for key ${key}, falling back to source`);
+      return { data: null, fromCache: false };
     }
   }
 

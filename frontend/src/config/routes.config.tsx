@@ -41,17 +41,6 @@ const ActivityLogPage = lazy(() => import('@features/audit/pages/ActivityLogPage
 const BalanceTrackerPage = lazy(() => import('@features/balance-tracker/pages/BalanceTrackerPage'));
 const DataQualityPage = lazy(() => import('@features/data-quality/pages/DataQualityPage'));
 const JobsPage = lazy(() => import('@features/admin/pages/JobsPage'));
-const SuperAdminPage = lazy(() => import('../pages/SuperAdminPage'));
-const GoodbyePage = lazy(() => import('../pages/GoodbyePage'));
-// AutocompleteTestPage removed - file doesn't exist
-const StatementsPage = lazy(() =>
-  import('../pages/StatementsPage').then((module) => ({ default: module.StatementsPage })),
-);
-const StatementDetailPage = lazy(() =>
-  import('../pages/StatementDetailPage').then((module) => ({
-    default: module.StatementDetailPage,
-  })),
-);
 
 // Settings tab components
 const AppearanceTab = lazy(() => import('@features/settings/components/AppearanceTab'));

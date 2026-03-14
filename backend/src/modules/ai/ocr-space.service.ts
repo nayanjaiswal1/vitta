@@ -45,7 +45,7 @@ export class OcrSpaceService {
    * Process document using OCR.space API
    */
   async processDocument(
-    filePath: string,
+    _filePath: string,
     fileBuffer: Buffer,
     mimeType: string,
   ): Promise<OcrSpaceExtractionResult> {

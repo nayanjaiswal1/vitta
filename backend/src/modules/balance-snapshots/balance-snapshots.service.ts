@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
 import { AccountBalanceSnapshot } from '@database/entities/account-balance-snapshot.entity';
@@ -80,7 +80,7 @@ export class BalanceSnapshotsService {
       where: { id: dto.accountId, userId },
     });
     if (!account) {
-      throw new Error('Account not found');
+      throw new NotFoundException('Account not found');
     }
 
     // Find the most recent snapshot BEFORE the given date

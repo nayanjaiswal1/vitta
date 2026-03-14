@@ -12,11 +12,10 @@ import {
   Query,
   Patch,
   Res,
-  Req,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse, ApiConsumes } from '@nestjs/swagger';
-import { Response, Request } from 'express';
+import { Response } from 'express';
 import { ChatService } from './chat.service';
 import {
   SendMessageDto,
