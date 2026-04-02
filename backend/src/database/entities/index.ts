@@ -86,3 +86,4 @@ export {
   DocumentProcessingReview,
   DocumentReviewStatus,
 } from './document-processing-review.entity';
+export { ApiToken, TokenScope } from './api-token.entity';

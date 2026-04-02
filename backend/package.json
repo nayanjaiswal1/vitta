@@ -40,6 +40,7 @@
     "backup:migrate-check": "bash ../scripts/backup.sh --migrate-check"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
     "@nestjs/bull": "^10.1.1",
     "@nestjs/cache-manager": "^2.2.2",
     "@nestjs/common": "^10.3.3",

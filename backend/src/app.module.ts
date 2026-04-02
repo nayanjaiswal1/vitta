@@ -67,6 +67,8 @@ import { SettingsModule } from '@modules/settings/settings.module';
 import { OAuthModule } from '@modules/oauth/oauth.module';
 import { BalanceSnapshotsModule } from '@modules/balance-snapshots/balance-snapshots.module';
 import { DataQualityModule } from '@modules/data-quality/data-quality.module';
+import { McpModule } from '@modules/mcp/mcp.module';
+import { ApiTokensModule } from '@modules/api-tokens/api-tokens.module';
 
 @Module({
   imports: [
@@ -172,6 +174,8 @@ import { DataQualityModule } from '@modules/data-quality/data-quality.module';
     HouseholdsModule,
     BalanceSnapshotsModule,
     DataQualityModule,
+    McpModule,
+    ApiTokensModule,
   ],
   providers: [
     {

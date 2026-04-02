@@ -18,6 +18,7 @@ The Finance Management System (FMS) helps individuals and groups manage their fi
 ## Quick Start
 
 ### Prerequisites
+
 - Node.js 20+
 - Docker & Docker Compose
 
@@ -31,11 +32,17 @@ cd ai-based-fms
 # Start Docker services
 docker-compose up -d
 
-# Install dependencies
-npm run install:all
+# Install root dependencies (husky, prettier)
+npm install
+
+# Install backend dependencies
+cd backend && npm install
+
+# Return to root and install frontend dependencies
+cd ../frontend && npm install
 
 # Run database migrations
-cd backend && npm run migration:run
+cd ../backend && npm run migration:run
 
 # Seed default data
 npm run seed
@@ -43,11 +50,13 @@ npm run seed
 # Create admin user
 npm run create-admin
 
-# Start development servers
-cd .. && npm run dev
+# Start development servers (from project root)
+cd ../frontend && npm run dev &
+cd ../backend && npm run start:dev
 ```
 
 ### Access Points
+
 - **Frontend**: http://localhost:5173
 - **Backend API**: http://localhost:3000/api
 - **API Documentation**: http://localhost:3000/api/docs
@@ -55,6 +64,7 @@ cd .. && npm run dev
 ## Key Features
 
 ### Core
+
 - Multi-account management (bank, wallet, cash, card)
 - Transaction management with automatic balance updates
 - Hierarchical category system
@@ -64,12 +74,14 @@ cd .. && npm run dev
 - Investment portfolio monitoring
 
 ### AI & Automation
+
 - Email integration for automatic transaction extraction
 - File import from PDF, CSV, and Excel
 - AI-powered categorization
 - Natural language chat interface
 
 ### Real-time
+
 - WebSocket notifications
 - Budget alert system
 - Payment reminders
@@ -77,6 +89,7 @@ cd .. && npm run dev
 ## Technology Stack
 
 ### Backend
+
 - Node.js 20+ with TypeScript
 - NestJS 10
 - PostgreSQL 16 with TypeORM
@@ -84,6 +97,7 @@ cd .. && npm run dev
 - Socket.IO for WebSocket
 
 ### Frontend
+
 - React 18 with TypeScript
 - Vite 5
 - Tailwind CSS 3
@@ -95,14 +109,20 @@ cd .. && npm run dev
 # Run backend
 cd backend && npm run start:dev
 
-# Run frontend
+# Run frontend (in a separate terminal)
 cd frontend && npm run dev
 
-# Run tests
-npm test
+# Run backend tests
+cd backend && npm test
 
-# Lint code
-npm run lint
+# Run frontend tests
+cd frontend && npm test
+
+# Lint backend code
+cd backend && npm run lint
+
+# Lint frontend code
+cd frontend && npm run lint
 ```
 
 ## Production Deployment (Docker Compose)
@@ -114,6 +134,7 @@ cp .env.production.example .env.production
 ```
 
 Required before first start:
+
 - Set `DATABASE_PASSWORD`, `REDIS_PASSWORD`, `JWT_SECRET`, `JWT_REFRESH_SECRET`
 - Set `ENCRYPTION_KEY` to a secure 32-character key
 - Update domain values (`FRONTEND_URL`, `CORS_ORIGIN`, OAuth redirect URIs)
@@ -130,6 +151,7 @@ curl -f https://fms.yourdomain.com/api/health
 ```
 
 Notes:
+
 - Production compose runs DB migrations automatically via a one-shot `migrate` service.
 - Public ports are only exposed by Nginx (`80`, `443`); DB/Redis stay internal.
 
@@ -137,18 +159,18 @@ Notes:
 
 Total: 141+ REST Endpoints + WebSocket
 
-| Module | Endpoints |
-|--------|-----------|
-| Auth | 5 |
-| Accounts | 7 |
-| Transactions | 10+ |
-| Categories | 10 |
-| Budgets | 9 |
-| Groups | 13 |
-| Investments | 8 |
-| Analytics | 7 |
-| AI Service | 6 |
-| Admin | 8 |
+| Module       | Endpoints |
+| ------------ | --------- |
+| Auth         | 5         |
+| Accounts     | 7         |
+| Transactions | 10+       |
+| Categories   | 10        |
+| Budgets      | 9         |
+| Groups       | 13        |
+| Investments  | 8         |
+| Analytics    | 7         |
+| AI Service   | 6         |
+| Admin        | 8         |
 
 Full documentation at: `http://localhost:3000/api/docs`
 
@@ -156,10 +178,16 @@ Full documentation at: `http://localhost:3000/api/docs`
 
 ```
 ai-based-fms/
-├── backend/          # NestJS backend
-├── frontend/         # React frontend
-├── SETUP.md          # Detailed setup instructions
-└── docker-compose.yml
+├── backend/          # NestJS backend API
+├── frontend/         # React frontend application
+├── mobile/           # Mobile app (Capacitor)
+├── shared/           # Shared TypeScript types
+├── packages/         # Additional packages (flagforge-backend)
+├── scripts/          # Utility scripts
+├── docs/             # Documentation
+├── nginx/            # Nginx configuration
+├── docker-compose.yml
+└── docker-compose.prod.yml
 ```
 
 ## License

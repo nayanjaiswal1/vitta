@@ -9,6 +9,7 @@ import {
   Palette,
   Download,
   Mail,
+  Bot,
 } from 'lucide-react';
 import { TabConfig } from '@components/tabs';
 
@@ -21,7 +22,8 @@ export type SettingsTab =
   | 'security'
   | 'sessions'
   | 'privacy'
-  | 'export';
+  | 'export'
+  | 'api-tokens';
 
 export const getSettingsTabs = (): TabConfig[] => [
   {
@@ -68,5 +70,10 @@ export const getSettingsTabs = (): TabConfig[] => [
     id: 'privacy',
     label: 'Privacy',
     icon: <ShieldCheck className="h-5 w-5" />,
+  },
+  {
+    id: 'api-tokens',
+    label: 'API Tokens',
+    icon: <Bot className="h-5 w-5" />,
   },
 ];

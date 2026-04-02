@@ -52,6 +52,7 @@ const ExportTab = lazy(() => import('@features/settings/components/ExportTab'));
 const SecurityTab = lazy(() => import('@features/settings/components/SecurityTab'));
 const SessionsTab = lazy(() => import('@features/settings/components/SessionsTab'));
 const PrivacyTab = lazy(() => import('@features/settings/components/PrivacyTab'));
+const ApiTokensTab = lazy(() => import('@features/settings/components/ApiTokensTab'));
 
 /**
  * Protected route configuration
@@ -384,6 +385,10 @@ export const protectedRoutes: RouteObject[] = [
       {
         path: 'privacy',
         element: <PrivacyTab />,
+      },
+      {
+        path: 'api-tokens',
+        element: <ApiTokensTab />,
       },
     ],
   },

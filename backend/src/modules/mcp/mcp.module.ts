@@ -1,0 +1,42 @@
+import { Module, Global } from '@nestjs/common';
+import { JwtModule } from '@nestjs/jwt';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { McpService } from './mcp.service';
+import { McpController } from './mcp.controller';
+import { TransactionsModule } from '@modules/transactions/transactions.module';
+import { AccountsModule } from '@modules/accounts/accounts.module';
+import { CategoriesModule } from '@modules/categories/categories.module';
+import { BudgetsModule } from '@modules/budgets/budgets.module';
+import { GroupsModule } from '@modules/groups/groups.module';
+import { AnalyticsModule } from '@modules/analytics/analytics.module';
+import { AuthModule } from '@modules/auth/auth.module';
+import { AuditModule } from '@modules/audit/audit.module';
+import { ApiTokensModule } from '@modules/api-tokens/api-tokens.module';
+
+@Global()
+@Module({
+  imports: [
+    ConfigModule,
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => ({
+        secret: configService.get<string>('jwt.secret'),
+        signOptions: { expiresIn: '1d' },
+      }),
+      inject: [ConfigService],
+    }),
+    TransactionsModule,
+    AccountsModule,
+    CategoriesModule,
+    BudgetsModule,
+    GroupsModule,
+    AnalyticsModule,
+    AuthModule,
+    AuditModule,
+    ApiTokensModule,
+  ],
+  controllers: [McpController],
+  providers: [McpService],
+  exports: [McpService],
+})
+export class McpModule {}
