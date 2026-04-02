@@ -122,11 +122,11 @@ export class ApiTokensService {
     return token;
   }
 
-  hasScope(token: ApiToken, requiredScope: TokenScope): boolean {
+  hasScope(token: ApiToken, requiredScopes: TokenScope[]): boolean {
     if (token.scopes.includes(TokenScope.ADMIN)) {
       return true;
     }
-    return token.scopes.includes(requiredScope);
+    return requiredScopes.every((scope) => token.scopes.includes(scope));
   }
 
   async getStats(userId: string): Promise<{ total: number; active: number; expired: number }> {
