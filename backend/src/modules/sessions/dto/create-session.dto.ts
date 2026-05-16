@@ -1,5 +1,5 @@
 import { IsString, IsNotEmpty, IsOptional, IsObject } from 'class-validator';
-import { DeviceInfo } from '@database/entities';
+import { SessionDeviceInfo } from '@database/entities';
 
 export class CreateSessionDto {
   @IsString()
@@ -8,7 +8,7 @@ export class CreateSessionDto {
 
   @IsObject()
   @IsNotEmpty()
-  deviceInfo: DeviceInfo;
+  deviceInfo: SessionDeviceInfo;
 
   @IsString()
   @IsNotEmpty()

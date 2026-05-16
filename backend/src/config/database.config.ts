@@ -2,31 +2,9 @@ import { registerAs } from '@nestjs/config';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { DataSource, DataSourceOptions } from 'typeorm';
 import * as path from 'path';
+import { SnakeNamingStrategy } from '../database/common/naming-strategy';
 
-export const databaseConfig = registerAs(
-  'database',
-  (): TypeOrmModuleOptions => ({
-    type: 'postgres',
-    host: process.env.DATABASE_HOST || 'localhost',
-    port: parseInt(process.env.DATABASE_PORT || '5432', 10),
-    username: process.env.DATABASE_USER || 'fms_user',
-    password: process.env.DATABASE_PASSWORD || 'fms_password',
-    database: process.env.DATABASE_NAME || 'fms_db',
-    entities: [path.join(__dirname, '../database/entities/**/*.entity{.ts,.js}')],
-    migrations: [path.join(__dirname, '../database/migrations/**/*{.ts,.js}')],
-    synchronize: false, // Always use migrations - never enable synchronize in any environment
-    logging: process.env.NODE_ENV === 'development',
-    ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : false,
-    extra: {
-      max: 20,
-      idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 2000,
-    },
-  }),
-);
-
-// DataSource for migrations
-export const dataSourceOptions: DataSourceOptions = {
+const baseOptions = (): DataSourceOptions => ({
   type: 'postgres',
   host: process.env.DATABASE_HOST || 'localhost',
   port: parseInt(process.env.DATABASE_PORT || '5432', 10),
@@ -35,10 +13,26 @@ export const dataSourceOptions: DataSourceOptions = {
   database: process.env.DATABASE_NAME || 'fms_db',
   entities: [path.join(__dirname, '../database/entities/**/*.entity{.ts,.js}')],
   migrations: [path.join(__dirname, '../database/migrations/**/*{.ts,.js}')],
+  migrationsRun: false,
+  migrationsTableName: 'typeorm_migrations',
   synchronize: false,
-  logging: false,
+  logging:
+    process.env.NODE_ENV === 'development' ? ['error', 'warn', 'migration', 'schema'] : ['error'],
+  namingStrategy: new SnakeNamingStrategy(),
   ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : false,
-};
+  extra: {
+    max: parseInt(process.env.DATABASE_POOL_MAX || '20', 10),
+    min: parseInt(process.env.DATABASE_POOL_MIN || '2', 10),
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 5000,
+    statement_timeout: parseInt(process.env.DATABASE_STATEMENT_TIMEOUT_MS || '30000', 10),
+    application_name: 'fms-backend',
+  },
+});
+
+export const databaseConfig = registerAs('database', (): TypeOrmModuleOptions => baseOptions());
+
+export const dataSourceOptions: DataSourceOptions = baseOptions();
 
 const dataSource = new DataSource(dataSourceOptions);
 export default dataSource;

@@ -24,8 +24,8 @@ import { NotificationService } from '@modules/notifications/services/notificatio
 import * as crypto from 'crypto';
 import { addDays } from 'date-fns';
 
-import { NotificationType } from '@database/entities/notification.entity';
-import { AuditAction } from '@database/entities/audit-log.entity';
+import { NotificationKind } from '@database/entities';
+import { AuditAction } from '@database/entities';
 
 @Injectable()
 export class InvitationService {
@@ -151,7 +151,7 @@ export class InvitationService {
         await this.auditService.log({
           householdId,
           userId: invitedBy,
-          action: AuditAction.INVITATION_CREATED,
+          action: AuditAction.INVITATION_SENT,
           entityType: 'invitation',
           entityId: invitation.id,
         });
@@ -257,7 +257,7 @@ export class InvitationService {
         // Notify inviter
         await this.notificationService.send({
           userId: invitation.invitedBy,
-          type: NotificationType.INVITATION_ACCEPTED,
+          type: NotificationKind.INVITATION_ACCEPTED,
           title: 'Invitation accepted',
           message: `${membership.displayName} has joined the household`,
         });

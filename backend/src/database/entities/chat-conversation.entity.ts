@@ -1,47 +1,26 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  OneToMany,
-  CreateDateColumn,
-  UpdateDateColumn,
-  JoinColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
+import { SoftDeletableEntity } from '../common/base.entity';
 import { User } from './user.entity';
 
-@Entity('chat_conversations')
-export class ChatConversation {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'user_id' })
-  userId: string;
+@Entity({ name: 'chat_conversations' })
+@Index(['userId', 'createdAt'])
+export class ChatConversation extends SoftDeletableEntity {
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
-  user: User;
+  user!: User;
 
-  @Column({ length: 255, default: 'New Conversation' })
-  title: string;
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  title!: string | null;
 
-  @Column({ type: 'jsonb', nullable: true })
-  metadata: Record<string, unknown>;
+  @Column({ type: 'jsonb', nullable: true, name: 'context_snapshot' })
+  contextSnapshot!: Record<string, unknown> | null;
 
-  @Column({ name: 'is_archived', default: false })
-  isArchived: boolean;
+  @Column({ type: 'timestamptz', nullable: true, name: 'last_message_at' })
+  lastMessageAt!: Date | null;
 
-  @Column({ name: 'last_message_at', type: 'timestamp', nullable: true })
-  lastMessageAt: Date;
-
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @OneToMany('ChatMessage', 'conversation', {
-    cascade: true,
-  })
-  messages: Record<string, unknown>[];
+  @Column({ type: 'boolean', default: false, name: 'is_archived' })
+  isArchived!: boolean;
 }

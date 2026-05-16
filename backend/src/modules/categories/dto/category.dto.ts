@@ -1,15 +1,15 @@
 import { IsString, IsEnum, IsOptional, IsUUID, IsBoolean } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { CategoryType } from '@database/entities';
+import { CategoryKind } from '@database/entities';
 
 export class CreateCategoryDto {
   @ApiProperty({ example: 'Groceries' })
   @IsString()
   name: string;
 
-  @ApiProperty({ enum: CategoryType, example: CategoryType.EXPENSE })
-  @IsEnum(CategoryType)
-  type: CategoryType;
+  @ApiProperty({ enum: CategoryKind, example: CategoryKind.EXPENSE })
+  @IsEnum(CategoryKind)
+  type: CategoryKind;
 
   @ApiPropertyOptional({ example: '🛒' })
   @IsOptional()
@@ -38,10 +38,10 @@ export class UpdateCategoryDto {
   @IsString()
   name?: string;
 
-  @ApiPropertyOptional({ enum: CategoryType })
+  @ApiPropertyOptional({ enum: CategoryKind })
   @IsOptional()
-  @IsEnum(CategoryType)
-  type?: CategoryType;
+  @IsEnum(CategoryKind)
+  type?: CategoryKind;
 
   @ApiPropertyOptional()
   @IsOptional()

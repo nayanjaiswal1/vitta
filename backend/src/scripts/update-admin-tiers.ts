@@ -30,7 +30,7 @@ async function updateAdminTiers() {
     } else {
       console.log(`✅ Updated ${result.length} admin user(s) to ENTERPRISE tier:\n`);
       result.forEach((user: any) => {
-        const tier = user.subscriptionTier || 'enterprise';
+        const tier = (user as any).subscriptionTier /* TODO: join Subscription */ || 'enterprise';
         console.log(`   📧 ${user.email || 'Unknown'} → ${tier.toUpperCase()}`);
       });
     }

@@ -1,263 +1,190 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
+  Check,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  ManyToMany,
-  OneToMany,
-  JoinColumn,
-  JoinTable,
+  Entity,
   Index,
-  VersionColumn,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
 } from 'typeorm';
-import { User } from './user.entity';
+import { VersionedSoftDeletableEntity } from '../common/base.entity';
+import { MoneyColumn } from '../common/money';
 import { Account } from './account.entity';
 import { Category } from './category.entity';
-import { Tag } from './tag.entity';
+import {
+  PaymentMode,
+  TransactionSource,
+  TransactionStatus,
+  TransactionType,
+} from './enums';
+import { RecurrenceRule } from './recurrence-rule.entity';
+import { TransactionAttachment } from './transaction-attachment.entity';
 import { TransactionLineItem } from './transaction-line-item.entity';
-import { Expense } from './expense.entity';
+import { TransactionTag } from './transaction-tag.entity';
+import { User } from './user.entity';
 
-export enum TransactionType {
-  INCOME = 'income',
-  EXPENSE = 'expense',
-  TRANSFER = 'transfer',
-  LEND = 'lend',
-  BORROW = 'borrow',
-  GROUP = 'group',
-}
+@Entity({ name: 'transactions' })
+@Index(['userId', 'date'])
+@Index(['accountId', 'date'])
+@Index(['userId', 'type', 'date'])
+@Index(['userId', 'categoryId', 'date'])
+@Index(['sourceKind', 'sourceRef'])
+@Index('ix_transactions__user_active', ['userId', 'date'], {
+  where: '"deleted_at" IS NULL',
+})
+@Index('ix_transactions__account_active', ['accountId', 'date'], {
+  where: '"deleted_at" IS NULL',
+})
+@Check(`"amount" >= 0`)
+@Check(`"currency" = upper("currency") AND length("currency") = 3`)
+@Check(`"transfer_to_account_id" IS NULL OR "type" = 'transfer'`)
+@Check(`("type" = 'transfer') = ("transfer_to_account_id" IS NOT NULL)`)
+export class Transaction extends VersionedSoftDeletableEntity {
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
-export enum TransactionSource {
-  MANUAL = 'manual',
-  EMAIL = 'email',
-  FILE_IMPORT = 'file_import',
-  API = 'api',
-  CHAT = 'chat',
-}
+  @ManyToOne(() => User, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
-export enum TransactionSourceType {
-  MANUAL = 'manual',
-  INVESTMENT = 'investment',
-  SHARED_EXPENSE = 'shared_expense',
-  RECURRING = 'recurring',
-}
+  @Column({ type: 'uuid', name: 'account_id' })
+  accountId!: string;
 
-export enum TransactionStatus {
-  DRAFT = 'draft',
-  PENDING_REVIEW = 'pending_review',
-  CONFIRMED = 'confirmed',
-  SETTLED = 'settled',
-  CANCELLED = 'cancelled',
-}
+  @ManyToOne(() => Account, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'account_id' })
+  account!: Account;
 
-export enum TransactionScope {
-  PERSONAL = 'personal',
-  SHARED = 'shared',
-  GROUP = 'group',
-  FAMILY = 'family',
-  LEND = 'lend',
-  BORROW = 'borrow',
-}
+  @Column({ type: 'uuid', nullable: true, name: 'category_id' })
+  categoryId!: string | null;
 
-export enum TransactionDirection {
-  INCOME = 'income',
-  EXPENSE = 'expense',
-  TRANSFER = 'transfer',
-}
+  @ManyToOne(() => Category, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'category_id' })
+  category!: Category | null;
 
-export enum PaymentMode {
-  CASH = 'cash',
-  CARD = 'card',
-  BANK_TRANSFER = 'bank_transfer',
-  CHECK = 'check',
-  DIGITAL_WALLET = 'digital_wallet',
-  OTHER = 'other',
-}
+  @Column({ type: 'varchar', length: 500 })
+  description!: string;
 
-@Entity('transactions')
-@Index(['userId', 'isDeleted', 'date'])
-@Index(['userId', 'isDeleted', 'type'])
-@Index(['accountId', 'isDeleted', 'date'])
-@Index(['sourceType', 'sourceId'])
-export class Transaction {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @MoneyColumn()
+  amount!: number;
 
-  @Column()
-  description: string;
-
-  @Column({ type: 'decimal', precision: 15, scale: 2 })
-  amount: number;
-
-  @Column({ type: 'enum', enum: TransactionType })
-  type: TransactionType;
+  @Column({ type: 'enum', enum: TransactionType, enumName: 'transaction_type' })
+  type!: TransactionType;
 
   @Column({ type: 'date' })
-  date: Date;
+  date!: Date;
 
-  @Column({ default: 'USD' })
-  currency: string;
+  @Column({ type: 'char', length: 3, default: 'USD' })
+  currency!: string;
 
-  @Column({ type: 'enum', enum: TransactionSource, default: TransactionSource.MANUAL })
-  source: TransactionSource;
-
-  @Column({ type: 'text', nullable: true })
-  notes: string;
-
-  @Column({ nullable: true })
-  location: string;
-
-  @Column({ type: 'simple-array', nullable: true })
-  attachments: string[];
-
-  @Column({ nullable: true })
-  referenceNumber: string;
-
-  @Column({ default: false })
-  isRecurring: boolean;
-
-  @Column({ nullable: true })
-  recurringFrequency: string;
-
-  @Column({ nullable: true })
-  transferToAccountId: string;
-
-  @Column({ nullable: true })
-  groupTransactionId: string;
-
-  @Column({ nullable: true })
-  lendBorrowId: string;
-
-  @Column({ type: 'jsonb', nullable: true })
-  metadata: Record<string, unknown>;
-
-  // Merge/duplicate detection fields
-  @Column({ nullable: true })
-  mergedIntoId?: string;
-
-  @Column({ default: false })
-  isMerged: boolean;
-
-  @Column({ type: 'timestamp', nullable: true })
-  mergedAt?: Date;
-
-  @Column({ type: 'simple-array', nullable: true })
-  duplicateExclusions: string[];
-
-  // Source tracking for navigation
   @Column({
     type: 'enum',
-    enum: TransactionSourceType,
-    default: TransactionSourceType.MANUAL,
+    enum: TransactionSource,
+    default: TransactionSource.MANUAL,
+    enumName: 'transaction_source',
+    name: 'source_kind',
   })
-  sourceType: TransactionSourceType;
+  sourceKind!: TransactionSource;
 
-  @Column({ nullable: true })
-  sourceId: string;
-
-  // Statement import tracking
-  @Column({ nullable: true })
-  statementId: string; // Reference to document_processing_request.id
-
-  @Column({ default: false })
-  isSelfTransfer: boolean; // Flag for transfers between own accounts
-
-  @Column({ nullable: true })
-  linkedTransactionId: string; // For self-transfers, links to the corresponding transaction
-
-  // Review fields
-  @Column({ default: false })
-  reviewRequired: boolean;
+  @Column({ type: 'uuid', nullable: true, name: 'source_ref' })
+  sourceRef!: string | null;
 
   @Column({ type: 'text', nullable: true })
-  reviewNotes: string;
+  notes!: string | null;
 
-  // Transaction status
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  location!: string | null;
+
+  @Column({ type: 'varchar', length: 120, nullable: true, name: 'reference_number' })
+  referenceNumber!: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true, name: 'merchant_name' })
+  merchantName!: string | null;
+
+  // Transfer pair: each transfer is recorded as two rows, each pointing to its counterparty.
+  @Column({ type: 'uuid', nullable: true, name: 'transfer_to_account_id' })
+  transferToAccountId!: string | null;
+
+  @ManyToOne(() => Account, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'transfer_to_account_id' })
+  transferToAccount!: Account | null;
+
+  @Column({ type: 'uuid', nullable: true, name: 'transfer_pair_id' })
+  transferPairId!: string | null;
+
+  @ManyToOne(() => Transaction, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'transfer_pair_id' })
+  transferPair!: Transaction | null;
+
+  // Soft-merge: original transaction marked merged into another (e.g. duplicate detection).
+  @Column({ type: 'uuid', nullable: true, name: 'merged_into_id' })
+  mergedIntoId!: string | null;
+
+  @ManyToOne(() => Transaction, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'merged_into_id' })
+  mergedInto!: Transaction | null;
+
+  @Column({ type: 'timestamptz', nullable: true, name: 'merged_at' })
+  mergedAt!: Date | null;
+
+  @Column({
+    type: 'uuid',
+    array: true,
+    default: () => "'{}'::uuid[]",
+    name: 'duplicate_exclusion_ids',
+  })
+  duplicateExclusionIds!: string[];
+
+  @Column({ type: 'uuid', nullable: true, name: 'document_request_id' })
+  documentRequestId!: string | null;
+
+  @Column({ type: 'uuid', nullable: true, name: 'recurrence_rule_id' })
+  recurrenceRuleId!: string | null;
+
+  @ManyToOne(() => RecurrenceRule, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'recurrence_rule_id' })
+  recurrenceRule!: RecurrenceRule | null;
+
+  @Column({ type: 'uuid', nullable: true, name: 'ledger_entry_id' })
+  ledgerEntryId!: string | null;
+
+  @Column({ type: 'boolean', default: false, name: 'review_required' })
+  reviewRequired!: boolean;
+
+  @Column({ type: 'text', nullable: true, name: 'review_notes' })
+  reviewNotes!: string | null;
+
   @Column({
     type: 'enum',
     enum: TransactionStatus,
     default: TransactionStatus.CONFIRMED,
+    enumName: 'transaction_status',
   })
-  status: TransactionStatus;
+  status!: TransactionStatus;
 
-  // Transaction scope
-  @Column({
-    type: 'enum',
-    enum: TransactionScope,
-    default: TransactionScope.PERSONAL,
-  })
-  scope: TransactionScope;
-
-  // Transaction direction
-  @Column({
-    type: 'enum',
-    enum: TransactionDirection,
-    default: TransactionDirection.EXPENSE,
-  })
-  direction: TransactionDirection;
-
-  // Payment mode
   @Column({
     type: 'enum',
     enum: PaymentMode,
     default: PaymentMode.OTHER,
+    enumName: 'payment_mode',
+    name: 'payment_mode',
   })
-  paymentMode: PaymentMode;
+  paymentMode!: PaymentMode;
 
-  @Column()
-  userId: string;
+  @Column({ type: 'jsonb', nullable: true })
+  metadata!: Record<string, unknown> | null;
 
-  @ManyToOne(() => User, (user) => user.transactions, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
-  user: User;
+  @Column({ type: 'uuid', nullable: true, name: 'created_by_user_id' })
+  createdByUserId!: string | null;
 
-  @Column()
-  accountId: string;
+  @Column({ type: 'uuid', nullable: true, name: 'updated_by_user_id' })
+  updatedByUserId!: string | null;
 
-  @ManyToOne(() => Account, (account) => account.transactions, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'accountId' })
-  account: Account;
+  @OneToMany(() => TransactionLineItem, (li) => li.transaction)
+  lineItems!: TransactionLineItem[];
 
-  @Column({ nullable: true })
-  categoryId: string;
+  @OneToMany(() => TransactionTag, (tt) => tt.transaction)
+  tagLinks!: TransactionTag[];
 
-  @ManyToOne(() => Category, (category) => category.transactions, { onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'categoryId' })
-  category: Category;
-
-  @ManyToMany(() => Tag, (tag) => tag.transactions)
-  @JoinTable({
-    name: 'transaction_tags',
-    joinColumn: { name: 'transactionId', referencedColumnName: 'id' },
-    inverseJoinColumn: { name: 'tagId', referencedColumnName: 'id' },
-  })
-  tags: Tag[];
-
-  @OneToMany(() => TransactionLineItem, (lineItem) => lineItem.transaction)
-  lineItems: TransactionLineItem[];
-
-  @OneToMany(() => Expense, (expense) => expense.transaction)
-  expenses: Expense[];
-
-  @Column({ default: false })
-  isDeleted: boolean;
-
-  @Column({ default: true })
-  isVerified: boolean;
-
-  @VersionColumn()
-  version: number;
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @Column({ nullable: true })
-  createdBy: string;
-
-  @Column({ nullable: true })
-  updatedBy: string;
+  @OneToMany(() => TransactionAttachment, (a) => a.transaction)
+  attachments!: TransactionAttachment[];
 }

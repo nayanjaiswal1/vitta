@@ -1,64 +1,64 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  JoinColumn,
+  Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
+  Unique,
 } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
+import { encryptedTransformer } from '../common/transformers';
+import { OAuthProvider } from './enums';
 import { User } from './user.entity';
 
-export enum OAuthProvider {
-  GOOGLE = 'google',
-  MICROSOFT = 'microsoft',
-  GITHUB = 'github',
-}
-
-@Entity('oauth_connections')
-@Index(['userId', 'provider'], { unique: true })
-export class OAuthConnection {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column()
-  userId: string;
+@Entity({ name: 'oauth_connections' })
+@Unique(['userId', 'provider'])
+@Index(['providerAccountId', 'provider'])
+export class OAuthConnection extends BaseEntity {
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
-  user: User;
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
-  @Column({ type: 'enum', enum: OAuthProvider })
-  provider: OAuthProvider;
+  @Column({ type: 'enum', enum: OAuthProvider, enumName: 'oauth_provider' })
+  provider!: OAuthProvider;
 
-  @Column()
-  email: string;
+  @Column({ type: 'citext' })
+  email!: string;
 
-  @Column({ nullable: true })
-  providerId: string;
+  @Column({ type: 'varchar', length: 128, nullable: true, name: 'provider_account_id' })
+  providerAccountId!: string | null;
 
-  @Column({ type: 'text', nullable: true })
-  accessToken: string;
+  @Column({
+    type: 'text',
+    nullable: true,
+    name: 'access_token_encrypted',
+    transformer: encryptedTransformer,
+  })
+  accessToken!: string | null;
 
-  @Column({ type: 'text', nullable: true })
-  refreshToken: string;
+  @Column({
+    type: 'text',
+    nullable: true,
+    name: 'refresh_token_encrypted',
+    transformer: encryptedTransformer,
+  })
+  refreshToken!: string | null;
 
-  @Column({ type: 'timestamp', nullable: true })
-  tokenExpiresAt: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'token_expires_at' })
+  tokenExpiresAt!: Date | null;
 
-  @Column({ default: true })
-  isActive: boolean;
+  @Column({ type: 'text', array: true, default: () => "'{}'::text[]", name: 'scopes' })
+  scopes!: string[];
 
-  @Column({ type: 'timestamp', nullable: true })
-  lastSyncedAt: Date;
+  @Column({ type: 'boolean', default: true, name: 'is_active' })
+  isActive!: boolean;
 
-  @Column({ type: 'json', nullable: true })
-  metadata: Record<string, unknown>;
+  @Column({ type: 'timestamptz', nullable: true, name: 'last_synced_at' })
+  lastSyncedAt!: Date | null;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @Column({ type: 'jsonb', nullable: true })
+  metadata!: Record<string, unknown> | null;
 }

@@ -361,7 +361,7 @@ export class NlpParserService {
       return MessageIntent.QUERY;
     }
 
-    // Group operation intent
+    // LedgerGroup operation intent
     if (
       lowerMessage.match(/\b(settle|settlement|balance|owe|owed)\b/) &&
       parsed.mentions?.length > 0

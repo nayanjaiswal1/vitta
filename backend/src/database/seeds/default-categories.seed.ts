@@ -1,11 +1,11 @@
 import { DataSource } from 'typeorm';
-import { Category, CategoryType } from '../entities';
+import { Category, CategoryKind } from '../entities';
 
 export const defaultCategories = [
   // Income Categories
   {
     name: 'Salary',
-    type: CategoryType.INCOME,
+    type: CategoryKind.INCOME,
     icon: 'Wallet',
     color: '#10B981',
     isDefault: true,
@@ -13,7 +13,7 @@ export const defaultCategories = [
   },
   {
     name: 'Freelance',
-    type: CategoryType.INCOME,
+    type: CategoryKind.INCOME,
     icon: 'Briefcase',
     color: '#3B82F6',
     isDefault: true,
@@ -21,7 +21,7 @@ export const defaultCategories = [
   },
   {
     name: 'Business',
-    type: CategoryType.INCOME,
+    type: CategoryKind.INCOME,
     icon: 'Building2',
     color: '#8B5CF6',
     isDefault: true,
@@ -29,7 +29,7 @@ export const defaultCategories = [
   },
   {
     name: 'Investments',
-    type: CategoryType.INCOME,
+    type: CategoryKind.INCOME,
     icon: 'TrendingUp',
     color: '#06B6D4',
     isDefault: true,
@@ -37,7 +37,7 @@ export const defaultCategories = [
   },
   {
     name: 'Gifts',
-    type: CategoryType.INCOME,
+    type: CategoryKind.INCOME,
     icon: 'Gift',
     color: '#F59E0B',
     isDefault: true,
@@ -45,7 +45,7 @@ export const defaultCategories = [
   },
   {
     name: 'Other Income',
-    type: CategoryType.INCOME,
+    type: CategoryKind.INCOME,
     icon: 'Banknote',
     color: '#6366F1',
     isDefault: true,
@@ -55,7 +55,7 @@ export const defaultCategories = [
   // Expense Categories
   {
     name: 'Food & Dining',
-    type: CategoryType.EXPENSE,
+    type: CategoryKind.EXPENSE,
     icon: 'Utensils',
     color: '#EF4444',
     isDefault: true,
@@ -69,7 +69,7 @@ export const defaultCategories = [
   },
   {
     name: 'Transportation',
-    type: CategoryType.EXPENSE,
+    type: CategoryKind.EXPENSE,
     icon: 'Car',
     color: '#F59E0B',
     isDefault: true,
@@ -83,7 +83,7 @@ export const defaultCategories = [
   },
   {
     name: 'Shopping',
-    type: CategoryType.EXPENSE,
+    type: CategoryKind.EXPENSE,
     icon: 'ShoppingBag',
     color: '#EC4899',
     isDefault: true,
@@ -97,7 +97,7 @@ export const defaultCategories = [
   },
   {
     name: 'Entertainment',
-    type: CategoryType.EXPENSE,
+    type: CategoryKind.EXPENSE,
     icon: 'Film',
     color: '#8B5CF6',
     isDefault: true,
@@ -111,7 +111,7 @@ export const defaultCategories = [
   },
   {
     name: 'Healthcare',
-    type: CategoryType.EXPENSE,
+    type: CategoryKind.EXPENSE,
     icon: 'HeartPulse',
     color: '#14B8A6',
     isDefault: true,
@@ -125,7 +125,7 @@ export const defaultCategories = [
   },
   {
     name: 'Bills & Utilities',
-    type: CategoryType.EXPENSE,
+    type: CategoryKind.EXPENSE,
     icon: 'Receipt',
     color: '#06B6D4',
     isDefault: true,
@@ -139,7 +139,7 @@ export const defaultCategories = [
   },
   {
     name: 'Housing',
-    type: CategoryType.EXPENSE,
+    type: CategoryKind.EXPENSE,
     icon: 'Home',
     color: '#F97316',
     isDefault: true,
@@ -153,7 +153,7 @@ export const defaultCategories = [
   },
   {
     name: 'Education',
-    type: CategoryType.EXPENSE,
+    type: CategoryKind.EXPENSE,
     icon: 'GraduationCap',
     color: '#3B82F6',
     isDefault: true,
@@ -167,7 +167,7 @@ export const defaultCategories = [
   },
   {
     name: 'Personal Care',
-    type: CategoryType.EXPENSE,
+    type: CategoryKind.EXPENSE,
     icon: 'Sparkles',
     color: '#A855F7',
     isDefault: true,
@@ -180,7 +180,7 @@ export const defaultCategories = [
   },
   {
     name: 'Travel',
-    type: CategoryType.EXPENSE,
+    type: CategoryKind.EXPENSE,
     icon: 'Plane',
     color: '#10B981',
     isDefault: true,
@@ -193,7 +193,7 @@ export const defaultCategories = [
   },
   {
     name: 'Insurance',
-    type: CategoryType.EXPENSE,
+    type: CategoryKind.EXPENSE,
     icon: 'Shield',
     color: '#6366F1',
     isDefault: true,
@@ -201,7 +201,7 @@ export const defaultCategories = [
   },
   {
     name: 'Taxes',
-    type: CategoryType.EXPENSE,
+    type: CategoryKind.EXPENSE,
     icon: 'Percent',
     color: '#EF4444',
     isDefault: true,
@@ -209,7 +209,7 @@ export const defaultCategories = [
   },
   {
     name: 'Savings',
-    type: CategoryType.EXPENSE,
+    type: CategoryKind.EXPENSE,
     icon: 'PiggyBank',
     color: '#10B981',
     isDefault: true,
@@ -217,7 +217,7 @@ export const defaultCategories = [
   },
   {
     name: 'Debt Payment',
-    type: CategoryType.EXPENSE,
+    type: CategoryKind.EXPENSE,
     icon: 'CreditCard',
     color: '#F59E0B',
     isDefault: true,
@@ -225,7 +225,7 @@ export const defaultCategories = [
   },
   {
     name: 'Charity',
-    type: CategoryType.EXPENSE,
+    type: CategoryKind.EXPENSE,
     icon: 'Heart',
     color: '#EC4899',
     isDefault: true,
@@ -233,7 +233,7 @@ export const defaultCategories = [
   },
   {
     name: 'Other Expenses',
-    type: CategoryType.EXPENSE,
+    type: CategoryKind.EXPENSE,
     icon: 'MoreHorizontal',
     color: '#6B7280',
     isDefault: true,

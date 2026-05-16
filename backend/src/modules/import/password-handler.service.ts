@@ -229,9 +229,7 @@ export class PasswordHandlerService {
     // Remove duplicates while preserving priority order
     const seen = new Set<string>();
     const uniquePasswords = passwords.filter((p) => {
-      if (seen.has(p.password)) {
-        return false;
-      }
+      if (seen.has(p.password)) return false;
       seen.add(p.password);
       return true;
     });
@@ -270,7 +268,7 @@ export class PasswordHandlerService {
     const table: string[][] = [];
     const rows = new Map<number, Map<number, string>>();
 
-    // Group items by Y position (rows) and X position (columns)
+    // LedgerGroup items by Y position (rows) and X position (columns)
     for (const item of items) {
       const x = Math.round(item.transform[4] / 10) * 10; // Round X to nearest 10
       const y = Math.round(item.transform[5] / 10) * 10; // Round Y to nearest 10

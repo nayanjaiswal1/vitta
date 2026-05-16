@@ -23,7 +23,7 @@ async function bootstrap() {
     logger: ['error', 'warn', 'log', 'debug', 'verbose'],
   });
 
-  const configService = app.get(ConfigService);
+  const configService = app.get(ConfigService) as ConfigService;
   const logger = new Logger('Bootstrap');
 
   // Graceful shutdown handling

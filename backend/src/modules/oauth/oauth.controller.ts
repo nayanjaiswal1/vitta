@@ -13,7 +13,7 @@ import {
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { OAuthService } from './oauth.service';
-import { OAuthProvider } from '@database/entities/oauth-connection.entity';
+import { OAuthProvider } from '@database/entities';
 
 @ApiTags('OAuth')
 @Controller('oauth')

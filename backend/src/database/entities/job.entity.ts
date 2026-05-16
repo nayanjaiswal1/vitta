@@ -1,145 +1,60 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  OneToMany,
-  Index,
-} from 'typeorm';
-import { JobLog } from './job-log.entity';
+import { Check, Column, Entity, Index } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
+import { JobKind, JobPriority, JobStatus } from './enums';
 
-export enum JobStatus {
-  WAITING = 'waiting',
-  ACTIVE = 'active',
-  COMPLETED = 'completed',
-  FAILED = 'failed',
-  DELAYED = 'delayed',
-  PAUSED = 'paused',
-  STUCK = 'stuck',
-}
-
-export enum JobPriority {
-  LOW = 1,
-  NORMAL = 2,
-  HIGH = 3,
-  CRITICAL = 4,
-}
-
-export enum JobType {
-  EMAIL_SYNC = 'email_sync',
-  TRANSACTION_IMPORT = 'transaction_import',
-  REPORT_GENERATION = 'report_generation',
-  INSIGHTS_GENERATION = 'insights_generation',
-  BUDGET_REFRESH = 'budget_refresh',
-  NOTIFICATION_DIGEST = 'notification_digest',
-  CACHE_CLEANUP = 'cache_cleanup',
-  BACKUP_VERIFICATION = 'backup_verification',
-  ACCOUNT_RECONCILIATION = 'account_reconciliation',
-  DATA_EXPORT = 'data_export',
-}
-
-export interface JobProgress {
-  percentage: number;
-  currentStep: string;
-  totalSteps: number;
-  completedSteps: number;
-  estimatedTimeRemaining?: number; // in seconds
-  message?: string;
-}
-
-export interface JobResult {
-  success: boolean;
-  data?: Record<string, unknown>;
-  error?: string;
-  metadata?: Record<string, unknown>;
-}
-
-@Entity('jobs')
-@Index(['status', 'createdAt'])
-@Index(['type', 'status'])
-@Index(['queueName', 'status'])
+@Entity({ name: 'jobs' })
+@Index(['status', 'scheduledAt'])
 @Index(['userId'])
-@Index(['bullJobId'])
-export class Job {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+@Check(`"attempts" >= 0`)
+@Check(`"max_attempts" > 0`)
+export class Job extends BaseEntity {
+  @Column({ type: 'uuid', nullable: true, name: 'user_id' })
+  userId!: string | null;
 
-  @Column({ unique: true })
-  bullJobId: string;
+  @Column({
+    type: 'enum',
+    enum: JobKind,
+    enumName: 'job_kind',
+  })
+  kind!: JobKind;
 
-  @Column()
-  queueName: string;
+  @Column({
+    type: 'enum',
+    enum: JobStatus,
+    default: JobStatus.WAITING,
+    enumName: 'job_status',
+  })
+  status!: JobStatus;
 
-  @Column({ type: 'enum', enum: JobType })
-  type: JobType;
-
-  @Column({ type: 'enum', enum: JobStatus })
-  status: JobStatus;
-
-  @Column({ type: 'enum', enum: JobPriority, default: JobPriority.NORMAL })
-  priority: JobPriority;
-
-  @Column({ type: 'jsonb' })
-  data: Record<string, unknown>;
-
-  @Column({ type: 'jsonb', nullable: true })
-  progress: JobProgress;
-
-  @Column({ type: 'jsonb', nullable: true })
-  result: JobResult;
-
-  @Column({ type: 'text', nullable: true })
-  error: string;
-
-  @Column({ type: 'text', nullable: true })
-  stackTrace: string;
-
-  @Column({ default: 0 })
-  attempts: number;
-
-  @Column({ default: 3 })
-  maxAttempts: number;
-
-  @Column({ nullable: true })
-  userId: string;
-
-  @Column({ type: 'timestamp', nullable: true })
-  startedAt: Date;
-
-  @Column({ type: 'timestamp', nullable: true })
-  completedAt: Date;
-
-  @Column({ type: 'timestamp', nullable: true })
-  failedAt: Date;
-
-  @Column({ nullable: true })
-  processedBy: string; // Worker ID that processed the job
-
-  @Column({ default: 0 })
-  duration: number; // in milliseconds
-
-  @Column({ nullable: true })
-  timeout: number; // in milliseconds
-
-  @Column({ default: false })
-  isDuplicate: boolean;
-
-  @Column({ nullable: true })
-  deduplicationKey: string;
-
-  @Column({ nullable: true })
-  rateLimitKey: string;
+  @Column({
+    type: 'enum',
+    enum: JobPriority,
+    default: JobPriority.NORMAL,
+    enumName: 'job_priority',
+  })
+  priority!: JobPriority;
 
   @Column({ type: 'jsonb', nullable: true })
-  metadata: Record<string, unknown>;
+  payload!: Record<string, unknown> | null;
 
-  @OneToMany(() => JobLog, (jobLog) => jobLog.job)
-  logs: JobLog[];
+  @Column({ type: 'int', default: 0 })
+  attempts!: number;
 
-  @CreateDateColumn()
-  createdAt: Date;
+  @Column({ type: 'int', default: 3, name: 'max_attempts' })
+  maxAttempts!: number;
 
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'scheduled_at' })
+  scheduledAt!: Date | null;
+
+  @Column({ type: 'timestamptz', nullable: true, name: 'started_at' })
+  startedAt!: Date | null;
+
+  @Column({ type: 'timestamptz', nullable: true, name: 'completed_at' })
+  completedAt!: Date | null;
+
+  @Column({ type: 'text', nullable: true, name: 'error_message' })
+  errorMessage!: string | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  result!: Record<string, unknown> | null;
 }

@@ -1,6 +1,6 @@
 import { IsString, IsEnum, IsOptional, IsObject } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { NotificationType, NotificationStatus } from '@database/entities';
+import { NotificationKind, NotificationStatus } from '@database/entities';
 
 export class CreateNotificationDto {
   @ApiProperty({ example: 'Budget Alert' })
@@ -11,9 +11,9 @@ export class CreateNotificationDto {
   @IsString()
   message: string;
 
-  @ApiProperty({ enum: NotificationType, example: NotificationType.BUDGET_ALERT })
-  @IsEnum(NotificationType)
-  type: NotificationType;
+  @ApiProperty({ enum: NotificationKind, example: NotificationKind.BUDGET_ALERT })
+  @IsEnum(NotificationKind)
+  type: NotificationKind;
 
   @ApiPropertyOptional({ example: { budgetId: 'uuid', percentage: 85 } })
   @IsOptional()

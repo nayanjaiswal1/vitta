@@ -1,59 +1,47 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  JoinColumn,
+  Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   Unique,
 } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
 import { FeatureFlag } from './feature-flag.entity';
 import { User } from './user.entity';
 
-/**
- * User Feature Override Entity
- * Allows super admins to grant/revoke specific features for individual users
- */
-@Entity('user_feature_overrides')
-@Unique(['userId', 'featureFlagId'])
+@Entity({ name: 'user_feature_overrides' })
+@Unique('uq_user_feature_overrides__user_id_feature_flag_id', ['userId', 'featureFlagId'])
 @Index(['userId'])
-export class UserFeatureOverride {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'uuid' })
-  userId: string;
+@Index(['expiresAt'])
+export class UserFeatureOverride extends BaseEntity {
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
-  user: User;
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
-  @Column({ type: 'uuid' })
-  featureFlagId: string;
+  @Column({ type: 'uuid', name: 'feature_flag_id' })
+  featureFlagId!: string;
 
-  @ManyToOne(() => FeatureFlag, (flag) => flag.userOverrides, {
-    onDelete: 'CASCADE',
-  })
-  @JoinColumn({ name: 'featureFlagId' })
-  featureFlag: FeatureFlag;
+  @ManyToOne(() => FeatureFlag, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'feature_flag_id' })
+  featureFlag!: FeatureFlag;
 
-  @Column()
-  isEnabled: boolean; // true = grant access, false = revoke access
+  @Column({ type: 'boolean', name: 'is_enabled' })
+  isEnabled!: boolean;
 
-  @Column({ nullable: true })
-  reason: string; // Why this override was applied
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  reason!: string | null;
 
-  @Column({ type: 'uuid', nullable: true })
-  grantedBy: string; // Admin who applied the override
+  @Column({ type: 'uuid', nullable: true, name: 'granted_by_user_id' })
+  grantedByUserId!: string | null;
 
-  @Column({ type: 'timestamp', nullable: true })
-  expiresAt: Date; // Optional expiration for temporary access
+  @ManyToOne(() => User, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'granted_by_user_id' })
+  grantedByUser!: User | null;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'expires_at' })
+  expiresAt!: Date | null;
 }

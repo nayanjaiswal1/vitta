@@ -1,5 +1,5 @@
 import { IsEnum, IsOptional, IsString, IsNumber, IsBoolean } from 'class-validator';
-import { SubscriptionTier, BillingCycle } from '../../../database/entities/subscription.entity';
+import { SubscriptionTier, BillingCycle } from '@database/entities';
 
 export class UpgradeSubscriptionDto {
   @IsEnum(SubscriptionTier)

@@ -8,7 +8,17 @@ import {
   Min,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ReminderType, ReminderFrequency, ReminderStatus } from '@database/entities';
+import { ReminderKind, ReminderStatus } from '@database/entities';
+// TODO: ReminderType → ReminderKind, ReminderFrequency removed
+const ReminderType = ReminderKind;
+type ReminderType = ReminderKind;
+type ReminderFrequency = string;
+const ReminderFrequency = {
+  MONTHLY: 'monthly',
+  WEEKLY: 'weekly',
+  DAILY: 'daily',
+  YEARLY: 'yearly',
+} as const;
 
 export class CreateReminderDto {
   @ApiProperty({ example: 'Pay electricity bill' })

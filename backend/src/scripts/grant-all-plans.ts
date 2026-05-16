@@ -1,12 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../app.module';
 import { DataSource } from 'typeorm';
-import { User } from '../database/entities';
-import {
-  Subscription,
-  SubscriptionTier,
-  SubscriptionStatus,
-} from '../database/entities/subscription.entity';
+import { User, Subscription, SubscriptionTier, SubscriptionStatus } from '../database/entities';
 
 /**
  * Script to grant premium subscription to a specific user

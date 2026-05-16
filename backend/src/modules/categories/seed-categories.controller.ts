@@ -4,12 +4,12 @@ import { Repository } from 'typeorm';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { Roles } from '@common/decorators/roles.decorator';
 import { RolesGuard } from '@common/guards/roles.guard';
-import { Category, CategoryType, UserRole } from '@database/entities';
+import { Category, CategoryKind, UserRole } from '@database/entities';
 import { defaultCategories } from '@database/seeds/default-categories.seed';
 
 interface CategorySeedData {
   name: string;
-  type: CategoryType;
+  type: CategoryKind;
   icon: string;
   color: string;
   isDefault: boolean;
@@ -58,11 +58,11 @@ export class SeedCategoriesController {
         for (const childData of children) {
           const child = this.categoryRepository.create({
             ...childData,
-            type: parentData.type,
+            kind: (parentData as any).kind || (parentData as any).type, // TODO: type → kind
             isDefault: true,
             userId: null, // Global category
             parent: savedParent,
-          });
+          } as any);
           await this.categoryRepository.save(child);
           createdCount++;
         }

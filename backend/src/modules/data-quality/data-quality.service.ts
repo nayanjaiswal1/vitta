@@ -68,7 +68,7 @@ export class DataQualityService {
   async getMetrics(userId: string): Promise<CategorizationMetrics> {
     // Get all transactions with categories for this user
     const transactions = await this.transactionRepository.find({
-      where: { userId, isDeleted: false },
+      where: { userId,  },
       relations: ['category'],
     });
 
@@ -135,7 +135,7 @@ export class DataQualityService {
     // Calculate accuracy rate based on feedback
     // Accuracy = accepted / total suggestions
     const totalSuggestions = feedback.length;
-    const accepted = feedback.filter((f) => f.feedbackType === 'accept').length;
+    const accepted = feedback.filter((f) => f.kind === 'accept').length;
     const accuracyRate = totalSuggestions > 0 ? Math.round((accepted / totalSuggestions) * 100) : 0;
 
     // Calculate top categories with accuracy
@@ -148,7 +148,7 @@ export class DataQualityService {
       current.count++;
 
       const transactionFeedback = feedbackMap.get(transaction.id);
-      if (transactionFeedback && transactionFeedback.feedbackType === 'accept') {
+      if (transactionFeedback && transactionFeedback.kind === 'accept') {
         current.correct++;
       }
 
@@ -190,7 +190,7 @@ export class DataQualityService {
 
   async getMetricsByCategory(userId: string): Promise<CategoryMetrics[]> {
     const transactions = await this.transactionRepository.find({
-      where: { userId, isDeleted: false },
+      where: { userId,  },
       relations: ['category'],
     });
 
@@ -228,7 +228,7 @@ export class DataQualityService {
 
       if (transactionFeedback) {
         stats.manual++;
-        if (transactionFeedback.feedbackType === 'accept') {
+        if (transactionFeedback.kind === 'accept') {
           stats.correct++;
         }
       } else {
@@ -274,7 +274,7 @@ export class DataQualityService {
 
     if (feedback.length === 0) return 0;
 
-    const accepted = feedback.filter((f) => f.feedbackType === 'accept').length;
+    const accepted = feedback.filter((f) => f.kind === 'accept').length;
     return Math.round((accepted / feedback.length) * 100);
   }
 

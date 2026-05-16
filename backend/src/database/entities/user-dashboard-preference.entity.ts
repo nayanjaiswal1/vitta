@@ -1,50 +1,20 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  JoinColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, OneToOne } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
 import { User } from './user.entity';
 
-export interface WidgetConfig {
-  id: string;
-  type: string;
-  position: number;
-  size: 'small' | 'medium' | 'large' | 'full-width';
-  visible: boolean;
-  config?: {
-    title?: string;
-    dateRange?: string;
-    filters?: Record<string, unknown>;
-    categories?: string[];
-    refreshInterval?: number;
-  };
-}
+@Entity({ name: 'user_dashboard_preferences' })
+export class UserDashboardPreference extends BaseEntity {
+  @Column({ type: 'uuid', name: 'user_id', unique: true })
+  userId!: string;
 
-@Entity('user_dashboard_preferences')
-export class UserDashboardPreference {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @OneToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
-  @Column('uuid')
-  userId: string;
-
-  @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
-  user: User;
-
-  @Column('jsonb', { default: [] })
-  widgets: WidgetConfig[];
-
-  @Column({ default: 3 })
-  gridColumns: number;
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @Column({
+    type: 'jsonb',
+    default: () => "'[]'::jsonb",
+    comment: 'Ordered array of widget config objects',
+  })
+  widgets!: Array<{ id: string; kind: string; position: number; config?: Record<string, unknown> }>;
 }

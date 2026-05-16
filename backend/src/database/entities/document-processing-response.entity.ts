@@ -1,84 +1,87 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
+  Check,
   Column,
-  CreateDateColumn,
-  ManyToOne,
-  JoinColumn,
+  Entity,
   Index,
-  UpdateDateColumn,
+  JoinColumn,
+  ManyToOne,
 } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
+import { MoneyColumn } from '../common/money';
+import { DocumentProcessingProvider } from './enums';
 import { DocumentProcessingRequest } from './document-processing-request.entity';
+import { User } from './user.entity';
 
-@Entity('document_processing_responses')
+@Entity({ name: 'document_processing_responses' })
 @Index(['requestId'])
 @Index(['provider', 'createdAt'])
-export class DocumentProcessingResponse {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column()
-  requestId: string;
+@Check(`"confidence" IS NULL OR ("confidence" BETWEEN 0 AND 1)`)
+@Check(`"processing_cost" >= 0`)
+export class DocumentProcessingResponse extends BaseEntity {
+  @Column({ type: 'uuid', name: 'request_id' })
+  requestId!: string;
 
   @ManyToOne(() => DocumentProcessingRequest, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'requestId' })
-  request: DocumentProcessingRequest;
+  @JoinColumn({ name: 'request_id' })
+  request!: DocumentProcessingRequest;
 
-  @Column()
-  provider: string;
+  @Column({ type: 'enum', enum: DocumentProcessingProvider, enumName: 'document_processing_provider' })
+  provider!: DocumentProcessingProvider;
 
-  @Column({ type: 'jsonb' })
-  responsePayload: Record<string, unknown>;
+  @Column({ type: 'jsonb', name: 'response_payload' })
+  responsePayload!: Record<string, unknown>;
 
-  @Column({ type: 'jsonb' })
-  extractedData: Record<string, unknown>;
+  @Column({ type: 'jsonb', name: 'extracted_data' })
+  extractedData!: Record<string, unknown>;
 
-  @Column({ type: 'jsonb', nullable: true })
-  documentSummary: Record<string, unknown>;
+  @Column({ type: 'jsonb', nullable: true, name: 'document_summary' })
+  documentSummary!: Record<string, unknown> | null;
 
-  @Column({ type: 'jsonb', nullable: true })
-  fieldProvenance: Record<string, unknown>;
+  @Column({ type: 'jsonb', nullable: true, name: 'field_provenance' })
+  fieldProvenance!: Record<string, unknown> | null;
 
-  // User edit tracking
-  @Column({ type: 'jsonb', nullable: true })
-  userEditedData: Record<string, unknown>;
+  @Column({ type: 'jsonb', nullable: true, name: 'user_edited_data' })
+  userEditedData!: Record<string, unknown> | null;
 
-  @Column({ default: false })
-  wasEdited: boolean;
+  @Column({ type: 'boolean', default: false, name: 'was_edited' })
+  wasEdited!: boolean;
 
-  @Column({ type: 'simple-array', nullable: true })
-  editedFields: string[];
+  @Column({
+    type: 'text',
+    array: true,
+    default: () => "'{}'::text[]",
+    name: 'edited_fields',
+  })
+  editedFields!: string[];
 
-  @Column({ type: 'timestamp', nullable: true })
-  editedAt: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'edited_at' })
+  editedAt!: Date | null;
 
-  @Column({ nullable: true })
-  editedByUserId: string;
+  @Column({ type: 'uuid', nullable: true, name: 'edited_by_user_id' })
+  editedByUserId!: string | null;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
-  confidence: number;
+  @ManyToOne(() => User, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'edited_by_user_id' })
+  editedByUser!: User | null;
 
-  @Column({ nullable: true })
-  processingTimeMs: number;
+  @Column({ type: 'numeric', precision: 5, scale: 4, nullable: true })
+  confidence!: string | null;
 
-  @Column({ nullable: true })
-  tokensUsed: number;
+  @Column({ type: 'int', nullable: true, name: 'processing_time_ms' })
+  processingTimeMs!: number | null;
 
-  @Column({ type: 'decimal', precision: 10, scale: 6, default: 0 })
-  cost: number;
+  @Column({ type: 'int', nullable: true, name: 'tokens_used' })
+  tokensUsed!: number | null;
 
-  @Column({ default: false })
-  reviewRequired: boolean;
+  @MoneyColumn({ default: 0, comment: 'AI processing cost in USD-equivalent' })
+  processingCost!: number;
 
-  @Column({ type: 'text', nullable: true })
-  errorMessage: string;
+  @Column({ type: 'boolean', default: false, name: 'review_required' })
+  reviewRequired!: boolean;
 
-  @CreateDateColumn()
-  completedAt: Date;
+  @Column({ type: 'text', nullable: true, name: 'error_message' })
+  errorMessage!: string | null;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'completed_at' })
+  completedAt!: Date | null;
 }

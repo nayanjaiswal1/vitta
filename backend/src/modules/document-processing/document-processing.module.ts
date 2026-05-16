@@ -4,7 +4,7 @@ import { BullModule } from '@nestjs/bull';
 import { DocumentProcessingController } from './document-processing.controller';
 import { DocumentProcessingService } from './document-processing.service';
 import { DocumentProcessingProcessor } from './document-processing.processor';
-import { DocumentProcessingRequest } from '@database/entities/document-processing-request.entity';
+import { DocumentProcessingRequest } from '@database/entities';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
 import { DocumentProcessingReview } from '@database/entities/document-processing-review.entity';
 import { BankStatementTrainingData } from '@database/entities/bank-statement-training-data.entity';

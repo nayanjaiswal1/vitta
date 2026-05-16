@@ -7,15 +7,15 @@ import { ReportsProcessor } from './reports.processor';
 import { ReportGeneratorService } from './services/report-generator.service';
 import { ReportExportService } from './services/report-export.service';
 import { ReportSchedulerService } from './services/report-scheduler.service';
-import { Report } from '@database/entities/report.entity';
-import { GeneratedReport } from '@database/entities/generated-report.entity';
-import { Transaction } from '@database/entities/transaction.entity';
-import { Budget } from '@database/entities/budget.entity';
-import { Investment } from '@database/entities/investment.entity';
-import { Account } from '@database/entities/account.entity';
-import { GroupTransaction } from '@database/entities/group-transaction.entity';
-import { LendBorrow } from '@database/entities/lend-borrow.entity';
-
+import {
+  Report,
+  GeneratedReport,
+  Transaction,
+  Budget,
+  InvestmentLot,
+  Account,
+  LedgerEntry,
+} from '@database/entities';
 import { MailModule } from '../mail/mail.module';
 
 @Module({
@@ -25,14 +25,11 @@ import { MailModule } from '../mail/mail.module';
       GeneratedReport,
       Transaction,
       Budget,
-      Investment,
+      InvestmentLot,
       Account,
-      GroupTransaction,
-      LendBorrow,
+      LedgerEntry,
     ]),
-    BullModule.registerQueue({
-      name: 'reports',
-    }),
+    BullModule.registerQueue({ name: 'reports' }),
     MailModule,
   ],
   controllers: [ReportsController],

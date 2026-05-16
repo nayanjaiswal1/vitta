@@ -150,14 +150,14 @@ export class AiController {
   @ApiOperation({ summary: 'Create or update user AI configuration' })
   @ApiResponse({ status: 201, description: 'AI configuration created/updated' })
   async createOrUpdateAiConfig(@CurrentUser('id') userId: string, @Body() dto: CreateAiConfigDto) {
-    return this.aiProviderService.updateConfig(userId, dto);
+    return this.aiProviderService.updateConfig(userId, dto as any);
   }
 
   @Patch('config')
   @ApiOperation({ summary: 'Update user AI configuration' })
   @ApiResponse({ status: 200, description: 'AI configuration updated' })
   updateAiConfig(@CurrentUser('id') userId: string, @Body() dto: UpdateAiConfigDto) {
-    return this.aiProviderService.updateConfig(userId, dto);
+    return this.aiProviderService.updateConfig(userId, dto as any);
   }
 
   @Post('config/test')

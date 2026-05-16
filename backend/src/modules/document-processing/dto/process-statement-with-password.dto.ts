@@ -1,6 +1,6 @@
 import { IsOptional, IsBoolean, IsString, IsUUID, IsEnum, IsArray } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { DocumentProcessingProvider } from '@database/entities/document-processing-request.entity';
+import { DocumentProcessingProvider } from '@database/entities';
 
 export enum StatementProcessingMethod {
   AUTO = 'auto', // Try regex first, fallback to AI
@@ -90,7 +90,7 @@ export class RetryStatementPasswordDto {
     example: 'JohnDoe1990',
   })
   @IsString()
-  password: string;
+  passwordHash: string;
 
   @ApiPropertyOptional({
     description: 'Remember this password for future uploads',

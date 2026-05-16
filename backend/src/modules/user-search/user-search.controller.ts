@@ -5,7 +5,8 @@ import { UserSearchService } from './user-search.service';
 import { UserConnectionService } from './user-connection.service';
 import { InvitationsService } from '../invitations/invitations.service';
 import { UserSearchDto, InviteUserDto } from './dto/user-search.dto';
-import { ConnectionType } from '@database/entities';
+// TODO: ConnectionType removed from entities
+type ConnectionType = string;
 
 interface AuthenticatedRequest extends ExpressRequest {
   user: { id: string; [key: string]: unknown };
@@ -33,17 +34,18 @@ export class UserSearchController {
 
     return {
       connections: connections.map((conn) => {
-        const connectedUser = conn.userId === userId ? conn.connectedUser : conn.user;
+        const connectedUser = conn.userIdLow === userId ? conn.userHigh : conn.userLow;
         return {
           id: conn.id,
-          user: {
-            id: connectedUser.id,
-            firstName: connectedUser.firstName,
-            lastName: connectedUser.lastName,
-            email: connectedUser.email,
-            photo: connectedUser.photo,
-          },
-          connectionType: conn.type,
+          user: connectedUser
+            ? {
+                id: connectedUser.id,
+                firstName: connectedUser.firstName,
+                lastName: connectedUser.lastName,
+                email: connectedUser.email,
+                photoUrl: connectedUser.photoUrl,
+              }
+            : null,
           status: conn.status,
           since: conn.acceptedAt,
         };
@@ -57,19 +59,24 @@ export class UserSearchController {
     const requests = await this.userConnectionService.getConnectionRequests(userId);
 
     return {
-      requests: requests.map((req) => ({
-        id: req.id,
-        user: {
-          id: req.user.id,
-          firstName: req.user.firstName,
-          lastName: req.user.lastName,
-          email: req.user.email,
-          photo: req.user.photo,
-        },
-        message: req.message,
-        type: req.type,
-        createdAt: req.createdAt,
-      })),
+      requests: requests.map((conn) => {
+        // The requester is the user who initiated the connection (not the current user)
+        const requester = conn.initiatedByUserId === conn.userIdLow ? conn.userLow : conn.userHigh;
+        return {
+          id: conn.id,
+          user: requester
+            ? {
+                id: requester.id,
+                firstName: requester.firstName,
+                lastName: requester.lastName,
+                email: requester.email,
+                photoUrl: requester.photoUrl,
+              }
+            : null,
+          message: conn.message,
+          createdAt: conn.createdAt,
+        };
+      }),
     };
   }
 
@@ -79,19 +86,24 @@ export class UserSearchController {
     const requests = await this.userConnectionService.getSentRequests(userId);
 
     return {
-      requests: requests.map((req) => ({
-        id: req.id,
-        user: {
-          id: req.connectedUser.id,
-          firstName: req.connectedUser.firstName,
-          lastName: req.connectedUser.lastName,
-          email: req.connectedUser.email,
-          photo: req.connectedUser.photo,
-        },
-        message: req.message,
-        type: req.type,
-        createdAt: req.createdAt,
-      })),
+      requests: requests.map((conn) => {
+        // The target is the other user (not the initiator/current user)
+        const targetUser = conn.initiatedByUserId === conn.userIdLow ? conn.userHigh : conn.userLow;
+        return {
+          id: conn.id,
+          user: targetUser
+            ? {
+                id: targetUser.id,
+                firstName: targetUser.firstName,
+                lastName: targetUser.lastName,
+                email: targetUser.email,
+                photoUrl: targetUser.photoUrl,
+              }
+            : null,
+          message: conn.message,
+          createdAt: conn.createdAt,
+        };
+      }),
     };
   }
 
@@ -155,7 +167,7 @@ export class UserSearchController {
         id: invitation.id,
         email: invitation.email,
         status: invitation.status,
-        type: invitation.type,
+        kind: invitation.kind,
         expiresAt: invitation.expiresAt,
         createdAt: invitation.createdAt,
       },

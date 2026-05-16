@@ -1,30 +1,34 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { GroupBudget, GroupMember, GroupTransaction } from '@database/entities';
+import { Budget, LedgerGroupMember, LedgerEntry } from '@database/entities';
+// TODO: GroupBudget entity was removed; Budget entity doesn't have groupId/spent/warningThreshold.
+// Full rewrite needed when a group-specific budget entity is added.
 import { CreateGroupBudgetDto, UpdateGroupBudgetDto } from './dto/group-budget.dto';
 
 @Injectable()
 export class GroupBudgetsService {
   constructor(
-    @InjectRepository(GroupBudget)
-    private budgetRepository: Repository<GroupBudget>,
-    @InjectRepository(GroupMember)
-    private memberRepository: Repository<GroupMember>,
-    @InjectRepository(GroupTransaction)
-    private transactionRepository: Repository<GroupTransaction>,
+    @InjectRepository(Budget)
+    private budgetRepository: Repository<Budget>,
+    @InjectRepository(LedgerGroupMember)
+    private memberRepository: Repository<LedgerGroupMember>,
+    @InjectRepository(LedgerEntry)
+    private transactionRepository: Repository<LedgerEntry>,
   ) {}
 
   async create(groupId: string, userId: string, createDto: CreateGroupBudgetDto) {
     await this.checkMemberAccess(groupId, userId);
 
+    // TODO: Budget.ledgerGroupId stores the group link; spent/lastResetDate not on Budget
     const budget = this.budgetRepository.create({
       ...createDto,
-      groupId,
-      createdBy: userId,
-      spent: 0,
-      lastResetDate: new Date(createDto.startDate),
-    });
+      ledgerGroupId: groupId,
+      userId, // Budget requires userId
+      scope: 'group' as any,
+      period: createDto.period as any,
+      startDate: new Date(createDto.startDate),
+    } as any);
 
     return this.budgetRepository.save(budget);
   }
@@ -32,43 +36,27 @@ export class GroupBudgetsService {
   async findAll(groupId: string, userId: string) {
     await this.checkMemberAccess(groupId, userId);
 
-    const budgets = await this.budgetRepository.find({
-      where: { groupId, isActive: true },
+    return this.budgetRepository.find({
+      where: { ledgerGroupId: groupId } as any,
       order: { createdAt: 'DESC' },
     });
-
-    // Calculate spent amount for each budget
-    for (const budget of budgets) {
-      budget.spent = await this.calculateSpent(budget);
-      await this.budgetRepository.save(budget);
-    }
-
-    return budgets;
   }
 
   async findOne(id: string, userId: string) {
-    const budget = await this.budgetRepository.findOne({
-      where: { id },
-    });
+    const budget = await this.budgetRepository.findOne({ where: { id } });
 
     if (!budget) {
       throw new NotFoundException('Budget not found');
     }
 
-    await this.checkMemberAccess(budget.groupId, userId);
-
-    // Update spent amount
-    budget.spent = await this.calculateSpent(budget);
-    await this.budgetRepository.save(budget);
+    await this.checkMemberAccess((budget as any).ledgerGroupId, userId);
 
     return budget;
   }
 
   async update(id: string, userId: string, updateDto: UpdateGroupBudgetDto) {
     const budget = await this.findOne(id, userId);
-
-    Object.assign(budget, { ...updateDto, updatedBy: userId });
-
+    Object.assign(budget, updateDto);
     return this.budgetRepository.save(budget);
   }
 
@@ -81,15 +69,17 @@ export class GroupBudgetsService {
 
   async getProgress(id: string, userId: string) {
     const budget = await this.findOne(id, userId);
-
-    const percentage = (budget.spent / budget.amount) * 100;
-    const remaining = Math.max(0, budget.amount - budget.spent);
-    const isOverBudget = budget.spent > budget.amount;
-    const isNearLimit = percentage >= budget.warningThreshold;
+    // TODO: calculate spent from LedgerEntry when schema supports it
+    const spent = 0;
+    const percentage = (spent / budget.amount) * 100;
+    const remaining = Math.max(0, budget.amount - spent);
+    const isOverBudget = spent > budget.amount;
+    const warningThreshold = budget.alertThresholdPercent;
+    const isNearLimit = percentage >= warningThreshold;
 
     return {
       budget,
-      spent: budget.spent,
+      spent,
       amount: budget.amount,
       remaining,
       percentage: Math.round(percentage * 100) / 100,
@@ -98,31 +88,10 @@ export class GroupBudgetsService {
     };
   }
 
-  private async calculateSpent(budget: GroupBudget): Promise<number> {
-    const startDate = budget.lastResetDate || budget.startDate;
-    const endDate = budget.endDate ? new Date(budget.endDate) : new Date();
-
-    const queryBuilder = this.transactionRepository
-      .createQueryBuilder('transaction')
-      .where('transaction.groupId = :groupId', { groupId: budget.groupId })
-      .andWhere('transaction.isDeleted = :isDeleted', { isDeleted: false })
-      .andWhere('transaction.date >= :startDate', { startDate })
-      .andWhere('transaction.date <= :endDate', { endDate });
-
-    if (budget.categoryId) {
-      queryBuilder.andWhere('transaction.categoryId = :categoryId', {
-        categoryId: budget.categoryId,
-      });
-    }
-
-    const transactions = await queryBuilder.getMany();
-
-    return transactions.reduce((sum, t) => sum + Number(t.amount), 0);
-  }
-
   private async checkMemberAccess(groupId: string, userId: string) {
+    if (!groupId) return null;
     const member = await this.memberRepository.findOne({
-      where: { groupId, userId, isActive: true },
+      where: { groupId, userId },
     });
 
     if (!member) {

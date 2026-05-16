@@ -384,7 +384,7 @@ Return the data in JSON format according to the schema.`;
       transactions,
       openingBalance: data.openingBalance ? parseFloat(data.openingBalance) : undefined,
       closingBalance: data.closingBalance ? parseFloat(data.closingBalance) : undefined,
-      accountNumber: data.accountNumber,
+      accountNumber: data.accountNumber, // TODO: accountNumber → accountNumber in ParseResult
       bankName: data.bankName,
       statementPeriod,
       confidence: data.confidence || 80,

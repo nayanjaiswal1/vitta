@@ -1,100 +1,96 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
+  Check,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
+  Entity,
+  Index,
   JoinColumn,
+  ManyToOne,
 } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
+import { MoneyColumn } from '../common/money';
+import {
+  BillingCycle,
+  SubscriptionStatus,
+  SubscriptionTier,
+} from './enums';
 import { User } from './user.entity';
-import { SubscriptionTier } from '../../common/config/subscription-config';
 
-// Re-export for convenience
-export { SubscriptionTier } from '../../common/config/subscription-config';
-
-export enum SubscriptionStatus {
-  ACTIVE = 'active',
-  CANCELED = 'canceled',
-  EXPIRED = 'expired',
-  PAST_DUE = 'past_due',
-  TRIALING = 'trialing',
-}
-
-export enum BillingCycle {
-  MONTHLY = 'monthly',
-  YEARLY = 'yearly',
-}
-
-@Entity('subscriptions')
-export class Subscription {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column()
-  userId: string;
+@Entity({ name: 'subscriptions' })
+@Index(['userId', 'status'])
+@Index('uq_subscriptions__user_active', ['userId'], {
+  unique: true,
+  where: "\"status\" IN ('trialing','active','past_due')",
+})
+@Check(`"price" IS NULL OR "price" >= 0`)
+@Check(`"currency" = upper("currency") AND length("currency") = 3`)
+export class Subscription extends BaseEntity {
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
-  user: User;
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
   @Column({
     type: 'enum',
     enum: SubscriptionTier,
     default: SubscriptionTier.FREE,
+    enumName: 'subscription_tier',
   })
-  tier: SubscriptionTier;
+  tier!: SubscriptionTier;
 
   @Column({
     type: 'enum',
     enum: SubscriptionStatus,
     default: SubscriptionStatus.ACTIVE,
+    enumName: 'subscription_status',
   })
-  status: SubscriptionStatus;
+  status!: SubscriptionStatus;
 
   @Column({
     type: 'enum',
     enum: BillingCycle,
     nullable: true,
+    enumName: 'billing_cycle',
+    name: 'billing_cycle',
   })
-  billingCycle: BillingCycle;
+  billingCycle!: BillingCycle | null;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
-  price: number;
+  @Column({
+    type: 'numeric',
+    precision: 19,
+    scale: 4,
+    nullable: true,
+  })
+  price!: string | null;
 
-  @Column({ nullable: true })
-  stripeCustomerId: string;
+  @Column({ type: 'char', length: 3, default: 'USD' })
+  currency!: string;
 
-  @Column({ nullable: true })
-  stripeSubscriptionId: string;
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'stripe_subscription_id' })
+  stripeSubscriptionId!: string | null;
 
-  @Column({ nullable: true })
-  stripePriceId: string;
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'stripe_price_id' })
+  stripePriceId!: string | null;
 
-  @Column({ type: 'timestamp', nullable: true })
-  currentPeriodStart: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'current_period_start' })
+  currentPeriodStart!: Date | null;
 
-  @Column({ type: 'timestamp', nullable: true })
-  currentPeriodEnd: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'current_period_end' })
+  currentPeriodEnd!: Date | null;
 
-  @Column({ type: 'timestamp', nullable: true })
-  trialStart: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'trial_start' })
+  trialStart!: Date | null;
 
-  @Column({ type: 'timestamp', nullable: true })
-  trialEnd: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'trial_end' })
+  trialEnd!: Date | null;
 
-  @Column({ type: 'timestamp', nullable: true })
-  canceledAt: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'canceled_at' })
+  canceledAt!: Date | null;
 
-  @Column({ type: 'timestamp', nullable: true })
-  cancelAtPeriodEnd: boolean;
+  @Column({ type: 'boolean', default: false, name: 'cancel_at_period_end' })
+  cancelAtPeriodEnd!: boolean;
 
-  @Column({ type: 'json', nullable: true })
-  metadata: Record<string, unknown>;
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @Column({ type: 'jsonb', nullable: true })
+  metadata!: Record<string, unknown> | null;
 }

@@ -1,36 +1,32 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { UserSettings } from '@database/entities/user-settings.entity';
+import { UserSetting } from '@database/entities';
 import { UpdateSettingsDto } from './dto/settings.dto';
+
+// Alias for backward compat
+export { UserSetting as UserSettings };
 
 @Injectable()
 export class UserSettingsService {
   private readonly logger = new Logger(UserSettingsService.name);
 
   constructor(
-    @InjectRepository(UserSettings)
-    private userSettingsRepository: Repository<UserSettings>,
+    @InjectRepository(UserSetting)
+    private userSettingsRepository: Repository<UserSetting>,
   ) {}
 
-  /**
-   * Get or create user settings
-   */
-  async getSettings(userId: string): Promise<UserSettings> {
-    let settings = await this.userSettingsRepository.findOne({
-      where: { userId },
-    });
+  async getSettings(userId: string): Promise<UserSetting> {
+    let settings = await this.userSettingsRepository.findOne({ where: { userId } });
 
     if (!settings) {
-      // Create default settings
       settings = this.userSettingsRepository.create({
         userId,
-        gmailIntegrationEnabled: false,
-        autoCreateTransactions: true,
-        notifyOnNewTransactions: true,
-        parsingPreferences: {
-          minConfidenceScore: 0.7,
-          skipDuplicates: true,
+        preferences: {
+          gmailIntegrationEnabled: false,
+          autoCreateTransactions: true,
+          notifyOnNewTransactions: true,
+          parsingPreferences: { minConfidenceScore: 0.7, skipDuplicates: true },
         },
       });
       await this.userSettingsRepository.save(settings);
@@ -40,70 +36,52 @@ export class UserSettingsService {
     return settings;
   }
 
-  /**
-   * Update user settings
-   */
-  async updateSettings(userId: string, dto: UpdateSettingsDto): Promise<UserSettings> {
+  async updateSettings(userId: string, dto: UpdateSettingsDto): Promise<UserSetting> {
     const settings = await this.getSettings(userId);
+    const prefs = (settings.preferences as any) ?? {};
 
-    // Update fields
-    if (dto.gmailIntegrationEnabled !== undefined) {
-      settings.gmailIntegrationEnabled = dto.gmailIntegrationEnabled;
-    }
-    if (dto.emailStartDate !== undefined) {
-      settings.emailStartDate = dto.emailStartDate;
-    }
-    if (dto.emailEndDate !== undefined) {
-      settings.emailEndDate = dto.emailEndDate;
-    }
-    if (dto.trackedSenderEmails !== undefined) {
-      settings.trackedSenderEmails = dto.trackedSenderEmails;
-    }
-    if (dto.autoCreateTransactions !== undefined) {
-      settings.autoCreateTransactions = dto.autoCreateTransactions;
-    }
-    if (dto.notifyOnNewTransactions !== undefined) {
-      settings.notifyOnNewTransactions = dto.notifyOnNewTransactions;
-    }
+    if (dto.locale !== undefined) settings.locale = dto.locale;
+    if (dto.timezone !== undefined) settings.timezone = dto.timezone;
+    if (dto.currency !== undefined) settings.currency = dto.currency;
+    if (dto.theme !== undefined) settings.theme = dto.theme;
+    if (dto.analyticsEnabled !== undefined) settings.analyticsEnabled = dto.analyticsEnabled;
+
+    // Gmail/email preferences stored in jsonb
+    if (dto.gmailIntegrationEnabled !== undefined)
+      prefs.gmailIntegrationEnabled = dto.gmailIntegrationEnabled;
+    if (dto.emailStartDate !== undefined) prefs.emailStartDate = dto.emailStartDate;
+    if (dto.emailEndDate !== undefined) prefs.emailEndDate = dto.emailEndDate;
+    if (dto.trackedSenderEmails !== undefined) prefs.trackedSenderEmails = dto.trackedSenderEmails;
+    if (dto.autoCreateTransactions !== undefined)
+      prefs.autoCreateTransactions = dto.autoCreateTransactions;
+    if (dto.notifyOnNewTransactions !== undefined)
+      prefs.notifyOnNewTransactions = dto.notifyOnNewTransactions;
     if (dto.parsingPreferences !== undefined) {
-      settings.parsingPreferences = {
-        ...settings.parsingPreferences,
-        ...dto.parsingPreferences,
-      };
+      prefs.parsingPreferences = { ...prefs.parsingPreferences, ...dto.parsingPreferences };
     }
 
+    settings.preferences = prefs;
     await this.userSettingsRepository.save(settings);
     this.logger.log(`Updated settings for user ${userId}`);
 
     return settings;
   }
 
-  /**
-   * Enable Gmail integration
-   */
-  async enableGmailIntegration(userId: string): Promise<UserSettings> {
+  async enableGmailIntegration(userId: string): Promise<UserSetting> {
     const settings = await this.getSettings(userId);
-    settings.gmailIntegrationEnabled = true;
+    settings.preferences = { ...(settings.preferences as any), gmailIntegrationEnabled: true };
     await this.userSettingsRepository.save(settings);
-    this.logger.log(`Enabled Gmail integration for user ${userId}`);
     return settings;
   }
 
-  /**
-   * Disable Gmail integration
-   */
-  async disableGmailIntegration(userId: string): Promise<UserSettings> {
+  async disableGmailIntegration(userId: string): Promise<UserSetting> {
     const settings = await this.getSettings(userId);
-    settings.gmailIntegrationEnabled = false;
+    settings.preferences = { ...(settings.preferences as any), gmailIntegrationEnabled: false };
     await this.userSettingsRepository.save(settings);
-    this.logger.log(`Disabled Gmail integration for user ${userId}`);
     return settings;
   }
 
-  /**
-   * Get or create settings (alias for getSettings)
-   */
-  async getOrCreateUserConfig(userId: string): Promise<UserSettings> {
+  async getOrCreateUserConfig(userId: string): Promise<UserSetting> {
     return this.getSettings(userId);
   }
 }

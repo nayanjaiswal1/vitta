@@ -1,60 +1,53 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
-import { SubscriptionTier, TierLimits, FeatureFlag } from '../../common/config/subscription-config';
+import { Check, Column, Entity, Index } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
+import { MoneyColumn } from '../common/money';
+import { SubscriptionTier } from './enums';
 
-export enum BillingCycle {
-  MONTHLY = 'monthly',
-  YEARLY = 'yearly',
-}
+@Entity({ name: 'subscription_plans' })
+@Index(['tier'], { unique: true })
+@Check(`"monthly_price" >= 0 AND "yearly_price" >= 0`)
+@Check(`"currency" = upper("currency") AND length("currency") = 3`)
+export class SubscriptionPlan extends BaseEntity {
+  @Column({
+    type: 'enum',
+    enum: SubscriptionTier,
+    enumName: 'subscription_tier',
+  })
+  tier!: SubscriptionTier;
 
-@Entity('subscription_plans')
-export class SubscriptionPlan {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ unique: true })
-  tier: SubscriptionTier;
-
-  @Column()
-  name: string;
+  @Column({ type: 'varchar', length: 120 })
+  name!: string;
 
   @Column({ type: 'text', nullable: true })
-  description: string;
+  description!: string | null;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
-  monthlyPrice: number;
+  @MoneyColumn({ comment: 'Monthly retail price' })
+  monthlyPrice!: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
-  yearlyPrice: number;
+  @MoneyColumn({ comment: 'Yearly retail price' })
+  yearlyPrice!: number;
 
-  @Column({ default: 'USD' })
-  currency: string;
+  @Column({ type: 'char', length: 3, default: 'USD' })
+  currency!: string;
 
-  // Store limits from centralized config
   @Column({ type: 'jsonb', nullable: true })
-  limits: TierLimits;
+  limits!: Record<string, number | null> | null;
 
-  // Store accessible feature flags from centralized config
-  @Column({ type: 'jsonb', nullable: true })
-  features: FeatureFlag[];
+  @Column({ type: 'text', array: true, default: () => "'{}'::text[]" })
+  features!: string[];
 
-  @Column({ default: true })
-  isActive: boolean;
+  @Column({ type: 'boolean', default: true, name: 'is_active' })
+  isActive!: boolean;
 
-  @Column({ default: false })
-  isPopular: boolean;
+  @Column({ type: 'boolean', default: false, name: 'is_popular' })
+  isPopular!: boolean;
 
-  @Column({ type: 'int', default: 0 })
-  sortOrder: number;
+  @Column({ type: 'int', default: 0, name: 'sort_order' })
+  sortOrder!: number;
 
-  @CreateDateColumn()
-  createdAt: Date;
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'stripe_monthly_price_id' })
+  stripeMonthlyPriceId!: string | null;
 
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'stripe_yearly_price_id' })
+  stripeYearlyPriceId!: string | null;
 }

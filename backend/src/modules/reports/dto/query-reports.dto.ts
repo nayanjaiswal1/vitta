@@ -1,21 +1,16 @@
 import { IsOptional, IsEnum, IsBoolean, IsString, IsNumber, Min } from 'class-validator';
 import { Type } from 'class-transformer';
-import { ReportType } from '@database/entities/report.entity';
+import { ReportKind } from '@database/entities';
 
 export class QueryReportsDto {
   @IsOptional()
-  @IsEnum(ReportType)
-  type?: ReportType;
+  @IsEnum(ReportKind)
+  kind?: ReportKind;
 
   @IsOptional()
   @IsBoolean()
   @Type(() => Boolean)
-  isFavorite?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  @Type(() => Boolean)
-  isShared?: boolean;
+  isScheduled?: boolean;
 
   @IsOptional()
   @IsString()

@@ -4,7 +4,7 @@ import { Job } from 'bull';
 import { EmailService } from '../email.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { EmailConnection, ConnectionStatus, NotificationType } from '@database/entities';
+import { EmailConnection, EmailConnectionStatus, NotificationKind } from '@database/entities';
 import { NotificationsService } from '@modules/notifications/notifications.service';
 import { MetricsService } from '@common/services/metrics.service';
 
@@ -56,8 +56,7 @@ export class EmailSyncProcessor {
         connections = await this.emailConnectionRepository.find({
           where: {
             userId,
-            isActive: true,
-            status: ConnectionStatus.CONNECTED,
+            status: EmailConnectionStatus.CONNECTED,
           },
         });
       }
@@ -78,8 +77,8 @@ export class EmailSyncProcessor {
       for (const connection of connections) {
         try {
           // Check if autoSync is enabled
-          if (!connection.preferences?.autoSync && !connectionId) {
-            this.logger.debug(`Skipping connection ${connection.id} - autoSync disabled`);
+          if (!connection.preferences?.parseTransactions && !connectionId) {
+            this.logger.debug(`Skipping connection ${connection.id} - parseTransactions disabled`);
             continue;
           }
 
@@ -143,7 +142,7 @@ export class EmailSyncProcessor {
           await this.notificationsService.create(userId, {
             title: 'New Transactions from Email',
             message: `${totalTransactions} new transaction(s) have been extracted from your emails`,
-            type: NotificationType.EMAIL_SYNC,
+            type: NotificationKind.EMAIL_SYNC_COMPLETED,
             data: {
               transactionCount: totalTransactions,
               emailsProcessed: totalEmails,

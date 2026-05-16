@@ -10,7 +10,10 @@ import {
   Max,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { BudgetPeriod, BudgetType } from '@database/entities';
+import { RecurrencePeriod, BudgetScope } from '@database/entities';
+// TODO: BudgetPeriod → RecurrencePeriod
+const BudgetPeriod = RecurrencePeriod;
+type BudgetPeriod = RecurrencePeriod;
 
 export class CreateBudgetDto {
   @ApiProperty({ example: 'Monthly Groceries Budget' })
@@ -26,9 +29,9 @@ export class CreateBudgetDto {
   @IsEnum(BudgetPeriod)
   period: BudgetPeriod;
 
-  @ApiProperty({ enum: BudgetType, example: BudgetType.CATEGORY })
-  @IsEnum(BudgetType)
-  type: BudgetType;
+  @ApiProperty({ enum: BudgetScope, example: BudgetScope.CATEGORY })
+  @IsEnum(BudgetScope)
+  type: BudgetScope;
 
   @ApiProperty({ example: '2025-01-01' })
   @IsDateString()

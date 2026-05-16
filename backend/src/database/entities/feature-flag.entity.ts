@@ -1,59 +1,34 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  OneToMany,
-  Index,
-} from 'typeorm';
-import { TierFeatureAccess } from './tier-feature-access.entity';
-import { UserFeatureOverride } from './user-feature-override.entity';
+import { Column, Entity, Index, OneToMany } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
 
-/**
- * Feature Flag Entity
- * Stores all available feature flags in the system
- */
-@Entity('feature_flags')
-export class FeatureFlag {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+@Entity({ name: 'feature_flags' })
+@Index(['key'], { unique: true })
+@Index(['category'])
+export class FeatureFlag extends BaseEntity {
+  @Column({ type: 'varchar', length: 80 })
+  key!: string;
 
-  @Column({ unique: true })
-  @Index()
-  key: string; // e.g., 'AI_ASSISTANT', 'DASHBOARD'
-
-  @Column()
-  name: string; // Human-readable name: e.g., 'AI Assistant'
+  @Column({ type: 'varchar', length: 120 })
+  name!: string;
 
   @Column({ type: 'text', nullable: true })
-  description: string;
+  description!: string | null;
 
-  @Column({ nullable: true })
-  category: string; // e.g., 'Automation & AI', 'Reporting', etc.
+  @Column({ type: 'varchar', length: 60, nullable: true })
+  category!: string | null;
 
-  @Column({ default: true })
-  isActive: boolean; // Global on/off switch
+  @Column({ type: 'boolean', default: true, name: 'is_active' })
+  isActive!: boolean;
 
-  @Column({ default: false })
-  isSystem: boolean; // System flags cannot be deleted
+  @Column({ type: 'boolean', default: false, name: 'is_system' })
+  isSystem!: boolean;
 
-  @Column({ type: 'json', nullable: true })
-  metadata: Record<string, unknown>; // Additional configuration
+  @Column({ type: 'jsonb', nullable: true })
+  metadata!: Record<string, unknown> | null;
 
-  @OneToMany(() => TierFeatureAccess, (access) => access.featureFlag, {
-    cascade: true,
-  })
-  tierAccess: TierFeatureAccess[];
+  @OneToMany('TierFeatureAccess', (a: { featureFlag: FeatureFlag }) => a.featureFlag)
+  tierAccess!: unknown[];
 
-  @OneToMany(() => UserFeatureOverride, (override) => override.featureFlag, {
-    cascade: true,
-  })
-  userOverrides: UserFeatureOverride[];
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @OneToMany('UserFeatureOverride', (o: { featureFlag: FeatureFlag }) => o.featureFlag)
+  userOverrides!: unknown[];
 }

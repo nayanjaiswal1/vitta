@@ -3,8 +3,8 @@ import PDFDocument from 'pdfkit';
 import ExcelJS from 'exceljs';
 import * as fs from 'fs';
 import * as path from 'path';
-import { ReportFormat } from '@database/entities/generated-report.entity';
-import { Report } from '@database/entities/report.entity';
+import { ReportFormat } from '@database/entities';
+import { Report } from '@database/entities';
 
 interface ReportData {
   summary: Record<string, any>;
@@ -292,8 +292,7 @@ export class ReportExportService {
     const jsonData = {
       report: {
         name: report.name,
-        type: report.type,
-        description: report.description,
+        kind: report.kind,
       },
       data: reportData,
     };

@@ -1,47 +1,49 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
+  Check,
   Column,
-  CreateDateColumn,
-  ManyToOne,
-  JoinColumn,
+  Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
 } from 'typeorm';
-import { User } from './user.entity';
+import { BaseEntity } from '../common/base.entity';
+import { MoneyColumn } from '../common/money';
 import { PromoCode } from './promo-code.entity';
+import { User } from './user.entity';
 
-@Entity('promo_code_usages')
+@Entity({ name: 'promo_code_usages' })
 @Index(['promoCodeId', 'userId'])
-export class PromoCodeUsage {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+@Check(`"discount_applied" >= 0 AND "original_amount" >= 0 AND "final_amount" >= 0`)
+export class PromoCodeUsage extends BaseEntity {
+  @Column({ type: 'uuid', name: 'promo_code_id' })
+  promoCodeId!: string;
 
-  @Column({ type: 'uuid' })
-  promoCodeId: string;
+  @ManyToOne(() => PromoCode, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'promo_code_id' })
+  promoCode!: PromoCode;
 
-  @ManyToOne(() => PromoCode)
-  @JoinColumn({ name: 'promoCodeId' })
-  promoCode: PromoCode;
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
-  @Column({ type: 'uuid' })
-  userId: string;
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
-  @ManyToOne(() => User)
-  @JoinColumn({ name: 'userId' })
-  user: User;
+  @MoneyColumn()
+  discountApplied!: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
-  discountApplied: number;
+  @MoneyColumn()
+  originalAmount!: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
-  originalAmount: number;
+  @MoneyColumn()
+  finalAmount!: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
-  finalAmount: number;
+  @Column({ type: 'char', length: 3, default: 'USD' })
+  currency!: string;
+
+  @Column({ type: 'uuid', nullable: true, name: 'invoice_id' })
+  invoiceId!: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  metadata: Record<string, unknown>; // Store subscription ID, order details, etc.
-
-  @CreateDateColumn()
-  usedAt: Date;
+  metadata!: Record<string, unknown> | null;
 }

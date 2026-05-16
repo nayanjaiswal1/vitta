@@ -5,7 +5,7 @@ dotenv.config({ path: resolve(__dirname, '../../.env') });
 
 import { DataSource } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
-import { User, UserRole, SubscriptionTier } from '../database/entities';
+import { User, UserRole } from '../database/entities';
 import { dataSourceOptions } from '../config/database.config';
 import * as readline from 'readline';
 
@@ -24,7 +24,6 @@ function validateEmail(email: string): boolean {
 }
 
 function validatePassword(password: string): boolean {
-  // At least 8 characters, 1 uppercase, 1 lowercase, 1 number, 1 special char
   const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
   return passwordRegex.test(password);
 }
@@ -111,11 +110,10 @@ async function createAdminUser() {
 
     if (existingUser) {
       // Update existing user
-      existingUser.password = hashedPassword;
+      existingUser.passwordHash = hashedPassword;
       existingUser.firstName = firstName;
       existingUser.lastName = lastName;
       existingUser.role = UserRole.ADMIN;
-      existingUser.subscriptionTier = SubscriptionTier.ENTERPRISE;
       existingUser.isActive = true;
       existingUser.emailVerified = true;
 
@@ -125,11 +123,10 @@ async function createAdminUser() {
       // Create new admin user
       const adminUser = userRepository.create({
         email,
-        password: hashedPassword,
+        passwordHash: hashedPassword,
         firstName,
         lastName,
         role: UserRole.ADMIN,
-        subscriptionTier: SubscriptionTier.ENTERPRISE,
         isActive: true,
         emailVerified: true,
         language: 'en',

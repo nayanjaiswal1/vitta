@@ -36,7 +36,7 @@ export class GdprController {
     const userId = req.user['sub'];
     return this.gdprService.deleteUserAccount(
       userId,
-      deleteAccountDto.password,
+      deleteAccountDto.passwordHash,
       deleteAccountDto.reason,
     );
   }

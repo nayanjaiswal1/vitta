@@ -15,7 +15,8 @@ export class RemindersService {
     const reminder = this.reminderRepository.create({
       ...createDto,
       userId,
-    });
+      kind: (createDto as any).type, // TODO: DTO.type → Reminder.kind
+    } as any);
 
     return this.reminderRepository.save(reminder);
   }
@@ -150,10 +151,10 @@ export class RemindersService {
       overdue: overdue.length,
       upcomingWeek: upcoming.length,
       byType: {
-        bill: active.filter((r) => r.type === 'bill').length,
-        repayment: active.filter((r) => r.type === 'repayment').length,
-        goal: active.filter((r) => r.type === 'goal').length,
-        custom: active.filter((r) => r.type === 'custom').length,
+        bill: active.filter((r) => r.kind === 'bill').length,
+        repayment: active.filter((r) => r.kind === 'repayment').length,
+        goal: active.filter((r) => r.kind === 'goal').length,
+        custom: active.filter((r) => r.kind === 'custom').length,
       },
     };
   }

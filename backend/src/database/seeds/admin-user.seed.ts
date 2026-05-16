@@ -1,6 +1,6 @@
 import { DataSource } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
-import { User, UserRole, SubscriptionTier } from '../entities';
+import { User, UserRole } from '../entities';
 
 /**
  * Seed an admin user
@@ -36,7 +36,7 @@ export async function seedAdminUser(dataSource: DataSource) {
   if (existingUser) {
     // Upgrade existing user to admin
     existingUser.role = UserRole.ADMIN;
-    existingUser.subscriptionTier = SubscriptionTier.ENTERPRISE;
+    // subscriptionTier lives on Subscription entity, not User
     existingUser.isActive = true;
     existingUser.emailVerified = true;
     await userRepository.save(existingUser);
@@ -49,11 +49,10 @@ export async function seedAdminUser(dataSource: DataSource) {
 
   const adminUser = userRepository.create({
     email: adminEmail,
-    password: hashedPassword,
+    passwordHash: hashedPassword,
     firstName: adminFirstName,
     lastName: adminLastName,
     role: UserRole.ADMIN,
-    subscriptionTier: SubscriptionTier.ENTERPRISE,
     isActive: true,
     emailVerified: true,
     language: 'en',

@@ -14,7 +14,7 @@ import { CategoriesService } from './categories.service';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
-import { CategoryType } from '@database/entities';
+import { CategoryKind } from '@database/entities';
 
 @ApiTags('Categories')
 @ApiBearerAuth()
@@ -52,7 +52,7 @@ export class CategoriesController {
 
   @Get('type/:type')
   @ApiOperation({ summary: 'Get categories by type' })
-  findByType(@CurrentUser('id') userId: string, @Param('type') type: CategoryType) {
+  findByType(@CurrentUser('id') userId: string, @Param('type') type: CategoryKind) {
     return this.categoriesService.findByType(userId, type);
   }
 

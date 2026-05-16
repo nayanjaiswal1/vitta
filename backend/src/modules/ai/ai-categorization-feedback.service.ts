@@ -1,14 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { AiCategorizationFeedback, FeedbackType } from '@database/entities';
+import { AiCategorizationFeedback, AICategorizationFeedbackKind } from '@database/entities';
+
+// FeedbackType renamed to AICategorizationFeedbackKind
+type FeedbackType = AICategorizationFeedbackKind;
+const FeedbackType = AICategorizationFeedbackKind;
 
 export interface SubmitFeedbackDto {
   transactionId: string;
-  transactionDescription: string;
+  transactionDescription?: string; // removed from entity, optional here
   suggestedCategoryId: string | null;
   correctCategoryId: string;
-  feedbackType: FeedbackType;
+  kind: FeedbackType;
   originalConfidence?: number;
   alternativeSuggestions?: { categoryId: string; confidence: number }[];
 }
@@ -24,12 +28,12 @@ export class AiCategorizationFeedbackService {
     const feedback = this.feedbackRepository.create({
       userId,
       transactionId: dto.transactionId,
-      transactionDescription: dto.transactionDescription,
+      // transactionDescription removed from entity; get via transaction relation
       suggestedCategoryId: dto.suggestedCategoryId || undefined,
-      correctCategoryId: dto.correctCategoryId,
-      feedbackType: dto.feedbackType,
-      originalConfidence: dto.originalConfidence,
-      alternativeSuggestions: dto.alternativeSuggestions,
+      acceptedCategoryId: dto.correctCategoryId,
+      kind: dto.kind,
+      confidence: dto.originalConfidence !== undefined ? String(dto.originalConfidence) : undefined,
+      notes: dto.alternativeSuggestions ? JSON.stringify(dto.alternativeSuggestions) : undefined,
     });
 
     return this.feedbackRepository.save(feedback);
@@ -38,7 +42,7 @@ export class AiCategorizationFeedbackService {
   async getUserFeedback(userId: string, limit: number = 100) {
     return this.feedbackRepository.find({
       where: { userId },
-      relations: ['suggestedCategory', 'correctCategory'],
+      relations: ['suggestedCategory', 'acceptedCategory'],
       order: { createdAt: 'DESC' },
       take: limit,
     });
@@ -50,9 +54,9 @@ export class AiCategorizationFeedbackService {
     });
 
     const total = allFeedback.length;
-    const accepted = allFeedback.filter((f) => f.feedbackType === FeedbackType.ACCEPT).length;
-    const rejected = allFeedback.filter((f) => f.feedbackType === FeedbackType.REJECT).length;
-    const corrected = allFeedback.filter((f) => f.feedbackType === FeedbackType.CORRECT).length;
+    const accepted = allFeedback.filter((f) => f.kind === FeedbackType.ACCEPT).length;
+    const rejected = allFeedback.filter((f) => f.kind === FeedbackType.REJECT).length;
+    const corrected = allFeedback.filter((f) => f.kind === FeedbackType.CORRECT).length;
 
     // Calculate accuracy
     const accuracy = total > 0 ? Math.round((accepted / total) * 100) : 0;
@@ -70,7 +74,7 @@ export class AiCategorizationFeedbackService {
 
       const stats = categoryAccuracy.get(categoryId)!;
       stats.total++;
-      if (feedback.feedbackType === FeedbackType.ACCEPT) {
+      if (feedback.kind === FeedbackType.ACCEPT) {
         stats.correct++;
       }
     }
@@ -95,19 +99,21 @@ export class AiCategorizationFeedbackService {
   async getCategorizationPatterns(userId: string) {
     const feedback = await this.feedbackRepository.find({
       where: { userId },
-      relations: ['correctCategory'],
+      relations: ['acceptedCategory', 'transaction'],
     });
 
     // Build patterns: description keywords -> category
     const patterns = new Map<string, Map<string, number>>();
 
     for (const item of feedback) {
-      if (!item.correctCategoryId) continue;
+      if (!item.acceptedCategoryId) continue;
 
-      const words = item.transactionDescription
+      // transactionDescription removed from entity; get via transaction relation
+      const txDescription = (item as any).transaction?.description ?? '';
+      const words = txDescription
         .toLowerCase()
         .split(/\s+/)
-        .filter((w) => w.length > 3); // Only consider words longer than 3 chars
+        .filter((w: string) => w.length > 3); // Only consider words longer than 3 chars
 
       for (const word of words) {
         if (!patterns.has(word)) {
@@ -115,8 +121,8 @@ export class AiCategorizationFeedbackService {
         }
 
         const categoryMap = patterns.get(word)!;
-        const count = categoryMap.get(item.correctCategoryId) || 0;
-        categoryMap.set(item.correctCategoryId, count + 1);
+        const count = categoryMap.get(item.acceptedCategoryId) || 0;
+        categoryMap.set(item.acceptedCategoryId, count + 1);
       }
     }
 

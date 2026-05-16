@@ -2,10 +2,10 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { InvestmentsService } from './investments.service';
 import { InvestmentsController } from './investments.controller';
-import { Investment } from '@database/entities';
+import { InvestmentLot } from '@database/entities';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Investment])],
+  imports: [TypeOrmModule.forFeature([InvestmentLot])],
   controllers: [InvestmentsController],
   providers: [InvestmentsService],
   exports: [InvestmentsService],

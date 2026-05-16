@@ -757,7 +757,7 @@ async function seedComprehensiveDemo() {
 
     console.log('📋 Summary:');
     console.log(
-      `   Demo User: demo@fms.app (password: ${DEMO_PASSWORD === 'demo123' ? 'demo123' : 'set via DEMO_USER_PASSWORD'})`,
+      `   Demo User: demo@fms.app (passwordHash: ${DEMO_PASSWORD === 'demo123' ? 'demo123' : 'set via DEMO_USER_PASSWORD'})`,
     );
     console.log(`   Friends: ${friendsData.length}`);
     console.log(`   Accounts: ${accountsData.length}`);

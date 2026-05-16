@@ -10,7 +10,10 @@ import {
   Min,
   Max,
 } from 'class-validator';
-import { GroupBudgetPeriod } from '@database/entities';
+import { RecurrencePeriod } from '@database/entities';
+// TODO: GroupBudgetPeriod → RecurrencePeriod
+const GroupBudgetPeriod = RecurrencePeriod;
+type GroupBudgetPeriod = RecurrencePeriod;
 
 export class CreateGroupBudgetDto {
   @IsString()

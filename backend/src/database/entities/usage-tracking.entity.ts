@@ -1,81 +1,73 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
+  Check,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  JoinColumn,
+  Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
+  Unique,
 } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
 import { User } from './user.entity';
 
-@Entity('usage_tracking')
-@Index(['userId', 'period'])
-export class UsageTracking {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column()
-  userId: string;
+@Entity({ name: 'usage_tracking' })
+@Unique('uq_usage_tracking__user_id_period_year_period_month', ['userId', 'periodYear', 'periodMonth'])
+@Index(['periodYear', 'periodMonth'])
+@Check(`"period_month" BETWEEN 1 AND 12`)
+@Check(`"period_year" BETWEEN 2000 AND 2200`)
+export class UsageTracking extends BaseEntity {
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
-  user: User;
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
-  // Period identifier (e.g., '2024-11' for monthly tracking)
-  @Column()
-  period: string;
+  @Column({ type: 'smallint', name: 'period_year' })
+  periodYear!: number;
 
-  // Resource counts
-  @Column({ default: 0 })
-  transactionsCount: number;
+  @Column({ type: 'smallint', name: 'period_month' })
+  periodMonth!: number;
 
-  @Column({ default: 0 })
-  accountsCount: number;
+  @Column({ type: 'int', default: 0, name: 'transactions_count' })
+  transactionsCount!: number;
 
-  @Column({ default: 0 })
-  budgetsCount: number;
+  @Column({ type: 'int', default: 0, name: 'accounts_count' })
+  accountsCount!: number;
 
-  @Column({ default: 0 })
-  groupsCount: number;
+  @Column({ type: 'int', default: 0, name: 'budgets_count' })
+  budgetsCount!: number;
 
-  @Column({ default: 0 })
-  investmentsCount: number;
+  @Column({ type: 'int', default: 0, name: 'groups_count' })
+  groupsCount!: number;
 
-  @Column({ default: 0 })
-  reportsCount: number;
+  @Column({ type: 'int', default: 0, name: 'investments_count' })
+  investmentsCount!: number;
 
-  @Column({ default: 0 })
-  apiCallsCount: number;
+  @Column({ type: 'int', default: 0, name: 'reports_count' })
+  reportsCount!: number;
 
-  @Column({ default: 0 })
-  exportsCount: number;
+  @Column({ type: 'int', default: 0, name: 'api_calls_count' })
+  apiCallsCount!: number;
 
-  @Column({ default: 0 })
-  importsCount: number;
+  @Column({ type: 'int', default: 0, name: 'exports_count' })
+  exportsCount!: number;
 
-  // Storage tracking (in bytes)
-  @Column({ type: 'bigint', default: 0 })
-  storageUsed: number;
+  @Column({ type: 'int', default: 0, name: 'imports_count' })
+  importsCount!: number;
 
-  // Feature usage counts
-  @Column({ default: 0 })
-  aiAssistantCalls: number;
+  @Column({ type: 'bigint', default: 0, name: 'storage_used_bytes' })
+  storageUsedBytes!: string;
 
-  @Column({ default: 0 })
-  advancedAnalyticsViews: number;
+  @Column({ type: 'int', default: 0, name: 'ai_assistant_calls' })
+  aiAssistantCalls!: number;
 
-  @Column({ default: 0 })
-  insightsGenerated: number;
+  @Column({ type: 'int', default: 0, name: 'advanced_analytics_views' })
+  advancedAnalyticsViews!: number;
 
-  // Last updated timestamps for each resource
-  @Column({ type: 'json', nullable: true })
-  lastUpdated: Record<string, Date>;
+  @Column({ type: 'int', default: 0, name: 'insights_generated' })
+  insightsGenerated!: number;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @Column({ type: 'jsonb', nullable: true, name: 'last_updated_per_resource' })
+  lastUpdatedPerResource!: Record<string, string> | null;
 }

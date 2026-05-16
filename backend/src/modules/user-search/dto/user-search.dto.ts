@@ -23,7 +23,7 @@ export class UserSearchResultDto {
     lastName: string;
     email: string;
     phone?: string;
-    photo?: string;
+    photoUrl?: string;
     isVerified: boolean;
   };
   connection?: {

@@ -10,7 +10,7 @@ import { Repository, DataSource } from 'typeorm';
 import { Account, AccountType, Transaction } from '@database/entities';
 import { encrypt, decrypt } from '@common/utils/encryption.util';
 import { AuditService } from '../audit/audit.service';
-import { AuditAction } from '@database/entities/audit-log.entity';
+import { AuditAction } from '@database/entities';
 import { CreateAccountDto, UpdateAccountDto } from './dto/account.dto';
 
 export interface AccountFilters {
@@ -53,7 +53,7 @@ export class AccountsService {
       balance: createDto.balance,
       currency: createDto.currency,
       bankName: createDto.institution,
-      accountNumber: createDto.accountNumber,
+      accountNumberLast4: createDto.accountNumber,
       description: createDto.description,
       statementPassword: createDto.statementPassword,
       userId,
@@ -97,8 +97,7 @@ export class AccountsService {
 
     const qb = this.accountRepository
       .createQueryBuilder('account')
-      .where('account.userId = :userId', { userId })
-      .andWhere('account.isActive = :isActive', { isActive: true });
+      .where('account.userId = :userId', { userId });
 
     // Full-text search on name and bankName
     if (searchTerm) {
@@ -181,7 +180,9 @@ export class AccountsService {
       ...(updateDto.balance !== undefined && { balance: updateDto.balance }),
       ...(updateDto.currency !== undefined && { currency: updateDto.currency }),
       ...(updateDto.institution !== undefined && { bankName: updateDto.institution }),
-      ...(updateDto.accountNumber !== undefined && { accountNumber: updateDto.accountNumber }),
+      ...(updateDto.accountNumber !== undefined && {
+        accountNumberLast4: updateDto.accountNumber,
+      }),
       ...(updateDto.description !== undefined && { description: updateDto.description }),
       ...(updateDto.statementPassword !== undefined && {
         statementPassword: updateDto.statementPassword,
@@ -226,7 +227,6 @@ export class AccountsService {
       action: AuditAction.DELETE,
       entityType: 'Account',
       entityId: saved.id,
-      oldValues: { name: accountName, isActive: true },
       newValues: { name: accountName, isActive: false },
       description: `Deleted account: ${accountName}`,
     });
@@ -238,7 +238,6 @@ export class AccountsService {
     const result = await this.accountRepository
       .createQueryBuilder('account')
       .where('account.userId = :userId', { userId })
-      .andWhere('account.isActive = :isActive', { isActive: true })
       .select('COUNT(*)', 'totalAccounts')
       .addSelect('COALESCE(SUM(account.balance), 0)', 'totalBalance')
       .getRawOne();
@@ -310,7 +309,7 @@ export class AccountsService {
       balance: 0,
       isTemporary: true,
       tempAccountSource: source,
-      accountNumber: accountInfo.accountNumber,
+      accountNumberLast4: accountInfo.accountNumber,
       bankName: accountInfo.bankName,
       description: `Temporary account created from ${source}. Please link to an existing account or convert to permanent.`,
     });
@@ -373,7 +372,6 @@ export class AccountsService {
 
   async getTempAccounts(userId: string): Promise<Account[]> {
     return this.accountRepository.find({
-      where: { userId, isTemporary: true, isActive: true },
       order: { createdAt: 'DESC' },
     });
   }

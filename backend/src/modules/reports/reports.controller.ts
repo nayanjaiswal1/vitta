@@ -24,6 +24,7 @@ import { QueryReportsDto } from './dto/query-reports.dto';
 import { Response } from 'express';
 import * as fs from 'fs';
 import * as path from 'path';
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 
 @Controller('reports')
 @UseGuards(JwtAuthGuard)
@@ -84,11 +85,6 @@ export class ReportsController {
     return this.reportsService.duplicate(id, req.user.userId);
   }
 
-  @Post(':id/favorite')
-  async toggleFavorite(@Param('id') id: string, @Request() req) {
-    return this.reportsService.toggleFavorite(id, req.user.userId);
-  }
-
   @Post(':id/generate')
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   async generateReport(
@@ -123,16 +119,16 @@ export class ReportsController {
   ) {
     const generatedReport = await this.reportsService.getGeneratedReport(id, req.user.userId);
 
-    if (!generatedReport.fileUrl || !fs.existsSync(generatedReport.fileUrl)) {
+    if (!generatedReport.filePath || !fs.existsSync(generatedReport.filePath)) {
       throw new Error('Report file not found');
     }
 
-    const file = fs.createReadStream(generatedReport.fileUrl);
-    const stat = fs.statSync(generatedReport.fileUrl);
+    const file = fs.createReadStream(generatedReport.filePath);
+    const stat = fs.statSync(generatedReport.filePath);
 
     res.set({
       'Content-Type': this.getContentType(generatedReport.format),
-      'Content-Disposition': `attachment; filename="${generatedReport.fileName}"`,
+      'Content-Disposition': `attachment; filename="${path.basename(generatedReport.filePath || 'report')}"`,
       'Content-Length': stat.size,
     });
 

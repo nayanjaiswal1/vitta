@@ -3,12 +3,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserSearchController } from './user-search.controller';
 import { UserSearchService } from './user-search.service';
 import { UserConnectionService } from './user-connection.service';
-import { User, UserConnection, LendBorrow, Notification } from '@database/entities';
+import { User, UserConnection, LedgerEntry, Notification } from '@database/entities';
 import { InvitationsModule } from '../invitations/invitations.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([User, UserConnection, LendBorrow, Notification]),
+    TypeOrmModule.forFeature([User, UserConnection, LedgerEntry, Notification]),
     forwardRef(() => InvitationsModule),
   ],
   controllers: [UserSearchController],

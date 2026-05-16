@@ -8,7 +8,10 @@ import {
   IsDateString,
   MinLength,
 } from 'class-validator';
-import { TokenScope } from '@database/entities/api-token.entity';
+import { ApiTokenScope } from '@database/entities';
+
+// backward-compat alias
+export { ApiTokenScope as TokenScope };
 
 export class CreateApiTokenDto {
   @ApiProperty({ description: 'Name for the API token', example: 'My AI Agent Token' })
@@ -18,13 +21,13 @@ export class CreateApiTokenDto {
 
   @ApiProperty({
     description: 'Scopes for the token',
-    enum: TokenScope,
+    enum: ApiTokenScope,
     isArray: true,
-    example: [TokenScope.READ, TokenScope.WRITE],
+    example: [ApiTokenScope.READ, ApiTokenScope.WRITE],
   })
   @IsArray()
-  @IsEnum(TokenScope, { each: true })
-  scopes: TokenScope[];
+  @IsEnum(ApiTokenScope, { each: true })
+  scopes: ApiTokenScope[];
 
   @ApiPropertyOptional({
     description: 'Token expiration date',
@@ -43,20 +46,20 @@ export class UpdateApiTokenDto {
 
   @ApiPropertyOptional({
     description: 'Updated scopes',
-    enum: TokenScope,
+    enum: ApiTokenScope,
     isArray: true,
   })
   @IsOptional()
   @IsArray()
-  @IsEnum(TokenScope, { each: true })
-  scopes?: TokenScope[];
+  @IsEnum(ApiTokenScope, { each: true })
+  scopes?: ApiTokenScope[];
 
   @ApiPropertyOptional({ description: 'Updated expiration date' })
   @IsOptional()
   @IsDateString()
   expiresAt?: string;
 
-  @ApiPropertyOptional({ description: 'Whether the token is active' })
+  @ApiPropertyOptional({ description: 'Whether the token is active (false = revoke)' })
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
@@ -69,20 +72,23 @@ export class ApiTokenResponseDto {
   @ApiProperty()
   name: string;
 
-  @ApiProperty()
-  token: string;
+  @ApiPropertyOptional({ description: 'Raw token value - only shown on creation' })
+  token?: string;
 
-  @ApiProperty({ enum: TokenScope, isArray: true })
-  scopes: TokenScope[];
+  @ApiProperty()
+  tokenPrefix: string;
+
+  @ApiProperty({ enum: ApiTokenScope, isArray: true })
+  scopes: ApiTokenScope[];
 
   @ApiProperty()
   expiresAt: Date | null;
 
-  @ApiProperty()
+  @ApiProperty({ description: 'Active when revokedAt is null' })
   isActive: boolean;
 
   @ApiProperty()
-  lastUsedAt: string | null;
+  lastUsedAt: Date | null;
 
   @ApiProperty()
   createdAt: Date;

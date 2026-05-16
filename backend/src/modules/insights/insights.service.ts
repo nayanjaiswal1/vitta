@@ -160,7 +160,6 @@ export class InsightsService {
         userId,
         type: TransactionType.EXPENSE,
         date: Between(startDate, endDate),
-        isDeleted: false,
       },
       relations: ['category'],
     });
@@ -179,7 +178,6 @@ export class InsightsService {
         userId,
         type: TransactionType.EXPENSE,
         date: Between(prevStartDate, prevEndDate),
-        isDeleted: false,
       },
       relations: ['category'],
     });
@@ -266,7 +264,6 @@ export class InsightsService {
     const insights: InsightDto[] = [];
 
     const budgets = await this.budgetRepository.find({
-      where: { userId, isActive: true },
     });
 
     // Calculate spent amounts for all budgets upfront
@@ -376,7 +373,6 @@ export class InsightsService {
         userId,
         type: TransactionType.EXPENSE,
         date: Between(startDate, endDate),
-        isDeleted: false,
       },
       relations: ['category'],
     });
@@ -386,7 +382,6 @@ export class InsightsService {
         userId,
         type: TransactionType.INCOME,
         date: Between(startDate, endDate),
-        isDeleted: false,
       },
     });
 
@@ -455,7 +450,6 @@ export class InsightsService {
         userId,
         type: TransactionType.EXPENSE,
         date: Between(startDate, endDate),
-        isDeleted: false,
       },
       relations: ['category'],
     });
@@ -469,7 +463,6 @@ export class InsightsService {
         userId,
         type: TransactionType.EXPENSE,
         date: Between(historicalStartDate, startDate),
-        isDeleted: false,
       },
       relations: ['category'],
     });
@@ -574,11 +567,9 @@ export class InsightsService {
         where: {
           userId,
           date: Between(threeMonthsAgo, now),
-          isDeleted: false,
         },
       }),
       this.budgetRepository.find({
-        where: { userId, isActive: true },
       }),
     ]);
 
@@ -616,7 +607,7 @@ export class InsightsService {
       budgetAdherenceScore = 15; // Default score if no budgets set
     }
 
-    // 3. Expense Ratio (0-25 points)
+    // 3. LedgerEntry Ratio (0-25 points)
     const expenseRatio = income > 0 ? (expenses / income) * 100 : 100;
     const expenseRatioScore = Math.max(0, 25 - (expenseRatio / 100) * 25);
 
@@ -709,7 +700,6 @@ export class InsightsService {
         userId,
         type: TransactionType.EXPENSE,
         date: Between(startDate, endDate),
-        isDeleted: false,
       },
       relations: ['category'],
     });
@@ -812,7 +802,6 @@ export class InsightsService {
         userId,
         type: TransactionType.EXPENSE,
         date: MoreThanOrEqual(months[2]),
-        isDeleted: false,
       },
       relations: ['category'],
     });
@@ -871,7 +860,6 @@ export class InsightsService {
       where: {
         userId,
         date: Between(threeMonthsAgo, now),
-        isDeleted: false,
       },
       relations: ['category'],
     });
@@ -911,7 +899,6 @@ export class InsightsService {
 
     // Budget risks
     const budgets = await this.budgetRepository.find({
-      where: { userId, isActive: true },
     });
 
     const budgetRisks: string[] = [];
@@ -952,12 +939,10 @@ export class InsightsService {
           where: {
             userId,
             date: Between(startDate, endDate),
-            isDeleted: false,
           },
           relations: ['category'],
         }),
         this.budgetRepository.find({
-          where: { userId, isActive: true },
         }),
       ]);
 
@@ -1173,7 +1158,6 @@ Focus on unique insights not covered in existing analysis. Be specific and actio
       userId,
       type: TransactionType.EXPENSE,
       date: Between(budget.startDate, budget.endDate),
-      isDeleted: false,
     };
 
     // Add category filter if budget is category-specific

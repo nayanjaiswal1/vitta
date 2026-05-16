@@ -4,7 +4,7 @@ import { PdfParserService, PdfParseResult } from './pdf-parser.service';
 import { PasswordHandlerService } from './password-handler.service';
 import { User } from '@/database/entities/user.entity';
 import { StatementProcessingMethod } from '../document-processing/dto/process-statement-with-password.dto';
-import { DocumentProcessingProvider } from '@database/entities/document-processing-request.entity';
+import { DocumentProcessingProvider } from '@database/entities';
 import { StatementNormalizerService } from './statement-parsing/statement-normalizer.service';
 import { StatementParsingPipelineService } from './statement-parsing/statement-parsing-pipeline.service';
 

@@ -197,7 +197,7 @@ export class SubscriptionsController {
       finalAmount: validation.finalAmount,
       promoCode: {
         code: validation.promoCode.code,
-        type: validation.promoCode.type,
+        type: validation.promoCode.kind,
         freeTrialDays: validation.promoCode.freeTrialDays,
       },
     };

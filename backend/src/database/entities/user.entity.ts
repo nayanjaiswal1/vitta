@@ -1,191 +1,128 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  OneToMany,
-  OneToOne,
   BeforeInsert,
   BeforeUpdate,
+  Check,
+  Column,
+  Entity,
+  Index,
 } from 'typeorm';
-import { Account } from './account.entity';
-import { Transaction } from './transaction.entity';
-import { Budget } from './budget.entity';
-import { GroupMember } from './group-member.entity';
-import { Investment } from './investment.entity';
-import { LendBorrow } from './lend-borrow.entity';
-import { Notification } from './notification.entity';
-import { Reminder } from './reminder.entity';
-import { EmailConnection } from './email-connection.entity';
-import { Category } from './category.entity';
-import { Tag } from './tag.entity';
-import { Session } from './session.entity';
-import { Subscription } from './subscription.entity';
+import { SoftDeletableEntity } from '../common/base.entity';
+import { encryptedTransformer, hashedTokenTransformer } from '../common/transformers';
+import { UserRole } from './enums';
 
-export enum UserRole {
-  USER = 'user',
-  ADMIN = 'admin',
-}
+@Entity({ name: 'users' })
+@Index('ix_users__email_lower', { synchronize: false })
+@Check(`"email" = lower("email")`)
+@Check(`length("password_hash") >= 60 AND length("password_hash") <= 200`)
+export class User extends SoftDeletableEntity {
+  @Column({ type: 'citext', unique: true })
+  email!: string;
 
-export enum SubscriptionTier {
-  FREE = 'free',
-  BASIC = 'basic',
-  PREMIUM = 'premium',
-  ENTERPRISE = 'enterprise',
-}
+  @Column({ type: 'varchar', length: 200, name: 'password_hash' })
+  passwordHash!: string;
 
-@Entity('users')
-export class User {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @Column({ type: 'varchar', length: 100, name: 'first_name' })
+  firstName!: string;
 
-  @Column({ unique: true })
-  email: string;
+  @Column({ type: 'varchar', length: 100, name: 'last_name' })
+  lastName!: string;
 
-  @Column()
-  password: string;
+  @Column({ type: 'date', nullable: true, name: 'date_of_birth' })
+  dateOfBirth!: Date | null;
 
-  @Column()
-  firstName: string;
+  @Column({ type: 'text', nullable: true })
+  photoUrl!: string | null;
 
-  @Column()
-  lastName: string;
+  @Column({ type: 'varchar', length: 32, nullable: true, unique: true })
+  phone!: string | null;
 
-  @Column({ type: 'date', nullable: true })
-  dateOfBirth: Date;
+  @Column({ type: 'boolean', default: false, name: 'phone_verified' })
+  phoneVerified!: boolean;
 
-  @Column({ nullable: true })
-  photo: string;
+  @Column({
+    type: 'enum',
+    enum: UserRole,
+    default: UserRole.USER,
+    enumName: 'user_role',
+  })
+  role!: UserRole;
 
-  @Column({ nullable: true, unique: true })
-  phone: string;
+  @Column({ type: 'varchar', length: 8, default: 'en' })
+  language!: string;
 
-  @Column({ default: false })
-  phoneVerified: boolean;
+  @Column({ type: 'varchar', length: 8, default: 'US' })
+  region!: string;
 
-  @Column({ type: 'enum', enum: UserRole, default: UserRole.USER })
-  role: UserRole;
+  @Column({ type: 'char', length: 3, default: 'USD' })
+  currency!: string;
 
-  @Column({ type: 'enum', enum: SubscriptionTier, default: SubscriptionTier.FREE })
-  subscriptionTier: SubscriptionTier;
+  @Column({ type: 'boolean', default: true, name: 'is_active' })
+  isActive!: boolean;
 
-  @Column({ nullable: true })
-  subscriptionExpiry: Date;
+  @Column({ type: 'boolean', default: false, name: 'is_demo' })
+  isDemo!: boolean;
 
-  @Column({ default: 'en' })
-  language: string;
+  @Column({ type: 'boolean', default: false, name: 'email_verified' })
+  emailVerified!: boolean;
 
-  @Column({ default: 'US' })
-  region: string;
+  @Column({
+    type: 'varchar',
+    length: 64,
+    nullable: true,
+    name: 'email_verification_token_hash',
+    transformer: hashedTokenTransformer,
+  })
+  emailVerificationToken!: string | null;
 
-  @Column({ default: 'USD' })
-  currency: string;
+  @Column({ type: 'timestamptz', nullable: true, name: 'email_verification_expires_at' })
+  emailVerificationExpiresAt!: Date | null;
 
-  @Column({ default: true })
-  isActive: boolean;
+  @Column({
+    type: 'varchar',
+    length: 64,
+    nullable: true,
+    name: 'password_reset_token_hash',
+    transformer: hashedTokenTransformer,
+  })
+  passwordResetToken!: string | null;
 
-  @Column({ default: false })
-  isDemo: boolean;
+  @Column({ type: 'timestamptz', nullable: true, name: 'password_reset_expires_at' })
+  passwordResetExpiresAt!: Date | null;
 
-  @Column({ default: false })
-  emailVerified: boolean;
+  @Column({
+    type: 'text',
+    nullable: true,
+    name: 'two_factor_secret_encrypted',
+    transformer: encryptedTransformer,
+  })
+  twoFactorSecret!: string | null;
 
-  @Column({ nullable: true })
-  emailVerificationToken: string;
+  @Column({ type: 'boolean', default: false, name: 'two_factor_enabled' })
+  twoFactorEnabled!: boolean;
 
-  @Column({ nullable: true })
-  emailVerificationTokenExpiry: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'last_login_at' })
+  lastLoginAt!: Date | null;
 
-  @Column({ nullable: true })
-  passwordResetToken: string;
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'stripe_customer_id' })
+  stripeCustomerId!: string | null;
 
-  @Column({ nullable: true })
-  passwordResetExpiry: Date;
+  @Column({ type: 'boolean', default: false, name: 'is_suspended' })
+  isSuspended!: boolean;
 
-  @Column({ nullable: true })
-  twoFactorSecret: string;
+  @Column({ type: 'text', nullable: true, name: 'suspension_reason' })
+  suspensionReason!: string | null;
 
-  @Column({ default: false })
-  twoFactorEnabled: boolean;
+  @Column({ type: 'timestamptz', nullable: true, name: 'suspended_at' })
+  suspendedAt!: Date | null;
 
-  @Column({ type: 'simple-array', nullable: true })
-  /** @deprecated Backup codes are hashed with bcrypt before storage */
-  twoFactorBackupCodes: string[];
-
-  @Column({ nullable: true })
-  refreshToken: string;
-
-  @Column({ nullable: true })
-  lastLoginAt: Date;
-
-  @Column({ nullable: true })
-  stripeCustomerId: string;
-
-  @Column({ default: false })
-  isSuspended: boolean;
-
-  @Column({ nullable: true })
-  suspensionReason: string;
-
-  @Column({ nullable: true })
-  suspendedAt: Date;
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  // Relations
-  @OneToMany(() => Account, (account) => account.user)
-  accounts: Account[];
-
-  @OneToMany(() => Transaction, (transaction) => transaction.user)
-  transactions: Transaction[];
-
-  @OneToMany(() => Budget, (budget) => budget.user)
-  budgets: Budget[];
-
-  @OneToMany(() => GroupMember, (groupMember) => groupMember.user)
-  groupMemberships: GroupMember[];
-
-  @OneToMany(() => Investment, (investment) => investment.user)
-  investments: Investment[];
-
-  @OneToMany(() => LendBorrow, (lendBorrow) => lendBorrow.user)
-  lendBorrowRecords: LendBorrow[];
-
-  @OneToMany(() => Notification, (notification) => notification.user)
-  notifications: Notification[];
-
-  @OneToMany(() => Reminder, (reminder) => reminder.user)
-  reminders: Reminder[];
-
-  @OneToMany(() => EmailConnection, (emailConnection) => emailConnection.user)
-  emailConnections: EmailConnection[];
-
-  @OneToMany(() => Category, (category) => category.user)
-  customCategories: Category[];
-
-  @OneToMany(() => Tag, (tag) => tag.user)
-  customTags: Tag[];
-
-  @OneToMany(() => Session, (session) => session.user)
-  sessions: Session[];
-
-  @OneToOne(() => Subscription, (subscription) => subscription.user)
-  subscription: Subscription;
-
-  /**
-   * Automatically set ENTERPRISE tier for admin users
-   * This ensures all admins have access to all features
-   */
   @BeforeInsert()
   @BeforeUpdate()
-  setAdminTier() {
-    if (this.role === UserRole.ADMIN && this.subscriptionTier !== SubscriptionTier.ENTERPRISE) {
-      this.subscriptionTier = SubscriptionTier.ENTERPRISE;
+  normalize(): void {
+    if (this.email) {
+      this.email = this.email.toLowerCase().trim();
+    }
+    if (this.currency) {
+      this.currency = this.currency.toUpperCase();
     }
   }
 }

@@ -4,7 +4,7 @@ import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User, JobPriority, EmailConnection, ConnectionStatus } from '@database/entities';
+import { User, JobPriority, EmailConnection, EmailConnectionStatus } from '@database/entities';
 import { JobMonitorService } from '../job-monitor.service';
 
 @Injectable()
@@ -67,8 +67,7 @@ export class JobSchedulerService {
       // Get active Gmail connections with autoSync enabled
       const connections = await this.emailConnectionRepository.find({
         where: {
-          isActive: true,
-          status: ConnectionStatus.CONNECTED,
+          status: EmailConnectionStatus.CONNECTED,
         },
         select: ['id', 'userId', 'email', 'preferences'],
       });
@@ -78,15 +77,17 @@ export class JobSchedulerService {
         return;
       }
 
-      // Filter connections with autoSync enabled
-      const autoSyncConnections = connections.filter((conn) => conn.preferences?.autoSync === true);
+      // Filter connections with parseTransactions enabled
+      const autoSyncConnections = connections.filter(
+        (conn) => !!conn.preferences?.parseTransactions,
+      );
 
       if (autoSyncConnections.length === 0) {
         this.logger.debug('No connections with autoSync enabled');
         return;
       }
 
-      // Group by user to avoid duplicate syncs
+      // LedgerGroup by user to avoid duplicate syncs
       const userIds = new Set(autoSyncConnections.map((c) => c.userId));
       let scheduledCount = 0;
 
@@ -140,8 +141,7 @@ export class JobSchedulerService {
       // Get users with active email connections
       const connections = await this.emailConnectionRepository.find({
         where: {
-          isActive: true,
-          status: ConnectionStatus.CONNECTED,
+          status: EmailConnectionStatus.CONNECTED,
         },
         select: ['id', 'userId', 'email', 'preferences'],
       });
@@ -151,12 +151,12 @@ export class JobSchedulerService {
         return;
       }
 
-      // Group connections by user
+      // LedgerGroup connections by user
       const userConnections = new Map<string, typeof connections>();
       for (const connection of connections) {
-        // Only sync connections with autoSync enabled
-        if (!connection.preferences?.autoSync) {
-          this.logger.debug(`Skipping connection ${connection.id} - autoSync disabled`);
+        // Only sync connections with parseTransactions enabled
+        if (!connection.preferences?.parseTransactions) {
+          this.logger.debug(`Skipping connection ${connection.id} - parseTransactions disabled`);
           continue;
         }
 

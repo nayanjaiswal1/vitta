@@ -18,7 +18,7 @@ import { CreatePrivacyRuleDto } from '../dto/create-privacy-rule.dto';
 import { RedisLockService } from '@common/services/redis-lock.service';
 import { AuditService } from '@modules/audit/services/audit.service';
 import DataLoader from 'dataloader';
-import { AuditAction } from '@database/entities/audit-log.entity';
+import { AuditAction } from '@database/entities';
 
 export interface VisibleTransaction extends Transaction {
   isMasked: boolean;
@@ -55,7 +55,7 @@ export class PrivacyService {
         where: { transactionId: In([...transactionIds]) },
       });
 
-      // Group by transaction ID
+      // LedgerGroup by transaction ID
       const rulesByTransaction = new Map<string, TransactionPrivacyRule[]>();
       rules.forEach((rule) => {
         const existing = rulesByTransaction.get(rule.transactionId) || [];
@@ -158,7 +158,7 @@ export class PrivacyService {
         await this.auditService.log({
           householdId,
           userId,
-          action: AuditAction.PRIVACY_RULE_CREATED,
+          action: AuditAction.CREATE,
           entityType: 'transaction',
           entityId: dto.transactionId,
         });
@@ -222,7 +222,7 @@ export class PrivacyService {
         await this.auditService.log({
           householdId,
           userId,
-          action: AuditAction.PRIVACY_RULE_REMOVED,
+          action: AuditAction.DELETE,
           entityType: 'transaction',
           entityId: transactionId,
         });

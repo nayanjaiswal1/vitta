@@ -1,5 +1,5 @@
 import { IsString, IsEnum, IsObject, IsOptional, IsBoolean } from 'class-validator';
-import { ReportType, ReportConfig, ReportSchedule } from '@database/entities/report.entity';
+import { ReportKind, ReportFormat } from '@database/entities';
 
 export class UpdateReportDto {
   @IsOptional()
@@ -7,30 +7,22 @@ export class UpdateReportDto {
   name?: string;
 
   @IsOptional()
+  @IsEnum(ReportKind)
+  kind?: ReportKind;
+
+  @IsOptional()
+  @IsEnum(ReportFormat)
+  format?: ReportFormat;
+
+  @IsOptional()
+  @IsObject()
+  config?: Record<string, unknown>;
+
+  @IsOptional()
+  @IsBoolean()
+  isScheduled?: boolean;
+
+  @IsOptional()
   @IsString()
-  description?: string;
-
-  @IsOptional()
-  @IsEnum(ReportType)
-  type?: ReportType;
-
-  @IsOptional()
-  @IsObject()
-  config?: ReportConfig;
-
-  @IsOptional()
-  @IsObject()
-  schedule?: ReportSchedule;
-
-  @IsOptional()
-  @IsBoolean()
-  isFavorite?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  isShared?: boolean;
-
-  @IsOptional()
-  @IsString({ each: true })
-  sharedWithGroupIds?: string[];
+  recurrenceRuleId?: string;
 }

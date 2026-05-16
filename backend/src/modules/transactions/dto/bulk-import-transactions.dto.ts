@@ -131,7 +131,7 @@ export class BulkImportTransactionsDto {
   @ApiProperty({ description: 'Statement processing request ID' })
   @IsUUID()
   @IsNotEmpty()
-  statementId: string;
+  importLogId: string;
 
   @ApiProperty({ type: [BulkImportTransactionDto] })
   @IsArray()

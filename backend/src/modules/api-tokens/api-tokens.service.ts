@@ -1,14 +1,7 @@
-import {
-  Injectable,
-  NotFoundException,
-  UnauthorizedException,
-  BadRequestException,
-  Logger,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, LessThan } from 'typeorm';
-import { ApiToken, TokenScope } from '@database/entities/api-token.entity';
-import { User } from '@database/entities';
+import { Repository } from 'typeorm';
+import { ApiToken, ApiTokenScope } from '@database/entities';
 import { CreateApiTokenDto, UpdateApiTokenDto } from './dto/api-token.dto';
 import * as crypto from 'crypto';
 
@@ -16,30 +9,35 @@ import * as crypto from 'crypto';
 export class ApiTokensService {
   private readonly logger = new Logger(ApiTokensService.name);
 
+  private generateToken(): { raw: string; prefix: string; hash: string } {
+    const raw = `fms_${crypto.randomBytes(32).toString('hex')}`;
+    const prefix = raw.substring(0, 16);
+    const hash = crypto.createHash('sha256').update(raw).digest('hex');
+    return { raw, prefix, hash };
+  }
+
   constructor(
     @InjectRepository(ApiToken)
     private apiTokenRepository: Repository<ApiToken>,
   ) {}
 
-  private generateToken(): string {
-    return `fms_${crypto.randomBytes(32).toString('hex')}`;
-  }
-
-  async create(userId: string, dto: CreateApiTokenDto): Promise<ApiToken> {
-    const token = this.generateToken();
+  async create(userId: string, dto: CreateApiTokenDto): Promise<ApiToken & { rawToken: string }> {
+    const { raw, prefix, hash } = this.generateToken();
 
     const apiToken = this.apiTokenRepository.create({
       name: dto.name,
-      token,
-      scopes: dto.scopes,
+      tokenPrefix: prefix,
+      tokenHash: hash,
+      scopes: dto.scopes as ApiTokenScope[],
       userId,
       expiresAt: dto.expiresAt ? new Date(dto.expiresAt) : null,
-      isActive: true,
+      revokedAt: null,
     });
 
     const saved = await this.apiTokenRepository.save(apiToken);
     this.logger.log(`Created API token ${saved.id} for user ${userId}`);
-    return saved;
+    // Attach the raw token for one-time display
+    return Object.assign(saved, { rawToken: raw });
   }
 
   async findAllByUser(userId: string): Promise<ApiToken[]> {
@@ -69,7 +67,7 @@ export class ApiTokensService {
     }
 
     if (dto.scopes) {
-      token.scopes = dto.scopes;
+      token.scopes = dto.scopes as ApiTokenScope[];
     }
 
     if (dto.expiresAt !== undefined) {
@@ -77,7 +75,8 @@ export class ApiTokensService {
     }
 
     if (dto.isActive !== undefined) {
-      token.isActive = dto.isActive;
+      // isActive = revokedAt is null
+      token.revokedAt = dto.isActive ? null : new Date();
     }
 
     return this.apiTokenRepository.save(token);
@@ -85,7 +84,7 @@ export class ApiTokensService {
 
   async revoke(id: string, userId: string): Promise<void> {
     const token = await this.findOne(id, userId);
-    token.isActive = false;
+    token.revokedAt = new Date();
     await this.apiTokenRepository.save(token);
     this.logger.log(`Revoked API token ${id} for user ${userId}`);
   }
@@ -97,8 +96,9 @@ export class ApiTokensService {
   }
 
   async validateToken(tokenString: string): Promise<ApiToken | null> {
+    const hash = crypto.createHash('sha256').update(tokenString).digest('hex');
     const token = await this.apiTokenRepository.findOne({
-      where: { token: tokenString },
+      where: { tokenHash: hash },
       relations: ['user'],
     });
 
@@ -106,7 +106,7 @@ export class ApiTokensService {
       return null;
     }
 
-    if (!token.isActive) {
+    if (token.revokedAt !== null) {
       this.logger.warn(`Attempt to use revoked token ${token.id}`);
       return null;
     }
@@ -116,14 +116,14 @@ export class ApiTokensService {
       return null;
     }
 
-    token.lastUsedAt = new Date().toISOString();
+    token.lastUsedAt = new Date();
     await this.apiTokenRepository.save(token);
 
     return token;
   }
 
-  hasScope(token: ApiToken, requiredScopes: TokenScope[]): boolean {
-    if (token.scopes.includes(TokenScope.ADMIN)) {
+  hasScope(token: ApiToken, requiredScopes: ApiTokenScope[]): boolean {
+    if (token.scopes.includes(ApiTokenScope.ADMIN)) {
       return true;
     }
     return requiredScopes.every((scope) => token.scopes.includes(scope));
@@ -135,8 +135,9 @@ export class ApiTokensService {
 
     return {
       total: tokens.length,
-      active: tokens.filter((t) => t.isActive && (!t.expiresAt || new Date(t.expiresAt) > now))
-        .length,
+      active: tokens.filter(
+        (t) => t.revokedAt === null && (!t.expiresAt || new Date(t.expiresAt) > now),
+      ).length,
       expired: tokens.filter((t) => t.expiresAt && new Date(t.expiresAt) <= now).length,
     };
   }

@@ -1,82 +1,43 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  JoinColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
+import { NotificationKind, NotificationStatus } from './enums';
 import { User } from './user.entity';
 
-export enum NotificationType {
-  BUDGET_ALERT = 'budget_alert',
-  GROUP_SETTLEMENT = 'group_settlement',
-  DUE_REPAYMENT = 'due_repayment',
-  AI_INSIGHT = 'ai_insight',
-  IMPORT_COMPLETE = 'import_complete',
-  REMINDER = 'reminder',
-  SYSTEM = 'system',
-  PAYMENT = 'payment',
-  SUBSCRIPTION = 'subscription',
-  EMAIL_SYNC = 'email_sync',
-  // Household management
-  ALLOWANCE_CREATED = 'ALLOWANCE_CREATED',
-  ALLOWANCE_UPDATED = 'ALLOWANCE_UPDATED',
-  ALLOWANCE_DELETED = 'ALLOWANCE_DELETED',
-  ALLOWANCE_PAID = 'ALLOWANCE_PAID',
-  ALLOWANCE_PAYMENT_FAILED = 'ALLOWANCE_PAYMENT_FAILED',
-  SPENDING_LIMIT_WARNING = 'SPENDING_LIMIT_WARNING',
-  SPENDING_LIMIT_EXCEEDED = 'SPENDING_LIMIT_EXCEEDED',
-  ROLE_CHANGED = 'ROLE_CHANGED',
-  REMOVED_FROM_HOUSEHOLD = 'REMOVED_FROM_HOUSEHOLD',
-  INVITATION_ACCEPTED = 'INVITATION_ACCEPTED',
-  ACCOUNT_SUSPENDED = 'ACCOUNT_SUSPENDED',
-  ACCOUNT_RESTORED = 'ACCOUNT_RESTORED',
-}
+@Entity({ name: 'notifications' })
+@Index(['userId', 'createdAt'])
+@Index(['userId', 'status'])
+export class Notification extends BaseEntity {
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
-export enum NotificationStatus {
-  UNREAD = 'unread',
-  READ = 'read',
-  DISMISSED = 'dismissed',
-}
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
-@Entity('notifications')
-export class Notification {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @Column({
+    type: 'enum',
+    enum: NotificationKind,
+    enumName: 'notification_kind',
+  })
+  kind!: NotificationKind;
 
-  @Column()
-  title: string;
+  @Column({
+    type: 'enum',
+    enum: NotificationStatus,
+    default: NotificationStatus.UNREAD,
+    enumName: 'notification_status',
+  })
+  status!: NotificationStatus;
 
-  @Column({ type: 'text' })
-  message: string;
+  @Column({ type: 'varchar', length: 255 })
+  title!: string;
 
-  @Column({ type: 'enum', enum: NotificationType })
-  type: NotificationType;
-
-  @Column({ type: 'enum', enum: NotificationStatus, default: NotificationStatus.UNREAD })
-  status: NotificationStatus;
+  @Column({ type: 'text', nullable: true })
+  body!: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  data: Record<string, unknown>;
+  data!: Record<string, unknown> | null;
 
-  @Column({ nullable: true })
-  link: string;
-
-  @Column()
-  userId: string;
-
-  @ManyToOne(() => User, (user) => user.notifications, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
-  user: User;
-
-  @Column({ nullable: true })
-  readAt: Date;
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'read_at' })
+  readAt!: Date | null;
 }

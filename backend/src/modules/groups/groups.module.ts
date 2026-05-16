@@ -6,25 +6,27 @@ import { RecurringGroupTransactionsService } from './recurring-group-transaction
 import { GroupBudgetsService } from './group-budgets.service';
 import { GroupsController } from './groups.controller';
 import {
-  Group,
-  GroupMember,
-  GroupTransaction,
-  GroupComment,
-  RecurringGroupTransaction,
-  GroupBudget,
+  LedgerGroup,
+  LedgerGroupMember,
+  LedgerEntry,
+  LedgerComment,
+  RecurrenceRule,
 } from '@database/entities';
+// TODO: GroupComment → LedgerComment, RecurringGroupTransaction → RecurrenceRule, GroupBudget removed
+const GroupComment = LedgerComment;
+const RecurringGroupTransaction = RecurrenceRule;
+const GroupBudget = null as any;
 import { NotificationsModule } from '../notifications/notifications.module';
 import { TransactionsModule } from '../transactions/transactions.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
-      Group,
-      GroupMember,
-      GroupTransaction,
+      LedgerGroup,
+      LedgerGroupMember,
+      LedgerEntry,
       GroupComment,
       RecurringGroupTransaction,
-      GroupBudget,
     ]),
     NotificationsModule,
     TransactionsModule,

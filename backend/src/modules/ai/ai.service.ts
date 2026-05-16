@@ -12,7 +12,7 @@ import {
   NaturalLanguageQueryDto,
   GenerateBudgetDto,
 } from './dto/ai.dto';
-import { AI_CONSTANTS } from '@shared/constants/auth.constants';
+import { AI_CONSTANTS } from '../../shared/constants/auth.constants';
 
 /**
  * AI Service for OpenAI-powered features
@@ -258,8 +258,7 @@ Return ONLY the JSON object.`;
       .leftJoinAndSelect('t1.account', 'account')
       .leftJoinAndSelect('t1.category', 'category')
       .where('t1.userId = :userId', { userId })
-      .andWhere('t1.isDeleted = :isDeleted', { isDeleted: false })
-      .andWhere('t1.isMerged = :isMerged', { isMerged: false })
+      .andWhere('t1.isDeleted = :isDeleted', {})
       .andWhere(
         `
         EXISTS (
@@ -302,8 +301,8 @@ Return ONLY the JSON object.`;
       const potentialMatches = candidates.filter((c) => {
         if (c.id === transaction.id || processedIds.has(c.id)) return false;
         if (
-          transaction.duplicateExclusions?.includes(c.id) ||
-          c.duplicateExclusions?.includes(transaction.id)
+          transaction.duplicateExclusionIds?.includes(c.id) ||
+          c.duplicateExclusionIds?.includes(transaction.id)
         ) {
           return false;
         }
@@ -463,15 +462,12 @@ Return ONLY the JSON object.`;
         where: {
           userId,
           date: Between(startDate, endDate),
-          isDeleted: false,
         },
         relations: ['category'],
         take: AI_CONSTANTS.MAX_TRANSACTIONS_FOR_INSIGHTS,
         order: { date: 'DESC' },
       }),
-      this.budgetRepository.find({
-        where: { userId, isActive: true },
-      }),
+      this.budgetRepository.find({}),
     ]);
 
     if (transactions.length >= AI_CONSTANTS.MAX_TRANSACTIONS_FOR_INSIGHTS) {
@@ -511,9 +507,9 @@ Return ONLY the JSON object.`;
         if (t.type !== 'expense') return false;
         if (t.date < b.startDate || t.date > b.endDate) return false;
 
-        if (b.type === 'category' && b.categoryId) {
+        if (b.scope === 'category' && b.categoryId) {
           return t.categoryId === b.categoryId;
-        } else if (b.type === 'overall') {
+        } else if (b.scope === 'overall') {
           return true;
         }
         return false;
@@ -591,7 +587,7 @@ Keep insights concise, actionable, and personalized.`;
 
     // Get recent transactions for context
     const recentTransactions = await this.transactionRepository.find({
-      where: { userId, isDeleted: false },
+      where: { userId },
       order: { date: 'DESC' },
       take: 100,
       relations: ['category'],
@@ -674,7 +670,6 @@ Provide a clear, concise answer to the user's question. If you need to calculate
         where: {
           userId,
           date: Between(threeMonthsAgo, new Date()),
-          isDeleted: false,
         },
         relations: ['category'],
         take: AI_CONSTANTS.MAX_TRANSACTIONS_FOR_INSIGHTS,
@@ -785,7 +780,7 @@ Focus on high-impact, realistic changes.`;
 
     // Build context for AI
     const categoryList = categories
-      .filter((c) => c.type === 'expense' || c.type === 'both')
+      .filter((c) => c.kind === 'expense' || c.kind === 'both')
       .map((c) => `- ${c.name}${c.description ? `: ${c.description}` : ''}`)
       .join('\n');
 
@@ -804,7 +799,7 @@ ${dto.additionalContext ? `- Additional Context: ${dto.additionalContext}` : ''}
 
 Available for Variable Budgets: $${availableForBudgets.toFixed(2)}
 
-Available Expense Categories:
+Available LedgerEntry Categories:
 ${categoryList}
 
 Available Tags for Organization:

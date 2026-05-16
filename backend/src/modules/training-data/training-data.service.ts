@@ -122,7 +122,7 @@ export class TrainingDataService {
         wasEdited: item.wasEdited,
         createdAt: item.createdAt,
       },
-    }));
+    })) as unknown as TrainingDataExportFormat[];
   }
 
   /**

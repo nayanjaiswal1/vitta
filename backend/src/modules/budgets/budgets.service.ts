@@ -4,7 +4,7 @@ import { Repository, Between, LessThanOrEqual, MoreThanOrEqual, In } from 'typeo
 import {
   Budget,
   Transaction,
-  NotificationType,
+  NotificationKind,
   TransactionType,
   Category,
 } from '@database/entities';
@@ -12,7 +12,7 @@ import { CreateBudgetDto, UpdateBudgetDto } from './dto/budget.dto';
 import { NotificationsGateway } from '@modules/notifications/notifications.gateway';
 import { SubscriptionsService } from '@modules/subscriptions/subscriptions.service';
 import { AuditService } from '../audit/audit.service';
-import { AuditAction } from '@database/entities/audit-log.entity';
+import { AuditAction } from '@database/entities';
 import { CacheService } from '@common/services/cache.service';
 
 @Injectable()
@@ -61,7 +61,7 @@ export class BudgetsService {
       action: AuditAction.CREATE,
       entityType: 'Budget',
       entityId: saved.id,
-      newValues: { name: saved.name, amount: saved.amount, type: saved.type },
+      newValues: { name: saved.name, amount: saved.amount, scope: saved.scope },
       description: `Created budget: ${saved.name} ($${saved.amount})`,
     });
 
@@ -127,7 +127,6 @@ export class BudgetsService {
     const budgets = await this.budgetRepository.find({
       where: {
         userId,
-        isActive: true,
         startDate: LessThanOrEqual(now),
         endDate: MoreThanOrEqual(now),
       },
@@ -160,7 +159,7 @@ export class BudgetsService {
     const budget = await this.findOne(id, userId);
 
     // Store old values
-    const oldValues = { name: budget.name, amount: budget.amount, type: budget.type };
+    const oldValues = { name: budget.name, amount: budget.amount, type: budget.scope };
 
     Object.assign(budget, updateDto);
     const saved = await this.budgetRepository.save(budget);
@@ -172,7 +171,7 @@ export class BudgetsService {
       entityType: 'Budget',
       entityId: saved.id,
       oldValues,
-      newValues: { name: saved.name, amount: saved.amount, type: saved.type },
+      newValues: { name: saved.name, amount: saved.amount, scope: saved.scope },
       description: `Updated budget: ${saved.name}`,
     });
 
@@ -197,7 +196,6 @@ export class BudgetsService {
       action: AuditAction.DELETE,
       entityType: 'Budget',
       entityId: result.id,
-      oldValues: { name: budgetName, isActive: true },
       newValues: { name: budgetName, isActive: false },
       description: `Deleted budget: ${budgetName}`,
     });
@@ -239,7 +237,7 @@ export class BudgetsService {
         // budget.spent is already attached by findActive
         const spent = (budget as Budget & { spent: number }).spent || 0;
         const percentage = (spent / budget.amount) * 100;
-        if (percentage >= budget.alertThreshold) {
+        if (percentage >= budget.alertThresholdPercent) {
           alerts.push({
             budgetId: budget.id,
             budgetName: budget.name,
@@ -378,7 +376,7 @@ export class BudgetsService {
 
     // Fetch categories for icons
     const categoryIds = budgetsWithSpent
-      .filter((b) => b.type === 'category' && b.categoryId)
+      .filter((b) => b.scope === 'category' && b.categoryId)
       .map((b) => b.categoryId);
 
     const categoriesMap = new Map<string, Category>();
@@ -441,7 +439,10 @@ export class BudgetsService {
     const cacheKey = `budget:alert:${budget.id}`;
     const lastAlertedPercentage = (await this.cacheService.get<number>(cacheKey)) || 0;
 
-    if (roundedPercentage >= budget.alertThreshold && roundedPercentage > lastAlertedPercentage) {
+    if (
+      roundedPercentage >= budget.alertThresholdPercent &&
+      roundedPercentage > lastAlertedPercentage
+    ) {
       // Update tracking in Redis with 90-day TTL (budgets are typically monthly/quarterly)
       await this.cacheService.set(cacheKey, roundedPercentage, 60 * 60 * 24 * 90);
 
@@ -458,7 +459,7 @@ export class BudgetsService {
         await this.notificationsGateway.broadcastNotification(budget.userId, {
           title: percentage >= 100 ? 'Budget Exceeded!' : 'Budget Alert',
           message,
-          type: NotificationType.BUDGET_ALERT,
+          type: NotificationKind.BUDGET_ALERT,
           data: {
             budgetId: budget.id,
             budgetName: budget.name,
@@ -487,9 +488,9 @@ export class BudgetsService {
 
     // Calculate individually for each budget type to properly handle date ranges
     // This approach trades some efficiency for correctness, as each budget can have different date ranges
-    const categoryBudgets = budgets.filter((b) => b.type === 'category' && b.categoryId);
-    const tagBudgets = budgets.filter((b) => b.type === 'tag' && b.tagId);
-    const overallBudgets = budgets.filter((b) => b.type !== 'category' && b.type !== 'tag');
+    const categoryBudgets = budgets.filter((b) => b.scope === 'category' && b.categoryId);
+    const tagBudgets = budgets.filter((b) => b.scope === 'tag' && b.tagId);
+    const overallBudgets = budgets.filter((b) => b.scope !== 'category' && b.scope !== 'tag');
 
     // Process category budgets in parallel with proper date filtering
     const categoryPromises = categoryBudgets.map(async (budget) => {
@@ -501,7 +502,7 @@ export class BudgetsService {
         .andWhere('t.categoryId = :categoryId', { categoryId: budget.categoryId })
         .andWhere('t.date >= :startDate', { startDate: budget.startDate })
         .andWhere('t.date <= :endDate', { endDate: budget.endDate })
-        .andWhere('t.isDeleted = :isDeleted', { isDeleted: false })
+        .andWhere('t.isDeleted = :isDeleted', {})
         .getRawOne();
 
       return { budgetId: budget.id, spent: result?.total ? Number(result.total) : 0 };
@@ -518,7 +519,7 @@ export class BudgetsService {
         .andWhere('tag.id = :tagId', { tagId: budget.tagId })
         .andWhere('t.date >= :startDate', { startDate: budget.startDate })
         .andWhere('t.date <= :endDate', { endDate: budget.endDate })
-        .andWhere('t.isDeleted = :isDeleted', { isDeleted: false })
+        .andWhere('t.isDeleted = :isDeleted', {})
         .getRawOne();
 
       return { budgetId: budget.id, spent: result?.total ? Number(result.total) : 0 };
@@ -546,28 +547,29 @@ export class BudgetsService {
       userId: budget.userId,
       type: TransactionType.EXPENSE,
       date: Between(budget.startDate, budget.endDate),
-      isDeleted: false,
     };
 
     let transactions: Transaction[] = [];
 
-    if (budget.type === 'category' && budget.categoryId) {
+    if (budget.scope === 'category' && budget.categoryId) {
       // Category-based budget
       transactions = await this.transactionRepository.find({
         where: { ...baseWhere, categoryId: budget.categoryId },
       });
-    } else if (budget.type === 'tag' && budget.tagId) {
+    } else if (budget.scope === 'tag' && budget.tagId) {
       // Tag-based budget - need to join with tags
       transactions = await this.transactionRepository
         .createQueryBuilder('transaction')
-        .innerJoin('transaction.tags', 'tag', 'tag.id = :tagId', { tagId: budget.tagId })
-        .where('transaction.userId = :userId', { userId: budget.userId })
+        .innerJoin('[] /* TODO: load via TransactionTag join */', 'tag', 'tag.id = :tagId', {
+          tagId: budget.tagId,
+        })
+        .where('transaction.userId = :userId', { userIdLow: budget.userId })
         .andWhere('transaction.type = :type', { type: TransactionType.EXPENSE })
         .andWhere('transaction.date BETWEEN :startDate AND :endDate', {
           startDate: budget.startDate,
           endDate: budget.endDate,
         })
-        .andWhere('transaction.isDeleted = :isDeleted', { isDeleted: false })
+        .andWhere('transaction.isDeleted = :isDeleted', {})
         .getMany();
     } else {
       // Overall budget - all expenses

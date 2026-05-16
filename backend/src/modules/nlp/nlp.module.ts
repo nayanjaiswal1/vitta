@@ -4,14 +4,16 @@ import { NlpParserService } from './nlp-parser.service';
 import { IntentClassifierService } from './intent-classifier.service';
 import { EntityLinkerService } from './entity-linker.service';
 import { User } from '@database/entities/user.entity';
-import { Group } from '@database/entities/group.entity';
-import { GroupMember } from '@database/entities/group-member.entity';
+import { LedgerGroup } from '@database/entities/ledger-group.entity';
+import { LedgerGroupMember } from '@database/entities/ledger-group-member.entity';
 import { Tag } from '@database/entities/tag.entity';
 import { Category } from '@database/entities/category.entity';
-import { Account } from '@database/entities/account.entity';
+import { Account } from '@database/entities';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Group, GroupMember, Tag, Category, Account])],
+  imports: [
+    TypeOrmModule.forFeature([User, LedgerGroup, LedgerGroupMember, Tag, Category, Account]),
+  ],
   providers: [NlpParserService, IntentClassifierService, EntityLinkerService],
   exports: [NlpParserService, IntentClassifierService, EntityLinkerService],
 })

@@ -14,7 +14,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { TransactionSourceType } from '@database/entities';
+import { TransactionSource } from '@database/entities';
 
 export enum TransactionType {
   INCOME = 'income',
@@ -133,10 +133,10 @@ export class CreateTransactionDto {
   @IsArray()
   lineItems?: { amount: number; categoryId?: string; description?: string }[];
 
-  @ApiPropertyOptional({ description: 'Source type', enum: TransactionSourceType })
+  @ApiPropertyOptional({ description: 'Source type', enum: TransactionSource })
   @IsOptional()
-  @IsEnum(TransactionSourceType)
-  sourceType?: TransactionSourceType;
+  @IsEnum(TransactionSource)
+  sourceType?: TransactionSource;
 
   @ApiPropertyOptional({ description: 'Source ID' })
   @IsOptional()
@@ -255,7 +255,7 @@ export interface TransactionFilters {
   categoryId?: string;
   accountId?: string;
   statementId?: string;
-  source?: TransactionSourceType | string;
+  source?: TransactionSource | string;
   hideSelfTransfers?: boolean | string;
   limit?: number;
   offset?: number;

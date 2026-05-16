@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, LessThan } from 'typeorm';
-import { Session, DeviceInfo } from '@database/entities';
+import { Repository, LessThan, IsNull } from 'typeorm';
+import { Session, SessionDeviceInfo } from '@database/entities';
 import { SessionResponseDto } from './dto/session-response.dto';
 import { UAParser } from 'ua-parser-js';
 
@@ -12,9 +12,6 @@ export class SessionsService {
     private sessionRepository: Repository<Session>,
   ) {}
 
-  /**
-   * Create a new session on login
-   */
   async createSession(
     userId: string,
     userAgent: string,
@@ -27,164 +24,111 @@ export class SessionsService {
       userId,
       deviceInfo,
       ipAddress,
-      location: undefined, // Can be enhanced with IP geolocation service
-      lastActive: new Date(),
-      isActive: true,
-      refreshToken,
-      tokenVersion: 1, // Initial token version for token rotation
+      userAgent,
+      location: undefined,
+      lastActiveAt: new Date(),
+      refreshTokenHash: refreshToken,
+      tokenVersion: 1,
+      expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
     });
 
-    return await this.sessionRepository.save(session);
+    return this.sessionRepository.save(session);
   }
 
-  /**
-   * Get all active sessions for a user
-   */
   async getActiveSessions(
     userId: string,
     currentSessionId?: string,
   ): Promise<SessionResponseDto[]> {
     const sessions = await this.sessionRepository.find({
-      where: { userId, isActive: true },
-      order: { lastActive: 'DESC' },
+      where: { userId, revokedAt: IsNull() },
+      order: { lastActiveAt: 'DESC' },
     });
 
     return sessions.map((session) => this.toResponseDto(session, session.id === currentSessionId));
   }
 
-  /**
-   * Get a specific session by ID
-   */
   async getSessionById(sessionId: string): Promise<Session | null> {
-    return this.sessionRepository.findOne({
-      where: { id: sessionId, isActive: true },
-    });
+    return this.sessionRepository.findOne({ where: { id: sessionId } });
   }
 
-  /**
-   * Get a session by refresh token
-   */
   async getSessionByRefreshToken(refreshToken: string): Promise<Session | null> {
     return this.sessionRepository.findOne({
-      where: { refreshToken, isActive: true },
+      where: { refreshTokenHash: refreshToken },
     });
   }
 
-  /**
-   * Revoke a specific session
-   */
   async revokeSession(sessionId: string, userId: string): Promise<void> {
-    const session = await this.sessionRepository.findOne({
-      where: { id: sessionId },
-    });
+    const session = await this.sessionRepository.findOne({ where: { id: sessionId } });
 
-    if (!session) {
-      throw new NotFoundException('Session not found');
-    }
-
-    if (session.userId !== userId) {
+    if (!session) throw new NotFoundException('Session not found');
+    if (session.userId !== userId)
       throw new UnauthorizedException('You can only revoke your own sessions');
-    }
 
-    session.isActive = false;
+    session.revokedAt = new Date();
     await this.sessionRepository.save(session);
   }
 
-  /**
-   * Revoke all sessions except the current one
-   */
   async revokeAllSessions(userId: string, exceptSessionId?: string): Promise<number> {
     const sessions = await this.sessionRepository.find({
-      where: { userId, isActive: true },
+      where: { userId, revokedAt: IsNull() },
     });
 
-    const sessionsToRevoke = sessions.filter((session) => session.id !== exceptSessionId);
+    const toRevoke = sessions.filter((s) => s.id !== exceptSessionId);
+    const now = new Date();
+    for (const s of toRevoke) s.revokedAt = now;
+    await this.sessionRepository.save(toRevoke);
 
-    for (const session of sessionsToRevoke) {
-      session.isActive = false;
-    }
-
-    await this.sessionRepository.save(sessionsToRevoke);
-
-    return sessionsToRevoke.length;
+    return toRevoke.length;
   }
 
-  /**
-   * Update session activity timestamp
-   */
   async updateSessionActivity(sessionId: string): Promise<void> {
-    await this.sessionRepository.update(sessionId, {
-      lastActive: new Date(),
-    });
+    await this.sessionRepository.update(sessionId, { lastActiveAt: new Date() });
   }
 
-  /**
-   * Update session refresh token and token version (for token rotation)
-   */
   async updateSessionRefreshToken(
     sessionId: string,
     refreshToken: string,
     tokenVersion?: number,
   ): Promise<void> {
     await this.sessionRepository.update(sessionId, {
-      refreshToken,
+      refreshTokenHash: refreshToken,
       ...(tokenVersion !== undefined && { tokenVersion }),
     });
   }
 
-  /**
-   * Invalidate a session (e.g., when token reuse is detected)
-   */
   async invalidateSession(sessionId: string): Promise<void> {
-    await this.sessionRepository.update(sessionId, {
-      isActive: false,
-    });
+    await this.sessionRepository.update(sessionId, { revokedAt: new Date() });
   }
 
-  /**
-   * Cleanup expired sessions (inactive for more than X days)
-   */
   async cleanupExpiredSessions(daysInactive: number = 7): Promise<number> {
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - daysInactive);
 
     const expiredSessions = await this.sessionRepository.find({
-      where: {
-        lastActive: LessThan(cutoffDate),
-        isActive: true,
-      },
+      where: { lastActiveAt: LessThan(cutoffDate), revokedAt: IsNull() },
     });
 
-    for (const session of expiredSessions) {
-      session.isActive = false;
-    }
-
+    const now = new Date();
+    for (const s of expiredSessions) s.revokedAt = now;
     await this.sessionRepository.save(expiredSessions);
 
     return expiredSessions.length;
   }
 
-  /**
-   * Get user IDs with expired or inactive sessions
-   * Useful for cleaning up demo users who never logged out
-   */
   async getUsersWithExpiredSessions(inactiveMinutes: number = 120): Promise<string[]> {
     const cutoffDate = new Date(Date.now() - inactiveMinutes * 60 * 1000);
 
     const expiredSessions = await this.sessionRepository
       .createQueryBuilder('session')
       .select('DISTINCT session.userId', 'userId')
-      .where('session.lastActive < :cutoffDate', { cutoffDate })
-      .orWhere('session.isActive = false')
+      .where('session.lastActiveAt < :cutoffDate', { cutoffDate })
+      .orWhere('session.revokedAt IS NOT NULL')
       .getRawMany();
 
     return expiredSessions.map((s) => s.userId);
   }
 
-  /**
-   * Parse user agent string to extract device information
-   */
-  private parseUserAgent(userAgent: string): DeviceInfo {
+  private parseUserAgent(userAgent: string): SessionDeviceInfo {
     const parser = new UAParser(userAgent);
     const result = parser.getResult();
 
@@ -197,30 +141,22 @@ export class SessionsService {
     };
   }
 
-  /**
-   * Determine device type from UAParser device type
-   */
-  private determineDeviceType(deviceType?: string): 'Desktop' | 'Mobile' | 'Tablet' {
-    if (!deviceType) return 'Desktop';
-
-    if (deviceType === 'mobile') return 'Mobile';
-    if (deviceType === 'tablet') return 'Tablet';
-
-    return 'Desktop';
+  private determineDeviceType(deviceType?: string): 'desktop' | 'mobile' | 'tablet' | 'unknown' {
+    if (!deviceType) return 'desktop';
+    if (deviceType === 'mobile') return 'mobile';
+    if (deviceType === 'tablet') return 'tablet';
+    return 'unknown';
   }
 
-  /**
-   * Convert Session entity to response DTO
-   */
   private toResponseDto(session: Session, isCurrent: boolean = false): SessionResponseDto {
     return {
       id: session.id,
       deviceInfo: session.deviceInfo,
       ipAddress: session.ipAddress,
       location: session.location,
-      lastActive: session.lastActive,
+      lastActiveAt: session.lastActiveAt,
       createdAt: session.createdAt,
-      isActive: session.isActive,
+      isActive: session.revokedAt === null,
       isCurrent,
     };
   }

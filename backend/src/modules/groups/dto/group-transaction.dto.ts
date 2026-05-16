@@ -10,7 +10,10 @@ import {
   Min,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { SplitType } from '@database/entities';
+import { LedgerSplitType } from '@database/entities';
+// TODO: SplitType renamed to LedgerSplitType
+const SplitType = LedgerSplitType;
+type SplitType = LedgerSplitType;
 
 export class CreateGroupTransactionDto {
   @ApiProperty({ example: 'Dinner at restaurant' })

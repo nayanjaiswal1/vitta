@@ -85,7 +85,7 @@ export class MailService {
       to,
       subject: 'Password Reset Request - FMS',
       html: this.getPasswordResetTemplate(firstName, resetUrl),
-      text: `Hello ${firstName},\n\nYou requested a password reset. Click the link below to reset your password:\n\n${resetUrl}\n\nThis link will expire in 1 hour.\n\nIf you didn't request this, please ignore this email.\n\nBest regards,\nFMS Team`,
+      text: `Hello ${firstName},\n\nYou requested a password reset. Click the link below to reset your passwordHash:\n\n${resetUrl}\n\nThis link will expire in 1 hour.\n\nIf you didn't request this, please ignore this email.\n\nBest regards,\nFMS Team`,
     };
 
     try {
@@ -244,7 +244,7 @@ export class MailService {
     </div>
     <div class="content">
       <p>Hello ${firstName},</p>
-      <p>You requested a password reset for your FMS account. Click the button below to reset your password:</p>
+      <p>You requested a password reset for your FMS account. Click the button below to reset your passwordHash:</p>
       <div style="text-align: center;">
         <a href="${resetUrl}" class="button">Reset Password</a>
       </div>

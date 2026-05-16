@@ -1,5 +1,8 @@
 import { SharedExpensesService } from './shared-expenses.service';
-import { ParticipantRole, SharedExpenseSplitType } from '@database/entities';
+import { LedgerMemberRole, LedgerSplitType } from '@database/entities';
+// TODO: ParticipantRole/SharedExpenseSplitType removed — using LedgerMemberRole/LedgerSplitType aliases
+const ParticipantRole = { OWNER: LedgerMemberRole.ADMIN, MEMBER: LedgerMemberRole.MEMBER } as const;
+const SharedExpenseSplitType = LedgerSplitType;
 import { TransactionCollaborationService } from '../transactions/transaction-collaboration.service';
 
 describe('SharedExpensesService', () => {

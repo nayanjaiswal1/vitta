@@ -20,8 +20,8 @@ import { UpdateAllowanceDto } from '../dto/update-allowance.dto';
 import { TransactionsService } from '@modules/transactions/transactions.service';
 import { AuditService } from '@modules/audit/services/audit.service';
 import { NotificationService } from '@modules/notifications/services/notification.service';
-import { NotificationType } from '@database/entities/notification.entity';
-import { AuditAction } from '@database/entities/audit-log.entity';
+import { NotificationKind } from '@database/entities';
+import { AuditAction } from '@database/entities';
 import { addDays, addWeeks, addMonths } from 'date-fns';
 
 @Injectable()
@@ -92,7 +92,7 @@ export class AllowanceService {
       // Notify recipient
       await this.notificationService.send({
         userId: dto.memberId,
-        type: NotificationType.ALLOWANCE_CREATED,
+        type: NotificationKind.ALLOWANCE_CREATED,
         title: 'New allowance set up',
         message: `You'll receive $${dto.amount} ${dto.frequency.toLowerCase()}`,
       });
@@ -101,7 +101,7 @@ export class AllowanceService {
       await this.auditService.log({
         householdId,
         userId,
-        action: AuditAction.ALLOWANCE_CREATED,
+        action: AuditAction.CREATE,
         entityType: 'allowance',
         entityId: allowance.id,
       });
@@ -159,7 +159,7 @@ export class AllowanceService {
       // Notify recipient
       await this.notificationService.send({
         userId: allowance.memberId,
-        type: NotificationType.ALLOWANCE_UPDATED,
+        type: NotificationKind.ALLOWANCE_UPDATED,
         title: 'Allowance updated',
         message: `Your allowance has been updated to $${allowance.amount} ${allowance.frequency.toLowerCase()}`,
       });
@@ -168,7 +168,7 @@ export class AllowanceService {
       await this.auditService.log({
         householdId,
         userId,
-        action: AuditAction.ALLOWANCE_UPDATED,
+        action: AuditAction.UPDATE,
         entityType: 'allowance',
         entityId: allowanceId,
       });
@@ -206,7 +206,7 @@ export class AllowanceService {
       // Notify recipient
       await this.notificationService.send({
         userId: allowance.memberId,
-        type: NotificationType.ALLOWANCE_DELETED,
+        type: NotificationKind.ALLOWANCE_UPDATED,
         title: 'Allowance removed',
         message: 'Your allowance has been removed',
       });
@@ -215,7 +215,7 @@ export class AllowanceService {
       await this.auditService.log({
         householdId,
         userId,
-        action: AuditAction.ALLOWANCE_DELETED,
+        action: AuditAction.DELETE,
         entityType: 'allowance',
         entityId: allowanceId,
       });
@@ -237,8 +237,7 @@ export class AllowanceService {
 
     const isAdmin = [HouseholdRole.OWNER, HouseholdRole.CO_ADMIN].includes(membership.role);
 
-    // Admins see all, members see only their own
-    const where: any = { householdId, isActive: true };
+    const where: any = { householdId };
     if (!isAdmin) {
       where.memberId = userId;
     }
@@ -294,7 +293,6 @@ export class AllowanceService {
   async processDueAllowances(): Promise<void> {
     const dueAllowances = await this.allowanceRepo.find({
       where: {
-        isActive: true,
         nextPaymentDate: LessThanOrEqual(new Date()),
       },
       relations: ['member', 'household', 'payoutAccount'],
@@ -347,7 +345,7 @@ export class AllowanceService {
         // Notify recipient
         await this.notificationService.send({
           userId: allowance.memberId,
-          type: NotificationType.ALLOWANCE_PAID,
+          type: NotificationKind.ALLOWANCE_PAID,
           title: 'Allowance received',
           message: `Your ${allowance.frequency.toLowerCase()} allowance of $${allowance.amount} has been credited`,
         });
@@ -356,7 +354,7 @@ export class AllowanceService {
         await this.auditService.log({
           householdId: allowance.householdId,
           userId: 'SYSTEM',
-          action: AuditAction.ALLOWANCE_PAID,
+          action: AuditAction.UPDATE,
           entityType: 'allowance',
           entityId: allowance.id,
         });
@@ -378,7 +376,7 @@ export class AllowanceService {
       for (const admin of admins) {
         await this.notificationService.send({
           userId: admin.userId,
-          type: NotificationType.ALLOWANCE_PAYMENT_FAILED,
+          type: NotificationKind.ALLOWANCE_PAYMENT_FAILED,
           title: 'Allowance payment failed',
           message: `Failed to process allowance payment for ${allowance.member?.email || 'member'}`,
         });

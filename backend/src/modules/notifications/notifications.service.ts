@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Notification, NotificationType, NotificationStatus } from '@database/entities';
+import { Notification, NotificationKind, NotificationStatus } from '@database/entities';
 import { CreateNotificationDto, UpdateNotificationDto } from './dto/notification.dto';
 
 @Injectable()
@@ -27,7 +27,7 @@ export class NotificationsService {
     userId: string;
     title: string;
     message: string;
-    type?: NotificationType;
+    type?: NotificationKind;
     link?: string;
     metadata?: Record<string, any>;
   }) {
@@ -35,10 +35,10 @@ export class NotificationsService {
       userId: data.userId,
       title: data.title,
       message: data.message,
-      type: data.type || NotificationType.SYSTEM,
+      kind: data.type || NotificationKind.SYSTEM,
       link: data.link,
-      data: data.metadata, // Store metadata in the 'data' field
-    });
+      data: data.metadata || null,
+    } as any);
 
     return this.notificationRepository.save(notification);
   }
@@ -135,7 +135,7 @@ export class NotificationsService {
     return this.create(userId, {
       title: 'Budget Alert',
       message: `You have reached ${percentage}% of your "${budgetName}" budget`,
-      type: NotificationType.BUDGET_ALERT,
+      type: NotificationKind.BUDGET_ALERT,
       data: { budgetId, percentage },
       link: `/budgets/${budgetId}`,
     });
@@ -152,7 +152,7 @@ export class NotificationsService {
     return this.create(userId, {
       title: 'Payment Due Soon',
       message: `Payment to ${personName} of $${amount} is due in ${daysUntilDue} day(s)`,
-      type: NotificationType.DUE_REPAYMENT,
+      type: NotificationKind.DUE_REPAYMENT,
       data: { lendBorrowId, personName, amount, daysUntilDue },
       link: `/lend-borrow/${lendBorrowId}`,
     });
@@ -166,9 +166,9 @@ export class NotificationsService {
     amount: number,
   ) {
     return this.create(userId, {
-      title: 'Group Settlement Required',
+      title: 'LedgerGroup Settlement Required',
       message: `You owe $${amount} in group "${groupName}"`,
-      type: NotificationType.GROUP_SETTLEMENT,
+      type: NotificationKind.LEDGER_SETTLEMENT_REQUESTED, // TODO: GROUP_SETTLEMENT → LEDGER_SETTLEMENT_REQUESTED
       data: { groupId, groupName, amount },
       link: `/groups/${groupId}`,
     });

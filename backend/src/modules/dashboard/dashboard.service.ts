@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
-import { Transaction, TransactionType } from '../../database/entities/transaction.entity';
+import { Transaction } from '../../database/entities/transaction.entity';
+import { TransactionType } from '../../database/entities/enums';
 import { Category } from '../../database/entities/category.entity';
 import { Reminder } from '../../database/entities/reminder.entity';
 import { Budget } from '../../database/entities/budget.entity';
@@ -105,7 +106,7 @@ export class DashboardService {
     return reminders.map((r) => ({
       id: r.id,
       name: r.title,
-      amount: r.amount || 0,
+      amount: Number(r.amount) || 0,
       dueDate: r.dueDate.toISOString(),
       isPaid: r.status === 'completed',
       categoryId: r.categoryId,
@@ -124,7 +125,6 @@ export class DashboardService {
     const budgets = await this.budgetRepository.find({
       where: {
         userId,
-        isActive: true,
       },
       take: 5,
     });

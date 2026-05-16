@@ -1,5 +1,5 @@
 import { GroupsService } from './groups.service';
-import { GroupMemberRole, SplitType } from '@database/entities';
+import { LedgerMemberRole, LedgerSplitType } from '@database/entities';
 import { TransactionCollaborationService } from '../transactions/transaction-collaboration.service';
 
 describe('GroupsService', () => {
@@ -10,9 +10,8 @@ describe('GroupsService', () => {
       id: 'member-owner',
       groupId: 'group-1',
       userId: 'user-1',
-      role: GroupMemberRole.ADMIN,
+      role: LedgerMemberRole.ADMIN,
       balance: 0,
-      isActive: true,
       isExternalContact: false,
       user: { firstName: 'Nayan', lastName: 'Owner' },
     },
@@ -20,9 +19,8 @@ describe('GroupsService', () => {
       id: 'member-friend',
       groupId: 'group-1',
       userId: 'user-2',
-      role: GroupMemberRole.MEMBER,
+      role: LedgerMemberRole.MEMBER,
       balance: 0,
-      isActive: true,
       isExternalContact: false,
       user: { firstName: 'Amit', lastName: 'Friend' },
     },
@@ -37,10 +35,9 @@ describe('GroupsService', () => {
       currency: 'INR',
       date: new Date('2026-03-07T00:00:00.000Z'),
       paidBy: 'user-1',
-      splitType: SplitType.EQUAL,
+      splitType: LedgerSplitType.EQUAL,
       splits: { 'user-1': 50, 'user-2': 50 },
       isSettlement: false,
-      isDeleted: false,
       createdAt: new Date('2026-03-07T00:00:00.000Z'),
       createdBy: 'user-1',
     },
@@ -52,10 +49,9 @@ describe('GroupsService', () => {
       currency: 'INR',
       date: new Date('2026-03-08T00:00:00.000Z'),
       paidBy: 'user-1',
-      splitType: SplitType.CUSTOM,
+      splitType: LedgerSplitType.EXACT, // TODO: CUSTOM no longer exists; EXACT is closest
       splits: { 'user-2': 20 },
       isSettlement: true,
-      isDeleted: false,
       createdAt: new Date('2026-03-08T00:00:00.000Z'),
       createdBy: 'user-2',
       notes: 'Paid back',

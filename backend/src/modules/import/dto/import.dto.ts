@@ -1,6 +1,9 @@
 import { IsString, IsEnum, IsOptional, IsArray, IsBoolean, IsObject } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ImportType, ImportStatus } from '@database/entities';
+import { ImportSourceKind, ImportStatus } from '@database/entities';
+// TODO: ImportType → ImportSourceKind
+const ImportType = ImportSourceKind;
+type ImportType = ImportSourceKind;
 
 export class CreateImportDto {
   @ApiProperty({ enum: ImportType, example: ImportType.CSV })

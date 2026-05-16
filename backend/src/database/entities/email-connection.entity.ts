@@ -1,122 +1,106 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
+  Check,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
+  Entity,
+  Index,
   JoinColumn,
+  ManyToOne,
+  Unique,
 } from 'typeorm';
+import { SoftDeletableEntity } from '../common/base.entity';
+import { encryptedTransformer } from '../common/transformers';
+import { EmailConnectionStatus, EmailProvider } from './enums';
 import { User } from './user.entity';
 
-export enum EmailProvider {
-  GMAIL = 'gmail',
-  OUTLOOK = 'outlook',
-  YAHOO = 'yahoo',
-  IMAP = 'imap',
-  OTHER = 'other',
+export interface EmailConnectionPreferences {
+  syncIntervalMinutes?: number;
+  parseTransactions?: boolean;
+  parseOrders?: boolean;
+  filterLabels?: string[];
+  filterSenders?: string[];
+  notifyOnNewTransactions?: boolean;
 }
 
-export enum ConnectionStatus {
-  CONNECTED = 'connected',
-  DISCONNECTED = 'disconnected',
-  ERROR = 'error',
-  SYNCING = 'syncing',
-  EXPIRED = 'expired',
-}
+@Entity({ name: 'email_connections' })
+@Unique('uq_email_connections__user_id_email', ['userId', 'email'])
+@Index(['userId', 'status'])
+@Check(`("imap_port" IS NULL) OR ("imap_port" BETWEEN 1 AND 65535)`)
+export class EmailConnection extends SoftDeletableEntity {
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
-@Entity('email_connections')
-export class EmailConnection {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
-  @Column()
-  email: string;
+  @Column({ type: 'citext' })
+  email!: string;
 
-  @Column({ type: 'enum', enum: EmailProvider })
-  provider: EmailProvider;
+  @Column({ type: 'enum', enum: EmailProvider, enumName: 'email_provider' })
+  provider!: EmailProvider;
 
-  @Column({ type: 'text', nullable: true })
-  encryptedPassword: string;
+  @Column({
+    type: 'text',
+    nullable: true,
+    name: 'imap_password_encrypted',
+    transformer: encryptedTransformer,
+  })
+  imapPassword!: string | null;
 
-  @Column({ type: 'text', nullable: true })
-  accessToken: string;
+  @Column({
+    type: 'text',
+    nullable: true,
+    name: 'access_token_encrypted',
+    transformer: encryptedTransformer,
+  })
+  accessToken!: string | null;
 
-  @Column({ type: 'text', nullable: true })
-  refreshToken: string;
+  @Column({
+    type: 'text',
+    nullable: true,
+    name: 'refresh_token_encrypted',
+    transformer: encryptedTransformer,
+  })
+  refreshToken!: string | null;
 
-  @Column({ type: 'timestamp', nullable: true })
-  tokenExpiresAt: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'token_expires_at' })
+  tokenExpiresAt!: Date | null;
 
-  @Column({ nullable: true })
-  imapHost: string;
+  @Column({ type: 'varchar', length: 255, nullable: true, name: 'imap_host' })
+  imapHost!: string | null;
 
-  @Column({ type: 'int', nullable: true })
-  imapPort: number;
+  @Column({ type: 'int', nullable: true, name: 'imap_port' })
+  imapPort!: number | null;
 
-  @Column({ default: true })
-  useTLS: boolean;
-
-  @Column({ default: true })
-  isActive: boolean;
+  @Column({ type: 'boolean', default: true, name: 'use_tls' })
+  useTls!: boolean;
 
   @Column({
     type: 'enum',
-    enum: ConnectionStatus,
-    default: ConnectionStatus.DISCONNECTED,
+    enum: EmailConnectionStatus,
+    default: EmailConnectionStatus.DISCONNECTED,
+    enumName: 'email_connection_status',
   })
-  status: ConnectionStatus;
+  status!: EmailConnectionStatus;
 
-  @Column({ type: 'varchar', length: 500, nullable: true })
-  errorMessage: string;
+  @Column({ type: 'varchar', length: 500, nullable: true, name: 'error_message' })
+  errorMessage!: string | null;
 
-  @Column({ nullable: true })
-  lastSyncAt: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'last_sync_at' })
+  lastSyncAt!: Date | null;
 
-  @Column({ type: 'varchar', length: 255, nullable: true })
-  lastSyncHistoryId: string;
+  @Column({ type: 'varchar', length: 255, nullable: true, name: 'last_sync_history_id' })
+  lastSyncHistoryId!: string | null;
 
-  @Column({ default: 0 })
-  transactionsExtracted: number;
+  @Column({ type: 'bigint', default: 0, name: 'transactions_extracted' })
+  transactionsExtracted!: string;
 
-  @Column({ default: 0 })
-  ordersExtracted: number;
+  @Column({ type: 'bigint', default: 0, name: 'orders_extracted' })
+  ordersExtracted!: string;
 
-  @Column({ type: 'text', nullable: true })
-  syncError: string;
-
-  @Column({ default: true })
-  autoSync: boolean;
+  @Column({ type: 'boolean', default: true, name: 'auto_sync' })
+  autoSync!: boolean;
 
   @Column({ type: 'jsonb', nullable: true })
-  preferences: {
-    autoSync?: boolean;
-    syncIntervalMinutes?: number;
-    parseTransactions?: boolean;
-    parseOrders?: boolean;
-    filterLabels?: string[];
-    filterSenders?: string[];
-    notifyOnNewTransactions?: boolean;
-  };
-
-  @Column({ type: 'jsonb', nullable: true })
-  syncStats: {
-    totalEmailsProcessed?: number;
-    transactionsExtracted?: number;
-    ordersExtracted?: number;
-    lastError?: string;
-  };
-
-  @Column()
-  userId: string;
-
-  @ManyToOne(() => User, (user) => user.emailConnections, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
-  user: User;
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
+  preferences!: EmailConnectionPreferences | null;
 }

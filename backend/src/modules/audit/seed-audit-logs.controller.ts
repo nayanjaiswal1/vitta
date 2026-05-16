@@ -1,7 +1,7 @@
 import { Controller, Post, UseGuards, Request } from '@nestjs/common';
 import { AuditService } from './audit.service';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
-import { AuditAction } from '@database/entities/audit-log.entity';
+import { AuditAction } from '@database/entities';
 
 @Controller('audit/seed')
 @UseGuards(JwtAuthGuard)

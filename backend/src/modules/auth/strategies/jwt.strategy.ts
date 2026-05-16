@@ -4,7 +4,7 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User, UserRole } from '@database/entities';
+import { User, UserRole, SubscriptionTier } from '@database/entities';
 import { SessionsService } from '@modules/sessions/sessions.service';
 import { Request } from 'express';
 import { getTierFeatures, FeatureFlag } from '@common/config/subscription-config';
@@ -42,7 +42,6 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
   async validate(payload: JwtPayload) {
     const user = await this.userRepository.findOne({
-      where: { id: payload.sub, isActive: true },
     });
 
     if (!user) {
@@ -68,13 +67,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
     // Get allowed features based on subscription tier
     // Admin users get all features
+    // TODO: join Subscription table for subscriptionTier
     let allowedFeatures: FeatureFlag[];
     if (user.role === UserRole.ADMIN) {
       // Admin gets all features
       allowedFeatures = Object.values(FeatureFlag);
     } else {
-      // Regular users get features based on their subscription tier
-      allowedFeatures = getTierFeatures(user.subscriptionTier);
+      allowedFeatures = getTierFeatures(SubscriptionTier.FREE);
     }
 
     return {
@@ -83,7 +82,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       userId: user.id,
       email: user.email,
       role: user.role,
-      subscriptionTier: user.subscriptionTier,
+      // TODO: join Subscription table for subscriptionTier
+      subscriptionTier: SubscriptionTier.FREE,
       sessionId: payload.sessionId,
       allowedFeatures,
       isDemo: user.isDemo,

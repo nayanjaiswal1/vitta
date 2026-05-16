@@ -1,9 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between, In, MoreThanOrEqual, LessThanOrEqual } from 'typeorm';
-import { Transaction, TransactionType } from '../../database/entities/transaction.entity';
-import { Budget } from '../../database/entities/budget.entity';
-import { Account } from '../../database/entities/account.entity';
+import { Transaction, TransactionType, Budget, Account } from '@database/entities';
 import { ExportTransactionsDto } from './dto/export-transactions.dto';
 import { ExportBudgetsDto } from './dto/export-budgets.dto';
 import { ExportAnalyticsDto } from './dto/export-analytics.dto';
@@ -36,7 +34,7 @@ export class ExportService {
       Date: format(new Date(t.date), 'yyyy-MM-dd'),
       Description: t.description,
       Category: t.category?.name || 'Uncategorized',
-      Tags: t.tags?.map((tag) => tag.name).join(', ') || '',
+      Tags: t.tagLinks?.map((tl) => tl.tag).map((tag) => tag.name).join(', ') || '',
       Account: t.account?.name || '',
       Type: t.type,
       Amount: t.type === TransactionType.EXPENSE ? -Math.abs(Number(t.amount)) : Number(t.amount),
@@ -94,7 +92,7 @@ export class ExportService {
         date: format(new Date(t.date), 'yyyy-MM-dd'),
         description: t.description,
         category: t.category?.name || 'Uncategorized',
-        tags: t.tags?.map((tag) => tag.name).join(', ') || '',
+        tags: t.tagLinks?.map((tl) => tl.tag).map((tag) => tag.name).join(', ') || '',
         account: t.account?.name || '',
         type: t.type,
         amount: t.type === TransactionType.EXPENSE ? -Math.abs(Number(t.amount)) : Number(t.amount),
@@ -140,7 +138,7 @@ export class ExportService {
 
     summarySheet.addRow({ metric: 'Total Transactions', value: transactions.length });
     summarySheet.addRow({ metric: 'Total Income', value: totalIncome });
-    summarySheet.addRow({ metric: 'Total Expense', value: totalExpense });
+    summarySheet.addRow({ metric: 'Total LedgerEntry', value: totalExpense });
     summarySheet.addRow({ metric: 'Net Amount', value: totalIncome - totalExpense });
 
     summarySheet.getColumn('value').numFmt = '#,##0.00';
@@ -197,7 +195,7 @@ export class ExportService {
     doc.fontSize(10);
     doc.text(`Total Transactions: ${transactions.length}`);
     doc.text(`Total Income: $${totalIncome.toFixed(2)}`);
-    doc.text(`Total Expense: $${totalExpense.toFixed(2)}`);
+    doc.text(`Total LedgerEntry: $${totalExpense.toFixed(2)}`);
     doc.text(`Net Amount: $${(totalIncome - totalExpense).toFixed(2)}`);
     doc.moveDown();
 
@@ -290,7 +288,7 @@ export class ExportService {
       Remaining: Number(b.amount), // - Number(b.spent),
       PercentUsed: '0.00', // ((Number(b.spent) / Number(b.amount)) * 100).toFixed(2),
       Period: b.period,
-      Type: b.type,
+      Type: b.scope,
       StartDate: format(new Date(b.startDate), 'yyyy-MM-dd'),
       EndDate: format(new Date(b.endDate), 'yyyy-MM-dd'),
       Status: b.isActive ? 'Active' : 'Inactive',
@@ -349,7 +347,7 @@ export class ExportService {
         remaining: remaining,
         percentUsed: percentUsed,
         period: b.period,
-        type: b.type,
+        type: b.scope,
         startDate: format(new Date(b.startDate), 'yyyy-MM-dd'),
         endDate: format(new Date(b.endDate), 'yyyy-MM-dd'),
         status: b.isActive ? 'Active' : 'Inactive',
@@ -494,7 +492,7 @@ export class ExportService {
       csvData.push({
         Month: month.month,
         Income: month.income,
-        Expense: month.expense,
+        LedgerEntry: month.expense,
         Net: month.net,
       });
     });
@@ -550,7 +548,7 @@ export class ExportService {
     doc.moveDown(0.5);
     doc.fontSize(10);
     doc.text(`Total Income: $${analytics.totalIncome.toFixed(2)}`);
-    doc.text(`Total Expense: $${analytics.totalExpense.toFixed(2)}`);
+    doc.text(`Total LedgerEntry: $${analytics.totalExpense.toFixed(2)}`);
     doc.text(`Net Amount: $${(analytics.totalIncome - analytics.totalExpense).toFixed(2)}`);
     doc.text(`Savings Rate: ${analytics.savingsRate.toFixed(2)}%`);
     doc.moveDown();
@@ -565,7 +563,7 @@ export class ExportService {
     doc.fontSize(9).font('Helvetica-Bold');
     doc.text('Month', 50, tableTop, { width: 100 });
     doc.text('Income', 150, tableTop, { width: 100, align: 'right' });
-    doc.text('Expense', 250, tableTop, { width: 100, align: 'right' });
+    doc.text('LedgerEntry', 250, tableTop, { width: 100, align: 'right' });
     doc.text('Net', 350, tableTop, { width: 100, align: 'right' });
 
     let y = tableTop + itemHeight;
@@ -647,7 +645,7 @@ export class ExportService {
       Status: a.isActive ? 'Active' : 'Inactive',
       'Include in Total': a.includeInTotal ? 'Yes' : 'No',
       'Bank Name': a.bankName || '',
-      'Account Number': a.accountNumber || '',
+      'Account Number': a.accountNumberLast4 || '',
     }));
 
     const buffer = await this.generateCSV(csvData);
@@ -751,7 +749,7 @@ export class ExportService {
     userId: string,
     filters: ExportTransactionsDto,
   ): Promise<Transaction[]> {
-    const where: any = { userId, isDeleted: false };
+    const where: any = { userId,  };
 
     // Date range
     if (filters.startDate && filters.endDate) {
@@ -781,7 +779,7 @@ export class ExportService {
       .createQueryBuilder('transaction')
       .leftJoinAndSelect('transaction.account', 'account')
       .leftJoinAndSelect('transaction.category', 'category')
-      .leftJoinAndSelect('transaction.tags', 'tags')
+      .leftJoinAndSelect('[] /* TODO: load via TransactionTag join */', 'tags')
       .where(where);
 
     // Search filter
@@ -851,7 +849,7 @@ export class ExportService {
     let query = this.transactionRepository
       .createQueryBuilder('t')
       .where('t.userId = :userId', { userId })
-      .andWhere('t.isDeleted = :isDeleted', { isDeleted: false });
+      .andWhere('t.isDeleted = :isDeleted', {  });
 
     if (filters.startDate && filters.endDate) {
       query = query.andWhere('t.date BETWEEN :startDate AND :endDate', {

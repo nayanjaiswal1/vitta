@@ -1,19 +1,24 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
+import { encryptedTransformer } from '../common/transformers';
 
-@Entity('deleted_users')
-export class DeletedUser {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+@Entity({ name: 'deleted_users' })
+@Index(['originalUserId'], { unique: true })
+export class DeletedUser extends BaseEntity {
+  @Column({ type: 'uuid', name: 'original_user_id' })
+  originalUserId!: string;
 
-  @Column()
-  originalUserId: string; // Store the original user ID for audit purposes
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  reason!: string | null;
 
-  @Column({ nullable: true })
-  reason: string; // Optional reason for deletion
+  @Column({
+    type: 'text',
+    nullable: true,
+    name: 'encrypted_metadata',
+    transformer: encryptedTransformer,
+  })
+  encryptedMetadata!: string | null;
 
-  @Column({ type: 'text', nullable: true })
-  metadata: string; // Store minimal metadata (non-PII) as JSON string
-
-  @CreateDateColumn()
-  deletedAt: Date;
+  @Column({ type: 'timestamptz', name: 'deleted_at' })
+  deletedAt!: Date;
 }

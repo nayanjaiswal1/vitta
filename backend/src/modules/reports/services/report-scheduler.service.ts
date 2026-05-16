@@ -4,12 +4,7 @@ import { Repository } from 'typeorm';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import { Report, ReportScheduleFrequency } from '@database/entities/report.entity';
-import {
-  GeneratedReport,
-  ReportFormat,
-  GeneratedReportStatus,
-} from '@database/entities/generated-report.entity';
+import { Report, GeneratedReport, ReportFormat, GeneratedReportStatus } from '@database/entities';
 import { ReportGeneratorService } from './report-generator.service';
 import { ReportExportService } from './report-export.service';
 import { MailService } from '../../mail/mail.service';
@@ -30,20 +25,19 @@ export class ReportSchedulerService {
     private readonly mailService: MailService,
   ) {}
 
-  // Check for scheduled reports every hour
   @Cron(CronExpression.EVERY_HOUR)
   async checkScheduledReports() {
     this.logger.log('Checking for scheduled reports...');
 
     const now = new Date();
 
-    // Find reports with active schedules
     const scheduledReports = await this.reportRepository
       .createQueryBuilder('report')
-      .where("report.schedule->>'enabled' = 'true'")
-      .andWhere(`(report.schedule->>'nextRun' IS NULL OR report.schedule->>'nextRun' <= :now)`, {
-        now: now.toISOString(),
-      })
+      .where('report.isScheduled = true')
+      .andWhere(
+        `(report.config->>'nextRun' IS NULL OR (report.config->>'nextRun')::timestamptz <= :now)`,
+        { now: now.toISOString() },
+      )
       .getMany();
 
     this.logger.log(`Found ${scheduledReports.length} reports to generate`);
@@ -56,92 +50,88 @@ export class ReportSchedulerService {
   async scheduleReportGeneration(report: Report): Promise<void> {
     this.logger.log(`Scheduling report generation for report: ${report.id}`);
 
-    // Add job to queue
     await this.reportQueue.add(
       'generate-scheduled-report',
-      {
-        reportId: report.id,
-        userId: report.userId,
-      },
+      { reportId: report.id, userId: report.userId },
       {
         attempts: 3,
-        backoff: {
-          type: 'exponential',
-          delay: 2000,
-        },
+        backoff: { type: 'exponential', delay: 2000 },
       },
     );
 
-    // Update last run and calculate next run
-    const schedule = report.schedule;
-    schedule.lastRun = new Date();
-    schedule.nextRun = this.calculateNextRun(schedule.frequency, schedule);
+    const config = (report.config as any) ?? {};
+    const frequency: string = config.frequency ?? 'DAILY';
+    const nextRun = this.calculateNextRun(frequency, config);
 
     await this.reportRepository.update(report.id, {
-      schedule,
-      lastRunAt: new Date(),
+      config: {
+        ...config,
+        lastRun: new Date().toISOString(),
+        nextRun: nextRun.toISOString(),
+      },
     });
   }
 
-  private calculateNextRun(frequency: ReportScheduleFrequency, schedule: any): Date {
+  private calculateNextRun(frequency: string, schedule: any): Date {
     const now = new Date();
 
     switch (frequency) {
-      case ReportScheduleFrequency.DAILY:
-        const dailyNext = new Date(now);
-        dailyNext.setDate(dailyNext.getDate() + 1);
+      case 'DAILY': {
+        const next = new Date(now);
+        next.setDate(next.getDate() + 1);
         if (schedule.time) {
           const [hours, minutes] = schedule.time.split(':');
-          dailyNext.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+          next.setHours(parseInt(hours), parseInt(minutes), 0, 0);
         }
-        return dailyNext;
+        return next;
+      }
 
-      case ReportScheduleFrequency.WEEKLY:
-        const weeklyNext = new Date(now);
-        const currentDay = weeklyNext.getDay();
-        const targetDay = schedule.dayOfWeek || 1; // Default to Monday
+      case 'WEEKLY': {
+        const next = new Date(now);
+        const currentDay = next.getDay();
+        const targetDay = schedule.dayOfWeek ?? 1;
         const daysUntilTarget = (targetDay - currentDay + 7) % 7 || 7;
-        weeklyNext.setDate(weeklyNext.getDate() + daysUntilTarget);
+        next.setDate(next.getDate() + daysUntilTarget);
         if (schedule.time) {
           const [hours, minutes] = schedule.time.split(':');
-          weeklyNext.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+          next.setHours(parseInt(hours), parseInt(minutes), 0, 0);
         }
-        return weeklyNext;
+        return next;
+      }
 
-      case ReportScheduleFrequency.MONTHLY:
-        const monthlyNext = new Date(now);
-        monthlyNext.setMonth(monthlyNext.getMonth() + 1);
-        if (schedule.dayOfMonth) {
-          monthlyNext.setDate(Math.min(schedule.dayOfMonth, 28)); // Avoid invalid dates
-        } else {
-          monthlyNext.setDate(1);
-        }
+      case 'MONTHLY': {
+        const next = new Date(now);
+        next.setMonth(next.getMonth() + 1);
+        next.setDate(schedule.dayOfMonth ? Math.min(schedule.dayOfMonth, 28) : 1);
         if (schedule.time) {
           const [hours, minutes] = schedule.time.split(':');
-          monthlyNext.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+          next.setHours(parseInt(hours), parseInt(minutes), 0, 0);
         }
-        return monthlyNext;
+        return next;
+      }
 
-      case ReportScheduleFrequency.QUARTERLY:
-        const quarterlyNext = new Date(now);
-        quarterlyNext.setMonth(quarterlyNext.getMonth() + 3);
-        quarterlyNext.setDate(1);
+      case 'QUARTERLY': {
+        const next = new Date(now);
+        next.setMonth(next.getMonth() + 3);
+        next.setDate(1);
         if (schedule.time) {
           const [hours, minutes] = schedule.time.split(':');
-          quarterlyNext.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+          next.setHours(parseInt(hours), parseInt(minutes), 0, 0);
         }
-        return quarterlyNext;
+        return next;
+      }
 
-      case ReportScheduleFrequency.YEARLY:
-        const yearlyNext = new Date(now);
-        yearlyNext.setFullYear(yearlyNext.getFullYear() + 1);
-        yearlyNext.setMonth(0);
-        yearlyNext.setDate(1);
+      case 'YEARLY': {
+        const next = new Date(now);
+        next.setFullYear(next.getFullYear() + 1);
+        next.setMonth(0);
+        next.setDate(1);
         if (schedule.time) {
           const [hours, minutes] = schedule.time.split(':');
-          yearlyNext.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+          next.setHours(parseInt(hours), parseInt(minutes), 0, 0);
         }
-        return yearlyNext;
+        return next;
+      }
 
       default:
         return now;
@@ -160,82 +150,64 @@ export class ReportSchedulerService {
         throw new Error(`Report not found: ${reportId}`);
       }
 
-      // Generate report data
       const reportData = await this.reportGeneratorService.generateReportData(report, userId);
-
-      // Determine format (default to PDF for scheduled reports)
       const format = ReportFormat.PDF;
 
-      // Create generated report record
       const generatedReport = this.generatedReportRepository.create({
         reportId: report.id,
+        userId,
         format,
         status: GeneratedReportStatus.GENERATING,
-        generatedBy: userId,
       });
 
       await this.generatedReportRepository.save(generatedReport);
 
-      // Export report
       const exportResult = await this.reportExportService.exportReport(report, reportData, format);
 
-      // Update generated report record
       generatedReport.status = GeneratedReportStatus.COMPLETED;
-      generatedReport.fileUrl = exportResult.filePath;
-      generatedReport.fileName = exportResult.fileName;
-      generatedReport.fileSize = exportResult.fileSize;
-      generatedReport.metadata = {
-        summary: reportData.summary,
-        recordCount: reportData.metadata.recordCount,
-      };
+      generatedReport.filePath = exportResult.filePath;
+      generatedReport.completedAt = new Date();
 
-      // Set expiration (30 days from now)
       const expiresAt = new Date();
       expiresAt.setDate(expiresAt.getDate() + 30);
       generatedReport.expiresAt = expiresAt;
 
       await this.generatedReportRepository.save(generatedReport);
 
-      // Update report run count
-      await this.reportRepository.increment({ id: report.id }, 'runCount', 1);
+      const config = (report.config as any) ?? {};
+      const emailRecipients: string[] = config.emailRecipients ?? [];
 
-      // Send email if configured
-      if (report.schedule?.emailRecipients?.length > 0) {
-        this.logger.log(`Sending report to ${report.schedule.emailRecipients.length} recipients`);
+      if (emailRecipients.length > 0) {
+        this.logger.log(`Sending report to ${emailRecipients.length} recipients`);
 
-        // Prepare report data for email
-        const reportData = {
+        const mailData = {
           reportName: report.name,
           period: this.getReportPeriodString(report),
-          summary: report.description || 'Your scheduled report is ready for review.',
-          attachmentUrl: generatedReport.fileUrl,
+          summary: 'Your scheduled report is ready for review.',
+          attachmentUrl: generatedReport.filePath,
         };
 
-        // Get report owner for first name (fallback to generic greeting)
-        const user = await this.reportRepository
+        const userWithRelation = await this.reportRepository
           .createQueryBuilder('report')
           .leftJoinAndSelect('report.user', 'user')
           .where('report.id = :id', { id: report.id })
-          .getOne()
-          .then((r) => r?.user);
+          .getOne();
 
-        const firstName = user?.firstName || 'User';
+        const firstName = userWithRelation?.user?.firstName || 'User';
 
-        // Send email to all recipients
-        for (const recipientEmail of report.schedule.emailRecipients) {
+        for (const recipientEmail of emailRecipients) {
           try {
-            await this.mailService.sendScheduledReport(recipientEmail, firstName, reportData);
+            await this.mailService.sendScheduledReport(recipientEmail, firstName, mailData);
             this.logger.log(`Scheduled report sent to ${recipientEmail}`);
           } catch (error) {
             this.logger.error(
               `Failed to send scheduled report email to ${recipientEmail}: ${error.message}`,
             );
-            // Continue sending to other recipients even if one fails
           }
         }
 
         this.logger.log(
-          `Successfully processed report emails for ${report.schedule.emailRecipients.length} recipients`,
+          `Successfully processed report emails for ${emailRecipients.length} recipients`,
         );
       }
 
@@ -246,7 +218,6 @@ export class ReportSchedulerService {
     }
   }
 
-  // Clean up expired reports daily
   @Cron(CronExpression.EVERY_DAY_AT_2AM)
   async cleanupExpiredReports() {
     this.logger.log('Cleaning up expired reports...');
@@ -262,14 +233,10 @@ export class ReportSchedulerService {
 
     for (const report of expiredReports) {
       try {
-        // Delete file
-        if (report.fileUrl) {
-          await this.reportExportService.deleteReportFile(report.fileUrl);
+        if (report.filePath) {
+          await this.reportExportService.deleteReportFile(report.filePath);
         }
-
-        // Delete database record
         await this.generatedReportRepository.remove(report);
-
         this.logger.log(`Deleted expired report: ${report.id}`);
       } catch (error) {
         this.logger.error(`Failed to delete expired report: ${report.id}`, error);
@@ -278,48 +245,50 @@ export class ReportSchedulerService {
   }
 
   async updateSchedule(reportId: string, schedule: any): Promise<void> {
-    const report = await this.reportRepository.findOne({
-      where: { id: reportId },
-    });
+    const report = await this.reportRepository.findOne({ where: { id: reportId } });
 
     if (!report) {
       throw new Error(`Report not found: ${reportId}`);
     }
 
-    // Calculate next run
-    if (schedule.enabled && schedule.frequency !== ReportScheduleFrequency.NONE) {
-      schedule.nextRun = this.calculateNextRun(schedule.frequency, schedule);
-    } else {
-      schedule.nextRun = null;
+    const config = (report.config as any) ?? {};
+    const frequency: string = schedule.frequency ?? 'NONE';
+
+    let nextRun: string | null = null;
+    if (schedule.enabled && frequency !== 'NONE') {
+      nextRun = this.calculateNextRun(frequency, schedule).toISOString();
     }
 
-    await this.reportRepository.update(reportId, { schedule });
+    await this.reportRepository.update(reportId, {
+      isScheduled: !!schedule.enabled,
+      config: { ...config, ...schedule, nextRun },
+    });
 
     this.logger.log(`Updated schedule for report: ${reportId}`);
   }
 
-  /**
-   * Generate a human-readable period string for the report
-   */
   private getReportPeriodString(report: Report): string {
     const now = new Date();
-    const frequency = report.schedule?.frequency;
+    const config = (report.config as any) ?? {};
+    const frequency: string = config.frequency ?? '';
 
     switch (frequency) {
-      case ReportScheduleFrequency.DAILY:
+      case 'DAILY':
         return now.toLocaleDateString();
-      case ReportScheduleFrequency.WEEKLY:
+      case 'WEEKLY': {
         const weekStart = new Date(now);
         weekStart.setDate(now.getDate() - now.getDay());
         const weekEnd = new Date(weekStart);
         weekEnd.setDate(weekStart.getDate() + 6);
         return `${weekStart.toLocaleDateString()} - ${weekEnd.toLocaleDateString()}`;
-      case ReportScheduleFrequency.MONTHLY:
+      }
+      case 'MONTHLY':
         return now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-      case ReportScheduleFrequency.QUARTERLY:
+      case 'QUARTERLY': {
         const quarter = Math.floor(now.getMonth() / 3) + 1;
         return `Q${quarter} ${now.getFullYear()}`;
-      case ReportScheduleFrequency.YEARLY:
+      }
+      case 'YEARLY':
         return now.getFullYear().toString();
       default:
         return now.toLocaleDateString();

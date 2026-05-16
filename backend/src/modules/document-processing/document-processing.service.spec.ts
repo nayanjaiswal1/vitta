@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { DocumentProcessingRequest } from '@database/entities/document-processing-request.entity';
+import { DocumentProcessingRequest } from '@database/entities';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
 import { DocumentProcessingService } from './document-processing.service';
 

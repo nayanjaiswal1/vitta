@@ -9,7 +9,7 @@ import {
   Category,
   Account,
   TransactionType,
-  TransactionSourceType,
+  TransactionSource,
   ChatConversation,
   ChatMessage,
   ChatMessageRole,
@@ -25,7 +25,7 @@ import {
   GetMessagesDto,
 } from './dto/chat.dto';
 import { DocumentProcessingService } from '../document-processing/document-processing.service';
-import { DocumentProcessingProvider } from '@database/entities/document-processing-request.entity';
+import { DocumentProcessingProvider } from '@database/entities';
 import { NlpParserService } from '../nlp/nlp-parser.service';
 import { IntentClassifierService } from '../nlp/intent-classifier.service';
 import { EntityLinkerService } from '../nlp/entity-linker.service';
@@ -125,7 +125,7 @@ export class ChatService {
           role: msg.role as 'system' | 'user' | 'assistant',
           content: msg.content,
         })),
-        metadata: conversation?.metadata || sendDto.context || {},
+        metadata: conversation?.contextSnapshot || sendDto.context || {},
       };
       this.conversations.set(conversationId, context);
     }
@@ -169,7 +169,7 @@ export class ChatService {
 
         case MessageIntent.GROUP_OPERATION:
           actionResult = await this.handleGroupOperation(userId, enriched);
-          aiResponse = actionResult.message || 'Group operation completed';
+          aiResponse = actionResult.message || 'LedgerGroup operation completed';
           break;
 
         case MessageIntent.HELP:
@@ -223,11 +223,11 @@ export class ChatService {
           : context.metadata?.createdTransactionIds || [],
       };
 
-      // Update conversation metadata in database
+      // Update conversation context snapshot in database
       if (conversation) {
         await this.conversationRepository.update(
           { id: conversationId },
-          { metadata: context.metadata },
+          { contextSnapshot: context.metadata },
         );
       }
 
@@ -294,7 +294,7 @@ export class ChatService {
           role: msg.role as 'system' | 'user' | 'assistant',
           content: msg.content,
         })),
-        metadata: conversation?.metadata || sendDto.context || {},
+        metadata: conversation?.contextSnapshot || sendDto.context || {},
       };
       this.conversations.set(conversationId, context);
     }
@@ -683,7 +683,7 @@ ${text.substring(0, 5000)}
       const saved = (await this.transactionsService.create(userId, {
         ...data,
         date: new Date(data.date || new Date().toISOString().split('T')[0]),
-        sourceType: TransactionSourceType.MANUAL,
+        source: TransactionSource.MANUAL,
       })) as unknown as Transaction;
 
       return {
@@ -815,7 +815,7 @@ ${text.substring(0, 5000)}
         accountId: draftTransaction.accountId,
         categoryId: draftTransaction.categoryId,
         notes: draftTransaction.notes || undefined,
-        sourceType: TransactionSourceType.MANUAL,
+        source: TransactionSource.MANUAL,
         scope: draftTransaction.scope,
         paymentMode: draftTransaction.paymentMode || undefined,
         status: shouldSavePending ? TransactionStatus.PENDING_REVIEW : TransactionStatus.CONFIRMED,
@@ -915,7 +915,7 @@ ${text.substring(0, 5000)}
 
     return {
       message:
-        'Group operations feature is being enhanced. You can manage groups from the Groups section.',
+        'LedgerGroup operations feature is being enhanced. You can manage groups from the Groups section.',
       groupId: enriched.groupId,
     };
   }
@@ -1140,7 +1140,7 @@ Use @mentions for people/groups and #hashtags for tags!`;
     query: string,
     limit: number = 50,
   ): Promise<{ transactions: Transaction[]; citations: Citation[] }> {
-    const where: any = { userId, isDeleted: false };
+    const where: any = { userId };
 
     // Extract amount range from query
     const amountRange = this.extractAmountRange(query);
@@ -1442,7 +1442,7 @@ Use @mentions for people/groups and #hashtags for tags!`;
     const conversation = this.conversationRepository.create({
       userId,
       title: dto.title || 'New Conversation',
-      metadata: dto.metadata || {},
+      contextSnapshot: dto.metadata || {},
       lastMessageAt: new Date(),
     });
 
@@ -1475,7 +1475,7 @@ Respond conversationally and helpfully. If creating a transaction, confirm the d
       updatedAt: saved.updatedAt,
       lastMessageAt: saved.lastMessageAt,
       isArchived: saved.isArchived,
-      metadata: saved.metadata,
+      metadata: saved.contextSnapshot,
     };
   }
 
@@ -1502,7 +1502,7 @@ Respond conversationally and helpfully. If creating a transaction, confirm the d
         updatedAt: conv.updatedAt,
         lastMessageAt: conv.lastMessageAt,
         isArchived: conv.isArchived,
-        metadata: conv.metadata,
+        metadata: conv.contextSnapshot,
       })),
       total,
       limit,
@@ -1526,7 +1526,7 @@ Respond conversationally and helpfully. If creating a transaction, confirm the d
       updatedAt: conversation.updatedAt,
       lastMessageAt: conversation.lastMessageAt,
       isArchived: conversation.isArchived,
-      metadata: conversation.metadata,
+      metadata: conversation.contextSnapshot,
     };
   }
 
@@ -1548,7 +1548,10 @@ Respond conversationally and helpfully. If creating a transaction, confirm the d
     }
 
     if (dto.metadata !== undefined) {
-      conversation.metadata = { ...conversation.metadata, ...dto.metadata };
+      conversation.contextSnapshot = {
+        ...(conversation.contextSnapshot || {}),
+        ...dto.metadata,
+      } as Record<string, unknown>;
     }
 
     const updated = await this.conversationRepository.save(conversation);
@@ -1560,7 +1563,7 @@ Respond conversationally and helpfully. If creating a transaction, confirm the d
       updatedAt: updated.updatedAt,
       lastMessageAt: updated.lastMessageAt,
       isArchived: updated.isArchived,
-      metadata: updated.metadata,
+      metadata: updated.contextSnapshot,
     };
   }
 
@@ -1604,10 +1607,10 @@ Respond conversationally and helpfully. If creating a transaction, confirm the d
           id: msg.id,
           role: msg.role,
           content: msg.content,
-          intent: msg.intent,
-          confidence: msg.confidence,
-          parsedData: msg.parsedData,
-          actionResult: msg.actionResult,
+          intent: (msg.metadata as any)?.intent,
+          confidence: (msg.metadata as any)?.confidence,
+          parsedData: (msg.metadata as any)?.parsedData,
+          actionResult: (msg.metadata as any)?.actionResult,
           metadata: msg.metadata,
           createdAt: msg.createdAt,
         })),
@@ -1633,11 +1636,13 @@ Respond conversationally and helpfully. If creating a transaction, confirm the d
       conversationId,
       role,
       content,
-      intent: options?.intent,
-      confidence: options?.confidence,
-      parsedData: options?.parsedData,
-      actionResult: options?.actionResult,
-      metadata: options?.metadata,
+      metadata: {
+        ...(options?.intent !== undefined && { intent: options.intent }),
+        ...(options?.confidence !== undefined && { confidence: options.confidence }),
+        ...(options?.parsedData !== undefined && { parsedData: options.parsedData }),
+        ...(options?.actionResult !== undefined && { actionResult: options.actionResult }),
+        ...options?.metadata,
+      } as Record<string, unknown>,
     });
 
     const saved = await this.messageRepository.save(message);

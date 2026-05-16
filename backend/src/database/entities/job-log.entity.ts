@@ -1,47 +1,28 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  ManyToOne,
-  JoinColumn,
-  Index,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
+import { JobLogLevel } from './enums';
 import { Job } from './job.entity';
 
-export enum JobLogLevel {
-  DEBUG = 'debug',
-  INFO = 'info',
-  WARNING = 'warning',
-  ERROR = 'error',
-}
-
-@Entity('job_logs')
+@Entity({ name: 'job_logs' })
 @Index(['jobId', 'createdAt'])
-@Index(['level'])
-export class JobLog {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+export class JobLog extends BaseEntity {
+  @Column({ type: 'uuid', name: 'job_id' })
+  jobId!: string;
 
-  @Column()
-  jobId: string;
+  @ManyToOne(() => Job, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'job_id' })
+  job!: Job;
 
-  @ManyToOne(() => Job, (job) => job.logs, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'jobId' })
-  job: Job;
-
-  @Column({ type: 'enum', enum: JobLogLevel })
-  level: JobLogLevel;
+  @Column({
+    type: 'enum',
+    enum: JobLogLevel,
+    enumName: 'job_log_level',
+  })
+  level!: JobLogLevel;
 
   @Column({ type: 'text' })
-  message: string;
+  message!: string;
 
   @Column({ type: 'jsonb', nullable: true })
-  context: Record<string, unknown>;
-
-  @Column({ type: 'text', nullable: true })
-  stackTrace: string;
-
-  @CreateDateColumn()
-  createdAt: Date;
+  data!: Record<string, unknown> | null;
 }

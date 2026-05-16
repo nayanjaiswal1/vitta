@@ -14,7 +14,7 @@ import { InvestmentsService } from './investments.service';
 import { CreateInvestmentDto, UpdateInvestmentDto } from './dto/investment.dto';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
-import { InvestmentType } from '@database/entities';
+import { InvestmentInstrument } from '@database/entities';
 
 @ApiTags('Investments')
 @ApiBearerAuth()
@@ -25,7 +25,7 @@ export class InvestmentsController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new investment' })
-  @ApiResponse({ status: 201, description: 'Investment created successfully' })
+  @ApiResponse({ status: 201, description: 'InvestmentLot created successfully' })
   create(@CurrentUser('id') userId: string, @Body() createDto: CreateInvestmentDto) {
     return this.investmentsService.create(userId, createDto);
   }
@@ -36,7 +36,7 @@ export class InvestmentsController {
     @CurrentUser('id') userId: string,
     @Query('isActive') isActive?: boolean,
     @Query('search') search?: string,
-    @Query('type') type?: InvestmentType,
+    @Query('type') type?: InvestmentInstrument,
     @Query('limit') limit?: number,
     @Query('offset') offset?: number,
     @Query('sortBy') sortBy?: string,
@@ -72,7 +72,7 @@ export class InvestmentsController {
 
   @Get('type/:type')
   @ApiOperation({ summary: 'Get investments by type' })
-  findByType(@CurrentUser('id') userId: string, @Param('type') type: InvestmentType) {
+  findByType(@CurrentUser('id') userId: string, @Param('type') type: InvestmentInstrument) {
     return this.investmentsService.findByType(userId, type);
   }
 

@@ -1,63 +1,67 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  JoinColumn,
+  Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
 } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
+import { hashedTokenTransformer } from '../common/transformers';
 import { User } from './user.entity';
 
-export interface DeviceInfo {
-  browser: string;
-  browserVersion: string;
-  os: string;
-  osVersion: string;
-  deviceType: 'Desktop' | 'Mobile' | 'Tablet';
+export interface SessionDeviceInfo {
+  browser?: string;
+  browserVersion?: string;
+  os?: string;
+  osVersion?: string;
+  deviceType?: 'desktop' | 'mobile' | 'tablet' | 'unknown';
+  manufacturer?: string;
+  model?: string;
 }
 
-@Entity('sessions')
-@Index(['userId', 'isActive'])
-export class Session {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+@Entity({ name: 'sessions' })
+@Index(['userId', 'revokedAt'])
+@Index(['refreshTokenHash'], { unique: true })
+export class Session extends BaseEntity {
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
-  @Column('uuid')
-  @Index()
-  userId: string;
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
-  @Column({ type: 'jsonb' })
-  deviceInfo: DeviceInfo;
+  @Column({
+    type: 'varchar',
+    length: 64,
+    name: 'refresh_token_hash',
+    transformer: hashedTokenTransformer,
+  })
+  refreshTokenHash!: string;
 
-  @Column()
-  ipAddress: string;
+  @Column({ type: 'int', default: 1, name: 'token_version' })
+  tokenVersion!: number;
 
-  @Column({ nullable: true })
-  location: string;
+  @Column({ type: 'jsonb', name: 'device_info' })
+  deviceInfo!: SessionDeviceInfo;
 
-  @Column()
-  lastActive: Date;
+  @Column({ type: 'inet', nullable: true, name: 'ip_address' })
+  ipAddress!: string | null;
 
-  @Column({ default: true })
-  @Index()
-  isActive: boolean;
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  location!: string | null;
 
-  @Column({ nullable: true })
-  refreshToken: string;
+  @Column({ type: 'varchar', length: 1024, nullable: true, name: 'user_agent' })
+  userAgent!: string | null;
 
-  @Column({ default: 1 })
-  tokenVersion: number;
+  @Column({ type: 'timestamptz', name: 'last_active_at' })
+  lastActiveAt!: Date;
 
-  @CreateDateColumn()
-  createdAt: Date;
+  @Column({ type: 'timestamptz', name: 'expires_at' })
+  expiresAt!: Date;
 
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'revoked_at' })
+  revokedAt!: Date | null;
 
-  // Relations
-  @ManyToOne(() => User, (user) => user.sessions, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
-  user: User;
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'revoked_reason' })
+  revokedReason!: string | null;
 }

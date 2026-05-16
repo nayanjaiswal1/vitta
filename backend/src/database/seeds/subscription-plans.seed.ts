@@ -74,8 +74,7 @@ export async function seedSubscriptionPlans(dataSource: DataSource): Promise<voi
   console.log('Seeding subscription plans...');
 
   for (const planData of plans) {
-    const plan = planRepository.create(planData);
-    await planRepository.save(plan);
+    const plan = (await planRepository.save(planRepository.create(planData as any))) as any;
     console.log(`✓ Created ${plan.name} plan with ${plan.features.length} features`);
   }
 

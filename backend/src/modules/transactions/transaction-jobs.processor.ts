@@ -6,7 +6,7 @@ import { Repository } from 'typeorm';
 import { Transaction } from '@database/entities';
 import { AuditService } from '../audit/audit.service';
 import { TransactionPatternService } from './transaction-pattern.service';
-import { AuditAction } from '@database/entities/audit-log.entity';
+import { AuditAction } from '@database/entities';
 
 export const TRANSACTION_JOBS_QUEUE = 'transaction-jobs';
 

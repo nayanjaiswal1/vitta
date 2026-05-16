@@ -73,15 +73,15 @@ export class JobMonitorController {
   @HttpCode(HttpStatus.OK)
   async retryJob(@Param('id') id: string, @Body() dto: RetryJobDto) {
     const job = await this.jobMonitorService.getJobById(id);
-    const queue = this.getQueue(job.queueName);
+    const queue = this.getQueue(job.kind);
 
     if (!queue) {
-      throw new NotFoundException(`Queue ${job.queueName} not found`);
+      throw new NotFoundException(`Queue ${job.kind} not found`);
     }
 
-    const bullJob = await queue.getJob(job.bullJobId);
+    const bullJob = await queue.getJob(job.id);
     if (!bullJob) {
-      throw new NotFoundException(`Bull job ${job.bullJobId} not found in queue`);
+      throw new NotFoundException(`Bull job ${job.id} not found in queue`);
     }
 
     if (dto.resetAttempts) {
@@ -91,9 +91,7 @@ export class JobMonitorController {
       await bullJob.retry();
     }
 
-    await this.jobMonitorService.updateJobStatus(job.bullJobId, 'waiting' as any, {
-      attempts: dto.resetAttempts ? 0 : job.attempts,
-    });
+    await this.jobMonitorService.updateJobStatus(job.id, 'waiting' as any);
 
     return { success: true, message: 'Job retried successfully' };
   }
@@ -104,13 +102,13 @@ export class JobMonitorController {
   @Delete('jobs/:id')
   async cancelJob(@Param('id') id: string) {
     const job = await this.jobMonitorService.getJobById(id);
-    const queue = this.getQueue(job.queueName);
+    const queue = this.getQueue(job.kind);
 
     if (!queue) {
-      throw new NotFoundException(`Queue ${job.queueName} not found`);
+      throw new NotFoundException(`Queue ${job.kind} not found`);
     }
 
-    const bullJob = await queue.getJob(job.bullJobId);
+    const bullJob = await queue.getJob(job.id);
     if (bullJob) {
       await bullJob.remove();
     }

@@ -1,6 +1,7 @@
 import { IsEnum, IsOptional, IsString, IsInt, Min, Max } from 'class-validator';
 import { Type } from 'class-transformer';
-import { JobStatus, JobType } from '@database/entities';
+import { JobStatus } from '@database/entities';
+type JobType = string;
 
 export class JobQueryDto {
   @IsOptional()
@@ -8,7 +9,7 @@ export class JobQueryDto {
   status?: JobStatus;
 
   @IsOptional()
-  @IsEnum(JobType)
+  @IsString()
   type?: JobType;
 
   @IsOptional()

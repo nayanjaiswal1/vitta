@@ -72,7 +72,7 @@ export class LocalStatementAiProvider implements StatementAiProvider {
         parsedData.openingBalance === undefined ? undefined : Number(parsedData.openingBalance),
       closingBalance:
         parsedData.closingBalance === undefined ? undefined : Number(parsedData.closingBalance),
-      accountNumber: parsedData.accountNumber as string | undefined,
+      accountNumber: parsedData.accountNumberLast4 as string | undefined,
       bankName: parsedData.bankName as string | undefined,
       statementPeriod: parsedData.statementPeriod as { from: string; to: string } | undefined,
       confidence: Number(parsedData.confidence) || 70,

@@ -1,14 +1,8 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository, Between } from 'typeorm';
-import {
-  Transaction,
-  TransactionType,
-  TransactionSource,
-} from '@database/entities/transaction.entity';
-import { Account } from '@database/entities/account.entity';
-import { Tag } from '@database/entities/tag.entity';
-import { DocumentProcessingRequest } from '@database/entities/document-processing-request.entity';
+import { Transaction, TransactionType, TransactionSource, Account, Tag } from '@database/entities';
+import { DocumentProcessingRequest } from '@database/entities';
 import { ParsedTransaction } from '../import/bank-statement-regex-parser.service';
 import { TransactionsService } from './transactions.service';
 
@@ -59,7 +53,7 @@ export interface BulkImportTransaction extends ParsedTransaction {
 export interface BulkImportRequest {
   userId: string;
   accountId: string;
-  statementId: string; // document_processing_request.id
+  importLogId: string; // document_processing_request.id
   transactions: BulkImportTransaction[];
   createStatementTag?: boolean; // Auto-create tag for this statement
   statementTagName?: string; // Custom tag name
@@ -118,7 +112,7 @@ export class TransactionImportService {
     // Check account number
     if (parsedAccountNumber) {
       const normalizedParsed = this.normalizeAccountNumber(parsedAccountNumber);
-      const normalizedAccount = this.normalizeAccountNumber(account.accountNumber);
+      const normalizedAccount = this.normalizeAccountNumber(account.accountNumberLast4);
 
       // Check primary account number
       if (normalizedAccount && normalizedParsed.includes(normalizedAccount)) {
@@ -132,7 +126,7 @@ export class TransactionImportService {
 
       if (!accountNumberMatch) {
         warnings.push(
-          `Account number mismatch: Statement shows ${parsedAccountNumber}, but account ${account.name} has ${account.accountNumber || 'no account number'}`,
+          `Account number mismatch: Statement shows ${parsedAccountNumber}, but account ${account.name} has ${account.accountNumberLast4 || 'no account number'}`,
         );
         confidence -= 50;
       }
@@ -216,7 +210,6 @@ export class TransactionImportService {
         userId,
         accountId,
         date: Between(startDate, endDate),
-        isDeleted: false,
       },
     });
 
@@ -237,7 +230,7 @@ export class TransactionImportService {
       // Exact duplicate
       if (amountMatch && dateMatch && descriptionSimilarity > 0.9) {
         // Don't mark as duplicate if from different statements
-        if (existing.statementId && statementId && existing.statementId !== statementId) {
+        if (existing.sourceRef && statementId && existing.sourceRef !== statementId) {
           continue;
         }
 
@@ -276,10 +269,10 @@ export class TransactionImportService {
     // Get all user's accounts
     const userAccounts = await this.accountRepository.find({
       where: { userId },
-      select: ['id', 'name', 'accountNumber'],
+      select: ['id', 'name', 'accountNumberLast4'],
     });
 
-    // Group transactions by date and amount
+    // LedgerGroup transactions by date and amount
     const transactionsByDateAmount = new Map<string, number[]>();
 
     transactions.forEach((tx, index) => {
@@ -334,8 +327,14 @@ export class TransactionImportService {
    * Bulk import transactions
    */
   async bulkImport(request: BulkImportRequest): Promise<BulkImportResult> {
-    const { userId, accountId, statementId, transactions, createStatementTag, statementTagName } =
-      request;
+    const {
+      userId,
+      accountId,
+      importLogId: statementId,
+      transactions,
+      createStatementTag,
+      statementTagName,
+    } = request;
 
     // Verify account exists
     const account = await this.accountRepository.findOne({
@@ -435,7 +434,6 @@ export class TransactionImportService {
               categoryId: tx.categoryId,
               date: new Date(tx.editedDate || tx.date),
               description: tx.editedDescription || tx.description,
-              groupTransactionId: tx.groupTransactionId,
               isSelfTransfer: tx.isSelfTransfer || false,
               lendBorrowId: tx.lendBorrowId,
               linkedTransactionId: null,
@@ -445,7 +443,7 @@ export class TransactionImportService {
               },
               notes: tx.notes,
               referenceNumber: tx.reference,
-              source: TransactionSource.FILE_IMPORT,
+              source: TransactionSource.IMPORT_FILE,
               statementId,
               tagIds: [...(tx.tags || []), ...(statementTag ? [statementTag.id] : [])],
               transferToAccountId: tx.transferToAccountId,
@@ -477,7 +475,7 @@ export class TransactionImportService {
           continue;
         }
 
-        transaction.linkedTransactionId = linkedTransaction.id;
+        transaction.transferPairId = linkedTransaction.id;
         await transactionRepo.save(transaction);
 
         if (tx.type === 'debit') {
@@ -510,9 +508,9 @@ export class TransactionImportService {
   ): number {
     let confidence = 0;
 
-    if (parsedAccountNumber && account.accountNumber) {
+    if (parsedAccountNumber && account.accountNumberLast4) {
       const normalizedParsed = this.normalizeAccountNumber(parsedAccountNumber);
-      const normalizedAccount = this.normalizeAccountNumber(account.accountNumber);
+      const normalizedAccount = this.normalizeAccountNumber(account.accountNumberLast4);
 
       if (normalizedParsed.includes(normalizedAccount)) {
         confidence += 60;
@@ -609,8 +607,8 @@ export class TransactionImportService {
   ): boolean {
     const accountNames = userAccounts.map((acc) => acc.name.toLowerCase());
     const accountNumbers = userAccounts
-      .filter((acc) => acc.accountNumber)
-      .map((acc) => this.normalizeAccountNumber(acc.accountNumber));
+      .filter((acc) => acc.accountNumberLast4)
+      .map((acc) => this.normalizeAccountNumber(acc.accountNumberLast4));
 
     const lowerDesc1 = desc1.toLowerCase();
     const lowerDesc2 = desc2.toLowerCase();
@@ -633,9 +631,8 @@ export class TransactionImportService {
         case 'transfer':
           return TransactionType.TRANSFER;
         case 'lend':
-          return TransactionType.LEND;
         case 'borrow':
-          return TransactionType.BORROW;
+          return TransactionType.EXPENSE;
         default:
           return TransactionType.EXPENSE;
       }

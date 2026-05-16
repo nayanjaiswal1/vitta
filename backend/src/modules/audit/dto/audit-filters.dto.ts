@@ -1,6 +1,6 @@
 import { IsOptional, IsEnum, IsDateString, IsString, IsInt, Min } from 'class-validator';
 import { Type } from 'class-transformer';
-import { AuditAction } from '@database/entities/audit-log.entity';
+import { AuditAction } from '@database/entities';
 
 export class AuditFiltersDto {
   @IsOptional()

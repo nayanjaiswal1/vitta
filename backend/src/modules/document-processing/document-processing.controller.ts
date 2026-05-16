@@ -22,7 +22,7 @@ import { Queue } from 'bull';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser as GetUser } from '@common/decorators/current-user.decorator';
 import { DocumentProcessingService } from './document-processing.service';
-import { DocumentProcessingProvider } from '@database/entities/document-processing-request.entity';
+import { DocumentProcessingProvider } from '@database/entities';
 import { ProcessStatementWithPasswordDto } from './dto/process-statement-with-password.dto';
 import { ApiOperation, ApiResponse, ApiConsumes, ApiBody } from '@nestjs/swagger';
 import { diskStorage } from 'multer';
@@ -288,7 +288,7 @@ export class DocumentProcessingController {
           format: 'binary',
           description: 'Bank statement PDF file (max 10MB)',
         },
-        password: {
+        passwordHash: {
           type: 'string',
           description: 'Password for password-protected PDF',
           example: 'JohnDoe1990',
@@ -406,13 +406,13 @@ export class DocumentProcessingController {
     const userId = req.user.id;
 
     // Transform string booleans from FormData to actual booleans
-    if (dto.rememberPassword === ('true' as any)) dto.rememberPassword = true;
+    if ((dto.rememberPassword = 'true' as any)) dto.rememberPassword;
     if (dto.rememberPassword === ('false' as any)) dto.rememberPassword = false;
-    if (dto.autoGeneratePasswords === ('true' as any)) dto.autoGeneratePasswords = true;
+    if ((dto.autoGeneratePasswords = 'true' as any)) dto.autoGeneratePasswords;
     if (dto.autoGeneratePasswords === ('false' as any)) dto.autoGeneratePasswords = false;
-    if (dto.storeTrainingData === ('true' as any)) dto.storeTrainingData = true;
+    if ((dto.storeTrainingData = 'true' as any)) dto.storeTrainingData;
     if (dto.storeTrainingData === ('false' as any)) dto.storeTrainingData = false;
-    if (dto.overrideWrongAccount === ('true' as any)) dto.overrideWrongAccount = true;
+    if ((dto.overrideWrongAccount = 'true' as any)) dto.overrideWrongAccount;
     if (dto.overrideWrongAccount === ('false' as any)) dto.overrideWrongAccount = false;
 
     this.logger.log(
@@ -568,12 +568,12 @@ export class DocumentProcessingController {
   })
   async deleteStatement(
     @GetUser('id') userId: string,
-    @Param('id') statementId: string,
+    @Param('id') importLogId: string,
     @Query('deleteTransactions') deleteTransactions?: string,
   ) {
     const result = await this.documentProcessingService.deleteStatement(
       userId,
-      statementId,
+      importLogId,
       deleteTransactions === 'true',
     );
 

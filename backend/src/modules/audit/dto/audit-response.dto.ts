@@ -1,4 +1,4 @@
-import { AuditAction } from '@database/entities/audit-log.entity';
+import { AuditAction } from '@database/entities';
 
 export class AuditLogDto {
   id: string;

@@ -22,8 +22,8 @@ import { UpdateSpendingLimitDto } from '../dto/update-spending-limit.dto';
 import { RedisLockService } from '@common/services/redis-lock.service';
 import { AuditService } from '@modules/audit/services/audit.service';
 import { NotificationService } from '@modules/notifications/services/notification.service';
-import { NotificationType } from '@database/entities/notification.entity';
-import { AuditAction } from '@database/entities/audit-log.entity';
+import { NotificationKind } from '@database/entities';
+import { AuditAction } from '@database/entities';
 import {
   startOfDay,
   startOfWeek,
@@ -121,7 +121,7 @@ export class SpendingLimitService {
         await this.auditService.log({
           householdId,
           userId,
-          action: AuditAction.SPENDING_LIMIT_CREATED,
+          action: AuditAction.CREATE,
           entityType: 'spending_limit',
           entityId: limit.id,
         });
@@ -194,7 +194,7 @@ export class SpendingLimitService {
         await this.auditService.log({
           householdId,
           userId,
-          action: AuditAction.SPENDING_LIMIT_UPDATED,
+          action: AuditAction.UPDATE,
           entityType: 'spending_limit',
           entityId: limitId,
         });
@@ -246,7 +246,7 @@ export class SpendingLimitService {
         await this.auditService.log({
           householdId,
           userId,
-          action: AuditAction.SPENDING_LIMIT_DELETED,
+          action: AuditAction.DELETE,
           entityType: 'spending_limit',
           entityId: limitId,
         });
@@ -274,7 +274,6 @@ export class SpendingLimitService {
         {
           householdId,
           memberId: userId,
-          isActive: true,
           categoryId: categoryId || undefined,
           accountId: accountId || undefined,
         },
@@ -282,7 +281,6 @@ export class SpendingLimitService {
         {
           householdId,
           memberId: null,
-          isActive: true,
           categoryId: categoryId || undefined,
           accountId: accountId || undefined,
         },
@@ -314,7 +312,7 @@ export class SpendingLimitService {
           // Send warning notification
           await this.notificationService.send({
             userId: limit.memberId || userId,
-            type: NotificationType.SPENDING_LIMIT_EXCEEDED,
+            type: NotificationKind.SPENDING_LIMIT_EXCEEDED,
             title: 'Spending limit exceeded',
             message: `You've exceeded your ${limit.period.toLowerCase()} limit of $${limit.amount}`,
           });
@@ -340,7 +338,7 @@ export class SpendingLimitService {
       if (nextThreshold) {
         await this.notificationService.send({
           userId: limit.memberId || userId,
-          type: NotificationType.SPENDING_LIMIT_WARNING,
+          type: NotificationKind.SPENDING_LIMIT_WARNING,
           title: `${nextThreshold}% of spending limit reached`,
           message: `You've used $${newTotal.toFixed(2)} of your $${limit.amount} ${limit.period.toLowerCase()} limit`,
         });
@@ -447,8 +445,7 @@ export class SpendingLimitService {
 
     const isAdmin = [HouseholdRole.OWNER, HouseholdRole.CO_ADMIN].includes(membership.role);
 
-    // Admins see all limits, members see only their own
-    const where: any = { householdId, isActive: true };
+    const where: any = { householdId };
     if (!isAdmin) {
       where.memberId = userId;
     }
@@ -465,9 +462,7 @@ export class SpendingLimitService {
    */
   @Cron(CronExpression.EVERY_HOUR)
   async refreshLimitCaches(): Promise<void> {
-    const activeLimits = await this.limitRepo.find({
-      where: { isActive: true },
-    });
+    const activeLimits = await this.limitRepo.find({});
 
     for (const limit of activeLimits) {
       try {

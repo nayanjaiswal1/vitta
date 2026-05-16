@@ -1,6 +1,6 @@
 import { IsString, IsNumber, IsEnum, IsOptional, MaxLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { AccountType } from '../../../database/entities/account.entity';
+import { AccountType } from '../../../database/entities/enums';
 
 export class CreateAccountDto {
   @ApiProperty({ description: 'Account name', maxLength: 100 })

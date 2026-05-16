@@ -1,46 +1,27 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  ManyToMany,
-  JoinColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
+import { SoftDeletableEntity } from '../common/base.entity';
 import { User } from './user.entity';
-import { Transaction } from './transaction.entity';
 
-@Entity('tags')
-export class Tag {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+@Entity({ name: 'tags' })
+@Unique('uq_tags__user_id_name', ['userId', 'name'])
+@Index(['userId'])
+export class Tag extends SoftDeletableEntity {
+  @Column({ type: 'varchar', length: 64 })
+  name!: string;
 
-  @Column()
-  name: string;
+  @Column({ type: 'varchar', length: 16, nullable: true })
+  color!: string | null;
 
-  @Column({ nullable: true })
-  color: string;
-
-  @Column({ default: false })
-  isDefault: boolean;
+  @Column({ type: 'boolean', default: false, name: 'is_default' })
+  isDefault!: boolean;
 
   @Column({ type: 'text', nullable: true })
-  description: string;
+  description!: string | null;
 
-  @Column({ nullable: true })
-  userId: string;
+  @Column({ type: 'uuid', nullable: true, name: 'user_id' })
+  userId!: string | null;
 
-  @ManyToOne(() => User, (user) => user.customTags, { onDelete: 'CASCADE', nullable: true })
-  @JoinColumn({ name: 'userId' })
-  user: User;
-
-  @ManyToMany(() => Transaction, (transaction) => transaction.tags)
-  transactions: Transaction[];
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @ManyToOne(() => User, { onDelete: 'CASCADE', nullable: true })
+  @JoinColumn({ name: 'user_id' })
+  user!: User | null;
 }

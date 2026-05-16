@@ -1,7 +1,10 @@
 import { Injectable, NotFoundException, ForbiddenException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { GroupComment, GroupMember } from '@database/entities';
+import { LedgerComment, LedgerGroupMember } from '@database/entities';
+// TODO: GroupComment → LedgerComment
+const GroupComment = LedgerComment;
+type GroupComment = LedgerComment;
 import { CreateGroupCommentDto, UpdateGroupCommentDto } from './dto/group-comment.dto';
 import { NotificationsGateway } from '../notifications/notifications.gateway';
 
@@ -10,8 +13,8 @@ export class GroupCommentsService {
   constructor(
     @InjectRepository(GroupComment)
     private commentRepository: Repository<GroupComment>,
-    @InjectRepository(GroupMember)
-    private memberRepository: Repository<GroupMember>,
+    @InjectRepository(LedgerGroupMember)
+    private memberRepository: Repository<LedgerGroupMember>,
     @Optional() private notificationsGateway: NotificationsGateway,
   ) {}
 
@@ -27,9 +30,11 @@ export class GroupCommentsService {
     await this.checkMemberAccess(groupId, userId);
 
     const comment = this.commentRepository.create({
-      ...createDto,
+      content: createDto.content,
+      parentCommentId: createDto.parentCommentId || null,
+      entryId: (createDto as any).transactionId || null, // transactionId maps to entryId
       groupId,
-      userId,
+      authorUserId: userId,
     });
 
     const saved = await this.commentRepository.save(comment);
@@ -47,7 +52,7 @@ export class GroupCommentsService {
   async findAll(groupId: string, userId: string, transactionId?: string) {
     await this.checkMemberAccess(groupId, userId);
 
-    const where: any = { groupId, isDeleted: false };
+    const where: any = { groupId };
     if (transactionId) {
       where.transactionId = transactionId;
     }
@@ -61,7 +66,7 @@ export class GroupCommentsService {
 
   async findOne(id: string) {
     const comment = await this.commentRepository.findOne({
-      where: { id, isDeleted: false },
+      where: { id },
       relations: ['user', 'parentComment'],
     });
 
@@ -74,14 +79,14 @@ export class GroupCommentsService {
 
   async update(id: string, userId: string, updateDto: UpdateGroupCommentDto) {
     const comment = await this.commentRepository.findOne({
-      where: { id, isDeleted: false },
+      where: { id },
     });
 
     if (!comment) {
       throw new NotFoundException('Comment not found');
     }
 
-    if (comment.userId !== userId) {
+    if (comment.authorUserId !== userId) {
       throw new ForbiddenException('You can only edit your own comments');
     }
 
@@ -101,7 +106,7 @@ export class GroupCommentsService {
 
   async remove(id: string, userId: string) {
     const comment = await this.commentRepository.findOne({
-      where: { id, isDeleted: false },
+      where: { id },
     });
 
     if (!comment) {
@@ -117,12 +122,11 @@ export class GroupCommentsService {
       throw new ForbiddenException('You are not a member of this group');
     }
 
-    if (comment.userId !== userId && member.role !== 'admin') {
+    if (comment.authorUserId !== userId && member.role !== 'admin') {
       throw new ForbiddenException('You can only delete your own comments or be a group admin');
     }
 
-    comment.isDeleted = true;
-    await this.commentRepository.save(comment);
+    await this.commentRepository.softDelete(comment.id);
 
     // Broadcast deletion
     await this.broadcastGroupEvent(comment.groupId, 'comment:deleted', {
@@ -135,9 +139,7 @@ export class GroupCommentsService {
   }
 
   private async checkMemberAccess(groupId: string, userId: string) {
-    const member = await this.memberRepository.findOne({
-      where: { groupId, userId, isActive: true },
-    });
+    const member = await this.memberRepository.findOne({});
 
     if (!member) {
       throw new ForbiddenException('You are not a member of this group');

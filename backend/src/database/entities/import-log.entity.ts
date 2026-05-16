@@ -1,84 +1,66 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
+  Entity,
+  Index,
   JoinColumn,
+  ManyToOne,
 } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
+import { ImportSourceKind, ImportStatus } from './enums';
 import { User } from './user.entity';
 
-export enum ImportStatus {
-  PENDING = 'pending',
-  PROCESSING = 'processing',
-  COMPLETED = 'completed',
-  FAILED = 'failed',
-  PARTIALLY_COMPLETED = 'partially_completed',
-}
-
-export enum ImportType {
-  CSV = 'csv',
-  EXCEL = 'excel',
-  PDF = 'pdf',
-  EMAIL = 'email',
-  API = 'api',
-}
-
-@Entity('import_logs')
-export class ImportLog {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column()
-  fileName: string;
-
-  @Column({ type: 'enum', enum: ImportType })
-  fileType: ImportType;
-
-  @Column({ type: 'int', nullable: true })
-  fileSize: number;
-
-  @Column({ nullable: true })
-  filePath: string;
-
-  @Column({ type: 'enum', enum: ImportStatus, default: ImportStatus.PENDING })
-  status: ImportStatus;
-
-  @Column({ type: 'int', default: 0 })
-  totalRecords: number;
-
-  @Column({ type: 'int', default: 0 })
-  successfulRecords: number;
-
-  @Column({ type: 'int', default: 0 })
-  failedRecords: number;
-
-  @Column({ type: 'int', default: 0 })
-  duplicateRecords: number;
-
-  @Column({ type: 'jsonb', nullable: true })
-  errors: Record<string, unknown>[];
-
-  @Column({ type: 'jsonb', nullable: true })
-  metadata: Record<string, unknown>;
-
-  @Column({ nullable: true })
-  startedAt: Date;
-
-  @Column({ nullable: true })
-  completedAt: Date;
-
-  @Column()
-  userId: string;
+@Entity({ name: 'import_logs' })
+@Index(['userId', 'createdAt'])
+@Index(['status'])
+export class ImportLog extends BaseEntity {
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
-  user: User;
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
-  @CreateDateColumn()
-  createdAt: Date;
+  @Column({ type: 'varchar', length: 500, name: 'file_name' })
+  fileName!: string;
 
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @Column({ type: 'enum', enum: ImportSourceKind, enumName: 'import_source_kind', name: 'source_kind' })
+  sourceKind!: ImportSourceKind;
+
+  @Column({ type: 'bigint', nullable: true, name: 'file_size_bytes' })
+  fileSizeBytes!: string | null;
+
+  @Column({ type: 'varchar', length: 1024, nullable: true, name: 'file_path' })
+  filePath!: string | null;
+
+  @Column({
+    type: 'enum',
+    enum: ImportStatus,
+    default: ImportStatus.PENDING,
+    enumName: 'import_status',
+  })
+  status!: ImportStatus;
+
+  @Column({ type: 'int', default: 0, name: 'total_records' })
+  totalRecords!: number;
+
+  @Column({ type: 'int', default: 0, name: 'successful_records' })
+  successfulRecords!: number;
+
+  @Column({ type: 'int', default: 0, name: 'failed_records' })
+  failedRecords!: number;
+
+  @Column({ type: 'int', default: 0, name: 'duplicate_records' })
+  duplicateRecords!: number;
+
+  @Column({ type: 'jsonb', nullable: true })
+  errors!: Array<{ row?: number; code: string; message: string }> | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  metadata!: Record<string, unknown> | null;
+
+  @Column({ type: 'timestamptz', nullable: true, name: 'started_at' })
+  startedAt!: Date | null;
+
+  @Column({ type: 'timestamptz', nullable: true, name: 'completed_at' })
+  completedAt!: Date | null;
 }

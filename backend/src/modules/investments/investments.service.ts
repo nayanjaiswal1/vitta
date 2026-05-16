@@ -1,14 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Investment, InvestmentType } from '@database/entities';
+import { InvestmentLot, InvestmentInstrument } from '@database/entities';
 import { CreateInvestmentDto, UpdateInvestmentDto } from './dto/investment.dto';
 
 @Injectable()
 export class InvestmentsService {
   constructor(
-    @InjectRepository(Investment)
-    private investmentRepository: Repository<Investment>,
+    @InjectRepository(InvestmentLot)
+    private investmentRepository: Repository<InvestmentLot>,
   ) {}
 
   async create(userId: string, createDto: CreateInvestmentDto) {
@@ -25,7 +25,7 @@ export class InvestmentsService {
     filters?: {
       isActive?: boolean;
       search?: string;
-      type?: InvestmentType;
+      type?: InvestmentInstrument;
       limit?: number;
       offset?: number;
       sortBy?: string;
@@ -45,17 +45,17 @@ export class InvestmentsService {
     }
 
     if (filters?.type) {
-      queryBuilder.andWhere('investment.type = :type', { type: filters.type });
+      queryBuilder.andWhere('investment.instrument = :type', { type: filters.type });
     }
 
     if (filters?.search) {
       queryBuilder.andWhere(
-        '(investment.name ILIKE :search OR investment.symbol ILIKE :search OR investment.type ILIKE :search)',
+        '(investment.name ILIKE :search OR investment.symbol ILIKE :search OR investment.instrument ILIKE :search)',
         { search: `%${filters.search}%` },
       );
     }
 
-    const sortField = filters?.sortBy || 'investmentDate';
+    const sortField = filters?.sortBy || 'purchaseDate';
     const sortOrder = filters?.sortOrder || 'DESC';
     queryBuilder.orderBy(`investment.${sortField}`, sortOrder as 'ASC' | 'DESC');
 
@@ -66,10 +66,9 @@ export class InvestmentsService {
     return queryBuilder.getMany();
   }
 
-  async findByType(userId: string, type: InvestmentType) {
+  async findByType(userId: string, type: InvestmentInstrument) {
     return this.investmentRepository.find({
-      where: { userId, type, isActive: true },
-      order: { investmentDate: 'DESC' },
+      order: { purchaseDate: 'DESC' },
     });
   }
 
@@ -79,7 +78,7 @@ export class InvestmentsService {
     });
 
     if (!investment) {
-      throw new NotFoundException('Investment not found');
+      throw new NotFoundException('InvestmentLot not found');
     }
 
     return investment;
@@ -94,7 +93,7 @@ export class InvestmentsService {
   }
 
   // Helper method to calculate returns for an investment
-  private calculateReturns(investment: Investment) {
+  private calculateReturns(investment: InvestmentLot) {
     const returns = Number(investment.currentValue) - Number(investment.investedAmount);
     const returnPercentage =
       Number(investment.investedAmount) > 0
@@ -108,34 +107,34 @@ export class InvestmentsService {
 
   async remove(id: string, userId: string) {
     const investment = await this.findOne(id, userId);
-    investment.isActive = false;
-    return this.investmentRepository.save(investment);
+    await this.investmentRepository.softDelete(investment.id);
+    return investment;
   }
 
   async getPortfolioSummary(userId: string) {
-    const investments = await this.findAll(userId, { isActive: true });
+    const investments = await this.investmentRepository.find({ where: { userId } });
 
     const totalInvested = investments.reduce((sum, inv) => sum + Number(inv.investedAmount), 0);
     const totalCurrent = investments.reduce((sum, inv) => sum + Number(inv.currentValue), 0);
     const totalReturns = totalCurrent - totalInvested;
     const overallReturnPercentage = totalInvested > 0 ? (totalReturns / totalInvested) * 100 : 0;
 
-    // Group by type
+    // LedgerGroup by type
     const byType = investments.reduce((acc, inv) => {
       const calculated = this.calculateReturns(inv);
-      if (!acc[inv.type]) {
-        acc[inv.type] = {
-          type: inv.type,
+      if (!acc[inv.instrument]) {
+        acc[inv.instrument] = {
+          type: inv.instrument,
           count: 0,
           invested: 0,
           current: 0,
           returns: 0,
         };
       }
-      acc[inv.type].count++;
-      acc[inv.type].invested += Number(inv.investedAmount);
-      acc[inv.type].current += Number(inv.currentValue);
-      acc[inv.type].returns += calculated.returns;
+      acc[inv.instrument].count++;
+      acc[inv.instrument].invested += Number(inv.investedAmount);
+      acc[inv.instrument].current += Number(inv.currentValue);
+      acc[inv.instrument].returns += calculated.returns;
       return acc;
     }, {});
 
@@ -165,7 +164,7 @@ export class InvestmentsService {
         .map((inv) => ({
           id: inv.id,
           name: inv.name,
-          type: inv.type,
+          type: inv.instrument,
           returnPercentage: inv.returnPercentage,
           returns: inv.returns,
         })),
@@ -173,9 +172,7 @@ export class InvestmentsService {
   }
 
   async getPerformanceMetrics(userId: string) {
-    const investments = await this.findAll(userId, { isActive: true });
-
-    // Calculate returns for all investments
+    const investments = await this.investmentRepository.find({ where: { userId } });
     const investmentsWithReturns = investments.map((inv) => ({
       ...inv,
       ...this.calculateReturns(inv),

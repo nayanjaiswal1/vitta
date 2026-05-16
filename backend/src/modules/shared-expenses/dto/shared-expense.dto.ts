@@ -9,7 +9,14 @@ import {
   IsArray,
   IsDateString,
 } from 'class-validator';
-import { SharedExpenseType, DebtDirection, SharedExpenseSplitType } from '@database/entities';
+import { LedgerSplitType } from '@database/entities';
+// TODO: SharedExpenseType/DebtDirection/SharedExpenseSplitType removed — using string aliases
+type SharedExpenseType = string;
+const SharedExpenseType = {} as any;
+type DebtDirection = string;
+const DebtDirection = { LEND: 'lend', BORROW: 'borrow' } as const;
+type SharedExpenseSplitType = string;
+const SharedExpenseSplitType = LedgerSplitType;
 
 export class CreatePersonalDebtDto {
   @IsString()

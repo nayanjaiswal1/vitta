@@ -6,13 +6,8 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Like } from 'typeorm';
-import { Report } from '@database/entities/report.entity';
-import {
-  GeneratedReport,
-  ReportFormat,
-  GeneratedReportStatus,
-} from '@database/entities/generated-report.entity';
+import { Repository } from 'typeorm';
+import { Report, GeneratedReport, ReportFormat, GeneratedReportStatus } from '@database/entities';
 import { CreateReportDto } from './dto/create-report.dto';
 import { UpdateReportDto } from './dto/update-report.dto';
 import { GenerateReportDto } from './dto/generate-report.dto';
@@ -20,7 +15,7 @@ import { QueryReportsDto } from './dto/query-reports.dto';
 import { ReportGeneratorService } from './services/report-generator.service';
 import { ReportExportService } from './services/report-export.service';
 import { ReportSchedulerService } from './services/report-scheduler.service';
-import { REPORT_TEMPLATES, getTemplateByType, getAllTemplates } from './templates/report-templates';
+import { getAllTemplates, getTemplateByType } from './templates/report-templates';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 
@@ -50,9 +45,8 @@ export class ReportsService {
 
     const savedReport = await this.reportRepository.save(report);
 
-    // If schedule is enabled, set up the next run
-    if (savedReport.schedule?.enabled) {
-      await this.reportSchedulerService.updateSchedule(savedReport.id, savedReport.schedule);
+    if (savedReport.isScheduled) {
+      await this.reportSchedulerService.updateSchedule(savedReport.id, savedReport.isScheduled);
     }
 
     return savedReport;
@@ -62,28 +56,22 @@ export class ReportsService {
     query: QueryReportsDto,
     userId: string,
   ): Promise<{ reports: Report[]; total: number }> {
-    const { type, isFavorite, isShared, search, page = 1, limit = 20 } = query;
+    const { kind, isScheduled, search, page = 1, limit = 20 } = query;
 
     const queryBuilder = this.reportRepository
       .createQueryBuilder('report')
       .where('report.userId = :userId', { userId });
 
-    if (type) {
-      queryBuilder.andWhere('report.type = :type', { type });
+    if (kind) {
+      queryBuilder.andWhere('report.kind = :kind', { kind });
     }
 
-    if (isFavorite !== undefined) {
-      queryBuilder.andWhere('report.isFavorite = :isFavorite', { isFavorite });
-    }
-
-    if (isShared !== undefined) {
-      queryBuilder.andWhere('report.isShared = :isShared', { isShared });
+    if (isScheduled !== undefined) {
+      queryBuilder.andWhere('report.isScheduled = :isScheduled', { isScheduled });
     }
 
     if (search) {
-      queryBuilder.andWhere('(report.name ILIKE :search OR report.description ILIKE :search)', {
-        search: `%${search}%`,
-      });
+      queryBuilder.andWhere('report.name ILIKE :search', { search: `%${search}%` });
     }
 
     queryBuilder.orderBy('report.updatedAt', 'DESC');
@@ -115,9 +103,8 @@ export class ReportsService {
 
     const updatedReport = await this.reportRepository.save(report);
 
-    // Update schedule if provided
-    if (updateReportDto.schedule) {
-      await this.reportSchedulerService.updateSchedule(id, updateReportDto.schedule);
+    if (updatedReport.isScheduled !== undefined) {
+      await this.reportSchedulerService.updateSchedule(id, updatedReport.isScheduled);
     }
 
     return updatedReport;
@@ -126,14 +113,13 @@ export class ReportsService {
   async remove(id: string, userId: string): Promise<void> {
     const report = await this.findOne(id, userId);
 
-    // Delete all associated generated reports and files
     const generatedReports = await this.generatedReportRepository.find({
       where: { reportId: id },
     });
 
     for (const genReport of generatedReports) {
-      if (genReport.fileUrl) {
-        await this.reportExportService.deleteReportFile(genReport.fileUrl);
+      if (genReport.filePath) {
+        await this.reportExportService.deleteReportFile(genReport.filePath);
       }
     }
 
@@ -147,19 +133,12 @@ export class ReportsService {
       ...originalReport,
       id: undefined,
       name: `${originalReport.name} (Copy)`,
-      runCount: 0,
-      lastRunAt: null,
+      isScheduled: false,
       createdAt: undefined,
       updatedAt: undefined,
     });
 
     return this.reportRepository.save(duplicatedReport);
-  }
-
-  async toggleFavorite(id: string, userId: string): Promise<Report> {
-    const report = await this.findOne(id, userId);
-    report.isFavorite = !report.isFavorite;
-    return this.reportRepository.save(report);
   }
 
   async generateReport(
@@ -173,17 +152,15 @@ export class ReportsService {
       `Generating report ${id} for user ${userId} in format ${generateReportDto.format}`,
     );
 
-    // Create generated report record
     const generatedReport = this.generatedReportRepository.create({
       reportId: report.id,
+      userId,
       format: generateReportDto.format,
       status: GeneratedReportStatus.PENDING,
-      generatedBy: userId,
     });
 
     const savedGeneratedReport = await this.generatedReportRepository.save(generatedReport);
 
-    // Queue the report generation job
     await this.reportQueue.add(
       'generate-report',
       {
@@ -195,10 +172,7 @@ export class ReportsService {
       },
       {
         attempts: 3,
-        backoff: {
-          type: 'exponential',
-          delay: 2000,
-        },
+        backoff: { type: 'exponential', delay: 2000 },
       },
     );
 
@@ -211,12 +185,10 @@ export class ReportsService {
     try {
       this.logger.log(`Processing report generation: ${generatedReportId}`);
 
-      // Update status to generating
       await this.generatedReportRepository.update(generatedReportId, {
         status: GeneratedReportStatus.GENERATING,
       });
 
-      // Get report
       const report = await this.reportRepository.findOne({
         where: { id: reportId, userId },
       });
@@ -225,37 +197,24 @@ export class ReportsService {
         throw new Error(`Report not found: ${reportId}`);
       }
 
-      // Apply config overrides if provided
       if (overrideConfig) {
         report.config = { ...report.config, ...overrideConfig };
       }
 
-      // Generate report data
       const reportData = await this.reportGeneratorService.generateReportData(report, userId);
 
-      // Export report
       const exportResult = await this.reportExportService.exportReport(report, reportData, format);
 
-      // Set expiration (30 days from now)
       const expiresAt = new Date();
       expiresAt.setDate(expiresAt.getDate() + 30);
 
-      // Update generated report
       await this.generatedReportRepository.update(generatedReportId, {
         status: GeneratedReportStatus.COMPLETED,
-        fileUrl: exportResult.filePath,
-        fileName: exportResult.fileName,
-        fileSize: exportResult.fileSize,
-        metadata: {
-          summary: reportData.summary,
-          recordCount: reportData.metadata.recordCount,
-        } as any,
+        filePath: exportResult.filePath,
+        fileSizeBytes: exportResult.fileSize != null ? String(exportResult.fileSize) : null,
+        completedAt: new Date(),
         expiresAt,
       });
-
-      // Increment run count
-      await this.reportRepository.increment({ id: reportId }, 'runCount', 1);
-      await this.reportRepository.update(reportId, { lastRunAt: new Date() });
 
       this.logger.log(`Successfully generated report: ${generatedReportId}`);
     } catch (error) {
@@ -263,7 +222,8 @@ export class ReportsService {
 
       await this.generatedReportRepository.update(generatedReportId, {
         status: GeneratedReportStatus.FAILED,
-        error: error.message,
+        errorMessage: error.message,
+        completedAt: new Date(),
       });
 
       throw error;
@@ -271,7 +231,6 @@ export class ReportsService {
   }
 
   async getGeneratedReports(reportId: string, userId: string): Promise<GeneratedReport[]> {
-    // Verify user owns the report
     await this.findOne(reportId, userId);
 
     return this.generatedReportRepository.find({
@@ -291,7 +250,6 @@ export class ReportsService {
       throw new NotFoundException(`Generated report with ID ${id} not found`);
     }
 
-    // Verify user owns the parent report
     if (generatedReport.report.userId !== userId) {
       throw new ForbiddenException('You do not have access to this report');
     }
@@ -302,9 +260,8 @@ export class ReportsService {
   async deleteGeneratedReport(id: string, userId: string): Promise<void> {
     const generatedReport = await this.getGeneratedReport(id, userId);
 
-    // Delete file
-    if (generatedReport.fileUrl) {
-      await this.reportExportService.deleteReportFile(generatedReport.fileUrl);
+    if (generatedReport.filePath) {
+      await this.reportExportService.deleteReportFile(generatedReport.filePath);
     }
 
     await this.generatedReportRepository.remove(generatedReport);
@@ -313,12 +270,7 @@ export class ReportsService {
   async previewReport(id: string, userId: string): Promise<any> {
     const report = await this.findOne(id, userId);
 
-    // Generate preview data (limited results)
-    const previewConfig = {
-      ...report.config,
-      limit: 10, // Limit preview to 10 records
-    };
-
+    const previewConfig = { ...report.config, limit: 10 };
     const previewReport = { ...report, config: previewConfig };
 
     const reportData = await this.reportGeneratorService.generateReportData(previewReport, userId);
@@ -348,8 +300,8 @@ export class ReportsService {
 
     const report = this.reportRepository.create({
       name: customName || template.name,
-      description: template.description,
-      type: template.type,
+      kind: template.kind || template.type,
+      format: template.format,
       config: template.defaultConfig,
       userId,
     });

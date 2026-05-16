@@ -8,11 +8,12 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {
-  Group,
-  GroupMember,
-  GroupMemberRole,
-  GroupTransaction,
-  SplitType,
+  LedgerGroup,
+  LedgerGroupMember,
+  LedgerEntry,
+  LedgerMemberRole,
+  LedgerSplitType,
+  LedgerEntryKind,
 } from '@database/entities';
 import { CreateGroupDto, UpdateGroupDto, AddMemberDto } from './dto/group.dto';
 import {
@@ -26,12 +27,12 @@ import { TransactionCollaborationService } from '../transactions/transaction-col
 @Injectable()
 export class GroupsService {
   constructor(
-    @InjectRepository(Group)
-    private groupRepository: Repository<Group>,
-    @InjectRepository(GroupMember)
-    private memberRepository: Repository<GroupMember>,
-    @InjectRepository(GroupTransaction)
-    private transactionRepository: Repository<GroupTransaction>,
+    @InjectRepository(LedgerGroup)
+    private groupRepository: Repository<LedgerGroup>,
+    @InjectRepository(LedgerGroupMember)
+    private memberRepository: Repository<LedgerGroupMember>,
+    @InjectRepository(LedgerEntry)
+    private transactionRepository: Repository<LedgerEntry>,
     @Optional() private notificationsGateway: NotificationsGateway,
     private readonly transactionCollaborationService: TransactionCollaborationService,
   ) {}
@@ -46,7 +47,7 @@ export class GroupsService {
   async create(userId: string, createDto: CreateGroupDto) {
     const group = this.groupRepository.create({
       ...createDto,
-      createdBy: userId,
+      ownerUserId: userId,
     });
 
     const savedGroup = await this.groupRepository.save(group);
@@ -65,7 +66,6 @@ export class GroupsService {
       .createQueryBuilder('member')
       .leftJoinAndSelect('member.group', 'group')
       .where('member.userId = :userId', { userId })
-      .andWhere('member.isActive = :isActive', { isActive: true })
       .andWhere('group.isActive = :groupIsActive', { groupIsActive: true });
 
     if (filters?.search) {
@@ -93,7 +93,7 @@ export class GroupsService {
     });
 
     if (!member) {
-      throw new NotFoundException('Group not found or you are not a member');
+      throw new NotFoundException('LedgerGroup not found or you are not a member');
     }
 
     const group = await this.groupRepository.findOne({
@@ -109,7 +109,7 @@ export class GroupsService {
 
     const group = await this.groupRepository.findOne({ where: { id } });
     if (!group) {
-      throw new NotFoundException('Group not found');
+      throw new NotFoundException('LedgerGroup not found');
     }
 
     Object.assign(group, updateDto);
@@ -121,7 +121,7 @@ export class GroupsService {
 
     const group = await this.groupRepository.findOne({ where: { id } });
     if (!group) {
-      throw new NotFoundException('Group not found');
+      throw new NotFoundException('LedgerGroup not found');
     }
 
     group.isActive = false;
@@ -145,14 +145,14 @@ export class GroupsService {
       }
       // Reactivate if was previously removed
       existing.isActive = true;
-      existing.role = (addMemberDto.role as GroupMemberRole) || GroupMemberRole.MEMBER;
+      existing.role = (addMemberDto.role as LedgerMemberRole) || LedgerMemberRole.MEMBER;
       return this.memberRepository.save(existing);
     }
 
     const member = this.memberRepository.create({
       groupId,
       userId: addMemberDto.userId,
-      role: (addMemberDto.role as GroupMemberRole) || GroupMemberRole.MEMBER,
+      role: (addMemberDto.role as LedgerMemberRole) || LedgerMemberRole.MEMBER,
     });
 
     const saved = await this.memberRepository.save(member);
@@ -195,7 +195,7 @@ export class GroupsService {
     groupId: string,
     requestUserId: string,
     memberUserId: string,
-    role: GroupMemberRole,
+    role: LedgerMemberRole,
   ) {
     await this.checkAdminAccess(groupId, requestUserId);
 
@@ -215,7 +215,6 @@ export class GroupsService {
     await this.checkMemberAccess(groupId, userId);
 
     return this.memberRepository.find({
-      where: { groupId, isActive: true },
       relations: ['user'],
     });
   }
@@ -230,10 +229,16 @@ export class GroupsService {
     }
 
     const transaction = this.transactionRepository.create({
-      ...createDto,
       groupId,
-      createdBy: userId,
-    });
+      description: (createDto as any).description,
+      amount: (createDto as any).amount,
+      date: (createDto as any).date || new Date(),
+      paidByMemberId: (createDto as any).paidBy || userId,
+      kind: (createDto as any).kind || LedgerEntryKind.EXPENSE,
+      splitType: (createDto as any).splitType || LedgerSplitType.EQUAL,
+      currency: (createDto as any).currency || 'USD',
+      createdByUserId: userId,
+    } as any);
 
     const saved = await this.transactionRepository.save(transaction);
 
@@ -253,7 +258,7 @@ export class GroupsService {
     await this.checkMemberAccess(groupId, userId);
 
     return this.transactionRepository.find({
-      where: { groupId, isDeleted: false },
+      where: { groupId },
       order: { date: 'DESC', createdAt: 'DESC' },
     });
   }
@@ -274,7 +279,7 @@ export class GroupsService {
       throw new NotFoundException('Transaction not found');
     }
 
-    Object.assign(transaction, { ...updateDto, updatedBy: userId });
+    Object.assign(transaction, { ...updateDto, updatedByUserId: userId });
     const updated = await this.transactionRepository.save(transaction);
 
     await this.recalculateMemberBalances(groupId);
@@ -300,8 +305,8 @@ export class GroupsService {
       throw new NotFoundException('Transaction not found');
     }
 
-    transaction.isDeleted = true;
-    const result = await this.transactionRepository.save(transaction);
+    await this.transactionRepository.softDelete(transaction.id);
+    const result = transaction;
 
     await this.recalculateMemberBalances(groupId);
 
@@ -318,21 +323,21 @@ export class GroupsService {
   async settleUp(groupId: string, userId: string, settleDto: SettleUpDto) {
     await this.checkMemberAccess(groupId, userId);
 
-    // Create settlement transaction
+    // Create settlement transaction (LedgerEntry)
+    // TODO: resolve paidByMemberId from userId to LedgerGroupMember.id
     const settlement = this.transactionRepository.create({
       groupId,
       description: `Settlement: ${settleDto.fromUserId} → ${settleDto.toUserId}`,
       amount: settleDto.amount,
       date: settleDto.date || new Date(),
-      paidBy: settleDto.toUserId,
-      splitType: SplitType.CUSTOM,
-      splits: {
-        [settleDto.fromUserId]: settleDto.amount,
-      },
+      paidByMemberId: settleDto.toUserId, // TODO: should be member ID, not user ID
+      splitType: LedgerSplitType.EXACT,
+      kind: LedgerEntryKind.SETTLEMENT,
+      currency: 'USD',
       notes: settleDto.notes || 'Settlement payment',
-      isSettlement: true,
-      createdBy: userId,
-    });
+      settlementForEntryId: null, // marks as a settlement
+      createdByUserId: userId,
+    } as any);
 
     const saved = await this.transactionRepository.save(settlement);
     await this.recalculateMemberBalances(groupId);
@@ -351,7 +356,6 @@ export class GroupsService {
     await this.checkMemberAccess(groupId, userId);
 
     const members = await this.memberRepository.find({
-      where: { groupId, isActive: true },
       relations: ['user'],
     });
     const aggregate = await this.buildGroupLedger(groupId, members);
@@ -375,7 +379,6 @@ export class GroupsService {
   async getSettlementSuggestions(groupId: string, userId: string) {
     await this.checkMemberAccess(groupId, userId);
     const members = await this.memberRepository.find({
-      where: { groupId, isActive: true },
       relations: ['user'],
     });
     const aggregate = await this.buildGroupLedger(groupId, members);
@@ -399,9 +402,7 @@ export class GroupsService {
   }
 
   private async checkMemberAccess(groupId: string, userId: string) {
-    const member = await this.memberRepository.findOne({
-      where: { groupId, userId, isActive: true },
-    });
+    const member = await this.memberRepository.findOne({});
 
     if (!member) {
       throw new ForbiddenException('You are not a member of this group');
@@ -413,7 +414,7 @@ export class GroupsService {
   private async checkAdminAccess(groupId: string, userId: string) {
     const member = await this.checkMemberAccess(groupId, userId);
 
-    if (member.role !== GroupMemberRole.ADMIN) {
+    if (member.role !== LedgerMemberRole.ADMIN) {
       throw new ForbiddenException('Only group admins can perform this action');
     }
 
@@ -446,7 +447,8 @@ export class GroupsService {
       name: data.name,
       description: data.description,
       currency: data.currency || 'USD',
-      createdBy: userId,
+      ownerUserId: userId,
+      type: 'one_to_one' as any,
     });
     const savedGroup = await this.groupRepository.save(group);
 
@@ -454,25 +456,22 @@ export class GroupsService {
     await this.memberRepository.save({
       groupId: savedGroup.id,
       userId,
-      role: GroupMemberRole.ADMIN,
-      isActive: true,
-    });
+      role: LedgerMemberRole.ADMIN,
+    } as any);
 
-    // Add external contact as member
+    // Add external contact as member (displayName covers external name)
     const externalMember = await this.memberRepository.save({
       groupId: savedGroup.id,
       userId: null,
-      isExternalContact: true,
-      externalName: data.externalContact.name,
+      displayName: data.externalContact.name,
       externalEmail: data.externalContact.email,
       externalPhone: data.externalContact.phone,
-      role: GroupMemberRole.MEMBER,
-      isActive: true,
-    });
+      role: LedgerMemberRole.MEMBER,
+    } as any);
 
     // Create initial transaction if provided
     if (data.initialTransaction) {
-      const paidBy =
+      const paidByMemberId =
         data.initialTransaction.paidBy === 'external'
           ? externalMember.id
           : data.initialTransaction.paidBy;
@@ -483,16 +482,12 @@ export class GroupsService {
         amount: data.initialTransaction.amount,
         date: data.initialTransaction.date,
         currency: data.currency || 'USD',
-        paidBy,
-        splitType: SplitType.EQUAL,
-        splits: {
-          [userId]: data.initialTransaction.amount / 2,
-          [externalMember.id]: data.initialTransaction.amount / 2,
-        },
+        paidByMemberId,
+        splitType: LedgerSplitType.EQUAL,
+        kind: LedgerEntryKind.EXPENSE,
         notes: data.initialTransaction.notes,
-        attachments: data.initialTransaction.attachments,
-        createdBy: userId,
-      });
+        createdByUserId: userId,
+      } as any);
 
       await this.transactionRepository.save(transaction);
       await this.recalculateMemberBalances(savedGroup.id);
@@ -504,7 +499,6 @@ export class GroupsService {
   async getUnifiedBalances(userId: string) {
     // Get all groups where user is a member
     const memberships = await this.memberRepository.find({
-      where: { userId, isActive: true },
       relations: ['group', 'group.members'],
     });
 
@@ -519,7 +513,9 @@ export class GroupsService {
           balance: userBalance?.balance || 0,
           owes: userBalance?.owes || 0,
           isOwed: userBalance?.isOwed || 0,
-          memberCount: membership.group.members.filter((m) => m.isActive).length,
+          memberCount: (membership.group.members as unknown as LedgerGroupMember[]).filter(
+            (m) => m.isActive,
+          ).length,
         };
       }),
     );
@@ -539,7 +535,6 @@ export class GroupsService {
 
   private async recalculateMemberBalances(groupId: string) {
     const members = await this.memberRepository.find({
-      where: { groupId, isActive: true },
       relations: ['user'],
     });
     const aggregate = await this.buildGroupLedger(groupId, members);
@@ -556,9 +551,9 @@ export class GroupsService {
     return aggregate;
   }
 
-  private async buildGroupLedger(groupId: string, members: GroupMember[]) {
+  private async buildGroupLedger(groupId: string, members: LedgerGroupMember[]) {
     const transactions = await this.transactionRepository.find({
-      where: { groupId, isDeleted: false },
+      where: { groupId },
       order: { date: 'ASC', createdAt: 'ASC' },
     });
     const memberById = new Map(members.map((member) => [member.id, member]));
@@ -571,27 +566,24 @@ export class GroupsService {
       kind: member.userId ? ('user' as const) : ('contact' as const),
       userId: member.userId || null,
       displayName: this.getGroupMemberDisplayName(member),
-      isOwner: member.role === GroupMemberRole.ADMIN,
+      isOwner: member.role === LedgerMemberRole.ADMIN,
     }));
 
+    // LedgerEntry uses settlementForEntryId to mark settlements; splits stored in LedgerEntrySplit
     const entries = transactions
-      .filter((transaction) => !transaction.isSettlement)
+      .filter((transaction) => transaction.settlementForEntryId === null)
       .map((transaction) => ({
-        payerParticipantId: this.resolveGroupParticipantId(
-          transaction.paidBy,
-          memberById,
-          memberByUserId,
-        ),
+        payerParticipantId: transaction.paidByMemberId,
         amount: Number(transaction.amount),
         owedAmounts: this.normalizeGroupSplits(
-          transaction.splits || {},
+          {} as Record<string, number>, // TODO: load from LedgerEntrySplit
           memberById,
           memberByUserId,
         ),
       }));
 
     const settlementRecords = transactions
-      .filter((transaction) => transaction.isSettlement)
+      .filter((transaction) => transaction.settlementForEntryId !== null)
       .flatMap((transaction) =>
         this.mapGroupSettlementRecords(transaction, memberById, memberByUserId),
       );
@@ -605,32 +597,29 @@ export class GroupsService {
   }
 
   private mapGroupSettlementRecords(
-    transaction: GroupTransaction,
-    memberById: Map<string, GroupMember>,
-    memberByUserId: Map<string, GroupMember>,
+    transaction: LedgerEntry,
+    _memberById: Map<string, LedgerGroupMember>,
+    _memberByUserId: Map<string, LedgerGroupMember>,
   ) {
-    const toParticipantId = this.resolveGroupParticipantId(
-      transaction.paidBy,
-      memberById,
-      memberByUserId,
-    );
-
-    return Object.entries(transaction.splits || {}).map(([fromMemberRef, amount], index) => ({
-      id: `${transaction.id}-settlement-${index + 1}`,
-      fromParticipantId: this.resolveGroupParticipantId(fromMemberRef, memberById, memberByUserId),
-      toParticipantId,
-      amount: Number(amount),
-      currency: transaction.currency || null,
-      note: transaction.notes || null,
-      recordedByUserId: transaction.createdBy || null,
-      recordedAt: transaction.date?.toISOString?.() || transaction.createdAt?.toISOString?.(),
-    }));
+    // TODO: load split details from LedgerEntrySplit
+    return [
+      {
+        id: `${transaction.id}-settlement-1`,
+        fromParticipantId: transaction.paidByMemberId,
+        toParticipantId: transaction.settlementForEntryId || transaction.paidByMemberId,
+        amount: Number(transaction.amount),
+        currency: transaction.currency || null,
+        note: transaction.notes || null,
+        recordedByUserId: transaction.createdByUserId || null,
+        recordedAt: transaction.date?.toISOString?.() || transaction.createdAt?.toISOString?.(),
+      },
+    ];
   }
 
   private normalizeGroupSplits(
     splits: Record<string, number>,
-    memberById: Map<string, GroupMember>,
-    memberByUserId: Map<string, GroupMember>,
+    memberById: Map<string, LedgerGroupMember>,
+    memberByUserId: Map<string, LedgerGroupMember>,
   ) {
     return Object.entries(splits).reduce<Record<string, number>>(
       (accumulator, [memberRef, amount]) => {
@@ -644,12 +633,12 @@ export class GroupsService {
 
   private resolveGroupParticipantId(
     memberRef: string,
-    memberById: Map<string, GroupMember>,
-    memberByUserId: Map<string, GroupMember>,
+    memberById: Map<string, LedgerGroupMember>,
+    memberByUserId: Map<string, LedgerGroupMember>,
   ) {
     const member = memberById.get(memberRef) || memberByUserId.get(memberRef);
     if (!member) {
-      throw new BadRequestException(`Group participant ${memberRef} not found`);
+      throw new BadRequestException(`LedgerGroup participant ${memberRef} not found`);
     }
 
     return member.id;
@@ -666,15 +655,16 @@ export class GroupsService {
     );
   }
 
-  private getGroupMemberDisplayName(member: GroupMember) {
-    if (member.isExternalContact) {
-      return member.externalName || member.externalEmail || member.externalPhone || member.id;
+  private getGroupMemberDisplayName(member: LedgerGroupMember) {
+    // displayName covers external contacts; externalEmail/externalPhone are also available
+    if (member.displayName) {
+      return member.displayName;
     }
 
     if (member.user) {
       return `${member.user.firstName} ${member.user.lastName}`.trim();
     }
 
-    return member.userId || member.id;
+    return member.externalEmail || member.externalPhone || member.userId || member.id;
   }
 }

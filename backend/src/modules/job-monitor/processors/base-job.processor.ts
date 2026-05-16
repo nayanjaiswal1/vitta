@@ -103,7 +103,6 @@ export abstract class BaseJobProcessor {
    * Log info message
    */
   protected async logInfo(
-    bullJobId: string,
     message: string,
     context?: Record<string, any>,
   ): Promise<void> {
@@ -114,7 +113,6 @@ export abstract class BaseJobProcessor {
    * Log warning message
    */
   protected async logWarning(
-    bullJobId: string,
     message: string,
     context?: Record<string, any>,
   ): Promise<void> {
@@ -125,7 +123,6 @@ export abstract class BaseJobProcessor {
    * Log error message
    */
   protected async logError(
-    bullJobId: string,
     message: string,
     context?: Record<string, any>,
     stackTrace?: string,
@@ -143,7 +140,6 @@ export abstract class BaseJobProcessor {
    * Log debug message
    */
   protected async logDebug(
-    bullJobId: string,
     message: string,
     context?: Record<string, any>,
   ): Promise<void> {

@@ -1,148 +1,155 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
+  Check,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
+  Entity,
+  Index,
+  JoinColumn,
   ManyToOne,
   OneToMany,
-  JoinColumn,
-  VersionColumn,
+  Unique,
 } from 'typeorm';
+import { VersionedSoftDeletableEntity } from '../common/base.entity';
+import { MoneyColumn } from '../common/money';
+import { encryptedTransformer } from '../common/transformers';
+import { AccountReconciliationStatus, AccountType } from './enums';
 import { User } from './user.entity';
-import { Transaction } from './transaction.entity';
 
-export enum AccountType {
-  BANK = 'bank',
-  WALLET = 'wallet',
-  CASH = 'cash',
-  CARD = 'card',
-  INVESTMENT = 'investment',
-  OTHER = 'other',
+export interface AccountStatementMetadata {
+  lastUploadedAt?: string;
+  lastStatementDate?: string;
+  totalStatementsUploaded?: number;
+  branchName?: string;
+  branchCode?: string;
+  accountTypeFromStatement?: string;
 }
 
-export enum AccountReconciliationStatus {
-  NONE = 'none',
-  IN_PROGRESS = 'in_progress',
-  RECONCILED = 'reconciled',
-}
+@Entity({ name: 'accounts' })
+@Unique('uq_accounts__user_id_name', ['userId', 'name'])
+@Index(['userId', 'isActive'])
+@Check(`"matching_confidence" BETWEEN 0 AND 100`)
+@Check(`"currency" = upper("currency") AND length("currency") = 3`)
+export class Account extends VersionedSoftDeletableEntity {
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
-@Entity('accounts')
-export class Account {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @ManyToOne(() => User, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
-  @Column()
-  name: string;
+  @Column({ type: 'varchar', length: 120 })
+  name!: string;
 
-  @Column({ type: 'enum', enum: AccountType })
-  type: AccountType;
+  @Column({ type: 'enum', enum: AccountType, enumName: 'account_type' })
+  type!: AccountType;
 
-  @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
-  balance: number;
+  @MoneyColumn({ default: 0, comment: 'Cached balance maintained by application layer' })
+  balance!: number;
 
-  @Column({ default: 'USD' })
-  currency: string;
+  @Column({ type: 'char', length: 3, default: 'USD' })
+  currency!: string;
 
-  @Column({ nullable: true })
-  accountNumber: string; // Primary account number from user input
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'account_number_last4' })
+  accountNumberLast4!: string | null;
 
-  @Column({ type: 'simple-array', nullable: true })
-  alternateAccountNumbers: string[]; // Other account numbers found in statements (partial, masked)
+  @Column({
+    type: 'text',
+    array: true,
+    default: () => "'{}'::text[]",
+    name: 'alternate_account_numbers',
+  })
+  alternateAccountNumbers!: string[];
 
-  @Column({ nullable: true })
-  bankName: string;
+  @Column({ type: 'varchar', length: 120, nullable: true, name: 'bank_name' })
+  bankName!: string | null;
 
-  @Column({ type: 'simple-array', nullable: true })
-  alternateBankNames: string[]; // Different bank name variations found in statements
+  @Column({
+    type: 'text',
+    array: true,
+    default: () => "'{}'::text[]",
+    name: 'alternate_bank_names',
+  })
+  alternateBankNames!: string[];
 
-  @Column({ nullable: true })
-  icon: string;
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'ifsc_code' })
+  ifscCode!: string | null;
 
-  @Column({ nullable: true })
-  color: string;
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'swift_code' })
+  swiftCode!: string | null;
 
-  @Column({ default: true })
-  isActive: boolean;
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'iban' })
+  iban!: string | null;
 
-  @Column({ default: true })
-  includeInTotal: boolean;
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'routing_number' })
+  routingNumber!: string | null;
+
+  @Column({ type: 'varchar', length: 64, nullable: true })
+  icon!: string | null;
+
+  @Column({ type: 'varchar', length: 16, nullable: true })
+  color!: string | null;
+
+  @Column({ type: 'boolean', default: true, name: 'is_active' })
+  isActive!: boolean;
+
+  @Column({ type: 'boolean', default: true, name: 'include_in_total' })
+  includeInTotal!: boolean;
+
+  @Column({ type: 'boolean', default: false, name: 'is_primary' })
+  isPrimary!: boolean;
 
   @Column({ type: 'text', nullable: true })
-  description: string;
+  description!: string | null;
 
   @Column({
     type: 'enum',
     enum: AccountReconciliationStatus,
     default: AccountReconciliationStatus.NONE,
+    enumName: 'account_reconciliation_status',
+    name: 'reconciliation_status',
   })
-  reconciliationStatus: AccountReconciliationStatus;
+  reconciliationStatus!: AccountReconciliationStatus;
 
-  @Column({ type: 'timestamp', nullable: true })
-  lastReconciledAt: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'last_reconciled_at' })
+  lastReconciledAt!: Date | null;
 
-  @Column({ type: 'decimal', precision: 15, scale: 2, nullable: true })
-  lastReconciledBalance: number;
+  @MoneyColumn({ nullable: true })
+  lastReconciledBalance!: number | null;
 
-  @Column({ type: 'text', nullable: true })
-  statementPassword: string; // Encrypted password for password-protected statements
+  @Column({
+    type: 'text',
+    nullable: true,
+    name: 'statement_password_encrypted',
+    transformer: encryptedTransformer,
+  })
+  statementPassword!: string | null;
 
-  @Column({ default: false })
-  isTemporary: boolean; // True if account was auto-created from email/statement
+  @Column({ type: 'boolean', default: false, name: 'is_temporary' })
+  isTemporary!: boolean;
 
-  @Column({ type: 'text', nullable: true })
-  tempAccountSource: string; // Source of temp account (e.g., 'email:sender@example.com', 'statement:filename.pdf')
+  @Column({ type: 'varchar', length: 255, nullable: true, name: 'temp_account_source' })
+  tempAccountSource!: string | null;
 
-  @Column({ type: 'uuid', nullable: true })
-  linkedToAccountId: string; // If temp account, which real account it's linked to
+  @Column({ type: 'uuid', nullable: true, name: 'linked_to_account_id' })
+  linkedToAccountId!: string | null;
 
-  @Column({ default: false })
-  isPrimary: boolean; // True if this is the user's primary account
+  @ManyToOne(() => Account, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'linked_to_account_id' })
+  linkedToAccount!: Account | null;
 
-  // Statement metadata for matching and verification
-  @Column({ type: 'jsonb', nullable: true })
-  statementMetadata: {
-    lastUploadedAt?: Date;
-    lastStatementDate?: Date;
-    totalStatementsUploaded?: number;
-    accountHolderName?: string; // From statements
-    branchName?: string;
-    branchCode?: string;
-    ifscCode?: string; // For Indian banks
-    swiftCode?: string; // For international
-    sortCode?: string; // For UK banks
-    routingNumber?: string; // For US banks
-    iban?: string; // International Bank Account Number
-    accountType?: string; // Savings, Current, Credit Card, etc. from statement
-    lastKnownBalance?: number;
-    lastBalanceDate?: Date;
-    averageMonthlyBalance?: number;
-    customerIdFromStatement?: string;
-  };
+  @OneToMany(() => Account, (a) => a.linkedToAccount)
+  linkedAccounts!: Account[];
 
-  // Account matching confidence for email parsing
-  @Column({ type: 'jsonb', nullable: true })
-  matchingKeywords: string[]; // Keywords that identify this account (for email matching)
+  @Column({
+    type: 'text',
+    array: true,
+    default: () => "'{}'::text[]",
+    name: 'matching_keywords',
+  })
+  matchingKeywords!: string[];
 
-  @Column({ default: 100 })
-  matchingConfidence: number; // 0-100, how confident we are in auto-matching
+  @Column({ type: 'smallint', default: 100, name: 'matching_confidence' })
+  matchingConfidence!: number;
 
-  @Column()
-  userId: string;
-
-  @ManyToOne(() => User, (user) => user.accounts, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
-  user: User;
-
-  @OneToMany(() => Transaction, (transaction) => transaction.account)
-  transactions: Transaction[];
-
-  @VersionColumn()
-  version: number;
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @Column({ type: 'jsonb', nullable: true, name: 'statement_metadata' })
+  statementMetadata!: AccountStatementMetadata | null;
 }

@@ -1,210 +1,163 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
+  Check,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
+  Entity,
+  Index,
   JoinColumn,
+  ManyToOne,
 } from 'typeorm';
-import { User } from './user.entity';
+import { BaseEntity } from '../common/base.entity';
+import { MoneyColumn } from '../common/money';
+import { encryptedTransformer } from '../common/transformers';
 import { DocumentProcessingRequest } from './document-processing-request.entity';
+import { User } from './user.entity';
 
-@Entity('bank_statement_training_data')
-export class BankStatementTrainingData {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+@Entity({ name: 'bank_statement_training_data' })
+@Index(['userId', 'createdAt'])
+@Index(['documentRequestId'])
+@Check(`"ai_confidence" IS NULL OR ("ai_confidence" BETWEEN 0 AND 1)`)
+@Check(`"overall_confidence" BETWEEN 0 AND 1`)
+@Check(`"extraction_accuracy" IS NULL OR ("extraction_accuracy" BETWEEN 0 AND 1)`)
+@Check(`"training_weight" >= 0`)
+@Check(`"processing_cost" >= 0`)
+export class BankStatementTrainingData extends BaseEntity {
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
-  @Column('uuid')
-  userId: string;
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
-  @Column('uuid', { nullable: true })
-  documentRequestId: string;
+  @Column({ type: 'uuid', nullable: true, name: 'document_request_id' })
+  documentRequestId!: string | null;
 
-  // Input data - Raw extracted content from PDF
-  @Column({ type: 'text' })
-  rawPdfText: string;
+  @ManyToOne(() => DocumentProcessingRequest, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'document_request_id' })
+  documentRequest!: DocumentProcessingRequest | null;
 
-  @Column({ type: 'jsonb', nullable: true })
-  extractedTables: Record<string, unknown>; // Structured table data from PDF
+  @Column({
+    type: 'text',
+    name: 'raw_pdf_text_encrypted',
+    transformer: encryptedTransformer,
+  })
+  rawPdfText!: string;
 
-  @Column({ type: 'jsonb', nullable: true })
-  pdfMetadata: Record<string, unknown>; // PDF metadata (page count, creation date, etc.)
+  @Column({ type: 'jsonb', nullable: true, name: 'extracted_tables' })
+  extractedTables!: Record<string, unknown> | null;
 
-  // AI extraction results
-  @Column({ type: 'text', nullable: true })
-  extractionMethod: string; // 'regex', 'gemini', 'openai', 'ocr'
+  @Column({ type: 'jsonb', nullable: true, name: 'pdf_metadata' })
+  pdfMetadata!: Record<string, unknown> | null;
 
-  @Column({ type: 'jsonb', nullable: true })
-  aiExtractedData: Record<string, unknown>; // Raw AI extraction output
+  @Column({ type: 'varchar', length: 40, nullable: true, name: 'extraction_method' })
+  extractionMethod!: string | null;
 
-  @Column({ type: 'float', nullable: true })
-  aiConfidence: number; // AI confidence score (0-100)
+  @Column({
+    type: 'text',
+    nullable: true,
+    name: 'ai_extracted_data_encrypted',
+    transformer: encryptedTransformer,
+  })
+  aiExtractedData!: string | null;
 
-  // User corrections - Gold standard data
-  @Column({ type: 'jsonb', nullable: true })
-  userCorrectedData: Record<string, unknown>; // User-edited/verified data
+  @Column({ type: 'numeric', precision: 5, scale: 4, nullable: true, name: 'ai_confidence' })
+  aiConfidence!: string | null;
 
-  @Column({ type: 'jsonb', nullable: true })
-  correctedFields: string[]; // List of fields that were corrected
+  @Column({
+    type: 'text',
+    nullable: true,
+    name: 'user_corrected_data_encrypted',
+    transformer: encryptedTransformer,
+  })
+  userCorrectedData!: string | null;
 
-  @Column({ default: false })
-  wasEdited: boolean;
+  @Column({
+    type: 'text',
+    array: true,
+    default: () => "'{}'::text[]",
+    name: 'corrected_fields',
+  })
+  correctedFields!: string[];
 
-  @Column({ nullable: true })
-  editedAt: Date;
+  @Column({ type: 'boolean', default: false, name: 'was_edited' })
+  wasEdited!: boolean;
 
-  // Bank statement metadata - Basic Info
-  @Column({ type: 'varchar', length: 255, nullable: true })
-  bankName: string;
+  @Column({ type: 'timestamptz', nullable: true, name: 'edited_at' })
+  editedAt!: Date | null;
 
-  @Column({ type: 'varchar', length: 100, nullable: true })
-  statementFormat: string; // 'table', 'list', 'mixed', 'scanned'
+  @Column({ type: 'varchar', length: 120, nullable: true, name: 'bank_name' })
+  bankName!: string | null;
 
-  @Column({ type: 'date', nullable: true })
-  statementStartDate: Date;
+  @Column({ type: 'varchar', length: 80, nullable: true, name: 'statement_format' })
+  statementFormat!: string | null;
 
-  @Column({ type: 'date', nullable: true })
-  statementEndDate: Date;
+  @Column({ type: 'date', nullable: true, name: 'statement_start_date' })
+  statementStartDate!: Date | null;
 
-  @Column({ type: 'varchar', length: 255, nullable: true })
-  accountNumber: string; // Masked for privacy
+  @Column({ type: 'date', nullable: true, name: 'statement_end_date' })
+  statementEndDate!: Date | null;
 
-  // Extended Bank Statement Metadata
-  @Column({ type: 'jsonb', nullable: true })
-  extendedMetadata: {
-    // Account holder information
-    accountHolderName?: string;
-    accountHolderAddress?: string;
+  @Column({
+    type: 'text',
+    nullable: true,
+    name: 'account_number_encrypted',
+    transformer: encryptedTransformer,
+  })
+  accountNumber!: string | null;
 
-    // Bank details
-    branchName?: string;
-    branchAddress?: string;
-    branchCode?: string;
-    ifscCode?: string; // India
-    swiftCode?: string; // International
-    sortCode?: string; // UK
-    routingNumber?: string; // US
-    bsbNumber?: string; // Australia
-    iban?: string; // International Bank Account Number
+  @Column({
+    type: 'text',
+    nullable: true,
+    name: 'extended_metadata_encrypted',
+    transformer: encryptedTransformer,
+    comment: 'Encrypted JSON containing PII (account holder name, address, tax ID, etc.)',
+  })
+  extendedMetadata!: string | null;
 
-    // Account details
-    accountType?: string; // Savings, Current, Credit Card, Loan, etc.
-    accountStatus?: string; // Active, Dormant, etc.
-    customerIdNumber?: string;
-    cardNumber?: string; // For credit card statements (masked)
+  @Column({ type: 'numeric', precision: 5, scale: 4, default: 0, name: 'overall_confidence' })
+  overallConfidence!: string;
 
-    // Statement details
-    statementNumber?: string;
-    statementGeneratedDate?: Date;
-    statementPeriodDays?: number;
-    currency?: string;
+  @Column({ type: 'boolean', default: false, name: 'is_valid_for_training' })
+  isValidForTraining!: boolean;
 
-    // Balance information
-    openingBalance?: number;
-    closingBalance?: number;
-    availableBalance?: number;
-    minimumBalance?: number;
-    averageDailyBalance?: number;
+  @Column({ type: 'numeric', precision: 5, scale: 2, default: 1, name: 'training_weight' })
+  trainingWeight!: string;
 
-    // Interest and charges
-    interestEarned?: number;
-    interestRate?: number;
-    serviceCharges?: number;
-    totalDebitAmount?: number;
-    totalCreditAmount?: number;
+  @Column({ type: 'varchar', length: 20, nullable: true, name: 'quality_level' })
+  qualityLevel!: string | null;
 
-    // Transaction summary
-    totalDebits?: number;
-    totalCredits?: number;
-    totalTransactions?: number;
-    largestDebit?: number;
-    largestCredit?: number;
+  @Column({ type: 'int', nullable: true, name: 'processing_time_ms' })
+  processingTimeMs!: number | null;
 
-    // Contact information
-    bankPhoneNumber?: string;
-    bankEmail?: string;
-    bankWebsite?: string;
-    customerServiceNumber?: string;
+  @Column({ type: 'int', nullable: true, name: 'tokens_used' })
+  tokensUsed!: number | null;
 
-    // Regulatory information
-    nomineeDetails?: string;
-    kycStatus?: string;
-    panNumber?: string; // India
-    taxId?: string;
+  @MoneyColumn({ default: 0, comment: 'Processing cost in USD-equivalent' })
+  processingCost!: number;
 
-    // Additional metadata
-    statementLanguage?: string;
-    statementPages?: number;
-    containsCheckImages?: boolean;
-    containsAnnotations?: boolean;
+  @Column({ type: 'boolean', default: true, name: 'user_consented_to_training' })
+  userConsentedToTraining!: boolean;
 
-    // Extracted raw sections (for training)
-    headerText?: string;
-    footerText?: string;
-    noticesAndAlerts?: string[];
-    advertisementsFound?: boolean;
-  };
+  @Column({ type: 'boolean', default: false, name: 'data_anonymized' })
+  dataAnonymized!: boolean;
 
-  // Training quality metrics
-  @Column({ type: 'float', default: 0 })
-  overallConfidence: number; // Combined confidence score
+  @Column({ type: 'int', nullable: true, name: 'transaction_count' })
+  transactionCount!: number | null;
 
-  @Column({ default: false })
-  isValidForTraining: boolean; // Manually marked or automatically determined
+  @Column({ type: 'int', nullable: true, name: 'correct_transaction_count' })
+  correctTransactionCount!: number | null;
 
-  @Column({ type: 'float', default: 1.0 })
-  trainingWeight: number; // Weight for training (higher = more important)
+  @Column({
+    type: 'numeric',
+    precision: 5,
+    scale: 4,
+    nullable: true,
+    name: 'extraction_accuracy',
+  })
+  extractionAccuracy!: string | null;
 
-  @Column({ type: 'varchar', length: 50, nullable: true })
-  qualityLevel: string; // 'low', 'medium', 'high', 'gold'
+  @Column({ type: 'jsonb', nullable: true, name: 'extraction_errors' })
+  extractionErrors!: Array<{ code: string; message: string }> | null;
 
-  // Processing metadata
-  @Column({ nullable: true })
-  processingTimeMs: number;
-
-  @Column({ nullable: true })
-  tokensUsed: number; // For AI-based extraction
-
-  @Column({ type: 'decimal', precision: 10, scale: 4, nullable: true })
-  processingCost: number; // Cost in USD
-
-  // Privacy and consent
-  @Column({ default: true })
-  userConsentedToTraining: boolean;
-
-  @Column({ default: false })
-  dataAnonymized: boolean;
-
-  // Extraction statistics
-  @Column({ type: 'int', nullable: true })
-  transactionCount: number; // Number of transactions extracted
-
-  @Column({ type: 'int', nullable: true })
-  correctTransactionCount: number; // After user correction
-
-  @Column({ type: 'float', nullable: true })
-  extractionAccuracy: number; // Percentage of correctly extracted transactions
-
-  // Error tracking
-  @Column({ type: 'text', nullable: true })
-  extractionErrors: string; // JSON string of errors encountered
-
-  @Column({ type: 'text', nullable: true })
-  parserNotes: string; // Notes from parser about challenges
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  // Relations
-  @ManyToOne(() => User)
-  @JoinColumn({ name: 'userId' })
-  user: User;
-
-  @ManyToOne(() => DocumentProcessingRequest, { nullable: true })
-  @JoinColumn({ name: 'documentRequestId' })
-  documentRequest: DocumentProcessingRequest;
+  @Column({ type: 'text', nullable: true, name: 'parser_notes' })
+  parserNotes!: string | null;
 }

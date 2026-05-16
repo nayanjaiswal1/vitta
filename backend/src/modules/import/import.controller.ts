@@ -10,7 +10,10 @@ import {
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { BlockDemo } from '@common/decorators/block-demo.decorator';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
-import { ImportStatus, ImportType, User } from '@database/entities';
+import { ImportStatus, ImportSourceKind, User } from '@database/entities';
+// TODO: ImportType → ImportSourceKind
+const ImportType = ImportSourceKind;
+type ImportType = ImportSourceKind;
 
 @ApiTags('Import')
 @ApiBearerAuth()

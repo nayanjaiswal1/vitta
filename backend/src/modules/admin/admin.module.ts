@@ -4,10 +4,10 @@ import { AdminService } from './admin.service';
 import { AdminDashboardService } from './admin-dashboard.service';
 import { AdminController } from './admin.controller';
 import { FeatureFlagsAdminController } from './feature-flags-admin.controller';
-import { User, Transaction, Budget, Account, AuditLog, Group } from '@database/entities';
+import { User, Transaction, Budget, Account, AuditLog } from '@database/entities';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Transaction, Budget, Account, AuditLog, Group])],
+  imports: [TypeOrmModule.forFeature([User, Transaction, Budget, Account, AuditLog])],
   controllers: [AdminController, FeatureFlagsAdminController],
   providers: [AdminService, AdminDashboardService],
   exports: [AdminService, AdminDashboardService],

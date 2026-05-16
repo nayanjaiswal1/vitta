@@ -1,41 +1,26 @@
-import {
-  IsArray,
-  IsNumber,
-  IsOptional,
-  ValidateNested,
-  IsString,
-  IsBoolean,
-  IsIn,
-  IsObject,
-} from 'class-validator';
+import { IsArray, IsOptional, ValidateNested, IsString, IsNumber, IsObject } from 'class-validator';
 import { Type } from 'class-transformer';
-import { WidgetConfig } from '../../../database/entities/user-dashboard-preference.entity';
+
+export type WidgetConfig = {
+  id: string;
+  kind: string;
+  position: number;
+  config?: Record<string, unknown>;
+};
 
 class WidgetConfigDto implements WidgetConfig {
   @IsString()
   id: string;
 
   @IsString()
-  type: string;
+  kind: string;
 
   @IsNumber()
   position: number;
 
-  @IsIn(['small', 'medium', 'large', 'full-width'])
-  size: 'small' | 'medium' | 'large' | 'full-width';
-
-  @IsBoolean()
-  visible: boolean;
-
   @IsOptional()
   @IsObject()
-  config?: {
-    title?: string;
-    dateRange?: string;
-    filters?: Record<string, any>;
-    categories?: string[];
-    refreshInterval?: number;
-  };
+  config?: Record<string, unknown>;
 }
 
 export class UpdateDashboardPreferencesDto {
@@ -43,8 +28,4 @@ export class UpdateDashboardPreferencesDto {
   @ValidateNested({ each: true })
   @Type(() => WidgetConfigDto)
   widgets: WidgetConfig[];
-
-  @IsOptional()
-  @IsNumber()
-  gridColumns?: number;
 }

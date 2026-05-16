@@ -1,52 +1,32 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  JoinColumn,
+  Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   Unique,
 } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
+import { SubscriptionTier } from './enums';
 import { FeatureFlag } from './feature-flag.entity';
-import { SubscriptionTier } from '../../common/config/subscription-config';
 
-/**
- * Tier Feature Access Entity
- * Maps which subscription tiers have access to which features
- */
-@Entity('tier_feature_access')
-@Unique(['featureFlagId', 'tier'])
+@Entity({ name: 'tier_feature_access' })
+@Unique('uq_tier_feature_access__feature_flag_id_tier', ['featureFlagId', 'tier'])
 @Index(['tier'])
-export class TierFeatureAccess {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+export class TierFeatureAccess extends BaseEntity {
+  @Column({ type: 'uuid', name: 'feature_flag_id' })
+  featureFlagId!: string;
 
-  @Column({ type: 'uuid' })
-  featureFlagId: string;
+  @ManyToOne(() => FeatureFlag, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'feature_flag_id' })
+  featureFlag!: FeatureFlag;
 
-  @ManyToOne(() => FeatureFlag, (flag) => flag.tierAccess, {
-    onDelete: 'CASCADE',
-  })
-  @JoinColumn({ name: 'featureFlagId' })
-  featureFlag: FeatureFlag;
+  @Column({ type: 'enum', enum: SubscriptionTier, enumName: 'subscription_tier' })
+  tier!: SubscriptionTier;
 
-  @Column({
-    type: 'enum',
-    enum: SubscriptionTier,
-  })
-  tier: SubscriptionTier;
+  @Column({ type: 'boolean', default: true, name: 'is_enabled' })
+  isEnabled!: boolean;
 
-  @Column({ default: true })
-  isEnabled: boolean; // Can temporarily disable for specific tier
-
-  @Column({ type: 'json', nullable: true })
-  restrictions: Record<string, unknown>; // Additional restrictions (usage limits, etc.)
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @Column({ type: 'jsonb', nullable: true })
+  restrictions!: Record<string, unknown> | null;
 }

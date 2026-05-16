@@ -1,18 +1,17 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between, In } from 'typeorm';
-import { Transaction } from '@database/entities/transaction.entity';
-import { Budget } from '@database/entities/budget.entity';
-import { Investment } from '@database/entities/investment.entity';
-import { Account } from '@database/entities/account.entity';
-import { GroupTransaction } from '@database/entities/group-transaction.entity';
-import { LendBorrow } from '@database/entities/lend-borrow.entity';
 import {
+  Transaction,
+  Budget,
+  InvestmentLot,
+  Account,
+  LedgerEntry,
   Report,
-  ReportConfig,
-  ReportDataSource,
-  ReportMetric,
-} from '@database/entities/report.entity';
+} from '@database/entities';
+
+type ReportConfig = Record<string, any>;
+type ReportMetric = 'sum' | 'average' | 'count' | 'min' | 'max';
 import {
   startOfMonth,
   endOfMonth,
@@ -45,25 +44,23 @@ export class ReportGeneratorService {
     private transactionRepository: Repository<Transaction>,
     @InjectRepository(Budget)
     private budgetRepository: Repository<Budget>,
-    @InjectRepository(Investment)
-    private investmentRepository: Repository<Investment>,
+    @InjectRepository(InvestmentLot)
+    private investmentRepository: Repository<InvestmentLot>,
     @InjectRepository(Account)
     private accountRepository: Repository<Account>,
-    @InjectRepository(GroupTransaction)
-    private groupTransactionRepository: Repository<GroupTransaction>,
-    @InjectRepository(LendBorrow)
-    private lendBorrowRepository: Repository<LendBorrow>,
+    @InjectRepository(LedgerEntry)
+    private groupTransactionRepository: Repository<LedgerEntry>,
   ) {}
 
   async generateReportData(report: Report, userId: string): Promise<ReportData> {
-    this.logger.log(`Generating report data for report ${report.id}, type: ${report.type}`);
+    this.logger.log(`Generating report data for report ${report.id}, type: ${report.kind}`);
 
     const config = report.config;
     const dateRange = this.getDateRange(config);
 
     let reportData: ReportData;
 
-    switch (report.type) {
+    switch (report.kind) {
       case 'monthly_summary':
         reportData = await this.generateMonthlySummary(userId, config, dateRange);
         break;
@@ -88,7 +85,7 @@ export class ReportGeneratorService {
       case 'investment_performance':
         reportData = await this.generateInvestmentPerformanceReport(userId, config, dateRange);
         break;
-      case 'group_expense_settlement':
+      case 'ledger_settlement':
         reportData = await this.generateGroupExpenseSettlementReport(userId, config, dateRange);
         break;
       case 'cash_flow':
@@ -104,7 +101,7 @@ export class ReportGeneratorService {
         reportData = await this.generateCustomReport(userId, config, dateRange);
         break;
       default:
-        throw new Error(`Unknown report type: ${report.type}`);
+        throw new Error(`Unknown report type: ${report.kind}`);
     }
 
     return reportData;
@@ -474,7 +471,7 @@ export class ReportGeneratorService {
 
       return {
         name: inv.name,
-        type: inv.type,
+        instrument: inv.instrument,
         investedAmount,
         currentValue,
         gain,
@@ -498,7 +495,7 @@ export class ReportGeneratorService {
       charts: [
         {
           type: 'bar',
-          title: 'Investment Performance',
+          title: 'InvestmentLot Performance',
           data: performanceData,
         },
       ],
@@ -515,51 +512,32 @@ export class ReportGeneratorService {
     config: ReportConfig,
     dateRange: { start: Date; end: Date },
   ): Promise<ReportData> {
-    const groupTransactions = await this.groupTransactionRepository.find({
+    const entries = await this.groupTransactionRepository.find({
       where: {
         createdAt: Between(dateRange.start, dateRange.end),
       },
-      relations: ['group'],
+      relations: ['group', 'splits'],
     });
 
-    // Filter transactions where the user is involved (either paid or owes)
-    const userTransactions = groupTransactions.filter(
-      (gt) => gt.paidBy === userId || (gt.splits && gt.splits[userId]),
-    );
+    const userEntries = entries.filter((e) => e.createdByUserId === userId);
 
-    const settlementData = userTransactions.map((gt) => {
-      const userShare = gt.splits && gt.splits[userId] ? Number(gt.splits[userId]) : 0;
-      const userPaid = gt.paidBy === userId ? Number(gt.amount) : 0;
-
-      return {
-        group: gt.group?.name || 'Unknown',
-        description: gt.description,
-        amount: Number(gt.amount),
-        yourShare: userShare,
-        paid: userPaid,
-        balance: userPaid - userShare,
-        date: gt.date,
-      };
-    });
-
-    const totalOwed = settlementData
-      .filter((s) => s.balance > 0)
-      .reduce((sum, s) => sum + s.balance, 0);
-    const totalOwing = settlementData
-      .filter((s) => s.balance < 0)
-      .reduce((sum, s) => sum + Math.abs(s.balance), 0);
+    const settlementData = userEntries.map((e) => ({
+      group: (e.group as any)?.name || 'Unknown',
+      description: e.description,
+      amount: Number(e.amount),
+      date: e.date,
+    }));
 
     return {
       summary: {
-        totalOwed,
-        totalOwing,
-        netBalance: totalOwing - totalOwed,
+        totalEntries: userEntries.length,
+        totalAmount: settlementData.reduce((sum, s) => sum + s.amount, 0),
       },
       details: settlementData,
       metadata: {
         generatedAt: new Date(),
         dataRange: dateRange,
-        recordCount: groupTransactions.length,
+        recordCount: entries.length,
       },
     };
   }
@@ -614,10 +592,6 @@ export class ReportGeneratorService {
       where: { userId },
     });
 
-    const lendBorrowRecords = await this.lendBorrowRepository.find({
-      where: { userId },
-    });
-
     const totalAssets = accounts
       .filter((a) => Number(a.balance) > 0)
       .reduce((sum, a) => sum + Number(a.balance), 0);
@@ -628,17 +602,12 @@ export class ReportGeneratorService {
       .filter((a) => Number(a.balance) < 0)
       .reduce((sum, a) => sum + Math.abs(Number(a.balance)), 0);
 
-    const netLendBorrow = lendBorrowRecords.reduce((sum, lb) => {
-      const amount = Number(lb.amount) - Number(lb.amountPaid);
-      return sum + (lb.type === 'lend' ? amount : -amount);
-    }, 0);
-
-    const netWorth = totalAssets + investmentValue + netLendBorrow - totalLiabilities;
+    const netWorth = totalAssets + investmentValue - totalLiabilities;
 
     return {
       summary: {
-        totalAssets: totalAssets + investmentValue + Math.max(0, netLendBorrow),
-        totalLiabilities: totalLiabilities + Math.abs(Math.min(0, netLendBorrow)),
+        totalAssets: totalAssets + investmentValue,
+        totalLiabilities,
         netWorth,
       },
       details: {
@@ -649,7 +618,7 @@ export class ReportGeneratorService {
         })),
         investments: investments.map((i) => ({
           name: i.name,
-          type: i.type,
+          instrument: i.instrument,
           value: Number(i.currentValue),
         })),
       },
@@ -732,13 +701,11 @@ export class ReportGeneratorService {
       .createQueryBuilder('transaction')
       .leftJoinAndSelect('transaction.category', 'category')
       .leftJoinAndSelect('transaction.account', 'account')
-      .leftJoinAndSelect('transaction.tags', 'tags')
       .where('transaction.userId = :userId', { userId })
       .andWhere('transaction.date BETWEEN :start AND :end', {
         start: dateRange.start,
         end: dateRange.end,
-      })
-      .andWhere('transaction.isDeleted = :isDeleted', { isDeleted: false });
+      });
 
     // Apply filters
     if (config.filters?.categories?.length) {

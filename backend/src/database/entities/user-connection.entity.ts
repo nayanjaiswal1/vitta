@@ -1,67 +1,53 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
+  Check,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  JoinColumn,
+  Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
+  Unique,
 } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
+import { ConnectionStatus } from './enums';
 import { User } from './user.entity';
 
-export enum ConnectionStatus {
-  PENDING = 'pending',
-  ACCEPTED = 'accepted',
-  REJECTED = 'rejected',
-  BLOCKED = 'blocked',
-}
+@Entity({ name: 'user_connections' })
+@Unique('uq_user_connections__user_pair', ['userIdLow', 'userIdHigh'])
+@Index(['userIdLow', 'status'])
+@Index(['userIdHigh', 'status'])
+@Check(`"user_id_low" < "user_id_high"`)
+export class UserConnection extends BaseEntity {
+  @Column({ type: 'uuid', name: 'user_id_low' })
+  userIdLow!: string;
 
-export enum ConnectionType {
-  FRIEND = 'friend',
-  LEND_BORROW = 'lend_borrow',
-  GROUP_MEMBER = 'group_member',
-}
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'user_id_low' })
+  userLow!: User;
 
-@Entity('user_connections')
-@Index(['userId', 'connectedUserId'], { unique: true })
-@Index(['userId', 'status'])
-export class UserConnection {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @Column({ type: 'uuid', name: 'user_id_high' })
+  userIdHigh!: string;
 
-  @Column()
-  userId: string;
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'user_id_high' })
+  userHigh!: User;
 
-  @Column()
-  connectedUserId: string;
+  @Column({ type: 'uuid', name: 'initiated_by_user_id' })
+  initiatedByUserId!: string;
 
-  @Column({ type: 'enum', enum: ConnectionStatus, default: ConnectionStatus.PENDING })
-  status: ConnectionStatus;
-
-  @Column({ type: 'enum', enum: ConnectionType, default: ConnectionType.FRIEND })
-  type: ConnectionType;
+  @Column({
+    type: 'enum',
+    enum: ConnectionStatus,
+    default: ConnectionStatus.PENDING,
+    enumName: 'connection_status',
+  })
+  status!: ConnectionStatus;
 
   @Column({ type: 'text', nullable: true })
-  message: string;
+  message!: string | null;
 
-  @Column({ nullable: true })
-  acceptedAt: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'accepted_at' })
+  acceptedAt!: Date | null;
 
-  @Column({ nullable: true })
-  rejectedAt: Date;
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
-  user: User;
-
-  @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'connectedUserId' })
-  connectedUser: User;
+  @Column({ type: 'timestamptz', nullable: true, name: 'blocked_at' })
+  blockedAt!: Date | null;
 }

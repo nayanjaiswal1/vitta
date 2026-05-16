@@ -1,77 +1,66 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  OneToMany,
+  Entity,
+  Index,
   JoinColumn,
-  Tree,
-  TreeParent,
-  TreeChildren,
+  ManyToOne,
+  Unique,
 } from 'typeorm';
+import { SoftDeletableEntity } from '../common/base.entity';
+import { CategoryKind } from './enums';
 import { User } from './user.entity';
-import { Transaction } from './transaction.entity';
 
-export enum CategoryType {
-  INCOME = 'income',
-  EXPENSE = 'expense',
-  BOTH = 'both',
-}
+@Entity({ name: 'categories' })
+@Unique('uq_categories__user_id_parent_id_name', ['userId', 'parentId', 'name'])
+@Index(['userId', 'kind'])
+@Index('ix_categories__path_gist', { synchronize: false })
+export class Category extends SoftDeletableEntity {
+  @Column({ type: 'varchar', length: 120 })
+  name!: string;
 
-@Entity('categories')
-@Tree('closure-table')
-export class Category {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @Column({
+    type: 'enum',
+    enum: CategoryKind,
+    enumName: 'category_kind',
+  })
+  kind!: CategoryKind;
 
-  @Column()
-  name: string;
+  @Column({ type: 'varchar', length: 64, nullable: true })
+  icon!: string | null;
 
-  @Column({ type: 'enum', enum: CategoryType })
-  type: CategoryType;
+  @Column({ type: 'varchar', length: 16, nullable: true })
+  color!: string | null;
 
-  @Column({ nullable: true })
-  icon: string;
+  @Column({ type: 'boolean', default: false, name: 'is_default' })
+  isDefault!: boolean;
 
-  @Column({ nullable: true })
-  color: string;
+  @Column({ type: 'boolean', default: true, name: 'is_active' })
+  isActive!: boolean;
 
-  @Column({ default: false })
-  isDefault: boolean;
-
-  @Column({ default: true })
-  isActive: boolean;
-
-  @Column({ default: false })
-  isArchived: boolean;
+  @Column({ type: 'boolean', default: false, name: 'is_archived' })
+  isArchived!: boolean;
 
   @Column({ type: 'text', nullable: true })
-  description: string;
+  description!: string | null;
 
-  @Column({ type: 'int', default: 0 })
-  usageCount: number;
+  @Column({ type: 'int', default: 0, name: 'usage_count' })
+  usageCount!: number;
 
-  @Column({ nullable: true })
-  userId: string;
+  @Column({ type: 'uuid', nullable: true, name: 'user_id' })
+  userId!: string | null;
 
-  @ManyToOne(() => User, (user) => user.customCategories, { onDelete: 'CASCADE', nullable: true })
-  @JoinColumn({ name: 'userId' })
-  user: User;
+  @ManyToOne(() => User, { onDelete: 'CASCADE', nullable: true })
+  @JoinColumn({ name: 'user_id' })
+  user!: User | null;
 
-  @TreeParent()
-  parent: Category;
+  @Column({ type: 'uuid', nullable: true, name: 'parent_id' })
+  parentId!: string | null;
 
-  @TreeChildren()
-  children: Category[];
+  @ManyToOne(() => Category, { onDelete: 'CASCADE', nullable: true })
+  @JoinColumn({ name: 'parent_id' })
+  parent!: Category | null;
 
-  @OneToMany(() => Transaction, (transaction) => transaction.category)
-  transactions: Transaction[];
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
+  // Maintained by a trigger; ltree type allows fast ancestor/descendant queries
+  @Column({ type: 'varchar', length: 2048, nullable: true, name: 'path' })
+  path!: string | null;
 }

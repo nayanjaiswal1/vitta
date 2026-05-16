@@ -1,12 +1,8 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import {
-  PromoCode,
-  PromoCodeType,
-  PromoCodeStatus,
-} from '../../database/entities/promo-code.entity';
-import { PromoCodeUsage } from '../../database/entities/promo-code-usage.entity';
+import { PromoCode, PromoCodeKind, PromoCodeStatus, PromoCodeUsage } from '@database/entities';
+const PromoCodeType = PromoCodeKind;
 
 export interface ApplyPromoCodeDto {
   code: string;
@@ -73,7 +69,7 @@ export class PromoCodeService {
 
     // Check applicable tiers
     if (promoCode.applicableTiers && promoCode.applicableTiers.length > 0 && dto.subscriptionTier) {
-      if (!promoCode.applicableTiers.includes(dto.subscriptionTier)) {
+      if (!promoCode.applicableTiers.includes(dto.subscriptionTier as any)) {
         return {
           isValid: false,
           error: 'Promo code is not applicable to this subscription tier',
@@ -97,11 +93,11 @@ export class PromoCodeService {
 
     // Calculate discount
     let discountAmount = 0;
-    if (promoCode.type === PromoCodeType.PERCENTAGE) {
-      discountAmount = (dto.amount * promoCode.discountValue) / 100;
-    } else if (promoCode.type === PromoCodeType.FIXED_AMOUNT) {
-      discountAmount = Math.min(promoCode.discountValue, dto.amount);
-    } else if (promoCode.type === PromoCodeType.FREE_TRIAL) {
+    if (promoCode.kind === PromoCodeType.PERCENTAGE) {
+      discountAmount = (dto.amount * Number(promoCode.discountValue)) / 100;
+    } else if (promoCode.kind === PromoCodeType.FIXED_AMOUNT) {
+      discountAmount = Math.min(Number(promoCode.discountValue), dto.amount);
+    } else if (promoCode.kind === PromoCodeType.FREE_TRIAL) {
       // Free trial doesn't apply a discount, but extends trial period
       discountAmount = 0;
     }
@@ -209,7 +205,7 @@ export class PromoCodeService {
     const usages = await this.promoCodeUsageRepository.find({
       where: { promoCodeId: id },
       relations: ['user'],
-      order: { usedAt: 'DESC' },
+      order: { createdAt: 'DESC' },
     });
 
     const totalDiscountGiven = usages.reduce(

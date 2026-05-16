@@ -22,8 +22,8 @@ import { RedisLockService } from '@common/services/redis-lock.service';
 import { AuditService } from '@modules/audit/services/audit.service';
 import { NotificationService } from '@modules/notifications/services/notification.service';
 
-import { NotificationType } from '@database/entities/notification.entity';
-import { AuditAction } from '@database/entities/audit-log.entity';
+import { NotificationKind } from '@database/entities';
+import { AuditAction } from '@database/entities';
 
 @Injectable()
 export class MembershipService {
@@ -174,7 +174,7 @@ export class MembershipService {
         // Notify member
         await this.notificationService.send({
           userId: memberId,
-          type: NotificationType.ROLE_CHANGED,
+          type: NotificationKind.HOUSEHOLD_ROLE_CHANGED,
           title: 'Your role has been updated',
           message: `Your role in the household has been changed to ${dto.role}`,
         });
@@ -183,7 +183,7 @@ export class MembershipService {
         await this.auditService.log({
           householdId,
           userId: requesterId,
-          action: AuditAction.MEMBER_ROLE_UPDATED,
+          action: AuditAction.ROLE_CHANGED,
           entityType: 'member',
           entityId: member.id,
         });
@@ -278,7 +278,7 @@ export class MembershipService {
         // Notify member
         await this.notificationService.send({
           userId: memberId,
-          type: NotificationType.REMOVED_FROM_HOUSEHOLD,
+          type: NotificationKind.REMOVED_FROM_HOUSEHOLD,
           title: 'Removed from household',
           message: 'You have been removed from the household',
         });
@@ -350,7 +350,7 @@ export class MembershipService {
         // Notify member
         await this.notificationService.send({
           userId: memberId,
-          type: NotificationType.ACCOUNT_SUSPENDED,
+          type: NotificationKind.ACCOUNT_SUSPENDED,
           title: 'Account suspended',
           message: `Your access has been suspended. Reason: ${reason}`,
         });
@@ -411,7 +411,7 @@ export class MembershipService {
         // Notify member
         await this.notificationService.send({
           userId: memberId,
-          type: NotificationType.ACCOUNT_RESTORED,
+          type: NotificationKind.ACCOUNT_RESTORED,
           title: 'Access restored',
           message: 'Your household access has been restored',
         });
@@ -420,7 +420,7 @@ export class MembershipService {
         await this.auditService.log({
           householdId,
           userId: requesterId,
-          action: AuditAction.MEMBER_UNSUSPENDED,
+          action: AuditAction.MEMBER_RESTORED,
           entityType: 'member',
           entityId: member.id,
         });
@@ -492,7 +492,7 @@ export class MembershipService {
         await this.auditService.log({
           householdId,
           userId,
-          action: AuditAction.MEMBER_LEFT,
+          action: AuditAction.MEMBER_REMOVED,
           entityType: 'member',
           entityId: member.id,
         });

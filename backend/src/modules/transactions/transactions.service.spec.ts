@@ -10,7 +10,7 @@ import { AuditService } from '../audit/audit.service';
 import { TransactionPatternService } from './transaction-pattern.service';
 import { DataSource } from 'typeorm';
 import { TRANSACTION_JOBS_QUEUE } from './transaction-jobs.processor';
-import { TransactionType, TransactionSourceType } from '@database/entities';
+import { TransactionType, TransactionSource } from '@database/entities';
 import { StorageService } from '@common/storage/storage.service';
 import { TransactionCollaborationService } from './transaction-collaboration.service';
 
@@ -128,8 +128,7 @@ describe('TransactionsService', () => {
       category: { id: 'cat-uuid', name: 'General' },
       tags: [],
       lineItems: [],
-      isDeleted: false,
-      sourceType: TransactionSourceType.MANUAL,
+      source: TransactionSource.MANUAL,
       sourceId: null,
     });
     mockTransactionRepository.findOne.mockResolvedValue({
@@ -148,8 +147,7 @@ describe('TransactionsService', () => {
       category: { id: 'cat-uuid', name: 'General' },
       tags: [],
       lineItems: [],
-      isDeleted: false,
-      sourceType: TransactionSourceType.MANUAL,
+      source: TransactionSource.MANUAL,
       sourceId: null,
     });
     mockTransactionRepository.find.mockResolvedValue([
@@ -169,8 +167,7 @@ describe('TransactionsService', () => {
         category: { id: 'cat-uuid', name: 'General' },
         tags: [],
         lineItems: [],
-        isDeleted: false,
-        sourceType: TransactionSourceType.MANUAL,
+        source: TransactionSource.MANUAL,
         sourceId: null,
       },
     ]);
@@ -289,7 +286,6 @@ describe('TransactionsService', () => {
           account: { id: 'acc-uuid', userId: 'user-uuid', name: 'Primary account' },
           category: { id: 'cat-uuid', name: 'General' },
           tags: [],
-          isDeleted: false,
         }),
         save: jest.fn().mockImplementation(async (entity) => ({
           ...entity,
@@ -394,7 +390,6 @@ describe('TransactionsService', () => {
           account: { id: 'acc-uuid', userId: 'user-uuid', name: 'Primary account' },
           category: { id: 'cat-uuid', name: 'General' },
           tags: [],
-          isDeleted: false,
         }),
         save: jest.fn().mockImplementation(async (entity) => entity),
       };

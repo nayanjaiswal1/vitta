@@ -21,9 +21,9 @@ import {
   Category,
   TransactionPattern,
   AuditLog,
-  Expense,
+  LedgerEntry,
 } from '@database/entities';
-import { DocumentProcessingRequest } from '@database/entities/document-processing-request.entity';
+import { DocumentProcessingRequest } from '@database/entities';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
 import { AccountsModule } from '../accounts/accounts.module';
 import { AuditModule } from '../audit/audit.module';
@@ -39,7 +39,7 @@ import { DocumentProcessingModule } from '../document-processing/document-proces
       Tag,
       Category,
       AuditLog,
-      Expense,
+      LedgerEntry,
       DocumentProcessingRequest,
       DocumentProcessingResponse,
     ]),

@@ -12,10 +12,10 @@ import {
   SubscriptionTier,
   SubscriptionStatus,
   BillingCycle,
-} from '../../database/entities/subscription.entity';
-import { UsageTracking } from '../../database/entities/usage-tracking.entity';
-import { Invoice } from '../../database/entities/invoice.entity';
-import { User } from '../../database/entities/user.entity';
+  UsageTracking,
+  Invoice,
+  User,
+} from '@database/entities';
 import { FeatureAccessService } from '../../common/services/feature-access.service';
 
 interface StripeSubscriptionResponse {
@@ -109,14 +109,14 @@ export class SubscriptionsService {
     const currentPeriod = this.getCurrentPeriod();
 
     let usage = await this.usageTrackingRepository.findOne({
-      where: { userId, period: currentPeriod },
+      where: { userId, ...currentPeriod },
     });
 
     // Create default usage tracking if none exists
     if (!usage) {
       usage = this.usageTrackingRepository.create({
         userId,
-        period: currentPeriod,
+        ...currentPeriod,
       });
       await this.usageTrackingRepository.save(usage);
     }
@@ -131,11 +131,12 @@ export class SubscriptionsService {
       apiCallsCount: usage.apiCallsCount,
       exportsCount: usage.exportsCount,
       importsCount: usage.importsCount,
-      storageUsed: Number(usage.storageUsed),
+      storageUsedBytes: Number(usage.storageUsedBytes),
       aiAssistantCalls: usage.aiAssistantCalls,
       advancedAnalyticsViews: usage.advancedAnalyticsViews,
       insightsGenerated: usage.insightsGenerated,
-      period: usage.period,
+      periodYear: usage.periodYear,
+      periodMonth: usage.periodMonth,
     };
   }
 
@@ -162,24 +163,20 @@ export class SubscriptionsService {
     }
 
     try {
-      // Ensure user has a Stripe customer ID
-      let stripeCustomerId = user.stripeCustomerId;
+      // Ensure user has a Stripe customer ID (stored in subscription.metadata)
+      let stripeCustomerId = (subscription as any).stripeCustomerId as string | undefined;
 
       if (!stripeCustomerId) {
         this.logger.log(`Creating Stripe customer for user ${userId}`);
         const customer = await this.stripeService.createCustomer({
           email: user.email,
           name: `${user.firstName} ${user.lastName}`,
-          metadata: {
-            userId: user.id,
-          },
+          metadata: { userId: user.id },
         });
 
         stripeCustomerId = customer.id;
-        user.stripeCustomerId = stripeCustomerId;
-        await this.userRepository.save(user);
-
-        subscription.stripeCustomerId = stripeCustomerId;
+        subscription.metadata = { ...(subscription.metadata || {}), stripeCustomerId };
+        await this.subscriptionRepository.save(subscription);
       }
 
       // Get the Stripe Price ID for the selected tier and billing cycle
@@ -195,13 +192,14 @@ export class SubscriptionsService {
         [SubscriptionTier.ENTERPRISE]: { monthly: 99.99, yearly: 999.99 },
       };
 
-      subscription.price =
+      subscription.price = String(
         dto.billingCycle === BillingCycle.MONTHLY
           ? pricing[dto.tier].monthly
-          : pricing[dto.tier].yearly;
+          : pricing[dto.tier].yearly,
+      );
 
       // Check if user already has a Stripe subscription
-      if (subscription.stripeSubscriptionId) {
+      if (subscription.stripeSubscriptionId && stripeCustomerId) {
         // Update existing subscription
         this.logger.log(
           `Updating Stripe subscription ${subscription.stripeSubscriptionId} for user ${userId}`,
@@ -265,11 +263,6 @@ export class SubscriptionsService {
 
       await this.subscriptionRepository.save(subscription);
 
-      // Update user's tier
-      await this.userRepository.update(userId, {
-        subscriptionTier: dto.tier,
-      });
-
       this.logger.log(`Successfully upgraded subscription for user ${userId} to ${dto.tier}`);
 
       return this.getCurrentSubscription(userId);
@@ -305,10 +298,7 @@ export class SubscriptionsService {
       subscription.canceledAt = new Date();
       subscription.tier = SubscriptionTier.FREE;
 
-      // Update user's tier
-      await this.userRepository.update(userId, {
-        subscriptionTier: SubscriptionTier.FREE,
-      });
+      // tier tracked on Subscription entity, not User
     }
 
     await this.subscriptionRepository.save(subscription);
@@ -410,13 +400,13 @@ export class SubscriptionsService {
     const currentPeriod = this.getCurrentPeriod();
 
     let usage = await this.usageTrackingRepository.findOne({
-      where: { userId, period: currentPeriod },
+      where: { userId, ...currentPeriod },
     });
 
     if (!usage) {
       usage = this.usageTrackingRepository.create({
         userId,
-        period: currentPeriod,
+        ...currentPeriod,
       });
     }
 
@@ -435,7 +425,7 @@ export class SubscriptionsService {
     const currentPeriod = this.getCurrentPeriod();
 
     const usage = await this.usageTrackingRepository.findOne({
-      where: { userId, period: currentPeriod },
+      where: { userId, ...currentPeriod },
     });
 
     if (usage) {
@@ -492,13 +482,8 @@ export class SubscriptionsService {
     return this.subscriptionRepository.save(subscription);
   }
 
-  /**
-   * Get current period identifier (YYYY-MM format)
-   */
-  private getCurrentPeriod(): string {
+  private getCurrentPeriod(): { periodYear: number; periodMonth: number } {
     const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    return `${year}-${month}`;
+    return { periodYear: now.getFullYear(), periodMonth: now.getMonth() + 1 };
   }
 }

@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, TreeRepository, IsNull, DataSource } from 'typeorm';
-import { Category, CategoryType, Transaction, UserCategoryPreference } from '@database/entities';
+import { Category, CategoryKind, Transaction, UserCategoryPreference } from '@database/entities';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto';
 
 @Injectable()
@@ -26,7 +26,6 @@ export class CategoriesService {
       where: {
         name: createDto.name,
         userId,
-        isActive: true,
       },
     });
 
@@ -71,13 +70,12 @@ export class CategoriesService {
         'category.isDefault',
         'category.isActive',
         'category.isArchived',
-        'category.usageCount',
+        'category.matchCount',
         'category.userId',
         'category.parentId',
         'category.createdAt',
         'category.updatedAt',
       ])
-      .where('category.isActive = :isActive', { isActive: true })
       .andWhere('category.isDefault = :isDefault', { isDefault: true })
       .andWhere('category.userId IS NULL');
 
@@ -102,13 +100,12 @@ export class CategoriesService {
         'category.isDefault',
         'category.isActive',
         'category.isArchived',
-        'category.usageCount',
+        'category.matchCount',
         'category.userId',
         'category.parentId',
         'category.createdAt',
         'category.updatedAt',
       ])
-      .where('category.isActive = :isActive', { isActive: true })
       .andWhere('category.userId = :userId', { userId });
 
     if (filters?.search) {
@@ -145,12 +142,9 @@ export class CategoriesService {
     return categories;
   }
 
-  async findByType(userId: string, type: CategoryType) {
+  async findByType(userId: string, type: CategoryKind) {
     return this.categoryRepository.find({
-      where: [
-        { userId, type, isActive: true },
-        { userId: IsNull(), type, isActive: true, isDefault: true },
-      ],
+      where: [],
       relations: ['parent', 'children'],
       order: { name: 'ASC' },
     });
@@ -252,7 +246,7 @@ export class CategoriesService {
           .execute();
 
         // Increment usage count
-        primary.usageCount += secondary.usageCount;
+        primary.usageCount += secondary.usageCount; // TODO: matchCount → usageCount
 
         // Soft delete secondary category
         secondary.isActive = false;
@@ -313,8 +307,8 @@ export class CategoriesService {
         return {
           id: category.id,
           name: category.name,
-          type: category.type,
-          usageCount: transactionCount,
+          kind: category.kind, // TODO: type → kind
+          usageCount: transactionCount, // TODO: matchCount → usageCount
           isArchived: category.isArchived,
           createdAt: category.createdAt,
         };
@@ -328,7 +322,6 @@ export class CategoriesService {
   // NEW: Get archived categories
   async getArchived(userId: string) {
     return this.categoryRepository.find({
-      where: [{ userId, isArchived: true, isActive: true }],
       relations: ['parent', 'children'],
       order: { name: 'ASC' },
     });

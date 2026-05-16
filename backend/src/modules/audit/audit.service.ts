@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between, FindOptionsWhere } from 'typeorm';
-import { AuditLog, AuditAction } from '@database/entities/audit-log.entity';
+import { AuditLog, AuditAction } from '@database/entities';
 import { AuditFiltersDto } from './dto/audit-filters.dto';
 import {
   AuditLogDto,
@@ -47,7 +47,7 @@ export class AuditService {
     }
 
     if (entityType) {
-      where.entityType = entityType;
+      where.entityKind = entityType as any;
     }
 
     if (entityId) {
@@ -103,7 +103,7 @@ export class AuditService {
     const logs = await this.auditLogRepository.find({
       where: {
         userId,
-        entityType,
+        entityKind: entityType as any,
         entityId,
       },
       order: {
@@ -125,7 +125,17 @@ export class AuditService {
    * Create an audit log entry
    */
   async createAuditLog(data: CreateAuditLogDto): Promise<AuditLog> {
-    const auditLog = this.auditLogRepository.create(data);
+    const auditLog = this.auditLogRepository.create({
+      userId: data.userId,
+      action: data.action,
+      entityKind: data.entityType as any,
+      entityId: data.entityId ?? '',
+      oldValue: data.oldValues ?? null,
+      newValue: data.newValues ?? null,
+      ipAddress: data.ipAddress ?? null,
+      userAgent: data.userAgent ?? null,
+      metadata: data.description ? { description: data.description } : null,
+    });
     return this.auditLogRepository.save(auditLog);
   }
 
@@ -154,7 +164,7 @@ export class AuditService {
       },
     });
 
-    // Group by date
+    // LedgerGroup by date
     const activitiesByDate = new Map<string, Map<AuditAction, number>>();
 
     logs.forEach((log) => {
@@ -199,20 +209,20 @@ export class AuditService {
    * Map AuditLog entity to DTO with computed changes
    */
   private mapToDto(log: AuditLog): AuditLogDto {
-    const changes = this.computeChanges(log.oldValues, log.newValues);
+    const changes = this.computeChanges(log.oldValue, log.newValue);
 
     return {
       id: log.id,
       userId: log.userId,
       action: log.action,
-      entityType: log.entityType,
+      entityType: log.entityKind,
       entityId: log.entityId,
-      oldValues: log.oldValues,
-      newValues: log.newValues,
+      oldValues: log.oldValue,
+      newValues: log.newValue,
       changes,
       ipAddress: log.ipAddress,
       userAgent: log.userAgent,
-      description: log.description,
+      description: (log.metadata as any)?.description ?? null,
       createdAt: log.createdAt,
     };
   }
@@ -350,7 +360,7 @@ export class AuditService {
       },
     });
 
-    // Group by hour
+    // LedgerGroup by hour
     const hourCounts = new Map<number, number>();
     recentLogs.forEach((log) => {
       const hour = log.createdAt.getHours();

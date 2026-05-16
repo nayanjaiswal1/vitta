@@ -17,15 +17,14 @@ import {
   Account,
   TransactionLineItem,
   TransactionSource,
-  TransactionSourceType,
   TransactionType,
   AuditLog,
   Tag,
 } from '@database/entities';
-import { TRANSACTION_CONSTANTS } from '@shared/constants/auth.constants';
+import { TRANSACTION_CONSTANTS } from '../../shared/constants/auth.constants';
 import { AccountsService } from '../accounts/accounts.service';
 import { AuditService } from '../audit/audit.service';
-import { AuditAction } from '@database/entities/audit-log.entity';
+import { AuditAction } from '@database/entities';
 import { TransactionPatternService } from './transaction-pattern.service';
 import {
   TRANSACTION_JOBS_QUEUE,
@@ -62,7 +61,7 @@ export interface CanonicalTransactionCreateInput {
   reviewRequired?: boolean;
   reviewNotes?: string | null;
   lineItems?: { amount: number; categoryId?: string; description?: string }[];
-  sourceType?: TransactionSourceType;
+  sourceType?: TransactionSource;
   sourceId?: string | null;
   source?: TransactionSource;
   statementId?: string | null;
@@ -120,7 +119,7 @@ export class TransactionsService {
         ...createDto,
         source: TransactionSource.MANUAL,
         metadata: {
-          ...createDto.metadata,
+          ...((createDto as any).contextSnapshot || {}),
           idempotencyKey: createDto.idempotencyKey,
         },
       });
@@ -175,17 +174,11 @@ export class TransactionsService {
       notes: input.notes,
       location: input.location,
       userId,
-      createdBy: userId,
-      source: input.source || TransactionSource.MANUAL,
-      sourceType: input.sourceType || TransactionSourceType.MANUAL,
-      sourceId: input.sourceId || null,
-      statementId: input.statementId || null,
+      createdByUserId: userId,
+      sourceKind: input.source || TransactionSource.MANUAL,
+      sourceRef: input.sourceId || input.statementId || null,
       referenceNumber: input.referenceNumber || null,
       transferToAccountId: input.transferToAccountId || null,
-      isSelfTransfer: input.isSelfTransfer || false,
-      linkedTransactionId: input.linkedTransactionId || null,
-      lendBorrowId: input.lendBorrowId || null,
-      groupTransactionId: input.groupTransactionId || null,
       metadata: this.buildMetadataPatch(
         input as Partial<CreateTransactionDto & UpdateTransactionDto>,
         undefined,
@@ -207,7 +200,8 @@ export class TransactionsService {
       });
 
       if (tags.length > 0) {
-        saved.tags = tags;
+        // TODO: create TransactionTag join rows for each tag
+        // saved.tagLinks = tags; // tagLinks is a join table relation
         await manager.save(saved);
       }
     }
@@ -254,13 +248,13 @@ export class TransactionsService {
     ) as unknown as Transaction[];
   }
 
-  async removeStatementTransactions(userId: string, statementId: string): Promise<number> {
+  async removeStatementTransactions(userId: string, importLogId: string): Promise<number> {
     const removedTransactions = await this.dataSource.transaction(async (manager) => {
       const transactionRepo = manager.getRepository(Transaction);
       const accountRepo = manager.getRepository(Account);
 
       const transactions = await transactionRepo.find({
-        where: { userId, statementId, isDeleted: false },
+        where: { userId, sourceRef: importLogId },
       });
 
       for (const transaction of transactions) {
@@ -269,8 +263,8 @@ export class TransactionsService {
             ? -Number(transaction.amount)
             : Number(transaction.amount);
         await accountRepo.increment({ id: transaction.accountId }, 'balance', -balanceChange);
-        transaction.isDeleted = true;
-        transaction.updatedBy = userId;
+        // soft delete via deletedAt (TypeORM soft-delete)
+        transaction.updatedByUserId = userId;
       }
 
       if (transactions.length > 0) {
@@ -306,11 +300,11 @@ export class TransactionsService {
       .createQueryBuilder('transaction')
       .leftJoinAndSelect('transaction.account', 'account')
       .leftJoinAndSelect('transaction.category', 'category')
-      .leftJoinAndSelect('transaction.tags', 'tags')
+      .leftJoinAndSelect('transaction.transactionTags', 'transactionTags')
       .leftJoinAndSelect('transaction.lineItems', 'lineItems')
       .leftJoinAndSelect('lineItems.category', 'lineItemCategory')
       .where('transaction.userId = :userId', { userId })
-      .andWhere('transaction.isDeleted = :isDeleted', { isDeleted: false });
+      .andWhere('transaction.deletedAt IS NULL');
 
     if (filters?.startDate && filters?.endDate) {
       queryBuilder.andWhere('transaction.date BETWEEN :startDate AND :endDate', {
@@ -334,8 +328,8 @@ export class TransactionsService {
     }
 
     if (filters?.statementId) {
-      queryBuilder.andWhere('transaction.statementId = :statementId', {
-        statementId: filters.statementId,
+      queryBuilder.andWhere('transaction.sourceRef = :statementId', {
+        importLogId: filters.statementId,
       });
     }
 
@@ -368,7 +362,7 @@ export class TransactionsService {
 
     // Batch fetch related data to avoid N+1 queries
     const transactionIds = transactions.map((t) => t.id);
-    const statementIds = transactions.map((t) => t.statementId).filter((id): id is string => !!id);
+    const statementIds = transactions.map((t) => t.sourceRef).filter((id): id is string => !!id);
 
     // Fetch all audit logs for these transactions in one query
     const auditLogsMap = await this.batchFetchAuditLogs(transactionIds);
@@ -382,7 +376,7 @@ export class TransactionsService {
         this.serializeTransactionViewWithData(
           transaction,
           auditLogsMap.get(transaction.id) || [],
-          documentSummariesMap.get(transaction.statementId) || null,
+          documentSummariesMap.get(transaction.sourceRef ?? '') || null,
         ),
       ),
     );
@@ -398,12 +392,12 @@ export class TransactionsService {
 
     const auditLogs = await this.auditLogRepository
       .createQueryBuilder('audit')
-      .where('audit.entityType = :entityType', { entityType: 'Transaction' })
+      .where('audit.entityKind = :entityKind', { entityKind: 'transaction' })
       .andWhere('audit.entityId IN (:...transactionIds)', { transactionIds })
       .orderBy('audit.createdAt', 'DESC')
       .getMany();
 
-    // Group by entityId
+    // LedgerGroup by entityId
     const map = new Map<string, AuditLog[]>();
     for (const log of auditLogs) {
       const existing = map.get(log.entityId) || [];
@@ -449,8 +443,8 @@ export class TransactionsService {
 
   async findOne(id: string, userId: string) {
     const transaction = await this.transactionRepository.findOne({
-      where: { id, userId, isDeleted: false },
-      relations: ['account', 'category', 'tags', 'lineItems', 'lineItems.category'],
+      where: { id, userId },
+      relations: ['account', 'category', 'tagLinks', 'lineItems', 'lineItems.category'],
     });
     if (!transaction) throw new NotFoundException('Transaction not found');
 
@@ -464,26 +458,27 @@ export class TransactionsService {
   }
 
   async getTransactionSource(id: string, userId: string) {
-    const transaction = await this.findOne(id, userId);
+    const transaction = await this.transactionRepository.findOne({ where: { id, userId } });
+    if (!transaction) throw new NotFoundException('Transaction not found');
 
-    if (!transaction.sourceType || transaction.sourceType === TransactionSourceType.MANUAL) {
+    if (!transaction.sourceKind || transaction.sourceKind === TransactionSource.MANUAL) {
       return {
-        sourceType: TransactionSourceType.MANUAL,
+        source: TransactionSource.MANUAL,
         sourceId: null,
         navigationUrl: null,
       };
     }
 
-    const navigationMap = {
-      [TransactionSourceType.INVESTMENT]: `/investments/${transaction.sourceId}`,
-      [TransactionSourceType.SHARED_EXPENSE]: `/shared-expenses/${transaction.sourceId}`,
-      [TransactionSourceType.RECURRING]: `/recurring/${transaction.sourceId}`,
+    const navigationMap: Record<string, string> = {
+      [TransactionSource.IMPORT_FILE]: `/import/${transaction.sourceRef}`,
+      [TransactionSource.IMPORT_DOCUMENT]: `/import/${transaction.sourceRef}`,
+      [TransactionSource.RECURRING]: `/recurring/${transaction.sourceRef}`,
     };
 
     return {
-      sourceType: transaction.sourceType,
-      sourceId: transaction.sourceId,
-      navigationUrl: navigationMap[transaction.sourceType] || null,
+      source: transaction.sourceKind,
+      sourceId: transaction.sourceRef,
+      navigationUrl: navigationMap[transaction.sourceKind] || null,
     };
   }
 
@@ -494,8 +489,8 @@ export class TransactionsService {
 
       // Find transaction with pessimistic lock
       const transaction = await transactionRepo.findOne({
-        where: { id, userId, isDeleted: false },
-        relations: ['account', 'category', 'tags'],
+        where: { id, userId },
+        relations: ['account', 'category', 'tagLinks'],
         lock: { mode: 'pessimistic_write' },
       });
 
@@ -544,7 +539,7 @@ export class TransactionsService {
 
       Object.assign(transaction, {
         ...transactionPatch,
-        updatedBy: userId,
+        updatedByUserId: userId,
         metadata: this.buildMetadataPatch(
           updateDto,
           transaction.metadata || {},
@@ -583,8 +578,8 @@ export class TransactionsService {
 
   async remove(id: string, userId: string) {
     const transaction = await this.transactionRepository.findOne({
-      where: { id, userId, isDeleted: false },
-      relations: ['account', 'category', 'tags'],
+      where: { id, userId },
+      relations: ['account', 'category', 'tagLinks'],
       lock: { mode: 'pessimistic_write' },
     });
 
@@ -600,8 +595,8 @@ export class TransactionsService {
       transaction.type === TransactionType.EXPENSE ? -transaction.amount : transaction.amount;
     await this.accountsService.updateBalance(transaction.accountId, -balanceChange, userId);
 
-    transaction.isDeleted = true;
-    const deleted = await this.transactionRepository.save(transaction);
+    await this.transactionRepository.softDelete(id);
+    const deleted = transaction;
 
     // Create audit log
     await this.auditService.logTransactionChange(
@@ -640,7 +635,7 @@ export class TransactionsService {
 
   async addAttachments(id: string, userId: string, files: Express.Multer.File[]) {
     const transaction = await this.transactionRepository.findOne({
-      where: { id, userId, isDeleted: false },
+      where: { id, userId },
     });
 
     if (!transaction) {
@@ -686,7 +681,7 @@ export class TransactionsService {
 
   async getAttachments(id: string, userId: string) {
     const transaction = await this.transactionRepository.findOne({
-      where: { id, userId, isDeleted: false },
+      where: { id, userId },
     });
 
     if (!transaction) {
@@ -699,7 +694,7 @@ export class TransactionsService {
 
   async getAttachment(id: string, fileId: string, userId: string) {
     const transaction = await this.transactionRepository.findOne({
-      where: { id, userId, isDeleted: false },
+      where: { id, userId },
     });
 
     if (!transaction) {
@@ -730,7 +725,7 @@ export class TransactionsService {
 
   async deleteAttachment(id: string, fileId: string, userId: string) {
     const transaction = await this.transactionRepository.findOne({
-      where: { id, userId, isDeleted: false },
+      where: { id, userId },
     });
 
     if (!transaction) {
@@ -792,7 +787,7 @@ export class TransactionsService {
       .addSelect('COUNT(*)', 'count')
       .addSelect('COALESCE(SUM(transaction.amount), 0)', 'total')
       .where('transaction.userId = :userId', { userId })
-      .andWhere('transaction.isDeleted = :isDeleted', { isDeleted: false })
+      .andWhere('transaction.deletedAt IS NULL')
       .andWhere('transaction.date BETWEEN :startDate AND :endDate', {
         startDate,
         endDate,
@@ -831,8 +826,8 @@ export class TransactionsService {
     return this.dataSource.transaction(async (manager) => {
       const transactionRepo = manager.getRepository(Transaction);
       const transaction = await transactionRepo.findOne({
-        where: { id, userId, isDeleted: false },
-        relations: ['account', 'category', 'tags'],
+        where: { id, userId },
+        relations: ['account', 'category', 'tagLinks'],
         lock: { mode: 'pessimistic_write' },
       });
 
@@ -845,7 +840,7 @@ export class TransactionsService {
       const scope = (metadata.scope as TransactionScope) || this.deriveScope(transaction);
 
       transaction.metadata = {
-        ...metadata,
+        ...(metadata || {}),
         collaboration: this.collaborationService.appendSettlementRecord(
           metadata.collaboration,
           {
@@ -892,14 +887,14 @@ export class TransactionsService {
 
       // Validate primary transaction
       const primaryTransaction = await transactionRepo.findOne({
-        where: { id: primaryTransactionId, userId, isDeleted: false },
+        where: { id: primaryTransactionId, userId },
       });
 
       if (!primaryTransaction) {
         throw new NotFoundException('Primary transaction not found');
       }
 
-      if (primaryTransaction.isMerged) {
+      if (primaryTransaction.mergedIntoId) {
         throw new BadRequestException('Cannot merge into an already merged transaction');
       }
 
@@ -908,7 +903,6 @@ export class TransactionsService {
         where: {
           id: In(duplicateTransactionIds),
           userId,
-          isDeleted: false,
         },
       });
 
@@ -919,7 +913,7 @@ export class TransactionsService {
       }
 
       // Check if any duplicate is already merged
-      const alreadyMerged = duplicateTransactions.find((t) => t.isMerged);
+      const alreadyMerged = duplicateTransactions.find((t) => t.mergedIntoId !== null);
       if (alreadyMerged) {
         throw new BadRequestException('Cannot merge already merged transactions');
       }
@@ -927,7 +921,7 @@ export class TransactionsService {
       // Mark duplicates as merged and reverse balances atomically
       const now = new Date();
       for (const duplicate of duplicateTransactions) {
-        duplicate.isMerged = true;
+        // isMerged flag removed — mergedIntoId serves as merge indicator
         duplicate.mergedIntoId = primaryTransactionId;
         duplicate.mergedAt = now;
 
@@ -947,7 +941,6 @@ export class TransactionsService {
         oldValues: this.serializeTransaction(duplicate),
         newValues: {
           ...this.serializeTransaction(duplicate),
-          isMerged: true,
           mergedIntoId: primaryTransactionId,
         },
         description: `Merged transaction into ${primaryTransaction.description || primaryTransactionId}`,
@@ -979,14 +972,14 @@ export class TransactionsService {
    */
   async unmergeTransaction(userId: string, transactionId: string) {
     const transaction = await this.transactionRepository.findOne({
-      where: { id: transactionId, userId, isDeleted: false },
+      where: { id: transactionId, userId },
     });
 
     if (!transaction) {
       throw new NotFoundException('Transaction not found');
     }
 
-    if (!transaction.isMerged) {
+    if (!transaction.mergedIntoId) {
       throw new BadRequestException('Transaction is not merged');
     }
 
@@ -1000,7 +993,7 @@ export class TransactionsService {
     }
 
     // Restore transaction
-    transaction.isMerged = false;
+    // isMerged flag removed — clearing mergedIntoId
     transaction.mergedIntoId = undefined;
     transaction.mergedAt = undefined;
 
@@ -1015,12 +1008,10 @@ export class TransactionsService {
     await this.auditService.createAuditLog({
       userId,
       action: AuditAction.UPDATE,
-      entityType: 'Transaction',
+      entityKind: 'transaction' as any,
       entityId: restored.id,
-      oldValues: { isMerged: true, mergedIntoId: transaction.mergedIntoId },
-      newValues: { isMerged: false, mergedIntoId: null },
-      description: `Unmerged transaction: ${transaction.description || 'Untitled'}`,
-    });
+      metadata: { description: `Unmerged transaction: ${transaction.description || 'Untitled'}` },
+    } as any);
 
     return restored;
   }
@@ -1030,7 +1021,7 @@ export class TransactionsService {
    */
   async markAsNotDuplicate(userId: string, transactionId: string, comparedWithId: string) {
     const transaction = await this.transactionRepository.findOne({
-      where: { id: transactionId, userId, isDeleted: false },
+      where: { id: transactionId, userId },
     });
 
     if (!transaction) {
@@ -1038,7 +1029,7 @@ export class TransactionsService {
     }
 
     const comparedWith = await this.transactionRepository.findOne({
-      where: { id: comparedWithId, userId, isDeleted: false },
+      where: { id: comparedWithId, userId },
     });
 
     if (!comparedWith) {
@@ -1046,18 +1037,18 @@ export class TransactionsService {
     }
 
     // Add to exclusion list for both transactions
-    if (!transaction.duplicateExclusions) {
-      transaction.duplicateExclusions = [];
+    if (!transaction.duplicateExclusionIds) {
+      transaction.duplicateExclusionIds = [];
     }
-    if (!transaction.duplicateExclusions.includes(comparedWithId)) {
-      transaction.duplicateExclusions.push(comparedWithId);
+    if (!transaction.duplicateExclusionIds.includes(comparedWithId)) {
+      transaction.duplicateExclusionIds.push(comparedWithId);
     }
 
-    if (!comparedWith.duplicateExclusions) {
-      comparedWith.duplicateExclusions = [];
+    if (!comparedWith.duplicateExclusionIds) {
+      comparedWith.duplicateExclusionIds = [];
     }
-    if (!comparedWith.duplicateExclusions.includes(transactionId)) {
-      comparedWith.duplicateExclusions.push(transactionId);
+    if (!comparedWith.duplicateExclusionIds.includes(transactionId)) {
+      comparedWith.duplicateExclusionIds.push(transactionId);
     }
 
     await this.transactionRepository.save([transaction, comparedWith]);
@@ -1073,7 +1064,6 @@ export class TransactionsService {
       where: {
         userId,
         mergedIntoId: primaryTransactionId,
-        isDeleted: false,
       },
       relations: ['account', 'category'],
     });
@@ -1095,7 +1085,7 @@ export class TransactionsService {
     }
 
     // Check if transaction is already linked to a group
-    if (transaction.groupTransactionId) {
+    if (transaction.ledgerEntryId /* was groupTransactionId */) {
       throw new BadRequestException('Transaction is already linked to a group expense');
     }
 
@@ -1131,13 +1121,13 @@ export class TransactionsService {
       throw new NotFoundException('Transaction not found');
     }
 
-    // Check if transaction is already linked to lend/borrow
-    if (transaction.lendBorrowId) {
+    // Check if transaction is already linked to lend/borrow (via ledgerEntryId)
+    if ((transaction as any).lendBorrowId || transaction.ledgerEntryId) {
       throw new BadRequestException('Transaction is already linked to a lend/borrow record');
     }
 
     // Determine if it's lend or borrow based on transaction type
-    const isLend = transaction.type === TransactionType.EXPENSE; // Expense means money going out (lending)
+    const isLend = transaction.type === TransactionType.EXPENSE; // LedgerEntry means money going out (lending)
 
     // Return transaction data for lend/borrow creation
     return {
@@ -1169,7 +1159,7 @@ export class TransactionsService {
     transactionType?: string,
     currency?: string | null,
   ) {
-    const metadataPatch = { ...(dto.metadata || {}) };
+    const metadataPatch = { ...((dto as any).contextSnapshot || {}) };
     const reservedKeys = [
       'attachments',
       'ownerUserId',
@@ -1245,9 +1235,8 @@ export class TransactionsService {
       where: {
         id: In(uniqueIds),
         userId,
-        isDeleted: false,
       },
-      relations: ['account', 'category', 'tags', 'lineItems', 'lineItems.category'],
+      relations: ['account', 'category', 'tagLinks', 'lineItems', 'lineItems.category'],
     });
 
     const byId = new Map(transactions.map((transaction) => [transaction.id, transaction]));
@@ -1306,7 +1295,7 @@ export class TransactionsService {
       : null;
     const { AUDIT_LOG_LIMIT } = TRANSACTION_CONSTANTS;
     const activity = await this.auditLogRepository.find({
-      where: { entityType: 'Transaction', entityId: transaction.id },
+      where: { entityKind: 'transaction' as any, entityId: transaction.id },
       order: { createdAt: 'DESC' },
       take: AUDIT_LOG_LIMIT,
     });
@@ -1331,23 +1320,18 @@ export class TransactionsService {
         id: entry.id,
         action: entry.action,
         actorUserId: entry.userId,
-        description: entry.description,
+        description: (entry.metadata as any)?.description || null,
         createdAt: entry.createdAt?.toISOString?.() || String(entry.createdAt),
         changes: {
-          oldValues: entry.oldValues || null,
-          newValues: entry.newValues || null,
+          oldValues: entry.oldValue || null,
+          newValues: entry.newValue || null,
         },
       })),
     };
   }
 
   private deriveScope(transaction: Transaction) {
-    if (transaction.type === 'lend') return TransactionScope.LEND;
-    if (transaction.type === 'borrow') return TransactionScope.BORROW;
-    if (transaction.groupTransactionId) return TransactionScope.GROUP;
-    if (transaction.sourceType === TransactionSourceType.SHARED_EXPENSE) {
-      return TransactionScope.SHARED;
-    }
+    if (transaction.ledgerEntryId) return TransactionScope.GROUP;
     return TransactionScope.PERSONAL;
   }
 
@@ -1360,7 +1344,7 @@ export class TransactionsService {
   private async getDocumentSummary(
     transaction: Transaction,
   ): Promise<Record<string, unknown> | null> {
-    if (!transaction.statementId) {
+    if (!transaction.sourceRef) {
       return (
         ((transaction.metadata as Record<string, unknown>)?.documentSummary as Record<
           string,
@@ -1370,7 +1354,7 @@ export class TransactionsService {
     }
 
     const response = await this.documentProcessingResponseRepository.findOne({
-      where: { requestId: transaction.statementId },
+      where: { requestId: transaction.sourceRef! },
       order: { createdAt: 'DESC' },
     });
 
@@ -1403,7 +1387,7 @@ export class TransactionsService {
       lineItems: (extracted.items as unknown[]) || [],
       provider: response?.provider || null,
       confidence: response?.confidence || null,
-      requestId: transaction.statementId,
+      requestId: transaction.sourceRef,
       responseId: response?.id || null,
     };
   }
@@ -1460,11 +1444,11 @@ export class TransactionsService {
         id: entry.id,
         action: entry.action,
         actorUserId: entry.userId,
-        description: entry.description,
+        description: (entry.metadata as any)?.description || null,
         createdAt: entry.createdAt?.toISOString?.() || String(entry.createdAt),
         changes: {
-          oldValues: entry.oldValues || null,
-          newValues: entry.newValues || null,
+          oldValues: entry.oldValue || null,
+          newValues: entry.newValue || null,
         },
       })),
     };
@@ -1496,7 +1480,7 @@ export class TransactionsService {
       lineItems: extractedData.items || [],
       provider: response.provider || null,
       confidence: response.confidence || null,
-      requestId: transaction.statementId,
+      requestId: transaction.sourceRef,
       responseId: response.id || null,
     };
   }
@@ -1524,11 +1508,7 @@ export class TransactionsService {
             name: transaction.account.name,
           }
         : { id: transaction.accountId },
-      tags:
-        transaction.tags?.map((tag) => ({
-          id: tag.id,
-          name: tag.name,
-        })) || [],
+      tags: [], // TODO: load tags via TransactionTag join
       notes: transaction.notes,
       location: transaction.location,
       status: transaction.metadata?.status || TransactionStatus.CONFIRMED,

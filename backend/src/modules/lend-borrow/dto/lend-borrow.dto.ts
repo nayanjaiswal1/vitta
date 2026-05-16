@@ -10,7 +10,9 @@ import {
   IsBoolean,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { LendBorrowType } from '@database/entities';
+// TODO: LendBorrowType removed — using local string union
+const LendBorrowType = { LEND: 'lend', BORROW: 'borrow' } as const;
+type LendBorrowType = (typeof LendBorrowType)[keyof typeof LendBorrowType];
 
 export class CreateLendBorrowDto {
   @ApiProperty({ enum: LendBorrowType, example: LendBorrowType.LEND })

@@ -2,11 +2,11 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, ILike } from 'typeorm';
 import { User } from '@database/entities/user.entity';
-import { Group } from '@database/entities/group.entity';
-import { GroupMember } from '@database/entities/group-member.entity';
+import { LedgerGroup } from '@database/entities/ledger-group.entity';
+import { LedgerGroupMember } from '@database/entities/ledger-group-member.entity';
 import { Tag } from '@database/entities/tag.entity';
 import { Category } from '@database/entities/category.entity';
-import { Account } from '@database/entities/account.entity';
+import { Account } from '@database/entities';
 import { LinkedEntityDto, EnrichedMessageDto, ParsedMessageDto } from './dto/parsed-message.dto';
 
 @Injectable()
@@ -17,11 +17,11 @@ export class EntityLinkerService {
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
 
-    @InjectRepository(Group)
-    private readonly groupRepository: Repository<Group>,
+    @InjectRepository(LedgerGroup)
+    private readonly groupRepository: Repository<LedgerGroup>,
 
-    @InjectRepository(GroupMember)
-    private readonly groupMemberRepository: Repository<GroupMember>,
+    @InjectRepository(LedgerGroupMember)
+    private readonly groupMemberRepository: Repository<LedgerGroupMember>,
 
     @InjectRepository(Tag)
     private readonly tagRepository: Repository<Tag>,

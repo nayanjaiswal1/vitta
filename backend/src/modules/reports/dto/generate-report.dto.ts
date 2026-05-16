@@ -1,5 +1,5 @@
 import { IsEnum, IsOptional, IsString, IsObject } from 'class-validator';
-import { ReportFormat } from '@database/entities/generated-report.entity';
+import { ReportFormat } from '@database/entities';
 
 export class GenerateReportDto {
   @IsEnum(ReportFormat)

@@ -1,71 +1,66 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  JoinColumn,
+  Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
 } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
 import { DocumentProcessingRequest } from './document-processing-request.entity';
 import { DocumentProcessingResponse } from './document-processing-response.entity';
+import { DocumentReviewStatus } from './enums';
+import { User } from './user.entity';
 
-export enum DocumentReviewStatus {
-  PENDING = 'pending',
-  RESOLVED = 'resolved',
-}
-
-@Entity('document_processing_reviews')
+@Entity({ name: 'document_processing_reviews' })
 @Index(['requestId'])
 @Index(['responseId'])
-@Index(['userId'])
-export class DocumentProcessingReview {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column()
-  requestId: string;
+@Index(['userId', 'status'])
+export class DocumentProcessingReview extends BaseEntity {
+  @Column({ type: 'uuid', name: 'request_id' })
+  requestId!: string;
 
   @ManyToOne(() => DocumentProcessingRequest, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'requestId' })
-  request: DocumentProcessingRequest;
+  @JoinColumn({ name: 'request_id' })
+  request!: DocumentProcessingRequest;
 
-  @Column()
-  responseId: string;
+  @Column({ type: 'uuid', name: 'response_id' })
+  responseId!: string;
 
   @ManyToOne(() => DocumentProcessingResponse, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'responseId' })
-  response: DocumentProcessingResponse;
+  @JoinColumn({ name: 'response_id' })
+  response!: DocumentProcessingResponse;
 
-  @Column()
-  userId: string;
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
+
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
   @Column({
     type: 'enum',
     enum: DocumentReviewStatus,
     default: DocumentReviewStatus.PENDING,
+    enumName: 'document_review_status',
   })
-  status: DocumentReviewStatus;
+  status!: DocumentReviewStatus;
 
   @Column({ type: 'text' })
-  reason: string;
+  reason!: string;
 
-  @Column({ nullable: true })
-  priority: string;
+  @Column({ type: 'varchar', length: 32, nullable: true })
+  priority!: string | null;
 
-  @Column({ nullable: true })
-  resolutionNotes: string;
+  @Column({ type: 'text', nullable: true, name: 'resolution_notes' })
+  resolutionNotes!: string | null;
 
-  @Column({ nullable: true })
-  resolvedByUserId: string;
+  @Column({ type: 'uuid', nullable: true, name: 'resolved_by_user_id' })
+  resolvedByUserId!: string | null;
 
-  @Column({ type: 'timestamp', nullable: true })
-  resolvedAt: Date;
+  @ManyToOne(() => User, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'resolved_by_user_id' })
+  resolvedByUser!: User | null;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'resolved_at' })
+  resolvedAt!: Date | null;
 }

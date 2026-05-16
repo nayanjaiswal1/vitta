@@ -39,7 +39,8 @@ export class ReconciliationController {
     @Param('id') reconciliationId: string,
     @Body() dto: UploadStatementDto,
   ) {
-    return this.reconciliationService.uploadStatement(req.user.userId, reconciliationId, dto);
+    void dto;
+    throw new (await import('@nestjs/common')).BadRequestException('Not implemented');
   }
 
   @Get(':id')
@@ -99,6 +100,7 @@ export class ReconciliationController {
     @Param('id') reconciliationId: string,
     @Body() dto: AdjustBalanceDto,
   ) {
-    return this.reconciliationService.adjustBalance(req.user.userId, reconciliationId, dto);
+    void dto;
+    throw new (await import('@nestjs/common')).BadRequestException('Not implemented');
   }
 }

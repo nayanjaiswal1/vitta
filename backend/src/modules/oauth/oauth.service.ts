@@ -8,13 +8,14 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
-import { OAuthConnection, OAuthProvider } from '@database/entities/oauth-connection.entity';
-import { User } from '@database/entities/user.entity';
 import {
+  OAuthConnection,
+  OAuthProvider,
+  User,
   EmailConnection,
   EmailProvider,
-  ConnectionStatus,
-} from '@database/entities/email-connection.entity';
+  EmailConnectionStatus,
+} from '@database/entities';
 
 @Injectable()
 export class OAuthService {
@@ -95,7 +96,7 @@ export class OAuthService {
       connection.refreshToken = tokenData.refreshToken;
       connection.tokenExpiresAt = tokenData.expiresAt;
       connection.email = providerUserInfo.email;
-      connection.providerId = providerUserInfo.id;
+      connection.providerAccountId = providerUserInfo.id;
       connection.isActive = true;
       connection.lastSyncedAt = new Date();
     } else {
@@ -104,11 +105,10 @@ export class OAuthService {
         userId,
         provider,
         email: providerUserInfo.email,
-        providerId: providerUserInfo.id,
+        providerAccountId: providerUserInfo.id,
         accessToken: tokenData.accessToken,
         refreshToken: tokenData.refreshToken,
         tokenExpiresAt: tokenData.expiresAt,
-        isActive: true,
         lastSyncedAt: new Date(),
       });
     }
@@ -144,7 +144,7 @@ export class OAuthService {
         emailConnection.accessToken = oauthConnection.accessToken;
         emailConnection.refreshToken = oauthConnection.refreshToken;
         emailConnection.tokenExpiresAt = oauthConnection.tokenExpiresAt;
-        emailConnection.status = ConnectionStatus.CONNECTED;
+        emailConnection.status = EmailConnectionStatus.CONNECTED;
         emailConnection.email = oauthConnection.email;
         emailConnection.errorMessage = null;
         this.logger.log(`Updated EmailConnection for user ${userId}`);
@@ -157,10 +157,8 @@ export class OAuthService {
           accessToken: oauthConnection.accessToken,
           refreshToken: oauthConnection.refreshToken,
           tokenExpiresAt: oauthConnection.tokenExpiresAt,
-          status: ConnectionStatus.CONNECTED,
-          autoSync: true,
+          status: EmailConnectionStatus.CONNECTED,
           preferences: {
-            autoSync: true,
             syncIntervalMinutes: 60,
             parseTransactions: true,
             parseOrders: true,
@@ -261,18 +259,21 @@ export class OAuthService {
       [OAuthProvider.GOOGLE]: 'https://accounts.google.com/o/oauth2/v2/auth',
       [OAuthProvider.MICROSOFT]: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
       [OAuthProvider.GITHUB]: 'https://github.com/login/oauth/authorize',
+      [OAuthProvider.APPLE]: 'https://appleid.apple.com/auth/authorize',
     };
 
     const clientIds: Record<OAuthProvider, string> = {
       [OAuthProvider.GOOGLE]: this.configService.get('GOOGLE_CLIENT_ID', ''),
       [OAuthProvider.MICROSOFT]: this.configService.get('MICROSOFT_CLIENT_ID', ''),
       [OAuthProvider.GITHUB]: this.configService.get('GITHUB_CLIENT_ID', ''),
+      [OAuthProvider.APPLE]: this.configService.get('APPLE_CLIENT_ID', ''),
     };
 
     const scopes: Record<OAuthProvider, string> = {
       [OAuthProvider.GOOGLE]: 'openid email profile https://www.googleapis.com/auth/gmail.readonly',
       [OAuthProvider.MICROSOFT]: 'openid email profile Mail.Read',
       [OAuthProvider.GITHUB]: 'read:user user:email',
+      [OAuthProvider.APPLE]: 'name email',
     };
 
     const redirectUri = `${this.getBackendApiBaseUrl()}/oauth/callback/${provider}`;

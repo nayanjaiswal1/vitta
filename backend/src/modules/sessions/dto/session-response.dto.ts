@@ -1,11 +1,11 @@
-import { DeviceInfo } from '@database/entities';
+import { SessionDeviceInfo } from '@database/entities';
 
 export class SessionResponseDto {
   id: string;
-  deviceInfo: DeviceInfo;
-  ipAddress: string;
-  location?: string;
-  lastActive: Date;
+  deviceInfo: SessionDeviceInfo;
+  ipAddress: string | null;
+  location?: string | null;
+  lastActiveAt: Date;
   createdAt: Date;
   isActive: boolean;
   isCurrent?: boolean;

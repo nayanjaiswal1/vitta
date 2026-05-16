@@ -1,51 +1,38 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
+  Entity,
+  Index,
   JoinColumn,
+  ManyToOne,
   Unique,
 } from 'typeorm';
-import { User } from './user.entity';
+import { BaseEntity } from '../common/base.entity';
+import { MoneyColumn } from '../common/money';
 import { Account } from './account.entity';
 
-@Entity('account_balance_snapshots')
-@Unique(['userId', 'accountId', 'snapshotDate'])
-export class AccountBalanceSnapshot {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column()
-  userId: string;
-
-  @Column()
-  accountId: string;
-
-  @Column({ type: 'date' })
-  snapshotDate: Date;
-
-  @Column({ type: 'decimal', precision: 15, scale: 2 })
-  balance: number;
-
-  @Column({ default: true })
-  isManualEntry: boolean;
-
-  @Column({ type: 'text', nullable: true })
-  notes: string;
-
-  @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
-  user: User;
+@Entity({ name: 'account_balance_snapshots' })
+@Unique('uq_account_balance_snapshots__account_id_snapshot_date', ['accountId', 'snapshotDate'])
+@Index(['accountId', 'snapshotDate'])
+export class AccountBalanceSnapshot extends BaseEntity {
+  @Column({ type: 'uuid', name: 'account_id' })
+  accountId!: string;
 
   @ManyToOne(() => Account, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'accountId' })
-  account: Account;
+  @JoinColumn({ name: 'account_id' })
+  account!: Account;
 
-  @CreateDateColumn()
-  createdAt: Date;
+  @Column({ type: 'date', name: 'snapshot_date' })
+  snapshotDate!: Date;
 
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @MoneyColumn()
+  balance!: number;
+
+  @Column({ type: 'boolean', default: true, name: 'is_manual_entry' })
+  isManualEntry!: boolean;
+
+  @Column({ type: 'text', nullable: true })
+  notes!: string | null;
+
+  @Column({ type: 'uuid', nullable: true, name: 'recorded_by_user_id' })
+  recordedByUserId!: string | null;
 }

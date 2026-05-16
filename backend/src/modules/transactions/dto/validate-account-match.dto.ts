@@ -10,7 +10,7 @@ export class ValidateAccountMatchDto {
   @ApiProperty({ description: 'Statement processing request ID' })
   @IsUUID()
   @IsNotEmpty()
-  statementId: string;
+  importLogId: string;
 
   @ApiProperty({ description: 'Account number parsed from statement', required: false })
   @IsString()

@@ -8,16 +8,16 @@ import {
   Min,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { InvestmentType } from '@database/entities';
+import { InvestmentInstrument } from '@database/entities';
 
 export class CreateInvestmentDto {
   @ApiProperty({ example: 'Apple Inc. Stock' })
   @IsString()
   name: string;
 
-  @ApiProperty({ enum: InvestmentType, example: InvestmentType.STOCKS })
-  @IsEnum(InvestmentType)
-  type: InvestmentType;
+  @ApiProperty({ enum: InvestmentInstrument, example: InvestmentInstrument.STOCK })
+  @IsEnum(InvestmentInstrument)
+  type: InvestmentInstrument;
 
   @ApiProperty({ example: 5000 })
   @IsNumber()
@@ -31,7 +31,7 @@ export class CreateInvestmentDto {
 
   @ApiProperty({ example: '2024-01-15' })
   @IsDateString()
-  investmentDate: string;
+  purchaseDate: string;
 
   @ApiPropertyOptional({ example: '2027-01-15' })
   @IsOptional()

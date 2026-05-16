@@ -11,10 +11,13 @@ import {
   ImportLog,
   Transaction,
   ImportStatus,
-  ImportType,
+  ImportSourceKind,
   User,
   Account,
 } from '@database/entities';
+// TODO: ImportType → ImportSourceKind
+const ImportType = ImportSourceKind;
+type ImportType = ImportSourceKind;
 import { CreateImportDto, ParseFileDto, ConfirmImportDto } from './dto/import.dto';
 import csvParser from 'csv-parser';
 import * as xlsx from 'xlsx';
@@ -26,7 +29,14 @@ import { v4 as uuidv4 } from 'uuid';
 import { BankStatementParserService } from './bank-statement-parser.service';
 import { AccountMatchingService, AccountMatchResult } from '../accounts/account-matching.service';
 import { StatementProcessingMethod } from '../document-processing/dto/process-statement-with-password.dto';
-import { FILE_CONSTANTS, IMPORT_CONSTANTS } from '@shared/constants';
+// TODO: FILE_CONSTANTS/IMPORT_CONSTANTS removed from @shared/constants; using inline values
+const FILE_CONSTANTS = {
+  MAX_FILE_SIZE: 50 * 1024 * 1024,
+  MAX_SIZE_MB: 50,
+  PREVIEW_COUNT: 10,
+  TRANSACTION_FETCH_LIMIT: 1000,
+} as const;
+const IMPORT_CONSTANTS = { MAX_ROWS: 10000, MAX_FAILURE_RATE: 0.5 } as const;
 
 export interface ParsedTransaction {
   date: string;
@@ -234,7 +244,7 @@ export class ImportService {
       };
     } catch (error) {
       importLog.status = ImportStatus.FAILED;
-      importLog.errors = [{ message: error.message, timestamp: new Date() }];
+      importLog.errors = [{ code: 'ERROR', message: error.message }]; // TODO: timestamp removed from error shape
       await this.importLogRepository.save(importLog);
       throw new BadRequestException('Import failed: ' + error.message);
     }
@@ -458,19 +468,19 @@ export class ImportService {
         | Account
         | { isNew: true; accountNumber?: string; bankName?: string; confidence?: number }
         | null = null;
-      if (result.accountNumber || result.bankName) {
+      if (result.accountNumberLast4 || result.bankName) {
         const match = await this.accountMatchingService.findBestMatchingAccount(user.id, {
-          accountNumber: result.accountNumber,
-          bankName: result.bankName,
+          accountNumberLast4: result.accountNumberLast4 as string | undefined,
+          bankName: result.bankName as string | undefined,
         });
 
         if (match) {
           suggestedAccount = match.account;
-        } else if (result.accountNumber || result.bankName) {
+        } else if (result.accountNumberLast4 || result.bankName) {
           // No match found, but we have info to suggest creating one
           suggestedAccount = {
             isNew: true,
-            accountNumber: result.accountNumber,
+            accountNumberLast4: result.accountNumberLast4,
             bankName: result.bankName,
             confidence: result.confidence,
           } as

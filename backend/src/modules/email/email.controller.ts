@@ -15,7 +15,7 @@ import { ConnectEmailDto, SyncEmailDto, EmailPreferencesDto } from './dto/email.
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { BlockDemo } from '@common/decorators/block-demo.decorator';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
-import { ParsingStatus } from '@database/entities';
+import { EmailParsingStatus } from '@database/entities';
 
 @ApiTags('Email')
 @ApiBearerAuth()
@@ -98,7 +98,7 @@ export class EmailController {
   listEmails(
     @CurrentUser('id') userId: string,
     @Query('connectionId') connectionId?: string,
-    @Query('parsingStatus') parsingStatus?: ParsingStatus,
+    @Query('parsingStatus') parsingStatus?: EmailParsingStatus,
     @Query('hasTransactions') hasTransactions?: string,
     @Query('limit') limit?: string,
     @Query('offset') offset?: string,

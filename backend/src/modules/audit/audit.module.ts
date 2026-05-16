@@ -3,7 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuditService } from './audit.service';
 import { AuditController } from './audit.controller';
 import { SeedAuditLogsController } from './seed-audit-logs.controller';
-import { AuditLog } from '@database/entities/audit-log.entity';
+import { AuditLog } from '@database/entities';
 
 @Module({
   imports: [TypeOrmModule.forFeature([AuditLog])],

@@ -44,7 +44,7 @@ async function makeSuperAdmin() {
     console.log(`📧 Email:      ${user.email || EMAIL}`);
     console.log(`👤 Name:       ${user.firstName || ''} ${user.lastName || ''}`);
     console.log(`🔑 Role:       ${(user.role || 'admin').toUpperCase()}`);
-    console.log(`💎 Tier:       ${(user.subscriptionTier || 'enterprise').toUpperCase()}`);
+    console.log(`💎 Tier:       ${((user as any).subscriptionTier /* TODO: join Subscription */ || 'enterprise').toUpperCase()}`);
     console.log(`✉️  Verified:   ${user.emailVerified ? 'Yes' : 'No'}`);
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     console.log('\n🎉 Done!\n');

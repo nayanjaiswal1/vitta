@@ -4,7 +4,7 @@ import { Logger, Inject, forwardRef } from '@nestjs/common';
 import { InsightsService } from './insights.service';
 import { InsightType } from './dto/insights-options.dto';
 import { NotificationsService } from '../notifications/notifications.service';
-import { NotificationType } from '@database/entities';
+import { NotificationKind } from '@database/entities';
 
 export interface InsightsJobData {
   userId: string;
@@ -52,7 +52,7 @@ export class InsightsProcessor {
         // Send notification about important insights
         try {
           await this.notificationsService.create(job.data.userId, {
-            type: NotificationType.AI_INSIGHT,
+            type: NotificationKind.AI_INSIGHT,
             title: 'Important Financial Alerts',
             message: `We found ${importantInsights.length} important insight${importantInsights.length > 1 ? 's' : ''} that need your attention`,
             data: {

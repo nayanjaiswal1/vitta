@@ -1,93 +1,80 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
+  Check,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  JoinColumn,
+  Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
 } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
+import { MoneyColumn } from '../common/money';
+import { AddonCatalog } from './addon-catalog.entity';
+import { AddonKind, AddonStatus } from './enums';
 import { User } from './user.entity';
-import { AddonType } from '../../common/config/subscription-config';
 
-// Re-export for convenience
-export { AddonType } from '../../common/config/subscription-config';
-
-export enum AddonStatus {
-  ACTIVE = 'active',
-  EXPIRED = 'expired',
-  CANCELED = 'canceled',
-}
-
-@Entity('addons')
+@Entity({ name: 'addons' })
 @Index(['userId', 'status'])
-export class Addon {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column()
-  userId: string;
+@Check(`"price" >= 0`)
+@Check(`"currency" = upper("currency") AND length("currency") = 3`)
+export class Addon extends BaseEntity {
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
-  user: User;
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
-  @Column()
-  name: string;
+  @Column({ type: 'uuid', nullable: true, name: 'catalog_id' })
+  catalogId!: string | null;
 
-  @Column({ type: 'text', nullable: true })
-  description: string;
+  @ManyToOne(() => AddonCatalog, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'catalog_id' })
+  catalog!: AddonCatalog | null;
 
-  @Column({ type: 'enum', enum: AddonType })
-  type: AddonType;
+  @Column({ type: 'varchar', length: 120 })
+  name!: string;
 
-  @Column({ type: 'enum', enum: AddonStatus, default: AddonStatus.ACTIVE })
-  status: AddonStatus;
+  @Column({ type: 'enum', enum: AddonKind, enumName: 'addon_kind' })
+  kind!: AddonKind;
 
-  // Pricing
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
-  price: number;
+  @Column({
+    type: 'enum',
+    enum: AddonStatus,
+    default: AddonStatus.ACTIVE,
+    enumName: 'addon_status',
+  })
+  status!: AddonStatus;
 
-  @Column({ default: 'USD' })
-  currency: string;
+  @MoneyColumn()
+  price!: number;
 
-  @Column({ default: false })
-  isRecurring: boolean;
+  @Column({ type: 'char', length: 3, default: 'USD' })
+  currency!: string;
 
-  // What this addon provides
+  @Column({ type: 'boolean', default: false, name: 'is_recurring' })
+  isRecurring!: boolean;
+
   @Column({ type: 'int', nullable: true })
-  quantity: number; // e.g., 100 additional transactions, 10GB storage
+  quantity!: number | null;
 
-  @Column({ nullable: true })
-  unit: string; // e.g., 'transactions', 'GB', 'API calls'
+  @Column({ type: 'varchar', length: 40, nullable: true })
+  unit!: string | null;
 
-  // Stripe integration
-  @Column({ nullable: true })
-  stripeProductId: string;
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'stripe_subscription_item_id' })
+  stripeSubscriptionItemId!: string | null;
 
-  @Column({ nullable: true })
-  stripePriceId: string;
+  @Column({ type: 'timestamptz', nullable: true, name: 'valid_from' })
+  validFrom!: Date | null;
 
-  // Validity
-  @Column({ type: 'timestamp', nullable: true })
-  validFrom: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'valid_until' })
+  validUntil!: Date | null;
 
-  @Column({ type: 'timestamp', nullable: true })
-  validUntil: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'purchased_at' })
+  purchasedAt!: Date | null;
 
-  @Column({ type: 'timestamp', nullable: true })
-  purchasedAt: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'canceled_at' })
+  canceledAt!: Date | null;
 
-  @Column({ type: 'timestamp', nullable: true })
-  canceledAt: Date;
-
-  @Column({ type: 'json', nullable: true })
-  metadata: Record<string, unknown>;
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @Column({ type: 'jsonb', nullable: true })
+  metadata!: Record<string, unknown> | null;
 }

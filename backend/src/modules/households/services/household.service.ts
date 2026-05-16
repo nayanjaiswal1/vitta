@@ -23,7 +23,7 @@ import { UpdateHouseholdDto } from '../dto/update-household.dto';
 import { RedisLockService } from '@common/services/redis-lock.service';
 import { AuditService } from '@modules/audit/services/audit.service';
 
-import { AuditAction } from '@database/entities/audit-log.entity';
+import { AuditAction } from '@database/entities';
 
 @Injectable()
 export class HouseholdService {
@@ -79,7 +79,7 @@ export class HouseholdService {
         await this.auditService.log({
           householdId: household.id,
           userId,
-          action: AuditAction.HOUSEHOLD_CREATED,
+          action: AuditAction.CREATE,
           entityType: 'household',
           entityId: household.id,
         });
@@ -190,7 +190,7 @@ export class HouseholdService {
         await this.auditService.log({
           householdId,
           userId,
-          action: AuditAction.HOUSEHOLD_UPDATED,
+          action: AuditAction.UPDATE,
           entityType: 'household',
           entityId: householdId,
         });
@@ -239,7 +239,7 @@ export class HouseholdService {
         await this.auditService.log({
           householdId,
           userId,
-          action: AuditAction.HOUSEHOLD_DELETED,
+          action: AuditAction.DELETE,
           entityType: 'household',
           entityId: householdId,
         });

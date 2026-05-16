@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { UserSettings } from '@database/entities/user-settings.entity';
+import { UserSetting as UserSettings } from '@database/entities';
 import Bottleneck from 'bottleneck';
 import CircuitBreaker from 'opossum';
 
@@ -132,11 +132,12 @@ export class GmailService {
    * Build search query from settings
    */
   buildSearchQuery(settings: UserSettings | null, lastSyncDate?: Date): string {
+    const s = settings as any;
     const parts: string[] = [];
 
     // Date range
-    const startDate = settings?.emailStartDate || this.getCurrentMonthStart();
-    const endDate = settings?.emailEndDate || new Date();
+    const startDate = s?.emailStartDate || this.getCurrentMonthStart();
+    const endDate = s?.emailEndDate || new Date();
 
     if (lastSyncDate && lastSyncDate > startDate) {
       parts.push(`after:${this.formatDate(lastSyncDate)}`);
@@ -146,8 +147,8 @@ export class GmailService {
     parts.push(`before:${this.formatDate(endDate)}`);
 
     // Sender filter
-    if (settings?.trackedSenderEmails && settings.trackedSenderEmails.length > 0) {
-      const senders = settings.trackedSenderEmails.map((e) => `from:${e}`).join(' OR ');
+    if (s?.trackedSenderEmails && s.trackedSenderEmails.length > 0) {
+      const senders = s.trackedSenderEmails.map((e: string) => `from:${e}`).join(' OR ');
       parts.push(`(${senders})`);
     } else {
       // Default known banks/merchants

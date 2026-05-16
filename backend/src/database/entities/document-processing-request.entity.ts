@@ -1,119 +1,95 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
-  ManyToOne,
-  JoinColumn,
-  OneToMany,
+  Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
 } from 'typeorm';
+import { SoftDeletableEntity } from '../common/base.entity';
+import { Account } from './account.entity';
+import { DocumentProcessingProvider, DocumentProcessingStatus } from './enums';
 import { User } from './user.entity';
-import { DocumentProcessingResponse } from './document-processing-response.entity';
 
-export enum DocumentProcessingStatus {
-  PENDING = 'pending',
-  PROCESSING = 'processing',
-  COMPLETED = 'completed',
-  FAILED = 'failed',
-}
-
-export enum DocumentProcessingProvider {
-  OPENAI = 'openai',
-  GEMINI = 'gemini',
-  OCR_SPACE = 'ocr_space',
-}
-
-@Entity('document_processing_requests')
+@Entity({ name: 'document_processing_requests' })
 @Index(['userId', 'createdAt'])
 @Index(['provider', 'status'])
 @Index(['userId', 'fileHash'])
-@Index(['userId', 'isDeleted', 'createdAt'])
-export class DocumentProcessingRequest {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column()
-  userId: string;
+@Index('ix_document_processing_requests__active', ['userId', 'createdAt'], {
+  where: '"deleted_at" IS NULL',
+})
+export class DocumentProcessingRequest extends SoftDeletableEntity {
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
-  user: User;
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
-  @Column()
-  fileName: string;
+  @Column({ type: 'varchar', length: 500, name: 'file_name' })
+  fileName!: string;
 
-  @Column()
-  originalFileName: string;
+  @Column({ type: 'varchar', length: 500, name: 'original_file_name' })
+  originalFileName!: string;
 
-  @Column()
-  filePath: string;
+  @Column({ type: 'varchar', length: 1024, name: 'file_path' })
+  filePath!: string;
 
-  @Column()
-  fileSize: number;
+  @Column({ type: 'bigint', name: 'file_size_bytes' })
+  fileSizeBytes!: string;
 
-  @Column()
-  mimeType: string;
+  @Column({ type: 'varchar', length: 120, name: 'mime_type' })
+  mimeType!: string;
 
-  @Column({ nullable: true })
-  fileHash: string;
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'file_hash' })
+  fileHash!: string | null;
 
   @Column({
     type: 'enum',
     enum: DocumentProcessingProvider,
+    enumName: 'document_processing_provider',
   })
-  provider: DocumentProcessingProvider;
+  provider!: DocumentProcessingProvider;
 
   @Column({
     type: 'enum',
     enum: DocumentProcessingStatus,
     default: DocumentProcessingStatus.PENDING,
+    enumName: 'document_processing_status',
   })
-  status: DocumentProcessingStatus;
+  status!: DocumentProcessingStatus;
 
-  @Column({ nullable: true })
-  subscriptionTier: string;
+  @Column({ type: 'uuid', nullable: true, name: 'account_id' })
+  accountId!: string | null;
 
-  @Column({ nullable: true })
-  accountId: string;
+  @ManyToOne(() => Account, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'account_id' })
+  account!: Account | null;
 
-  @Column({ type: 'jsonb', nullable: true })
-  requestPayload: Record<string, unknown>;
+  @Column({ type: 'jsonb', nullable: true, name: 'request_payload' })
+  requestPayload!: Record<string, unknown> | null;
 
-  // Retry chain support
-  @Column({ nullable: true })
-  originalRequestId: string;
+  @Column({ type: 'uuid', nullable: true, name: 'original_request_id' })
+  originalRequestId!: string | null;
 
-  @ManyToOne(() => DocumentProcessingRequest, { nullable: true })
-  @JoinColumn({ name: 'originalRequestId' })
-  originalRequest: DocumentProcessingRequest;
+  @ManyToOne(() => DocumentProcessingRequest, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'original_request_id' })
+  originalRequest!: DocumentProcessingRequest | null;
 
-  @OneToMany(() => DocumentProcessingRequest, (request) => request.originalRequest)
-  retryAttempts: DocumentProcessingRequest[];
+  @OneToMany(() => DocumentProcessingRequest, (r) => r.originalRequest)
+  retryAttempts!: DocumentProcessingRequest[];
 
-  @Column({ default: 0 })
-  retryCount: number;
+  @Column({ type: 'smallint', default: 0, name: 'retry_count' })
+  retryCount!: number;
 
-  @Column({ type: 'simple-array', nullable: true })
-  providerHistory: string[];
+  @Column({
+    type: 'text',
+    array: true,
+    default: () => "'{}'::text[]",
+    name: 'provider_history',
+  })
+  providerHistory!: string[];
 
-  @Column({ type: 'text', nullable: true })
-  errorMessage: string;
-
-  @Column({ default: false })
-  isDeleted: boolean;
-
-  @OneToMany(() => DocumentProcessingResponse, (response) => response.request)
-  responses: DocumentProcessingResponse[];
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @DeleteDateColumn({ nullable: true })
-  deletedAt: Date | null;
+  @Column({ type: 'text', nullable: true, name: 'error_message' })
+  errorMessage!: string | null;
 }

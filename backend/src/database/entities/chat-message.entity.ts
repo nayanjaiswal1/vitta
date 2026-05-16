@@ -1,60 +1,45 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  CreateDateColumn,
-  JoinColumn,
-  Index,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
+import { AIProvider, ChatMessageRole } from './enums';
 import { ChatConversation } from './chat-conversation.entity';
 
-export enum ChatMessageRole {
-  USER = 'user',
-  ASSISTANT = 'assistant',
-  SYSTEM = 'system',
-}
-
-@Entity('chat_messages')
+@Entity({ name: 'chat_messages' })
 @Index(['conversationId', 'createdAt'])
-export class ChatMessage {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+export class ChatMessage extends BaseEntity {
+  @Column({ type: 'uuid', name: 'conversation_id' })
+  conversationId!: string;
 
-  @Column({ name: 'conversation_id' })
-  conversationId: string;
-
-  @ManyToOne(() => ChatConversation, (conversation) => conversation.messages, {
-    onDelete: 'CASCADE',
-  })
+  @ManyToOne(() => ChatConversation, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'conversation_id' })
-  conversation: ChatConversation;
+  conversation!: ChatConversation;
 
   @Column({
     type: 'enum',
     enum: ChatMessageRole,
-    default: ChatMessageRole.USER,
+    enumName: 'chat_message_role',
   })
-  role: ChatMessageRole;
+  role!: ChatMessageRole;
 
   @Column({ type: 'text' })
-  content: string;
+  content!: string;
 
-  @Column({ nullable: true })
-  intent: string;
+  @Column({
+    type: 'enum',
+    enum: AIProvider,
+    enumName: 'ai_provider',
+    nullable: true,
+  })
+  provider!: AIProvider | null;
 
-  @Column({ type: 'float', nullable: true })
-  confidence: number;
+  @Column({ type: 'varchar', length: 120, nullable: true, name: 'model_used' })
+  modelUsed!: string | null;
 
-  @Column({ name: 'parsed_data', type: 'jsonb', nullable: true })
-  parsedData: Record<string, unknown>;
+  @Column({ type: 'int', nullable: true, name: 'tokens_used' })
+  tokensUsed!: number | null;
 
-  @Column({ name: 'action_result', type: 'jsonb', nullable: true })
-  actionResult: Record<string, unknown>;
+  @Column({ type: 'jsonb', nullable: true, name: 'tool_calls' })
+  toolCalls!: Array<{ name: string; input: Record<string, unknown>; output?: unknown }> | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  metadata: Record<string, unknown>;
-
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
+  metadata!: Record<string, unknown> | null;
 }

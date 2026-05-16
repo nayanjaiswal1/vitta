@@ -1,97 +1,54 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  OneToMany,
-  JoinColumn,
-  Index,
-} from 'typeorm';
-import { User } from './user.entity';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { SoftDeletableEntity } from '../common/base.entity';
+import { MoneyColumn } from '../common/money';
+import { ReconciliationStatus } from './enums';
 import { Account } from './account.entity';
-import { ReconciliationTransaction } from './reconciliation-transaction.entity';
+import { User } from './user.entity';
 
-export enum ReconciliationStatus {
-  IN_PROGRESS = 'in_progress',
-  COMPLETED = 'completed',
-  CANCELLED = 'cancelled',
-}
-
-@Entity('reconciliations')
-@Index(['accountId', 'status'])
+@Entity({ name: 'reconciliations' })
 @Index(['userId', 'createdAt'])
-export class Reconciliation {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column()
-  accountId: string;
-
-  @ManyToOne(() => Account, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'accountId' })
-  account: Account;
-
-  @Column()
-  userId: string;
+@Index(['accountId'])
+@Check(`"statement_balance" >= 0`)
+export class Reconciliation extends SoftDeletableEntity {
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
-  user: User;
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
-  @Column({ type: 'date' })
-  startDate: Date;
+  @Column({ type: 'uuid', name: 'account_id' })
+  accountId!: string;
 
-  @Column({ type: 'date' })
-  endDate: Date;
+  @ManyToOne(() => Account, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'account_id' })
+  account!: Account;
 
-  @Column({ type: 'decimal', precision: 15, scale: 2 })
-  statementBalance: number;
+  @Column({ type: 'date', name: 'statement_date' })
+  statementDate!: Date;
 
-  @Column({ type: 'decimal', precision: 15, scale: 2, nullable: true })
-  reconciledBalance: number;
+  @MoneyColumn({ name: 'statement_balance', comment: 'Closing balance per bank statement' })
+  statementBalance!: number;
 
-  @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
-  difference: number;
+  @Column({
+    type: 'varchar',
+    length: 3,
+    default: 'USD',
+    name: 'currency',
+  })
+  currency!: string;
 
-  @Column({ type: 'enum', enum: ReconciliationStatus, default: ReconciliationStatus.IN_PROGRESS })
-  status: ReconciliationStatus;
-
-  @Column({ type: 'timestamp', nullable: true })
-  completedAt: Date;
+  @Column({
+    type: 'enum',
+    enum: ReconciliationStatus,
+    default: ReconciliationStatus.IN_PROGRESS,
+    enumName: 'reconciliation_status',
+  })
+  status!: ReconciliationStatus;
 
   @Column({ type: 'text', nullable: true })
-  notes: string;
+  notes!: string | null;
 
-  @Column({ type: 'int', default: 0 })
-  matchedCount: number;
-
-  @Column({ type: 'int', default: 0 })
-  unmatchedCount: number;
-
-  @Column({ type: 'int', default: 0 })
-  statementTransactionCount: number;
-
-  @Column({ type: 'jsonb', nullable: true })
-  summary: {
-    totalMatched: number;
-    totalUnmatched: number;
-    discrepancyAmount: number;
-    adjustments: Array<{
-      type: string;
-      amount: number;
-      reason: string;
-      timestamp: Date;
-    }>;
-  };
-
-  @OneToMany(() => ReconciliationTransaction, (rt) => rt.reconciliation, { cascade: true })
-  reconciliationTransactions: ReconciliationTransaction[];
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'completed_at' })
+  completedAt!: Date | null;
 }

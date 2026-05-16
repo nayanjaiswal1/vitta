@@ -43,7 +43,7 @@ export class GroupsController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new group' })
-  @ApiResponse({ status: 201, description: 'Group created successfully' })
+  @ApiResponse({ status: 201, description: 'LedgerGroup created successfully' })
   create(@CurrentUser('id') userId: string, @Body() createDto: CreateGroupDto) {
     return this.groupsService.create(userId, createDto);
   }
@@ -272,7 +272,7 @@ export class GroupsController {
     return this.recurringTransactionsService.resume(recurringId, userId);
   }
 
-  // Group Budgets
+  // LedgerGroup Budgets
   @Get(':id/budgets')
   @ApiOperation({ summary: 'Get all budgets for a group' })
   getGroupBudgets(@Param('id') id: string, @CurrentUser('id') userId: string) {

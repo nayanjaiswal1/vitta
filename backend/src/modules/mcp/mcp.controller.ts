@@ -13,7 +13,8 @@ import { ApiTags, ApiOperation, ApiResponse, ApiHeader } from '@nestjs/swagger';
 import { Observable, Subject, interval, map, merge, takeUntil } from 'rxjs';
 import { JwtService } from '@nestjs/jwt';
 import { McpService, McpSession } from './mcp.service';
-import { ApiTokensService, TokenScope } from '@modules/api-tokens/api-tokens.service';
+import { ApiTokensService } from '@modules/api-tokens/api-tokens.service';
+import { ApiTokenScope as TokenScope } from '@database/entities';
 
 interface ToolCallRequest {
   tool: string;
@@ -193,34 +194,34 @@ export class McpController {
           result = await this.mcpService.accountGet(session.user.userId, args.id);
           break;
         case 'account_create':
-          result = await this.mcpService.accountCreate(session.user.userId, args);
+          result = await this.mcpService.accountCreate(session.user.userId, args as any);
           break;
         case 'account_update_balance':
-          result = await this.mcpService.accountUpdateBalance(session.user.userId, args);
+          result = await this.mcpService.accountUpdateBalance(session.user.userId, args as any);
           break;
         case 'transactions_list':
           result = await this.mcpService.transactionsList(session.user.userId, args || {});
           break;
         case 'transaction_create':
-          result = await this.mcpService.transactionCreate(session.user.userId, args);
+          result = await this.mcpService.transactionCreate(session.user.userId, args as any);
           break;
         case 'transaction_get_stats':
-          result = await this.mcpService.transactionGetStats(session.user.userId, args);
+          result = await this.mcpService.transactionGetStats(session.user.userId, args as any);
           break;
         case 'transactions_bulk_create':
-          result = await this.mcpService.transactionsBulkCreate(session.user.userId, args);
+          result = await this.mcpService.transactionsBulkCreate(session.user.userId, args as any);
           break;
         case 'categories_list':
           result = await this.mcpService.categoriesList(session.user.userId, args || {});
           break;
         case 'category_create':
-          result = await this.mcpService.categoryCreate(session.user.userId, args);
+          result = await this.mcpService.categoryCreate(session.user.userId, args as any);
           break;
         case 'budgets_list':
           result = await this.mcpService.budgetsList(session.user.userId, args || {});
           break;
         case 'budget_create':
-          result = await this.mcpService.budgetCreate(session.user.userId, args);
+          result = await this.mcpService.budgetCreate(session.user.userId, args as any);
           break;
         case 'budget_get_spent':
           result = await this.mcpService.budgetGetSpent(session.user.userId, args.id);
@@ -229,22 +230,25 @@ export class McpController {
           result = await this.mcpService.groupsList(session.user.userId);
           break;
         case 'group_create':
-          result = await this.mcpService.groupCreate(session.user.userId, args);
+          result = await this.mcpService.groupCreate(session.user.userId, args as any);
           break;
         case 'group_add_member':
-          result = await this.mcpService.groupAddMember(session.user.userId, args);
+          result = await this.mcpService.groupAddMember(session.user.userId, args as any);
           break;
         case 'group_create_expense':
-          result = await this.mcpService.groupCreateExpense(session.user.userId, args);
+          result = await this.mcpService.groupCreateExpense(session.user.userId, args as any);
           break;
         case 'group_settle_up':
-          result = await this.mcpService.groupSettleUp(session.user.userId, args);
+          result = await this.mcpService.groupSettleUp(session.user.userId, args as any);
           break;
         case 'analytics_summary':
-          result = await this.mcpService.analyticsSummary(session.user.userId, args);
+          result = await this.mcpService.analyticsSummary(session.user.userId, args as any);
           break;
         case 'analytics_financial_overview':
-          result = await this.mcpService.analyticsFinancialOverview(session.user.userId, args);
+          result = await this.mcpService.analyticsFinancialOverview(
+            session.user.userId,
+            args as any,
+          );
           break;
         case 'analytics_monthly_trends':
           result = await this.mcpService.analyticsMonthlyTrends(session.user.userId, args);
@@ -267,22 +271,22 @@ export class McpController {
   @Sse('stream')
   @ApiOperation({ summary: 'SSE stream for real-time MCP events' })
   @ApiResponse({ status: 200, description: 'SSE stream established' })
-  sseStream(@Query('clientId') clientId: string): Observable<MessageEvent> {
+  sseStream(@Query('clientId') clientId: string): Observable<any> {
     const clientIdStr = clientId || `client_${Date.now()}`;
     const subject = new Subject<SseEvent>();
     this.sseClients.set(clientIdStr, subject);
 
+    const disconnect$ = new Subject<void>();
+
     const keepAlive$ = interval(30000).pipe(
-      map(() => ({ event: 'ping', data: { timestamp: Date.now() } })),
+      map(() => new MessageEvent('ping', { data: JSON.stringify({ timestamp: Date.now() }) })),
     );
 
     const events$ = subject
       .asObservable()
       .pipe(map((event) => new MessageEvent(event.event, { data: JSON.stringify(event.data) })));
 
-    return merge(keepAlive$, events$).pipe(
-      takeUntil({ unsubscribe: () => this.sseClients.delete(clientIdStr) }),
-    );
+    return merge(keepAlive$, events$).pipe(takeUntil(disconnect$));
   }
 
   @Get('health')
@@ -310,46 +314,7 @@ export class McpController {
           userId: token.userId,
           email: token.user?.email || 'agent@system',
           role: 'agent',
-          subscriptionTier: token.user?.subscriptionTier || 'enterprise',
-        },
-        tokenId: token.id,
-        permissions: token.scopes,
-      };
-    }
-
-    if (auth?.startsWith('Bearer ')) {
-      const token = auth.substring(7);
-      try {
-        const payload = this.jwtService.verify(token);
-        return {
-          user: {
-            userId: payload.sub || payload.id,
-            email: payload.email,
-            role: payload.role,
-            subscriptionTier: payload.subscriptionTier,
-          },
-          permissions: ['read', 'write', 'delete', 'admin'],
-        };
-      } catch {
-        return null;
-      }
-    }
-
-    return null;
-  }
-
-  private validateAuthSync(auth: string, apiKey: string): McpSession | null {
-    if (apiKey && apiKey.startsWith('fms_')) {
-      const token = this.apiTokensService.validateTokenSync(apiKey);
-      if (!token) {
-        return null;
-      }
-      return {
-        user: {
-          userId: token.userId,
-          email: token.user?.email || 'agent@system',
-          role: 'agent',
-          subscriptionTier: token.user?.subscriptionTier || 'enterprise',
+          subscriptionTier: (token.user as any)?.subscriptionTier || 'enterprise',
         },
         tokenId: token.id,
         permissions: token.scopes,

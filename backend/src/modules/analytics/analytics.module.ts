@@ -7,9 +7,9 @@ import {
   Budget,
   Account,
   Category,
-  Investment,
-  LendBorrow,
-  Group,
+  InvestmentLot,
+  LedgerEntry,
+  LedgerGroup,
 } from '@database/entities';
 
 @Module({
@@ -19,9 +19,9 @@ import {
       Budget,
       Account,
       Category,
-      Investment,
-      LendBorrow,
-      Group,
+      InvestmentLot,
+      LedgerEntry,
+      LedgerGroup,
     ]),
   ],
   controllers: [AnalyticsController],

@@ -9,8 +9,12 @@ import {
   IsInt,
   Min,
 } from 'class-validator';
-import { SplitType } from '@database/entities';
-import { RecurrenceFrequency, RecurrenceStatus } from '@database/entities';
+import { LedgerSplitType, RecurrenceStatus } from '@database/entities';
+// TODO: SplitType → LedgerSplitType, RecurrenceFrequency → RecurrencePeriod
+const SplitType = LedgerSplitType;
+type SplitType = LedgerSplitType;
+type RecurrenceFrequency = string; // TODO: map to RecurrencePeriod
+const RecurrenceFrequency = {} as any;
 
 export class CreateRecurringGroupTransactionDto {
   @IsString()

@@ -34,7 +34,7 @@ export class BulkImportController {
     return this.transactionImportService.bulkImport({
       userId,
       accountId: dto.accountId,
-      statementId: dto.statementId,
+      importLogId: dto.importLogId,
       transactions: dto.transactions,
       createStatementTag: dto.createStatementTag,
       statementTagName: dto.statementTagName,

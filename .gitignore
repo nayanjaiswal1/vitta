@@ -63,3 +63,6 @@ backups/
 .vercel
 .next
 out/
+
+# Claude Code — personal/local only; share .claude/settings.json instead
+.claude/settings.local.json

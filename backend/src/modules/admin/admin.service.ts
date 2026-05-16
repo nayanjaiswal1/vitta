@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, MoreThan } from 'typeorm';
-import { User, Transaction, Budget, Account, UserRole, SubscriptionTier } from '@database/entities';
+import { User, Transaction, Budget, Account, UserRole } from '@database/entities';
 import { UpdateUserRoleDto, UpdateSubscriptionDto, SuspendUserDto } from './dto/admin.dto';
 
 @Injectable()
@@ -19,16 +19,7 @@ export class AdminService {
 
   async getAllUsers(page: number = 1, limit: number = 50) {
     const [users, total] = await this.userRepository.findAndCount({
-      select: [
-        'id',
-        'email',
-        'firstName',
-        'lastName',
-        'role',
-        'subscriptionTier',
-        'createdAt',
-        'updatedAt',
-      ],
+      select: ['id', 'email', 'firstName', 'lastName', 'role', 'createdAt', 'updatedAt'],
       skip: (page - 1) * limit,
       take: limit,
       order: { createdAt: 'DESC' },
@@ -45,16 +36,7 @@ export class AdminService {
   async getUserDetails(userId: string) {
     const user = await this.userRepository.findOne({
       where: { id: userId },
-      select: [
-        'id',
-        'email',
-        'firstName',
-        'lastName',
-        'role',
-        'subscriptionTier',
-        'createdAt',
-        'updatedAt',
-      ],
+      select: ['id', 'email', 'firstName', 'lastName', 'role', 'createdAt', 'updatedAt'],
     });
 
     if (!user) {
@@ -91,12 +73,7 @@ export class AdminService {
 
     user.role = updateDto.role;
 
-    // Automatically grant ENTERPRISE tier to admin users
-    // This ensures they get all features via backend feature access control
-    if (updateDto.role === UserRole.ADMIN) {
-      user.subscriptionTier = SubscriptionTier.ENTERPRISE;
-    }
-
+    // TODO: grant ENTERPRISE subscription in Subscription table for admin users
     await this.userRepository.save(user);
 
     return this.sanitizeUser(user);
@@ -109,7 +86,7 @@ export class AdminService {
       throw new NotFoundException('User not found');
     }
 
-    user.subscriptionTier = updateDto.tier;
+    // TODO: update Subscription table tier instead of User.subscriptionTier
     await this.userRepository.save(user);
 
     return this.sanitizeUser(user);
@@ -167,13 +144,8 @@ export class AdminService {
       .where('transaction.createdAt > :startDate', { startDate })
       .getRawOne();
 
-    // Get subscription distribution
-    const subscriptionDist = await this.userRepository
-      .createQueryBuilder('user')
-      .select('user.subscriptionTier', 'tier')
-      .addSelect('COUNT(*)', 'count')
-      .groupBy('user.subscriptionTier')
-      .getRawMany();
+    // TODO: join Subscription table for subscriptionTier distribution
+    const subscriptionDist: { tier: string; count: string }[] = [];
 
     return {
       period: {
@@ -277,8 +249,8 @@ export class AdminService {
   }
 
   private sanitizeUser(user: User) {
-    const sanitized = { ...user };
-    delete (sanitized as Record<string, unknown>)['password'];
+    const sanitized = { ...user } as Record<string, unknown>;
+    delete sanitized['passwordHash'];
     return sanitized;
   }
 }

@@ -1,106 +1,90 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
+  Check,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  JoinColumn,
+  Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
 } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
+import { MoneyColumn } from '../common/money';
+import { BillingCycle, InvoiceStatus, SubscriptionTier } from './enums';
 import { User } from './user.entity';
-import { SubscriptionTier, BillingCycle } from './subscription.entity';
 
-export enum InvoiceStatus {
-  DRAFT = 'draft',
-  OPEN = 'open',
-  PAID = 'paid',
-  VOID = 'void',
-  UNCOLLECTIBLE = 'uncollectible',
-}
-
-@Entity('invoices')
+@Entity({ name: 'invoices' })
 @Index(['userId', 'status'])
-export class Invoice {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+@Index(['stripeInvoiceId'], { unique: true, where: '"stripe_invoice_id" IS NOT NULL' })
+@Index(['invoiceNumber'], { unique: true })
+@Check(`"total" >= 0 AND "subtotal" >= 0 AND "tax" >= 0 AND "discount" >= 0`)
+@Check(`"currency" = upper("currency") AND length("currency") = 3`)
+export class Invoice extends BaseEntity {
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
-  @Column()
-  userId: string;
+  @ManyToOne(() => User, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
-  @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
-  user: User;
+  @Column({ type: 'varchar', length: 64, name: 'invoice_number' })
+  invoiceNumber!: string;
 
-  @Column({ unique: true })
-  invoiceNumber: string;
-
-  @Column({ nullable: true })
-  stripeInvoiceId: string;
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'stripe_invoice_id' })
+  stripeInvoiceId!: string | null;
 
   @Column({
     type: 'enum',
     enum: InvoiceStatus,
     default: InvoiceStatus.DRAFT,
+    enumName: 'invoice_status',
   })
-  status: InvoiceStatus;
+  status!: InvoiceStatus;
 
-  @Column({ type: 'enum', enum: SubscriptionTier })
-  tier: SubscriptionTier;
+  @Column({ type: 'enum', enum: SubscriptionTier, enumName: 'subscription_tier' })
+  tier!: SubscriptionTier;
 
-  @Column({ type: 'enum', enum: BillingCycle })
-  billingCycle: BillingCycle;
+  @Column({ type: 'enum', enum: BillingCycle, enumName: 'billing_cycle' })
+  billingCycle!: BillingCycle;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
-  subtotal: number;
+  @MoneyColumn()
+  subtotal!: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
-  tax: number;
+  @MoneyColumn({ default: 0 })
+  tax!: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
-  discount: number;
+  @MoneyColumn({ default: 0 })
+  discount!: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
-  total: number;
+  @MoneyColumn()
+  total!: number;
 
-  @Column()
-  currency: string;
+  @Column({ type: 'char', length: 3, default: 'USD' })
+  currency!: string;
 
-  @Column({ type: 'timestamp' })
-  periodStart: Date;
+  @Column({ type: 'timestamptz', name: 'period_start' })
+  periodStart!: Date;
 
-  @Column({ type: 'timestamp' })
-  periodEnd: Date;
+  @Column({ type: 'timestamptz', name: 'period_end' })
+  periodEnd!: Date;
 
-  @Column({ type: 'timestamp', nullable: true })
-  dueDate: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'due_date' })
+  dueDate!: Date | null;
 
-  @Column({ type: 'timestamp', nullable: true })
-  paidAt: Date;
+  @Column({ type: 'timestamptz', nullable: true, name: 'paid_at' })
+  paidAt!: Date | null;
 
-  @Column({ nullable: true })
-  paymentMethod: string;
+  @Column({ type: 'varchar', length: 60, nullable: true, name: 'payment_method' })
+  paymentMethod!: string | null;
 
-  @Column({ nullable: true })
-  receiptUrl: string;
+  @Column({ type: 'varchar', length: 1024, nullable: true, name: 'receipt_url' })
+  receiptUrl!: string | null;
 
-  @Column({ nullable: true })
-  pdfUrl: string;
+  @Column({ type: 'varchar', length: 1024, nullable: true, name: 'pdf_url' })
+  pdfUrl!: string | null;
 
-  @Column({ type: 'json', nullable: true })
-  lineItems: Array<{
-    description: string;
-    quantity: number;
-    unitPrice: number;
-    amount: number;
-  }>;
+  @Column({ type: 'jsonb', nullable: true })
+  metadata!: Record<string, unknown> | null;
 
-  @Column({ type: 'json', nullable: true })
-  metadata: Record<string, unknown>;
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @OneToMany('InvoiceLineItem', (li: { invoice: Invoice }) => li.invoice)
+  lineItems!: unknown[];
 }

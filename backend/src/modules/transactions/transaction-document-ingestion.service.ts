@@ -5,11 +5,9 @@ import {
   Account,
   DocumentProcessingRequest,
   DocumentProcessingResponse,
-  Expense,
-  ExpenseStatus,
   Transaction,
+  TransactionLineItem,
   TransactionSource,
-  TransactionSourceType,
   TransactionType,
 } from '@database/entities';
 import { ParsedTransaction } from '../import/bank-statement-regex-parser.service';
@@ -41,8 +39,8 @@ export class TransactionDocumentIngestionService {
     private readonly requestRepository: Repository<DocumentProcessingRequest>,
     @InjectRepository(DocumentProcessingResponse)
     private readonly responseRepository: Repository<DocumentProcessingResponse>,
-    @InjectRepository(Expense)
-    private readonly expenseRepository: Repository<Expense>,
+    @InjectRepository(TransactionLineItem)
+    private readonly lineItemRepository: Repository<TransactionLineItem>,
     private readonly transactionsService: TransactionsService,
   ) {}
 
@@ -50,10 +48,8 @@ export class TransactionDocumentIngestionService {
     const existing = await this.transactionRepository.find({
       where: {
         userId: params.userId,
-        statementId: params.request.id,
-        isDeleted: false,
+        sourceRef: params.request.id,
       },
-      relations: ['account', 'category', 'tags', 'lineItems', 'lineItems.category'],
       order: { date: 'ASC', createdAt: 'ASC' },
     });
 
@@ -92,8 +88,7 @@ export class TransactionDocumentIngestionService {
     const existing = await manager.getRepository(Transaction).find({
       where: {
         userId: params.userId,
-        statementId: params.request.id,
-        isDeleted: false,
+        sourceRef: params.request.id,
       },
     });
 
@@ -138,19 +133,18 @@ export class TransactionDocumentIngestionService {
       ...(params.extractedData || {}),
     };
 
-    const existingExpenses = await this.expenseRepository.find({
-      where: { userId: params.userId, documentRequestId: request.id },
-      order: { createdAt: 'ASC' },
+    // Idempotency check: look for existing transaction with this sourceRef
+    const existingTransaction = await this.transactionRepository.findOne({
+      where: { userId: params.userId, sourceRef: request.id },
     });
 
-    if (existingExpenses.length > 0) {
-      const transaction = await this.transactionsService.findOne(
-        existingExpenses[0].transactionId,
-        params.userId,
-      );
+    if (existingTransaction) {
+      const lineItems = await this.lineItemRepository.find({
+        where: { transactionId: existingTransaction.id },
+      });
       return {
-        transaction,
-        expenses: existingExpenses,
+        transaction: await this.transactionsService.findOne(existingTransaction.id, params.userId),
+        expenses: lineItems,
         request,
         response,
         idempotent: true,
@@ -171,12 +165,9 @@ export class TransactionDocumentIngestionService {
         normalizedTransaction,
       );
 
-      const expenses = await this.createExpenseChildrenInManager(
+      const lineItems = await this.createLineItemsInManager(
         manager,
-        params.userId,
         createdTransaction,
-        request,
-        response,
         extractedData,
       );
 
@@ -186,7 +177,7 @@ export class TransactionDocumentIngestionService {
       response.editedByUserId = params.userId;
       await manager.getRepository(DocumentProcessingResponse).save(response);
 
-      return { createdTransaction, expenses };
+      return { createdTransaction, lineItems };
     });
 
     return {
@@ -194,7 +185,7 @@ export class TransactionDocumentIngestionService {
         result.createdTransaction.id,
         params.userId,
       ),
-      expenses: result.expenses,
+      expenses: result.lineItems,
       request,
       response: await this.getDocumentResponse(params.userId, params.requestId, response.id),
       idempotent: false,
@@ -246,8 +237,7 @@ export class TransactionDocumentIngestionService {
         type:
           (transaction.transactionType as TransactionType) ||
           (transaction.type === 'credit' ? TransactionType.INCOME : TransactionType.EXPENSE),
-        source: TransactionSource.FILE_IMPORT,
-        sourceType: TransactionSourceType.MANUAL,
+        source: TransactionSource.IMPORT_FILE,
         statementId: params.request.id,
         referenceNumber: transaction.reference || null,
         metadata: {
@@ -259,7 +249,7 @@ export class TransactionDocumentIngestionService {
             runningBalance: transaction.balance ?? null,
             rawIndex: index,
             bankName: params.response.extractedData?.bankName || null,
-            accountNumber: params.response.extractedData?.accountNumber || null,
+            accountNumber: params.response.extractedData?.accountNumberLast4 || null,
           },
         },
       });
@@ -310,8 +300,7 @@ export class TransactionDocumentIngestionService {
           : TransactionType.EXPENSE,
       categoryId: extractedData.categoryId || null,
       notes: this.buildDocumentNotes(extractedData),
-      source: TransactionSource.CHAT,
-      sourceType: TransactionSourceType.MANUAL,
+      source: TransactionSource.IMPORT_DOCUMENT,
       statementId: request.id,
       status: TransactionStatus.CONFIRMED,
       scope: TransactionScope.PERSONAL,
@@ -342,58 +331,27 @@ export class TransactionDocumentIngestionService {
     };
   }
 
-  private async createExpenseChildrenInManager(
+  private async createLineItemsInManager(
     manager: EntityManager,
-    userId: string,
     transaction: Transaction,
-    request: DocumentProcessingRequest,
-    response: DocumentProcessingResponse,
     extractedData: Record<string, any>,
-  ) {
-    const baseExpense = {
-      userId,
-      transactionId: transaction.id,
-      accountId: transaction.accountId,
-      documentRequestId: request.id,
-      documentResponseId: response.id,
-      merchantName: extractedData.merchantName || extractedData.vendorName || null,
-      invoiceNumber: extractedData.invoiceNumber || extractedData.receiptNumber || null,
-      currency: extractedData.currency || transaction.currency || 'USD',
-      expenseDate: transaction.date,
-      status: ExpenseStatus.CONFIRMED,
-    };
-
+  ): Promise<TransactionLineItem[]> {
     const items = Array.isArray(extractedData.expenseItems) ? extractedData.expenseItems : null;
 
-    const rows =
-      items && items.length > 0
-        ? items.map((item: Record<string, any>, index: number) =>
-            manager.create(Expense, {
-              ...baseExpense,
-              description: String(item.description || item.name || `Expense item ${index + 1}`),
-              lineItemIndex: index,
-              amount: this.normalizeExpenseAmount(item.amount, transaction.amount),
-              metadata: item,
-            }),
-          )
-        : [
-            manager.create(Expense, {
-              ...baseExpense,
-              description: String(
-                extractedData.description ||
-                  extractedData.merchantName ||
-                  extractedData.vendorName ||
-                  transaction.description,
-              ),
-              lineItemIndex: null,
-              amount: Number(transaction.amount),
-              metadata: {
-                items: Array.isArray(extractedData.items) ? extractedData.items : [],
-              },
-            }),
-          ];
+    if (!items || items.length === 0) {
+      return [];
+    }
 
-    return manager.getRepository(Expense).save(rows);
+    const rows = items.map((item: Record<string, any>, index: number) =>
+      manager.create(TransactionLineItem, {
+        transactionId: transaction.id,
+        description: String(item.description || item.name || `Item ${index + 1}`),
+        amount: this.normalizeExpenseAmount(item.amount, transaction.amount),
+        sortOrder: index,
+      }),
+    );
+
+    return manager.getRepository(TransactionLineItem).save(rows);
   }
 
   private async getDocumentResponse(userId: string, requestId: string, responseId?: string) {

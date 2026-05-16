@@ -10,7 +10,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiHeader } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { User } from '@database/entities';
@@ -36,10 +36,11 @@ export class ApiTokensController {
     return {
       id: token.id,
       name: token.name,
-      token: token.token,
+      token: (token as any).rawToken, // raw token shown only on creation
+      tokenPrefix: token.tokenPrefix,
       scopes: token.scopes,
       expiresAt: token.expiresAt,
-      isActive: token.isActive,
+      isActive: token.revokedAt === null,
       lastUsedAt: token.lastUsedAt,
       createdAt: token.createdAt,
     };
@@ -54,10 +55,10 @@ export class ApiTokensController {
     return tokens.map((token) => ({
       id: token.id,
       name: token.name,
-      token: token.token,
+      tokenPrefix: token.tokenPrefix,
       scopes: token.scopes,
       expiresAt: token.expiresAt,
-      isActive: token.isActive,
+      isActive: token.revokedAt === null,
       lastUsedAt: token.lastUsedAt,
       createdAt: token.createdAt,
     }));
@@ -79,10 +80,10 @@ export class ApiTokensController {
     return {
       id: token.id,
       name: token.name,
-      token: token.token,
+      tokenPrefix: token.tokenPrefix,
       scopes: token.scopes,
       expiresAt: token.expiresAt,
-      isActive: token.isActive,
+      isActive: token.revokedAt === null,
       lastUsedAt: token.lastUsedAt,
       createdAt: token.createdAt,
     };
@@ -97,10 +98,10 @@ export class ApiTokensController {
     return {
       id: token.id,
       name: token.name,
-      token: token.token,
+      tokenPrefix: token.tokenPrefix,
       scopes: token.scopes,
       expiresAt: token.expiresAt,
-      isActive: token.isActive,
+      isActive: token.revokedAt === null,
       lastUsedAt: token.lastUsedAt,
       createdAt: token.createdAt,
     };

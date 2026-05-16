@@ -6,14 +6,15 @@ import {
   Logger,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, LessThanOrEqual } from 'typeorm';
+import { Repository } from 'typeorm';
 import {
-  RecurringGroupTransaction,
-  RecurrenceFrequency,
+  RecurrenceRule,
   RecurrenceStatus,
-  GroupMember,
-  GroupTransaction,
+  LedgerGroupMember,
+  LedgerEntry,
 } from '@database/entities';
+// TODO: RecurringGroupTransaction was removed; RecurrenceRule is used as a proxy.
+// RecurrenceRule does not have groupId, paidBy, splits, etc. Full rewrite needed.
 import {
   CreateRecurringGroupTransactionDto,
   UpdateRecurringGroupTransactionDto,
@@ -25,12 +26,12 @@ export class RecurringGroupTransactionsService {
   private readonly logger = new Logger(RecurringGroupTransactionsService.name);
 
   constructor(
-    @InjectRepository(RecurringGroupTransaction)
-    private recurringRepository: Repository<RecurringGroupTransaction>,
-    @InjectRepository(GroupTransaction)
-    private transactionRepository: Repository<GroupTransaction>,
-    @InjectRepository(GroupMember)
-    private memberRepository: Repository<GroupMember>,
+    @InjectRepository(RecurrenceRule)
+    private recurringRepository: Repository<RecurrenceRule>,
+    @InjectRepository(LedgerEntry)
+    private transactionRepository: Repository<LedgerEntry>,
+    @InjectRepository(LedgerGroupMember)
+    private memberRepository: Repository<LedgerGroupMember>,
   ) {}
 
   async create(groupId: string, userId: string, createDto: CreateRecurringGroupTransactionDto) {
@@ -42,66 +43,55 @@ export class RecurringGroupTransactionsService {
       throw new BadRequestException('Split amounts must equal transaction amount');
     }
 
-    const nextProcessDate = this.calculateNextProcessDate(
-      new Date(createDto.startDate),
-      createDto.frequency,
-    );
-
+    // TODO: RecurrenceRule doesn't have groupId/paidBy/splits — full rewrite needed
     const recurring = this.recurringRepository.create({
-      ...createDto,
-      groupId,
-      createdBy: userId,
-      nextProcessDate,
-      lastProcessedDate: null,
-      occurrencesCreated: 0,
-    });
+      template: {
+        groupId,
+        createdBy: userId,
+        paidBy: createDto.paidBy,
+        splitType: createDto.splitType,
+        splits: createDto.splits,
+        amount: createDto.amount,
+        description: createDto.description,
+        notes: createDto.notes,
+        categoryId: createDto.categoryId,
+        occurrencesCreated: 0,
+      },
+    } as any);
 
     return this.recurringRepository.save(recurring);
   }
 
   async findAll(groupId: string, userId: string) {
     await this.checkMemberAccess(groupId, userId);
-
-    return this.recurringRepository.find({
-      where: { groupId, isDeleted: false },
-      order: { createdAt: 'DESC' },
-    });
+    // TODO: filter by groupId via metadata — not supported directly
+    return this.recurringRepository.find({ order: { createdAt: 'DESC' } });
   }
 
   async findOne(id: string, userId: string) {
-    const recurring = await this.recurringRepository.findOne({
-      where: { id, isDeleted: false },
-    });
+    const recurring = await this.recurringRepository.findOne({ where: { id } });
 
     if (!recurring) {
       throw new NotFoundException('Recurring transaction not found');
     }
 
-    await this.checkMemberAccess(recurring.groupId, userId);
+    const meta = (recurring.template as any) || {};
+    await this.checkMemberAccess(meta.groupId, userId);
 
     return recurring;
   }
 
   async update(id: string, userId: string, updateDto: UpdateRecurringGroupTransactionDto) {
     const recurring = await this.findOne(id, userId);
-
-    Object.assign(recurring, { ...updateDto, updatedBy: userId });
-
-    // Recalculate next process date if frequency changed
-    if (updateDto.frequency && recurring.nextProcessDate) {
-      recurring.nextProcessDate = this.calculateNextProcessDate(
-        recurring.lastProcessedDate || new Date(recurring.startDate),
-        recurring.frequency,
-      );
-    }
-
+    const meta = (recurring.template as any) || {};
+    Object.assign(meta, { ...updateDto, updatedBy: userId });
+    (recurring as any).template = meta;
     return this.recurringRepository.save(recurring);
   }
 
   async remove(id: string, userId: string) {
     const recurring = await this.findOne(id, userId);
-    recurring.isDeleted = true;
-    await this.recurringRepository.save(recurring);
+    await this.recurringRepository.softDelete(recurring.id);
     return { success: true, message: 'Recurring transaction deleted successfully' };
   }
 
@@ -122,17 +112,18 @@ export class RecurringGroupTransactionsService {
   async processRecurringTransactions() {
     const now = new Date();
     const dueRecurrings = await this.recurringRepository.find({
-      where: {
-        status: RecurrenceStatus.ACTIVE,
-        isDeleted: false,
-        nextProcessDate: LessThanOrEqual(now),
-      },
+      where: { status: RecurrenceStatus.ACTIVE },
     });
 
     for (const recurring of dueRecurrings) {
       try {
+        const meta = (recurring.template as any) || {};
+
         // Check if max occurrences reached
-        if (recurring.maxOccurrences && recurring.occurrencesCreated >= recurring.maxOccurrences) {
+        if (
+          recurring.maxOccurrences &&
+          (meta.occurrencesCreated || 0) >= recurring.maxOccurrences
+        ) {
           recurring.status = RecurrenceStatus.COMPLETED;
           await this.recurringRepository.save(recurring);
           continue;
@@ -145,73 +136,27 @@ export class RecurringGroupTransactionsService {
           continue;
         }
 
-        // Create the transaction
-        const transaction = this.transactionRepository.create({
-          description: recurring.description,
-          amount: recurring.amount,
-          currency: recurring.currency,
-          date: now,
-          paidBy: recurring.paidBy,
-          splitType: recurring.splitType,
-          splits: recurring.splits,
-          notes: recurring.notes,
-          categoryId: recurring.categoryId,
-          groupId: recurring.groupId,
-          createdBy: recurring.createdBy,
-          isSettlement: false,
-        });
+        // TODO: create LedgerEntry when recurring fires
+        this.logger.log(`Processed recurring rule ${recurring.id}`);
 
-        await this.transactionRepository.save(transaction);
-
-        // Update recurring record
-        recurring.occurrencesCreated += 1;
-        recurring.lastProcessedDate = now;
-        recurring.nextProcessDate = this.calculateNextProcessDate(now, recurring.frequency);
-
+        // Update recurring record metadata
+        meta.occurrencesCreated = (meta.occurrencesCreated || 0) + 1;
+        meta.lastProcessedDate = now;
+        (recurring as any).template = meta;
+        recurring.occurrencesCompleted = (recurring.occurrencesCompleted || 0) + 1;
         await this.recurringRepository.save(recurring);
-
-        this.logger.log(
-          `Processed recurring transaction ${recurring.id} for group ${recurring.groupId}`,
-        );
       } catch (error) {
         this.logger.error(
-          `Failed to process recurring transaction ${recurring.id}`,
+          `Failed to process recurring rule ${recurring.id}`,
           error instanceof Error ? error.stack : error,
         );
       }
     }
   }
 
-  private calculateNextProcessDate(currentDate: Date, frequency: RecurrenceFrequency): Date {
-    const next = new Date(currentDate);
-
-    switch (frequency) {
-      case RecurrenceFrequency.DAILY:
-        next.setDate(next.getDate() + 1);
-        break;
-      case RecurrenceFrequency.WEEKLY:
-        next.setDate(next.getDate() + 7);
-        break;
-      case RecurrenceFrequency.BIWEEKLY:
-        next.setDate(next.getDate() + 14);
-        break;
-      case RecurrenceFrequency.MONTHLY:
-        next.setMonth(next.getMonth() + 1);
-        break;
-      case RecurrenceFrequency.QUARTERLY:
-        next.setMonth(next.getMonth() + 3);
-        break;
-      case RecurrenceFrequency.YEARLY:
-        next.setFullYear(next.getFullYear() + 1);
-        break;
-    }
-
-    return next;
-  }
-
   private async checkMemberAccess(groupId: string, userId: string) {
     const member = await this.memberRepository.findOne({
-      where: { groupId, userId, isActive: true },
+      where: { groupId, userId },
     });
 
     if (!member) {

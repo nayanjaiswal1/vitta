@@ -1,75 +1,44 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Index } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
+import { AuditAction, AuditEntityKind } from './enums';
 
-export enum AuditAction {
-  CREATE = 'create',
-  UPDATE = 'update',
-  DELETE = 'delete',
-  LOGIN = 'login',
-  LOGOUT = 'logout',
-  EXPORT = 'export',
-  IMPORT = 'import',
-  // Household management
-  HOUSEHOLD_CREATED = 'HOUSEHOLD_CREATED',
-  HOUSEHOLD_UPDATED = 'HOUSEHOLD_UPDATED',
-  HOUSEHOLD_DELETED = 'HOUSEHOLD_DELETED',
-  OWNERSHIP_TRANSFERRED = 'OWNERSHIP_TRANSFERRED',
-  // Member management
-  INVITATION_CREATED = 'INVITATION_CREATED',
-  INVITATION_ACCEPTED = 'INVITATION_ACCEPTED',
-  INVITATION_REVOKED = 'INVITATION_REVOKED',
-  MEMBER_ROLE_UPDATED = 'MEMBER_ROLE_UPDATED',
-  MEMBER_REMOVED = 'MEMBER_REMOVED',
-  MEMBER_LEFT = 'MEMBER_LEFT',
-  MEMBER_SUSPENDED = 'MEMBER_SUSPENDED',
-  MEMBER_UNSUSPENDED = 'MEMBER_UNSUSPENDED',
-  // Allowance management
-  ALLOWANCE_CREATED = 'ALLOWANCE_CREATED',
-  ALLOWANCE_UPDATED = 'ALLOWANCE_UPDATED',
-  ALLOWANCE_DELETED = 'ALLOWANCE_DELETED',
-  ALLOWANCE_PAID = 'ALLOWANCE_PAID',
-  // Spending limit management
-  SPENDING_LIMIT_CREATED = 'SPENDING_LIMIT_CREATED',
-  SPENDING_LIMIT_UPDATED = 'SPENDING_LIMIT_UPDATED',
-  SPENDING_LIMIT_DELETED = 'SPENDING_LIMIT_DELETED',
-  // Privacy management
-  PRIVACY_RULE_CREATED = 'PRIVACY_RULE_CREATED',
-  PRIVACY_RULE_REMOVED = 'PRIVACY_RULE_REMOVED',
-}
-
-@Entity('audit_logs')
+@Entity({ name: 'audit_logs' })
+@Index(['entityKind', 'entityId', 'createdAt'])
 @Index(['userId', 'createdAt'])
-@Index(['entityType', 'entityId'])
-export class AuditLog {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+export class AuditLog extends BaseEntity {
+  @Column({ type: 'uuid', nullable: true, name: 'user_id' })
+  userId!: string | null;
 
-  @Column()
-  userId: string;
+  @Column({
+    type: 'enum',
+    enum: AuditEntityKind,
+    enumName: 'audit_entity_kind',
+    name: 'entity_kind',
+  })
+  entityKind!: AuditEntityKind;
 
-  @Column({ type: 'enum', enum: AuditAction })
-  action: AuditAction;
+  @Column({ type: 'uuid', name: 'entity_id' })
+  entityId!: string;
 
-  @Column()
-  entityType: string;
+  @Column({
+    type: 'enum',
+    enum: AuditAction,
+    enumName: 'audit_action',
+  })
+  action!: AuditAction;
 
-  @Column({ nullable: true })
-  entityId: string;
+  @Column({ type: 'jsonb', nullable: true, name: 'old_value' })
+  oldValue!: Record<string, unknown> | null;
+
+  @Column({ type: 'jsonb', nullable: true, name: 'new_value' })
+  newValue!: Record<string, unknown> | null;
+
+  @Column({ type: 'inet', nullable: true, name: 'ip_address' })
+  ipAddress!: string | null;
+
+  @Column({ type: 'text', nullable: true, name: 'user_agent' })
+  userAgent!: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  oldValues: Record<string, unknown>;
-
-  @Column({ type: 'jsonb', nullable: true })
-  newValues: Record<string, unknown>;
-
-  @Column({ nullable: true })
-  ipAddress: string;
-
-  @Column({ nullable: true })
-  userAgent: string;
-
-  @Column({ type: 'text', nullable: true })
-  description: string;
-
-  @CreateDateColumn()
-  createdAt: Date;
+  metadata!: Record<string, unknown> | null;
 }

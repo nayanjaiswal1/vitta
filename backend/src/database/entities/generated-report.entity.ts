@@ -1,69 +1,54 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  ManyToOne,
-  JoinColumn,
-  Index,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { BaseEntity } from '../common/base.entity';
+import { GeneratedReportStatus, ReportFormat } from './enums';
 import { Report } from './report.entity';
+import { User } from './user.entity';
 
-export enum ReportFormat {
-  PDF = 'pdf',
-  EXCEL = 'excel',
-  CSV = 'csv',
-  JSON = 'json',
-}
+@Entity({ name: 'generated_reports' })
+@Index(['userId', 'createdAt'])
+@Index(['reportId'])
+export class GeneratedReport extends BaseEntity {
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
-export enum GeneratedReportStatus {
-  PENDING = 'pending',
-  GENERATING = 'generating',
-  COMPLETED = 'completed',
-  FAILED = 'failed',
-}
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'user_id' })
+  user!: User;
 
-@Entity('generated_reports')
-@Index(['reportId', 'createdAt'])
-@Index(['status'])
-export class GeneratedReport {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @Column({ type: 'uuid', nullable: true, name: 'report_id' })
+  reportId!: string | null;
 
-  @Column()
-  reportId: string;
+  @ManyToOne(() => Report, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'report_id' })
+  report!: Report | null;
 
-  @ManyToOne(() => Report, (report) => report.generatedReports, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'reportId' })
-  report: Report;
+  @Column({
+    type: 'enum',
+    enum: ReportFormat,
+    enumName: 'report_format',
+  })
+  format!: ReportFormat;
 
-  @Column({ type: 'enum', enum: ReportFormat })
-  format: ReportFormat;
+  @Column({
+    type: 'enum',
+    enum: GeneratedReportStatus,
+    default: GeneratedReportStatus.PENDING,
+    enumName: 'generated_report_status',
+  })
+  status!: GeneratedReportStatus;
 
-  @Column({ type: 'enum', enum: GeneratedReportStatus, default: GeneratedReportStatus.PENDING })
-  status: GeneratedReportStatus;
+  @Column({ type: 'varchar', length: 1024, nullable: true, name: 'file_path' })
+  filePath!: string | null;
 
-  @Column({ nullable: true })
-  fileUrl: string;
+  @Column({ type: 'bigint', nullable: true, name: 'file_size_bytes' })
+  fileSizeBytes!: string | null;
 
-  @Column({ nullable: true })
-  fileName: string;
+  @Column({ type: 'text', nullable: true, name: 'error_message' })
+  errorMessage!: string | null;
 
-  @Column({ type: 'bigint', nullable: true })
-  fileSize: number;
+  @Column({ type: 'timestamptz', nullable: true, name: 'completed_at' })
+  completedAt!: Date | null;
 
-  @Column({ type: 'jsonb', nullable: true })
-  metadata: Record<string, unknown>;
-
-  @Column({ type: 'text', nullable: true })
-  error: string;
-
-  @Column({ type: 'timestamp', nullable: true })
-  expiresAt: Date;
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @Column({ nullable: true })
-  generatedBy: string;
+  @Column({ type: 'timestamptz', nullable: true, name: 'expires_at' })
+  expiresAt!: Date | null;
 }

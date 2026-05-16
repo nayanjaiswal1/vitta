@@ -108,17 +108,17 @@ export class PasswordGeneratorService {
       if (firstName) {
         candidates.push(
           {
-            password: `${firstName.toLowerCase()}${dob}`,
+            password: `{firstName.toLowerCase()}${dob}`,
             likelihood: 65 - index * 5,
             source: `First name + DOB: ${firstName.toLowerCase()}${dob}`,
           },
           {
-            password: `${this.capitalize(firstName)}${dob}`,
+            password: `{this.capitalize(firstName)}${dob}`,
             likelihood: 60 - index * 5,
             source: `First name (capitalized) + DOB`,
           },
           {
-            password: `${dob}${firstName.toLowerCase()}`,
+            password: `{dob}${firstName.toLowerCase()}`,
             likelihood: 55 - index * 5,
             source: `DOB + First name`,
           },
@@ -128,12 +128,12 @@ export class PasswordGeneratorService {
       if (lastName) {
         candidates.push(
           {
-            password: `${lastName.toLowerCase()}${dob}`,
+            password: `{lastName.toLowerCase()}${dob}`,
             likelihood: 60 - index * 5,
             source: `Last name + DOB`,
           },
           {
-            password: `${this.capitalize(lastName)}${dob}`,
+            password: `{this.capitalize(lastName)}${dob}`,
             likelihood: 55 - index * 5,
             source: `Last name (capitalized) + DOB`,
           },
@@ -143,12 +143,12 @@ export class PasswordGeneratorService {
       if (fullName) {
         candidates.push(
           {
-            password: `${fullName.toLowerCase()}${dob}`,
+            password: `{fullName.toLowerCase()}${dob}`,
             likelihood: 55 - index * 5,
             source: `Full name + DOB`,
           },
           {
-            password: `${dob}${fullName.toLowerCase()}`,
+            password: `{dob}${fullName.toLowerCase()}`,
             likelihood: 50 - index * 5,
             source: `DOB + Full name`,
           },
@@ -174,12 +174,12 @@ export class PasswordGeneratorService {
       dobVariations.forEach((dob, index) => {
         candidates.push(
           {
-            password: `${accountHolderName.toLowerCase()}${dob}`,
+            password: `{accountHolderName.toLowerCase()}${dob}`,
             likelihood: 60 - index * 5,
             source: `Account name + DOB`,
           },
           {
-            password: `${dob}${accountHolderName.toLowerCase()}`,
+            password: `{dob}${accountHolderName.toLowerCase()}`,
             likelihood: 55 - index * 5,
             source: `DOB + Account name`,
           },
@@ -194,14 +194,14 @@ export class PasswordGeneratorService {
         dobVariations.slice(0, 2).forEach((dob, index) => {
           if (firstName) {
             candidates.push({
-              password: `${firstName.toLowerCase()}${sep}${dob}`,
+              password: `{firstName.toLowerCase()}${sep}${dob}`,
               likelihood: 45 - index * 5,
               source: `First name ${sep} DOB`,
             });
           }
           if (lastName) {
             candidates.push({
-              password: `${lastName.toLowerCase()}${sep}${dob}`,
+              password: `{lastName.toLowerCase()}${sep}${dob}`,
               likelihood: 40 - index * 5,
               source: `Last name ${sep} DOB`,
             });

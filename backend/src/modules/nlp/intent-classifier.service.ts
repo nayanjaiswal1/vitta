@@ -140,7 +140,7 @@ export class IntentClassifierService {
       [TransactionType.GROUP_EXPENSE]: 0,
     };
 
-    // Expense indicators
+    // LedgerEntry indicators
     if (/\b(paid|spent|bought|purchased|expense|bill|purchase)\b/i.test(message)) {
       subtypeScores[TransactionType.EXPENSE] += 0.4;
     }
@@ -155,7 +155,7 @@ export class IntentClassifierService {
       subtypeScores[TransactionType.TRANSFER] += 0.4;
     }
 
-    // Group expense indicators
+    // LedgerGroup expense indicators
     if (/\b(split|share|divide|equally|with)\b/i.test(message) && /@[a-zA-Z0-9_]+/.test(message)) {
       subtypeScores[TransactionType.GROUP_EXPENSE] += 0.5;
     } else if (/\b(split|share|divide)\b/i.test(message)) {

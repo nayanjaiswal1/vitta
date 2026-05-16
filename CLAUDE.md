@@ -38,6 +38,22 @@ cd backend && npm run lint && npm run format:check
 cd frontend && npm run lint && npm run format:check
 ```
 
+## Claude Code shortcuts
+
+Project-scoped slash commands live in `.claude/commands/`:
+
+- `/fms-up` — start docker services, backend, and frontend dev servers
+- `/fms-down` — stop dev servers and docker services
+- `/fms-lint` — run lint + format:check on both workspaces
+- `/fms-test` — run backend and frontend tests
+- `/fms-fix` — auto-fix lint + formatting (does not commit)
+
+Auto-triggering skills in `.claude/skills/`:
+
+- `fms-migration` — followed automatically whenever a schema change is in scope (entity edits, migration generation, etc.)
+
+`.claude/settings.json` is committed (shared hooks + permissions). `.claude/settings.local.json` is gitignored — put personal overrides there.
+
 ## Design System
 
 Token-first, theme-agnostic design system in `frontend/src/design-system/`. Use semantic color tokens, variant APIs, and spacing scale. See `frontend/src/design-system/README.md` for details.

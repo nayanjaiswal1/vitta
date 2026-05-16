@@ -47,12 +47,14 @@ export class AiProviderService {
       config = this.aiConfigRepository.create({
         userId,
         provider: AIProvider.NONE,
-        isActive: true,
-        features: {
-          emailParsing: true,
-          categorization: true,
-          insights: false,
-          chat: false,
+        apiKey: '',
+        extraConfig: {
+          features: {
+            emailParsing: true,
+            categorization: true,
+            insights: false,
+            chat: false,
+          },
         },
       });
       config = await this.aiConfigRepository.save(config);
@@ -76,7 +78,7 @@ export class AiProviderService {
     const config = await this.getOrCreateUserConfig(userId);
 
     // Check if email parsing is enabled
-    if (!config.features?.emailParsing) {
+    if (!(config.extraConfig as any)?.features?.emailParsing) {
       this.logger.debug(`Email parsing disabled for user ${userId}`);
       return { transactions: [], orders: [] };
     }
@@ -113,8 +115,8 @@ export class AiProviderService {
     } catch (error) {
       this.logger.error(`Failed to extract transaction data for user ${userId}`, error);
 
-      // Update error message
-      config.errorMessage = error.message;
+      // Store error in extraConfig (errorMessage removed from entity)
+      config.extraConfig = { ...(config.extraConfig ?? {}), lastError: (error as Error).message };
       await this.aiConfigRepository.save(config);
 
       return { transactions: [], orders: [] };
@@ -180,16 +182,21 @@ Return a JSON object with this structure:
     config: AiConfig,
     emailContent: { from: string; subject: string; body: string },
   ): Promise<ExtractedTransactionData> {
-    if (!config.model) {
+    if (!config.modelOverride) {
       throw new Error('Ollama model not configured');
     }
 
-    // Configure Ollama client if custom endpoint is set
-    if (config.apiEndpoint) {
-      this.ollamaService.configureClient(config.apiEndpoint, config.timeout);
+    // Configure Ollama client if custom endpoint is set (use extraConfig)
+    const apiEndpoint = (config.extraConfig as any)?.apiEndpoint as string | undefined;
+    const timeout = (config.extraConfig as any)?.timeout as number | undefined;
+    if (apiEndpoint) {
+      this.ollamaService.configureClient(apiEndpoint, timeout);
     }
 
-    const result = await this.ollamaService.extractTransactionData(config.model, emailContent);
+    const result = await this.ollamaService.extractTransactionData(
+      config.modelOverride,
+      emailContent,
+    );
 
     return result;
   }
@@ -201,12 +208,12 @@ Return a JSON object with this structure:
     const response = await axios.post(
       'https://api.openai.com/v1/chat/completions',
       {
-        model: config.model || 'gpt-3.5-turbo',
+        model: config.modelOverride || 'gpt-3.5-turbo',
         messages: [
           {
             role: 'system',
             content:
-              config.modelParameters?.systemPrompt ||
+              (config.extraConfig as any)?.systemPrompt ||
               'You are an expert at extracting financial data from emails.',
           },
           {
@@ -214,15 +221,15 @@ Return a JSON object with this structure:
             content: prompt,
           },
         ],
-        temperature: config.modelParameters?.temperature || 0.3,
-        max_tokens: config.modelParameters?.maxTokens || 500,
+        temperature: (config.extraConfig as any)?.temperature || 0.3,
+        max_tokens: (config.extraConfig as any)?.maxTokens || 500,
       },
       {
         headers: {
           Authorization: `Bearer ${config.apiKey}`,
           'Content-Type': 'application/json',
         },
-        timeout: config.timeout || 30000,
+        timeout: (config.extraConfig as any)?.timeout || 30000,
       },
     );
 
@@ -256,11 +263,17 @@ Return a JSON object with this structure:
    * Update usage statistics
    */
   private async updateUsageStats(configId: string): Promise<void> {
-    await this.aiConfigRepository.increment({ id: configId }, 'requestCount', 1);
-
-    await this.aiConfigRepository.update(configId, {
-      lastUsedAt: new Date(),
-    });
+    // requestCount and lastUsedAt removed from entity; track via extraConfig if needed
+    const config = await this.aiConfigRepository.findOne({ where: { id: configId } });
+    if (config) {
+      const extra = (config.extraConfig as Record<string, unknown>) ?? {};
+      config.extraConfig = {
+        ...extra,
+        requestCount: ((extra.requestCount as number) || 0) + 1,
+        lastUsedAt: new Date().toISOString(),
+      };
+      await this.aiConfigRepository.save(config);
+    }
   }
 
   /**
@@ -272,8 +285,12 @@ Return a JSON object with this structure:
     // Update fields
     Object.assign(config, updates);
 
-    // Clear error message if config is being updated
-    config.errorMessage = null;
+    // Clear last error if config is being updated
+    if (config.extraConfig) {
+      const extra = { ...(config.extraConfig as Record<string, unknown>) };
+      delete extra.lastError;
+      config.extraConfig = extra;
+    }
 
     return this.aiConfigRepository.save(config);
   }
@@ -285,11 +302,14 @@ Return a JSON object with this structure:
     const config = await this.getOrCreateUserConfig(userId);
 
     switch (config.provider) {
-      case AIProvider.OLLAMA:
-        if (config.apiEndpoint) {
-          this.ollamaService.configureClient(config.apiEndpoint, config.timeout);
+      case AIProvider.OLLAMA: {
+        const ep = (config.extraConfig as any)?.apiEndpoint as string | undefined;
+        const to = (config.extraConfig as any)?.timeout as number | undefined;
+        if (ep) {
+          this.ollamaService.configureClient(ep, to);
         }
         return this.ollamaService.listModels();
+      }
 
       case AIProvider.OPENAI:
         // Return common OpenAI models
@@ -324,10 +344,12 @@ Return a JSON object with this structure:
           await this.callOpenAI(config, 'Test connection');
           return { success: true, message: 'OpenAI connection successful' };
 
-        case AIProvider.OLLAMA:
+        case AIProvider.OLLAMA: {
           // Test Ollama connection
-          if (config.apiEndpoint) {
-            this.ollamaService.configureClient(config.apiEndpoint, config.timeout);
+          const testEp = (config.extraConfig as any)?.apiEndpoint as string | undefined;
+          const testTo = (config.extraConfig as any)?.timeout as number | undefined;
+          if (testEp) {
+            this.ollamaService.configureClient(testEp, testTo);
           }
 
           const isHealthy = await this.ollamaService.healthCheck();
@@ -341,6 +363,7 @@ Return a JSON object with this structure:
             message: 'Ollama connection successful',
             models,
           };
+        }
 
         case AIProvider.NONE:
           return {

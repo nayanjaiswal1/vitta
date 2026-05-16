@@ -14,7 +14,11 @@ import { LendBorrowService } from './lend-borrow.service';
 import { CreateLendBorrowDto, UpdateLendBorrowDto, RecordPaymentDto } from './dto/lend-borrow.dto';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
-import { LendBorrowStatus, LendBorrowType } from '@database/entities';
+// TODO: LendBorrowStatus/LendBorrowType removed — using local aliases
+const LendBorrowStatus = { SETTLED: 'settled', PARTIAL: 'partial', PENDING: 'pending' } as const;
+type LendBorrowStatus = (typeof LendBorrowStatus)[keyof typeof LendBorrowStatus];
+const LendBorrowType = { LEND: 'lend', BORROW: 'borrow' } as const;
+type LendBorrowType = (typeof LendBorrowType)[keyof typeof LendBorrowType];
 
 @ApiTags('Lend & Borrow')
 @ApiBearerAuth()

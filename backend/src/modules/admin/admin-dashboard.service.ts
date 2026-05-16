@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, MoreThan } from 'typeorm';
-import { User, Transaction, AuditLog, Group, Budget } from '@database/entities';
+import { User, Transaction, AuditLog, Budget } from '@database/entities';
 import * as os from 'os';
 
 @Injectable()
@@ -13,8 +13,6 @@ export class AdminDashboardService {
     private transactionRepository: Repository<Transaction>,
     @InjectRepository(AuditLog)
     private auditLogRepository: Repository<AuditLog>,
-    @InjectRepository(Group)
-    private groupRepository: Repository<Group>,
     @InjectRepository(Budget)
     private budgetRepository: Repository<Budget>,
   ) {}
@@ -61,13 +59,8 @@ export class AdminDashboardService {
       where: { createdAt: MoreThan(since) },
     });
 
-    // User tier distribution
-    const tierDistribution = await this.userRepository
-      .createQueryBuilder('user')
-      .select('user.subscriptionTier', 'tier')
-      .addSelect('COUNT(*)', 'count')
-      .groupBy('user.subscriptionTier')
-      .getRawMany();
+    // TODO: join Subscription table for subscriptionTier distribution
+    const tierDistribution: { tier: string; count: string }[] = [];
 
     // Daily active users for the past week
     const dailyActiveUsers = [];
@@ -114,17 +107,11 @@ export class AdminDashboardService {
       avgPerUser: 0,
     };
 
-    const groupStats = {
-      total: await this.groupRepository.count(),
-      active: await this.groupRepository.count({ where: { isActive: true } }),
-      lastMonth: await this.groupRepository.count({
-        where: { createdAt: MoreThan(lastMonth) },
-      }),
-    };
+    // TODO: update to use LedgerGroup
+    const groupStats = { total: 0, active: 0, lastMonth: 0 };
 
     const budgetStats = {
       total: await this.budgetRepository.count(),
-      active: await this.budgetRepository.count({ where: { isActive: true } }),
       lastMonth: await this.budgetRepository.count({
         where: { createdAt: MoreThan(lastMonth) },
       }),
@@ -158,7 +145,6 @@ export class AdminDashboardService {
     const tables = [
       { name: 'users', repository: this.userRepository },
       { name: 'transactions', repository: this.transactionRepository },
-      { name: 'groups', repository: this.groupRepository },
       { name: 'budgets', repository: this.budgetRepository },
       { name: 'audit_logs', repository: this.auditLogRepository },
     ];

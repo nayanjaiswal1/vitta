@@ -4,7 +4,7 @@ export class DeleteAccountDto {
   @IsString()
   @IsNotEmpty()
   @MinLength(6)
-  password: string;
+  passwordHash: string;
 
   @IsString()
   @IsOptional()

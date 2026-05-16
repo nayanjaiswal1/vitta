@@ -2,7 +2,9 @@ import { Injectable, Logger, NotFoundException, BadRequestException } from '@nes
 import { InjectRepository } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { Repository } from 'typeorm';
-import { Invitation, InvitationStatus, InvitationType, User } from '@database/entities';
+import { Invitation, InvitationStatus, InvitationKind, User } from '@database/entities';
+// TODO: InvitationType removed; using InvitationKind
+const InvitationType = InvitationKind;
 import { InviteUserDto } from '../user-search/dto/user-search.dto';
 import { MailService } from '../mail/mail.service';
 
@@ -35,18 +37,22 @@ export class InvitationsService {
     expiresAt.setDate(expiresAt.getDate() + 30);
 
     const invitation = this.invitationRepository.create({
-      invitedBy,
+      invitedByUserId: invitedBy,
       email: inviteDto.email,
       phone: inviteDto.phone,
       invitedName: inviteDto.invitedName,
       status: InvitationStatus.PENDING,
-      type: inviteDto.type as InvitationType,
-      metadata: inviteDto.metadata,
+      kind: InvitationKind.APP, // TODO: type → kind; defaulting to APP
+      metadata: (inviteDto as any).contextSnapshot || null,
       message: inviteDto.message,
       expiresAt,
-    });
+      // tokenHash required by entity — generate a placeholder token
+      tokenHash: require('crypto').randomBytes(32).toString('hex'),
+    } as any);
 
-    const savedInvitation = await this.invitationRepository.save(invitation);
+    const savedInvitation = (await this.invitationRepository.save(
+      invitation as unknown as Invitation,
+    )) as Invitation;
 
     // Send invitation email (implement later)
     await this.sendInvitationEmail(savedInvitation);
@@ -60,7 +66,7 @@ export class InvitationsService {
         email: email.toLowerCase(),
         status: InvitationStatus.PENDING,
       },
-      relations: ['inviter'],
+      relations: ['invitedByUser'],
     });
   }
 
@@ -78,7 +84,7 @@ export class InvitationsService {
     }
 
     invitation.status = InvitationStatus.ACCEPTED;
-    invitation.acceptedUserId = userId;
+    invitation.acceptedByUserId = userId;
     invitation.acceptedAt = new Date();
 
     return this.invitationRepository.save(invitation);
@@ -90,7 +96,7 @@ export class InvitationsService {
     const updatedInvitations = [];
     for (const invitation of pendingInvitations) {
       invitation.status = InvitationStatus.ACCEPTED;
-      invitation.acceptedUserId = userId;
+      invitation.acceptedByUserId = userId;
       invitation.acceptedAt = new Date();
       const updated = await this.invitationRepository.save(invitation);
       updatedInvitations.push(updated);
@@ -101,14 +107,14 @@ export class InvitationsService {
 
   async getUserInvitations(userId: string): Promise<Invitation[]> {
     return this.invitationRepository.find({
-      where: { invitedBy: userId },
+      where: { invitedByUserId: userId },
       order: { createdAt: 'DESC' },
     });
   }
 
   async resendInvitation(invitationId: string, userId: string): Promise<Invitation> {
     const invitation = await this.invitationRepository.findOne({
-      where: { id: invitationId, invitedBy: userId },
+      where: { id: invitationId, invitedByUserId: userId },
     });
 
     if (!invitation) {
@@ -134,28 +140,28 @@ export class InvitationsService {
 
   async cancelInvitation(invitationId: string, userId: string): Promise<void> {
     const invitation = await this.invitationRepository.findOne({
-      where: { id: invitationId, invitedBy: userId },
+      where: { id: invitationId, invitedByUserId: userId },
     });
 
     if (!invitation) {
       throw new NotFoundException('Invitation not found');
     }
 
-    invitation.status = InvitationStatus.CANCELLED;
+    // TODO: InvitationStatus.CANCELLED removed; using REVOKED
+    invitation.status = InvitationStatus.REVOKED;
     await this.invitationRepository.save(invitation);
   }
 
   private async sendInvitationEmail(invitation: Invitation): Promise<void> {
     try {
       // Get inviter name
-      const inviterName = invitation.inviter
-        ? `${invitation.inviter.firstName} ${invitation.inviter.lastName}`.trim()
-        : 'Someone';
+      const inviter = invitation.invitedByUser;
+      const inviterName = inviter ? `${inviter.firstName} ${inviter.lastName}`.trim() : 'Someone';
 
       // Determine group name if this is a group invitation
       let groupName: string | undefined;
       if (
-        invitation.type === InvitationType.GROUP &&
+        invitation.kind === InvitationType.LEDGER_GROUP &&
         invitation.metadata &&
         (invitation.metadata as any).groupName
       ) {
@@ -164,7 +170,7 @@ export class InvitationsService {
 
       // Send invitation email using MailService
       await this.mailService.sendInvitation(invitation.email, inviterName, {
-        invitationType: invitation.type,
+        invitationType: invitation.kind,
         invitationToken: invitation.id,
         groupName,
         expiresAt: invitation.expiresAt,
