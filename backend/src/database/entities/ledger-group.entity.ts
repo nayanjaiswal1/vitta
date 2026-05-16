@@ -1,14 +1,7 @@
-import {
-  Check,
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  OneToMany,
-} from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { SoftDeletableEntity } from '../common/base.entity';
 import { LedgerGroupType } from './enums';
+import { Household } from './household.entity';
 import { User } from './user.entity';
 
 @Entity({ name: 'ledger_groups' })
@@ -52,6 +45,10 @@ export class LedgerGroup extends SoftDeletableEntity {
 
   @Column({ type: 'uuid', nullable: true, name: 'household_id' })
   householdId!: string | null;
+
+  @ManyToOne(() => Household, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'household_id' })
+  household!: Household | null;
 
   @OneToMany('LedgerGroupMember', (m: { group: LedgerGroup }) => m.group)
   members!: unknown[];

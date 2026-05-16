@@ -1,12 +1,4 @@
-import {
-  Check,
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  OneToMany,
-} from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { SoftDeletableEntity } from '../common/base.entity';
 import { MoneyColumn } from '../common/money';
 import { Category } from './category.entity';
@@ -14,6 +6,7 @@ import { LedgerEntryKind, LedgerSplitType } from './enums';
 import { LedgerGroup } from './ledger-group.entity';
 import { LedgerGroupMember } from './ledger-group-member.entity';
 import { RecurrenceRule } from './recurrence-rule.entity';
+import { Transaction } from './transaction.entity';
 import { User } from './user.entity';
 
 @Entity({ name: 'ledger_entries' })
@@ -83,6 +76,10 @@ export class LedgerEntry extends SoftDeletableEntity {
 
   @Column({ type: 'uuid', nullable: true, name: 'transaction_id' })
   transactionId!: string | null;
+
+  @ManyToOne(() => Transaction, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'transaction_id' })
+  transaction!: Transaction | null;
 
   @Column({ type: 'uuid', name: 'created_by_user_id' })
   createdByUserId!: string;

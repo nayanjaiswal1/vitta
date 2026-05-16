@@ -1,16 +1,10 @@
-import {
-  Check,
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-} from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { SoftDeletableEntity } from '../common/base.entity';
 import { MoneyColumn } from '../common/money';
 import { Account } from './account.entity';
 import { Category } from './category.entity';
 import { BudgetScope, RecurrencePeriod } from './enums';
+import { LedgerGroup } from './ledger-group.entity';
 import { Tag } from './tag.entity';
 import { User } from './user.entity';
 
@@ -78,6 +72,10 @@ export class Budget extends SoftDeletableEntity {
 
   @Column({ type: 'uuid', nullable: true, name: 'ledger_group_id' })
   ledgerGroupId!: string | null;
+
+  @ManyToOne(() => LedgerGroup, { onDelete: 'CASCADE', nullable: true })
+  @JoinColumn({ name: 'ledger_group_id' })
+  ledgerGroup!: LedgerGroup | null;
 
   @Column({ type: 'boolean', default: true, name: 'is_active' })
   isActive!: boolean;

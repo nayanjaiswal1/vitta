@@ -1,22 +1,9 @@
-import {
-  Check,
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  OneToMany,
-} from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { VersionedSoftDeletableEntity } from '../common/base.entity';
 import { MoneyColumn } from '../common/money';
 import { Account } from './account.entity';
 import { Category } from './category.entity';
-import {
-  PaymentMode,
-  TransactionSource,
-  TransactionStatus,
-  TransactionType,
-} from './enums';
+import { PaymentMode, TransactionSource, TransactionStatus, TransactionType } from './enums';
 import { RecurrenceRule } from './recurrence-rule.entity';
 import { TransactionAttachment } from './transaction-attachment.entity';
 import { TransactionLineItem } from './transaction-line-item.entity';
@@ -173,8 +160,12 @@ export class Transaction extends VersionedSoftDeletableEntity {
   @Column({ type: 'jsonb', nullable: true })
   metadata!: Record<string, unknown> | null;
 
-  @Column({ type: 'uuid', nullable: true, name: 'created_by_user_id' })
-  createdByUserId!: string | null;
+  @Column({ type: 'uuid', name: 'created_by_user_id' })
+  createdByUserId!: string;
+
+  @ManyToOne(() => User, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'created_by_user_id' })
+  createdByUser!: User;
 
   @Column({ type: 'uuid', nullable: true, name: 'updated_by_user_id' })
   updatedByUserId!: string | null;

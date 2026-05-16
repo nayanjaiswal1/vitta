@@ -1,13 +1,5 @@
-import {
-  Check,
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  Unique,
-} from 'typeorm';
-import { BaseEntity } from '../common/base.entity';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
+import { SoftDeletableEntity } from '../common/base.entity';
 import { HouseholdMemberStatus, HouseholdRole } from './enums';
 import { Household } from './household.entity';
 import { User } from './user.entity';
@@ -17,10 +9,10 @@ import { User } from './user.entity';
 @Index(['userId'])
 @Index('ix_household_members__single_owner', ['householdId'], {
   unique: true,
-  where: "\"role\" = 'owner' AND \"status\" <> 'removed'",
+  where: '"role" = \'owner\' AND "status" <> \'removed\'',
 })
 @Check(`("role" <> 'guest') OR ("guest_expires_at" IS NOT NULL)`)
-export class HouseholdMember extends BaseEntity {
+export class HouseholdMember extends SoftDeletableEntity {
   @Column({ type: 'uuid', name: 'household_id' })
   householdId!: string;
 
