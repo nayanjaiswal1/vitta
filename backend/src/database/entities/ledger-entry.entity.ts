@@ -3,6 +3,8 @@ import { SoftDeletableEntity } from '../common/base.entity';
 import { MoneyColumn } from '../common/money';
 import { Category } from './category.entity';
 import { LedgerEntryKind, LedgerSplitType } from './enums';
+import { LedgerEntrySplit } from './ledger-entry-split.entity';
+import { LedgerEntryAttachment } from './ledger-entry-attachment.entity';
 import { LedgerGroup } from './ledger-group.entity';
 import { LedgerGroupMember } from './ledger-group-member.entity';
 import { RecurrenceRule } from './recurrence-rule.entity';
@@ -91,9 +93,13 @@ export class LedgerEntry extends SoftDeletableEntity {
   @Column({ type: 'uuid', nullable: true, name: 'updated_by_user_id' })
   updatedByUserId!: string | null;
 
-  @OneToMany('LedgerEntrySplit', (s: { entry: LedgerEntry }) => s.entry)
-  splits!: unknown[];
+  @ManyToOne(() => User, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'updated_by_user_id' })
+  updatedByUser!: User | null;
 
-  @OneToMany('LedgerEntryAttachment', (a: { entry: LedgerEntry }) => a.entry)
-  attachments!: unknown[];
+  @OneToMany(() => LedgerEntrySplit, (s) => s.entry)
+  splits!: LedgerEntrySplit[];
+
+  @OneToMany(() => LedgerEntryAttachment, (a) => a.entry)
+  attachments!: LedgerEntryAttachment[];
 }

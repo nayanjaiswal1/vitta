@@ -1,13 +1,7 @@
-import {
-  Check,
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-} from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../common/base.entity';
 import { MoneyColumn } from '../common/money';
+import { numericTransformer } from '../common/transformers';
 import { EmailMessage } from './email-message.entity';
 import { TransactionType } from './enums';
 import { Transaction } from './transaction.entity';
@@ -43,8 +37,8 @@ export class EmailExtractedTransaction extends BaseEntity {
   @Column({ type: 'enum', enum: TransactionType, enumName: 'transaction_type' })
   type!: TransactionType;
 
-  @Column({ type: 'numeric', precision: 5, scale: 4 })
-  confidence!: string;
+  @Column({ type: 'numeric', precision: 5, scale: 4, transformer: numericTransformer })
+  confidence!: number;
 
   @Column({ type: 'uuid', nullable: true, name: 'committed_transaction_id' })
   committedTransactionId!: string | null;

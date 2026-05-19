@@ -3,6 +3,8 @@ import { VersionedSoftDeletableEntity } from '../common/base.entity';
 import { MoneyColumn } from '../common/money';
 import { Account } from './account.entity';
 import { Category } from './category.entity';
+import { DocumentProcessingRequest } from './document-processing-request.entity';
+import { LedgerEntry } from './ledger-entry.entity';
 import { PaymentMode, TransactionSource, TransactionStatus, TransactionType } from './enums';
 import { RecurrenceRule } from './recurrence-rule.entity';
 import { TransactionAttachment } from './transaction-attachment.entity';
@@ -124,6 +126,10 @@ export class Transaction extends VersionedSoftDeletableEntity {
   @Column({ type: 'uuid', nullable: true, name: 'document_request_id' })
   documentRequestId!: string | null;
 
+  @ManyToOne(() => DocumentProcessingRequest, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'document_request_id' })
+  documentRequest!: DocumentProcessingRequest | null;
+
   @Column({ type: 'uuid', nullable: true, name: 'recurrence_rule_id' })
   recurrenceRuleId!: string | null;
 
@@ -133,6 +139,10 @@ export class Transaction extends VersionedSoftDeletableEntity {
 
   @Column({ type: 'uuid', nullable: true, name: 'ledger_entry_id' })
   ledgerEntryId!: string | null;
+
+  @ManyToOne(() => LedgerEntry, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'ledger_entry_id' })
+  ledgerEntry!: LedgerEntry | null;
 
   @Column({ type: 'boolean', default: false, name: 'review_required' })
   reviewRequired!: boolean;
@@ -169,6 +179,10 @@ export class Transaction extends VersionedSoftDeletableEntity {
 
   @Column({ type: 'uuid', nullable: true, name: 'updated_by_user_id' })
   updatedByUserId!: string | null;
+
+  @ManyToOne(() => User, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'updated_by_user_id' })
+  updatedByUser!: User | null;
 
   @OneToMany(() => TransactionLineItem, (li) => li.transaction)
   lineItems!: TransactionLineItem[];

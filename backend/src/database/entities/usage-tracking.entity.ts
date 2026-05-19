@@ -1,17 +1,14 @@
-import {
-  Check,
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  Unique,
-} from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
 import { BaseEntity } from '../common/base.entity';
+import { numericTransformer } from '../common/transformers';
 import { User } from './user.entity';
 
 @Entity({ name: 'usage_tracking' })
-@Unique('uq_usage_tracking__user_id_period_year_period_month', ['userId', 'periodYear', 'periodMonth'])
+@Unique('uq_usage_tracking__user_id_period_year_period_month', [
+  'userId',
+  'periodYear',
+  'periodMonth',
+])
 @Index(['periodYear', 'periodMonth'])
 @Check(`"period_month" BETWEEN 1 AND 12`)
 @Check(`"period_year" BETWEEN 2000 AND 2200`)
@@ -56,8 +53,13 @@ export class UsageTracking extends BaseEntity {
   @Column({ type: 'int', default: 0, name: 'imports_count' })
   importsCount!: number;
 
-  @Column({ type: 'bigint', default: 0, name: 'storage_used_bytes' })
-  storageUsedBytes!: string;
+  @Column({
+    type: 'bigint',
+    default: 0,
+    name: 'storage_used_bytes',
+    transformer: numericTransformer,
+  })
+  storageUsedBytes!: number;
 
   @Column({ type: 'int', default: 0, name: 'ai_assistant_calls' })
   aiAssistantCalls!: number;

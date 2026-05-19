@@ -1,13 +1,7 @@
-import {
-  Check,
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-} from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../common/base.entity';
 import { MoneyColumn } from '../common/money';
+import { numericTransformer } from '../common/transformers';
 import { DocumentProcessingProvider } from './enums';
 import { DocumentProcessingRequest } from './document-processing-request.entity';
 import { User } from './user.entity';
@@ -25,7 +19,11 @@ export class DocumentProcessingResponse extends BaseEntity {
   @JoinColumn({ name: 'request_id' })
   request!: DocumentProcessingRequest;
 
-  @Column({ type: 'enum', enum: DocumentProcessingProvider, enumName: 'document_processing_provider' })
+  @Column({
+    type: 'enum',
+    enum: DocumentProcessingProvider,
+    enumName: 'document_processing_provider',
+  })
   provider!: DocumentProcessingProvider;
 
   @Column({ type: 'jsonb', name: 'response_payload' })
@@ -64,8 +62,14 @@ export class DocumentProcessingResponse extends BaseEntity {
   @JoinColumn({ name: 'edited_by_user_id' })
   editedByUser!: User | null;
 
-  @Column({ type: 'numeric', precision: 5, scale: 4, nullable: true })
-  confidence!: string | null;
+  @Column({
+    type: 'numeric',
+    precision: 5,
+    scale: 4,
+    nullable: true,
+    transformer: numericTransformer,
+  })
+  confidence!: number | null;
 
   @Column({ type: 'int', nullable: true, name: 'processing_time_ms' })
   processingTimeMs!: number | null;

@@ -192,11 +192,10 @@ export class SubscriptionsService {
         [SubscriptionTier.ENTERPRISE]: { monthly: 99.99, yearly: 999.99 },
       };
 
-      subscription.price = String(
+      subscription.price =
         dto.billingCycle === BillingCycle.MONTHLY
           ? pricing[dto.tier].monthly
-          : pricing[dto.tier].yearly,
-      );
+          : pricing[dto.tier].yearly;
 
       // Check if user already has a Stripe subscription
       if (subscription.stripeSubscriptionId && stripeCustomerId) {

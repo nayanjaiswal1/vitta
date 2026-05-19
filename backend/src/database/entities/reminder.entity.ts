@@ -1,13 +1,7 @@
-import {
-  Check,
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-} from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { SoftDeletableEntity } from '../common/base.entity';
 import { MoneyColumn } from '../common/money';
+import { numericTransformer } from '../common/transformers';
 import { Account } from './account.entity';
 import { Category } from './category.entity';
 import { ReminderKind, ReminderStatus } from './enums';
@@ -50,8 +44,9 @@ export class Reminder extends SoftDeletableEntity {
     precision: 19,
     scale: 4,
     nullable: true,
+    transformer: numericTransformer,
   })
-  amount!: string | null;
+  amount!: number | null;
 
   @Column({ type: 'char', length: 3, default: 'USD' })
   currency!: string;

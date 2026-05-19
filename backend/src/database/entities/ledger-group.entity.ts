@@ -2,6 +2,8 @@ import { Check, Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from '
 import { SoftDeletableEntity } from '../common/base.entity';
 import { LedgerGroupType } from './enums';
 import { Household } from './household.entity';
+import { LedgerEntry } from './ledger-entry.entity';
+import { LedgerGroupMember } from './ledger-group-member.entity';
 import { User } from './user.entity';
 
 @Entity({ name: 'ledger_groups' })
@@ -50,9 +52,9 @@ export class LedgerGroup extends SoftDeletableEntity {
   @JoinColumn({ name: 'household_id' })
   household!: Household | null;
 
-  @OneToMany('LedgerGroupMember', (m: { group: LedgerGroup }) => m.group)
-  members!: unknown[];
+  @OneToMany(() => LedgerGroupMember, (m) => m.group)
+  members!: LedgerGroupMember[];
 
-  @OneToMany('LedgerEntry', (e: { group: LedgerGroup }) => e.group)
-  entries!: unknown[];
+  @OneToMany(() => LedgerEntry, (e) => e.group)
+  entries!: LedgerEntry[];
 }

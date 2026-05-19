@@ -1,5 +1,6 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../common/base.entity';
+import { numericTransformer } from '../common/transformers';
 import { AICategorizationFeedbackKind } from './enums';
 import { Category } from './category.entity';
 import { Transaction } from './transaction.entity';
@@ -44,8 +45,14 @@ export class AiCategorizationFeedback extends BaseEntity {
   })
   kind!: AICategorizationFeedbackKind;
 
-  @Column({ type: 'numeric', precision: 5, scale: 4, nullable: true })
-  confidence!: string | null;
+  @Column({
+    type: 'numeric',
+    precision: 5,
+    scale: 4,
+    nullable: true,
+    transformer: numericTransformer,
+  })
+  confidence!: number | null;
 
   @Column({ type: 'text', nullable: true })
   notes!: string | null;

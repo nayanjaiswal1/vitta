@@ -1,12 +1,5 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  Unique,
-} from 'typeorm';
-import { SoftDeletableEntity } from '../common/base.entity';
+import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
+import { VersionedSoftDeletableEntity } from '../common/base.entity';
 import { CategoryKind } from './enums';
 import { User } from './user.entity';
 
@@ -14,7 +7,7 @@ import { User } from './user.entity';
 @Unique('uq_categories__user_id_parent_id_name', ['userId', 'parentId', 'name'])
 @Index(['userId', 'kind'])
 @Index('ix_categories__path_gist', { synchronize: false })
-export class Category extends SoftDeletableEntity {
+export class Category extends VersionedSoftDeletableEntity {
   @Column({ type: 'varchar', length: 120 })
   name!: string;
 

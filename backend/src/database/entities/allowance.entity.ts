@@ -1,11 +1,4 @@
-import {
-  Check,
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-} from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { SoftDeletableEntity } from '../common/base.entity';
 import { MoneyColumn } from '../common/money';
 import { Account } from './account.entity';
@@ -42,19 +35,19 @@ export class Allowance extends SoftDeletableEntity {
   @Column({ type: 'enum', enum: AllowanceFrequency, enumName: 'allowance_frequency' })
   frequency!: AllowanceFrequency;
 
-  @Column({ type: 'timestamptz', name: 'next_payment_date' })
+  @Column({ type: 'date', name: 'next_payment_date' })
   nextPaymentDate!: Date;
 
-  @Column({ type: 'timestamptz', nullable: true, name: 'last_payment_date' })
+  @Column({ type: 'date', nullable: true, name: 'last_payment_date' })
   lastPaymentDate!: Date | null;
 
   @Column({ type: 'boolean', default: true, name: 'is_active' })
   isActive!: boolean;
 
-  @Column({ type: 'timestamptz', name: 'start_date' })
+  @Column({ type: 'date', name: 'start_date' })
   startDate!: Date;
 
-  @Column({ type: 'timestamptz', nullable: true, name: 'end_date' })
+  @Column({ type: 'date', nullable: true, name: 'end_date' })
   endDate!: Date | null;
 
   @Column({ type: 'uuid', nullable: true, name: 'payout_account_id' })

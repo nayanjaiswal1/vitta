@@ -1,13 +1,6 @@
-import {
-  Check,
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  OneToMany,
-} from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { SoftDeletableEntity } from '../common/base.entity';
+import { HouseholdMember } from './household-member.entity';
 import { User } from './user.entity';
 
 @Entity({ name: 'households' })
@@ -40,6 +33,6 @@ export class Household extends SoftDeletableEntity {
   @JoinColumn({ name: 'owner_user_id' })
   ownerUser!: User;
 
-  @OneToMany('HouseholdMember', (m: { household: Household }) => m.household)
-  members!: unknown[];
+  @OneToMany(() => HouseholdMember, (m) => m.household)
+  members!: HouseholdMember[];
 }

@@ -1,14 +1,14 @@
-import {
-  BeforeInsert,
-  BeforeUpdate,
-  Check,
-  Column,
-  Entity,
-  Index,
-} from 'typeorm';
+import { BeforeInsert, BeforeUpdate, Check, Column, Entity, Index } from 'typeorm';
 import { SoftDeletableEntity } from '../common/base.entity';
 import { encryptedTransformer, hashedTokenTransformer } from '../common/transformers';
 import { UserRole } from './enums';
+
+export interface UserWidgetConfig {
+  id: string;
+  kind: string;
+  position: number;
+  config?: Record<string, unknown>;
+}
 
 @Entity({ name: 'users' })
 @Index('ix_users__email_lower', { synchronize: false })
@@ -114,6 +114,28 @@ export class User extends SoftDeletableEntity {
 
   @Column({ type: 'timestamptz', nullable: true, name: 'suspended_at' })
   suspendedAt!: Date | null;
+
+  // ---- merged from user_settings ----
+  @Column({ type: 'varchar', length: 60, default: 'UTC' })
+  timezone!: string;
+
+  @Column({ type: 'varchar', length: 20, default: 'system' })
+  theme!: string;
+
+  @Column({ type: 'boolean', default: true, name: 'analytics_enabled' })
+  analyticsEnabled!: boolean;
+
+  @Column({ type: 'jsonb', default: () => "'{}'::jsonb" })
+  preferences!: Record<string, unknown>;
+
+  // ---- merged from user_dashboard_preferences ----
+  @Column({
+    type: 'jsonb',
+    default: () => "'[]'::jsonb",
+    name: 'dashboard_widgets',
+    comment: 'Ordered array of widget config objects',
+  })
+  dashboardWidgets!: UserWidgetConfig[];
 
   @BeforeInsert()
   @BeforeUpdate()

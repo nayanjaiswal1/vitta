@@ -1,18 +1,8 @@
-import {
-  Check,
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-} from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../common/base.entity';
 import { MoneyColumn } from '../common/money';
-import {
-  BillingCycle,
-  SubscriptionStatus,
-  SubscriptionTier,
-} from './enums';
+import { numericTransformer } from '../common/transformers';
+import { BillingCycle, SubscriptionStatus, SubscriptionTier } from './enums';
 import { User } from './user.entity';
 
 @Entity({ name: 'subscriptions' })
@@ -61,8 +51,9 @@ export class Subscription extends BaseEntity {
     precision: 19,
     scale: 4,
     nullable: true,
+    transformer: numericTransformer,
   })
-  price!: string | null;
+  price!: number | null;
 
   @Column({ type: 'char', length: 3, default: 'USD' })
   currency!: string;

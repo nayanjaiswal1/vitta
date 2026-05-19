@@ -1,15 +1,8 @@
-import {
-  Check,
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  OneToMany,
-} from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { BaseEntity } from '../common/base.entity';
 import { MoneyColumn } from '../common/money';
 import { BillingCycle, InvoiceStatus, SubscriptionTier } from './enums';
+import { InvoiceLineItem } from './invoice-line-item.entity';
 import { User } from './user.entity';
 
 @Entity({ name: 'invoices' })
@@ -85,6 +78,6 @@ export class Invoice extends BaseEntity {
   @Column({ type: 'jsonb', nullable: true })
   metadata!: Record<string, unknown> | null;
 
-  @OneToMany('InvoiceLineItem', (li: { invoice: Invoice }) => li.invoice)
-  lineItems!: unknown[];
+  @OneToMany(() => InvoiceLineItem, (li) => li.invoice)
+  lineItems!: InvoiceLineItem[];
 }

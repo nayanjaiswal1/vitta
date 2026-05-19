@@ -1,13 +1,7 @@
-import {
-  Check,
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-} from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../common/base.entity';
 import { MoneyColumn } from '../common/money';
+import { numericTransformer } from '../common/transformers';
 import { PromoCodeKind, PromoCodeStatus, SubscriptionTier } from './enums';
 import { User } from './user.entity';
 
@@ -33,8 +27,9 @@ export class PromoCode extends BaseEntity {
     scale: 4,
     nullable: true,
     name: 'discount_value',
+    transformer: numericTransformer,
   })
-  discountValue!: string | null;
+  discountValue!: number | null;
 
   @Column({ type: 'int', nullable: true, name: 'free_trial_days' })
   freeTrialDays!: number | null;

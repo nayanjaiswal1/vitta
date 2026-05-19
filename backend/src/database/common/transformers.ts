@@ -3,14 +3,18 @@ import { ValueTransformer } from 'typeorm';
 
 const KEY_ENV = 'ENCRYPTION_KEY';
 
+let _cachedKey: Buffer | null = null;
+
 function getKey(): Buffer {
+  if (_cachedKey) return _cachedKey;
   const raw = process.env[KEY_ENV];
   if (!raw || raw.length < 32) {
     throw new Error(
       `${KEY_ENV} must be set to a string >= 32 characters before the application starts`,
     );
   }
-  return createHash('sha256').update(raw).digest();
+  _cachedKey = createHash('sha256').update(raw).digest();
+  return _cachedKey;
 }
 
 const AAD = Buffer.from('fms-encrypted-column');

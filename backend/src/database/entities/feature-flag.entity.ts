@@ -1,5 +1,7 @@
 import { Column, Entity, Index, OneToMany } from 'typeorm';
 import { BaseEntity } from '../common/base.entity';
+import { TierFeatureAccess } from './tier-feature-access.entity';
+import { UserFeatureOverride } from './user-feature-override.entity';
 
 @Entity({ name: 'feature_flags' })
 @Index(['key'], { unique: true })
@@ -26,9 +28,9 @@ export class FeatureFlag extends BaseEntity {
   @Column({ type: 'jsonb', nullable: true })
   metadata!: Record<string, unknown> | null;
 
-  @OneToMany('TierFeatureAccess', (a: { featureFlag: FeatureFlag }) => a.featureFlag)
-  tierAccess!: unknown[];
+  @OneToMany(() => TierFeatureAccess, (a) => a.featureFlag)
+  tierAccess!: TierFeatureAccess[];
 
-  @OneToMany('UserFeatureOverride', (o: { featureFlag: FeatureFlag }) => o.featureFlag)
-  userOverrides!: unknown[];
+  @OneToMany(() => UserFeatureOverride, (o) => o.featureFlag)
+  userOverrides!: UserFeatureOverride[];
 }

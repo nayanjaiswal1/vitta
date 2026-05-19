@@ -1,11 +1,4 @@
-import {
-  Check,
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-} from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { VersionedSoftDeletableEntity } from '../common/base.entity';
 import { MoneyColumn } from '../common/money';
 import { Account } from './account.entity';
@@ -85,10 +78,10 @@ export class SpendingLimit extends VersionedSoftDeletableEntity {
   @JoinColumn({ name: 'member_user_id' })
   memberUser!: User | null;
 
-  @Column({ type: 'timestamptz', name: 'start_date' })
+  @Column({ type: 'date', name: 'start_date' })
   startDate!: Date;
 
-  @Column({ type: 'timestamptz', nullable: true, name: 'end_date' })
+  @Column({ type: 'date', nullable: true, name: 'end_date' })
   endDate!: Date | null;
 
   @Column({ type: 'boolean', default: true, name: 'is_active' })
