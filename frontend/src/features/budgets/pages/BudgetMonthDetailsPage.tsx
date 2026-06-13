@@ -8,8 +8,6 @@ import { extractArrayData } from '@/utils/response';
 import { format } from 'date-fns';
 import {
   AlertTriangle,
-  Edit2,
-  Trash2,
   TrendingUp,
   TrendingDown,
   Wallet,
@@ -21,6 +19,7 @@ import {
 } from 'lucide-react';
 import { getBudgetProgressColor } from '../config/budgets.config';
 import BudgetModal from '../components/BudgetModal';
+import { BudgetActionsDropdown } from '../components/BudgetActionsDropdown';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'react-hot-toast';
@@ -264,25 +263,12 @@ export default function BudgetMonthDetailsPage() {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => budgetModal.openEdit(budget)}
-                          className="text-muted-foreground hover:text-primary hover:bg-primary/10"
-                          title="Edit Budget"
-                        >
-                          <Edit2 className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleDelete(budget.id)}
-                          className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                          title="Delete Budget"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                      <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                        <BudgetActionsDropdown
+                          budget={budget}
+                          onEdit={() => budgetModal.openEdit(budget)}
+                          onDelete={handleDelete}
+                        />
                       </div>
                     </div>
 
@@ -492,25 +478,12 @@ export default function BudgetMonthDetailsPage() {
                             </div>
                           </td>
                           <td className="pl-4 pr-2 py-4 whitespace-nowrap">
-                            <div className="flex items-center justify-end gap-1">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => budgetModal.openEdit(budget)}
-                                className="text-muted-foreground hover:text-primary hover:bg-primary/10"
-                                title="Edit Budget"
-                              >
-                                <Edit2 className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => handleDelete(budget.id)}
-                                className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                                title="Delete Budget"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
+                            <div className="flex items-center justify-end">
+                              <BudgetActionsDropdown
+                                budget={budget}
+                                onEdit={() => budgetModal.openEdit(budget)}
+                                onDelete={handleDelete}
+                              />
                             </div>
                           </td>
                         </tr>

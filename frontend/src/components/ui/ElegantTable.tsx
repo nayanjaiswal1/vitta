@@ -7,15 +7,8 @@ import {
   RowSelectionState,
 } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { MoreHorizontal } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/design-system/DropdownMenu';
-import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/design-system/Checkbox';
+import { ConfigDrivenMenu, MenuActionItem } from '@/components/shared/ConfigDrivenMenu';
 
 interface ElegantTableProps<T> {
   data: T[];
@@ -84,27 +77,33 @@ export function ElegantTable<T>({
       cols.push({
         id: 'actions',
         header: 'Actions',
-        cell: ({ row }) => (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-8 w-8 p-0">
-                <span className="sr-only">Open menu</span>
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {rowActions.map((action) => (
-                <DropdownMenuItem
-                  key={action.action}
-                  onClick={() => onRowAction?.(action.action, row.original)}
-                >
-                  {action.icon && <span className="mr-2">{action.icon}</span>}
-                  {action.label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ),
+        cell: ({ row }) => {
+          const menuActions: MenuActionItem[] = rowActions.map((action) => {
+            // Handle both LucideIcon and ReactNode icon types
+            const iconComponent =
+              action.icon && typeof action.icon === 'object' && 'render' in action.icon
+                ? action.icon
+                : action.icon;
+
+            return {
+              id: action.action,
+              icon: iconComponent || (() => null),
+              label: action.label,
+              onClick: () => onRowAction?.(action.action, row.original),
+            };
+          });
+
+          return (
+            <ConfigDrivenMenu
+              label=""
+              actions={menuActions}
+              size="sm"
+              triggerIcon="horizontal"
+              width="w-48"
+              contentClassName="text-xs"
+            />
+          );
+        },
         size: 80,
       } as ColumnDef<T>);
     }

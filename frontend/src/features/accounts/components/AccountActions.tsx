@@ -1,19 +1,13 @@
 /**
  * AccountActions - WCAG AAA compliant action buttons
+ * Refactored to use config-driven dropdown menu
  */
 
 import { memo } from 'react';
-import { Edit2, Trash2, RefreshCcw, MoreVertical } from 'lucide-react';
+import { Edit2, Trash2, RefreshCcw } from 'lucide-react';
 import { AccountWithStatus, AccountActions as AccountActionsType } from '@/types/account.types';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-  DropdownMenuLabel,
-} from '@/design-system/DropdownMenu';
+import { ConfigDrivenMenu, MenuActionItem } from '@/components/shared/ConfigDrivenMenu';
 
 interface AccountActionsProps {
   account: AccountWithStatus;
@@ -42,56 +36,43 @@ interface AccountActionsProps {
  */
 export const AccountActions = memo<AccountActionsProps>(
   ({ account, actions, variant = 'dropdown', className = '' }) => {
-    const handleReconcile = (e: React.MouseEvent) => {
-      e.stopPropagation();
-      actions.onReconcile(account);
-    };
-
-    const handleEdit = (e: React.MouseEvent) => {
-      e.stopPropagation();
-      actions.onEdit(account);
-    };
-
-    const handleDelete = (e: React.MouseEvent) => {
-      e.stopPropagation();
-      actions.onDelete(account.id, account.name);
-    };
+    const menuActions: MenuActionItem[] = [
+      {
+        id: 'reconcile',
+        icon: RefreshCcw,
+        label: 'Reconcile Account',
+        onClick: () => {
+          actions.onReconcile(account);
+        },
+      },
+      {
+        id: 'edit',
+        icon: Edit2,
+        label: 'Edit Details',
+        onClick: () => {
+          actions.onEdit(account);
+        },
+      },
+      {
+        id: 'delete',
+        icon: Trash2,
+        label: 'Delete Account',
+        onClick: () => {
+          actions.onDelete(account.id, account.name);
+        },
+        className: 'text-error-700 focus:text-error-700 focus:bg-error-50',
+        separator: 'before',
+      },
+    ];
 
     if (variant === 'dropdown') {
       return (
-        <div className={className} onClick={(e) => e.stopPropagation()}>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                className="h-10 w-10 rounded-lg hover:bg-muted/10 transition-colors duration-150 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                aria-label={`Actions for ${account.name}`}
-              >
-                <MoreVertical className="h-5 w-5 text-muted-foreground" strokeWidth={2} />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel className="text-[11px] leading-[16px] font-semibold text-muted-foreground uppercase tracking-wide px-2 py-1.5">
-                Actions
-              </DropdownMenuLabel>
-              <DropdownMenuItem onClick={handleReconcile} className="cursor-pointer h-10">
-                <RefreshCcw className="mr-3 h-4 w-4 text-primary-600" strokeWidth={2} />
-                <span className="text-[14px] leading-[20px] font-medium">Reconcile Account</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleEdit} className="cursor-pointer h-10">
-                <Edit2 className="mr-3 h-4 w-4 text-foreground" strokeWidth={2} />
-                <span className="text-[14px] leading-[20px] font-medium">Edit Details</span>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={handleDelete}
-                className="cursor-pointer h-10 text-error-700 focus:text-error-700 focus:bg-error-50"
-              >
-                <Trash2 className="mr-3 h-4 w-4" strokeWidth={2} />
-                <span className="text-[14px] leading-[20px] font-medium">Delete Account</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+        <ConfigDrivenMenu
+          label="Actions"
+          actions={menuActions}
+          triggerAriaLabel={`Actions for ${account.name}`}
+          className={className}
+        />
       );
     }
 
@@ -104,7 +85,7 @@ export const AccountActions = memo<AccountActionsProps>(
         <Button
           variant="ghost"
           size="icon"
-          onClick={handleReconcile}
+          onClick={() => actions.onReconcile(account)}
           className="text-primary-600 hover:bg-primary-50"
           aria-label={`Reconcile ${account.name}`}
           title="Reconcile"
@@ -114,7 +95,7 @@ export const AccountActions = memo<AccountActionsProps>(
         <Button
           variant="ghost"
           size="icon"
-          onClick={handleEdit}
+          onClick={() => actions.onEdit(account)}
           className="text-foreground"
           aria-label={`Edit ${account.name}`}
           title="Edit"
@@ -124,7 +105,7 @@ export const AccountActions = memo<AccountActionsProps>(
         <Button
           variant="ghost"
           size="icon"
-          onClick={handleDelete}
+          onClick={() => actions.onDelete(account.id, account.name)}
           className="text-error-700 hover:bg-error-50"
           aria-label={`Delete ${account.name}`}
           title="Delete"

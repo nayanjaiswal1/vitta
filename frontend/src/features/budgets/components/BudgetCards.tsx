@@ -1,7 +1,7 @@
 import { format, parseISO } from 'date-fns';
-import { Edit, Trash2, AlertTriangle, Calendar, TrendingUp } from 'lucide-react';
+import { AlertTriangle, Calendar, TrendingUp } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
-import { Button } from '@/components/ui/button';
+import { BudgetActionsDropdown } from './BudgetActionsDropdown';
 
 interface Budget {
   id: string;
@@ -72,27 +72,13 @@ export default function BudgetCards({
                 </p>
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex gap-1 sm:gap-2 flex-shrink-0">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => onEdit(budget)}
-                  className="text-muted-foreground hover:bg-primary/10 hover:text-primary"
-                  aria-label="Edit budget"
-                >
-                  <Edit className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => onDelete(budget.id)}
-                  className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                  aria-label="Delete budget"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
+              {/* Action Menu - Config-driven dropdown */}
+              <BudgetActionsDropdown
+                budget={budget}
+                onEdit={onEdit}
+                onDelete={onDelete}
+                className="flex-shrink-0"
+              />
             </div>
 
             {/* Period */}

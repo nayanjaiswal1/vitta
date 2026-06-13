@@ -1,26 +1,11 @@
 import { Report } from '../types';
+import { REPORT_ACTIONS_CONFIG, getFavoriteLabelForReport } from '../config/reportActionsConfig';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/design-system/DropdownMenu';
 import { Badge } from '@/design-system/Badge';
-import {
-  FileText,
-  MoreVertical,
-  Play,
-  Copy,
-  Edit,
-  Trash2,
-  Star,
-  Calendar,
-  Download,
-} from 'lucide-react';
+import { FileText, Star, Calendar, Play, Edit, Copy, Trash2, Download } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import { ConfigDrivenMenu, MenuActionItem } from '@/components/shared/ConfigDrivenMenu';
 
 interface ReportCardProps {
   report: Report;
@@ -67,6 +52,48 @@ export default function ReportCard({
     return colors[type] || 'bg-muted/10 text-muted-foreground';
   };
 
+  const menuActions: MenuActionItem[] = [
+    {
+      id: 'generate',
+      icon: Play,
+      label: 'Generate Report',
+      onClick: () => onGenerate(report),
+    },
+    {
+      id: 'view-generated',
+      icon: Download,
+      label: 'View Generated',
+      onClick: () => onViewGenerated(report),
+      separator: 'after',
+    },
+    {
+      id: 'edit',
+      icon: Edit,
+      label: 'Edit',
+      onClick: () => onEdit(report),
+    },
+    {
+      id: 'duplicate',
+      icon: Copy,
+      label: 'Duplicate',
+      onClick: () => onDuplicate(report),
+    },
+    {
+      id: 'toggle-favorite',
+      icon: Star,
+      label: getFavoriteLabelForReport(report.isFavorite),
+      onClick: () => onToggleFavorite(report),
+      separator: 'after',
+    },
+    {
+      id: 'delete',
+      icon: Trash2,
+      label: 'Delete',
+      onClick: () => onDelete(report),
+      className: 'text-destructive focus:text-destructive focus:bg-destructive/10',
+    },
+  ];
+
   return (
     <Card className="hover:shadow-card transition-shadow">
       <CardHeader>
@@ -78,41 +105,11 @@ export default function ReportCard({
             </div>
             <CardDescription className="mt-1">{report.description}</CardDescription>
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <MoreVertical className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => onGenerate(report)}>
-                <Play className="h-4 w-4 mr-2" />
-                Generate Report
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onViewGenerated(report)}>
-                <Download className="h-4 w-4 mr-2" />
-                View Generated
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => onEdit(report)}>
-                <Edit className="h-4 w-4 mr-2" />
-                Edit
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onDuplicate(report)}>
-                <Copy className="h-4 w-4 mr-2" />
-                Duplicate
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onToggleFavorite(report)}>
-                <Star className="h-4 w-4 mr-2" />
-                {report.isFavorite ? 'Remove from Favorites' : 'Add to Favorites'}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => onDelete(report)} className="text-destructive">
-                <Trash2 className="h-4 w-4 mr-2" />
-                Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <ConfigDrivenMenu
+            label="Actions"
+            actions={menuActions}
+            triggerAriaLabel={`Actions for ${report.name}`}
+          />
         </div>
       </CardHeader>
       <CardContent>

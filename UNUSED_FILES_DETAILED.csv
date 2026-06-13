@@ -1,0 +1,125 @@
+File Path,Category,Type,Used?,Safe to Delete,Risk Level,Notes,Last Modified Approx
+backend/src/common/config/logger.config.ts,Common,Config,NO,YES,MEDIUM,Logger config file - not imported,2026-03-12
+backend/src/common/decorators/block-demo.decorator.ts,Common,Decorator,NO,YES,MEDIUM,Demo mode decorator - never used,2025-12-08
+backend/src/common/decorators/public.decorator.ts,Common,Decorator,NO,YES,MEDIUM,Auth bypass decorator - never used,2025-11-11
+backend/src/common/decorators/roles.decorator.ts,Common,Decorator,NO,YES,MEDIUM,Role decorator - never used,2025-11-11
+backend/src/common/decorators/track-usage.decorator.ts,Common,Decorator,NO,YES,MEDIUM,Usage tracking decorator - never used,2025-11-13
+backend/src/common/examples/cached-dashboard.example.ts,Common,Example,NO,YES,LOW,Documentation example - can move to docs/,2025-11-12
+backend/src/common/filters/http-exception.filter.ts,Common,Filter,NO,YES,MEDIUM,Exception filter - not registered,2025-11-14
+backend/src/common/guards/demo-restriction.guard.ts,Common,Guard,YES,NO,N/A,IS USED - APP_GUARD in app.module,2025-12-15
+backend/src/common/guards/ownership.guard.ts,Common,Guard,NO,YES,MEDIUM,Ownership guard - not registered,2026-03-14
+backend/src/common/guards/roles.guard.ts,Common,Guard,NO,YES,MEDIUM,Roles guard - not registered,2025-11-11
+backend/src/common/interceptors/request-id.interceptor.ts,Common,Interceptor,NO,YES,MEDIUM,Request ID tracking - not registered,2026-03-13
+backend/src/common/interceptors/transform.interceptor.ts,Common,Interceptor,NO,YES,MEDIUM,Response transform - not registered,2026-03-14
+backend/src/common/interceptors/usage-tracking.interceptor.ts,Common,Interceptor,NO,YES,MEDIUM,Usage tracking - not registered,2026-03-12
+backend/src/common/modules/dynamic-feature.module.ts,Common,Module,YES,NO,N/A,USED - imported in app.module.ts,2026-01-31
+backend/src/common/modules/feature-access.module.ts,Common,Module,YES,NO,N/A,USED - imported in app.module.ts,2026-01-26
+backend/src/common/pipes/validation.pipe.ts,Common,Pipe,NO,YES,MEDIUM,Validation pipe - not registered,2025-11-11
+backend/src/common/services/logger.module.ts,Common,Service,NO,YES,MEDIUM,Misnamed - should be service not module,2025-12-31
+backend/src/common/services/metrics.service.ts,Common,Service,NO,YES,MEDIUM,Metrics service - never injected,2026-02-06
+backend/src/common/services/redis-lock.service.ts,Common,Service,NO,YES,MEDIUM,Redis lock service - never injected,2026-03-12
+backend/src/common/storage/local-storage.provider.ts,Common,Provider,MAYBE,VERIFY,MEDIUM,Part of storage module - check usage,Unknown
+backend/src/common/storage/s3-storage.provider.ts,Common,Provider,MAYBE,VERIFY,MEDIUM,Part of storage module - check usage,Unknown
+backend/src/common/storage/storage.module.ts,Common,Module,YES,NO,N/A,USED - imported in app.module.ts,2026-03-07
+backend/src/common/storage/storage.provider.ts,Common,Provider,MAYBE,VERIFY,MEDIUM,Part of storage module,Unknown
+backend/src/common/storage/storage.service.ts,Common,Service,MAYBE,VERIFY,MEDIUM,Part of storage module,Unknown
+backend/src/common/utils/encryption.util.ts,Common,Utility,NO,YES,MEDIUM,Encryption utility - never imported,2026-03-12
+backend/src/common/utils/filter.utils.ts,Common,Utility,NO,YES,MEDIUM,Filter utility - never imported,2026-03-07
+backend/src/config/app.config.ts,Config,Config,YES,NO,N/A,USED - ConfigModule.forRoot() in app.module,Unknown
+backend/src/config/jwt.config.ts,Config,Config,YES,NO,N/A,USED - ConfigModule.forRoot() in app.module,2026-03-12
+backend/src/config/oauth.config.ts,Config,Config,YES,NO,N/A,USED - ConfigModule.forRoot() in app.module,2026-03-07
+backend/src/config/redis.config.ts,Config,Config,YES,NO,N/A,USED - ConfigModule.forRoot() in app.module,Unknown
+backend/src/config/storage.config.ts,Config,Config,YES,NO,N/A,USED - ConfigModule.forRoot() in app.module,Unknown
+backend/src/config/typeorm.config.ts,Config,Config,YES,NO,N/A,USED - ConfigModule.forRoot() in app.module,Unknown
+backend/src/config/upload.config.ts,Config,Config,YES,NO,N/A,USED - ConfigModule.forRoot() in app.module,Unknown
+backend/src/database/entities/account-balance-snapshot.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/ai-categorization-feedback.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/ai-config.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/allowance.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/api-token.entity.ts,Database,Entity,NO,VERIFY,HIGH,Legacy entity - CHECK if api-tokens uses it,Unknown
+backend/src/database/entities/audit-log.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/bank-statement-training-data.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/chat-message.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/deleted-user.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/document-processing-review.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/email-extracted-transaction.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/generated-report.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/household-account-share.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/import-log.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/investment-lot.entity.ts,Database,Entity,NO,VERIFY,HIGH,Legacy entity - CHECK if investments uses it,Unknown
+backend/src/database/entities/invitation.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/job-log.entity.ts,Database,Entity,NO,VERIFY,HIGH,Legacy entity - CHECK if job-monitor uses it,Unknown
+backend/src/database/entities/ledger-comment.entity.ts,Database,Entity,NO,VERIFY,HIGH,Legacy entity - CHECK if new ledger model uses,Unknown
+backend/src/database/entities/notification-preference.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/notification.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/oauth-connection.entity.ts,Database,Entity,NO,VERIFY,HIGH,Legacy entity - CHECK if oauth uses it,Unknown
+backend/src/database/entities/phone-verification.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/reconciliation-line.entity.ts,Database,Entity,NO,VERIFY,HIGH,Legacy entity - CHECK if reconciliation uses,Unknown
+backend/src/database/entities/report-share.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/session.entity.ts,Database,Entity,NO,VERIFY,HIGH,Legacy entity - CHECK if sessions uses it,Unknown
+backend/src/database/entities/spending-limit.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/transaction-pattern.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/transaction-privacy-rule.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/two-factor-backup-code.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/user-category-preference.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/user-connection.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/entities/user-setting.entity.ts,Database,Entity,NO,YES,HIGH,Legacy entity - not in index barrel,Unknown
+backend/src/database/migrations/1781294816727-FinalSchema.ts,Database,Migration,YES,NO,N/A,MUST KEEP - current schema migration,2026-06-13
+backend/src/database/seeds/run-seeds.ts,Database,Seed,MAYBE,NO,N/A,KEEP - may be used in initialization,Unknown
+backend/src/modules/accounts/entities/account.entity.ts,Module,Entity,MAYBE,VERIFY,MEDIUM,Check if accounts module uses it,Unknown
+backend/src/modules/admin/admin.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/analytics/analytics.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/api-tokens/api-tokens.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/audit/services/audit.service.ts,Module,Service,MAYBE,VERIFY,MEDIUM,Check if audit module uses it,Unknown
+backend/src/modules/auth/auth.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/auth/entities/user.entity.ts,Module,Entity,MAYBE,VERIFY,MEDIUM,Check if auth module uses it,Unknown
+backend/src/modules/balance-snapshots/balance-snapshots.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/budgets/budgets.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/categories/categories.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/chat/chat.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/dashboard/dashboard.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/dashboard-preferences/dashboard-preferences.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/data-quality/data-quality.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/email/email.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/export/export.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/gdpr/gdpr.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/health/health.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/households/dto/update-privacy-rule.dto.ts,Module,DTO,MAYBE,VERIFY,LOW,Check if households module uses it,Unknown
+backend/src/modules/households/households.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/insights/insights.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/investments/investments.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/job-monitor/dto/clean-jobs.dto.ts,Module,DTO,MAYBE,VERIFY,LOW,Check if job-monitor module uses it,Unknown
+backend/src/modules/job-monitor/dto/job-query.dto.ts,Module,DTO,MAYBE,VERIFY,LOW,Check if job-monitor module uses it,Unknown
+backend/src/modules/job-monitor/dto/queue-control.dto.ts,Module,DTO,MAYBE,VERIFY,LOW,Check if job-monitor module uses it,Unknown
+backend/src/modules/job-monitor/dto/retry-job.dto.ts,Module,DTO,MAYBE,VERIFY,LOW,Check if job-monitor module uses it,Unknown
+backend/src/modules/job-monitor/job-monitor.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/job-monitor/processors/base-job.processor.ts,Module,Processor,MAYBE,VERIFY,LOW,Check if job-monitor uses it,Unknown
+backend/src/modules/lend-borrow/lend-borrow.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/mcp/mcp.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/notifications/services/notification.service.ts,Module,Service,MAYBE,VERIFY,LOW,Check if notifications module uses it,Unknown
+backend/src/modules/oauth/oauth.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/reconciliation/dto/complete-reconciliation.dto.ts,Module,DTO,MAYBE,VERIFY,LOW,Check if reconciliation uses it,Unknown
+backend/src/modules/reconciliation/dto/match-transaction.dto.ts,Module,DTO,MAYBE,VERIFY,LOW,Check if reconciliation uses it,Unknown
+backend/src/modules/reconciliation/dto/start-reconciliation.dto.ts,Module,DTO,MAYBE,VERIFY,LOW,Check if reconciliation uses it,Unknown
+backend/src/modules/reconciliation/dto/upload-statement.dto.ts,Module,DTO,MAYBE,VERIFY,LOW,Check if reconciliation uses it,Unknown
+backend/src/modules/reconciliation/reconciliation.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/reports/reports.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/sessions/dto/create-session.dto.ts,Module,DTO,MAYBE,VERIFY,LOW,Check if sessions module uses it,Unknown
+backend/src/modules/sessions/sessions.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/settings/settings.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/shared-expenses/shared-expenses.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/sms/sms.module.ts,Module,Module,NO,YES,LOW,NOT in app.module.ts - SMS feature unused,2026-06-13
+backend/src/modules/subscriptions/subscriptions.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/tags/tags.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/training-data/training-data.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/user-search/user-search.module.ts,Module,Module,YES,NO,N/A,USED - imported in app.module.ts,Unknown
+backend/src/modules/users/users.controller.ts,Module,Controller,NO,YES,LOW,Orphaned controller - no users.module.ts,2026-06-13
+backend/src/scripts/create-admin.ts,Script,Script,MAYBE,VERIFY,LOW,Check if used in deployment scripts,Unknown
+backend/src/scripts/grant-all-plans.ts,Script,Script,MAYBE,VERIFY,LOW,Check if used in deployment scripts,Unknown
+backend/src/scripts/make-super-admin.ts,Script,Script,MAYBE,VERIFY,LOW,Check if used in deployment scripts,Unknown
+backend/src/scripts/seed-comprehensive-demo.ts,Script,Script,MAYBE,VERIFY,LOW,Check if used in deployment scripts,Unknown
+backend/src/scripts/seed-default-categories.ts,Script,Script,MAYBE,VERIFY,LOW,Check if used in deployment scripts,Unknown
+backend/src/scripts/seed-demo-user.ts,Script,Script,MAYBE,VERIFY,LOW,Check if used in deployment scripts,Unknown
+backend/src/scripts/update-admin-tiers.ts,Script,Script,MAYBE,VERIFY,LOW,Check if used in deployment scripts,Unknown
+backend/src/test-ua.ts,Script,Test,NO,YES,LOW,Test file for user agent - can be deleted,Unknown
+backend/src/types/twilio.d.ts,Types,TypeDef,MAYBE,VERIFY,LOW,Check if Twilio is actually used,Unknown

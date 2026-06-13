@@ -15,6 +15,7 @@ import { toast } from 'react-hot-toast';
 import { useUpdateTransaction } from '../hooks/useTransactionMutations';
 import { useGroups } from '@/features/groups/hooks/useGroups';
 import { Button } from '@/components/ui/button';
+import { QUICK_MARK_SECTIONS, getFilteredActions } from '@/config/transaction-actions.config';
 
 interface QuickMarkDropdownProps {
   transaction: {

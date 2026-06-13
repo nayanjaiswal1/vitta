@@ -1,14 +1,6 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/design-system';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/design-system/Badge';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/design-system/DropdownMenu';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,8 +18,14 @@ import {
   useUnsuspendMember,
 } from '../hooks/useHouseholds';
 import { HouseholdRole } from '@/types/group.types';
-import { MoreVertical, Crown, Shield, User, UserX, Ban, Play } from 'lucide-react';
+import { Crown, User, Shield } from 'lucide-react';
+import { ConfigDrivenMenu, MenuActionItem } from '@/components/shared/ConfigDrivenMenu';
 import EditMemberRoleDialog from './EditMemberRoleDialog';
+import {
+  MemberActionType,
+  getApplicableMemberActions,
+  getActionConfig,
+} from '../config/memberActionsConfig';
 
 interface MembersSectionProps {
   householdId: string;
@@ -57,6 +55,11 @@ export default function MembersSection({ householdId, isAdmin }: MembersSectionP
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [removeDialogOpen, setRemoveDialogOpen] = useState(false);
   const [memberToRemove, setMemberToRemove] = useState<string | null>(null);
+  const [confirmDialogState, setConfirmDialogState] = useState<{
+    open: boolean;
+    action: MemberActionType | null;
+    memberId: string | null;
+  }>({ open: false, action: null, memberId: null });
 
   const { data: members, isLoading } = useMembers(householdId);
   const removeMutation = useRemoveMember(householdId);
@@ -77,6 +80,59 @@ export default function MembersSection({ householdId, isAdmin }: MembersSectionP
 
   const handleUnsuspendMember = async (memberId: string) => {
     await unsuspendMutation.mutateAsync(memberId);
+  };
+
+  const handleAction = (actionType: MemberActionType, memberId: string, isSuspended: boolean) => {
+    const actionConfig = getActionConfig(actionType);
+
+    // Handle conditional actions
+    if (actionConfig.isConditional && !actionConfig.condition?.(isSuspended)) {
+      return;
+    }
+
+    // Handle actions that require confirmation
+    if (actionConfig.confirmRequired) {
+      setConfirmDialogState({ open: true, action: actionType, memberId });
+      return;
+    }
+
+    // Handle immediate actions
+    switch (actionType) {
+      case MemberActionType.CHANGE_ROLE:
+        setSelectedMember(memberId);
+        setEditDialogOpen(true);
+        break;
+      case MemberActionType.SUSPEND:
+        handleSuspendMember(memberId);
+        break;
+      case MemberActionType.UNSUSPEND:
+        handleUnsuspendMember(memberId);
+        break;
+      case MemberActionType.REMOVE:
+        setMemberToRemove(memberId);
+        setRemoveDialogOpen(true);
+        break;
+    }
+  };
+
+  const handleConfirmAction = async () => {
+    const { action, memberId } = confirmDialogState;
+
+    if (!action || !memberId) return;
+
+    try {
+      switch (action) {
+        case MemberActionType.SUSPEND:
+          await handleSuspendMember(memberId);
+          break;
+        case MemberActionType.REMOVE:
+          setMemberToRemove(memberId);
+          setRemoveDialogOpen(true);
+          break;
+      }
+    } finally {
+      setConfirmDialogState({ open: false, action: null, memberId: null });
+    }
   };
 
   if (isLoading) {
@@ -129,48 +185,38 @@ export default function MembersSection({ householdId, isAdmin }: MembersSectionP
                     </div>
                   </div>
 
-                  {isAdmin && !isOwner && (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreVertical className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onClick={() => {
-                            setSelectedMember(member.id);
-                            setEditDialogOpen(true);
-                          }}
-                        >
-                          <Shield className="h-4 w-4 mr-2" />
-                          Change Role
-                        </DropdownMenuItem>
-                        {member.isSuspended ? (
-                          <DropdownMenuItem onClick={() => handleUnsuspendMember(member.id)}>
-                            <Play className="h-4 w-4 mr-2" />
-                            Unsuspend
-                          </DropdownMenuItem>
-                        ) : (
-                          <DropdownMenuItem onClick={() => handleSuspendMember(member.id)}>
-                            <Ban className="h-4 w-4 mr-2" />
-                            Suspend
-                          </DropdownMenuItem>
-                        )}
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                          className="text-destructive"
-                          onClick={() => {
-                            setMemberToRemove(member.id);
-                            setRemoveDialogOpen(true);
-                          }}
-                        >
-                          <UserX className="h-4 w-4 mr-2" />
-                          Remove
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  )}
+                  {isAdmin &&
+                    !isOwner &&
+                    (() => {
+                      const applicableActions = getApplicableMemberActions(member.isSuspended);
+                      const menuActions: MenuActionItem[] = applicableActions.map(
+                        (actionType, index) => {
+                          const actionConfig = getActionConfig(actionType);
+                          const isDestructive =
+                            actionType === MemberActionType.REMOVE ||
+                            actionType === MemberActionType.SUSPEND;
+
+                          return {
+                            id: actionType,
+                            icon: actionConfig.icon,
+                            label: actionConfig.label,
+                            onClick: () => handleAction(actionType, member.id, member.isSuspended),
+                            className: isDestructive
+                              ? 'text-destructive focus:text-destructive focus:bg-destructive/10'
+                              : '',
+                            separator: isDestructive && index > 0 ? 'before' : undefined,
+                          };
+                        },
+                      );
+
+                      return (
+                        <ConfigDrivenMenu
+                          label="Actions"
+                          actions={menuActions}
+                          triggerAriaLabel={`Actions for ${member.user?.firstName} ${member.user?.lastName}`}
+                        />
+                      );
+                    })()}
                 </div>
               );
             })}
@@ -216,6 +262,43 @@ export default function MembersSection({ householdId, isAdmin }: MembersSectionP
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Generic Action Confirmation Dialog */}
+      {confirmDialogState.action && (
+        <AlertDialog
+          open={confirmDialogState.open}
+          onOpenChange={(open) => {
+            if (!open) {
+              setConfirmDialogState({ open: false, action: null, memberId: null });
+            }
+          }}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                {getActionConfig(confirmDialogState.action).confirmTitle}
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {getActionConfig(confirmDialogState.action).confirmMessage}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={handleConfirmAction}
+                className={
+                  confirmDialogState.action === MemberActionType.REMOVE ||
+                  confirmDialogState.action === MemberActionType.SUSPEND
+                    ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
+                    : ''
+                }
+              >
+                {getActionConfig(confirmDialogState.action).label}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
     </>
   );
 }

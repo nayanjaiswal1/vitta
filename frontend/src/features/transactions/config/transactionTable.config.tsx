@@ -1,9 +1,11 @@
 import { format } from 'date-fns';
-import { Edit, Trash2, GitMerge, Undo, History, ExternalLink, Tag } from 'lucide-react';
+import { GitMerge, ExternalLink } from 'lucide-react';
 import { ColumnConfig } from '@components/table';
 import { getCurrencySymbol } from '@/stores/preferencesStore';
 import { QuickMarkDropdown } from '../components/QuickMarkDropdown';
 import { Button } from '@/components/ui/button';
+import { ConfigDrivenActionMenu } from '@/components/transaction/ConfigDrivenActionMenu';
+import { getFilteredActions, TRANSACTION_TABLE_ACTIONS } from '@/config/transaction-actions.config';
 
 export const getTransactionColumns = (
   getCategoryName: (id: string) => string,
@@ -104,44 +106,34 @@ export const getTransactionColumns = (
     render: (_, row) => (
       <div className="flex justify-end gap-2">
         <QuickMarkDropdown transaction={row} variant="icon" />
-        {row.isMerged && onUnmerge && (
-          <Button
-            onClick={() => onUnmerge(row.id)}
-            variant="ghost"
-            size="icon"
-            title="Unmerge this transaction"
-            className="text-warning hover:bg-warning/10 hover:text-warning"
-          >
-            <Undo className="h-4 w-4" />
-          </Button>
-        )}
-        {onHistory && (
-          <Button
-            onClick={() => onHistory(row)}
-            variant="ghost"
-            size="icon"
-            title="View transaction history"
-            className="text-accent-foreground hover:text-accent-foreground/80"
-          >
-            <History className="h-4 w-4" />
-          </Button>
-        )}
-        <Button
-          onClick={() => onEdit(row)}
-          variant="ghost"
-          size="icon"
-          className="text-primary hover:bg-primary/10 hover:text-primary"
-        >
-          <Edit className="h-4 w-4" />
-        </Button>
-        <Button
-          onClick={() => onDelete(row.id)}
-          variant="ghost"
-          size="icon"
-          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
+        <ConfigDrivenActionMenu
+          actions={getFilteredActions(TRANSACTION_TABLE_ACTIONS, row, {
+            onHistory: !!onHistory,
+            onLink: true,
+            onConvertToGroupExpense: true,
+            onConvertToLendBorrow: true,
+            onAddAttachment: true,
+          })}
+          transaction={row}
+          onAction={(actionId: string) => {
+            switch (actionId) {
+              case 'edit':
+                onEdit(row);
+                break;
+              case 'delete':
+                onDelete(row.id);
+                break;
+              case 'history':
+                onHistory?.(row);
+                break;
+              case 'unmerge':
+                onUnmerge?.(row.id);
+                break;
+            }
+          }}
+          variant="icon"
+          size="sm"
+        />
       </div>
     ),
     width: '200px',

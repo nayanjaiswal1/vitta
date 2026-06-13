@@ -1,18 +1,12 @@
 import { format } from 'date-fns';
-import {
-  Edit,
-  Trash2,
-  History,
-  ArrowUpRight,
-  ArrowDownRight,
-  CheckCircle,
-  Tag,
-} from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight, CheckCircle, Tag } from 'lucide-react';
 import { useState } from 'react';
 import { VirtualCardList } from '@/components/virtual';
 import { useCurrency } from '@/hooks/useCurrency';
 import { QuickMarkDropdown } from './QuickMarkDropdown';
 import { Button } from '@/components/ui/button';
+import { ConfigDrivenActionMenu } from '@/components/transaction/ConfigDrivenActionMenu';
+import { getFilteredActions, TRANSACTION_CARD_ACTIONS } from '@/config/transaction-actions.config';
 import type { Transaction } from '@/types/entities';
 
 interface TransactionCardsProps {
@@ -152,63 +146,36 @@ export default function TransactionCards({
         </div>
 
         {/* Actions */}
-        <div className="mt-3 flex items-center justify-end gap-2 border-t border-border pt-3">
+        <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
           {/* Quick Mark */}
           <QuickMarkDropdown transaction={transaction} variant="button" />
 
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              onEdit(transaction);
+          {/* Config-driven action menu */}
+          <ConfigDrivenActionMenu
+            actions={getFilteredActions(TRANSACTION_CARD_ACTIONS, transaction, {
+              onHistory: !!transaction.hasHistory && !!onHistory,
+              onUnmerge: isMerged && !!onUnmerge,
+            })}
+            transaction={transaction}
+            onAction={(actionId: string) => {
+              switch (actionId) {
+                case 'edit':
+                  onEdit(transaction);
+                  break;
+                case 'delete':
+                  onDelete(transaction.id);
+                  break;
+                case 'history':
+                  onHistory?.(transaction);
+                  break;
+                case 'unmerge':
+                  onUnmerge?.(transaction.id);
+                  break;
+              }
             }}
-            className="text-primary hover:bg-primary/10"
-          >
-            <Edit className="h-4 w-4" />
-            <span>Edit</span>
-          </Button>
-
-          {transaction.hasHistory && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                onHistory(transaction);
-              }}
-            >
-              <History className="h-4 w-4" />
-              <span>History</span>
-            </Button>
-          )}
-
-          {isMerged && onUnmerge && (
-            <Button
-              onClick={(e) => {
-                e.stopPropagation();
-                onUnmerge(transaction.id);
-              }}
-              variant="ghost"
-              size="sm"
-              className="text-warning hover:bg-warning/10 hover:text-warning"
-            >
-              <span>Unmerge</span>
-            </Button>
-          )}
-
-          <Button
-            variant="ghost"
+            variant="button"
             size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete(transaction.id);
-            }}
-            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-          >
-            <Trash2 className="h-4 w-4" />
-            <span>Delete</span>
-          </Button>
+          />
         </div>
       </div>
     );

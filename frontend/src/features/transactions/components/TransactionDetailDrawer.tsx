@@ -10,14 +10,12 @@ import {
   CheckCircle2,
   ArrowRight,
   DollarSign,
-  Link2,
   TrendingUp,
   Repeat,
   Calendar,
   CreditCard,
   Tag,
   Building,
-  Edit,
   ExternalLink,
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
@@ -25,6 +23,11 @@ import { transactionsApi } from '@/services/api';
 import { sourceTypeIconMap, sourceTypeLabels, sourceTypeColors } from '../utils/transactionIcons';
 import { useUpdateTransaction } from '../hooks/useTransactionMutations';
 import { Button } from '@/components/ui/button';
+import { ConfigDrivenActionMenu } from '@/components/transaction/ConfigDrivenActionMenu';
+import {
+  getFilteredActions,
+  TRANSACTION_DETAIL_ACTIONS,
+} from '@/config/transaction-actions.config';
 
 interface TransactionDetailDrawerProps {
   transaction: any;
@@ -470,37 +473,47 @@ export default function TransactionDetailDrawer({
           <div className="rounded-xl border border-border p-4">
             <h3 className="mb-3 text-sm font-semibold text-foreground">Actions</h3>
             <div className="grid grid-cols-2 gap-2">
-              <Button onClick={() => onEdit(transaction)} variant="outline">
-                <Edit className="h-4 w-4" />
-                Edit
-              </Button>
-
-              {onLink && (
-                <Button onClick={() => onLink(transaction)} variant="outline">
-                  <Link2 className="h-4 w-4" />
-                  Link
-                </Button>
-              )}
-
-              {!isLinked && (
-                <>
-                  <Button
-                    onClick={() => navigate(`/groups/new?fromTransaction=${transaction.id}`)}
-                    variant="outline"
-                  >
-                    <Users className="h-4 w-4" />
-                    Group
-                  </Button>
-                  <Button
-                    onClick={() => navigate(`/lend-borrow/new?fromTransaction=${transaction.id}`)}
-                    variant="outline"
-                  >
-                    <DollarSign className="h-4 w-4" />
-                    Lend/Borrow
-                  </Button>
-                </>
-              )}
+              <ConfigDrivenActionMenu
+                actions={getFilteredActions(TRANSACTION_DETAIL_ACTIONS, transaction, {
+                  onEdit: true,
+                  onLink: !!onLink,
+                })}
+                transaction={transaction}
+                onAction={(actionId: string) => {
+                  switch (actionId) {
+                    case 'edit':
+                      onEdit(transaction);
+                      break;
+                    case 'link':
+                      onLink?.(transaction);
+                      break;
+                  }
+                }}
+                variant="button"
+                layout="vertical"
+              />
             </div>
+
+            {!isLinked && (
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <Button
+                  onClick={() => navigate(`/groups/new?fromTransaction=${transaction.id}`)}
+                  variant="outline"
+                  size="sm"
+                >
+                  <Users className="h-4 w-4" />
+                  Group
+                </Button>
+                <Button
+                  onClick={() => navigate(`/lend-borrow/new?fromTransaction=${transaction.id}`)}
+                  variant="outline"
+                  size="sm"
+                >
+                  <DollarSign className="h-4 w-4" />
+                  Lend/Borrow
+                </Button>
+              </div>
+            )}
           </div>
 
           {/* Activity */}

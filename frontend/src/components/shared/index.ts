@@ -14,3 +14,6 @@ export type { FormInputProps } from './FormInput';
 
 export { ActionButtons } from './ActionButtons';
 export type { ActionButtonsProps } from './ActionButtons';
+
+export { ConfigDrivenMenu, ButtonMenu } from './ConfigDrivenMenu';
+export type { ConfigDrivenMenuProps, MenuActionItem } from './ConfigDrivenMenu';

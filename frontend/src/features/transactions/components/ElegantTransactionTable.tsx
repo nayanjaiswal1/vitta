@@ -3,20 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ColumnDef } from '@tanstack/react-table';
 import { ElegantTable } from '@/design-system/ElegantTable';
 import { format, isSameDay, isSameYear } from 'date-fns';
-import {
-  Edit,
-  History,
-  Trash2,
-  Calendar,
-  Paperclip,
-  Upload,
-  Save,
-  X,
-  Check,
-  Link2,
-  Users,
-  HandCoins,
-} from 'lucide-react';
+import { Calendar, Paperclip, Upload, Save, X, Check, Link2 } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import {
   getCategoryIcon,
@@ -29,6 +16,7 @@ import {
 } from '../utils/transactionIcons';
 import type { Transaction, Category, Account } from '@/types/entities';
 import { Button } from '@/components/ui/button';
+import { getFilteredActions, TRANSACTION_TABLE_ACTIONS } from '@/config/transaction-actions.config';
 
 interface PendingChange {
   id: string;
@@ -669,38 +657,29 @@ export function ElegantTransactionTable({
   ).filter((col) => !hiddenColumns.includes((col as any).accessorKey));
 
   const rowActions = useMemo(() => {
-    const actions = [
-      { label: 'Full Edit', action: 'edit', icon: <Edit className="h-4 w-4" /> },
-      { label: 'Add Attachment', action: 'attachment', icon: <Upload className="h-4 w-4" /> },
-    ];
-    if (onHistory)
-      actions.push({
-        label: 'View History',
-        action: 'history',
-        icon: <History className="h-4 w-4" />,
-      });
-    // Add Link option
-    if (onLink)
-      actions.push({
-        label: 'Link to Other Entity',
-        action: 'link',
-        icon: <Link2 className="h-4 w-4" />,
-      });
-    if (onConvertToGroupExpense)
-      actions.push({
-        label: 'Convert to Group Expense',
-        action: 'convertToGroupExpense',
-        icon: <Users className="h-4 w-4" />,
-      });
-    if (onConvertToLendBorrow)
-      actions.push({
-        label: 'Convert to Lend/Borrow',
-        action: 'convertToLendBorrow',
-        icon: <HandCoins className="h-4 w-4" />,
-      });
-    actions.push({ label: 'Delete', action: 'delete', icon: <Trash2 className="h-4 w-4" /> });
-    return actions;
-  }, [onHistory, onConvertToGroupExpense, onConvertToLendBorrow, onLink]);
+    // Build available callbacks for conditional action rendering
+    const availableCallbacks = {
+      onHistory: !!onHistory,
+      onLink: !!onLink,
+      onConvertToGroupExpense: !!onConvertToGroupExpense,
+      onConvertToLendBorrow: !!onConvertToLendBorrow,
+      onAddAttachment: !!onAddAttachment,
+    };
+
+    // Filter base actions based on availability and conditions
+    const filteredActions = getFilteredActions(
+      TRANSACTION_TABLE_ACTIONS,
+      {}, // Generic transaction object for condition checking
+      availableCallbacks,
+    );
+
+    // Convert to legacy action format for ElegantTable compatibility
+    return filteredActions.map((action) => ({
+      label: action.label,
+      action: action.id,
+      icon: <action.icon className="h-4 w-4" />,
+    }));
+  }, [onHistory, onConvertToGroupExpense, onConvertToLendBorrow, onLink, onAddAttachment]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [attachmentRowId, setAttachmentRowId] = useState<string | null>(null);
