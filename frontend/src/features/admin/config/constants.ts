@@ -3,17 +3,17 @@ import { SubscriptionTier } from '@/config/subscription-config';
 import { AdminUser as User } from '../types';
 
 export const TIER_CONFIG = {
-  [SubscriptionTier.FREE]: { color: 'bg-muted/10 text-muted border-gray-200', icon: Users },
+  [SubscriptionTier.FREE]: { color: 'bg-muted/10 text-muted-foreground border-border', icon: Users },
   [SubscriptionTier.BASIC]: {
-    color: 'bg-primary/1050 text-primary600 border-primary/20200',
+    color: 'bg-primary/10 text-primary border-primary/20',
     icon: Shield,
   },
   [SubscriptionTier.PREMIUM]: {
-    color: 'bg-purple-50 text-purple-600 border-purple-200',
+    color: 'bg-accent/10 text-accent border-accent/30',
     icon: Sparkles,
   },
   [SubscriptionTier.ENTERPRISE]: {
-    color: 'bg-amber-50 text-amber-600 border-amber-200',
+    color: 'bg-warning/10 text-warning border-warning/30',
     icon: Crown,
   },
 };

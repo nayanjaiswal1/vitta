@@ -1,6 +1,6 @@
 import { Report } from '../types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -51,20 +51,20 @@ export default function ReportCard({
   const getTypeBadgeColor = (type: string) => {
     const colors: Record<string, string> = {
       monthly_summary: 'bg-primary/10 text-primary',
-      tax_report: 'bg-purple-100 text-purple-800',
+      tax_report: 'bg-accent/10 text-accent',
       year_over_year: 'bg-success/10 text-success',
       month_over_month: 'bg-success/10 text-success',
       quarter_over_quarter: 'bg-success/10 text-success',
       budget_vs_actual: 'bg-warning/10 text-warning',
-      category_spending: 'bg-orange-100 text-orange-800',
-      investment_performance: 'bg-indigo-100 text-indigo-800',
-      group_expense_settlement: 'bg-pink-100 text-pink-800',
-      cash_flow: 'bg-cyan-100 text-cyan-800',
-      net_worth: 'bg-emerald-100 text-emerald-800',
-      profit_loss: 'bg-danger/10 text-danger',
-      custom: 'bg-muted/10 text-muted',
+      category_spending: 'bg-warning/10 text-warning',
+      investment_performance: 'bg-primary/10 text-primary',
+      group_expense_settlement: 'bg-accent/10 text-accent',
+      cash_flow: 'bg-primary/10 text-primary',
+      net_worth: 'bg-success/10 text-success',
+      profit_loss: 'bg-destructive/10 text-destructive',
+      custom: 'bg-muted/10 text-muted-foreground',
     };
-    return colors[type] || 'bg-muted/10 text-muted';
+    return colors[type] || 'bg-muted/10 text-muted-foreground';
   };
 
   return (

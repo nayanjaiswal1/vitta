@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { X, Users, DollarSign, TrendingUp, Repeat, Loader2 } from 'lucide-react';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/design-system/Input';
 import { Label } from '@/design-system/Label';
 import {
@@ -197,22 +197,22 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="w-full max-w-lg rounded-xl bg-white shadow-2xl">
+      <div className="w-full max-w-lg rounded-xl bg-card shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b px-6 py-4">
           <h2 className="text-lg font-semibold">Link Transaction</h2>
-          <button onClick={handleClose} className="rounded-full p-1 hover:bg-muted/10">
+          <Button onClick={handleClose} variant="ghost" size="icon">
             <X className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
 
         {/* Content */}
         <div className="space-y-4 px-6 py-4">
           {/* Transaction Info */}
           <div className="rounded-lg bg-muted/10 p-3">
-            <p className="text-sm text-muted">Linking transaction:</p>
+            <p className="text-sm text-muted-foreground">Linking transaction:</p>
             <p className="font-medium">{transaction?.description || 'Unknown'}</p>
-            <p className="text-sm text-muted">
+            <p className="text-sm text-muted-foreground">
               {symbol}
               {Number(transaction?.amount || 0).toFixed(2)}
             </p>
@@ -230,9 +230,10 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
                 { value: 'investment', label: 'Investment', icon: TrendingUp },
                 { value: 'recurring', label: 'Recurring', icon: Repeat },
               ].map((type) => (
-                <button
+                <Button
                   key={type.value}
                   onClick={() => setValue('linkType', type.value as LinkType)}
+                  variant="ghost"
                   className={`flex items-center gap-2 rounded-lg border p-3 text-sm transition ${
                     linkType === type.value
                       ? 'border-primary/20 bg-primary/10 text-primary'
@@ -241,7 +242,7 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
                 >
                   <type.icon className="h-4 w-4" />
                   {type.label}
-                </button>
+                </Button>
               ))}
             </div>
           </div>

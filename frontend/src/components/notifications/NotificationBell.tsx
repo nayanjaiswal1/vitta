@@ -6,6 +6,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { Popover, PopoverContent, PopoverTrigger } from '@/design-system';
 import { formatDistanceToNow } from 'date-fns';
 import { Notification } from '@/types/entities';
+import { Button } from '@/components/ui/button';
 
 export function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
@@ -119,15 +120,16 @@ export function NotificationBell() {
         {/* Header */}
         <div className="flex items-center justify-between ">
           {unreadCount > 0 && (
-            <button
+            <Button
               onClick={handleMarkAllAsRead}
               disabled={markAllAsReadMutation.isPending}
-              className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 transition-colors disabled:opacity-50"
+              variant="ghost"
+              size="sm"
               type="button"
             >
               <CheckCheck className="h-3 w-3" />
               Mark all read
-            </button>
+            </Button>
           )}
         </div>
 
@@ -179,25 +181,29 @@ export function NotificationBell() {
                         </span>
                         <div className="flex gap-1">
                           {!notification.isRead && (
-                            <button
+                            <Button
                               onClick={(e) => handleMarkAsRead(notification.id, e)}
                               disabled={markAsReadMutation.isPending}
-                              className="rounded p-1 text-muted-foreground hover:bg-accent/20 hover:text-primary transition-colors disabled:opacity-50"
+                              variant="ghost"
+                              size="icon"
                               aria-label="Mark as read"
                               type="button"
+                              className="h-6 w-6"
                             >
                               <Check className="h-3 w-3" />
-                            </button>
+                            </Button>
                           )}
-                          <button
+                          <Button
                             onClick={(e) => handleDelete(notification.id, e)}
                             disabled={deleteMutation.isPending}
-                            className="rounded p-1 text-muted-foreground hover:bg-destructive/20 hover:text-destructive transition-colors disabled:opacity-50"
+                            variant="ghost"
+                            size="icon"
                             aria-label="Delete notification"
                             type="button"
+                            className="h-6 w-6 hover:bg-destructive/20 hover:text-destructive"
                           >
                             <Trash2 className="h-3 w-3" />
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     </div>

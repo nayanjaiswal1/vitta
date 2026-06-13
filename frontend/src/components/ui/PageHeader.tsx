@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { Search, Filter } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface Breadcrumb {
   label: string;
@@ -59,19 +60,8 @@ export function PageHeader({
   customRight,
   className = '',
 }: PageHeaderProps) {
-  const getButtonClasses = (variant: PageHeaderButton['variant'] = 'secondary') => {
-    const baseClasses =
-      'flex items-center gap-2 rounded-button px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap';
-
-    switch (variant) {
-      case 'primary':
-        return `${baseClasses} bg-primary text-primary-foreground hover:bg-primary-hover`;
-      case 'outline':
-        return `${baseClasses} border border-border bg-background text-foreground hover:bg-accent`;
-      case 'secondary':
-      default:
-        return `${baseClasses} border border-border bg-background text-foreground hover:bg-accent`;
-    }
+  const getButtonVariant = (variant: PageHeaderButton['variant'] = 'secondary'): 'default' | 'outline' => {
+    return variant === 'primary' ? 'default' : 'outline';
   };
 
   return (
@@ -113,9 +103,11 @@ export function PageHeader({
             <>
               {/* Filter button */}
               {showFilter && (
-                <button
+                <Button
                   onClick={onFilterClick}
-                  className="flex items-center gap-1.5 sm:gap-2 rounded-button border border-border bg-background px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-foreground hover:bg-accent whitespace-nowrap"
+                  variant="outline"
+                  size="sm"
+                  className="whitespace-nowrap"
                 >
                   <Filter className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   <span className="hidden xs:inline">Filters</span>
@@ -124,24 +116,24 @@ export function PageHeader({
                       {activeFiltersCount}
                     </span>
                   )}
-                </button>
+                </Button>
               )}
 
               {/* Action buttons */}
               {buttons.map((button, index) => {
                 const Icon = button.icon;
                 return (
-                  <button
+                  <Button
                     key={index}
                     onClick={button.onClick}
                     disabled={button.disabled}
-                    className={`${getButtonClasses(button.variant)} ${button.className || ''} ${
-                      button.disabled ? 'opacity-50 cursor-not-allowed' : ''
-                    }`}
+                    variant={getButtonVariant(button.variant)}
+                    size="sm"
+                    className={`whitespace-nowrap ${button.className || ''}`}
                   >
                     {Icon && <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
                     {button.label}
-                  </button>
+                  </Button>
                 );
               })}
             </>

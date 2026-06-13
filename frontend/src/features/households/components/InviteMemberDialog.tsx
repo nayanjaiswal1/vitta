@@ -9,7 +9,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/design-system/AlertDialog';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 import { toast } from 'react-hot-toast';
 import { householdsApi } from '@services/api';
 import { ConfigurableForm } from '@/components/form/ConfigurableForm';

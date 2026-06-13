@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { Edit, Trash2, CheckCircle, Clock, AlertCircle, Users } from 'lucide-react';
 import { ColumnConfig } from '@components/table';
 import { getCurrencySymbol } from '@/stores/preferencesStore';
+import { Button } from '@/components/ui/button';
 
 const getStatusIcon = (status: string) => {
   switch (status) {
@@ -10,7 +11,7 @@ const getStatusIcon = (status: string) => {
     case 'partial':
       return <Clock className="h-5 w-5 text-warning" />;
     case 'pending':
-      return <AlertCircle className="h-5 w-5 text-danger" />;
+      return <AlertCircle className="h-5 w-5 text-destructive" />;
     default:
       return null;
   }
@@ -23,7 +24,7 @@ const getStatusColor = (status: string) => {
     case 'partial':
       return 'text-warning';
     case 'pending':
-      return 'text-danger';
+      return 'text-destructive';
     default:
       return 'text-muted-foreground';
   }
@@ -42,7 +43,7 @@ export const getLendBorrowColumns = (
     render: (value) => (
       <span
         className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
-          value === 'lend' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
+          value === 'lend' ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'
         }`}
       >
         {value === 'lend' ? 'Lend' : 'Borrow'}
@@ -128,41 +129,49 @@ export const getLendBorrowColumns = (
       <div className="flex justify-end gap-2">
         {row.status !== 'settled' && !row.convertedToGroup && (
           <>
-            <button
+            <Button
               onClick={() => onRecordPayment(row)}
-              className="text-sm text-success hover:text-success"
+              variant="link"
+              size="sm"
+              className="h-auto p-0 text-success hover:text-success"
             >
               Record Payment
-            </button>
+            </Button>
             {onConvertToGroup && (
-              <button
+              <Button
                 onClick={() => onConvertToGroup(row)}
-                className="text-sm text-purple-600 hover:text-purple-900 flex items-center gap-1"
+                variant="link"
+                size="sm"
+                className="h-auto p-0 text-accent hover:text-accent/80"
                 title="Convert to shared expense group"
               >
-                <Users className="inline h-4 w-4" />
+                <Users className="h-4 w-4" />
                 <span>Convert</span>
-              </button>
+              </Button>
             )}
           </>
         )}
         {row.convertedToGroup && (
           <span className="text-sm text-muted-foreground italic">Converted to Group</span>
         )}
-        <button
+        <Button
           onClick={() => onEdit(row)}
-          className="text-primary hover:text-primary"
+          variant="ghost"
+          size="icon"
           disabled={row.convertedToGroup}
+          className="h-8 w-8"
         >
-          <Edit className="inline h-4 w-4" />
-        </button>
-        <button
+          <Edit className="h-4 w-4" />
+        </Button>
+        <Button
           onClick={() => onDelete(row.id)}
-          className="text-danger hover:text-danger"
+          variant="ghost"
+          size="icon"
           disabled={row.convertedToGroup}
+          className="h-8 w-8 text-destructive hover:text-destructive"
         >
-          <Trash2 className="inline h-4 w-4" />
-        </button>
+          <Trash2 className="h-4 w-4" />
+        </Button>
       </div>
     ),
     width: '280px',

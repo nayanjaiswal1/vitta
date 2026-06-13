@@ -1,5 +1,6 @@
 import { useFormContext, Controller } from 'react-hook-form';
 import { Users, Check } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface Member {
   id: string;
@@ -53,11 +54,12 @@ export function MemberSelector({
               const isSelected = selectedValue === memberId;
 
               return (
-                <button
+                <Button
                   key={memberId}
                   type="button"
+                  variant="ghost"
                   onClick={() => setValue(name, memberId, { shouldValidate: true })}
-                  className={`flex w-full items-center gap-3 rounded-lg border p-3 text-left transition-colors ${
+                  className={`flex w-full items-center gap-3 rounded-lg border p-3 text-left transition-colors h-auto ${
                     isSelected
                       ? 'border-primary bg-primary/5'
                       : 'border-border bg-card hover:bg-accent/50'
@@ -72,7 +74,7 @@ export function MemberSelector({
                   </div>
                   <span className="flex-1 text-sm font-medium">{getMemberName(member)}</span>
                   {isSelected && <Check className="h-4 w-4 text-primary" />}
-                </button>
+                </Button>
               );
             })}
           </div>

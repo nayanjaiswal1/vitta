@@ -7,6 +7,7 @@ import { useCurrency } from '@/hooks/useCurrency';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 
 import { Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { BudgetHeader } from '../components/BudgetHeader';
 import { CategorySearch } from '../components/CategorySearch';
 import { CategoryRow } from '../components/CategoryRow';
@@ -136,7 +137,7 @@ export default function CreateBudgetPage() {
     <div className="min-h-screen relative bg-background overflow-hidden">
       {/* Premium ambient background blobs */}
       <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[120px] pointer-events-none mix-blend-multiply mix-blend-screen" />
-      <div className="absolute top-[40%] right-[-10%] w-[30%] h-[30%] bg-indigo-500/10 rounded-full blur-[100px] pointer-events-none mix-blend-multiply mix-blend-screen" />
+      <div className="absolute top-[40%] right-[-10%] w-[30%] h-[30%] bg-primary/10 rounded-full blur-[100px] pointer-events-none mix-blend-multiply mix-blend-screen" />
       <div className="absolute bottom-[-10%] left-[20%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[120px] pointer-events-none mix-blend-multiply mix-blend-screen" />
 
       <div className="relative z-10">
@@ -173,13 +174,13 @@ export default function CreateBudgetPage() {
                     profile.
                   </p>
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                    <button
+                    <Button
                       onClick={() => setShowAiModal(true)}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-gradient-to-r from-primary to-indigo-600 hover:from-primary/90 hover:to-indigo-600/90 text-white rounded-xl shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/40 hover:-translate-y-0.5 transition-all duration-300 font-semibold text-base"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-gradient-to-r from-primary to-indigo-600 hover:from-primary/90 hover:to-indigo-600/90 text-white rounded-xl shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/40 hover:-translate-y-0.5 transition-all duration-300 font-semibold"
                     >
                       <Sparkles className="h-5 w-5 animate-pulse" />
                       Auto-Generate with AI
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>

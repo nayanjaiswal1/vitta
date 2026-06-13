@@ -4,6 +4,7 @@ import Modal from '@components/ui/Modal';
 import TwoFactorInput from './TwoFactorInput';
 import { authApi } from '@services/api';
 import { AlertTriangle, AlertCircle } from 'lucide-react';
+import { Button } from '@components/ui/button';
 
 interface Disable2FAModalProps {
   isOpen: boolean;
@@ -39,12 +40,12 @@ export default function Disable2FAModal({ isOpen, onClose, onSuccess }: Disable2
     <Modal isOpen={isOpen} onClose={onClose} title="Disable Two-Factor Authentication" size="md">
       <div className="space-y-6">
         {/* Warning Message */}
-        <div className="rounded-md bg-amber-50 p-4">
+        <div className="rounded-md bg-warning/10 p-4">
           <div className="flex">
-            <AlertTriangle className="h-5 w-5 text-amber-400" />
+            <AlertTriangle className="h-5 w-5 text-warning" />
             <div className="ml-3">
-              <h3 className="text-sm font-medium text-amber-800">Warning</h3>
-              <p className="mt-1 text-sm text-amber-700">
+              <h3 className="text-sm font-medium text-warning">Warning</h3>
+              <p className="mt-1 text-sm text-warning">
                 Disabling two-factor authentication will make your account less secure. You will
                 only need your password to log in.
               </p>
@@ -71,11 +72,11 @@ export default function Disable2FAModal({ isOpen, onClose, onSuccess }: Disable2
 
         {/* Error Message */}
         {disableMutation.error && (
-          <div className="rounded-md bg-error p-4">
+          <div className="rounded-md bg-destructive/10 p-4">
             <div className="flex">
-              <AlertCircle className="h-5 w-5 text-error" />
+              <AlertCircle className="h-5 w-5 text-destructive" />
               <div className="ml-3">
-                <p className="text-sm text-error">Invalid verification code. Please try again.</p>
+                <p className="text-sm text-destructive">Invalid verification code. Please try again.</p>
               </div>
             </div>
           </div>
@@ -83,20 +84,24 @@ export default function Disable2FAModal({ isOpen, onClose, onSuccess }: Disable2
 
         {/* Action Buttons */}
         <div className="flex gap-3 pt-4">
-          <button
+          <Button
             onClick={onClose}
             disabled={disableMutation.isPending}
-            className="flex-1 rounded-md border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted disabled:bg-muted disabled:cursor-not-allowed"
+            variant="outline"
+            size="sm"
+            className="flex-1"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleDisable}
             disabled={code.length !== 6 || disableMutation.isPending}
-            className="flex-1 rounded-md bg-destructive px-4 py-2 text-sm font-medium text-white hover:bg-destructive-hover disabled:bg-destructive/50"
+            variant="destructive"
+            size="sm"
+            className="flex-1"
           >
             {disableMutation.isPending ? 'Disabling...' : 'Disable 2FA'}
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>

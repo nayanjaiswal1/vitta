@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { api } from '@services/api';
 import { API_CONFIG } from '@config/api.config';
 import { CheckCircle2, XCircle, Loader2, ArrowLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
@@ -97,18 +98,20 @@ export function VerifyEmailPage() {
                   </div>
 
                   <div className="space-y-3 pt-2">
-                    <button
+                    <Button
+                      variant="default"
                       onClick={() => navigate('/login')}
-                      className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-all duration-200 active:scale-[0.98]"
+                      className="w-full"
                     >
                       Go to Login
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
                       onClick={() => navigate('/resend-verification')}
-                      className="w-full rounded-lg border border-border bg-card hover:bg-accent/50 px-4 py-2.5 text-sm font-medium text-foreground transition-all duration-200 active:scale-[0.98]"
+                      className="w-full"
                     >
                       Resend Verification Email
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </>

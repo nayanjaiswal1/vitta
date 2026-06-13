@@ -1,5 +1,6 @@
 import { Download } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
+import { Button } from '@/components/ui/button';
 
 interface AccountsFooterProps {
   totalAccounts: number;
@@ -17,26 +18,28 @@ export function AccountsFooter({
   const { formatLocale } = useCurrency();
 
   return (
-    <div className="flex items-center justify-between px-6 py-4 text-[13px] text-muted bg-white rounded-b-xl border-t border-border">
+    <div className="flex items-center justify-between px-6 py-4 text-[13px] text-muted-foreground bg-card rounded-b-xl border-t border-border">
       <div className="flex items-center gap-4">
         <span>Showing {totalAccounts} accounts</span>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           onClick={onExport}
-          className="flex items-center gap-1.5 font-medium hover:text-muted transition-colors"
+          className="gap-1.5 font-medium"
         >
           <Download className="w-4 h-4" />
           Export Data
-        </button>
+        </Button>
       </div>
       <div className="flex items-center gap-6">
         <span>
           Total Balance:{' '}
-          <span className="font-semibold text-muted">{formatLocale(totalBalance)}</span>
+          <span className="font-semibold text-muted-foreground">{formatLocale(totalBalance)}</span>
         </span>
         <span>
           Reconciled:{' '}
-          <span className="font-semibold text-muted">
+          <span className="font-semibold text-muted-foreground">
             {reconciledCount}/{totalAccounts}
           </span>
         </span>

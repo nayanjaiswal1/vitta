@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button';
+
 interface DialogProps {
   isOpen: boolean;
   onClose: () => void;
@@ -14,20 +16,22 @@ export const Dialog = ({ isOpen, onClose, title, children, onSave, saveLoading }
         <h2 className="text-lg font-semibold text-foreground mb-3">{title}</h2>
         {children}
         <div className="flex gap-2 mt-5">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
             disabled={saveLoading}
-            className="flex-1 px-4 py-2 text-sm font-medium bg-white border border-border text-foreground rounded-lg hover:bg-muted disabled:opacity-50"
+            className="flex-1"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="default"
             onClick={onSave}
             disabled={saveLoading}
-            className="flex-1 px-4 py-2 text-sm font-medium bg-primary/10 hover:bg-primary/10 text-white rounded-lg disabled:opacity-50"
+            className="flex-1 bg-primary/10 hover:bg-primary"
           >
             {saveLoading ? 'Saving...' : 'Save'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

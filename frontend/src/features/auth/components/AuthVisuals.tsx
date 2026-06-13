@@ -65,7 +65,7 @@ export function AuthVisuals({
             <div className="mb-5 flex items-start justify-between">
               <div>
                 <div className="mb-1.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  <BarChart3 className="h-3.5 w-3.5 text-indigo-400" />
+                  <BarChart3 className="h-3.5 w-3.5 text-primary" />
                   Total Balance
                 </div>
                 <div className="flex items-baseline gap-2">
@@ -142,11 +142,11 @@ export function AuthVisuals({
             <div className="space-y-3 relative">
               <div className="flex items-center gap-2.5">
                 <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-orange-500/30 to-amber-500/20 flex items-center justify-center border border-orange-500/30 shadow-card-hover shadow-orange-500/10">
-                  <Activity className="h-4.5 w-4.5 text-orange-400" />
+                  <Activity className="h-4.5 w-4.5 text-warning" />
                 </div>
                 <div>
                   <div className="text-[11px] font-bold text-white">Activity</div>
-                  <div className="text-[9px] text-orange-400/80 font-medium">Live Feed</div>
+                  <div className="text-[9px] text-warning/80 font-medium">Live Feed</div>
                 </div>
               </div>
               <div className="space-y-2">
@@ -202,7 +202,7 @@ export function AuthVisuals({
                 key={idx}
                 className="group flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-white/8 to-white/4 rounded-lg border border-white/10 hover:border-white/20 hover:bg-white/12 transition-all duration-300"
               >
-                <span className="text-indigo-300 group-hover:text-indigo-200 transition-colors">
+                <span className="text-primary group-hover:text-primary transition-colors">
                   {feature.icon}
                 </span>
                 <span className="text-[11px] font-semibold text-white/90 group-hover:text-white transition-colors">

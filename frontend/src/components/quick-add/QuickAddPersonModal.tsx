@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -8,6 +8,7 @@ import { X, User, Mail, Phone, DollarSign, Zap } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
+import { Button } from '@/components/ui/button';
 
 interface QuickAddPersonModalProps {
   isOpen: boolean;
@@ -158,27 +159,28 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
-      <div className="w-full max-w-md rounded-lg bg-white shadow-xl">
+      <div className="w-full max-w-md rounded-lg bg-card shadow-xl">
         <div className="flex items-center justify-between border-b border-border px-5 pt-4 pb-2">
           <div className="flex items-center gap-2">
             <Zap className="h-5 w-5 text-warning" />
-            <h2 className="text-lg font-semibold text-muted">
+            <h2 className="text-lg font-semibold text-muted-foreground">
               Quick Add {mode === 'lend' ? 'Lend' : mode === 'borrow' ? 'Borrow' : 'Expense'}
             </h2>
           </div>
-          <button
+          <Button
             onClick={handleClose}
-            className="rounded-lg p-1 text-muted hover:bg-muted/10 hover:text-muted"
+            variant="ghost"
+            size="icon"
           >
             <X className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
 
         <div className="px-5 pt-4 pb-4">
           <div className="mb-6 flex items-center justify-center gap-2">
             <div
               className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
-                step === 'person' ? 'bg-primary/10 text-white' : 'bg-success/10 text-white'
+                step === 'person' ? 'bg-primary text-primary-foreground' : 'bg-success text-white'
               }`}
             >
               1
@@ -186,7 +188,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
             <div className={`h-1 w-16 ${step === 'amount' ? 'bg-primary/10' : 'bg-muted/10'}`} />
             <div
               className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
-                step === 'amount' ? 'bg-primary/10 text-white' : 'bg-muted/10 text-muted'
+                step === 'amount' ? 'bg-primary text-primary-foreground' : 'bg-muted/10 text-muted-foreground'
               }`}
             >
               2
@@ -196,11 +198,11 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
           {step === 'person' && (
             <div className="space-y-4">
               <div>
-                <label className="mb-2 block text-sm font-medium text-muted">
-                  Name <span className="text-danger">*</span>
+                <label className="mb-2 block text-sm font-medium text-muted-foreground">
+                  Name <span className="text-destructive">*</span>
                 </label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
+                  <User className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                   <input
                     type="text"
                     {...register('personName', { required: true })}
@@ -215,11 +217,11 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-muted">
+                <label className="mb-2 block text-sm font-medium text-muted-foreground">
                   Email (optional)
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
+                  <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                   <input
                     type="email"
                     {...register('personEmail')}
@@ -233,11 +235,11 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-muted">
+                <label className="mb-2 block text-sm font-medium text-muted-foreground">
                   Phone (optional)
                 </label>
                 <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
+                  <Phone className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                   <input
                     type="tel"
                     {...register('personPhone')}
@@ -247,23 +249,24 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
                 </div>
               </div>
 
-              <button
+              <Button
                 onClick={handleNext}
-                className="w-full rounded-lg bg-primary/10 px-4 py-3 font-medium text-white hover:bg-primary/10"
+                variant="default"
+                className="w-full"
               >
                 Next: Add Amount
-              </button>
+              </Button>
             </div>
           )}
 
           {step === 'amount' && (
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div>
-                <label className="mb-2 block text-sm font-medium text-muted">
-                  Amount <span className="text-danger">*</span>
+                <label className="mb-2 block text-sm font-medium text-muted-foreground">
+                  Amount <span className="text-destructive">*</span>
                 </label>
                 <div className="relative">
-                  <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
+                  <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                   <input
                     type="number"
                     step="0.01"
@@ -279,20 +282,21 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
 
                 <div className="mt-2 flex flex-wrap gap-2">
                   {presets.map((preset) => (
-                    <button
+                    <Button
                       key={preset}
                       type="button"
                       onClick={() => setValue('amount', preset.toString())}
-                      className="rounded-lg border border-border px-3 py-1 text-sm font-medium text-muted hover:bg-muted/10"
+                      variant="outline"
+                      size="sm"
                     >
                       ${preset}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-muted">
+                <label className="mb-2 block text-sm font-medium text-muted-foreground">
                   Description (optional)
                 </label>
                 <input
@@ -304,24 +308,26 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
               </div>
 
               <div className="flex gap-3 pt-2">
-                <button
+                <Button
                   type="button"
                   onClick={() => setStep('person')}
-                  className="flex-1 rounded-lg border border-border bg-white px-4 py-2 font-medium text-muted hover:bg-muted/10"
+                  variant="outline"
+                  className="flex-1"
                 >
                   Back
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={
                     createLendBorrowMutation.isPending || createGroupWithExpenseMutation.isPending
                   }
-                  className="flex-1 rounded-lg bg-primary/10 px-4 py-2 font-medium text-white hover:bg-primary/10 disabled:opacity-50"
+                  variant="default"
+                  className="flex-1"
                 >
                   {createLendBorrowMutation.isPending || createGroupWithExpenseMutation.isPending
                     ? 'Creating...'
                     : 'Create'}
-                </button>
+                </Button>
               </div>
             </form>
           )}

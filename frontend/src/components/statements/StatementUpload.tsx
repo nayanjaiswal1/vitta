@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/design-system/Alert';
 import { Badge } from '@/design-system/Badge';
 import { Label } from '@/design-system/Label';
@@ -634,7 +634,7 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
           {uploadState.status === 'success' && uploadState.result && (
             <Alert className="border-success bg-success">
               {getStatementImportOutcome(uploadState.result).reviewRequired ? (
-                <AlertTriangle className="h-4 w-4 text-amber-600" />
+                <AlertTriangle className="h-4 w-4 text-warning" />
               ) : (
                 <CheckCircle2 className="h-4 w-4 text-success" />
               )}
@@ -653,7 +653,7 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
                     </span>
                   </div>
                   {getStatementImportOutcome(uploadState.result).errorMessage && (
-                    <p className="text-amber-700">
+                    <p className="text-warning">
                       {getStatementImportOutcome(uploadState.result).errorMessage}
                     </p>
                   )}

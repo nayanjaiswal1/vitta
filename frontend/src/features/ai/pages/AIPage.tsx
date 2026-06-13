@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { chatApi, aiApi, transactionsApi } from '@services/api';
 import { Send, Bot, User, Sparkles, FileText, CheckCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function AIPage() {
   const [message, setMessage] = useState('');
@@ -63,7 +64,7 @@ export default function AIPage() {
   return (
     <div className="flex h-[calc(100vh-12rem)] flex-col space-y-6">
       {/* Chat Container */}
-      <div className="flex flex-1 flex-col overflow-hidden rounded-lg bg-white shadow">
+      <div className="flex flex-1 flex-col overflow-hidden rounded-lg bg-card shadow">
         {/* Messages */}
         <div className="flex-1 space-y-4 overflow-y-auto p-6">
           {messages.map((msg, index) => (
@@ -110,13 +111,15 @@ export default function AIPage() {
             <p className="mb-3 text-sm font-medium text-foreground">Quick suggestions:</p>
             <div className="flex flex-wrap gap-2">
               {suggestions.slice(0, 4).map((suggestion: any, index: number) => (
-                <button
+                <Button
                   key={index}
+                  variant="secondary"
+                  size="sm"
                   onClick={() => handleSuggestion(suggestion.data?.text || suggestion.type)}
-                  className="rounded-full bg-muted px-4 py-2 text-sm text-foreground hover:bg-muted/80"
+                  className="rounded-full"
                 >
                   {suggestion.data?.text || suggestion.type}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -133,10 +136,11 @@ export default function AIPage() {
               placeholder="Type a message... (e.g., 'I spent $50 on groceries today')"
               className="flex-1 rounded-lg border border-border px-4 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
-            <button
+            <Button
+              variant="default"
               onClick={handleSend}
               disabled={!message.trim() || sendMessageMutation.isPending}
-              className="flex items-center gap-2 rounded-lg bg-primary px-6 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-50"
+              className="px-6"
             >
               {sendMessageMutation.isPending ? (
                 'Sending...'
@@ -146,7 +150,7 @@ export default function AIPage() {
                   Send
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -157,7 +161,7 @@ export default function AIPage() {
           icon={Sparkles}
           title="Auto-Categorize"
           description="Automatically categorize uncategorized transactions"
-          color="bg-purple-100 text-purple-600"
+          color="bg-accent/10 text-accent"
         />
         <AIToolCard
           icon={FileText}

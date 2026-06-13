@@ -14,6 +14,7 @@ import {
   ChevronUp,
   ArrowRight,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Insight, InsightSeverity } from '../types/insights.types';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Card } from '@/design-system/components/Card/Card';
@@ -151,16 +152,18 @@ export const InsightCard: React.FC<InsightCardProps> = ({ insight, onActionClick
           </div>
         </div>
 
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={() => setExpanded(!expanded)}
-          className="ml-2 p-1 hover:bg-accent rounded transition-colors"
+          className="ml-2 h-7 w-7"
         >
           {expanded ? (
             <ChevronUp className="w-4 h-4 text-muted-foreground" />
           ) : (
             <ChevronDown className="w-4 h-4 text-muted-foreground" />
           )}
-        </button>
+        </Button>
       </div>
 
       {(insight.actionable || onActionClick) && expanded && (

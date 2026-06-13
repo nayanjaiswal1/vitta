@@ -8,6 +8,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'react-hot-toast';
 import { useAuthStore } from '@stores/authStore';
 import { useEntityModal } from '@/hooks/useEntityModal';
+import { Button } from '@/components/ui/button';
 
 export default function CategoriesTab() {
   const queryClient = useQueryClient();
@@ -101,26 +102,29 @@ export default function CategoriesTab() {
           <div className="flex gap-1 flex-shrink-0 ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
             {!category.isReadOnly && (
               <>
-                <button
+                <Button
                   onClick={(e) => {
                     e.stopPropagation();
                     categoryModal.openEdit(category);
                   }}
-                  className="p-2 text-primary hover:bg-primary/10 rounded-md transition-colors"
+                  variant="ghost"
+                  size="icon"
                   aria-label="Edit category"
                 >
                   <Edit className="h-4 w-4" />
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={(e) => {
                     e.stopPropagation();
                     handleDelete(category.id, category.name);
                   }}
-                  className="p-2 text-destructive hover:bg-destructive/10 rounded-md transition-colors"
+                  variant="ghost"
+                  size="icon"
                   aria-label="Delete category"
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                 >
                   <Trash2 className="h-4 w-4" />
-                </button>
+                </Button>
               </>
             )}
           </div>
@@ -155,13 +159,13 @@ export default function CategoriesTab() {
               </span>
             </button>
           )}
-          <button
+          <Button
             onClick={() => categoryModal.openCreate()}
-            className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+            variant="default"
           >
             <Plus className="h-4 w-4" />
             Add Category
-          </button>
+          </Button>
         </div>
       </div>
 

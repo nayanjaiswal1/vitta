@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/design-system';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/design-system/Badge';
 import {
   DropdownMenu,

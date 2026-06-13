@@ -1,8 +1,9 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Settings, Plus, RotateCcw, Save, X, GripVertical, Eye } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useWidgetPreferences } from '../hooks/useWidgetPreferences';
 import { WidgetGallery } from './WidgetGallery';
+import { Button } from '@/components/ui/button';
 
 interface Props {
   isCustomizing: boolean;
@@ -38,27 +39,31 @@ export function DashboardCustomizer({ isCustomizing, onToggleCustomizing }: Prop
 
             <div className="h-6 w-px bg-muted/10" />
 
-            <button
+            <Button
+              variant="default"
+              size="sm"
               onClick={() => setShowGallery(true)}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary/10 rounded-lg hover:bg-primary/10 transition-colors"
+              className="flex items-center gap-2 px-4 py-2"
             >
               <Plus className="h-4 w-4" />
               Add Widget
-            </button>
+            </Button>
 
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setShowResetConfirm(true)}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-foreground bg-white border border-border rounded-lg hover:bg-muted transition-colors"
+              className="flex items-center gap-2 px-4 py-2"
             >
               <RotateCcw className="h-4 w-4" />
               Reset to Default
-            </button>
+            </Button>
 
             <div className="h-6 w-px bg-muted/10" />
 
             <button
               onClick={handleDone}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-success/10 rounded-lg hover:bg-success/10 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-success rounded-lg hover:bg-success/90 transition-colors"
             >
               <Save className="h-4 w-4" />
               Done
@@ -66,13 +71,15 @@ export function DashboardCustomizer({ isCustomizing, onToggleCustomizing }: Prop
           </div>
         </div>
       ) : (
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           onClick={onToggleCustomizing}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-foreground bg-white border border-border rounded-lg hover:bg-muted transition-colors"
+          className="flex items-center gap-2 px-4 py-2"
         >
           <Settings className="h-4 w-4" />
           Customize Dashboard
-        </button>
+        </Button>
       )}
 
       {/* Widget Gallery */}
@@ -101,20 +108,24 @@ export function DashboardCustomizer({ isCustomizing, onToggleCustomizing }: Prop
                     customizations. This action cannot be undone.
                   </p>
                   <div className="flex gap-3">
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => setShowResetConfirm(false)}
-                      className="flex-1 px-4 py-2 text-foreground bg-white border border-border rounded-lg hover:bg-muted transition-colors"
+                      className="flex-1 px-4 py-2"
                       disabled={isResetting}
                     >
                       Cancel
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="sm"
                       onClick={handleReset}
                       disabled={isResetting}
-                      className="flex-1 px-4 py-2 bg-danger/10 text-white rounded-lg hover:bg-danger/10 transition-colors disabled:opacity-50"
+                      className="flex-1 px-4 py-2"
                     >
                       {isResetting ? 'Resetting...' : 'Reset'}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -128,13 +139,15 @@ export function DashboardCustomizer({ isCustomizing, onToggleCustomizing }: Prop
         <div className="fixed top-20 right-6 z-40 bg-primary/10 border border-primary/20 rounded-lg p-4 max-w-sm shadow-card-hover animate-fade-in-left">
           <div className="flex items-start justify-between mb-2">
             <h4 className="font-semibold text-primary">Customization Mode</h4>
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => {}}
-              className="text-primary hover:text-primary"
               aria-label="Close help"
+              className="text-primary hover:text-primary"
             >
               <X className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
           <ul className="text-sm text-primary space-y-2">
             <li className="flex items-start gap-2">

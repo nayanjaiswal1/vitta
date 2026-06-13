@@ -10,6 +10,7 @@ import {
   Clock,
   XCircle,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { transactionsApi } from '@services/api';
@@ -71,7 +72,7 @@ export function AccountCardsView({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 py-8">
+    <div className="min-h-screen bg-background py-8">
       <div className="max-w-7xl mx-auto px-4">
         {/* Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
@@ -123,7 +124,9 @@ export function AccountCardsView({
                       <div
                         className={`flex gap-2 transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}
                       >
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={(e) => {
                             e.stopPropagation();
                             onEdit(account);
@@ -132,17 +135,19 @@ export function AccountCardsView({
                           title="Edit"
                         >
                           <Edit className="h-3.5 w-3.5" />
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={(e) => {
                             e.stopPropagation();
                             onDelete(account.id, account.name);
                           }}
-                          className="p-2 bg-white/20 hover:bg-danger/10/30 backdrop-blur-sm rounded-lg transition-all"
+                          className="p-2 bg-white/20 hover:bg-destructive/30 backdrop-blur-sm rounded-lg transition-all"
                           title="Delete"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                        </Button>
                       </div>
                     </div>
 
@@ -175,7 +180,7 @@ export function AccountCardsView({
 
                 {/* Selection Indicator Arrow */}
                 {isSelected && (
-                  <div className="absolute -bottom-3 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[10px] border-t-blue-400/50" />
+                  <div className="absolute -bottom-3 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[10px] border-t-primary/50" />
                 )}
               </div>
             );
@@ -186,35 +191,38 @@ export function AccountCardsView({
         {selectedAccount && (
           <div className="max-w-5xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
             {/* Glass Panel */}
-            <div className="rounded-3xl overflow-hidden backdrop-blur-xl bg-white/60 border border-white/20 shadow-2xl">
+            <div className="rounded-3xl overflow-hidden backdrop-blur-xl bg-card/90 border border-border/50 shadow-2xl">
               {/* Tabs */}
-              <div className="flex border-b border-white/20 bg-gradient-to-r from-white/40 to-white/20">
-                <button
+              <div className="flex border-b border-border/50 bg-muted/20">
+                <Button
+                  variant="ghost"
                   onClick={() => setActiveTab('transactions')}
-                  className={`flex-1 px-6 py-4 text-sm font-semibold transition-colors ${
+                  className={`flex-1 rounded-none border-b-2 h-auto py-4 px-6 text-sm font-semibold transition-colors ${
                     activeTab === 'transactions'
-                      ? 'text-muted-dark bg-white/50 border-b-2 border-primary/20'
-                      : 'text-muted-dark hover:bg-white/30'
+                      ? 'border-primary/40 text-foreground bg-white/50'
+                      : 'border-transparent text-foreground/60 hover:bg-white/30 hover:text-foreground'
                   }`}
                 >
                   Transactions
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="ghost"
                   onClick={() => setActiveTab('statements')}
-                  className={`flex-1 px-6 py-4 text-sm font-semibold transition-colors ${
+                  className={`flex-1 rounded-none border-b-2 h-auto py-4 px-6 text-sm font-semibold transition-colors ${
                     activeTab === 'statements'
-                      ? 'text-muted-dark bg-white/50 border-b-2 border-primary/20'
-                      : 'text-muted-dark hover:bg-white/30'
+                      ? 'border-primary/40 text-foreground bg-white/50'
+                      : 'border-transparent text-foreground/60 hover:bg-white/30 hover:text-foreground'
                   }`}
                 >
                   Statements
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="ghost"
                   onClick={() => onReconcile(selectedAccount)}
-                  className="flex-1 px-6 py-4 text-sm font-semibold text-muted-dark hover:bg-white/30 transition-colors"
+                  className="flex-1 rounded-none border-b-2 border-transparent h-auto py-4 px-6 text-sm font-semibold text-foreground/60 hover:bg-white/30 hover:text-foreground transition-colors"
                 >
                   Upload Statement
-                </button>
+                </Button>
               </div>
 
               {/* Content */}
@@ -223,13 +231,14 @@ export function AccountCardsView({
                   // Transactions Tab Content
                   transactionsList.length === 0 ? (
                     <div className="text-center py-12">
-                      <p className="text-muted-dark font-medium">No transactions yet</p>
-                      <button
+                      <p className="text-muted-foreground font-medium">No transactions yet</p>
+                      <Button
+                        variant="default"
                         onClick={() => navigate(`/transactions?accountId=${selectedAccount.id}`)}
-                        className="mt-4 px-6 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-full font-medium hover:shadow-card-hover transition-all"
+                        className="mt-4 rounded-full"
                       >
                         Add Transaction
-                      </button>
+                      </Button>
                     </div>
                   ) : (
                     <div className="space-y-3">
@@ -237,14 +246,14 @@ export function AccountCardsView({
                         <div
                           key={transaction.id}
                           onClick={() => navigate(`/transactions?id=${transaction.id}`)}
-                          className="flex items-center justify-between p-4 rounded-2xl bg-white/60 backdrop-blur-sm hover:bg-white/80 transition-all cursor-pointer border border-white/20"
+                          className="flex items-center justify-between p-4 rounded-2xl bg-card/60 backdrop-blur-sm hover:bg-card/80 transition-all cursor-pointer border border-border/30"
                         >
                           <div className="flex items-center gap-3 flex-1">
                             <div
                               className={`p-2 rounded-xl ${
                                 transaction.type === 'income'
                                   ? 'bg-success/10 text-success'
-                                  : 'bg-danger/10 text-danger'
+                                  : 'bg-destructive/10 text-destructive'
                               }`}
                             >
                               {transaction.type === 'income' ? (
@@ -254,10 +263,10 @@ export function AccountCardsView({
                               )}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="font-semibold text-slate-800 truncate">
+                              <p className="font-semibold text-foreground truncate">
                                 {transaction.description}
                               </p>
-                              <div className="flex items-center gap-2 text-xs text-muted">
+                              <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                 <Calendar className="h-3 w-3" />
                                 {new Date(transaction.date).toLocaleDateString()}
                                 {transaction.category && <span>• {transaction.category.name}</span>}
@@ -266,7 +275,7 @@ export function AccountCardsView({
                           </div>
                           <p
                             className={`text-lg font-bold ${
-                              transaction.type === 'income' ? 'text-success' : 'text-danger'
+                              transaction.type === 'income' ? 'text-success' : 'text-destructive'
                             }`}
                           >
                             {transaction.type === 'income' ? '+' : '-'}
@@ -275,25 +284,27 @@ export function AccountCardsView({
                         </div>
                       ))}
 
-                      <button
+                      <Button
+                        variant="ghost"
                         onClick={() => navigate(`/transactions?accountId=${selectedAccount.id}`)}
-                        className="w-full py-3 text-center text-sm font-medium text-primary hover:text-primary hover:bg-primary/10 rounded-2xl transition-all"
+                        className="w-full rounded-2xl"
                       >
                         View All Transactions →
-                      </button>
+                      </Button>
                     </div>
                   )
                 ) : // Statements Tab Content
                 statementsList.length === 0 ? (
                   <div className="text-center py-12">
-                    <FileText className="h-16 w-16 mx-auto text-slate-400 mb-4" />
-                    <p className="text-muted-dark font-medium">No statements uploaded yet</p>
-                    <button
+                    <FileText className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
+                    <p className="text-muted-foreground font-medium">No statements uploaded yet</p>
+                    <Button
+                      variant="default"
                       onClick={() => onReconcile(selectedAccount)}
-                      className="mt-4 px-6 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-full font-medium hover:shadow-card-hover transition-all"
+                      className="mt-4 rounded-full"
                     >
                       Upload First Statement
-                    </button>
+                    </Button>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -305,9 +316,9 @@ export function AccountCardsView({
                           case 'in_progress':
                             return <Clock className="h-5 w-5 text-primary" />;
                           case 'cancelled':
-                            return <XCircle className="h-5 w-5 text-danger" />;
+                            return <XCircle className="h-5 w-5 text-destructive" />;
                           default:
-                            return <FileText className="h-5 w-5 text-muted-dark" />;
+                            return <FileText className="h-5 w-5 text-muted-foreground" />;
                         }
                       };
 
@@ -318,9 +329,9 @@ export function AccountCardsView({
                           case 'in_progress':
                             return 'text-primary bg-primary/10';
                           case 'cancelled':
-                            return 'text-danger bg-danger/10';
+                            return 'text-destructive bg-destructive/10';
                           default:
-                            return 'text-muted-dark bg-muted/5';
+                            return 'text-muted-foreground bg-muted/5';
                         }
                       };
 
@@ -331,7 +342,7 @@ export function AccountCardsView({
                             reconciliation.status === 'in_progress' &&
                             navigate(`/reconciliation/${reconciliation.id}`)
                           }
-                          className={`p-4 rounded-2xl bg-white/60 backdrop-blur-sm hover:bg-white/80 transition-all border border-white/20 ${
+                          className={`p-4 rounded-2xl bg-card/60 backdrop-blur-sm hover:bg-card/80 transition-all border border-border/30 ${
                             reconciliation.status === 'in_progress'
                               ? 'cursor-pointer'
                               : 'cursor-default'
@@ -345,10 +356,10 @@ export function AccountCardsView({
                                 {getStatusIcon(reconciliation.status)}
                               </div>
                               <div>
-                                <p className="font-semibold text-slate-800">
+                                <p className="font-semibold text-foreground">
                                   Reconciliation #{reconciliation.id.slice(0, 8)}
                                 </p>
-                                <div className="flex items-center gap-2 text-xs text-muted">
+                                <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                   <Calendar className="h-3 w-3" />
                                   {new Date(reconciliation.createdAt).toLocaleDateString()}
                                 </div>
@@ -364,22 +375,22 @@ export function AccountCardsView({
                           </div>
 
                           {reconciliation.statementBalance && (
-                            <div className="grid grid-cols-3 gap-3 mt-3 pt-3 border-t border-slate-200">
+                            <div className="grid grid-cols-3 gap-3 mt-3 pt-3 border-t border-border">
                               <div>
-                                <p className="text-xs text-muted">Statement Balance</p>
-                                <p className="font-semibold text-slate-800">
+                                <p className="text-xs text-muted-foreground">Statement Balance</p>
+                                <p className="font-semibold text-foreground">
                                   {formatLocale(reconciliation.statementBalance)}
                                 </p>
                               </div>
                               <div>
-                                <p className="text-xs text-muted">Matched</p>
+                                <p className="text-xs text-muted-foreground">Matched</p>
                                 <p className="font-semibold text-success">
                                   {reconciliation.matchedTransactions || 0}
                                 </p>
                               </div>
                               <div>
-                                <p className="text-xs text-muted">Unmatched</p>
-                                <p className="font-semibold text-orange-600">
+                                <p className="text-xs text-muted-foreground">Unmatched</p>
+                                <p className="font-semibold text-warning">
                                   {reconciliation.unmatchedTransactions || 0}
                                 </p>
                               </div>
@@ -389,12 +400,13 @@ export function AccountCardsView({
                       );
                     })}
 
-                    <button
+                    <Button
+                      variant="ghost"
                       onClick={() => onReconcile(selectedAccount)}
-                      className="w-full py-3 text-center text-sm font-medium text-primary hover:text-primary hover:bg-primary/10 rounded-2xl transition-all"
+                      className="w-full rounded-2xl"
                     >
                       Upload New Statement →
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>

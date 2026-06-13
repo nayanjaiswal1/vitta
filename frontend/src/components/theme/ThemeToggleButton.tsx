@@ -1,5 +1,6 @@
 import { Sun, Moon, Monitor } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
+import { Button } from '@/components/ui/button';
 
 export default function ThemeToggleButton() {
   const { theme, setTheme } = useTheme();
@@ -15,15 +16,16 @@ export default function ThemeToggleButton() {
   const label = theme === 'light' ? 'Light mode' : theme === 'dark' ? 'Dark mode' : 'System theme';
 
   return (
-    <button
+    <Button
       onClick={cycleTheme}
-      className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+      variant="ghost"
+      size="icon"
       aria-label={`Current theme: ${label}. Click to switch`}
       aria-live="polite"
       title={label}
       type="button"
     >
       <Icon className="h-5 w-5" aria-hidden="true" />
-    </button>
+    </Button>
   );
 }

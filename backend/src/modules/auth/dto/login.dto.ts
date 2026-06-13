@@ -8,5 +8,5 @@ export class LoginDto {
 
   @ApiProperty({ example: 'StrongPass123!' })
   @IsString()
-  passwordHash: string;
+  password: string;
 }

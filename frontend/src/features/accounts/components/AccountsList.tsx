@@ -72,7 +72,7 @@ export function AccountsList({
         {TABLE_HEADERS.map((h) => (
           <th
             key={h}
-            className={`px-6 py-4 text-[11px] font-bold tracking-wider text-muted uppercase${h === 'Actions' ? ' text-right' : ''}`}
+            className={`px-6 py-4 text-[11px] font-bold tracking-wider text-muted-foreground uppercase${h === 'Actions' ? ' text-right' : ''}`}
           >
             {h}
           </th>
@@ -86,7 +86,7 @@ export function AccountsList({
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse">
           {thead}
-          <tbody className="bg-white">
+          <tbody className="bg-card">
             {Array.from({ length: 5 }).map((_, i) => (
               <AccountSkeleton key={i} />
             ))}
@@ -100,14 +100,14 @@ export function AccountsList({
     <div className="w-full overflow-x-auto">
       <table className="w-full text-left border-collapse">
         {thead}
-        <tbody className="bg-white">
+        <tbody className="bg-card">
           {safeAccounts.map((account) => (
             <AccountRow key={account.id} account={account} onClick={onRowClick} />
           ))}
 
           {safeAccounts.length === 0 && (
             <tr>
-              <td colSpan={4} className="px-6 py-12 text-center text-sm text-muted">
+              <td colSpan={4} className="px-6 py-12 text-center text-sm text-muted-foreground">
                 No accounts found. Create one to get started.
               </td>
             </tr>
@@ -118,7 +118,7 @@ export function AccountsList({
             <tr ref={sentinelRef}>
               <td colSpan={4} className="px-6 py-3">
                 {isFetchingNextPage && (
-                  <div className="flex items-center justify-center gap-2 text-sm text-muted">
+                  <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
                     <div className="w-4 h-4 border-2 border-border border-t-primary rounded-full animate-spin" />
                     Loading more accounts...
                   </div>

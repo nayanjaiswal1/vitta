@@ -31,9 +31,9 @@ export const getAnalyticsSummaryCards = (data: AnalyticsSummaryData): SummaryCar
       label: 'Total Expenses',
       value: data.totalExpense,
       icon: <TrendingDown className="h-5 w-5" />,
-      iconBgColor: 'bg-danger/10',
-      iconColor: 'text-danger',
-      valueColor: 'text-danger',
+      iconBgColor: 'bg-destructive/10',
+      iconColor: 'text-destructive',
+      valueColor: 'text-destructive',
       formatter: (value) => {
         const num = Number(value ?? 0);
         return `${getCurrencySymbol()}${num.toFixed(2)}`;
@@ -57,9 +57,9 @@ export const getAnalyticsSummaryCards = (data: AnalyticsSummaryData): SummaryCar
       label: 'Savings Rate',
       value: savingsRate,
       icon: <PieChart className="h-5 w-5" />,
-      iconBgColor: 'bg-purple-100',
-      iconColor: 'text-purple-600',
-      valueColor: 'text-purple-600',
+      iconBgColor: 'bg-accent/10',
+      iconColor: 'text-accent',
+      valueColor: 'text-accent',
       formatter: (value) => {
         const num = Number(value ?? 0);
         return `${num.toFixed(1)}%`;

@@ -1,6 +1,6 @@
 import { AlertTriangle } from 'lucide-react';
 import { Alert, AlertTitle, AlertDescription } from '@/design-system/components/Alert/Alert';
-import { Button } from '@/design-system/components/Button/Button';
+import { Button } from '@/components/ui/button';
 
 interface Budget {
   id: string;

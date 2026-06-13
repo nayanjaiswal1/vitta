@@ -1,6 +1,7 @@
 import { useFormContext, Controller } from 'react-hook-form';
 import { Equal, Hash, Percent, Calculator, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
 type SplitType = 'equal' | 'exact' | 'percentage' | 'shares';
 
@@ -61,20 +62,16 @@ export function SplitTypeSelector({
               {splitTypes.map(({ type, icon: Icon, label }) => {
                 const isSelected = selectedType === type;
                 return (
-                  <button
+                  <Button
                     key={type}
                     type="button"
+                    variant={isSelected ? 'secondary' : 'ghost'}
                     onClick={() => setValue(name, type, { shouldValidate: true })}
-                    className={cn(
-                      'flex items-center justify-center gap-1.5 rounded-md px-2 py-2 text-sm font-medium transition-colors',
-                      isSelected
-                        ? 'bg-background text-foreground shadow'
-                        : 'text-muted-foreground hover:text-foreground',
-                    )}
+                    className="flex items-center justify-center gap-1.5 rounded-md px-2 py-2 text-sm font-medium h-auto"
                   >
                     <Icon className="h-4 w-4" />
                     <span className="hidden sm:inline">{label}</span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>

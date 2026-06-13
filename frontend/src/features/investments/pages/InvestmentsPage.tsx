@@ -13,6 +13,7 @@ import { useCurrency } from '@/hooks/useCurrency';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useInvestments } from '../hooks/useInvestments';
 import { queryKeys } from '@/lib/queryKeys';
+import { Button } from '@/components/ui/button';
 
 export default function InvestmentsPage() {
   const navigate = useNavigate();
@@ -185,15 +186,15 @@ export default function InvestmentsPage() {
               </select>
             </div>
             <div className="sm:col-span-2 flex items-end gap-2">
-              <button
+              <Button
                 onClick={() => {
                   setTypeFilter('');
                   setSearchTerm('');
                 }}
-                className="rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+                variant="outline"
               >
                 Clear All
-              </button>
+              </Button>
             </div>
           </div>
         </div>

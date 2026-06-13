@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
 
 export type FilterType = 'text' | 'select' | 'date' | 'number' | 'dateRange' | 'numberRange';
 
@@ -157,13 +158,14 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
         </div>
       ))}
       {onClear && (
-        <button
+        <Button
           type="button"
           onClick={onClear}
-          className="text-sm text-primary hover:text-primary/80"
+          variant="link"
+          size="sm"
         >
           Clear all filters
-        </button>
+        </Button>
       )}
     </div>
   );

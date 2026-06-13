@@ -1,6 +1,7 @@
 import { Edit, Trash2, TrendingUp } from 'lucide-react';
 import { format } from 'date-fns';
 import { useCurrency } from '@/hooks/useCurrency';
+import { Button } from '@/components/ui/button';
 
 interface Investment {
   id: string;
@@ -45,12 +46,13 @@ export function InvestmentsTable({
         <p className="mt-2 text-sm text-muted-foreground">
           Start tracking your investment portfolio
         </p>
-        <button
+        <Button
           onClick={onAddFirst}
-          className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover"
+          variant="default"
+          className="mt-4"
         >
           Add Your First Investment
-        </button>
+        </Button>
       </div>
     );
   }
@@ -136,18 +138,22 @@ export function InvestmentsTable({
                     {format(new Date(investment.purchaseDate), 'MMM dd, yyyy')}
                   </td>
                   <td className="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => onEdit(investment)}
-                      className="mr-3 text-primary hover:text-primary-hover"
+                      className="mr-1 text-primary hover:text-primary hover:bg-primary/10"
                     >
                       <Edit className="h-4 w-4" />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => onDelete(investment.id)}
-                      className="text-destructive hover:text-destructive-hover"
+                      className="text-destructive hover:text-destructive hover:bg-destructive/10"
                     >
                       <Trash2 className="h-4 w-4" />
-                    </button>
+                    </Button>
                   </td>
                 </tr>
               );

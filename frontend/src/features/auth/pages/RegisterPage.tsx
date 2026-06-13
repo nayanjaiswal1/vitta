@@ -55,7 +55,7 @@ export default function RegisterPage() {
       'Start your journey towards financial freedom. Create an account in minutes and take control of your wealth.',
     features: [
       {
-        icon: <CheckCircle2 className="w-4 h-4 text-emerald-300" />,
+        icon: <CheckCircle2 className="w-4 h-4 text-success" />,
         title: 'Free Forever',
         description: 'No hidden fees or premium tiers. All features included.',
       },

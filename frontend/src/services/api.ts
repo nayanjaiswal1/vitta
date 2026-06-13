@@ -2,7 +2,8 @@
 // New code should import directly from '@services/api' (the index file)
 // Example: import { api, accountsApi, transactionsApi } from '@services/api';
 
-export { api, ApiResponse } from './api/core';
+export { api } from './api/core';
+export type { ApiResponse } from './api/core';
 export { authApi } from './api/auth.api';
 export { sessionsApi } from './api/sessions.api';
 export { accountsApi } from './api/accounts.api';

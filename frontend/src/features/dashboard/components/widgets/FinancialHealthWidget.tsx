@@ -1,5 +1,6 @@
 import { Activity, CheckCircle, AlertTriangle, XCircle, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 
 interface HealthMetrics {
   score: number;
@@ -92,13 +93,15 @@ export function FinancialHealthWidget({ metrics, config }: Props) {
         </div>
       </div>
 
-      <button
+      <Button
+        variant="ghost"
+        size="sm"
         onClick={() => navigate('/analytics')}
         className="mt-3 w-full flex items-center justify-center gap-1.5 text-xs text-primary hover:text-primary/80 font-medium py-1.5 rounded-md hover:bg-primary/5 transition-colors"
       >
         View Analysis
         <ArrowRight className="h-3.5 w-3.5" />
-      </button>
+      </Button>
     </div>
   );
 }

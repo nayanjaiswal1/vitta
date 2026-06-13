@@ -49,11 +49,11 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
                 {reconciliation?.statementTransactionCount || 0}
               </p>
             </div>
-            <AlertCircle className="w-8 h-8 text-muted" />
+            <AlertCircle className="w-8 h-8 text-muted-foreground" />
           </div>
         </div>
 
-        <div className="bg-card p-4 rounded-lg shadow border border-green-200">
+        <div className="bg-card p-4 rounded-lg shadow border border-success/30">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">Matched</p>
@@ -63,13 +63,13 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
           </div>
         </div>
 
-        <div className="bg-card p-4 rounded-lg shadow border border-orange-200">
+        <div className="bg-card p-4 rounded-lg shadow border border-warning/30">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">Unmatched</p>
-              <p className="text-2xl font-bold text-orange-600">{unmatchedTransactions.length}</p>
+              <p className="text-2xl font-bold text-warning">{unmatchedTransactions.length}</p>
             </div>
-            <AlertCircle className="w-8 h-8 text-orange-500" />
+            <AlertCircle className="w-8 h-8 text-warning" />
           </div>
         </div>
       </div>
@@ -92,7 +92,7 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
       {unmatchedTransactions.length > 0 && (
         <div>
           <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-            <AlertCircle className="w-5 h-5 text-orange-500" />
+            <AlertCircle className="w-5 h-5 text-warning" />
             Unmatched Transactions ({unmatchedTransactions.length})
           </h3>
           <div className="space-y-3">
@@ -125,7 +125,7 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
 
       {reconciliation?.reconciliationTransactions?.length === 0 && (
         <div className="text-center py-12 bg-muted rounded-lg">
-          <AlertCircle className="w-12 h-12 text-muted mx-auto mb-3" />
+          <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
           <p className="text-muted-foreground">No statement transactions uploaded yet.</p>
         </div>
       )}

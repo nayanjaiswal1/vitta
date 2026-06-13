@@ -14,7 +14,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/design-system/DropdownMenu';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/design-system/Checkbox';
 
 interface ElegantTableProps<T> {

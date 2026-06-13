@@ -16,17 +16,17 @@ const getAccountIconDetails = (type: string) => {
   switch (type.toLowerCase()) {
     case 'credit_card':
     case 'card':
-      return { Icon: CreditCard, color: 'text-rose-600', bg: 'bg-rose-50' };
+      return { Icon: CreditCard, color: 'text-destructive', bg: 'bg-destructive/10' };
     case 'cash':
-      return { Icon: Banknote, color: 'text-emerald-600', bg: 'bg-emerald-50' };
+      return { Icon: Banknote, color: 'text-success', bg: 'bg-success/10' };
     case 'investment':
-      return { Icon: TrendingUp, color: 'text-fuchsia-600', bg: 'bg-fuchsia-50' };
+      return { Icon: TrendingUp, color: 'text-accent', bg: 'bg-accent/10' };
     case 'checking':
     case 'savings':
     case 'bank':
       return { Icon: Landmark, color: 'text-primary', bg: 'bg-primary/10' };
     default:
-      return { Icon: Wallet, color: 'text-muted', bg: 'bg-muted/10' };
+      return { Icon: Wallet, color: 'text-muted-foreground', bg: 'bg-muted/10' };
   }
 };
 
@@ -51,17 +51,17 @@ export function AccountRow({ account, onClick }: AccountRowProps) {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[14px] font-semibold text-muted group-hover:text-primary transition-colors">
+              <span className="text-[14px] font-semibold text-muted-foreground group-hover:text-primary transition-colors">
                 {account.name}
               </span>
               {account.reconciliationStatus === 'reconciled' ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                <CheckCircle2 className="w-4 h-4 text-success" />
               ) : (
-                <AlertCircle className="w-4 h-4 text-amber-500" />
+                <AlertCircle className="w-4 h-4 text-warning" />
               )}
             </div>
             {account.bankName && (
-              <div className="text-[12px] text-muted mt-0.5">{account.bankName}</div>
+              <div className="text-[12px] text-muted-foreground mt-0.5">{account.bankName}</div>
             )}
           </div>
         </div>
@@ -71,7 +71,7 @@ export function AccountRow({ account, onClick }: AccountRowProps) {
       </td>
       <td className="px-6 py-4">
         <span
-          className={`text-[14px] font-bold ${Number(account.balance) < 0 ? 'text-rose-600' : 'text-muted'}`}
+          className={`text-[14px] font-bold ${Number(account.balance) < 0 ? 'text-destructive' : 'text-muted-foreground'}`}
         >
           {formatLocale(Number(account.balance))}
         </span>

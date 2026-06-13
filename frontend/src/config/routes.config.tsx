@@ -99,14 +99,7 @@ export const protectedRoutes: RouteObject[] = [
     path: '/accounts/:id/statements',
     element: <AccountDetailPage />,
   },
-  {
-    path: '/statements',
-    element: <StatementsPage />,
-  },
-  {
-    path: '/statements/:id',
-    element: <StatementDetailPage />,
-  },
+
   {
     path: '/reconciliation',
     element: <ReconciliationPage />,
@@ -325,14 +318,7 @@ export const protectedRoutes: RouteObject[] = [
     path: '/admin/jobs',
     element: <JobsPage />,
   },
-  {
-    path: '/admin/super',
-    element: (
-      <FeatureGate feature={FeatureFlag.ADMIN_PANEL}>
-        <SuperAdminPage />
-      </FeatureGate>
-    ),
-  },
+
   {
     path: '/categories/:id',
     element: <CategoryDetailPage />,
@@ -399,8 +385,5 @@ export const protectedRoutes: RouteObject[] = [
  * These routes are accessible without authentication
  */
 export const publicRoutes: RouteObject[] = [
-  {
-    path: '/goodbye',
-    element: <GoodbyePage />,
-  },
+
 ];

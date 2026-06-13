@@ -4,6 +4,7 @@ import { Mail, Download, FileText, FileSpreadsheet, CheckCircle2 } from 'lucide-
 import toast from 'react-hot-toast';
 import { exportApi } from '@services/api';
 import { useAuthStore } from '@stores/authStore';
+import { Button } from '@/components/ui/button';
 
 type ExportFormat = 'csv' | 'excel' | 'pdf';
 type ExportEntity = 'transactions' | 'accounts' | 'budgets' | 'analytics';
@@ -114,12 +115,13 @@ export default function ExportTab() {
           {(Object.keys(entityLabels) as ExportEntity[]).map((entity) => {
             const isSelected = config.entities.includes(entity);
             return (
-              <button
+              <Button
                 key={entity}
+                variant="ghost"
                 onClick={() => toggleEntity(entity)}
-                className={`relative rounded-lg border-2 p-4 text-left transition-all ${
+                className={`relative h-auto rounded-lg border-2 p-4 text-left transition-all ${
                   isSelected
-                    ? 'border-primary bg-primary/5'
+                    ? 'border-primary bg-primary/5 hover:bg-primary/5'
                     : 'border-border bg-card hover:border-primary/50'
                 }`}
               >
@@ -132,7 +134,7 @@ export default function ExportTab() {
                   </div>
                   {isSelected && <CheckCircle2 className="h-5 w-5 text-primary flex-shrink-0" />}
                 </div>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -146,12 +148,13 @@ export default function ExportTab() {
             const Icon = formatIcons[format];
             const isSelected = config.format === format;
             return (
-              <button
+              <Button
                 key={format}
+                variant="ghost"
                 onClick={() => setConfig((prev) => ({ ...prev, format }))}
-                className={`rounded-lg border-2 p-4 text-center transition-all ${
+                className={`h-auto flex-col rounded-lg border-2 p-4 text-center transition-all ${
                   isSelected
-                    ? 'border-primary bg-primary/5'
+                    ? 'border-primary bg-primary/5 hover:bg-primary/5'
                     : 'border-border bg-card hover:border-primary/50'
                 }`}
               >
@@ -165,7 +168,7 @@ export default function ExportTab() {
                 >
                   {format.toUpperCase()}
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -202,10 +205,10 @@ export default function ExportTab() {
             <span>Select data to export</span>
           )}
         </div>
-        <button
+        <Button
           onClick={handleExport}
           disabled={exportMutation.isPending || config.entities.length === 0}
-          className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          variant="default"
         >
           {exportMutation.isPending ? (
             <>
@@ -218,7 +221,7 @@ export default function ExportTab() {
               Send to Email
             </>
           )}
-        </button>
+        </Button>
       </div>
 
       {/* Info */}

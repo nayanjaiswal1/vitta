@@ -176,15 +176,15 @@ export default function BalanceTrackerPage() {
         actions={
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2 bg-card border border-border rounded-lg px-3 py-2">
-              <button onClick={prevMonth} className="p-1 hover:bg-muted rounded transition-colors">
+              <Button variant="ghost" size="icon" onClick={prevMonth} className="h-7 w-7">
                 <ChevronLeft className="h-4 w-4" />
-              </button>
+              </Button>
               <span className="font-medium text-sm min-w-[120px] text-center">
                 {monthName} {year}
               </span>
-              <button onClick={nextMonth} className="p-1 hover:bg-muted rounded transition-colors">
+              <Button variant="ghost" size="icon" onClick={nextMonth} className="h-7 w-7">
                 <ChevronRight className="h-4 w-4" />
-              </button>
+              </Button>
             </div>
             <Button
               variant="outline"
@@ -309,13 +309,14 @@ export default function BalanceTrackerPage() {
                                       )}
                                       {formatCurrency(Math.abs(diff.difference))}
                                     </div>
-                                    <button
+                                    <Button
+                                      variant="ghost"
                                       onClick={() => setModalDiff(diff)}
-                                      className="flex items-center justify-end gap-0.5 text-[11px] text-primary hover:text-primary/80 font-medium w-full transition-colors"
+                                      className="flex items-center justify-end gap-0.5 text-[11px] text-primary hover:text-primary/80 font-medium w-full h-auto py-0"
                                     >
                                       <Plus className="h-3 w-3" />
                                       Create Transactions
-                                    </button>
+                                    </Button>
                                   </div>
                                 )}
                               </div>

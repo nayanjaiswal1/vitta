@@ -3,6 +3,7 @@ import { CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Badge } from '@/design-system/components/Badge/Badge';
 import { Card } from '@/design-system/components/Card/Card';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/design-system/utils/cn';
 
 interface MatchCardProps {
@@ -130,12 +131,14 @@ export const MatchCard: React.FC<MatchCardProps> = ({
 
         <div className="ml-4">
           {statementTransaction.matched && onUnmatch && (
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => onUnmatch(statementTransaction.id)}
-              className="px-3 py-1 text-sm text-destructive hover:text-destructive-hover hover:bg-destructive/10 rounded"
+              className="text-destructive hover:text-destructive hover:bg-destructive/10"
             >
               Unmatch
-            </button>
+            </Button>
           )}
         </div>
       </div>

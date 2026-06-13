@@ -21,7 +21,7 @@ export function InvestmentsWidget({ portfolioStats, onClick }: InvestmentsWidget
     >
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-foreground">Investments</h2>
-        <ArrowRight className="h-5 w-5 text-muted" />
+        <ArrowRight className="h-5 w-5 text-muted-foreground" />
       </div>
       <div className="mt-4 space-y-3">
         <div className="flex items-center justify-between">
@@ -35,7 +35,7 @@ export function InvestmentsWidget({ portfolioStats, onClick }: InvestmentsWidget
           <span className="text-sm text-muted-foreground">Total Return</span>
           <span
             className={`font-semibold ${
-              portfolioStats.totalROI >= 0 ? 'text-success' : 'text-danger'
+              portfolioStats.totalROI >= 0 ? 'text-success' : 'text-destructive'
             }`}
           >
             {portfolioStats.totalROI >= 0 ? '+' : ''}
@@ -47,7 +47,7 @@ export function InvestmentsWidget({ portfolioStats, onClick }: InvestmentsWidget
           <span className="text-sm text-muted-foreground">ROI</span>
           <span
             className={`font-semibold ${
-              portfolioStats.totalROIPercentage >= 0 ? 'text-success' : 'text-danger'
+              portfolioStats.totalROIPercentage >= 0 ? 'text-success' : 'text-destructive'
             }`}
           >
             {portfolioStats.totalROIPercentage >= 0 ? '+' : ''}

@@ -27,6 +27,7 @@ import { toast } from 'react-hot-toast';
 import { DynamicIcon } from '@/components/ui/DynamicIcon';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 import { PageTitle } from '@/components/ui/PageTitle';
+import { Button } from '@/components/ui/button';
 import { useDeleteBudget } from '../hooks/useBudgetMutations';
 import { useEntityModal } from '@/hooks/useEntityModal';
 
@@ -74,7 +75,7 @@ export default function BudgetMonthDetailsPage() {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="h-12 w-12 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"></div>
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
           <p className="text-muted-foreground font-medium animate-pulse">
             Loading your financial data...
           </p>
@@ -117,9 +118,9 @@ export default function BudgetMonthDetailsPage() {
           <div className="relative z-10">
             <div className="flex items-center gap-2 mb-3">
               <div className="p-1.5 bg-white/10 rounded-lg backdrop-blur-md">
-                <Wallet className="h-4 w-4 text-blue-300" />
+                <Wallet className="h-4 w-4 text-primary-foreground/80" />
               </div>
-              <span className="text-gray-300 font-medium text-xs uppercase tracking-wide">
+              <span className="text-muted-foreground font-medium text-xs uppercase tracking-wide">
                 Total Budgeted
               </span>
             </div>
@@ -131,24 +132,24 @@ export default function BudgetMonthDetailsPage() {
                   maximumFractionDigits: 2,
                 })}
               </h3>
-              <p className="text-gray-400 text-xs">Allocated for this month</p>
+              <p className="text-muted-foreground text-xs">Allocated for this month</p>
             </div>
           </div>
         </div>
 
         {/* Total Spent Card */}
-        <div className="relative overflow-hidden rounded-xl bg-card p-5 shadow-card border border-gray-100">
+        <div className="relative overflow-hidden rounded-xl bg-card p-5 shadow-card border border-border">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 bg-orange-50 rounded-lg">
-                <TrendingDown className="h-4 w-4 text-orange-500" />
+              <div className="p-1.5 bg-warning/10 rounded-lg">
+                <TrendingDown className="h-4 w-4 text-warning" />
               </div>
               <span className="text-muted-foreground font-medium text-xs uppercase tracking-wide">
                 Total Spent
               </span>
             </div>
             <span
-              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${overallPercentage > 100 ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-muted-foreground'}`}
+              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${overallPercentage > 100 ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground'}`}
             >
               {overallPercentage.toFixed(1)}%
             </span>
@@ -161,9 +162,9 @@ export default function BudgetMonthDetailsPage() {
                 maximumFractionDigits: 2,
               })}
             </h3>
-            <div className="w-full bg-gray-100 rounded-full h-1 mt-3 overflow-hidden">
+            <div className="w-full bg-muted rounded-full h-1 mt-3 overflow-hidden">
               <div
-                className={`h-full rounded-full transition-all duration-500 ${overallPercentage > 100 ? 'bg-red-500' : 'bg-orange-500'}`}
+                className={`h-full rounded-full transition-all duration-500 ${overallPercentage > 100 ? 'bg-destructive' : 'bg-warning'}`}
                 style={{ width: `${Math.min(overallPercentage, 100)}%` }}
               ></div>
             </div>
@@ -171,11 +172,11 @@ export default function BudgetMonthDetailsPage() {
         </div>
 
         {/* Remaining Card */}
-        <div className="relative overflow-hidden rounded-xl bg-card p-5 shadow-card border border-gray-100">
+        <div className="relative overflow-hidden rounded-xl bg-card p-5 shadow-card border border-border">
           <div className="flex items-center gap-2 mb-3">
-            <div className={`p-1.5 rounded-lg ${remainingTotal < 0 ? 'bg-red-50' : 'bg-green-50'}`}>
+            <div className={`p-1.5 rounded-lg ${remainingTotal < 0 ? 'bg-destructive/10' : 'bg-success/10'}`}>
               <TrendingUp
-                className={`h-4 w-4 ${remainingTotal < 0 ? 'text-red-500' : 'text-green-500'}`}
+                className={`h-4 w-4 ${remainingTotal < 0 ? 'text-destructive' : 'text-success'}`}
               />
             </div>
             <span className="text-muted-foreground font-medium text-xs uppercase tracking-wide">
@@ -184,7 +185,7 @@ export default function BudgetMonthDetailsPage() {
           </div>
           <div className="space-y-0.5">
             <h3
-              className={`text-2xl font-bold tracking-tight ${remainingTotal < 0 ? 'text-red-600' : 'text-green-600'}`}
+              className={`text-2xl font-bold tracking-tight ${remainingTotal < 0 ? 'text-destructive' : 'text-success'}`}
             >
               {symbol()}
               {Math.abs(remainingTotal).toLocaleString(undefined, {
@@ -203,29 +204,25 @@ export default function BudgetMonthDetailsPage() {
       <div className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <h2 className="text-base font-semibold text-foreground">Budget Categories</h2>
-          <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg">
-            <button
+          <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
+            <Button
+              variant={viewMode === 'card' ? 'secondary' : 'ghost'}
+              size="sm"
               onClick={() => setViewMode('card')}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
-                viewMode === 'card'
-                  ? 'bg-white text-foreground shadow-card'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-white/50'
-              }`}
+              className="flex items-center gap-2"
             >
               <LayoutGrid className="h-3.5 w-3.5" />
               Grid
-            </button>
-            <button
+            </Button>
+            <Button
+              variant={viewMode === 'table' ? 'secondary' : 'ghost'}
+              size="sm"
               onClick={() => setViewMode('table')}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
-                viewMode === 'table'
-                  ? 'bg-white text-foreground shadow-card'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-white/50'
-              }`}
+              className="flex items-center gap-2"
             >
               <Table className="h-3.5 w-3.5" />
               Table
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -243,20 +240,20 @@ export default function BudgetMonthDetailsPage() {
                 return (
                   <div
                     key={budget.id}
-                    className="group relative bg-card rounded-xl p-4 shadow-card border border-gray-100 hover:shadow-card hover:border-blue-100 transition-all duration-300"
+                    className="group relative bg-card rounded-xl p-4 shadow-card border border-border hover:shadow-card hover:border-primary/30 transition-all duration-300"
                   >
                     <div className="flex justify-between items-start mb-3">
                       <div className="flex items-center gap-3">
                         <div
-                          className={`p-2 rounded-lg ${isOverBudget ? 'bg-red-50' : 'bg-blue-50'}`}
+                          className={`p-2 rounded-lg ${isOverBudget ? 'bg-destructive/10' : 'bg-primary/10'}`}
                         >
                           <DynamicIcon
                             name={budget.category?.icon || 'PieChart'}
-                            className={`h-5 w-5 ${isOverBudget ? 'text-red-500' : 'text-blue-500'}`}
+                            className={`h-5 w-5 ${isOverBudget ? 'text-destructive' : 'text-primary'}`}
                           />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="font-semibold text-sm text-foreground group-hover:text-blue-600 transition-colors truncate">
+                          <h3 className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors truncate">
                             {budget.name}
                           </h3>
                           <p className="text-xs text-muted-foreground truncate">
@@ -266,20 +263,24 @@ export default function BudgetMonthDetailsPage() {
                       </div>
 
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => budgetModal.openEdit(budget)}
-                          className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                          className="text-muted-foreground hover:text-primary hover:bg-primary/10"
                           title="Edit Budget"
                         >
                           <Edit2 className="h-4 w-4" />
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleDelete(budget.id)}
-                          className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                          className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                           title="Delete Budget"
                         >
                           <Trash2 className="h-4 w-4" />
-                        </button>
+                        </Button>
                       </div>
                     </div>
 
@@ -305,7 +306,7 @@ export default function BudgetMonthDetailsPage() {
                         </div>
                       </div>
 
-                      <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
+                      <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted">
                         <div
                           className={`h-full rounded-full transition-all duration-500 ${getBudgetProgressColor(percentage)}`}
                           style={{ width: `${Math.min(percentage, 100)}%` }}
@@ -315,12 +316,12 @@ export default function BudgetMonthDetailsPage() {
                       <div className="flex items-center justify-between pt-0.5">
                         <div className="flex items-center gap-1">
                           {isOverBudget ? (
-                            <AlertCircle className="h-3 w-3 text-red-500" />
+                            <AlertCircle className="h-3 w-3 text-destructive" />
                           ) : (
-                            <CheckCircle2 className="h-3 w-3 text-green-500" />
+                            <CheckCircle2 className="h-3 w-3 text-success" />
                           )}
                           <span
-                            className={`text-[10px] font-medium ${isOverBudget ? 'text-red-600' : 'text-green-600'}`}
+                            className={`text-[10px] font-medium ${isOverBudget ? 'text-destructive' : 'text-success'}`}
                           >
                             {isOverBudget ? 'Over' : 'Good'}
                           </span>
@@ -332,9 +333,9 @@ export default function BudgetMonthDetailsPage() {
 
                       {/* Need to spend per day for this budget */}
                       {needToSpend > 0 && (
-                        <div className="mt-2 pt-2 border-t border-gray-50">
+                        <div className="mt-2 pt-2 border-t border-border">
                           <div className="flex items-center gap-1.5">
-                            <Target className="h-3 w-3 text-purple-500" />
+                            <Target className="h-3 w-3 text-accent" />
                             <span className="text-[10px] text-muted-foreground font-medium">
                               Need: {symbol()}
                               {needToSpend.toFixed(2)}/day
@@ -345,9 +346,9 @@ export default function BudgetMonthDetailsPage() {
                     </div>
 
                     {budget.alertThreshold && (
-                      <div className="mt-3 pt-2 border-t border-gray-50 flex items-center gap-1.5">
-                        <AlertTriangle className="h-3 w-3 text-amber-500" />
-                        <span className="text-[10px] text-gray-400 font-medium">
+                      <div className="mt-3 pt-2 border-t border-border flex items-center gap-1.5">
+                        <AlertTriangle className="h-3 w-3 text-warning" />
+                        <span className="text-[10px] text-muted-foreground font-medium">
                           Alert: {budget.alertThreshold}%
                         </span>
                       </div>
@@ -358,7 +359,7 @@ export default function BudgetMonthDetailsPage() {
             </div>
           ) : (
             /* Table View */
-            <div className="bg-card rounded-xl border border-gray-100 shadow-card overflow-hidden">
+            <div className="bg-card rounded-xl border border-border shadow-card overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead className="bg-muted border-b border-border">
@@ -377,7 +378,7 @@ export default function BudgetMonthDetailsPage() {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-border">
                     {budgets.map((budget: any) => {
                       const amount = Number(budget.amount) || 0;
                       const spent = Number(budget.spent) || 0;
@@ -386,7 +387,7 @@ export default function BudgetMonthDetailsPage() {
                       const isOverBudget = percentage > 100;
 
                       // Determine tag color based on name keywords
-                      let tagColor = 'bg-gray-100 text-foreground';
+                      let tagColor = 'bg-muted text-foreground';
                       let tagLabel = 'Other';
                       const nameLower = budget.name.toLowerCase();
 
@@ -398,7 +399,7 @@ export default function BudgetMonthDetailsPage() {
                         nameLower.includes('utilities') ||
                         nameLower.includes('groceries')
                       ) {
-                        tagColor = 'bg-red-50 text-red-700 border border-red-200';
+                        tagColor = 'bg-destructive/10 text-destructive border border-destructive/20';
                         tagLabel = 'Need';
                       } else if (
                         nameLower.includes('want') ||
@@ -406,14 +407,14 @@ export default function BudgetMonthDetailsPage() {
                         nameLower.includes('shopping') ||
                         nameLower.includes('dining')
                       ) {
-                        tagColor = 'bg-blue-50 text-blue-700 border border-blue-200';
+                        tagColor = 'bg-primary/10 text-primary border border-primary/20';
                         tagLabel = 'Want';
                       } else if (
                         nameLower.includes('saving') ||
                         nameLower.includes('investment') ||
                         nameLower.includes('emergency')
                       ) {
-                        tagColor = 'bg-green-50 text-green-700 border border-green-200';
+                        tagColor = 'bg-success/10 text-success border border-success/20';
                         tagLabel = 'Savings';
                       }
 
@@ -422,11 +423,11 @@ export default function BudgetMonthDetailsPage() {
                           <td className="px-4 py-4">
                             <div className="flex items-center gap-3">
                               <div
-                                className={`p-2 rounded-lg ${isOverBudget ? 'bg-red-50' : 'bg-blue-50'}`}
+                                className={`p-2 rounded-lg ${isOverBudget ? 'bg-destructive/10' : 'bg-primary/10'}`}
                               >
                                 <DynamicIcon
                                   name={budget.category?.icon || 'PieChart'}
-                                  className={`h-4 w-4 ${isOverBudget ? 'text-red-500' : 'text-blue-500'}`}
+                                  className={`h-4 w-4 ${isOverBudget ? 'text-destructive' : 'text-primary'}`}
                                 />
                               </div>
                               <div>
@@ -453,7 +454,7 @@ export default function BudgetMonthDetailsPage() {
                               {amount.toLocaleString()}
                             </div>
                             <div
-                              className={`text-xs font-medium mt-0.5 ${remaining < 0 ? 'text-red-600' : 'text-green-600'}`}
+                              className={`text-xs font-medium mt-0.5 ${remaining < 0 ? 'text-destructive' : 'text-success'}`}
                             >
                               {remaining < 0 ? 'Over by ' : 'Left: '}
                               {symbol()}
@@ -462,7 +463,7 @@ export default function BudgetMonthDetailsPage() {
                           </td>
                           <td className="px-4 py-4">
                             <div className="flex flex-col items-center gap-2">
-                              <div className="w-full max-w-[120px] h-2 bg-gray-100 rounded-full overflow-hidden">
+                              <div className="w-full max-w-[120px] h-2 bg-muted rounded-full overflow-hidden">
                                 <div
                                   className={`h-full rounded-full transition-all ${getBudgetProgressColor(percentage)}`}
                                   style={{ width: `${Math.min(percentage, 100)}%` }}
@@ -471,14 +472,14 @@ export default function BudgetMonthDetailsPage() {
                               <div className="flex items-center gap-1.5">
                                 {isOverBudget ? (
                                   <>
-                                    <AlertCircle className="h-3.5 w-3.5 text-red-500" />
-                                    <span className="text-xs font-semibold text-red-600">
+                                    <AlertCircle className="h-3.5 w-3.5 text-destructive" />
+                                    <span className="text-xs font-semibold text-destructive">
                                       {percentage.toFixed(0)}%
                                     </span>
                                   </>
                                 ) : (
                                   <>
-                                    <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
+                                    <CheckCircle2 className="h-3.5 w-3.5 text-success" />
                                     <span className="text-xs font-semibold text-foreground">
                                       {percentage.toFixed(0)}%
                                     </span>
@@ -489,20 +490,24 @@ export default function BudgetMonthDetailsPage() {
                           </td>
                           <td className="pl-4 pr-2 py-4 whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1">
-                              <button
+                              <Button
+                                variant="ghost"
+                                size="icon"
                                 onClick={() => budgetModal.openEdit(budget)}
-                                className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                                className="text-muted-foreground hover:text-primary hover:bg-primary/10"
                                 title="Edit Budget"
                               >
                                 <Edit2 className="h-4 w-4" />
-                              </button>
-                              <button
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
                                 onClick={() => handleDelete(budget.id)}
-                                className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                                className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                                 title="Delete Budget"
                               >
                                 <Trash2 className="h-4 w-4" />
-                              </button>
+                              </Button>
                             </div>
                           </td>
                         </tr>
@@ -514,20 +519,22 @@ export default function BudgetMonthDetailsPage() {
             </div>
           )
         ) : (
-          <div className="flex flex-col items-center justify-center py-16 bg-card rounded-2xl border border-gray-100 border-dashed">
+          <div className="flex flex-col items-center justify-center py-16 bg-card rounded-2xl border border-border border-dashed">
             <div className="p-3 bg-muted rounded-full mb-3">
-              <Wallet className="h-6 w-6 text-gray-400" />
+              <Wallet className="h-6 w-6 text-muted-foreground" />
             </div>
             <h3 className="text-base font-semibold text-foreground">No budgets found</h3>
             <p className="text-muted-foreground text-xs mt-1 max-w-xs text-center">
               You haven't set up any budgets for this month yet.
             </p>
-            <button
+            <Button
+              variant="default"
+              size="sm"
               onClick={() => navigate('/budgets')}
-              className="mt-4 px-5 py-2 bg-blue-600 text-white text-xs font-medium rounded-full hover:bg-blue-700 transition-colors shadow-card shadow-blue-600/20"
+              className="mt-4 rounded-full"
             >
               Create Budget
-            </button>
+            </Button>
           </div>
         )}
       </div>

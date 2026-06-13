@@ -44,6 +44,25 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
 
 Select.displayName = 'Select';
 
+export const SelectGroup = ({ children }: { children: React.ReactNode }) => <>{children}</>;
+SelectGroup.displayName = 'SelectGroup';
+
+export const SelectLabel = ({ children, className }: { children: React.ReactNode; className?: string }) => (
+  <div className={`px-2 py-1.5 text-xs font-semibold text-muted-foreground ${className ?? ''}`}>{children}</div>
+);
+SelectLabel.displayName = 'SelectLabel';
+
+export const SelectSeparator = ({ className }: { className?: string }) => (
+  <hr className={`-mx-1 my-1 border-border ${className ?? ''}`} />
+);
+SelectSeparator.displayName = 'SelectSeparator';
+
+export const SelectScrollUpButton = () => null;
+SelectScrollUpButton.displayName = 'SelectScrollUpButton';
+
+export const SelectScrollDownButton = () => null;
+SelectScrollDownButton.displayName = 'SelectScrollDownButton';
+
 export const SelectTrigger = ({
   children,
   id: _id,

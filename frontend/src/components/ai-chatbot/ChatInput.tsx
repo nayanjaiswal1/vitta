@@ -1,5 +1,6 @@
 import { Send, Paperclip, X } from 'lucide-react';
 import ChatInputWithAutocomplete from './ChatInputWithAutocomplete';
+import { Button } from '@/components/ui/button';
 
 interface ChatInputProps {
   message: string;
@@ -48,13 +49,15 @@ export default function ChatInput({
               <p className="text-sm font-medium text-primary truncate">{selectedFile.name}</p>
               <p className="text-xs text-primary">{(selectedFile.size / 1024).toFixed(1)} KB</p>
             </div>
-            <button
+            <Button
               onClick={handleRemoveFile}
-              className="flex-shrink-0 rounded p-1 hover:bg-primary/10"
+              variant="ghost"
+              size="icon"
+              className="flex-shrink-0 h-7 w-7"
               aria-label="Remove file"
             >
               <X className="h-4 w-4 text-primary" />
-            </button>
+            </Button>
           </div>
 
           {/* Processor Selector */}
@@ -65,7 +68,7 @@ export default function ChatInput({
             <select
               value={selectedAccountId}
               onChange={(e) => setSelectedAccountId(e.target.value)}
-              className="flex-1 text-xs px-2 py-1.5 border border-border rounded-md bg-white text-foreground focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="flex-1 text-xs px-2 py-1.5 border border-border rounded-md bg-input text-foreground focus:ring-2 focus:ring-primary focus:border-transparent"
             >
               <option value="">Select account</option>
               {accounts.map((account) => (
@@ -83,7 +86,7 @@ export default function ChatInput({
             <select
               value={selectedProvider}
               onChange={(e) => setSelectedProvider(e.target.value)}
-              className="flex-1 text-xs px-2 py-1.5 border border-border rounded-md bg-white text-foreground focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="flex-1 text-xs px-2 py-1.5 border border-border rounded-md bg-input text-foreground focus:ring-2 focus:ring-primary focus:border-transparent"
             >
               <option value="ocr_space">📄 Free OCR (Basic)</option>
               <option value="gemini">✨ Google Gemini (Fast)</option>
@@ -109,15 +112,16 @@ export default function ChatInput({
       />
 
       <div className="flex gap-2">
-        <button
+        <Button
           onClick={handlePaperclipClick}
           disabled={processingStage !== 'idle'}
-          className="flex items-center justify-center rounded-lg border border-border bg-white px-3 py-2 text-muted-foreground hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
+          variant="outline"
+          size="icon"
           aria-label="Upload document"
           title="Upload invoice or receipt"
         >
           <Paperclip className="h-4 w-4" />
-        </button>
+        </Button>
         <ChatInputWithAutocomplete
           value={message}
           onChange={setMessage}
@@ -126,15 +130,16 @@ export default function ChatInput({
           disabled={isPending}
           className="flex-1 rounded-lg border border-border px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
         />
-        <button
+        <Button
           onClick={handleSend}
           disabled={(!message.trim() && !selectedFile) || isPending || processingStage !== 'idle'}
-          className="flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-white hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed"
+          variant="default"
+          size="icon"
           aria-label={selectedFile ? 'Upload file' : 'Send message'}
           title={selectedFile ? 'Upload file' : 'Send message'}
         >
           <Send className="h-4 w-4" />
-        </button>
+        </Button>
       </div>
     </div>
   );

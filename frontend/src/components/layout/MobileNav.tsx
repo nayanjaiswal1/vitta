@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuthStore } from '@stores/authStore';
 import Logo from './Logo';
+import { Button } from '@/components/ui/button';
 import {
   LayoutDashboard,
   ArrowLeftRight,
@@ -96,13 +97,14 @@ export default function MobileNav({ isOpen, onClose }: MobileNavProps) {
         {/* Header */}
         <div className="flex h-16 items-center justify-between border-b px-6 flex-shrink-0">
           <Logo />
-          <button
+          <Button
             onClick={onClose}
-            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            variant="ghost"
+            size="icon"
             aria-label="Close menu"
           >
             <X className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
 
         {/* Navigation */}

@@ -7,6 +7,7 @@ import { ReconciliationSummary } from './ReconciliationSummary';
 import { useReconciliation } from '../hooks/useReconciliation';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { Button } from '@/components/ui/button';
 
 interface ReconciliationWizardProps {
   accountId: string;
@@ -173,9 +174,9 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
                 <div
                   className={`w-12 h-12 rounded-full flex items-center justify-center font-bold ${
                     currentStep > step.number
-                      ? 'bg-success/10 text-white'
+                      ? 'bg-success text-white'
                       : currentStep === step.number
-                        ? 'bg-primary/10 text-white'
+                        ? 'bg-primary text-primary-foreground'
                         : 'bg-muted/10 text-muted-foreground'
                   }`}
                 >
@@ -206,7 +207,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">
-                  Start Date <span className="text-danger">*</span>
+                  Start Date <span className="text-destructive">*</span>
                 </label>
                 <input
                   type="date"
@@ -218,7 +219,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">
-                  End Date <span className="text-danger">*</span>
+                  End Date <span className="text-destructive">*</span>
                 </label>
                 <input
                   type="date"
@@ -231,7 +232,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
             </div>
             <div>
               <label className="block text-sm font-medium text-foreground mb-2">
-                Statement Balance <span className="text-danger">*</span>
+                Statement Balance <span className="text-destructive">*</span>
               </label>
               <input
                 type="number"
@@ -244,20 +245,21 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
               />
             </div>
             <div className="flex justify-between pt-4">
-              <button
+              <Button
                 onClick={handleCancel}
-                className="px-6 py-2 border border-border text-foreground rounded-lg hover:bg-muted"
+                variant="outline"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleStart}
                 disabled={isLoading}
-                className="px-6 py-2 bg-primary/10 text-white rounded-lg hover:bg-primary/10 flex items-center gap-2 disabled:bg-muted/10 disabled:cursor-not-allowed"
+                variant="default"
+                className="flex items-center gap-2"
               >
                 Next
                 <ChevronRight className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -267,19 +269,20 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
             <h2 className="text-xl font-semibold text-foreground">Upload Statement</h2>
             <StatementUpload onUpload={handleUploadStatement} isLoading={isLoading} />
             <div className="flex justify-between pt-4">
-              <button
+              <Button
                 onClick={() => setCurrentStep(1)}
-                className="px-6 py-2 border border-border text-foreground rounded-lg hover:bg-muted flex items-center gap-2"
+                variant="outline"
+                className="flex items-center gap-2"
               >
                 <ChevronLeft className="w-4 h-4" />
                 Back
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="destructive"
                 onClick={handleCancel}
-                className="px-6 py-2 border border-red-300 text-danger rounded-lg hover:bg-danger/10"
               >
                 Cancel
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -293,20 +296,22 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
               onUnmatch={handleUnmatch}
             />
             <div className="flex justify-between pt-4">
-              <button
+              <Button
                 onClick={() => setCurrentStep(2)}
-                className="px-6 py-2 border border-border text-foreground rounded-lg hover:bg-muted flex items-center gap-2"
+                variant="outline"
+                className="flex items-center gap-2"
               >
                 <ChevronLeft className="w-4 h-4" />
                 Back
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => setCurrentStep(4)}
-                className="px-6 py-2 bg-primary/10 text-white rounded-lg hover:bg-primary/10 flex items-center gap-2"
+                variant="default"
+                className="flex items-center gap-2"
               >
                 Review
                 <ChevronRight className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -320,13 +325,14 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
               onCancel={handleCancel}
             />
             <div className="flex justify-between pt-4">
-              <button
+              <Button
                 onClick={() => setCurrentStep(3)}
-                className="px-6 py-2 border border-border text-foreground rounded-lg hover:bg-muted flex items-center gap-2"
+                variant="outline"
+                className="flex items-center gap-2"
               >
                 <ChevronLeft className="w-4 h-4" />
                 Back to Matching
-              </button>
+              </Button>
             </div>
           </div>
         )}

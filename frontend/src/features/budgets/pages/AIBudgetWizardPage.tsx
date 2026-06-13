@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { aiApi, budgetsApi } from '@services/api';
 import {
@@ -187,13 +188,14 @@ export default function AIBudgetWizardPage() {
         title="AI Budget Wizard"
         description="Create a personalized budget with AI assistance"
         actions={
-          <button
+          <Button
+            variant="ghost"
             onClick={() => (step > 1 ? setStep(step - 1) : navigate('/budgets'))}
-            className="flex items-center gap-2 rounded-lg p-2 text-muted hover:bg-muted/10 hover:text-foreground transition-colors"
+            className="text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="h-5 w-5" />
             <span className="text-sm font-medium">Back</span>
-          </button>
+          </Button>
         }
       />
 
@@ -204,7 +206,7 @@ export default function AIBudgetWizardPage() {
             <div key={stepNum} className="flex items-center flex-1">
               <div
                 className={`flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full font-semibold text-sm ${
-                  step >= stepNum ? 'bg-primary/10 text-white' : 'bg-muted/10 text-muted-foreground'
+                  step >= stepNum ? 'bg-primary text-primary-foreground' : 'bg-muted/10 text-muted-foreground'
                 }`}
               >
                 {step > stepNum ? <Check className="h-4 w-4" /> : stepNum}
@@ -239,7 +241,7 @@ export default function AIBudgetWizardPage() {
             {/* Budget Month */}
             <div>
               <label className="block text-sm font-medium text-foreground mb-2">
-                Budget Month <span className="text-danger">*</span>
+                Budget Month <span className="text-destructive">*</span>
               </label>
               <input
                 type="month"
@@ -260,10 +262,10 @@ export default function AIBudgetWizardPage() {
             {/* Monthly Income */}
             <div>
               <label className="block text-sm font-medium text-foreground mb-2">
-                Monthly Income <span className="text-danger">*</span>
+                Monthly Income <span className="text-destructive">*</span>
               </label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted" />
+                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <input
                   type="number"
                   value={financialInfo.monthlyIncome || ''}
@@ -285,7 +287,7 @@ export default function AIBudgetWizardPage() {
                 Monthly Savings Goal (Optional)
               </label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted" />
+                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <input
                   type="number"
                   value={financialInfo.savingsGoal || ''}
@@ -307,7 +309,7 @@ export default function AIBudgetWizardPage() {
                 Monthly Debt Payments (Optional)
               </label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted" />
+                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <input
                   type="number"
                   value={financialInfo.debtPayments || ''}
@@ -337,12 +339,13 @@ export default function AIBudgetWizardPage() {
                   className="flex-1 px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
                   placeholder="e.g., Rent: $1200"
                 />
-                <button
+                <Button
+                  variant="default"
+                  size="sm"
                   onClick={handleAddExpense}
-                  className="px-4 py-2 bg-primary/10 text-white rounded-lg hover:bg-primary/10"
                 >
                   Add
-                </button>
+                </Button>
               </div>
               {financialInfo.regularExpenses.length > 0 && (
                 <div className="mt-2 space-y-2">
@@ -352,12 +355,14 @@ export default function AIBudgetWizardPage() {
                       className="flex items-center justify-between bg-muted px-3 py-2 rounded-lg"
                     >
                       <span className="text-sm text-foreground">{expense}</span>
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => handleRemoveExpense(index)}
-                        className="text-danger hover:text-danger text-sm"
+                        className="text-destructive hover:text-destructive"
                       >
                         Remove
-                      </button>
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -384,10 +389,10 @@ export default function AIBudgetWizardPage() {
             </div>
           </div>
 
-          <button
+          <Button
             onClick={handleGenerate}
             disabled={generateMutation.isPending}
-            className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-5 py-2.5 sm:py-3 rounded-lg hover:from-blue-700 hover:to-blue-800 disabled:from-gray-400 disabled:to-gray-400 shadow-card hover:shadow-card-hover transition-all font-medium text-sm sm:text-base"
+            className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-5 py-2.5 sm:py-3 rounded-lg hover:from-blue-700 hover:to-blue-800 disabled:from-gray-400 disabled:to-gray-400 shadow-card hover:shadow-card-hover transition-all font-medium"
           >
             {generateMutation.isPending ? (
               <>
@@ -400,7 +405,7 @@ export default function AIBudgetWizardPage() {
                 Generate AI Budget
               </>
             )}
-          </button>
+          </Button>
         </div>
       )}
 
@@ -434,9 +439,9 @@ export default function AIBudgetWizardPage() {
                   {generatedBudgets.income.toFixed(0)}
                 </p>
               </div>
-              <div className="bg-orange-50 rounded-lg p-3">
+              <div className="bg-warning/10 rounded-lg p-3">
                 <p className="text-xs text-muted-foreground mb-1">Fixed Expenses</p>
-                <p className="text-lg sm:text-xl font-bold text-orange-600">
+                <p className="text-lg sm:text-xl font-bold text-warning">
                   {symbol()}
                   {generatedBudgets.fixedExpenses.total.toFixed(0)}
                 </p>
@@ -449,12 +454,12 @@ export default function AIBudgetWizardPage() {
                 </p>
               </div>
               <div
-                className={`${remaining >= 0 ? 'bg-success/10' : 'bg-danger/10'} rounded-lg p-3`}
+                className={`${remaining >= 0 ? 'bg-success/10' : 'bg-destructive/10'} rounded-lg p-3`}
               >
                 <p className="text-xs text-muted-foreground mb-1">Remaining</p>
                 <p
                   className={`text-lg sm:text-xl font-bold ${
-                    remaining >= 0 ? 'text-success' : 'text-danger'
+                    remaining >= 0 ? 'text-success' : 'text-destructive'
                   }`}
                 >
                   {symbol()}
@@ -497,7 +502,7 @@ export default function AIBudgetWizardPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 sm:flex-shrink-0">
-                      <DollarSign className="h-4 w-4 text-muted" />
+                      <DollarSign className="h-4 w-4 text-muted-foreground" />
                       <input
                         type="number"
                         value={budget.amount}
@@ -531,17 +536,19 @@ export default function AIBudgetWizardPage() {
           )}
 
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setStep(1)}
-              className="flex items-center justify-center gap-2 bg-muted/10 text-foreground px-5 py-2.5 rounded-lg hover:bg-muted/10 transition-colors font-medium text-sm border border-border"
             >
               <ArrowLeft className="h-4 w-4" />
               Back
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSaveBudgets}
               disabled={saveBudgetsMutation.isPending || remaining < 0}
-              className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-green-600 to-green-700 text-white px-5 py-2.5 rounded-lg hover:from-green-700 hover:to-green-800 disabled:from-gray-400 disabled:to-gray-400 transition-all font-medium text-sm shadow-card hover:shadow-card-hover"
+              size="sm"
+              className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-green-600 to-green-700 text-white px-5 py-2.5 rounded-lg hover:from-green-700 hover:to-green-800 disabled:from-gray-400 disabled:to-gray-400 transition-all font-medium shadow-card hover:shadow-card-hover"
             >
               {saveBudgetsMutation.isPending ? (
                 <>
@@ -554,7 +561,7 @@ export default function AIBudgetWizardPage() {
                   Save All Budgets ({editedBudgets.length})
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
       )}

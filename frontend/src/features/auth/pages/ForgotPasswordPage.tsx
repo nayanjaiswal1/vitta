@@ -5,6 +5,7 @@ import { authApi } from '@services/api';
 import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { forgotPasswordFormConfig, ForgotPasswordFormData } from '../config/authFormConfigs';
 import { AlertCircle, CheckCircle, ArrowLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function ForgotPasswordPage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -83,15 +84,16 @@ export default function ForgotPasswordPage() {
               </div>
 
               <div className="space-y-3">
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => {
                     setIsSubmitted(false);
                     resetRequestMutation.reset();
                   }}
-                  className="w-full rounded-lg border border-border bg-card hover:bg-accent/50 px-4 py-2.5 text-sm font-medium text-foreground transition-all duration-200 active:scale-[0.98]"
+                  className="w-full"
                 >
                   Try another email
-                </button>
+                </Button>
 
                 <div className="text-center">
                   <Link

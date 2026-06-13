@@ -24,6 +24,7 @@ import { AddExpenseModal } from '../components/AddExpenseModal';
 import { AddMemberModal } from '../components/AddMemberModal';
 import { useAuthStore } from '@stores/authStore';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
+import { Button } from '@/components/ui/button';
 
 export default function GroupDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -143,9 +144,9 @@ export default function GroupDetailPage() {
     return (
       <div className="text-center py-12">
         <p className="text-muted-foreground">Group not found</p>
-        <button onClick={() => navigate(basePath)} className="mt-4 text-primary hover:underline">
+        <Button variant="link" onClick={() => navigate(basePath)} className="mt-4">
           Back to Groups
-        </button>
+        </Button>
       </div>
     );
   }
@@ -155,12 +156,13 @@ export default function GroupDetailPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => navigate(basePath)}
-            className="p-2 hover:bg-accent rounded-lg transition-colors"
           >
             <ArrowLeft className="h-5 w-5" />
-          </button>
+          </Button>
           {groupData.description && (
             <div>
               <p className="text-sm text-muted-foreground">{groupData.description}</p>
@@ -168,56 +170,59 @@ export default function GroupDetailPage() {
           )}
         </div>
         <div className="flex gap-2">
-          <button
+          <Button
             onClick={() => navigate(`/groups/edit/${id}`)}
-            className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-accent transition-colors"
+            variant="outline"
           >
             <Settings className="h-4 w-4" />
             Settings
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => setIsAddExpenseModalOpen(true)}
-            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+            variant="default"
           >
             <Plus className="h-4 w-4" />
             Add Expense
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Tabs */}
       <div className="border-b border-border">
         <div className="flex gap-6">
-          <button
+          <Button
             onClick={() => setActiveTab('expenses')}
-            className={`pb-4 px-1 border-b-2 transition-colors ${
+            variant="ghost"
+            className={`rounded-none border-b-2 h-auto pb-4 px-1 ${
               activeTab === 'expenses'
                 ? 'border-primary text-primary font-medium'
                 : 'border-transparent text-muted-foreground hover:text-foreground'
             }`}
           >
             Expenses
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => setActiveTab('balances')}
-            className={`pb-4 px-1 border-b-2 transition-colors ${
+            variant="ghost"
+            className={`rounded-none border-b-2 h-auto pb-4 px-1 ${
               activeTab === 'balances'
                 ? 'border-primary text-primary font-medium'
                 : 'border-transparent text-muted-foreground hover:text-foreground'
             }`}
           >
             Balances
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => setActiveTab('members')}
-            className={`pb-4 px-1 border-b-2 transition-colors ${
+            variant="ghost"
+            className={`rounded-none border-b-2 h-auto pb-4 px-1 ${
               activeTab === 'members'
                 ? 'border-primary text-primary font-medium'
                 : 'border-transparent text-muted-foreground hover:text-foreground'
             }`}
           >
             Members
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -293,7 +298,9 @@ export default function GroupDetailPage() {
                           {symbol()}
                           {Number(balance.amount).toFixed(2)}
                         </p>
-                        <button
+                        <Button
+                          variant="link"
+                          size="sm"
                           onClick={() => {
                             confirm({
                               title: 'Settle Up',
@@ -309,10 +316,10 @@ export default function GroupDetailPage() {
                               },
                             });
                           }}
-                          className="mt-1 text-xs text-primary hover:underline"
+                          className="mt-1 h-auto p-0 text-xs"
                         >
                           Settle up
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -325,13 +332,13 @@ export default function GroupDetailPage() {
         {activeTab === 'members' && (
           <div className="space-y-4">
             <div className="flex justify-end">
-              <button
+              <Button
                 onClick={() => setIsAddMemberModalOpen(true)}
-                className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                variant="default"
               >
                 <Plus className="h-4 w-4" />
                 Add Member
-              </button>
+              </Button>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {groupData.members?.map((member: any) => (

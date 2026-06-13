@@ -3,6 +3,7 @@ import { FieldValues, UseFormReturn } from 'react-hook-form';
 import { FieldConfig } from '../../../lib/form/types';
 import { FieldWrapper } from './FieldWrapper';
 import { Eye, EyeOff } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface TextFieldProps<TFieldValues extends FieldValues> {
   field: FieldConfig<TFieldValues>;
@@ -58,15 +59,17 @@ function TextFieldComponent<TFieldValues extends FieldValues>({
           `}
         />
         {isPassword && (
-          <button
+          <Button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/20"
+            variant="ghost"
+            size="icon"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2"
             tabIndex={-1}
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </button>
+          </Button>
         )}
       </div>
     </FieldWrapper>

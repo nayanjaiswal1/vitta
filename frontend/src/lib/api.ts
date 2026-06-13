@@ -35,3 +35,15 @@ api.interceptors.response.use(
 );
 
 export default api;
+
+export async function apiRequest<T = unknown>(
+  path: string,
+  options?: { method?: string; body?: string },
+): Promise<T> {
+  const response = await api.request<T>({
+    url: path,
+    method: (options?.method ?? 'GET') as string,
+    data: options?.body ? JSON.parse(options.body) : undefined,
+  });
+  return response.data;
+}

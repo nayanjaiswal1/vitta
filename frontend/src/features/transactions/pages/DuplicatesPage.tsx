@@ -4,6 +4,7 @@ import { aiApi, transactionsApi } from '@services/api';
 import { AlertTriangle, RefreshCw, X, CheckCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import MergeConfirmModal from '../components/MergeConfirmModal';
+import { Button } from '@/components/ui/button';
 
 interface Transaction {
   id: string;
@@ -174,14 +175,14 @@ export default function DuplicatesPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex justify-end">
-        <button
+        <Button
           onClick={() => refetch()}
           disabled={isLoading}
-          className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-accent/50 disabled:opacity-50 transition-colors"
+          variant="outline"
         >
           <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
           Refresh
-        </button>
+        </Button>
       </div>
 
       {/* Filters */}
@@ -234,13 +235,13 @@ export default function DuplicatesPage() {
               Found {totalGroups} duplicate group{totalGroups !== 1 ? 's' : ''}
             </span>
           </div>
-          <button
+          <Button
             onClick={handleAutoMergeAll}
             disabled={mergeMutation.isPending}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+            variant="default"
           >
             Auto-merge All (90%+ confidence)
-          </button>
+          </Button>
         </div>
       )}
 
@@ -292,18 +293,18 @@ export default function DuplicatesPage() {
                     </span>
                   </div>
                   <div className="flex gap-2">
-                    <button
+                    <Button
                       onClick={() => handleMerge(groupIndex, group)}
-                      className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+                      variant="default"
                     >
                       Merge Selected
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       onClick={() => handleMarkNotDuplicates(group)}
-                      className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
+                      variant="outline"
                     >
                       Not Duplicates
-                    </button>
+                    </Button>
                   </div>
                 </div>
 

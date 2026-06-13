@@ -31,7 +31,7 @@ export default function JobDetails({ job, open, onClose }: JobDetailsProps) {
   const getLogIcon = (level: JobLogLevel) => {
     switch (level) {
       case JobLogLevel.ERROR:
-        return <AlertCircle className="h-4 w-4 text-danger" />;
+        return <AlertCircle className="h-4 w-4 text-destructive" />;
       case JobLogLevel.WARNING:
         return <AlertTriangle className="h-4 w-4 text-warning" />;
       case JobLogLevel.DEBUG:
@@ -256,7 +256,7 @@ export default function JobDetails({ job, open, onClose }: JobDetailsProps) {
                       <div className="space-y-4">
                         <div>
                           <h4 className="text-sm font-medium mb-2">Error Message</h4>
-                          <p className="text-sm text-danger bg-danger/10 p-3 rounded-lg">
+                          <p className="text-sm text-destructive bg-destructive/10 p-3 rounded-lg">
                             {currentJob.error}
                           </p>
                         </div>

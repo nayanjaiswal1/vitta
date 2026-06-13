@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import { SubscriptionTier, FeatureFlag } from '@/config/subscription-config';
 import { AdminUser as User } from '../types';
 
@@ -80,20 +81,22 @@ export const EditSubscriptionDialog = ({
         </div>
 
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
             disabled={saving}
-            className="flex-1 px-4 py-2 text-sm font-medium bg-white border border-border text-foreground rounded-lg hover:bg-muted disabled:opacity-50"
+            className="flex-1"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="default"
             onClick={onSave}
             disabled={saving}
-            className="flex-1 px-4 py-2 text-sm font-medium bg-primary/10 hover:bg-primary/10 text-white rounded-lg disabled:opacity-50"
+            className="flex-1 bg-primary/10 hover:bg-primary"
           >
             {saving ? 'Saving...' : 'Save Changes'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -4,6 +4,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, X, Settings, Eye, EyeOff } from 'lucide-react';
 import { WidgetConfig } from '../api/dashboard-preferences.api';
 import { getSizeClass } from '../config/widgetRegistry';
+import { Button } from '@/components/ui/button';
 
 interface Props {
   widget: WidgetConfig;
@@ -66,7 +67,9 @@ export function WidgetWrapper({
             </button>
 
             {/* Visibility Toggle */}
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={onToggleVisibility}
               className="p-1.5 hover:bg-accent hover:text-accent-foreground rounded-md transition-colors"
               title={widget.visible ? 'Hide widget' : 'Show widget'}
@@ -76,25 +79,29 @@ export function WidgetWrapper({
               ) : (
                 <EyeOff className="h-4 w-4 text-muted-foreground" />
               )}
-            </button>
+            </Button>
 
             {/* Configure */}
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={onConfigure}
               className="p-1.5 hover:bg-accent hover:text-accent-foreground rounded-md transition-colors"
               title="Configure widget"
             >
               <Settings className="h-4 w-4 text-muted-foreground" />
-            </button>
+            </Button>
 
             {/* Remove */}
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={onRemove}
               className="p-1.5 hover:bg-destructive/10 hover:text-destructive rounded-md transition-colors"
               title="Remove widget"
             >
               <X className="h-4 w-4 text-destructive" />
-            </button>
+            </Button>
           </div>
         )}
 

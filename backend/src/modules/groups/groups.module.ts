@@ -11,6 +11,7 @@ import {
   LedgerEntry,
   LedgerComment,
   RecurrenceRule,
+  Budget,
 } from '@database/entities';
 // TODO: GroupComment → LedgerComment, RecurringGroupTransaction → RecurrenceRule, GroupBudget removed
 const GroupComment = LedgerComment;
@@ -27,6 +28,7 @@ import { TransactionsModule } from '../transactions/transactions.module';
       LedgerEntry,
       GroupComment,
       RecurringGroupTransaction,
+      Budget,
     ]),
     NotificationsModule,
     TransactionsModule,

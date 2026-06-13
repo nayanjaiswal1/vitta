@@ -7,6 +7,7 @@ import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useDeleteTag } from '@/features/tags/hooks/useTagMutations';
 import { useEntityModal } from '@/hooks/useEntityModal';
+import { Button } from '@/components/ui/button';
 
 export default function TagsTab() {
   const queryClient = useQueryClient();
@@ -42,13 +43,13 @@ export default function TagsTab() {
           <h2 className="text-lg font-semibold text-foreground">Tags</h2>
           <p className="text-sm text-muted-foreground">Label and organize your transactions</p>
         </div>
-        <button
+        <Button
           onClick={() => tagModal.openCreate()}
-          className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+          variant="default"
         >
           <Plus className="h-4 w-4" />
           Add Tag
-        </button>
+        </Button>
       </div>
 
       {isLoading ? (
@@ -74,26 +75,30 @@ export default function TagsTab() {
               >
                 <span className="truncate flex-1">{tag.name}</span>
                 <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button
+                  <Button
                     onClick={(e) => {
                       e.stopPropagation();
                       tagModal.openEdit(tag);
                     }}
-                    className="rounded p-1.5 hover:bg-white hover:bg-opacity-20 transition-colors"
+                    variant="ghost"
+                    size="icon"
                     aria-label="Edit tag"
+                    className="h-6 w-6 hover:bg-white/20"
                   >
                     <Edit className="h-3.5 w-3.5" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={(e) => {
                       e.stopPropagation();
                       handleDelete(tag.id, tag.name);
                     }}
-                    className="rounded p-1.5 hover:bg-white hover:bg-opacity-20 transition-colors"
+                    variant="ghost"
+                    size="icon"
                     aria-label="Delete tag"
+                    className="h-6 w-6 hover:bg-white/20"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}

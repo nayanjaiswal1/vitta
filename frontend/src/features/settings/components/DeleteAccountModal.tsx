@@ -7,6 +7,7 @@ import { gdprApi } from '@/services/api';
 import { useAuthStore } from '@/stores/authStore';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
+import { Button } from '@/components/ui/button';
 
 interface DeleteAccountModalProps {
   isOpen: boolean;
@@ -74,78 +75,80 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
-      <div className="relative w-full max-w-lg rounded-lg bg-white shadow-xl">
+      <div className="relative w-full max-w-lg rounded-lg bg-card shadow-xl">
         {!isDeleting && (
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={handleClose}
-            className="absolute right-4 top-4 text-muted hover:text-muted-foreground"
+            className="absolute right-4 top-4"
           >
             <X className="h-5 w-5" />
-          </button>
+          </Button>
         )}
 
         <div className="px-5 pt-4 pb-2 border-b border-border flex items-center space-x-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-danger/10">
-            <AlertTriangle className="h-6 w-6 text-danger" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
+            <AlertTriangle className="h-6 w-6 text-destructive" />
           </div>
           <h2 className="text-lg font-semibold text-foreground">Delete Account</h2>
         </div>
 
         {step === 1 && (
           <div className="px-5 pt-4 pb-4 space-y-4">
-            <div className="rounded-lg bg-danger/10 p-4">
-              <h3 className="mb-2 font-semibold text-danger">
+            <div className="rounded-lg bg-destructive/10 p-4">
+              <h3 className="mb-2 font-semibold text-destructive">
                 Warning: This action is permanent and cannot be undone!
               </h3>
-              <p className="text-sm text-danger">
+              <p className="text-sm text-destructive">
                 All your data will be permanently deleted, including:
               </p>
             </div>
 
             <ul className="space-y-2 text-sm text-foreground">
               <li className="flex items-center space-x-2">
-                <span className="text-danger">✗</span>
+                <span className="text-destructive">✗</span>
                 <span>All your transactions and financial records</span>
               </li>
               <li className="flex items-center space-x-2">
-                <span className="text-danger">✗</span>
+                <span className="text-destructive">✗</span>
                 <span>All your accounts and balances</span>
               </li>
               <li className="flex items-center space-x-2">
-                <span className="text-danger">✗</span>
+                <span className="text-destructive">✗</span>
                 <span>All your budgets and financial goals</span>
               </li>
               <li className="flex items-center space-x-2">
-                <span className="text-danger">✗</span>
+                <span className="text-destructive">✗</span>
                 <span>All your investments and portfolio data</span>
               </li>
               <li className="flex items-center space-x-2">
-                <span className="text-danger">✗</span>
+                <span className="text-destructive">✗</span>
                 <span>Your membership in all groups (you&apos;ll be removed)</span>
               </li>
               <li className="flex items-center space-x-2">
-                <span className="text-danger">✗</span>
+                <span className="text-destructive">✗</span>
                 <span>All your personal data and preferences</span>
               </li>
               <li className="flex items-center space-x-2">
-                <span className="text-danger">✗</span>
+                <span className="text-destructive">✗</span>
                 <span>All your custom categories and tags</span>
               </li>
             </ul>
 
             <div className="mt-6 flex justify-end space-x-3">
-              <button
+              <Button
                 onClick={handleClose}
-                className="rounded-lg border border-border px-4 py-2 text-foreground hover:bg-muted"
+                variant="outline"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => setStep(2)}
-                className="rounded-lg bg-danger/10 px-4 py-2 text-white hover:bg-danger/10"
+                variant="destructive"
               >
                 Continue
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -161,7 +164,7 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
               <input
                 type="password"
                 {...register('password')}
-                className="w-full rounded-lg border border-border px-4 py-2 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full rounded-lg border border-border px-4 py-2 focus:border-destructive focus:outline-none focus:ring-2 focus:ring-destructive"
                 placeholder="Enter your password"
                 disabled={isDeleting}
               />
@@ -171,30 +174,30 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
             </div>
 
             <div className="mt-6 flex justify-end space-x-3">
-              <button
+              <Button
                 type="button"
                 onClick={() => setStep(1)}
                 disabled={isDeleting}
-                className="rounded-lg border border-border px-4 py-2 text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+                variant="outline"
               >
                 Back
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
                 disabled={isDeleting}
-                className="rounded-lg bg-danger/10 px-4 py-2 text-white hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50"
+                variant="destructive"
               >
                 Continue
-              </button>
+              </Button>
             </div>
           </form>
         )}
 
         {step === 3 && (
           <div className="space-y-4 p-5">
-            <div className="rounded-lg bg-danger/10 p-4">
-              <h3 className="mb-2 font-semibold text-danger">Final Step</h3>
-              <p className="text-sm text-danger">
+            <div className="rounded-lg bg-destructive/10 p-4">
+              <h3 className="mb-2 font-semibold text-destructive">Final Step</h3>
+              <p className="text-sm text-destructive">
                 To confirm deletion, please type <strong>DELETE</strong> in the box below:
               </p>
             </div>
@@ -207,7 +210,7 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
                 <input
                   type="text"
                   {...register('confirmText')}
-                  className="w-full rounded-lg border border-border px-4 py-2 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="w-full rounded-lg border border-border px-4 py-2 focus:border-destructive focus:outline-none focus:ring-2 focus:ring-destructive"
                   placeholder="DELETE"
                   disabled={isDeleting}
                 />
@@ -224,21 +227,21 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
               </div>
 
               <div className="mt-6 flex justify-end space-x-3">
-                <button
+                <Button
                   type="button"
                   onClick={() => setStep(2)}
                   disabled={isDeleting}
-                  className="rounded-lg border border-border px-4 py-2 text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+                  variant="outline"
                 >
                   Back
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={isDeleting}
-                  className="rounded-lg bg-danger/10 px-4 py-2 text-white hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50"
+                  variant="destructive"
                 >
                   {isDeleting ? 'Deleting...' : 'Delete My Account'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

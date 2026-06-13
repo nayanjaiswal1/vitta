@@ -1,6 +1,7 @@
 import { PiggyBank, ArrowRight } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 
 interface Props {
   income?: number;
@@ -44,7 +45,7 @@ export function SavingsRateWidget({ income = 0, expenses = 0, savings = 0, confi
               stroke="currentColor"
               strokeWidth="8"
               fill="transparent"
-              className="text-muted/20"
+              className="text-muted-foreground/20"
             />
             <circle
               cx="64"
@@ -97,13 +98,15 @@ export function SavingsRateWidget({ income = 0, expenses = 0, savings = 0, confi
         </div>
       </div>
 
-      <button
+      <Button
+        variant="ghost"
+        size="sm"
         onClick={() => navigate('/analytics')}
         className="mt-3 w-full flex items-center justify-center gap-1.5 text-xs text-primary hover:text-primary/80 font-medium py-1.5 rounded-md hover:bg-primary/5 transition-colors"
       >
         View Details
         <ArrowRight className="h-3.5 w-3.5" />
-      </button>
+      </Button>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { auditApi } from '@services/api';
 import { FieldDiff } from './FieldDiff';
 import { Download, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface AuditLog {
   id: string;
@@ -103,14 +104,14 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
         );
       case 'delete':
         return (
-          <div className="w-10 h-10 rounded-full bg-danger/10 flex items-center justify-center">
-            <span className="text-danger font-bold text-lg">×</span>
+          <div className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center">
+            <span className="text-destructive font-bold text-lg">×</span>
           </div>
         );
       default:
         return (
           <div className="w-10 h-10 rounded-full bg-muted/10 flex items-center justify-center">
-            <span className="text-muted font-bold text-lg">•</span>
+            <span className="text-muted-foreground font-bold text-lg">•</span>
           </div>
         );
     }
@@ -123,9 +124,9 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
       case 'update':
         return 'text-primary';
       case 'delete':
-        return 'text-danger';
+        return 'text-destructive';
       default:
-        return 'text-muted';
+        return 'text-muted-foreground';
     }
   };
 
@@ -139,16 +140,16 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
 
   if (error) {
     return (
-      <div className="flex items-center gap-2 p-4 bg-danger/10 border border-red-200 rounded-lg">
-        <AlertCircle className="w-5 h-5 text-danger" />
-        <p className="text-danger">{error}</p>
+      <div className="flex items-center gap-2 p-4 bg-destructive/10 border border-destructive/30 rounded-lg">
+        <AlertCircle className="w-5 h-5 text-destructive" />
+        <p className="text-destructive">{error}</p>
       </div>
     );
   }
 
   if (logs.length === 0) {
     return (
-      <div className="text-center py-8 text-muted">
+      <div className="text-center py-8 text-muted-foreground">
         <p>No audit history available for this item.</p>
       </div>
     );
@@ -158,13 +159,15 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
     <div className="space-y-4">
       {showExport && (
         <div className="flex justify-end">
-          <button
+          <Button
             onClick={exportAuditTrail}
-            className="flex items-center gap-2 px-4 py-2 text-sm bg-white border border-border rounded-lg hover:bg-muted/10 transition-colors"
+            variant="outline"
+            size="sm"
+            className="flex items-center gap-2"
           >
             <Download className="w-4 h-4" />
             Export Audit Trail
-          </button>
+          </Button>
         </div>
       )}
 
@@ -179,41 +182,43 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
               <div className="absolute left-0">{getActionIcon(log.action)}</div>
 
               {/* Log content */}
-              <div className="bg-white border border-border rounded-lg p-4 shadow-sm">
+              <div className="bg-card border border-border rounded-lg p-4 shadow-sm">
                 <div className="flex items-start justify-between mb-2">
                   <div>
                     <span className={`font-semibold ${getActionColor(log.action)} capitalize`}>
                       {log.action}
                     </span>
-                    <span className="text-muted text-sm ml-2">
+                    <span className="text-muted-foreground text-sm ml-2">
                       {formatDistanceToNow(new Date(log.createdAt), { addSuffix: true })}
                     </span>
                   </div>
                   {log.changes && Object.keys(log.changes).length > 0 && (
-                    <button
+                    <Button
                       onClick={() => toggleExpanded(log.id)}
-                      className="text-muted hover:text-muted transition-colors"
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-muted-foreground"
                     >
                       {expandedLogs.has(log.id) ? (
                         <ChevronUp className="w-5 h-5" />
                       ) : (
                         <ChevronDown className="w-5 h-5" />
                       )}
-                    </button>
+                    </Button>
                   )}
                 </div>
 
-                {log.description && <p className="text-muted text-sm mb-3">{log.description}</p>}
+                {log.description && <p className="text-muted-foreground text-sm mb-3">{log.description}</p>}
 
                 {log.action === 'create' && log.newValues && (
-                  <div className="bg-success/10 border border-green-200 rounded p-3 text-sm">
+                  <div className="bg-success/10 border border-success/30 rounded p-3 text-sm">
                     <p className="text-success font-medium mb-2">Initial values:</p>
                     <div className="space-y-1">
                       {Object.entries(log.newValues).map(([key, value]) => {
                         if (key === 'id' || value === null || value === undefined) return null;
                         return (
                           <div key={key} className="flex gap-2">
-                            <span className="text-muted font-medium">{key}:</span>
+                            <span className="text-muted-foreground font-medium">{key}:</span>
                             <span className="text-success">
                               {typeof value === 'object' ? JSON.stringify(value) : String(value)}
                             </span>
@@ -226,7 +231,7 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
 
                 {log.changes && Object.keys(log.changes).length > 0 && expandedLogs.has(log.id) && (
                   <div className="mt-3 bg-muted/10 rounded p-3">
-                    <p className="text-muted font-medium text-sm mb-2">Changes:</p>
+                    <p className="text-muted-foreground font-medium text-sm mb-2">Changes:</p>
                     <div className="space-y-1">
                       {Object.entries(log.changes).map(([key, change]) => (
                         <FieldDiff
@@ -243,13 +248,13 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
                 {log.changes &&
                   Object.keys(log.changes).length > 0 &&
                   !expandedLogs.has(log.id) && (
-                    <div className="mt-2 text-sm text-muted">
+                    <div className="mt-2 text-sm text-muted-foreground">
                       {Object.keys(log.changes).length} field
                       {Object.keys(log.changes).length > 1 ? 's' : ''} changed
                     </div>
                   )}
 
-                <div className="mt-3 text-xs text-muted">
+                <div className="mt-3 text-xs text-muted-foreground">
                   {new Date(log.createdAt).toLocaleString()}
                 </div>
               </div>

@@ -5,6 +5,7 @@
 import { memo } from 'react';
 import { X } from 'lucide-react';
 import { AccountFilters } from '../types';
+import { Button } from '@/components/ui/button';
 
 interface AccountFiltersPanelProps {
   filters: AccountFilters;
@@ -38,14 +39,16 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
             Filter Accounts
           </h3>
           {hasActiveFilters && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={onClearFilters}
-              className="flex items-center gap-1.5 h-8 px-3 text-[13px] leading-[18px] font-medium text-error hover:bg-error/10 rounded-button transition-colors"
+              className="text-error hover:bg-error/10"
             >
               <X className="h-4 w-4" strokeWidth={2} />
               <span>Clear All</span>
-            </button>
+            </Button>
           )}
         </div>
 

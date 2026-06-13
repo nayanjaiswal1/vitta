@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/design-system/Dialog';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 import { useCreateHousehold } from '../hooks/useHouseholds';
 import type { CreateHouseholdDto } from '../types';
 import { ConfigurableForm } from '@/components/form/ConfigurableForm';

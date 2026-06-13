@@ -23,7 +23,7 @@ export const SubscriptionsTab = ({ users }: SubscriptionsTabProps) => {
             : 0;
 
           return (
-            <div key={tier} className="bg-white border border-border rounded-lg p-4">
+            <div key={tier} className="bg-card border border-border rounded-lg p-4">
               <div className="flex items-center gap-2 mb-3">
                 <div className={`p-2 rounded-lg ${tierConfig.color}`}>
                   <TierIcon className="w-4 h-4" />

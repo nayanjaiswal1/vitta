@@ -66,16 +66,16 @@ export function AIInsights({ aiResponse }: AIInsightsProps) {
         </div>
 
         {/* Fixed Expenses */}
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-5 border-2 border-orange-200">
+        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-5 border-2 border-warning/30">
           <div className="flex items-center gap-2 mb-3">
-            <Info className="h-5 w-5 text-orange-600" />
-            <h3 className="font-bold text-orange-900">Fixed Expenses</h3>
+            <Info className="h-5 w-5 text-warning" />
+            <h3 className="font-bold text-warning">Fixed Expenses</h3>
           </div>
           <div className="space-y-2">
             {aiResponse.fixedExpenses.savings > 0 && (
               <div className="flex justify-between items-center">
-                <span className="text-sm text-orange-800">Savings</span>
-                <span className="font-bold text-orange-900">
+                <span className="text-sm text-warning">Savings</span>
+                <span className="font-bold text-warning">
                   {symbol()}
                   {aiResponse.fixedExpenses.savings.toLocaleString()}
                 </span>
@@ -83,8 +83,8 @@ export function AIInsights({ aiResponse }: AIInsightsProps) {
             )}
             {aiResponse.fixedExpenses.debt > 0 && (
               <div className="flex justify-between items-center">
-                <span className="text-sm text-orange-800">Debt</span>
-                <span className="font-bold text-orange-900">
+                <span className="text-sm text-warning">Debt</span>
+                <span className="font-bold text-warning">
                   {symbol()}
                   {aiResponse.fixedExpenses.debt.toLocaleString()}
                 </span>
@@ -92,16 +92,16 @@ export function AIInsights({ aiResponse }: AIInsightsProps) {
             )}
             {aiResponse.fixedExpenses.regular > 0 && (
               <div className="flex justify-between items-center">
-                <span className="text-sm text-orange-800">Regular</span>
-                <span className="font-bold text-orange-900">
+                <span className="text-sm text-warning">Regular</span>
+                <span className="font-bold text-warning">
                   {symbol()}
                   {aiResponse.fixedExpenses.regular.toLocaleString()}
                 </span>
               </div>
             )}
-            <div className="flex justify-between items-center pt-2 border-t-2 border-orange-200">
-              <span className="text-sm font-bold text-orange-800">Total</span>
-              <span className="font-bold text-orange-900">
+            <div className="flex justify-between items-center pt-2 border-t-2 border-warning/30">
+              <span className="text-sm font-bold text-warning">Total</span>
+              <span className="font-bold text-warning">
                 {symbol()}
                 {aiResponse.fixedExpenses.total.toLocaleString()}
               </span>
@@ -110,7 +110,7 @@ export function AIInsights({ aiResponse }: AIInsightsProps) {
         </div>
 
         {/* Budget Summary */}
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-5 border-2 border-green-200">
+        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-5 border-2 border-success/30">
           <div className="flex items-center gap-2 mb-3">
             <TrendingUp className="h-5 w-5 text-success" />
             <h3 className="font-bold text-success">Budget Summary</h3>
@@ -130,7 +130,7 @@ export function AIInsights({ aiResponse }: AIInsightsProps) {
                 {aiResponse.summary.totalAllocated.toLocaleString()}
               </span>
             </div>
-            <div className="flex justify-between items-center pt-2 border-t-2 border-green-200">
+            <div className="flex justify-between items-center pt-2 border-t-2 border-success/30">
               <span className="text-sm font-bold text-success">Remaining</span>
               <span className="font-bold text-success">
                 {symbol()}
@@ -143,15 +143,15 @@ export function AIInsights({ aiResponse }: AIInsightsProps) {
 
       {/* Recommendations */}
       {aiResponse.recommendations.length > 0 && (
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-5 border-2 border-purple-200">
+        <div className="bg-accent/10 rounded-xl p-5 border-2 border-accent/30">
           <div className="flex items-center gap-2 mb-3">
-            <Lightbulb className="h-5 w-5 text-purple-600" />
-            <h3 className="font-bold text-purple-900">AI Recommendations</h3>
+            <Lightbulb className="h-5 w-5 text-accent" />
+            <h3 className="font-bold text-foreground">AI Recommendations</h3>
           </div>
           <ul className="space-y-2">
             {aiResponse.recommendations.map((rec, index) => (
-              <li key={index} className="flex gap-2 text-sm text-purple-800">
-                <span className="text-purple-600 font-bold">•</span>
+              <li key={index} className="flex gap-2 text-sm text-muted-foreground">
+                <span className="text-accent font-bold">•</span>
                 <span>{rec}</span>
               </li>
             ))}

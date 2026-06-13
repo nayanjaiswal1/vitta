@@ -35,14 +35,14 @@ if (import.meta.env.PROD) {
         (t) => (
           <div className="flex flex-col gap-2">
             <span className="font-semibold">New version available!</span>
-            <span className="text-sm text-muted">Click to reload and update the app.</span>
+            <span className="text-sm text-muted-foreground">Click to reload and update the app.</span>
             <button
               onClick={() => {
                 registration.waiting?.postMessage({ type: 'SKIP_WAITING' });
                 window.location.reload();
                 toast.dismiss(t.id);
               }}
-              className="mt-2 rounded bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10"
+              className="mt-2 rounded bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/10"
             >
               Reload Now
             </button>
@@ -57,6 +57,7 @@ if (import.meta.env.PROD) {
   });
 }
 
+console.log('[FMS] main.tsx executing - calling createRoot');
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ErrorBoundary level="app">

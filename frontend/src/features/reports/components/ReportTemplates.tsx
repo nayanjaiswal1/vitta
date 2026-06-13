@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useReportTemplates } from '../hooks/useReports';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/design-system/Badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design-system/Tabs';
 import {
@@ -27,9 +27,9 @@ const categoryIcons: Record<string, any> = {
 const categoryColors: Record<string, string> = {
   financial: 'bg-primary/10 text-primary',
   comparison: 'bg-success/10 text-success',
-  analysis: 'bg-purple-100 text-purple-800',
-  investment: 'bg-indigo-100 text-indigo-800',
-  group: 'bg-pink-100 text-pink-800',
+  analysis: 'bg-accent/10 text-accent',
+  investment: 'bg-primary/10 text-primary',
+  group: 'bg-accent/10 text-accent',
 };
 
 export default function ReportTemplates({ onClose }: { onClose?: () => void }) {

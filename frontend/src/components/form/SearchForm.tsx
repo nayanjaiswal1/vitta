@@ -5,6 +5,7 @@ import { SearchConfig, FieldConfig, FormSection } from '../types';
 import { FormField } from './FormField';
 import { Loader2, Search, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { Button } from '@/components/ui/button';
 
 interface SearchFormProps<T extends Record<string, any> = any> {
   config: SearchConfig<T>;
@@ -115,13 +116,15 @@ export function SearchForm<T extends Record<string, any> = any>({
           className="w-full rounded-lg border border-border bg-background py-2 pl-10 pr-10 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
         />
         {query && (
-          <button
+          <Button
             type="button"
             onClick={() => setQuery('')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            variant="ghost"
+            size="icon"
+            className="absolute right-3 top-1/2 -translate-y-1/2"
           >
             <X className="h-4 w-4" />
-          </button>
+          </Button>
         )}
         {isLoading && (
           <Loader2 className="absolute right-10 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
@@ -143,13 +146,14 @@ export function SearchForm<T extends Record<string, any> = any>({
         />
         <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
           {query && (
-            <button
+            <Button
               type="button"
               onClick={() => setQuery('')}
-              className="text-muted-foreground hover:text-foreground"
+              variant="ghost"
+              size="icon"
             >
               <X className="h-4 w-4" />
-            </button>
+            </Button>
           )}
           {isLoading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
         </div>
@@ -163,33 +167,36 @@ export function SearchForm<T extends Record<string, any> = any>({
 
           <div className="flex items-center justify-between gap-3">
             {showClearButton && hasActiveFilters(formValues) && (
-              <button
+              <Button
                 type="button"
                 onClick={handleClear}
-                className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+                variant="ghost"
+                size="sm"
               >
                 <X className="h-4 w-4" />
                 Clear filters
-              </button>
+              </Button>
             )}
             <div className="flex items-center gap-2 ml-auto">
               {onClose && (
-                <button
+                <Button
                   type="button"
                   onClick={onClose}
-                  className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-accent"
+                  variant="outline"
+                  size="sm"
                 >
                   Cancel
-                </button>
+                </Button>
               )}
-              <button
+              <Button
                 type="submit"
                 disabled={isLoading}
-                className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+                variant="default"
+                size="sm"
               >
                 {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
                 Search
-              </button>
+              </Button>
             </div>
           </div>
         </form>

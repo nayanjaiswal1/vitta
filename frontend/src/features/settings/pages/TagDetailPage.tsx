@@ -7,6 +7,7 @@ import { useCurrency } from '@/hooks/useCurrency';
 import { StatusBar } from '@/components/ui/StatusBar';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 import { DollarSign } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function TagDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -110,9 +111,9 @@ export default function TagDetailPage() {
     return (
       <div className="text-center py-12">
         <p className="text-muted-foreground">Tag not found</p>
-        <button onClick={() => navigate(-1)} className="mt-4 text-primary hover:underline">
+        <Button onClick={() => navigate(-1)} variant="link" className="mt-4 h-auto p-0">
           Go Back
-        </button>
+        </Button>
       </div>
     );
   }
@@ -121,12 +122,13 @@ export default function TagDetailPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <button
+        <Button
           onClick={() => navigate(-1)}
-          className="p-2 hover:bg-accent rounded-lg transition-colors"
+          variant="ghost"
+          size="icon"
         >
           <ArrowLeft className="h-5 w-5" />
-        </button>
+        </Button>
         <div className="flex items-center gap-3 flex-1">
           <div
             className="h-12 w-12 rounded-full flex items-center justify-center"
@@ -169,7 +171,7 @@ export default function TagDetailPage() {
                       {transaction.type === 'income' ? (
                         <TrendingUp className="h-5 w-5 text-success text-success" />
                       ) : (
-                        <TrendingDown className="h-5 w-5 text-danger text-danger" />
+                        <TrendingDown className="h-5 w-5 text-destructive text-destructive" />
                       )}
                       <div className="flex-1">
                         <h4 className="font-medium text-foreground">{transaction.description}</h4>
@@ -186,7 +188,7 @@ export default function TagDetailPage() {
                       className={`text-lg font-semibold ${
                         transaction.type === 'income'
                           ? 'text-success text-success'
-                          : 'text-danger text-danger'
+                          : 'text-destructive text-destructive'
                       }`}
                     >
                       {transaction.type === 'income' ? '+' : '-'}

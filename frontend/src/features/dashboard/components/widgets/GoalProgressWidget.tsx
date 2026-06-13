@@ -2,6 +2,7 @@ import { Target } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { Goal as ApiGoal } from '@/types/api.types';
+import { Button } from '@/components/ui/button';
 
 interface Goal extends ApiGoal {
   category?: string;
@@ -81,22 +82,26 @@ export function GoalProgressWidget({ goals = [], config }: Props) {
         <div className="text-center py-6">
           <Target className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
           <p className="text-sm text-muted-foreground mb-3">No active goals</p>
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => navigate('/goals')}
-            className="text-sm text-primary hover:text-primary-hover font-medium"
+            className="text-sm text-primary hover:text-primary font-medium"
           >
             Create Your First Goal
-          </button>
+          </Button>
         </div>
       )}
 
       {activeGoals.length > 0 && (
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => navigate('/goals')}
-          className="mt-4 w-full text-sm text-primary hover:text-primary-hover font-medium"
+          className="mt-4 w-full text-sm text-primary hover:text-primary font-medium"
         >
           View All Goals
-        </button>
+        </Button>
       )}
     </div>
   );

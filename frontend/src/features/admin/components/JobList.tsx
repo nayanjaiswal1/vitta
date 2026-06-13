@@ -3,7 +3,7 @@ import { useJobs } from '../hooks/useJobs';
 import { Job, JobStatus, JobType } from '../types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/design-system/Card';
 import { Badge } from '@/design-system/Badge';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/design-system/Input';
 import {
   Table,

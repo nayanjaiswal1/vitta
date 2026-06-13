@@ -3,6 +3,7 @@ import { Wallet, ArrowRight, CreditCard, Landmark, Banknote } from 'lucide-react
 import { useNavigate } from 'react-router-dom';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { Account } from '@/types/entities';
+import { Button } from '@/components/ui/button';
 
 interface Props {
   accounts?: Account[];
@@ -87,13 +88,15 @@ export function AccountBalancesWidget({ accounts = [], config }: Props) {
       </div>
 
       {accounts.length > 4 && (
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => navigate('/accounts')}
           className="mt-3 w-full flex items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-medium py-1.5 rounded-md hover:bg-muted/50 transition-colors"
         >
           View All Accounts
           <ArrowRight className="h-3.5 w-3.5" />
-        </button>
+        </Button>
       )}
     </div>
   );

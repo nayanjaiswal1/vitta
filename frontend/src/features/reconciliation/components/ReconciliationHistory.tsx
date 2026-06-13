@@ -2,6 +2,7 @@ import React from 'react';
 import { CheckCircle, XCircle, Clock, Calendar, DollarSign, Eye } from 'lucide-react';
 import { useReconciliationHistory } from '../hooks/useReconciliation';
 import { useCurrency } from '@/hooks/useCurrency';
+import { Button } from '@/components/ui/button';
 
 interface ReconciliationHistoryProps {
   accountId: string;
@@ -29,7 +30,7 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
       },
       cancelled: {
         label: 'Cancelled',
-        color: 'bg-muted/10 text-muted',
+        color: 'bg-muted/10 text-muted-foreground',
         icon: XCircle,
       },
     };
@@ -65,7 +66,7 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
   if (!history || history.length === 0) {
     return (
       <div className="bg-card rounded-lg shadow p-8 text-center">
-        <Clock className="w-12 h-12 text-muted mx-auto mb-3" />
+        <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
         <h3 className="text-lg font-medium text-foreground mb-2">No Reconciliation History</h3>
         <p className="text-muted-foreground">
           You haven't reconciled this account yet. Start your first reconciliation to see the
@@ -140,7 +141,7 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
                             className={`font-medium ${
                               Math.abs(reconciliation.difference) < 0.01
                                 ? 'text-success'
-                                : 'text-danger'
+                                : 'text-destructive'
                             }`}
                           >
                             {symbol()}
@@ -159,13 +160,15 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
               </div>
 
               {onViewDetails && (
-                <button
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={() => onViewDetails(reconciliation.id)}
-                  className="ml-4 px-3 py-2 text-sm text-primary hover:text-primary hover:bg-primary/10 rounded flex items-center gap-1"
+                  className="ml-4"
                 >
                   <Eye className="w-4 h-4" />
                   View
-                </button>
+                </Button>
               )}
             </div>
           </div>

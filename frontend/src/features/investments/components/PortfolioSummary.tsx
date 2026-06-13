@@ -76,18 +76,18 @@ export function PortfolioSummary({ stats }: PortfolioSummaryProps) {
         label="Total Return"
         value={`${isROIPositive ? '+' : ''}${symbol()}${totalROI.toFixed(2)}`}
         icon={isROIPositive ? TrendingUp : TrendingDown}
-        bgColor={isROIPositive ? 'bg-success/10' : 'bg-danger/10'}
-        iconColor={isROIPositive ? 'text-success' : 'text-danger'}
-        valueColor={isROIPositive ? 'text-success' : 'text-danger'}
+        bgColor={isROIPositive ? 'bg-success/10' : 'bg-destructive/10'}
+        iconColor={isROIPositive ? 'text-success' : 'text-destructive'}
+        valueColor={isROIPositive ? 'text-success' : 'text-destructive'}
       />
 
       <StatCard
         label="ROI %"
         value={`${isROIPercentagePositive ? '+' : ''}${totalROIPercentage.toFixed(2)}%`}
         icon={Percent}
-        bgColor={isROIPercentagePositive ? 'bg-success/10' : 'bg-danger/10'}
-        iconColor={isROIPercentagePositive ? 'text-success' : 'text-danger'}
-        valueColor={isROIPercentagePositive ? 'text-success' : 'text-danger'}
+        bgColor={isROIPercentagePositive ? 'bg-success/10' : 'bg-destructive/10'}
+        iconColor={isROIPercentagePositive ? 'text-success' : 'text-destructive'}
+        valueColor={isROIPercentagePositive ? 'text-success' : 'text-destructive'}
       />
     </div>
   );

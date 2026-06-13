@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useAuthStore } from '@stores/authStore';
 import { authApi } from '@services/api';
 import { Loader2, Play, AlertCircle, CheckCircle2, Users, TrendingUp, Shield } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function DemoPage() {
   const navigate = useNavigate();
@@ -42,7 +43,7 @@ export default function DemoPage() {
   }, []);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 from-slate-950 via-slate-900 to-slate-800 px-4 py-8">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-background to-indigo-100 from-slate-950 via-slate-900 to-slate-800 px-4 py-8">
       <div className="w-full max-w-lg space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
@@ -121,20 +122,22 @@ export default function DemoPage() {
                 </div>
 
                 <div className="flex gap-3">
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
                     onClick={() => demoLoginMutation.mutate()}
-                    className="flex-1 inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium border border-border bg-background text-foreground hover:bg-accent transition-colors"
+                    className="flex-1"
                   >
                     Try Again
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="default"
                     onClick={() => navigate('/register')}
-                    className="flex-1 inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                    className="flex-1"
                   >
                     Create Account
-                  </button>
+                  </Button>
                 </div>
               </>
             )}
@@ -182,12 +185,13 @@ export default function DemoPage() {
         {/* Footer */}
         <p className="text-center text-sm text-muted-foreground">
           Ready to get started?{' '}
-          <button
+          <Button
+            variant="link"
             onClick={() => navigate('/register')}
-            className="font-semibold text-primary hover:text-primary/80 underline-offset-4 hover:underline transition-all"
+            className="h-auto p-0 font-semibold underline-offset-4"
           >
             Create a free account
-          </button>
+          </Button>
         </p>
       </div>
     </div>

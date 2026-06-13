@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Search, Sparkles } from 'lucide-react';
 import type { Category } from '@/types/entities';
+import { Button } from '@/components/ui/button';
 
 interface CategorySearchProps {
   categories: Category[];
@@ -45,15 +46,16 @@ export function CategorySearch({
     <div className="px-6 md:px-8 py-2">
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col md:flex-row items-center gap-4 bg-card/40 backdrop-blur-md p-2 rounded-2xl border border-white/20 border-white/10 shadow-lg shadow-black/5">
-          <button
+          <Button
             onClick={onOpenAI}
+            size="sm"
             className="w-full md:w-auto overflow-hidden px-5 py-3.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-600 hover:via-purple-600 hover:to-pink-600 text-white rounded-xl font-medium shadow-md shadow-purple-500/20 hover:shadow-xl hover:shadow-purple-500/30 hover:-translate-y-0.5 transition-all duration-300"
           >
             <div className="flex items-center justify-center gap-2">
               <Sparkles className="h-4 w-4 animate-pulse" />
-              <span className="text-sm tracking-wide">AI Generate</span>
+              <span className="tracking-wide">AI Generate</span>
             </div>
-          </button>
+          </Button>
 
           <div className="flex-1 w-full relative" ref={searchRef}>
             <div className="relative group">
@@ -77,10 +79,11 @@ export function CategorySearch({
             {showDropdown && filteredCategories.length > 0 && (
               <div className="absolute top-full left-0 right-0 mt-2 bg-popover rounded-lg shadow-2xl border border-border overflow-hidden z-50">
                 {filteredCategories.map((cat) => (
-                  <button
+                  <Button
                     key={cat.id}
+                    variant="ghost"
                     onClick={() => handleSelect(cat.id)}
-                    className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors text-left"
+                    className="w-full flex items-center gap-3 px-4 py-3 h-auto justify-start text-left"
                   >
                     {cat.icon && (
                       <div
@@ -94,7 +97,7 @@ export function CategorySearch({
                       <p className="text-sm font-medium text-foreground">{cat.name}</p>
                       <p className="text-xs text-muted-foreground capitalize">{cat.type}</p>
                     </div>
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}

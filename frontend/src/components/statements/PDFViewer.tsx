@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/design-system/Alert';
 import { FileText, Download, ZoomIn, ZoomOut, AlertTriangle } from 'lucide-react';
 

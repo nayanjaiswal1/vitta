@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Search, RefreshCw, Edit, DollarSign, Ban, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
 import { AdminUser as User } from '../types';
 import { TIER_CONFIG } from '../config/constants';
 import { ActionButton } from './ActionButton';
@@ -51,13 +52,13 @@ export const UsersTab = ({
             className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-input focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
           />
         </div>
-        <button
+        <Button
+          variant="outline"
           onClick={() => queryClient.invalidateQueries({ queryKey: ['admin-users'] })}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-foreground bg-card border border-border rounded-button hover:bg-muted"
         >
           <RefreshCw className="w-4 h-4" />
           Refresh
-        </button>
+        </Button>
       </div>
 
       <div className="overflow-x-auto">
@@ -147,23 +148,25 @@ export const UsersTab = ({
 
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => onPageChange(Math.max(1, page - 1))}
             disabled={page === 1}
-            className="p-1.5 hover:bg-muted/10 rounded disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <ChevronLeft className="w-4 h-4" />
-          </button>
+          </Button>
           <span className="text-sm text-muted-foreground">
             Page {page} of {totalPages}
           </span>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => onPageChange(Math.min(totalPages, page + 1))}
             disabled={page === totalPages}
-            className="p-1.5 hover:bg-muted/10 rounded disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <ChevronRight className="w-4 h-4" />
-          </button>
+          </Button>
         </div>
       )}
     </div>

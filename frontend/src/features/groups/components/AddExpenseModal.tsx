@@ -9,6 +9,7 @@ import { useCurrency } from '@/hooks/useCurrency';
 import Modal from '@components/ui/Modal';
 import { toast } from 'react-hot-toast';
 import { FormInput, ActionButtons } from '@/components/shared';
+import { Button } from '@/components/ui/button';
 
 interface Member {
   id: string;
@@ -250,15 +251,16 @@ export function AddExpenseModal({
           />
           <div className="mt-2 flex flex-wrap gap-2">
             {presets.map((preset) => (
-              <button
+              <Button
                 key={preset}
                 type="button"
                 onClick={() => setValue('amount', preset.toString())}
-                className="rounded-lg border border-border px-3 py-1 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
+                variant="outline"
+                size="sm"
               >
                 {symbol()}
                 {preset}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -279,11 +281,12 @@ export function AddExpenseModal({
               const memberId = member.userId || member.id;
               const isSelected = paidBy === memberId;
               return (
-                <button
+                <Button
                   key={memberId}
                   type="button"
                   onClick={() => setValue('paidBy', memberId)}
-                  className={`flex items-center gap-2 rounded-lg border p-2.5 text-left transition-colors ${
+                  variant="ghost"
+                  className={`flex items-center gap-2 rounded-lg border p-2.5 h-auto text-left transition-colors ${
                     isSelected
                       ? 'border-primary bg-primary/5 text-foreground'
                       : 'border-border bg-card text-foreground hover:bg-accent/50'
@@ -298,7 +301,7 @@ export function AddExpenseModal({
                   </div>
                   <span className="truncate text-sm font-medium">{getMemberName(member)}</span>
                   {isSelected && <Check className="ml-auto h-4 w-4 text-primary" />}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -317,19 +320,17 @@ export function AddExpenseModal({
               { type: 'percentage' as SplitType, icon: Percent, label: '%' },
               { type: 'shares' as SplitType, icon: Calculator, label: 'Shares' },
             ].map(({ type, icon: Icon, label }) => (
-              <button
+              <Button
                 key={type}
                 type="button"
                 onClick={() => setValue('splitType', type)}
-                className={`flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                  splitType === type
-                    ? 'bg-background text-foreground shadow'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                variant={splitType === type ? 'secondary' : 'ghost'}
+                size="sm"
+                className="flex items-center justify-center gap-1.5"
               >
                 <Icon className="h-4 w-4" />
                 <span className="hidden sm:inline">{label}</span>
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -358,17 +359,15 @@ export function AddExpenseModal({
                     split.isParticipating ? 'bg-muted/50' : 'opacity-50'
                   }`}
                 >
-                  <button
+                  <Button
                     type="button"
+                    variant={split.isParticipating ? 'default' : 'outline'}
+                    size="icon"
                     onClick={() => toggleParticipant(memberId)}
-                    className={`flex h-6 w-6 items-center justify-center rounded-md border-2 transition-colors ${
-                      split.isParticipating
-                        ? 'border-primary bg-primary text-primary-foreground'
-                        : 'border-border bg-background'
-                    }`}
+                    className="h-6 w-6 rounded-md border-2"
                   >
                     {split.isParticipating && <Check className="h-4 w-4" />}
-                  </button>
+                  </Button>
 
                   <span className="flex-1 text-sm font-medium text-foreground">
                     {getMemberName(member)}
@@ -421,7 +420,7 @@ export function AddExpenseModal({
                       )}
                       {splitType === 'shares' && (
                         <div className="flex items-center gap-1">
-                          <button
+                          <Button
                             type="button"
                             onClick={() =>
                               updateParticipantValue(
@@ -430,22 +429,26 @@ export function AddExpenseModal({
                                 Math.max(1, participantData.shares - 1),
                               )
                             }
-                            className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:bg-accent/50 transition-colors"
+                            variant="outline"
+                            size="icon"
+                            className="h-7 w-7"
                           >
                             -
-                          </button>
+                          </Button>
                           <span className="w-8 text-center text-sm font-medium text-foreground">
                             {participantData.shares}
                           </span>
-                          <button
+                          <Button
                             type="button"
                             onClick={() =>
                               updateParticipantValue(memberId, 'shares', participantData.shares + 1)
                             }
-                            className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:bg-accent/50 transition-colors"
+                            variant="outline"
+                            size="icon"
+                            className="h-7 w-7"
                           >
                             +
-                          </button>
+                          </Button>
                         </div>
                       )}
                     </div>

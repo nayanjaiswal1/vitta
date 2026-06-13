@@ -70,7 +70,7 @@ export default function LoginPage() {
       'Experience the next generation of financial management. AI-driven insights, automated tracking, and bank-level security.',
     features: [
       {
-        icon: <CheckCircle2 className="w-6 h-6 text-emerald-300" />,
+        icon: <CheckCircle2 className="w-6 h-6 text-success" />,
         title: 'Smart Analytics',
         description: 'Real-time spending insights',
       },
@@ -86,7 +86,7 @@ export default function LoginPage() {
           {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className="w-10 h-10 rounded-full border-2 border-indigo-500 bg-muted-dark flex items-center justify-center overflow-hidden"
+              className="w-10 h-10 rounded-full border-2 border-primary/30 bg-muted-dark flex items-center justify-center overflow-hidden"
             >
               <img
                 src={`https://i.pravatar.cc/100?img=${i + 10}`}

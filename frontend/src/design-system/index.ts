@@ -23,7 +23,6 @@ export * from './components';
 export * from './utils/cn';
 
 // Re-export individual components for direct imports
-export { Button } from './Button';
 export { Card, CardContent, CardDescription, CardHeader, CardTitle } from './Card';
 export { Input } from './Input';
 export { Label } from './Label';
@@ -77,6 +76,6 @@ export {
 export { Calendar } from '@components/ui/calendar';
 
 // Aliases for common component patterns
-export { default as Modal } from './Modal';
-export { default as LoadingSpinner } from './LoadingSpinner';
-export { default as ElegantTable } from './ElegantTable';
+export { Modal } from './Modal';
+export { LoadingSpinner } from './LoadingSpinner';
+export { ElegantTable } from './ElegantTable';

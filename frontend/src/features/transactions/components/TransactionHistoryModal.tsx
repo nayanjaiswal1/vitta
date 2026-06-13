@@ -4,6 +4,7 @@ import { Modal } from '@/design-system/Modal';
 import { auditApi } from '@services/api';
 import { AuditTrail } from '@components/audit/AuditTrail';
 import { useCurrency } from '@/hooks/useCurrency';
+import { Button } from '@/components/ui/button';
 
 interface Transaction {
   id: string;
@@ -54,12 +55,12 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
       }
       size="3xl"
       footer={
-        <button
+        <Button
           onClick={onClose}
-          className="px-4 py-2 text-sm font-medium text-foreground bg-white border border-border rounded-lg hover:bg-muted transition-colors"
+          variant="outline"
         >
           Close
-        </button>
+        </Button>
       }
     >
       {/* Transaction Summary */}
@@ -78,7 +79,7 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
               className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                 transaction.type === 'income'
                   ? 'bg-success/10 text-success'
-                  : 'bg-danger/10 text-danger'
+                  : 'bg-destructive/10 text-destructive'
               }`}
             >
               {transaction.type}

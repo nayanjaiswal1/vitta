@@ -3,6 +3,7 @@ import {
   getTransactionDateRange,
   type TransactionDatePreset,
 } from '@/config/datePresets.config';
+import { Button } from '@/components/ui/button';
 
 interface DateFiltersProps {
   startDate?: string;
@@ -22,14 +23,15 @@ export function DateFilters({ startDate, endDate, onDateChange }: DateFiltersPro
         <label className="block text-sm font-medium text-foreground">Date Range</label>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {TRANSACTION_DATE_PRESETS.map((preset) => (
-            <button
+            <Button
               key={preset.value}
               type="button"
               onClick={() => handlePresetClick(preset.value)}
-              className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted"
+              variant="outline"
+              size="sm"
             >
               {preset.label}
-            </button>
+            </Button>
           ))}
         </div>
       </div>

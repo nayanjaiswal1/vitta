@@ -5,6 +5,7 @@
 import { memo } from 'react';
 import { Edit2, Trash2, RefreshCcw, MoreVertical } from 'lucide-react';
 import { AccountWithStatus, AccountActions as AccountActionsType } from '../types';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -100,30 +101,36 @@ export const AccountActions = memo<AccountActionsProps>(
         className={`flex items-center justify-end gap-2 ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={handleReconcile}
-          className="h-10 w-10 rounded-lg text-primary-600 hover:bg-primary-50 transition-colors duration-150 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+          className="text-primary-600 hover:bg-primary-50"
           aria-label={`Reconcile ${account.name}`}
           title="Reconcile"
         >
           <RefreshCcw className="h-4 w-4" strokeWidth={2} />
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={handleEdit}
-          className="h-10 w-10 rounded-lg text-foreground hover:bg-muted/10 transition-colors duration-150 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+          className="text-foreground"
           aria-label={`Edit ${account.name}`}
           title="Edit"
         >
           <Edit2 className="h-4 w-4" strokeWidth={2} />
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={handleDelete}
-          className="h-10 w-10 rounded-lg text-error-700 hover:bg-error-50 transition-colors duration-150 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-error-500 focus:ring-offset-2"
+          className="text-error-700 hover:bg-error-50"
           aria-label={`Delete ${account.name}`}
           title="Delete"
         >
           <Trash2 className="h-4 w-4" strokeWidth={2} />
-        </button>
+        </Button>
       </div>
     );
   },

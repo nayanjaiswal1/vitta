@@ -85,8 +85,8 @@ export default function EmailCallbackPage() {
 
         {status === 'error' && (
           <div className="text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-danger/10">
-              <XCircle className="h-8 w-8 text-danger" />
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
+              <XCircle className="h-8 w-8 text-destructive" />
             </div>
             <h2 className="mt-4 text-xl font-semibold text-foreground">Connection Failed</h2>
             <p className="mt-2 text-sm text-muted-foreground">{errorMessage}</p>

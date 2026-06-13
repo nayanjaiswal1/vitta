@@ -24,6 +24,7 @@ import { toast } from 'react-hot-toast';
 import { transactionsApi } from '@/services/api';
 import { sourceTypeIconMap, sourceTypeLabels, sourceTypeColors } from '../utils/transactionIcons';
 import { useUpdateTransaction } from '../hooks/useTransactionMutations';
+import { Button } from '@/components/ui/button';
 
 interface TransactionDetailDrawerProps {
   transaction: any;
@@ -75,7 +76,7 @@ export default function TransactionDetailDrawer({
   const canManageCollaboration = collaboration && collaboration.type;
   const outstanding = collaboration?.outstanding || 0;
 
-  const amountColor = transaction?.type === 'income' ? 'text-success' : 'text-danger';
+  const amountColor = transaction?.type === 'income' ? 'text-success' : 'text-destructive';
 
   const allocationLabel =
     splitMethod === 'percentage'
@@ -128,7 +129,7 @@ export default function TransactionDetailDrawer({
 
   const LinkedIcon = sourceTypeIconMap[linkedType];
   const linkedLabel = sourceTypeLabels[linkedType] || 'Linked';
-  const linkedColorClass = sourceTypeColors[linkedType] || 'bg-muted/10 text-muted';
+  const linkedColorClass = sourceTypeColors[linkedType] || 'bg-muted/10 text-muted-foreground';
 
   const handleNavigateToSource = () => {
     if (!isLinked) return;
@@ -148,12 +149,12 @@ export default function TransactionDetailDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/30">
+    <div className="fixed inset-0 z-50 flex justify-end bg-foreground/30">
       <button className="flex-1" aria-label="Close transaction detail" onClick={onClose} />
 
-      <aside className="h-full w-full max-w-xl overflow-y-auto border-l border-slate-200 bg-white shadow-2xl">
+      <aside className="h-full w-full max-w-xl overflow-y-auto border-l border-border bg-card shadow-2xl">
         {/* Header */}
-        <div className="sticky top-0 z-10 border-b border-slate-200 bg-white">
+        <div className="sticky top-0 z-10 border-b border-border bg-card">
           <div className="flex items-start justify-between p-5">
             <div className="flex-1">
               {/* Transaction Type Badge */}
@@ -162,39 +163,40 @@ export default function TransactionDetailDrawer({
                   className={`rounded-full px-3 py-1 text-xs font-medium uppercase tracking-wide ${
                     transaction.type === 'income'
                       ? 'bg-success/10 text-success'
-                      : 'bg-danger/10 text-danger'
+                      : 'bg-destructive/10 text-destructive'
                   }`}
                 >
                   {transaction.type}
                 </span>
 
                 {transaction.scope && transaction.scope !== 'personal' && (
-                  <span className="rounded-full bg-muted/10 px-3 py-1 text-xs font-medium uppercase tracking-wide text-muted-dark">
+                  <span className="rounded-full bg-muted/10 px-3 py-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     {transaction.scope}
                   </span>
                 )}
 
                 {transaction.status && transaction.status !== 'confirmed' && (
-                  <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium uppercase tracking-wide text-amber-700">
+                  <span className="rounded-full bg-warning/10 px-3 py-1 text-xs font-medium uppercase tracking-wide text-warning">
                     {transaction.status}
                   </span>
                 )}
 
                 {/* Linked Entity Badge */}
                 {isLinked && (
-                  <button
+                  <Button
                     onClick={handleNavigateToSource}
+                    variant="ghost"
                     className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium uppercase tracking-wide transition hover:opacity-80 ${linkedColorClass}`}
                   >
                     <Link2 className="h-3 w-3" />
                     {linkedLabel}
                     <ExternalLink className="h-3 w-3" />
-                  </button>
+                  </Button>
                 )}
               </div>
 
               {/* Description */}
-              <h2 className="text-xl font-semibold text-slate-900 line-clamp-2">
+              <h2 className="text-xl font-semibold text-foreground line-clamp-2">
                 {transaction.description}
               </h2>
 
@@ -205,12 +207,13 @@ export default function TransactionDetailDrawer({
               </p>
             </div>
 
-            <button
+            <Button
               onClick={onClose}
-              className="rounded-full border border-slate-200 p-2 text-muted transition hover:bg-muted/10"
+              variant="outline"
+              size="icon"
             >
               <X className="h-5 w-5" />
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -219,40 +222,40 @@ export default function TransactionDetailDrawer({
           {/* Quick Info Grid */}
           <div className="grid grid-cols-2 gap-3">
             <div className="flex items-center gap-3 rounded-xl bg-muted/5 p-3">
-              <Calendar className="h-5 w-5 text-slate-400" />
+              <Calendar className="h-5 w-5 text-muted-foreground" />
               <div>
-                <p className="text-xs text-muted">Date</p>
-                <p className="text-sm font-medium text-slate-900">
+                <p className="text-xs text-muted-foreground">Date</p>
+                <p className="text-sm font-medium text-foreground">
                   {new Date(transaction.date).toLocaleDateString()}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3 rounded-xl bg-muted/5 p-3">
-              <CreditCard className="h-5 w-5 text-slate-400" />
+              <CreditCard className="h-5 w-5 text-muted-foreground" />
               <div>
-                <p className="text-xs text-muted">Payment</p>
-                <p className="text-sm font-medium text-slate-900">
+                <p className="text-xs text-muted-foreground">Payment</p>
+                <p className="text-sm font-medium text-foreground">
                   {transaction.paymentMode || 'Not set'}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3 rounded-xl bg-muted/5 p-3">
-              <Tag className="h-5 w-5 text-slate-400" />
+              <Tag className="h-5 w-5 text-muted-foreground" />
               <div>
-                <p className="text-xs text-muted">Category</p>
-                <p className="text-sm font-medium text-slate-900">
+                <p className="text-xs text-muted-foreground">Category</p>
+                <p className="text-sm font-medium text-foreground">
                   {transaction.category?.name || 'Uncategorized'}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3 rounded-xl bg-muted/5 p-3">
-              <Building className="h-5 w-5 text-slate-400" />
+              <Building className="h-5 w-5 text-muted-foreground" />
               <div>
-                <p className="text-xs text-muted">Account</p>
-                <p className="text-sm font-medium text-slate-900">
+                <p className="text-xs text-muted-foreground">Account</p>
+                <p className="text-sm font-medium text-foreground">
                   {transaction.account?.name || 'Unknown'}
                 </p>
               </div>
@@ -268,38 +271,40 @@ export default function TransactionDetailDrawer({
                     {LinkedIcon && <LinkedIcon className="h-5 w-5 text-primary" />}
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-slate-900">{linkedLabel}</p>
-                    <p className="text-xs text-muted">Click to view details</p>
+                    <p className="text-sm font-medium text-foreground">{linkedLabel}</p>
+                    <p className="text-xs text-muted-foreground">Click to view details</p>
                   </div>
                 </div>
-                <button
+                <Button
                   onClick={handleNavigateToSource}
-                  className="flex items-center gap-1 rounded-lg bg-primary/10 px-3 py-2 text-sm font-medium text-white transition hover:bg-primary/10"
+                  variant="default"
+                  size="sm"
+                  className="flex items-center gap-1"
                 >
                   View
                   <ArrowRight className="h-4 w-4" />
-                </button>
+                </Button>
               </div>
             </div>
           )}
 
           {/* Document Summary */}
           {transaction.documentSummary && (
-            <div className="rounded-xl border border-slate-200 p-4">
+            <div className="rounded-xl border border-border p-4">
               <div className="mb-3 flex items-center gap-2">
-                <Receipt className="h-4 w-4 text-muted" />
-                <h3 className="text-sm font-semibold text-slate-900">Document</h3>
+                <Receipt className="h-4 w-4 text-muted-foreground" />
+                <h3 className="text-sm font-semibold text-foreground">Document</h3>
               </div>
               <div className="grid grid-cols-2 gap-2 text-sm">
                 <div>
-                  <p className="text-xs text-muted">Merchant</p>
-                  <p className="font-medium text-slate-900">
+                  <p className="text-xs text-muted-foreground">Merchant</p>
+                  <p className="font-medium text-foreground">
                     {transaction.documentSummary.merchantName || 'Not detected'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted">Invoice #</p>
-                  <p className="font-medium text-slate-900">
+                  <p className="text-xs text-muted-foreground">Invoice #</p>
+                  <p className="font-medium text-foreground">
                     {transaction.documentSummary.invoiceNumber || 'N/A'}
                   </p>
                 </div>
@@ -309,17 +314,17 @@ export default function TransactionDetailDrawer({
 
           {/* Notes */}
           {(transaction.notes || transaction.reviewNotes) && (
-            <div className="rounded-xl border border-slate-200 p-4">
+            <div className="rounded-xl border border-border p-4">
               {transaction.reviewNotes && (
                 <div className="mb-2">
-                  <p className="text-xs font-medium text-amber-600">Review Notes</p>
-                  <p className="text-sm text-slate-800">{transaction.reviewNotes}</p>
+                  <p className="text-xs font-medium text-warning">Review Notes</p>
+                  <p className="text-sm text-foreground">{transaction.reviewNotes}</p>
                 </div>
               )}
               {transaction.notes && (
                 <div>
-                  <p className="text-xs font-medium text-muted">Notes</p>
-                  <p className="text-sm text-slate-800">{transaction.notes}</p>
+                  <p className="text-xs font-medium text-muted-foreground">Notes</p>
+                  <p className="text-sm text-foreground">{transaction.notes}</p>
                 </div>
               )}
             </div>
@@ -327,25 +332,25 @@ export default function TransactionDetailDrawer({
 
           {/* Collaboration */}
           {canManageCollaboration && (
-            <div className="rounded-xl border border-slate-200 p-4">
+            <div className="rounded-xl border border-border p-4">
               <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Users className="h-4 w-4 text-muted" />
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <Users className="h-4 w-4 text-muted-foreground" />
+                  <h3 className="text-sm font-semibold text-foreground">
                     {collaboration.type === 'shared_expense' ? 'Shared Expense' : 'Lend/Borrow'}
                   </h3>
                 </div>
-                <span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700">
+                <span className="rounded-full bg-warning/10 px-2 py-1 text-xs font-medium text-warning">
                   Outstanding: {transaction.currency || '$'}
                   {Number(outstanding).toFixed(2)}
                 </span>
               </div>
 
               <div className="mb-3 grid gap-2">
-                <label className="text-xs text-muted">
+                <label className="text-xs text-muted-foreground">
                   Split Method
                   <select
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
+                    className="mt-1 w-full rounded-lg border border-border px-2 py-1.5 text-sm"
                     value={splitMethod}
                     onChange={(e) => setSplitMethod(e.target.value)}
                   >
@@ -364,13 +369,13 @@ export default function TransactionDetailDrawer({
                     className="flex items-center justify-between rounded-lg bg-muted/5 p-2"
                   >
                     <div>
-                      <p className="text-sm font-medium text-slate-900">
+                      <p className="text-sm font-medium text-foreground">
                         {participant.displayName}
                       </p>
-                      <p className="text-xs text-muted">{participant.kind}</p>
+                      <p className="text-xs text-muted-foreground">{participant.kind}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm font-medium text-slate-900">
+                      <p className="text-sm font-medium text-foreground">
                         Owes: {transaction.currency || '$'}
                         {(participant.owedAmount || 0).toFixed(2)}
                       </p>
@@ -384,28 +389,29 @@ export default function TransactionDetailDrawer({
               </div>
 
               {participants.length > 0 && (
-                <button
+                <Button
                   onClick={handleSaveParticipants}
                   disabled={updateTransaction.isPending}
-                  className="mt-3 w-full rounded-lg bg-slate-900 py-2 text-sm font-medium text-white transition hover:bg-muted-dark disabled:opacity-50"
+                  variant="default"
+                  className="mt-3 w-full"
                 >
                   {updateTransaction.isPending ? 'Saving...' : 'Save Changes'}
-                </button>
+                </Button>
               )}
             </div>
           )}
 
           {/* Line Items / Expenses */}
           {transaction.lineItems && transaction.lineItems.length > 0 && (
-            <div className="rounded-xl border border-slate-200 p-4">
+            <div className="rounded-xl border border-border p-4">
               <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Receipt className="h-4 w-4 text-muted" />
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <Receipt className="h-4 w-4 text-muted-foreground" />
+                  <h3 className="text-sm font-semibold text-foreground">
                     Expenses ({transaction.lineItems.length})
                   </h3>
                 </div>
-                <span className="text-sm font-medium text-muted-dark">
+                <span className="text-sm font-medium text-muted-foreground">
                   Total: {transaction.currency || '$'}
                   {Number(transaction.amount).toFixed(2)}
                 </span>
@@ -424,15 +430,15 @@ export default function TransactionDetailDrawer({
                         {item.category?.name?.charAt(0)?.toUpperCase() || '?'}
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-slate-900">
+                        <p className="text-sm font-medium text-foreground">
                           {item.description || item.category?.name || 'Expense'}
                         </p>
                         {item.category && (
-                          <p className="text-xs text-muted">{item.category.name}</p>
+                          <p className="text-xs text-muted-foreground">{item.category.name}</p>
                         )}
                       </div>
                     </div>
-                    <p className="text-sm font-medium text-slate-900">
+                    <p className="text-sm font-medium text-foreground">
                       {transaction.currency || '$'} {Number(item.amount).toFixed(2)}
                     </p>
                   </div>
@@ -443,10 +449,10 @@ export default function TransactionDetailDrawer({
 
           {/* Attachments */}
           {attachments.length > 0 && (
-            <div className="rounded-xl border border-slate-200 p-4">
+            <div className="rounded-xl border border-border p-4">
               <div className="mb-3 flex items-center gap-2">
-                <FileText className="h-4 w-4 text-muted" />
-                <h3 className="text-sm font-semibold text-slate-900">Attachments</h3>
+                <FileText className="h-4 w-4 text-muted-foreground" />
+                <h3 className="text-sm font-semibold text-foreground">Attachments</h3>
               </div>
               <div className="space-y-1">
                 {attachments.map((attachment: any) => (
@@ -455,7 +461,7 @@ export default function TransactionDetailDrawer({
                     href={attachment.url || attachment.storageKey}
                     target="_blank"
                     rel="noreferrer"
-                    className="block rounded-lg bg-muted/5 px-3 py-2 text-sm text-muted-dark transition hover:bg-muted/10"
+                    className="block rounded-lg bg-muted/5 px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted/10"
                   >
                     {attachment.originalFileName || attachment.fileName || 'Attachment'}
                   </a>
@@ -465,68 +471,68 @@ export default function TransactionDetailDrawer({
           )}
 
           {/* Quick Actions */}
-          <div className="rounded-xl border border-slate-200 p-4">
-            <h3 className="mb-3 text-sm font-semibold text-slate-900">Actions</h3>
+          <div className="rounded-xl border border-border p-4">
+            <h3 className="mb-3 text-sm font-semibold text-foreground">Actions</h3>
             <div className="grid grid-cols-2 gap-2">
-              <button
+              <Button
                 onClick={() => onEdit(transaction)}
-                className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-muted-dark transition hover:bg-muted/5"
+                variant="outline"
               >
                 <Edit className="h-4 w-4" />
                 Edit
-              </button>
+              </Button>
 
               {onLink && (
-                <button
+                <Button
                   onClick={() => onLink(transaction)}
-                  className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-muted-dark transition hover:bg-muted/5"
+                  variant="outline"
                 >
                   <Link2 className="h-4 w-4" />
                   Link
-                </button>
+                </Button>
               )}
 
               {!isLinked && (
                 <>
-                  <button
+                  <Button
                     onClick={() => navigate(`/groups/new?fromTransaction=${transaction.id}`)}
-                    className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-muted-dark transition hover:bg-muted/5"
+                    variant="outline"
                   >
                     <Users className="h-4 w-4" />
                     Group
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => navigate(`/lend-borrow/new?fromTransaction=${transaction.id}`)}
-                    className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-muted-dark transition hover:bg-muted/5"
+                    variant="outline"
                   >
                     <DollarSign className="h-4 w-4" />
                     Lend/Borrow
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
           </div>
 
           {/* Activity */}
-          <div className="rounded-xl border border-slate-200 p-4">
+          <div className="rounded-xl border border-border p-4">
             <div className="mb-3 flex items-center gap-2">
-              <Clock3 className="h-4 w-4 text-muted" />
-              <h3 className="text-sm font-semibold text-slate-900">Activity</h3>
+              <Clock3 className="h-4 w-4 text-muted-foreground" />
+              <h3 className="text-sm font-semibold text-foreground">Activity</h3>
             </div>
             <div className="space-y-2">
               {activity.length > 0 ? (
                 activity.slice(0, 5).map((item: any) => (
                   <div key={item.id} className="rounded-lg bg-muted/5 px-3 py-2">
-                    <p className="text-sm font-medium text-slate-900">
+                    <p className="text-sm font-medium text-foreground">
                       {item.description || item.action}
                     </p>
-                    <p className="text-xs text-muted">
+                    <p className="text-xs text-muted-foreground">
                       {new Date(item.createdAt).toLocaleString()}
                     </p>
                   </div>
                 ))
               ) : (
-                <p className="text-sm text-muted">No activity yet.</p>
+                <p className="text-sm text-muted-foreground">No activity yet.</p>
               )}
             </div>
           </div>

@@ -10,7 +10,7 @@ export const BUDGET_THRESHOLDS = {
  * Get progress color based on percentage spent
  */
 export function getBudgetProgressColor(percentage: number): string {
-  if (percentage >= BUDGET_THRESHOLDS.DANGER) return 'bg-danger/10';
+  if (percentage >= BUDGET_THRESHOLDS.DANGER) return 'bg-destructive/10';
   if (percentage >= BUDGET_THRESHOLDS.WARNING) return 'bg-warning/10';
   return 'bg-success/10';
 }
@@ -19,7 +19,7 @@ export function getBudgetProgressColor(percentage: number): string {
  * Get progress text color based on percentage spent
  */
 export function getBudgetProgressTextColor(percentage: number): string {
-  if (percentage >= BUDGET_THRESHOLDS.DANGER) return 'text-danger';
+  if (percentage >= BUDGET_THRESHOLDS.DANGER) return 'text-destructive';
   if (percentage >= BUDGET_THRESHOLDS.WARNING) return 'text-warning';
   return 'text-success';
 }

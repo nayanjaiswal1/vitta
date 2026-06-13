@@ -69,21 +69,25 @@ export default function BudgetsPage() {
         <div className="flex items-center gap-2">
           {/* Year Selector */}
           <div className="flex items-center bg-card border border-border rounded-lg">
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={prevYear}
-              className="p-2 hover:bg-accent/50 rounded-l-lg transition-colors"
+              className="rounded-l-lg rounded-r-none h-9 w-9"
             >
               <ChevronLeft className="w-4 h-4 text-muted-foreground" />
-            </button>
+            </Button>
             <span className="px-4 text-sm font-medium text-foreground min-w-[60px] text-center">
               {selectedYear}
             </span>
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={nextYear}
-              className="p-2 hover:bg-accent/50 rounded-r-lg transition-colors"
+              className="rounded-r-lg rounded-l-none h-9 w-9"
             >
               <ChevronRight className="w-4 h-4 text-muted-foreground" />
-            </button>
+            </Button>
           </div>
 
           {/* Create Button */}
@@ -112,12 +116,14 @@ export default function BudgetsPage() {
           <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
             Start planning your finances by creating your first budget.
           </p>
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={handleCreateClick}
-            className="text-sm text-primary font-medium hover:text-primary/80 transition-colors"
+            className="text-primary hover:text-primary/80"
           >
             Create Budget
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

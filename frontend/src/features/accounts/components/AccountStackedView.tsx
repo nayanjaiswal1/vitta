@@ -10,6 +10,7 @@ import { ReconciliationStatusBadge } from './ReconciliationStatusBadge';
 import { AccountActions } from './AccountActions';
 import { AccountBadge } from './AccountBadge';
 import { ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface AccountStackedViewProps {
   accounts: AccountWithStatus[];
@@ -73,13 +74,15 @@ export const AccountStackedView = memo<AccountStackedViewProps>(({ accounts, act
 
             {/* View Details Link */}
             <div className="pt-2 border-t border-border-subtle">
-              <button
+              <Button
                 type="button"
-                className="text-sm font-medium text-primary hover:text-primary-hover flex items-center gap-1 group-hover:gap-2 transition-all"
+                variant="ghost"
+                size="sm"
+                className="text-primary hover:text-primary-hover gap-1 group-hover:gap-2 transition-all px-0"
               >
                 <span>View Details</span>
                 <ArrowRight className="h-4 w-4" />
-              </button>
+              </Button>
             </div>
           </div>
         </div>

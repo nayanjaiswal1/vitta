@@ -5,6 +5,7 @@ import { Plus, Mail, RefreshCw, Trash2, CheckCircle, XCircle, AlertCircle } from
 import EmailModal from '../../email/components/EmailModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { Button } from '@/components/ui/button';
 
 export default function EmailTab() {
   const queryClient = useQueryClient();
@@ -57,7 +58,7 @@ export default function EmailTab() {
       case 'connected':
         return <CheckCircle className="h-5 w-5 text-success" />;
       case 'error':
-        return <XCircle className="h-5 w-5 text-danger" />;
+        return <XCircle className="h-5 w-5 text-destructive" />;
       case 'syncing':
         return <RefreshCw className="h-5 w-5 animate-spin text-primary" />;
       default:
@@ -70,7 +71,7 @@ export default function EmailTab() {
       case 'connected':
         return 'text-success';
       case 'error':
-        return 'text-danger';
+        return 'text-destructive';
       case 'syncing':
         return 'text-primary';
       default:
@@ -106,13 +107,13 @@ export default function EmailTab() {
 
       {/* Connect Email Button */}
       <div className="flex justify-end">
-        <button
+        <Button
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10"
+          variant="default"
         >
           <Plus className="h-4 w-4" />
           Connect Email Account
-        </button>
+        </Button>
       </div>
 
       {/* Connected Accounts */}
@@ -127,12 +128,13 @@ export default function EmailTab() {
           <p className="mt-2 text-sm text-muted-foreground">
             Connect your email to start importing transactions automatically
           </p>
-          <button
+          <Button
             onClick={() => setIsModalOpen(true)}
-            className="mt-4 rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10"
+            variant="default"
+            className="mt-4"
           >
             Connect Your First Account
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="space-y-4">
@@ -169,30 +171,31 @@ export default function EmailTab() {
                     )}
                   </div>
                   {connection.errorMessage && (
-                    <p className="mt-1 text-sm text-danger break-words">
+                    <p className="mt-1 text-sm text-destructive break-words">
                       {connection.errorMessage}
                     </p>
                   )}
                 </div>
               </div>
               <div className="flex flex-col gap-2 sm:flex-row sm:flex-shrink-0">
-                <button
+                <Button
                   onClick={() => handleSync(connection.id)}
                   disabled={connection.status === 'syncing' || syncMutation.isPending}
-                  className="flex items-center justify-center gap-2 rounded-lg border border-input bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
+                  variant="outline"
                 >
                   <RefreshCw
                     className={`h-4 w-4 ${connection.status === 'syncing' ? 'animate-spin' : ''}`}
                   />
                   Sync Now
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => handleDisconnect(connection.id)}
-                  className="flex items-center justify-center gap-2 rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-danger hover:bg-danger/10"
+                  variant="outline"
+                  className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
                 >
                   <Trash2 className="h-4 w-4" />
                   Disconnect
-                </button>
+                </Button>
               </div>
             </div>
           ))}

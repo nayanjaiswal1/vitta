@@ -45,11 +45,11 @@ export function ColorField<TFieldValues extends FieldValues>({
                   ? 'border-destructive bg-destructive/10 focus:border-destructive focus:ring-destructive'
                   : 'border-border bg-background focus:border-primary/20 focus:ring-primary'
               }
-              ${field.disabled || field.readonly ? 'cursor-not-allowed bg-muted/10 text-muted' : ''}
+              ${field.disabled || field.readonly ? 'cursor-not-allowed bg-muted/10 text-muted-foreground' : ''}
               focus:outline-none focus:ring-2 focus:ring-opacity-50
             `}
           />
-          <Palette className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <Palette className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         </div>
         <div className="relative">
           <input

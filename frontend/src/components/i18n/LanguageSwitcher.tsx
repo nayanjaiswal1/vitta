@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Globe, Check } from 'lucide-react';
 import { SupportedLanguage } from '@/i18n/config';
 import { useLocale } from '@/hooks/useLocale';
+import { Button } from '@/components/ui/button';
 
 interface LanguageSwitcherProps {
   variant?: 'select' | 'inline';
@@ -36,15 +37,12 @@ export function LanguageSwitcher({
     return (
       <div className={`space-y-2 ${className}`}>
         {supportedLanguages.map((lang) => (
-          <button
+          <Button
             key={lang}
+            variant={language === lang ? 'default' : 'ghost'}
             onClick={() => handleLanguageChange(lang)}
             disabled={isChanging}
-            className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-colors ${
-              language === lang
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-card hover:bg-accent text-card-foreground hover:text-accent-foreground'
-            } ${isChanging ? 'opacity-50 cursor-not-allowed' : ''}`}
+            className="w-full flex items-center justify-between px-4 py-3 rounded-lg h-auto"
           >
             <div className="flex items-center gap-3">
               {showIcon && <Globe className="h-4 w-4" />}
@@ -56,7 +54,7 @@ export function LanguageSwitcher({
               </div>
             </div>
             {language === lang && <Check className="h-4 w-4" />}
-          </button>
+          </Button>
         ))}
       </div>
     );

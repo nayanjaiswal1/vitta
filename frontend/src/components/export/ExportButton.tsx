@@ -11,6 +11,7 @@ import {
 import { FileDownload, Description, TableChart, PictureAsPdf } from '@mui/icons-material';
 import { toast } from 'react-hot-toast';
 import { getErrorMessage } from '@/utils/response';
+import { Button } from '@/components/ui/button';
 
 export type ExportFormat = 'csv' | 'excel' | 'pdf';
 export type ExportEntity = 'transactions' | 'budgets' | 'analytics' | 'accounts';
@@ -106,10 +107,11 @@ const ExportButton: React.FC<ExportButtonProps> = ({
           </IconButton>
         </Tooltip>
       ) : (
-        <button
+        <Button
           onClick={handleClick}
           disabled={loading}
-          className="px-4 py-2 bg-primary/10 text-white rounded-md hover:bg-primary/10 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          variant="default"
+          className="flex items-center gap-2"
         >
           {loading ? (
             <>
@@ -122,7 +124,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({
               <span>{label}</span>
             </>
           )}
-        </button>
+        </Button>
       )}
 
       <Menu

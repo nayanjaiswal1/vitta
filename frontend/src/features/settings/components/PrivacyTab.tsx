@@ -3,6 +3,7 @@ import { Download, Trash2, AlertTriangle, Clock } from 'lucide-react';
 import { gdprApi } from '@/services/api';
 import toast from 'react-hot-toast';
 import DeleteAccountModal from './DeleteAccountModal';
+import { Button } from '@/components/ui/button';
 
 export default function PrivacyTab() {
   const [isExporting, setIsExporting] = useState(false);
@@ -87,14 +88,14 @@ export default function PrivacyTab() {
           </p>
         </div>
 
-        <button
+        <Button
           onClick={handleExportData}
           disabled={isExporting}
-          className="flex items-center space-x-2 rounded-lg bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
+          variant="default"
         >
           <Download className="h-4 w-4" />
           <span>{isExporting ? 'Exporting...' : 'Export Data'}</span>
-        </button>
+        </Button>
       </div>
 
       {/* Account Deletion Section */}
@@ -135,13 +136,13 @@ export default function PrivacyTab() {
           </p>
         </div>
 
-        <button
+        <Button
           onClick={() => setIsDeleteModalOpen(true)}
-          className="flex items-center space-x-2 rounded-lg bg-destructive px-4 py-2 text-destructive-foreground hover:bg-destructive/90 transition-colors"
+          variant="destructive"
         >
           <Trash2 className="h-4 w-4" />
           <span>Delete My Account</span>
-        </button>
+        </Button>
       </div>
 
       {/* GDPR Compliance Notice */}

@@ -4,6 +4,7 @@ import Modal from '@components/ui/Modal';
 import TwoFactorInput from './TwoFactorInput';
 import { authApi } from '@services/api';
 import { CheckCircle, Copy, Download, AlertCircle } from 'lucide-react';
+import { Button } from '@components/ui/button';
 
 interface Enable2FAModalProps {
   isOpen: boolean;
@@ -141,13 +142,14 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
                     readOnly
                     className="flex-1 rounded-md border border-border px-3 py-2 font-mono text-sm bg-muted"
                   />
-                  <button
+                  <Button
                     onClick={handleCopySecret}
-                    className="flex items-center gap-2 rounded-md bg-muted px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted/80"
+                    variant="ghost"
+                    size="sm"
                   >
                     {copied ? <CheckCircle className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                     {copied ? 'Copied!' : 'Copy'}
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -179,19 +181,23 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
 
               {/* Action Buttons */}
               <div className="flex gap-3 pt-4">
-                <button
+                <Button
                   onClick={onClose}
-                  className="flex-1 rounded-md border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted"
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={handleVerify}
                   disabled={code.length !== 6 || verifyMutation.isPending}
-                  className="flex-1 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:bg-primary/50"
+                  variant="default"
+                  size="sm"
+                  className="flex-1"
                 >
                   {verifyMutation.isPending ? 'Verifying...' : 'Verify and Enable'}
-                </button>
+                </Button>
               </div>
             </>
           ) : null}
@@ -216,14 +222,14 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
               Save these backup codes in a secure location. You can use them to access your account
               if you lose access to your authenticator app.
             </p>
-            <p className="font-medium text-amber-600">Each backup code can only be used once.</p>
+            <p className="font-medium text-warning">Each backup code can only be used once.</p>
           </div>
 
           {/* Backup Codes */}
           <div className="rounded-lg border border-border bg-muted p-4">
             <div className="grid grid-cols-2 gap-2 font-mono text-sm">
               {backupCodes.map((code, index) => (
-                <div key={index} className="rounded bg-white px-3 py-2 text-center">
+                <div key={index} className="rounded bg-card px-3 py-2 text-center border border-border">
                   {code}
                 </div>
               ))}
@@ -232,28 +238,34 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
 
           {/* Action Buttons */}
           <div className="flex gap-3">
-            <button
+            <Button
               onClick={handleCopyBackupCodes}
-              className="flex flex-1 items-center justify-center gap-2 rounded-md border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted"
+              variant="outline"
+              size="sm"
+              className="flex flex-1 items-center justify-center gap-2"
             >
               {copied ? <CheckCircle className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               {copied ? 'Copied!' : 'Copy Codes'}
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleDownloadBackupCodes}
-              className="flex flex-1 items-center justify-center gap-2 rounded-md border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted"
+              variant="outline"
+              size="sm"
+              className="flex flex-1 items-center justify-center gap-2"
             >
               <Download className="h-4 w-4" />
               Download
-            </button>
+            </Button>
           </div>
 
-          <button
+          <Button
             onClick={handleComplete}
-            className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover"
+            variant="default"
+            size="sm"
+            className="w-full"
           >
             Done
-          </button>
+          </Button>
         </div>
       )}
     </Modal>

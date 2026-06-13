@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Citation, TransactionDetails, ChatAction } from '../hooks/useStreamingChat';
+import { Button } from '@/components/ui/button';
 
 interface ChatMessageProps {
   role: 'user' | 'assistant';
@@ -38,9 +39,11 @@ export function ChatMessage({
         const citation = citations.find((c) => c.index === citationIndex);
 
         return (
-          <button
+          <Button
             key={index}
             type="button"
+            variant="ghost"
+            size="sm"
             className="citation-marker mx-0.5 text-xs font-semibold text-primary hover:text-primary cursor-pointer align-top"
             onClick={(e) => {
               e.preventDefault();
@@ -50,7 +53,7 @@ export function ChatMessage({
             aria-label={`View citation ${citationIndex}`}
           >
             [{citationIndex}]
-          </button>
+          </Button>
         );
       }
       return part;
@@ -65,9 +68,9 @@ export function ChatMessage({
 
     if (action.type === 'create_transaction' && action.data) {
       return (
-        <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-          <p className="text-sm font-medium text-amber-800 mb-2">Create this transaction?</p>
-          <div className="text-sm text-amber-700 mb-3">
+        <div className="mt-3 p-3 bg-warning/10 border border-warning/30 rounded-lg">
+          <p className="text-sm font-medium text-warning mb-2">Create this transaction?</p>
+          <div className="text-sm text-warning mb-3">
             <p>
               <strong>Amount:</strong> ${action.data.amount}
             </p>
@@ -86,17 +89,19 @@ export function ChatMessage({
             <button
               type="button"
               onClick={() => onConfirmAction?.(action)}
-              className="px-3 py-1.5 text-sm bg-success/10 text-white rounded-md hover:bg-success/10 transition-colors"
+              className="px-3 py-1.5 text-sm bg-success text-white rounded-md hover:bg-success/10 transition-colors"
             >
               Confirm
             </button>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={onCancelAction}
-              className="px-3 py-1.5 text-sm bg-muted/10 text-muted rounded-md hover:bg-muted/10 transition-colors"
+              className="px-3 py-1.5 text-muted-foreground rounded-md"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       );
@@ -120,21 +125,21 @@ export function ChatMessage({
     const isIncome = details.type === 'income';
 
     return (
-      <div className="absolute z-10 mt-1 w-64 p-3 bg-white border border-border rounded-lg shadow-lg text-sm">
-        <div className="font-medium text-muted mb-1">{details.description}</div>
-        <div className="space-y-1 text-muted">
+      <div className="absolute z-10 mt-1 w-64 p-3 bg-card border border-border rounded-lg shadow-lg text-sm">
+        <div className="font-medium text-muted-foreground mb-1">{details.description}</div>
+        <div className="space-y-1 text-muted-foreground">
           <p>
-            <span className="text-muted">Date:</span> {details.date}
+            <span className="text-muted-foreground">Date:</span> {details.date}
           </p>
           <p>
-            <span className="text-muted">Amount:</span>{' '}
-            <span className={isIncome ? 'text-success' : 'text-danger'}>
+            <span className="text-muted-foreground">Amount:</span>{' '}
+            <span className={isIncome ? 'text-success' : 'text-destructive'}>
               {isIncome ? '+' : '-'}${details.amount.toFixed(2)}
             </span>
           </p>
           {details.category && (
             <p>
-              <span className="text-muted">Category:</span> {details.category}
+              <span className="text-muted-foreground">Category:</span> {details.category}
             </p>
           )}
         </div>

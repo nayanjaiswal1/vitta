@@ -14,6 +14,7 @@ import { groupsApi, lendBorrowApi, transactionsApi, categoriesApi } from '@servi
 import { toast } from 'react-hot-toast';
 import { useUpdateTransaction } from '../hooks/useTransactionMutations';
 import { useGroups } from '@/features/groups/hooks/useGroups';
+import { Button } from '@/components/ui/button';
 
 interface QuickMarkDropdownProps {
   transaction: {
@@ -119,18 +120,15 @@ export function QuickMarkDropdown({
   return (
     <div ref={dropdownRef} className="relative">
       {/* Trigger Button */}
-      <button
+      <Button
         onClick={(e) => {
           e.stopPropagation();
           setIsOpen(!isOpen);
           setActiveSection(null);
         }}
         disabled={isLoading}
-        className={
-          variant === 'icon'
-            ? 'flex items-center justify-center rounded-md p-1.5 text-muted-foreground hover:bg-muted/10 hover:text-foreground'
-            : 'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted/10'
-        }
+        variant="ghost"
+        size={variant === 'icon' ? 'icon' : 'sm'}
         title="Quick mark"
       >
         {isLoading ? (
@@ -146,11 +144,11 @@ export function QuickMarkDropdown({
             )}
           </>
         )}
-      </button>
+      </Button>
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute right-0 top-full z-50 mt-1 w-64 rounded-lg border border-border bg-white py-1 shadow-card-hover">
+        <div className="absolute right-0 top-full z-50 mt-1 w-64 rounded-lg border border-border bg-card py-1 shadow-card-hover">
           {isAlreadyLinked ? (
             <div className="px-4 py-3 text-center text-sm text-muted-foreground">
               <Check className="mx-auto mb-1 h-5 w-5 text-success" />
@@ -160,8 +158,9 @@ export function QuickMarkDropdown({
             <>
               {/* Add to Group */}
               <div className="border-b border-border">
-                <button
+                <Button
                   onClick={() => setActiveSection(activeSection === 'group' ? null : 'group')}
+                  variant="ghost"
                   className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-muted"
                 >
                   <span className="flex items-center gap-2">
@@ -171,7 +170,7 @@ export function QuickMarkDropdown({
                   <ChevronDown
                     className={`h-4 w-4 transition-transform ${activeSection === 'group' ? 'rotate-180' : ''}`}
                   />
-                </button>
+                </Button>
                 {activeSection === 'group' && (
                   <div className="border-t border-border bg-muted py-1">
                     {!Array.isArray(groups) || groups.length === 0 ? (
@@ -180,17 +179,18 @@ export function QuickMarkDropdown({
                       </div>
                     ) : (
                       groups.map((group: any) => (
-                        <button
+                        <Button
                           key={group.id}
                           onClick={() => addToGroupMutation.mutate({ groupId: group.id })}
                           disabled={addToGroupMutation.isPending}
+                          variant="ghost"
                           className="flex w-full items-center gap-2 px-6 py-2 text-left text-sm hover:bg-muted/10"
                         >
                           <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10">
                             <Users className="h-3 w-3 text-primary" />
                           </div>
                           <span className="truncate">{group.name}</span>
-                        </button>
+                        </Button>
                       ))
                     )}
                   </div>
@@ -199,48 +199,52 @@ export function QuickMarkDropdown({
 
               {/* Lend/Borrow */}
               <div className="border-b border-border">
-                <button
+                <Button
                   onClick={() => setActiveSection(activeSection === 'lend' ? null : 'lend')}
+                  variant="ghost"
                   className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-muted"
                 >
                   <span className="flex items-center gap-2">
-                    <ArrowRightLeft className="h-4 w-4 text-orange-500" />
+                    <ArrowRightLeft className="h-4 w-4 text-warning" />
                     Mark as Lend/Borrow
                   </span>
                   <ChevronDown
                     className={`h-4 w-4 transition-transform ${activeSection === 'lend' ? 'rotate-180' : ''}`}
                   />
-                </button>
+                </Button>
                 {activeSection === 'lend' && (
                   <div className="border-t border-border bg-muted py-1">
-                    <button
+                    <Button
                       onClick={() => createLendBorrowMutation.mutate({ type: 'lend' })}
                       disabled={createLendBorrowMutation.isPending}
+                      variant="ghost"
                       className="flex w-full items-center gap-2 px-6 py-2 text-left text-sm hover:bg-muted/10"
                     >
                       <div className="flex h-6 w-6 items-center justify-center rounded-full bg-success/10">
                         <UserPlus className="h-3 w-3 text-success" />
                       </div>
                       <span>I lent money</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       onClick={() => createLendBorrowMutation.mutate({ type: 'borrow' })}
                       disabled={createLendBorrowMutation.isPending}
+                      variant="ghost"
                       className="flex w-full items-center gap-2 px-6 py-2 text-left text-sm hover:bg-muted/10"
                     >
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-danger/10">
-                        <UserPlus className="h-3 w-3 text-danger" />
+                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-destructive/10">
+                        <UserPlus className="h-3 w-3 text-destructive" />
                       </div>
                       <span>I borrowed money</span>
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
 
               {/* Quick Category */}
               <div>
-                <button
+                <Button
                   onClick={() => setActiveSection(activeSection === 'category' ? null : 'category')}
+                  variant="ghost"
                   className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-muted"
                 >
                   <span className="flex items-center gap-2">
@@ -250,12 +254,12 @@ export function QuickMarkDropdown({
                   <ChevronDown
                     className={`h-4 w-4 transition-transform ${activeSection === 'category' ? 'rotate-180' : ''}`}
                   />
-                </button>
+                </Button>
                 {activeSection === 'category' && (
                   <div className="border-t border-border bg-muted py-1 max-h-48 overflow-y-auto">
                     {Array.isArray(categories) &&
                       categories.map((category: any) => (
-                        <button
+                        <Button
                           key={category.id}
                           onClick={() =>
                             updateTransaction.mutate({
@@ -264,8 +268,9 @@ export function QuickMarkDropdown({
                             })
                           }
                           disabled={updateTransaction.isPending}
+                          variant="ghost"
                           className={`flex w-full items-center gap-2 px-6 py-2 text-left text-sm hover:bg-muted/10 ${
-                            transaction.categoryId === category.id ? 'bg-purple-50' : ''
+                            transaction.categoryId === category.id ? 'bg-primary/10' : ''
                           }`}
                         >
                           <div
@@ -274,9 +279,9 @@ export function QuickMarkDropdown({
                           />
                           <span className="truncate">{category.name}</span>
                           {transaction.categoryId === category.id && (
-                            <Check className="ml-auto h-4 w-4 text-purple-600" />
+                            <Check className="ml-auto h-4 w-4 text-primary" />
                           )}
-                        </button>
+                        </Button>
                       ))}
                   </div>
                 )}

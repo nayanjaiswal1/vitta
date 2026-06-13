@@ -1,5 +1,6 @@
 import { useCurrency } from '@/hooks/useCurrency';
 import type { Account } from '@/types/entities';
+import { Button } from '@/components/ui/button';
 
 interface AccountsWidgetProps {
   accounts: Account[] | undefined;
@@ -13,12 +14,14 @@ export function AccountsWidget({ accounts, onViewAll, maxDisplay = 4 }: Accounts
     <div className="rounded-lg bg-card p-6 shadow border border-border">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-foreground">Accounts</h2>
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={onViewAll}
-          className="text-sm text-primary hover:text-primary/80 transition-colors"
+          className="text-primary hover:text-primary/80 transition-colors"
         >
           View All
-        </button>
+        </Button>
       </div>
       <div className="mt-4 space-y-3">
         {!accounts || accounts.length === 0 ? (

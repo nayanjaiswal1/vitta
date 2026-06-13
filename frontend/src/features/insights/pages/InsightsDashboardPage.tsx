@@ -7,6 +7,7 @@ import { SavingsOpportunities } from '../components/SavingsOpportunities';
 import { TrendCharts } from '../components/TrendCharts';
 import { Predictions } from '../components/Predictions';
 import { InsightType, InsightSeverity } from '../types/insights.types';
+import { Button } from '@/components/ui/button';
 import { format, subMonths } from 'date-fns';
 
 export default function InsightsDashboardPage() {
@@ -78,22 +79,22 @@ export default function InsightsDashboardPage() {
       {/* Header */}
       <div className="flex items-center justify-end">
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="secondary"
             onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center gap-2 px-4 py-2 bg-muted text-muted-foreground rounded-button hover:bg-muted/80 transition-colors"
           >
             <Filter className="w-4 h-4" />
             Filters
-          </button>
+          </Button>
 
-          <button
+          <Button
             onClick={handleRefresh}
             disabled={generateInsights.isPending}
-            className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-button hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            variant="default"
           >
             <RefreshCw className={`w-4 h-4 ${generateInsights.isPending ? 'animate-spin' : ''}`} />
             {generateInsights.isPending ? 'Generating...' : 'Refresh'}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -107,17 +108,15 @@ export default function InsightsDashboardPage() {
               </label>
               <div className="flex flex-wrap gap-2">
                 {Object.values(InsightType).map((type) => (
-                  <button
+                  <Button
                     key={type}
                     onClick={() => handleTypeFilter(type)}
-                    className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
-                      selectedTypes.includes(type)
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                    }`}
+                    variant={selectedTypes.includes(type) ? 'default' : 'ghost'}
+                    size="sm"
+                    className="rounded-full"
                   >
                     {type}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -125,28 +124,24 @@ export default function InsightsDashboardPage() {
             <div>
               <label className="block text-sm font-medium text-foreground mb-2">Severity</label>
               <div className="flex flex-wrap gap-2">
-                <button
+                <Button
                   onClick={() => setSelectedSeverity('all')}
-                  className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
-                    selectedSeverity === 'all'
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                  }`}
+                  variant={selectedSeverity === 'all' ? 'default' : 'ghost'}
+                  size="sm"
+                  className="rounded-full"
                 >
                   All
-                </button>
+                </Button>
                 {Object.values(InsightSeverity).map((severity) => (
-                  <button
+                  <Button
                     key={severity}
                     onClick={() => setSelectedSeverity(severity)}
-                    className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
-                      selectedSeverity === severity
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                    }`}
+                    variant={selectedSeverity === severity ? 'default' : 'ghost'}
+                    size="sm"
+                    className="rounded-full"
                   >
                     {severity}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>

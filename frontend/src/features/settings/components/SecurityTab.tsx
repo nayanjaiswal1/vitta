@@ -4,6 +4,7 @@ import { useAuthStore } from '@stores/authStore';
 import { Shield, CheckCircle, XCircle, Info } from 'lucide-react';
 import Enable2FAModal from '@components/2fa/Enable2FAModal';
 import Disable2FAModal from '@components/2fa/Disable2FAModal';
+import { Button } from '@/components/ui/button';
 
 export default function SecurityTab() {
   const queryClient = useQueryClient();
@@ -78,19 +79,20 @@ export default function SecurityTab() {
 
           <div className="flex justify-end sm:flex-shrink-0">
             {is2FAEnabled ? (
-              <button
+              <Button
                 onClick={() => setShowDisableModal(true)}
-                className="rounded-lg border border-destructive/50 px-4 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
+                variant="outline"
+                className="border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
               >
                 Disable 2FA
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
                 onClick={() => setShowEnableModal(true)}
-                className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+                variant="default"
               >
                 Enable 2FA
-              </button>
+              </Button>
             )}
           </div>
         </div>

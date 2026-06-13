@@ -3,6 +3,7 @@ import { Monitor, Smartphone, Tablet, MapPin, Clock, AlertTriangle, LogOut } fro
 import { formatDistanceToNow } from 'date-fns';
 import { getAxiosErrorMessage } from '@/utils/response';
 import { useEntityModal } from '@/hooks/useEntityModal';
+import { Button } from '@/components/ui/button';
 
 export default function SessionsTab() {
   const revokeAllModal = useEntityModal<void>();
@@ -63,14 +64,15 @@ export default function SessionsTab() {
         </div>
 
         {otherSessions.length > 0 && (
-          <button
+          <Button
+            variant="destructive"
             onClick={() => revokeAllModal.openCreate()}
             disabled={isRevokingAll}
-            className="rounded-lg border border-destructive/50 px-4 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 disabled:opacity-50 sm:flex-shrink-0 transition-colors"
+            className="sm:flex-shrink-0"
           >
             <span className="hidden sm:inline">Logout All Other Devices</span>
             <span className="sm:hidden">Logout Other Devices</span>
-          </button>
+          </Button>
         )}
       </div>
 
@@ -91,12 +93,13 @@ export default function SessionsTab() {
               <p className="mt-1 text-sm text-destructive/80">
                 {getAxiosErrorMessage(error, 'Failed to load sessions')}
               </p>
-              <button
+              <Button
                 onClick={() => refetch()}
-                className="mt-2 text-sm font-medium text-destructive underline hover:text-destructive/80 transition-colors"
+                variant="link"
+                className="mt-2 h-auto p-0 text-sm font-medium text-destructive underline hover:text-destructive/80"
               >
                 Try again
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -172,14 +175,16 @@ export default function SessionsTab() {
                   </div>
 
                   {!session.isCurrent && (
-                    <button
+                    <Button
                       onClick={() => handleRevokeSessionClick(session.id)}
                       disabled={isRevoking}
-                      className="flex items-center justify-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground hover:bg-accent/50 disabled:opacity-50 sm:flex-shrink-0 transition-colors"
+                      variant="outline"
+                      size="sm"
+                      className="sm:flex-shrink-0"
                     >
                       <LogOut className="h-4 w-4" />
                       Revoke
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -208,20 +213,20 @@ export default function SessionsTab() {
             </p>
 
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
-              <button
+              <Button
                 onClick={() => revokeSessionModal.close()}
                 disabled={isRevoking}
-                className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
+                variant="outline"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={confirmRevokeSession}
                 disabled={isRevoking}
-                className="rounded-lg bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50 transition-colors"
+                variant="destructive"
               >
                 {isRevoking ? 'Revoking...' : 'Revoke Session'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -238,20 +243,20 @@ export default function SessionsTab() {
             </p>
 
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
-              <button
+              <Button
                 onClick={() => revokeAllModal.close()}
                 disabled={isRevokingAll}
-                className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
+                variant="outline"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleRevokeAll}
                 disabled={isRevokingAll}
-                className="rounded-lg bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50 transition-colors"
+                variant="destructive"
               >
                 {isRevokingAll ? 'Logging out...' : 'Logout All Devices'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

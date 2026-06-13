@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ImportService } from './import.service';
 import { ImportController } from './import.controller';
-import { ImportLog, Transaction } from '@database/entities';
+import { ImportLog, Transaction, Account } from '@database/entities';
 import { PdfParserService } from './pdf-parser.service';
 import { PasswordGeneratorService } from './password-generator.service';
 import { PasswordHandlerService } from './password-handler.service';
@@ -27,7 +27,7 @@ import { AccountsModule } from '../accounts/accounts.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([ImportLog, Transaction]),
+    TypeOrmModule.forFeature([ImportLog, Transaction, Account]),
     AiModule, // Import AiModule for GeminiService
     AccountsModule,
   ],

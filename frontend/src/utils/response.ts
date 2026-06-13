@@ -26,8 +26,10 @@ export function getErrorMessage(error: unknown, fallback = 'An error occurred'):
 export function getAxiosErrorMessage(error: unknown, fallback = 'An error occurred'): string {
   if (!error) return fallback;
   const err = error as {
-    response?: { data?: { message?: string; error?: string } };
+    response?: { data?: { message?: string; error?: string | { message?: string } } };
     message?: string;
   };
-  return err.response?.data?.message || err.response?.data?.error || err.message || fallback;
+  const errorField = err.response?.data?.error;
+  const errorStr = typeof errorField === 'string' ? errorField : errorField?.message;
+  return err.response?.data?.message || errorStr || err.message || fallback;
 }

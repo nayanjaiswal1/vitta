@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useReports, useGeneratedReports } from '../hooks/useReports';
 import { Report, ReportFormat, CreateReportDto, UpdateReportDto } from '../types';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/design-system/Input';
 import { Modal } from '@/design-system/Modal';
 import {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/design-system/Input';
 import { Label } from '@/design-system/Label';
 import {
@@ -115,7 +115,7 @@ export function MultiItemTransactionForm({
               onClick={() => handleRemoveItem(index)}
               className="mt-5"
             >
-              <Trash2 className="w-4 h-4 text-danger" />
+              <Trash2 className="w-4 h-4 text-destructive" />
             </Button>
           </div>
         ))}

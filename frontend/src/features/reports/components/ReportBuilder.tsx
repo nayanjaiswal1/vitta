@@ -13,7 +13,7 @@ import {
   ReportGroupBy,
 } from '../types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/design-system/Input';
 import { Label } from '@/design-system/Label';
 import { Textarea } from '@/design-system/Textarea';

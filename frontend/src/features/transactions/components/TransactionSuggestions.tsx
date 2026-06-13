@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { transactionsApi } from '@services/api';
 import { Lightbulb, TrendingUp, Clock, X } from 'lucide-react';
 import { useDebounce } from '@/hooks/useDebounce';
+import { Button } from '@/components/ui/button';
 
 interface TransactionSuggestion {
   patternId: string;
@@ -133,7 +134,7 @@ export function TransactionSuggestions({
   return (
     <div
       ref={containerRef}
-      className="absolute z-50 w-full mt-1 bg-white border border-border rounded-lg shadow-card-hover max-h-80 overflow-y-auto"
+      className="absolute z-50 w-full mt-1 bg-card border border-border rounded-lg shadow-card-hover max-h-80 overflow-y-auto"
     >
       {isLoading && (
         <div className="p-4 text-center text-sm text-muted-foreground">
@@ -150,21 +151,24 @@ export function TransactionSuggestions({
               <span>Suggestions based on your history</span>
             </div>
             {onClose && (
-              <button
+              <Button
                 onClick={onClose}
-                className="text-muted hover:text-muted-foreground"
+                variant="ghost"
+                size="icon"
                 aria-label="Close suggestions"
+                className="h-6 w-6"
               >
                 <X className="h-4 w-4" />
-              </button>
+              </Button>
             )}
           </div>
 
           <div className="py-1">
             {suggestions.map((suggestion, index) => (
-              <button
+              <Button
                 key={suggestion.patternId}
                 onClick={() => handleSelectSuggestion(suggestion)}
+                variant="ghost"
                 className={`w-full px-4 py-3 text-left transition-colors ${
                   index === selectedIndex
                     ? 'bg-primary/10 border-l-4 border-primary/20'
@@ -222,7 +226,7 @@ export function TransactionSuggestions({
                         suggestion.type === 'income'
                           ? 'bg-success/10 text-success'
                           : suggestion.type === 'expense'
-                            ? 'bg-danger/10 text-danger'
+                            ? 'bg-destructive/10 text-destructive'
                             : 'bg-primary/10 text-primary'
                       }`}
                     >
@@ -230,7 +234,7 @@ export function TransactionSuggestions({
                     </span>
                   </div>
                 </div>
-              </button>
+              </Button>
             ))}
           </div>
 

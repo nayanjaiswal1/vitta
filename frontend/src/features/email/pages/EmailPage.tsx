@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useEmailConnectionsManagement } from '../hooks/useEmailConnections';
 import { Plus, Mail, RefreshCw, Trash2, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import EmailModal from '../components/EmailModal';
+import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
@@ -38,7 +39,7 @@ export default function EmailPage() {
       case 'connected':
         return <CheckCircle className="h-5 w-5 text-success" />;
       case 'error':
-        return <XCircle className="h-5 w-5 text-danger" />;
+        return <XCircle className="h-5 w-5 text-destructive" />;
       case 'syncing':
         return <RefreshCw className="h-5 w-5 animate-spin text-primary" />;
       default:
@@ -51,7 +52,7 @@ export default function EmailPage() {
       case 'connected':
         return 'text-success';
       case 'error':
-        return 'text-danger';
+        return 'text-destructive';
       case 'syncing':
         return 'text-primary';
       default:
@@ -72,22 +73,23 @@ export default function EmailPage() {
       {/* Action Buttons */}
       <div className="flex justify-end gap-3">
         {connections?.length > 0 && (
-          <button
+          <Button
+            variant="ghost"
             onClick={handleSyncAll}
             disabled={isSyncing}
-            className="flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-medium text-primary hover:bg-primary/10 disabled:opacity-50"
+            className="border border-primary/20 bg-primary/10 text-primary hover:bg-primary/10"
           >
             <RefreshCw className={`h-4 w-4 ${isSyncing ? 'animate-spin' : ''}`} />
             Sync All Accounts
-          </button>
+          </Button>
         )}
-        <button
+        <Button
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10"
+          variant="default"
         >
           <Plus className="h-4 w-4" />
           Connect Email Account
-        </button>
+        </Button>
       </div>
 
       {/* Info Banner */}
@@ -113,17 +115,18 @@ export default function EmailPage() {
         </div>
       ) : connections?.length === 0 ? (
         <div className="rounded-lg bg-card p-12 text-center shadow">
-          <Mail className="mx-auto h-12 w-12 text-muted" />
+          <Mail className="mx-auto h-12 w-12 text-muted-foreground" />
           <p className="mt-4 text-lg font-medium text-foreground">No email accounts connected</p>
           <p className="mt-2 text-sm text-muted-foreground">
             Connect your email to start importing transactions automatically
           </p>
-          <button
+          <Button
             onClick={() => setIsModalOpen(true)}
-            className="mt-4 rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10"
+            variant="default"
+            className="mt-4"
           >
             Connect Your First Account
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="space-y-4">
@@ -152,7 +155,7 @@ export default function EmailPage() {
                     </span>
                     {connection.lastSyncedAt && (
                       <>
-                        <span className="text-muted">•</span>
+                        <span className="text-muted-foreground">•</span>
                         <span className="text-sm text-muted-foreground">
                           Last synced {new Date(connection.lastSyncedAt).toLocaleString()}
                         </span>
@@ -160,28 +163,29 @@ export default function EmailPage() {
                     )}
                   </div>
                   {connection.errorMessage && (
-                    <p className="mt-1 text-sm text-danger">{connection.errorMessage}</p>
+                    <p className="mt-1 text-sm text-destructive">{connection.errorMessage}</p>
                   )}
                 </div>
               </div>
               <div className="flex gap-2">
-                <button
+                <Button
                   onClick={() => handleSync(connection.id)}
                   disabled={connection.status === 'syncing' || isSyncing}
-                  className="flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted disabled:opacity-50"
+                  variant="outline"
                 >
                   <RefreshCw
                     className={`h-4 w-4 ${connection.status === 'syncing' ? 'animate-spin' : ''}`}
                   />
                   Sync Now
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="ghost"
                   onClick={() => handleDisconnect(connection.id)}
-                  className="flex items-center gap-2 rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-danger hover:bg-danger/10"
+                  className="border border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
                 >
                   <Trash2 className="h-4 w-4" />
                   Disconnect
-                </button>
+                </Button>
               </div>
             </div>
           ))}

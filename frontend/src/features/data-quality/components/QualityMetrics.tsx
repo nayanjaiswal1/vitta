@@ -101,7 +101,7 @@ export function QualityMetrics({ metrics, isLoading }: QualityMetricsProps) {
                   ? '[&>*]:bg-success/10'
                   : metrics.accuracyRate >= 60
                     ? '[&>*]:bg-warning/10'
-                    : '[&>*]:bg-danger/10'
+                    : '[&>*]:bg-destructive/10'
               }`}
             />
           </CardContent>
@@ -154,7 +154,7 @@ export function QualityMetrics({ metrics, isLoading }: QualityMetricsProps) {
                     ? (metrics.lowConfidenceCount / metrics.totalCategorized) * 100
                     : 0
                 }
-                className="h-3 [&>*]:bg-danger/10"
+                className="h-3 [&>*]:bg-destructive/10"
               />
             </div>
           </div>
@@ -189,7 +189,7 @@ export function QualityMetrics({ metrics, isLoading }: QualityMetricsProps) {
                               ? 'bg-success/10 text-success'
                               : cat.accuracy >= 60
                                 ? 'bg-warning/10 text-warning'
-                                : 'bg-danger/10 text-danger'
+                                : 'bg-destructive/10 text-destructive'
                           }`}
                         >
                           {cat.accuracy}%

@@ -28,6 +28,7 @@ import {
   sourceTypeColors,
 } from '../utils/transactionIcons';
 import type { Transaction, Category, Account } from '@/types/entities';
+import { Button } from '@/components/ui/button';
 
 interface PendingChange {
   id: string;
@@ -796,27 +797,28 @@ export function ElegantTransactionTable({
             </span>
           </div>
           <div className="flex gap-2">
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               onClick={handleDiscardChanges}
-              className="px-3 py-1 text-sm bg-card/20 hover:bg-card/30 rounded"
             >
-              <X className="h-4 w-4 inline mr-1" />
+              <X className="h-4 w-4" />
               Discard
-            </button>
-            <button
+            </Button>
+            <Button
+              size="sm"
               onClick={handleSaveChanges}
               disabled={isSaving}
-              className="px-3 py-1 text-sm bg-card text-primary hover:bg-accent rounded font-medium disabled:opacity-50"
             >
               {isSaving ? (
                 'Saving...'
               ) : (
                 <>
-                  <Check className="h-4 w-4 inline mr-1" />
+                  <Check className="h-4 w-4" />
                   Save All
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
       )}

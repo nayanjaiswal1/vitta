@@ -3,6 +3,7 @@ import { X, Save } from 'lucide-react';
 import { WidgetConfig } from '../api/dashboard-preferences.api';
 import { getWidgetDefinition, WidgetSize } from '../config/widgetRegistry';
 import { useWidgetPreferences } from '../hooks/useWidgetPreferences';
+import { Button } from '@/components/ui/button';
 
 interface Props {
   widget: WidgetConfig | null;
@@ -44,12 +45,14 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
           <div className="border-b border-border px-5 pt-4 pb-2">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-foreground">Configure Widget</h2>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={onClose}
-                className="p-2 hover:bg-muted/10 rounded-lg transition-colors"
+                className="p-2 rounded-lg transition-colors"
               >
                 <X className="h-5 w-5 text-muted-foreground" />
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -81,20 +84,18 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
               <label className="block text-sm font-medium text-foreground mb-2">Widget Size</label>
               <div className="grid grid-cols-2 gap-2">
                 {definition.allowedSizes.map((sizeOption) => (
-                  <button
+                  <Button
                     key={sizeOption}
+                    type="button"
                     onClick={() => setSize(sizeOption)}
-                    className={`px-4 py-2 rounded-lg border transition-colors ${
-                      size === sizeOption
-                        ? 'border-primary/20 bg-primary/10 text-primary'
-                        : 'border-border bg-white text-foreground hover:bg-muted'
-                    }`}
+                    variant={size === sizeOption ? 'secondary' : 'outline'}
+                    size="sm"
                   >
                     {sizeOption === 'small' && 'Small'}
                     {sizeOption === 'medium' && 'Medium'}
                     {sizeOption === 'large' && 'Large'}
                     {sizeOption === 'full-width' && 'Full Width'}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -141,19 +142,23 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
 
           {/* Footer */}
           <div className="border-t border-border px-5 py-4 flex justify-end gap-3">
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               onClick={onClose}
-              className="px-4 py-2 text-foreground bg-white border border-border rounded-lg hover:bg-muted transition-colors"
+              className="px-4 py-2"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="default"
+              size="sm"
               onClick={handleSave}
-              className="px-4 py-2 bg-primary/10 text-white rounded-lg hover:bg-primary/10 transition-colors flex items-center gap-2"
+              className="px-4 py-2 flex items-center gap-2"
             >
               <Save className="h-4 w-4" />
               Save Changes
-            </button>
+            </Button>
           </div>
         </div>
       </div>

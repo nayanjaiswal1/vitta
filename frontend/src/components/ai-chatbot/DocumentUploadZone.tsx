@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { Upload, X, FileText, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { ProviderSelector } from './ProviderSelector';
+import { Button } from '@/components/ui/button';
 
 interface DocumentUploadZoneProps {
   onFileSelected: (file: File, provider?: string) => void;
@@ -130,13 +131,14 @@ export default function DocumentUploadZone({
             )}
           </div>
           {!isProcessing && (
-            <button
+            <Button
               onClick={handleRemoveFile}
-              className="rounded p-1 hover:bg-muted/50"
+              variant="ghost"
+              size="icon"
               aria-label="Remove file"
             >
               <X className="h-5 w-5 text-muted-foreground" />
-            </button>
+            </Button>
           )}
         </div>
       </div>

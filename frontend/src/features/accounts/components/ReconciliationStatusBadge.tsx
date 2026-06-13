@@ -28,7 +28,7 @@ interface StatusConfig {
  * Design system:
  * - All colors meet 4.5:1 contrast ratio (WCAG AA)
  * - Reconciled: text-success-800 on bg-success-50 (5.1:1)
- * - In Progress: text-amber-800 on bg-amber-50 (5.3:1)
+ * - In Progress: text-amber-800 on bg-warning/10 (5.3:1)
  * - Not Reconciled: text-foreground on bg-muted/10 (4.9:1)
  */
 export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
@@ -45,9 +45,9 @@ export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
       in_progress: {
         label: 'In Progress',
         icon: Clock,
-        bgColor: 'bg-amber-50',
+        bgColor: 'bg-warning/10',
         textColor: 'text-amber-800', // WCAG AA: 5.3:1
-        borderColor: 'border-amber-200',
+        borderColor: 'border-warning/30',
         ariaLabel: 'Reconciliation in progress',
       },
       none: {

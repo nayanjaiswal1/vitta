@@ -12,9 +12,9 @@ export const AccountsLoadingState = memo(() => {
   return (
     <div className="bg-card rounded-xl shadow-card border border-border overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
+        <table className="min-w-full divide-y divide-border">
           <thead>
-            <tr className="bg-gradient-to-b from-gray-50 to-gray-100/50">
+            <tr className="bg-muted/50">
               <th className="px-6 py-4 text-left text-xs font-bold text-foreground uppercase tracking-wider">
                 Account
               </th>
@@ -32,7 +32,7 @@ export const AccountsLoadingState = memo(() => {
               </th>
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-gray-100">
+          <tbody className="bg-card divide-y divide-border">
             {[1, 2, 3, 4, 5].map((i) => (
               <tr key={i} className="animate-pulse">
                 <td className="px-6 py-4">

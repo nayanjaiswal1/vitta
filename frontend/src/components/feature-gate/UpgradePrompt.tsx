@@ -27,7 +27,7 @@ const TIER_ICONS = {
 };
 
 const TIER_COLORS = {
-  [SubscriptionTier.FREE]: 'text-muted bg-muted/10',
+  [SubscriptionTier.FREE]: 'text-muted-foreground bg-muted/10',
   [SubscriptionTier.BASIC]: 'text-primary bg-primary/10',
   [SubscriptionTier.PREMIUM]: 'text-accent bg-accent/10',
   [SubscriptionTier.ENTERPRISE]: 'text-warning bg-warning/10',

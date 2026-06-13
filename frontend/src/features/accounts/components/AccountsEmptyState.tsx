@@ -4,6 +4,7 @@
 
 import { memo } from 'react';
 import { Wallet, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface AccountsEmptyStateProps {
   onAddAccount: () => void;
@@ -63,13 +64,13 @@ export const AccountsEmptyState = memo<AccountsEmptyStateProps>(
           </p>
 
           {/* CTA Button */}
-          <button
+          <Button
+            variant="default"
             onClick={onAddAccount}
-            className="inline-flex items-center gap-2 h-11 px-6 bg-primary text-primary-foreground font-medium text-[14px] leading-[20px] rounded-button hover:bg-primary-hover active:bg-primary-active transition-colors duration-150 shadow-button focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           >
             <Plus className="h-5 w-5" strokeWidth={2.5} />
             <span>Add Your First Account</span>
-          </button>
+          </Button>
         </div>
       </div>
     );

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { apiClient } from '@services/api';
+import { Button } from '@/components/ui/button';
 import {
   FileText,
   Calendar,
@@ -126,7 +127,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
     const statusUpper = status.toUpperCase();
     if (statusUpper === 'COMPLETED' && reviewRequired) {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-amber-100 text-amber-700">
+        <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-warning/10 text-warning">
           <XCircle className="w-3 h-3" />
           Needs Review
         </span>
@@ -151,7 +152,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
         );
       case 'FAILED':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-danger/10 text-danger">
+          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-destructive/10 text-destructive">
             <XCircle className="w-3 h-3" />
             Failed
           </span>
@@ -168,11 +169,11 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
   const getMethodBadge = (method?: string) => {
     if (!method) return null;
     const colors = {
-      gemini: 'bg-purple-100 text-purple-700',
-      ai: 'bg-purple-100 text-purple-700',
+      gemini: 'bg-accent/10 text-accent',
+      ai: 'bg-accent/10 text-accent',
       regex: 'bg-primary/10 text-primary',
       hybrid: 'bg-success/10 text-success',
-      ocr_space: 'bg-orange-100 text-orange-700',
+      ocr_space: 'bg-warning/10 text-warning',
     };
     const methodLower = method.toLowerCase();
     return (
@@ -230,27 +231,29 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                 refetch();
               }}
             />
-            <button
+            <Button
+              variant="link"
               onClick={() => setShowUpload(false)}
-              className="mt-4 text-sm text-muted-foreground hover:text-foreground"
+              className="mt-4 text-muted-foreground"
             >
               ← Back to Statements
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="py-16 text-center bg-muted rounded-lg">
-            <FileText className="mx-auto h-12 w-12 text-muted mb-3" />
+            <FileText className="mx-auto h-12 w-12 text-muted-foreground mb-3" />
             <p className="text-foreground font-medium mb-1">No statements uploaded</p>
             <p className="text-sm text-muted-foreground mb-4">
               Upload bank statements to start processing and view transactions
             </p>
-            <button
+            <Button
+              variant="default"
               onClick={() => setShowUpload(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-white rounded-lg hover:bg-primary/10 transition-colors text-sm font-medium"
+              size="sm"
             >
               <Upload className="w-4 h-4" />
               Upload Statement
-            </button>
+            </Button>
           </div>
         )}
       </>
@@ -270,12 +273,13 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
               refetch();
             }}
           />
-          <button
+          <Button
+            variant="link"
             onClick={() => setShowUpload(false)}
-            className="mt-4 text-sm text-muted-foreground hover:text-foreground"
+            className="mt-4 text-muted-foreground"
           >
             ← Back to Statements
-          </button>
+          </Button>
         </div>
       )}
 
@@ -285,14 +289,12 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex gap-2 overflow-x-auto">
               {(['all', 'completed', 'processing', 'failed'] as StatusFilter[]).map((status) => (
-                <button
+                <Button
                   key={status}
+                  variant={statusFilter === status ? 'default' : 'ghost'}
+                  size="sm"
                   onClick={() => setStatusFilter(status)}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                    statusFilter === status
-                      ? 'bg-primary/10 text-white'
-                      : 'bg-muted/10 text-foreground hover:bg-muted/10'
-                  }`}
+                  className="whitespace-nowrap"
                 >
                   {status === 'all' ? 'All' : status.charAt(0).toUpperCase() + status.slice(1)}
                   {status !== 'all' && (
@@ -311,24 +313,27 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                       )
                     </span>
                   )}
-                </button>
+                </Button>
               ))}
             </div>
             <div className="flex items-center gap-2">
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => refetch()}
-                className="flex items-center gap-2 px-3 py-2 text-foreground bg-muted/10 rounded-lg hover:bg-muted/10 transition-colors text-sm font-medium"
               >
                 <RefreshCw className="w-4 h-4" />
                 Refresh
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="default"
+                size="sm"
                 onClick={() => setShowUpload(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-white rounded-lg hover:bg-primary/10 transition-colors text-sm font-medium whitespace-nowrap"
+                className="whitespace-nowrap"
               >
                 <Upload className="w-4 h-4" />
                 Upload Statement
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -362,7 +367,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                 return (
                   <div
                     key={statement.id}
-                    className="p-4 bg-white border border-border rounded-lg hover:border-border hover:shadow-card transition-all"
+                    className="p-4 bg-card border border-border rounded-lg hover:border-border hover:shadow-card transition-all"
                   >
                     {/* Header */}
                     <div className="flex items-start justify-between mb-3">
@@ -372,7 +377,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                             isCurrentlyProcessing
                               ? 'bg-primary/10'
                               : isFailed
-                                ? 'bg-danger/10'
+                                ? 'bg-destructive/10'
                                 : 'bg-success/10'
                           }`}
                         >
@@ -381,7 +386,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                               isCurrentlyProcessing
                                 ? 'text-primary'
                                 : isFailed
-                                  ? 'text-danger'
+                                  ? 'text-destructive'
                                   : 'text-success'
                             }`}
                           />
@@ -447,7 +452,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                                     ? 'bg-success/10'
                                     : (response?.confidence || 0) >= 60
                                       ? 'bg-warning/10'
-                                      : 'bg-danger/10'
+                                      : 'bg-destructive/10'
                                 }`}
                                 style={{ width: `${response?.confidence || 0}%` }}
                               />
@@ -476,7 +481,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
 
                     {!isCurrentlyProcessing && response?.reviewRequired && (
                       <div className="mt-3 pt-3 border-t border-border">
-                        <div className="flex items-start gap-2 text-sm text-amber-700">
+                        <div className="flex items-start gap-2 text-sm text-warning">
                           <XCircle className="h-4 w-4 mt-0.5" />
                           <span>
                             {response.errorMessage ||
@@ -491,16 +496,19 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                     <div className="mt-3 pt-3 border-t border-border flex items-center justify-between flex-wrap gap-2">
                       <div className="flex items-center gap-2">
                         {!isCurrentlyProcessing && (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="sm"
                             onClick={() => navigate(`/statements/${statement.id}`)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-foreground bg-muted/10 rounded hover:bg-muted/10 transition-colors"
                           >
                             <Eye className="w-4 h-4" />
                             View Details
-                          </button>
+                          </Button>
                         )}
                         {isFailed && (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="sm"
                             onClick={() =>
                               reprocessMutation.mutate({
                                 statementId: statement.id,
@@ -508,11 +516,11 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                               })
                             }
                             disabled={reprocessMutation.isPending}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-primary bg-primary/10 rounded hover:bg-primary/10 transition-colors disabled:opacity-50"
+                            className="text-primary bg-primary/10"
                           >
                             <RotateCcw className="w-4 h-4" />
                             Retry
-                          </button>
+                          </Button>
                         )}
                       </div>
                       {response?.processingTimeMs && (

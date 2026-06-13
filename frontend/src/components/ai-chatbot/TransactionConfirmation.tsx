@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CheckCircle, X, Edit2, DollarSign, Calendar, Tag, Hash, Users } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface TransactionConfirmationProps {
   parsedData: {
@@ -58,12 +59,14 @@ export default function TransactionConfirmation({
           <CheckCircle className="w-4 h-4 text-success" />
           Confirm Transaction
         </h3>
-        <button
+        <Button
           onClick={onCancel}
-          className="text-muted-foreground hover:text-muted-foreground hover:text-muted"
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7"
         >
           <X className="w-4 h-4" />
-        </button>
+        </Button>
       </div>
 
       {/* Amount */}
@@ -83,7 +86,7 @@ export default function TransactionConfirmation({
               }}
             />
           ) : (
-            <span className="font-semibold text-lg text-foreground text-white">
+            <span className="font-semibold text-lg text-foreground">
               {parsedData.currency || '₹'}
               {parsedData.amount?.toFixed(2) || '0.00'}
             </span>
@@ -91,23 +94,32 @@ export default function TransactionConfirmation({
         </div>
         {editMode === 'amount' ? (
           <div className="flex gap-1">
-            <button
+            <Button
               onClick={() => handleSaveEdit('amount')}
-              className="text-success hover:text-success"
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-success hover:text-success"
             >
               <CheckCircle className="w-4 h-4" />
-            </button>
-            <button onClick={handleCancelEdit} className="text-error hover:text-danger">
+            </Button>
+            <Button
+              onClick={handleCancelEdit}
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-destructive hover:text-destructive"
+            >
               <X className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
         ) : (
-          <button
+          <Button
             onClick={() => handleStartEdit('amount', parsedData.amount)}
-            className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-muted-foreground"
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground"
           >
             <Edit2 className="w-3 h-3" />
-          </button>
+          </Button>
         )}
       </div>
 
@@ -129,30 +141,39 @@ export default function TransactionConfirmation({
                 }}
               />
             ) : (
-              <span className="text-sm text-muted-foreground text-muted">
+              <span className="text-sm text-muted-foreground">
                 {parsedData.description}
               </span>
             )}
           </div>
           {editMode === 'description' ? (
             <div className="flex gap-1">
-              <button
+              <Button
                 onClick={() => handleSaveEdit('description')}
-                className="text-success hover:text-success"
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 text-success hover:text-success"
               >
                 <CheckCircle className="w-4 h-4" />
-              </button>
-              <button onClick={handleCancelEdit} className="text-error hover:text-danger">
+              </Button>
+              <Button
+                onClick={handleCancelEdit}
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 text-destructive hover:text-destructive"
+              >
                 <X className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
           ) : (
-            <button
+            <Button
               onClick={() => handleStartEdit('description', parsedData.description)}
-              className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-muted-foreground"
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground"
             >
               <Edit2 className="w-3 h-3" />
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -160,7 +181,7 @@ export default function TransactionConfirmation({
       {/* Date */}
       <div className="flex items-center gap-2">
         <Calendar className="w-4 h-4 text-muted-foreground" />
-        <span className="text-sm text-muted text-muted-foreground">
+        <span className="text-sm text-muted-foreground">
           {formatDate(parsedData.date)}
         </span>
       </div>
@@ -173,7 +194,7 @@ export default function TransactionConfirmation({
             {parsedData.hashtags.map((tag, index) => (
               <span
                 key={index}
-                className="px-2 py-0.5 text-xs font-medium rounded-full bg-primary/10 bg-primary/10/30 text-primary text-primary"
+                className="px-2 py-0.5 text-xs font-medium rounded-full bg-primary/10 text-primary"
               >
                 #{tag}
               </span>
@@ -201,13 +222,13 @@ export default function TransactionConfirmation({
 
       {/* Linked Entities Info */}
       {parsedData.linkedEntities && parsedData.linkedEntities.length > 0 && (
-        <div className="pt-2 border-t border-border border-border">
-          <p className="text-xs text-muted text-muted-foreground mb-1">Detected:</p>
+        <div className="pt-2 border-t border-border">
+          <p className="text-xs text-muted-foreground mb-1">Detected:</p>
           <div className="space-y-1">
             {parsedData.linkedEntities.map((entity, index) => (
               <div
                 key={index}
-                className="text-xs text-muted text-muted-foreground flex items-center gap-2"
+                className="text-xs text-muted-foreground flex items-center gap-2"
               >
                 <span className="capitalize">{entity.type}:</span>
                 <span className="font-medium">{entity.name}</span>
@@ -219,19 +240,22 @@ export default function TransactionConfirmation({
 
       {/* Actions */}
       <div className="flex gap-2 pt-2">
-        <button
+        <Button
           onClick={() => onConfirm(parsedData)}
-          className="flex-1 px-4 py-2 bg-primary/10 hover:bg-primary/10 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+          variant="default"
+          size="sm"
+          className="flex-1 flex items-center justify-center gap-2"
         >
           <CheckCircle className="w-4 h-4" />
           Confirm & Add
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={onCancel}
-          className="px-4 py-2 border border-border border-border hover:bg-muted/10 hover:bg-muted/10 text-muted-foreground text-muted text-sm font-medium rounded-lg transition-colors"
+          variant="outline"
+          size="sm"
         >
           Cancel
-        </button>
+        </Button>
       </div>
     </div>
   );

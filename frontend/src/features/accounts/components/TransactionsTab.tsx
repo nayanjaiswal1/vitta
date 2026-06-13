@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { transactionsApi, accountsApi, categoriesApi } from '@services/api';
 import { Search, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useCurrency } from '@/hooks/useCurrency';
 import { ElegantTransactionTable } from '@/features/transactions/components/ElegantTransactionTable';
 import { toast } from 'react-hot-toast';
@@ -120,7 +121,7 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
       {/* Search and Filter */}
       <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
         <div className="relative flex-1 w-full sm:max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
             type="text"
             value={searchTerm}
@@ -129,28 +130,28 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
             className="w-full pl-10 pr-10 py-2.5 bg-muted border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
           />
           {searchTerm && (
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => setSearchTerm('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-muted-foreground p-1 hover:bg-muted/10 rounded-full transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 h-6 w-6"
             >
               <X className="h-3.5 w-3.5" />
-            </button>
+            </Button>
           )}
         </div>
 
         <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto">
           {(['all', 'income', 'expense'] as FilterType[]).map((type) => (
-            <button
+            <Button
               key={type}
+              variant={filterType === type ? 'default' : 'ghost'}
+              size="sm"
               onClick={() => setFilterType(type)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
-                filterType === type
-                  ? 'bg-muted/10 text-white bg-white text-muted shadow-sm'
-                  : 'bg-background border border-border text-muted-foreground hover:bg-muted'
-              }`}
+              className="rounded-full whitespace-nowrap"
             >
               {type.charAt(0).toUpperCase() + type.slice(1)}
-            </button>
+            </Button>
           ))}
         </div>
       </div>

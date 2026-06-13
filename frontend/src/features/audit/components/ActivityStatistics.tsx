@@ -110,7 +110,7 @@ export const ActivityStatistics: React.FC<ActivityStatisticsProps> = ({
                 <div className="flex items-center gap-3">
                   <div className="w-24 h-2 bg-muted/50 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-primary/100 rounded-full"
+                      className="h-full bg-primary rounded-full"
                       style={{
                         width: `${(item.count / statistics.total) * 100}%`,
                       }}

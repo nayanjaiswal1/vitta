@@ -2,6 +2,7 @@ import { TrendingUp } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { useNavigate } from 'react-router-dom';
 import { useCurrency } from '@/hooks/useCurrency';
+import { Button } from '@/components/ui/button';
 
 interface NetWorthData {
   month: string;
@@ -45,7 +46,7 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
           {currentNetWorth.toFixed(2)}
         </p>
         {previousData && (
-          <p className={`text-sm ${isPositive ? 'text-success' : 'text-danger'}`}>
+          <p className={`text-sm ${isPositive ? 'text-success' : 'text-destructive'}`}>
             {isPositive ? '+' : ''}
             {symbol()}
             {change.toFixed(2)} ({isPositive ? '+' : ''}
@@ -62,9 +63,9 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
             {(Number(latestData?.assets) || 0).toFixed(2)}
           </p>
         </div>
-        <div className="p-2 bg-danger/10 rounded">
+        <div className="p-2 bg-destructive/10 rounded">
           <p className="text-xs text-muted-foreground">Liabilities</p>
-          <p className="text-sm font-semibold text-danger">
+          <p className="text-sm font-semibold text-destructive">
             {symbol()}
             {(Number(latestData?.liabilities) || 0).toFixed(2)}
           </p>
@@ -96,12 +97,14 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
         </div>
       )}
 
-      <button
+      <Button
+        variant="ghost"
+        size="sm"
         onClick={() => navigate('/analytics')}
         className="mt-3 w-full text-sm text-primary hover:text-primary font-medium"
       >
         View Detailed Report
-      </button>
+      </Button>
     </div>
   );
 }

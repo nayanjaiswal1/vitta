@@ -3,6 +3,7 @@ import { groupsApi, lendBorrowApi } from '@services/api';
 import { Users, TrendingUp, TrendingDown, DollarSign } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 
 export function UnifiedBalancesCard() {
   const navigate = useNavigate();
@@ -31,10 +32,10 @@ export function UnifiedBalancesCard() {
   const netPosition = totalOwed - totalOwing;
 
   return (
-    <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+    <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-muted">Shared Finance Overview</h3>
-        <Users className="h-5 w-5 text-muted" />
+        <h3 className="text-lg font-semibold text-muted-foreground">Shared Finance Overview</h3>
+        <Users className="h-5 w-5 text-muted-foreground" />
       </div>
 
       {/* Summary Cards */}
@@ -47,27 +48,27 @@ export function UnifiedBalancesCard() {
           <p className="text-2xl font-bold text-success">{formatLocale(totalOwed)}</p>
         </div>
 
-        <div className="rounded-lg bg-danger/10 p-4">
+        <div className="rounded-lg bg-destructive/10 p-4">
           <div className="flex items-center gap-2 mb-2">
-            <TrendingDown className="h-4 w-4 text-danger" />
-            <span className="text-sm font-medium text-danger">You Owe</span>
+            <TrendingDown className="h-4 w-4 text-destructive" />
+            <span className="text-sm font-medium text-destructive">You Owe</span>
           </div>
-          <p className="text-2xl font-bold text-danger">{formatLocale(totalOwing)}</p>
+          <p className="text-2xl font-bold text-destructive">{formatLocale(totalOwing)}</p>
         </div>
 
-        <div className={`rounded-lg p-4 ${netPosition >= 0 ? 'bg-primary/10' : 'bg-orange-50'}`}>
+        <div className={`rounded-lg p-4 ${netPosition >= 0 ? 'bg-primary/10' : 'bg-warning/10'}`}>
           <div className="flex items-center gap-2 mb-2">
             <DollarSign
-              className={`h-4 w-4 ${netPosition >= 0 ? 'text-primary' : 'text-orange-600'}`}
+              className={`h-4 w-4 ${netPosition >= 0 ? 'text-primary' : 'text-warning'}`}
             />
             <span
-              className={`text-sm font-medium ${netPosition >= 0 ? 'text-primary' : 'text-orange-900'}`}
+              className={`text-sm font-medium ${netPosition >= 0 ? 'text-primary' : 'text-warning'}`}
             >
               Net Position
             </span>
           </div>
           <p
-            className={`text-2xl font-bold ${netPosition >= 0 ? 'text-primary' : 'text-orange-600'}`}
+            className={`text-2xl font-bold ${netPosition >= 0 ? 'text-primary' : 'text-warning'}`}
           >
             {formatLocale(Math.abs(netPosition))}
           </p>
@@ -76,15 +77,15 @@ export function UnifiedBalancesCard() {
 
       {/* Breakdown by Source */}
       <div className="space-y-3">
-        <h4 className="text-sm font-semibold text-muted">Breakdown</h4>
+        <h4 className="text-sm font-semibold text-muted-foreground">Breakdown</h4>
 
         <div
           className="flex items-center justify-between rounded-lg border border-border p-3 hover:bg-muted/10 cursor-pointer transition-colors"
           onClick={() => navigate('/groups')}
         >
           <div>
-            <p className="text-sm font-medium text-muted">Shared Expense Groups</p>
-            <p className="text-xs text-muted">
+            <p className="text-sm font-medium text-muted-foreground">Shared Expense Groups</p>
+            <p className="text-xs text-muted-foreground">
               {(unifiedBalances as any)?.groups?.length || 0} active groups
             </p>
           </div>
@@ -92,7 +93,7 @@ export function UnifiedBalancesCard() {
             <p className="text-sm font-semibold text-success">
               +{formatLocale(groupsData.totalOwed || 0)}
             </p>
-            <p className="text-sm font-semibold text-danger">
+            <p className="text-sm font-semibold text-destructive">
               -{formatLocale(groupsData.totalOwing || 0)}
             </p>
           </div>
@@ -103,14 +104,14 @@ export function UnifiedBalancesCard() {
           onClick={() => navigate('/lend-borrow')}
         >
           <div>
-            <p className="text-sm font-medium text-muted">Lend & Borrow</p>
-            <p className="text-xs text-muted">Individual debt tracking</p>
+            <p className="text-sm font-medium text-muted-foreground">Lend & Borrow</p>
+            <p className="text-xs text-muted-foreground">Individual debt tracking</p>
           </div>
           <div className="text-right">
             <p className="text-sm font-semibold text-success">
               +{formatLocale(lendBorrowData.totalOwed || 0)}
             </p>
-            <p className="text-sm font-semibold text-danger">
+            <p className="text-sm font-semibold text-destructive">
               -{formatLocale(lendBorrowData.totalOwing || 0)}
             </p>
           </div>
@@ -119,18 +120,22 @@ export function UnifiedBalancesCard() {
 
       {/* Quick Actions */}
       <div className="mt-4 flex gap-2">
-        <button
+        <Button
           onClick={() => navigate('/lend-borrow/new')}
-          className="flex-1 rounded-lg border border-border bg-white px-3 py-2 text-sm font-medium text-muted hover:bg-muted/10"
+          variant="outline"
+          size="sm"
+          className="flex-1"
         >
           Add Lend/Borrow
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={() => navigate('/groups/new')}
-          className="flex-1 rounded-lg bg-primary/10 px-3 py-2 text-sm font-medium text-white hover:bg-primary/10"
+          variant="default"
+          size="sm"
+          className="flex-1"
         >
           Create Group
-        </button>
+        </Button>
       </div>
     </div>
   );

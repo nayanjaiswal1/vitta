@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { VirtualCardList } from '@/components/virtual';
 import { useCurrency } from '@/hooks/useCurrency';
 import { QuickMarkDropdown } from './QuickMarkDropdown';
+import { Button } from '@/components/ui/button';
 import type { Transaction } from '@/types/entities';
 
 interface TransactionCardsProps {
@@ -155,52 +156,59 @@ export default function TransactionCards({
           {/* Quick Mark */}
           <QuickMarkDropdown transaction={transaction} variant="button" />
 
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={(e) => {
               e.stopPropagation();
               onEdit(transaction);
             }}
-            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10 transition-colors"
+            className="text-primary hover:bg-primary/10"
           >
             <Edit className="h-4 w-4" />
             <span>Edit</span>
-          </button>
+          </Button>
 
           {transaction.hasHistory && (
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={(e) => {
                 e.stopPropagation();
                 onHistory(transaction);
               }}
-              className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent/50 transition-colors"
             >
               <History className="h-4 w-4" />
               <span>History</span>
-            </button>
+            </Button>
           )}
 
           {isMerged && onUnmerge && (
-            <button
+            <Button
               onClick={(e) => {
                 e.stopPropagation();
                 onUnmerge(transaction.id);
               }}
-              className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-warning hover:bg-warning/10 transition-colors"
+              variant="ghost"
+              size="sm"
+              className="text-warning hover:bg-warning/10 hover:text-warning"
             >
               <span>Unmerge</span>
-            </button>
+            </Button>
           )}
 
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={(e) => {
               e.stopPropagation();
               onDelete(transaction.id);
             }}
-            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
           >
             <Trash2 className="h-4 w-4" />
             <span>Delete</span>
-          </button>
+          </Button>
         </div>
       </div>
     );

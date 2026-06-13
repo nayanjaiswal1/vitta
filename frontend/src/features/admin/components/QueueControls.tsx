@@ -1,7 +1,7 @@
 import { useQueues, useQueueStatus, useControlQueue } from '../hooks/useJobs';
 import { QueueAction } from '../types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/design-system/Card';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/design-system/Badge';
 import { Pause, Play, Trash2, Loader2 } from 'lucide-react';
 import {

@@ -5,7 +5,7 @@
  * Re-exports from @/components/ui with design system tokens.
  */
 
-// Core components
+// Core components - Button re-exported directly from canonical source
 export * from '@components/ui/button';
 export * from '@components/ui/card';
 export * from '@components/ui/input';

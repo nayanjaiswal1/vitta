@@ -13,7 +13,7 @@ export class RegisterDto {
   @Matches(/((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$/, {
     message: 'Password must contain uppercase, lowercase, and number/special character',
   })
-  passwordHash: string;
+  password: string;
 
   @ApiProperty({ example: 'John' })
   @IsString()

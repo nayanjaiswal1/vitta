@@ -43,7 +43,7 @@ export default function EmailModal({ isOpen, onClose }: EmailModalProps) {
         <button
           onClick={handleConnectGoogle}
           disabled={isConnecting}
-          className="flex w-full items-center justify-center gap-3 rounded-lg border-2 border-border bg-white px-6 py-4 text-foreground transition-all hover:border-primary/20 hover:bg-primary/10 disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-3 rounded-lg border-2 border-border bg-card px-6 py-4 text-foreground transition-all hover:border-primary/20 hover:bg-primary/10 disabled:opacity-50"
         >
           <svg className="h-6 w-6" viewBox="0 0 24 24">
             <path

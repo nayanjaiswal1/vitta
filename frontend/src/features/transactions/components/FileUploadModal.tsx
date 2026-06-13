@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+﻿import { useState, useCallback, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { transactionsApi } from '@services/api';
+import { Button } from '@/components/ui/button';
 
 interface FileUploadModalProps {
   isOpen: boolean;
@@ -260,7 +261,7 @@ export default function FileUploadModal({
     const colors = {
       high: 'bg-success/10 text-success',
       medium: 'bg-warning/10 text-warning',
-      low: 'bg-danger/10 text-danger',
+      low: 'bg-destructive/10 text-destructive',
     };
     return colors[confidenceStr as keyof typeof colors] || colors.medium;
   };
@@ -277,9 +278,9 @@ export default function FileUploadModal({
             {stage === 'review' && 'Review Extracted Data'}
             {stage === 'confirming' && 'Saving Transaction...'}
           </h3>
-          <button onClick={resetAndClose} className="text-muted hover:text-muted-foreground">
+          <Button onClick={resetAndClose} variant="ghost" size="icon">
             <X className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
 
         {stage === 'upload' && (
@@ -300,16 +301,17 @@ export default function FileUploadModal({
                   <p className="text-xs text-muted-foreground">
                     {(file.size / 1024).toFixed(2)} KB
                   </p>
-                  <button
+                  <Button
                     onClick={() => setFile(null)}
-                    className="mt-2 text-sm text-danger hover:text-danger"
+                    variant="link"
+                    className="mt-2 h-auto p-0 text-sm text-destructive hover:text-destructive"
                   >
                     Remove
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <>
-                  <Upload className="mx-auto h-12 w-12 text-muted" />
+                  <Upload className="mx-auto h-12 w-12 text-muted-foreground" />
                   <p className="mt-2 text-sm font-medium text-foreground">
                     Drop your file here, or click to browse
                   </p>
@@ -325,7 +327,7 @@ export default function FileUploadModal({
                   />
                   <label
                     htmlFor="file-upload"
-                    className="mt-4 inline-block cursor-pointer rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10"
+                    className="mt-4 inline-block cursor-pointer rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
                   >
                     Choose File
                   </label>
@@ -344,19 +346,19 @@ export default function FileUploadModal({
             </div>
 
             <div className="flex justify-end gap-2">
-              <button
+              <Button
                 onClick={resetAndClose}
-                className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+                variant="outline"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleUpload}
                 disabled={!file || parseMutation.isPending}
-                className="rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10 disabled:opacity-50"
+                variant="default"
               >
                 {parseMutation.isPending ? 'Uploading...' : 'Upload & Parse'}
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -365,7 +367,7 @@ export default function FileUploadModal({
           <div className="flex flex-col items-center justify-center py-12">
             <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary/20 border-t-transparent" />
             <p className="mt-4 text-sm text-muted-foreground">AI is analyzing your document...</p>
-            <p className="mt-2 text-xs text-muted flex items-center gap-1">
+            <p className="mt-2 text-xs text-muted-foreground flex items-center gap-1">
               <Clock className="h-3 w-3" />
               This may take a few seconds
             </p>
@@ -393,9 +395,9 @@ export default function FileUploadModal({
 
             <div className="space-y-3">
               <div className="flex items-start gap-2">
-                <Store className="mt-0.5 h-4 w-4 text-muted" />
+                <Store className="mt-0.5 h-4 w-4 text-muted-foreground" />
                 <div className="flex-1">
-                  <p className="text-xs text-muted">Merchant</p>
+                  <p className="text-xs text-muted-foreground">Merchant</p>
                   <input
                     type="text"
                     {...register('merchantName')}
@@ -406,9 +408,9 @@ export default function FileUploadModal({
               </div>
 
               <div className="flex items-start gap-2">
-                <DollarSign className="mt-0.5 h-4 w-4 text-muted" />
+                <DollarSign className="mt-0.5 h-4 w-4 text-muted-foreground" />
                 <div className="flex-1">
-                  <p className="text-xs text-muted">Amount</p>
+                  <p className="text-xs text-muted-foreground">Amount</p>
                   <input
                     type="number"
                     step="0.01"
@@ -419,9 +421,9 @@ export default function FileUploadModal({
               </div>
 
               <div className="flex items-start gap-2">
-                <Calendar className="mt-0.5 h-4 w-4 text-muted" />
+                <Calendar className="mt-0.5 h-4 w-4 text-muted-foreground" />
                 <div className="flex-1">
-                  <p className="text-xs text-muted">Date</p>
+                  <p className="text-xs text-muted-foreground">Date</p>
                   <input
                     type="date"
                     {...register('date')}
@@ -431,9 +433,9 @@ export default function FileUploadModal({
               </div>
 
               <div className="flex items-start gap-2">
-                <Tag className="mt-0.5 h-4 w-4 text-muted" />
+                <Tag className="mt-0.5 h-4 w-4 text-muted-foreground" />
                 <div className="flex-1">
-                  <p className="text-xs text-muted">Category</p>
+                  <p className="text-xs text-muted-foreground">Category</p>
                   <input
                     type="text"
                     {...register('category')}
@@ -446,7 +448,7 @@ export default function FileUploadModal({
               <div className="flex items-start gap-2">
                 <div className="mt-0.5 h-4 w-4" />
                 <div className="flex-1">
-                  <p className="text-xs text-muted">Description</p>
+                  <p className="text-xs text-muted-foreground">Description</p>
                   <textarea
                     {...register('description')}
                     className="w-full rounded border border-border px-2 py-1 text-sm"
@@ -457,8 +459,8 @@ export default function FileUploadModal({
               </div>
             </div>
 
-            <div className="mt-4 rounded-lg border border-border bg-white p-3">
-              <label className="block text-xs font-medium text-muted mb-1">Account</label>
+            <div className="mt-4 rounded-lg border border-border bg-card p-3">
+              <label className="block text-xs font-medium text-muted-foreground mb-1">Account</label>
               <input
                 type="text"
                 {...register('accountId')}
@@ -468,22 +470,23 @@ export default function FileUploadModal({
             </div>
 
             <div className="mt-4 flex gap-2">
-              <div className="mt-3 flex w-full items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2">
+              <div className="mt-3 flex w-full items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 p-2">
                 <input
                   type="checkbox"
                   id="saveAsPending"
                   {...register('saveAsPending')}
-                  className="h-4 w-4 rounded border-border text-amber-600 focus:ring-amber-500"
+                  className="h-4 w-4 rounded border-border text-warning focus:ring-warning"
                 />
-                <label htmlFor="saveAsPending" className="text-sm text-amber-800">
+                <label htmlFor="saveAsPending" className="text-sm text-warning">
                   Save as pending (needs review) - use if data extraction seems incorrect
                 </label>
               </div>
 
-              <button
+              <Button
                 type="submit"
                 disabled={confirmMutation.isPending}
-                className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-primary/10 px-3 py-2 text-sm font-medium text-white hover:bg-primary/10 disabled:opacity-50"
+                variant="default"
+                className="flex flex-1 items-center justify-center gap-1"
               >
                 {confirmMutation.isPending ? (
                   <>
@@ -496,15 +499,15 @@ export default function FileUploadModal({
                     Add as Transaction
                   </>
                 )}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() => setStage('upload')}
                 disabled={confirmMutation.isPending}
-                className="flex items-center justify-center gap-1 rounded-lg border border-border bg-white px-3 py-2 text-sm font-medium text-muted hover:bg-muted/10 disabled:opacity-50"
+                variant="outline"
               >
                 Back
-              </button>
+              </Button>
             </div>
           </form>
         )}

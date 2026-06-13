@@ -6,6 +6,7 @@ import GroupModal from '../components/GroupModal';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useGroups } from '../hooks/useGroups';
+import { Button } from '@/components/ui/button';
 
 export default function GroupsPage() {
   const queryClient = useQueryClient();
@@ -77,17 +78,18 @@ export default function GroupsPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             Create a group to start sharing expenses with others
           </p>
-          <button
+          <Button
             onClick={() => {
               const basePath = location.pathname.includes('/shared-finance')
                 ? '/shared-finance/groups'
                 : '/groups';
               navigate(`${basePath}/new`);
             }}
-            className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+            variant="default"
+            className="mt-4"
           >
             Create Your First Group
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

@@ -8,6 +8,7 @@ import {
   resendVerificationConfig,
   ResendVerificationFormData,
 } from '@/form-config/resendVerification.config';
+import { Button } from '@/components/ui/button';
 
 export function ResendVerificationPage() {
   const navigate = useNavigate();
@@ -48,12 +49,13 @@ export function ResendVerificationPage() {
               </div>
 
               <div className="space-y-4">
-                <button
+                <Button
+                  variant="default"
                   onClick={() => navigate('/login')}
-                  className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-all duration-200 active:scale-[0.98]"
+                  className="w-full"
                 >
                   Go to Login
-                </button>
+                </Button>
 
                 <div className="text-center">
                   <Link

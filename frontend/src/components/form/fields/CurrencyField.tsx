@@ -38,9 +38,9 @@ export function CurrencyField<TFieldValues extends FieldValues>({
       <div className="relative">
         <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
           {isCurrency ? (
-            <span className="text-sm font-medium text-muted">{currencySymbol}</span>
+            <span className="text-sm font-medium text-muted-foreground">{currencySymbol}</span>
           ) : (
-            <Percent className="h-4 w-4 text-muted" />
+            <Percent className="h-4 w-4 text-muted-foreground" />
           )}
         </div>
         <input
@@ -85,10 +85,10 @@ export function CurrencyField<TFieldValues extends FieldValues>({
             w-full rounded-lg border py-2.5 pl-10 pr-4 text-sm transition-all
             ${
               error
-                ? 'border-red-300 bg-danger/10 focus:border-red-500 focus:ring-red-500'
-                : 'border-border bg-white focus:border-primary/20 focus:ring-primary'
+                ? 'border-destructive/30 bg-destructive/10 focus:border-destructive focus:ring-destructive'
+                : 'border-border bg-input focus:border-primary/20 focus:ring-primary'
             }
-            ${field.disabled || field.readonly ? 'cursor-not-allowed bg-muted/10 text-muted' : ''}
+            ${field.disabled || field.readonly ? 'cursor-not-allowed bg-muted/10 text-muted-foreground' : ''}
             focus:outline-none focus:ring-2 focus:ring-opacity-50
             ${field.className || ''}
           `}

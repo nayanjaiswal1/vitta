@@ -10,6 +10,7 @@ import {
   AlertCircle,
   RefreshCw,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { formatDistanceToNow } from 'date-fns';
 
 interface AuditLog {
@@ -145,20 +146,24 @@ export const ActivityLogPage: React.FC = () => {
           {log.changes && Object.keys(log.changes).length > 0 && (
             <div className="mt-2">
               {!expandedLogs.has(log.id) ? (
-                <button
+                <Button
+                  variant="link"
+                  size="sm"
                   onClick={() => toggleExpanded(log.id)}
-                  className="text-xs text-primary hover:text-primary-hover font-medium"
+                  className="h-auto p-0 text-xs font-medium"
                 >
                   Show {Object.keys(log.changes).length} change(s) ↓
-                </button>
+                </Button>
               ) : (
                 <div>
-                  <button
+                  <Button
+                    variant="link"
+                    size="sm"
                     onClick={() => toggleExpanded(log.id)}
-                    className="text-xs text-foreground hover:text-foreground/80 font-medium mb-2"
+                    className="h-auto p-0 text-xs font-medium text-foreground hover:text-foreground/80 mb-2"
                   >
                     Hide changes ↑
-                  </button>
+                  </Button>
                   <div className="bg-muted rounded p-3 space-y-1 text-sm">
                     {Object.entries(log.changes).map(([key, change]) => (
                       <FieldDiff
@@ -195,7 +200,7 @@ export const ActivityLogPage: React.FC = () => {
     if (!statistics) {
       return (
         <div className="text-center py-12 text-muted-foreground">
-          <Activity className="w-12 h-12 mx-auto mb-3 text-muted" />
+          <Activity className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
           <p>No statistics available</p>
         </div>
       );
@@ -261,50 +266,54 @@ export const ActivityLogPage: React.FC = () => {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-white">
+    <div className="h-screen flex flex-col bg-background">
       {/* Header & Tabs */}
-      <div className="border-b border-border bg-white px-6 pt-4">
+      <div className="border-b border-border bg-card px-6 pt-4">
         <div className="flex items-end justify-between">
           {/* Tabs */}
           <div className="flex gap-4">
-            <button
+            <Button
+              variant="ghost"
               onClick={() => setActiveTab('overview')}
-              className={`pb-2 px-1 text-sm font-medium border-b-2 transition-colors ${
+              className={`rounded-none border-b-2 h-auto pb-2 px-1 text-sm font-medium transition-colors ${
                 activeTab === 'overview'
                   ? 'border-border text-foreground'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               }`}
             >
               Overview
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
               onClick={() => setActiveTab('logs')}
-              className={`pb-2 px-1 text-sm font-medium border-b-2 transition-colors ${
+              className={`rounded-none border-b-2 h-auto pb-2 px-1 text-sm font-medium transition-colors ${
                 activeTab === 'logs'
                   ? 'border-border text-foreground'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               }`}
             >
               Activity Logs
-            </button>
+            </Button>
           </div>
 
           {/* Actions */}
           <div className="flex items-center gap-2 pb-2">
-            <button
+            <Button
+              variant="outline"
+              size="icon"
               onClick={() => refresh()}
-              className="px-3 py-2 text-sm text-foreground hover:bg-muted/10 rounded border border-border"
             >
               <RefreshCw className="w-4 h-4" />
-            </button>
+            </Button>
             {activeTab === 'logs' && (
-              <button
+              <Button
+                variant="outline"
+                size="icon"
                 onClick={exportToCSV}
                 disabled={logs.length === 0}
-                className="px-3 py-2 text-sm text-foreground hover:bg-muted/10 rounded border border-border disabled:opacity-50"
               >
                 <Download className="w-4 h-4" />
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -320,7 +329,7 @@ export const ActivityLogPage: React.FC = () => {
             <div className="border-b border-border bg-muted px-6 py-3">
               <div className="flex items-center gap-3">
                 <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <input
                     type="text"
                     value={searchQuery}
@@ -329,19 +338,16 @@ export const ActivityLogPage: React.FC = () => {
                       setPage(1);
                     }}
                     placeholder="Search..."
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                    className="w-full pl-9 pr-3 py-2 text-sm bg-input text-foreground border border-border rounded focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                   />
                 </div>
-                <button
+                <Button
+                  variant={showFilters || activeFiltersCount > 0 ? 'secondary' : 'outline'}
+                  size="sm"
                   onClick={() => setShowFilters(!showFilters)}
-                  className={`px-3 py-2 text-sm rounded border ${
-                    activeFiltersCount > 0
-                      ? 'bg-muted/10 text-white border-border'
-                      : 'bg-white text-foreground border-border hover:bg-muted'
-                  }`}
                 >
                   Filters {activeFiltersCount > 0 && `(${activeFiltersCount})`}
-                </button>
+                </Button>
               </div>
 
               {/* Filters */}
@@ -355,7 +361,7 @@ export const ActivityLogPage: React.FC = () => {
                         setSelectedAction(e.target.value);
                         setPage(1);
                       }}
-                      className="w-full px-2 py-1.5 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-gray-900"
+                      className="w-full px-2 py-1.5 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-primary bg-input text-foreground"
                     >
                       <option value="">All</option>
                       <option value="create">Create</option>
@@ -377,7 +383,7 @@ export const ActivityLogPage: React.FC = () => {
                         setSelectedEntityType(e.target.value);
                         setPage(1);
                       }}
-                      className="w-full px-2 py-1.5 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-gray-900"
+                      className="w-full px-2 py-1.5 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-primary bg-input text-foreground"
                     >
                       <option value="">All</option>
                       <option value="Transaction">Transaction</option>
@@ -398,7 +404,7 @@ export const ActivityLogPage: React.FC = () => {
                         setStartDate(e.target.value);
                         setPage(1);
                       }}
-                      className="w-full px-2 py-1.5 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-gray-900"
+                      className="w-full px-2 py-1.5 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-primary bg-input text-foreground"
                     />
                   </div>
                   <div>
@@ -412,17 +418,19 @@ export const ActivityLogPage: React.FC = () => {
                         setEndDate(e.target.value);
                         setPage(1);
                       }}
-                      className="w-full px-2 py-1.5 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-gray-900"
+                      className="w-full px-2 py-1.5 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-primary bg-input text-foreground"
                     />
                   </div>
                   <div className="col-span-4">
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={clearFilters}
                       disabled={activeFiltersCount === 0}
-                      className="text-xs text-primary hover:text-primary disabled:text-muted"
+                      className="text-xs text-primary hover:text-primary h-auto py-0 px-0"
                     >
                       Clear all filters
-                    </button>
+                    </Button>
                   </div>
                 </div>
               )}
@@ -443,55 +451,61 @@ export const ActivityLogPage: React.FC = () => {
                 </div>
               ) : logsError ? (
                 <div className="text-center py-12">
-                  <AlertCircle className="w-12 h-12 mx-auto mb-3 text-danger" />
+                  <AlertCircle className="w-12 h-12 mx-auto mb-3 text-destructive" />
                   <p className="text-sm text-foreground">Failed to load activity logs</p>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() => refetchLogs()}
-                    className="mt-3 text-sm text-primary hover:text-primary"
+                    className="mt-3 text-primary hover:text-primary"
                   >
                     Try again
-                  </button>
+                  </Button>
                 </div>
               ) : logs.length === 0 ? (
                 <div className="text-center py-12 text-muted-foreground">
-                  <Activity className="w-12 h-12 mx-auto mb-3 text-muted" />
+                  <Activity className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
                   <p className="text-sm">No activity found</p>
                   {activeFiltersCount > 0 && (
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={clearFilters}
-                      className="mt-2 text-sm text-primary hover:text-primary"
+                      className="mt-2 text-primary hover:text-primary"
                     >
                       Clear filters
-                    </button>
+                    </Button>
                   )}
                 </div>
               ) : (
-                <div className="bg-white">{logs.map(renderLogItem)}</div>
+                <div className="bg-card">{logs.map(renderLogItem)}</div>
               )}
             </div>
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="border-t border-border bg-white px-6 py-3">
+              <div className="border-t border-border bg-card px-6 py-3">
                 <div className="flex items-center justify-between">
                   <div className="text-sm text-muted-foreground">
                     Page {page} of {totalPages}
                   </div>
                   <div className="flex gap-2">
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => setPage(page - 1)}
                       disabled={page === 1}
-                      className="px-3 py-1 text-sm border border-border rounded hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Previous
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => setPage(page + 1)}
                       disabled={page === totalPages}
-                      className="px-3 py-1 text-sm border border-border rounded hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Next
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>

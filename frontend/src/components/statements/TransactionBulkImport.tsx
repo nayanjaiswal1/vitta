@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/design-system/Badge';
 import { Checkbox } from '@/design-system/Checkbox';
 import { Input } from '@/design-system/Input';
@@ -369,7 +369,7 @@ export function TransactionBulkImport({
                 {tx.isDuplicate && (
                   <Badge
                     variant="outline"
-                    className="text-[10px] px-1 py-0 h-4 border-orange-200 text-orange-700 bg-orange-50"
+                    className="text-[10px] px-1 py-0 h-4 border-warning/30 text-warning bg-warning/10"
                   >
                     <AlertCircle className="h-2 w-2 mr-1" />
                     Duplicate
@@ -587,20 +587,20 @@ export function TransactionBulkImport({
     <div className="space-y-4">
       {/* Account Validation Warning */}
       {showAccountWarning && accountValidation && !accountValidation.isValid && (
-        <Card className="border-orange-200 bg-orange-50">
+        <Card className="border-warning/30 bg-warning/10">
           <CardHeader>
             <div className="flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 text-orange-600 mt-0.5" />
+              <AlertTriangle className="h-5 w-5 text-warning mt-0.5" />
               <div className="flex-1">
-                <CardTitle className="text-orange-900">Account Mismatch Warning</CardTitle>
-                <CardDescription className="text-orange-700 mt-2">
+                <CardTitle className="text-warning">Account Mismatch Warning</CardTitle>
+                <CardDescription className="text-warning mt-2">
                   {accountValidation.warnings.map((warning: string, i: number) => (
                     <div key={i}>{warning}</div>
                   ))}
                 </CardDescription>
                 {accountValidation.suggestions?.length > 0 && (
                   <div className="mt-3">
-                    <p className="text-sm font-medium text-orange-900">Suggested accounts:</p>
+                    <p className="text-sm font-medium text-warning">Suggested accounts:</p>
                     <div className="space-y-1 mt-2">
                       {accountValidation.suggestions.map((suggestion: any) => (
                         <div key={suggestion.accountId} className="text-sm">
@@ -741,7 +741,7 @@ export function TransactionBulkImport({
               <Card>
                 <CardContent className="pt-6">
                   <div className="text-center">
-                    <AlertCircle className="h-8 w-8 text-orange-600 mx-auto mb-2" />
+                    <AlertCircle className="h-8 w-8 text-warning mx-auto mb-2" />
                     <div className="text-2xl font-bold">{importResults.duplicates}</div>
                     <div className="text-xs text-muted-foreground">Duplicates</div>
                   </div>
@@ -751,7 +751,7 @@ export function TransactionBulkImport({
               <Card>
                 <CardContent className="pt-6">
                   <div className="text-center">
-                    <X className="h-8 w-8 text-muted mx-auto mb-2" />
+                    <X className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
                     <div className="text-2xl font-bold">{importResults.skipped}</div>
                     <div className="text-xs text-muted-foreground">Skipped</div>
                   </div>
@@ -761,7 +761,7 @@ export function TransactionBulkImport({
               <Card>
                 <CardContent className="pt-6">
                   <div className="text-center">
-                    <AlertTriangle className="h-8 w-8 text-danger mx-auto mb-2" />
+                    <AlertTriangle className="h-8 w-8 text-destructive mx-auto mb-2" />
                     <div className="text-2xl font-bold">{importResults.errors}</div>
                     <div className="text-xs text-muted-foreground">Errors</div>
                   </div>

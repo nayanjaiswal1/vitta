@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { FormConfig } from '../../lib/form/types';
 import { FormField } from './FormField';
 import { Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 import { cn } from '../../lib/utils';
 
@@ -152,23 +153,23 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
         {!hideButtons && (
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-border mt-4">
             {showCancel && onCancel && (
-              <button
+              <Button
                 type="button"
                 onClick={onCancel}
                 disabled={isLoading}
-                className="rounded-lg border border-border bg-card px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                variant="outline"
               >
                 {cancelLabel}
-              </button>
+              </Button>
             )}
-            <button
+            <Button
               type="submit"
               disabled={isLoading || !isDirty}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              variant="default"
             >
               {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
               {isLoading ? 'Saving...' : submitLabel}
-            </button>
+            </Button>
           </div>
         )}
       </form>

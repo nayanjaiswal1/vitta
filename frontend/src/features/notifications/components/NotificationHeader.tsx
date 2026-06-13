@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface NotificationHeaderProps {
   unreadCount: number | undefined;
@@ -16,20 +17,20 @@ export function NotificationHeader({
       {unreadCount && unreadCount > 0 && (
         <div className="flex items-center gap-3">
           <span className="text-sm text-muted-foreground">Unread:</span>
-          <span className="inline-flex items-center justify-center rounded-full bg-danger/10 px-2.5 py-0.5 text-xs font-medium text-white">
+          <span className="inline-flex items-center justify-center rounded-full bg-destructive px-2.5 py-0.5 text-xs font-medium text-destructive-foreground">
             {unreadCount}
           </span>
         </div>
       )}
       {unreadCount && unreadCount > 0 && (
-        <button
+        <Button
           onClick={onMarkAllRead}
           disabled={isMarkingAllRead}
-          className="flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-muted disabled:opacity-50"
+          variant="outline"
         >
           <Check className="h-4 w-4" />
           Mark All Read
-        </button>
+        </Button>
       )}
     </div>
   );

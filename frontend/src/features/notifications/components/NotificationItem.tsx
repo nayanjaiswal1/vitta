@@ -2,7 +2,7 @@ import { Check, Trash2 } from 'lucide-react';
 import { getNotificationIcon, getNotificationCardClass } from '../utils/notificationHelpers';
 import { Card } from '@/design-system/components/Card/Card';
 import { Badge } from '@/design-system/components/Badge/Badge';
-import { Button } from '@/design-system/components/Button/Button';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/design-system/utils/cn';
 
 interface Notification {

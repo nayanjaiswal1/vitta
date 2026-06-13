@@ -4,6 +4,7 @@ import { toast } from 'react-hot-toast';
 import { getAllWidgets, WidgetCategory, WidgetDefinition } from '../config/widgetRegistry';
 import { useWidgetPreferences } from '../hooks/useWidgetPreferences';
 import { WidgetConfig } from '../api/dashboard-preferences.api';
+import { Button } from '@/components/ui/button';
 
 interface Props {
   isOpen: boolean;
@@ -61,20 +62,22 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
         {/* Modal */}
         <div className="relative bg-card rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
           {/* Header */}
-          <div className="sticky top-0 bg-white border-b border-border px-6 py-4 z-10">
+          <div className="sticky top-0 bg-card border-b border-border px-6 py-4 z-10">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-2xl font-bold text-foreground">Widget Gallery</h2>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={onClose}
-                className="p-2 hover:bg-muted/10 rounded-lg transition-colors"
+                className="p-2 rounded-lg transition-colors"
               >
                 <X className="h-5 w-5 text-muted-foreground" />
-              </button>
+              </Button>
             </div>
 
             {/* Search */}
             <div className="relative mb-4">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <input
                 type="text"
                 placeholder="Search widgets..."
@@ -86,28 +89,24 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
 
             {/* Category Filters */}
             <div className="flex gap-2 overflow-x-auto pb-2">
-              <button
+              <Button
                 onClick={() => setSelectedCategory('all')}
-                className={`px-4 py-2 rounded-lg whitespace-nowrap transition-colors ${
-                  selectedCategory === 'all'
-                    ? 'bg-primary/10 text-white'
-                    : 'bg-muted/10 text-foreground hover:bg-muted/10'
-                }`}
+                variant={selectedCategory === 'all' ? 'default' : 'ghost'}
+                size="sm"
+                className="whitespace-nowrap"
               >
                 All Widgets
-              </button>
+              </Button>
               {Object.entries(categoryLabels).map(([key, label]) => (
-                <button
+                <Button
                   key={key}
                   onClick={() => setSelectedCategory(key as WidgetCategory)}
-                  className={`px-4 py-2 rounded-lg whitespace-nowrap transition-colors ${
-                    selectedCategory === key
-                      ? 'bg-primary/10 text-white'
-                      : 'bg-muted/10 text-foreground hover:bg-muted/10'
-                  }`}
+                  variant={selectedCategory === key ? 'default' : 'ghost'}
+                  size="sm"
+                  className="whitespace-nowrap"
                 >
                   {label}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -121,7 +120,7 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
                   <div
                     key={widget.id}
                     className={`border rounded-lg p-4 hover:shadow-card-hover transition-all ${
-                      added ? 'border-green-500 bg-success/10' : 'border-border'
+                      added ? 'border-success/30 bg-success/10' : 'border-border'
                     }`}
                   >
                     <div className="flex items-start justify-between mb-2">
@@ -134,14 +133,10 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
                       </div>
                     </div>
 
-                    <button
+                    <Button
                       onClick={() => !added && handleAddWidget(widget)}
                       disabled={added}
-                      className={`w-full mt-3 flex items-center justify-center gap-2 px-4 py-2 rounded-lg transition-colors ${
-                        added
-                          ? 'bg-success/10 text-success cursor-not-allowed'
-                          : 'bg-primary/10 text-white hover:bg-primary/10'
-                      }`}
+                      className={`w-full mt-3 ${added ? 'bg-success/10 text-success hover:bg-success/10 cursor-not-allowed' : ''}`}
                     >
                       {added ? (
                         <>
@@ -154,7 +149,7 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
                           Add Widget
                         </>
                       )}
-                    </button>
+                    </Button>
                   </div>
                 );
               })}
@@ -162,7 +157,7 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
 
             {filteredWidgets.length === 0 && (
               <div className="text-center py-12">
-                <Search className="h-12 w-12 text-muted mx-auto mb-3" />
+                <Search className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
                 <p className="text-muted-foreground">No widgets found matching your search</p>
               </div>
             )}

@@ -1,4 +1,5 @@
 import { Bot, User, CheckCircle, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import ExtractedDataCard from './ExtractedDataCard';
 import type { ExtractedData } from './ExtractedDataCard';
 
@@ -113,9 +114,10 @@ export default function ChatMessages({
 
           {msg.transactionCard && (
             <div className="ml-9 mt-2">
-              <button
+              <Button
                 onClick={() => onOpenTransaction?.(msg.transactionCard!.transactionId)}
-                className="w-full max-w-md rounded-2xl border border-border bg-background p-4 text-left shadow-sm transition hover:border-border-strong hover:shadow"
+                variant="outline"
+                className="w-full max-w-md rounded-2xl p-4 text-left shadow-sm transition hover:border-border-strong hover:shadow"
               >
                 <p className="text-xs uppercase tracking-wide text-muted-foreground">
                   {msg.transactionCard.scope || 'transaction'}
@@ -133,7 +135,7 @@ export default function ChatMessages({
                 <p className="mt-3 text-sm font-medium text-foreground">
                   {msg.transactionCard.currency} {Number(msg.transactionCard.amount).toFixed(2)}
                 </p>
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -160,17 +162,19 @@ export default function ChatMessages({
             <p className="mb-2 text-xs font-medium text-muted-foreground">Quick suggestions:</p>
             <div className="flex flex-wrap gap-2">
               {suggestions.slice(0, 3).map((suggestion: Suggestion, index: number) => (
-                <button
+                <Button
                   key={index}
                   onClick={() =>
                     handleSuggestion(
                       (suggestion as any).command || suggestion.text || (suggestion as any),
                     )
                   }
-                  className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground hover:bg-muted/80"
+                  variant="ghost"
+                  size="sm"
+                  className="rounded-full"
                 >
                   {suggestion.text || (suggestion as any)}
-                </button>
+                </Button>
               ))}
             </div>
           </div>

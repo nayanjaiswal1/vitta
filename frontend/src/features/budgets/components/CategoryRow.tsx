@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface CategoryRowProps {
   index: number;
@@ -49,13 +50,15 @@ export function CategoryRow({
           />
         </div>
 
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={onRemove}
-          className="p-3 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-all duration-200 opacity-100 group-hover:opacity-100 focus-visible:opacity-100"
+          className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 opacity-100 group-hover:opacity-100 focus-visible:opacity-100"
           aria-label={`Remove ${categoryName}`}
         >
           <X className="h-4 w-4 stroke-[2.5]" />
-        </button>
+        </Button>
       </div>
     </div>
   );

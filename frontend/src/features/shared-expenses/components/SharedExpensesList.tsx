@@ -35,7 +35,7 @@ export function SharedExpensesList({ filter = 'all' }: SharedExpensesListProps) 
   if (error) {
     return (
       <div className="flex items-center justify-center py-8">
-        <div className="text-danger">Error loading expenses</div>
+        <div className="text-destructive">Error loading expenses</div>
       </div>
     );
   }

@@ -36,7 +36,7 @@ export const FeaturesTab = () => {
                         </div>
                       ) : (
                         <div className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-muted/10">
-                          <Ban className="w-3.5 h-3.5 text-muted" />
+                          <Ban className="w-3.5 h-3.5 text-muted-foreground" />
                         </div>
                       )}
                     </td>

@@ -6,6 +6,7 @@
 
 import { Check, User, Users, Mail, UserPlus, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
 // Avatar component for user display
 export interface UserAvatarProps {
@@ -177,13 +178,14 @@ export function UserRow({
   className,
 }: UserRowProps) {
   return (
-    <button
+    <Button
       key={id}
       type="button"
+      variant="ghost"
       onClick={() => !isDisabled && onClick?.()}
       disabled={isDisabled}
       className={cn(
-        'flex w-full items-center gap-3 p-3 text-left transition-colors',
+        'flex w-full items-center gap-3 p-3 text-left transition-colors h-auto rounded-none',
         isDisabled
           ? 'cursor-not-allowed bg-muted opacity-60'
           : isSelected
@@ -216,6 +218,6 @@ export function UserRow({
       ) : showSelection ? (
         <SelectionIndicator isSelected={isSelected} />
       ) : null}
-    </button>
+    </Button>
   );
 }

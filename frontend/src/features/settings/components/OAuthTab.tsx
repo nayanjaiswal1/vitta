@@ -5,6 +5,7 @@ import { Chrome, CheckCircle, ExternalLink, Info } from 'lucide-react';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { oauthApi } from '@services/oauth.api';
+import { Button } from '@/components/ui/button';
 
 export default function OAuthTab() {
   const queryClient = useQueryClient();
@@ -132,8 +133,8 @@ export default function OAuthTab() {
       <div className="rounded-lg border border-border bg-card p-6">
         <div className="flex items-start justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-danger/10">
-              <Chrome className="h-6 w-6 text-danger" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
+              <Chrome className="h-6 w-6 text-destructive" />
             </div>
             <div>
               <h4 className="font-semibold text-foreground">Google Account</h4>
@@ -170,20 +171,21 @@ export default function OAuthTab() {
 
           <div>
             {connections?.data?.find((c: any) => c.provider === 'google') ? (
-              <button
+              <Button
                 onClick={() => handleDisconnect('google')}
-                className="rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-danger hover:bg-danger/10"
+                variant="outline"
+                className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
               >
                 Disconnect
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
                 onClick={handleGoogleLogin}
                 disabled={isConnecting || !isGoogleConfigured}
-                className="rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10 disabled:opacity-50"
+                variant="default"
               >
                 {isConnecting ? 'Connecting...' : 'Connect'}
-              </button>
+              </Button>
             )}
           </div>
         </div>

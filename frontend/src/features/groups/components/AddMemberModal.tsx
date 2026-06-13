@@ -7,7 +7,7 @@ import Modal from '@components/ui/Modal';
 import { toast } from 'react-hot-toast';
 import { useDebounce } from '@hooks/useDebounce';
 import { UserRow, FormInput, ActionButtons } from '@/components/shared';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 
 interface AddMemberModalProps {
   isOpen: boolean;
@@ -162,13 +162,15 @@ export function AddMemberModal({
                   <span>
                     {user.user?.firstName} {user.user?.lastName}
                   </span>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon"
                     onClick={() => handleSelectUser(user)}
-                    className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/20 hover:bg-primary/30 transition-colors"
+                    className="h-5 w-5 rounded-full bg-primary/20 hover:bg-primary/30 p-0"
                   >
                     <X className="h-3 w-3" />
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -253,28 +255,30 @@ export function AddMemberModal({
         {/* Add External Contact */}
         <div>
           {!showExternalForm ? (
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => setShowExternalForm(true)}
-              className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground hover:bg-accent/50 transition-colors"
+              className="w-full border border-dashed border-border p-4 text-muted-foreground hover:bg-accent/50"
             >
               <UserPlus className="h-5 w-5" />
               Add external contact (not on the app)
-            </button>
+            </Button>
           ) : (
             <div className="rounded-lg border border-border p-4">
               <div className="flex items-center justify-between mb-3">
                 <label className="text-sm font-medium text-foreground">External Contact Name</label>
-                <button
+                <Button
                   type="button"
                   onClick={() => {
                     setShowExternalForm(false);
                     setExternalName('');
                   }}
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  variant="ghost"
+                  size="icon"
                 >
                   <X className="h-4 w-4" />
-                </button>
+                </Button>
               </div>
               <FormInput
                 type="text"

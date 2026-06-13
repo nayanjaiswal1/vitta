@@ -166,11 +166,11 @@ export function VirtualTable<T = any>({
   // Render loading state
   if (loading && data.length === 0) {
     return (
-      <div className={`overflow-hidden rounded-lg bg-white shadow ${className}`}>
+      <div className={`overflow-hidden rounded-lg bg-card shadow ${className}`}>
         <div className="flex items-center justify-center py-12">
           <div className="flex items-center gap-2">
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary/20 border-t-transparent"></div>
-            <span className="text-sm text-muted">Loading...</span>
+            <span className="text-sm text-muted-foreground">Loading...</span>
           </div>
         </div>
       </div>
@@ -180,7 +180,7 @@ export function VirtualTable<T = any>({
   // Render empty state
   if (!loading && data.length === 0) {
     return (
-      <div className={`overflow-hidden rounded-lg bg-white shadow ${className}`}>
+      <div className={`overflow-hidden rounded-lg bg-card shadow ${className}`}>
         <EmptyState message={emptyMessage} />
       </div>
     );
@@ -188,7 +188,7 @@ export function VirtualTable<T = any>({
 
   return (
     <div
-      className={`overflow-hidden rounded-lg bg-white shadow ${className}`}
+      className={`overflow-hidden rounded-lg bg-card shadow ${className}`}
       role="region"
       aria-labelledby={captionId}
     >
@@ -216,7 +216,7 @@ export function VirtualTable<T = any>({
                   key={column.key}
                   scope="col"
                   role="columnheader"
-                  className={`px-6 py-3 text-xs font-medium uppercase tracking-wider text-muted ${
+                  className={`px-6 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground ${
                     column.align === 'right'
                       ? 'text-right'
                       : column.align === 'center'
@@ -233,7 +233,7 @@ export function VirtualTable<T = any>({
                 <th
                   scope="col"
                   role="columnheader"
-                  className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-muted"
+                  className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-muted-foreground"
                 >
                   Actions
                 </th>
@@ -247,7 +247,7 @@ export function VirtualTable<T = any>({
       <div ref={parentRef} className="overflow-auto relative" style={{ height }} role="rowgroup">
         <table className="min-w-full">
           <tbody
-            className="divide-y divide-gray-200 bg-white relative"
+            className="divide-y divide-border bg-card relative"
             style={{ height: `${totalSize}px` }}
           >
             {virtualItems.map((virtualItem) => {

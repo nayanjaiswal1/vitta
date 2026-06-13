@@ -13,6 +13,7 @@ import { EmailClassificationService } from './services/email-classification.serv
 import { EmailConnection, Transaction, Account, EmailMessage, Category } from '@database/entities';
 import { AiModule } from '@modules/ai/ai.module';
 import { SettingsModule } from '@modules/settings/settings.module';
+import { MailModule } from '@modules/mail/mail.module';
 
 @Module({
   imports: [
@@ -47,6 +48,7 @@ import { SettingsModule } from '@modules/settings/settings.module';
     ConfigModule,
     AiModule,
     SettingsModule,
+    MailModule,
   ],
   controllers: [EmailController],
   providers: [

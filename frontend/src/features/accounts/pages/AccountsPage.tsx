@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 import { toast } from 'react-hot-toast';
 import { accountsApi } from '@services/api';
 import { AccountWithStatus, AccountFilters } from '../types';
@@ -74,7 +75,7 @@ export default function AccountsPage() {
 
   return (
     <div className="max-w-[1400px] mx-auto space-y-6">
-      <div className="bg-white rounded-xl border border-border shadow-[0_2px_4px_rgba(0,0,0,0.02)] flex flex-col overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-[0_2px_4px_rgba(0,0,0,0.02)] flex flex-col overflow-hidden">
         <AccountsHeader
           searchQuery={filters.searchTerm}
           onSearchChange={(val) => setFilters((f) => ({ ...f, searchTerm: val }))}
@@ -116,13 +117,15 @@ export default function AccountsPage() {
             <AccountStackedView accounts={accounts} actions={actions} />
             {hasNextPage && (
               <div className="flex justify-center mt-4">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={handleLoadMore}
                   disabled={isFetchingNextPage}
-                  className="px-6 py-2 text-sm font-medium text-primary border border-primary rounded-lg hover:bg-primary/5 disabled:opacity-50 transition-colors"
+                  className="text-primary border-primary hover:bg-primary/5"
                 >
                   {isFetchingNextPage ? 'Loading...' : 'Load More'}
-                </button>
+                </Button>
               </div>
             )}
           </div>

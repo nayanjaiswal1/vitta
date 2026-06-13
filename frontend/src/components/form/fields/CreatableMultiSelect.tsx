@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import { Combobox, Transition } from '@headlessui/react';
 import { Check, X, Plus, Search } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export interface MultiSelectOption {
   value: string | number;
@@ -96,14 +97,16 @@ export function CreatableMultiSelect({
               }
             >
               {option.label}
-              <button
+              <Button
                 type="button"
                 onClick={() => handleRemove(String(option.value))}
-                className="rounded-full hover:bg-primary/20 p-0.5 transition-colors"
+                variant="ghost"
+                size="icon"
+                className="rounded-full p-0.5 h-auto w-auto"
                 disabled={disabled}
               >
                 <X className="h-3 w-3" />
-              </button>
+              </Button>
             </span>
           ))}
         </div>

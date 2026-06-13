@@ -4,6 +4,7 @@ import { groupsApi } from '@services/api';
 import { userApi } from '@services/user.api';
 import { Users, Hash } from 'lucide-react';
 import { Group } from '@/types';
+import { Button } from '@/components/ui/button';
 
 interface MentionAutocompleteProps {
   input: string;
@@ -187,10 +188,11 @@ export default function MentionAutocomplete({
       </div>
 
       {suggestions.map((suggestion, index) => (
-        <button
+        <Button
           key={suggestion.id}
+          variant="ghost"
           onClick={() => handleSelect(suggestion)}
-          className={`w-full px-3 py-2 text-left flex items-center gap-2 transition-colors ${
+          className={`w-full px-3 py-2 text-left flex items-center gap-2 transition-colors h-auto rounded-none ${
             index === selectedIndex
               ? 'bg-primary/10 text-primary'
               : 'hover:bg-muted text-muted-foreground'
@@ -204,7 +206,7 @@ export default function MentionAutocomplete({
           {suggestion.type === 'user' && (
             <span className="text-xs px-2 py-0.5 rounded bg-success/10 text-success">User</span>
           )}
-        </button>
+        </Button>
       ))}
     </div>
   );

@@ -1,5 +1,6 @@
 import { AlertTriangle, X, ChevronRight, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
 interface WarningItem {
   text: string;
@@ -31,8 +32,8 @@ export function ConfirmationSteps({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg bg-danger/10 p-4">
-        <h3 className="mb-2 font-semibold text-danger flex items-center gap-2">
+      <div className="rounded-lg bg-destructive/10 p-4">
+        <h3 className="mb-2 font-semibold text-destructive flex items-center gap-2">
           <AlertTriangle className="h-5 w-5" />
           {warningTitle}
         </h3>
@@ -41,26 +42,27 @@ export function ConfirmationSteps({
       <ul className="space-y-2 text-sm">
         {warningItems.map((item, index) => (
           <li key={index} className="flex items-center gap-2">
-            <span className="text-danger">✗</span>
+            <span className="text-destructive">✗</span>
             <span>{item.text}</span>
           </li>
         ))}
       </ul>
 
       <div className="flex justify-end gap-3 pt-4">
-        <button
+        <Button
           onClick={onCancel}
-          className="rounded-lg border border-border px-4 py-2 text-foreground hover:bg-muted transition-colors"
+          variant="outline"
         >
           Cancel
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
           onClick={onContinue}
           disabled={isLoading}
-          className="rounded-lg bg-danger/10 px-4 py-2 text-white hover:bg-danger/20 transition-colors disabled:opacity-50"
+          className="text-destructive hover:bg-destructive/20 hover:text-destructive"
         >
           {continueLabel}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -87,7 +89,7 @@ export function StepIndicator({ currentStep, totalSteps }: StepIndicatorProps) {
                 isCompleted
                   ? 'bg-success text-white'
                   : isCurrent
-                    ? 'bg-danger/20 text-danger'
+                    ? 'bg-destructive/20 text-destructive'
                     : 'bg-muted text-muted-foreground',
               )}
             >
@@ -119,17 +121,13 @@ export function DangerButton({
   variant = 'primary',
 }: DangerButtonProps) {
   return (
-    <button
+    <Button
       onClick={onClick}
       disabled={isLoading}
-      className={cn(
-        'rounded-lg px-4 py-2 font-medium transition-colors disabled:opacity-50',
-        variant === 'primary'
-          ? 'bg-danger/10 text-white hover:bg-danger/20'
-          : 'border border-border text-foreground hover:bg-muted',
-      )}
+      variant={variant === 'primary' ? 'ghost' : 'outline'}
+      className={variant === 'primary' ? 'text-destructive hover:bg-destructive/20 hover:text-destructive' : undefined}
     >
       {isLoading ? 'Processing...' : label}
-    </button>
+    </Button>
   );
 }

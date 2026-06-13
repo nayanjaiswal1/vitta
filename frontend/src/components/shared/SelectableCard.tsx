@@ -6,6 +6,7 @@
 
 import { cn } from '@/lib/utils';
 import { LucideIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export interface SelectableCardProps {
   isSelected: boolean;
@@ -29,12 +30,13 @@ export function SelectableCard({
   children,
 }: SelectableCardProps) {
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        'w-full rounded-lg border p-3 text-left transition-colors',
+        'w-full rounded-lg border p-3 text-left transition-colors h-auto',
         isSelected
           ? 'border-primary bg-primary/5 text-foreground'
           : 'border-border bg-card text-foreground hover:bg-accent/50',
@@ -53,6 +55,6 @@ export function SelectableCard({
           </div>
         </div>
       )}
-    </button>
+    </Button>
   );
 }

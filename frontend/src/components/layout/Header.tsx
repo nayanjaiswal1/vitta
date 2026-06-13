@@ -7,6 +7,7 @@ import ThemeToggleButton from '@/components/theme/ThemeToggleButton';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { authApi } from '@services/api';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
+import { Button } from '@/components/ui/button';
 
 interface HeaderProps {
   onMenuClick?: () => void;
@@ -115,14 +116,16 @@ export default function Header({ onMenuClick }: HeaderProps) {
       aria-label="User actions"
     >
       {/* Mobile menu button */}
-      <button
+      <Button
         onClick={onMenuClick}
-        className="lg:hidden flex h-10 w-10 items-center justify-center rounded-lg hover:bg-accent/20 transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+        variant="ghost"
+        size="icon"
+        className="lg:hidden"
         aria-label="Open navigation menu"
         type="button"
       >
         <Menu className="h-5 w-5 text-foreground" aria-hidden="true" />
-      </button>
+      </Button>
 
       {/* Breadcrumb for desktop - replaces the plain spacer */}
       <Breadcrumb />
@@ -162,12 +165,13 @@ export default function Header({ onMenuClick }: HeaderProps) {
                 <p className="text-xs text-muted-foreground mt-0.5">{user?.email}</p>
               </div>
               <div className="relative py-2">
-                <button
+                <Button
                   onClick={() => {
                     setIsProfileOpen(false);
                     navigate('/settings/appearance');
                   }}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-accent/20 transition-all duration-200 group"
+                  variant="ghost"
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-foreground justify-start h-auto group"
                   type="button"
                 >
                   <Settings
@@ -175,13 +179,14 @@ export default function Header({ onMenuClick }: HeaderProps) {
                     aria-hidden="true"
                   />
                   <span>Settings</span>
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => {
                     setIsProfileOpen(false);
                     navigate('/settings/subscription');
                   }}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-accent/20 transition-all duration-200 group"
+                  variant="ghost"
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-foreground justify-start h-auto group"
                   type="button"
                 >
                   <CreditCard
@@ -189,15 +194,16 @@ export default function Header({ onMenuClick }: HeaderProps) {
                     aria-hidden="true"
                   />
                   <span>Subscription</span>
-                </button>
+                </Button>
               </div>
               <div className="relative border-t border-border/50 py-2">
-                <button
+                <Button
                   onClick={() => {
                     setIsProfileOpen(false);
                     handleLogout();
                   }}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-destructive hover:bg-destructive/10 transition-all duration-200 group"
+                  variant="ghost"
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-destructive hover:bg-destructive/10 justify-start h-auto group"
                   type="button"
                 >
                   <LogOut
@@ -205,7 +211,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
                     aria-hidden="true"
                   />
                   <span>Logout</span>
-                </button>
+                </Button>
               </div>
             </div>
           )}

@@ -2,6 +2,7 @@ import { FieldValues, UseFormReturn } from 'react-hook-form';
 import { FieldConfig } from '../../../lib/form/types';
 import { FieldWrapper } from './FieldWrapper';
 import { X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface MultiSelectFieldProps<TFieldValues extends FieldValues> {
   field: FieldConfig<TFieldValues>;
@@ -41,26 +42,19 @@ export function MultiSelectField<TFieldValues extends FieldValues>({
           {field.options?.map((option) => {
             const isSelected = value.includes(option.value);
             return (
-              <button
+              <Button
                 key={option.value}
                 type="button"
+                variant={isSelected ? 'default' : 'ghost'}
                 onClick={() => toggleOption(option.value)}
                 disabled={field.disabled}
-                className={`
-                  inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-all
-                  ${
-                    isSelected
-                      ? 'bg-primary/10 text-white hover:bg-primary/10'
-                      : 'bg-muted/10 text-muted hover:bg-muted/10'
-                  }
-                  ${field.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
-                `}
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium h-auto"
                 style={isSelected && option.color ? { backgroundColor: option.color } : undefined}
               >
                 {option.icon}
                 {option.label}
                 {isSelected && <X className="h-3.5 w-3.5" />}
-              </button>
+              </Button>
             );
           })}
         </div>

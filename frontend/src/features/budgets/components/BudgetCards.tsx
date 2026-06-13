@@ -1,6 +1,7 @@
 import { format, parseISO } from 'date-fns';
 import { Edit, Trash2, AlertTriangle, Calendar, TrendingUp } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
+import { Button } from '@/components/ui/button';
 
 interface Budget {
   id: string;
@@ -39,7 +40,7 @@ export default function BudgetCards({
   if (budgets.length === 0) {
     return (
       <div className="rounded-lg border border-border bg-card p-8 text-center">
-        <TrendingUp className="mx-auto h-12 w-12 text-muted" />
+        <TrendingUp className="mx-auto h-12 w-12 text-muted-foreground" />
         <p className="mt-4 text-lg font-medium text-foreground">No budgets yet</p>
         <p className="mt-2 text-sm text-muted-foreground">
           Create your first budget to start tracking spending
@@ -73,20 +74,24 @@ export default function BudgetCards({
 
               {/* Action Buttons */}
               <div className="flex gap-1 sm:gap-2 flex-shrink-0">
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => onEdit(budget)}
-                  className="rounded-lg p-2 text-muted hover:bg-primary/10 hover:text-primary transition-colors"
+                  className="text-muted-foreground hover:bg-primary/10 hover:text-primary"
                   aria-label="Edit budget"
                 >
                   <Edit className="h-4 w-4" />
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => onDelete(budget.id)}
-                  className="rounded-lg p-2 text-muted hover:bg-danger/10 hover:text-danger transition-colors"
+                  className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                   aria-label="Delete budget"
                 >
                   <Trash2 className="h-4 w-4" />
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -126,7 +131,7 @@ export default function BudgetCards({
 
               {/* Remaining/Over Budget */}
               {isOverBudget ? (
-                <div className="mt-2 flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-danger">
+                <div className="mt-2 flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-destructive">
                   <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" />
                   <span>
                     Over by {symbol()}

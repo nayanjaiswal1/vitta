@@ -1,4 +1,5 @@
 import { Sparkles, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface AIGenerateButtonProps {
   onClick: () => void;
@@ -8,7 +9,7 @@ interface AIGenerateButtonProps {
 
 export function AIGenerateButton({ onClick, isLoading, disabled }: AIGenerateButtonProps) {
   return (
-    <button
+    <Button
       onClick={onClick}
       disabled={disabled}
       className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-gradient-to-r from-purple-600 via-purple-600 to-blue-600 text-white rounded-xl hover:from-purple-700 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed font-semibold shadow-card-hover hover:shadow-xl transition-all transform hover:-translate-y-0.5"
@@ -24,6 +25,6 @@ export function AIGenerateButton({ onClick, isLoading, disabled }: AIGenerateBut
           <span>Generate Budget with AI</span>
         </>
       )}
-    </button>
+    </Button>
   );
 }

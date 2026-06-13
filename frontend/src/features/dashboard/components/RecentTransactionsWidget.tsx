@@ -2,6 +2,7 @@ import { ArrowUpRight, ArrowDownRight, ArrowRight, Clock } from 'lucide-react';
 import { format } from 'date-fns';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { Transaction } from '@/types/entities';
+import { Button } from '@/components/ui/button';
 
 interface Props {
   transactions: Transaction[];
@@ -78,13 +79,15 @@ export function RecentTransactionsWidget({ transactions, onViewAll }: Props) {
         )}
       </div>
 
-      <button
+      <Button
+        variant="ghost"
+        size="sm"
         onClick={onViewAll}
         className="mt-3 w-full flex items-center justify-center gap-1.5 text-xs text-primary hover:text-primary/80 font-medium py-1.5 rounded-md hover:bg-primary/5 transition-colors"
       >
         View All Transactions
         <ArrowRight className="h-3.5 w-3.5" />
-      </button>
+      </Button>
     </div>
   );
 }

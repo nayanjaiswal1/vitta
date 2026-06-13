@@ -32,7 +32,7 @@ export class AiCategorizationFeedbackService {
       suggestedCategoryId: dto.suggestedCategoryId || undefined,
       acceptedCategoryId: dto.correctCategoryId,
       kind: dto.kind,
-      confidence: dto.originalConfidence !== undefined ? String(dto.originalConfidence) : undefined,
+      confidence: dto.originalConfidence !== undefined ? dto.originalConfidence : undefined,
       notes: dto.alternativeSuggestions ? JSON.stringify(dto.alternativeSuggestions) : undefined,
     });
 

@@ -7,6 +7,7 @@ import ReminderModal from './ReminderModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useCurrency } from '@/hooks/useCurrency';
+import { Button } from '@/components/ui/button';
 
 export default function RemindersTab() {
   const { symbol } = useCurrency();
@@ -74,16 +75,16 @@ export default function RemindersTab() {
           <h2 className="text-lg font-semibold text-foreground">Reminders</h2>
           <p className="text-sm text-muted-foreground">Set up payment and bill reminders</p>
         </div>
-        <button
+        <Button
           onClick={() => {
             setSelectedReminder(null);
             setIsModalOpen(true);
           }}
-          className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+          variant="default"
         >
           <Plus className="h-4 w-4" />
           Add Reminder
-        </button>
+        </Button>
       </div>
 
       {isLoading ? (
@@ -127,27 +128,31 @@ export default function RemindersTab() {
               </div>
               <div className="flex flex-wrap gap-2 sm:flex-shrink-0">
                 {reminder.status === 'active' && (
-                  <button
+                  <Button
                     onClick={() => handleDismiss(reminder.id)}
-                    className="rounded-lg border border-border px-3 py-1 text-sm text-foreground hover:bg-accent/50 transition-colors"
+                    variant="outline"
+                    size="sm"
                   >
                     Dismiss
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
                   onClick={() => handleEdit(reminder)}
-                  className="rounded p-2 text-primary hover:bg-primary/10 transition-colors"
+                  variant="ghost"
+                  size="icon"
                   aria-label="Edit reminder"
                 >
                   <Edit className="h-4 w-4" />
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => handleDelete(reminder.id)}
-                  className="rounded p-2 text-destructive hover:bg-destructive/10 transition-colors"
+                  variant="ghost"
+                  size="icon"
                   aria-label="Delete reminder"
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                 >
                   <Trash2 className="h-4 w-4" />
-                </button>
+                </Button>
               </div>
             </div>
           ))}

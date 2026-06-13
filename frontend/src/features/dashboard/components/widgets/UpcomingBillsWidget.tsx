@@ -3,6 +3,7 @@ import { format, differenceInDays } from 'date-fns';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useNavigate } from 'react-router-dom';
 import type { Bill as ApiBill } from '@/types/api.types';
+import { Button } from '@/components/ui/button';
 
 interface Bill extends ApiBill {
   category?: string;
@@ -97,13 +98,15 @@ export function UpcomingBillsWidget({ bills = [], config }: Props) {
         )}
       </div>
 
-      <button
+      <Button
+        variant="ghost"
+        size="sm"
         onClick={() => navigate('/bills')}
         className="mt-3 w-full flex items-center justify-center gap-1.5 text-xs text-primary hover:text-primary/80 font-medium py-1.5 rounded-md hover:bg-primary/5 transition-colors"
       >
         View Calendar
         <ArrowRight className="h-3.5 w-3.5" />
-      </button>
+      </Button>
     </div>
   );
 }

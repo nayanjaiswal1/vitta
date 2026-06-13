@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card } from '@/design-system/Card';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/design-system/Badge';
 import { toast } from 'react-hot-toast';
 import api from '@/services/api';
@@ -186,9 +186,9 @@ const EmailDetailPage: React.FC = () => {
           )}
 
           {email.parsingError && (
-            <div className="p-3 bg-danger/10 border border-red-200 rounded">
-              <span className="text-sm font-medium text-danger">Error:</span>
-              <p className="text-danger mt-1">{email.parsingError}</p>
+            <div className="p-3 bg-destructive/10 border border-destructive/30 rounded">
+              <span className="text-sm font-medium text-destructive">Error:</span>
+              <p className="text-destructive mt-1">{email.parsingError}</p>
             </div>
           )}
         </div>
@@ -259,7 +259,7 @@ const EmailDetailPage: React.FC = () => {
                     <div className="text-right">
                       <div
                         className={`text-2xl font-bold ${
-                          tx.type === 'expense' ? 'text-danger' : 'text-success'
+                          tx.type === 'expense' ? 'text-destructive' : 'text-success'
                         }`}
                       >
                         {tx.type === 'expense' ? '-' : '+'}${tx.amount.toFixed(2)}

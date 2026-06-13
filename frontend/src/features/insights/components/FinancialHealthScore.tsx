@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { TrendingUp, TrendingDown, Minus, Info, ChevronDown, ChevronUp } from 'lucide-react';
 import { FinancialHealth } from '../types/insights.types';
+import { Button } from '@/components/ui/button';
 
 interface FinancialHealthScoreProps {
   health: FinancialHealth;
@@ -62,9 +63,11 @@ export const FinancialHealthScore: React.FC<FinancialHealthScoreProps> = ({ heal
     <div className="bg-card rounded-card shadow-card p-6">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-bold text-foreground">Financial Health Score</h2>
-        <button
+        <Button
+          variant="link"
+          size="sm"
           onClick={() => setShowBreakdown(!showBreakdown)}
-          className="text-sm text-primary hover:underline flex items-center gap-1"
+          className="h-auto p-0 flex items-center gap-1"
         >
           {showBreakdown ? (
             <>
@@ -75,7 +78,7 @@ export const FinancialHealthScore: React.FC<FinancialHealthScoreProps> = ({ heal
               Show Details <ChevronDown className="w-4 h-4" />
             </>
           )}
-        </button>
+        </Button>
       </div>
 
       <div className="flex items-center justify-center mb-6">

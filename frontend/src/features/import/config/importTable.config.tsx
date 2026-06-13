@@ -33,7 +33,7 @@ export const getImportPreviewColumns = (): ColumnConfig[] => [
     render: (value) => (
       <span
         className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
-          value === 'income' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
+          value === 'income' ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'
         }`}
       >
         {value}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/design-system';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 import { useHouseholds } from '../hooks/useHouseholds';
 import { Users, Home, Plus } from 'lucide-react';
 import CreateHouseholdDialog from '../components/CreateHouseholdDialog';

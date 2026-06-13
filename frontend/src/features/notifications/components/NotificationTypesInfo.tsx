@@ -47,7 +47,7 @@ export function NotificationTypesInfo() {
           icon={Users}
           title="Group Updates"
           description="Stay informed about group expenses and settlements"
-          color="text-purple-600"
+          color="text-accent"
         />
         <NotificationTypeCard
           icon={TrendingUp}

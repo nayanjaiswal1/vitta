@@ -3,6 +3,7 @@ import { Edit, Trash2, GitMerge, Undo, History, ExternalLink, Tag } from 'lucide
 import { ColumnConfig } from '@components/table';
 import { getCurrencySymbol } from '@/stores/preferencesStore';
 import { QuickMarkDropdown } from '../components/QuickMarkDropdown';
+import { Button } from '@/components/ui/button';
 
 export const getTransactionColumns = (
   getCategoryName: (id: string) => string,
@@ -104,35 +105,43 @@ export const getTransactionColumns = (
       <div className="flex justify-end gap-2">
         <QuickMarkDropdown transaction={row} variant="icon" />
         {row.isMerged && onUnmerge && (
-          <button
+          <Button
             onClick={() => onUnmerge(row.id)}
-            className="text-warning hover:text-warning/80 transition-colors"
+            variant="ghost"
+            size="icon"
             title="Unmerge this transaction"
+            className="text-warning hover:bg-warning/10 hover:text-warning"
           >
             <Undo className="h-4 w-4" />
-          </button>
+          </Button>
         )}
         {onHistory && (
-          <button
+          <Button
             onClick={() => onHistory(row)}
-            className="text-accent-foreground hover:text-accent-foreground/80 transition-colors"
+            variant="ghost"
+            size="icon"
             title="View transaction history"
+            className="text-accent-foreground hover:text-accent-foreground/80"
           >
             <History className="h-4 w-4" />
-          </button>
+          </Button>
         )}
-        <button
+        <Button
           onClick={() => onEdit(row)}
-          className="text-primary hover:text-primary/80 transition-colors"
+          variant="ghost"
+          size="icon"
+          className="text-primary hover:bg-primary/10 hover:text-primary"
         >
           <Edit className="h-4 w-4" />
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={() => onDelete(row.id)}
-          className="text-destructive hover:text-destructive/80 transition-colors"
+          variant="ghost"
+          size="icon"
+          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
         >
           <Trash2 className="h-4 w-4" />
-        </button>
+        </Button>
       </div>
     ),
     width: '200px',

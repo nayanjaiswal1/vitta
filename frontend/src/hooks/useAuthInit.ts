@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '@stores/authStore';
 import { authApi } from '@services/api';
+import { AxiosError } from 'axios';
 
 /**
  * Hook to initialize authentication state on app mount
@@ -46,10 +47,13 @@ export const useAuthInit = () => {
       }
     }
 
-    // Handle error (no session, 401, etc.) - clear auth state
+    // Handle error - only clear auth on 401/403, not on server/network errors
     if (isError) {
-      // Clear the persisted auth state since session is invalid
-      setUser(null);
+      const axiosError = error as AxiosError;
+      const status = axiosError?.response?.status;
+      if (status === 401 || status === 403) {
+        setUser(null);
+      }
       setInitialized(true);
     }
   }, [data, isError, isLoading]);

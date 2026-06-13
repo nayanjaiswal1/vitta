@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import { SystemSettings } from '../types';
 
 interface SettingsTabProps {
@@ -10,8 +11,8 @@ interface SettingsTabProps {
 export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: SettingsTabProps) => {
   return (
     <div className="space-y-4">
-      <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-        <p className="text-sm text-amber-700">
+      <div className="bg-warning/10 border border-warning/30 rounded-lg p-3">
+        <p className="text-sm text-warning">
           System settings affect all users. Use with caution.
         </p>
       </div>
@@ -20,7 +21,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
         <div className="space-y-3">
           <h3 className="text-sm font-semibold text-foreground">Global Settings</h3>
 
-          <label className="flex items-center justify-between p-3 bg-white border border-border rounded-lg hover:border-border cursor-pointer">
+          <label className="flex items-center justify-between p-3 bg-card border border-border rounded-lg hover:border-border cursor-pointer">
             <span className="text-sm text-foreground">Enable New User Registrations</span>
             <input
               type="checkbox"
@@ -35,7 +36,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
             />
           </label>
 
-          <label className="flex items-center justify-between p-3 bg-white border border-border rounded-lg hover:border-border cursor-pointer">
+          <label className="flex items-center justify-between p-3 bg-card border border-border rounded-lg hover:border-border cursor-pointer">
             <span className="text-sm text-foreground">Allow Free Trial</span>
             <input
               type="checkbox"
@@ -50,7 +51,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
             />
           </label>
 
-          <label className="flex items-center justify-between p-3 bg-white border border-border rounded-lg hover:border-border cursor-pointer">
+          <label className="flex items-center justify-between p-3 bg-card border border-border rounded-lg hover:border-border cursor-pointer">
             <span className="text-sm text-foreground">Enable Email Notifications</span>
             <input
               type="checkbox"
@@ -65,7 +66,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
             />
           </label>
 
-          <label className="flex items-center justify-between p-3 bg-white border border-border rounded-lg hover:border-border cursor-pointer">
+          <label className="flex items-center justify-between p-3 bg-card border border-border rounded-lg hover:border-border cursor-pointer">
             <span className="text-sm text-foreground">Maintenance Mode</span>
             <input
               type="checkbox"
@@ -84,7 +85,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
         <div className="space-y-3">
           <h3 className="text-sm font-semibold text-foreground">Default Limits</h3>
 
-          <div className="bg-white border border-border rounded-lg p-3">
+          <div className="bg-card border border-border rounded-lg p-3">
             <label className="block text-xs font-medium text-foreground mb-1.5">
               Free Trial Days
             </label>
@@ -101,7 +102,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
             />
           </div>
 
-          <div className="bg-white border border-border rounded-lg p-3">
+          <div className="bg-card border border-border rounded-lg p-3">
             <label className="block text-xs font-medium text-foreground mb-1.5">
               Max Accounts (Free)
             </label>
@@ -118,7 +119,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
             />
           </div>
 
-          <div className="bg-white border border-border rounded-lg p-3">
+          <div className="bg-card border border-border rounded-lg p-3">
             <label className="block text-xs font-medium text-foreground mb-1.5">
               Max Transactions (Free)
             </label>
@@ -137,13 +138,14 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
         </div>
       </div>
 
-      <button
+      <Button
+        variant="default"
         onClick={onSave}
         disabled={saving}
-        className="px-4 py-2 text-sm font-medium bg-primary/10 hover:bg-primary/10 text-white rounded-lg disabled:opacity-50"
+        className="bg-primary/10 hover:bg-primary"
       >
         {saving ? 'Saving...' : 'Save Settings'}
-      </button>
+      </Button>
     </div>
   );
 };

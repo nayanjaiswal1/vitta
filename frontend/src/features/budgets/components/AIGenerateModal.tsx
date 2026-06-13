@@ -1,4 +1,5 @@
 import { X, Loader2, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface AIGenerateModalProps {
   isOpen: boolean;
@@ -30,19 +31,21 @@ export function AIGenerateModal({
       ></div>
 
       <div className="relative bg-card rounded-2xl shadow-2xl max-w-lg w-full p-8 animate-in fade-in zoom-in duration-300">
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={onClose}
-          className="absolute top-6 right-6 p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
+          className="absolute top-6 right-6 text-muted-foreground hover:text-foreground"
           aria-label="Close modal"
         >
           <X className="h-5 w-5" />
-        </button>
+        </Button>
 
         <div className="mb-8">
           <div className="relative w-16 h-16 mb-5">
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-indigo-500/20 rounded-2xl blur-xl"></div>
-            <div className="relative w-full h-full bg-gradient-to-br from-purple-500/20 to-indigo-500/10 rounded-2xl flex items-center justify-center">
-              <Sparkles className="h-8 w-8 text-purple-600" />
+            <div className="absolute inset-0 bg-gradient-to-br from-accent/20 to-primary/20 rounded-2xl blur-xl"></div>
+            <div className="relative w-full h-full bg-gradient-to-br from-accent/20 to-primary/10 rounded-2xl flex items-center justify-center">
+              <Sparkles className="h-8 w-8 text-accent" />
             </div>
           </div>
 
@@ -82,10 +85,11 @@ export function AIGenerateModal({
             </p>
           </div>
 
-          <button
+          <Button
             onClick={onGenerate}
             disabled={isGenerating || monthlyIncome <= 0}
-            className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg hover:shadow-xl hover:shadow-purple-500/40 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed disabled:shadow-none transition-all duration-300 font-semibold text-sm"
+            size="sm"
+            className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg hover:shadow-xl hover:shadow-purple-500/40 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed disabled:shadow-none transition-all duration-300 font-semibold"
           >
             {isGenerating ? (
               <>
@@ -98,7 +102,7 @@ export function AIGenerateModal({
                 Generate Budget
               </>
             )}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

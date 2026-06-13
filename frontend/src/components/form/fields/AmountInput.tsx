@@ -1,6 +1,7 @@
 import { DollarSign } from 'lucide-react';
 import { useFormContext, Controller } from 'react-hook-form';
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 
 interface AmountInputProps {
   name: string;
@@ -70,15 +71,16 @@ export function AmountInput({
             {showPresets && presets.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-2">
                 {presets.map((preset) => (
-                  <button
+                  <Button
                     key={preset}
                     type="button"
                     onClick={() => field.onChange(preset.toString())}
-                    className="rounded-lg border border-border px-3 py-1 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
+                    variant="outline"
+                    size="sm"
                   >
                     {currencySymbol}
                     {preset}
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}

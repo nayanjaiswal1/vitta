@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { categoriesApi, tagsApi, groupsApi } from '@services/api';
 import { Hash, AtSign, Users } from 'lucide-react';
 import { Category, Group, Tag } from '@/types';
+import { Button } from '@/components/ui/button';
 
 interface AutocompleteOption {
   id: string;
@@ -249,7 +250,7 @@ export default function ChatInputWithAutocomplete({
       {showAutocomplete && autocompleteOptions.length > 0 && (
         <div
           ref={autocompleteRef}
-          className="absolute bottom-full left-0 right-0 mb-2 bg-white border border-border rounded-lg shadow-lg max-h-64 overflow-y-auto z-[9999]"
+          className="absolute bottom-full left-0 right-0 mb-2 bg-card border border-border rounded-lg shadow-lg max-h-64 overflow-y-auto z-[9999]"
         >
           <div className="p-2 border-b border-border bg-muted sticky top-0">
             <p className="text-xs text-muted-foreground flex items-center gap-2">
@@ -269,12 +270,13 @@ export default function ChatInputWithAutocomplete({
 
           <div>
             {autocompleteOptions.map((option, index) => (
-              <button
+              <Button
                 key={option.id}
                 type="button"
+                variant="ghost"
                 onClick={() => selectOption(option)}
                 onMouseEnter={() => setSelectedIndex(index)}
-                className={`w-full px-3 py-2 text-left hover:bg-muted flex items-center justify-between gap-2 transition-colors ${
+                className={`w-full px-3 py-2 text-left hover:bg-muted flex items-center justify-between gap-2 transition-colors h-auto rounded-none ${
                   index === selectedIndex
                     ? 'bg-primary/10 border-l-2 border-primary'
                     : 'border-l-2 border-transparent'
@@ -292,7 +294,7 @@ export default function ChatInputWithAutocomplete({
                   </span>
                 </div>
                 <div className="flex-shrink-0">{getTypeBadge(option.type)}</div>
-              </button>
+              </Button>
             ))}
           </div>
         </div>

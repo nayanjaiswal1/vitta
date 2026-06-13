@@ -48,7 +48,7 @@ export function BudgetMonthSelector({
             value={monthlyIncome || ''}
             onChange={(e) => setMonthlyIncome(parseFloat(e.target.value) || 0)}
             placeholder="5000"
-            className="w-full pl-10 pr-4 py-3 border-2 border-border rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all text-base"
+            className="w-full pl-10 pr-4 py-3 border-2 border-border rounded-xl focus:ring-2 focus:ring-success focus:border-success transition-all text-base"
           />
         </div>
       </div>

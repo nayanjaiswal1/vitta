@@ -35,7 +35,7 @@ export class ApiToken extends BaseEntity {
     enum: ApiTokenScope,
     array: true,
     enumName: 'api_token_scope',
-    default: () => "'{read}'::api_token_scope[]",
+    default: "{read}",
   })
   scopes!: ApiTokenScope[];
 

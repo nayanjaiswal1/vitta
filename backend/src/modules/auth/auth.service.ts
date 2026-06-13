@@ -183,7 +183,7 @@ export class AuthService {
     }
 
     const hashedPassword = await bcrypt.hash(
-      registerDto.passwordHash,
+      registerDto.password,
       AUTH_CONSTANTS.PASSWORD_SALT_ROUNDS,
     );
 
@@ -238,7 +238,7 @@ export class AuthService {
       throw new UnauthorizedException('Account is inactive');
     }
 
-    const isPasswordValid = await bcrypt.compare(loginDto.passwordHash, user.passwordHash);
+    const isPasswordValid = await bcrypt.compare(loginDto.password, user.passwordHash);
 
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
@@ -1420,7 +1420,7 @@ export class AuthService {
       throw new UnauthorizedException('Account is inactive');
     }
 
-    const isPasswordValid = await bcrypt.compare(login2FADto.passwordHash, user.passwordHash);
+    const isPasswordValid = await bcrypt.compare(login2FADto.password, user.passwordHash);
 
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');

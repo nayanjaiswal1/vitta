@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card } from '@/design-system/Card';
-import { Button } from '@/design-system/Button';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/design-system/Badge';
 import { toast } from 'react-hot-toast';
 import api from '@/services/api';
@@ -175,7 +175,7 @@ const EmailMessagesPage: React.FC = () => {
       ) : !data?.emails || data.emails.length === 0 ? (
         <Card className="p-12 text-center">
           <p className="text-muted-foreground">No emails found</p>
-          <p className="text-sm text-muted mt-2">Sync your email to see messages here</p>
+          <p className="text-sm text-muted-foreground mt-2">Sync your email to see messages here</p>
         </Card>
       ) : (
         <div className="space-y-4">
@@ -196,7 +196,7 @@ const EmailMessagesPage: React.FC = () => {
                       </span>
                     )}
 
-                    <span className="text-xs text-muted">
+                    <span className="text-xs text-muted-foreground">
                       {new Date(email.emailDate).toLocaleDateString()}
                     </span>
                   </div>
@@ -222,7 +222,7 @@ const EmailMessagesPage: React.FC = () => {
                               <div className="flex items-center space-x-3">
                                 <span
                                   className={`font-medium ${
-                                    tx.type === 'expense' ? 'text-danger' : 'text-success'
+                                    tx.type === 'expense' ? 'text-destructive' : 'text-success'
                                   }`}
                                 >
                                   {tx.type === 'expense' ? '-' : '+'}${tx.amount.toFixed(2)}
@@ -240,8 +240,8 @@ const EmailMessagesPage: React.FC = () => {
 
                   {/* Error Message */}
                   {email.parsingError && (
-                    <div className="mt-3 p-3 bg-danger/10 border border-red-200 rounded">
-                      <p className="text-sm text-danger">
+                    <div className="mt-3 p-3 bg-destructive/10 border border-destructive/30 rounded">
+                      <p className="text-sm text-destructive">
                         <strong>Error:</strong> {email.parsingError}
                       </p>
                     </div>

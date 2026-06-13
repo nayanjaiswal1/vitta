@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { analyticsApi, exportApi } from '@services/api';
 import { Calendar, Download, TrendingUp, AlertCircle, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { DATE_PRESETS, getDateRangeFromPreset, type DatePreset } from '../config/analytics.config';
 import { KPICardsGrid } from '../components/KPICard';
@@ -248,24 +249,19 @@ export default function AnalyticsPageRedesigned() {
             {/* Preset Tabs */}
             <div className="inline-flex p-1 bg-muted rounded-lg w-fit">
               {['last7days', 'last30days', 'thisMonth', 'lastMonth', 'thisYear'].map((preset) => (
-                <button
+                <Button
                   key={preset}
+                  variant={dateRange === preset ? 'secondary' : 'ghost'}
+                  size="sm"
                   onClick={() => handleDatePreset(preset as DatePreset)}
-                  className={`
-                    px-4 py-2 text-sm font-medium rounded-md transition-all whitespace-nowrap
-                    ${
-                      dateRange === preset
-                        ? 'bg-background text-foreground shadow-card'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-background/50'
-                    }
-                  `}
+                  className="whitespace-nowrap"
                 >
                   {preset === 'last7days' && 'Last 7 days'}
                   {preset === 'last30days' && 'Last 30 days'}
                   {preset === 'thisMonth' && 'This month'}
                   {preset === 'lastMonth' && 'Last month'}
                   {preset === 'thisYear' && 'This year'}
-                </button>
+                </Button>
               ))}
             </div>
 
@@ -297,10 +293,10 @@ export default function AnalyticsPageRedesigned() {
       )}
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-danger/10 p-6 border-red-800 bg-danger/10/20">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-6">
           <div className="flex items-center gap-3">
-            <AlertCircle className="h-5 w-5 text-danger text-danger" />
-            <p className="text-sm text-danger text-danger">
+            <AlertCircle className="h-5 w-5 text-destructive" />
+            <p className="text-sm text-destructive">
               Failed to load analytics data. Please try again.
             </p>
           </div>
@@ -315,20 +311,20 @@ export default function AnalyticsPageRedesigned() {
             There are no transactions for the selected period.
           </p>
           <div className="mt-6 flex items-center justify-center gap-4">
-            <button
+            <Button
+              variant="default"
               onClick={() => navigate('/transactions')}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
             >
               <Plus className="h-4 w-4" />
               Add Transaction
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => handleDatePreset('thisMonth')}
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-accent/50"
             >
               <Calendar className="h-4 w-4" />
               View This Month
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -390,7 +386,7 @@ export default function AnalyticsPageRedesigned() {
                         <span className="font-medium">Income:</span> {symbol()}
                         {(month.income ?? 0).toFixed(2)}
                       </span>
-                      <span className="text-danger text-danger">
+                      <span className="text-destructive text-destructive">
                         <span className="font-medium">Expenses:</span> {symbol()}
                         {(month.expenses ?? 0).toFixed(2)}
                       </span>

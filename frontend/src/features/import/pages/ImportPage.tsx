@@ -17,6 +17,7 @@ import { DataTable } from '@components/table';
 import { getImportPreviewColumns } from '../config/importTable.config';
 import AccountModal from '@features/accounts/components/AccountModal';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { Button } from '@/components/ui/button';
 
 export default function ImportPage() {
   const [dragActive, setDragActive] = useState(false);
@@ -161,21 +162,21 @@ export default function ImportPage() {
               Processed {sessions.length} File{sessions.length !== 1 ? 's' : ''}
             </h2>
             <div className="flex gap-3">
-              <button
+              <Button
                 onClick={handleCancel}
-                className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
+                variant="outline"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => handleConfirm()} // Direct confirm for now, or move to confirm step
                 disabled={
                   confirmMutation.isPending || sessions.some((s) => s.status === 'uploading')
                 }
-                className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+                variant="default"
               >
                 {confirmMutation.isPending ? 'Importing...' : 'Import All'}
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -297,14 +298,16 @@ function FileSessionCard({
                           New account detected: <strong>{suggestedAccount.bankName}</strong> (
                           {suggestedAccount.accountNumber})
                         </span>
-                        <button
+                        <Button
                           onClick={() => onCreateAccount?.(suggestedAccount)}
-                          className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-colors whitespace-nowrap"
+                          variant="default"
+                          size="sm"
                           title="Create this account"
+                          className="whitespace-nowrap"
                         >
                           <Plus className="h-3 w-3" />
                           Create Account
-                        </button>
+                        </Button>
                       </div>
                     ) : (
                       <span>
@@ -319,12 +322,14 @@ function FileSessionCard({
           </div>
         </div>
 
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={onRemove}
-          className="text-muted-foreground hover:text-foreground transition-colors"
+          className="text-muted-foreground hover:text-foreground"
         >
           <X className="h-5 w-5" />
-        </button>
+        </Button>
       </div>
     </div>
   );

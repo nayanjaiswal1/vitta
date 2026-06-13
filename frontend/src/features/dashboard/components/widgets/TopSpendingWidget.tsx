@@ -2,6 +2,7 @@ import { TrendingDown, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { CategoryStat } from '@/types/api.types';
+import { Button } from '@/components/ui/button';
 
 interface CategorySpending extends CategoryStat {
   category: string;
@@ -74,13 +75,15 @@ export function TopSpendingWidget({ data = [], config }: Props) {
         </div>
       )}
 
-      <button
+      <Button
+        variant="ghost"
+        size="sm"
         onClick={() => navigate('/analytics')}
         className="mt-3 w-full flex items-center justify-center gap-1.5 text-xs text-primary hover:text-primary/80 font-medium py-1.5 rounded-md hover:bg-primary/5 transition-colors"
       >
         View Full Report
         <ArrowRight className="h-3.5 w-3.5" />
-      </button>
+      </Button>
     </div>
   );
 }

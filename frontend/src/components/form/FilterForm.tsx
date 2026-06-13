@@ -5,6 +5,7 @@ import { FilterConfig, FieldConfig, FormSection } from '../types';
 import { FormField } from './FormField';
 import { Loader2, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { Button } from '@/components/ui/button';
 
 interface FilterFormProps<T extends Record<string, any> = any> {
   config: FilterConfig<T>;
@@ -72,40 +73,39 @@ export function FilterForm<T extends Record<string, any> = any>({
 
       {showActions && (
         <div className="flex items-center justify-between gap-3 pt-4 border-t border-border">
-          <button
+          <Button
             type="button"
             onClick={handleClear}
             disabled={!hasFilters || isLoading}
-            className={cn(
-              'flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors',
-              hasFilters
-                ? 'text-foreground hover:bg-accent'
-                : 'text-muted-foreground cursor-not-allowed opacity-50',
-            )}
+            variant="outline"
+            size="sm"
+            className={cn(!hasFilters && 'text-muted-foreground')}
           >
             <X className="h-4 w-4" />
             {config.clearButtonLabel || 'Clear All'}
-          </button>
+          </Button>
 
           <div className="flex items-center gap-2">
             {onClose && (
-              <button
+              <Button
                 type="button"
                 onClick={onClose}
                 disabled={isLoading}
-                className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-accent transition-colors"
+                variant="outline"
+                size="sm"
               >
                 Cancel
-              </button>
+              </Button>
             )}
-            <button
+            <Button
               type="submit"
               disabled={isLoading}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+              variant="default"
+              size="sm"
             >
               {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
               {config.applyButtonLabel || 'Apply Filters'}
-            </button>
+            </Button>
           </div>
         </div>
       )}

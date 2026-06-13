@@ -4,6 +4,7 @@ import { accountsApi } from '@services/api';
 import { AlertCircle, CheckCircle, DollarSign, TrendingUp, TrendingDown, Save } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { toast } from 'react-hot-toast';
+import { Button } from '@/components/ui/button';
 
 interface BalanceReconciliationTabProps {
   account: any;
@@ -57,7 +58,7 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
 
   const getDifferenceColor = () => {
     if (Math.abs(difference) < 0.01) return 'text-success';
-    return difference > 0 ? 'text-primary' : 'text-danger';
+    return difference > 0 ? 'text-primary' : 'text-destructive';
   };
 
   const getDifferenceIcon = () => {
@@ -96,7 +97,7 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
           <p className="text-xs text-muted-foreground mt-1">Based on recorded transactions</p>
         </div>
 
-        <div className="bg-white border-2 border-primary/20 rounded-lg p-4">
+        <div className="bg-card border-2 border-primary/20 rounded-lg p-4">
           <div className="flex items-center gap-2 mb-2">
             <DollarSign className="h-4 w-4 text-primary" />
             <p className="text-sm font-medium text-primary">Actual Balance</p>
@@ -113,7 +114,7 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
         </div>
 
         <div
-          className={`rounded-lg p-4 ${Math.abs(difference) < 0.01 ? 'bg-success/10' : 'bg-orange-50'}`}
+          className={`rounded-lg p-4 ${Math.abs(difference) < 0.01 ? 'bg-success/10' : 'bg-warning/10'}`}
         >
           <div className="flex items-center gap-2 mb-2">
             {getDifferenceIcon()}
@@ -150,23 +151,23 @@ export const BalanceReconciliationTab = ({ account }: BalanceReconciliationTabPr
       {/* Action Buttons */}
       {Math.abs(difference) >= 0.01 && (
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="default"
             onClick={handleUpdateBalance}
             disabled={updateBalanceMutation.isPending}
-            className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-white rounded-lg hover:bg-primary/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <Save className="h-4 w-4" />
             {updateBalanceMutation.isPending ? 'Updating...' : 'Update Balance'}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => {
               setActualBalance(systemBalance.toString());
               setNotes('');
             }}
-            className="px-4 py-2 border border-border text-foreground rounded-lg hover:bg-muted transition-colors"
           >
             Reset
-          </button>
+          </Button>
         </div>
       )}
 

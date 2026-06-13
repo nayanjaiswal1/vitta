@@ -143,9 +143,9 @@ export function CreateTransactionsFromDiffModal({
               Split the balance difference into transactions
             </p>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-muted rounded-lg transition-colors">
+          <Button variant="ghost" size="icon" onClick={onClose}>
             <X className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
 
         {/* Info bar */}
@@ -228,23 +228,26 @@ export function CreateTransactionsFromDiffModal({
               </div>
 
               {/* Delete */}
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => removeRow(row.id)}
                 disabled={rows.length <= 1}
-                className="p-2 text-muted-foreground hover:text-destructive disabled:opacity-30 transition-colors mt-1"
+                className="text-muted-foreground hover:text-destructive disabled:opacity-30 mt-1"
               >
                 <Trash2 className="h-4 w-4" />
-              </button>
+              </Button>
             </div>
           ))}
 
-          <button
+          <Button
+            variant="ghost"
             onClick={addRow}
-            className="flex items-center gap-2 text-sm text-primary hover:text-primary/80 font-medium py-2 transition-colors"
+            className="flex items-center gap-2 text-sm text-primary hover:text-primary/80 font-medium"
           >
             <Plus className="h-4 w-4" />
             Add Row
-          </button>
+          </Button>
         </div>
 
         {/* Footer */}

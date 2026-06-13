@@ -23,6 +23,7 @@ import { Upload, Mail, ExternalLink } from 'lucide-react';
 import { useCreateTransaction, useUpdateTransaction } from '../hooks/useTransactionMutations';
 import { useCreateCategory } from '../../categories/hooks/useCategoryMutations';
 import { useCreateTag } from '../../tags/hooks/useTagMutations';
+import { Button } from '@/components/ui/button';
 
 interface TransactionModalProps {
   transaction?: any;
@@ -264,15 +265,17 @@ export default function TransactionModal({
                   )}
                 </div>
                 {transaction.metadata.emailMessageId && (
-                  <button
+                  <Button
+                    variant="link"
+                    size="sm"
                     onClick={() => {
                       navigate(`/email/messages/${transaction.metadata.emailMessageId}`);
                       onClose();
                     }}
-                    className="mt-2 text-sm text-primary hover:text-primary font-medium flex items-center gap-1"
+                    className="mt-2 h-auto p-0 font-medium"
                   >
                     View original email <ExternalLink className="h-3.5 w-3.5" />
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -282,17 +285,17 @@ export default function TransactionModal({
         {/* Import from File button - Only show when creating new transaction */}
         {!transaction && onImportClick && (
           <div className="flex justify-end">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={() => {
                 onClose();
                 onImportClick();
               }}
-              className="btn-outline flex items-center gap-2"
             >
               <Upload className="h-4 w-4" />
               Import from File
-            </button>
+            </Button>
           </div>
         )}
 

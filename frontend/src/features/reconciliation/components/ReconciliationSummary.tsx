@@ -1,6 +1,7 @@
-import React from 'react';
+﻿import React from 'react';
 import { CheckCircle, AlertCircle, DollarSign, Calendar } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
+import { Button } from '@/components/ui/button';
 
 interface ReconciliationSummaryProps {
   reconciliation: any;
@@ -29,7 +30,7 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
       <div
         className={`p-6 rounded-lg ${
           isBalanced
-            ? 'bg-success/10 border border-green-200'
+            ? 'bg-success/10 border border-success/30'
             : 'bg-warning/10 border border-yellow-200'
         }`}
       >
@@ -90,12 +91,12 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
 
         <div className="bg-card p-4 rounded-lg shadow border border-border">
           <div className="flex items-center gap-3 mb-2">
-            <div className={`p-2 ${isBalanced ? 'bg-success/10' : 'bg-danger/10'} rounded-lg`}>
-              <AlertCircle className={`w-5 h-5 ${isBalanced ? 'text-success' : 'text-danger'}`} />
+            <div className={`p-2 ${isBalanced ? 'bg-success/10' : 'bg-destructive/10'} rounded-lg`}>
+              <AlertCircle className={`w-5 h-5 ${isBalanced ? 'text-success' : 'text-destructive'}`} />
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Difference</p>
-              <p className={`text-lg font-bold ${isBalanced ? 'text-success' : 'text-danger'}`}>
+              <p className={`text-lg font-bold ${isBalanced ? 'text-success' : 'text-destructive'}`}>
                 {symbol()}
                 {Math.abs(difference).toFixed(2)}
               </p>
@@ -105,8 +106,8 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
 
         <div className="bg-card p-4 rounded-lg shadow border border-border">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-purple-100 rounded-lg">
-              <CheckCircle className="w-5 h-5 text-purple-600" />
+            <div className="p-2 bg-success/10 rounded-lg">
+              <CheckCircle className="w-5 h-5 text-success" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Match Rate</p>
@@ -133,8 +134,8 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
               <p className="text-3xl font-bold text-success">{reconciliation.matchedCount}</p>
               <p className="text-sm text-muted-foreground mt-1">Matched</p>
             </div>
-            <div className="text-center p-4 bg-orange-50 rounded-lg">
-              <p className="text-3xl font-bold text-orange-600">{reconciliation.unmatchedCount}</p>
+            <div className="text-center p-4 bg-warning/10 rounded-lg">
+              <p className="text-3xl font-bold text-warning">{reconciliation.unmatchedCount}</p>
               <p className="text-sm text-muted-foreground mt-1">Unmatched</p>
             </div>
           </div>
@@ -158,16 +159,16 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
       {/* Action Buttons */}
       {reconciliation.status === 'in_progress' && (
         <div className="flex gap-4 justify-end">
-          <button
+          <Button
             onClick={onCancel}
-            className="px-6 py-2 border border-border text-foreground rounded-lg hover:bg-muted transition-colors"
+            variant="outline"
           >
             Cancel
-          </button>
+          </Button>
           <button
             onClick={onComplete}
             disabled={reconciliation.unmatchedCount > 0 && !isBalanced}
-            className="px-6 py-2 bg-success/10 text-white rounded-lg hover:bg-success/10 transition-colors disabled:bg-muted/10 disabled:cursor-not-allowed"
+            className="px-6 py-2 bg-success text-white rounded-lg hover:bg-success/90 transition-colors disabled:bg-muted/10 disabled:cursor-not-allowed"
           >
             Complete Reconciliation
           </button>
@@ -176,7 +177,7 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
 
       {/* Completion Info */}
       {reconciliation.status === 'completed' && reconciliation.completedAt && (
-        <div className="bg-success/10 p-4 rounded-lg border border-green-200">
+        <div className="bg-success/10 p-4 rounded-lg border border-success/30">
           <div className="flex items-center gap-2 text-success">
             <CheckCircle className="w-5 h-5" />
             <span className="text-sm font-medium">

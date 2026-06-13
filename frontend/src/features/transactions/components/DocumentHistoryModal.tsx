@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { X, Clock, CheckCircle2, FileText, Loader2, Eye, Check, RefreshCw } from 'lucide-react';
 import { transactionsApi } from '@services/api';
 import { toast } from 'react-hot-toast';
+import { Button } from '@/components/ui/button';
 
 interface DocumentHistoryModalProps {
   isOpen: boolean;
@@ -69,7 +70,7 @@ export default function DocumentHistoryModal({ isOpen, onClose }: DocumentHistor
       pending: { bg: 'bg-warning/10', text: 'text-warning', label: 'Pending' },
       processing: { bg: 'bg-primary/10', text: 'text-primary', label: 'Processing' },
       completed: { bg: 'bg-success/10', text: 'text-success', label: 'Completed' },
-      failed: { bg: 'bg-danger/10', text: 'text-danger', label: 'Failed' },
+      failed: { bg: 'bg-destructive/10', text: 'text-destructive', label: 'Failed' },
     };
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending;
     return (
@@ -102,16 +103,17 @@ export default function DocumentHistoryModal({ isOpen, onClose }: DocumentHistor
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-foreground">Document Processing History</h3>
           <div className="flex items-center gap-2">
-            <button
+            <Button
               onClick={() => refetch()}
-              className="p-2 rounded hover:bg-muted text-muted hover:text-foreground"
+              variant="ghost"
+              size="icon"
               title="Refresh"
             >
               <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-            </button>
-            <button onClick={onClose} className="text-muted hover:text-muted-foreground">
+            </Button>
+            <Button onClick={onClose} variant="ghost" size="icon">
               <X className="h-5 w-5" />
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -120,13 +122,13 @@ export default function DocumentHistoryModal({ isOpen, onClose }: DocumentHistor
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         ) : error ? (
-          <div className="text-center py-12 text-danger">
+          <div className="text-center py-12 text-destructive">
             <p>Error loading history</p>
             <p className="text-sm mt-1">{(error as Error).message}</p>
           </div>
         ) : requests.length === 0 ? (
           <div className="text-center py-12 text-muted-foreground">
-            <FileText className="h-12 w-12 mx-auto mb-4 text-muted" />
+            <FileText className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
             <p>No document uploads yet</p>
             <p className="text-sm mt-1">Upload a receipt or invoice to get started</p>
           </div>
@@ -171,20 +173,24 @@ export default function DocumentHistoryModal({ isOpen, onClose }: DocumentHistor
                         {request.status === 'completed' &&
                           request.responses?.[0]?.extractedData && (
                             <>
-                              <button
+                              <Button
                                 onClick={() => setSelectedRequest(request)}
-                                className="p-1.5 rounded hover:bg-primary/10 text-primary"
+                                variant="ghost"
+                                size="icon"
                                 title="View details"
+                                className="text-primary hover:bg-primary/10"
                               >
                                 <Eye className="h-4 w-4" />
-                              </button>
-                              <button
+                              </Button>
+                              <Button
                                 onClick={() => handleConfirm(request)}
-                                className="p-1.5 rounded hover:bg-success/10 text-success"
+                                variant="ghost"
+                                size="icon"
                                 title="Approve & create transaction"
+                                className="text-success hover:bg-success/10"
                               >
                                 <Check className="h-4 w-4" />
-                              </button>
+                              </Button>
                             </>
                           )}
                       </div>
@@ -202,12 +208,13 @@ export default function DocumentHistoryModal({ isOpen, onClose }: DocumentHistor
             <div className="rounded-lg bg-card p-6 shadow-xl w-full max-w-md mx-4">
               <div className="flex items-center justify-between mb-4">
                 <h4 className="font-semibold">Extracted Data</h4>
-                <button
+                <Button
                   onClick={() => setSelectedRequest(null)}
-                  className="text-muted hover:text-foreground"
+                  variant="ghost"
+                  size="icon"
                 >
                   <X className="h-5 w-5" />
-                </button>
+                </Button>
               </div>
 
               <div className="space-y-3">
@@ -264,10 +271,11 @@ export default function DocumentHistoryModal({ isOpen, onClose }: DocumentHistor
               </div>
 
               <div className="mt-4 flex gap-2">
-                <button
+                <Button
                   onClick={() => handleConfirm(selectedRequest)}
                   disabled={confirmMutation.isPending}
-                  className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-white hover:bg-primary/10 disabled:opacity-50"
+                  variant="default"
+                  className="flex-1 flex items-center justify-center gap-2"
                 >
                   {confirmMutation.isPending ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -275,13 +283,13 @@ export default function DocumentHistoryModal({ isOpen, onClose }: DocumentHistor
                     <Check className="h-4 w-4" />
                   )}
                   Approve & Create Transaction
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => setSelectedRequest(null)}
-                  className="px-4 py-2 text-sm font-medium text-foreground border rounded-lg hover:bg-muted"
+                  variant="outline"
                 >
                   Close
-                </button>
+                </Button>
               </div>
             </div>
           </div>

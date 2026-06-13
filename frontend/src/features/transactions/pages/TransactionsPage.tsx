@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { transactionsApi, accountsApi, categoriesApi, exportApi } from '@services/api';
+import { queryKeys } from '@/lib/queryKeys';
 import { useTags } from '@/features/tags/hooks/useTags';
 import { useTransactionById } from '../hooks/useTransactionById';
 import { useEmailConnectionsManagement } from '@/features/email/hooks/useEmailConnections';
@@ -34,7 +35,6 @@ import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useUrlParams } from '@/hooks/useUrlParams';
 import { toast } from 'react-hot-toast';
-import { toast } from 'react-hot-toast';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { UsageLimitBanner, ProtectedAction } from '@/components/feature-gate';
 import { FeatureFlag } from '@/config/subscription-config';
@@ -42,6 +42,7 @@ import { StatusBar } from '@/components/ui/StatusBar';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useTransactionNavigation } from '../hooks/useTransactionNavigation';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { Button } from '@/components/ui/button';
 import { extractArrayData } from '@/utils/response';
 import {
   useCreateTransaction,
@@ -595,22 +596,26 @@ export default function TransactionsPage() {
                 <span className="truncate max-w-[120px] sm:max-w-none">
                   {key}: {typeof value === 'object' ? JSON.stringify(value) : value}
                 </span>
-                <button
+                <Button
                   onClick={() => handleRemoveFilter(key)}
-                  className="hover:text-primary/80 flex-shrink-0"
+                  variant="ghost"
+                  size="icon"
                   aria-label={`Remove ${key} filter`}
+                  className="h-4 w-4 p-0 hover:text-primary/80 flex-shrink-0"
                 >
                   <X className="h-3 w-3" />
-                </button>
+                </Button>
               </span>
             );
           })}
-          <button
+          <Button
             onClick={handleClearAllFilters}
-            className="text-xs sm:text-sm text-primary hover:text-primary/80 whitespace-nowrap transition-colors"
+            variant="link"
+            size="sm"
+            className="h-auto p-0 text-xs sm:text-sm whitespace-nowrap"
           >
             Clear all
-          </button>
+          </Button>
         </div>
       )}
 
@@ -621,19 +626,21 @@ export default function TransactionsPage() {
             {selectedIds.length} transaction(s) selected
           </span>
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            <button
+            <Button
               onClick={handleBulkDelete}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 rounded-lg bg-destructive px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-destructive-foreground hover:bg-destructive/90 transition-colors"
+              variant="destructive"
+              className="flex-1 sm:flex-none"
             >
               <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span>Delete Selected</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => setSelectedIds([])}
-              className="flex-1 sm:flex-none rounded-lg border border-border bg-card px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
+              variant="outline"
+              className="flex-1 sm:flex-none"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       )}

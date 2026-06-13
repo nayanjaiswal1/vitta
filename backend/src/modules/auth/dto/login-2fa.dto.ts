@@ -8,7 +8,7 @@ export class Login2FADto {
 
   @ApiProperty({ example: 'StrongPass123!' })
   @IsString()
-  passwordHash: string;
+  password: string;
 
   @ApiProperty({ example: '123456', description: '6-digit TOTP code' })
   @IsString()

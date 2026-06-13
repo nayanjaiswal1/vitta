@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
+import { useAuthStore } from '@stores/authStore';
 import { useQuery } from '@tanstack/react-query';
 import {
   accountsApi,
@@ -11,6 +12,7 @@ import {
 } from '@services/api';
 import { dashboardApi } from '@services/dashboard.api';
 import { ArrowUpRight, ArrowDownRight, Wallet, TrendingUp } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { startOfMonth, endOfMonth, format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
@@ -51,6 +53,7 @@ type ExportFormat = 'pdf' | 'csv' | 'excel';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
+  const { user } = useAuthStore();
   const [isCustomizing, setIsCustomizing] = useState(false);
   const [configWidget, setConfigWidget] = useState<WidgetConfig | null>(null);
 
@@ -276,7 +279,7 @@ export default function DashboardPage() {
         <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground mb-1">
-              {greeting}, <span className="text-gradient">User</span>
+              {greeting}, <span className="text-gradient">{user?.firstName ?? 'there'}</span>
             </h1>
             <p className="text-muted-foreground text-sm max-w-2xl">
               Here's your financial overview for {format(new Date(), 'MMMM yyyy')}. You're on track
@@ -356,12 +359,13 @@ export default function DashboardPage() {
           <p className="text-muted-foreground mb-8 max-w-md mx-auto text-lg">
             Customize your dashboard to see the metrics that matter most to you.
           </p>
-          <button
+          <Button
+            variant="default"
             onClick={() => setIsCustomizing(true)}
             className="btn-primary px-8 py-3 text-base shadow-card-hover hover:shadow-primary/25"
           >
             Add Widgets
-          </button>
+          </Button>
         </div>
       )}
 
