@@ -12,6 +12,7 @@ import { FileDownload, Description, TableChart, PictureAsPdf } from '@mui/icons-
 import { toast } from 'react-hot-toast';
 import { getErrorMessage } from '@/utils/response';
 import { Button } from '@/components/ui/button';
+import { HStack } from '@/components/ui/Stack';
 import type { ExportFormat, ExportEntity } from '@/types/common.types';
 
 // Re-export for backwards compatibility
@@ -112,19 +113,21 @@ const ExportButton: React.FC<ExportButtonProps> = ({
           onClick={handleClick}
           disabled={loading}
           variant="default"
-          className="flex items-center gap-2"
+          asChild
         >
-          {loading ? (
-            <>
-              <CircularProgress size={16} color="inherit" />
-              <span>Exporting...</span>
-            </>
-          ) : (
-            <>
-              <FileDownload fontSize="small" />
-              <span>{label}</span>
-            </>
-          )}
+          <HStack gap="sm" align="center" className="px-3">
+            {loading ? (
+              <>
+                <CircularProgress size={16} color="inherit" />
+                <span>Exporting...</span>
+              </>
+            ) : (
+              <>
+                <FileDownload fontSize="small" />
+                <span>{label}</span>
+              </>
+            )}
+          </HStack>
         </Button>
       )}
 
