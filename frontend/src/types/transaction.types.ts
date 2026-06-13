@@ -2,6 +2,14 @@
  * Consolidated Transaction Types
  * Single source of truth for all transaction-related types across the frontend
  * Re-exports core types from shared entities and consolidates component-level types
+ *
+ * GUIDELINES:
+ * - Core entity types (from shared): Transaction, TransactionLineItem, etc.
+ * - Enum-style types: TransactionType, TransactionStatus, etc.
+ * - Frontend-specific component types: TransactionFormData, TransactionSuggestion, etc.
+ * - Form and filter types: TransactionsFilters, EditableTransaction, etc.
+ * - Split/group expense types: SplitType, ParticipantSplit, etc.
+ * - API response types: BulkImportResponse, ParsedTransaction variants
  */
 
 // ==================== Core Entity Types (Re-exported from Shared) ====================
@@ -32,6 +40,39 @@ export type {
   ParticipantKind,
   SplitMethod,
 } from '@shared/types/entities';
+
+// ==================== Transaction Navigation & Source Types ====================
+
+/**
+ * Enum for transaction source types (from useTransactionNavigation)
+ * Defines where a transaction originated from
+ */
+export enum TransactionSourceTypeEnum {
+  MANUAL = 'manual',
+  INVESTMENT = 'investment',
+  SHARED_EXPENSE = 'shared_expense',
+  RECURRING = 'recurring',
+}
+
+/**
+ * Transaction source for navigation
+ * Contains information needed to navigate to the source of a transaction
+ */
+export interface TransactionSourceData {
+  sourceType: TransactionSourceTypeEnum;
+  sourceId: string | null;
+  navigationUrl: string | null;
+}
+
+/**
+ * Transaction source link for API responses
+ * Flat representation of transaction source information
+ */
+export interface TransactionSourceLink {
+  sourceType: string;
+  sourceId: string;
+  navigationUrl: string;
+}
 
 // ==================== Component-Level Form Types ====================
 
@@ -75,7 +116,8 @@ export interface TransactionSuggestion {
 }
 
 /**
- * Filters for transaction queries
+ * Filters for transaction queries - basic version
+ * Used for simple transaction list filtering
  */
 export interface TransactionsFilters {
   type?: 'income' | 'expense';
@@ -85,6 +127,17 @@ export interface TransactionsFilters {
   endDate?: string;
   search?: string;
   isMerged?: boolean;
+}
+
+/**
+ * Extended transaction filters
+ * Includes additional criteria for more granular filtering (e.g., in transaction list pages)
+ * Used with useTransactionFilters hook for URL-based filtering
+ */
+export interface TransactionFilters extends TransactionsFilters {
+  tagIds?: string[];
+  minAmount?: number;
+  maxAmount?: number;
 }
 
 /**
@@ -123,6 +176,7 @@ export interface DuplicatesResponse {
 /**
  * SplitType - Unified type for split methods
  * Supports both string literal and enum-style usage
+ * For group/shared expense operations with more options, see group.types.ts
  */
 export type SplitType = 'equal' | 'exact' | 'percentage' | 'shares';
 
@@ -135,6 +189,12 @@ export interface SplitTypeConfig {
   label: string;
   description?: string;
 }
+
+/**
+ * NOTE: SplitType enum in group.types.ts (EQUAL, CUSTOM, PERCENTAGE, SHARES, FULL)
+ * is distinct from this SplitType and should be used for group/shared expense contexts.
+ * This split type is for simple transaction splitting (equal/exact/percentage/shares).
+ */
 
 // ==================== Group/Shared Expense Types ====================
 

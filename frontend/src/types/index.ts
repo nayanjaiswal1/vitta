@@ -12,6 +12,7 @@ export * from './group.types';
 export * from './common.types'; // UI, filter, export, and utility types
 export * from './chat.types';
 export * from './auth.types';
+export * from './transaction.types'; // Consolidated transaction-related types
 
 // Feature-specific types
 // Note: insights.types and api.types both export FinancialHealth and InsightsResponse

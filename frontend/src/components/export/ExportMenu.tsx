@@ -21,10 +21,26 @@ import { FileDownload, Close } from '@mui/icons-material';
 import { format } from 'date-fns';
 import { toast } from 'react-hot-toast';
 import { getErrorMessage } from '@/utils/response';
-import type { ExportFormat, ExportEntity, ExportOptions, ExportFilters } from '@/types/api.types';
+import type {
+  ExportFormat,
+  ExportEntity,
+  ExportOptions,
+  ExportFilters,
+  ExportExtendedOptions,
+  ExportRequest,
+  ExportResponse,
+} from '@/types/api.types';
 
 // Re-export for backwards compatibility
-export type { ExportFormat, ExportEntity, ExportOptions, ExportFilters } from '@/types/api.types';
+export type {
+  ExportFormat,
+  ExportEntity,
+  ExportOptions,
+  ExportFilters,
+  ExportExtendedOptions,
+  ExportRequest,
+  ExportResponse,
+} from '@/types/api.types';
 
 interface ExportMenuProps {
   open: boolean;

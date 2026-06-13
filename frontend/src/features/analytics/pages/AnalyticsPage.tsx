@@ -12,8 +12,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { useNavigate } from 'react-router-dom';
 import { useCategoryStats } from '../hooks/useCategoryStats';
 import { useNetWorth } from '../hooks/useNetWorth';
-
-type ExportFormat = 'csv' | 'pdf';
+import type { ExportFormat } from '@/types/common.types';
 
 export default function AnalyticsPageRedesigned() {
   const { symbol } = useCurrency();

@@ -44,13 +44,12 @@ import { useTransactionNavigation } from '../hooks/useTransactionNavigation';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/button';
 import { extractArrayData } from '@/utils/response';
+import type { ExportFormat } from '@/types/common.types';
 import {
   useCreateTransaction,
   useUpdateTransaction,
   useDeleteTransaction,
 } from '../hooks/useTransactionMutations';
-
-type ExportFormat = 'csv' | 'excel' | 'pdf';
 
 export default function TransactionsPage() {
   const navigate = useNavigate();

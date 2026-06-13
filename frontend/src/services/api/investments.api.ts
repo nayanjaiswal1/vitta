@@ -1,7 +1,11 @@
 import { api, ApiResponse } from './core';
-import type { Investment, Portfolio } from '@/types';
+import type { Investment, Portfolio, PaginationParams, QueryParams } from '@/types';
 
-export interface InvestmentsFilters {
+/**
+ * Filters for investments API queries
+ * Extends QueryParams for type-safe filtering
+ */
+export interface InvestmentsFilters extends Partial<QueryParams> {
   isActive?: boolean;
   search?: string;
   type?: string;

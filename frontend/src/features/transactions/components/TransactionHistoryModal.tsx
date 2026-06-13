@@ -5,22 +5,7 @@ import { auditApi } from '@services/api';
 import { AuditTrail } from '@components/audit/AuditTrail';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Button } from '@/components/ui/button';
-
-interface Transaction {
-  id: string;
-  description: string;
-  amount: number;
-  type: string;
-  date: string;
-  category?: {
-    id: string;
-    name: string;
-  };
-  account?: {
-    id: string;
-    name: string;
-  };
-}
+import type { Transaction } from '@/types/entities';
 
 interface TransactionHistoryModalProps {
   transaction: Transaction;

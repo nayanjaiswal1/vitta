@@ -1,9 +1,12 @@
 /**
  * Shared filter configuration builders
  * Common filter patterns used across features
+ *
+ * NOTE: Consolidated filter types are in @/types/api.types and @/types/common.types
+ * Import from those locations for new code.
  */
 
-import type { FilterConfig, FilterOption, FilterType } from '@/components/filters';
+import type { FilterConfig, FilterOption, FilterType } from '@/types/api.types';
 
 /**
  * Shared filter configuration builders

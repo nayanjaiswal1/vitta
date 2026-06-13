@@ -152,3 +152,16 @@ api.interceptors.response.use(
 
 // Re-export for convenience
 export type { ApiResponse };
+
+// Re-export consolidated response types from api.types
+export type {
+  SuccessResponse,
+  ErrorResponse,
+  ErrorResponseDetailed,
+  ApiResponse as ApiResponseType,
+  OperationResult,
+  ApiMetadata,
+  ApiCallOptions,
+  ServiceResult,
+  PaginatedResponse,
+} from '@/types/api.types';

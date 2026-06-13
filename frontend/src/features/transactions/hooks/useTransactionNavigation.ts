@@ -2,30 +2,23 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { transactionsApi } from '@/services/api';
 import { LinkIcon } from 'lucide-react';
+import type { TransactionSourceData } from '@/types/transaction.types';
+import { TransactionSourceTypeEnum } from '@/types/transaction.types';
 
-export enum TransactionSourceType {
-  MANUAL = 'manual',
-  INVESTMENT = 'investment',
-  SHARED_EXPENSE = 'shared_expense',
-  RECURRING = 'recurring',
-}
-
-export interface TransactionSource {
-  sourceType: TransactionSourceType;
-  sourceId: string | null;
-  navigationUrl: string | null;
-}
+// Re-export for backward compatibility
+export { TransactionSourceTypeEnum as TransactionSourceType };
+export type { TransactionSourceData as TransactionSource };
 
 export function useTransactionNavigation() {
   const navigate = useNavigate();
 
   const handleTransactionClick = async (transactionId: string, fallbackCallback?: () => void) => {
     try {
-      const source: TransactionSource = await transactionsApi.getSource(transactionId);
+      const source: TransactionSourceData = await transactionsApi.getSource(transactionId);
 
       if (
         !source.sourceType ||
-        source.sourceType === TransactionSourceType.MANUAL ||
+        source.sourceType === TransactionSourceTypeEnum.MANUAL ||
         !source.navigationUrl
       ) {
         // No source or manual transaction - use fallback (open detail modal)
@@ -50,7 +43,7 @@ export function useTransactionNavigation() {
     // Returns true if transaction has a navigable source
     return (
       transaction.sourceType &&
-      transaction.sourceType !== TransactionSourceType.MANUAL &&
+      transaction.sourceType !== TransactionSourceTypeEnum.MANUAL &&
       transaction.sourceId !== null
     );
   };
@@ -58,13 +51,13 @@ export function useTransactionNavigation() {
   return {
     handleTransactionClick,
     getSourceIndicator,
-    TransactionSourceType,
+    TransactionSourceType: TransactionSourceTypeEnum,
   };
 }
 
 // Hook to fetch transaction source (for display purposes)
 export function useTransactionSource(transactionId: string | undefined) {
-  return useQuery<TransactionSource>({
+  return useQuery<TransactionSourceData>({
     queryKey: ['transaction-source', transactionId],
     queryFn: () => transactionsApi.getSource(transactionId!),
     enabled: !!transactionId,

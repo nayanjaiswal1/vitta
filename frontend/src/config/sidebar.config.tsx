@@ -11,7 +11,7 @@ import {
   Server,
   Database,
 } from 'lucide-react';
-import { FeatureFlag } from './subscription-config';
+import type { FeatureFlag } from '@/types/settings.types';
 
 export interface SidebarMenuItem {
   id: string;

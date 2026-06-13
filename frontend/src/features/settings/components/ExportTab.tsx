@@ -5,9 +5,7 @@ import toast from 'react-hot-toast';
 import { exportApi } from '@services/api';
 import { useAuthStore } from '@stores/authStore';
 import { Button } from '@/components/ui/button';
-
-type ExportFormat = 'csv' | 'excel' | 'pdf';
-type ExportEntity = 'transactions' | 'accounts' | 'budgets' | 'analytics';
+import type { ExportFormat, ExportEntity } from '@/types/common.types';
 
 interface ExportConfig {
   entities: ExportEntity[];

@@ -1,56 +1,45 @@
 import { useState, useCallback, useRef } from 'react';
+import type {
+  Message,
+  Citation,
+  TransactionDetails,
+  ChatAction,
+  ChatConversation,
+} from '@/types/api.types';
 
-export interface ChatMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  createdAt?: Date;
-  citations?: Citation[];
-  action?: ChatAction;
-}
+// Re-export consolidated types from api.types for backwards compatibility
+export type {
+  Message as ChatMessage,
+  Citation,
+  TransactionDetails,
+  ChatAction,
+} from '@/types/api.types';
 
-export interface Citation {
-  index: number;
-  transactionId: string;
-  transactionDetails?: TransactionDetails;
-}
-
-export interface TransactionDetails {
-  id: string;
-  date: string;
-  description: string;
-  amount: number;
-  category?: string;
-  type: 'income' | 'expense';
-}
-
-export interface ChatAction {
-  type: 'create_transaction' | 'confirm_transaction' | 'cancel';
-  data?: {
-    amount?: number;
-    description?: string;
-    category?: string;
-  };
-}
-
+/**
+ * Options for useStreamingChat hook
+ * Callbacks for handling streaming updates
+ */
 export interface UseStreamingChatOptions {
   onChunk?: (content: string) => void;
   onComplete?: (fullContent: string) => void;
   onError?: (error: Error) => void;
 }
 
+/**
+ * Return type for useStreamingChat hook
+ */
 export interface UseStreamingChatReturn {
   sendMessage: (message: string, conversationId?: string) => Promise<void>;
   isStreaming: boolean;
   error: Error | null;
-  messages: ChatMessage[];
+  messages: Message[];
   clearMessages: () => void;
 }
 
 export function useStreamingChat(options?: UseStreamingChatOptions): UseStreamingChatReturn {
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<Error | null>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const abortControllerRef = useRef<AbortController | null>(null);
 
   const clearMessages = useCallback(() => {
@@ -72,21 +61,21 @@ export function useStreamingChat(options?: UseStreamingChatOptions): UseStreamin
       setError(null);
 
       // Add user message immediately
-      const userMessage: ChatMessage = {
+      const userMessage: Message = {
         id: `user-${Date.now()}`,
         role: 'user',
         content: message,
-        createdAt: new Date(),
+        timestamp: new Date(),
       };
       setMessages((prev) => [...prev, userMessage]);
 
       // Create placeholder for assistant response
       const assistantMessageId = `assistant-${Date.now()}`;
-      const assistantMessage: ChatMessage = {
+      const assistantMessage: Message = {
         id: assistantMessageId,
         role: 'assistant',
         content: '',
-        createdAt: new Date(),
+        timestamp: new Date(),
       };
       setMessages((prev) => [...prev, assistantMessage]);
 

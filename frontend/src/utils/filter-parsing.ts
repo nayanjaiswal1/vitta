@@ -1,12 +1,17 @@
 /**
  * Shared filter parsing and serialization utilities
  * Extracts common patterns from useUrlFilters, useTransactionFilters, etc.
+ *
+ * These types are also consolidated in @/types/api.types for central management.
+ * Consider importing from api.types for new code.
  */
 
 import type { DateRange } from '@/config/datePresets.config';
+import type { FilterValues as ApiFilterValues } from '@/types/api.types';
 
 /**
  * Common filter value types used across the app
+ * Kept locally for backwards compatibility with existing utilities
  */
 export type FilterValue =
   | string
@@ -27,6 +32,9 @@ export interface DateRangeFilter {
   start?: string;
   end?: string;
 }
+
+// Re-export from api.types for convenience
+export type { FilterValues as ApiFilterValues } from '@/types/api.types';
 
 /**
  * Serializes a filter value for URL storage

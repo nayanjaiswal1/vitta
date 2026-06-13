@@ -1,17 +1,9 @@
 import { useSearchParams } from 'react-router-dom';
 import { useCallback, useMemo } from 'react';
+import type { TransactionFilters } from '@/types/transaction.types';
 
-export interface TransactionFilters {
-  type?: 'income' | 'expense';
-  accountId?: string;
-  categoryId?: string;
-  tagIds?: string[];
-  startDate?: string;
-  endDate?: string;
-  minAmount?: number;
-  maxAmount?: number;
-  search?: string;
-}
+// Re-export type for backward compatibility
+export type { TransactionFilters };
 
 /**
  * Hook for managing transaction filters through URL

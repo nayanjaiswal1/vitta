@@ -1,18 +1,28 @@
 /**
  * API Response Type Definitions & Service Types Consolidation
  *
- * This file consolidates API response types, message/file types, and service helpers
- * that were previously scattered across the codebase.
- *
- * NOTE: Filter, Export, Pagination, and Form Field types are centralized in common.types.ts
- * to avoid duplication and maintain consistency with UI component patterns.
- * Import those types from common.types or from the central index.ts export.
- *
- * This file focuses on:
+ * This comprehensive file consolidates:
  * - API endpoint response types (auth, group, analytics, etc.)
- * - Chat/Message types
+ * - Chat/Message types and AI integration types
  * - File handling types
+ * - Filter, sort, pagination, and query types
+ * - Export types and configurations
  * - Service response helpers
+ * - Generic utility types for API operations
+ *
+ * ORGANIZATION:
+ * 1. Re-exports from common.types (UI/filter patterns)
+ * 2. Generic API query and filter types
+ * 3. Auth & Session APIs
+ * 4. Domain-specific APIs (Groups, Analytics, AI, etc.)
+ * 5. Chat & Message types
+ * 6. File handling & export types
+ * 7. Service response wrappers
+ *
+ * USAGE:
+ * Import types from '@/types/api.types' or the central '@/types' export.
+ * For feature-specific types, import from feature folders and re-export here
+ * when those types are used across multiple features.
  */
 
 import type React from 'react';
@@ -31,8 +41,9 @@ import type {
   Contact,
 } from './entities';
 
-// Re-export commonly used types from common.types for convenience
-// These are primarily UI/filter-related types
+// ==================== Re-exports from common.types ====================
+// These consolidate UI component, filter, and common patterns
+
 export type {
   FilterType,
   FilterConfig,
@@ -46,6 +57,29 @@ export type {
   FieldType,
   SelectOption,
   ErrorResponse,
+  MultiSelectOption,
+  CreatableMultiSelectProps,
+  ViewMode,
+  SortConfig,
+  PaginationMeta,
+  DateRange,
+  NumberRange,
+  ListResponse,
+  LoadingState,
+  AsyncState,
+  ActionHandler,
+  RowActions,
+  FieldError as FieldErrorResponse,
+  ValidationResult,
+  ModalState,
+  ConfirmDialogOptions,
+  AccessibilityProps,
+  ComponentSize,
+  ComponentVariant,
+  ColorToken,
+  Status,
+  BadgeSeverity,
+  SearchFilterState,
 } from './common.types';
 
 // ==================== Auth API Types ====================
@@ -228,22 +262,10 @@ export interface ImportLog {
   createdAt: string;
 }
 
-export interface ParsedTransaction {
-  date: string;
-  description: string;
-  amount: number;
-  type: 'income' | 'expense';
-  categoryId?: string;
-  accountId?: string;
-}
-
-export interface BulkImportResponse {
-  results: Array<{
-    transaction: Transaction;
-    status: 'success' | 'error';
-    error?: string;
-  }>;
-}
+// ==================== Transaction Import Types ====================
+// CONSOLIDATED: ParsedTransaction and BulkImportResponse are now defined in transaction.types.ts
+// Re-exporting from there for backward compatibility with existing imports
+export type { ParsedTransaction, BulkImportResponse } from './transaction.types';
 
 // ==================== Report API Types ====================
 // NOTE: Report, GeneratedReport, ReportData, and ReportTemplate are defined in features/reports/types/index.ts
@@ -401,12 +423,18 @@ export interface Reminder {
   updatedAt: string;
 }
 
-// ==================== Extended API Query Types ====================
+// ==================== Generic API Query & Filter Types ====================
 
 /**
  * Generic sort configuration for any entity
- * Note: SortDirection is re-exported from common.types
+ * Extends SortConfig from common.types with stronger typing
  * @template T - The entity type being sorted
+ *
+ * @example
+ * const sort: SortOptions<Transaction> = {
+ *   field: 'date',
+ *   direction: 'desc'
+ * };
  */
 export interface SortOptions<T = any> {
   field: keyof T | string;
@@ -415,7 +443,19 @@ export interface SortOptions<T = any> {
 
 /**
  * Complete query parameters combining pagination, sorting, and filters
- * Extends PaginationParams which is in common.types
+ * Standard interface for API queries across all features
+ *
+ * @template T - Entity type for type-safe field sorting
+ *
+ * @example
+ * const query: QueryParams<Transaction> = {
+ *   page: 1,
+ *   limit: 50,
+ *   sort: { field: 'date', direction: 'desc' },
+ *   filters: { accountId: 'acc-123', type: 'expense' },
+ *   search: 'coffee',
+ *   searchFields: ['description', 'note']
+ * };
  */
 export interface QueryParams<T = any> {
   page?: number;
@@ -429,7 +469,37 @@ export interface QueryParams<T = any> {
 }
 
 /**
- * Date range filter values
+ * Generic filter configuration pattern for building filters
+ * Used to configure filter UI and query building
+ *
+ * @template T - Entity type for type-safe filter keys
+ *
+ * @example
+ * interface TransactionFilters {
+ *   accountId?: string;
+ *   categoryId?: string;
+ *   dateRange?: DateRangeFilter;
+ *   minAmount?: number;
+ *   maxAmount?: number;
+ * }
+ */
+export interface FilterPattern<T = any> {
+  key: keyof T | string;
+  type: FilterType;
+  label: string;
+  defaultValue?: any;
+  options?: Array<{ label: string; value: any }>;
+}
+
+/**
+ * Date range filter values - used in dateRange filter type
+ * Supports ISO string, YYYY-MM-DD, or timestamp formats
+ *
+ * @example
+ * const range: DateRangeFilter = {
+ *   startDate: '2024-01-01',
+ *   endDate: '2024-12-31'
+ * };
  */
 export interface DateRangeFilter {
   startDate?: string;
@@ -437,12 +507,47 @@ export interface DateRangeFilter {
 }
 
 /**
+ * Number range filter values - used in numberRange filter type
+ *
+ * @example
+ * const range: NumberRangeFilter = {
+ *   min: 0,
+ *   max: 10000
+ * };
+ */
+export interface NumberRangeFilter {
+  min?: number;
+  max?: number;
+}
+
+/**
  * Generic filter values map
+ * Flexible type for passing filter values to APIs/hooks
+ *
+ * @example
+ * const filters: FilterValues = {
+ *   accountId: 'acc-123',
+ *   dateRange: { startDate: '2024-01-01', endDate: '2024-12-31' },
+ *   status: ['active', 'pending']
+ * };
  */
 export type FilterValues = Record<string, any>;
 
 /**
  * Pagination with metadata response from API
+ * Standard format for paginated API responses
+ *
+ * @template T - Type of items in the paginated list
+ *
+ * @example
+ * const response: PaginatedResponse<Transaction> = {
+ *   data: transactions,
+ *   total: 500,
+ *   page: 1,
+ *   limit: 50,
+ *   totalPages: 10,
+ *   hasMore: true
+ * };
  */
 export interface PaginatedResponse<T> {
   data: T[];
@@ -453,8 +558,19 @@ export interface PaginatedResponse<T> {
   hasMore?: boolean;
 }
 
+// ==================== Export Types & Configurations ====================
+
 /**
  * Export filter values to narrow down exported data
+ * Used when exporting entities with specific filters applied
+ *
+ * @example
+ * const filters: ExportFilters = {
+ *   startDate: '2024-01-01',
+ *   endDate: '2024-12-31',
+ *   categoryIds: ['food', 'transport'],
+ *   type: 'expense'
+ * };
  */
 export interface ExportFilters {
   startDate?: string;
@@ -466,10 +582,69 @@ export interface ExportFilters {
   status?: string;
 }
 
+/**
+ * Extended export options with additional configurations
+ * Extends ExportOptions from common.types with API-specific options
+ *
+ * @example
+ * const options: ExportExtendedOptions = {
+ *   format: 'excel',
+ *   startDate: '2024-01-01',
+ *   endDate: '2024-12-31',
+ *   includeCharts: true,
+ *   includeAnalytics: true,
+ *   fileName: 'transactions-2024'
+ * };
+ */
+export interface ExportExtendedOptions {
+  format?: 'csv' | 'excel' | 'pdf' | 'json';
+  startDate?: string;
+  endDate?: string;
+  includeCharts?: boolean;
+  includeAnalytics?: boolean;
+  includeCategories?: boolean;
+  includeAccounts?: boolean;
+  fileName?: string;
+  dateFormat?: string;
+  numberFormat?: string;
+}
+
+/**
+ * Export request payload sent to API
+ */
+export interface ExportRequest {
+  entityType: string;
+  format: 'csv' | 'excel' | 'pdf' | 'json';
+  filters?: ExportFilters;
+  options?: ExportExtendedOptions;
+}
+
+/**
+ * Export response from API containing download URL or file data
+ */
+export interface ExportResponse {
+  success: boolean;
+  downloadUrl?: string;
+  fileName?: string;
+  message?: string;
+  size?: number;
+  createdAt?: string;
+}
+
 // ==================== Chat & Message Types ====================
 
 /**
  * File information attached to chat messages
+ * Consolidates file metadata for AI context and processing
+ *
+ * @example
+ * const file: FileInfo = {
+ *   fileName: 'statement.pdf',
+ *   name: 'statement',
+ *   size: 2048576,
+ *   type: 'application/pdf',
+ *   filePath: '/uploads/abc123.pdf'
+ * };
  */
 export interface FileInfo {
   fileName: string;
@@ -477,12 +652,25 @@ export interface FileInfo {
   size: number;
   type: string;
   filePath?: string;
+  uploadedAt?: string;
+  downloadUrl?: string;
 }
 
 /**
  * Chat message object used in AI chatbot conversations
+ * Supports user messages, AI responses, and actionable data
+ *
+ * @example
+ * const message: Message = {
+ *   role: 'user',
+ *   content: 'Add a $50 coffee expense',
+ *   timestamp: new Date(),
+ *   action: 'confirm_transaction',
+ *   extractedData: { amount: 50, description: 'Coffee' }
+ * };
  */
 export interface Message {
+  id?: string;
   role: 'user' | 'assistant' | 'system';
   content: string;
   timestamp: Date;
@@ -491,6 +679,7 @@ export interface Message {
   fileInfo?: FileInfo;
   requestId?: string;
   responseId?: string;
+  citations?: Citation[];
   transactionCard?: {
     transactionId: string;
     title: string;
@@ -503,31 +692,204 @@ export interface Message {
 }
 
 /**
- * Chat suggestion for quick actions or common queries
+ * Citation reference from message to source transaction
+ * Used to trace AI responses back to source data
+ */
+export interface Citation {
+  index: number;
+  transactionId: string;
+  transactionDetails?: TransactionDetails;
+  confidence?: number;
+}
+
+/**
+ * Transaction details referenced in chat citations
+ */
+export interface TransactionDetails {
+  id: string;
+  date: string;
+  description: string;
+  amount: number;
+  category?: string;
+  type: 'income' | 'expense';
+}
+
+/**
+ * Chat action that can be taken from a message
+ * Supports transaction operations and other AI-driven actions
+ */
+export interface ChatAction {
+  type: 'create_transaction' | 'confirm_transaction' | 'cancel' | string;
+  data?: {
+    amount?: number;
+    description?: string;
+    category?: string;
+    [key: string]: any;
+  };
+}
+
+/**
+ * Suggestion for quick actions or common queries
+ * Displayed as quick action buttons in chat UI
+ *
+ * @example
+ * const suggestion: Suggestion = {
+ *   id: 'add-expense',
+ *   type: 'action',
+ *   data: { title: 'Add an expense', prompt: 'I spent $...' },
+ *   score: 0.95
+ * };
+ */
+export interface Suggestion {
+  id: string;
+  type: string;
+  data: Record<string, any>;
+  score: number;
+}
+
+/**
+ * Chat suggestion (alias for common use)
  */
 export interface ChatSuggestion {
+  id?: string;
   text: string;
   category?: string;
-  id?: string;
+  prompt?: string;
+  icon?: string;
+}
+
+/**
+ * Streaming chat response from AI API
+ * Contains real-time message data and metadata
+ */
+export interface StreamingChatResponse {
+  content: string;
+  action?: ChatAction;
+  citations?: Citation[];
+  suggestions?: ChatSuggestion[];
+}
+
+/**
+ * Chat conversation context
+ * Tracks conversation history and metadata
+ */
+export interface ChatConversation {
+  id: string;
+  userId: string;
+  title?: string;
+  messages: Message[];
+  createdAt: Date;
+  updatedAt: Date;
+  metadata?: Record<string, any>;
 }
 
 // ==================== Service Response Helpers ====================
 
 /**
  * Generic error response from API
+ * Extended error details for debugging and user feedback
+ *
+ * @example
+ * const error: ErrorResponse = {
+ *   statusCode: 400,
+ *   message: 'Invalid request',
+ *   error: 'INVALID_AMOUNT',
+ *   details: { field: 'amount', reason: 'must be positive' }
+ * };
  */
-export interface ErrorResponse {
-  statusCode: number;
-  message: string;
-  error?: string;
+export interface ErrorResponseDetailed extends ErrorResponse {
+  code?: string;
+  timestamp?: string;
+  path?: string;
   details?: Record<string, any>;
 }
 
 /**
  * Generic success response wrapper
+ * Standard format for API responses
+ *
+ * @template T - Type of data being returned
+ *
+ * @example
+ * const response: SuccessResponse<Transaction> = {
+ *   data: transaction,
+ *   message: 'Transaction created',
+ *   statusCode: 201
+ * };
  */
 export interface SuccessResponse<T = any> {
   data: T;
   message?: string;
   statusCode: number;
+  timestamp?: string;
+}
+
+/**
+ * Generic response wrapper that can be either success or error
+ * Used for result-based error handling patterns
+ *
+ * @template T - Type of data in success case
+ * @template E - Type of error in error case
+ */
+export type ApiResponse<T = any, E extends ErrorResponse = ErrorResponse> =
+  | { success: true; data: T; statusCode: number }
+  | { success: false; error: E; statusCode: number };
+
+/**
+ * Async operation result wrapper
+ * Allows distinguishing between different types of failures
+ *
+ * @template T - Type of data in success case
+ */
+export type OperationResult<T = any> =
+  | { ok: true; data: T }
+  | { ok: false; error: Error; message: string };
+
+/**
+ * Request/response metadata for API calls
+ * Used for debugging, logging, and analytics
+ */
+export interface ApiMetadata {
+  requestId?: string;
+  responseTime?: number;
+  timestamp?: string;
+  endpoint?: string;
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  statusCode?: number;
+  retryCount?: number;
+  cacheHit?: boolean;
+}
+
+/**
+ * API call options with metadata
+ */
+export interface ApiCallOptions {
+  timeout?: number;
+  retries?: number;
+  cacheKey?: string;
+  cacheDuration?: number;
+  signal?: AbortSignal;
+  headers?: Record<string, string>;
+  metadata?: Partial<ApiMetadata>;
+}
+
+/**
+ * Service method return type with metadata
+ * Useful for tracking performance and debugging
+ *
+ * @template T - Type of data returned
+ *
+ * @example
+ * const result: ServiceResult<User> = {
+ *   data: user,
+ *   meta: {
+ *     requestId: 'req-123',
+ *     responseTime: 145,
+ *     statusCode: 200
+ *   }
+ * };
+ */
+export interface ServiceResult<T = any> {
+  data: T;
+  meta?: ApiMetadata;
 }

@@ -34,6 +34,7 @@ import { WidgetConfigModal } from '../components/WidgetConfigModal';
 import { getWidgetDefinition } from '../config/widgetRegistry';
 import { WidgetConfig } from '../api/dashboard-preferences.api';
 import { extractArrayData } from '@/utils/response';
+import type { ExportFormat } from '@/types/common.types';
 
 // Widget Components
 import { AccountBalancesWidget } from '../components/widgets/AccountBalancesWidget';
@@ -48,8 +49,6 @@ import { NetWorthTrackerWidget } from '../components/widgets/NetWorthTrackerWidg
 import { StatCards } from '../components/StatCards';
 import { RecentTransactionsWidget } from '../components/RecentTransactionsWidget';
 import { BudgetProgressWidget } from '../components/BudgetProgressWidget';
-
-type ExportFormat = 'pdf' | 'csv' | 'excel';
 
 export default function DashboardPage() {
   const navigate = useNavigate();

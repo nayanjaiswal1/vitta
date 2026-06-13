@@ -1,8 +1,24 @@
 import { useState, useMemo, useCallback } from 'react';
-import type { FilterConfig, DateRangeFilter, FilterValues, FilterType } from '@/types/api.types';
+import type {
+  FilterConfig,
+  DateRangeFilter,
+  FilterValues,
+  FilterType,
+  NumberRangeFilter,
+  FilterPattern,
+  QueryParams,
+} from '@/types/api.types';
 
 // Re-export for backwards compatibility
-export type { FilterConfig, DateRangeFilter, FilterValues, FilterType } from '@/types/api.types';
+export type {
+  FilterConfig,
+  DateRangeFilter,
+  FilterValues,
+  FilterType,
+  NumberRangeFilter,
+  FilterPattern,
+  QueryParams,
+} from '@/types/api.types';
 
 interface UseFiltersOptions<T> {
   data: T[];
