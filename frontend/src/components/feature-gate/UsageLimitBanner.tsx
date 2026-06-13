@@ -2,6 +2,7 @@ import { AlertTriangle, TrendingUp } from 'lucide-react';
 import { useSubscriptionStatus } from '@/hooks/useFeatureAccess';
 import { TierLimits } from '@/types/settings.types';
 import { Button } from '@/design-system';
+import { HStack } from '@/components/ui/Stack';
 
 interface UsageLimitBannerProps {
   resource: keyof TierLimits;

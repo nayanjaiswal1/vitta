@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { Upload, X, FileText, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { ProviderSelector } from './ProviderSelector';
 import { Button } from '@/components/ui/button';
+import { HStack } from '@/components/ui/Stack';
 
 interface DocumentUploadZoneProps {
   onFileSelected: (file: File, provider?: string) => void;

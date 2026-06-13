@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/design-syste
 import { ConfigurableForm } from '@/components/form/ConfigurableForm';
 import { FormConfig } from '@/types/form.types';
 import { AlertCircle } from 'lucide-react';
+import { HStack } from '@/components/ui/Stack';
 
 export interface GenericEntityModalProps<T> {
   /**

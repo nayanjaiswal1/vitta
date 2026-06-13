@@ -7,6 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/design-system';
 import { formatDistanceToNow } from 'date-fns';
 import { Notification } from '@/types/entities';
 import { Button } from '@/components/ui/button';
+import { HStack } from '@/components/ui/Stack';
 
 export function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
