@@ -4,7 +4,9 @@ import { auditApi } from '@services/api';
 import { FieldDiff } from './FieldDiff';
 import { Download, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { HStack } from '@/components/ui/Stack';
 import { AuditLog, AuditTrailProps } from '@/types/admin.types';
+import { HStack } from '@/components/ui/Stack';
 
 export const AuditTrail: React.FC<AuditTrailProps> = ({
   entityType,
@@ -144,7 +146,7 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
             onClick={exportAuditTrail}
             variant="outline"
             size="sm"
-            className="flex items-center gap-2"
+            className={cn("flex items-center gap-2")}
           >
             <Download className="w-4 h-4" />
             Export Audit Trail

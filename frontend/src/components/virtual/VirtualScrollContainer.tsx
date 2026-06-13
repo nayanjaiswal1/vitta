@@ -1,5 +1,6 @@
 import React, { ReactNode, CSSProperties, forwardRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { HStack } from '@/components/ui/Stack';
 
 export interface VirtualScrollContainerProps {
   /**
@@ -144,7 +145,7 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = ({
         aria-live="polite"
         aria-busy="true"
       >
-        <div className="flex items-center gap-2">
+        <HStack gap="sm" align="center">
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary/20 border-t-transparent"></div>
           <span className="text-sm text-muted-foreground">{message || 'Loading...'}</span>
         </div>

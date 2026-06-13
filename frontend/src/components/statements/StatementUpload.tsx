@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { HStack } from '@/components/ui/Stack';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/design-system/Alert';
 import { Badge } from '@/design-system/Badge';
@@ -368,7 +369,7 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
     <>
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+          <CardTitle className={cn("flex items-center gap-2")}>
             <Upload className="h-5 w-5" />
             Upload Bank Statement
           </CardTitle>
@@ -619,7 +620,7 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
                     : 'Statement Processed Successfully!'}
                 </p>
                 <div className="text-sm text-success space-y-1">
-                  <div className="flex items-center gap-2">
+                  <div className={cn("flex items-center gap-2")}>
                     <TrendingUp className="h-4 w-4" />
                     <span>
                       <strong>{getStatementImportOutcome(uploadState.result).importedCount}</strong>{' '}

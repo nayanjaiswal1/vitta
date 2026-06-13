@@ -1,5 +1,6 @@
 import { ReactNode, useCallback } from 'react';
 import { useVirtualScroll } from '@/hooks/useVirtualScroll';
+import { HStack } from '@/components/ui/Stack';
 import { EmptyState } from './VirtualScrollContainer';
 
 export interface VirtualCardListProps<T = any> {
@@ -138,7 +139,7 @@ export function VirtualCardList<T = any>({
     return (
       <div className={`rounded-lg bg-muted/10 ${className}`} style={{ height }}>
         <div className="flex items-center justify-center h-full">
-          <div className="flex items-center gap-2">
+          <div className={cn("flex items-center gap-2")}>
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary/20 border-t-transparent"></div>
             <span className="text-sm text-muted-foreground">Loading...</span>
           </div>
@@ -290,7 +291,7 @@ export function VirtualCardGrid<T = any>({
     return (
       <div className={`rounded-lg bg-muted/10 ${className}`} style={{ height }}>
         <div className="flex items-center justify-center h-full">
-          <div className="flex items-center gap-2">
+          <div className={cn("flex items-center gap-2")}>
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary/20 border-t-transparent"></div>
             <span className="text-sm text-muted-foreground">Loading...</span>
           </div>

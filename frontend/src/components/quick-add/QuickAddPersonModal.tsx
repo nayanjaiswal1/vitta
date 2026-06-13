@@ -8,6 +8,7 @@ import { X, User, Mail, Phone, DollarSign, Zap } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
+import { HStack } from '@/components/ui/Stack';
 import { Button } from '@/components/ui/button';
 import type { QuickAddPersonModalProps } from '@/types/component.types';
 
@@ -156,7 +157,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
       <div className="w-full max-w-md rounded-lg bg-card shadow-xl">
         <div className="flex items-center justify-between border-b border-border px-5 pt-4 pb-2">
-          <div className="flex items-center gap-2">
+          <div className={cn("flex items-center gap-2")}>
             <Zap className="h-5 w-5 text-warning" />
             <h2 className="text-lg font-semibold text-muted-foreground">
               Quick Add {mode === 'lend' ? 'Lend' : mode === 'borrow' ? 'Borrow' : 'Expense'}

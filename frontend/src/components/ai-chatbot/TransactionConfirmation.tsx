@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle, X, Edit2, DollarSign, Calendar, Tag, Hash, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { HStack } from '@/components/ui/Stack';
 
 interface TransactionConfirmationProps {
   parsedData: {
@@ -172,7 +173,7 @@ export default function TransactionConfirmation({
       )}
 
       {/* Date */}
-      <div className="flex items-center gap-2">
+      <div className={cn("flex items-center gap-2")}>
         <Calendar className="w-4 h-4 text-muted-foreground" />
         <span className="text-sm text-muted-foreground">{formatDate(parsedData.date)}</span>
       </div>

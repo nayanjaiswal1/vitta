@@ -10,7 +10,9 @@
 import React, { useState, useCallback, ReactNode } from 'react';
 import { MoreVertical, MoreHorizontal, Loader2 } from 'lucide-react';
 import { Button } from '@/design-system';
+import { HStack } from '@/components/ui/Stack';
 import { Badge } from '@/design-system';
+import { HStack } from '@/components/ui/Stack';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,8 +25,11 @@ import {
   DropdownMenuSubTrigger,
 } from '@/design-system';
 import { DynamicIcon } from '@/components/ui/DynamicIcon';
+import { HStack } from '@/components/ui/Stack';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { HStack } from '@/components/ui/Stack';
 import { cn } from '@/lib/utils';
+import { HStack } from '@/components/ui/Stack';
 import {
   MenuConfig,
   MenuAction,
@@ -243,7 +248,7 @@ export function ConfigDrivenMenu({
             item.className,
           )}
         >
-          <div className="flex items-center gap-2">
+          <div className={cn("flex items-center gap-2")}>
             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : renderIcon(item.icon)}
             <span>{item.label}</span>
           </div>

@@ -2,10 +2,12 @@ import { useState, useEffect, useCallback } from 'react';
 import { useForm, UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FilterConfig, FieldConfig, FormSection } from '@/types/form.types';
+import { HStack } from '@/components/ui/Stack';
 import { FormField } from './FormField';
 import { Loader2, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { Button } from '@/components/ui/button';
+import { HStack } from '@/components/ui/Stack';
 
 interface FilterFormProps<T extends Record<string, any> = any> {
   config: FilterConfig<T>;
@@ -85,7 +87,7 @@ export function FilterForm<T extends Record<string, any> = any>({
             {config.clearButtonLabel || 'Clear All'}
           </Button>
 
-          <div className="flex items-center gap-2">
+          <div className={cn("flex items-center gap-2")}>
             {onClose && (
               <Button
                 type="button"

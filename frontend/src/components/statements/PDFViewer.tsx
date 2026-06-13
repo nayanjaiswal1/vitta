@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { HStack } from '@/components/ui/Stack';
 import { Button } from '@/components/ui/button';
+import { HStack } from '@/components/ui/Stack';
 import { Alert, AlertDescription } from '@/design-system/Alert';
+import { HStack } from '@/components/ui/Stack';
 import { FileText, Download, ZoomIn, ZoomOut, AlertTriangle } from 'lucide-react';
 
 interface PDFViewerProps {
@@ -27,13 +30,13 @@ export function PDFViewer({ fileUrl, fileName }: PDFViewerProps) {
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className={cn("flex items-center gap-2")}>
               <FileText className="h-5 w-5" />
               {fileName}
             </CardTitle>
             <CardDescription>Original PDF statement</CardDescription>
           </div>
-          <div className="flex items-center gap-2">
+          <div className={cn("flex items-center gap-2")}>
             <Button variant="outline" size="sm" onClick={() => setZoom(Math.max(50, zoom - 25))}>
               <ZoomOut className="h-4 w-4" />
             </Button>

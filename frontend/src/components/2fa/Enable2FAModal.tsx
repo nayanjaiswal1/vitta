@@ -5,6 +5,7 @@ import TwoFactorInput from './TwoFactorInput';
 import { authApi } from '@services/api';
 import { CheckCircle, Copy, Download, AlertCircle } from 'lucide-react';
 import { Button } from '@components/ui/button';
+import { HStack } from '@/components/ui/Stack';
 
 interface Enable2FAModalProps {
   isOpen: boolean;
@@ -135,7 +136,7 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
                 <label className="block text-sm font-medium text-muted-foreground mb-2">
                   Or enter this key manually:
                 </label>
-                <div className="flex items-center gap-2">
+                <div className={cn("flex items-center gap-2")}>
                   <input
                     type="text"
                     value={qrData.secret}
