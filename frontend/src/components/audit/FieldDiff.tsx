@@ -1,6 +1,7 @@
 import React from 'react';
 import { format } from 'date-fns';
 import { getCurrencySymbol } from '@/stores/preferencesStore';
+import { HStack } from '@/components/ui/Stack';
 import { FieldDiffProps } from '@/types/admin.types';
 
 export const FieldDiff: React.FC<FieldDiffProps> = ({
@@ -139,7 +140,7 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
     return (
       <div className="space-y-1">
         {removed.length > 0 && (
-          <div className="flex items-center gap-2">
+          <HStack gap="sm" align="center" className="flex-wrap">
             <span className="text-destructive text-sm">Removed:</span>
             {removed.map((name, index) => (
               <span key={index} className="text-destructive line-through text-sm">
@@ -147,10 +148,10 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
                 {index < removed.length - 1 && ','}
               </span>
             ))}
-          </div>
+          </HStack>
         )}
         {added.length > 0 && (
-          <div className="flex items-center gap-2">
+          <HStack gap="sm" align="center" className="flex-wrap">
             <span className="text-success text-sm">Added:</span>
             {added.map((name, index) => (
               <span key={index} className="text-success font-medium text-sm">
@@ -158,7 +159,7 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
                 {index < added.length - 1 && ','}
               </span>
             ))}
-          </div>
+          </HStack>
         )}
       </div>
     );
@@ -170,13 +171,13 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
   }
 
   return (
-    <div className="flex items-start gap-2 py-2 border-b border-border last:border-b-0">
+    <HStack gap="sm" align="start" className="py-2 border-b border-border last:border-b-0">
       <span className="text-muted-foreground font-medium min-w-[120px]">{formattedFieldName}:</span>
       <div className="flex-1">
         {detectedType === 'array' && before && after ? (
           renderArrayDiff()
         ) : (
-          <div className="flex items-center gap-2 flex-wrap">
+          <HStack gap="sm" align="center" className="flex-wrap">
             {before !== null && before !== undefined && (
               <>
                 {renderValue(before, true)}
@@ -184,10 +185,10 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
               </>
             )}
             {renderValue(after, false)}
-          </div>
+          </HStack>
         )}
       </div>
-    </div>
+    </HStack>
   );
 };
 
