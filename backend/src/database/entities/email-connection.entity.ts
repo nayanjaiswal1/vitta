@@ -1,12 +1,4 @@
-import {
-  Check,
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  Unique,
-} from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
 import { SoftDeletableEntity } from '../common/base.entity';
 import { encryptedTransformer } from '../common/transformers';
 import { EmailConnectionStatus, EmailProvider } from './enums';

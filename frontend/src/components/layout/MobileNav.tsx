@@ -23,7 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { lockBodyScroll, unlockBodyScroll } from '@/utils/responsive';
-import { FeatureFlag } from '@/config/subscription-config';
+import { FeatureFlag } from '@/types/settings.types';
 
 const navigation = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
@@ -97,12 +97,7 @@ export default function MobileNav({ isOpen, onClose }: MobileNavProps) {
         {/* Header */}
         <div className="flex h-16 items-center justify-between border-b px-6 flex-shrink-0">
           <Logo />
-          <Button
-            onClick={onClose}
-            variant="ghost"
-            size="icon"
-            aria-label="Close menu"
-          >
+          <Button onClick={onClose} variant="ghost" size="icon" aria-label="Close menu">
             <X className="h-5 w-5" />
           </Button>
         </div>

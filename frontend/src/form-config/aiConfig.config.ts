@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FormConfig } from '@/lib/form/types';
+import { FormConfig } from '@/types/form.types';
 
 export const aiConfigSchema = z.object({
   provider: z.enum(['openai', 'ollama', 'anthropic', 'none']),

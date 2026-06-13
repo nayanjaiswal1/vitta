@@ -159,10 +159,7 @@ export default function CategoriesTab() {
               </span>
             </button>
           )}
-          <Button
-            onClick={() => categoryModal.openCreate()}
-            variant="default"
-          >
+          <Button onClick={() => categoryModal.openCreate()} variant="default">
             <Plus className="h-4 w-4" />
             Add Category
           </Button>

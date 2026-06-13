@@ -1,20 +1,11 @@
 import { Button } from '@/components/ui/button';
-import { SystemSettings } from '../types';
-
-interface SettingsTabProps {
-  settings: SystemSettings;
-  onSettingsChange: (settings: SystemSettings) => void;
-  onSave: () => void;
-  saving: boolean;
-}
+import { SystemSettings, SettingsTabProps } from '@/types/admin.types';
 
 export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: SettingsTabProps) => {
   return (
     <div className="space-y-4">
       <div className="bg-warning/10 border border-warning/30 rounded-lg p-3">
-        <p className="text-sm text-warning">
-          System settings affect all users. Use with caution.
-        </p>
+        <p className="text-sm text-warning">System settings affect all users. Use with caution.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

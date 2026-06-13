@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { FormConfig } from '../../../lib/form/types';
+import { FormConfig } from '@/types/form.types';
 import { format } from 'date-fns';
+import { INVESTMENT_TYPE_OPTIONS } from '../../../config/select-options.config';
 
 export const investmentSchema = z.object({
   name: z.string().min(1, 'Investment name is required').max(200),
@@ -49,15 +50,7 @@ export function getInvestmentFormConfig(investment?: any): FormConfig<Investment
             label: 'Type',
             type: 'select',
             required: true,
-            options: [
-              { value: 'stock', label: 'Stock' },
-              { value: 'bond', label: 'Bond' },
-              { value: 'mutual_fund', label: 'Mutual Fund' },
-              { value: 'etf', label: 'ETF' },
-              { value: 'crypto', label: 'Cryptocurrency' },
-              { value: 'real_estate', label: 'Real Estate' },
-              { value: 'other', label: 'Other' },
-            ],
+            options: INVESTMENT_TYPE_OPTIONS,
           },
         ],
         columns: 2,

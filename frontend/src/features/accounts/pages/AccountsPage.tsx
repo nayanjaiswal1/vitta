@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { toast } from 'react-hot-toast';
 import { accountsApi } from '@services/api';
-import { AccountWithStatus, AccountFilters } from '../types';
+import { AccountWithStatus, AccountFilters } from '@/types/account.types';
 import { AccountsHeader } from '../components/AccountsHeader';
 import { AccountsList } from '../components/AccountsList';
 import { AccountsFooter } from '../components/AccountsFooter';

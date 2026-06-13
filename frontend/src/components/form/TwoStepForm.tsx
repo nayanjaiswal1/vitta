@@ -97,12 +97,7 @@ export function StepNavigation({
   return (
     <div className="flex gap-3 pt-4">
       {!isFirstStep && (
-        <Button
-          type="button"
-          onClick={onBack}
-          variant="outline"
-          className="flex-1"
-        >
+        <Button type="button" onClick={onBack} variant="outline" className="flex-1">
           {backLabel}
         </Button>
       )}

@@ -103,12 +103,7 @@ export default function DocumentHistoryModal({ isOpen, onClose }: DocumentHistor
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-foreground">Document Processing History</h3>
           <div className="flex items-center gap-2">
-            <Button
-              onClick={() => refetch()}
-              variant="ghost"
-              size="icon"
-              title="Refresh"
-            >
+            <Button onClick={() => refetch()} variant="ghost" size="icon" title="Refresh">
               <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
             </Button>
             <Button onClick={onClose} variant="ghost" size="icon">
@@ -208,11 +203,7 @@ export default function DocumentHistoryModal({ isOpen, onClose }: DocumentHistor
             <div className="rounded-lg bg-card p-6 shadow-xl w-full max-w-md mx-4">
               <div className="flex items-center justify-between mb-4">
                 <h4 className="font-semibold">Extracted Data</h4>
-                <Button
-                  onClick={() => setSelectedRequest(null)}
-                  variant="ghost"
-                  size="icon"
-                >
+                <Button onClick={() => setSelectedRequest(null)} variant="ghost" size="icon">
                   <X className="h-5 w-5" />
                 </Button>
               </div>
@@ -284,10 +275,7 @@ export default function DocumentHistoryModal({ isOpen, onClose }: DocumentHistor
                   )}
                   Approve & Create Transaction
                 </Button>
-                <Button
-                  onClick={() => setSelectedRequest(null)}
-                  variant="outline"
-                >
+                <Button onClick={() => setSelectedRequest(null)} variant="outline">
                   Close
                 </Button>
               </div>

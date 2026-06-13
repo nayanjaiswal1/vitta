@@ -207,11 +207,7 @@ export default function TransactionDetailDrawer({
               </p>
             </div>
 
-            <Button
-              onClick={onClose}
-              variant="outline"
-              size="icon"
-            >
+            <Button onClick={onClose} variant="outline" size="icon">
               <X className="h-5 w-5" />
             </Button>
           </div>
@@ -474,19 +470,13 @@ export default function TransactionDetailDrawer({
           <div className="rounded-xl border border-border p-4">
             <h3 className="mb-3 text-sm font-semibold text-foreground">Actions</h3>
             <div className="grid grid-cols-2 gap-2">
-              <Button
-                onClick={() => onEdit(transaction)}
-                variant="outline"
-              >
+              <Button onClick={() => onEdit(transaction)} variant="outline">
                 <Edit className="h-4 w-4" />
                 Edit
               </Button>
 
               {onLink && (
-                <Button
-                  onClick={() => onLink(transaction)}
-                  variant="outline"
-                >
+                <Button onClick={() => onLink(transaction)} variant="outline">
                   <Link2 className="h-4 w-4" />
                   Link
                 </Button>

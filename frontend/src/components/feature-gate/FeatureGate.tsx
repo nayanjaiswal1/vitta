@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
-import { FeatureFlag } from '@/config/subscription-config';
+import { FeatureFlag } from '@/types/settings.types';
 import { UpgradePrompt } from './UpgradePrompt';
 
 interface FeatureGateProps {

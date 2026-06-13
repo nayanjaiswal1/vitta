@@ -1,4 +1,4 @@
-import { AccountWithStatus } from '../types';
+import { AccountWithStatus } from '@/types/account.types';
 import { AccountBadge } from './AccountBadge';
 import {
   AlertCircle,

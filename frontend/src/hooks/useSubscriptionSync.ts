@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { subscriptionApi } from '@/services/subscriptionApi';
 import { queryKeys } from '@/lib/queryKeys';
 import { useSubscriptionStore } from '@/stores/subscriptionStore';
-import { SubscriptionTier } from '@/config/subscription-config';
+import { SubscriptionTier } from '@/types/settings.types';
 
 /**
  * Hook to sync subscription data with backend

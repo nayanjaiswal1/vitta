@@ -2,39 +2,13 @@ import { Bot, User, CheckCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ExtractedDataCard from './ExtractedDataCard';
 import type { ExtractedData } from './ExtractedDataCard';
+import type { FileInfo, Message, ChatSuggestion } from '@/types/api.types';
 
-export interface FileInfo {
-  fileName: string;
-  name: string;
-  size: number;
-  type: string;
-  filePath?: string;
-}
+// Re-export for backwards compatibility and local usage
+export type { FileInfo, Message } from '@/types/api.types';
 
-export interface Message {
-  role: 'user' | 'assistant' | 'system';
-  content: string;
-  timestamp: Date;
-  action?: 'confirm_transaction' | 'cancel_extraction' | string;
-  extractedData?: ExtractedData;
-  fileInfo?: FileInfo;
-  requestId?: string;
-  responseId?: string;
-  transactionCard?: {
-    transactionId: string;
-    title: string;
-    subtitle?: string;
-    amount: number;
-    currency: string;
-    status?: string;
-    scope?: string;
-  };
-}
-
-export interface Suggestion {
-  text: string;
-  category?: string;
-}
+// Local type alias for backwards compatibility with existing code
+export type Suggestion = ChatSuggestion;
 
 interface ChatMessagesProps {
   messages: Message[];

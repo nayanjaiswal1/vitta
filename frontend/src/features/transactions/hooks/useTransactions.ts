@@ -4,16 +4,7 @@ import { transactionsApi } from '@services/api';
 import { queryKeys } from '@/lib/queryKeys';
 import { toast } from 'react-hot-toast';
 import type { Transaction } from '@/types/entities';
-
-export interface TransactionsFilters {
-  type?: 'income' | 'expense';
-  accountId?: string;
-  categoryId?: string;
-  startDate?: string;
-  endDate?: string;
-  search?: string;
-  isMerged?: boolean;
-}
+import type { TransactionsFilters } from '@/types/transaction.types';
 
 /**
  * Basic CRUD hook for transactions

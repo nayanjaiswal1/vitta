@@ -1,5 +1,5 @@
 import { FieldValues, UseFormReturn } from 'react-hook-form';
-import { FieldConfig } from '../../../lib/form/types';
+import { FieldConfig } from '@/types/form.types';
 import { Check } from 'lucide-react';
 
 interface CheckboxFieldProps<TFieldValues extends FieldValues> {
@@ -37,7 +37,9 @@ export function CheckboxField<TFieldValues extends FieldValues>({
           {field.label}
           {field.required && <span className="ml-1 text-destructive">*</span>}
         </label>
-        {field.description && <p className="mt-0.5 text-xs text-muted-foreground">{field.description}</p>}
+        {field.description && (
+          <p className="mt-0.5 text-xs text-muted-foreground">{field.description}</p>
+        )}
         {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
       </div>
     </div>

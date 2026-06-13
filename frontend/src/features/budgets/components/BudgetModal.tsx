@@ -4,7 +4,8 @@ import Modal from '@components/ui/Modal';
 import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { useEntityForm } from '@hooks/useEntityForm';
 import { useFormProtection } from '@hooks/useFormProtection';
-import { getBudgetFormConfig, BudgetFormData } from '../config/budgetFormConfig';
+import { getBudgetFormConfig } from '../config/budgetFormConfig';
+import type { BudgetFormData } from '@types/budget.types';
 import { useCreateBudget, useUpdateBudget } from '../hooks/useBudgetMutations';
 
 interface BudgetModalProps {

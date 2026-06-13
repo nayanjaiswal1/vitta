@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 import { RouteObject, Navigate } from 'react-router-dom';
 import { FeatureGate } from '@/components/feature-gate';
-import { FeatureFlag } from './subscription-config';
+import { FeatureFlag } from '@/types/settings.types';
 import { RedirectWithParams } from '@/components/RedirectWithParams';
 
 // Lazy load pages
@@ -384,6 +384,4 @@ export const protectedRoutes: RouteObject[] = [
  * Public route configuration
  * These routes are accessible without authentication
  */
-export const publicRoutes: RouteObject[] = [
-
-];
+export const publicRoutes: RouteObject[] = [];

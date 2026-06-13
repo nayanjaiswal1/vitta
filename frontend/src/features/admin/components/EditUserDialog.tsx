@@ -1,9 +1,9 @@
-import { AdminUser as User } from '../types';
+import type { AdminUser } from '@/types/auth.types';
 import { Dialog } from './Dialog';
 
 interface EditUserDialogProps {
   isOpen: boolean;
-  user: User | null;
+  user: AdminUser | null;
   role: string;
   onRoleChange: (role: string) => void;
   onClose: () => void;

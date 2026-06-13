@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AccountWithStatus } from '../types';
+import { AccountWithStatus } from '@/types/account.types';
 import { AccountRow } from './AccountRow';
 
 interface AccountsListProps {

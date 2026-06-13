@@ -167,11 +167,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
               Quick Add {mode === 'lend' ? 'Lend' : mode === 'borrow' ? 'Borrow' : 'Expense'}
             </h2>
           </div>
-          <Button
-            onClick={handleClose}
-            variant="ghost"
-            size="icon"
-          >
+          <Button onClick={handleClose} variant="ghost" size="icon">
             <X className="h-5 w-5" />
           </Button>
         </div>
@@ -188,7 +184,9 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
             <div className={`h-1 w-16 ${step === 'amount' ? 'bg-primary/10' : 'bg-muted/10'}`} />
             <div
               className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
-                step === 'amount' ? 'bg-primary text-primary-foreground' : 'bg-muted/10 text-muted-foreground'
+                step === 'amount'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-muted/10 text-muted-foreground'
               }`}
             >
               2
@@ -249,11 +247,7 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
                 </div>
               </div>
 
-              <Button
-                onClick={handleNext}
-                variant="default"
-                className="w-full"
-              >
+              <Button onClick={handleNext} variant="default" className="w-full">
                 Next: Add Amount
               </Button>
             </div>

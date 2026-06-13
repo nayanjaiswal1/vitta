@@ -23,11 +23,7 @@ export function NotificationHeader({
         </div>
       )}
       {unreadCount && unreadCount > 0 && (
-        <Button
-          onClick={onMarkAllRead}
-          disabled={isMarkingAllRead}
-          variant="outline"
-        >
+        <Button onClick={onMarkAllRead} disabled={isMarkingAllRead} variant="outline">
           <Check className="h-4 w-4" />
           Mark All Read
         </Button>

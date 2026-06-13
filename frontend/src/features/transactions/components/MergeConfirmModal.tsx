@@ -1,22 +1,14 @@
 import { AlertTriangle, CheckCircle } from 'lucide-react';
 import Modal from '../../../components/ui/Modal';
 import { Button } from '@/components/ui/button';
-
-interface Transaction {
-  id: string;
-  description: string;
-  amount: number;
-  date: Date;
-  accountName: string;
-  categoryName: string;
-}
+import type { TransactionDisplay } from '@/types/transaction.types';
 
 interface MergeConfirmModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
-  primaryTransaction: Transaction;
-  duplicateTransactions: Transaction[];
+  primaryTransaction: TransactionDisplay;
+  duplicateTransactions: TransactionDisplay[];
   isLoading?: boolean;
 }
 

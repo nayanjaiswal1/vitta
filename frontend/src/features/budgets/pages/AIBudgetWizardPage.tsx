@@ -206,7 +206,9 @@ export default function AIBudgetWizardPage() {
             <div key={stepNum} className="flex items-center flex-1">
               <div
                 className={`flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full font-semibold text-sm ${
-                  step >= stepNum ? 'bg-primary text-primary-foreground' : 'bg-muted/10 text-muted-foreground'
+                  step >= stepNum
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted/10 text-muted-foreground'
                 }`}
               >
                 {step > stepNum ? <Check className="h-4 w-4" /> : stepNum}
@@ -339,11 +341,7 @@ export default function AIBudgetWizardPage() {
                   className="flex-1 px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
                   placeholder="e.g., Rent: $1200"
                 />
-                <Button
-                  variant="default"
-                  size="sm"
-                  onClick={handleAddExpense}
-                >
+                <Button variant="default" size="sm" onClick={handleAddExpense}>
                   Add
                 </Button>
               </div>
@@ -536,11 +534,7 @@ export default function AIBudgetWizardPage() {
           )}
 
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setStep(1)}
-            >
+            <Button variant="outline" size="sm" onClick={() => setStep(1)}>
               <ArrowLeft className="h-4 w-4" />
               Back
             </Button>

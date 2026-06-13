@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { FormConfig } from '../../../lib/form/types';
+import { FormConfig } from '@/types/form.types';
+import {
+  EMAIL_PROVIDER_OPTIONS,
+  EMAIL_AUTH_METHOD_OPTIONS,
+} from '../../../config/select-options.config';
 
 export const emailSchema = z
   .object({
@@ -40,11 +44,7 @@ export function getEmailFormConfig(): FormConfig<EmailFormData> {
             label: 'Email Provider',
             type: 'select',
             required: true,
-            options: [
-              { value: 'gmail', label: 'Gmail' },
-              { value: 'outlook', label: 'Outlook' },
-              { value: 'yahoo', label: 'Yahoo' },
-            ],
+            options: EMAIL_PROVIDER_OPTIONS,
           },
         ],
       },
@@ -67,10 +67,7 @@ export function getEmailFormConfig(): FormConfig<EmailFormData> {
             type: 'select',
             required: true,
             description: 'OAuth allows secure access to your inbox without sharing your password',
-            options: [
-              { value: 'oauth', label: 'OAuth (Recommended - Secure)' },
-              { value: 'basic', label: 'App Password (Less Secure)' },
-            ],
+            options: EMAIL_AUTH_METHOD_OPTIONS,
           },
         ],
       },

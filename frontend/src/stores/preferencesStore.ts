@@ -1,12 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-
-export interface CurrencyInfo {
-  code: string;
-  symbol: string;
-  locale: string;
-  name: string;
-}
+import type { UserPreferences, CurrencyInfo } from '@/types/settings.types';
 
 export const SUPPORTED_CURRENCIES: Record<string, CurrencyInfo> = {
   INR: { code: 'INR', symbol: '₹', locale: 'en-IN', name: 'Indian Rupee' },
@@ -22,14 +16,6 @@ export const SUPPORTED_CURRENCIES: Record<string, CurrencyInfo> = {
   AED: { code: 'AED', symbol: 'د.إ', locale: 'ar-AE', name: 'UAE Dirham' },
   SAR: { code: 'SAR', symbol: '﷼', locale: 'ar-SA', name: 'Saudi Riyal' },
 };
-
-interface UserPreferences {
-  currency: string;
-  locale: string;
-  dateFormat: string;
-  theme: 'light' | 'dark' | 'auto';
-  language: string;
-}
 
 interface PreferencesState {
   preferences: UserPreferences;

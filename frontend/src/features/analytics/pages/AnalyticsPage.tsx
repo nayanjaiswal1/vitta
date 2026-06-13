@@ -311,17 +311,11 @@ export default function AnalyticsPageRedesigned() {
             There are no transactions for the selected period.
           </p>
           <div className="mt-6 flex items-center justify-center gap-4">
-            <Button
-              variant="default"
-              onClick={() => navigate('/transactions')}
-            >
+            <Button variant="default" onClick={() => navigate('/transactions')}>
               <Plus className="h-4 w-4" />
               Add Transaction
             </Button>
-            <Button
-              variant="outline"
-              onClick={() => handleDatePreset('thisMonth')}
-            >
+            <Button variant="outline" onClick={() => handleDatePreset('thisMonth')}>
               <Calendar className="h-4 w-4" />
               View This Month
             </Button>

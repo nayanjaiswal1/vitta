@@ -88,11 +88,7 @@ export default function PrivacyTab() {
           </p>
         </div>
 
-        <Button
-          onClick={handleExportData}
-          disabled={isExporting}
-          variant="default"
-        >
+        <Button onClick={handleExportData} disabled={isExporting} variant="default">
           <Download className="h-4 w-4" />
           <span>{isExporting ? 'Exporting...' : 'Export Data'}</span>
         </Button>
@@ -136,10 +132,7 @@ export default function PrivacyTab() {
           </p>
         </div>
 
-        <Button
-          onClick={() => setIsDeleteModalOpen(true)}
-          variant="destructive"
-        >
+        <Button onClick={() => setIsDeleteModalOpen(true)} variant="destructive">
           <Trash2 className="h-4 w-4" />
           <span>Delete My Account</span>
         </Button>

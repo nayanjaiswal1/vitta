@@ -162,10 +162,7 @@ export default function ImportPage() {
               Processed {sessions.length} File{sessions.length !== 1 ? 's' : ''}
             </h2>
             <div className="flex gap-3">
-              <Button
-                onClick={handleCancel}
-                variant="outline"
-              >
+              <Button onClick={handleCancel} variant="outline">
                 Cancel
               </Button>
               <Button

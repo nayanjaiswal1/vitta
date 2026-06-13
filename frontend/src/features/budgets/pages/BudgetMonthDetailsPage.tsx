@@ -174,7 +174,9 @@ export default function BudgetMonthDetailsPage() {
         {/* Remaining Card */}
         <div className="relative overflow-hidden rounded-xl bg-card p-5 shadow-card border border-border">
           <div className="flex items-center gap-2 mb-3">
-            <div className={`p-1.5 rounded-lg ${remainingTotal < 0 ? 'bg-destructive/10' : 'bg-success/10'}`}>
+            <div
+              className={`p-1.5 rounded-lg ${remainingTotal < 0 ? 'bg-destructive/10' : 'bg-success/10'}`}
+            >
               <TrendingUp
                 className={`h-4 w-4 ${remainingTotal < 0 ? 'text-destructive' : 'text-success'}`}
               />
@@ -399,7 +401,8 @@ export default function BudgetMonthDetailsPage() {
                         nameLower.includes('utilities') ||
                         nameLower.includes('groceries')
                       ) {
-                        tagColor = 'bg-destructive/10 text-destructive border border-destructive/20';
+                        tagColor =
+                          'bg-destructive/10 text-destructive border border-destructive/20';
                         tagLabel = 'Need';
                       } else if (
                         nameLower.includes('want') ||

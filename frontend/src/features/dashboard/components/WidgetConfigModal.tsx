@@ -142,12 +142,7 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
 
           {/* Footer */}
           <div className="border-t border-border px-5 py-4 flex justify-end gap-3">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onClose}
-              className="px-4 py-2"
-            >
+            <Button variant="outline" size="sm" onClick={onClose} className="px-4 py-2">
               Cancel
             </Button>
             <Button

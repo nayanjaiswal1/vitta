@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
-import { SubscriptionTier, FeatureFlag } from '@/config/subscription-config';
-import { AdminUser as User } from '../types';
+import { SubscriptionTier, FeatureFlag } from '@/types/settings.types';
+import type { AdminUser as User } from '@/types/auth.types';
 
 interface EditSubscriptionDialogProps {
   isOpen: boolean;
@@ -81,12 +81,7 @@ export const EditSubscriptionDialog = ({
         </div>
 
         <div className="flex gap-2">
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={saving}
-            className="flex-1"
-          >
+          <Button variant="outline" onClick={onClose} disabled={saving} className="flex-1">
             Cancel
           </Button>
           <Button

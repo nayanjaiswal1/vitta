@@ -5,28 +5,12 @@ import { AlertTriangle, RefreshCw, X, CheckCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import MergeConfirmModal from '../components/MergeConfirmModal';
 import { Button } from '@/components/ui/button';
-
-interface Transaction {
-  id: string;
-  description: string;
-  amount: number;
-  date: Date;
-  accountId: string;
-  accountName: string;
-  categoryId: string;
-  categoryName: string;
-  confidence: number;
-}
-
-interface DuplicateGroup {
-  transactions: Transaction[];
-  confidence: number;
-}
-
-interface DuplicatesResponse {
-  groups: DuplicateGroup[];
-  totalGroups: number;
-}
+import type {
+  TransactionDisplay,
+  DuplicateGroup,
+  DuplicatesResponse,
+  TransactionSelectionState,
+} from '@/types/transaction.types';
 
 export default function DuplicatesPage() {
   const queryClient = useQueryClient();
@@ -175,11 +159,7 @@ export default function DuplicatesPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex justify-end">
-        <Button
-          onClick={() => refetch()}
-          disabled={isLoading}
-          variant="outline"
-        >
+        <Button onClick={() => refetch()} disabled={isLoading} variant="outline">
           <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
           Refresh
         </Button>
@@ -235,11 +215,7 @@ export default function DuplicatesPage() {
               Found {totalGroups} duplicate group{totalGroups !== 1 ? 's' : ''}
             </span>
           </div>
-          <Button
-            onClick={handleAutoMergeAll}
-            disabled={mergeMutation.isPending}
-            variant="default"
-          >
+          <Button onClick={handleAutoMergeAll} disabled={mergeMutation.isPending} variant="default">
             Auto-merge All (90%+ confidence)
           </Button>
         </div>
@@ -293,16 +269,10 @@ export default function DuplicatesPage() {
                     </span>
                   </div>
                   <div className="flex gap-2">
-                    <Button
-                      onClick={() => handleMerge(groupIndex, group)}
-                      variant="default"
-                    >
+                    <Button onClick={() => handleMerge(groupIndex, group)} variant="default">
                       Merge Selected
                     </Button>
-                    <Button
-                      onClick={() => handleMarkNotDuplicates(group)}
-                      variant="outline"
-                    >
+                    <Button onClick={() => handleMarkNotDuplicates(group)} variant="outline">
                       Not Duplicates
                     </Button>
                   </div>

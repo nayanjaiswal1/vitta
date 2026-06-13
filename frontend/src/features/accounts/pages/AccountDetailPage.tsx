@@ -134,10 +134,7 @@ export default function AccountDetailPage() {
           <p className="text-muted-foreground mb-6">
             The account you are looking for does not exist or has been deleted.
           </p>
-          <Button
-            variant="default"
-            onClick={() => navigate('/accounts')}
-          >
+          <Button variant="default" onClick={() => navigate('/accounts')}>
             Back to Accounts
           </Button>
         </div>

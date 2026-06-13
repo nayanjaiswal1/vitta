@@ -17,7 +17,7 @@ import type {
   CreatePrivacyRuleDto,
   UpdatePrivacyRuleDto,
   UpdateMemberRoleDto,
-} from '../types';
+} from '@/types/group.types';
 
 // Households
 export const getHouseholds = async (): Promise<Household[]> => {

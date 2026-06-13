@@ -10,7 +10,7 @@ import {
   useSpendingLimits,
   useAllowances,
 } from '../hooks/useHouseholds';
-import { HouseholdRole } from '../types';
+import { HouseholdRole } from '@/types/group.types';
 import { Users, DollarSign, TrendingUp, TrendingDown, Settings, UserPlus } from 'lucide-react';
 import MembersSection from '../components/MembersSection';
 import SpendingLimitsSection from '../components/SpendingLimitsSection';

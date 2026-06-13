@@ -37,7 +37,7 @@ import { useUrlParams } from '@/hooks/useUrlParams';
 import { toast } from 'react-hot-toast';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { UsageLimitBanner, ProtectedAction } from '@/components/feature-gate';
-import { FeatureFlag } from '@/config/subscription-config';
+import { FeatureFlag } from '@/types/settings.types';
 import { StatusBar } from '@/components/ui/StatusBar';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useTransactionNavigation } from '../hooks/useTransactionNavigation';

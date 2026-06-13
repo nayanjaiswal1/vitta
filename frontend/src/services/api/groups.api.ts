@@ -1,11 +1,5 @@
 import { api, ApiResponse } from './core';
-import type { GroupWithMembers, AddMemberResponse } from '@/types';
-
-export interface GroupsFilters {
-  search?: string;
-  limit?: number;
-  offset?: number;
-}
+import type { GroupWithMembers, AddMemberResponse, GroupsFilters } from '@/types/group.types';
 
 export const groupsApi = {
   getAll: (filters?: GroupsFilters): ApiResponse<any[]> => api.get('/groups', filters),

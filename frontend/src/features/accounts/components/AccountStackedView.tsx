@@ -3,7 +3,7 @@
  */
 
 import { memo } from 'react';
-import { AccountWithStatus, AccountActions as AccountActionsType } from '../types';
+import { AccountWithStatus, AccountActions as AccountActionsType } from '@/types/account.types';
 import { AccountIcon } from './AccountIcon';
 import { AccountBalance } from './AccountBalance';
 import { ReconciliationStatusBadge } from './ReconciliationStatusBadge';

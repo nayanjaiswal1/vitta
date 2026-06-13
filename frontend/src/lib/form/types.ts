@@ -1,141 +1,69 @@
-import { z } from 'zod';
-import { FieldValues, Path, UseFormReturn } from 'react-hook-form';
+/**
+ * DEPRECATED: This file is maintained for backward compatibility.
+ * All types have been consolidated in @/types/form.types.ts
+ *
+ * For new code, import from:
+ * import { FieldType, FormConfig, etc. } from '@/types/form.types.ts'
+ *
+ * This file re-exports everything from the new consolidated location.
+ */
 
-export type FieldType =
-  | 'text'
-  | 'email'
-  | 'password'
-  | 'number'
-  | 'date'
-  | 'datetime-local'
-  | 'color'
-  | 'select'
-  | 'searchable-select'
-  | 'multiselect'
-  | 'creatable-multiselect'
-  | 'textarea'
-  | 'checkbox'
-  | 'radio'
-  | 'switch'
-  | 'currency'
-  | 'percentage'
-  | 'search'
-  | 'custom';
-
-export interface SelectOption {
-  value: string | number;
-  label: string;
-  color?: string;
-  icon?: React.ReactNode;
-  disabled?: boolean;
-}
-
-export interface FieldConfig<TFieldValues extends FieldValues = FieldValues> {
-  name: Path<TFieldValues>;
-  label: string;
-  type: FieldType;
-  placeholder?: string;
-  description?: string;
-  defaultValue?: any;
-  options?: SelectOption[];
-  required?: boolean;
-  disabled?: boolean;
-  readonly?: boolean;
-  min?: number;
-  max?: number;
-  step?: number;
-  rows?: number;
-  className?: string;
-  onChange?: (value: any, form: UseFormReturn<TFieldValues>) => void;
-  onCreateNew?: (searchQuery: string) => Promise<string> | string;
-  condition?: (values: Partial<TFieldValues>) => boolean;
-  component?: string;
-  props?: Record<string, any>;
-  grid?: {
-    col?: number;
-    row?: number;
-    colSpan?: number;
-    rowSpan?: number;
-  };
-}
-
-export interface FieldCondition {
-  field: string;
-  equals?: string | number | boolean;
-  notEquals?: string | number | boolean;
-  contains?: string;
-  gt?: number;
-  lt?: number;
-  isEmpty?: boolean;
-  isNotEmpty?: boolean;
-}
-
-export interface FieldConfig<TFieldValues extends Record<string, any> = any> {
-  name: keyof TFieldValues & string;
-  label: string;
-  type: FieldType;
-  placeholder?: string;
-  description?: string;
-  defaultValue?: any;
-  options?: SelectOption[];
-  required?: boolean;
-  disabled?: boolean;
-  readonly?: boolean;
-  min?: number;
-  max?: number;
-  step?: number;
-  rows?: number;
-  className?: string;
-  grid?: {
-    col?: number;
-    row?: number;
-    colSpan?: number;
-    rowSpan?: number;
-  };
-  condition?: FieldCondition | ((values: Partial<TFieldValues>) => boolean);
-  onChange?: (value: any, form: any) => void;
-  onCreateNew?: (searchQuery: string) => Promise<string> | string;
-  component?: string;
-  props?: Record<string, any>;
-}
-
-export interface FormSection<TFieldValues extends Record<string, any> = any> {
-  title?: string;
-  description?: string;
-  fields: FieldConfig<TFieldValues>[];
-  columns?: number;
-  condition?: FieldCondition | ((values: Partial<TFieldValues>) => boolean);
-}
-
-export interface FormConfig<TFieldValues extends Record<string, any> = any> {
-  id?: string;
-  title?: string;
-  description?: string;
-  sections: FormSection<TFieldValues>[];
-  schema: z.ZodSchema<TFieldValues>;
-  defaultValues?: Partial<TFieldValues>;
-  mode?: 'create' | 'edit' | 'filter' | 'search';
-}
-
-export interface FormSubmitOptions<TFieldValues extends Record<string, any> = any> {
-  onSuccess?: (data: TFieldValues) => void;
-  onError?: (error: Error) => void;
-  transform?: (data: TFieldValues) => any;
-}
-
-export interface FilterConfig<
-  TFieldValues extends Record<string, any> = any,
-> extends FormConfig<TFieldValues> {
-  onClear?: () => void;
-  clearButtonLabel?: string;
-  applyButtonLabel?: string;
-  showClearButton?: boolean;
-}
-
-export interface SearchConfig<
-  TFieldValues extends Record<string, any> = any,
-> extends FormConfig<TFieldValues> {
-  debounceMs?: number;
-  onSearch?: (data: TFieldValues) => void;
-  clearOnSubmit?: boolean;
-}
+// Re-export all form types from the new consolidated location
+export {
+  // Form Core Types
+  type FieldType,
+  type SelectOption,
+  type FieldCondition,
+  type FieldConfig,
+  type FormSection,
+  type FormConfig,
+  type FormSubmitOptions,
+  type FilterConfig,
+  type SearchConfig,
+  // Form Component Props
+  type ConfigurableFormProps,
+  type FilterFormProps,
+  type SearchFormProps,
+  type FormFieldProps,
+  // Field Component Props
+  type FieldWrapperProps,
+  type TextFieldProps,
+  type SelectFieldProps,
+  type DateFieldProps,
+  type CurrencyFieldProps,
+  type TextAreaFieldProps,
+  type CheckboxFieldProps,
+  type SwitchFieldProps,
+  type RadioFieldProps,
+  type ColorFieldProps,
+  type SearchableSelectFieldProps,
+  type MultiSelectFieldProps,
+  type CreatableMultiSelectFieldProps,
+  // Select Option Types
+  type SearchableSelectOption,
+  type MultiSelectOption,
+  type SearchableSelectProps,
+  type CreatableMultiSelectProps,
+  // Modal Types
+  type ModalProps,
+  type GenericEntityModalProps,
+  type EntityCrudModalProps,
+  // Step/Confirmation Types
+  type Step,
+  type TwoStepFormProps,
+  type StepContentProps,
+  type StepNavigationProps,
+  type WarningItem,
+  type ConfirmationStepsProps,
+  type StepIndicatorProps,
+  type DangerButtonProps,
+  // UI Component Types
+  type InputProps,
+  type BadgeProps,
+  type AlertProps,
+  type AlertTitleProps,
+  type AlertDescriptionProps,
+  // Utilities
+  type FormHookReturn,
+  type FieldError,
+} from '@/types/form.types';

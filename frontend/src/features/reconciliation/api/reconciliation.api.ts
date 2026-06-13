@@ -1,50 +1,14 @@
 import { api } from '@services/api';
-
-export interface StatementTransaction {
-  amount: number;
-  date: string;
-  description: string;
-  referenceNumber?: string;
-}
-
-export interface StartReconciliationDto {
-  accountId: string;
-  startDate: string;
-  endDate: string;
-  statementBalance: number;
-  notes?: string;
-}
-
-export interface UploadStatementDto {
-  transactions: StatementTransaction[];
-}
-
-export interface MatchTransactionDto {
-  reconciliationTransactionId: string;
-  transactionId: string;
-  isManual?: boolean;
-  notes?: string;
-}
-
-export interface UnmatchTransactionDto {
-  reconciliationTransactionId: string;
-}
-
-export interface AdjustmentDto {
-  type: string;
-  amount: number;
-  reason: string;
-}
-
-export interface CompleteReconciliationDto {
-  notes?: string;
-  adjustments?: AdjustmentDto[];
-}
-
-export interface AdjustBalanceDto {
-  amount: number;
-  reason: string;
-}
+import {
+  StatementTransaction,
+  StartReconciliationDto,
+  UploadStatementDto,
+  MatchTransactionDto,
+  UnmatchTransactionDto,
+  AdjustmentDto,
+  CompleteReconciliationDto,
+  AdjustBalanceDto,
+} from '@/types/account.types';
 
 export const reconciliationApi = {
   startReconciliation: (data: StartReconciliationDto): Promise<any> =>

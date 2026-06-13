@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FormConfig } from '../../../lib/form/types';
+import { FormConfig } from '@/types/form.types';
 
 export const tagSchema = z.object({
   name: z.string().min(1, 'Tag name is required').max(50),

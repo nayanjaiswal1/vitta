@@ -3,22 +3,7 @@ import { transactionsApi } from '@services/api';
 import { Lightbulb, TrendingUp, Clock, X } from 'lucide-react';
 import { useDebounce } from '@/hooks/useDebounce';
 import { Button } from '@/components/ui/button';
-
-interface TransactionSuggestion {
-  patternId: string;
-  description: string;
-  merchantName?: string;
-  type: 'income' | 'expense' | 'transfer';
-  categoryId?: string;
-  accountId?: string;
-  tagIds?: string[];
-  amount?: number;
-  location?: string;
-  notes?: string;
-  confidence: number;
-  usageCount: number;
-  lastUsedAt: Date;
-}
+import type { TransactionSuggestion } from '@/types/transaction.types';
 
 interface TransactionSuggestionsProps {
   description: string;

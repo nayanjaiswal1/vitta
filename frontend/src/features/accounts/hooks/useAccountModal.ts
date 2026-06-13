@@ -6,7 +6,7 @@
 import { useState, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { accountsApi } from '@services/api';
-import { AccountModalState, AccountWithStatus } from '../types';
+import { AccountModalState, AccountWithStatus } from '@/types/account.types';
 
 /**
  * Modal state management with type-safe discriminated union

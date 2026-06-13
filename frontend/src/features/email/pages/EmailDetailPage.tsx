@@ -8,18 +8,7 @@ import { toast } from 'react-hot-toast';
 import api from '@/services/api';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 import { PageTitle } from '@/components/ui/PageTitle';
-
-interface ParsedTransaction {
-  amount: number;
-  currency?: string;
-  date: string;
-  description: string;
-  merchant?: string;
-  type: 'income' | 'expense';
-  confidence: number;
-  saved?: boolean;
-  transactionId?: string;
-}
+import type { ParsedEmailTransaction } from '@/types/transaction.types';
 
 const EmailDetailPage: React.FC = () => {
   const { emailId } = useParams<{ emailId: string }>();
@@ -28,7 +17,7 @@ const EmailDetailPage: React.FC = () => {
   const { setLabel, clearLabel } = useBreadcrumbContext();
 
   const [isEditing, setIsEditing] = useState(false);
-  const [editedTransactions, setEditedTransactions] = useState<ParsedTransaction[]>([]);
+  const [editedTransactions, setEditedTransactions] = useState<ParsedEmailTransaction[]>([]);
 
   // Fetch email details
   const { data: email, isLoading } = useQuery({
@@ -51,7 +40,7 @@ const EmailDetailPage: React.FC = () => {
 
   // Update parsed data mutation
   const updateMutation = useMutation({
-    mutationFn: async (data: { transactions: ParsedTransaction[] }) => {
+    mutationFn: async (data: { transactions: ParsedEmailTransaction[] }) => {
       const response = await api.patch(`/email/messages/${emailId}/parsed-data`, data);
       return response.data;
     },

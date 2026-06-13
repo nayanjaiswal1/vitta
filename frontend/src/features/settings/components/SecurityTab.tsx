@@ -87,10 +87,7 @@ export default function SecurityTab() {
                 Disable 2FA
               </Button>
             ) : (
-              <Button
-                onClick={() => setShowEnableModal(true)}
-                variant="default"
-              >
+              <Button onClick={() => setShowEnableModal(true)} variant="default">
                 Enable 2FA
               </Button>
             )}

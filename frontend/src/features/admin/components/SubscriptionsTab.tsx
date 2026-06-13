@@ -1,5 +1,6 @@
-import { SubscriptionTier, FeatureFlag, FEATURE_ACCESS } from '@/config/subscription-config';
-import { AdminUser as User } from '../types';
+import { SubscriptionTier, FeatureFlag } from '@/types/settings.types';
+import { FEATURE_ACCESS } from '@/config/subscription-config';
+import type { AdminUser as User } from '@/types/auth.types';
 import { TIER_CONFIG } from '../config/constants';
 
 interface SubscriptionsTabProps {

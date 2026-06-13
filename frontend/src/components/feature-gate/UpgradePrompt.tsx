@@ -1,5 +1,5 @@
 import { Lock, Crown, Zap, TrendingUp } from 'lucide-react';
-import { SubscriptionTier, FeatureFlag } from '@/config/subscription-config';
+import { SubscriptionTier, FeatureFlag } from '@/types/settings.types';
 import { Button } from '@/design-system';
 
 const TIER_INFO = {

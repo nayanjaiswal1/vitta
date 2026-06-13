@@ -25,7 +25,7 @@ import {
   useSuspendMember,
   useUnsuspendMember,
 } from '../hooks/useHouseholds';
-import { HouseholdRole } from '../types';
+import { HouseholdRole } from '@/types/group.types';
 import { MoreVertical, Crown, Shield, User, UserX, Ban, Play } from 'lucide-react';
 import EditMemberRoleDialog from './EditMemberRoleDialog';
 

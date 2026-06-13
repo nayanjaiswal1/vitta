@@ -1,46 +1,9 @@
-import { ReactNode, useId } from 'react';
+import { useId } from 'react';
 import { VirtualTable } from '@/components/virtual';
+import type { ColumnConfig, DataTableProps } from '@/types/common.types';
 
-export interface ColumnConfig<T = any> {
-  key: string;
-  label: string;
-  render?: (value: any, row: T) => ReactNode;
-  sortable?: boolean;
-  width?: string;
-  align?: 'left' | 'center' | 'right';
-  className?: string;
-  /**
-   * Description for screen readers
-   */
-  ariaLabel?: string;
-}
-
-export interface DataTableProps<T = any> {
-  columns: ColumnConfig<T>[];
-  data: T[];
-  keyExtractor: (row: T) => string;
-  loading?: boolean;
-  emptyMessage?: string;
-  selectable?: boolean;
-  selectedIds?: string[];
-  onSelectAll?: () => void;
-  onSelectOne?: (id: string) => void;
-  actions?: (row: T) => ReactNode;
-  onRowClick?: (row: T) => void;
-  className?: string;
-  /**
-   * Enable virtual scrolling for large datasets
-   */
-  enableVirtualScrolling?: boolean;
-  /**
-   * Row height for virtual scrolling (in pixels)
-   */
-  virtualRowHeight?: number;
-  /**
-   * Container height for virtual scrolling
-   */
-  virtualHeight?: string | number;
-}
+// Re-export for backwards compatibility
+export type { ColumnConfig, DataTableProps } from '@/types/common.types';
 
 export function DataTable<T = any>({
   columns,

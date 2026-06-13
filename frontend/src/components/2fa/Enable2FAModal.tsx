@@ -142,11 +142,7 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
                     readOnly
                     className="flex-1 rounded-md border border-border px-3 py-2 font-mono text-sm bg-muted"
                   />
-                  <Button
-                    onClick={handleCopySecret}
-                    variant="ghost"
-                    size="sm"
-                  >
+                  <Button onClick={handleCopySecret} variant="ghost" size="sm">
                     {copied ? <CheckCircle className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                     {copied ? 'Copied!' : 'Copy'}
                   </Button>
@@ -181,12 +177,7 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
 
               {/* Action Buttons */}
               <div className="flex gap-3 pt-4">
-                <Button
-                  onClick={onClose}
-                  variant="outline"
-                  size="sm"
-                  className="flex-1"
-                >
+                <Button onClick={onClose} variant="outline" size="sm" className="flex-1">
                   Cancel
                 </Button>
                 <Button
@@ -229,7 +220,10 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
           <div className="rounded-lg border border-border bg-muted p-4">
             <div className="grid grid-cols-2 gap-2 font-mono text-sm">
               {backupCodes.map((code, index) => (
-                <div key={index} className="rounded bg-card px-3 py-2 text-center border border-border">
+                <div
+                  key={index}
+                  className="rounded bg-card px-3 py-2 text-center border border-border"
+                >
                   {code}
                 </div>
               ))}
@@ -258,12 +252,7 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
             </Button>
           </div>
 
-          <Button
-            onClick={handleComplete}
-            variant="default"
-            size="sm"
-            className="w-full"
-          >
+          <Button onClick={handleComplete} variant="default" size="sm" className="w-full">
             Done
           </Button>
         </div>

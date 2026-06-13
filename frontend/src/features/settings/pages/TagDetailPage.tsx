@@ -122,11 +122,7 @@ export default function TagDetailPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <Button
-          onClick={() => navigate(-1)}
-          variant="ghost"
-          size="icon"
-        >
+        <Button onClick={() => navigate(-1)} variant="ghost" size="icon">
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div className="flex items-center gap-3 flex-1">

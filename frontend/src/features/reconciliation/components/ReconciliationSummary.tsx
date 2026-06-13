@@ -92,11 +92,15 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
         <div className="bg-card p-4 rounded-lg shadow border border-border">
           <div className="flex items-center gap-3 mb-2">
             <div className={`p-2 ${isBalanced ? 'bg-success/10' : 'bg-destructive/10'} rounded-lg`}>
-              <AlertCircle className={`w-5 h-5 ${isBalanced ? 'text-success' : 'text-destructive'}`} />
+              <AlertCircle
+                className={`w-5 h-5 ${isBalanced ? 'text-success' : 'text-destructive'}`}
+              />
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Difference</p>
-              <p className={`text-lg font-bold ${isBalanced ? 'text-success' : 'text-destructive'}`}>
+              <p
+                className={`text-lg font-bold ${isBalanced ? 'text-success' : 'text-destructive'}`}
+              >
                 {symbol()}
                 {Math.abs(difference).toFixed(2)}
               </p>
@@ -159,10 +163,7 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
       {/* Action Buttons */}
       {reconciliation.status === 'in_progress' && (
         <div className="flex gap-4 justify-end">
-          <Button
-            onClick={onCancel}
-            variant="outline"
-          >
+          <Button onClick={onCancel} variant="outline">
             Cancel
           </Button>
           <button

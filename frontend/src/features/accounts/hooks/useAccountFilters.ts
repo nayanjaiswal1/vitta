@@ -4,7 +4,7 @@
  */
 
 import { useMemo } from 'react';
-import { AccountWithStatus, AccountFilters } from '../types';
+import { AccountWithStatus, AccountFilters } from '@/types/account.types';
 
 /**
  * Filter accounts based on multiple criteria

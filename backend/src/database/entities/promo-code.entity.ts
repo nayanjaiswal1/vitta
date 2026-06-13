@@ -59,7 +59,7 @@ export class PromoCode extends BaseEntity {
     type: 'enum',
     enum: SubscriptionTier,
     array: true,
-    default: "{}",
+    default: '{}',
     enumName: 'subscription_tier',
     name: 'applicable_tiers',
   })

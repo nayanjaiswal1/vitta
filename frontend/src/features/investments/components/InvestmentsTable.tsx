@@ -46,11 +46,7 @@ export function InvestmentsTable({
         <p className="mt-2 text-sm text-muted-foreground">
           Start tracking your investment portfolio
         </p>
-        <Button
-          onClick={onAddFirst}
-          variant="default"
-          className="mt-4"
-        >
+        <Button onClick={onAddFirst} variant="default" className="mt-4">
           Add Your First Investment
         </Button>
       </div>

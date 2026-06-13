@@ -98,11 +98,7 @@ export function VerifyEmailPage() {
                   </div>
 
                   <div className="space-y-3 pt-2">
-                    <Button
-                      variant="default"
-                      onClick={() => navigate('/login')}
-                      className="w-full"
-                    >
+                    <Button variant="default" onClick={() => navigate('/login')} className="w-full">
                       Go to Login
                     </Button>
                     <Button

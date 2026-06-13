@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FormConfig } from '../../../lib/form/types';
+import { FormConfig } from '@/types/form.types';
 import { format } from 'date-fns';
 import { getCurrencySymbol } from '@/stores/preferencesStore';
 

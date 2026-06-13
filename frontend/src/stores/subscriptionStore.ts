@@ -4,32 +4,10 @@ import {
   SubscriptionTier,
   AddonType,
   TierLimits,
-  getTierLimits,
-  calculateEffectiveLimits,
-} from '@/config/subscription-config';
-
-interface SubscriptionData {
-  tier: SubscriptionTier;
-  status: 'active' | 'expired' | 'trialing' | 'canceled' | 'past_due';
-  startDate: string;
-  endDate?: string;
-  trialEndsAt?: string;
-  features: string[];
-  limits: TierLimits;
-  activeAddons: AddonType[]; // Track active addons
-  billingCycle?: 'monthly' | 'yearly';
-  price?: number;
-}
-
-interface UsageStats {
-  transactionsCount: number;
-  accountsCount: number;
-  categoriesCount: number;
-  budgetsCount: number;
-  reportsCount: number;
-  apiCallsCount: number;
-  storageUsedGB: number;
-}
+  SubscriptionData,
+  UsageStats,
+} from '@/types/settings.types';
+import { getTierLimits, calculateEffectiveLimits } from '@/config/subscription-config';
 
 interface SubscriptionState {
   subscription: SubscriptionData | null;

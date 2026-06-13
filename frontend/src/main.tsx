@@ -35,7 +35,9 @@ if (import.meta.env.PROD) {
         (t) => (
           <div className="flex flex-col gap-2">
             <span className="font-semibold">New version available!</span>
-            <span className="text-sm text-muted-foreground">Click to reload and update the app.</span>
+            <span className="text-sm text-muted-foreground">
+              Click to reload and update the app.
+            </span>
             <button
               onClick={() => {
                 registration.waiting?.postMessage({ type: 'SKIP_WAITING' });

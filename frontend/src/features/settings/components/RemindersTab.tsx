@@ -128,11 +128,7 @@ export default function RemindersTab() {
               </div>
               <div className="flex flex-wrap gap-2 sm:flex-shrink-0">
                 {reminder.status === 'active' && (
-                  <Button
-                    onClick={() => handleDismiss(reminder.id)}
-                    variant="outline"
-                    size="sm"
-                  >
+                  <Button onClick={() => handleDismiss(reminder.id)} variant="outline" size="sm">
                     Dismiss
                   </Button>
                 )}

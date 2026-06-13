@@ -55,10 +55,7 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
       }
       size="3xl"
       footer={
-        <Button
-          onClick={onClose}
-          variant="outline"
-        >
+        <Button onClick={onClose} variant="outline">
           Close
         </Button>
       }

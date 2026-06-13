@@ -1,14 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { groupsApi, GroupsFilters } from '@services/api/groups.api';
-
-export interface Group {
-  id: string;
-  name: string;
-  description?: string;
-  currency: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
+import { groupsApi } from '@services/api/groups.api';
+import type { GroupsFilters } from '@/types/group.types';
 
 export function useGroups(filters?: GroupsFilters) {
   return useQuery({

@@ -346,10 +346,7 @@ export default function FileUploadModal({
             </div>
 
             <div className="flex justify-end gap-2">
-              <Button
-                onClick={resetAndClose}
-                variant="outline"
-              >
+              <Button onClick={resetAndClose} variant="outline">
                 Cancel
               </Button>
               <Button
@@ -460,7 +457,9 @@ export default function FileUploadModal({
             </div>
 
             <div className="mt-4 rounded-lg border border-border bg-card p-3">
-              <label className="block text-xs font-medium text-muted-foreground mb-1">Account</label>
+              <label className="block text-xs font-medium text-muted-foreground mb-1">
+                Account
+              </label>
               <input
                 type="text"
                 {...register('accountId')}

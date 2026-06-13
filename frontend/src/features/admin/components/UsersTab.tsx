@@ -2,20 +2,10 @@ import { useState } from 'react';
 import { Search, RefreshCw, Edit, DollarSign, Ban, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { AdminUser as User } from '../types';
+import type { AdminUser as User } from '@/types/auth.types';
+import type { UsersTabProps } from '@/types/admin.types';
 import { TIER_CONFIG } from '../config/constants';
 import { ActionButton } from './ActionButton';
-
-interface UsersTabProps {
-  users: User[];
-  loading: boolean;
-  page: number;
-  totalPages: number;
-  onPageChange: (page: number) => void;
-  onEditUser: (user: User) => void;
-  onEditSubscription: (user: User) => void;
-  onSuspendUser: (userId: string, suspend: boolean) => void;
-}
 
 export const UsersTab = ({
   users,

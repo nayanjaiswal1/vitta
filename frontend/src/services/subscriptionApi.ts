@@ -1,5 +1,5 @@
 import api from './api';
-import { SubscriptionTier } from '@/config/subscription-config';
+import { SubscriptionTier } from '@/types/settings.types';
 
 export interface SubscriptionResponse {
   id: string;

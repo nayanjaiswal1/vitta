@@ -245,10 +245,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
               />
             </div>
             <div className="flex justify-between pt-4">
-              <Button
-                onClick={handleCancel}
-                variant="outline"
-              >
+              <Button onClick={handleCancel} variant="outline">
                 Cancel
               </Button>
               <Button
@@ -277,10 +274,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
                 <ChevronLeft className="w-4 h-4" />
                 Back
               </Button>
-              <Button
-                variant="destructive"
-                onClick={handleCancel}
-              >
+              <Button variant="destructive" onClick={handleCancel}>
                 Cancel
               </Button>
             </div>

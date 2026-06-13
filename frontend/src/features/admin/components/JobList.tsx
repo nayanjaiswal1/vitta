@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useJobs } from '../hooks/useJobs';
-import { Job, JobStatus, JobType } from '../types';
+import { Job, JobStatus, JobType, JobListProps } from '@/types/admin.types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/design-system/Card';
 import { Badge } from '@/design-system/Badge';
 import { Button } from '@/components/ui/button';
@@ -31,12 +31,6 @@ import {
   ListChecks,
 } from 'lucide-react';
 import { format } from 'date-fns';
-
-interface JobListProps {
-  onViewDetails: (job: Job) => void;
-  onRetryJob: (job: Job) => void;
-  onCancelJob: (job: Job) => void;
-}
 
 export default function JobListImproved({ onViewDetails, onRetryJob, onCancelJob }: JobListProps) {
   const [statusFilter, setStatusFilter] = useState<JobStatus | 'all'>('all');

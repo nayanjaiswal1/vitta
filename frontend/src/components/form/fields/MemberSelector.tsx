@@ -1,14 +1,7 @@
 import { useFormContext, Controller } from 'react-hook-form';
 import { Users, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
-interface Member {
-  id: string;
-  userId?: string;
-  user?: { firstName: string; lastName: string };
-  isExternalContact?: boolean;
-  externalName?: string;
-}
+import type { Member } from '@/types/group.types';
 
 interface MemberSelectorProps {
   name: string;

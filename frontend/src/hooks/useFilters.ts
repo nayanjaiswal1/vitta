@@ -1,18 +1,8 @@
 import { useState, useMemo, useCallback } from 'react';
+import type { FilterConfig, DateRangeFilter, FilterValues, FilterType } from '@/types/api.types';
 
-export interface FilterConfig<T = any> {
-  key: keyof T;
-  type: 'text' | 'select' | 'date' | 'dateRange' | 'number' | 'boolean';
-  label: string;
-  options?: Array<{ value: any; label: string }>;
-}
-
-export interface DateRangeFilter {
-  startDate?: string;
-  endDate?: string;
-}
-
-export type FilterValues = Record<string, any>;
+// Re-export for backwards compatibility
+export type { FilterConfig, DateRangeFilter, FilterValues, FilterType } from '@/types/api.types';
 
 interface UseFiltersOptions<T> {
   data: T[];

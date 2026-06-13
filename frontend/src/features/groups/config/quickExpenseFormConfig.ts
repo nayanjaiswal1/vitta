@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { FormConfig, SelectOption } from '../../../../lib/form/types';
+import { FormConfig, SelectOption } from '@/types/form.types';
+import { SPLIT_TYPE_OPTIONS } from '../../../../config/select-options.config';
 
 export const quickExpenseSchema = z.object({
   amount: z.string().min(1, 'Amount is required'),
@@ -75,11 +76,7 @@ export function getQuickExpenseFormConfig(
             label: 'Split Type',
             type: 'radio',
             required: true,
-            options: [
-              { value: 'equal', label: 'Split Equally' },
-              { value: 'you-paid', label: 'You paid for them' },
-              { value: 'they-paid', label: 'They paid for you' },
-            ],
+            options: SPLIT_TYPE_OPTIONS,
           },
         ],
       },

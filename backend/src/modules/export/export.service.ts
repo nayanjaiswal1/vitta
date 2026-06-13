@@ -34,7 +34,11 @@ export class ExportService {
       Date: format(new Date(t.date), 'yyyy-MM-dd'),
       Description: t.description,
       Category: t.category?.name || 'Uncategorized',
-      Tags: t.tagLinks?.map((tl) => tl.tag).map((tag) => tag.name).join(', ') || '',
+      Tags:
+        t.tagLinks
+          ?.map((tl) => tl.tag)
+          .map((tag) => tag.name)
+          .join(', ') || '',
       Account: t.account?.name || '',
       Type: t.type,
       Amount: t.type === TransactionType.EXPENSE ? -Math.abs(Number(t.amount)) : Number(t.amount),
@@ -92,7 +96,11 @@ export class ExportService {
         date: format(new Date(t.date), 'yyyy-MM-dd'),
         description: t.description,
         category: t.category?.name || 'Uncategorized',
-        tags: t.tagLinks?.map((tl) => tl.tag).map((tag) => tag.name).join(', ') || '',
+        tags:
+          t.tagLinks
+            ?.map((tl) => tl.tag)
+            .map((tag) => tag.name)
+            .join(', ') || '',
         account: t.account?.name || '',
         type: t.type,
         amount: t.type === TransactionType.EXPENSE ? -Math.abs(Number(t.amount)) : Number(t.amount),
@@ -749,7 +757,7 @@ export class ExportService {
     userId: string,
     filters: ExportTransactionsDto,
   ): Promise<Transaction[]> {
-    const where: any = { userId,  };
+    const where: any = { userId };
 
     // Date range
     if (filters.startDate && filters.endDate) {
@@ -849,7 +857,7 @@ export class ExportService {
     let query = this.transactionRepository
       .createQueryBuilder('t')
       .where('t.userId = :userId', { userId })
-      .andWhere('t.isDeleted = :isDeleted', {  });
+      .andWhere('t.isDeleted = :isDeleted', {});
 
     if (filters.startDate && filters.endDate) {
       query = query.andWhere('t.date BETWEEN :startDate AND :endDate', {

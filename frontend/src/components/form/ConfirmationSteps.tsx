@@ -49,10 +49,7 @@ export function ConfirmationSteps({
       </ul>
 
       <div className="flex justify-end gap-3 pt-4">
-        <Button
-          onClick={onCancel}
-          variant="outline"
-        >
+        <Button onClick={onCancel} variant="outline">
           Cancel
         </Button>
         <Button
@@ -125,7 +122,11 @@ export function DangerButton({
       onClick={onClick}
       disabled={isLoading}
       variant={variant === 'primary' ? 'ghost' : 'outline'}
-      className={variant === 'primary' ? 'text-destructive hover:bg-destructive/20 hover:text-destructive' : undefined}
+      className={
+        variant === 'primary'
+          ? 'text-destructive hover:bg-destructive/20 hover:text-destructive'
+          : undefined
+      }
     >
       {isLoading ? 'Processing...' : label}
     </Button>

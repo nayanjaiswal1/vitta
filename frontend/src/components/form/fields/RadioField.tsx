@@ -1,5 +1,5 @@
 import { FieldValues, UseFormReturn } from 'react-hook-form';
-import { FieldConfig } from '../../../lib/form/types';
+import { FieldConfig } from '@/types/form.types';
 import { FieldWrapper } from './FieldWrapper';
 
 interface RadioFieldProps<TFieldValues extends FieldValues> {

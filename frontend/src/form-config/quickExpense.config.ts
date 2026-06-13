@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FormConfig } from '@/lib/form/types';
+import { FormConfig } from '@/types/form.types';
 
 export const quickExpenseSchema = z.object({
   amount: z.string().min(1, 'Amount is required'),

@@ -4,7 +4,7 @@
  */
 
 import { useMemo } from 'react';
-import { AccountWithStatus, AccountStatistics } from '../types';
+import { AccountWithStatus, AccountStatistics } from '@/types/account.types';
 import { AccountType } from '@/types/entities';
 
 /**

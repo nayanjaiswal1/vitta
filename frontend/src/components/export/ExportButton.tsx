@@ -12,9 +12,10 @@ import { FileDownload, Description, TableChart, PictureAsPdf } from '@mui/icons-
 import { toast } from 'react-hot-toast';
 import { getErrorMessage } from '@/utils/response';
 import { Button } from '@/components/ui/button';
+import type { ExportFormat, ExportEntity } from '@/types/common.types';
 
-export type ExportFormat = 'csv' | 'excel' | 'pdf';
-export type ExportEntity = 'transactions' | 'budgets' | 'analytics' | 'accounts';
+// Re-export for backwards compatibility
+export type { ExportFormat, ExportEntity } from '@/types/common.types';
 
 interface ExportButtonProps {
   entityType: ExportEntity;

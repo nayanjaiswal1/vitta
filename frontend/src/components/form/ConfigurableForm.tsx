@@ -1,7 +1,7 @@
 import { useForm, FieldValues, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
-import { FormConfig } from '../../lib/form/types';
+import { FormConfig } from '@/types/form.types';
 import { FormField } from './FormField';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -153,20 +153,11 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
         {!hideButtons && (
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-border mt-4">
             {showCancel && onCancel && (
-              <Button
-                type="button"
-                onClick={onCancel}
-                disabled={isLoading}
-                variant="outline"
-              >
+              <Button type="button" onClick={onCancel} disabled={isLoading} variant="outline">
                 {cancelLabel}
               </Button>
             )}
-            <Button
-              type="submit"
-              disabled={isLoading || !isDirty}
-              variant="default"
-            >
+            <Button type="submit" disabled={isLoading || !isDirty} variant="default">
               {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
               {isLoading ? 'Saving...' : submitLabel}
             </Button>

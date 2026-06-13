@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { insightsApi } from '@services/api';
-import { InsightsOptions } from '../types/insights.types';
 import { toast } from 'react-hot-toast';
+import type { InsightsOptions } from '@types/budget.types';
 
 export const useInsights = (options?: InsightsOptions) => {
   return useQuery({

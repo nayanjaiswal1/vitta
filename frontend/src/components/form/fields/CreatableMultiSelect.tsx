@@ -2,23 +2,10 @@ import { Fragment, useState } from 'react';
 import { Combobox, Transition } from '@headlessui/react';
 import { Check, X, Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import type { MultiSelectOption, CreatableMultiSelectProps } from '@/types/common.types';
 
-export interface MultiSelectOption {
-  value: string | number;
-  label: string;
-  color?: string;
-}
-
-interface CreatableMultiSelectProps {
-  value: string[];
-  onChange: (value: string[]) => void;
-  options: MultiSelectOption[];
-  placeholder?: string;
-  onCreateNew?: (searchQuery: string) => Promise<string> | string;
-  disabled?: boolean;
-  error?: string;
-  allowCreate?: boolean;
-}
+// Re-export for backwards compatibility
+export type { MultiSelectOption, CreatableMultiSelectProps } from '@/types/common.types';
 
 export function CreatableMultiSelect({
   value,

@@ -102,20 +102,14 @@ export abstract class BaseJobProcessor {
   /**
    * Log info message
    */
-  protected async logInfo(
-    message: string,
-    context?: Record<string, any>,
-  ): Promise<void> {
+  protected async logInfo(message: string, context?: Record<string, any>): Promise<void> {
     await this.jobMonitorService.logJobMessage(bullJobId, JobLogLevel.INFO, message, context);
   }
 
   /**
    * Log warning message
    */
-  protected async logWarning(
-    message: string,
-    context?: Record<string, any>,
-  ): Promise<void> {
+  protected async logWarning(message: string, context?: Record<string, any>): Promise<void> {
     await this.jobMonitorService.logJobMessage(bullJobId, JobLogLevel.WARNING, message, context);
   }
 
@@ -139,10 +133,7 @@ export abstract class BaseJobProcessor {
   /**
    * Log debug message
    */
-  protected async logDebug(
-    message: string,
-    context?: Record<string, any>,
-  ): Promise<void> {
+  protected async logDebug(message: string, context?: Record<string, any>): Promise<void> {
     await this.jobMonitorService.logJobMessage(bullJobId, JobLogLevel.DEBUG, message, context);
   }
 }

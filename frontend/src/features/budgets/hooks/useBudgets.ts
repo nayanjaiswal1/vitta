@@ -2,29 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useCrud, CrudApiWrapped } from '@hooks/useCrud';
 import { budgetsApi } from '@services/api';
 import { queryKeys } from '@/lib/queryKeys';
-
-export interface Budget {
-  id: string;
-  name: string;
-  amount: number;
-  period: 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly';
-  startDate: string;
-  endDate: string;
-  categoryId?: string;
-  alertThreshold?: number;
-  description?: string;
-  spent?: number;
-  remaining?: number;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface BudgetFilters {
-  year?: number;
-  month?: number;
-  categoryId?: string;
-  [key: string]: unknown;
-}
+import type { Budget, BudgetFilters } from '@types/budget.types';
 
 /**
  * Basic CRUD hook for budgets

@@ -1,4 +1,4 @@
-import { SubscriptionTier } from '@/config/subscription-config';
+import { SubscriptionTier } from '@/types/settings.types';
 
 export interface AdminUser {
   id: string;

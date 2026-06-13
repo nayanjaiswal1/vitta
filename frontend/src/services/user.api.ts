@@ -1,18 +1,5 @@
 import { api } from './api';
-
-export interface User {
-  id: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  displayName: string;
-  avatarUrl?: string;
-}
-
-export interface UserSearchParams {
-  query: string;
-  limit?: number;
-}
+import type { User, UserSearchParams } from '@/types/auth.types';
 
 export const userApi = {
   search: (params: UserSearchParams) => api.get<User[]>('/users/search', { params }),

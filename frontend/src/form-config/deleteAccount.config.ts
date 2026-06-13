@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FormConfig } from '@/lib/form/types';
+import { FormConfig } from '@/types/form.types';
 
 export const deleteAccountSchema = z.object({
   password: z.string().min(1, 'Password is required'),

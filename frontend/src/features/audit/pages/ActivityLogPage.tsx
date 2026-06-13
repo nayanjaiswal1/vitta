@@ -298,11 +298,7 @@ export const ActivityLogPage: React.FC = () => {
 
           {/* Actions */}
           <div className="flex items-center gap-2 pb-2">
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => refresh()}
-            >
+            <Button variant="outline" size="icon" onClick={() => refresh()}>
               <RefreshCw className="w-4 h-4" />
             </Button>
             {activeTab === 'logs' && (

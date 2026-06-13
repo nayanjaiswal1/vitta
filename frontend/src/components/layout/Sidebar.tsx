@@ -4,7 +4,7 @@ import { NavLink } from 'react-router-dom';
 import * as Collapsible from '@radix-ui/react-collapsible';
 import { useAuthStore } from '@stores/authStore';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
-import { FeatureFlag } from '@/config/subscription-config';
+import { FeatureFlag } from '@/types/settings.types';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/design-system';
 import { Lock, ChevronDown } from 'lucide-react';
 import {

@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { FormConfig } from '../../../lib/form/types';
+import { FormConfig } from '@/types/form.types';
 import { usePreferencesStore } from '../../../stores/preferencesStore';
+import { ACCOUNT_TYPE_OPTIONS } from '../../../config/select-options.config';
 
 export const accountSchema = z.object({
   name: z
@@ -43,14 +44,7 @@ export function getAccountFormConfig(account?: any): FormConfig<AccountFormData>
             label: 'Account Type',
             type: 'select',
             required: true,
-            options: [
-              { value: 'bank', label: 'Bank Account' },
-              { value: 'wallet', label: 'Digital Wallet' },
-              { value: 'cash', label: 'Cash' },
-              { value: 'card', label: 'Card' },
-              { value: 'investment', label: 'Investment' },
-              { value: 'other', label: 'Other' },
-            ],
+            options: ACCOUNT_TYPE_OPTIONS,
           },
         ],
         columns: 2,

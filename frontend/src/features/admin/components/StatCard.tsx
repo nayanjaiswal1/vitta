@@ -1,5 +1,5 @@
 import { Card } from '@/design-system';
-import { AdminUser as User } from '../types';
+import type { AdminUser as User } from '@/types/auth.types';
 
 interface StatCardProps {
   stat: {

@@ -28,37 +28,7 @@ import { apiClient } from '@/services/api';
 import { useToast } from '@/hooks/use-toast';
 import { ElegantTable } from '@/design-system/ElegantTable';
 import { ColumnDef } from '@tanstack/react-table';
-
-interface ParsedTransaction {
-  date: string;
-  description: string;
-  amount: number;
-  type: 'debit' | 'credit';
-  balance?: number;
-  reference?: string;
-  category?: string;
-}
-
-interface EditableTransaction extends ParsedTransaction {
-  id: string; // Added for table key
-  originalIndex: number; // To track original array index
-  editedDescription?: string;
-  editedAmount?: number;
-  editedDate?: string;
-  editedType?: 'debit' | 'credit';
-  transactionType?: 'income' | 'expense' | 'transfer' | 'lend' | 'borrow' | 'group';
-  categoryId?: string;
-  transferToAccountId?: string;
-  tags?: string[];
-  notes?: string;
-  skip?: boolean;
-  isSelfTransfer?: boolean;
-  linkedTransactionIndex?: number;
-  isDuplicate?: boolean;
-  duplicateReason?: string;
-  lendBorrowId?: string;
-  groupTransactionId?: string;
-}
+import type { EditableTransaction } from '@/types/transaction.types';
 
 interface TransactionBulkImportProps {
   statementId: string;

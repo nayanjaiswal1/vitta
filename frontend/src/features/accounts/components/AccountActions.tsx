@@ -4,7 +4,7 @@
 
 import { memo } from 'react';
 import { Edit2, Trash2, RefreshCcw, MoreVertical } from 'lucide-react';
-import { AccountWithStatus, AccountActions as AccountActionsType } from '../types';
+import { AccountWithStatus, AccountActions as AccountActionsType } from '@/types/account.types';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,

@@ -1,11 +1,5 @@
 import { Button } from '@/components/ui/button';
-
-interface ActionButtonProps {
-  onClick: () => void;
-  icon: any;
-  color: string;
-  title: string;
-}
+import { ActionButtonProps } from '@/types/admin.types';
 
 export const ActionButton = ({ onClick, icon: Icon, color, title }: ActionButtonProps) => (
   <Button

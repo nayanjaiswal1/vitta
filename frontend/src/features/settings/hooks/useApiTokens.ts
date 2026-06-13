@@ -1,19 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@lib/api';
-import type { ApiToken } from '@/types';
-
-export interface CreateTokenDto {
-  name: string;
-  scopes: string[];
-  expiresAt?: string;
-}
-
-export interface UpdateTokenDto {
-  name?: string;
-  scopes?: string[];
-  expiresAt?: string;
-  isActive?: boolean;
-}
+import type { ApiToken, CreateTokenDto, UpdateTokenDto } from '@/types/settings.types';
 
 export const tokenKeys = {
   all: ['api-tokens'] as const,

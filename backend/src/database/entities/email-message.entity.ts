@@ -1,12 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  OneToMany,
-  Unique,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany, Unique } from 'typeorm';
 import { BaseEntity } from '../common/base.entity';
 import { EmailConnection } from './email-connection.entity';
 import { EmailParsingStatus } from './enums';
@@ -92,9 +84,6 @@ export class EmailMessage extends BaseEntity {
   @Column({ type: 'int', nullable: true, name: 'body_size_bytes' })
   bodySizeBytes!: number | null;
 
-  @OneToMany(
-    'EmailExtractedTransaction',
-    (e: { emailMessage: EmailMessage }) => e.emailMessage,
-  )
+  @OneToMany('EmailExtractedTransaction', (e: { emailMessage: EmailMessage }) => e.emailMessage)
   extractedTransactions!: unknown[];
 }

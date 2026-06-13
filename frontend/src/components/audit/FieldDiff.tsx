@@ -1,13 +1,7 @@
 import React from 'react';
 import { format } from 'date-fns';
 import { getCurrencySymbol } from '@/stores/preferencesStore';
-
-interface FieldDiffProps {
-  fieldName: string;
-  before: unknown;
-  after: unknown;
-  type?: 'text' | 'number' | 'date' | 'object' | 'array';
-}
+import { FieldDiffProps } from '@/types/admin.types';
 
 export const FieldDiff: React.FC<FieldDiffProps> = ({
   fieldName,

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { accountsApi, chatApi } from '@services/api';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
-import { FeatureFlag } from '@/config/subscription-config';
+import { FeatureFlag } from '@/types/settings.types';
 import { useNavigate } from 'react-router-dom';
 import ChatFloatingButton from './ChatFloatingButton';
 import ChatHeader from './ChatHeader';

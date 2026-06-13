@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { FieldValues, UseFormReturn } from 'react-hook-form';
-import { FieldConfig } from '../../../lib/form/types';
+import { FieldConfig } from '@/types/form.types';
 import { FieldWrapper } from './FieldWrapper';
 import { Calendar } from 'lucide-react';
 

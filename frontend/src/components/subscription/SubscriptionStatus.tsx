@@ -1,5 +1,5 @@
 import { useSubscriptionStatus } from '@/hooks/useFeatureAccess';
-import { SubscriptionTier } from '@/config/subscription-config';
+import { SubscriptionTier } from '@/types/settings.types';
 import { useNavigate } from 'react-router-dom';
 import { Crown, TrendingUp, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -89,11 +89,7 @@ export function SubscriptionStatus({
           <h3 className={cn('font-semibold', config.color)}>{config.label} Plan</h3>
         </div>
         {showUpgrade && tier !== SubscriptionTier.ENTERPRISE && (
-          <Button
-            onClick={() => navigate('/settings/subscription')}
-            variant="default"
-            size="sm"
-          >
+          <Button onClick={() => navigate('/settings/subscription')} variant="default" size="sm">
             Upgrade
           </Button>
         )}

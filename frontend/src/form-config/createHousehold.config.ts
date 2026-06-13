@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FormConfig } from '@/lib/form/types';
+import { FormConfig } from '@/types/form.types';
 
 const CURRENCIES = [
   { value: 'USD', label: 'US Dollar (USD)' },

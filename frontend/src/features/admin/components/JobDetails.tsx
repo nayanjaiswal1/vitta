@@ -1,5 +1,5 @@
 import { useJobById, useJobLogs } from '../hooks/useJobs';
-import { Job, JobLogLevel } from '../types';
+import { Job, JobLogLevel, JobDetailsProps } from '@/types/admin.types';
 import {
   Dialog,
   DialogContent,
@@ -13,12 +13,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design-system/Tabs';
 import { ScrollArea } from '@/design-system/ScrollArea';
 import { Loader2, AlertCircle, Info, AlertTriangle, Bug } from 'lucide-react';
 import { format } from 'date-fns';
-
-interface JobDetailsProps {
-  job: Job | null;
-  open: boolean;
-  onClose: () => void;
-}
 
 export default function JobDetails({ job, open, onClose }: JobDetailsProps) {
   const { data: freshJob, isLoading } = useJobById(job?.id || '');

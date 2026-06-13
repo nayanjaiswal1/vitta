@@ -131,12 +131,7 @@ export default function DocumentUploadZone({
             )}
           </div>
           {!isProcessing && (
-            <Button
-              onClick={handleRemoveFile}
-              variant="ghost"
-              size="icon"
-              aria-label="Remove file"
-            >
+            <Button onClick={handleRemoveFile} variant="ghost" size="icon" aria-label="Remove file">
               <X className="h-5 w-5 text-muted-foreground" />
             </Button>
           )}

@@ -47,8 +47,16 @@ Select.displayName = 'Select';
 export const SelectGroup = ({ children }: { children: React.ReactNode }) => <>{children}</>;
 SelectGroup.displayName = 'SelectGroup';
 
-export const SelectLabel = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-  <div className={`px-2 py-1.5 text-xs font-semibold text-muted-foreground ${className ?? ''}`}>{children}</div>
+export const SelectLabel = ({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) => (
+  <div className={`px-2 py-1.5 text-xs font-semibold text-muted-foreground ${className ?? ''}`}>
+    {children}
+  </div>
 );
 SelectLabel.displayName = 'SelectLabel';
 

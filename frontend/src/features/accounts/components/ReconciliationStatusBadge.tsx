@@ -4,7 +4,7 @@
 
 import { memo } from 'react';
 import { CheckCircle2, Clock, AlertCircle } from 'lucide-react';
-import { ReconciliationStatus } from '../types';
+import { ReconciliationStatus } from '@/types/account.types';
 
 interface ReconciliationStatusBadgeProps {
   status?: ReconciliationStatus;

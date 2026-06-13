@@ -21,23 +21,10 @@ import { FileDownload, Close } from '@mui/icons-material';
 import { format } from 'date-fns';
 import { toast } from 'react-hot-toast';
 import { getErrorMessage } from '@/utils/response';
-import { ExportFormat, ExportEntity } from './ExportButton';
+import type { ExportFormat, ExportEntity, ExportOptions, ExportFilters } from '@/types/api.types';
 
-export interface ExportOptions {
-  format: ExportFormat;
-  startDate?: string;
-  endDate?: string;
-  includeCharts?: boolean;
-}
-
-export interface ExportFilters {
-  startDate?: string;
-  endDate?: string;
-  categoryIds?: string[];
-  tagIds?: string[];
-  accountIds?: string[];
-  type?: string;
-}
+// Re-export for backwards compatibility
+export type { ExportFormat, ExportEntity, ExportOptions, ExportFilters } from '@/types/api.types';
 
 interface ExportMenuProps {
   open: boolean;

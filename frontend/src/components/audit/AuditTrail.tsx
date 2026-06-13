@@ -4,26 +4,7 @@ import { auditApi } from '@services/api';
 import { FieldDiff } from './FieldDiff';
 import { Download, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
-interface AuditLog {
-  id: string;
-  userId: string;
-  action: string;
-  entityType: string;
-  entityId: string;
-  oldValues: Record<string, unknown>;
-  newValues: Record<string, unknown>;
-  changes: Record<string, { before: unknown; after: unknown }>;
-  description?: string;
-  createdAt: string;
-}
-
-interface AuditTrailProps {
-  entityType: string;
-  entityId: string;
-  showExport?: boolean;
-  maxHeight?: string;
-}
+import { AuditLog, AuditTrailProps } from '@/types/admin.types';
 
 export const AuditTrail: React.FC<AuditTrailProps> = ({
   entityType,
@@ -208,7 +189,9 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
                   )}
                 </div>
 
-                {log.description && <p className="text-muted-foreground text-sm mb-3">{log.description}</p>}
+                {log.description && (
+                  <p className="text-muted-foreground text-sm mb-3">{log.description}</p>
+                )}
 
                 {log.action === 'create' && log.newValues && (
                   <div className="bg-success/10 border border-success/30 rounded p-3 text-sm">

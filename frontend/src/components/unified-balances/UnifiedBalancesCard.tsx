@@ -67,9 +67,7 @@ export function UnifiedBalancesCard() {
               Net Position
             </span>
           </div>
-          <p
-            className={`text-2xl font-bold ${netPosition >= 0 ? 'text-primary' : 'text-warning'}`}
-          >
+          <p className={`text-2xl font-bold ${netPosition >= 0 ? 'text-primary' : 'text-warning'}`}>
             {formatLocale(Math.abs(netPosition))}
           </p>
         </div>

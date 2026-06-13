@@ -26,7 +26,7 @@ import Modal from '@components/ui/Modal';
 import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { useEntityForm } from '@hooks/useEntityForm';
 import { useFormProtection } from '@hooks/useFormProtection';
-import { FormConfig } from '@/lib/form/types';
+import { FormConfig } from '@/types/form.types';
 
 interface EntityCrudModalProps<T> {
   /** Entity being edited (undefined/null for create mode) */

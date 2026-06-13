@@ -246,11 +246,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
             <p className="text-sm text-muted-foreground mb-4">
               Upload bank statements to start processing and view transactions
             </p>
-            <Button
-              variant="default"
-              onClick={() => setShowUpload(true)}
-              size="sm"
-            >
+            <Button variant="default" onClick={() => setShowUpload(true)} size="sm">
               <Upload className="w-4 h-4" />
               Upload Statement
             </Button>
@@ -317,11 +313,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
               ))}
             </div>
             <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => refetch()}
-              >
+              <Button variant="outline" size="sm" onClick={() => refetch()}>
                 <RefreshCw className="w-4 h-4" />
                 Refresh
               </Button>

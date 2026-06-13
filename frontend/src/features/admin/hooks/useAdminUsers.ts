@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import { adminApi } from '@services/api';
-import { SubscriptionTier } from '@/config/subscription-config';
+import { SubscriptionTier } from '@/types/settings.types';
 
 export const useAdminUsers = (page: number) => {
   return useQuery({

@@ -6,7 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/design-system';
 import { ConfigurableForm } from '@/components/form/ConfigurableForm';
-import { FormConfig } from '@/lib/form/types';
+import { FormConfig } from '@/types/form.types';
 import { AlertCircle } from 'lucide-react';
 
 export interface GenericEntityModalProps<T> {

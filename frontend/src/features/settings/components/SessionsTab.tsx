@@ -220,11 +220,7 @@ export default function SessionsTab() {
               >
                 Cancel
               </Button>
-              <Button
-                onClick={confirmRevokeSession}
-                disabled={isRevoking}
-                variant="destructive"
-              >
+              <Button onClick={confirmRevokeSession} disabled={isRevoking} variant="destructive">
                 {isRevoking ? 'Revoking...' : 'Revoke Session'}
               </Button>
             </div>
@@ -250,11 +246,7 @@ export default function SessionsTab() {
               >
                 Cancel
               </Button>
-              <Button
-                onClick={handleRevokeAll}
-                disabled={isRevokingAll}
-                variant="destructive"
-              >
+              <Button onClick={handleRevokeAll} disabled={isRevokingAll} variant="destructive">
                 {isRevokingAll ? 'Logging out...' : 'Logout All Devices'}
               </Button>
             </div>

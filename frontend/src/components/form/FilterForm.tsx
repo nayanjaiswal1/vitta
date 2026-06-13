@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useForm, UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FilterConfig, FieldConfig, FormSection } from '../types';
+import { FilterConfig, FieldConfig, FormSection } from '@/types/form.types';
 import { FormField } from './FormField';
 import { Loader2, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -97,12 +97,7 @@ export function FilterForm<T extends Record<string, any> = any>({
                 Cancel
               </Button>
             )}
-            <Button
-              type="submit"
-              disabled={isLoading}
-              variant="default"
-              size="sm"
-            >
+            <Button type="submit" disabled={isLoading} variant="default" size="sm">
               {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
               {config.applyButtonLabel || 'Apply Filters'}
             </Button>

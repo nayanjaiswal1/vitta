@@ -60,7 +60,9 @@ export function PageHeader({
   customRight,
   className = '',
 }: PageHeaderProps) {
-  const getButtonVariant = (variant: PageHeaderButton['variant'] = 'secondary'): 'default' | 'outline' => {
+  const getButtonVariant = (
+    variant: PageHeaderButton['variant'] = 'secondary',
+  ): 'default' | 'outline' => {
     return variant === 'primary' ? 'default' : 'outline';
   };
 

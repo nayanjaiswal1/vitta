@@ -1,16 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { auditApi } from '@services/api';
-
-export interface AuditFilters {
-  page?: number;
-  limit?: number;
-  startDate?: string;
-  endDate?: string;
-  action?: string;
-  entityType?: string;
-  entityId?: string;
-  search?: string;
-}
+import { AuditFilters } from '@/types/admin.types';
 
 /**
  * Hook for fetching audit logs with filters and pagination

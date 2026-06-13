@@ -79,19 +79,12 @@ export default function InsightsDashboardPage() {
       {/* Header */}
       <div className="flex items-center justify-end">
         <div className="flex items-center gap-3">
-          <Button
-            variant="secondary"
-            onClick={() => setShowFilters(!showFilters)}
-          >
+          <Button variant="secondary" onClick={() => setShowFilters(!showFilters)}>
             <Filter className="w-4 h-4" />
             Filters
           </Button>
 
-          <Button
-            onClick={handleRefresh}
-            disabled={generateInsights.isPending}
-            variant="default"
-          >
+          <Button onClick={handleRefresh} disabled={generateInsights.isPending} variant="default">
             <RefreshCw className={`w-4 h-4 ${generateInsights.isPending ? 'animate-spin' : ''}`} />
             {generateInsights.isPending ? 'Generating...' : 'Refresh'}
           </Button>

@@ -1,10 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../common/base.entity';
 import { ImportSourceKind, ImportStatus } from './enums';
 import { User } from './user.entity';
@@ -23,7 +17,12 @@ export class ImportLog extends BaseEntity {
   @Column({ type: 'varchar', length: 500, name: 'file_name' })
   fileName!: string;
 
-  @Column({ type: 'enum', enum: ImportSourceKind, enumName: 'import_source_kind', name: 'source_kind' })
+  @Column({
+    type: 'enum',
+    enum: ImportSourceKind,
+    enumName: 'import_source_kind',
+    name: 'source_kind',
+  })
   sourceKind!: ImportSourceKind;
 
   @Column({ type: 'bigint', nullable: true, name: 'file_size_bytes' })

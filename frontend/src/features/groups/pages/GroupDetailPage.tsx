@@ -156,11 +156,7 @@ export default function GroupDetailPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate(basePath)}
-          >
+          <Button variant="ghost" size="icon" onClick={() => navigate(basePath)}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           {groupData.description && (
@@ -170,17 +166,11 @@ export default function GroupDetailPage() {
           )}
         </div>
         <div className="flex gap-2">
-          <Button
-            onClick={() => navigate(`/groups/edit/${id}`)}
-            variant="outline"
-          >
+          <Button onClick={() => navigate(`/groups/edit/${id}`)} variant="outline">
             <Settings className="h-4 w-4" />
             Settings
           </Button>
-          <Button
-            onClick={() => setIsAddExpenseModalOpen(true)}
-            variant="default"
-          >
+          <Button onClick={() => setIsAddExpenseModalOpen(true)} variant="default">
             <Plus className="h-4 w-4" />
             Add Expense
           </Button>
@@ -332,10 +322,7 @@ export default function GroupDetailPage() {
         {activeTab === 'members' && (
           <div className="space-y-4">
             <div className="flex justify-end">
-              <Button
-                onClick={() => setIsAddMemberModalOpen(true)}
-                variant="default"
-              >
+              <Button onClick={() => setIsAddMemberModalOpen(true)} variant="default">
                 <Plus className="h-4 w-4" />
                 Add Member
               </Button>

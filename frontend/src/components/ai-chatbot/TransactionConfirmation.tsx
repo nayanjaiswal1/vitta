@@ -59,12 +59,7 @@ export default function TransactionConfirmation({
           <CheckCircle className="w-4 h-4 text-success" />
           Confirm Transaction
         </h3>
-        <Button
-          onClick={onCancel}
-          variant="ghost"
-          size="icon"
-          className="h-7 w-7"
-        >
+        <Button onClick={onCancel} variant="ghost" size="icon" className="h-7 w-7">
           <X className="w-4 h-4" />
         </Button>
       </div>
@@ -141,9 +136,7 @@ export default function TransactionConfirmation({
                 }}
               />
             ) : (
-              <span className="text-sm text-muted-foreground">
-                {parsedData.description}
-              </span>
+              <span className="text-sm text-muted-foreground">{parsedData.description}</span>
             )}
           </div>
           {editMode === 'description' ? (
@@ -181,9 +174,7 @@ export default function TransactionConfirmation({
       {/* Date */}
       <div className="flex items-center gap-2">
         <Calendar className="w-4 h-4 text-muted-foreground" />
-        <span className="text-sm text-muted-foreground">
-          {formatDate(parsedData.date)}
-        </span>
+        <span className="text-sm text-muted-foreground">{formatDate(parsedData.date)}</span>
       </div>
 
       {/* Hashtags/Tags */}
@@ -226,10 +217,7 @@ export default function TransactionConfirmation({
           <p className="text-xs text-muted-foreground mb-1">Detected:</p>
           <div className="space-y-1">
             {parsedData.linkedEntities.map((entity, index) => (
-              <div
-                key={index}
-                className="text-xs text-muted-foreground flex items-center gap-2"
-              >
+              <div key={index} className="text-xs text-muted-foreground flex items-center gap-2">
                 <span className="capitalize">{entity.type}:</span>
                 <span className="font-medium">{entity.name}</span>
               </div>
@@ -249,11 +237,7 @@ export default function TransactionConfirmation({
           <CheckCircle className="w-4 h-4" />
           Confirm & Add
         </Button>
-        <Button
-          onClick={onCancel}
-          variant="outline"
-          size="sm"
-        >
+        <Button onClick={onCancel} variant="outline" size="sm">
           Cancel
         </Button>
       </div>

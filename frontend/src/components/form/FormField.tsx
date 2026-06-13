@@ -1,5 +1,5 @@
 import { FieldValues, UseFormReturn } from 'react-hook-form';
-import { FieldConfig } from '../../lib/form/types';
+import { FieldConfig } from '@/types/form.types';
 import { TextField } from './fields/TextField';
 import { SelectField } from './fields/SelectField';
 import { SearchableSelectField } from './fields/SearchableSelectField';

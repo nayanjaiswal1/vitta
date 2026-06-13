@@ -2,17 +2,11 @@ import { useFormContext, Controller } from 'react-hook-form';
 import { Equal, Hash, Percent, Calculator, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-
-type SplitType = 'equal' | 'exact' | 'percentage' | 'shares';
+import type { SplitType, SplitTypeConfig } from '@/types/transaction.types';
 
 interface SplitTypeSelectorProps {
   name: string;
-  splitTypes?: Array<{
-    type: SplitType;
-    icon: React.ComponentType<any>;
-    label: string;
-    description?: string;
-  }>;
+  splitTypes?: SplitTypeConfig[];
   showDescriptions?: boolean;
 }
 

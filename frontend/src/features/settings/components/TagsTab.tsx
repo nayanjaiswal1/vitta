@@ -43,10 +43,7 @@ export default function TagsTab() {
           <h2 className="text-lg font-semibold text-foreground">Tags</h2>
           <p className="text-sm text-muted-foreground">Label and organize your transactions</p>
         </div>
-        <Button
-          onClick={() => tagModal.openCreate()}
-          variant="default"
-        >
+        <Button onClick={() => tagModal.openCreate()} variant="default">
           <Plus className="h-4 w-4" />
           Add Tag
         </Button>

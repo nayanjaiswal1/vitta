@@ -1,58 +1,5 @@
 import api from './api';
-
-export interface UserSearchResult {
-  status: 'EXISTING_FRIEND' | 'USER_EXISTS_NOT_FRIEND' | 'USER_NOT_FOUND_INVITED' | 'USER_INACTIVE';
-  user?: {
-    id: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    photo?: string;
-    isVerified: boolean;
-  };
-  connection?: {
-    id: string;
-    type: string;
-    status: string;
-    since: Date;
-  };
-  canAddDirectly: boolean;
-  requiresInvitation?: boolean;
-  canAddAsPlaceholder?: boolean;
-  sharedHistory?: {
-    totalExpenses: number;
-    totalAmount: number;
-    lastExpense?: Date;
-  };
-}
-
-export interface Connection {
-  id: string;
-  user: {
-    id: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    photo?: string;
-  };
-  connectionType: string;
-  status: string;
-  since: Date;
-}
-
-export interface ConnectionRequest {
-  id: string;
-  user: {
-    id: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    photo?: string;
-  };
-  message?: string;
-  type: string;
-  createdAt: Date;
-}
+import type { UserSearchResult, Connection, ConnectionRequest } from '@/types/auth.types';
 
 export interface InvitationData {
   email: string;

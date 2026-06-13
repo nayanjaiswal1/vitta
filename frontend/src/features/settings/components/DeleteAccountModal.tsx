@@ -137,16 +137,10 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
             </ul>
 
             <div className="mt-6 flex justify-end space-x-3">
-              <Button
-                onClick={handleClose}
-                variant="outline"
-              >
+              <Button onClick={handleClose} variant="outline">
                 Cancel
               </Button>
-              <Button
-                onClick={() => setStep(2)}
-                variant="destructive"
-              >
+              <Button onClick={() => setStep(2)} variant="destructive">
                 Continue
               </Button>
             </div>
@@ -182,11 +176,7 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
               >
                 Back
               </Button>
-              <Button
-                type="submit"
-                disabled={isDeleting}
-                variant="destructive"
-              >
+              <Button type="submit" disabled={isDeleting} variant="destructive">
                 Continue
               </Button>
             </div>
@@ -235,11 +225,7 @@ export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountMod
                 >
                   Back
                 </Button>
-                <Button
-                  type="submit"
-                  disabled={isDeleting}
-                  variant="destructive"
-                >
+                <Button type="submit" disabled={isDeleting} variant="destructive">
                   {isDeleting ? 'Deleting...' : 'Delete My Account'}
                 </Button>
               </div>

@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { FormConfig } from '../../../lib/form/types';
+import { FormConfig } from '@/types/form.types';
+import { FILTER_TYPE_OPTIONS } from '../../../config/select-options.config';
 
 export const filterSchema = z.object({
   type: z.string().optional(),
@@ -50,10 +51,7 @@ export function getFilterFormConfig(
             type: 'select',
             required: false,
             placeholder: 'All',
-            options: [
-              { value: 'income', label: 'Income' },
-              { value: 'expense', label: 'Expense' },
-            ],
+            options: FILTER_TYPE_OPTIONS,
           },
           {
             name: 'accountId',

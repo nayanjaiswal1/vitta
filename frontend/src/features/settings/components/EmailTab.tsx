@@ -107,10 +107,7 @@ export default function EmailTab() {
 
       {/* Connect Email Button */}
       <div className="flex justify-end">
-        <Button
-          onClick={() => setIsModalOpen(true)}
-          variant="default"
-        >
+        <Button onClick={() => setIsModalOpen(true)} variant="default">
           <Plus className="h-4 w-4" />
           Connect Email Account
         </Button>
@@ -128,11 +125,7 @@ export default function EmailTab() {
           <p className="mt-2 text-sm text-muted-foreground">
             Connect your email to start importing transactions automatically
           </p>
-          <Button
-            onClick={() => setIsModalOpen(true)}
-            variant="default"
-            className="mt-4"
-          >
+          <Button onClick={() => setIsModalOpen(true)} variant="default" className="mt-4">
             Connect Your First Account
           </Button>
         </div>

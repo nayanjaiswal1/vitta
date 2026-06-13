@@ -1,6 +1,8 @@
 import { z } from 'zod';
-import { FormConfig } from '../../../lib/form/types';
+import { FormConfig } from '@/types/form.types';
 import { format, addDays, endOfMonth, endOfYear, addMonths } from 'date-fns';
+import { BUDGET_TYPE_OPTIONS, BUDGET_PERIOD_OPTIONS } from '../../../config/select-options.config';
+import type { BudgetFormData } from '@types/budget.types';
 
 export const budgetSchema = z.object({
   name: z.string().min(1, 'Budget name is required').max(100),
@@ -26,8 +28,6 @@ export const budgetSchema = z.object({
   alertThreshold: z.number().min(0).max(100).optional(),
   notes: z.string().optional(),
 });
-
-export type BudgetFormData = z.infer<typeof budgetSchema>;
 
 function calculateEndDate(startDate: string, period: string): string {
   const start = new Date(startDate);
@@ -81,12 +81,7 @@ export function getBudgetFormConfig(budget?: any, categories?: any[]): FormConfi
             label: 'Type',
             type: 'select',
             required: true,
-            options: [
-              { value: 'overall', label: 'Overall' },
-              { value: 'category', label: 'Category' },
-              { value: 'tag', label: 'Tag' },
-              { value: 'group', label: 'Group' },
-            ],
+            options: BUDGET_TYPE_OPTIONS,
           },
           {
             name: 'amount',
@@ -101,13 +96,7 @@ export function getBudgetFormConfig(budget?: any, categories?: any[]): FormConfi
             label: 'Period',
             type: 'select',
             required: true,
-            options: [
-              { value: 'weekly', label: 'Weekly' },
-              { value: 'monthly', label: 'Monthly' },
-              { value: 'quarterly', label: 'Quarterly' },
-              { value: 'yearly', label: 'Yearly' },
-              { value: 'custom', label: 'Custom' },
-            ],
+            options: BUDGET_PERIOD_OPTIONS,
             onChange: (value, form) => {
               const startDate = form.getValues('startDate');
               if (startDate) {

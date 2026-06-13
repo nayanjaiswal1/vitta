@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FormConfig } from '@/lib/form/types';
+import { FormConfig } from '@/types/form.types';
 
 export const inviteMemberSchema = z.object({
   email: z.string().email('Please enter a valid email address'),

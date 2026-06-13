@@ -6,6 +6,12 @@
 // Local types (imports shared entities for base types)
 export * from './entities';
 export * from './api.types';
+export * from './budget.types';
+export * from './settings.types';
+export * from './group.types';
+export * from './common.types'; // UI, filter, export, and utility types
+export * from './chat.types';
+export * from './auth.types';
 
 // Feature-specific types
 // Note: insights.types and api.types both export FinancialHealth and InsightsResponse

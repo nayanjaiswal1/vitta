@@ -68,7 +68,7 @@ export class DataQualityService {
   async getMetrics(userId: string): Promise<CategorizationMetrics> {
     // Get all transactions with categories for this user
     const transactions = await this.transactionRepository.find({
-      where: { userId,  },
+      where: { userId },
       relations: ['category'],
     });
 
@@ -190,7 +190,7 @@ export class DataQualityService {
 
   async getMetricsByCategory(userId: string): Promise<CategoryMetrics[]> {
     const transactions = await this.transactionRepository.find({
-      where: { userId,  },
+      where: { userId },
       relations: ['category'],
     });
 

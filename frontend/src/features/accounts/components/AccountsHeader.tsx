@@ -71,12 +71,7 @@ export function AccountsHeader({
           </Button>
         </div>
 
-        <Button
-          type="button"
-          variant="default"
-          size="sm"
-          onClick={onAddAccount}
-        >
+        <Button type="button" variant="default" size="sm" onClick={onAddAccount}>
           <Plus className="w-4 h-4" />
           Add Account
         </Button>

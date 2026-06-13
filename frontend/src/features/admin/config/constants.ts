@@ -1,9 +1,12 @@
 import { Users, DollarSign, Flag, Settings, Shield, Crown, Sparkles } from 'lucide-react';
-import { SubscriptionTier } from '@/config/subscription-config';
-import { AdminUser as User } from '../types';
+import { SubscriptionTier } from '@/types/settings.types';
+import type { AdminUser as User } from '@/types/auth.types';
 
 export const TIER_CONFIG = {
-  [SubscriptionTier.FREE]: { color: 'bg-muted/10 text-muted-foreground border-border', icon: Users },
+  [SubscriptionTier.FREE]: {
+    color: 'bg-muted/10 text-muted-foreground border-border',
+    icon: Users,
+  },
   [SubscriptionTier.BASIC]: {
     color: 'bg-primary/10 text-primary border-primary/20',
     icon: Shield,

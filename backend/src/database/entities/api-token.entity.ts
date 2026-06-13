@@ -1,11 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  Unique,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
 import { BaseEntity } from '../common/base.entity';
 import { ApiTokenScope } from './enums';
 import { User } from './user.entity';
@@ -35,7 +28,7 @@ export class ApiToken extends BaseEntity {
     enum: ApiTokenScope,
     array: true,
     enumName: 'api_token_scope',
-    default: "{read}",
+    default: '{read}',
   })
   scopes!: ApiTokenScope[];
 

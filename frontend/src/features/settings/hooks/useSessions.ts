@@ -2,25 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { sessionsApi } from '@services/api';
 import { toast } from 'react-hot-toast';
 import { queryKeys } from '@/lib/queryKeys';
-
-interface DeviceInfo {
-  browser: string;
-  browserVersion: string;
-  os: string;
-  osVersion: string;
-  deviceType: 'Desktop' | 'Mobile' | 'Tablet';
-}
-
-export interface Session {
-  id: string;
-  deviceInfo: DeviceInfo;
-  ipAddress: string;
-  location?: string;
-  lastActive: string;
-  createdAt: string;
-  isActive: boolean;
-  isCurrent: boolean;
-}
+import type { Session } from '@/types/auth.types';
 
 export function useSessions() {
   return useQuery<Session[]>({

@@ -13,7 +13,7 @@ import type {
   CreatePrivacyRuleDto,
   UpdatePrivacyRuleDto,
   UpdateMemberRoleDto,
-} from '../types';
+} from '@/types/group.types';
 
 // Use centralized query keys
 const householdKeys = queryKeys.households;

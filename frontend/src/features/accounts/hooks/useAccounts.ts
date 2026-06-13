@@ -5,7 +5,7 @@
 
 import { useCrud } from '@hooks/useCrud';
 import { accountsApi } from '@services/api';
-import { AccountWithStatus } from '../types';
+import { AccountWithStatus } from '@/types/account.types';
 
 /**
  * Hook for managing accounts

@@ -1,5 +1,6 @@
 import { Check, Ban } from 'lucide-react';
-import { SubscriptionTier, FeatureFlag, FEATURE_ACCESS } from '@/config/subscription-config';
+import { SubscriptionTier, FeatureFlag } from '@/types/settings.types';
+import { FEATURE_ACCESS } from '@/config/subscription-config';
 
 export const FeaturesTab = () => {
   return (

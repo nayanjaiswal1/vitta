@@ -140,13 +140,9 @@ export default function GoogleCallbackPage() {
         {status === 'error' && error ? (
           <div className="rounded-xl bg-destructive/10 border border-destructive/30 p-8 shadow-card-hover">
             <AlertCircle className="mx-auto h-16 w-16 text-destructive" />
-            <h2 className="mt-6 text-xl font-semibold text-destructive">
-              Authentication Failed
-            </h2>
+            <h2 className="mt-6 text-xl font-semibold text-destructive">Authentication Failed</h2>
             <p className="mt-3 text-sm text-destructive font-medium">{error.message}</p>
-            {error.details && (
-              <p className="mt-2 text-xs text-destructive">{error.details}</p>
-            )}
+            {error.details && <p className="mt-2 text-xs text-destructive">{error.details}</p>}
             <div className="mt-6 flex items-center justify-center gap-2 text-xs text-destructive">
               <div className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive/10" />
               <span>Redirecting to login page...</span>
@@ -155,12 +151,8 @@ export default function GoogleCallbackPage() {
         ) : status === 'success' ? (
           <div className="rounded-xl bg-success/10 border border-success/30 p-8 shadow-card-hover">
             <CheckCircle className="mx-auto h-16 w-16 text-success" />
-            <h2 className="mt-6 text-xl font-semibold text-success">
-              Authentication Successful
-            </h2>
-            <p className="mt-3 text-sm text-success">
-              Welcome! Redirecting to dashboard...
-            </p>
+            <h2 className="mt-6 text-xl font-semibold text-success">Authentication Successful</h2>
+            <p className="mt-3 text-sm text-success">Welcome! Redirecting to dashboard...</p>
           </div>
         ) : (
           <div className="rounded-xl bg-card border border-border p-8 shadow-card-hover">

@@ -1,5 +1,10 @@
 import api from './api';
-import { SubscriptionTier } from '@/config/subscription-config';
+import { SubscriptionTier } from '@/types/settings.types';
+import type {
+  UserFeatureOverride,
+  SetUserOverrideDto,
+  BatchUserOverrideDto,
+} from '@/types/auth.types';
 
 export interface FeatureFlag {
   id: string;
@@ -23,19 +28,6 @@ export interface TierFeatureAccess {
   restrictions?: Record<string, any>;
 }
 
-export interface UserFeatureOverride {
-  id: string;
-  userId: string;
-  featureFlagId: string;
-  isEnabled: boolean;
-  reason?: string;
-  grantedBy?: string;
-  expiresAt?: string;
-  featureFlag?: FeatureFlag;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface FeatureStats {
   totalFeatures: number;
   activeFeatures: number;
@@ -57,18 +49,6 @@ export interface UpdateFeatureFlagDto {
   category?: string;
   isActive?: boolean;
   tiers?: SubscriptionTier[];
-}
-
-export interface SetUserOverrideDto {
-  featureKey: string;
-  isEnabled: boolean;
-  reason?: string;
-  expiresAt?: string;
-}
-
-export interface BatchUserOverrideDto {
-  overrides: Record<string, boolean>;
-  reason?: string;
 }
 
 class FeatureFlagsApi {

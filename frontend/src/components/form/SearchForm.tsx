@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useForm, UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { SearchConfig, FieldConfig, FormSection } from '../types';
+import { SearchConfig, FieldConfig, FormSection } from '@/types/form.types';
 import { FormField } from './FormField';
 import { Loader2, Search, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -146,12 +146,7 @@ export function SearchForm<T extends Record<string, any> = any>({
         />
         <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
           {query && (
-            <Button
-              type="button"
-              onClick={() => setQuery('')}
-              variant="ghost"
-              size="icon"
-            >
+            <Button type="button" onClick={() => setQuery('')} variant="ghost" size="icon">
               <X className="h-4 w-4" />
             </Button>
           )}
@@ -167,33 +162,18 @@ export function SearchForm<T extends Record<string, any> = any>({
 
           <div className="flex items-center justify-between gap-3">
             {showClearButton && hasActiveFilters(formValues) && (
-              <Button
-                type="button"
-                onClick={handleClear}
-                variant="ghost"
-                size="sm"
-              >
+              <Button type="button" onClick={handleClear} variant="ghost" size="sm">
                 <X className="h-4 w-4" />
                 Clear filters
               </Button>
             )}
             <div className="flex items-center gap-2 ml-auto">
               {onClose && (
-                <Button
-                  type="button"
-                  onClick={onClose}
-                  variant="outline"
-                  size="sm"
-                >
+                <Button type="button" onClick={onClose} variant="outline" size="sm">
                   Cancel
                 </Button>
               )}
-              <Button
-                type="submit"
-                disabled={isLoading}
-                variant="default"
-                size="sm"
-              >
+              <Button type="submit" disabled={isLoading} variant="default" size="sm">
                 {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
                 Search
               </Button>

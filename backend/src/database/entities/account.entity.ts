@@ -1,13 +1,4 @@
-import {
-  Check,
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  OneToMany,
-  Unique,
-} from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne, OneToMany, Unique } from 'typeorm';
 import { VersionedSoftDeletableEntity } from '../common/base.entity';
 import { MoneyColumn } from '../common/money';
 import { encryptedTransformer } from '../common/transformers';

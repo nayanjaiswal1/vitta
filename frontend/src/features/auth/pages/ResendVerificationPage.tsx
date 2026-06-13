@@ -49,11 +49,7 @@ export function ResendVerificationPage() {
               </div>
 
               <div className="space-y-4">
-                <Button
-                  variant="default"
-                  onClick={() => navigate('/login')}
-                  className="w-full"
-                >
+                <Button variant="default" onClick={() => navigate('/login')} className="w-full">
                   Go to Login
                 </Button>
 

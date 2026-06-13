@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { FormConfig } from '../../../lib/form/types';
+import { FormConfig } from '@/types/form.types';
 import { format } from 'date-fns';
+import { LEND_BORROW_TYPE_OPTIONS } from '../../../config/select-options.config';
 
 // New schema with selectedPerson for user search
 export const lendBorrowSchemaV2 = z.object({
@@ -30,10 +31,7 @@ export function getLendBorrowFormConfigV2(record?: any): FormConfig<LendBorrowFo
             label: 'Type',
             type: 'radio',
             required: true,
-            options: [
-              { value: 'lend', label: 'I Lent Money' },
-              { value: 'borrow', label: 'I Borrowed Money' },
-            ],
+            options: LEND_BORROW_TYPE_OPTIONS,
           },
         ],
       },

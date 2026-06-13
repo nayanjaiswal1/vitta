@@ -1,6 +1,12 @@
 import { z } from 'zod';
-import { FormConfig } from '../../../lib/form/types';
+import { FormConfig } from '@/types/form.types';
 import { format } from 'date-fns';
+import {
+  TRANSACTION_TYPE_OPTIONS,
+  TRANSACTION_SOURCE_TYPE_OPTIONS,
+  TRANSACTION_SCOPE_OPTIONS,
+} from '../../../config/select-options.config';
+import type { TransactionFormData } from '@/types/transaction.types';
 
 export const transactionSchema = z.object({
   type: z.enum(['expense', 'income'], {
@@ -30,7 +36,9 @@ export const transactionSchema = z.object({
   status: z.enum(['pending', 'confirmed', 'settled', 'cancelled']).optional(),
 });
 
-export type TransactionFormData = z.infer<typeof transactionSchema>;
+// Note: TransactionFormData is defined in @/types/transaction.types
+// and should match z.infer<typeof transactionSchema>
+export type { TransactionFormData } from '@/types/transaction.types';
 
 export function getTransactionFormConfig(
   transaction?: any,
@@ -57,10 +65,7 @@ export function getTransactionFormConfig(
             label: 'Type',
             type: 'radio',
             required: true,
-            options: [
-              { value: 'expense', label: 'Expense' },
-              { value: 'income', label: 'Income' },
-            ],
+            options: TRANSACTION_TYPE_OPTIONS,
           },
         ],
       },
@@ -156,28 +161,14 @@ export function getTransactionFormConfig(
             label: 'Source Type',
             type: 'select',
             placeholder: 'Select source type...',
-            options: [
-              { value: 'manual', label: 'None (Manual Transaction)' },
-              { value: 'investment', label: 'Investment' },
-              { value: 'shared_expense', label: 'Shared Expense' },
-              { value: 'lend_borrow', label: 'Lend/Borrow (Person)' },
-              { value: 'group', label: 'Group Expense' },
-              { value: 'recurring', label: 'Recurring Transaction' },
-            ],
+            options: TRANSACTION_SOURCE_TYPE_OPTIONS,
           },
           {
             name: 'scope',
             label: 'Transaction Scope',
             type: 'select',
             description: 'Who can see this transaction',
-            options: [
-              { value: 'personal', label: 'Personal (Only me)' },
-              { value: 'shared', label: 'Shared (Household)' },
-              { value: 'group', label: 'Group Expense' },
-              { value: 'family', label: 'Family' },
-              { value: 'lend', label: 'Lend (I lent money)' },
-              { value: 'borrow', label: 'Borrow (I owe money)' },
-            ],
+            options: TRANSACTION_SCOPE_OPTIONS,
           },
         ],
       },

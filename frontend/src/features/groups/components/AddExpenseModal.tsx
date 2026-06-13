@@ -10,35 +10,19 @@ import Modal from '@components/ui/Modal';
 import { toast } from 'react-hot-toast';
 import { FormInput, ActionButtons } from '@/components/shared';
 import { Button } from '@/components/ui/button';
-
-interface Member {
-  id: string;
-  userId?: string;
-  user?: {
-    id: string;
-    firstName: string;
-    lastName: string;
-  };
-  isExternalContact?: boolean;
-  externalName?: string;
-}
+import type {
+  SplitType,
+  ParticipantSplit,
+  GroupMember,
+  AddExpenseFormData,
+} from '@/types/transaction.types';
 
 interface AddExpenseModalProps {
   isOpen: boolean;
   onClose: () => void;
   groupId: string;
-  members: Member[];
+  members: GroupMember[];
   currentUserId?: string;
-}
-
-type SplitType = 'equal' | 'exact' | 'percentage' | 'shares';
-
-interface ParticipantSplit {
-  memberId: string;
-  amount: number;
-  percentage: number;
-  shares: number;
-  isParticipating: boolean;
 }
 
 const addExpenseSchema = z.object({
@@ -48,8 +32,6 @@ const addExpenseSchema = z.object({
   paidBy: z.string().min(1, 'Please select who paid'),
   splitType: z.enum(['equal', 'exact', 'percentage', 'shares']),
 });
-
-type AddExpenseFormData = z.infer<typeof addExpenseSchema>;
 
 export function AddExpenseModal({
   isOpen,

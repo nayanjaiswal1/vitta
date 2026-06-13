@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { FormConfig } from '../../../lib/form/types';
+import { FormConfig } from '@/types/form.types';
 import { format } from 'date-fns';
+import { REMINDER_FREQUENCY_OPTIONS } from '../../../config/select-options.config';
 
 export const reminderSchema = z.object({
   title: z.string().min(1, 'Title is required').max(200),
@@ -55,13 +56,7 @@ export function getReminderFormConfig(reminder?: any): FormConfig<ReminderFormDa
             label: 'Frequency',
             type: 'select',
             required: true,
-            options: [
-              { value: 'once', label: 'Once' },
-              { value: 'daily', label: 'Daily' },
-              { value: 'weekly', label: 'Weekly' },
-              { value: 'monthly', label: 'Monthly' },
-              { value: 'yearly', label: 'Yearly' },
-            ],
+            options: REMINDER_FREQUENCY_OPTIONS,
           },
         ],
       },

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FilterConfig } from '../../../../lib/form/types';
+import { FilterConfig } from '@/types/form.types';
 import { FilterFormBuilder } from '../../../../lib/form/formBuilder';
 
 export const accountFilterSchema = z.object({

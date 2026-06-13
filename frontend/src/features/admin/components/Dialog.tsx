@@ -16,12 +16,7 @@ export const Dialog = ({ isOpen, onClose, title, children, onSave, saveLoading }
         <h2 className="text-lg font-semibold text-foreground mb-3">{title}</h2>
         {children}
         <div className="flex gap-2 mt-5">
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={saveLoading}
-            className="flex-1"
-          >
+          <Button variant="outline" onClick={onClose} disabled={saveLoading} className="flex-1">
             Cancel
           </Button>
           <Button

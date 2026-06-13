@@ -797,19 +797,11 @@ export function ElegantTransactionTable({
             </span>
           </div>
           <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleDiscardChanges}
-            >
+            <Button variant="outline" size="sm" onClick={handleDiscardChanges}>
               <X className="h-4 w-4" />
               Discard
             </Button>
-            <Button
-              size="sm"
-              onClick={handleSaveChanges}
-              disabled={isSaving}
-            >
+            <Button size="sm" onClick={handleSaveChanges} disabled={isSaving}>
               {isSaving ? (
                 'Saving...'
               ) : (

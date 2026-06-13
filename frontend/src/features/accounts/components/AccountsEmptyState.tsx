@@ -64,10 +64,7 @@ export const AccountsEmptyState = memo<AccountsEmptyStateProps>(
           </p>
 
           {/* CTA Button */}
-          <Button
-            variant="default"
-            onClick={onAddAccount}
-          >
+          <Button variant="default" onClick={onAddAccount}>
             <Plus className="h-5 w-5" strokeWidth={2.5} />
             <span>Add Your First Account</span>
           </Button>

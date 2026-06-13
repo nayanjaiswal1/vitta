@@ -1,33 +1,8 @@
-import { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import type { FilterConfig, FilterType, FilterOption, FiltersProps } from '@/types/common.types';
 
-export type FilterType = 'text' | 'select' | 'date' | 'number' | 'dateRange' | 'numberRange';
-
-export interface FilterOption {
-  label: string;
-  value: string | number;
-}
-
-export interface FilterConfig {
-  key: string;
-  label: string;
-  type: FilterType;
-  placeholder?: string;
-  options?: FilterOption[];
-  icon?: ReactNode;
-  className?: string;
-  min?: number;
-  max?: number;
-  step?: number;
-}
-
-export interface FiltersProps {
-  filters: FilterConfig[];
-  values: Record<string, unknown>;
-  onChange: (key: string, value: unknown) => void;
-  onClear?: () => void;
-  className?: string;
-}
+// Re-export for backwards compatibility
+export type { FilterConfig, FilterType, FilterOption, FiltersProps } from '@/types/common.types';
 
 export function Filters({ filters, values, onChange, onClear, className = '' }: FiltersProps) {
   const renderFilter = (filter: FilterConfig) => {
@@ -158,12 +133,7 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
         </div>
       ))}
       {onClear && (
-        <Button
-          type="button"
-          onClick={onClear}
-          variant="link"
-          size="sm"
-        >
+        <Button type="button" onClick={onClear} variant="link" size="sm">
           Clear all filters
         </Button>
       )}
