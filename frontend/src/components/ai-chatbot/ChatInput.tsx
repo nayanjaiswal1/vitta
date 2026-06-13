@@ -1,6 +1,7 @@
 import { Send, Paperclip, X } from 'lucide-react';
 import ChatInputWithAutocomplete from './ChatInputWithAutocomplete';
 import { Button } from '@/components/ui/button';
+import { HStack } from '@/components/ui/Stack';
 
 interface ChatInputProps {
   message: string;
@@ -43,7 +44,7 @@ export default function ChatInput({
       {selectedFile && (
         <div className="mb-3 space-y-2">
           {/* File Info */}
-          <div className="flex items-center gap-2 rounded-lg bg-primary/10 border border-primary/20 px-3 py-2">
+          <HStack gap="sm" align="center" className="rounded-lg bg-primary/10 border border-primary/20 px-3 py-2">
             <Paperclip className="h-4 w-4 text-primary flex-shrink-0" />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-primary truncate">{selectedFile.name}</p>
@@ -58,10 +59,10 @@ export default function ChatInput({
             >
               <X className="h-4 w-4 text-primary" />
             </Button>
-          </div>
+          </HStack>
 
           {/* Processor Selector */}
-          <div className="flex items-center gap-2">
+          <HStack gap="sm" align="center">
             <label className="text-xs font-medium text-muted-foreground whitespace-nowrap">
               Account:
             </label>
@@ -77,9 +78,9 @@ export default function ChatInput({
                 </option>
               ))}
             </select>
-          </div>
+          </HStack>
 
-          <div className="flex items-center gap-2">
+          <HStack gap="sm" align="center">
             <label className="text-xs font-medium text-muted-foreground whitespace-nowrap">
               Processor:
             </label>
@@ -92,7 +93,7 @@ export default function ChatInput({
               <option value="gemini">✨ Google Gemini (Fast)</option>
               <option value="openai">🤖 OpenAI GPT-4 (Best)</option>
             </select>
-          </div>
+          </HStack>
 
           {/* Upload Instruction */}
           <p className="text-xs text-center text-muted-foreground italic">
@@ -111,7 +112,7 @@ export default function ChatInput({
         disabled={processingStage !== 'idle'}
       />
 
-      <div className="flex gap-2">
+      <HStack gap="sm" align="center">
         <Button
           onClick={handlePaperclipClick}
           disabled={processingStage !== 'idle'}
@@ -140,7 +141,7 @@ export default function ChatInput({
         >
           <Send className="h-4 w-4" />
         </Button>
-      </div>
+      </HStack>
     </div>
   );
 }
