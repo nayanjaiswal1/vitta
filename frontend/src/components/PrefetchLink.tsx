@@ -1,27 +1,7 @@
 import React, { useCallback, useRef } from 'react';
-import { Link as RouterLink, LinkProps as RouterLinkProps } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router-dom';
 import { usePrefetchOnHover } from '@/hooks/usePrefetchQuery';
-
-type PrefetchVariant = 'none' | 'hover' | 'mount';
-
-/**
- * Props for PrefetchLink component
- */
-export interface PrefetchLinkProps extends Omit<
-  RouterLinkProps,
-  'onClick' | 'onMouseEnter' | 'onMouseLeave'
-> {
-  /** What data to prefetch on hover */
-  prefetch?: PrefetchVariant;
-  /** Query function to prefetch */
-  prefetchQueryFn?: () => Promise<unknown>;
-  /** Query key for prefetch (used with prefetchQueryFn) */
-  prefetchQueryKey?: string | readonly unknown[];
-  /** Debounce delay for hover prefetch (default: 200ms) */
-  prefetchDelay?: number;
-  /** Custom click handler - receives the original onClick */
-  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
-}
+import type { PrefetchLinkProps } from '@/types/component.types';
 
 /**
  * Link component with built-in prefetching

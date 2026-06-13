@@ -14,6 +14,9 @@ export * from './chat.types';
 export * from './auth.types';
 export * from './transaction.types'; // Consolidated transaction-related types
 export * from './menu.types'; // Menu system types
+export * from './a11y.types'; // Accessibility component types
+export * from './component.types'; // Reusable component prop types
+export * from './context.types'; // Context provider types
 
 // Feature-specific types
 // Note: insights.types and api.types both export FinancialHealth and InsightsResponse

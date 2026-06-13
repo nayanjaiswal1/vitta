@@ -1,12 +1,5 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-
-type Theme = 'light' | 'dark' | 'system';
-
-interface ThemeContextType {
-  theme: Theme;
-  setTheme: (theme: Theme) => void;
-  actualTheme: 'light' | 'dark';
-}
+import type { Theme, ThemeContextType } from '@/types/context.types';
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 

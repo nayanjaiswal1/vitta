@@ -9,12 +9,7 @@ import { toast } from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import { Button } from '@/components/ui/button';
-
-interface QuickAddPersonModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  mode: 'lend' | 'borrow' | 'group-expense';
-}
+import type { QuickAddPersonModalProps } from '@/types/component.types';
 
 const quickAddPersonSchema = z.object({
   personName: z.string().min(1, 'Name is required'),

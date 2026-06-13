@@ -26,33 +26,7 @@ import {
 import { reportsApi } from '@/services/api';
 import { useToast } from '@/hooks/use-toast';
 import { useJobStatus } from '@/hooks/useJobStatus';
-
-interface StatementUploadProps {
-  accountId: string;
-  accountName: string;
-  onSuccess?: (result: Record<string, unknown>) => void;
-}
-
-type ProcessingMethod = 'auto' | 'regex' | 'ai';
-
-interface UploadState {
-  file: File | null;
-  password: string;
-  rememberPassword: boolean;
-  status:
-    | 'idle'
-    | 'uploading'
-    | 'queued'
-    | 'processing'
-    | 'password_required'
-    | 'wrong_account'
-    | 'success'
-    | 'error';
-  result?: Record<string, unknown>;
-  error?: Error | { message: string };
-  processingMethod: ProcessingMethod;
-  jobId?: string | null;
-}
+import type { StatementUploadProps, UploadState, ProcessingMethod } from '@/types/component.types';
 
 const getStatementImportOutcome = (result: Record<string, unknown> | undefined) => {
   const response = (result?.response as Record<string, any> | undefined) || undefined;

@@ -1,50 +1,10 @@
 import { ReactNode, useEffect, useState } from 'react';
 import { ARIA_LIVE } from '@/config/accessibility';
-
-type PolitenessLevel = 'polite' | 'assertive' | 'off';
-type Role = 'status' | 'alert' | 'log' | 'timer';
-
-interface LiveRegionProps {
-  /**
-   * Content to announce to screen readers
-   */
-  children?: ReactNode;
-  /**
-   * Message to announce (alternative to children)
-   */
-  message?: string;
-  /**
-   * Politeness level for announcements
-   * - 'polite': Waits for user to finish current activity
-   * - 'assertive': Interrupts current activity
-   * - 'off': No announcement
-   */
-  politeness?: PolitenessLevel;
-  /**
-   * ARIA role for the live region
-   */
-  role?: Role;
-  /**
-   * Whether the entire region should be announced
-   */
-  atomic?: boolean;
-  /**
-   * Which parts of the region to announce
-   */
-  relevant?: 'additions' | 'removals' | 'text' | 'all';
-  /**
-   * Whether the region is visible or screen-reader only
-   */
-  visible?: boolean;
-  /**
-   * Additional CSS classes
-   */
-  className?: string;
-  /**
-   * Clear message after timeout (ms)
-   */
-  clearAfter?: number;
-}
+import type {
+  LiveRegionProps,
+  AlertRegionProps,
+  StatusRegionProps,
+} from '@/types/a11y.types';
 
 /**
  * LiveRegion component
@@ -91,18 +51,6 @@ export function LiveRegion({
   );
 }
 
-/**
- * AlertRegion component
- * Assertive live region for important announcements
- */
-interface AlertRegionProps {
-  children?: ReactNode;
-  message?: string;
-  visible?: boolean;
-  className?: string;
-  clearAfter?: number;
-}
-
 export function AlertRegion({
   children,
   message,
@@ -122,18 +70,6 @@ export function AlertRegion({
       {children}
     </LiveRegion>
   );
-}
-
-/**
- * StatusRegion component
- * Polite live region for status updates
- */
-interface StatusRegionProps {
-  children?: ReactNode;
-  message?: string;
-  visible?: boolean;
-  className?: string;
-  clearAfter?: number;
 }
 
 export function StatusRegion({
