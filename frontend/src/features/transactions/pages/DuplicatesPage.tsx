@@ -5,6 +5,7 @@ import { AlertTriangle, RefreshCw, X, CheckCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import MergeConfirmModal from '../components/MergeConfirmModal';
 import { Button } from '@/components/ui/button';
+import { FormInput } from '@/components/ui/form-input';
 import type {
   TransactionDisplay,
   DuplicateGroup,

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card } from '@/design-system/Card';
 import { Button } from '@/components/ui/button';
+import { FormInput } from '@/components/ui/form-input';
 import { Badge } from '@/design-system/Badge';
 import { toast } from 'react-hot-toast';
 import api from '@/services/api';

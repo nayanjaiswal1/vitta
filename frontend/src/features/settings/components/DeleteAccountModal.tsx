@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
+import { FormInput } from '@/components/ui/form-input';
 
 interface DeleteAccountModalProps {
   isOpen: boolean;

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { FormInput } from '@/components/ui/form-input';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { aiApi, budgetsApi } from '@services/api';
 import {
@@ -241,47 +242,34 @@ export default function AIBudgetWizardPage() {
 
           <div className="space-y-3.5">
             {/* Budget Month */}
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Budget Month <span className="text-destructive">*</span>
-              </label>
-              <input
-                type="month"
-                value={financialInfo.budgetMonth}
-                onChange={(e) =>
+            <FormInput
+              label="Budget Month"
+              type="month"
+              required
+              value={financialInfo.budgetMonth}
+              onChange={(e) =>
                   setFinancialInfo({
                     ...financialInfo,
                     budgetMonth: e.target.value,
                   })
                 }
-                className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-              />
-              <p className="mt-1 text-xs text-muted-foreground">
-                Select the month for which you want to create budgets
-              </p>
-            </div>
+              helperText="Select the month for which you want to create budgets"
+            />
 
             {/* Monthly Income */}
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Monthly Income <span className="text-destructive">*</span>
-              </label>
-              <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <input
-                  type="number"
-                  value={financialInfo.monthlyIncome || ''}
-                  onChange={(e) =>
-                    setFinancialInfo({
-                      ...financialInfo,
-                      monthlyIncome: parseFloat(e.target.value) || 0,
-                    })
-                  }
-                  className="w-full pl-10 pr-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-                  placeholder="5000"
-                />
-              </div>
-            </div>
+            <FormInput
+              label="Monthly Income"
+              type="number"
+              required
+              placeholder="5000"
+              value={financialInfo.monthlyIncome || ''}
+              onChange={(e) =>
+                setFinancialInfo({
+                  ...financialInfo,
+                  monthlyIncome: parseFloat(e.target.value) || 0,
+                })
+              }
+            />
 
             {/* Savings Goal */}
             <div>

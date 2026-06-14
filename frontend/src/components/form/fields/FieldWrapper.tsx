@@ -1,4 +1,5 @@
 import { ReactNode, useId, cloneElement, isValidElement } from 'react';
+import { FormInput } from '@/components/ui/form-input';
 import { AlertCircle } from 'lucide-react';
 import { createAriaDescribedBy } from '@/utils/accessibility';
 

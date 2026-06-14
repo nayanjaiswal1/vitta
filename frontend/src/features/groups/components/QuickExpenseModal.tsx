@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { groupsApi } from '@services/api';
 import Modal from '@components/ui/Modal';
+import { FormInput } from '@/components/ui/form-input';
 import { ActionButtons } from '@/components/shared';
 import {
   AmountInput,
