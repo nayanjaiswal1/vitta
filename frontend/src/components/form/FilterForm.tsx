@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useForm, UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FilterConfig, FieldConfig, FormSection } from '@/types/form.types';
@@ -7,7 +7,6 @@ import { FormField } from './FormField';
 import { Loader2, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { Button } from '@/components/ui/button';
-import { HStack } from '@/components/ui/Stack';
 
 interface FilterFormProps<T extends Record<string, any> = any> {
   config: FilterConfig<T>;
@@ -37,17 +36,13 @@ export function FilterForm<T extends Record<string, any> = any>({
   const { handleSubmit, reset, watch } = form;
   const formValues = watch();
 
-  const [hasFilters, setHasFilters] = useState(false);
-
-  useEffect(() => {
-    const subscription = watch((value) => {
-      const hasActiveFilters = Object.entries(value).some(
-        ([key, val]) => val !== undefined && val !== '' && val !== null && val !== false,
-      );
-      setHasFilters(hasActiveFilters);
-    });
-    return () => subscription.unsubscribe();
-  }, [watch]);
+  const hasFilters = useMemo(
+    () =>
+      Object.entries(formValues).some(
+        ([, val]) => val !== undefined && val !== '' && val !== null && val !== false,
+      ),
+    [formValues],
+  );
 
   const onSubmit = useCallback(
     (data: T) => {

@@ -6,6 +6,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { useTags } from '@/features/tags/hooks/useTags';
 import { useTransactionById } from '../hooks/useTransactionById';
 import { useEmailConnectionsManagement } from '@/features/email/hooks/useEmailConnections';
+import { downloadFile } from '@utils/download.utils';
 import {
   Plus,
   Search,
@@ -51,6 +52,12 @@ import {
   useDeleteTransaction,
 } from '../hooks/useTransactionMutations';
 
+interface ModalState {
+  historyTransaction: any;
+  linkTransaction: any;
+  isFileUploadOpen: boolean;
+}
+
 export default function TransactionsPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -58,9 +65,11 @@ export default function TransactionsPage() {
   const queryClient = useQueryClient();
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [historyTransaction, setHistoryTransaction] = useState<any>(null);
-  const [isFileUploadModalOpen, setIsFileUploadModalOpen] = useState(false);
-  const [linkTransaction, setLinkTransaction] = useState<any>(null);
+  const [modals, setModals] = useState<ModalState>({
+    historyTransaction: null,
+    linkTransaction: null,
+    isFileUploadOpen: false,
+  });
   const isMobile = useIsMobile();
   const { handleTransactionClick } = useTransactionNavigation();
 
@@ -320,11 +329,11 @@ export default function TransactionsPage() {
   };
 
   const handleHistory = (transaction: any) => {
-    setHistoryTransaction(transaction);
+    setModals((prev) => ({ ...prev, historyTransaction: transaction }));
   };
 
   const handleCloseHistory = () => {
-    setHistoryTransaction(null);
+    setModals((prev) => ({ ...prev, historyTransaction: null }));
   };
 
   const handleBulkUpdate = async (changes: { id: string; data: Record<string, any> }[]) => {
@@ -410,24 +419,14 @@ export default function TransactionsPage() {
 
       // Download the file
       if (response) {
-        const blob = new Blob([response as any], {
-          type:
-            format === 'csv'
-              ? 'text/csv'
-              : format === 'excel'
-                ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                : 'application/pdf',
-        });
-
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `transactions_${new Date().toISOString().split('T')[0]}.${format === 'excel' ? 'xlsx' : format}`;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
-
+        const mimeType =
+          format === 'csv'
+            ? 'text/csv'
+            : format === 'excel'
+              ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+              : 'application/pdf';
+        const fileName = `transactions_${new Date().toISOString().split('T')[0]}.${format === 'excel' ? 'xlsx' : format}`;
+        downloadFile(response as any, fileName, mimeType);
         toast.success(`Transactions exported as ${format.toUpperCase()} successfully!`);
       }
     } catch (error: any) {
@@ -449,9 +448,12 @@ export default function TransactionsPage() {
 
   const { formatLocale } = useCurrency();
 
-  const activeFiltersCount = Object.keys(filters).filter(
-    (key) => filters[key] !== undefined && filters[key] !== '',
-  ).length;
+  const activeFiltersCount = useMemo(
+    () =>
+      Object.keys(filters).filter((key) => filters[key] !== undefined && filters[key] !== '')
+        .length,
+    [filters],
+  );
 
   // Calculate metrics for status bar
   const transactionData = extractArrayData(transactions);
@@ -569,7 +571,7 @@ export default function TransactionsPage() {
           {
             label: 'Import Invoice',
             icon: Upload,
-            onClick: () => setIsFileUploadModalOpen(true),
+            onClick: () => setModals((prev) => ({ ...prev, isFileUploadOpen: true })),
             variant: 'secondary' as const,
           },
           {
@@ -681,7 +683,7 @@ export default function TransactionsPage() {
         transaction={modalMode === 'edit' ? selectedTransactionData : null}
         isOpen={!!modalMode}
         onClose={handleCloseModal}
-        onImportClick={() => setIsFileUploadModalOpen(true)}
+        onImportClick={() => setModals((prev) => ({ ...prev, isFileUploadOpen: true }))}
       />
 
       <FilterModal
@@ -691,10 +693,10 @@ export default function TransactionsPage() {
         onClose={handleCloseFilterModal}
       />
 
-      {historyTransaction && (
+      {modals.historyTransaction && (
         <TransactionHistoryModal
-          transaction={historyTransaction}
-          isOpen={!!historyTransaction}
+          transaction={modals.historyTransaction}
+          isOpen={!!modals.historyTransaction}
           onClose={handleCloseHistory}
         />
       )}
@@ -702,8 +704,8 @@ export default function TransactionsPage() {
       <ConfirmDialog {...confirmState} onClose={closeConfirm} />
 
       <FileUploadModal
-        isOpen={isFileUploadModalOpen}
-        onClose={() => setIsFileUploadModalOpen(false)}
+        isOpen={modals.isFileUploadOpen}
+        onClose={() => setModals((prev) => ({ ...prev, isFileUploadOpen: false }))}
       />
 
       <TransactionDetailDrawer
@@ -711,14 +713,14 @@ export default function TransactionsPage() {
         open={!!selectedTransactionId}
         onClose={handleCloseDrawer}
         onEdit={(transaction) => navigate(`/transactions/edit/${transaction.id}`)}
-        onLink={(transaction) => setLinkTransaction(transaction)}
+        onLink={(transaction) => setModals((prev) => ({ ...prev, linkTransaction: transaction }))}
       />
 
       {/* Link Transaction Modal */}
       <LinkTransactionModal
-        isOpen={!!linkTransaction}
-        onClose={() => setLinkTransaction(null)}
-        transaction={linkTransaction}
+        isOpen={!!modals.linkTransaction}
+        onClose={() => setModals((prev) => ({ ...prev, linkTransaction: null }))}
+        transaction={modals.linkTransaction}
       />
 
       {/* Excel-style Status Bar */}

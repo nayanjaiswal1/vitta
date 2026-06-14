@@ -19,25 +19,31 @@ import {
   formatCompactNumber,
 } from '@/utils/formatting';
 
+interface LocaleState {
+  language: SupportedLanguage;
+  direction: 'ltr' | 'rtl';
+  locale: string;
+}
+
 /**
  * Hook for managing locale and internationalization
  */
 export function useLocale() {
   const { i18n } = useTranslation();
-  const [language, setLanguage] = useState<SupportedLanguage>(getCurrentLanguage());
-  const [direction, setDirection] = useState<'ltr' | 'rtl'>(getCurrentDirection());
-  const [locale, setLocale] = useState<string>(getFormatLocale());
+  const [localeState, setLocaleState] = useState<LocaleState>({
+    language: getCurrentLanguage(),
+    direction: getCurrentDirection(),
+    locale: getFormatLocale(),
+  });
 
   // Update state when language changes
   useEffect(() => {
     const handleLanguageChange = () => {
-      const newLang = getCurrentLanguage();
-      const newDir = getCurrentDirection();
-      const newLocale = getFormatLocale(newLang);
-
-      setLanguage(newLang);
-      setDirection(newDir);
-      setLocale(newLocale);
+      setLocaleState({
+        language: getCurrentLanguage(),
+        direction: getCurrentDirection(),
+        locale: getFormatLocale(),
+      });
     };
 
     // Listen for language changes
@@ -56,38 +62,38 @@ export function useLocale() {
   }, []);
 
   // Get language info
-  const languageInfo = supportedLanguages[language];
+  const languageInfo = supportedLanguages[localeState.language];
 
   // Formatting functions with current locale
   const format = {
     currency: (amount: number, currency: string = 'USD', options?: Intl.NumberFormatOptions) =>
-      formatCurrency(amount, currency, locale, options),
+      formatCurrency(amount, currency, localeState.locale, options),
 
     date: (date: Date | string | number, options?: Intl.DateTimeFormatOptions) =>
-      formatDate(date, locale, options),
+      formatDate(date, localeState.locale, options),
 
     time: (date: Date | string | number, options?: Intl.DateTimeFormatOptions) =>
-      formatTime(date, locale, options),
+      formatTime(date, localeState.locale, options),
 
     dateTime: (date: Date | string | number, options?: Intl.DateTimeFormatOptions) =>
-      formatDateTime(date, locale, options),
+      formatDateTime(date, localeState.locale, options),
 
     number: (value: number, options?: Intl.NumberFormatOptions) =>
-      formatNumber(value, locale, options),
+      formatNumber(value, localeState.locale, options),
 
     relativeTime: (date: Date | string | number, baseDate?: Date) =>
-      formatRelativeTime(date, locale, baseDate),
+      formatRelativeTime(date, localeState.locale, baseDate),
 
     percentage: (value: number, options?: Intl.NumberFormatOptions) =>
-      formatPercentage(value, locale, options),
+      formatPercentage(value, localeState.locale, options),
 
     compactNumber: (value: number, options?: Intl.NumberFormatOptions) =>
-      formatCompactNumber(value, locale, options),
+      formatCompactNumber(value, localeState.locale, options),
   };
 
   return {
     // Current language
-    language,
+    language: localeState.language,
     setLanguage: setLanguagePreference,
 
     // Language info
@@ -96,12 +102,12 @@ export function useLocale() {
     languageNameEnglish: languageInfo.name,
 
     // Text direction
-    direction,
-    isRTL: direction === 'rtl',
-    isLTR: direction === 'ltr',
+    direction: localeState.direction,
+    isRTL: localeState.direction === 'rtl',
+    isLTR: localeState.direction === 'ltr',
 
     // Locale for formatting
-    locale,
+    locale: localeState.locale,
 
     // Formatting functions
     format,

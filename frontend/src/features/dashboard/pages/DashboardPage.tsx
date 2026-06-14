@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { startOfMonth, endOfMonth, format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
+import { downloadFile } from '@utils/download.utils';
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, rectSortingStrategy } from '@dnd-kit/sortable';
 import { queryKeys } from '@/lib/queryKeys';
@@ -50,11 +51,18 @@ import { StatCards } from '../components/StatCards';
 import { RecentTransactionsWidget } from '../components/RecentTransactionsWidget';
 import { BudgetProgressWidget } from '../components/BudgetProgressWidget';
 
+interface ModalState {
+  isCustomizing: boolean;
+  configWidget: WidgetConfig | null;
+}
+
 export default function DashboardPage() {
   const navigate = useNavigate();
   const { user } = useAuthStore();
-  const [isCustomizing, setIsCustomizing] = useState(false);
-  const [configWidget, setConfigWidget] = useState<WidgetConfig | null>(null);
+  const [modal, setModal] = useState<ModalState>({
+    isCustomizing: false,
+    configWidget: null,
+  });
 
   const { removeWidget, toggleWidgetVisibility } = useWidgetPreferences();
   const { visibleWidgets, isDragging, handleDragStart, handleDragEnd, handleDragCancel } =
@@ -140,18 +148,7 @@ export default function DashboardPage() {
       }
 
       if (response) {
-        const blob = new Blob([response as any], {
-          type: 'application/pdf',
-        });
-
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `dashboard_report_${new Date().toISOString().split('T')[0]}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
+        downloadFile(response as any, `dashboard_report_${new Date().toISOString().split('T')[0]}.pdf`, 'application/pdf');
 
         toast.success('Dashboard report exported successfully!');
       }
@@ -287,8 +284,8 @@ export default function DashboardPage() {
           </div>
           <div className="flex gap-3">
             <DashboardCustomizer
-              isCustomizing={isCustomizing}
-              onToggleCustomizing={() => setIsCustomizing(!isCustomizing)}
+              isCustomizing={modal.isCustomizing}
+              onToggleCustomizing={() => setModal((prev) => ({ ...prev, isCustomizing: !prev.isCustomizing }))}
             />
           </div>
         </div>
@@ -299,7 +296,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Customizable Widget Grid */}
-      {isCustomizing ? (
+      {modal.isCustomizing ? (
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -317,9 +314,9 @@ export default function DashboardPage() {
                 <div key={widget.id} className="h-full">
                   <WidgetWrapper
                     widget={widget}
-                    isCustomizing={isCustomizing}
+                    isCustomizing={modal.isCustomizing}
                     onRemove={() => handleRemoveWidget(widget.id)}
-                    onConfigure={() => setConfigWidget(widget)}
+                    onConfigure={() => setModal((prev) => ({ ...prev, configWidget: widget }))}
                     onToggleVisibility={() => handleToggleVisibility(widget.id)}
                   >
                     {renderWidget(widget)}
@@ -335,9 +332,9 @@ export default function DashboardPage() {
             <div key={widget.id} className="h-full">
               <WidgetWrapper
                 widget={widget}
-                isCustomizing={isCustomizing}
+                isCustomizing={modal.isCustomizing}
                 onRemove={() => handleRemoveWidget(widget.id)}
-                onConfigure={() => setConfigWidget(widget)}
+                onConfigure={() => setModal((prev) => ({ ...prev, configWidget: widget }))}
                 onToggleVisibility={() => handleToggleVisibility(widget.id)}
               >
                 {renderWidget(widget)}
@@ -360,7 +357,7 @@ export default function DashboardPage() {
           </p>
           <Button
             variant="default"
-            onClick={() => setIsCustomizing(true)}
+            onClick={() => setModal((prev) => ({ ...prev, isCustomizing: true }))}
             className="btn-primary px-8 py-3 text-base shadow-card-hover hover:shadow-primary/25"
           >
             Add Widgets
@@ -370,9 +367,9 @@ export default function DashboardPage() {
 
       {/* Widget Config Modal */}
       <WidgetConfigModal
-        widget={configWidget}
-        isOpen={!!configWidget}
-        onClose={() => setConfigWidget(null)}
+        widget={modal.configWidget}
+        isOpen={!!modal.configWidget}
+        onClose={() => setModal((prev) => ({ ...prev, configWidget: null }))}
       />
     </div>
   );

@@ -12,16 +12,26 @@ import ChatInput from './ChatInput';
 import { useStreamingChat } from '@/features/chat/hooks/useStreamingChat';
 import { extractArrayData, getAxiosErrorMessage } from '@/utils/response';
 
+interface UIState {
+  isOpen: boolean;
+  isMinimized: boolean;
+}
+
+interface SelectionState {
+  provider: string;
+  accountId: string;
+}
+
 export default function AIChatbot() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { hasAccess } = useFeatureAccess(FeatureFlag.AI_ASSISTANT);
-  const [isOpen, setIsOpen] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(false);
+  const [ui, setUI] = useState<UIState>({ isOpen: false, isMinimized: false });
   const [message, setMessage] = useState('');
-  const [activeConversationId] = useState<string | null>(null);
-  const [selectedProvider, setSelectedProvider] = useState('ocr_space');
-  const [selectedAccountId, setSelectedAccountId] = useState('');
+  const [selection, setSelection] = useState<SelectionState>({
+    provider: 'ocr_space',
+    accountId: '',
+  });
   const [processingStage, setProcessingStage] = useState<
     'idle' | 'uploading' | 'processing' | 'extracting' | 'done'
   >('idle');
@@ -33,13 +43,13 @@ export default function AIChatbot() {
   const { data: suggestions } = useQuery({
     queryKey: ['chat-suggestions'],
     queryFn: chatApi.getSuggestions,
-    enabled: isOpen && hasAccess,
+    enabled: ui.isOpen && hasAccess,
   });
 
   const { data: accounts } = useQuery({
     queryKey: ['accounts'],
     queryFn: accountsApi.getAll,
-    enabled: isOpen && hasAccess,
+    enabled: ui.isOpen && hasAccess,
   });
 
   const accountList = extractArrayData(accounts);
@@ -62,35 +72,14 @@ export default function AIChatbot() {
     },
   });
 
-  // Load conversation history when conversationId changes
-  useEffect(() => {
-    if (activeConversationId && isOpen) {
-      chatApi
-        .getConversationMessages(activeConversationId)
-        .then((response: any) => {
-          const historicalMessages: Message[] = (response.data || []).map((msg: any) => ({
-            role: msg.role as 'user' | 'assistant',
-            content: msg.content,
-            timestamp: new Date(msg.createdAt),
-            intent: msg.intent,
-            action: msg.actionResult?.transactionCard ? msg.intent : undefined,
-            transactionCard: msg.actionResult?.transactionCard,
-          }));
-          setMessages(historicalMessages);
-        })
-        .catch(() => {
-          // Ignore errors loading history
-        });
-    }
-  }, [activeConversationId, isOpen]);
 
   const uploadDocumentMutation = useMutation({
     mutationFn: ({ file, provider }: { file: File; provider?: string }) => {
       setProcessingStage('uploading');
       return chatApi.uploadDocument(
         file,
-        activeConversationId || undefined,
-        selectedAccountId || undefined,
+        undefined,
+        selection.accountId || undefined,
         provider,
       );
     },
@@ -139,7 +128,7 @@ export default function AIChatbot() {
         requestId: data.requestId,
         responseId: data.responseId,
         accountId: data.accountId,
-        conversationId: activeConversationId || undefined,
+        conversationId: undefined,
         extractedData: data.extractedData,
       }),
     onSuccess: (response) => {
@@ -194,7 +183,7 @@ export default function AIChatbot() {
     if (selectedFile) {
       const fileToUpload = selectedFile;
       setSelectedFile(null);
-      await handleFileSelected(fileToUpload, selectedProvider);
+      await handleFileSelected(fileToUpload, selection.provider);
       return;
     }
 
@@ -211,11 +200,11 @@ export default function AIChatbot() {
     setMessage('');
 
     // Use streaming chat
-    await sendMessage(messageToSend, activeConversationId || undefined);
+    await sendMessage(messageToSend, undefined);
   };
 
   const handleFileSelected = async (file: File, provider?: string) => {
-    if (!selectedAccountId) {
+    if (!selection.accountId) {
       const errorMessage: Message = {
         role: 'assistant',
         content: 'Select an account before uploading an invoice or receipt.',
@@ -227,7 +216,7 @@ export default function AIChatbot() {
 
     setProcessingStage('processing');
     setTimeout(() => setProcessingStage('extracting'), 1000);
-    await uploadDocumentMutation.mutateAsync({ file, provider: provider || selectedProvider });
+    await uploadDocumentMutation.mutateAsync({ file, provider: provider || selection.provider });
   };
 
   const handleConfirmTransaction = async (extractedData: ExtractedData) => {
@@ -249,7 +238,7 @@ export default function AIChatbot() {
       return;
     }
 
-    if (!selectedAccountId) {
+    if (!selection.accountId) {
       const errorMessage: Message = {
         role: 'assistant',
         content: 'Select an account before confirming this document.',
@@ -276,7 +265,7 @@ export default function AIChatbot() {
     await confirmDocumentMutation.mutateAsync({
       requestId: latestDocumentMessage.requestId,
       responseId: latestDocumentMessage.responseId,
-      accountId: selectedAccountId,
+      accountId: selection.accountId,
       extractedData,
     });
   };
@@ -299,10 +288,10 @@ export default function AIChatbot() {
   };
 
   useEffect(() => {
-    if (isOpen && !isMinimized) {
+    if (ui.isOpen && !ui.isMinimized) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [messages, isOpen, isMinimized]);
+  }, [messages, ui.isOpen, ui.isMinimized]);
 
   useEffect(() => {
     if (processingStage === 'uploading') {
@@ -313,10 +302,10 @@ export default function AIChatbot() {
   }, [processingStage]);
 
   useEffect(() => {
-    if (accountList.length === 1 && !selectedAccountId) {
-      setSelectedAccountId(accountList[0].id);
+    if (accountList.length === 1 && !selection.accountId) {
+      setSelection((prev) => ({ ...prev, accountId: accountList[0].id }));
     }
-  }, [accountList, selectedAccountId]);
+  }, [accountList, selection.accountId]);
 
   if (!hasAccess) {
     return null;
@@ -337,19 +326,19 @@ export default function AIChatbot() {
 
   return (
     <>
-      {!isOpen && <ChatFloatingButton onClick={() => setIsOpen(true)} />}
+      {!ui.isOpen && <ChatFloatingButton onClick={() => setUI((prev) => ({ ...prev, isOpen: true }))} />}
 
-      {isOpen && (
+      {ui.isOpen && (
         <div
-          className={`fixed bottom-6 right-6 z-50 flex w-96 flex-col rounded-lg bg-card text-card-foreground shadow-2xl transition-all ${isMinimized ? 'h-14' : 'h-[600px]'}`}
+          className={`fixed bottom-6 right-6 z-50 flex w-96 flex-col rounded-lg bg-card text-card-foreground shadow-2xl transition-all ${ui.isMinimized ? 'h-14' : 'h-[600px]'}`}
         >
           <ChatHeader
-            isMinimized={isMinimized}
-            onMinimize={() => setIsMinimized(!isMinimized)}
-            onClose={() => setIsOpen(false)}
+            isMinimized={ui.isMinimized}
+            onMinimize={() => setUI((prev) => ({ ...prev, isMinimized: !prev.isMinimized }))}
+            onClose={() => setUI((prev) => ({ ...prev, isOpen: false }))}
           />
 
-          {!isMinimized && (
+          {!ui.isMinimized && (
             <>
               <ChatMessages
                 messages={messages}
@@ -381,15 +370,15 @@ export default function AIChatbot() {
                 handleFileInputChange={handleFileInputChange}
                 selectedFile={selectedFile}
                 handleRemoveFile={handleRemoveFile}
-                selectedProvider={selectedProvider}
-                setSelectedProvider={setSelectedProvider}
+                selectedProvider={selection.provider}
+                setSelectedProvider={(provider) => setSelection((prev) => ({ ...prev, provider }))}
                 processingStage={processingStage}
                 accounts={accountList.map((account: any) => ({
                   id: account.id,
                   name: account.name,
                 }))}
-                selectedAccountId={selectedAccountId}
-                setSelectedAccountId={setSelectedAccountId}
+                selectedAccountId={selection.accountId}
+                setSelectedAccountId={(accountId) => setSelection((prev) => ({ ...prev, accountId }))}
               />
             </>
           )}

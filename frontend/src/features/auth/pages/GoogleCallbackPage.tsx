@@ -4,25 +4,32 @@ import { useAuthStore } from '@stores/authStore';
 import { authApi } from '@services/api';
 import { Loader, AlertCircle, CheckCircle } from 'lucide-react';
 
-type CallbackStatus = 'loading' | 'success' | 'error';
-
 interface CallbackError {
   message: string;
   details?: string;
+}
+
+interface CallbackState {
+  status: 'loading' | 'success' | 'error';
+  error: CallbackError | null;
 }
 
 export default function GoogleCallbackPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { setAuth, logout } = useAuthStore();
-  const [status, setStatus] = useState<CallbackStatus>('loading');
-  const [error, setError] = useState<CallbackError | null>(null);
+  const [state, setState] = useState<CallbackState>({
+    status: 'loading',
+    error: null,
+  });
 
   const handleError = useCallback(
     (errorMessage: string, details?: string) => {
       console.error('Google OAuth callback error:', { message: errorMessage, details });
-      setError({ message: errorMessage, details });
-      setStatus('error');
+      setState({
+        status: 'error',
+        error: { message: errorMessage, details },
+      });
 
       // Clear any partial auth state
       logout();
@@ -34,7 +41,7 @@ export default function GoogleCallbackPage() {
   );
 
   const handleSuccess = useCallback(() => {
-    setStatus('success');
+    setState((prev) => ({ ...prev, status: 'success' }));
     setTimeout(() => navigate('/', { replace: true }), 1500);
   }, [navigate]);
 
@@ -137,18 +144,18 @@ export default function GoogleCallbackPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-dawn px-4">
       <div className="text-center max-w-md w-full">
-        {status === 'error' && error ? (
+        {state.status === 'error' && state.error ? (
           <div className="rounded-xl bg-destructive/10 border border-destructive/30 p-8 shadow-card-hover">
             <AlertCircle className="mx-auto h-16 w-16 text-destructive" />
             <h2 className="mt-6 text-xl font-semibold text-destructive">Authentication Failed</h2>
-            <p className="mt-3 text-sm text-destructive font-medium">{error.message}</p>
-            {error.details && <p className="mt-2 text-xs text-destructive">{error.details}</p>}
+            <p className="mt-3 text-sm text-destructive font-medium">{state.error.message}</p>
+            {state.error.details && <p className="mt-2 text-xs text-destructive">{state.error.details}</p>}
             <div className="mt-6 flex items-center justify-center gap-2 text-xs text-destructive">
               <div className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive/10" />
               <span>Redirecting to login page...</span>
             </div>
           </div>
-        ) : status === 'success' ? (
+        ) : state.status === 'success' ? (
           <div className="rounded-xl bg-success/10 border border-success/30 p-8 shadow-card-hover">
             <CheckCircle className="mx-auto h-16 w-16 text-success" />
             <h2 className="mt-6 text-xl font-semibold text-success">Authentication Successful</h2>

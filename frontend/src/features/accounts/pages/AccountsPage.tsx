@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -16,10 +16,14 @@ import { useDebounce } from '@/hooks/useDebounce';
 
 const PAGE_SIZE = 50;
 
+interface UIState {
+  viewMode: 'list' | 'grid';
+  showFilters: boolean;
+}
+
 export default function AccountsPage() {
   const navigate = useNavigate();
-  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
-  const [showFilters, setShowFilters] = useState(false);
+  const [ui, setUI] = useState<UIState>({ viewMode: 'list', showFilters: false });
   const [filters, setFilters] = useState<AccountFilters>({
     searchTerm: '',
     accountType: '',
@@ -51,8 +55,14 @@ export default function AccountsPage() {
 
   const firstPage = data?.pages?.[0] as any;
   const apiSummary = firstPage?.summary;
-  const totalBalance = Number(apiSummary?.totalBalance) || 0;
-  const reconciledCount = accounts.filter((a) => a.reconciliationStatus === 'reconciled').length;
+
+  const { totalBalance, reconciledCount } = useMemo(
+    () => ({
+      totalBalance: Number(apiSummary?.totalBalance) || 0,
+      reconciledCount: accounts.filter((a) => a.reconciliationStatus === 'reconciled').length,
+    }),
+    [apiSummary, accounts],
+  );
 
   const handleRowClick = (id: string) => navigate(`/accounts/${id}`);
   const handleExport = () => toast.success('Exporting accounts data...');
@@ -79,15 +89,15 @@ export default function AccountsPage() {
         <AccountsHeader
           searchQuery={filters.searchTerm}
           onSearchChange={(val) => setFilters((f) => ({ ...f, searchTerm: val }))}
-          showFilters={showFilters}
-          onToggleFilters={() => setShowFilters((prev) => !prev)}
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
+          showFilters={ui.showFilters}
+          onToggleFilters={() => setUI((prev) => ({ ...prev, showFilters: !prev.showFilters }))}
+          viewMode={ui.viewMode}
+          onViewModeChange={(mode) => setUI((prev) => ({ ...prev, viewMode: mode }))}
           onAddAccount={openCreateModal}
           isFetching={isFetching}
         />
 
-        {showFilters && (
+        {ui.showFilters && (
           <div className="p-4 bg-muted/10 border-b border-border">
             <AccountFiltersPanel
               filters={filters}
@@ -103,7 +113,7 @@ export default function AccountsPage() {
           </div>
         )}
 
-        {viewMode === 'list' ? (
+        {ui.viewMode === 'list' ? (
           <AccountsList
             accounts={accounts}
             isLoading={isLoading}
