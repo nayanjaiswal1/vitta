@@ -139,7 +139,7 @@ export class DocumentProcessingService {
     // Create processing request
     const request = this.requestRepository.create({
       userId,
-      fileName: `${Date.now()}-${file.originalname}`,
+      fileName: `${Date.now()}-${path.basename(file.originalname)}`,
       originalFileName: file.originalname,
       filePath: file.path,
       fileSizeBytes: String(file.size),
@@ -989,7 +989,7 @@ export class DocumentProcessingService {
           (requestRepository as Repository<any>).create({
             userId,
             accountId: dto.accountId,
-            fileName: `${Date.now()}-${file.originalname}`,
+            fileName: `${Date.now()}-${path.basename(file.originalname)}`,
             originalFileName: file.originalname,
             filePath: file.path,
             fileSizeBytes: String(file.size),
@@ -1549,7 +1549,7 @@ export class DocumentProcessingService {
     const request = this.requestRepository.create({
       userId,
       accountId: dto.accountId,
-      fileName: `${Date.now()}-${file.originalname}`,
+      fileName: `${Date.now()}-${path.basename(file.originalname)}`,
       originalFileName: file.originalname,
       filePath: file.path,
       fileSizeBytes: String(file.size),

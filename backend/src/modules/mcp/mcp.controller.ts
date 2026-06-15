@@ -325,6 +325,15 @@ export class McpController {
       const token = auth.substring(7);
       try {
         const payload = this.jwtService.verify(token);
+        // Derive permissions from the authenticated user's role rather than
+        // granting full admin to every JWT. Admins keep elevated scopes;
+        // regular users are restricted to read-only so that any write/admin
+        // action requires an explicitly-scoped API token.
+        const role: string | undefined = payload.role;
+        const permissions =
+          role === 'admin' || role === 'super_admin'
+            ? [TokenScope.READ, TokenScope.WRITE, TokenScope.ADMIN]
+            : [TokenScope.READ];
         return {
           user: {
             userId: payload.sub || payload.id,
@@ -332,7 +341,7 @@ export class McpController {
             role: payload.role,
             subscriptionTier: payload.subscriptionTier,
           },
-          permissions: ['read', 'write', 'delete', 'admin'],
+          permissions,
         };
       } catch {
         return null;

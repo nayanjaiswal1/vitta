@@ -18,7 +18,7 @@ export class User extends SoftDeletableEntity {
   @Column({ type: 'citext', unique: true })
   email!: string;
 
-  @Column({ type: 'varchar', length: 200, name: 'password_hash' })
+  @Column({ type: 'varchar', length: 200, name: 'password_hash', select: false })
   passwordHash!: string;
 
   @Column({ type: 'varchar', length: 100, name: 'first_name' })
@@ -94,6 +94,7 @@ export class User extends SoftDeletableEntity {
     nullable: true,
     name: 'two_factor_secret_encrypted',
     transformer: encryptedTransformer,
+    select: false,
   })
   twoFactorSecret!: string | null;
 

@@ -14,6 +14,7 @@ import {
   Query,
   Req,
   BadRequestException,
+  NotFoundException,
   Logger,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -26,7 +27,7 @@ import { DocumentProcessingProvider } from '@database/entities';
 import { ProcessStatementWithPasswordDto } from './dto/process-statement-with-password.dto';
 import { ApiOperation, ApiResponse, ApiConsumes, ApiBody } from '@nestjs/swagger';
 import { diskStorage } from 'multer';
-import { extname } from 'path';
+import { basename, extname } from 'path';
 import { StatementProcessingJobData } from './document-processing.processor';
 
 @Controller('document-processing')
@@ -250,7 +251,10 @@ export class DocumentProcessingController {
         destination: './uploads',
         filename: (_req, file, cb) => {
           const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-          cb(null, uniqueSuffix + '-' + file.originalname);
+          // Strip any path components from the client-supplied filename to
+          // prevent path traversal outside the upload directory.
+          const safeName = basename(file.originalname);
+          cb(null, uniqueSuffix + '-' + safeName);
         },
       }),
       limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
@@ -475,11 +479,17 @@ export class DocumentProcessingController {
       },
     },
   })
-  async getJobStatus(@Param('jobId') jobId: string) {
+  async getJobStatus(@GetUser('id') userId: string, @Param('jobId') jobId: string) {
     const job = await this.statementQueue.getJob(jobId);
 
     if (!job) {
       throw new BadRequestException('Job not found');
+    }
+
+    // Ownership check: do not leak another user's job result. Respond as if the
+    // job does not exist so we don't disclose its existence.
+    if (job.data?.userId !== userId) {
+      throw new NotFoundException('Job not found');
     }
 
     const state = await job.getState();

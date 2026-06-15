@@ -53,6 +53,7 @@ import {
   PhoneVerification,
   PhoneVerificationKind,
   EmailConnectionStatus,
+  TwoFactorBackupCode,
 } from '@database/entities';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -103,6 +104,8 @@ export class AuthService {
     private oauthConnectionRepository: Repository<OAuthConnection>,
     @InjectRepository(PhoneVerification)
     private phoneVerificationRepository: Repository<PhoneVerification>,
+    @InjectRepository(TwoFactorBackupCode)
+    private twoFactorBackupCodeRepository: Repository<TwoFactorBackupCode>,
     private jwtService: JwtService,
     private configService: ConfigService,
     private sessionsService: SessionsService,
@@ -226,9 +229,12 @@ export class AuthService {
   }
 
   async login(loginDto: LoginDto, userAgent?: string, ipAddress?: string) {
-    const user = await this.userRepository.findOne({
-      where: { email: loginDto.email },
-    });
+    // passwordHash is { select: false } on the entity, so explicitly add it.
+    const user = await this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .where('user.email = :email', { email: loginDto.email })
+      .getOne();
 
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
@@ -1336,7 +1342,12 @@ export class AuthService {
   }
 
   async verify2FASetup(userId: string, verify2FADto: Verify2FADto) {
-    const user = await this.userRepository.findOne({ where: { id: userId } });
+    // twoFactorSecret is { select: false } on the entity, so explicitly add it.
+    const user = await this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.twoFactorSecret')
+      .where('user.id = :id', { id: userId })
+      .getOne();
 
     if (!user) {
       throw new NotFoundException('User not found');
@@ -1362,8 +1373,19 @@ export class AuthService {
     const backupCodes = this.generateBackupCodes();
     const hashedCodes = await Promise.all(backupCodes.map((code) => bcrypt.hash(code, 10)));
 
-    // Enable 2FA (backup codes are stored in TwoFactorBackupCode table)
-    // TODO: store backup codes in TwoFactorBackupCode repository
+    // Replace any previously-issued backup codes and persist the new hashes.
+    await this.twoFactorBackupCodeRepository.delete({ userId: user.id });
+    await this.twoFactorBackupCodeRepository.save(
+      hashedCodes.map((codeHash) =>
+        this.twoFactorBackupCodeRepository.create({
+          userId: user.id,
+          codeHash,
+          consumedAt: null,
+        }),
+      ),
+    );
+
+    // Enable 2FA (backup codes persisted above)
     user.twoFactorEnabled = true;
     await this.userRepository.save(user);
 
@@ -1374,7 +1396,12 @@ export class AuthService {
   }
 
   async disable2FA(userId: string, verify2FADto: Verify2FADto) {
-    const user = await this.userRepository.findOne({ where: { id: userId } });
+    // twoFactorSecret is { select: false } on the entity, so explicitly add it.
+    const user = await this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.twoFactorSecret')
+      .where('user.id = :id', { id: userId })
+      .getOne();
 
     if (!user) {
       throw new NotFoundException('User not found');
@@ -1396,8 +1423,8 @@ export class AuthService {
       throw new UnauthorizedException('Invalid 2FA code');
     }
 
-    // Disable 2FA (backup codes in TwoFactorBackupCode table should also be cleared)
-    // TODO: delete all TwoFactorBackupCode rows for this user
+    // Disable 2FA and clear all stored backup codes for this user.
+    await this.twoFactorBackupCodeRepository.delete({ userId: user.id });
     user.twoFactorEnabled = false;
     user.twoFactorSecret = null;
     await this.userRepository.save(user);
@@ -1408,9 +1435,13 @@ export class AuthService {
   }
 
   async login2FA(login2FADto: Login2FADto, userAgent?: string, ipAddress?: string) {
-    const user = await this.userRepository.findOne({
-      where: { email: login2FADto.email },
-    });
+    // passwordHash and twoFactorSecret are { select: false }, so add them.
+    const user = await this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .addSelect('user.twoFactorSecret')
+      .where('user.email = :email', { email: login2FADto.email })
+      .getOne();
 
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
@@ -1440,8 +1471,24 @@ export class AuthService {
       window: 2,
     });
 
-    // TODO: If TOTP fails, check backup codes in TwoFactorBackupCode table
-    // (twoFactorBackupCodes removed from User entity)
+    // If TOTP fails, fall back to single-use backup codes.
+    if (!verified) {
+      const candidate = login2FADto.twoFactorCode?.trim().toUpperCase();
+      if (candidate) {
+        const backupCodes = await this.twoFactorBackupCodeRepository.find({
+          where: { userId: user.id, consumedAt: null },
+        });
+
+        for (const backupCode of backupCodes) {
+          if (await bcrypt.compare(candidate, backupCode.codeHash)) {
+            backupCode.consumedAt = new Date();
+            await this.twoFactorBackupCodeRepository.save(backupCode);
+            verified = true;
+            break;
+          }
+        }
+      }
+    }
 
     if (!verified) {
       throw new UnauthorizedException('Invalid 2FA code');

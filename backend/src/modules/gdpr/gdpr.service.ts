@@ -319,9 +319,12 @@ export class GdprService {
   }
 
   async deleteUserAccount(userId: string, password: string, reason?: string) {
-    const user = await this.userRepository.findOne({
-      where: { id: userId },
-    });
+    // passwordHash is { select: false } on the entity, so explicitly add it.
+    const user = await this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .where('user.id = :id', { id: userId })
+      .getOne();
 
     if (!user) {
       throw new NotFoundException('User not found');
