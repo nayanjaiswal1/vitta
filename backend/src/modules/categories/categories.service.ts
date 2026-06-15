@@ -142,9 +142,9 @@ export class CategoriesService {
     return categories;
   }
 
-  async findByType(_userId: string, _type: CategoryKind) {
+  async findByType(userId: string, type: CategoryKind) {
     return this.categoryRepository.find({
-      where: [],
+      where: { userId, kind: type },
       relations: ['parent', 'children'],
       order: { name: 'ASC' },
     });
@@ -320,8 +320,9 @@ export class CategoriesService {
   }
 
   // NEW: Get archived categories
-  async getArchived(_userId: string) {
+  async getArchived(userId: string) {
     return this.categoryRepository.find({
+      where: { userId, isArchived: true },
       relations: ['parent', 'children'],
       order: { name: 'ASC' },
     });

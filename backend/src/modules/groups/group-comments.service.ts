@@ -138,8 +138,10 @@ export class GroupCommentsService {
     return { success: true, message: 'Comment deleted successfully' };
   }
 
-  private async checkMemberAccess(_groupId: string, _userId: string) {
-    const member = await this.memberRepository.findOne({});
+  private async checkMemberAccess(groupId: string, userId: string) {
+    const member = await this.memberRepository.findOne({
+      where: { groupId, userId },
+    });
 
     if (!member) {
       throw new ForbiddenException('You are not a member of this group');

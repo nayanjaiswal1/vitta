@@ -370,8 +370,9 @@ export class AccountsService {
     return saved;
   }
 
-  async getTempAccounts(_userId: string): Promise<Account[]> {
+  async getTempAccounts(userId: string): Promise<Account[]> {
     return this.accountRepository.find({
+      where: { userId, isTemporary: true },
       order: { createdAt: 'DESC' },
     });
   }
