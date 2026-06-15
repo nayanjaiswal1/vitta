@@ -398,7 +398,7 @@ function LegacyConfigDrivenMenu({
                   className={cn(
                     'mr-3',
                     iconSizeClasses[size],
-                    !action.className?.includes('text-error') && 'text-primary-600',
+                    !action.className?.includes('text-destructive') && 'text-primary',
                   )}
                   strokeWidth={2}
                 />

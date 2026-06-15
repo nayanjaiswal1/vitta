@@ -60,7 +60,7 @@ export const AccountActions = memo<AccountActionsProps>(
         onClick: () => {
           actions.onDelete(account.id, account.name);
         },
-        className: 'text-error-700 focus:text-error-700 focus:bg-error-50',
+        className: 'text-destructive focus:text-destructive focus:bg-destructive/10',
         separator: 'before',
       },
     ];
@@ -86,7 +86,7 @@ export const AccountActions = memo<AccountActionsProps>(
           variant="ghost"
           size="icon"
           onClick={() => actions.onReconcile(account)}
-          className="text-primary-600 hover:bg-primary-50"
+          className="text-primary hover:bg-primary/10"
           aria-label={`Reconcile ${account.name}`}
           title="Reconcile"
         >
@@ -106,7 +106,7 @@ export const AccountActions = memo<AccountActionsProps>(
           variant="ghost"
           size="icon"
           onClick={() => actions.onDelete(account.id, account.name)}
-          className="text-error-700 hover:bg-error-50"
+          className="text-destructive hover:bg-destructive/10"
           aria-label={`Delete ${account.name}`}
           title="Delete"
         >

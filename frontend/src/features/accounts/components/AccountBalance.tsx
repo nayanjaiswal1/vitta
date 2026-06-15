@@ -56,7 +56,7 @@ export const AccountBalance = memo<AccountBalanceProps>(
     // Design system colors (WCAG AA)
     const colorClass =
       highlightNegative && isNegative
-        ? 'text-error-700'
+        ? 'text-destructive'
         : isZero
           ? 'text-muted-foreground'
           : 'text-foreground';
@@ -74,9 +74,9 @@ export const AccountBalance = memo<AccountBalanceProps>(
             <span
               className={`text-[12px] leading-[16px] font-medium ${
                 trendPercent > 0
-                  ? 'text-success-700'
+                  ? 'text-success'
                   : trendPercent < 0
-                    ? 'text-error-700'
+                    ? 'text-destructive'
                     : 'text-muted-foreground'
               }`}
             >

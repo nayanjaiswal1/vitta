@@ -53,7 +53,7 @@ export default function PaymentModal({ record, isOpen, onClose }: PaymentModalPr
       onBeforeClose={checkBeforeClose}
     >
       {/* Payment Info Summary */}
-      <div className="mb-6 rounded-lg bg-gradient-to-br from-blue-50 to-indigo-50 p-4">
+      <div className="mb-6 rounded-lg bg-gradient-to-br from-primary/5 to-primary/10 p-4">
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
             <span className="text-muted-foreground">Person:</span>

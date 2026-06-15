@@ -56,7 +56,7 @@ export function UsageLimitBanner({ resource, onUpgrade }: UsageLimitBannerProps)
           ? 'border-destructive bg-destructive/5'
           : isNearLimit
             ? 'border-warning bg-warning/10'
-            : 'border-yellow-500 bg-warning/10'
+            : 'border-warning bg-warning/10'
       }`}
     >
       <div className="flex items-start gap-3">

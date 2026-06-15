@@ -46,7 +46,7 @@ export function InvestmentsTable({
 
   return (
     <div className="overflow-hidden rounded-lg bg-card shadow">
-      <table className="min-w-full divide-y divide-gray-200">
+      <table className="min-w-full divide-y divide-border">
         <thead className="bg-muted/50">
           <tr>
             <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
@@ -75,7 +75,7 @@ export function InvestmentsTable({
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-200 bg-card">
+        <tbody className="divide-y divide-border bg-card">
           {Array.isArray(investments) &&
             investments.map((investment) => {
               const roi = investment.currentValue - investment.investedAmount;
@@ -122,7 +122,10 @@ export function InvestmentsTable({
                     </span>
                   </td>
                   <td className="whitespace-nowrap px-6 py-4 text-sm text-muted-foreground">
-                    {format(new Date(investment.purchaseDate ?? investment.investmentDate), 'MMM dd, yyyy')}
+                    {format(
+                      new Date(investment.purchaseDate ?? investment.investmentDate),
+                      'MMM dd, yyyy',
+                    )}
                   </td>
                   <td className="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
                     <Button

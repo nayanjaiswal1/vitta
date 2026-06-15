@@ -31,7 +31,7 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
         className={`p-6 rounded-lg ${
           isBalanced
             ? 'bg-success/10 border border-success/30'
-            : 'bg-warning/10 border border-yellow-200'
+            : 'bg-warning/10 border border-warning/30'
         }`}
       >
         <div className="flex items-start gap-4">

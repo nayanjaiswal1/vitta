@@ -81,7 +81,7 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
       <div className="p-4 border-b border-border">
         <h3 className="text-lg font-semibold text-foreground">Reconciliation History</h3>
       </div>
-      <div className="divide-y divide-gray-200">
+      <div className="divide-y divide-border">
         {history.map((reconciliation: any) => (
           <div key={reconciliation.id} className="p-4 hover:bg-muted transition-colors">
             <div className="flex items-start justify-between">

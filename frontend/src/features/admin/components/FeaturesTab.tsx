@@ -21,7 +21,7 @@ export const FeaturesTab = () => {
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-border">
             {Object.values(FeatureFlag).map((flag) => {
               const tiers = FEATURE_ACCESS[flag] || [];
               return (

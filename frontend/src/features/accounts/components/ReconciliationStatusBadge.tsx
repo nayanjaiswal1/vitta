@@ -25,11 +25,10 @@ interface StatusConfig {
 /**
  * Enterprise status badge with WCAG AA colors
  *
- * Design system:
- * - All colors meet 4.5:1 contrast ratio (WCAG AA)
- * - Reconciled: text-success-800 on bg-success-50 (5.1:1)
- * - In Progress: text-amber-800 on bg-warning/10 (5.3:1)
- * - Not Reconciled: text-foreground on bg-muted/10 (4.9:1)
+ * Design system: semantic tokens only (theme-/dark-mode-aware).
+ * - Reconciled: text-success on bg-success/10
+ * - In Progress: text-warning on bg-warning/10
+ * - Not Reconciled: text-foreground on bg-muted/10
  */
 export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
   ({ status = 'none', showIcon = true, size = 'md', className = '' }) => {
@@ -37,16 +36,16 @@ export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
       reconciled: {
         label: 'Reconciled',
         icon: CheckCircle2,
-        bgColor: 'bg-success-50',
-        textColor: 'text-success-800', // WCAG AA: 5.1:1
-        borderColor: 'border-success-200',
+        bgColor: 'bg-success/10',
+        textColor: 'text-success',
+        borderColor: 'border-success/30',
         ariaLabel: 'Account is reconciled with statements',
       },
       in_progress: {
         label: 'In Progress',
         icon: Clock,
         bgColor: 'bg-warning/10',
-        textColor: 'text-amber-800', // WCAG AA: 5.3:1
+        textColor: 'text-warning',
         borderColor: 'border-warning/30',
         ariaLabel: 'Reconciliation in progress',
       },
