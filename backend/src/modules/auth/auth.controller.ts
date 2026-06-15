@@ -11,7 +11,6 @@ import {
   Req,
   UnauthorizedException,
   Logger,
-  Inject,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';

@@ -137,7 +137,7 @@ class ErrorReportingService {
   /**
    * Set user context for error reports
    */
-  setUser(user: { id?: string; email?: string; username?: string } | null) {
+  setUser(_user: { id?: string; email?: string; username?: string } | null) {
     if (!this.isInitialized) {
       return;
     }

@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { X, Clock, CheckCircle2, FileText, Loader2, Eye, Check, RefreshCw } from 'lucide-react';
+import { X, FileText, Loader2, Eye, Check, RefreshCw } from 'lucide-react';
 import { transactionsApi } from '@services/api';
 import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/button';

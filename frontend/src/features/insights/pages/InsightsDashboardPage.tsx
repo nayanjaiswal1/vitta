@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Lightbulb, RefreshCw, Download, Filter } from 'lucide-react';
+import { Lightbulb, RefreshCw, Filter } from 'lucide-react';
 import { useInsights, useFinancialHealth, useGenerateInsights } from '../hooks/useInsights';
 import { InsightCard } from '../components/InsightCard';
 import { FinancialHealthScore } from '../components/FinancialHealthScore';
@@ -9,7 +9,6 @@ import { Predictions } from '../components/Predictions';
 import { InsightType, InsightSeverity } from '../types/insights.types';
 import { Button } from '@/components/ui/button';
 import { format, subMonths } from 'date-fns';
-import { FormInput } from '@/components/ui/form-input';
 
 export default function InsightsDashboardPage() {
   const [selectedTypes, setSelectedTypes] = useState<InsightType[]>([]);

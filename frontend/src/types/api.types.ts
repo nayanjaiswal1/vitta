@@ -25,21 +25,7 @@
  * when those types are used across multiple features.
  */
 
-import type React from 'react';
-import type {
-  User,
-  Account,
-  Transaction,
-  Category,
-  Tag,
-  Budget,
-  Group,
-  GroupMember,
-  GroupTransaction,
-  LendBorrow,
-  Notification,
-  Contact,
-} from './entities';
+import type { User, Transaction, Category, Notification } from './entities';
 import type { ErrorResponse, FilterType } from './common.types';
 
 // ==================== Re-exports from common.types ====================

@@ -76,7 +76,7 @@ export class McpService {
     return TOOL_PERMISSIONS[toolName] || [ApiTokenScope.READ];
   }
 
-  async accountsList(userId: string, args: Record<string, any>) {
+  async accountsList(userId: string, _args: Record<string, any>) {
     return this.accountsService.findAll(userId, {});
   }
 

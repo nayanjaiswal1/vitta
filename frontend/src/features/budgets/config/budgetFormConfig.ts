@@ -47,17 +47,6 @@ function calculateEndDate(startDate: string, period: string): string {
   }
 }
 
-function calculateDatesFromMonth(budgetMonth: string): { startDate: string; endDate: string } {
-  const [year, month] = budgetMonth.split('-').map(Number);
-  const startDate = new Date(year, month - 1, 1);
-  const endDate = new Date(year, month, 0); // Last day of month
-
-  return {
-    startDate: format(startDate, 'yyyy-MM-dd'),
-    endDate: format(endDate, 'yyyy-MM-dd'),
-  };
-}
-
 export function getBudgetFormConfig(budget?: any, categories?: any[]): FormConfig<BudgetFormData> {
   return {
     title: budget ? 'Edit Budget' : 'Create Budget',

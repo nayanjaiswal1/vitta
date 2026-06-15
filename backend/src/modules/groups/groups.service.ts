@@ -401,7 +401,7 @@ export class GroupsService {
     });
   }
 
-  private async checkMemberAccess(groupId: string, userId: string) {
+  private async checkMemberAccess(_groupId: string, _userId: string) {
     const member = await this.memberRepository.findOne({});
 
     if (!member) {

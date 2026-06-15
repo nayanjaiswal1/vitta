@@ -1,14 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/design-system/Card';
 
 interface SpendingLimitsSectionProps {
-  householdId: string;
-  isAdmin: boolean;
+  householdId?: string;
+  isAdmin?: boolean;
 }
 
-export default function SpendingLimitsSection({
-  householdId,
-  isAdmin,
-}: SpendingLimitsSectionProps) {
+export default function SpendingLimitsSection({}: SpendingLimitsSectionProps) {
   return (
     <Card>
       <CardHeader>

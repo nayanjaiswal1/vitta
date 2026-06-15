@@ -6,7 +6,6 @@ import { ArrowLeft, TrendingUp, TrendingDown, Calendar, Tag } from 'lucide-react
 import { useCurrency } from '@/hooks/useCurrency';
 import { StatusBar } from '@/components/ui/StatusBar';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
-import { DollarSign } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function TagDetailPage() {

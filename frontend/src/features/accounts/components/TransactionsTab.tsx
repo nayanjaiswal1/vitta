@@ -1,18 +1,14 @@
-import { useState, useMemo } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { transactionsApi, accountsApi, categoriesApi } from '@services/api';
 import { Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useCurrency } from '@/hooks/useCurrency';
 import { ElegantTransactionTable } from '@/features/transactions/components/ElegantTransactionTable';
 import { toast } from 'react-hot-toast';
 import { useTags } from '@/features/tags/hooks/useTags';
 import { extractArrayData } from '@/utils/response';
 import type { Account } from '@/types/entities';
-import {
-  useUpdateTransaction,
-  useDeleteTransaction,
-} from '@/features/transactions/hooks/useTransactionMutations';
+import { useDeleteTransaction } from '@/features/transactions/hooks/useTransactionMutations';
 
 interface TransactionsTabProps {
   accountId: string;
@@ -21,7 +17,6 @@ interface TransactionsTabProps {
 type FilterType = 'all' | 'income' | 'expense';
 
 export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
-  const { formatLocale } = useCurrency();
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<FilterType>('all');
@@ -66,10 +61,9 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
   const tags = extractArrayData(tagsResponse);
 
   // Mutations
-  const updateTransaction = useUpdateTransaction();
   const deleteTransaction = useDeleteTransaction();
 
-  const handleEdit = (transaction: any) => {
+  const handleEdit = (_transaction: any) => {
     // Edit handled inline in table
   };
 

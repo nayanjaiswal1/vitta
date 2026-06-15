@@ -9,7 +9,6 @@
 
 import React, { useState, useCallback, ReactNode } from 'react';
 import { MoreVertical, MoreHorizontal, Loader2 } from 'lucide-react';
-import { Button } from '@/design-system';
 import { Badge } from '@/design-system';
 import {
   DropdownMenu,
@@ -29,12 +28,10 @@ import {
   MenuConfig,
   MenuAction,
   MenuVariant,
-  MenuItemType,
   isActionMenuItem,
   isSeparatorMenuItem,
   isLabelMenuItem,
   isSubmenuMenuItem,
-  MENU_VARIANT_TO_BUTTON_VARIANT,
   ActionMenuItem,
 } from '@/types/menu.types';
 

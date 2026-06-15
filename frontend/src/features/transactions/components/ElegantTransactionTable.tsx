@@ -1,9 +1,9 @@
-import React, { useMemo, useState, useRef, useCallback, useEffect } from 'react';
+import React, { useMemo, useState, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ColumnDef } from '@tanstack/react-table';
 import { ElegantTable } from '@/design-system/ElegantTable';
 import { format, isSameDay, isSameYear } from 'date-fns';
-import { Calendar, Paperclip, Upload, Save, X, Check, Link2 } from 'lucide-react';
+import { Calendar, Paperclip, Save, X, Check, Link2 } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import {
   getCategoryIcon,
@@ -12,7 +12,6 @@ import {
   sourceIconMap,
   sourceLabels,
   sourceTypeLabels,
-  sourceTypeColors,
 } from '../utils/transactionIcons';
 import type { Transaction, Category, Account } from '@/types/entities';
 import { Button } from '@/components/ui/button';

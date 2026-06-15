@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,14 +10,13 @@ import {
 } from '@/design-system/AlertDialog';
 
 interface EditMemberRoleDialogProps {
-  householdId: string;
+  householdId?: string;
   memberId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export default function EditMemberRoleDialog({
-  householdId,
   memberId,
   open,
   onOpenChange,

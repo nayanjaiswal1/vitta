@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { groupsApi } from '@services/api';
-import { userSearchService, UserSearchResult, Connection } from '@services/userSearch.service';
+import { userSearchService, UserSearchResult } from '@services/userSearch.service';
 import { Search, Loader2, X, AlertCircle, UserPlus } from 'lucide-react';
 import Modal from '@components/ui/Modal';
 import { toast } from 'react-hot-toast';

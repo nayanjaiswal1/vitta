@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { X, History, Download } from 'lucide-react';
+import React from 'react';
+import { History } from 'lucide-react';
 import { Modal } from '@/design-system/Modal';
-import { auditApi } from '@services/api';
 import { AuditTrail } from '@components/audit/AuditTrail';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Button } from '@/components/ui/button';

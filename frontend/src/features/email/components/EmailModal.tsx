@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { oauthApi } from '@services/oauth.api';
 import Modal from '@components/ui/Modal';
 import { Mail } from 'lucide-react';
@@ -10,7 +9,6 @@ interface EmailModalProps {
 }
 
 export default function EmailModal({ isOpen, onClose }: EmailModalProps) {
-  const queryClient = useQueryClient();
   const [isConnecting, setIsConnecting] = useState(false);
 
   const handleConnectGoogle = async () => {

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { groupsApi } from '@services/api';
 import Modal from '@components/ui/Modal';
-import { ActionButtons } from '@/components/shared';
 import {
   AmountInput,
   MemberSelector,
@@ -123,7 +122,6 @@ function TwoStepFormWrapper({
   splitTypes,
   onSubmit,
   isLoading,
-  onCancel,
 }: {
   members: any[];
   presets: number[];
@@ -142,7 +140,7 @@ function TwoStepFormWrapper({
     defaultValues: { amount: '', description: '', paidBy: '', splitType: 'equal' },
   });
 
-  const { handleSubmit, watch, setValue, trigger } = methods;
+  const { handleSubmit, watch, trigger } = methods;
   const amount = watch('amount');
   const paidBy = watch('paidBy');
 
@@ -152,12 +150,6 @@ function TwoStepFormWrapper({
   };
 
   const handleBack = () => setStep(1);
-
-  const handleClose = () => {
-    setStep(1);
-    methods.reset();
-    onCancel();
-  };
 
   return (
     <FormProvider {...methods}>

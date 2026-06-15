@@ -5,7 +5,6 @@ import { AlertCircle, CheckCircle, DollarSign, TrendingUp, TrendingDown, Save } 
 import { useCurrency } from '@/hooks/useCurrency';
 import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
-import { FormInput } from '@/components/ui/form-input';
 
 interface BalanceReconciliationTabProps {
   account: any;

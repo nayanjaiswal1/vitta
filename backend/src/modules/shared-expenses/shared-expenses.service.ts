@@ -10,12 +10,9 @@ import { LedgerGroup, LedgerGroupMember, LedgerEntry, LedgerMemberRole } from '@
 // TODO: SharedExpenseParticipant/SharedExpenseTransaction/SharedExpenseType/DebtDirection/ParticipantRole/SharedExpenseSplitType removed
 // Using LedgerGroupMember/LedgerEntry with any casts
 type SharedExpenseParticipant = LedgerGroupMember;
-type SharedExpenseTransaction = LedgerEntry;
 type SharedExpenseType = string;
 type DebtDirection = string;
 const DebtDirection = { LEND: 'lend', BORROW: 'borrow' } as const;
-type ParticipantRole = string;
-const ParticipantRole = { OWNER: 'owner', ADMIN: 'admin', MEMBER: 'member' } as const;
 type SharedExpenseSplitType = string;
 const SharedExpenseSplitType = { FULL: 'full', EQUAL: 'equal', EXACT: 'exact' } as const;
 
@@ -43,7 +40,7 @@ export class SharedExpensesService {
   // Check for existing 1-to-1 relationship (duplicate prevention)
   async findExistingOneToOne(
     userId: string,
-    otherPersonIdentifier: string,
+    _otherPersonIdentifier: string,
   ): Promise<LedgerGroup | null> {
     // TODO: LedgerGroup doesn't have isOneToOne/otherPersonEmail/otherPersonPhone/otherPersonName/createdBy
     return this.groupRepository.findOne({
@@ -174,7 +171,7 @@ export class SharedExpensesService {
   // Find all groups for user
   async findAll(
     userId: string,
-    filters?: { isOneToOne?: boolean; type?: SharedExpenseType },
+    _filters?: { isOneToOne?: boolean; type?: SharedExpenseType },
   ): Promise<LedgerGroup[]> {
     const query = this.groupRepository
       .createQueryBuilder('group')

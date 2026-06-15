@@ -2,10 +2,10 @@ import { Bot, User, CheckCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ExtractedDataCard from './ExtractedDataCard';
 import type { ExtractedData } from './ExtractedDataCard';
-import type { FileInfo, Message, ChatSuggestion } from '@/types/api.types';
+import type { Message, ChatSuggestion } from '@/types/api.types';
 
 // Re-export for backwards compatibility and local usage
-export type { FileInfo, Message } from '@/types/api.types';
+export type { Message } from '@/types/api.types';
 
 // Local type alias for backwards compatibility with existing code
 export type Suggestion = ChatSuggestion;

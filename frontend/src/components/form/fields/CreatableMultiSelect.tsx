@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import { Combobox, Transition } from '@headlessui/react';
 import { Check, X, Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import type { MultiSelectOption, CreatableMultiSelectProps } from '@/types/common.types';
+import type { CreatableMultiSelectProps } from '@/types/common.types';
 
 // Re-export for backwards compatibility
 export type { MultiSelectOption, CreatableMultiSelectProps } from '@/types/common.types';

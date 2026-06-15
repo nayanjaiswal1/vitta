@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Link, useSearchParams, useNavigate } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { authApi } from '@services/api';
 import { ConfigurableForm } from '@components/form/ConfigurableForm';
@@ -14,7 +14,6 @@ interface PasswordStrength {
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
   const token = searchParams.get('token');
   const [isSuccess, setIsSuccess] = useState(false);
   const [password, setPassword] = useState('');

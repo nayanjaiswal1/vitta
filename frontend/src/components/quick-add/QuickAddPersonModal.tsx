@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -47,10 +47,6 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
   });
 
   const personName = watch('personName');
-  const amount = watch('amount');
-  const description = watch('description');
-  const personEmail = watch('personEmail');
-  const personPhone = watch('personPhone');
 
   const createLendBorrowMutation = useMutation({
     mutationFn: lendBorrowApi.create,

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   Bot,
   Plus,
@@ -28,12 +27,10 @@ import {
   useCreateToken,
   useDeleteToken,
   useRevokeToken,
-  type CreateTokenDto,
 } from '../hooks/useApiTokens';
 import { useToast } from '@/hooks/use-toast';
 
 export default function ApiTokensTab() {
-  const { t } = useTranslation('settings');
   const { toast } = useToast();
   const { data: tokens, isLoading } = useApiTokens();
   const { data: stats } = useTokenStats();

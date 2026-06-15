@@ -35,7 +35,6 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
 
   const {
     reconciliation,
-    isLoadingReconciliation,
     startReconciliation,
     uploadStatement,
     matchTransaction,
@@ -78,7 +77,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
     }
   };
 
-  const handleUploadStatement = async (transactions: any[]) => {
+  const _handleUploadStatement = async (transactions: any[]) => {
     if (!reconciliationId) return;
 
     try {

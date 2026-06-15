@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { FormInput } from '@/components/ui/form-input';
-import type { FilterConfig, FilterType, FilterOption, FiltersProps } from '@/types/common.types';
+import type { FilterConfig, FiltersProps } from '@/types/common.types';
 
 // Re-export for backwards compatibility
 export type { FilterConfig, FilterType, FilterOption, FiltersProps } from '@/types/common.types';

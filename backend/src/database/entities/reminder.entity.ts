@@ -1,6 +1,5 @@
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { SoftDeletableEntity } from '../common/base.entity';
-import { MoneyColumn } from '../common/money';
 import { numericTransformer } from '../common/transformers';
 import { Account } from './account.entity';
 import { Category } from './category.entity';

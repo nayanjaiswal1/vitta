@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { budgetsApi } from '@services/api';
 import { useBudgetByPeriod } from '../hooks/useBudgetByPeriod';
 import {
   Plus,
@@ -16,8 +14,7 @@ import { useCurrency } from '@/hooks/useCurrency';
 import { useSubscriptionStatus } from '@/hooks/useFeatureAccess';
 import { UsageLimitBanner } from '@/components/feature-gate';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
-import { Button, Card } from '@/design-system';
-import { extractArrayData } from '@/utils/response';
+import { Button } from '@/design-system';
 
 export default function BudgetsPage() {
   useSetPageTitle('Budgets');

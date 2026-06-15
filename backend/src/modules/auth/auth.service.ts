@@ -52,7 +52,6 @@ import {
   OAuthProvider,
   PhoneVerification,
   PhoneVerificationKind,
-  EmailConnectionStatus,
   TwoFactorBackupCode,
 } from '@database/entities';
 import { RegisterDto } from './dto/register.dto';
@@ -930,7 +929,7 @@ export class AuthService {
     }
   }
 
-  async validateUser(userId: string): Promise<User> {
+  async validateUser(_userId: string): Promise<User> {
     const user = await this.userRepository.findOne({});
 
     if (!user) {

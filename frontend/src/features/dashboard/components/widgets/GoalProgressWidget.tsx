@@ -19,10 +19,6 @@ export function GoalProgressWidget({ goals = [], config }: Props) {
 
   const activeGoals = goals.slice(0, 3);
 
-  const getProgress = (current: number, target: number) => {
-    return Math.min((current / target) * 100, 100);
-  };
-
   return (
     <div className="rounded-card border border-border bg-card p-4 shadow-card">
       <div className="flex items-center justify-between mb-4">

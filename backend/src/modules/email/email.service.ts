@@ -622,7 +622,6 @@ export class EmailService {
       });
     });
     const exactMatches = await Promise.all(exactMatchPromises);
-    const exactMatchSet = new Set(exactMatches.filter(Boolean).map((t) => t!.id));
 
     // Batch query 2: Find potential fuzzy matches using IN clause for amounts
     const uniqueAmounts = [...new Set(amounts)];

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { budgetsApi, categoriesApi } from '@services/api';
+import { categoriesApi } from '@services/api';
 import Modal from '@components/ui/Modal';
 import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { useEntityForm } from '@hooks/useEntityForm';

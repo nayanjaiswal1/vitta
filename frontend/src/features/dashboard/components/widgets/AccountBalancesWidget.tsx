@@ -18,14 +18,6 @@ const getAccountIcon = (type: string) => {
   return Wallet;
 };
 
-const getAccountColor = (type: string) => {
-  const normalizedType = type?.toUpperCase() || '';
-  if (normalizedType.includes('CARD')) return 'text-accent bg-accent/10';
-  if (normalizedType.includes('BANK')) return 'text-primary bg-primary/10/10';
-  if (normalizedType.includes('CASH')) return 'text-success bg-success/10/10';
-  return 'text-primary bg-primary/10';
-};
-
 export function AccountBalancesWidget({ accounts = [], config }: Props) {
   const navigate = useNavigate();
   const { symbol } = useCurrency();

@@ -1,4 +1,4 @@
-import { AlertTriangle, X, ChevronRight, Check } from 'lucide-react';
+import { AlertTriangle, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
@@ -20,7 +20,6 @@ interface ConfirmationStepsProps {
 
 export function ConfirmationSteps({
   currentStep,
-  totalSteps,
   warningTitle,
   warningItems,
   onContinue,

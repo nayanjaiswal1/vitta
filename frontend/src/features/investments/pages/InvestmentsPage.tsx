@@ -6,7 +6,6 @@ import { Plus, TrendingUp, TrendingDown, DollarSign, Percent } from 'lucide-reac
 import InvestmentModal from '../components/InvestmentModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { PortfolioSummary } from '../components/PortfolioSummary';
 import { InvestmentsTable } from '../components/InvestmentsTable';
 import { StatusBar } from '@/components/ui/StatusBar';
 import { useCurrency } from '@/hooks/useCurrency';
@@ -14,7 +13,6 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { useInvestments } from '../hooks/useInvestments';
 import { queryKeys } from '@/lib/queryKeys';
 import { Button } from '@/components/ui/button';
-import { FormInput } from '@/components/ui/form-input';
 
 export default function InvestmentsPage() {
   const navigate = useNavigate();

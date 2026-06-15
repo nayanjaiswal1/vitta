@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { VirtualTable } from '@/components/virtual';
-import type { ColumnConfig, DataTableProps } from '@/types/common.types';
+import type { DataTableProps } from '@/types/common.types';
 
 // Re-export for backwards compatibility
 export type { ColumnConfig, DataTableProps } from '@/types/common.types';

@@ -60,7 +60,6 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
     handleSubmit,
     watch,
     setValue,
-    reset,
     formState: { errors },
   } = useForm<ReportFormData>({
     resolver: zodResolver(reportSchema),

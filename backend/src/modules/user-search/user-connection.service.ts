@@ -8,8 +8,6 @@ import {
   Notification,
   NotificationKind,
 } from '@database/entities';
-// TODO: UserConnectionStatus → ConnectionStatus, ConnectionType removed
-const UserConnectionStatus = ConnectionStatus;
 
 @Injectable()
 export class UserConnectionService {

@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { analyticsApi, exportApi } from '@services/api';
-import { Calendar, Download, TrendingUp, AlertCircle, Plus } from 'lucide-react';
+import { Calendar, Download, AlertCircle, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
-import { DATE_PRESETS, getDateRangeFromPreset, type DatePreset } from '../config/analytics.config';
+import { getDateRangeFromPreset, type DatePreset } from '../config/analytics.config';
 import { KPICardsGrid } from '../components/KPICard';
 import { useUrlParams } from '@/hooks/useUrlParams';
 import { toast } from 'react-hot-toast';

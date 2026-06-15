@@ -7,7 +7,6 @@ import {
   Wallet,
   BarChart3,
   ArrowUpRight,
-  Sparkles,
 } from 'lucide-react';
 import Logo from '@/components/layout/Logo';
 import { cn } from '@/lib/utils';

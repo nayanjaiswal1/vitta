@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { useQuery, useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { X, Users, DollarSign, TrendingUp, Repeat, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -14,10 +13,8 @@ import {
   SelectValue,
 } from '@/design-system/Select';
 import { toast } from 'react-hot-toast';
-import { sharedExpensesApi } from '@services/api';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useGroups } from '@/features/groups/hooks/useGroups';
-import { useLendBorrow } from '@/features/lend-borrow/hooks/useLendBorrow';
 import { useInvestments } from '@/features/investments/hooks/useInvestments';
 
 interface LinkTransactionModalProps {
@@ -53,7 +50,6 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
     watch,
     setValue,
     reset,
-    formState: { errors },
   } = useForm<LinkFormData>({
     defaultValues: {
       linkType: '',
@@ -73,20 +69,12 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
   const linkType = watch('linkType');
   const selectedGroupId = watch('selectedGroupId');
   const splitMethod = watch('splitMethod');
-  const personName = watch('personName');
-  const personEmail = watch('personEmail');
-  const lendAmount = watch('lendAmount');
-  const lendNotes = watch('lendNotes');
   const selectedInvestmentId = watch('selectedInvestmentId');
-  const investmentAmount = watch('investmentAmount');
   const recurringFrequency = watch('recurringFrequency');
-  const recurringStartDate = watch('recurringStartDate');
 
   // Fetch groups
   const { data: groups = [] } = useGroups();
 
-  // Fetch lend-borrow records
-  const { data: lendBorrowRecords = [] } = useLendBorrow();
 
   // Fetch investments
   const { data: investments = [] } = useInvestments();

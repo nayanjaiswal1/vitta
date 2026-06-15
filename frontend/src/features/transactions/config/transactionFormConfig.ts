@@ -48,10 +48,6 @@ export function getTransactionFormConfig(
   onCreateCategory?: (name: string) => Promise<string>,
   onCreateTag?: (name: string) => Promise<string>,
   isMultiItem?: boolean,
-  investments?: any[],
-  lendBorrowRecords?: any[],
-  groups?: any[],
-  sharedExpenses?: any[],
 ): FormConfig<TransactionFormData> {
   return {
     title: transaction ? 'Edit Transaction' : 'Add Transaction',

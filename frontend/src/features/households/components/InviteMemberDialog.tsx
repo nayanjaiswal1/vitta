@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -20,10 +19,6 @@ interface InviteMemberDialogProps {
   householdId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-}
-
-interface InviteFormData {
-  email: string;
 }
 
 export default function InviteMemberDialog({

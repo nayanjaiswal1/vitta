@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import { CheckCircle, XCircle } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Badge } from '@/design-system/components/Badge/Badge';
 import { Card } from '@/design-system/components/Card/Card';

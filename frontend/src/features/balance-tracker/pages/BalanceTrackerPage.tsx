@@ -35,7 +35,7 @@ interface EditingCell {
 
 export default function BalanceTrackerPage() {
   useSetPageTitle('Balance Tracker');
-  const { symbol, format: formatCurrency } = useCurrency();
+  const { format: formatCurrency } = useCurrency();
 
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());

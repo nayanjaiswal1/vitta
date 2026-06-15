@@ -1,4 +1,3 @@
-import { tagsApi } from '@services/api';
 import { EntityCrudModal } from '@components/modals/EntityCrudModal';
 import { getTagFormConfig, TagFormData } from '../../tags/config/tagFormConfig';
 import { useCreateTag, useUpdateTag } from '../../tags/hooks/useTagMutations';

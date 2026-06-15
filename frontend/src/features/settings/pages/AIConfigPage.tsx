@@ -1,6 +1,5 @@
 import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Card } from '@/design-system/Card';
 import { Button } from '@/components/ui/button';
 import { toast } from 'react-hot-toast';
 import api from '@/services/api';

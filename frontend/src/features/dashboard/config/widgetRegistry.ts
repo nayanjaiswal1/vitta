@@ -10,9 +10,7 @@ import { NetWorthTrackerWidget } from '../components/widgets/NetWorthTrackerWidg
 import { StatCards } from '../components/StatCards';
 import { RecentTransactionsWidget } from '../components/RecentTransactionsWidget';
 import { BudgetProgressWidget } from '../components/BudgetProgressWidget';
-import { AccountsWidget } from '../components/AccountsWidget';
 import { InvestmentsWidget } from '../components/InvestmentsWidget';
-import { NetWorthBanner } from '../components/NetWorthBanner';
 
 export type WidgetSize = 'small' | 'medium' | 'large' | 'full-width';
 export type WidgetCategory = 'financial' | 'budgets' | 'analytics' | 'goals' | 'investments';

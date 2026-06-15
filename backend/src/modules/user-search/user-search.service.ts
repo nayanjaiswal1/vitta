@@ -1,6 +1,6 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Not } from 'typeorm';
+import { Repository } from 'typeorm';
 import { User, UserConnection, ConnectionStatus, LedgerEntry } from '@database/entities';
 // TODO: UserConnectionStatus → ConnectionStatus
 const UserConnectionStatus = ConnectionStatus;
@@ -164,8 +164,8 @@ export class UserSearchService {
   }
 
   private async getSharedHistory(
-    userId: string,
-    targetUserId: string,
+    _userId: string,
+    _targetUserId: string,
   ): Promise<{ totalExpenses: number; totalAmount: number; lastExpense?: Date }> {
     // TODO: LedgerEntry doesn't have userId/linkedUserId — returning empty for now
     const records: LedgerEntry[] = [];

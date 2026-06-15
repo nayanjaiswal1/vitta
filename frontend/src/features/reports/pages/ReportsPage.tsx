@@ -3,7 +3,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useReports, useGeneratedReports } from '../hooks/useReports';
 import { Report, ReportFormat, CreateReportDto, UpdateReportDto } from '../types';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/design-system/Input';
 import { Modal } from '@/design-system/Modal';
 import {
   Select,
@@ -22,13 +21,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/design-system/AlertDialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design-system/Tabs';
 import { Badge } from '@/design-system/Badge';
 import ReportList from '../components/ReportList';
 import ReportBuilder from '../components/ReportBuilder';
 import ReportTemplates from '../components/ReportTemplates';
 import ReportPreview from '../components/ReportPreview';
-import { Plus, Search, Star, FileText, Download, Trash2, Eye } from 'lucide-react';
+import { Plus, Star, FileText, Download, Trash2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { format } from 'date-fns';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -146,11 +144,6 @@ export default function ReportsPage() {
   const handleViewGenerated = (report: Report) => {
     setSelectedReport(report);
     setShowGeneratedReports(true);
-  };
-
-  const handlePreview = (report: Report) => {
-    setSelectedReport(report);
-    setShowPreview(true);
   };
 
   return (

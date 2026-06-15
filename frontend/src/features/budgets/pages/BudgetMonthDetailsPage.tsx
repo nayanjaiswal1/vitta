@@ -1,10 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { budgetsApi, categoriesApi } from '@services/api';
+import { useQuery } from '@tanstack/react-query';
+import { categoriesApi } from '@services/api';
 import { useBudgetByPeriod } from '../hooks/useBudgetByPeriod';
 import { useCurrency } from '@/hooks/useCurrency';
-import { extractArrayData } from '@/utils/response';
 import { format } from 'date-fns';
 import {
   AlertTriangle,
@@ -22,7 +21,6 @@ import BudgetModal from '../components/BudgetModal';
 import { BudgetActionsDropdown } from '../components/BudgetActionsDropdown';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { toast } from 'react-hot-toast';
 import { DynamicIcon } from '@/components/ui/DynamicIcon';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 import { PageTitle } from '@/components/ui/PageTitle';
@@ -34,7 +32,6 @@ export default function BudgetMonthDetailsPage() {
   const { year, month } = useParams<{ year: string; month: string }>();
   const navigate = useNavigate();
   const { symbol } = useCurrency();
-  const queryClient = useQueryClient();
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const budgetModal = useEntityModal<any>();
   const [viewMode, setViewMode] = useState<'card' | 'table'>('card');
@@ -97,8 +94,6 @@ export default function BudgetMonthDetailsPage() {
   const currentDay =
     today.getMonth() === currentMonth && today.getFullYear() === currentYear ? today.getDate() : 1;
   const daysRemaining = lastDayOfMonth - currentDay + 1;
-  const totalDaysInMonth = lastDayOfMonth;
-  const daysElapsed = currentDay > 0 ? currentDay : 1;
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 pb-10 animate-in fade-in duration-500">

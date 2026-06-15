@@ -2,7 +2,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AiConfig, AIProvider } from '@database/entities';
-import { AiService } from './ai.service';
 import { OllamaService } from './ollama.service';
 import axios from 'axios';
 

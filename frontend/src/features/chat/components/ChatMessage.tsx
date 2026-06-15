@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Citation, TransactionDetails, ChatAction } from '../hooks/useStreamingChat';
+import { Citation } from '../hooks/useStreamingChat';
+import type { ChatAction } from '@/types/api.types';
 import { Button } from '@/components/ui/button';
 
 interface ChatMessageProps {
@@ -36,7 +37,6 @@ export function ChatMessage({
       const citationMatch = part.match(/\[(\d+)\]/);
       if (citationMatch) {
         const citationIndex = parseInt(citationMatch[1], 10);
-        const citation = citations.find((c) => c.index === citationIndex);
 
         return (
           <Button

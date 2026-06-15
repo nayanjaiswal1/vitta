@@ -135,7 +135,7 @@ export function useCrud<T extends { id?: string }>({
       }
       toast.error('Failed to update item. Please try again.');
     },
-    onSuccess: (result) => {
+    onSuccess: () => {
       // Invalidate related queries
       if (relatedQueryType) {
         invalidateRelatedQueries(queryClient, relatedQueryType);

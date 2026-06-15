@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react';
-import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { X, Plus, Trash2, Check, AlertCircle } from 'lucide-react';
 import { Button } from '@/design-system';
-import { transactionsApi, categoriesApi } from '@services/api';
+import { categoriesApi } from '@services/api';
 import { useCurrency } from '@/hooks/useCurrency';
 import { toast } from 'react-hot-toast';
 import { extractArrayData } from '@/utils/response';
@@ -33,7 +33,6 @@ export function CreateTransactionsFromDiffModal({
   difference,
 }: Props) {
   const { format: formatCurrency } = useCurrency();
-  const queryClient = useQueryClient();
   const absDiff = Math.abs(difference);
   const isExpense = difference < 0;
   const type = isExpense ? 'expense' : 'income';
@@ -183,7 +182,7 @@ export function CreateTransactionsFromDiffModal({
 
         {/* Transaction rows */}
         <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3">
-          {rows.map((row, index) => (
+          {rows.map((row, _index) => (
             <div
               key={row.id}
               className="flex gap-2 items-start p-3 bg-muted/30 rounded-lg border border-border/50"

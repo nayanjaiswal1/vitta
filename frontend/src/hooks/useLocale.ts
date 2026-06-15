@@ -5,7 +5,6 @@ import {
   changeLanguage,
   getCurrentLanguage,
   getCurrentDirection,
-  isCurrentLanguageRTL,
   getFormatLocale,
 } from '@/utils/i18n';
 import {

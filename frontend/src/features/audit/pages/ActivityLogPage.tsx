@@ -1,15 +1,7 @@
 import React, { useState } from 'react';
 import { useAuditLogs, useAuditStatistics, useRefreshAuditLogs } from '../hooks/useAudit';
 import { FieldDiff } from '@components/audit/FieldDiff';
-import {
-  Activity,
-  Search,
-  Download,
-  ChevronDown,
-  ChevronUp,
-  AlertCircle,
-  RefreshCw,
-} from 'lucide-react';
+import { Activity, Search, Download, AlertCircle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatDistanceToNow } from 'date-fns';
 

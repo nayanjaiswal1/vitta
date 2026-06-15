@@ -2,7 +2,6 @@ import {
   Folder,
   Tag,
   Bell,
-  Key,
   Shield,
   Monitor,
   ShieldCheck,

@@ -15,9 +15,6 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
   const {
     namespace = '/notifications',
     autoConnect = true,
-    onConnect,
-    onDisconnect,
-    onError,
   } = options;
 
   const socketRef = useRef<Socket | null>(null);

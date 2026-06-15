@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import {
-  TrendingUp,
-  TrendingDown,
   AlertTriangle,
   CheckCircle,
   Info,

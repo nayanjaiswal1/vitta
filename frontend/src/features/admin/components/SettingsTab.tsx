@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { SystemSettings, SettingsTabProps } from '@/types/admin.types';
+import { SettingsTabProps } from '@/types/admin.types';
 
 export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: SettingsTabProps) => {
   return (

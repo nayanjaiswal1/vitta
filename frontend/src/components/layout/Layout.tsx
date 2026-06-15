@@ -32,7 +32,7 @@ export default function Layout() {
       return;
     }
 
-    on('notification', (notification) => {
+    on('notification', () => {
       // Invalidate notifications cache to refetch
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
     });

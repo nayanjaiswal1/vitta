@@ -5,7 +5,6 @@ import JobStatistics from '../components/JobStatistics';
 import JobList from '../components/JobList';
 import JobDetails from '../components/JobDetails';
 import QueueControls from '../components/QueueControls';
-import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design-system/Tabs';
 import { AlertCircle, Trash2, RefreshCw, Activity, ListChecks, Settings2 } from 'lucide-react';
 import {

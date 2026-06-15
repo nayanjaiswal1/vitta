@@ -75,7 +75,6 @@ export function useVirtualScroll<T = any>(options: UseVirtualScrollOptions<T>) {
     paddingStart = 0,
     paddingEnd = 0,
     initialOffset = 0,
-    getItemKey,
   } = options;
 
   const parentRef = useRef<HTMLDivElement>(null);

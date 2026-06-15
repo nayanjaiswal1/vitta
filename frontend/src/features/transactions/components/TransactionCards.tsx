@@ -1,10 +1,8 @@
 import { format } from 'date-fns';
-import { ArrowUpRight, ArrowDownRight, CheckCircle, Tag } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowUpRight, ArrowDownRight, CheckCircle } from 'lucide-react';
 import { VirtualCardList } from '@/components/virtual';
 import { useCurrency } from '@/hooks/useCurrency';
 import { QuickMarkDropdown } from './QuickMarkDropdown';
-import { Button } from '@/components/ui/button';
 import { ConfigDrivenActionMenu } from '@/components/transaction/ConfigDrivenActionMenu';
 import { getFilteredActions, TRANSACTION_CARD_ACTIONS } from '@/config/transaction-actions.config';
 import type { Transaction } from '@/types/entities';
@@ -36,12 +34,7 @@ export default function TransactionCards({
   selectedIds = [],
   onSelectOne,
 }: TransactionCardsProps) {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
   const { symbol } = useCurrency();
-
-  const toggleExpand = (id: string) => {
-    setExpandedId(expandedId === id ? null : id);
-  };
 
   if (transactions.length === 0) {
     return (
@@ -57,9 +50,8 @@ export default function TransactionCards({
   const useVirtualScrolling = transactions.length > 50;
 
   // Render card content
-  const renderCard = (transaction: Transaction, index: number) => {
+  const renderCard = (transaction: Transaction) => {
     const isIncome = transaction.type === 'income';
-    const isExpanded = expandedId === transaction.id;
     const isSelected = selectedIds.includes(transaction.id);
     const isMerged = transaction.isMerged;
 
@@ -208,7 +200,7 @@ export default function TransactionCards({
     <div className="space-y-3">
       {safeTransactions.map((transaction) => (
         <div key={transaction.id}>
-          {renderCard(transaction, safeTransactions.indexOf(transaction))}
+          {renderCard(transaction)}
         </div>
       ))}
     </div>

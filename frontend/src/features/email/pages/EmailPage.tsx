@@ -10,7 +10,7 @@ export default function EmailPage() {
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { connections, isLoading, disconnect, sync, syncAll, isDisconnecting, isSyncing } =
+  const { connections, isLoading, disconnect, sync, syncAll, isSyncing } =
     useEmailConnectionsManagement();
 
   const handleDisconnect = async (id: string) => {

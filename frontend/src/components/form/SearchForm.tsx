@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useForm, UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { SearchConfig, FieldConfig, FormSection } from '@/types/form.types';
+import { SearchConfig, FormSection } from '@/types/form.types';
 import { FormField } from './FormField';
 import { Loader2, Search, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -39,7 +39,7 @@ export function SearchForm<T extends Record<string, any> = any>({
     mode: 'onChange',
   });
 
-  const { handleSubmit, reset, watch, setValue } = form;
+  const { handleSubmit, reset, watch } = form;
   const formValues = watch();
 
   const performSearch = useCallback(

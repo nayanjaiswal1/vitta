@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 export default function AppearanceTab() {
   const { theme, actualTheme } = useTheme();
-  const { direction, isRTL } = useLocale();
+  const { isRTL } = useLocale();
   const { t } = useTranslation('settings');
 
   const themeDescriptions = {

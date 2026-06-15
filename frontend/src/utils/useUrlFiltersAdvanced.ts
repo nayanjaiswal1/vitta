@@ -6,8 +6,6 @@
 import { useSearchParams } from 'react-router-dom';
 import { useCallback, useMemo } from 'react';
 import {
-  serializeFilterValue,
-  parseFilterValue,
   filtersToSearchParams,
   searchParamsToFilters,
   hasActiveFilters,
@@ -48,7 +46,7 @@ export interface UseUrlFiltersOptions<T extends Record<string, FilterValue>> {
 export function useUrlFiltersAdvanced<T extends Record<string, FilterValue>>(
   options: UseUrlFiltersOptions<T> = {},
 ) {
-  const { config, defaults = {} as Partial<T>, replace = true } = options;
+  const { defaults = {} as Partial<T>, replace = true } = options;
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Parse filters from URL with defaults applied

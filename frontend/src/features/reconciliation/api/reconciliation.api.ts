@@ -1,11 +1,9 @@
 import { api } from '@services/api';
 import {
-  StatementTransaction,
   StartReconciliationDto,
   UploadStatementDto,
   MatchTransactionDto,
   UnmatchTransactionDto,
-  AdjustmentDto,
   CompleteReconciliationDto,
   AdjustBalanceDto,
 } from '@/types/account.types';

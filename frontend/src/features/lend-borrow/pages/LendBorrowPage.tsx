@@ -14,7 +14,6 @@ import { Filters } from '@components/filters';
 import { getLendBorrowColumns } from '../config/lendBorrowTable.config';
 import { getLendBorrowFilters } from '../config/lendBorrowFilters.config';
 import { queryKeys } from '@/lib/queryKeys';
-import { useLendBorrow } from '../hooks/useLendBorrow';
 import { useEntityModal } from '@/hooks/useEntityModal';
 import { lendBorrowApi } from '@services/api';
 

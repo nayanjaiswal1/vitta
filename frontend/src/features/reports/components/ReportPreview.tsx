@@ -19,7 +19,7 @@ interface ReportPreviewProps {
 }
 
 export default function ReportPreview({ reportId }: ReportPreviewProps) {
-  const { report, preview, loadPreview, isLoadingPreview } = useReport(reportId);
+  const { preview, loadPreview, isLoadingPreview } = useReport(reportId);
 
   useEffect(() => {
     if (reportId) {

@@ -1,11 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/design-system/Card';
 
 interface AllowancesSectionProps {
-  householdId: string;
-  isAdmin: boolean;
+  householdId?: string;
+  isAdmin?: boolean;
 }
 
-export default function AllowancesSection({ householdId, isAdmin }: AllowancesSectionProps) {
+export default function AllowancesSection({}: AllowancesSectionProps) {
   return (
     <Card>
       <CardHeader>

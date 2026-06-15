@@ -1,15 +1,13 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { aiApi, transactionsApi } from '@services/api';
-import { AlertTriangle, RefreshCw, X, CheckCircle } from 'lucide-react';
+import { AlertTriangle, RefreshCw, CheckCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import MergeConfirmModal from '../components/MergeConfirmModal';
 import { Button } from '@/components/ui/button';
 import type {
-  TransactionDisplay,
   DuplicateGroup,
   DuplicatesResponse,
-  TransactionSelectionState,
 } from '@/types/transaction.types';
 
 export default function DuplicatesPage() {

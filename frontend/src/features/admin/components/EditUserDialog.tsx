@@ -1,6 +1,5 @@
 import type { AdminUser } from '@/types/auth.types';
 import { Dialog } from './Dialog';
-import { FormInput } from '@/components/ui/form-input';
 
 interface EditUserDialogProps {
   isOpen: boolean;

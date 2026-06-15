@@ -3,7 +3,6 @@ import { reportsApi } from '@services/api';
 import {
   Report,
   GeneratedReport,
-  ReportTemplate,
   CreateReportDto,
   UpdateReportDto,
   GenerateReportDto,

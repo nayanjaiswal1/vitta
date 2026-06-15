@@ -1,10 +1,9 @@
-import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { accountsApi, categoriesApi } from '@services/api';
 import { useTags } from '@/features/tags/hooks/useTags';
 import Modal from '@components/ui/Modal';
 import { FilterForm } from '@/components/form/FilterForm';
-import { getFilterFormConfig, FilterFormData } from '../config/filterFormConfig';
+import { getFilterFormConfig } from '../config/filterFormConfig';
 import { extractArrayData } from '@/utils/response';
 
 interface FilterModalProps {

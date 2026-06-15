@@ -12,7 +12,6 @@ import {
   User,
   Notification,
   NotificationKind,
-  InvitationKind,
 } from '@database/entities';
 // TODO: LendBorrow entity removed; LedgerEntry used as proxy. Full rewrite needed.
 // These enums/types no longer exist; using string aliases to unblock compilation.
@@ -24,7 +23,6 @@ const LendBorrowStatus = {
 } as const;
 type LendBorrowType = string;
 const LendBorrowType = { LEND: 'lend', BORROW: 'borrow' } as const;
-const InvitationType = InvitationKind;
 import { CreateLendBorrowDto, UpdateLendBorrowDto, RecordPaymentDto } from './dto/lend-borrow.dto';
 import { GroupsService } from '../groups/groups.service';
 import { InvitationsService } from '../invitations/invitations.service';
@@ -45,8 +43,6 @@ export class LendBorrowService {
   ) {}
 
   async create(userId: string, createDto: CreateLendBorrowDto) {
-    let invitationId: string | undefined;
-
     // If linkedUserId is provided, fetch user details
     if (createDto.linkedUserId) {
       const linkedUser = await this.userRepository.findOne({
@@ -68,13 +64,12 @@ export class LendBorrowService {
 
     // Send invitation if user is placeholder and sendInvitation is true
     if (createDto.isPlaceholder && createDto.sendInvitation && createDto.personEmail) {
-      const invitation = await this.invitationsService.create(userId, {
+      await this.invitationsService.create(userId, {
         email: createDto.personEmail,
         phone: createDto.personPhone,
         invitedName: createDto.personName,
         // TODO: LEND_BORROW kind was removed; using APP as fallback
       } as any);
-      invitationId = invitation.id;
     }
 
     // TODO: LedgerEntry doesn't have userId/isPlaceholder/linkedUserId etc. — cast to any
@@ -94,7 +89,7 @@ export class LendBorrowService {
     return saved;
   }
 
-  async findAll(userId: string, status?: LendBorrowStatus) {
+  async findAll(userId: string, _status?: LendBorrowStatus) {
     // TODO: LedgerEntry doesn't have userId directly; filter by createdByUserId
     const where: any = { createdByUserId: userId };
     return this.lendBorrowRepository.find({

@@ -67,7 +67,6 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
       !!uploadState.jobId &&
       (uploadState.status === 'queued' || uploadState.status === 'processing'),
     pollInterval: 2000,
-    onProgress: (progress) => {},
     onCompleted: (result) => {
       setUploadState((prev) => ({ ...prev, status: 'success', result: result.result }));
       const outcome = getStatementImportOutcome(result.result);

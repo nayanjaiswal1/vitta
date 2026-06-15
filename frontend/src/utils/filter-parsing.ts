@@ -7,7 +7,6 @@
  */
 
 import type { DateRange } from '@/config/datePresets.config';
-import type { FilterValues as ApiFilterValues } from '@/types/api.types';
 
 /**
  * Common filter value types used across the app

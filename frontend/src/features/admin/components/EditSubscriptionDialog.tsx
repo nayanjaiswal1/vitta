@@ -1,7 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { SubscriptionTier, FeatureFlag } from '@/types/settings.types';
 import type { AdminUser as User } from '@/types/auth.types';
-import { FormInput } from '@/components/ui/form-input';
 
 interface EditSubscriptionDialogProps {
   isOpen: boolean;

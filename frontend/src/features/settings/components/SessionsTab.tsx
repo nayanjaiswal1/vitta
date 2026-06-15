@@ -1,4 +1,4 @@
-import { useSessionsManagement, type Session } from '../hooks/useSessions';
+import { useSessionsManagement } from '../hooks/useSessions';
 import type { DeviceInfo } from '@/types/auth.types';
 import { Monitor, Smartphone, Tablet, MapPin, Clock, AlertTriangle, LogOut } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';

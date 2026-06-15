@@ -1,18 +1,10 @@
 import { useState, useCallback, useRef } from 'react';
-import type {
-  Message,
-  Citation,
-  TransactionDetails,
-  ChatAction,
-  ChatConversation,
-} from '@/types/api.types';
+import type { Message } from '@/types/api.types';
 
 // Re-export consolidated types from api.types for backwards compatibility
 export type {
   Message as ChatMessage,
   Citation,
-  TransactionDetails,
-  ChatAction,
 } from '@/types/api.types';
 
 /**
@@ -104,7 +96,7 @@ export function useStreamingChat(options?: UseStreamingChatOptions): UseStreamin
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
         let fullContent = '';
-        let conversationIdResult: string | undefined;
+        let _conversationIdResult: string | undefined;
 
         let shouldContinue = true;
         while (shouldContinue) {
@@ -134,7 +126,7 @@ export function useStreamingChat(options?: UseStreamingChatOptions): UseStreamin
                     ),
                   );
                 } else if (data.type === 'start') {
-                  conversationIdResult = data.conversationId;
+                  _conversationIdResult = data.conversationId;
                 } else if (data.type === 'done') {
                   // Stream complete
                 } else if (data.error) {

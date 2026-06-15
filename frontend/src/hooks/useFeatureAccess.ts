@@ -12,7 +12,6 @@ import {
   hasFeatureAccess,
   getRequiredTier,
   getTierFeatures,
-  getTierLimits,
   calculateEffectiveLimits,
   isLimitExceeded,
   isTierHigherOrEqual,

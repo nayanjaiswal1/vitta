@@ -1,4 +1,3 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { tagsApi } from '@services/api';
 import { Plus, Edit, Trash2 } from 'lucide-react';
@@ -11,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { useQueryArray } from '@/hooks/useQueryArray';
 
 export default function TagsTab() {
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const tagModal = useEntityModal<any>();

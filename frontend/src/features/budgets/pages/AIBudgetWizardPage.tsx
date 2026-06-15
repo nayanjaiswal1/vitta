@@ -1,15 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { aiApi, budgetsApi } from '@services/api';
+import { useMutation } from '@tanstack/react-query';
+import { aiApi } from '@services/api';
 import {
   ArrowLeft,
-  ArrowRight,
   Check,
   DollarSign,
   Sparkles,
-  Edit2,
   Save,
   Loader2,
   TrendingUp,
@@ -67,7 +65,6 @@ interface BudgetResponse {
 export default function AIBudgetWizardPage() {
   const { symbol } = useCurrency();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [step, setStep] = useState(1);
 
   // Get current month in YYYY-MM format

@@ -21,11 +21,6 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
     return reconciliation?.reconciliationTransactions?.filter((rt: any) => !rt.matched) || [];
   }, [reconciliation]);
 
-  // Get all matched transaction IDs to filter available transactions
-  const matchedTransactionIds = useMemo(() => {
-    return new Set(matchedTransactions.map((rt: any) => rt.transactionId).filter(Boolean));
-  }, [matchedTransactions]);
-
   // Available transactions are those in the account that are not yet matched
   const availableTransactions = useMemo(() => {
     // This would ideally come from the reconciliation data

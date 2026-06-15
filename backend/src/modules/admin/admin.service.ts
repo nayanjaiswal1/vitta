@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, MoreThan } from 'typeorm';
-import { User, Transaction, Budget, Account, UserRole } from '@database/entities';
+import { User, Transaction, Budget, Account } from '@database/entities';
 import { UpdateUserRoleDto, UpdateSubscriptionDto, SuspendUserDto } from './dto/admin.dto';
 
 @Injectable()
@@ -79,7 +79,7 @@ export class AdminService {
     return this.sanitizeUser(user);
   }
 
-  async updateSubscription(userId: string, updateDto: UpdateSubscriptionDto) {
+  async updateSubscription(userId: string, _updateDto: UpdateSubscriptionDto) {
     const user = await this.userRepository.findOne({ where: { id: userId } });
 
     if (!user) {

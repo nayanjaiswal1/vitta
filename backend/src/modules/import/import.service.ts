@@ -3,7 +3,6 @@ import {
   BadRequestException,
   NotFoundException,
   Logger,
-  InternalServerErrorException,
 } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
@@ -27,7 +26,7 @@ import * as path from 'path';
 import * as os from 'os';
 import { v4 as uuidv4 } from 'uuid';
 import { BankStatementParserService } from './bank-statement-parser.service';
-import { AccountMatchingService, AccountMatchResult } from '../accounts/account-matching.service';
+import { AccountMatchingService } from '../accounts/account-matching.service';
 import { StatementProcessingMethod } from '../document-processing/dto/process-statement-with-password.dto';
 // TODO: FILE_CONSTANTS/IMPORT_CONSTANTS removed from @shared/constants; using inline values
 const FILE_CONSTANTS = {

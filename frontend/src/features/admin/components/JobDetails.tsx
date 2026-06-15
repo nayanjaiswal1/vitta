@@ -1,5 +1,5 @@
 import { useJobById, useJobLogs } from '../hooks/useJobs';
-import { Job, JobLogLevel, JobDetailsProps } from '@/types/admin.types';
+import { JobLogLevel, JobDetailsProps } from '@/types/admin.types';
 import {
   Dialog,
   DialogContent,

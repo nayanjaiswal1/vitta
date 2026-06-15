@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { accountsApi, categoriesApi, transactionsApi } from '@services/api';
+import { accountsApi, categoriesApi } from '@services/api';
 import { useTags } from '@/features/tags/hooks/useTags';
 import { useInvestments } from '@/features/investments/hooks/useInvestments';
 import { useLendBorrow } from '@/features/lend-borrow/hooks/useLendBorrow';
@@ -44,7 +44,6 @@ export default function TransactionModal({
   onClose,
   onImportClick,
 }: TransactionModalProps) {
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [isMultiItem, setIsMultiItem] = useState(false);
   const [lineItems, setLineItems] = useState<LineItem[]>([]);
@@ -139,10 +138,6 @@ export default function TransactionModal({
     handleCreateCategory,
     handleCreateTag,
     isMultiItem, // Pass multi-item mode to config
-    investments || [],
-    lendBorrowRecords || [],
-    groups || [],
-    sharedExpenses || [],
   );
 
   // Handle suggestion selection

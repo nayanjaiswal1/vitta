@@ -1,28 +1,20 @@
 import { useState, useMemo } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { transactionsApi, accountsApi, categoriesApi, exportApi } from '@services/api';
-import { queryKeys } from '@/lib/queryKeys';
+import { transactionsApi, accountsApi, categoriesApi } from '@services/api';
 import { useTags } from '@/features/tags/hooks/useTags';
 import { useTransactionById } from '../hooks/useTransactionById';
 import { useEmailConnectionsManagement } from '@/features/email/hooks/useEmailConnections';
-import { downloadFile } from '@utils/download.utils';
 import {
   Plus,
-  Search,
-  Filter,
-  Download,
   Upload,
   Trash2,
   X,
-  Copy,
   TrendingUp,
   TrendingDown,
   DollarSign,
   Mail,
   RefreshCw,
-  Clock,
-  Users,
 } from 'lucide-react';
 import TransactionModal from '../components/TransactionModal';
 import TransactionHistoryModal from '../components/TransactionHistoryModal';
@@ -37,19 +29,15 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useUrlParams } from '@/hooks/useUrlParams';
 import { toast } from 'react-hot-toast';
 import { useIsMobile } from '@/hooks/useMediaQuery';
-import { UsageLimitBanner, ProtectedAction } from '@/components/feature-gate';
-import { FeatureFlag } from '@/types/settings.types';
+import { UsageLimitBanner } from '@/components/feature-gate';
 import { StatusBar } from '@/components/ui/StatusBar';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useTransactionNavigation } from '../hooks/useTransactionNavigation';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/button';
 import { extractArrayData } from '@/utils/response';
-import type { ExportFormat } from '@/types/common.types';
 import type { Transaction } from '@/types/entities';
 import {
-  useCreateTransaction,
-  useUpdateTransaction,
   useDeleteTransaction,
 } from '../hooks/useTransactionMutations';
 
@@ -112,13 +100,6 @@ export default function TransactionsPage() {
       }),
   });
 
-  // Get duplicate count
-  const { data: duplicatesData } = useQuery({
-    queryKey: queryKeys.transactions.duplicatesCount(),
-    queryFn: () => transactionsApi.getAll({ isMerged: false }),
-    staleTime: 60000, // Cache for 1 minute
-  });
-
   const { data: accounts } = useQuery({
     queryKey: ['accounts'],
     queryFn: () => accountsApi.getAll(),
@@ -142,7 +123,6 @@ export default function TransactionsPage() {
   const { data: drawerTransactionData } = useTransactionById(selectedTransactionId!);
 
   const deleteTransaction = useDeleteTransaction();
-  const updateTransaction = useUpdateTransaction();
 
   const bulkDeleteMutation = useMutation({
     mutationFn: transactionsApi.bulkDelete,
@@ -386,50 +366,8 @@ export default function TransactionsPage() {
     });
   };
 
-  const handleSelectAll = () => {
-    if (selectedIds.length === transactions?.length) {
-      setSelectedIds([]);
-    } else {
-      setSelectedIds(transactions?.map((t: any) => t.id) || []);
-    }
-  };
-
   const handleSelectOne = (id: string) => {
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
-  };
-
-  const handleExport = async (format: ExportFormat) => {
-    try {
-      const exportFilters = {
-        ...filters,
-        search: searchTerm || undefined,
-      };
-
-      let response;
-      if (format === 'csv') {
-        response = await exportApi.exportTransactionsCSV(exportFilters);
-      } else if (format === 'excel') {
-        response = await exportApi.exportTransactionsExcel(exportFilters);
-      } else if (format === 'pdf') {
-        response = await exportApi.exportTransactionsPDF(exportFilters);
-      }
-
-      // Download the file
-      if (response) {
-        const mimeType =
-          format === 'csv'
-            ? 'text/csv'
-            : format === 'excel'
-              ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-              : 'application/pdf';
-        const fileName = `transactions_${new Date().toISOString().split('T')[0]}.${format === 'excel' ? 'xlsx' : format}`;
-        downloadFile(response as any, fileName, mimeType);
-        toast.success(`Transactions exported as ${format.toUpperCase()} successfully!`);
-      }
-    } catch (error: any) {
-      console.error('Export error:', error);
-      toast.error(error.message || 'Failed to export transactions');
-    }
   };
 
   const getCategoryName = (categoryId: string) => {

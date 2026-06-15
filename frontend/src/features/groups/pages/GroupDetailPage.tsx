@@ -12,7 +12,6 @@ import {
   Receipt,
   User,
   Calendar,
-  UserPlus,
 } from 'lucide-react';
 import { StatusBar } from '@/components/ui/StatusBar';
 import { LoadingSpinner } from '@/design-system/LoadingSpinner';

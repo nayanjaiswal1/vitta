@@ -13,8 +13,6 @@ import {
 } from 'lucide-react';
 import { useImportSession, FileSession } from '../hooks/useImportSession';
 import { importApi } from '@services/api';
-import { DataTable } from '@components/table';
-import { getImportPreviewColumns } from '../config/importTable.config';
 import AccountModal from '@features/accounts/components/AccountModal';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -28,7 +26,6 @@ export default function ImportPage() {
     step,
     uploadMutation,
     confirmMutation,
-    cancelMutation,
     handleUpload,
     handleConfirm,
     handleCancel,
@@ -80,8 +77,6 @@ export default function ImportPage() {
     });
     setIsAccountModalOpen(true);
   }, []);
-
-  const previewColumns = getImportPreviewColumns();
 
   return (
     <div className="space-y-6">

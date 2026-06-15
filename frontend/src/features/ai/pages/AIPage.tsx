@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { chatApi, aiApi, transactionsApi } from '@services/api';
+import { chatApi } from '@services/api';
 import { Send, Bot, User, Sparkles, FileText, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 

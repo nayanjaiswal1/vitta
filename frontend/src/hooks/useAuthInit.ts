@@ -14,7 +14,7 @@ import { AxiosError } from 'axios';
  * 3. Update auth store with fresh user data or clear if session invalid
  */
 export const useAuthInit = () => {
-  const { setAuth, setUser, setInitialized, isInitialized, isAuthenticated } = useAuthStore();
+  const { setAuth, setUser, setInitialized, isInitialized } = useAuthStore();
 
   // Use React Query to fetch current user
   // This verifies the httpOnly cookie session is still valid

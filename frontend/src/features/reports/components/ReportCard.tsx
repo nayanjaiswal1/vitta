@@ -1,5 +1,5 @@
 import { Report } from '../types';
-import { REPORT_ACTIONS_CONFIG, getFavoriteLabelForReport } from '../config/reportActionsConfig';
+import { getFavoriteLabelForReport } from '../config/reportActionsConfig';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/design-system/Badge';

@@ -88,7 +88,7 @@ export const validators = {
 
   regex: (pattern: RegExp, message: string) => z.string().regex(pattern, message),
 
-  oneOf: <T extends z.ZodType>(choices: readonly [string, ...string[]], message?: string) =>
+  oneOf: (choices: readonly [string, ...string[]], message?: string) =>
     z.enum(choices, {
       errorMap: () => ({ message: message || `Must be one of: ${choices.join(', ')}` }),
     }),

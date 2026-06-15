@@ -1,4 +1,4 @@
-import axios, { AxiosError, AxiosResponse } from 'axios';
+import axios, { AxiosError } from 'axios';
 import { useAuthStore } from '@stores/authStore';
 import { API_CONFIG } from '@config/api.config';
 
@@ -11,9 +11,6 @@ declare module 'axios' {
 
 // Timeout error code for explicit handling
 const TIMEOUT_ERROR_CODE = 'ECONNABORTED';
-
-// Helper type to unwrap Axios response since our interceptor returns response.data
-type UnwrapAxios<T> = T extends Promise<AxiosResponse<infer U>> ? Promise<U> : T;
 
 // Since the response interceptor unwraps response.data, our API methods return the unwrapped data directly
 type ApiResponse<T = any> = Promise<T>;

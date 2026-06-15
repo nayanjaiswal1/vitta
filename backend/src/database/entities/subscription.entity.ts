@@ -1,6 +1,5 @@
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../common/base.entity';
-import { MoneyColumn } from '../common/money';
 import { numericTransformer } from '../common/transformers';
 import { BillingCycle, SubscriptionStatus, SubscriptionTier } from './enums';
 import { User } from './user.entity';

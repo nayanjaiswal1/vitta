@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import { Plus, Users, DollarSign, TrendingUp, ArrowRight } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import GroupModal from '../components/GroupModal';
@@ -9,7 +8,6 @@ import { useGroups } from '../hooks/useGroups';
 import { Button } from '@/components/ui/button';
 
 export default function GroupsPage() {
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
   const { symbol } = useCurrency();

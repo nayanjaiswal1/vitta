@@ -1,5 +1,5 @@
-import { ReactNode, useState } from 'react';
-import { ChevronRight, Check } from 'lucide-react';
+import { ReactNode } from 'react';
+import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 

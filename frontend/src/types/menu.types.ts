@@ -6,7 +6,6 @@
  */
 
 import type { LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
 
 /**
  * Menu item variant - determines visual style and behavior

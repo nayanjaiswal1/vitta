@@ -6,7 +6,6 @@ import TwoFactorInput from './TwoFactorInput';
 import { authApi } from '@services/api';
 import { CheckCircle, Copy, Download, AlertCircle } from 'lucide-react';
 import { Button } from '@components/ui/button';
-import { FormInput } from '@/components/ui/form-input';
 
 interface Enable2FAModalProps {
   isOpen: boolean;

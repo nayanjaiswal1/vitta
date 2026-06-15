@@ -7,7 +7,6 @@ import { toast } from 'react-hot-toast';
 import api from '@/services/api';
 import { Link } from 'react-router-dom';
 import { PageTitle } from '@/components/ui/PageTitle';
-import { FormInput } from '@/components/ui/form-input';
 
 interface EmailMessage {
   id: string;

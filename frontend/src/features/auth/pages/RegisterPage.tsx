@@ -18,7 +18,7 @@ import { SocialAuth } from '../components/SocialAuth';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
-  const { setAuth, user, logout } = useAuthStore();
+  const { setAuth, user } = useAuthStore();
   const isDemoUser = user?.isDemo;
 
   const registerMutation = useMutation({

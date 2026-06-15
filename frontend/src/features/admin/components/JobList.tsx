@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useJobs } from '../hooks/useJobs';
 import { Job, JobStatus, JobType, JobListProps } from '@/types/admin.types';
-import { Card, CardContent, CardHeader, CardTitle } from '@/design-system/Card';
 import { Badge } from '@/design-system/Badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/design-system/Input';

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import {
   X,
@@ -7,11 +6,8 @@ import {
   Users,
   Clock3,
   FileText,
-  CheckCircle2,
   ArrowRight,
   DollarSign,
-  TrendingUp,
-  Repeat,
   Calendar,
   CreditCard,
   Tag,
@@ -19,8 +15,6 @@ import {
   ExternalLink,
   Link2,
 } from 'lucide-react';
-import { toast } from 'react-hot-toast';
-import { transactionsApi } from '@/services/api';
 import { sourceTypeIconMap, sourceTypeLabels, sourceTypeColors } from '../utils/transactionIcons';
 import { useUpdateTransaction } from '../hooks/useTransactionMutations';
 import { Button } from '@/components/ui/button';
@@ -40,16 +34,13 @@ interface TransactionDetailDrawerProps {
 
 export default function TransactionDetailDrawer({
   transaction,
-  open,
   onClose,
   onEdit,
   onLink,
 }: TransactionDetailDrawerProps) {
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [splitMethod, setSplitMethod] = useState('equal');
   const [participants, setParticipants] = useState<any[]>([]);
-  const [settlementNote, setSettlementNote] = useState('');
 
   const updateTransaction = useUpdateTransaction();
 
@@ -60,19 +51,7 @@ export default function TransactionDetailDrawer({
 
     setSplitMethod(transaction.collaboration?.splitMethod || 'equal');
     setParticipants(transaction.collaboration?.participants || []);
-    setSettlementNote(transaction.reviewNotes || '');
   }, [transaction]);
-
-  const settlementMutation = useMutation({
-    mutationFn: (payload: any) => transactionsApi.recordSettlement(transaction.id, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      toast.success('Settlement recorded');
-    },
-    onError: () => {
-      toast.error('Failed to record settlement');
-    },
-  });
 
   const attachments = transaction?.attachments || [];
   const activity = transaction?.activity || [];
@@ -82,27 +61,12 @@ export default function TransactionDetailDrawer({
 
   const amountColor = transaction?.type === 'income' ? 'text-success' : 'text-destructive';
 
-  const allocationLabel =
-    splitMethod === 'percentage'
-      ? '%'
-      : splitMethod === 'shares'
-        ? 'Shares'
-        : splitMethod === 'exact'
-          ? 'Amount'
-          : 'Amount';
-
   const participantNames: Record<string, string> = {};
   if (participants.length > 0) {
     participants.forEach((p: any) => {
       participantNames[p.id] = p.displayName || p.name || 'Unknown';
     });
   }
-
-  const handleParticipantChange = (index: number, field: string, value: any) => {
-    const updated = [...participants];
-    updated[index] = { ...updated[index], [field]: value };
-    setParticipants(updated);
-  };
 
   const handleSaveParticipants = () => {
     updateTransaction.mutate({
@@ -114,14 +78,6 @@ export default function TransactionDetailDrawer({
           participants,
         },
       },
-    });
-  };
-
-  const handleRecordSuggestedSettlement = (suggestion: any) => {
-    settlementMutation.mutate({
-      ...suggestion,
-      note: `Suggested settlement for ${transaction.description}`,
-      recordedAt: new Date().toISOString(),
     });
   };
 

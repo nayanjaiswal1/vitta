@@ -149,7 +149,7 @@ async function getPendingMutations(): Promise<any[]> {
   return [];
 }
 
-async function removePendingMutation(id: string): Promise<void> {
+async function removePendingMutation(_id: string): Promise<void> {
   // This would remove from IndexedDB
 }
 

@@ -1,5 +1,5 @@
 import { api, ApiResponse } from './core';
-import type { Investment, Portfolio, PaginationParams, QueryParams } from '@/types';
+import type { Investment, Portfolio, QueryParams } from '@/types';
 
 /**
  * Filters for investments API queries

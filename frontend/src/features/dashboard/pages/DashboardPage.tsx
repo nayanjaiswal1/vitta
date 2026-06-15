@@ -6,12 +6,10 @@ import {
   transactionsApi,
   budgetsApi,
   investmentsApi,
-  groupsApi,
-  analyticsApi,
   exportApi,
 } from '@services/api';
 import { dashboardApi } from '@services/dashboard.api';
-import { ArrowUpRight, ArrowDownRight, Wallet, TrendingUp } from 'lucide-react';
+import { Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { startOfMonth, endOfMonth, format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
@@ -48,7 +46,6 @@ import { InvestmentPerformanceWidget } from '../components/widgets/InvestmentPer
 import { GoalProgressWidget } from '../components/widgets/GoalProgressWidget';
 import { CashFlowWidget } from '../components/widgets/CashFlowWidget';
 import { NetWorthTrackerWidget } from '../components/widgets/NetWorthTrackerWidget';
-import { StatCards } from '../components/StatCards';
 import { RecentTransactionsWidget } from '../components/RecentTransactionsWidget';
 import { BudgetProgressWidget } from '../components/BudgetProgressWidget';
 
@@ -132,7 +129,7 @@ export default function DashboardPage() {
 
   const { data: netWorth } = useNetWorth();
 
-  const handleExport = async (exportFormat: ExportFormat) => {
+  const _handleExport = async (exportFormat: ExportFormat) => {
     try {
       const startDate = format(startOfMonth(new Date()), 'yyyy-MM-dd');
       const endDate = format(endOfMonth(new Date()), 'yyyy-MM-dd');

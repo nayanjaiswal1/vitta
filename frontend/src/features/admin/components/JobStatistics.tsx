@@ -1,8 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/design-system/Card';
 import { useJobStatistics } from '../hooks/useJobs';
-import { Activity, CheckCircle2, XCircle, Clock, TrendingUp, Loader2 } from 'lucide-react';
+import { Activity, Clock, TrendingUp, Loader2 } from 'lucide-react';
 import { Badge } from '@/design-system/Badge';
-import { formatDuration } from 'date-fns';
 
 export default function JobStatistics() {
   const { data: stats, isLoading } = useJobStatistics();

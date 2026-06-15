@@ -1,5 +1,5 @@
 import { Calendar, Clock, ArrowRight } from 'lucide-react';
-import { format, differenceInDays } from 'date-fns';
+import { differenceInDays } from 'date-fns';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useNavigate } from 'react-router-dom';
 import type { Bill as ApiBill } from '@/types/api.types';

@@ -9,7 +9,6 @@ import {
   LendBorrowFormDataV2 as LendBorrowFormData,
   transformLendBorrowFormData,
 } from '../config/lendBorrowFormConfig';
-import { UserSearchDropdown } from '@components/form/UserSearchDropdown';
 
 interface LendBorrowModalProps {
   record?: any;
@@ -41,11 +40,6 @@ export default function LendBorrowModal({ record, isOpen, onClose }: LendBorrowM
     },
     transform: transformLendBorrowFormData,
   });
-
-  // Custom field components
-  const customComponents = {
-    UserSearchDropdown,
-  };
 
   return (
     <Modal

@@ -6,7 +6,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, TreeRepository, IsNull, DataSource } from 'typeorm';
+import { Repository, TreeRepository, DataSource } from 'typeorm';
 import { Category, CategoryKind, Transaction, UserCategoryPreference } from '@database/entities';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto';
 
@@ -142,7 +142,7 @@ export class CategoriesService {
     return categories;
   }
 
-  async findByType(userId: string, type: CategoryKind) {
+  async findByType(_userId: string, _type: CategoryKind) {
     return this.categoryRepository.find({
       where: [],
       relations: ['parent', 'children'],
@@ -320,7 +320,7 @@ export class CategoriesService {
   }
 
   // NEW: Get archived categories
-  async getArchived(userId: string) {
+  async getArchived(_userId: string) {
     return this.categoryRepository.find({
       relations: ['parent', 'children'],
       order: { name: 'ASC' },

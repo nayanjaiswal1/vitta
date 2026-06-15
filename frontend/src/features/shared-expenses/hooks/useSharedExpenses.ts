@@ -51,7 +51,7 @@ export function useSharedExpenses(filters?: { isOneToOne?: boolean; type?: strin
   };
 }
 
-function getDebtSubtitle(balance: number, expense: SharedExpenseGroup): string {
+function getDebtSubtitle(balance: number, _expense: SharedExpenseGroup): string {
   const absBalance = Math.abs(balance);
 
   if (balance > 0) {

@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { transactionsApi } from '@/services/api';
-import { LinkIcon } from 'lucide-react';
 import type { TransactionSourceData } from '@/types/transaction.types';
 import { TransactionSourceTypeEnum } from '@/types/transaction.types';
 

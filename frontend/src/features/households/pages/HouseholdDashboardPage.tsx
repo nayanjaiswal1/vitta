@@ -3,13 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/design-system';
 import { Button } from '@/components/ui/button';
 import { useAuthStore } from '@stores/authStore';
-import {
-  useHousehold,
-  useHouseholdSummary,
-  useMembers,
-  useSpendingLimits,
-  useAllowances,
-} from '../hooks/useHouseholds';
+import { useHousehold, useHouseholdSummary, useMembers } from '../hooks/useHouseholds';
 import { HouseholdRole } from '@/types/group.types';
 import { Users, DollarSign, TrendingUp, TrendingDown, Settings, UserPlus } from 'lucide-react';
 import MembersSection from '../components/MembersSection';
@@ -29,8 +23,6 @@ export default function HouseholdDashboardPage() {
   const { data: household, isLoading: householdLoading } = useHousehold(id!);
   const { data: summary, isLoading: summaryLoading } = useHouseholdSummary(id!);
   const { data: members } = useMembers(id!);
-  const { data: spendingLimits } = useSpendingLimits(id!);
-  const { data: allowances } = useAllowances(id!);
 
   // Find current user's membership in the household
   const currentUserMembership = members?.find((m) => m.userId === currentUserId);

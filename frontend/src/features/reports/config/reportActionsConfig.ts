@@ -4,7 +4,6 @@
  */
 
 import { Play, Download, Edit, Copy, Star, Trash2, LucideIcon } from 'lucide-react';
-import { Report } from '../types';
 
 export interface ReportActionMenuItem {
   id: string;

@@ -66,7 +66,7 @@ export class InvestmentsService {
     return queryBuilder.getMany();
   }
 
-  async findByType(userId: string, type: InvestmentInstrument) {
+  async findByType(_userId: string, _type: InvestmentInstrument) {
     return this.investmentRepository.find({
       order: { purchaseDate: 'DESC' },
     });

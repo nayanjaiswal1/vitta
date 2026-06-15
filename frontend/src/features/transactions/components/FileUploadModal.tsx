@@ -12,7 +12,6 @@ import {
   Store,
   Tag,
   CheckCircle2,
-  Check,
   Clock,
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
@@ -69,7 +68,6 @@ export default function FileUploadModal({
     reset,
     setValue,
     watch,
-    formState: { errors },
   } = useForm<ReviewFormData>({
     resolver: zodResolver(reviewFormSchema),
     defaultValues: {
@@ -84,7 +82,7 @@ export default function FileUploadModal({
     mode: 'onChange',
   });
 
-  const saveAsPending = watch('saveAsPending');
+  watch('saveAsPending');
 
   const pollJobStatus = useCallback(async (jobId: string) => {
     try {
