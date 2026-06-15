@@ -6,7 +6,8 @@
 import { useMemo } from 'react';
 import { useSubscriptionStore } from '../stores/subscriptionStore';
 import { useAuthStore } from '../stores/authStore';
-import type { SubscriptionTier, FeatureFlag, AddonType, TierLimits } from '@/types/settings.types';
+import { SubscriptionTier, FeatureFlag, AddonType } from '@/types/settings.types';
+import type { TierLimits } from '@/types/settings.types';
 import {
   hasFeatureAccess,
   getRequiredTier,

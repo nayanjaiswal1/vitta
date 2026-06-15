@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import { useForm } from 'react-hook-form';
 import { Check, X, CheckCircle2 } from 'lucide-react';
 import { extractedDataConfig, ExtractedDataFormData } from '@/form-config/extractedData.config';

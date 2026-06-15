@@ -12,4 +12,4 @@ export {
   type Prediction,
   type InsightsResponse,
   type InsightsOptions,
-} from '@types/budget.types';
+} from '@/types/budget.types';

@@ -4,7 +4,7 @@
  * Use @/types/account.types directly for new code
  */
 
-export {
+export type {
   // Re-exports from shared types
   Account,
   AccountType,

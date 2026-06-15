@@ -7,11 +7,8 @@ export {
 } from './Filters';
 
 // Re-export consolidated filter types from api.types for convenience
+// (FilterConfig/FilterOption/FilterType/FiltersProps come from ./Filters above)
 export type {
-  FilterConfig,
-  FilterOption,
-  FilterType,
-  FiltersProps,
   FilterValues,
   DateRangeFilter,
   NumberRangeFilter,

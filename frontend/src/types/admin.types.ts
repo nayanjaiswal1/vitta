@@ -9,12 +9,15 @@ export type { AdminUser } from '@/types/auth.types';
 
 // Re-export all centralized admin types
 export {
-  SystemSettings,
   JobStatus,
   JobPriority,
   JobType,
   JobLogLevel,
   QueueAction,
+} from '@/features/admin/types';
+
+export type {
+  SystemSettings,
   JobProgress,
   JobResult,
   Job,

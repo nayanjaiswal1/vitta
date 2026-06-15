@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { FilterConfig } from '@/types/form.types';
-import { FilterFormBuilder } from '../../../../lib/form/formBuilder';
+import { FilterFormBuilder } from '@/lib/form/formBuilder';
 
 export const accountFilterSchema = z.object({
   search: z.string().optional(),

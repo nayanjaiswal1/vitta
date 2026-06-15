@@ -1,5 +1,5 @@
 import { queryClient } from '@config/queryClient';
-import { queryKeys } from '@lib/queryKeys';
+import { queryKeys } from '@/lib/queryKeys';
 import {
   transactionsApi,
   accountsApi,

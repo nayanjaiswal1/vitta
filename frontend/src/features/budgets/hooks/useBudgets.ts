@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useCrud, CrudApiWrapped } from '@hooks/useCrud';
 import { budgetsApi } from '@services/api';
 import { queryKeys } from '@/lib/queryKeys';
-import type { Budget, BudgetFilters } from '@types/budget.types';
+import type { Budget, BudgetFilters } from '@/types/budget.types';
 
 /**
  * Basic CRUD hook for budgets

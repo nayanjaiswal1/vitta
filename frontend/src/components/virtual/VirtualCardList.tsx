@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import { ReactNode, useCallback } from 'react';
 import { useVirtualScroll } from '@/hooks/useVirtualScroll';
 import { EmptyState } from './VirtualScrollContainer';

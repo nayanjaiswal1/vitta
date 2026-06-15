@@ -1,5 +1,6 @@
 // Core API client
-export { api, ApiResponse } from './core';
+export { api } from './core';
+export type { ApiResponse } from './core';
 
 // Auth & Sessions
 export { authApi } from './auth.api';

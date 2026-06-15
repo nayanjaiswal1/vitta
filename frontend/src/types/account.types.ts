@@ -14,7 +14,7 @@ import { LucideIcon } from 'lucide-react';
 
 // ==================== Re-exports from Shared Types ====================
 
-export { Account, AccountType, AccountBalanceSnapshot } from '@/types/entities';
+export type { Account, AccountType, AccountBalanceSnapshot } from '@/types/entities';
 
 // ==================== Account UI & Status Types ====================
 

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { FormConfig } from '@/types/form.types';
 import { format, addDays, endOfMonth, endOfYear, addMonths } from 'date-fns';
 import { BUDGET_TYPE_OPTIONS, BUDGET_PERIOD_OPTIONS } from '../../../config/select-options.config';
-import type { BudgetFormData } from '@types/budget.types';
+import type { BudgetFormData } from '@/types/budget.types';
 
 export const budgetSchema = z.object({
   name: z.string().min(1, 'Budget name is required').max(100),

@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import { ReactNode, useCallback, useMemo, useId } from 'react';
 import { useVirtualScroll } from '@/hooks/useVirtualScroll';
 import { VirtualTableRow } from './VirtualRow';
