@@ -27,6 +27,8 @@ export interface Transaction {
   isMerged?: boolean;
   mergedIntoId?: string;
   mergedAt?: string;
+  mergedTransactions?: Transaction[];
+  hasHistory?: boolean;
   attachments?: TransactionAttachment[];
   sourceType?: 'manual' | 'investment' | 'shared_expense' | 'recurring';
   sourceId?: string | null;

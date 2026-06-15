@@ -40,7 +40,7 @@ import type {
   Notification,
   Contact,
 } from './entities';
-import type { ErrorResponse } from './common.types';
+import type { ErrorResponse, FilterType } from './common.types';
 
 // ==================== Re-exports from common.types ====================
 // These consolidate UI component, filter, and common patterns

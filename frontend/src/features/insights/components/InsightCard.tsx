@@ -30,7 +30,7 @@ export const InsightCard: React.FC<InsightCardProps> = ({ insight, onActionClick
   const [expanded, setExpanded] = useState(false);
   const { symbol } = useCurrency();
 
-  const getSeverityVariant = (severity: InsightSeverity) => {
+  const getSeverityVariant = (severity: InsightSeverity | 'info' | 'warning' | 'success' | 'error') => {
     switch (severity) {
       case InsightSeverity.SUCCESS:
         return 'success';
@@ -62,7 +62,7 @@ export const InsightCard: React.FC<InsightCardProps> = ({ insight, onActionClick
     }
   };
 
-  const getSeverityIcon = (severity: InsightSeverity) => {
+  const getSeverityIcon = (severity: InsightSeverity | 'info' | 'warning' | 'success' | 'error') => {
     switch (severity) {
       case InsightSeverity.SUCCESS:
         return CheckCircle;

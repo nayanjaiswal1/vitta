@@ -3,6 +3,7 @@ import { sessionsApi } from '@services/api';
 import { toast } from 'react-hot-toast';
 import { queryKeys } from '@/lib/queryKeys';
 import type { Session } from '@/types/auth.types';
+export type { Session } from '@/types/auth.types';
 
 export function useSessions() {
   return useQuery<Session[]>({

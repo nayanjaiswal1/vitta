@@ -61,7 +61,7 @@ export function usePrefetchQuery<T>({
     }
 
     // Get stale time from cache config or use provided value
-    const baseKey = Array.isArray(queryKey) ? String(queryKey[0]) : queryKey;
+    const baseKey: string = Array.isArray(queryKey) ? String(queryKey[0]) : String(queryKey);
     const cacheConfig = getCacheConfig(baseKey);
     const effectiveStaleTime = staleTime ?? cacheConfig.staleTime;
 
@@ -145,7 +145,7 @@ export function usePrefetchOnHover<T>({
 
   const doPrefetch = useCallback(async () => {
     const keyArray = Array.isArray(queryKey) ? queryKey : [queryKey];
-    const baseKey = Array.isArray(queryKey) ? String(queryKey[0]) : queryKey;
+    const baseKey: string = Array.isArray(queryKey) ? String(queryKey[0]) : String(queryKey);
     const cacheConfig = getCacheConfig(baseKey);
     const effectiveStaleTime = staleTime ?? cacheConfig.staleTime;
 
@@ -225,7 +225,7 @@ export function usePrefetchOnMount<T>({ queryKey, queryFn, staleTime }: UsePrefe
     }
 
     const keyArray = Array.isArray(queryKey) ? queryKey : [queryKey];
-    const baseKey = Array.isArray(queryKey) ? String(queryKey[0]) : queryKey;
+    const baseKey: string = Array.isArray(queryKey) ? String(queryKey[0]) : String(queryKey);
     const cacheConfig = getCacheConfig(baseKey);
     const effectiveStaleTime = staleTime ?? cacheConfig.staleTime;
 

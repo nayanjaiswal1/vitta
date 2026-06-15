@@ -89,7 +89,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
     },
   });
 
-  const allStatements: StatementItem[] = statementsResponse || [];
+  const allStatements: StatementItem[] = (statementsResponse?.data ?? statementsResponse) || [];
 
   // Filter by status
   const statements = allStatements.filter((item) => {

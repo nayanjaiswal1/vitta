@@ -35,7 +35,9 @@ export const useAuthInit = () => {
     // Handle successful user fetch - session is valid
     if (data && !isError) {
       // Handle wrapped API response (data.data.user or data.user)
-      const user = data?.data?.user || data?.user || data;
+      // The API interceptor unwraps responses but shape can vary, so treat as unknown
+      const rawData = data as Record<string, any>;
+      const user = rawData?.data?.user || rawData?.user || rawData;
 
       // Validate that we have a proper user object with required fields
       if (user && user.id && user.email) {

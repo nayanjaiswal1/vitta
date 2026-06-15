@@ -10,8 +10,8 @@ export function extractArrayData<T>(
 
 export function extractData<T>(response: T | { data: T } | undefined | null): T | undefined {
   if (!response) return undefined;
-  if ('data' in response) return response.data;
-  return response;
+  if (typeof response === 'object' && response !== null && 'data' in response) return (response as { data: T }).data;
+  return response as T;
 }
 
 export function getErrorMessage(error: unknown, fallback = 'An error occurred'): string {

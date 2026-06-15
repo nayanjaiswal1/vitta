@@ -17,7 +17,7 @@ export interface InvestmentsFilters extends Partial<QueryParams> {
 
 export const investmentsApi = {
   getAll: (filters?: InvestmentsFilters): ApiResponse<Investment[]> =>
-    api.get('/investments', filters),
+    api.get('/investments', { params: filters }),
   getOne: (id: string): ApiResponse<Investment> => api.get(`/investments/${id}`),
   getById: (id: string): ApiResponse<Investment> => api.get(`/investments/${id}`),
   create: (data: any): ApiResponse<Investment> => api.post('/investments', data),

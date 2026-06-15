@@ -197,7 +197,7 @@ export function AddExpenseModal({
     );
   };
 
-  const getMemberName = (member: Member) => {
+  const getMemberName = (member: GroupMember) => {
     if (member.isExternalContact) {
       return member.externalName || 'External Contact';
     }

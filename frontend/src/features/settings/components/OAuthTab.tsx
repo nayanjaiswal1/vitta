@@ -9,6 +9,10 @@ import { Button } from '@/components/ui/button';
 
 export default function OAuthTab() {
   const queryClient = useQueryClient();
+  const { data: connections } = useQuery({
+    queryKey: ['oauth-connections'],
+    queryFn: () => oauthApi.getConnections(),
+  });
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const [isConnecting, setIsConnecting] = useState(false);
   const popupCheckInterval = useRef<ReturnType<typeof setInterval> | null>(null);

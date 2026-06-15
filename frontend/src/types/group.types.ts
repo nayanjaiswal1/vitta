@@ -6,6 +6,8 @@
 
 // ==================== Re-exports from shared types ====================
 
+import type { GroupMember } from '@shared/types/entities';
+
 export type {
   Group,
   GroupMember,

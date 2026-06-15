@@ -17,7 +17,7 @@ export function SearchableSelectField<TFieldValues extends FieldValues>({
   onCreateNew,
 }: SearchableSelectFieldProps<TFieldValues>) {
   const { watch, setValue } = form;
-  const value = watch(field.name) as string;
+  const value = watch(field.name) as unknown as string;
 
   const options: SearchableSelectOption[] =
     field.options?.map((opt) => ({

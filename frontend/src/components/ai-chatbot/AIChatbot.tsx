@@ -10,7 +10,7 @@ import ChatMessages, { Message } from './ChatMessages';
 import { ExtractedData } from './ExtractedDataCard';
 import ChatInput from './ChatInput';
 import { useStreamingChat } from '@/features/chat/hooks/useStreamingChat';
-import { extractArrayData, getAxiosErrorMessage } from '@/utils/response';
+import { getAxiosErrorMessage } from '@/utils/response';
 
 interface UIState {
   isOpen: boolean;
@@ -46,13 +46,13 @@ export default function AIChatbot() {
     enabled: ui.isOpen && hasAccess,
   });
 
-  const { data: accounts } = useQuery({
+  const { data: accounts } = useQuery<{ id: string; name: string }[]>({
     queryKey: ['accounts'],
-    queryFn: accountsApi.getAll,
+    queryFn: () => accountsApi.getAll() as Promise<{ id: string; name: string }[]>,
     enabled: ui.isOpen && hasAccess,
   });
 
-  const accountList = extractArrayData(accounts);
+  const accountList = accounts ?? [];
 
   // Use streaming chat hook
   const { sendMessage, isStreaming } = useStreamingChat({
@@ -369,7 +369,7 @@ export default function AIChatbot() {
                 selectedProvider={selection.provider}
                 setSelectedProvider={(provider) => setSelection((prev) => ({ ...prev, provider }))}
                 processingStage={processingStage}
-                accounts={accountList.map((account: any) => ({
+                accounts={accountList.map((account) => ({
                   id: account.id,
                   name: account.name,
                 }))}

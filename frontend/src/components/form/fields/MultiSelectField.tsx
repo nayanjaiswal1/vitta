@@ -16,7 +16,7 @@ export function MultiSelectField<TFieldValues extends FieldValues>({
   error,
 }: MultiSelectFieldProps<TFieldValues>) {
   const { watch, setValue } = form;
-  const value = (watch(field.name) as Array<string | number>) || [];
+  const value = (watch(field.name) as unknown as Array<string | number>) || [];
 
   const toggleOption = (optionValue: string | number) => {
     const newValue = value.includes(optionValue)

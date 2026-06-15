@@ -46,7 +46,7 @@ interface ExportMenuProps {
   open: boolean;
   onClose: () => void;
   entityType: ExportEntity;
-  onExport: (format: ExportFormat, options: ExportOptions) => Promise<void>;
+  onExport: (format: ExportFormat, options: ExportExtendedOptions) => Promise<void>;
   currentFilters?: ExportFilters;
   itemCount?: number;
 }
@@ -69,7 +69,7 @@ const ExportMenu: React.FC<ExportMenuProps> = ({
     setLoading(true);
 
     try {
-      const options: ExportOptions = {
+      const options: ExportExtendedOptions = {
         format: selectedFormat,
         startDate: startDate || undefined,
         endDate: endDate || undefined,

@@ -2,7 +2,7 @@ import { api, ApiResponse } from './core';
 import type { GroupWithMembers, AddMemberResponse, GroupsFilters } from '@/types/group.types';
 
 export const groupsApi = {
-  getAll: (filters?: GroupsFilters): ApiResponse<any[]> => api.get('/groups', filters),
+  getAll: (filters?: GroupsFilters): ApiResponse<any[]> => api.get('/groups', { params: filters }),
   getOne: (id: string): ApiResponse<GroupWithMembers> => api.get(`/groups/${id}`),
   getUnifiedBalances: (): ApiResponse<any[]> => api.get('/groups/unified-balances'),
   create: (data: any): ApiResponse<any> => api.post('/groups', data),

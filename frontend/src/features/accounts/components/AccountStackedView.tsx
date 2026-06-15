@@ -3,7 +3,8 @@
  */
 
 import { memo } from 'react';
-import { AccountWithStatus, AccountActions as AccountActionsType } from '@/types/account.types';
+import { AccountWithStatus, AccountActions as AccountActionsType, ReconciliationStatus } from '@/types/account.types';
+import type { AccountType } from '@/types/entities';
 import { AccountIcon } from './AccountIcon';
 import { AccountBalance } from './AccountBalance';
 import { ReconciliationStatusBadge } from './ReconciliationStatusBadge';
@@ -38,7 +39,7 @@ export const AccountStackedView = memo<AccountStackedViewProps>(({ accounts, act
           {/* Card Header */}
           <div className="p-6 border-b border-border-subtle bg-gradient-to-br from-muted/50 to-card">
             <div className="flex items-start justify-between mb-4">
-              <AccountIcon type={account.type} size="lg" />
+              <AccountIcon type={account.type as AccountType} size="lg" />
               <div onClick={(e) => e.stopPropagation()}>
                 <AccountActions account={account} actions={actions} variant="dropdown" />
               </div>
@@ -68,8 +69,8 @@ export const AccountStackedView = memo<AccountStackedViewProps>(({ accounts, act
 
             {/* Type & Status */}
             <div className="flex items-center gap-3 pt-2">
-              <AccountBadge type={account.type} />
-              <ReconciliationStatusBadge status={account.reconciliationStatus} />
+              <AccountBadge type={account.type as AccountType} />
+              <ReconciliationStatusBadge status={account.reconciliationStatus as ReconciliationStatus} />
             </div>
 
             {/* View Details Link */}

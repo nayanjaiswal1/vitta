@@ -21,7 +21,11 @@ const deleteAccountSchema = z.object({
   }),
 });
 
-type DeleteAccountFormData = z.infer<typeof deleteAccountSchema>;
+// z.string().refine() can narrow to a literal — keep form data as a plain interface
+interface DeleteAccountFormData {
+  password: string;
+  confirmText: string;
+}
 
 export default function DeleteAccountModal({ isOpen, onClose }: DeleteAccountModalProps) {
   const [step, setStep] = useState(1);

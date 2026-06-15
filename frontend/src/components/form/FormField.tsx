@@ -32,7 +32,7 @@ export function FormField<TFieldValues extends FieldValues>({
   // Handle conditional rendering
   if (field.condition) {
     const values = watch() as Partial<TFieldValues>;
-    if (!field.condition(values)) {
+    if (typeof field.condition === 'function' && !field.condition(values)) {
       return null;
     }
   }

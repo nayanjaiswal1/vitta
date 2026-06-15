@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { analyticsApi, dashboardApi } from '@services/api';
+import { analyticsApi } from '@services/api';
 
 export interface UseCategoryStatsParams {
   startDate?: string;

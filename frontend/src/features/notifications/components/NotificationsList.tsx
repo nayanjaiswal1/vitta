@@ -1,14 +1,6 @@
 import { Bell } from 'lucide-react';
+import type { Notification } from '@/types';
 import { NotificationItem } from './NotificationItem';
-
-interface Notification {
-  id: string;
-  title: string;
-  message: string;
-  type: string;
-  isRead: boolean;
-  createdAt: string;
-}
 
 interface NotificationsListProps {
   notifications: Notification[] | undefined;

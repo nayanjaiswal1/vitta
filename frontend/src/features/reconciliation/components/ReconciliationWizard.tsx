@@ -253,7 +253,11 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
         {currentStep === 2 && (
           <div className="space-y-6">
             <h2 className="text-xl font-semibold text-foreground">Upload Statement</h2>
-            <StatementUpload onUpload={handleUploadStatement} isLoading={isLoading} />
+            <StatementUpload
+              accountId={accountId}
+              accountName={accountName}
+              onSuccess={() => setCurrentStep(3)}
+            />
             <div className="flex justify-between pt-4">
               <Button
                 onClick={() => setCurrentStep(1)}

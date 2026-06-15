@@ -213,7 +213,7 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
             <p className="text-sm text-muted-foreground">Linking transaction:</p>
             <p className="font-medium">{transaction?.description || 'Unknown'}</p>
             <p className="text-sm text-muted-foreground">
-              {symbol}
+              {symbol()}
               {Number(transaction?.amount || 0).toFixed(2)}
             </p>
           </div>

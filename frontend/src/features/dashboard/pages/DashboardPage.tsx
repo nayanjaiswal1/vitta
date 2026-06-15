@@ -36,6 +36,7 @@ import { getWidgetDefinition } from '../config/widgetRegistry';
 import { WidgetConfig } from '../api/dashboard-preferences.api';
 import { extractArrayData } from '@/utils/response';
 import type { ExportFormat } from '@/types/common.types';
+import type { Account } from '@/types/entities';
 
 // Widget Components
 import { AccountBalancesWidget } from '../components/widgets/AccountBalancesWidget';
@@ -180,7 +181,7 @@ export default function DashboardPage() {
   // Prepare widget data (memoized to prevent unnecessary recalculations)
   const widgetData = useMemo(
     () => ({
-      accounts: extractArrayData(accounts),
+      accounts: extractArrayData<Account>(accounts),
       stats: stats || {},
       transactions: recentTransactions || [],
       budgets: budgets || [],

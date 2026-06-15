@@ -36,7 +36,7 @@ export interface TransactionAction {
   id: TransactionActionId | string;
   label: string;
   icon: LucideIcon;
-  variant?: 'default' | 'destructive' | 'secondary' | 'ghost';
+  variant?: 'default' | 'destructive' | 'secondary' | 'ghost' | 'outline';
   showLabel?: boolean;
   disabled?: boolean;
   tooltip?: string;

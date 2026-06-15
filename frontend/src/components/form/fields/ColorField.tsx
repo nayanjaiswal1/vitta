@@ -15,7 +15,7 @@ export function ColorField<TFieldValues extends FieldValues>({
   error,
 }: ColorFieldProps<TFieldValues>) {
   const { register, watch } = form;
-  const value = watch(field.name) as string;
+  const value = watch(field.name) as unknown as string;
 
   return (
     <FieldWrapper

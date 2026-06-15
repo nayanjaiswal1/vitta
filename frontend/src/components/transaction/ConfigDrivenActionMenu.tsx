@@ -17,7 +17,7 @@ interface ConfigDrivenActionMenuProps {
   transaction: any;
   onAction: TransactionActionHandler;
   variant?: 'icon' | 'button' | 'inline';
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'default';
   layout?: 'horizontal' | 'vertical';
   isLoading?: boolean;
 }
@@ -74,13 +74,16 @@ export const ConfigDrivenActionMenu: React.FC<ConfigDrivenActionMenuProps> = ({
         const buttonVariant = mapActionVariantToButton(action.variant);
         const colorClasses = getActionColorClasses(action.variant);
 
+        // Map component size to Button size (Button has no 'md' — use 'default')
+        const buttonSize = size === 'md' ? 'default' : (size as 'sm' | 'lg' | 'default');
+
         return (
           <Button
             key={action.id}
             onClick={() => onAction(action.id as string, transaction)}
             disabled={isLoading || action.disabled}
             variant={buttonVariant}
-            size={size}
+            size={buttonSize}
             title={action.tooltip || action.label}
             className={
               variant === 'icon'

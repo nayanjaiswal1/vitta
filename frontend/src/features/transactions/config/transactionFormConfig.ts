@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import { FormConfig } from '@/types/form.types';
+import { z, ZodType, ZodTypeDef } from 'zod';
+import { FormConfig, FieldConfig } from '@/types/form.types';
 import { format } from 'date-fns';
 import {
   TRANSACTION_TYPE_OPTIONS,
@@ -72,7 +72,7 @@ export function getTransactionFormConfig(
       {
         fields: [
           ...(!isMultiItem
-            ? [
+            ? ([
                 {
                   name: 'amount',
                   label: 'Amount',
@@ -81,12 +81,12 @@ export function getTransactionFormConfig(
                   step: 0.01,
                   placeholder: '0.00',
                 },
-              ]
+              ] as FieldConfig<TransactionFormData>[])
             : []),
           {
-            name: 'date',
+            name: 'date' as const,
             label: 'Date',
-            type: 'date',
+            type: 'date' as const,
             required: true,
           },
         ],
@@ -115,7 +115,7 @@ export function getTransactionFormConfig(
               : [],
           },
           ...(!isMultiItem
-            ? [
+            ? ([
                 {
                   name: 'categoryId',
                   label: 'Category',
@@ -127,7 +127,7 @@ export function getTransactionFormConfig(
                     : [],
                   onCreateNew: onCreateCategory,
                 },
-              ]
+              ] as FieldConfig<TransactionFormData>[])
             : []),
         ],
         columns: isMultiItem ? 1 : 2,
@@ -184,7 +184,7 @@ export function getTransactionFormConfig(
         ],
       },
     ],
-    schema: transactionSchema,
+    schema: transactionSchema as unknown as ZodType<TransactionFormData, ZodTypeDef, TransactionFormData>,
     defaultValues: {
       type: transaction?.type || 'expense',
       amount: transaction?.amount || 0,

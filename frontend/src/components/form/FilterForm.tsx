@@ -138,7 +138,7 @@ function FilterSection<T extends Record<string, any> = any>({
         }}
       >
         {section.fields.map((field, fieldIndex) => (
-          <FilterField key={`${sectionIndex}-${fieldIndex}`} field={field} form={form} />
+          <FilterField key={fieldIndex} field={field} form={form} />
         ))}
       </div>
     </div>

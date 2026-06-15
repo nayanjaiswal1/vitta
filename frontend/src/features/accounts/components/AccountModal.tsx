@@ -1,8 +1,7 @@
 import { accountsApi } from '@services/api';
 import { EntityCrudModal } from '@components/modals/EntityCrudModal';
 import { usePreferencesStore } from '@stores/preferencesStore';
-import { AccountFormData } from '@/types/account.types';
-import { getAccountFormConfig } from '../config/accountFormConfig';
+import { getAccountFormConfig, AccountFormData } from '../config/accountFormConfig';
 
 interface AccountModalProps {
   account?: any;

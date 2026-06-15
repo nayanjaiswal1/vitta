@@ -89,7 +89,7 @@ export function ElegantTransactionTable({
   const getAccountData = (accountId: string): Account => {
     const account = accounts?.find((a: any) => a.id === accountId);
     if (account) return account;
-    return { id: '', name: 'Unknown', icon: null, type: 'other' };
+    return { id: '', name: 'Unknown', icon: null, type: 'other' as const, balance: 0, userId: '' };
   };
 
   const sortedTransactions = useMemo(() => {

@@ -15,7 +15,7 @@ export default function EmailTab() {
 
   const { data: connections, isLoading } = useQueryArray({
     queryKey: ['oauth-connections'],
-    queryFn: oauthApi.getConnections,
+    queryFn: () => oauthApi.getConnections() as unknown as Promise<any[]>,
   });
 
   const disconnectMutation = useMutation({

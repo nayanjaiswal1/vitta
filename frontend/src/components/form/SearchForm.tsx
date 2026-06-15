@@ -47,7 +47,7 @@ export function SearchForm<T extends Record<string, any> = any>({
       const searchData = {
         ...filters,
         search: searchQuery,
-      } as T;
+      } as unknown as T;
 
       if (config.onSearch) {
         config.onSearch(searchData);

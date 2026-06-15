@@ -8,6 +8,7 @@ import { ElegantTransactionTable } from '@/features/transactions/components/Eleg
 import { toast } from 'react-hot-toast';
 import { useTags } from '@/features/tags/hooks/useTags';
 import { extractArrayData } from '@/utils/response';
+import type { Account } from '@/types/entities';
 import {
   useUpdateTransaction,
   useDeleteTransaction,
@@ -60,7 +61,7 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
   const { data: tagsResponse } = useTags();
 
   const allTransactions = extractArrayData(transactionsResponse);
-  const accounts = extractArrayData(accountsResponse);
+  const accounts = extractArrayData(accountsResponse) as Account[];
   const categories = extractArrayData(categoriesResponse);
   const tags = extractArrayData(tagsResponse);
 
@@ -154,7 +155,7 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
 
       {/* Elegant Table */}
       <ElegantTransactionTable
-        transactions={transactions}
+        transactions={allTransactions}
         accounts={accounts}
         categories={categories}
         tags={tags}

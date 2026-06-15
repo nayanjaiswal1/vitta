@@ -17,12 +17,12 @@ interface FilterModalProps {
 export default function FilterModal({ filters, isOpen, onApply, onClose }: FilterModalProps) {
   const { data: accounts } = useQuery({
     queryKey: ['accounts'],
-    queryFn: accountsApi.getAll,
+    queryFn: () => accountsApi.getAll(),
   });
 
   const { data: categories } = useQuery({
     queryKey: ['categories'],
-    queryFn: categoriesApi.getAll,
+    queryFn: () => categoriesApi.getAll(),
   });
 
   const { data: tags } = useTags();

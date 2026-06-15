@@ -75,7 +75,7 @@ export interface FieldCondition {
  * Complete field configuration for form builder
  */
 export interface FieldConfig<TFieldValues extends Record<string, any> = any> {
-  name: keyof TFieldValues & string;
+  name: Path<TFieldValues>;
   label: string;
   type: FieldType;
   placeholder?: string;

@@ -39,6 +39,7 @@ interface PageHeaderProps {
   // Custom content (for special cases)
   customLeft?: ReactNode;
   customRight?: ReactNode;
+  customContent?: ReactNode;
 
   // Styling
   className?: string;

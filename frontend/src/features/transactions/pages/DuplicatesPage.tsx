@@ -30,7 +30,8 @@ export default function DuplicatesPage() {
     refetch,
   } = useQuery<DuplicatesResponse>({
     queryKey: ['duplicates', threshold, timeWindow],
-    queryFn: () => aiApi.detectDuplicates({ threshold, timeWindow, includeCategories: true }),
+    queryFn: () =>
+      aiApi.detectDuplicates({ threshold, timeWindow, includeCategories: true }) as unknown as Promise<DuplicatesResponse>,
   });
 
   const mergeMutation = useMutation({

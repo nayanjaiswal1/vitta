@@ -90,9 +90,9 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
       <form onSubmit={onFormSubmit} className={cn('space-y-4', className)}>
         {config.sections.map((section, sectionIndex) => {
           // Check section condition
+          const values = watch() as Partial<TFieldValues>;
           if (section.condition) {
-            const values = watch() as Partial<TFieldValues>;
-            if (!section.condition(values)) {
+            if (typeof section.condition === 'function' && !section.condition(values)) {
               return null;
             }
           }

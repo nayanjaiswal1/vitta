@@ -132,7 +132,7 @@ export default function TransactionsPage() {
   const { data: tags } = useTags();
 
   // Check if user has email connections
-  const { data: emailConnections, syncAll, isSyncing } = useEmailConnectionsManagement();
+  const { connections: emailConnections, syncAll, isSyncing } = useEmailConnectionsManagement();
 
   const hasEmailConnections = (emailConnections?.length || 0) > 0;
 
@@ -186,9 +186,7 @@ export default function TransactionsPage() {
   const convertToGroupExpenseMutation = useMutation({
     mutationFn: (id: string) => transactionsApi.convertToGroupExpense(id),
     onSuccess: (data) => {
-      toast.success('Ready to convert to group expense', {
-        description: 'Redirecting to create group expense...',
-      });
+      toast.success('Ready to convert to group expense\nRedirecting to create group expense...');
       // Navigate to groups page with pre-filled data
       setTimeout(() => {
         navigate('/groups/new', {
@@ -204,9 +202,7 @@ export default function TransactionsPage() {
   const convertToLendBorrowMutation = useMutation({
     mutationFn: (id: string) => transactionsApi.convertToLendBorrow(id),
     onSuccess: (data) => {
-      toast.success('Ready to convert to lend/borrow', {
-        description: 'Redirecting to create lend/borrow record...',
-      });
+      toast.success('Ready to convert to lend/borrow\nRedirecting to create lend/borrow record...');
       // Navigate to lend-borrow page with pre-filled data
       setTimeout(() => {
         navigate('/lend-borrow', {
@@ -442,7 +438,7 @@ export default function TransactionsPage() {
   };
 
   const getAccountName = (accountId: string) => {
-    const accountList = extractArrayData(accounts);
+    const accountList = extractArrayData(accounts as any) as Array<{ id: string; name: string }>;
     const account = accountList.find((a) => a.id === accountId);
     return account?.name || 'Unknown';
   };

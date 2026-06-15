@@ -4,15 +4,7 @@ import { Card } from '@/design-system/components/Card/Card';
 import { Badge } from '@/design-system/components/Badge/Badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/design-system/utils/cn';
-
-interface Notification {
-  id: string;
-  title: string;
-  message: string;
-  type: string;
-  isRead: boolean;
-  createdAt: string;
-}
+import type { Notification } from '@/types';
 
 interface NotificationItemProps {
   notification: Notification;
@@ -52,7 +44,7 @@ export function NotificationItem({
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">{notification.message}</p>
             <p className="mt-2 text-xs text-muted-foreground">
-              {new Date(notification.createdAt).toLocaleString()}
+              {notification.createdAt ? new Date(notification.createdAt).toLocaleString() : ''}
             </p>
           </div>
         </div>

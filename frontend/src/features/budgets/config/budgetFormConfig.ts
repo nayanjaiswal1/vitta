@@ -12,7 +12,7 @@ export const budgetSchema = z.object({
       invalid_type_error: 'Amount must be a number',
     })
     .positive('Amount must be positive'),
-  period: z.enum(['weekly', 'monthly', 'quarterly', 'yearly', 'custom'], {
+  period: z.enum(['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'custom'], {
     required_error: 'Period is required',
   }),
   type: z.enum(['category', 'tag', 'overall', 'group'], {
@@ -187,7 +187,7 @@ export function getBudgetFormConfig(budget?: any, categories?: any[]): FormConfi
         ],
       },
     ],
-    schema: budgetSchema,
+    schema: budgetSchema as z.ZodSchema<BudgetFormData>,
     defaultValues: {
       name: budget?.name || '',
       amount: budget?.amount || 0,

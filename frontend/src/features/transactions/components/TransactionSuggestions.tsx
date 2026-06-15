@@ -38,7 +38,7 @@ export function TransactionSuggestions({
       setIsLoading(true);
       try {
         const response = await transactionsApi.getSuggestions(debouncedDescription, 5);
-        setSuggestions(response || []);
+        setSuggestions((response || []) as unknown as TransactionSuggestion[]);
         setSelectedIndex(0);
       } catch (error) {
         console.error('Failed to fetch suggestions:', error);

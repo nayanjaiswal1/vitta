@@ -1,4 +1,5 @@
 import { AccountWithStatus } from '@/types/account.types';
+import type { AccountType } from '@/types/entities';
 import { AccountBadge } from './AccountBadge';
 import {
   AlertCircle,
@@ -67,7 +68,7 @@ export function AccountRow({ account, onClick }: AccountRowProps) {
         </div>
       </td>
       <td className="px-6 py-4">
-        <AccountBadge type={account.type} />
+        <AccountBadge type={account.type as AccountType} />
       </td>
       <td className="px-6 py-4">
         <span

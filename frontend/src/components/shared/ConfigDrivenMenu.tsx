@@ -188,7 +188,8 @@ export function ConfigDrivenMenu({
     if (typeof icon === 'string') {
       return <DynamicIcon name={icon} className="h-4 w-4" />;
     }
-    return <icon className="h-4 w-4" />;
+    const IconComponent = icon as React.ElementType;
+    return <IconComponent className="h-4 w-4" />;
   };
 
   const renderMenuItem = (item: MenuAction): ReactNode => {
@@ -305,15 +306,15 @@ export function ConfigDrivenMenu({
         <ConfirmDialog
           isOpen={!!confirmItem}
           title="Confirm Action"
-          description={confirmItem.confirmMessage || 'Are you sure you want to proceed?'}
+          message={confirmItem.confirmMessage || 'Are you sure you want to proceed?'}
           confirmLabel="Continue"
           cancelLabel="Cancel"
-          isDestructive={confirmItem.variant === MenuVariant.DESTRUCTIVE}
+          variant={confirmItem.variant === MenuVariant.DESTRUCTIVE ? 'danger' : 'warning'}
           onConfirm={async () => {
             setConfirmItem(null);
             await handleAction(confirmItem);
           }}
-          onCancel={() => setConfirmItem(null)}
+          onClose={() => setConfirmItem(null)}
         />
       )}
     </>

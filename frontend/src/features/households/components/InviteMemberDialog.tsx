@@ -11,7 +11,8 @@ import {
 } from '@/design-system/AlertDialog';
 import { Button } from '@/components/ui/button';
 import { toast } from 'react-hot-toast';
-import { householdsApi } from '@services/api';
+import { createInvitation } from '@/features/households/api/households.api';
+import { HouseholdRole } from '@/types/group.types';
 import { ConfigurableForm } from '@/components/form/ConfigurableForm';
 import { inviteMemberConfig, InviteMemberFormData } from '@/form-config/inviteMember.config';
 
@@ -35,7 +36,10 @@ export default function InviteMemberDialog({
   const onSubmit = async (data: InviteMemberFormData) => {
     setIsLoading(true);
     try {
-      await householdsApi.inviteMember(householdId, { email: data.email });
+      await createInvitation(householdId, {
+        invitedEmail: data.email,
+        invitedRole: HouseholdRole.ADULT_MEMBER,
+      });
       toast.success(`Invitation sent to ${data.email}`);
       onOpenChange(false);
     } catch (error) {
@@ -66,7 +70,7 @@ export default function InviteMemberDialog({
           />
         </div>
         <AlertDialogFooter>
-          <AlertDialogCancel type="button" onClick={() => onOpenChange(false)}>
+          <AlertDialogCancel onClick={() => onOpenChange(false)}>
             Cancel
           </AlertDialogCancel>
           <Button form="configurable-form" type="submit" disabled={isLoading}>

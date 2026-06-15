@@ -54,32 +54,30 @@ export function useEmailConnectionsManagement() {
       const connectionsProcessed = responseData?.connectionsProcessed || 0;
 
       if (transactionsSaved > 0) {
-        const description =
+        const detail =
           connectionsProcessed > 1
             ? `Found ${transactionsSaved} new transaction${transactionsSaved > 1 ? 's' : ''} from ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''} across ${connectionsProcessed} account${connectionsProcessed > 1 ? 's' : ''}`
             : `Found ${transactionsSaved} new transaction${transactionsSaved > 1 ? 's' : ''} from ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''}`;
 
-        toast.success('Email Sync Complete', {
-          description,
+        toast.success(`Email Sync Complete — ${detail}`, {
           duration: 5000,
         });
       } else if (emailsProcessed > 0) {
-        toast.info('Email Sync Complete', {
-          description: `Scanned ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''}, but no new transactions found`,
-        });
+        toast(`Email Sync Complete — Scanned ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''}, but no new transactions found`);
       } else {
-        toast.info('Email Sync Complete', {
-          description:
+        toast(
+          `Email Sync Complete — ${
             connectionsProcessed > 0
               ? `No new emails to process in ${connectionsProcessed} account${connectionsProcessed > 1 ? 's' : ''}`
-              : 'No new emails to process',
-        });
+              : 'No new emails to process'
+          }`,
+        );
       }
     },
     onError: (error: any) => {
-      toast.error('Email Sync Failed', {
-        description: error?.response?.data?.message || 'Failed to sync emails. Please try again.',
-      });
+      toast.error(
+        `Email Sync Failed — ${error?.response?.data?.message || 'Failed to sync emails. Please try again.'}`,
+      );
     },
   });
 

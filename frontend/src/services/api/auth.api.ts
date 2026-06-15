@@ -13,7 +13,7 @@ export const authApi = {
   refresh: (): ApiResponse<void> => api.post('/auth/refresh', {}),
   logout: (): ApiResponse<void> => api.post('/auth/logout', {}),
   enable2FA: (): ApiResponse<TwoFactorSetupResponse> => api.post('/auth/2fa/enable'),
-  verify2FASetup: (code: string): ApiResponse<{ success: boolean }> =>
+  verify2FASetup: (code: string): ApiResponse<{ success: boolean; backupCodes: string[] }> =>
     api.post('/auth/2fa/verify-setup', { code }),
   disable2FA: (code: string): ApiResponse<{ success: boolean }> =>
     api.post('/auth/2fa/disable', { code }),

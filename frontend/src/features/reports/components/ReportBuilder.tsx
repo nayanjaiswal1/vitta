@@ -90,10 +90,13 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
   }, [report]);
 
   const onSubmit = (data: ReportFormData) => {
-    const submitData = {
-      ...data,
+    const submitData: CreateReportDto = {
+      name: data.name,
+      description: data.description,
+      type: data.type,
       config: {
-        ...data.config,
+        dataSources: data.config.dataSources ?? [],
+        metrics: data.config.metrics ?? [],
         filters: {
           ...data.config.filters,
           dateRange:
@@ -104,6 +107,9 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
                 }
               : undefined,
         },
+        groupBy: data.config.groupBy,
+        sortOrder: data.config.sortOrder,
+        includeCharts: data.config.includeCharts,
       },
     };
     onSave(submitData);

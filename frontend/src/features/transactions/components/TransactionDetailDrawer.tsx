@@ -17,6 +17,7 @@ import {
   Tag,
   Building,
   ExternalLink,
+  Link2,
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { transactionsApi } from '@/services/api';

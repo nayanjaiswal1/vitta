@@ -1,11 +1,11 @@
 import { api, ApiResponse } from './core';
-import type { TransactionSource, Suggestion, BulkImportResponse } from '@/types';
+import type { TransactionSourceData, Suggestion, BulkImportResponse } from '@/types';
 
 export const transactionsApi = {
   getAll: (params?: any): ApiResponse<any[]> => api.get('/transactions', { params }),
   getOne: (id: string): ApiResponse<any> => api.get(`/transactions/${id}`),
   getById: (id: string): ApiResponse<any> => api.get(`/transactions/${id}`),
-  getSource: (id: string): ApiResponse<TransactionSource> => api.get(`/transactions/${id}/source`),
+  getSource: (id: string): ApiResponse<TransactionSourceData> => api.get(`/transactions/${id}/source`),
   create: (data: any): ApiResponse<any> => api.post('/transactions', data),
   update: (id: string, data: any): ApiResponse<any> => api.patch(`/transactions/${id}`, data),
   delete: (id: string): ApiResponse<void> => api.delete(`/transactions/${id}`),
@@ -63,4 +63,6 @@ export const transactionsApi = {
   }): ApiResponse<any> => api.post('/transactions/confirm-parsed', data),
   getParseJobStatus: (jobId: string): ApiResponse<any> =>
     api.get(`/transactions/parse-file/job/${jobId}`),
+  getParseHistory: (limit?: number, offset?: number): ApiResponse<any> =>
+    api.get('/transactions/parse-history', { params: { limit, offset } }),
 };

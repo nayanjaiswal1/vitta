@@ -219,18 +219,6 @@ export interface AccountFilterFormData {
 // ==================== Balance & Portfolio Types ====================
 
 /**
- * Account balance snapshot at a point in time
- */
-export interface AccountBalanceSnapshot {
-  accountId: string;
-  accountName: string;
-  accountType: string;
-  balance: number;
-  currency: string;
-  timestamp: string;
-}
-
-/**
  * Portfolio summary across all accounts
  */
 export interface PortfolioSummary {

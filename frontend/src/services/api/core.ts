@@ -2,6 +2,13 @@ import axios, { AxiosError, AxiosResponse } from 'axios';
 import { useAuthStore } from '@stores/authStore';
 import { API_CONFIG } from '@config/api.config';
 
+// Module augmentation to allow _retry flag on Axios request config
+declare module 'axios' {
+  interface InternalAxiosRequestConfig {
+    _retry?: boolean;
+  }
+}
+
 // Timeout error code for explicit handling
 const TIMEOUT_ERROR_CODE = 'ECONNABORTED';
 

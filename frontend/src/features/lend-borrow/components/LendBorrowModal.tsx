@@ -63,7 +63,6 @@ export default function LendBorrowModal({ record, isOpen, onClose }: LendBorrowM
         onCancel={onClose}
         submitLabel={record ? 'Update Record' : 'Add Record'}
         onDirtyChange={setIsDirty}
-        customComponents={customComponents}
       />
     </Modal>
   );

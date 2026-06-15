@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { subscriptionApi } from '@/services/subscriptionApi';
 import { queryKeys } from '@/lib/queryKeys';
 import { useSubscriptionStore } from '@/stores/subscriptionStore';
-import { SubscriptionTier } from '@/types/settings.types';
+import { SubscriptionTier, SubscriptionData } from '@/types/settings.types';
 
 /**
  * Hook to sync subscription data with backend
@@ -63,12 +63,19 @@ export function useSubscriptionSync() {
   // Sync subscription data to store
   useEffect(() => {
     if (subscriptionData) {
-      // Map backend status to store status type
-      const status = subscriptionData.status === 'trialing' ? 'trial' : subscriptionData.status;
+      // Map backend status values to store status type
+      // SubscriptionResponse uses 'trial'/'cancelled'; store uses 'trialing'/'canceled'
+      const rawStatus = subscriptionData.status;
+      const status: SubscriptionData['status'] =
+        rawStatus === 'trial'
+          ? 'trialing'
+          : rawStatus === 'cancelled'
+            ? 'canceled'
+            : (rawStatus as SubscriptionData['status']);
 
       setSubscription({
         tier: subscriptionData.tier,
-        status: status as 'active' | 'expired' | 'trial' | 'cancelled',
+        status,
         startDate: subscriptionData.startDate || subscriptionData.currentPeriodStart,
         endDate: subscriptionData.endDate || subscriptionData.currentPeriodEnd,
         trialEndsAt: subscriptionData.trialEndsAt,

@@ -78,7 +78,7 @@ export default function ChatMessages({
           {msg.extractedData && (
             <div className="ml-9 mt-2">
               <ExtractedDataCard
-                data={msg.extractedData}
+                data={msg.extractedData as ExtractedData}
                 onConfirm={handleConfirmTransaction}
                 onCancel={handleCancelExtraction}
                 isSubmitting={isSubmitting}

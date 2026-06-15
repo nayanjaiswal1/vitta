@@ -17,7 +17,7 @@ export function CreatableMultiSelectField<TFieldValues extends FieldValues>({
   onCreateNew,
 }: CreatableMultiSelectFieldProps<TFieldValues>) {
   const { watch, setValue } = form;
-  const value = (watch(field.name) as string[]) || [];
+  const value = (watch(field.name) as unknown as string[]) || [];
 
   const options: MultiSelectOption[] =
     field.options?.map((opt) => ({

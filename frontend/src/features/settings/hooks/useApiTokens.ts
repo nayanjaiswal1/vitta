@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/api';
 import type { ApiToken, CreateTokenDto, UpdateTokenDto } from '@/types/settings.types';
+export type { CreateTokenDto } from '@/types/settings.types';
 
 export const tokenKeys = {
   all: ['api-tokens'] as const,

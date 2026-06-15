@@ -1,5 +1,6 @@
 import api from './api';
 import type { UserSearchResult, Connection, ConnectionRequest } from '@/types/auth.types';
+export type { UserSearchResult, Connection, ConnectionRequest } from '@/types/auth.types';
 
 export interface InvitationData {
   email: string;

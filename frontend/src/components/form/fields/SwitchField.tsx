@@ -13,7 +13,7 @@ export function SwitchField<TFieldValues extends FieldValues>({
   error,
 }: SwitchFieldProps<TFieldValues>) {
   const { register, watch } = form;
-  const value = watch(field.name);
+  const value = watch(field.name) as boolean;
 
   return (
     <div className="flex items-start justify-between gap-4">

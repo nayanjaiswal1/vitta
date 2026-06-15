@@ -1,4 +1,5 @@
 import { useSessionsManagement, type Session } from '../hooks/useSessions';
+import type { DeviceInfo } from '@/types/auth.types';
 import { Monitor, Smartphone, Tablet, MapPin, Clock, AlertTriangle, LogOut } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { getAxiosErrorMessage } from '@/utils/response';
@@ -47,8 +48,15 @@ export default function SessionsTab() {
     }
   };
 
-  const getDeviceName = (deviceInfo: DeviceInfo) => {
+  const getDeviceName = (deviceInfo: DeviceInfo | string | undefined): string => {
+    if (!deviceInfo) return 'Unknown device';
+    if (typeof deviceInfo === 'string') return deviceInfo || 'Unknown device';
     return `${deviceInfo.browser} on ${deviceInfo.os}`;
+  };
+
+  const getDeviceInfoObject = (deviceInfo: DeviceInfo | string | undefined): DeviceInfo | null => {
+    if (!deviceInfo || typeof deviceInfo === 'string') return null;
+    return deviceInfo;
   };
 
   const otherSessions = Array.isArray(sessions) ? sessions.filter((s) => !s.isCurrent) : [];
@@ -125,7 +133,7 @@ export default function SessionsTab() {
                           : 'bg-muted text-muted-foreground'
                       }`}
                     >
-                      {getDeviceIcon(session.deviceInfo.deviceType)}
+                      {getDeviceIcon(getDeviceInfoObject(session.deviceInfo)?.deviceType ?? 'Desktop')}
                     </div>
 
                     <div className="flex-1 min-w-0">
@@ -144,7 +152,8 @@ export default function SessionsTab() {
                         <div className="flex items-center gap-2">
                           <Monitor className="h-4 w-4 flex-shrink-0" />
                           <span className="break-words">
-                            {session.deviceInfo.browser} {session.deviceInfo.browserVersion}
+                            {getDeviceInfoObject(session.deviceInfo)?.browser}{' '}
+                            {getDeviceInfoObject(session.deviceInfo)?.browserVersion}
                           </span>
                         </div>
 

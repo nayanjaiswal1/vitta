@@ -19,7 +19,7 @@ import type { Theme, ThemeName } from './theme.types';
  */
 export const themes: Record<Exclude<ThemeName, 'system'>, Theme> = {
   light: lightTheme,
-  darkTheme,
+  dark: darkTheme,
 } as const;
 
 /**

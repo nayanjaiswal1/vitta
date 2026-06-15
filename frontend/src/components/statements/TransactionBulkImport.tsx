@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils';
 import React, { useState, useEffect, useMemo } from 'react';
+import type { ParsedTransaction } from '@/types';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
 import { Button } from '@/components/ui/button';
@@ -87,14 +88,14 @@ export function TransactionBulkImport({
     const initialTransactions = parsedTransactions.map((tx, index) => ({
       ...tx,
       // Use AI-suggested transaction type if available, otherwise default based on debit/credit
-      transactionType: (tx as any).transactionType || (tx.type === 'credit' ? 'income' : 'expense'),
+      transactionType: (tx as any).transactionType || ((tx.type as string) === 'credit' ? 'income' : 'expense'),
       // Use AI-suggested category if available
       categoryId: (tx as any).suggestedCategory || undefined,
       // Add a unique ID for the table if not present
       id: `tx-${index}`,
       originalIndex: index,
     }));
-    setTransactions(initialTransactions);
+    setTransactions(initialTransactions as unknown as EditableTransaction[]);
 
     // Initialize selection (all selected by default)
     const initialSelection: Record<string, boolean> = {};

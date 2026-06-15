@@ -40,6 +40,11 @@ export interface SubscriptionResponse {
     dataRetentionMonths: number | null;
     maxAnalyticsViews: number | null;
     maxCustomDashboards: number | null;
+    // Optional extended limits (may be returned by some backend versions)
+    maxGoals?: number | null;
+    maxRecurringTransactions?: number | null;
+    maxFileUploads?: number | null;
+    aiInsightsLimit?: number | null;
   };
   createdAt?: string;
   updatedAt?: string;
@@ -84,13 +89,27 @@ export const subscriptionApi = {
           maxTransactionsPerMonth: null,
           maxTransactionsTotal: null,
           maxAccounts: null,
-          maxCategories: null,
+          maxBankConnections: null,
           maxBudgets: null,
+          maxCategories: null,
+          maxCategoryGroups: null,
+          maxUsers: 1,
+          maxInvestmentAccounts: null,
+          maxPortfolios: null,
+          maxReportsPerMonth: null,
+          maxScheduledReports: null,
+          maxExportsPerMonth: null,
+          maxApiCallsPerMonth: null,
+          maxWebhooks: null,
+          maxStorageGB: 1,
+          maxAttachmentSizeMB: 5,
+          dataRetentionMonths: null,
+          maxAnalyticsViews: null,
+          maxCustomDashboards: null,
           maxGoals: null,
           maxRecurringTransactions: null,
           maxFileUploads: null,
           aiInsightsLimit: null,
-          maxPortfolios: null,
         },
       };
     }

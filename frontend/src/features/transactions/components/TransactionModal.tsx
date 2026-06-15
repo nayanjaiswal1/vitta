@@ -82,12 +82,12 @@ export default function TransactionModal({
   // Fetch dropdown data using hooks
   const { data: accounts } = useQuery({
     queryKey: ['accounts'],
-    queryFn: accountsApi.getAll,
+    queryFn: () => accountsApi.getAll(),
   });
 
   const { data: categories } = useQuery({
     queryKey: ['categories'],
-    queryFn: categoriesApi.getAll,
+    queryFn: () => categoriesApi.getAll(),
   });
 
   const { data: tags } = useTags();
@@ -99,7 +99,7 @@ export default function TransactionModal({
 
   const { data: groups } = useGroups();
 
-  const { data: sharedExpenses } = useSharedExpenses();
+  const { expenses: sharedExpenses } = useSharedExpenses();
 
   // Handler to create new category
   const handleCreateCategory = async (name: string): Promise<string> => {
@@ -162,9 +162,9 @@ export default function TransactionModal({
     setShowSuggestions(false);
     setIsDirty(true);
 
-    toast.success(`Applied suggestion: ${suggestion.description}`, {
-      description: `Based on ${suggestion.usageCount} previous transaction${suggestion.usageCount > 1 ? 's' : ''}`,
-    });
+    toast.success(
+      `Applied suggestion: ${suggestion.description}\nBased on ${suggestion.usageCount} previous transaction${suggestion.usageCount > 1 ? 's' : ''}`,
+    );
   };
 
   // Track description changes for suggestions
@@ -331,18 +331,20 @@ export default function TransactionModal({
         {/* Suggestions container */}
         <div className="relative">
           <ConfigurableForm
-            config={formConfig}
-            onSubmit={handleSubmit}
-            isLoading={isLoading}
-            onCancel={onClose}
-            submitLabel={transaction ? 'Update Transaction' : 'Add Transaction'}
-            onDirtyChange={setIsDirty}
-            initialValues={formValues}
-            onFieldChange={(fieldName, value) => {
-              if (fieldName === 'description') {
-                handleDescriptionChange(value as string);
-              }
-            }}
+            {...({
+              config: formConfig,
+              onSubmit: handleSubmit,
+              isLoading,
+              onCancel: onClose,
+              submitLabel: transaction ? 'Update Transaction' : 'Add Transaction',
+              onDirtyChange: setIsDirty,
+              initialValues: formValues,
+              onFieldChange: (fieldName: string, value: unknown) => {
+                if (fieldName === 'description') {
+                  handleDescriptionChange(value as string);
+                }
+              },
+            } as any)}
             renderFieldExtra={(fieldName) => {
               if (fieldName === 'description' && showSuggestions && !transaction) {
                 return (

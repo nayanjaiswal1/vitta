@@ -27,7 +27,7 @@ export default function InvestmentModal({ investment, isOpen, onClose }: Investm
       create: investmentsApi.create,
       update: (id, data) => investmentsApi.update(String(id), data),
     },
-    queryKey: queryKeys.investments.all,
+    queryKey: [...queryKeys.investments.all],
     entityId: investment?.id,
     onSuccess: () => {
       // Also invalidate portfolio query

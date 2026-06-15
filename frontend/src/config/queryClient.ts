@@ -235,7 +235,11 @@ export function invalidateRelatedQueries(
  */
 export async function prefetchDashboardData(
   queryClient: QueryClient,
-  api: { getDashboard: () => Promise<unknown> },
+  api: {
+    getDashboard: () => Promise<unknown>;
+    getAccounts: () => Promise<unknown>;
+    getTransactions: (params: { limit: number }) => Promise<unknown>;
+  },
 ) {
   // Prefetch in parallel
   await Promise.all([

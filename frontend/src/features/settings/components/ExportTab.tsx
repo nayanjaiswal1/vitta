@@ -18,6 +18,9 @@ const entityLabels: Record<ExportEntity, string> = {
   accounts: 'Accounts',
   budgets: 'Budgets',
   analytics: 'Analytics & Reports',
+  groups: 'Groups',
+  tags: 'Tags',
+  categories: 'Categories',
 };
 
 const formatIcons = {

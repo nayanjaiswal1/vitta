@@ -148,7 +148,7 @@ export default function TransactionCards({
         {/* Actions */}
         <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
           {/* Quick Mark */}
-          <QuickMarkDropdown transaction={transaction} variant="button" />
+          <QuickMarkDropdown transaction={transaction as any} variant="button" />
 
           {/* Config-driven action menu */}
           <ConfigDrivenActionMenu

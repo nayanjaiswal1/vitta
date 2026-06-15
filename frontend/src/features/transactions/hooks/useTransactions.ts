@@ -14,7 +14,7 @@ export function useTransactions(params?: TransactionsFilters) {
   return useCrud<Transaction>({
     queryKey: 'transactions',
     api: transactionsApi,
-    queryParams: params,
+    queryParams: params as Record<string, unknown>,
     relatedQueryType: 'transaction',
   });
 }
