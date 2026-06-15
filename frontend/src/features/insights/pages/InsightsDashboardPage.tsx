@@ -9,6 +9,7 @@ import { Predictions } from '../components/Predictions';
 import { InsightType, InsightSeverity } from '../types/insights.types';
 import { Button } from '@/components/ui/button';
 import { format, subMonths } from 'date-fns';
+import { FormInput } from '@/components/ui/form-input';
 
 export default function InsightsDashboardPage() {
   const [selectedTypes, setSelectedTypes] = useState<InsightType[]>([]);

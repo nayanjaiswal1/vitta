@@ -3,7 +3,6 @@ import { Combobox, Transition } from '@headlessui/react';
 import { Check, X, Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { MultiSelectOption, CreatableMultiSelectProps } from '@/types/common.types';
-import { HStack } from '@/components/ui/Stack';
 
 // Re-export for backwards compatibility
 export type { MultiSelectOption, CreatableMultiSelectProps } from '@/types/common.types';

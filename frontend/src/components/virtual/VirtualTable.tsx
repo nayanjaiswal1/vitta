@@ -168,7 +168,7 @@ export function VirtualTable<T = any>({
     return (
       <div className={`overflow-hidden rounded-lg bg-card shadow ${className}`}>
         <div className="flex items-center justify-center py-12">
-          <div className={cn("flex items-center gap-2")}>
+          <div className={cn('flex items-center gap-2')}>
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary/20 border-t-transparent"></div>
             <span className="text-sm text-muted-foreground">Loading...</span>
           </div>

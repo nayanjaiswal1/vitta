@@ -1,7 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Combobox, Transition } from '@headlessui/react';
 import { Check, ChevronDown, Plus, Search } from 'lucide-react';
-import { HStack } from '@/components/ui/Stack';
 
 export interface SearchableSelectOption {
   value: string | number;

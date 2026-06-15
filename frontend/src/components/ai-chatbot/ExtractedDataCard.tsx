@@ -1,9 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { Check, X, CheckCircle2 } from 'lucide-react';
 import { extractedDataConfig, ExtractedDataFormData } from '@/form-config/extractedData.config';
-import { HStack } from '@/components/ui/Stack';
 import { ConfigurableForm } from '@/components/form/ConfigurableForm';
-import { HStack } from '@/components/ui/Stack';
 
 export interface ExtractedData {
   merchantName: string | null;
@@ -78,11 +76,11 @@ export default function ExtractedDataCard({
     <div className="rounded-lg border-2 border-primary/20 bg-primary/10 p-4">
       {/* Header */}
       <div className="mb-3 flex items-start justify-between">
-        <div className={cn("flex items-center gap-2")}>
+        <div className={cn('flex items-center gap-2')}>
           <CheckCircle2 className="h-5 w-5 text-primary" />
           <h3 className="font-semibold text-primary">Data Extracted</h3>
         </div>
-        <div className={cn("flex items-center gap-2")}>
+        <div className={cn('flex items-center gap-2')}>
           <span
             className={`rounded-full px-2 py-1 text-xs font-medium ${getConfidenceBadge(data.confidence)}`}
           >

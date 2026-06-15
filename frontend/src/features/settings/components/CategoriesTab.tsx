@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { categoriesApi, api } from '@services/api';
 import { Plus, Edit, Trash2, ChevronRight, Sparkles } from 'lucide-react';
@@ -9,6 +9,7 @@ import { toast } from 'react-hot-toast';
 import { useAuthStore } from '@stores/authStore';
 import { useEntityModal } from '@/hooks/useEntityModal';
 import { Button } from '@/components/ui/button';
+import { useQueryArray } from '@/hooks/useQueryArray';
 
 export default function CategoriesTab() {
   const queryClient = useQueryClient();
@@ -19,14 +20,10 @@ export default function CategoriesTab() {
 
   const isAdmin = user?.role === 'admin' || user?.role === 'super_admin';
 
-  const { data: categoriesResponse, isLoading } = useQuery({
+  const { data: categories, isLoading } = useQueryArray({
     queryKey: ['categories'],
     queryFn: categoriesApi.getAll,
   });
-
-  const categories = Array.isArray(categoriesResponse)
-    ? categoriesResponse
-    : categoriesResponse?.data || [];
 
   const deleteMutation = useMutation({
     mutationFn: categoriesApi.delete,
@@ -62,14 +59,12 @@ export default function CategoriesTab() {
   };
 
   const renderCategories = (parentId: string | null = null, level: number = 0) => {
-    const filtered = Array.isArray(categories)
-      ? categories.filter((c: any) => {
-          // Handle null, undefined, and empty string as "no parent"
-          const categoryParentId = c.parentId || null;
-          const searchParentId = parentId || null;
-          return categoryParentId === searchParentId;
-        })
-      : [];
+    const filtered = categories.filter((c: any) => {
+      // Handle null, undefined, and empty string as "no parent"
+      const categoryParentId = c.parentId || null;
+      const searchParentId = parentId || null;
+      return categoryParentId === searchParentId;
+    });
 
     return filtered.map((category: any) => (
       <div key={category.id}>

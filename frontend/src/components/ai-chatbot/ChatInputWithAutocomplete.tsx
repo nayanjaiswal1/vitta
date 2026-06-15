@@ -1,9 +1,9 @@
 import { useState, useRef, useEffect, KeyboardEvent } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { categoriesApi, tagsApi, groupsApi } from '@services/api';
 import { Hash, AtSign, Users } from 'lucide-react';
 import { Category, Group, Tag } from '@/types';
 import { Button } from '@/components/ui/button';
+import { useQueryArray } from '@/hooks/useQueryArray';
 
 interface AutocompleteOption {
   id: string;
@@ -38,19 +38,19 @@ export default function ChatInputWithAutocomplete({
   const autocompleteRef = useRef<HTMLDivElement>(null);
 
   // Fetch data for autocomplete - always enabled
-  const { data: categories } = useQuery({
+  const { data: categories } = useQueryArray({
     queryKey: ['categories'],
     queryFn: categoriesApi.getAll,
     staleTime: 5 * 60 * 1000,
   });
 
-  const { data: tags } = useQuery({
+  const { data: tags } = useQueryArray({
     queryKey: ['tags'],
     queryFn: tagsApi.getAll,
     staleTime: 5 * 60 * 1000,
   });
 
-  const { data: groups } = useQuery({
+  const { data: groups } = useQueryArray({
     queryKey: ['groups'],
     queryFn: groupsApi.getAll,
     staleTime: 5 * 60 * 1000,
@@ -64,43 +64,37 @@ export default function ChatInputWithAutocomplete({
 
     if (autocompleteType === 'hash') {
       // Add categories
-      if (categories && Array.isArray(categories)) {
-        options = [
-          ...options,
-          ...categories.map((cat: Category) => ({
-            id: cat.id,
-            name: cat.name,
-            type: 'category' as const,
-            icon: cat.icon,
-            color: cat.color,
-          })),
-        ];
-      }
+      options = [
+        ...options,
+        ...categories.map((cat: Category) => ({
+          id: cat.id,
+          name: cat.name,
+          type: 'category' as const,
+          icon: cat.icon,
+          color: cat.color,
+        })),
+      ];
 
       // Add tags
-      if (tags && Array.isArray(tags)) {
-        options = [
-          ...options,
-          ...tags.map((tag: Tag) => ({
-            id: tag.id,
-            name: tag.name,
-            type: 'tag' as const,
-            color: tag.color,
-          })),
-        ];
-      }
+      options = [
+        ...options,
+        ...tags.map((tag: Tag) => ({
+          id: tag.id,
+          name: tag.name,
+          type: 'tag' as const,
+          color: tag.color,
+        })),
+      ];
     } else if (autocompleteType === 'mention') {
       // Add groups
-      if (groups && Array.isArray(groups)) {
-        options = [
-          ...options,
-          ...groups.map((group: Group) => ({
-            id: group.id,
-            name: group.name,
-            type: 'group' as const,
-          })),
-        ];
-      }
+      options = [
+        ...options,
+        ...groups.map((group: Group) => ({
+          id: group.id,
+          name: group.name,
+          type: 'group' as const,
+        })),
+      ];
     }
 
     // Filter by query

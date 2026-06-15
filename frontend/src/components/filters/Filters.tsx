@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { FormInput } from '@/components/ui/form-input';
 import type { FilterConfig, FilterType, FilterOption, FiltersProps } from '@/types/common.types';
 
 // Re-export for backwards compatibility
@@ -11,12 +12,12 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
     switch (filter.type) {
       case 'text':
         return (
-          <input
+          <FormInput
+            id={filter.key}
             type="text"
             value={(value as string) || ''}
             onChange={(e) => onChange(filter.key, e.target.value || undefined)}
             placeholder={filter.placeholder}
-            className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
           />
         );
 
@@ -44,17 +45,18 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
 
       case 'date':
         return (
-          <input
+          <FormInput
+            id={filter.key}
             type="date"
             value={(value as string) || ''}
             onChange={(e) => onChange(filter.key, e.target.value || undefined)}
-            className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
           />
         );
 
       case 'number':
         return (
-          <input
+          <FormInput
+            id={filter.key}
             type="number"
             value={(value as string) || ''}
             onChange={(e) => onChange(filter.key, e.target.value || undefined)}
@@ -62,30 +64,29 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
             min={filter.min}
             max={filter.max}
             step={filter.step}
-            className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
           />
         );
 
       case 'dateRange':
         return (
           <div className="grid grid-cols-2 gap-2">
-            <input
+            <FormInput
+              id={`${filter.key}-start`}
               type="date"
               value={(value as any)?.start || ''}
               onChange={(e) =>
                 onChange(filter.key, { ...(value as any), start: e.target.value || undefined })
               }
-              placeholder="Start date"
-              className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
+              containerClassName="space-y-1"
             />
-            <input
+            <FormInput
+              id={`${filter.key}-end`}
               type="date"
               value={(value as any)?.end || ''}
               onChange={(e) =>
                 onChange(filter.key, { ...(value as any), end: e.target.value || undefined })
               }
-              placeholder="End date"
-              className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
+              containerClassName="space-y-1"
             />
           </div>
         );
@@ -93,7 +94,8 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
       case 'numberRange':
         return (
           <div className="grid grid-cols-2 gap-2">
-            <input
+            <FormInput
+              id={`${filter.key}-min`}
               type="number"
               value={(value as any)?.min || ''}
               onChange={(e) =>
@@ -101,9 +103,10 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
               }
               placeholder="Min"
               step={filter.step}
-              className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
+              containerClassName="space-y-1"
             />
-            <input
+            <FormInput
+              id={`${filter.key}-max`}
               type="number"
               value={(value as any)?.max || ''}
               onChange={(e) =>
@@ -111,7 +114,7 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
               }
               placeholder="Max"
               step={filter.step}
-              className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
+              containerClassName="space-y-1"
             />
           </div>
         );

@@ -1,7 +1,6 @@
 import { Lock, Crown, Zap, TrendingUp } from 'lucide-react';
 import { SubscriptionTier, FeatureFlag } from '@/types/settings.types';
 import { Button } from '@/design-system';
-import { HStack } from '@/components/ui/Stack';
 
 const TIER_INFO = {
   [SubscriptionTier.FREE]: { name: 'Free', price: 0, billingCycle: 'month' },

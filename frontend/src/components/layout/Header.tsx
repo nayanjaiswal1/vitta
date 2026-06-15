@@ -8,7 +8,6 @@ import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { authApi } from '@services/api';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 import { Button } from '@/components/ui/button';
-import { HStack } from '@/components/ui/Stack';
 
 interface HeaderProps {
   onMenuClick?: () => void;

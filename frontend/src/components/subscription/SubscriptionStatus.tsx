@@ -1,13 +1,9 @@
 import { useSubscriptionStatus } from '@/hooks/useFeatureAccess';
-import { HStack } from '@/components/ui/Stack';
 import { SubscriptionTier } from '@/types/settings.types';
-import { HStack } from '@/components/ui/Stack';
 import { useNavigate } from 'react-router-dom';
 import { Crown, TrendingUp, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { HStack } from '@/components/ui/Stack';
 import { Button } from '@/components/ui/button';
-import { HStack } from '@/components/ui/Stack';
 
 interface SubscriptionStatusProps {
   variant?: 'compact' | 'detailed';
@@ -88,7 +84,7 @@ export function SubscriptionStatus({
     <div className={cn('rounded-lg border p-4 space-y-3', config.bgColor)}>
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div className={cn("flex items-center gap-2")}>
+        <div className={cn('flex items-center gap-2')}>
           {Icon && <Icon className={cn('h-5 w-5', config.color)} />}
           <h3 className={cn('font-semibold', config.color)}>{config.label} Plan</h3>
         </div>

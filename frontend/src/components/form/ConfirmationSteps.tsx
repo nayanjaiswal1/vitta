@@ -1,8 +1,6 @@
 import { AlertTriangle, X, ChevronRight, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { HStack } from '@/components/ui/Stack';
 import { Button } from '@/components/ui/button';
-import { HStack } from '@/components/ui/Stack';
 
 interface WarningItem {
   text: string;
@@ -43,7 +41,7 @@ export function ConfirmationSteps({
 
       <ul className="space-y-2 text-sm">
         {warningItems.map((item, index) => (
-          <li key={index} className={cn("flex items-center gap-2")}>
+          <li key={index} className={cn('flex items-center gap-2')}>
             <span className="text-destructive">✗</span>
             <span>{item.text}</span>
           </li>

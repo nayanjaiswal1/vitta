@@ -109,12 +109,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({
           </IconButton>
         </Tooltip>
       ) : (
-        <Button
-          onClick={handleClick}
-          disabled={loading}
-          variant="default"
-          asChild
-        >
+        <Button onClick={handleClick} disabled={loading} variant="default" asChild>
           <HStack gap="sm" align="center" className="px-3">
             {loading ? (
               <>

@@ -1,7 +1,6 @@
 import { FieldValues, UseFormReturn } from 'react-hook-form';
 import { FieldConfig } from '@/types/form.types';
 import { Check } from 'lucide-react';
-import { HStack } from '@/components/ui/Stack';
 
 interface CheckboxFieldProps<TFieldValues extends FieldValues> {
   field: FieldConfig<TFieldValues>;

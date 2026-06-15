@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { remindersApi } from '@services/api';
 import { Plus, Edit, Trash2, Bell, Clock } from 'lucide-react';
 import { format } from 'date-fns';
@@ -8,6 +8,7 @@ import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Button } from '@/components/ui/button';
+import { useQueryArray } from '@/hooks/useQueryArray';
 
 export default function RemindersTab() {
   const { symbol } = useCurrency();
@@ -16,14 +17,10 @@ export default function RemindersTab() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedReminder, setSelectedReminder] = useState<any>(null);
 
-  const { data: remindersResponse, isLoading } = useQuery({
+  const { data: reminders, isLoading } = useQueryArray({
     queryKey: ['reminders'],
     queryFn: () => remindersApi.getAll(),
   });
-
-  const reminders = Array.isArray(remindersResponse)
-    ? remindersResponse
-    : remindersResponse?.data || [];
 
   const deleteMutation = useMutation({
     mutationFn: remindersApi.delete,

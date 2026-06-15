@@ -4,6 +4,7 @@ import {
   type TransactionDatePreset,
 } from '@/config/datePresets.config';
 import { Button } from '@/components/ui/button';
+import { FormInput } from '@/components/ui/form-input';
 
 interface DateFiltersProps {
   startDate?: string;
@@ -37,33 +38,21 @@ export function DateFilters({ startDate, endDate, onDateChange }: DateFiltersPro
       </div>
 
       <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label htmlFor="startDate" className="block text-sm font-medium text-foreground">
-            From
-          </label>
-          <input
-            type="date"
-            id="startDate"
-            name="startDate"
-            value={startDate || ''}
-            onChange={(e) => onDateChange(e.target.value, endDate)}
-            className="mt-1 block w-full rounded-md border border-border px-3 py-2 focus:border-primary/20 focus:outline-none focus:ring-1 focus:ring-primary"
-          />
-        </div>
+        <FormInput
+          id="startDate"
+          label="From"
+          type="date"
+          value={startDate || ''}
+          onChange={(e) => onDateChange(e.target.value, endDate)}
+        />
 
-        <div>
-          <label htmlFor="endDate" className="block text-sm font-medium text-foreground">
-            To
-          </label>
-          <input
-            type="date"
-            id="endDate"
-            name="endDate"
-            value={endDate || ''}
-            onChange={(e) => onDateChange(startDate, e.target.value)}
-            className="mt-1 block w-full rounded-md border border-border px-3 py-2 focus:border-primary/20 focus:outline-none focus:ring-1 focus:ring-primary"
-          />
-        </div>
+        <FormInput
+          id="endDate"
+          label="To"
+          type="date"
+          value={endDate || ''}
+          onChange={(e) => onDateChange(startDate, e.target.value)}
+        />
       </div>
     </div>
   );

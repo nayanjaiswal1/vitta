@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { tagsApi } from '@services/api';
 import { Plus, Edit, Trash2 } from 'lucide-react';
@@ -8,6 +8,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useDeleteTag } from '@/features/tags/hooks/useTagMutations';
 import { useEntityModal } from '@/hooks/useEntityModal';
 import { Button } from '@/components/ui/button';
+import { useQueryArray } from '@/hooks/useQueryArray';
 
 export default function TagsTab() {
   const queryClient = useQueryClient();
@@ -15,12 +16,10 @@ export default function TagsTab() {
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const tagModal = useEntityModal<any>();
 
-  const { data: tagsResponse, isLoading } = useQuery({
+  const { data: tags, isLoading } = useQueryArray({
     queryKey: ['tags'],
     queryFn: tagsApi.getAll,
   });
-
-  const tags = Array.isArray(tagsResponse) ? tagsResponse : tagsResponse?.data || [];
 
   const deleteTag = useDeleteTag();
 
@@ -56,7 +55,7 @@ export default function TagsTab() {
             <p className="mt-4 text-muted-foreground">Loading tags...</p>
           </div>
         </div>
-      ) : tags?.length === 0 ? (
+      ) : tags.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border bg-muted/50 p-12 text-center">
           <p className="text-muted-foreground">No tags yet. Add your first tag!</p>
         </div>

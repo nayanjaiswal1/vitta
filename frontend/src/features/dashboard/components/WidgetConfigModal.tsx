@@ -4,6 +4,7 @@ import { WidgetConfig } from '../api/dashboard-preferences.api';
 import { getWidgetDefinition, WidgetSize } from '../config/widgetRegistry';
 import { useWidgetPreferences } from '../hooks/useWidgetPreferences';
 import { Button } from '@/components/ui/button';
+import { FormInput } from '@/components/ui/form-input';
 
 interface Props {
   widget: WidgetConfig | null;
@@ -66,18 +67,14 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
             </div>
 
             {/* Custom Title */}
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-1">
-                Custom Title (Optional)
-              </label>
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder={definition.name}
-                className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-              />
-            </div>
+            <FormInput
+              id="custom-title"
+              label="Custom Title (Optional)"
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder={definition.name}
+            />
 
             {/* Size Selection */}
             <div>

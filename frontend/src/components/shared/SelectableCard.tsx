@@ -5,10 +5,8 @@
  */
 
 import { cn } from '@/lib/utils';
-import { HStack } from '@/components/ui/Stack';
 import { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { HStack } from '@/components/ui/Stack';
 
 export interface SelectableCardProps {
   isSelected: boolean;
@@ -49,7 +47,7 @@ export function SelectableCard({
       {children ? (
         children
       ) : (
-        <div className={cn("flex items-center gap-2")}>
+        <div className={cn('flex items-center gap-2')}>
           {Icon && <Icon className="h-4 w-4" />}
           <div className="flex-1">
             <div className="font-medium">{title}</div>

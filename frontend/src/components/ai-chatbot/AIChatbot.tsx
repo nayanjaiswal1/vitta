@@ -72,16 +72,10 @@ export default function AIChatbot() {
     },
   });
 
-
   const uploadDocumentMutation = useMutation({
     mutationFn: ({ file, provider }: { file: File; provider?: string }) => {
       setProcessingStage('uploading');
-      return chatApi.uploadDocument(
-        file,
-        undefined,
-        selection.accountId || undefined,
-        provider,
-      );
+      return chatApi.uploadDocument(file, undefined, selection.accountId || undefined, provider);
     },
     onSuccess: (response) => {
       setProcessingStage('done');
@@ -326,7 +320,9 @@ export default function AIChatbot() {
 
   return (
     <>
-      {!ui.isOpen && <ChatFloatingButton onClick={() => setUI((prev) => ({ ...prev, isOpen: true }))} />}
+      {!ui.isOpen && (
+        <ChatFloatingButton onClick={() => setUI((prev) => ({ ...prev, isOpen: true }))} />
+      )}
 
       {ui.isOpen && (
         <div
@@ -378,7 +374,9 @@ export default function AIChatbot() {
                   name: account.name,
                 }))}
                 selectedAccountId={selection.accountId}
-                setSelectedAccountId={(accountId) => setSelection((prev) => ({ ...prev, accountId }))}
+                setSelectedAccountId={(accountId) =>
+                  setSelection((prev) => ({ ...prev, accountId }))
+                }
               />
             </>
           )}

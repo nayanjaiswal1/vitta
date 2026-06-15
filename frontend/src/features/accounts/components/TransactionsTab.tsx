@@ -7,6 +7,7 @@ import { useCurrency } from '@/hooks/useCurrency';
 import { ElegantTransactionTable } from '@/features/transactions/components/ElegantTransactionTable';
 import { toast } from 'react-hot-toast';
 import { useTags } from '@/features/tags/hooks/useTags';
+import { extractArrayData } from '@/utils/response';
 import {
   useUpdateTransaction,
   useDeleteTransaction,
@@ -58,15 +59,10 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
   // Fetch tags
   const { data: tagsResponse } = useTags();
 
-  const allTransactions = Array.isArray(transactionsResponse) ? transactionsResponse : [];
-  const accountsRaw: any = accountsResponse;
-  const accounts = Array.isArray(accountsRaw)
-    ? accountsRaw
-    : Array.isArray(accountsRaw?.accounts)
-      ? accountsRaw.accounts
-      : [];
-  const categories = Array.isArray(categoriesResponse) ? categoriesResponse : [];
-  const tags = Array.isArray(tagsResponse) ? tagsResponse : [];
+  const allTransactions = extractArrayData(transactionsResponse);
+  const accounts = extractArrayData(accountsResponse);
+  const categories = extractArrayData(categoriesResponse);
+  const tags = extractArrayData(tagsResponse);
 
   // Mutations
   const updateTransaction = useUpdateTransaction();

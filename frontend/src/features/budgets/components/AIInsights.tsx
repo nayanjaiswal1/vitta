@@ -35,7 +35,7 @@ export function AIInsights({ aiResponse }: AIInsightsProps) {
       {/* Summary Cards */}
       <div className="grid md:grid-cols-3 gap-4">
         {/* Distribution */}
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-5 border-2 border-primary/20">
+        <div className="bg-primary/10 rounded-xl p-5 border-2 border-primary/20">
           <div className="flex items-center gap-2 mb-3">
             <PieChart className="h-5 w-5 text-primary" />
             <h3 className="font-bold text-primary">Distribution</h3>
@@ -66,7 +66,7 @@ export function AIInsights({ aiResponse }: AIInsightsProps) {
         </div>
 
         {/* Fixed Expenses */}
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-5 border-2 border-warning/30">
+        <div className="bg-warning/10 rounded-xl p-5 border-2 border-warning/30">
           <div className="flex items-center gap-2 mb-3">
             <Info className="h-5 w-5 text-warning" />
             <h3 className="font-bold text-warning">Fixed Expenses</h3>
@@ -110,7 +110,7 @@ export function AIInsights({ aiResponse }: AIInsightsProps) {
         </div>
 
         {/* Budget Summary */}
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-5 border-2 border-success/30">
+        <div className="bg-success/10 rounded-xl p-5 border-2 border-success/30">
           <div className="flex items-center gap-2 mb-3">
             <TrendingUp className="h-5 w-5 text-success" />
             <h3 className="font-bold text-success">Budget Summary</h3>

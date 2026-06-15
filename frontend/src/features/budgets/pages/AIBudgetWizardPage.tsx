@@ -19,6 +19,7 @@ import { toast } from 'react-hot-toast';
 import { useCurrency } from '@/hooks/useCurrency';
 import { PageTitle } from '@/components/ui/PageTitle';
 import { useCreateBudget } from '../hooks/useBudgetMutations';
+import { FormInput } from '@/components/ui/form-input';
 
 // Types
 interface FinancialInfo {
@@ -241,91 +242,66 @@ export default function AIBudgetWizardPage() {
 
           <div className="space-y-3.5">
             {/* Budget Month */}
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Budget Month <span className="text-destructive">*</span>
-              </label>
-              <input
-                type="month"
-                value={financialInfo.budgetMonth}
-                onChange={(e) =>
-                  setFinancialInfo({
-                    ...financialInfo,
-                    budgetMonth: e.target.value,
-                  })
-                }
-                className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-              />
-              <p className="mt-1 text-xs text-muted-foreground">
-                Select the month for which you want to create budgets
-              </p>
-            </div>
+            <FormInput
+              id="budget-month"
+              label="Budget Month"
+              type="month"
+              value={financialInfo.budgetMonth}
+              onChange={(e) =>
+                setFinancialInfo({
+                  ...financialInfo,
+                  budgetMonth: e.target.value,
+                })
+              }
+              required
+              helperText="Select the month for which you want to create budgets"
+            />
 
             {/* Monthly Income */}
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Monthly Income <span className="text-destructive">*</span>
-              </label>
-              <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <input
-                  type="number"
-                  value={financialInfo.monthlyIncome || ''}
-                  onChange={(e) =>
-                    setFinancialInfo({
-                      ...financialInfo,
-                      monthlyIncome: parseFloat(e.target.value) || 0,
-                    })
-                  }
-                  className="w-full pl-10 pr-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-                  placeholder="5000"
-                />
-              </div>
-            </div>
+            <FormInput
+              id="monthly-income"
+              label="Monthly Income"
+              type="number"
+              value={financialInfo.monthlyIncome || ''}
+              onChange={(e) =>
+                setFinancialInfo({
+                  ...financialInfo,
+                  monthlyIncome: parseFloat(e.target.value) || 0,
+                })
+              }
+              placeholder="5000"
+              required
+            />
 
             {/* Savings Goal */}
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Monthly Savings Goal (Optional)
-              </label>
-              <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <input
-                  type="number"
-                  value={financialInfo.savingsGoal || ''}
-                  onChange={(e) =>
-                    setFinancialInfo({
-                      ...financialInfo,
-                      savingsGoal: parseFloat(e.target.value) || 0,
-                    })
-                  }
-                  className="w-full pl-10 pr-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-                  placeholder="1000"
-                />
-              </div>
-            </div>
+            <FormInput
+              id="savings-goal"
+              label="Monthly Savings Goal (Optional)"
+              type="number"
+              value={financialInfo.savingsGoal || ''}
+              onChange={(e) =>
+                setFinancialInfo({
+                  ...financialInfo,
+                  savingsGoal: parseFloat(e.target.value) || 0,
+                })
+              }
+              placeholder="1000"
+            />
 
             {/* Debt Payments */}
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Monthly Debt Payments (Optional)
-              </label>
-              <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <input
-                  type="number"
-                  value={financialInfo.debtPayments || ''}
-                  onChange={(e) =>
-                    setFinancialInfo({
-                      ...financialInfo,
-                      debtPayments: parseFloat(e.target.value) || 0,
-                    })
-                  }
-                  className="w-full pl-10 pr-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-                  placeholder="500"
-                />
-              </div>
-            </div>
+            <FormInput
+              id="debt-payments"
+              label="Monthly Debt Payments (Optional)"
+              type="number"
+              value={financialInfo.debtPayments || ''}
+              onChange={(e) =>
+                setFinancialInfo({
+                  ...financialInfo,
+                  debtPayments: parseFloat(e.target.value) || 0,
+                })
+              }
+              placeholder="500"
+            />
 
             {/* Regular Expenses */}
             <div>
@@ -390,7 +366,7 @@ export default function AIBudgetWizardPage() {
           <Button
             onClick={handleGenerate}
             disabled={generateMutation.isPending}
-            className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-5 py-2.5 sm:py-3 rounded-lg hover:from-blue-700 hover:to-blue-800 disabled:from-gray-400 disabled:to-gray-400 shadow-card hover:shadow-card-hover transition-all font-medium"
+            className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-5 py-2.5 sm:py-3 rounded-lg hover:from-blue-700 hover:to-blue-800 disabled:opacity-50 shadow-card hover:shadow-card-hover transition-all font-medium"
           >
             {generateMutation.isPending ? (
               <>
@@ -518,7 +494,7 @@ export default function AIBudgetWizardPage() {
 
           {/* AI Recommendations */}
           {generatedBudgets.recommendations.length > 0 && (
-            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-4 border border-primary/20">
+            <div className="bg-primary/10 rounded-lg p-4 border border-primary/20">
               <h3 className="font-semibold text-primary mb-2 flex items-center gap-2 text-sm">
                 <TrendingUp className="h-4 w-4" />
                 AI Recommendations
@@ -542,7 +518,7 @@ export default function AIBudgetWizardPage() {
               onClick={handleSaveBudgets}
               disabled={saveBudgetsMutation.isPending || remaining < 0}
               size="sm"
-              className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-green-600 to-green-700 text-white px-5 py-2.5 rounded-lg hover:from-green-700 hover:to-green-800 disabled:from-gray-400 disabled:to-gray-400 transition-all font-medium shadow-card hover:shadow-card-hover"
+              className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-green-600 to-green-700 text-white px-5 py-2.5 rounded-lg hover:from-green-700 hover:to-green-800 disabled:opacity-50 transition-all font-medium shadow-card hover:shadow-card-hover"
             >
               {saveBudgetsMutation.isPending ? (
                 <>

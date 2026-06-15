@@ -148,7 +148,11 @@ export default function DashboardPage() {
       }
 
       if (response) {
-        downloadFile(response as any, `dashboard_report_${new Date().toISOString().split('T')[0]}.pdf`, 'application/pdf');
+        downloadFile(
+          response as any,
+          `dashboard_report_${new Date().toISOString().split('T')[0]}.pdf`,
+          'application/pdf',
+        );
 
         toast.success('Dashboard report exported successfully!');
       }
@@ -285,7 +289,9 @@ export default function DashboardPage() {
           <div className="flex gap-3">
             <DashboardCustomizer
               isCustomizing={modal.isCustomizing}
-              onToggleCustomizing={() => setModal((prev) => ({ ...prev, isCustomizing: !prev.isCustomizing }))}
+              onToggleCustomizing={() =>
+                setModal((prev) => ({ ...prev, isCustomizing: !prev.isCustomizing }))
+              }
             />
           </div>
         </div>

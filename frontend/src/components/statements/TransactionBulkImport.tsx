@@ -1,17 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
-import { HStack } from '@/components/ui/Stack';
 import { Button } from '@/components/ui/button';
-import { HStack } from '@/components/ui/Stack';
 import { Badge } from '@/design-system/Badge';
-import { HStack } from '@/components/ui/Stack';
 import { Checkbox } from '@/design-system/Checkbox';
-import { HStack } from '@/components/ui/Stack';
 import { Input } from '@/design-system/Input';
-import { HStack } from '@/components/ui/Stack';
 import { Label } from '@/design-system/Label';
-import { HStack } from '@/components/ui/Stack';
 import {
   Select,
   SelectContent,
@@ -20,7 +14,6 @@ import {
   SelectValue,
 } from '@/design-system/Select';
 import { Modal } from '@/design-system/Modal';
-import { HStack } from '@/components/ui/Stack';
 import {
   AlertCircle,
   CheckCircle2,
@@ -32,14 +25,10 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { apiClient } from '@/services/api';
-import { HStack } from '@/components/ui/Stack';
 import { useToast } from '@/hooks/use-toast';
-import { HStack } from '@/components/ui/Stack';
 import { ElegantTable } from '@/design-system/ElegantTable';
-import { HStack } from '@/components/ui/Stack';
 import { ColumnDef } from '@tanstack/react-table';
 import type { EditableTransaction } from '@/types/transaction.types';
-import { HStack } from '@/components/ui/Stack';
 
 interface TransactionBulkImportProps {
   statementId: string;
@@ -71,37 +60,25 @@ export function TransactionBulkImport({
   // Fetch user accounts for transfer selection
   const { data: accounts = [] } = useQuery({
     queryKey: ['accounts'],
-    queryFn: async () => {
-      const response = await apiClient.get('/accounts');
-      return Array.isArray(response) ? response : response.data || [];
-    },
+    queryFn: () => apiClient.get('/accounts'),
   });
 
   // Fetch categories
   const { data: categories = [] } = useQuery({
     queryKey: ['categories'],
-    queryFn: async () => {
-      const response = await apiClient.get('/categories');
-      return Array.isArray(response) ? response : response.data || [];
-    },
+    queryFn: () => apiClient.get('/categories'),
   });
 
   // Fetch groups for group transactions
   const { data: groups = [] } = useQuery({
     queryKey: ['groups'],
-    queryFn: async () => {
-      const response = await apiClient.get('/groups');
-      return Array.isArray(response) ? response : response.data || [];
-    },
+    queryFn: () => apiClient.get('/groups'),
   });
 
   // Fetch lend/borrow records
   const { data: lendBorrowRecords = [] } = useQuery({
     queryKey: ['lend-borrow'],
-    queryFn: async () => {
-      const response = await apiClient.get('/lend-borrow');
-      return Array.isArray(response) ? response : response.data || [];
-    },
+    queryFn: () => apiClient.get('/lend-borrow'),
   });
 
   // Initialize transactions with AI suggestions
@@ -663,7 +640,7 @@ export function TransactionBulkImport({
                 easy filtering later.
               </p>
               {createStatementTag && (
-                <div className={cn("flex items-center gap-2")}>
+                <div className={cn('flex items-center gap-2')}>
                   <Input
                     placeholder="Tag name (optional)"
                     value={statementTagName}

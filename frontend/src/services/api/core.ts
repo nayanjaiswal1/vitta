@@ -47,6 +47,17 @@ api.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
+// Normalize array responses - handle multiple response formats
+const normalizeArrayResponse = (data: any): any => {
+  if (Array.isArray(data)) return data;
+  if (data && typeof data === 'object') {
+    if (Array.isArray(data.data)) return data.data;
+    if (Array.isArray(data.accounts)) return data.accounts;
+    if (Array.isArray(data.items)) return data.items;
+  }
+  return data;
+};
+
 // Response interceptor - unwraps response.data.data automatically (backend wraps in {success, data, message, timestamp})
 api.interceptors.response.use(
   (response) => {
@@ -61,12 +72,12 @@ api.interceptors.response.use(
       'success' in responseData &&
       'data' in responseData
     ) {
-      // Return the unwrapped data (could be array, object, or primitive)
-      return responseData.data;
+      // Return the unwrapped data, normalized for arrays (could be array, object, or primitive)
+      return normalizeArrayResponse(responseData.data);
     }
 
-    // Fallback: return response.data as-is (shouldn't happen with our backend)
-    return responseData;
+    // Fallback: return response.data as-is, normalized for arrays
+    return normalizeArrayResponse(responseData);
   },
   async (error: AxiosError) => {
     const originalRequest = error.config;

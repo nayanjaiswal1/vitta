@@ -29,8 +29,8 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
 
   const formConfig = getFilterFormConfig(
     extractArrayData(accounts),
-    Array.isArray(categories) ? categories : [],
-    Array.isArray(tags) ? tags : [],
+    extractArrayData(categories),
+    extractArrayData(tags),
   );
 
   return (

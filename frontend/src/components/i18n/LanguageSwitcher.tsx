@@ -3,7 +3,6 @@ import { Globe, Check } from 'lucide-react';
 import { SupportedLanguage } from '@/i18n/config';
 import { useLocale } from '@/hooks/useLocale';
 import { Button } from '@/components/ui/button';
-import { HStack } from '@/components/ui/Stack';
 
 interface LanguageSwitcherProps {
   variant?: 'select' | 'inline';

@@ -46,6 +46,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/button';
 import { extractArrayData } from '@/utils/response';
 import type { ExportFormat } from '@/types/common.types';
+import type { Transaction } from '@/types/entities';
 import {
   useCreateTransaction,
   useUpdateTransaction,
@@ -53,8 +54,8 @@ import {
 } from '../hooks/useTransactionMutations';
 
 interface ModalState {
-  historyTransaction: any;
-  linkTransaction: any;
+  historyTransaction: Transaction | null;
+  linkTransaction: Transaction | null;
   isFileUploadOpen: boolean;
 }
 

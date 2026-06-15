@@ -2,7 +2,6 @@ import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import { Button } from '@/design-system';
 import { errorReportingService } from '@/services/errorReporting';
-import { HStack } from '@/components/ui/Stack';
 
 interface Props {
   children: ReactNode;

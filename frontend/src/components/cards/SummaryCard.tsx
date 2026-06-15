@@ -1,5 +1,4 @@
 import { ReactNode } from 'react';
-import { HStack } from '@/components/ui/Stack';
 
 export interface SummaryCardConfig {
   id: string;

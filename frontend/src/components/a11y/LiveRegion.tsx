@@ -1,10 +1,6 @@
 import { ReactNode, useEffect, useState } from 'react';
 import { ARIA_LIVE } from '@/config/accessibility';
-import type {
-  LiveRegionProps,
-  AlertRegionProps,
-  StatusRegionProps,
-} from '@/types/a11y.types';
+import type { LiveRegionProps, AlertRegionProps, StatusRegionProps } from '@/types/a11y.types';
 
 /**
  * LiveRegion component

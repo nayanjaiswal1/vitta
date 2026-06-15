@@ -148,7 +148,7 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = ({
         <HStack gap="sm" align="center">
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary/20 border-t-transparent"></div>
           <span className="text-sm text-muted-foreground">{message || 'Loading...'}</span>
-        </div>
+        </HStack>
       </div>
     );
   }

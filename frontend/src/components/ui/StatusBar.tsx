@@ -107,7 +107,7 @@ export function StatusBar({ items, className = '' }: StatusBarProps) {
                     className="flex items-center justify-between py-1.5 px-2 rounded"
                     style={{ backgroundColor: item.bgColor || 'transparent' }}
                   >
-                    <div className={cn("flex items-center gap-2")}>
+                    <div className={cn('flex items-center gap-2')}>
                       {Icon && (
                         <Icon
                           className="h-4 w-4 text-muted-foreground"

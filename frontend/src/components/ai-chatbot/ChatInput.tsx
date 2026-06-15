@@ -44,7 +44,11 @@ export default function ChatInput({
       {selectedFile && (
         <div className="mb-3 space-y-2">
           {/* File Info */}
-          <HStack gap="sm" align="center" className="rounded-lg bg-primary/10 border border-primary/20 px-3 py-2">
+          <HStack
+            gap="sm"
+            align="center"
+            className="rounded-lg bg-primary/10 border border-primary/20 px-3 py-2"
+          >
             <Paperclip className="h-4 w-4 text-primary flex-shrink-0" />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-primary truncate">{selectedFile.name}</p>

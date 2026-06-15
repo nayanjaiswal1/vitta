@@ -10,8 +10,10 @@ import type { LinkProps as RouterLinkProps } from 'react-router-dom';
 
 export type PrefetchVariant = 'none' | 'hover' | 'mount';
 
-export interface PrefetchLinkProps
-  extends Omit<RouterLinkProps, 'onClick' | 'onMouseEnter' | 'onMouseLeave'> {
+export interface PrefetchLinkProps extends Omit<
+  RouterLinkProps,
+  'onClick' | 'onMouseEnter' | 'onMouseLeave'
+> {
   prefetch?: PrefetchVariant;
   prefetchQueryFn?: () => Promise<unknown>;
   prefetchQueryKey?: string | readonly unknown[];

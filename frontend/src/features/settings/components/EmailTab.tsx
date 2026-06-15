@@ -1,25 +1,22 @@
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { oauthApi } from '@services/oauth.api';
 import { Plus, Mail, RefreshCw, Trash2, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import EmailModal from '../../email/components/EmailModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Button } from '@/components/ui/button';
+import { useQueryArray } from '@/hooks/useQueryArray';
 
 export default function EmailTab() {
   const queryClient = useQueryClient();
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { data: connectionsResponse, isLoading } = useQuery({
+  const { data: connections, isLoading } = useQueryArray({
     queryKey: ['oauth-connections'],
     queryFn: oauthApi.getConnections,
   });
-
-  const connections = Array.isArray(connectionsResponse)
-    ? connectionsResponse
-    : connectionsResponse?.data || [];
 
   const disconnectMutation = useMutation({
     mutationFn: oauthApi.disconnect,

@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 interface ConfirmDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  onConfirm: () => void | Promise<void>;
   title: string;
   message: string;
   confirmLabel?: string;
@@ -57,11 +57,11 @@ export function ConfirmDialog({
   const config = variantConfig[variant];
   const Icon = config.icon;
 
-  const handleConfirm = () => {
-    onConfirm();
-    if (!isLoading) {
-      onClose();
-    }
+  const handleConfirm = async () => {
+    // Await in case onConfirm returns a promise; only close on success so a
+    // failed/still-loading async op keeps the dialog open.
+    await onConfirm();
+    onClose();
   };
 
   return (

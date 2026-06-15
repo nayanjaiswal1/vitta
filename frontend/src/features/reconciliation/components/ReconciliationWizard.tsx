@@ -8,6 +8,7 @@ import { useReconciliation } from '../hooks/useReconciliation';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Button } from '@/components/ui/button';
+import { FormInput } from '@/components/ui/form-input';
 
 interface ReconciliationWizardProps {
   accountId: string;
@@ -205,45 +206,33 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
           <div className="space-y-6">
             <h2 className="text-xl font-semibold text-foreground">Start Reconciliation</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
-                  Start Date <span className="text-destructive">*</span>
-                </label>
-                <input
-                  type="date"
-                  value={startData.startDate}
-                  onChange={(e) => setStartData({ ...startData, startDate: e.target.value })}
-                  className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary/20"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
-                  End Date <span className="text-destructive">*</span>
-                </label>
-                <input
-                  type="date"
-                  value={startData.endDate}
-                  onChange={(e) => setStartData({ ...startData, endDate: e.target.value })}
-                  className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary/20"
-                  required
-                />
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Statement Balance <span className="text-destructive">*</span>
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                value={startData.statementBalance}
-                onChange={(e) => setStartData({ ...startData, statementBalance: e.target.value })}
-                className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary/20"
-                placeholder="0.00"
+              <FormInput
+                id="start-date"
+                label="Start Date"
+                type="date"
+                value={startData.startDate}
+                onChange={(e) => setStartData({ ...startData, startDate: e.target.value })}
+                required
+              />
+              <FormInput
+                id="end-date"
+                label="End Date"
+                type="date"
+                value={startData.endDate}
+                onChange={(e) => setStartData({ ...startData, endDate: e.target.value })}
                 required
               />
             </div>
+            <FormInput
+              id="statement-balance"
+              label="Statement Balance"
+              type="number"
+              step="0.01"
+              value={startData.statementBalance}
+              onChange={(e) => setStartData({ ...startData, statementBalance: e.target.value })}
+              placeholder="0.00"
+              required
+            />
             <div className="flex justify-between pt-4">
               <Button onClick={handleCancel} variant="outline">
                 Cancel

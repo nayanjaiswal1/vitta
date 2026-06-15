@@ -149,7 +149,9 @@ export default function GoogleCallbackPage() {
             <AlertCircle className="mx-auto h-16 w-16 text-destructive" />
             <h2 className="mt-6 text-xl font-semibold text-destructive">Authentication Failed</h2>
             <p className="mt-3 text-sm text-destructive font-medium">{state.error.message}</p>
-            {state.error.details && <p className="mt-2 text-xs text-destructive">{state.error.details}</p>}
+            {state.error.details && (
+              <p className="mt-2 text-xs text-destructive">{state.error.details}</p>
+            )}
             <div className="mt-6 flex items-center justify-center gap-2 text-xs text-destructive">
               <div className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive/10" />
               <span>Redirecting to login page...</span>

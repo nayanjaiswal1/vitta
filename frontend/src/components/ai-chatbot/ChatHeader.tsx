@@ -10,7 +10,11 @@ interface ChatHeaderProps {
 
 export default function ChatHeader({ isMinimized, onMinimize, onClose }: ChatHeaderProps) {
   return (
-    <HStack justify="between" align="center" className="rounded-t-lg bg-primary px-4 py-3 text-white">
+    <HStack
+      justify="between"
+      align="center"
+      className="rounded-t-lg bg-primary px-4 py-3 text-white"
+    >
       <HStack gap="sm" align="center">
         <Bot className="h-5 w-5" />
         <span className="font-semibold">AI Assistant</span>
