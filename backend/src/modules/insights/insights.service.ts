@@ -263,7 +263,7 @@ export class InsightsService {
   async getBudgetInsights(userId: string): Promise<InsightDto[]> {
     const insights: InsightDto[] = [];
 
-    const budgets = await this.budgetRepository.find({});
+    const budgets = await this.budgetRepository.find({ where: { userId } });
 
     // Calculate spent amounts for all budgets upfront
     const budgetSpentMap = new Map<string, number>();
@@ -568,7 +568,7 @@ export class InsightsService {
           date: Between(threeMonthsAgo, now),
         },
       }),
-      this.budgetRepository.find({}),
+      this.budgetRepository.find({ where: { userId } }),
     ]);
 
     const income = transactions
@@ -896,7 +896,7 @@ export class InsightsService {
     const expectedSavings = monthlyIncome - predictedExpenses;
 
     // Budget risks
-    const budgets = await this.budgetRepository.find({});
+    const budgets = await this.budgetRepository.find({ where: { userId } });
 
     const budgetRisks: string[] = [];
     for (const budget of budgets) {
@@ -939,7 +939,7 @@ export class InsightsService {
           },
           relations: ['category'],
         }),
-        this.budgetRepository.find({}),
+        this.budgetRepository.find({ where: { userId } }),
       ]);
 
       const income = transactions

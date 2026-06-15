@@ -185,19 +185,18 @@ export class AnalyticsService {
   async getFinancialOverview(userId: string, queryDto: DateRangeQueryDto) {
     const { startDate, endDate } = this.getDateRange(queryDto);
 
-    // TODO: Promise.all originally had 5 entries but only 3 queries remain after entity refactor
-    const [transactions, budgets, lendBorrowRaw] = await Promise.all([
+    const [transactions, budgets, accounts, investments, lendBorrowRaw] = await Promise.all([
       this.transactionRepository.find({
         where: {
           userId,
           date: Between(startDate, endDate),
         },
       }),
-      this.budgetRepository.find({}),
+      this.budgetRepository.find({ where: { userId } }),
+      this.accountRepository.find({ where: { userId } }),
+      this.investmentRepository.find({ where: { userId } }),
       this.lendBorrowRepository.find({ where: { createdByUserId: userId } as any }),
     ]);
-    const accounts: any[] = []; // TODO: accounts no longer fetched in this query
-    const investments: any[] = []; // TODO: investments no longer fetched separately
     const lendBorrowRecords: any[] = lendBorrowRaw;
 
     // Calculate totals

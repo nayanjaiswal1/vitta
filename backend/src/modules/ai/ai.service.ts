@@ -467,7 +467,7 @@ Return ONLY the JSON object.`;
         take: AI_CONSTANTS.MAX_TRANSACTIONS_FOR_INSIGHTS,
         order: { date: 'DESC' },
       }),
-      this.budgetRepository.find({}),
+      this.budgetRepository.find({ where: { userId } }),
     ]);
 
     if (transactions.length >= AI_CONSTANTS.MAX_TRANSACTIONS_FOR_INSIGHTS) {

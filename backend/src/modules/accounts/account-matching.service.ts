@@ -128,7 +128,7 @@ export class AccountMatchingService {
       keywords?: string[]; // Keywords from email/statement
     },
   ): Promise<AccountMatchResult | null> {
-    const userAccounts = await this.accountRepository.find({});
+    const userAccounts = await this.accountRepository.find({ where: { userId } });
 
     if (userAccounts.length === 0) {
       return null;

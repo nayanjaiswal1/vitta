@@ -929,16 +929,6 @@ export class AuthService {
     }
   }
 
-  async validateUser(_userId: string): Promise<User> {
-    const user = await this.userRepository.findOne({});
-
-    if (!user) {
-      throw new UnauthorizedException('User not found');
-    }
-
-    return user;
-  }
-
   /**
    * Validate OAuth state parameter for CSRF protection
    */

@@ -1,6 +1,10 @@
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { JwtService } from '@nestjs/jwt';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import { Repository, Like, ObjectLiteral } from 'typeorm';
+import { DocumentProcessingRequest, GeneratedReport, ImportLog } from '@database/entities';
 import { Logger } from '@nestjs/common';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
@@ -97,25 +101,89 @@ async function bootstrap() {
   const uploadRoot = configService.get<string>('upload.uploadPath') || './uploads';
   const storageProvider = configService.get<string>('storage.provider') || 'local';
 
-  // Secure file serving with authentication check
+  // Secure file serving with authentication + per-file ownership check
   if (storageProvider === 'local') {
+    const jwtSecret = configService.get<string>('jwt.secret');
+    const jwtService = new JwtService({ secret: jwtSecret });
+
+    // Files are stored flat (not namespaced by user), so ownership is resolved
+    // from the DB record that references the file path. Each of these entities
+    // carries { userId, filePath }.
+    const fileOwnerRepos: Repository<ObjectLiteral>[] = [
+      app.get(getRepositoryToken(DocumentProcessingRequest)),
+      app.get(getRepositoryToken(GeneratedReport)),
+      app.get(getRepositoryToken(ImportLog)),
+    ];
+
+    // Escape LIKE wildcards so a requested filename can't broaden the match.
+    const escapeLike = (value: string): string => value.replace(/[\\%_]/g, '\\$&');
+
     app.use(
       '/uploads',
-      (req: express.Request, res: express.Response, next: express.NextFunction) => {
+      async (req: express.Request, res: express.Response, next: express.NextFunction) => {
         // Skip auth check for health check endpoints
         if (req.path === '/health' || req.path.startsWith('/health/')) {
           return express.static(path.resolve(uploadRoot))(req, res, next);
         }
 
-        // Check for authentication token/cookie
+        // Extract a bearer token from the Authorization header or session cookie.
         const authHeader = req.headers.authorization;
-        const hasSessionCookie =
+        const bearer =
+          authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7) : undefined;
+        const cookieToken =
           req.cookies && (req.cookies['access_token'] || req.cookies['Authentication']);
+        const token = bearer || cookieToken;
 
-        if (!authHeader && !hasSessionCookie) {
+        if (!token) {
           return res
             .status(401)
             .json({ message: 'Unauthorized: Authentication required to access files' });
+        }
+
+        // Verify the token's signature and expiry — presence alone is not enough.
+        let userId: string | undefined;
+        try {
+          const payload = jwtService.verify(token, { secret: jwtSecret });
+          userId = payload.sub || payload.id;
+        } catch {
+          return res.status(401).json({ message: 'Unauthorized: Invalid or expired token' });
+        }
+
+        if (!userId) {
+          return res.status(401).json({ message: 'Unauthorized: Invalid token' });
+        }
+
+        // Enforce per-file ownership. The on-disk filename is unique (multer
+        // prefixes a timestamp + random suffix). If any record references this
+        // file, the requester must own it; files with no owning record (e.g.
+        // non-user assets) fall through to the authenticated caller.
+        try {
+          const fileName = path.basename(decodeURIComponent(req.path));
+          if (fileName) {
+            const pattern = `%${escapeLike(fileName)}`;
+            let ownedByUser = false;
+            let existsForAnyone = false;
+            for (const repo of fileOwnerRepos) {
+              const match = await repo.findOne({
+                where: { filePath: Like(pattern) },
+                select: ['userId'],
+              });
+              if (match) {
+                existsForAnyone = true;
+                if (match.userId === userId) {
+                  ownedByUser = true;
+                  break;
+                }
+              }
+            }
+            // Respond as 404 (not 403) so we don't disclose another user's file.
+            if (existsForAnyone && !ownedByUser) {
+              return res.status(404).json({ message: 'Not found' });
+            }
+          }
+        } catch {
+          // Fail closed if the ownership lookup cannot complete.
+          return res.status(500).json({ message: 'Unable to authorize file access' });
         }
 
         // Serve the file
