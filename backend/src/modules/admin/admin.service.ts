@@ -1,7 +1,14 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, MoreThan } from 'typeorm';
-import { User, Transaction, Budget, Account } from '@database/entities';
+import { Repository, MoreThan, In } from 'typeorm';
+import {
+  User,
+  Transaction,
+  Budget,
+  Account,
+  Subscription,
+  SubscriptionStatus,
+} from '@database/entities';
 import { UpdateUserRoleDto, UpdateSubscriptionDto, SuspendUserDto } from './dto/admin.dto';
 
 @Injectable()
@@ -15,6 +22,8 @@ export class AdminService {
     private budgetRepository: Repository<Budget>,
     @InjectRepository(Account)
     private accountRepository: Repository<Account>,
+    @InjectRepository(Subscription)
+    private subscriptionRepository: Repository<Subscription>,
   ) {}
 
   async getAllUsers(page: number = 1, limit: number = 50) {
@@ -79,15 +88,30 @@ export class AdminService {
     return this.sanitizeUser(user);
   }
 
-  async updateSubscription(userId: string, _updateDto: UpdateSubscriptionDto) {
+  async updateSubscription(userId: string, updateDto: UpdateSubscriptionDto) {
     const user = await this.userRepository.findOne({ where: { id: userId } });
 
     if (!user) {
       throw new NotFoundException('User not found');
     }
 
-    // TODO: update Subscription table tier instead of User.subscriptionTier
-    await this.userRepository.save(user);
+    const subscription = await this.subscriptionRepository.findOne({
+      where: {
+        userId,
+        status: In([
+          SubscriptionStatus.TRIALING,
+          SubscriptionStatus.ACTIVE,
+          SubscriptionStatus.PAST_DUE,
+        ]),
+      },
+    });
+
+    if (!subscription) {
+      throw new NotFoundException('No active subscription found for user');
+    }
+
+    subscription.tier = updateDto.tier;
+    await this.subscriptionRepository.save(subscription);
 
     return this.sanitizeUser(user);
   }
