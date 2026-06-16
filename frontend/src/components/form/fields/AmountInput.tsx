@@ -2,6 +2,7 @@ import { DollarSign } from 'lucide-react';
 import { useFormContext, Controller } from 'react-hook-form';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { FormInput } from '@/components/ui/form-input';
 
 interface AmountInputProps {
   name: string;
