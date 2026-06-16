@@ -8,6 +8,7 @@ import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Button } from '@/components/ui/button';
+import { QueryBoundary } from '@/design-system';
 import { useQueryArray } from '@/hooks/useQueryArray';
 
 export default function RemindersTab() {
@@ -17,7 +18,13 @@ export default function RemindersTab() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedReminder, setSelectedReminder] = useState<any>(null);
 
-  const { data: reminders, isLoading } = useQueryArray({
+  const {
+    data: reminders,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+  } = useQueryArray({
     queryKey: ['reminders'],
     queryFn: () => remindersApi.getAll(),
   });
@@ -84,73 +91,78 @@ export default function RemindersTab() {
         </Button>
       </div>
 
-      {isLoading ? (
-        <p className="py-8 text-center text-muted-foreground">Loading reminders...</p>
-      ) : reminders?.length === 0 ? (
-        <p className="py-8 text-center text-muted-foreground">
-          No reminders yet. Add your first reminder!
-        </p>
-      ) : (
-        <div className="mt-4 space-y-3">
-          {reminders?.map((reminder: any) => (
-            <div
-              key={reminder.id}
-              className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 hover:bg-accent/50 sm:flex-row sm:items-center sm:justify-between transition-colors"
-            >
-              <div className="flex items-start gap-3 sm:gap-4">
-                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                  {reminder.frequency === 'once' ? (
-                    <Bell className="h-5 w-5 text-primary" />
-                  ) : (
-                    <Clock className="h-5 w-5 text-primary" />
-                  )}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-foreground break-words">{reminder.title}</p>
-                  <div className="mt-1 flex flex-wrap gap-2 text-sm text-muted-foreground">
-                    <span>{format(new Date(reminder.reminderDate), 'MMM dd, yyyy')}</span>
-                    <span className="hidden sm:inline">•</span>
-                    <span className="capitalize">{reminder.frequency}</span>
-                    {reminder.amount && (
-                      <>
-                        <span className="hidden sm:inline">•</span>
-                        <span>
-                          {symbol()}
-                          {Number(reminder.amount).toFixed(2)}
-                        </span>
-                      </>
+      <QueryBoundary
+        isLoading={isLoading}
+        isFetching={isFetching}
+        isError={isError}
+        data={reminders}
+        onRetry={refetch}
+        loadingMessage="Loading reminders..."
+        errorTitle="Failed to load reminders"
+        empty={{ icon: Bell, title: 'No reminders yet. Add your first reminder!' }}
+      >
+        {(list) => (
+          <div className="mt-4 space-y-3">
+            {list.map((reminder: any) => (
+              <div
+                key={reminder.id}
+                className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 hover:bg-accent/50 sm:flex-row sm:items-center sm:justify-between transition-colors"
+              >
+                <div className="flex items-start gap-3 sm:gap-4">
+                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                    {reminder.frequency === 'once' ? (
+                      <Bell className="h-5 w-5 text-primary" />
+                    ) : (
+                      <Clock className="h-5 w-5 text-primary" />
                     )}
                   </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-foreground break-words">{reminder.title}</p>
+                    <div className="mt-1 flex flex-wrap gap-2 text-sm text-muted-foreground">
+                      <span>{format(new Date(reminder.reminderDate), 'MMM dd, yyyy')}</span>
+                      <span className="hidden sm:inline">•</span>
+                      <span className="capitalize">{reminder.frequency}</span>
+                      {reminder.amount && (
+                        <>
+                          <span className="hidden sm:inline">•</span>
+                          <span>
+                            {symbol()}
+                            {Number(reminder.amount).toFixed(2)}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2 sm:flex-shrink-0">
+                  {reminder.status === 'active' && (
+                    <Button onClick={() => handleDismiss(reminder.id)} variant="outline" size="sm">
+                      Dismiss
+                    </Button>
+                  )}
+                  <Button
+                    onClick={() => handleEdit(reminder)}
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Edit reminder"
+                  >
+                    <Edit className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    onClick={() => handleDelete(reminder.id)}
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Delete reminder"
+                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2 sm:flex-shrink-0">
-                {reminder.status === 'active' && (
-                  <Button onClick={() => handleDismiss(reminder.id)} variant="outline" size="sm">
-                    Dismiss
-                  </Button>
-                )}
-                <Button
-                  onClick={() => handleEdit(reminder)}
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Edit reminder"
-                >
-                  <Edit className="h-4 w-4" />
-                </Button>
-                <Button
-                  onClick={() => handleDelete(reminder.id)}
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Delete reminder"
-                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </QueryBoundary>
 
       <ReminderModal
         isOpen={isModalOpen}

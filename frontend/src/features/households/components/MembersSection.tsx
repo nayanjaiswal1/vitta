@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/design-system';
+import { Card, CardContent, CardHeader, CardTitle, QueryBoundary } from '@/design-system';
 import { Badge } from '@/design-system/Badge';
 import {
   AlertDialog,
@@ -61,7 +61,7 @@ export default function MembersSection({ householdId, isAdmin }: MembersSectionP
     memberId: string | null;
   }>({ open: false, action: null, memberId: null });
 
-  const { data: members, isLoading } = useMembers(householdId);
+  const { data: members, isLoading, isFetching, isError, refetch } = useMembers(householdId);
   const removeMutation = useRemoveMember(householdId);
   const suspendMutation = useSuspendMember(householdId);
   const unsuspendMutation = useUnsuspendMember(householdId);
@@ -135,16 +135,6 @@ export default function MembersSection({ householdId, isAdmin }: MembersSectionP
     }
   };
 
-  if (isLoading) {
-    return (
-      <Card>
-        <CardContent className="py-6 text-center text-muted-foreground">
-          Loading members...
-        </CardContent>
-      </Card>
-    );
-  }
-
   return (
     <>
       <Card>
@@ -152,79 +142,89 @@ export default function MembersSection({ householdId, isAdmin }: MembersSectionP
           <CardTitle>Members</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-3">
-            {members?.map((member) => {
-              const RoleIcon = ROLE_ICONS[member.role];
-              const isOwner = member.role === HouseholdRole.OWNER;
+          <QueryBoundary
+            isLoading={isLoading}
+            isFetching={isFetching}
+            isError={isError}
+            data={members}
+            onRetry={refetch}
+            loadingMessage="Loading members..."
+            errorTitle="Failed to load members"
+            empty={{ icon: User, title: 'No members yet' }}
+          >
+            {(list) => (
+              <div className="space-y-3">
+                {list.map((member) => {
+                  const RoleIcon = ROLE_ICONS[member.role];
+                  const isOwner = member.role === HouseholdRole.OWNER;
 
-              return (
-                <div
-                  key={member.id}
-                  className="flex items-center justify-between p-3 rounded-lg border bg-card"
-                >
-                  <div className="flex items-center gap-3 flex-1">
-                    <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                      <User className="h-5 w-5 text-primary" />
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium">
-                          {member.user?.firstName || member.user?.lastName
-                            ? `${member.user.firstName} ${member.user.lastName}`.trim()
-                            : member.user?.email}
-                        </span>
-                        {member.isSuspended && <Badge variant="destructive">Suspended</Badge>}
-                      </div>
-                      <div className="text-sm text-muted-foreground">{member.user?.email}</div>
-                    </div>
+                  return (
                     <div
-                      className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${ROLE_COLORS[member.role]}`}
+                      key={member.id}
+                      className="flex items-center justify-between p-3 rounded-lg border bg-card"
                     >
-                      <RoleIcon className="h-3.5 w-3.5" />
-                      {member.role.replace('_', ' ')}
+                      <div className="flex items-center gap-3 flex-1">
+                        <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                          <User className="h-5 w-5 text-primary" />
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium">
+                              {member.user?.firstName || member.user?.lastName
+                                ? `${member.user.firstName} ${member.user.lastName}`.trim()
+                                : member.user?.email}
+                            </span>
+                            {member.isSuspended && <Badge variant="destructive">Suspended</Badge>}
+                          </div>
+                          <div className="text-sm text-muted-foreground">{member.user?.email}</div>
+                        </div>
+                        <div
+                          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${ROLE_COLORS[member.role]}`}
+                        >
+                          <RoleIcon className="h-3.5 w-3.5" />
+                          {member.role.replace('_', ' ')}
+                        </div>
+                      </div>
+
+                      {isAdmin &&
+                        !isOwner &&
+                        (() => {
+                          const applicableActions = getApplicableMemberActions(member.isSuspended);
+                          const menuActions: MenuActionItem[] = applicableActions.map(
+                            (actionType, index) => {
+                              const actionConfig = getActionConfig(actionType);
+                              const isDestructive =
+                                actionType === MemberActionType.REMOVE ||
+                                actionType === MemberActionType.SUSPEND;
+
+                              return {
+                                id: actionType,
+                                icon: actionConfig.icon,
+                                label: actionConfig.label,
+                                onClick: () =>
+                                  handleAction(actionType, member.id, member.isSuspended),
+                                className: isDestructive
+                                  ? 'text-destructive focus:text-destructive focus:bg-destructive/10'
+                                  : '',
+                                separator: isDestructive && index > 0 ? 'before' : undefined,
+                              };
+                            },
+                          );
+
+                          return (
+                            <ConfigDrivenMenu
+                              label="Actions"
+                              actions={menuActions}
+                              triggerAriaLabel={`Actions for ${member.user?.firstName} ${member.user?.lastName}`}
+                            />
+                          );
+                        })()}
                     </div>
-                  </div>
-
-                  {isAdmin &&
-                    !isOwner &&
-                    (() => {
-                      const applicableActions = getApplicableMemberActions(member.isSuspended);
-                      const menuActions: MenuActionItem[] = applicableActions.map(
-                        (actionType, index) => {
-                          const actionConfig = getActionConfig(actionType);
-                          const isDestructive =
-                            actionType === MemberActionType.REMOVE ||
-                            actionType === MemberActionType.SUSPEND;
-
-                          return {
-                            id: actionType,
-                            icon: actionConfig.icon,
-                            label: actionConfig.label,
-                            onClick: () => handleAction(actionType, member.id, member.isSuspended),
-                            className: isDestructive
-                              ? 'text-destructive focus:text-destructive focus:bg-destructive/10'
-                              : '',
-                            separator: isDestructive && index > 0 ? 'before' : undefined,
-                          };
-                        },
-                      );
-
-                      return (
-                        <ConfigDrivenMenu
-                          label="Actions"
-                          actions={menuActions}
-                          triggerAriaLabel={`Actions for ${member.user?.firstName} ${member.user?.lastName}`}
-                        />
-                      );
-                    })()}
-                </div>
-              );
-            })}
-
-            {(!members || members.length === 0) && (
-              <div className="text-center py-6 text-muted-foreground">No members yet</div>
+                  );
+                })}
+              </div>
             )}
-          </div>
+          </QueryBoundary>
         </CardContent>
       </Card>
 

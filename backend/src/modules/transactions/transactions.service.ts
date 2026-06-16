@@ -300,7 +300,7 @@ export class TransactionsService {
       .createQueryBuilder('transaction')
       .leftJoinAndSelect('transaction.account', 'account')
       .leftJoinAndSelect('transaction.category', 'category')
-      .leftJoinAndSelect('transaction.transactionTags', 'transactionTags')
+      .leftJoinAndSelect('transaction.tagLinks', 'tagLinks')
       .leftJoinAndSelect('transaction.lineItems', 'lineItems')
       .leftJoinAndSelect('lineItems.category', 'lineItemCategory')
       .where('transaction.userId = :userId', { userId })

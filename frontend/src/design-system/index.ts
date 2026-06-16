@@ -79,3 +79,7 @@ export { Calendar } from '@components/ui/calendar';
 export { Modal } from './Modal';
 export { LoadingSpinner } from './LoadingSpinner';
 export { ElegantTable } from './ElegantTable';
+
+// State boundaries
+export { QueryBoundary } from '@components/ui/QueryBoundary';
+export { EmptyState, EmptyStates, LoadingState, ErrorState } from '@components/ui/EmptyState';

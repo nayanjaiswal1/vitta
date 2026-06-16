@@ -7,6 +7,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useDeleteTag } from '@/features/tags/hooks/useTagMutations';
 import { useEntityModal } from '@/hooks/useEntityModal';
 import { Button } from '@/components/ui/button';
+import { QueryBoundary } from '@/design-system';
 import { useQueryArray } from '@/hooks/useQueryArray';
 
 export default function TagsTab() {
@@ -14,7 +15,13 @@ export default function TagsTab() {
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const tagModal = useEntityModal<any>();
 
-  const { data: tags, isLoading } = useQueryArray({
+  const {
+    data: tags,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+  } = useQueryArray({
     queryKey: ['tags'],
     queryFn: tagsApi.getAll,
   });
@@ -46,21 +53,19 @@ export default function TagsTab() {
         </Button>
       </div>
 
-      {isLoading ? (
-        <div className="flex items-center justify-center py-12">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-4 text-muted-foreground">Loading tags...</p>
-          </div>
-        </div>
-      ) : tags.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border bg-muted/50 p-12 text-center">
-          <p className="text-muted-foreground">No tags yet. Add your first tag!</p>
-        </div>
-      ) : (
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {Array.isArray(tags) &&
-            tags.map((tag: any) => (
+      <QueryBoundary
+        isLoading={isLoading}
+        isFetching={isFetching}
+        isError={isError}
+        data={tags}
+        onRetry={refetch}
+        loadingMessage="Loading tags..."
+        errorTitle="Failed to load tags"
+        empty={{ title: 'No tags yet. Add your first tag!' }}
+      >
+        {(list) => (
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            {list.map((tag: any) => (
               <div
                 key={tag.id}
                 onClick={() => navigate(`/tags/${tag.id}`)}
@@ -96,8 +101,9 @@ export default function TagsTab() {
                 </div>
               </div>
             ))}
-        </div>
-      )}
+          </div>
+        )}
+      </QueryBoundary>
 
       <TagModal isOpen={tagModal.open} tag={tagModal.entity} onClose={tagModal.close} />
 

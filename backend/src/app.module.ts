@@ -81,7 +81,12 @@ import { ApiTokensModule } from '@modules/api-tokens/api-tokens.module';
     // Database
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => configService.get('database')!,
+      useFactory: (configService: ConfigService) => ({
+        ...configService.get('database')!,
+        // Register entities declared via TypeOrmModule.forFeature in feature
+        // modules (e.g. households) that live outside the global entities glob.
+        autoLoadEntities: true,
+      }),
       inject: [ConfigService],
     }),
 

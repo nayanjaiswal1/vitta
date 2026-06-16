@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { getDateRangeFromPreset, type DatePreset } from '../config/analytics.config';
 import { KPICardsGrid } from '../components/KPICard';
+import { QueryBoundary } from '@/design-system';
 import { useUrlParams } from '@/hooks/useUrlParams';
 import { toast } from 'react-hot-toast';
 import { useCurrency } from '@/hooks/useCurrency';
@@ -285,163 +286,156 @@ export default function AnalyticsPageRedesigned() {
         </div>
       </div>
 
-      {isLoading && (
-        <div className="flex items-center justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-        </div>
-      )}
-
-      {error && (
-        <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-6">
-          <div className="flex items-center gap-3">
-            <AlertCircle className="h-5 w-5 text-destructive" />
-            <p className="text-sm text-destructive">
-              Failed to load analytics data. Please try again.
+      <QueryBoundary
+        isLoading={isLoading}
+        error={error}
+        data={analytics}
+        isEmpty={() => !hasData}
+        errorTitle="Failed to load analytics data"
+        errorDescription="Please try again."
+        empty={
+          <div className="rounded-lg border border-border bg-card p-12 text-center">
+            <AlertCircle className="mx-auto h-12 w-12 text-muted-foreground" />
+            <h3 className="mt-4 text-lg font-semibold text-foreground">No data available</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              There are no transactions for the selected period.
             </p>
+            <div className="mt-6 flex items-center justify-center gap-4">
+              <Button variant="default" onClick={() => navigate('/transactions')}>
+                <Plus className="h-4 w-4" />
+                Add Transaction
+              </Button>
+              <Button variant="outline" onClick={() => handleDatePreset('thisMonth')}>
+                <Calendar className="h-4 w-4" />
+                View This Month
+              </Button>
+            </div>
           </div>
-        </div>
-      )}
-
-      {!isLoading && !error && !hasData && (
-        <div className="rounded-lg border border-border bg-card p-12 text-center">
-          <AlertCircle className="mx-auto h-12 w-12 text-muted-foreground" />
-          <h3 className="mt-4 text-lg font-semibold text-foreground">No data available</h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            There are no transactions for the selected period.
-          </p>
-          <div className="mt-6 flex items-center justify-center gap-4">
-            <Button variant="default" onClick={() => navigate('/transactions')}>
-              <Plus className="h-4 w-4" />
-              Add Transaction
-            </Button>
-            <Button variant="outline" onClick={() => handleDatePreset('thisMonth')}>
-              <Calendar className="h-4 w-4" />
-              View This Month
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {!isLoading && !error && hasData && kpis && (
-        <>
-          <section>
-            <h2 className="mb-4 text-lg font-semibold text-foreground">
-              Key Performance Indicators
-            </h2>
-            <KPICardsGrid kpis={kpis} currencySymbol={symbol()} />
-          </section>
-
-          {netWorth && (
-            <section className="rounded-lg bg-gradient-to-r from-blue-600 to-blue-800 p-6 text-white shadow-card-hover">
-              <h2 className="text-lg font-semibold">Net Worth</h2>
-              <p className="mt-2 text-4xl font-bold">
-                {symbol()}
-                {(netWorth.current?.netWorth ?? netWorth.netWorth ?? 0).toFixed(2)}
-              </p>
-              <div className="mt-4 grid grid-cols-3 gap-4">
-                <div>
-                  <p className="text-sm opacity-75">Assets</p>
-                  <p className="text-xl font-semibold">
-                    {symbol()}
-                    {(netWorth.current?.assets ?? netWorth.totalAssets ?? 0).toFixed(2)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm opacity-75">Liabilities</p>
-                  <p className="text-xl font-semibold">
-                    {symbol()}
-                    {(netWorth.current?.liabilities ?? netWorth.totalLiabilities ?? 0).toFixed(2)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm opacity-75">Investments</p>
-                  <p className="text-xl font-semibold">
-                    {symbol()}
-                    {(netWorth.current?.investments ?? netWorth.totalInvestments ?? 0).toFixed(2)}
-                  </p>
-                </div>
-              </div>
+        }
+      >
+        {kpis && (
+          <>
+            <section>
+              <h2 className="mb-4 text-lg font-semibold text-foreground">
+                Key Performance Indicators
+              </h2>
+              <KPICardsGrid kpis={kpis} currencySymbol={symbol()} />
             </section>
-          )}
 
-          {monthlyTrends && monthlyTrends.length > 0 && (
-            <section className="rounded-lg border border-border bg-card p-6 shadow-card">
-              <h2 className="mb-4 text-lg font-semibold text-foreground">Monthly Trends</h2>
-              <div className="space-y-3">
-                {monthlyTrends.map((month: any) => (
-                  <div
-                    key={month.month}
-                    className="flex items-center justify-between border-b border-border pb-3 last:border-0"
-                  >
-                    <span className="text-sm font-medium text-foreground">{month.month}</span>
-                    <div className="flex gap-6 text-sm">
-                      <span className="text-success text-success">
-                        <span className="font-medium">Income:</span> {symbol()}
-                        {(month.income ?? 0).toFixed(2)}
-                      </span>
-                      <span className="text-destructive text-destructive">
-                        <span className="font-medium">Expenses:</span> {symbol()}
-                        {(month.expenses ?? 0).toFixed(2)}
-                      </span>
-                      <span
-                        className={`font-semibold ${
-                          (month.netCashFlow ?? 0) >= 0
-                            ? 'text-primary text-primary'
-                            : 'text-warning text-warning'
-                        }`}
-                      >
-                        <span className="font-medium">Net:</span> {symbol()}
-                        {(month.netCashFlow ?? 0).toFixed(2)}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {categoryBreakdown &&
-            categoryBreakdown.categories &&
-            categoryBreakdown.categories.length > 0 && (
-              <section className="rounded-lg border border-border bg-card p-6 shadow-card">
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-lg font-semibold text-foreground">Spending by Category</h2>
-                  <p className="text-sm text-muted-foreground">
-                    Total:{' '}
-                    <span className="font-semibold text-foreground">
+            {netWorth && (
+              <section className="rounded-lg bg-gradient-to-r from-blue-600 to-blue-800 p-6 text-white shadow-card-hover">
+                <h2 className="text-lg font-semibold">Net Worth</h2>
+                <p className="mt-2 text-4xl font-bold">
+                  {symbol()}
+                  {(netWorth.current?.netWorth ?? netWorth.netWorth ?? 0).toFixed(2)}
+                </p>
+                <div className="mt-4 grid grid-cols-3 gap-4">
+                  <div>
+                    <p className="text-sm opacity-75">Assets</p>
+                    <p className="text-xl font-semibold">
                       {symbol()}
-                      {categoryBreakdown.totalSpent.toFixed(2)}
-                    </span>
-                  </p>
+                      {(netWorth.current?.assets ?? netWorth.totalAssets ?? 0).toFixed(2)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm opacity-75">Liabilities</p>
+                    <p className="text-xl font-semibold">
+                      {symbol()}
+                      {(netWorth.current?.liabilities ?? netWorth.totalLiabilities ?? 0).toFixed(2)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm opacity-75">Investments</p>
+                    <p className="text-xl font-semibold">
+                      {symbol()}
+                      {(netWorth.current?.investments ?? netWorth.totalInvestments ?? 0).toFixed(2)}
+                    </p>
+                  </div>
                 </div>
-                <div className="space-y-4">
-                  {categoryBreakdown.categories.map((category: any) => (
-                    <div key={category.categoryId || 'uncategorized'}>
-                      <div className="flex items-center justify-between text-sm mb-2">
-                        <span className="font-medium text-foreground">{category.categoryName}</span>
-                        <div className="flex items-center gap-3">
-                          <span className="text-muted-foreground">
-                            {symbol()}
-                            {category.amount.toFixed(2)}
-                          </span>
-                          <span className="min-w-[3rem] text-right font-semibold text-foreground">
-                            {category.percentage.toFixed(1)}%
-                          </span>
-                        </div>
-                      </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                        <div
-                          className="h-full bg-primary/10 transition-all"
-                          style={{ width: `${Math.min(category.percentage, 100)}%` }}
-                        />
+              </section>
+            )}
+
+            {monthlyTrends && monthlyTrends.length > 0 && (
+              <section className="rounded-lg border border-border bg-card p-6 shadow-card">
+                <h2 className="mb-4 text-lg font-semibold text-foreground">Monthly Trends</h2>
+                <div className="space-y-3">
+                  {monthlyTrends.map((month: any) => (
+                    <div
+                      key={month.month}
+                      className="flex items-center justify-between border-b border-border pb-3 last:border-0"
+                    >
+                      <span className="text-sm font-medium text-foreground">{month.month}</span>
+                      <div className="flex gap-6 text-sm">
+                        <span className="text-success text-success">
+                          <span className="font-medium">Income:</span> {symbol()}
+                          {(month.income ?? 0).toFixed(2)}
+                        </span>
+                        <span className="text-destructive text-destructive">
+                          <span className="font-medium">Expenses:</span> {symbol()}
+                          {(month.expenses ?? 0).toFixed(2)}
+                        </span>
+                        <span
+                          className={`font-semibold ${
+                            (month.netCashFlow ?? 0) >= 0
+                              ? 'text-primary text-primary'
+                              : 'text-warning text-warning'
+                          }`}
+                        >
+                          <span className="font-medium">Net:</span> {symbol()}
+                          {(month.netCashFlow ?? 0).toFixed(2)}
+                        </span>
                       </div>
                     </div>
                   ))}
                 </div>
               </section>
             )}
-        </>
-      )}
+
+            {categoryBreakdown &&
+              categoryBreakdown.categories &&
+              categoryBreakdown.categories.length > 0 && (
+                <section className="rounded-lg border border-border bg-card p-6 shadow-card">
+                  <div className="mb-4 flex items-center justify-between">
+                    <h2 className="text-lg font-semibold text-foreground">Spending by Category</h2>
+                    <p className="text-sm text-muted-foreground">
+                      Total:{' '}
+                      <span className="font-semibold text-foreground">
+                        {symbol()}
+                        {categoryBreakdown.totalSpent.toFixed(2)}
+                      </span>
+                    </p>
+                  </div>
+                  <div className="space-y-4">
+                    {categoryBreakdown.categories.map((category: any) => (
+                      <div key={category.categoryId || 'uncategorized'}>
+                        <div className="flex items-center justify-between text-sm mb-2">
+                          <span className="font-medium text-foreground">
+                            {category.categoryName}
+                          </span>
+                          <div className="flex items-center gap-3">
+                            <span className="text-muted-foreground">
+                              {symbol()}
+                              {category.amount.toFixed(2)}
+                            </span>
+                            <span className="min-w-[3rem] text-right font-semibold text-foreground">
+                              {category.percentage.toFixed(1)}%
+                            </span>
+                          </div>
+                        </div>
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                          <div
+                            className="h-full bg-primary/10 transition-all"
+                            style={{ width: `${Math.min(category.percentage, 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+          </>
+        )}
+      </QueryBoundary>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { Job, JobStatus, JobType, JobListProps } from '@/types/admin.types';
 import { Badge } from '@/design-system/Badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/design-system/Input';
+import { QueryBoundary } from '@/design-system';
 import {
   Table,
   TableBody,
@@ -19,16 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/design-system/Select';
-import {
-  Eye,
-  RefreshCw,
-  Loader2,
-  X,
-  Search,
-  ChevronLeft,
-  ChevronRight,
-  ListChecks,
-} from 'lucide-react';
+import { Eye, RefreshCw, X, Search, ChevronLeft, ChevronRight, ListChecks } from 'lucide-react';
 import { format } from 'date-fns';
 
 export default function JobListImproved({ onViewDetails, onRetryJob, onCancelJob }: JobListProps) {
@@ -38,7 +30,7 @@ export default function JobListImproved({ onViewDetails, onRetryJob, onCancelJob
   const [page, setPage] = useState(1);
   const limit = 20;
 
-  const { data, isLoading, refetch, isFetching } = useJobs({
+  const { data, isLoading, refetch, isFetching, isError } = useJobs({
     status: statusFilter === 'all' ? undefined : statusFilter,
     type: typeFilter === 'all' ? undefined : typeFilter,
     page,
@@ -151,171 +143,175 @@ export default function JobListImproved({ onViewDetails, onRetryJob, onCancelJob
 
       {/* Table */}
       <div className="rounded-lg border border-border bg-card shadow-card">
-        {isLoading ? (
-          <div className="flex items-center justify-center h-48">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          </div>
-        ) : filteredJobs && filteredJobs.length > 0 ? (
-          <>
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead className="font-semibold">Type</TableHead>
-                  <TableHead className="font-semibold">Status</TableHead>
-                  <TableHead className="font-semibold">Progress</TableHead>
-                  <TableHead className="font-semibold">Attempts</TableHead>
-                  <TableHead className="font-semibold">Duration</TableHead>
-                  <TableHead className="font-semibold">Created</TableHead>
-                  <TableHead className="font-semibold text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredJobs.map((job: Job) => (
-                  <TableRow key={job.id} className="hover:bg-muted/50">
-                    <TableCell className="font-medium">{formatJobType(job.type)}</TableCell>
-                    <TableCell>
-                      <Badge className={`${getStatusColor(job.status)} text-white border-0`}>
-                        {job.status.toUpperCase()}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {job.progress ? (
-                        <div className="flex items-center gap-2">
-                          <div className="w-24 h-2 bg-muted rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-primary transition-all"
-                              style={{ width: `${job.progress.percentage}%` }}
-                            />
-                          </div>
-                          <span className="text-xs text-muted-foreground min-w-[3ch]">
-                            {job.progress.percentage}%
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-sm text-muted-foreground">—</span>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <span
-                        className={`text-sm ${job.attempts >= job.maxAttempts ? 'text-destructive font-semibold' : 'text-muted-foreground'}`}
-                      >
-                        {job.attempts}/{job.maxAttempts}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-sm">
-                        {job.duration > 0 ? formatDuration(job.duration) : '—'}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-sm text-muted-foreground">
-                        {format(new Date(job.createdAt), 'MMM dd, HH:mm')}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center justify-end gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => onViewDetails(job)}
-                          className="h-8 w-8 p-0"
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        {job.status === JobStatus.FAILED && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => onRetryJob(job)}
-                            className="h-8 w-8 p-0"
-                          >
-                            <RefreshCw className="h-4 w-4" />
-                          </Button>
-                        )}
-                        {(job.status === JobStatus.WAITING || job.status === JobStatus.ACTIVE) && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => onCancelJob(job)}
-                            className="h-8 w-8 p-0"
-                          >
-                            <X className="h-4 w-4" />
-                          </Button>
-                        )}
-                      </div>
-                    </TableCell>
+        <QueryBoundary
+          isLoading={isLoading}
+          isFetching={isFetching}
+          isError={isError}
+          data={filteredJobs}
+          onRetry={refetch}
+          showRefetchIndicator={false}
+          errorTitle="Failed to load jobs"
+          empty={{
+            icon: ListChecks,
+            title: 'No jobs found',
+            description: search
+              ? 'Try adjusting your search or filters'
+              : 'No jobs match the selected filters',
+          }}
+        >
+          {(jobs) => (
+            <>
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="font-semibold">Type</TableHead>
+                    <TableHead className="font-semibold">Status</TableHead>
+                    <TableHead className="font-semibold">Progress</TableHead>
+                    <TableHead className="font-semibold">Attempts</TableHead>
+                    <TableHead className="font-semibold">Duration</TableHead>
+                    <TableHead className="font-semibold">Created</TableHead>
+                    <TableHead className="font-semibold text-right">Actions</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-
-            {/* Pagination */}
-            {data && data.totalPages > 1 && (
-              <div className="flex items-center justify-between px-6 py-4 border-t border-border">
-                <div className="text-sm text-muted-foreground">
-                  Showing {(page - 1) * limit + 1} to {Math.min(page * limit, data.total)} of{' '}
-                  {data.total} jobs
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPage(page - 1)}
-                    disabled={page === 1}
-                  >
-                    <ChevronLeft className="h-4 w-4 mr-1" />
-                    Previous
-                  </Button>
-                  <div className="flex items-center gap-1">
-                    {Array.from({ length: Math.min(5, data.totalPages) }, (_, i) => {
-                      let pageNum;
-                      if (data.totalPages <= 5) {
-                        pageNum = i + 1;
-                      } else if (page <= 3) {
-                        pageNum = i + 1;
-                      } else if (page >= data.totalPages - 2) {
-                        pageNum = data.totalPages - 4 + i;
-                      } else {
-                        pageNum = page - 2 + i;
-                      }
-
-                      return (
-                        <Button
-                          key={pageNum}
-                          variant={page === pageNum ? 'default' : 'outline'}
-                          size="sm"
-                          onClick={() => setPage(pageNum)}
-                          className="h-8 w-8 p-0"
+                </TableHeader>
+                <TableBody>
+                  {jobs.map((job: Job) => (
+                    <TableRow key={job.id} className="hover:bg-muted/50">
+                      <TableCell className="font-medium">{formatJobType(job.type)}</TableCell>
+                      <TableCell>
+                        <Badge className={`${getStatusColor(job.status)} text-white border-0`}>
+                          {job.status.toUpperCase()}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {job.progress ? (
+                          <div className="flex items-center gap-2">
+                            <div className="w-24 h-2 bg-muted rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-primary transition-all"
+                                style={{ width: `${job.progress.percentage}%` }}
+                              />
+                            </div>
+                            <span className="text-xs text-muted-foreground min-w-[3ch]">
+                              {job.progress.percentage}%
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-sm text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <span
+                          className={`text-sm ${job.attempts >= job.maxAttempts ? 'text-destructive font-semibold' : 'text-muted-foreground'}`}
                         >
-                          {pageNum}
-                        </Button>
-                      );
-                    })}
+                          {job.attempts}/{job.maxAttempts}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <span className="text-sm">
+                          {job.duration > 0 ? formatDuration(job.duration) : '—'}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <span className="text-sm text-muted-foreground">
+                          {format(new Date(job.createdAt), 'MMM dd, HH:mm')}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center justify-end gap-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => onViewDetails(job)}
+                            className="h-8 w-8 p-0"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          {job.status === JobStatus.FAILED && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => onRetryJob(job)}
+                              className="h-8 w-8 p-0"
+                            >
+                              <RefreshCw className="h-4 w-4" />
+                            </Button>
+                          )}
+                          {(job.status === JobStatus.WAITING ||
+                            job.status === JobStatus.ACTIVE) && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => onCancelJob(job)}
+                              className="h-8 w-8 p-0"
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                          )}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+
+              {/* Pagination */}
+              {data && data.totalPages > 1 && (
+                <div className="flex items-center justify-between px-6 py-4 border-t border-border">
+                  <div className="text-sm text-muted-foreground">
+                    Showing {(page - 1) * limit + 1} to {Math.min(page * limit, data.total)} of{' '}
+                    {data.total} jobs
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPage(page + 1)}
-                    disabled={page === data.totalPages}
-                  >
-                    Next
-                    <ChevronRight className="h-4 w-4 ml-1" />
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage(page - 1)}
+                      disabled={page === 1}
+                    >
+                      <ChevronLeft className="h-4 w-4 mr-1" />
+                      Previous
+                    </Button>
+                    <div className="flex items-center gap-1">
+                      {Array.from({ length: Math.min(5, data.totalPages) }, (_, i) => {
+                        let pageNum;
+                        if (data.totalPages <= 5) {
+                          pageNum = i + 1;
+                        } else if (page <= 3) {
+                          pageNum = i + 1;
+                        } else if (page >= data.totalPages - 2) {
+                          pageNum = data.totalPages - 4 + i;
+                        } else {
+                          pageNum = page - 2 + i;
+                        }
+
+                        return (
+                          <Button
+                            key={pageNum}
+                            variant={page === pageNum ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => setPage(pageNum)}
+                            className="h-8 w-8 p-0"
+                          >
+                            {pageNum}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage(page + 1)}
+                      disabled={page === data.totalPages}
+                    >
+                      Next
+                      <ChevronRight className="h-4 w-4 ml-1" />
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            )}
-          </>
-        ) : (
-          <div className="flex flex-col items-center justify-center h-48 text-center p-6">
-            <ListChecks className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-semibold">No jobs found</h3>
-            <p className="text-sm text-muted-foreground mt-2">
-              {search
-                ? 'Try adjusting your search or filters'
-                : 'No jobs match the selected filters'}
-            </p>
-          </div>
-        )}
+              )}
+            </>
+          )}
+        </QueryBoundary>
       </div>
     </div>
   );

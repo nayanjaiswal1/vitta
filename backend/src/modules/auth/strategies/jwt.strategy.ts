@@ -82,6 +82,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       // Keep backward compatibility for modules expecting `req.user.userId`
       userId: user.id,
       email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
       role: user.role,
       // TODO: join Subscription table for subscriptionTier
       subscriptionTier: SubscriptionTier.FREE,

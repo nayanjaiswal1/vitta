@@ -5,10 +5,8 @@ import { AlertTriangle, RefreshCw, CheckCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import MergeConfirmModal from '../components/MergeConfirmModal';
 import { Button } from '@/components/ui/button';
-import type {
-  DuplicateGroup,
-  DuplicatesResponse,
-} from '@/types/transaction.types';
+import { QueryBoundary } from '@/design-system';
+import type { DuplicateGroup, DuplicatesResponse } from '@/types/transaction.types';
 
 export default function DuplicatesPage() {
   const queryClient = useQueryClient();
@@ -25,11 +23,17 @@ export default function DuplicatesPage() {
   const {
     data: duplicatesData,
     isLoading,
+    isFetching,
+    isError,
     refetch,
   } = useQuery<DuplicatesResponse>({
     queryKey: ['duplicates', threshold, timeWindow],
     queryFn: () =>
-      aiApi.detectDuplicates({ threshold, timeWindow, includeCategories: true }) as unknown as Promise<DuplicatesResponse>,
+      aiApi.detectDuplicates({
+        threshold,
+        timeWindow,
+        includeCategories: true,
+      }) as unknown as Promise<DuplicatesResponse>,
   });
 
   const mergeMutation = useMutation({
@@ -220,131 +224,126 @@ export default function DuplicatesPage() {
         </div>
       )}
 
-      {/* Loading State */}
-      {isLoading && (
-        <div className="flex items-center justify-center py-12">
-          <div className="text-center">
-            <RefreshCw className="mx-auto h-8 w-8 animate-spin text-primary" />
-            <p className="mt-2 text-sm text-muted-foreground">Detecting duplicates...</p>
-          </div>
-        </div>
-      )}
-
-      {/* Empty State */}
-      {!isLoading && totalGroups === 0 && (
-        <div className="rounded-lg border border-border bg-card p-12 text-center">
-          <CheckCircle className="mx-auto h-12 w-12 text-success" />
-          <h3 className="mt-4 text-lg font-medium text-foreground">No Duplicates Found</h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Your transactions look clean! Try adjusting the threshold if you think there might be
-            duplicates.
-          </p>
-        </div>
-      )}
-
       {/* Duplicate Groups */}
-      <div className="space-y-4">
-        {Array.isArray(groups) &&
-          groups.map((group: DuplicateGroup, groupIndex: number) => {
-            const primaryId = selectedPrimary[groupIndex] || group.transactions[0].id;
+      <QueryBoundary
+        isLoading={isLoading}
+        isFetching={isFetching}
+        isError={isError}
+        data={duplicatesData}
+        onRetry={refetch}
+        isEmpty={(d) => (d?.totalGroups || 0) === 0}
+        loadingMessage="Detecting duplicates..."
+        errorTitle="Failed to detect duplicates"
+        empty={{
+          icon: CheckCircle,
+          title: 'No Duplicates Found',
+          description:
+            'Your transactions look clean! Try adjusting the threshold if you think there might be duplicates.',
+        }}
+      >
+        <div className="space-y-4">
+          {Array.isArray(groups) &&
+            groups.map((group: DuplicateGroup, groupIndex: number) => {
+              const primaryId = selectedPrimary[groupIndex] || group.transactions[0].id;
 
-            return (
-              <div
-                key={groupIndex}
-                className="rounded-lg border border-border bg-card p-6 shadow-card"
-              >
-                {/* Group Header */}
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span
-                      className={`rounded-full border px-3 py-1 text-xs font-semibold ${getConfidenceBadgeColor(
-                        group.confidence,
-                      )}`}
-                    >
-                      {group.confidence}% Match
-                    </span>
-                    <span className="text-sm text-muted-foreground">
-                      {group.transactions.length} transactions
-                    </span>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button onClick={() => handleMerge(groupIndex, group)} variant="default">
-                      Merge Selected
-                    </Button>
-                    <Button onClick={() => handleMarkNotDuplicates(group)} variant="outline">
-                      Not Duplicates
-                    </Button>
-                  </div>
-                </div>
-
-                {/* Transactions */}
-                <div className="space-y-3">
-                  {group.transactions.map((transaction) => {
-                    const isPrimary = transaction.id === primaryId;
-
-                    return (
-                      <div
-                        key={transaction.id}
-                        className={`rounded-lg border p-4 transition-all ${
-                          isPrimary
-                            ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
-                            : 'border-border bg-card hover:border-primary/50'
-                        }`}
+              return (
+                <div
+                  key={groupIndex}
+                  className="rounded-lg border border-border bg-card p-6 shadow-card"
+                >
+                  {/* Group Header */}
+                  <div className="mb-4 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={`rounded-full border px-3 py-1 text-xs font-semibold ${getConfidenceBadgeColor(
+                          group.confidence,
+                        )}`}
                       >
-                        <div className="flex items-start justify-between">
-                          <div className="flex items-start gap-3">
-                            <input
-                              type="radio"
-                              name={`primary-${groupIndex}`}
-                              checked={isPrimary}
-                              onChange={() => handleSelectPrimary(groupIndex, transaction.id)}
-                              className="mt-1"
-                            />
-                            <div className="flex-1">
-                              <div className="flex items-center gap-2">
-                                <h4 className="font-medium text-foreground">
-                                  {transaction.description}
-                                </h4>
-                                {isPrimary && (
-                                  <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
-                                    Primary
-                                  </span>
-                                )}
-                              </div>
-                              <div className="mt-2 grid grid-cols-2 gap-4 text-sm text-muted-foreground md:grid-cols-4">
-                                <div>
-                                  <span className="font-medium">Amount:</span>{' '}
-                                  {formatCurrency(transaction.amount)}
+                        {group.confidence}% Match
+                      </span>
+                      <span className="text-sm text-muted-foreground">
+                        {group.transactions.length} transactions
+                      </span>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button onClick={() => handleMerge(groupIndex, group)} variant="default">
+                        Merge Selected
+                      </Button>
+                      <Button onClick={() => handleMarkNotDuplicates(group)} variant="outline">
+                        Not Duplicates
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Transactions */}
+                  <div className="space-y-3">
+                    {group.transactions.map((transaction) => {
+                      const isPrimary = transaction.id === primaryId;
+
+                      return (
+                        <div
+                          key={transaction.id}
+                          className={`rounded-lg border p-4 transition-all ${
+                            isPrimary
+                              ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
+                              : 'border-border bg-card hover:border-primary/50'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between">
+                            <div className="flex items-start gap-3">
+                              <input
+                                type="radio"
+                                name={`primary-${groupIndex}`}
+                                checked={isPrimary}
+                                onChange={() => handleSelectPrimary(groupIndex, transaction.id)}
+                                className="mt-1"
+                              />
+                              <div className="flex-1">
+                                <div className="flex items-center gap-2">
+                                  <h4 className="font-medium text-foreground">
+                                    {transaction.description}
+                                  </h4>
+                                  {isPrimary && (
+                                    <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
+                                      Primary
+                                    </span>
+                                  )}
                                 </div>
-                                <div>
-                                  <span className="font-medium">Date:</span>{' '}
-                                  {formatDate(transaction.date)}
-                                </div>
-                                <div>
-                                  <span className="font-medium">Account:</span>{' '}
-                                  {transaction.accountName}
-                                </div>
-                                <div>
-                                  <span className="font-medium">Category:</span>{' '}
-                                  {transaction.categoryName}
+                                <div className="mt-2 grid grid-cols-2 gap-4 text-sm text-muted-foreground md:grid-cols-4">
+                                  <div>
+                                    <span className="font-medium">Amount:</span>{' '}
+                                    {formatCurrency(transaction.amount)}
+                                  </div>
+                                  <div>
+                                    <span className="font-medium">Date:</span>{' '}
+                                    {formatDate(transaction.date)}
+                                  </div>
+                                  <div>
+                                    <span className="font-medium">Account:</span>{' '}
+                                    {transaction.accountName}
+                                  </div>
+                                  <div>
+                                    <span className="font-medium">Category:</span>{' '}
+                                    {transaction.categoryName}
+                                  </div>
                                 </div>
                               </div>
                             </div>
+                            {!isPrimary && (
+                              <span className="ml-4 rounded-full bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">
+                                {transaction.confidence}% match
+                              </span>
+                            )}
                           </div>
-                          {!isPrimary && (
-                            <span className="ml-4 rounded-full bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">
-                              {transaction.confidence}% match
-                            </span>
-                          )}
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-      </div>
+              );
+            })}
+        </div>
+      </QueryBoundary>
 
       {/* Merge Confirmation Modal */}
       {mergeData && (

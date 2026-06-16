@@ -8,7 +8,10 @@ export function useSharedExpenses(filters?: { isOneToOne?: boolean; type?: strin
   const {
     data: expenses,
     isLoading,
+    isFetching,
+    isError,
     error,
+    refetch,
   } = useQuery({
     queryKey: ['shared-expenses', filters],
     queryFn: () => sharedExpensesApi.getAll(filters),
@@ -47,7 +50,10 @@ export function useSharedExpenses(filters?: { isOneToOne?: boolean; type?: strin
   return {
     expenses: displayExpenses,
     isLoading,
+    isFetching,
+    isError,
     error,
+    refetch,
   };
 }
 

@@ -32,17 +32,15 @@ export class InvestmentsService {
       sortOrder?: 'ASC' | 'DESC';
     },
   ) {
-    const isActive = filters?.isActive ?? true;
     const DEFAULT_LIMIT = 50;
     const MAX_LIMIT = 1000;
 
+    // InvestmentLot is soft-deletable; "active" lots are simply the non-deleted
+    // rows, which the query builder already excludes by default. There is no
+    // dedicated isActive column, so the filter is intentionally a no-op.
     const queryBuilder = this.investmentRepository
       .createQueryBuilder('investment')
       .where('investment.userId = :userId', { userId });
-
-    if (isActive !== undefined) {
-      queryBuilder.andWhere('investment.isActive = :isActive', { isActive });
-    }
 
     if (filters?.type) {
       queryBuilder.andWhere('investment.instrument = :type', { type: filters.type });

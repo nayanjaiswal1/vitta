@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card } from '@/design-system/Card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/design-system/Badge';
+import { QueryBoundary } from '@/design-system';
 import { toast } from 'react-hot-toast';
 import api from '@/services/api';
 import { Link } from 'react-router-dom';
@@ -60,7 +61,7 @@ const EmailMessagesPage: React.FC = () => {
   const limit = 20;
 
   // Fetch emails
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ['email-messages', selectedStatus, hasTransactions, page],
     queryFn: async () => {
       const params = new URLSearchParams({
@@ -170,120 +171,128 @@ const EmailMessagesPage: React.FC = () => {
       </Card>
 
       {/* Email List */}
-      {isLoading ? (
-        <div className="text-center py-12">Loading emails...</div>
-      ) : !data?.emails || data.emails.length === 0 ? (
-        <Card className="p-12 text-center">
-          <p className="text-muted-foreground">No emails found</p>
-          <p className="text-sm text-muted-foreground mt-2">Sync your email to see messages here</p>
-        </Card>
-      ) : (
-        <div className="space-y-4">
-          {data.emails.map((email) => (
-            <Card key={email.id} className="p-4 hover:shadow-card transition-shadow">
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  {/* Header */}
-                  <div className="flex items-center space-x-3 mb-2">
-                    <Badge variant={STATUS_VARIANTS[email.parsingStatus]}>
-                      {email.parsingStatus}
-                    </Badge>
+      <QueryBoundary
+        isLoading={isLoading}
+        isFetching={isFetching}
+        isError={isError}
+        data={data}
+        onRetry={refetch}
+        isEmpty={(d) => !d?.emails || d.emails.length === 0}
+        loadingVariant="skeleton"
+        errorTitle="Failed to load emails"
+        empty={{
+          title: 'No emails found',
+          description: 'Sync your email to see messages here',
+        }}
+      >
+        {(d) => (
+          <div className="space-y-4">
+            {d.emails.map((email) => (
+              <Card key={email.id} className="p-4 hover:shadow-card transition-shadow">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    {/* Header */}
+                    <div className="flex items-center space-x-3 mb-2">
+                      <Badge variant={STATUS_VARIANTS[email.parsingStatus]}>
+                        {email.parsingStatus}
+                      </Badge>
 
-                    {email.parsedData?.aiProvider && (
+                      {email.parsedData?.aiProvider && (
+                        <span className="text-xs text-muted-foreground">
+                          {email.parsedData.aiProvider}
+                          {email.parsedData.aiModel && ` (${email.parsedData.aiModel})`}
+                        </span>
+                      )}
+
                       <span className="text-xs text-muted-foreground">
-                        {email.parsedData.aiProvider}
-                        {email.parsedData.aiModel && ` (${email.parsedData.aiModel})`}
+                        {new Date(email.emailDate).toLocaleDateString()}
                       </span>
-                    )}
+                    </div>
 
-                    <span className="text-xs text-muted-foreground">
-                      {new Date(email.emailDate).toLocaleDateString()}
-                    </span>
-                  </div>
+                    {/* Email Info */}
+                    <Link to={`/email/messages/${email.id}`} className="block hover:text-primary">
+                      <h3 className="font-semibold text-lg">{email.subject}</h3>
+                      <p className="text-sm text-muted-foreground mt-1">{email.from}</p>
+                    </Link>
 
-                  {/* Email Info */}
-                  <Link to={`/email/messages/${email.id}`} className="block hover:text-primary">
-                    <h3 className="font-semibold text-lg">{email.subject}</h3>
-                    <p className="text-sm text-muted-foreground mt-1">{email.from}</p>
-                  </Link>
-
-                  {/* Parsed Transactions */}
-                  {email.parsedData?.transactions &&
-                    Array.isArray(email.parsedData.transactions) &&
-                    email.parsedData.transactions.length > 0 && (
-                      <div className="mt-3 p-3 bg-muted rounded">
-                        <p className="text-sm font-medium mb-2">
-                          {email.parsedData.transactions.length} Transaction(s) Found:
-                        </p>
-                        <div className="space-y-2">
-                          {email.parsedData.transactions.map((tx, idx) => (
-                            <div key={idx} className="flex items-center justify-between text-sm">
-                              <span className="text-foreground">{tx.description}</span>
-                              <div className="flex items-center space-x-3">
-                                <span
-                                  className={`font-medium ${
-                                    tx.type === 'expense' ? 'text-destructive' : 'text-success'
-                                  }`}
-                                >
-                                  {tx.type === 'expense' ? '-' : '+'}${tx.amount.toFixed(2)}
-                                </span>
-                                {tx.saved && <Badge variant="success">Saved</Badge>}
-                                <span className="text-xs text-muted-foreground">
-                                  {(tx.confidence * 100).toFixed(0)}% confident
-                                </span>
+                    {/* Parsed Transactions */}
+                    {email.parsedData?.transactions &&
+                      Array.isArray(email.parsedData.transactions) &&
+                      email.parsedData.transactions.length > 0 && (
+                        <div className="mt-3 p-3 bg-muted rounded">
+                          <p className="text-sm font-medium mb-2">
+                            {email.parsedData.transactions.length} Transaction(s) Found:
+                          </p>
+                          <div className="space-y-2">
+                            {email.parsedData.transactions.map((tx, idx) => (
+                              <div key={idx} className="flex items-center justify-between text-sm">
+                                <span className="text-foreground">{tx.description}</span>
+                                <div className="flex items-center space-x-3">
+                                  <span
+                                    className={`font-medium ${
+                                      tx.type === 'expense' ? 'text-destructive' : 'text-success'
+                                    }`}
+                                  >
+                                    {tx.type === 'expense' ? '-' : '+'}${tx.amount.toFixed(2)}
+                                  </span>
+                                  {tx.saved && <Badge variant="success">Saved</Badge>}
+                                  <span className="text-xs text-muted-foreground">
+                                    {(tx.confidence * 100).toFixed(0)}% confident
+                                  </span>
+                                </div>
                               </div>
-                            </div>
-                          ))}
+                            ))}
+                          </div>
                         </div>
+                      )}
+
+                    {/* Error Message */}
+                    {email.parsingError && (
+                      <div className="mt-3 p-3 bg-destructive/10 border border-destructive/30 rounded">
+                        <p className="text-sm text-destructive">
+                          <strong>Error:</strong> {email.parsingError}
+                        </p>
                       </div>
                     )}
+                  </div>
 
-                  {/* Error Message */}
-                  {email.parsingError && (
-                    <div className="mt-3 p-3 bg-destructive/10 border border-destructive/30 rounded">
-                      <p className="text-sm text-destructive">
-                        <strong>Error:</strong> {email.parsingError}
-                      </p>
-                    </div>
-                  )}
-                </div>
+                  {/* Actions */}
+                  <div className="flex flex-col space-y-2 ml-4">
+                    <Link to={`/email/messages/${email.id}`}>
+                      <Button size="sm" variant="outline">
+                        View Details
+                      </Button>
+                    </Link>
 
-                {/* Actions */}
-                <div className="flex flex-col space-y-2 ml-4">
-                  <Link to={`/email/messages/${email.id}`}>
-                    <Button size="sm" variant="outline">
-                      View Details
-                    </Button>
-                  </Link>
+                    {(email.parsingStatus === 'failed' || email.parsingStatus === 'skipped') && (
+                      <Button
+                        size="sm"
+                        onClick={() => reparseMutation.mutate(email.id)}
+                        disabled={reparseMutation.isPending}
+                      >
+                        {reparseMutation.isPending ? 'Reparsing...' : 'Reparse'}
+                      </Button>
+                    )}
 
-                  {(email.parsingStatus === 'failed' || email.parsingStatus === 'skipped') && (
                     <Button
                       size="sm"
-                      onClick={() => reparseMutation.mutate(email.id)}
-                      disabled={reparseMutation.isPending}
+                      variant="destructive"
+                      onClick={() => {
+                        if (confirm('Are you sure you want to delete this email?')) {
+                          deleteMutation.mutate(email.id);
+                        }
+                      }}
+                      disabled={deleteMutation.isPending}
                     >
-                      {reparseMutation.isPending ? 'Reparsing...' : 'Reparse'}
+                      Delete
                     </Button>
-                  )}
-
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => {
-                      if (confirm('Are you sure you want to delete this email?')) {
-                        deleteMutation.mutate(email.id);
-                      }
-                    }}
-                    disabled={deleteMutation.isPending}
-                  >
-                    Delete
-                  </Button>
+                  </div>
                 </div>
-              </div>
-            </Card>
-          ))}
-        </div>
-      )}
+              </Card>
+            ))}
+          </div>
+        )}
+      </QueryBoundary>
 
       {/* Pagination */}
       {data && totalPages > 1 && (

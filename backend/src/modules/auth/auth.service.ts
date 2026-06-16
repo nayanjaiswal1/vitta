@@ -1754,11 +1754,16 @@ export class AuthService {
       // Criterion 3: Demo users with expired sessions (inactive > 2 hours)
       const usersWithExpiredSessions = await this.sessionsService.getUsersWithExpiredSessions(120);
 
-      // Get demo users with expired sessions
-      const demoUsersWithExpiredSessions = await this.userRepository.find({
-        where: usersWithExpiredSessions.map((userId) => ({ id: userId, isDemo: true })),
-        select: ['id', 'email'],
-      });
+      // Get demo users with expired sessions.
+      // Guard against an empty array: TypeORM treats `find({ where: [] })` as
+      // "no conditions" and returns ALL users, which would delete every account.
+      const demoUsersWithExpiredSessions =
+        usersWithExpiredSessions.length > 0
+          ? await this.userRepository.find({
+              where: usersWithExpiredSessions.map((userId) => ({ id: userId, isDemo: true })),
+              select: ['id', 'email'],
+            })
+          : [];
 
       // Combine and deduplicate users to delete
       const usersToDelete = new Map<string, { id: string; email: string; reason: string }>();

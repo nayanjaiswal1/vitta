@@ -45,7 +45,7 @@ function TextFieldComponent<TFieldValues extends FieldValues>({
           max={field.max}
           step={field.step}
           className={`
-            w-full h-11 rounded-lg border bg-background/50 px-4 py-2.5 text-sm transition-all duration-200
+            w-full h-11 rounded-lg border bg-background px-4 py-2.5 text-sm transition-all duration-200
             ${
               error
                 ? 'border-destructive text-destructive placeholder:text-destructive/50 focus:border-destructive focus:ring-2 focus:ring-destructive/20'

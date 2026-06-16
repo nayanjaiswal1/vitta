@@ -3,6 +3,7 @@ import { useEmailConnectionsManagement } from '../hooks/useEmailConnections';
 import { Plus, Mail, RefreshCw, Trash2, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import EmailModal from '../components/EmailModal';
 import { Button } from '@/components/ui/button';
+import { QueryBoundary } from '@/design-system';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
@@ -10,8 +11,17 @@ export default function EmailPage() {
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { connections, isLoading, disconnect, sync, syncAll, isSyncing } =
-    useEmailConnectionsManagement();
+  const {
+    connections,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+    disconnect,
+    sync,
+    syncAll,
+    isSyncing,
+  } = useEmailConnectionsManagement();
 
   const handleDisconnect = async (id: string) => {
     confirm({
@@ -106,84 +116,85 @@ export default function EmailPage() {
       </div>
 
       {/* Connected Accounts */}
-      {isLoading ? (
-        <div className="rounded-lg bg-card p-12 text-center shadow">
-          <p className="text-muted-foreground">Loading email connections...</p>
-        </div>
-      ) : connections?.length === 0 ? (
-        <div className="rounded-lg bg-card p-12 text-center shadow">
-          <Mail className="mx-auto h-12 w-12 text-muted-foreground" />
-          <p className="mt-4 text-lg font-medium text-foreground">No email accounts connected</p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Connect your email to start importing transactions automatically
-          </p>
-          <Button onClick={() => setIsModalOpen(true)} variant="default" className="mt-4">
-            Connect Your First Account
-          </Button>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {connections?.map((connection: any) => (
-            <div
-              key={connection.id}
-              className="flex items-center justify-between rounded-lg bg-card p-6 shadow"
-            >
-              <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                  <Mail className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <p className="font-semibold text-foreground">{connection.email}</p>
-                    <span className="text-sm capitalize text-muted-foreground">
-                      ({connection.provider})
-                    </span>
+      <QueryBoundary
+        isLoading={isLoading}
+        isFetching={isFetching}
+        isError={isError}
+        data={connections}
+        onRetry={refetch}
+        loadingVariant="skeleton"
+        errorTitle="Failed to load email connections"
+        empty={{
+          icon: Mail,
+          title: 'No email accounts connected',
+          description: 'Connect your email to start importing transactions automatically',
+          action: { label: 'Connect Your First Account', onClick: () => setIsModalOpen(true) },
+        }}
+      >
+        {(list) => (
+          <div className="space-y-4">
+            {(list as any[]).map((connection: any) => (
+              <div
+                key={connection.id}
+                className="flex items-center justify-between rounded-lg bg-card p-6 shadow"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+                    <Mail className="h-6 w-6 text-primary" />
                   </div>
-                  <div className="mt-1 flex items-center gap-2">
-                    {getStatusIcon(connection.status)}
-                    <span
-                      className={`text-sm font-medium capitalize ${getStatusColor(connection.status)}`}
-                    >
-                      {connection.status}
-                    </span>
-                    {connection.lastSyncedAt && (
-                      <>
-                        <span className="text-muted-foreground">•</span>
-                        <span className="text-sm text-muted-foreground">
-                          Last synced {new Date(connection.lastSyncedAt).toLocaleString()}
-                        </span>
-                      </>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <p className="font-semibold text-foreground">{connection.email}</p>
+                      <span className="text-sm capitalize text-muted-foreground">
+                        ({connection.provider})
+                      </span>
+                    </div>
+                    <div className="mt-1 flex items-center gap-2">
+                      {getStatusIcon(connection.status)}
+                      <span
+                        className={`text-sm font-medium capitalize ${getStatusColor(connection.status)}`}
+                      >
+                        {connection.status}
+                      </span>
+                      {connection.lastSyncedAt && (
+                        <>
+                          <span className="text-muted-foreground">•</span>
+                          <span className="text-sm text-muted-foreground">
+                            Last synced {new Date(connection.lastSyncedAt).toLocaleString()}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    {connection.errorMessage && (
+                      <p className="mt-1 text-sm text-destructive">{connection.errorMessage}</p>
                     )}
                   </div>
-                  {connection.errorMessage && (
-                    <p className="mt-1 text-sm text-destructive">{connection.errorMessage}</p>
-                  )}
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    onClick={() => handleSync(connection.id)}
+                    disabled={connection.status === 'syncing' || isSyncing}
+                    variant="outline"
+                  >
+                    <RefreshCw
+                      className={`h-4 w-4 ${connection.status === 'syncing' ? 'animate-spin' : ''}`}
+                    />
+                    Sync Now
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    onClick={() => handleDisconnect(connection.id)}
+                    className="border border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Disconnect
+                  </Button>
                 </div>
               </div>
-              <div className="flex gap-2">
-                <Button
-                  onClick={() => handleSync(connection.id)}
-                  disabled={connection.status === 'syncing' || isSyncing}
-                  variant="outline"
-                >
-                  <RefreshCw
-                    className={`h-4 w-4 ${connection.status === 'syncing' ? 'animate-spin' : ''}`}
-                  />
-                  Sync Now
-                </Button>
-                <Button
-                  variant="ghost"
-                  onClick={() => handleDisconnect(connection.id)}
-                  className="border border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                >
-                  <Trash2 className="h-4 w-4" />
-                  Disconnect
-                </Button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </QueryBoundary>
 
       {/* Modal */}
       <EmailModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />

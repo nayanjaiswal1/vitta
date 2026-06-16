@@ -5,7 +5,10 @@ import GroupModal from '../components/GroupModal';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useGroups } from '../hooks/useGroups';
-import { Button } from '@/components/ui/button';
+import { QueryBoundary } from '@/design-system';
+
+const createGroupPath = (pathname: string) =>
+  pathname.includes('/shared-finance') ? '/shared-finance/groups' : '/groups';
 
 export default function GroupsPage() {
   const navigate = useNavigate();
@@ -18,23 +21,22 @@ export default function GroupsPage() {
     location.pathname === '/groups/new' || location.pathname === '/shared-finance/groups/new';
   const modalMode = isNewModal ? 'new' : null;
 
-  const { data: allGroups, isLoading } = useGroups({ search: searchTerm || undefined });
+  const {
+    data: allGroups,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+  } = useGroups({ search: searchTerm || undefined });
+
+  const goToGroups = () => navigate(createGroupPath(location.pathname));
+  const goToNewGroup = () => navigate(`${createGroupPath(location.pathname)}/new`);
 
   const handleGroupClick = (groupId: string) => {
-    // Use new route structure
-    const basePath = location.pathname.includes('/shared-finance')
-      ? '/shared-finance/groups'
-      : '/groups';
-    navigate(`${basePath}/${groupId}`);
+    navigate(`${createGroupPath(location.pathname)}/${groupId}`);
   };
 
-  const handleCloseModal = () => {
-    // Return to correct base path
-    const basePath = location.pathname.includes('/shared-finance')
-      ? '/shared-finance/groups'
-      : '/groups';
-    navigate(basePath);
-  };
+  const handleCloseModal = () => goToGroups();
 
   return (
     <div className="space-y-6">
@@ -53,137 +55,119 @@ export default function GroupsPage() {
           {
             label: 'Create Group',
             icon: Plus,
-            onClick: () => {
-              const basePath = location.pathname.includes('/shared-finance')
-                ? '/shared-finance/groups'
-                : '/groups';
-              navigate(`${basePath}/new`);
-            },
+            onClick: goToNewGroup,
             variant: 'primary' as const,
           },
         ]}
       />
 
       {/* Loading/Empty States */}
-      {isLoading ? (
-        <div className="rounded-lg bg-card border border-border p-12 text-center shadow">
-          <p className="text-muted-foreground">Loading groups...</p>
-        </div>
-      ) : (allGroups as any[])?.length === 0 ? (
-        <div className="rounded-lg bg-card border border-border p-12 text-center shadow">
-          <Users className="mx-auto h-12 w-12 text-muted-foreground" />
-          <p className="mt-4 text-lg font-medium text-foreground">No groups yet</p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Create a group to start sharing expenses with others
-          </p>
-          <Button
-            onClick={() => {
-              const basePath = location.pathname.includes('/shared-finance')
-                ? '/shared-finance/groups'
-                : '/groups';
-              navigate(`${basePath}/new`);
-            }}
-            variant="default"
-            className="mt-4"
-          >
-            Create Your First Group
-          </Button>
-        </div>
-      ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {(allGroups as any[])?.map((group: any) => {
-            const totalMembers = group.members?.length || 0;
-            const totalExpenses = group.totalExpenses || 0;
-            const yourBalance = group.yourBalance || 0;
+      <QueryBoundary
+        isLoading={isLoading}
+        isFetching={isFetching}
+        isError={isError}
+        data={allGroups as any[]}
+        onRetry={refetch}
+        loadingVariant="skeleton"
+        errorTitle="Failed to load groups"
+        empty={{
+          icon: Users,
+          title: 'No groups yet',
+          description: 'Create a group to start sharing expenses with others',
+          action: { label: 'Create Your First Group', onClick: goToNewGroup },
+        }}
+      >
+        {(groups) => (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {(groups as any[]).map((group: any) => {
+              const totalMembers = group.members?.length || 0;
+              const totalExpenses = group.totalExpenses || 0;
+              const yourBalance = group.yourBalance || 0;
 
-            return (
-              <div
-                key={group.id}
-                onClick={() => handleGroupClick(group.id)}
-                className="cursor-pointer rounded-lg bg-card border border-border p-6 shadow transition-all hover:shadow-card-hover hover:border-primary/50"
-              >
-                {/* Header */}
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-foreground">{group.name}</h3>
-                    {group.description && (
-                      <p className="mt-1 text-sm text-muted-foreground">{group.description}</p>
-                    )}
-                  </div>
-                  <ArrowRight className="h-5 w-5 text-muted-foreground" />
-                </div>
-
-                {/* Stats */}
-                <div className="mt-4 space-y-3">
-                  <div className="flex items-center gap-3 text-sm">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-                      <Users className="h-4 w-4 text-primary" />
+              return (
+                <div
+                  key={group.id}
+                  onClick={() => handleGroupClick(group.id)}
+                  className="cursor-pointer rounded-lg bg-card border border-border p-6 shadow transition-all hover:shadow-card-hover hover:border-primary/50"
+                >
+                  {/* Header */}
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <h3 className="text-lg font-semibold text-foreground">{group.name}</h3>
+                      {group.description && (
+                        <p className="mt-1 text-sm text-muted-foreground">{group.description}</p>
+                      )}
                     </div>
-                    <div>
-                      <p className="font-medium text-foreground">{totalMembers} members</p>
-                      <p className="text-xs text-muted-foreground">In this group</p>
-                    </div>
+                    <ArrowRight className="h-5 w-5 text-muted-foreground" />
                   </div>
 
-                  <div className="flex items-center gap-3 text-sm">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-success/10">
-                      <DollarSign className="h-4 w-4 text-success" />
+                  {/* Stats */}
+                  <div className="mt-4 space-y-3">
+                    <div className="flex items-center gap-3 text-sm">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                        <Users className="h-4 w-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-foreground">{totalMembers} members</p>
+                        <p className="text-xs text-muted-foreground">In this group</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-medium text-foreground">
-                        {symbol()}
-                        {Number(totalExpenses).toFixed(2)}
-                      </p>
-                      <p className="text-xs text-muted-foreground">Total expenses</p>
-                    </div>
-                  </div>
 
-                  <div className="flex items-center gap-3 text-sm">
-                    <div
-                      className={`flex h-8 w-8 items-center justify-center rounded-lg ${
-                        yourBalance >= 0 ? 'bg-success/10' : 'bg-destructive/10'
-                      }`}
-                    >
-                      <TrendingUp
-                        className={`h-4 w-4 ${
-                          yourBalance >= 0 ? 'text-success' : 'text-destructive'
-                        }`}
-                      />
+                    <div className="flex items-center gap-3 text-sm">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-success/10">
+                        <DollarSign className="h-4 w-4 text-success" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-foreground">
+                          {symbol()}
+                          {Number(totalExpenses).toFixed(2)}
+                        </p>
+                        <p className="text-xs text-muted-foreground">Total expenses</p>
+                      </div>
                     </div>
-                    <div>
-                      <p
-                        className={`font-medium ${
-                          yourBalance >= 0 ? 'text-success' : 'text-destructive'
+
+                    <div className="flex items-center gap-3 text-sm">
+                      <div
+                        className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+                          yourBalance >= 0 ? 'bg-success/10' : 'bg-destructive/10'
                         }`}
                       >
-                        {yourBalance >= 0 ? 'You are owed' : 'You owe'} {symbol()}
-                        {Math.abs(yourBalance).toFixed(2)}
-                      </p>
-                      <p className="text-xs text-muted-foreground">Your balance</p>
+                        <TrendingUp
+                          className={`h-4 w-4 ${
+                            yourBalance >= 0 ? 'text-success' : 'text-destructive'
+                          }`}
+                        />
+                      </div>
+                      <div>
+                        <p
+                          className={`font-medium ${
+                            yourBalance >= 0 ? 'text-success' : 'text-destructive'
+                          }`}
+                        >
+                          {yourBalance >= 0 ? 'You are owed' : 'You owe'} {symbol()}
+                          {Math.abs(yourBalance).toFixed(2)}
+                        </p>
+                        <p className="text-xs text-muted-foreground">Your balance</p>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Created date */}
-                <div className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
-                  Created {new Date(group.createdAt).toLocaleDateString()}
+                  {/* Created date */}
+                  <div className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
+                    Created {new Date(group.createdAt).toLocaleDateString()}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+              );
+            })}
+          </div>
+        )}
+      </QueryBoundary>
 
       {/* Modal */}
       <GroupModal
         isOpen={!!modalMode}
         onClose={handleCloseModal}
-        onSuccess={(groupId) => {
-          const basePath = location.pathname.includes('/shared-finance')
-            ? '/shared-finance/groups'
-            : '/groups';
-          navigate(`${basePath}/${groupId}`);
-        }}
+        onSuccess={(groupId) => navigate(`${createGroupPath(location.pathname)}/${groupId}`)}
       />
     </div>
   );

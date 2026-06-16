@@ -117,6 +117,9 @@ export class SubscriptionsService {
       usage = this.usageTrackingRepository.create({
         userId,
         ...currentPeriod,
+        // storage_used_bytes uses a numeric transformer that emits NULL for
+        // undefined, which bypasses the DB default and violates NOT NULL.
+        storageUsedBytes: 0,
       });
       await this.usageTrackingRepository.save(usage);
     }
@@ -406,6 +409,9 @@ export class SubscriptionsService {
       usage = this.usageTrackingRepository.create({
         userId,
         ...currentPeriod,
+        // storage_used_bytes uses a numeric transformer that emits NULL for
+        // undefined, which bypasses the DB default and violates NOT NULL.
+        storageUsedBytes: 0,
       });
     }
 

@@ -9,6 +9,7 @@ import { toast } from 'react-hot-toast';
 import { useAuthStore } from '@stores/authStore';
 import { useEntityModal } from '@/hooks/useEntityModal';
 import { Button } from '@/components/ui/button';
+import { QueryBoundary } from '@/design-system';
 import { useQueryArray } from '@/hooks/useQueryArray';
 
 export default function CategoriesTab() {
@@ -20,7 +21,13 @@ export default function CategoriesTab() {
 
   const isAdmin = user?.role === 'admin' || user?.role === 'super_admin';
 
-  const { data: categories, isLoading } = useQueryArray({
+  const {
+    data: categories,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+  } = useQueryArray({
     queryKey: ['categories'],
     queryFn: categoriesApi.getAll,
   });
@@ -161,22 +168,20 @@ export default function CategoriesTab() {
         </div>
       </div>
 
-      {isLoading ? (
-        <div className="flex items-center justify-center py-12">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-4 text-muted-foreground">Loading categories...</p>
-          </div>
-        </div>
-      ) : !categories || categories?.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border bg-muted/50 p-12 text-center">
-          <p className="text-muted-foreground">No categories yet. Add your first category!</p>
-        </div>
-      ) : (
+      <QueryBoundary
+        isLoading={isLoading}
+        isFetching={isFetching}
+        isError={isError}
+        data={categories}
+        onRetry={refetch}
+        loadingMessage="Loading categories..."
+        errorTitle="Failed to load categories"
+        empty={{ title: 'No categories yet. Add your first category!' }}
+      >
         <div className="mt-4 rounded-lg border border-border bg-card divide-y divide-border">
           {renderCategories()}
         </div>
-      )}
+      </QueryBoundary>
 
       <CategoryModal
         isOpen={categoryModal.open}

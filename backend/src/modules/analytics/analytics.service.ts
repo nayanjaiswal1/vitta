@@ -290,7 +290,7 @@ export class AnalyticsService {
         startDate,
         endDate,
       })
-      .andWhere('transaction.isDeleted = :isDeleted', {})
+      .andWhere('transaction.deletedAt IS NULL')
       .getMany();
 
     // LedgerGroup by category
@@ -350,7 +350,7 @@ export class AnalyticsService {
         startDate,
         endDate,
       })
-      .andWhere('transaction.isDeleted = :isDeleted', {})
+      .andWhere('transaction.deletedAt IS NULL')
       .getMany();
 
     const categoryMap = new Map<string, { name: string; amount: number; count: number }>();

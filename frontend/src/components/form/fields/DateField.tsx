@@ -43,7 +43,7 @@ function DateFieldComponent<TFieldValues extends FieldValues>({
             ${
               error
                 ? 'border-destructive/30 bg-destructive/10 focus:border-destructive focus:ring-destructive'
-                : 'border-border bg-input focus:border-primary/20 focus:ring-primary'
+                : 'border-border bg-background focus:border-primary/20 focus:ring-primary'
             }
             ${field.disabled || field.readonly ? 'cursor-not-allowed bg-muted/10 text-muted-foreground' : ''}
             focus:outline-none focus:ring-2 focus:ring-opacity-50

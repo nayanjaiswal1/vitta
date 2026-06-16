@@ -63,7 +63,9 @@ export function useEmailConnectionsManagement() {
           duration: 5000,
         });
       } else if (emailsProcessed > 0) {
-        toast(`Email Sync Complete — Scanned ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''}, but no new transactions found`);
+        toast(
+          `Email Sync Complete — Scanned ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''}, but no new transactions found`,
+        );
       } else {
         toast(
           `Email Sync Complete — ${
@@ -84,6 +86,8 @@ export function useEmailConnectionsManagement() {
   return {
     connections: connectionsQuery.data,
     isLoading: connectionsQuery.isLoading,
+    isFetching: connectionsQuery.isFetching,
+    isError: connectionsQuery.isError,
     error: connectionsQuery.error,
     refetch: connectionsQuery.refetch,
     disconnect: disconnectMutation.mutate,

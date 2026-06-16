@@ -84,6 +84,12 @@ export class NotificationsService {
   }
 
   async markAsRead(notificationIds: string[], userId: string) {
+    // Guard against an empty array: `find({ where: [] })` returns ALL of the
+    // user's notifications, which would mark everything read unintentionally.
+    if (notificationIds.length === 0) {
+      return [];
+    }
+
     const notifications = await this.notificationRepository.find({
       where: notificationIds.map((id) => ({ id, userId })),
     });

@@ -14,7 +14,7 @@ import { useCurrency } from '@/hooks/useCurrency';
 import { useSubscriptionStatus } from '@/hooks/useFeatureAccess';
 import { UsageLimitBanner } from '@/components/feature-gate';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
-import { Button } from '@/design-system';
+import { Button, QueryBoundary } from '@/design-system';
 
 export default function BudgetsPage() {
   useSetPageTitle('Budgets');
@@ -23,7 +23,13 @@ export default function BudgetsPage() {
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const { hasReachedLimit } = useSubscriptionStatus();
 
-  const { data: monthlySummaries, isLoading } = useBudgetByPeriod(selectedYear);
+  const {
+    data: monthlySummaries,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+  } = useBudgetByPeriod(selectedYear);
 
   const isLimitReached = hasReachedLimit('maxBudgets');
 
@@ -96,114 +102,110 @@ export default function BudgetsPage() {
       </div>
 
       {/* Main Content */}
-      {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-40 bg-muted rounded-lg animate-pulse" />
-          ))}
-        </div>
-      ) : monthlySummaries?.length === 0 ? (
-        <div className="text-center py-16 bg-card rounded-lg border border-border">
-          <div className="bg-primary/10 w-12 h-12 rounded-lg flex items-center justify-center mx-auto mb-3">
-            <Calendar className="w-6 h-6 text-primary" />
+      <QueryBoundary
+        isLoading={isLoading}
+        isFetching={isFetching}
+        isError={isError}
+        data={monthlySummaries}
+        onRetry={refetch}
+        loadingFallback={
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-40 bg-muted rounded-lg animate-pulse" />
+            ))}
           </div>
-          <h3 className="text-lg font-semibold text-foreground mb-1">
-            No budgets for {selectedYear}
-          </h3>
-          <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
-            Start planning your finances by creating your first budget.
-          </p>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleCreateClick}
-            className="text-primary hover:text-primary/80"
-          >
-            Create Budget
-          </Button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {Array.isArray(monthlySummaries) &&
-            monthlySummaries.map((summary: any) => {
-              const percentage =
-                summary.totalBudget > 0 ? (summary.totalSpent / summary.totalBudget) * 100 : 0;
-              const isOverBudget = percentage > 100;
-              const monthName = months[summary.month];
+        }
+        errorTitle="Failed to load budgets"
+        empty={{
+          icon: Calendar,
+          title: `No budgets for ${selectedYear}`,
+          description: 'Start planning your finances by creating your first budget.',
+          action: { label: 'Create Budget', onClick: handleCreateClick },
+        }}
+      >
+        {(summaries) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {Array.isArray(summaries) &&
+              summaries.map((summary: any) => {
+                const percentage =
+                  summary.totalBudget > 0 ? (summary.totalSpent / summary.totalBudget) * 100 : 0;
+                const isOverBudget = percentage > 100;
+                const monthName = months[summary.month];
 
-              return (
-                <div
-                  key={`${summary.year}-${summary.month}`}
-                  onClick={() => handleMonthClick(summary.month)}
-                  className="group bg-card border border-border rounded-lg p-4 hover:border-primary/50 hover:shadow-card transition-all cursor-pointer"
-                >
-                  <div className="flex justify-between items-start mb-4">
-                    <div>
-                      <h3 className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
-                        {monthName}
-                      </h3>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {summary.budgetCount}{' '}
-                        {summary.budgetCount === 1 ? 'category' : 'categories'}
-                      </p>
+                return (
+                  <div
+                    key={`${summary.year}-${summary.month}`}
+                    onClick={() => handleMonthClick(summary.month)}
+                    className="group bg-card border border-border rounded-lg p-4 hover:border-primary/50 hover:shadow-card transition-all cursor-pointer"
+                  >
+                    <div className="flex justify-between items-start mb-4">
+                      <div>
+                        <h3 className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
+                          {monthName}
+                        </h3>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          {summary.budgetCount}{' '}
+                          {summary.budgetCount === 1 ? 'category' : 'categories'}
+                        </p>
+                      </div>
+                      <div
+                        className={`p-2 rounded-lg ${isOverBudget ? 'bg-destructive/10 text-destructive' : 'bg-success/10 text-success'}`}
+                      >
+                        {isOverBudget ? (
+                          <TrendingUp className="w-4 h-4" />
+                        ) : (
+                          <PieChart className="w-4 h-4" />
+                        )}
+                      </div>
                     </div>
-                    <div
-                      className={`p-2 rounded-lg ${isOverBudget ? 'bg-destructive/10 text-destructive' : 'bg-success/10 text-success'}`}
-                    >
-                      {isOverBudget ? (
-                        <TrendingUp className="w-4 h-4" />
-                      ) : (
-                        <PieChart className="w-4 h-4" />
+
+                    <div className="space-y-3">
+                      <div>
+                        <div className="flex justify-between text-xs mb-1.5">
+                          <span className="text-muted-foreground">Spent</span>
+                          <span className="font-semibold text-foreground">
+                            {symbol()}
+                            {summary.totalSpent.toLocaleString()}
+                          </span>
+                        </div>
+                        <div className="h-2 bg-muted rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${
+                              isOverBudget ? 'bg-destructive' : 'bg-primary'
+                            }`}
+                            style={{ width: `${Math.min(percentage, 100)}%` }}
+                          />
+                        </div>
+                        <div className="flex justify-between text-xs mt-1.5">
+                          <span
+                            className={
+                              isOverBudget
+                                ? 'text-destructive font-medium'
+                                : 'text-success font-medium'
+                            }
+                          >
+                            {percentage.toFixed(0)}% used
+                          </span>
+                          <span className="text-muted-foreground/70">
+                            Limit: {symbol()}
+                            {summary.totalBudget.toLocaleString()}
+                          </span>
+                        </div>
+                      </div>
+
+                      {summary.overBudgetCount > 0 && (
+                        <div className="flex items-center gap-1.5 text-xs font-medium text-destructive bg-destructive/10 px-2 py-1.5 rounded">
+                          <AlertCircle className="w-3.5 h-3.5" />
+                          {summary.overBudgetCount} over budget
+                        </div>
                       )}
                     </div>
                   </div>
-
-                  <div className="space-y-3">
-                    <div>
-                      <div className="flex justify-between text-xs mb-1.5">
-                        <span className="text-muted-foreground">Spent</span>
-                        <span className="font-semibold text-foreground">
-                          {symbol()}
-                          {summary.totalSpent.toLocaleString()}
-                        </span>
-                      </div>
-                      <div className="h-2 bg-muted rounded-full overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all ${
-                            isOverBudget ? 'bg-destructive' : 'bg-primary'
-                          }`}
-                          style={{ width: `${Math.min(percentage, 100)}%` }}
-                        />
-                      </div>
-                      <div className="flex justify-between text-xs mt-1.5">
-                        <span
-                          className={
-                            isOverBudget
-                              ? 'text-destructive font-medium'
-                              : 'text-success font-medium'
-                          }
-                        >
-                          {percentage.toFixed(0)}% used
-                        </span>
-                        <span className="text-muted-foreground/70">
-                          Limit: {symbol()}
-                          {summary.totalBudget.toLocaleString()}
-                        </span>
-                      </div>
-                    </div>
-
-                    {summary.overBudgetCount > 0 && (
-                      <div className="flex items-center gap-1.5 text-xs font-medium text-destructive bg-destructive/10 px-2 py-1.5 rounded">
-                        <AlertCircle className="w-3.5 h-3.5" />
-                        {summary.overBudgetCount} over budget
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-        </div>
-      )}
+                );
+              })}
+          </div>
+        )}
+      </QueryBoundary>
     </div>
   );
 }

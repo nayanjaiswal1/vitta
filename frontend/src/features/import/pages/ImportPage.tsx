@@ -16,6 +16,7 @@ import { importApi } from '@services/api';
 import AccountModal from '@features/accounts/components/AccountModal';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/button';
+import { QueryBoundary } from '@/design-system';
 
 export default function ImportPage() {
   const [dragActive, setDragActive] = useState(false);
@@ -359,45 +360,60 @@ function StepIndicator({
 }
 
 function ImportHistory() {
-  const { data: history } = useQuery({
+  const {
+    data: history,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['import-history'],
     queryFn: importApi.getHistory,
   });
 
   return (
-    <div className="space-y-3">
-      {history?.length === 0 ? (
-        <p className="py-8 text-center text-muted-foreground">No import history yet</p>
-      ) : (
-        history?.map((item: any) => (
-          <div
-            key={item.id}
-            className="flex items-center justify-between border-b border-border pb-3"
-          >
-            <div className="flex items-center gap-3">
-              <FileText className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <p className="font-medium text-foreground">{item.fileName}</p>
-                <p className="text-sm text-muted-foreground">
-                  {item.transactionCount} transactions •{' '}
-                  {new Date(item.createdAt).toLocaleDateString()}
-                </p>
-              </div>
-            </div>
-            <span
-              className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
-                item.status === 'completed'
-                  ? 'bg-success/10 text-success'
-                  : item.status === 'failed'
-                    ? 'bg-destructive/10 text-destructive'
-                    : 'bg-warning/10 text-warning'
-              }`}
+    <QueryBoundary
+      isLoading={isLoading}
+      isFetching={isFetching}
+      isError={isError}
+      data={history}
+      onRetry={refetch}
+      loadingMessage="Loading import history..."
+      errorTitle="Failed to load import history"
+      empty={{ icon: FileText, title: 'No import history yet' }}
+    >
+      {(list) => (
+        <div className="space-y-3">
+          {list.map((item: any) => (
+            <div
+              key={item.id}
+              className="flex items-center justify-between border-b border-border pb-3"
             >
-              {item.status}
-            </span>
-          </div>
-        ))
+              <div className="flex items-center gap-3">
+                <FileText className="h-5 w-5 text-muted-foreground" />
+                <div>
+                  <p className="font-medium text-foreground">{item.fileName}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {item.transactionCount} transactions •{' '}
+                    {new Date(item.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+              </div>
+              <span
+                className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
+                  item.status === 'completed'
+                    ? 'bg-success/10 text-success'
+                    : item.status === 'failed'
+                      ? 'bg-destructive/10 text-destructive'
+                      : 'bg-warning/10 text-warning'
+                }`}
+              >
+                {item.status}
+              </span>
+            </div>
+          ))}
+        </div>
       )}
-    </div>
+    </QueryBoundary>
   );
 }

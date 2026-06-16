@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback } from '@/design-system/Avatar';
 import { useSharedExpenses } from '../hooks/useSharedExpenses';
 import { SharedExpenseDisplayData } from '../types';
 import { getCurrencySymbol } from '@/stores/preferencesStore';
+import { QueryBoundary } from '@/design-system';
 
 interface SharedExpensesListProps {
   filter?: 'all' | 'debts' | 'groups';
@@ -22,88 +23,78 @@ export function SharedExpensesList({ filter = 'all' }: SharedExpensesListProps) 
         ? { isOneToOne: false }
         : undefined;
 
-  const { expenses, isLoading, error } = useSharedExpenses(filterParams);
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <div className="text-muted-foreground">Loading...</div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <div className="text-destructive">Error loading expenses</div>
-      </div>
-    );
-  }
-
-  if (!expenses || expenses.length === 0) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <div className="text-muted-foreground">No expenses found</div>
-      </div>
-    );
-  }
+  const { expenses, isLoading, isFetching, isError, refetch } = useSharedExpenses(filterParams);
 
   const handleClick = (expense: SharedExpenseDisplayData) => {
     navigate(`/shared-expenses/${expense.id}`);
   };
 
   return (
-    <div className="space-y-2">
-      {expenses.map((expense) => (
-        <Card
-          key={expense.id}
-          onClick={() => handleClick(expense)}
-          className="cursor-pointer hover:shadow-card transition-shadow"
-        >
-          <CardContent className="flex items-center gap-4 p-4">
-            {/* Icon */}
-            <Avatar
-              className={`bg-${expense.iconColor}-100`}
-              style={{
-                backgroundColor: `var(--${expense.iconColor}-100, #e5e7eb)`,
-              }}
+    <QueryBoundary
+      isLoading={isLoading}
+      isFetching={isFetching}
+      isError={isError}
+      data={expenses}
+      onRetry={refetch}
+      errorTitle="Error loading expenses"
+      empty={{ icon: UsersIcon, title: 'No expenses found' }}
+    >
+      {(list) => (
+        <div className="space-y-2">
+          {list.map((expense) => (
+            <Card
+              key={expense.id}
+              onClick={() => handleClick(expense)}
+              className="cursor-pointer hover:shadow-card transition-shadow"
             >
-              <AvatarFallback>
-                {expense.iconType === 'person' ? (
-                  <UserIcon
-                    className={`text-${expense.iconColor}-600`}
-                    style={{ color: `var(--${expense.iconColor}-600, #4b5563)` }}
-                  />
-                ) : (
-                  <UsersIcon className="text-primary" />
-                )}
-              </AvatarFallback>
-            </Avatar>
+              <CardContent className="flex items-center gap-4 p-4">
+                {/* Icon */}
+                <Avatar
+                  className={`bg-${expense.iconColor}-100`}
+                  style={{
+                    backgroundColor: `var(--${expense.iconColor}-100, #e5e7eb)`,
+                  }}
+                >
+                  <AvatarFallback>
+                    {expense.iconType === 'person' ? (
+                      <UserIcon
+                        className={`text-${expense.iconColor}-600`}
+                        style={{ color: `var(--${expense.iconColor}-600, #4b5563)` }}
+                      />
+                    ) : (
+                      <UsersIcon className="text-primary" />
+                    )}
+                  </AvatarFallback>
+                </Avatar>
 
-            {/* Name & Subtitle */}
-            <div className="flex-1 min-w-0">
-              <h3 className="font-semibold truncate">{expense.displayName}</h3>
-              <p className="text-sm text-muted-foreground truncate">{expense.displaySubtitle}</p>
-            </div>
+                {/* Name & Subtitle */}
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-semibold truncate">{expense.displayName}</h3>
+                  <p className="text-sm text-muted-foreground truncate">
+                    {expense.displaySubtitle}
+                  </p>
+                </div>
 
-            {/* Balance/Status Badge */}
-            <div className="flex items-center gap-2">
-              {expense.isOneToOne && (
-                <Badge variant="outline" className="text-xs whitespace-nowrap">
-                  1-to-1
-                </Badge>
-              )}
-              <Badge
-                variant={getBalanceVariant(expense)}
-                className="text-sm font-bold whitespace-nowrap"
-              >
-                {formatBalance(expense)}
-              </Badge>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
+                {/* Balance/Status Badge */}
+                <div className="flex items-center gap-2">
+                  {expense.isOneToOne && (
+                    <Badge variant="outline" className="text-xs whitespace-nowrap">
+                      1-to-1
+                    </Badge>
+                  )}
+                  <Badge
+                    variant={getBalanceVariant(expense)}
+                    className="text-sm font-bold whitespace-nowrap"
+                  >
+                    {formatBalance(expense)}
+                  </Badge>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </QueryBoundary>
   );
 }
 

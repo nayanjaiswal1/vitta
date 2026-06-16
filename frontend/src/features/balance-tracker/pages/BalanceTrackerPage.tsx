@@ -8,7 +8,7 @@ import {
   ArrowUpRight,
   Plus,
 } from 'lucide-react';
-import { Button, Card } from '@/design-system';
+import { Button, Card, QueryBoundary } from '@/design-system';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 import { useCurrency } from '@/hooks/useCurrency';
 import { PageTitle } from '@/components/ui/PageTitle';
@@ -47,7 +47,7 @@ export default function BalanceTrackerPage() {
   const [modalDiff, setModalDiff] = useState<DiffInfo | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const { data: matrix, isLoading } = useBalanceMatrix(year, month);
+  const { data: matrix, isLoading, isFetching, isError, refetch } = useBalanceMatrix(year, month);
   const upsertMutation = useUpsertSnapshot();
   const calculateMutation = useCalculateSnapshots();
 
@@ -205,16 +205,19 @@ export default function BalanceTrackerPage() {
 
       {/* Table */}
       <Card variant="default" className="overflow-hidden">
-        {isLoading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          </div>
-        ) : !matrix?.accounts?.length ? (
-          <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
-            <p className="text-lg font-medium">No accounts found</p>
-            <p className="text-sm mt-1">Create an account to start tracking balances</p>
-          </div>
-        ) : (
+        <QueryBoundary
+          isLoading={isLoading}
+          isFetching={isFetching}
+          isError={isError}
+          data={matrix}
+          onRetry={refetch}
+          isEmpty={(m) => !m?.accounts?.length}
+          errorTitle="Failed to load balances"
+          empty={{
+            title: 'No accounts found',
+            description: 'Create an account to start tracking balances',
+          }}
+        >
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -335,7 +338,7 @@ export default function BalanceTrackerPage() {
               </tbody>
             </table>
           </div>
-        )}
+        </QueryBoundary>
       </Card>
 
       {/* Transaction creation modal */}

@@ -33,8 +33,11 @@ export class CategoriesService {
       throw new ConflictException('Category with this name already exists');
     }
 
+    // The API contract exposes `type`, but the entity column is `kind`.
+    const { type, ...rest } = createDto;
     const category = this.categoryRepository.create({
-      ...createDto,
+      ...rest,
+      kind: type,
       userId,
     });
 
@@ -63,14 +66,14 @@ export class CategoriesService {
       .select([
         'category.id',
         'category.name',
-        'category.type',
+        'category.kind',
         'category.icon',
         'category.color',
         'category.description',
         'category.isDefault',
         'category.isActive',
         'category.isArchived',
-        'category.matchCount',
+        'category.usageCount',
         'category.userId',
         'category.parentId',
         'category.createdAt',
@@ -93,14 +96,14 @@ export class CategoriesService {
       .select([
         'category.id',
         'category.name',
-        'category.type',
+        'category.kind',
         'category.icon',
         'category.color',
         'category.description',
         'category.isDefault',
         'category.isActive',
         'category.isArchived',
-        'category.matchCount',
+        'category.usageCount',
         'category.userId',
         'category.parentId',
         'category.createdAt',
@@ -130,6 +133,7 @@ export class CategoriesService {
 
     const result = allCategories.map((cat: Category) => ({
       ...cat,
+      type: cat.kind, // API contract exposes `type`; entity column is `kind`
       isReadOnly: cat.isDefault && cat.userId === null, // Default categories are read-only
     }));
 
@@ -181,7 +185,12 @@ export class CategoriesService {
       category.parent = parent;
     }
 
-    Object.assign(category, updateDto);
+    // The API contract exposes `type`, but the entity column is `kind`.
+    const { type, ...rest } = updateDto;
+    Object.assign(category, rest);
+    if (type !== undefined) {
+      category.kind = type;
+    }
     return this.categoryRepository.save(category);
   }
 

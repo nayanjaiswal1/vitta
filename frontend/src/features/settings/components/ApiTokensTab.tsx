@@ -1,15 +1,5 @@
 import { useState } from 'react';
-import {
-  Bot,
-  Plus,
-  Copy,
-  Trash2,
-  CheckCircle,
-  XCircle,
-  RefreshCw,
-  Key,
-  AlertCircle,
-} from 'lucide-react';
+import { Bot, Plus, Copy, Trash2, CheckCircle, XCircle, Key, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -29,10 +19,11 @@ import {
   useRevokeToken,
 } from '../hooks/useApiTokens';
 import { useToast } from '@/hooks/use-toast';
+import { QueryBoundary } from '@/design-system';
 
 export default function ApiTokensTab() {
   const { toast } = useToast();
-  const { data: tokens, isLoading } = useApiTokens();
+  const { data: tokens, isLoading, isFetching, isError, refetch } = useApiTokens();
   const { data: stats } = useTokenStats();
   const createToken = useCreateToken();
   const deleteToken = useDeleteToken();
@@ -144,97 +135,96 @@ export default function ApiTokensTab() {
       </div>
 
       {/* Tokens List */}
-      {isLoading ? (
-        <div className="flex justify-center py-8">
-          <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" />
-        </div>
-      ) : tokens?.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-8 text-center">
-          <Bot className="mx-auto h-12 w-12 text-muted-foreground" />
-          <h3 className="mt-4 font-medium text-foreground">No API tokens</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Create your first API token to integrate with AI tools
-          </p>
-          <Button onClick={() => setShowCreateModal(true)} className="mt-4 gap-2">
-            <Plus className="h-4 w-4" />
-            Create Token
-          </Button>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {tokens?.map((token) => (
-            <div
-              key={token.id}
-              className="rounded-lg border bg-card p-4 transition-colors hover:bg-card/50"
-            >
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                    <Key className="h-5 w-5 text-primary" />
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-foreground">{token.name}</h4>
-                    <div className="mt-1 flex flex-wrap gap-1">
-                      {token.scopes.map((scope) => (
-                        <span
-                          key={scope}
-                          className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium"
-                        >
-                          {scope}
-                        </span>
-                      ))}
+      <QueryBoundary
+        isLoading={isLoading}
+        isFetching={isFetching}
+        isError={isError}
+        data={tokens}
+        onRetry={refetch}
+        errorTitle="Failed to load API tokens"
+        empty={{
+          icon: Bot,
+          title: 'No API tokens',
+          description: 'Create your first API token to integrate with AI tools',
+          action: { label: 'Create Token', onClick: () => setShowCreateModal(true) },
+        }}
+      >
+        {(list) => (
+          <div className="space-y-3">
+            {list.map((token) => (
+              <div
+                key={token.id}
+                className="rounded-lg border bg-card p-4 transition-colors hover:bg-card/50"
+              >
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                      <Key className="h-5 w-5 text-primary" />
                     </div>
-                    <div className="mt-2 flex items-center gap-4 text-xs text-muted-foreground">
-                      {token.lastUsedAt && (
-                        <span>Last used: {new Date(token.lastUsedAt).toLocaleDateString()}</span>
-                      )}
-                      <span>Created: {new Date(token.createdAt).toLocaleDateString()}</span>
-                      {token.expiresAt && (
-                        <span>Expires: {new Date(token.expiresAt).toLocaleDateString()}</span>
-                      )}
+                    <div>
+                      <h4 className="font-medium text-foreground">{token.name}</h4>
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {token.scopes.map((scope) => (
+                          <span
+                            key={scope}
+                            className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium"
+                          >
+                            {scope}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="mt-2 flex items-center gap-4 text-xs text-muted-foreground">
+                        {token.lastUsedAt && (
+                          <span>Last used: {new Date(token.lastUsedAt).toLocaleDateString()}</span>
+                        )}
+                        <span>Created: {new Date(token.createdAt).toLocaleDateString()}</span>
+                        {token.expiresAt && (
+                          <span>Expires: {new Date(token.expiresAt).toLocaleDateString()}</span>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="flex items-center gap-2">
-                  {token.isActive ? (
-                    <CheckCircle className="h-4 w-4 text-success" />
-                  ) : (
-                    <XCircle className="h-4 w-4 text-muted-foreground" />
-                  )}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleCopyToken(token.token, token.id)}
-                    className="gap-1"
-                  >
-                    <Copy className="h-4 w-4" />
-                    {copiedId === token.id ? 'Copied!' : 'Copy'}
-                  </Button>
-                  {token.isActive ? (
+                  <div className="flex items-center gap-2">
+                    {token.isActive ? (
+                      <CheckCircle className="h-4 w-4 text-success" />
+                    ) : (
+                      <XCircle className="h-4 w-4 text-muted-foreground" />
+                    )}
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => handleRevokeToken(token.id)}
+                      onClick={() => handleCopyToken(token.token, token.id)}
+                      className="gap-1"
+                    >
+                      <Copy className="h-4 w-4" />
+                      {copiedId === token.id ? 'Copied!' : 'Copy'}
+                    </Button>
+                    {token.isActive ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleRevokeToken(token.id)}
+                        className="text-destructive hover:text-destructive"
+                      >
+                        Revoke
+                      </Button>
+                    ) : null}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setShowDeleteModal(token.id)}
                       className="text-destructive hover:text-destructive"
                     >
-                      Revoke
+                      <Trash2 className="h-4 w-4" />
                     </Button>
-                  ) : null}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowDeleteModal(token.id)}
-                    className="text-destructive hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </QueryBoundary>
 
       {/* Create Token Modal */}
       <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>

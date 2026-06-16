@@ -96,7 +96,7 @@ export function SearchableSelect({
           leaveTo="opacity-0"
           afterLeave={() => setQuery('')}
         >
-          <Combobox.Options className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-input bg-background py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+          <Combobox.Options className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-border bg-popover py-1 shadow-dropdown ring-1 ring-border focus:outline-none">
             {showCreateOption && (
               <Combobox.Option
                 value={query}

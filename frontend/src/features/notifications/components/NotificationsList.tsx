@@ -1,6 +1,7 @@
 import { Bell } from 'lucide-react';
 import type { Notification } from '@/types';
 import { NotificationItem } from './NotificationItem';
+import { QueryBoundary } from '@/design-system';
 
 interface NotificationsListProps {
   notifications: Notification[] | undefined;
@@ -21,42 +22,34 @@ export function NotificationsList({
   isMarkingRead,
   isDeleting,
 }: NotificationsListProps) {
-  if (isLoading) {
-    return (
-      <div className="rounded-lg bg-card border border-border p-12 text-center shadow">
-        <p className="text-muted-foreground">Loading notifications...</p>
-      </div>
-    );
-  }
-
-  if (!notifications || notifications.length === 0) {
-    return (
-      <div className="rounded-lg bg-card border border-border p-12 text-center shadow">
-        <Bell className="mx-auto h-12 w-12 text-muted-foreground" />
-        <p className="mt-4 text-lg font-medium text-foreground">
-          {filter === 'unread' ? 'No unread notifications' : 'No notifications yet'}
-        </p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {filter === 'unread'
-            ? "You're all caught up!"
-            : "You'll see notifications here when you have activity"}
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-3">
-      {notifications.map((notification) => (
-        <NotificationItem
-          key={notification.id}
-          notification={notification}
-          onMarkRead={onMarkRead}
-          onDelete={onDelete}
-          isMarkingRead={isMarkingRead}
-          isDeleting={isDeleting}
-        />
-      ))}
-    </div>
+    <QueryBoundary
+      isLoading={isLoading}
+      data={notifications}
+      loadingMessage="Loading notifications..."
+      empty={{
+        icon: Bell,
+        title: filter === 'unread' ? 'No unread notifications' : 'No notifications yet',
+        description:
+          filter === 'unread'
+            ? "You're all caught up!"
+            : "You'll see notifications here when you have activity",
+      }}
+    >
+      {(list) => (
+        <div className="space-y-3">
+          {list.map((notification) => (
+            <NotificationItem
+              key={notification.id}
+              notification={notification}
+              onMarkRead={onMarkRead}
+              onDelete={onDelete}
+              isMarkingRead={isMarkingRead}
+              isDeleting={isDeleting}
+            />
+          ))}
+        </div>
+      )}
+    </QueryBoundary>
   );
 }

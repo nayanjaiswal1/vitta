@@ -287,9 +287,10 @@ export async function seedDefaultCategories(dataSource: DataSource) {
   for (const categoryData of defaultCategories) {
     const { children, ...parentData } = categoryData as any;
 
-    // Create parent category
+    // Create parent category. Seed data uses `type`, but the entity column is `kind`.
     const parent = categoryRepository.create({
       ...parentData,
+      kind: parentData.type,
       userId: null,
     });
     const savedParent = await categoryRepository.save(parent);
@@ -299,7 +300,7 @@ export async function seedDefaultCategories(dataSource: DataSource) {
       for (const childData of children) {
         const child = categoryRepository.create({
           ...childData,
-          type: parentData.type,
+          kind: parentData.type,
           isDefault: true,
           userId: null,
           parent: savedParent,

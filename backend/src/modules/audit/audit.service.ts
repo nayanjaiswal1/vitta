@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between, FindOptionsWhere } from 'typeorm';
-import { AuditLog, AuditAction } from '@database/entities';
+import { AuditLog, AuditAction, AuditEntityKind } from '@database/entities';
 import { AuditFiltersDto } from './dto/audit-filters.dto';
 import {
   AuditLogDto,
@@ -275,7 +275,7 @@ export class AuditService {
     await this.createAuditLog({
       userId,
       action,
-      entityType: 'Transaction',
+      entityType: AuditEntityKind.TRANSACTION,
       entityId: transactionId,
       oldValues,
       newValues,
@@ -336,10 +336,10 @@ export class AuditService {
     // Get counts by entity type
     const byEntityQuery = await this.auditLogRepository
       .createQueryBuilder('audit')
-      .select('audit.entityType', 'entityType')
+      .select('audit.entityKind', 'entityType')
       .addSelect('COUNT(*)', 'count')
       .where('audit.userId = :userId', { userId })
-      .groupBy('audit.entityType')
+      .groupBy('audit.entityKind')
       .orderBy('count', 'DESC')
       .getRawMany();
 
