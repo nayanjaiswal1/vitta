@@ -66,7 +66,7 @@ success "SSH key auth works."
 
 # ─── 2. Build images locally ──────────────────────────────────────────────────
 info "Building backend locally (backend/Dockerfile.k3s)..."
-docker build -t fms-backend:local -f backend/Dockerfile.k3s backend/
+docker build -t fms-backend:local -f backend/Dockerfile.k3s . # root context — see Dockerfile.k3s's own comment
 info "Building frontend locally (frontend/Dockerfile.prod)..."
 docker build -t fms-frontend:local -f frontend/Dockerfile.prod frontend/
 success "Images built locally."

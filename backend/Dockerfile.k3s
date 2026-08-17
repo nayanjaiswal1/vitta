@@ -1,27 +1,35 @@
 # k3s deploy variant of Dockerfile.prod: that one expects `dist/` prebuilt on
-# the host ("build in CI/local before docker compose up" — see its own
-# comment), which would mean installing a Node toolchain on the k3s box just
-# for this one step. Multi-stage instead: build dist/ inside the image, same
-# as frontend/Dockerfile.prod already does, then copy into the identical
-# final stage Dockerfile.prod uses. No Node dependency needed on the host.
+# the host, which would mean installing a Node toolchain on the k3s box just
+# for this one step. Multi-stage instead: build dist/ inside the image, then
+# copy into the identical final stage Dockerfile.prod uses.
+#
+# Build context must be the MONOREPO ROOT, not backend/ (docker build -f
+# backend/Dockerfile.k3s .) — backend/tsconfig.json maps "@shared/*" to
+# "../shared/*", a sibling of backend/ at the repo root, so `npx nest build`
+# (run with cwd=backend/, same as CI's working-directory: ./backend) needs
+# that directory actually present relative to backend/ inside the image.
+# TypeScript's own rootDir computation then spans both backend/src and
+# ../shared, which is why the emitted output lands at dist/backend/src/main.js
+# rather than dist/main.js — same structure Dockerfile.prod's CMD expects.
 FROM node:20-alpine AS builder
 WORKDIR /app
-COPY package*.json ./
+COPY backend/package*.json backend/
+COPY shared/ shared/
+WORKDIR /app/backend
 RUN npm ci
-COPY . .
-# nest build (webpack under the hood) hits V8's default old-space ceiling on
-# this codebase's size and OOM-crashes ("Ineffective mark-compacts near heap
-# limit") well before actually running out of real memory — bump the limit
-# explicitly rather than relying on V8's container-memory autodetection.
+COPY backend/ .
+# nest build (tsc) hits V8's default old-space ceiling on this codebase's
+# size and OOM-crashes ("Ineffective mark-compacts near heap limit") well
+# before running out of real memory — bump the limit explicitly.
 ENV NODE_OPTIONS=--max-old-space-size=4096
 RUN npm run build
 
 FROM node:20-alpine
 WORKDIR /app
 RUN apk add --no-cache dumb-init
-COPY package*.json ./
+COPY backend/package*.json ./
 RUN npm ci --omit=dev && npm cache clean --force
-COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/backend/dist ./dist
 RUN addgroup -g 1001 -S nodejs && \
     adduser -S nestjs -u 1001
 RUN mkdir -p uploads logs && \

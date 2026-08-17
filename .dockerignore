@@ -1,0 +1,17 @@
+# Root .dockerignore — applies when the build context is repo root (see
+# backend/Dockerfile.k3s, which needs shared/ alongside backend/). Without
+# this, docker build would include every node_modules/.git/dist across the
+# whole monorepo (frontend, mobile, packages) in the context.
+**/node_modules
+**/dist
+.git
+frontend
+mobile
+packages
+docs
+*.log
+.vscode
+.idea
+coverage
+uploads/*
+!uploads/.gitkeep
