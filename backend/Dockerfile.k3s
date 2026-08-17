@@ -9,6 +9,11 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
+# nest build (webpack under the hood) hits V8's default old-space ceiling on
+# this codebase's size and OOM-crashes ("Ineffective mark-compacts near heap
+# limit") well before actually running out of real memory — bump the limit
+# explicitly rather than relying on V8's container-memory autodetection.
+ENV NODE_OPTIONS=--max-old-space-size=4096
 RUN npm run build
 
 FROM node:20-alpine
