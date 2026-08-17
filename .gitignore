@@ -66,3 +66,6 @@ out/
 
 # Claude Code — personal/local only; share .claude/settings.json instead
 .claude/settings.local.json
+
+# k3s deploy secrets (real values, never commit)
+k8s/secrets.env

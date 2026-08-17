@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - redis.yaml
+  - backend.yaml
+  - migrate-job.yaml
+  - frontend.yaml
+  - gateway.yaml
+  - httproute.yaml
+
+# secret.example.yaml is documentation only — deliberately not listed here.
+# The real "fms-secrets" Secret comes from secretGenerator below.
+secretGenerator:
+  - name: fms-secrets
+    namespace: fms
+    envs:
+      - secrets.env
+
+# Images are built locally (docker build ... :local, see scripts/deploy-k3s.sh)
+# and imported straight into k3s's containerd — no registry, no overlay, so
+# backend.yaml/migrate-job.yaml/frontend.yaml just hardcode the :local tag
+# directly rather than going through an images: transformer.

@@ -1,0 +1,40 @@
+# Reuses the cluster-wide letsencrypt-prod ClusterIssuer (self-signed locally)
+# already installed by MindForge's scripts/setup-k3s-local.sh on this same
+# k3s box — ClusterIssuers are cluster-scoped, so no per-namespace setup
+# needed. Own Gateway resource (not sharing MindForge's) since Gateway API
+# listeners bind to one specific hostname each; a separate Gateway per app is
+# simpler than making one Gateway's listeners multi-tenant.
+#
+# Ports 8000/8443 (not 80/443): k3s's bundled Traefik runs its entryPoints on
+# 8000/8443 internally and maps them to the standard external 80/443 via its
+# Service — but the Gateway listener's `port` must match the entryPoint's own
+# port, not the Service's external one. Same quirk MindForge's local overlay
+# documents; `kubectl get svc -n kube-system traefik` shows the real mapping.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: fms
+  namespace: fms
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  gatewayClassName: traefik
+  listeners:
+    - name: http
+      hostname: FMS_DOMAIN_PLACEHOLDER
+      port: 8000
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: https
+      hostname: FMS_DOMAIN_PLACEHOLDER
+      port: 8443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: fms-tls
+      allowedRoutes:
+        namespaces:
+          from: Same
