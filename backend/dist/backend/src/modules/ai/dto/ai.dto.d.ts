@@ -1,0 +1,31 @@
+export declare class AutoCategorizeDto {
+    description: string;
+    amount: number;
+    merchantName?: string;
+}
+export declare class ParseReceiptDto {
+    receiptData: string;
+    dataType?: 'text' | 'image';
+}
+export declare class DetectDuplicatesDto {
+    threshold?: number;
+    timeWindow?: number;
+    includeCategories?: boolean;
+}
+export declare class GenerateInsightsDto {
+    startDate?: string;
+    endDate?: string;
+}
+export declare class NaturalLanguageQueryDto {
+    query: string;
+}
+export declare class SmartSuggestionsDto {
+    limit?: number;
+}
+export declare class GenerateBudgetDto {
+    monthlyIncome: number;
+    savingsGoal?: number;
+    debtPayments?: number;
+    regularExpenses?: string[];
+    additionalContext?: string;
+}

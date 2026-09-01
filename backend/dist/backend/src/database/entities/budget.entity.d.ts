@@ -1,0 +1,32 @@
+import { SoftDeletableEntity } from '../common/base.entity';
+import { Account } from './account.entity';
+import { Category } from './category.entity';
+import { BudgetScope, RecurrencePeriod } from './enums';
+import { LedgerGroup } from './ledger-group.entity';
+import { Tag } from './tag.entity';
+import { User } from './user.entity';
+export declare class Budget extends SoftDeletableEntity {
+    userId: string;
+    user: User;
+    name: string;
+    amount: number;
+    currency: string;
+    period: RecurrencePeriod;
+    scope: BudgetScope;
+    startDate: Date;
+    endDate: Date | null;
+    categoryId: string | null;
+    category: Category | null;
+    tagId: string | null;
+    tag: Tag | null;
+    accountId: string | null;
+    account: Account | null;
+    ledgerGroupId: string | null;
+    ledgerGroup: LedgerGroup | null;
+    isActive: boolean;
+    alertEnabled: boolean;
+    alertThresholdPercent: number;
+    aiGenerated: boolean;
+    autoRollover: boolean;
+    notes: string | null;
+}

@@ -1,0 +1,92 @@
+import { Repository } from 'typeorm';
+import { LedgerGroup, LedgerGroupMember, LedgerEntry, LedgerMemberRole } from '@database/entities';
+import { CreateGroupDto, UpdateGroupDto, AddMemberDto } from './dto/group.dto';
+import { CreateGroupTransactionDto, UpdateGroupTransactionDto, SettleUpDto } from './dto/group-transaction.dto';
+import { NotificationsGateway } from '../notifications/notifications.gateway';
+import { TransactionCollaborationService } from '../transactions/transaction-collaboration.service';
+export declare class GroupsService {
+    private groupRepository;
+    private memberRepository;
+    private transactionRepository;
+    private notificationsGateway;
+    private readonly transactionCollaborationService;
+    constructor(groupRepository: Repository<LedgerGroup>, memberRepository: Repository<LedgerGroupMember>, transactionRepository: Repository<LedgerEntry>, notificationsGateway: NotificationsGateway, transactionCollaborationService: TransactionCollaborationService);
+    private broadcastGroupEvent;
+    create(userId: string, createDto: CreateGroupDto): Promise<LedgerGroup>;
+    findAll(userId: string, filters?: {
+        search?: string;
+        limit?: number;
+        offset?: number;
+    }): Promise<LedgerGroup[]>;
+    findOne(id: string, userId: string): Promise<LedgerGroup>;
+    update(id: string, userId: string, updateDto: UpdateGroupDto): Promise<LedgerGroup>;
+    remove(id: string, userId: string): Promise<LedgerGroup>;
+    addMember(groupId: string, requestUserId: string, addMemberDto: AddMemberDto): Promise<LedgerGroupMember>;
+    removeMember(groupId: string, requestUserId: string, memberUserId: string): Promise<LedgerGroupMember>;
+    updateMemberRole(groupId: string, requestUserId: string, memberUserId: string, role: LedgerMemberRole): Promise<LedgerGroupMember>;
+    getMembers(groupId: string, userId: string): Promise<LedgerGroupMember[]>;
+    addTransaction(groupId: string, userId: string, createDto: CreateGroupTransactionDto): Promise<LedgerEntry[]>;
+    getTransactions(groupId: string, userId: string): Promise<LedgerEntry[]>;
+    updateTransaction(groupId: string, transactionId: string, userId: string, updateDto: UpdateGroupTransactionDto): Promise<LedgerEntry>;
+    deleteTransaction(groupId: string, transactionId: string, userId: string): Promise<LedgerEntry>;
+    settleUp(groupId: string, userId: string, settleDto: SettleUpDto): Promise<LedgerEntry[]>;
+    getBalances(groupId: string, userId: string): Promise<{
+        userId: string;
+        memberId: string;
+        name: string;
+        balance: number;
+        owes: number;
+        isOwed: number;
+    }[]>;
+    getSettlementSuggestions(groupId: string, userId: string): Promise<{
+        from: string;
+        fromId: string;
+        fromName: string;
+        to: string;
+        toId: string;
+        toName: string;
+        amount: number;
+    }[]>;
+    private checkMemberAccess;
+    private checkAdminAccess;
+    createWithExternalContact(userId: string, data: {
+        name: string;
+        description?: string;
+        currency?: string;
+        externalContact: {
+            name: string;
+            email?: string;
+            phone?: string;
+        };
+        initialTransaction?: {
+            description: string;
+            amount: number;
+            date: Date;
+            paidBy: string;
+            notes?: string;
+            attachments?: string[];
+        };
+    }): Promise<LedgerGroup>;
+    getUnifiedBalances(userId: string): Promise<{
+        groups: {
+            groupId: string;
+            groupName: string;
+            balance: number;
+            owes: number;
+            isOwed: number;
+            memberCount: number;
+        }[];
+        summary: {
+            totalOwed: number;
+            totalOwing: number;
+            netPosition: number;
+        };
+    }>;
+    private recalculateMemberBalances;
+    private buildGroupLedger;
+    private mapGroupSettlementRecords;
+    private normalizeGroupSplits;
+    private resolveGroupParticipantId;
+    private getOutstandingBalance;
+    private getGroupMemberDisplayName;
+}

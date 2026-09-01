@@ -1,0 +1,289 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.GetStatsDto = exports.UpdateTransactionDto = exports.CreateTransactionDto = exports.PaymentMode = exports.TransactionScope = exports.TransactionStatus = exports.TransactionType = void 0;
+const class_validator_1 = require("class-validator");
+const class_transformer_1 = require("class-transformer");
+const swagger_1 = require("@nestjs/swagger");
+const entities_1 = require("../../../database/entities");
+var TransactionType;
+(function (TransactionType) {
+    TransactionType["INCOME"] = "income";
+    TransactionType["EXPENSE"] = "expense";
+    TransactionType["TRANSFER"] = "transfer";
+})(TransactionType || (exports.TransactionType = TransactionType = {}));
+var TransactionStatus;
+(function (TransactionStatus) {
+    TransactionStatus["DRAFT"] = "draft";
+    TransactionStatus["PENDING_REVIEW"] = "pending_review";
+    TransactionStatus["CONFIRMED"] = "confirmed";
+    TransactionStatus["SETTLED"] = "settled";
+    TransactionStatus["CANCELLED"] = "cancelled";
+})(TransactionStatus || (exports.TransactionStatus = TransactionStatus = {}));
+var TransactionScope;
+(function (TransactionScope) {
+    TransactionScope["PERSONAL"] = "personal";
+    TransactionScope["SHARED"] = "shared";
+    TransactionScope["GROUP"] = "group";
+    TransactionScope["FAMILY"] = "family";
+    TransactionScope["LEND"] = "lend";
+    TransactionScope["BORROW"] = "borrow";
+})(TransactionScope || (exports.TransactionScope = TransactionScope = {}));
+var PaymentMode;
+(function (PaymentMode) {
+    PaymentMode["CASH"] = "cash";
+    PaymentMode["CREDIT_CARD"] = "credit_card";
+    PaymentMode["DEBIT_CARD"] = "debit_card";
+    PaymentMode["BANK_TRANSFER"] = "bank_transfer";
+    PaymentMode["UPI"] = "upi";
+    PaymentMode["WALLET"] = "wallet";
+    PaymentMode["NET_BANKING"] = "net_banking";
+    PaymentMode["AUTO_DEBIT"] = "auto_debit";
+    PaymentMode["CHEQUE"] = "cheque";
+    PaymentMode["BNPL"] = "bnpl";
+    PaymentMode["CRYPTO"] = "crypto";
+    PaymentMode["OTHER"] = "other";
+})(PaymentMode || (exports.PaymentMode = PaymentMode = {}));
+class CreateTransactionDto {
+}
+exports.CreateTransactionDto = CreateTransactionDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ enum: TransactionType, description: 'Type of transaction' }),
+    (0, class_validator_1.IsEnum)(TransactionType, { message: 'Type must be one of: income, expense, transfer' }),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "type", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Transaction amount', minimum: 0.01 }),
+    (0, class_validator_1.IsNumber)({}, { message: 'Amount must be a number' }),
+    (0, class_validator_1.Min)(0.01, { message: 'Amount must be greater than 0' }),
+    __metadata("design:type", Number)
+], CreateTransactionDto.prototype, "amount", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Transaction description', maxLength: 200 }),
+    (0, class_validator_1.IsString)({ message: 'Description must be a string' }),
+    (0, class_validator_1.MaxLength)(200, { message: 'Description must not exceed 200 characters' }),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "description", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Transaction date' }),
+    (0, class_validator_1.IsDate)({ message: 'Date must be a valid date' }),
+    (0, class_transformer_1.Type)(() => Date),
+    __metadata("design:type", Date)
+], CreateTransactionDto.prototype, "date", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Account ID', format: 'uuid' }),
+    (0, class_validator_1.IsUUID)('4', { message: 'Account ID must be a valid UUID' }),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "accountId", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Category ID', format: 'uuid' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)('4', { message: 'Category ID must be a valid UUID' }),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "categoryId", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Transaction notes' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(1000, { message: 'Notes must not exceed 1000 characters' }),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "notes", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Location where transaction occurred' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(200),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "location", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Tag IDs', type: [String] }),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Array)
+], CreateTransactionDto.prototype, "tagIds", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Additional metadata' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsObject)(),
+    __metadata("design:type", Object)
+], CreateTransactionDto.prototype, "metadata", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ enum: TransactionStatus }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsEnum)(TransactionStatus),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "status", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ enum: TransactionScope }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsEnum)(TransactionScope),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "scope", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ enum: PaymentMode }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsEnum)(PaymentMode),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "paymentMode", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Save item for manual review' }),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Boolean)
+], CreateTransactionDto.prototype, "reviewRequired", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Review note or confidence guidance' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "reviewNotes", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Line items for split transactions', type: [Object] }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    __metadata("design:type", Array)
+], CreateTransactionDto.prototype, "lineItems", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Source type', enum: entities_1.TransactionSource }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsEnum)(entities_1.TransactionSource),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "sourceType", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Source ID' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)('4'),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "sourceId", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Idempotency key to prevent duplicate creation' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "idempotencyKey", void 0);
+class UpdateTransactionDto {
+}
+exports.UpdateTransactionDto = UpdateTransactionDto;
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Expected transaction version for optimistic concurrency checks',
+        minimum: 1,
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsInt)(),
+    (0, class_validator_1.Min)(1),
+    __metadata("design:type", Number)
+], UpdateTransactionDto.prototype, "version", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ enum: TransactionType, description: 'Type of transaction' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsEnum)(TransactionType, { message: 'Type must be one of: income, expense, transfer' }),
+    __metadata("design:type", String)
+], UpdateTransactionDto.prototype, "type", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Transaction amount', minimum: 0.01 }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)({}, { message: 'Amount must be a number' }),
+    (0, class_validator_1.Min)(0.01, { message: 'Amount must be greater than 0' }),
+    __metadata("design:type", Number)
+], UpdateTransactionDto.prototype, "amount", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Transaction description', maxLength: 200 }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)({ message: 'Description must be a string' }),
+    (0, class_validator_1.MaxLength)(200, { message: 'Description must not exceed 200 characters' }),
+    __metadata("design:type", String)
+], UpdateTransactionDto.prototype, "description", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Transaction date' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Type)(() => Date),
+    __metadata("design:type", Date)
+], UpdateTransactionDto.prototype, "date", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Account ID', format: 'uuid' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)('4', { message: 'Account ID must be a valid UUID' }),
+    __metadata("design:type", String)
+], UpdateTransactionDto.prototype, "accountId", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Category ID', format: 'uuid' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateIf)((o) => o.categoryId !== null && o.categoryId !== undefined),
+    (0, class_validator_1.IsUUID)('4', { message: 'Category ID must be a valid UUID' }),
+    __metadata("design:type", String)
+], UpdateTransactionDto.prototype, "categoryId", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Transaction notes' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(1000, { message: 'Notes must not exceed 1000 characters' }),
+    __metadata("design:type", String)
+], UpdateTransactionDto.prototype, "notes", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Location where transaction occurred' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(200),
+    __metadata("design:type", String)
+], UpdateTransactionDto.prototype, "location", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Tag IDs', type: [String] }),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Array)
+], UpdateTransactionDto.prototype, "tagIds", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Additional metadata' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsObject)(),
+    __metadata("design:type", Object)
+], UpdateTransactionDto.prototype, "metadata", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ enum: TransactionStatus }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsEnum)(TransactionStatus),
+    __metadata("design:type", String)
+], UpdateTransactionDto.prototype, "status", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ enum: TransactionScope }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsEnum)(TransactionScope),
+    __metadata("design:type", String)
+], UpdateTransactionDto.prototype, "scope", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ enum: PaymentMode }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsEnum)(PaymentMode),
+    __metadata("design:type", String)
+], UpdateTransactionDto.prototype, "paymentMode", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Save item for manual review' }),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Boolean)
+], UpdateTransactionDto.prototype, "reviewRequired", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Review note or confidence guidance' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], UpdateTransactionDto.prototype, "reviewNotes", void 0);
+class GetStatsDto {
+}
+exports.GetStatsDto = GetStatsDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Start date for stats', example: '2025-01-01' }),
+    (0, class_validator_1.IsString)({ message: 'Start date must be a string in ISO format' }),
+    __metadata("design:type", String)
+], GetStatsDto.prototype, "startDate", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'End date for stats', example: '2025-12-31' }),
+    (0, class_validator_1.IsString)({ message: 'End date must be a string in ISO format' }),
+    __metadata("design:type", String)
+], GetStatsDto.prototype, "endDate", void 0);
+//# sourceMappingURL=transaction.dto.js.map

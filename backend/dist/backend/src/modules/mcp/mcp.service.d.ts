@@ -1,0 +1,452 @@
+import { ConfigService } from '@nestjs/config';
+import { TransactionsService } from '@modules/transactions/transactions.service';
+import { AccountsService } from '@modules/accounts/accounts.service';
+import { CategoriesService } from '@modules/categories/categories.service';
+import { BudgetsService } from '@modules/budgets/budgets.service';
+import { GroupsService } from '@modules/groups/groups.service';
+import { AnalyticsService } from '@modules/analytics/analytics.service';
+import { AuditService } from '@modules/audit/audit.service';
+import { ApiTokensService } from '@modules/api-tokens/api-tokens.service';
+import { ApiToken, ApiTokenScope } from '@database/entities';
+import { AuditAction } from '@database/entities';
+export interface McpUser {
+    userId: string;
+    email: string;
+    role: string;
+    subscriptionTier: string;
+}
+export interface McpSession {
+    user: McpUser;
+    tokenId?: string;
+    permissions: string[];
+}
+export declare const TOOL_PERMISSIONS: Record<string, ApiTokenScope[]>;
+export declare class McpService {
+    private readonly configService;
+    private readonly transactionsService;
+    private readonly accountsService;
+    private readonly categoriesService;
+    private readonly budgetsService;
+    private readonly groupsService;
+    private readonly analyticsService;
+    private readonly auditService;
+    private readonly apiTokensService;
+    private readonly logger;
+    constructor(configService: ConfigService, transactionsService: TransactionsService, accountsService: AccountsService, categoriesService: CategoriesService, budgetsService: BudgetsService, groupsService: GroupsService, analyticsService: AnalyticsService, auditService: AuditService, apiTokensService: ApiTokensService);
+    validateApiKey(apiKey: string): Promise<ApiToken | null>;
+    hasPermission(token: ApiToken, requiredScopes: ApiTokenScope[]): boolean;
+    getToolRequiredScopes(toolName: string): ApiTokenScope[];
+    accountsList(userId: string, _args: Record<string, any>): Promise<{
+        accounts: (import("@database/entities").Account & {
+            statementPassword: string | null;
+        })[];
+        summary: {
+            totalAccounts: number;
+            totalBalance: number;
+        };
+        pagination: {
+            page: number;
+            limit: number;
+            total: number;
+            totalPages: number;
+            hasNextPage: boolean;
+        };
+    }>;
+    accountGet(userId: string, id: string): Promise<import("@database/entities").Account & {
+        statementPassword: string | null;
+    }>;
+    accountCreate(userId: string, data: Record<string, any>): Promise<import("@database/entities").Account>;
+    accountUpdateBalance(userId: string, data: {
+        id: string;
+        amount: number;
+        reason?: string;
+    }): Promise<import("typeorm").UpdateResult>;
+    transactionsList(userId: string, args: Record<string, any>): Promise<{
+        direction: import("@database/entities").TransactionType;
+        scope: import("../transactions/dto/transaction.dto").TransactionScope;
+        status: import("../transactions/dto/transaction.dto").TransactionStatus;
+        paymentMode: string;
+        reviewRequired: boolean;
+        reviewNotes: string;
+        ownerUserId: string;
+        merchantName: unknown;
+        documentSummary: import("@database/entities").DocumentProcessingResponse | Record<string, any>;
+        collaboration: {
+            contextType: "family" | "group" | "shared" | "lend" | "borrow" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW;
+            contextId: string;
+            payerParticipantId: string;
+            splitMethod: "equal" | "exact" | "percentage" | "shares";
+            participants: {
+                isPayer: boolean;
+                paidAmount: number;
+                owedAmount: number;
+                netBalance: number;
+                id: string;
+                kind: "user" | "contact" | "ad_hoc";
+                userId: string;
+                contactId: string;
+                displayName: string;
+                isOwner: boolean;
+                shareValue: number;
+                protectedFields: string[];
+            }[];
+            totals: {
+                paid: number;
+                owed: number;
+                outstanding: number;
+            };
+            balanceSummary: {
+                participants: {
+                    participantId: string;
+                    displayName: string;
+                    paidAmount: number;
+                    owedAmount: number;
+                    netBalance: number;
+                    outstandingBalance: number;
+                    payable: number;
+                    receivable: number;
+                }[];
+                totalOutstanding: number;
+                totalReceivable: number;
+                totalPayable: number;
+                settlementCount: number;
+                isSettled: boolean;
+            };
+            settlementRecords: {
+                id: string;
+                fromParticipantId: string;
+                toParticipantId: string;
+                amount: number;
+                currency: string;
+                note: string;
+                recordedByUserId: string;
+                recordedAt: string;
+            }[];
+            settlementSuggestions: {
+                fromParticipantId: string;
+                toParticipantId: string;
+                amount: number;
+                currency?: string | null;
+            }[];
+        };
+        attachments: any[];
+        attachmentCount: number;
+        activity: {
+            id: string;
+            action: AuditAction;
+            actorUserId: string;
+            description: any;
+            createdAt: string;
+            changes: {
+                oldValues: Record<string, unknown>;
+                newValues: Record<string, unknown>;
+            };
+        }[];
+        userId: string;
+        user: import("@database/entities").User;
+        accountId: string;
+        account: import("@database/entities").Account;
+        categoryId: string | null;
+        category: import("@database/entities").Category | null;
+        description: string;
+        amount: number;
+        type: import("@database/entities").TransactionType;
+        date: Date;
+        currency: string;
+        sourceKind: import("@database/entities").TransactionSource;
+        sourceRef: string | null;
+        notes: string | null;
+        location: string | null;
+        referenceNumber: string | null;
+        transferToAccountId: string | null;
+        transferToAccount: import("@database/entities").Account | null;
+        transferPairId: string | null;
+        transferPair: import("@database/entities").Transaction | null;
+        mergedIntoId: string | null;
+        mergedInto: import("@database/entities").Transaction | null;
+        mergedAt: Date | null;
+        duplicateExclusionIds: string[];
+        documentRequestId: string | null;
+        documentRequest: import("@database/entities").DocumentProcessingRequest | null;
+        recurrenceRuleId: string | null;
+        recurrenceRule: import("@database/entities").RecurrenceRule | null;
+        ledgerEntryId: string | null;
+        ledgerEntry: import("@database/entities").LedgerEntry | null;
+        metadata: Record<string, unknown> | null;
+        createdByUserId: string;
+        createdByUser: import("@database/entities").User;
+        updatedByUserId: string | null;
+        updatedByUser: import("@database/entities").User | null;
+        lineItems: import("@database/entities").TransactionLineItem[];
+        tagLinks: import("@database/entities").TransactionTag[];
+        version: number;
+        deletedAt: Date | null;
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+    }[]>;
+    transactionCreate(userId: string, data: Record<string, any>): Promise<import("@database/entities").Transaction>;
+    transactionGetStats(userId: string, data: {
+        startDate: string;
+        endDate: string;
+    }): Promise<{
+        income: number;
+        expense: number;
+        savings: number;
+        transactionCount: number;
+    }>;
+    transactionsBulkCreate(userId: string, data: {
+        transactions: Record<string, any>[];
+    }): Promise<{
+        created: number;
+        transactions: any[];
+    }>;
+    categoriesList(userId: string, args: {
+        type?: string;
+        tree?: boolean;
+    }): Promise<{
+        type: import("@database/entities").CategoryKind;
+        isReadOnly: boolean;
+        name: string;
+        kind: import("@database/entities").CategoryKind;
+        icon: string | null;
+        color: string | null;
+        isDefault: boolean;
+        isActive: boolean;
+        isArchived: boolean;
+        description: string | null;
+        usageCount: number;
+        userId: string | null;
+        user: import("@database/entities").User | null;
+        parentId: string | null;
+        parent: import("@database/entities").Category | null;
+        path: string | null;
+        version: number;
+        deletedAt: Date | null;
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+    }[]>;
+    categoryCreate(userId: string, data: Record<string, any>): Promise<import("@database/entities").Category>;
+    budgetsList(userId: string, args: {
+        active?: boolean;
+    }): Promise<{
+        spent: number;
+        userId: string;
+        user: import("@database/entities").User;
+        name: string;
+        amount: number;
+        currency: string;
+        period: import("@database/entities").RecurrencePeriod;
+        scope: import("@database/entities").BudgetScope;
+        startDate: Date;
+        endDate: Date | null;
+        categoryId: string | null;
+        category: import("@database/entities").Category | null;
+        tagId: string | null;
+        tag: import("@database/entities").Tag | null;
+        accountId: string | null;
+        account: import("@database/entities").Account | null;
+        ledgerGroupId: string | null;
+        ledgerGroup: import("@database/entities").LedgerGroup | null;
+        isActive: boolean;
+        alertEnabled: boolean;
+        alertThresholdPercent: number;
+        aiGenerated: boolean;
+        autoRollover: boolean;
+        notes: string | null;
+        deletedAt: Date | null;
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+    }[]>;
+    budgetCreate(userId: string, data: Record<string, any>): Promise<{
+        spent: number;
+        userId: string;
+        user: import("@database/entities").User;
+        name: string;
+        amount: number;
+        currency: string;
+        period: import("@database/entities").RecurrencePeriod;
+        scope: import("@database/entities").BudgetScope;
+        startDate: Date;
+        endDate: Date | null;
+        categoryId: string | null;
+        category: import("@database/entities").Category | null;
+        tagId: string | null;
+        tag: import("@database/entities").Tag | null;
+        accountId: string | null;
+        account: import("@database/entities").Account | null;
+        ledgerGroupId: string | null;
+        ledgerGroup: import("@database/entities").LedgerGroup | null;
+        isActive: boolean;
+        alertEnabled: boolean;
+        alertThresholdPercent: number;
+        aiGenerated: boolean;
+        autoRollover: boolean;
+        notes: string | null;
+        deletedAt: Date | null;
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+    }>;
+    budgetGetSpent(userId: string, id: string): Promise<{
+        spent: number;
+        userId: string;
+        user: import("@database/entities").User;
+        name: string;
+        amount: number;
+        currency: string;
+        period: import("@database/entities").RecurrencePeriod;
+        scope: import("@database/entities").BudgetScope;
+        startDate: Date;
+        endDate: Date | null;
+        categoryId: string | null;
+        category: import("@database/entities").Category | null;
+        tagId: string | null;
+        tag: import("@database/entities").Tag | null;
+        accountId: string | null;
+        account: import("@database/entities").Account | null;
+        ledgerGroupId: string | null;
+        ledgerGroup: import("@database/entities").LedgerGroup | null;
+        isActive: boolean;
+        alertEnabled: boolean;
+        alertThresholdPercent: number;
+        aiGenerated: boolean;
+        autoRollover: boolean;
+        notes: string | null;
+        deletedAt: Date | null;
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+    }>;
+    groupsList(userId: string): Promise<import("@database/entities").LedgerGroup[]>;
+    groupCreate(userId: string, data: Record<string, any>): Promise<import("@database/entities").LedgerGroup>;
+    groupAddMember(userId: string, data: {
+        groupId: string;
+        email: string;
+        role?: string;
+    }): Promise<import("@database/entities").LedgerGroupMember>;
+    groupCreateExpense(userId: string, data: Record<string, any>): Promise<import("@database/entities").LedgerEntry[]>;
+    groupSettleUp(userId: string, data: {
+        groupId: string;
+        fromUserId: string;
+        toUserId: string;
+        amount: number;
+    }): Promise<import("@database/entities").LedgerEntry[]>;
+    analyticsSummary(userId: string, data: {
+        startDate?: string;
+        endDate?: string;
+    }): Promise<{
+        period: {
+            current: {
+                startDate: string;
+                endDate: string;
+            };
+            previous: {
+                startDate: string;
+                endDate: string;
+            };
+        };
+        kpis: {
+            income: {
+                current: number;
+                previous: number;
+                change: number;
+                changePercentage: number;
+                trend: "UP" | "DOWN" | "FLAT";
+            };
+            expenses: {
+                current: number;
+                previous: number;
+                change: number;
+                changePercentage: number;
+                trend: "UP" | "DOWN" | "FLAT";
+            };
+            netSavings: {
+                current: number;
+                previous: number;
+                change: number;
+                changePercentage: number;
+                trend: "UP" | "DOWN" | "FLAT";
+            };
+            savingsRate: {
+                current: number;
+                previous: number;
+                change: number;
+                changePercentage: number;
+                trend: "UP" | "DOWN" | "FLAT";
+            };
+        };
+        categoryBreakdown: {
+            totalSpent: number;
+            categories: {
+                categoryId: string;
+                categoryName: string;
+                amount: number;
+                transactionCount: number;
+                percentage: number;
+            }[];
+        };
+        monthlyTrends: {
+            month: string;
+            income: number;
+            expenses: number;
+            netCashFlow: number;
+            savingsRate: number;
+        }[];
+        metadata: {
+            hasData: boolean;
+            transactionCount: number;
+            previousTransactionCount: number;
+        };
+    }>;
+    analyticsFinancialOverview(userId: string, data?: Record<string, any>): Promise<{
+        period: {
+            startDate: string;
+            endDate: string;
+        };
+        summary: {
+            totalIncome: number;
+            totalExpenses: number;
+            netCashFlow: number;
+            savingsRate: number;
+        };
+        accounts: {
+            totalBalance: number;
+            count: number;
+        };
+        budgets: {
+            totalBudgeted: number;
+            totalSpent: number;
+            remaining: number;
+            utilizationRate: number;
+        };
+        investments: {
+            totalValue: number;
+            count: number;
+        };
+        lendBorrow: {
+            totalLent: number;
+            totalBorrowed: number;
+            netPosition: number;
+        };
+    }>;
+    analyticsMonthlyTrends(userId: string, data?: {
+        months?: number;
+    }): Promise<{
+        period: {
+            months: number;
+            startDate: string;
+            endDate: string;
+        };
+        trends: {
+            month: string;
+            income: number;
+            expenses: number;
+            netCashFlow: number;
+            savingsRate: number;
+        }[];
+    }>;
+    private auditAction;
+}

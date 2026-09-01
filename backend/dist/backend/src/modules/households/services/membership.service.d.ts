@@ -1,0 +1,33 @@
+import { Repository, DataSource } from 'typeorm';
+import { Cache } from 'cache-manager';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { HouseholdMembership } from '../entities/household-membership.entity';
+import { Household } from '../entities/household.entity';
+import { User } from '@modules/auth/entities/user.entity';
+import { UpdateMemberRoleDto } from '../dto/update-member-role.dto';
+import { RedisLockService } from '@common/services/redis-lock.service';
+import { AuditService } from '@modules/audit/services/audit.service';
+import { NotificationService } from '@modules/notifications/services/notification.service';
+export declare class MembershipService {
+    private membershipRepo;
+    private householdRepo;
+    private userRepo;
+    private dataSource;
+    private cacheManager;
+    private eventEmitter;
+    private redisLockService;
+    private auditService;
+    private notificationService;
+    constructor(membershipRepo: Repository<HouseholdMembership>, householdRepo: Repository<Household>, userRepo: Repository<User>, dataSource: DataSource, cacheManager: Cache, eventEmitter: EventEmitter2, redisLockService: RedisLockService, auditService: AuditService, notificationService: NotificationService);
+    findAll(householdId: string, userId: string): Promise<HouseholdMembership[]>;
+    findOne(householdId: string, memberId: string, requesterId: string): Promise<HouseholdMembership>;
+    updateRole(householdId: string, memberId: string, requesterId: string, dto: UpdateMemberRoleDto): Promise<HouseholdMembership>;
+    remove(householdId: string, memberId: string, requesterId: string): Promise<void>;
+    suspend(householdId: string, memberId: string, requesterId: string, reason: string): Promise<void>;
+    unsuspend(householdId: string, memberId: string, requesterId: string): Promise<void>;
+    leave(householdId: string, userId: string): Promise<void>;
+    getMembership(householdId: string, userId: string): Promise<HouseholdMembership | null>;
+    private verifyMembership;
+    private verifyAdmin;
+    private invalidateMembershipCache;
+}
