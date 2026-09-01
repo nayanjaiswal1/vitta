@@ -118,6 +118,7 @@ import { ApiTokensModule } from '@modules/api-tokens/api-tokens.module';
           host: configService.get<string>('redis.host'),
           port: configService.get<number>('redis.port'),
           password: configService.get<string>('redis.password'),
+          tls: configService.get<boolean>('redis.tls') ? {} : undefined,
         },
       }),
       inject: [ConfigService],
