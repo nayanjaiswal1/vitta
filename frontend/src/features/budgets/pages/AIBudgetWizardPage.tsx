@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { useMutation } from '@tanstack/react-query';
-import { aiApi } from '@services/api';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { aiApi, settingsApi } from '@services/api';
 import {
   ArrowLeft,
   Check,
@@ -84,6 +84,25 @@ export default function AIBudgetWizardPage() {
 
   const createBudget = useCreateBudget();
 
+  // Prefill income & fixed expenses from what the user saved last time
+  const { data: savedSettings } = useQuery({
+    queryKey: ['settings'],
+    queryFn: () => settingsApi.get(),
+  });
+  const [hasPrefilled, setHasPrefilled] = useState(false);
+  useEffect(() => {
+    if (hasPrefilled || !savedSettings) return;
+    const { monthlyIncome, fixedExpenses } = savedSettings.preferences || {};
+    if (monthlyIncome || fixedExpenses?.length) {
+      setFinancialInfo((prev) => ({
+        ...prev,
+        monthlyIncome: monthlyIncome || prev.monthlyIncome,
+        regularExpenses: fixedExpenses?.length ? fixedExpenses : prev.regularExpenses,
+      }));
+    }
+    setHasPrefilled(true);
+  }, [savedSettings, hasPrefilled]);
+
   // Mutation to generate budget
   const generateMutation = useMutation({
     mutationFn: aiApi.generateBudget,
@@ -143,6 +162,12 @@ export default function AIBudgetWizardPage() {
     // Exclude budgetMonth from the API payload as it's not allowed by the backend DTO
     const { budgetMonth, ...payload } = financialInfo;
     generateMutation.mutate(payload);
+    settingsApi
+      .update({
+        monthlyIncome: financialInfo.monthlyIncome,
+        fixedExpenses: financialInfo.regularExpenses,
+      })
+      .catch(() => {});
   };
 
   const handleAddExpense = () => {
@@ -178,6 +203,34 @@ export default function AIBudgetWizardPage() {
 
   const totalAllocated = editedBudgets.reduce((sum, b) => sum + b.amount, 0);
   const remaining = generatedBudgets ? generatedBudgets.availableForBudgets - totalAllocated : 0;
+
+  // Everything not spent on debt, regular expenses, or allocated categories ends up as savings.
+  const totalSavings = generatedBudgets
+    ? generatedBudgets.income -
+      generatedBudgets.fixedExpenses.debt -
+      generatedBudgets.fixedExpenses.regular -
+      totalAllocated
+    : 0;
+  const savingsPercent = generatedBudgets?.income
+    ? (totalSavings / generatedBudgets.income) * 100
+    : 0;
+  const health =
+    savingsPercent < 0
+      ? { label: 'Over Budget', className: 'bg-destructive/10 text-destructive' }
+      : savingsPercent >= 40
+        ? { label: 'Excellent', className: 'bg-success/10 text-success' }
+        : savingsPercent >= 20
+          ? { label: 'On Track', className: 'bg-primary/10 text-primary' }
+          : { label: 'Save More', className: 'bg-warning/10 text-warning' };
+  // ponytail: fixed 40/40/20 emergency/SIP/liquid split, revisit if users want it configurable
+  const savingsSplit =
+    totalSavings > 0
+      ? {
+          emergency: totalSavings * 0.4,
+          sip: totalSavings * 0.4,
+          liquid: totalSavings * 0.2,
+        }
+      : null;
 
   return (
     <div className="max-w-5xl mx-auto space-y-4 sm:space-y-5">
@@ -438,6 +491,59 @@ export default function AIBudgetWizardPage() {
                 </p>
               </div>
             </div>
+          </div>
+
+          {/* Budget Health */}
+          <div className="bg-card rounded-lg shadow p-4 sm:p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-lg font-semibold text-foreground">Budget Health</h2>
+              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${health.className}`}>
+                {health.label}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              <div className="bg-muted rounded-lg p-3">
+                <p className="text-xs text-muted-foreground mb-1">Monthly Savings</p>
+                <p className="text-lg sm:text-xl font-bold text-foreground">
+                  {symbol()}
+                  {totalSavings.toFixed(0)}
+                </p>
+              </div>
+              <div className="bg-muted rounded-lg p-3">
+                <p className="text-xs text-muted-foreground mb-1">Savings Rate</p>
+                <p className="text-lg sm:text-xl font-bold text-foreground">
+                  {savingsPercent.toFixed(0)}%
+                </p>
+              </div>
+            </div>
+            {savingsSplit && (
+              <div className="mt-3">
+                <p className="text-xs text-muted-foreground mb-2">Suggested savings split</p>
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="bg-muted rounded-lg p-2 text-center">
+                    <p className="text-xs text-muted-foreground">Emergency</p>
+                    <p className="text-sm font-semibold text-foreground">
+                      {symbol()}
+                      {savingsSplit.emergency.toFixed(0)}
+                    </p>
+                  </div>
+                  <div className="bg-muted rounded-lg p-2 text-center">
+                    <p className="text-xs text-muted-foreground">SIP</p>
+                    <p className="text-sm font-semibold text-foreground">
+                      {symbol()}
+                      {savingsSplit.sip.toFixed(0)}
+                    </p>
+                  </div>
+                  <div className="bg-muted rounded-lg p-2 text-center">
+                    <p className="text-xs text-muted-foreground">Liquid</p>
+                    <p className="text-sm font-semibold text-foreground">
+                      {symbol()}
+                      {savingsSplit.liquid.toFixed(0)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Budget Categories */}

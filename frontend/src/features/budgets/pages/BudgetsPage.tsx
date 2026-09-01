@@ -9,6 +9,7 @@ import {
   TrendingUp,
   PieChart,
   AlertCircle,
+  Wallet,
 } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useSubscriptionStatus } from '@/hooks/useFeatureAccess';
@@ -92,6 +93,12 @@ export default function BudgetsPage() {
               <ChevronRight className="w-4 h-4 text-muted-foreground" />
             </Button>
           </div>
+
+          {/* Payday Planner */}
+          <Button variant="outline" onClick={() => navigate('/budgets/payday-planner')}>
+            <Wallet className="w-4 h-4" />
+            <span>Payday Planner</span>
+          </Button>
 
           {/* Create Button */}
           <Button onClick={handleCreateClick} disabled={isLimitReached}>

@@ -10,6 +10,7 @@ export { accountsApi } from './api/accounts.api';
 export { transactionsApi } from './api/transactions.api';
 export { categoriesApi, tagsApi } from './api/categories.api';
 export { budgetsApi } from './api/budgets.api';
+export { settingsApi } from './api/settings.api';
 export { groupsApi } from './api/groups.api';
 export { investmentsApi } from './api/investments.api';
 export { lendBorrowApi, sharedExpensesApi } from './api/lendBorrow.api';

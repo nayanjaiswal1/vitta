@@ -18,6 +18,7 @@ const ReconciliationPage = lazy(() =>
 const BudgetsPage = lazy(() => import('@features/budgets/pages/BudgetsPage'));
 const CreateBudgetPage = lazy(() => import('@features/budgets/pages/CreateBudgetPage'));
 const AIBudgetWizardPage = lazy(() => import('@features/budgets/pages/AIBudgetWizardPage'));
+const PaydayPlannerPage = lazy(() => import('@features/budgets/pages/PaydayPlannerPage'));
 const BudgetMonthDetailsPage = lazy(() => import('@features/budgets/pages/BudgetMonthDetailsPage'));
 const GroupsPage = lazy(() => import('@features/groups/pages/GroupsPage'));
 const GroupDetailPage = lazy(() => import('@features/groups/pages/GroupDetailPage'));
@@ -123,6 +124,10 @@ export const protectedRoutes: RouteObject[] = [
   {
     path: '/budgets/ai-wizard',
     element: <AIBudgetWizardPage />,
+  },
+  {
+    path: '/budgets/payday-planner',
+    element: <PaydayPlannerPage />,
   },
   {
     path: '/budgets/:year/:month',

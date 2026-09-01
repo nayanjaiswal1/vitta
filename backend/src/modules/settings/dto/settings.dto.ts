@@ -77,6 +77,20 @@ export class UpdateSettingsDto {
     defaultAccountId?: string;
     categories?: { [senderEmail: string]: string };
   };
+
+  @ApiPropertyOptional({ description: 'Saved monthly income for budget tools' })
+  @IsOptional()
+  @IsNumber()
+  monthlyIncome?: number;
+
+  @ApiPropertyOptional({
+    description: 'Saved recurring/fixed monthly expenses for budget tools',
+    type: [String],
+  })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  fixedExpenses?: string[];
 }
 
 export class ParsingPreferencesDto {

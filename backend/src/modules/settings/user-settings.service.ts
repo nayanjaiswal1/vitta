@@ -59,6 +59,8 @@ export class UserSettingsService {
     if (dto.parsingPreferences !== undefined) {
       prefs.parsingPreferences = { ...prefs.parsingPreferences, ...dto.parsingPreferences };
     }
+    if (dto.monthlyIncome !== undefined) prefs.monthlyIncome = dto.monthlyIncome;
+    if (dto.fixedExpenses !== undefined) prefs.fixedExpenses = dto.fixedExpenses;
 
     settings.preferences = prefs;
     await this.userSettingsRepository.save(settings);
