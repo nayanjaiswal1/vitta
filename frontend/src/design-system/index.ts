@@ -10,11 +10,7 @@
 // Tokens
 export * from './tokens';
 
-// Themes
-export * from './themes';
-
-// Providers
-export * from './providers/ThemeProvider';
+// Theming lives in @/contexts/ThemeContext (mode + palette), not here.
 
 // Components
 export * from './components';

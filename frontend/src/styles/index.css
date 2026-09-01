@@ -3,190 +3,551 @@
 @tailwind utilities;
 
 @layer base {
-  /* CSS Variables - Light Mode (Default) */
+  /* ============================================================
+     Theme: Trust & Clarity (default palette)
+     Deep navy ink + warm amber accent, money-green success.
+     Toggled by [data-palette] on <html>; light/dark via .dark class.
+     ============================================================ */
   :root {
     color-scheme: light;
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --success: 142 76% 36%;
-    --success-foreground: 144 61% 95%;
-    --warning: 38 92% 50%;
-    --warning-foreground: 48 96% 89%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
     --radius: 0.5rem;
 
-    /* Interactive state tokens (referenced by tailwind.config.js) */
-    --primary-hover: 221.2 83.2% 47%;
-    --primary-active: 221.2 83.2% 42%;
-    --secondary-hover: 210 40% 90%;
-    --secondary-active: 210 40% 85%;
-    --destructive-hover: 0 84.2% 54%;
-    --destructive-active: 0 84.2% 48%;
-    --success-hover: 142 76% 31%;
-    --success-active: 142 76% 27%;
-    --warning-hover: 38 92% 45%;
-    --warning-active: 38 92% 40%;
-    --accent-hover: 210 40% 90%;
-    --card-hover: 210 40% 98%;
+    --font-heading: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
 
-    /* Error / Info semantic colors */
-    --error: 0 84.2% 60.2%;
-    --error-foreground: 210 40% 98%;
-    --error-hover: 0 84.2% 54%;
-    --error-active: 0 84.2% 48%;
-    --info: 221.2 83.2% 53.3%;
-    --info-foreground: 210 40% 98%;
-    --info-hover: 221.2 83.2% 47%;
-    --info-active: 221.2 83.2% 42%;
+    --background: 0 0% 100%;
+    --foreground: 213 55% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 213 55% 12%;
+    --card-hover: 213 20% 98%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 213 55% 12%;
 
-    /* Surfaces, borders, dividers */
-    --border-strong: 214.3 31.8% 80%;
-    --border-subtle: 214.3 31.8% 95%;
-    --divider: 214.3 31.8% 88%;
+    --primary: 213 60% 17%;
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 213 60% 23%;
+    --primary-active: 213 60% 29%;
+
+    --secondary: 213 20% 95%;
+    --secondary-foreground: 213 55% 15%;
+    --secondary-hover: 213 20% 91%;
+    --secondary-active: 213 20% 87%;
+
+    --muted: 213 20% 95%;
+    --muted-foreground: 213 12% 42%;
+
+    --accent: 32 95% 44%;
+    --accent-foreground: 0 0% 100%;
+    --accent-hover: 32 95% 39%;
+
+    --destructive: 0 72% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-hover: 0 72% 37%;
+    --destructive-active: 0 72% 32%;
+
+    --success: 142 72% 29%;
+    --success-foreground: 144 61% 96%;
+    --success-hover: 142 72% 24%;
+    --success-active: 142 72% 20%;
+
+    --warning: 32 95% 44%;
+    --warning-foreground: 32 100% 98%;
+    --warning-hover: 32 95% 39%;
+    --warning-active: 32 95% 34%;
+
+    --error: 0 72% 42%;
+    --error-foreground: 0 0% 100%;
+    --error-hover: 0 72% 37%;
+    --error-active: 0 72% 32%;
+
+    --info: 213 60% 40%;
+    --info-foreground: 0 0% 100%;
+    --info-hover: 213 60% 35%;
+    --info-active: 213 60% 30%;
+
+    --border: 213 20% 88%;
+    --border-strong: 213 20% 75%;
+    --border-subtle: 213 20% 93%;
+    --divider: 213 20% 88%;
+
+    --input: 213 20% 88%;
+    --input-background: 0 0% 100%;
+    --input-foreground: 213 55% 12%;
+    --input-border: 213 20% 88%;
+    --input-focus: 213 60% 17%;
+    --input-disabled: 213 20% 93%;
+    --input-error: 0 72% 42%;
+
+    --ring: 213 60% 17%;
     --modal: 0 0% 100%;
-    --modal-foreground: 222.2 84% 4.9%;
-    --modal-overlay: 222.2 47.4% 11.2%;
-    --overlay: 222.2 47.4% 11.2%;
+    --modal-foreground: 213 55% 12%;
+    --modal-overlay: 213 55% 12%;
+    --overlay: 213 55% 12%;
     --shadow: 0 0% 0%;
 
-    /* Form inputs */
-    --input-background: 0 0% 100%;
-    --input-foreground: 222.2 84% 4.9%;
-    --input-border: 214.3 31.8% 91.4%;
-    --input-focus: 221.2 83.2% 53.3%;
-    --input-disabled: 210 40% 96.1%;
-    --input-error: 0 84.2% 60.2%;
+    --scrollbar-track: 213 20% 95%;
+    --scrollbar-thumb: 213 12% 75%;
+    --scrollbar-thumb-hover: 213 12% 65%;
 
-    /* Themed scrollbar */
-    --scrollbar-track: 210 40% 96.1%;
-    --scrollbar-thumb: 214.3 20% 75%;
-    --scrollbar-thumb-hover: 214.3 20% 65%;
-
-    /* Gradient definitions */
     --gradient-dawn: linear-gradient(
       135deg,
-      hsl(210 100% 97%) 0%,
-      hsl(220 100% 98%) 50%,
-      hsl(200 100% 97%) 100%
+      hsl(213 60% 97%) 0%,
+      hsl(32 70% 96%) 50%,
+      hsl(213 30% 98%) 100%
     );
-    --gradient-primary: linear-gradient(135deg, hsl(221.2 83.2% 53.3%) 0%, hsl(217 91% 60%) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(270 50% 40%) 0%, hsl(310 48% 45%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(213 60% 17%) 0%, hsl(213 55% 32%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(32 95% 44%) 0%, hsl(213 60% 30%) 100%);
   }
 
-  /* Dark Mode Variables */
   .dark {
     color-scheme: dark;
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --success: 142 71% 45%;
-    --success-foreground: 144 61% 95%;
-    --warning: 38 92% 50%;
-    --warning-foreground: 48 96% 89%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    --background: 220 45% 6%;
+    --foreground: 210 30% 95%;
+    --card: 220 40% 8%;
+    --card-foreground: 210 30% 95%;
+    --card-hover: 215 30% 12%;
+    --popover: 220 40% 8%;
+    --popover-foreground: 210 30% 95%;
 
-    /* Interactive state tokens (referenced by tailwind.config.js) */
-    --primary-hover: 217.2 91.2% 66%;
-    --primary-active: 217.2 91.2% 72%;
-    --secondary-hover: 217.2 32.6% 23%;
-    --secondary-active: 217.2 32.6% 28%;
-    --destructive-hover: 0 62.8% 37%;
-    --destructive-active: 0 62.8% 44%;
-    --success-hover: 142 71% 50%;
-    --success-active: 142 71% 55%;
-    --warning-hover: 38 92% 56%;
-    --warning-active: 38 92% 62%;
-    --accent-hover: 217.2 32.6% 23%;
-    --card-hover: 222.2 47.4% 11.2%;
+    --primary: 213 70% 58%;
+    --primary-foreground: 220 45% 8%;
+    --primary-hover: 213 70% 64%;
+    --primary-active: 213 70% 70%;
 
-    /* Error / Info semantic colors */
-    --error: 0 62.8% 40%;
-    --error-foreground: 210 40% 98%;
-    --error-hover: 0 62.8% 47%;
-    --error-active: 0 62.8% 54%;
-    --info: 217.2 91.2% 59.8%;
-    --info-foreground: 222.2 47.4% 11.2%;
-    --info-hover: 217.2 91.2% 66%;
-    --info-active: 217.2 91.2% 72%;
+    --secondary: 215 30% 15%;
+    --secondary-foreground: 210 30% 95%;
+    --secondary-hover: 215 30% 19%;
+    --secondary-active: 215 30% 23%;
 
-    /* Surfaces, borders, dividers */
-    --border-strong: 217.2 32.6% 32%;
-    --border-subtle: 217.2 32.6% 13%;
-    --divider: 217.2 32.6% 24%;
-    --modal: 222.2 84% 4.9%;
-    --modal-foreground: 210 40% 98%;
+    --muted: 215 30% 15%;
+    --muted-foreground: 215 15% 65%;
+
+    --accent: 32 95% 55%;
+    --accent-foreground: 220 45% 8%;
+    --accent-hover: 32 95% 60%;
+
+    --destructive: 0 65% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-hover: 0 65% 50%;
+    --destructive-active: 0 65% 55%;
+
+    --success: 142 65% 42%;
+    --success-foreground: 144 61% 96%;
+    --success-hover: 142 65% 47%;
+    --success-active: 142 65% 52%;
+
+    --warning: 32 95% 55%;
+    --warning-foreground: 32 20% 10%;
+    --warning-hover: 32 95% 60%;
+    --warning-active: 32 95% 65%;
+
+    --error: 0 65% 45%;
+    --error-foreground: 0 0% 100%;
+    --error-hover: 0 65% 50%;
+    --error-active: 0 65% 55%;
+
+    --info: 213 70% 58%;
+    --info-foreground: 220 45% 8%;
+    --info-hover: 213 70% 64%;
+    --info-active: 213 70% 70%;
+
+    --border: 215 30% 16%;
+    --border-strong: 215 30% 28%;
+    --border-subtle: 215 30% 12%;
+    --divider: 215 30% 18%;
+
+    --input: 215 30% 16%;
+    --input-background: 215 30% 10%;
+    --input-foreground: 210 30% 95%;
+    --input-border: 215 30% 16%;
+    --input-focus: 213 70% 58%;
+    --input-disabled: 215 30% 14%;
+    --input-error: 0 65% 48%;
+
+    --ring: 213 70% 58%;
+    --modal: 220 40% 8%;
+    --modal-foreground: 210 30% 95%;
     --modal-overlay: 0 0% 0%;
     --overlay: 0 0% 0%;
     --shadow: 0 0% 0%;
 
-    /* Form inputs */
-    --input-background: 217.2 32.6% 12%;
-    --input-foreground: 210 40% 98%;
-    --input-border: 217.2 32.6% 17.5%;
-    --input-focus: 217.2 91.2% 59.8%;
-    --input-disabled: 217.2 32.6% 17.5%;
-    --input-error: 0 62.8% 45%;
+    --scrollbar-track: 220 40% 9%;
+    --scrollbar-thumb: 215 30% 26%;
+    --scrollbar-thumb-hover: 215 30% 36%;
 
-    /* Themed scrollbar */
-    --scrollbar-track: 222.2 47.4% 9%;
-    --scrollbar-thumb: 217.2 32.6% 28%;
-    --scrollbar-thumb-hover: 217.2 32.6% 38%;
-
-    /* Dark mode gradient adjustments */
     --gradient-dawn: linear-gradient(
       135deg,
-      hsl(222.2 84% 8%) 0%,
-      hsl(220 84% 10%) 50%,
-      hsl(218 84% 8%) 100%
+      hsl(220 45% 9%) 0%,
+      hsl(213 45% 11%) 50%,
+      hsl(220 40% 8%) 100%
     );
-    --gradient-primary: linear-gradient(135deg, hsl(217.2 91.2% 59.8%) 0%, hsl(213 91% 65%) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(270 60% 50%) 0%, hsl(310 58% 55%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(213 70% 58%) 0%, hsl(213 60% 68%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(32 95% 55%) 0%, hsl(213 70% 62%) 100%);
+  }
+
+  /* ============================================================
+     Theme: Modern Wealth
+     Near-black ink + violet CTA + gold accent. Bolder, premium feel.
+     ============================================================ */
+  [data-palette='wealth'] {
+    --font-heading: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --card-hover: 220 20% 98%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 258 90% 66%;
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 258 90% 60%;
+    --primary-active: 258 85% 54%;
+
+    --secondary: 220 20% 95%;
+    --secondary-foreground: 222 47% 15%;
+    --secondary-hover: 220 20% 91%;
+    --secondary-active: 220 20% 87%;
+
+    --muted: 220 20% 95%;
+    --muted-foreground: 220 12% 42%;
+
+    --accent: 38 92% 50%;
+    --accent-foreground: 222 47% 11%;
+    --accent-hover: 38 92% 45%;
+
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-hover: 0 70% 45%;
+    --destructive-active: 0 70% 40%;
+
+    --success: 142 71% 40%;
+    --success-foreground: 144 61% 96%;
+    --success-hover: 142 71% 35%;
+    --success-active: 142 71% 30%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 38 100% 98%;
+    --warning-hover: 38 92% 45%;
+    --warning-active: 38 92% 40%;
+
+    --error: 0 70% 50%;
+    --error-foreground: 0 0% 100%;
+    --error-hover: 0 70% 45%;
+    --error-active: 0 70% 40%;
+
+    --info: 258 90% 66%;
+    --info-foreground: 0 0% 100%;
+    --info-hover: 258 90% 60%;
+    --info-active: 258 85% 54%;
+
+    --border: 220 20% 88%;
+    --border-strong: 220 20% 75%;
+    --border-subtle: 220 20% 93%;
+    --divider: 220 20% 88%;
+
+    --input: 220 20% 88%;
+    --input-background: 0 0% 100%;
+    --input-foreground: 222 47% 11%;
+    --input-border: 220 20% 88%;
+    --input-focus: 258 90% 66%;
+    --input-disabled: 220 20% 93%;
+    --input-error: 0 70% 50%;
+
+    --ring: 258 90% 66%;
+    --modal: 0 0% 100%;
+    --modal-foreground: 222 47% 11%;
+    --modal-overlay: 222 47% 11%;
+    --overlay: 222 47% 11%;
+
+    --scrollbar-track: 220 20% 95%;
+    --scrollbar-thumb: 220 12% 75%;
+    --scrollbar-thumb-hover: 220 12% 65%;
+
+    --gradient-dawn: linear-gradient(
+      135deg,
+      hsl(258 60% 97%) 0%,
+      hsl(38 70% 96%) 50%,
+      hsl(220 30% 98%) 100%
+    );
+    --gradient-primary: linear-gradient(135deg, hsl(258 90% 66%) 0%, hsl(280 80% 68%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(38 92% 50%) 0%, hsl(258 90% 66%) 100%);
+  }
+
+  .dark[data-palette='wealth'] {
+    --background: 224 45% 7%;
+    --foreground: 220 20% 96%;
+    --card: 224 40% 9%;
+    --card-foreground: 220 20% 96%;
+    --card-hover: 222 30% 13%;
+    --popover: 224 40% 9%;
+    --popover-foreground: 220 20% 96%;
+
+    --primary: 258 90% 72%;
+    --primary-foreground: 224 45% 9%;
+    --primary-hover: 258 90% 77%;
+    --primary-active: 258 90% 82%;
+
+    --secondary: 222 30% 16%;
+    --secondary-foreground: 220 20% 96%;
+    --secondary-hover: 222 30% 20%;
+    --secondary-active: 222 30% 24%;
+
+    --muted: 222 30% 16%;
+    --muted-foreground: 220 15% 65%;
+
+    --accent: 38 92% 58%;
+    --accent-foreground: 224 45% 9%;
+    --accent-hover: 38 92% 63%;
+
+    --destructive: 0 65% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-hover: 0 65% 55%;
+    --destructive-active: 0 65% 60%;
+
+    --success: 142 65% 45%;
+    --success-foreground: 144 61% 96%;
+    --success-hover: 142 65% 50%;
+    --success-active: 142 65% 55%;
+
+    --warning: 38 92% 58%;
+    --warning-foreground: 38 30% 10%;
+    --warning-hover: 38 92% 63%;
+    --warning-active: 38 92% 68%;
+
+    --error: 0 65% 50%;
+    --error-foreground: 0 0% 100%;
+    --error-hover: 0 65% 55%;
+    --error-active: 0 65% 60%;
+
+    --info: 258 90% 72%;
+    --info-foreground: 224 45% 9%;
+    --info-hover: 258 90% 77%;
+    --info-active: 258 90% 82%;
+
+    --border: 222 30% 17%;
+    --border-strong: 222 30% 30%;
+    --border-subtle: 222 30% 13%;
+    --divider: 222 30% 19%;
+
+    --input: 222 30% 17%;
+    --input-background: 222 30% 11%;
+    --input-foreground: 220 20% 96%;
+    --input-border: 222 30% 17%;
+    --input-focus: 258 90% 72%;
+    --input-disabled: 222 30% 15%;
+    --input-error: 0 65% 53%;
+
+    --ring: 258 90% 72%;
+    --modal: 224 40% 9%;
+    --modal-foreground: 220 20% 96%;
+    --modal-overlay: 0 0% 0%;
+    --overlay: 0 0% 0%;
+
+    --scrollbar-track: 224 40% 10%;
+    --scrollbar-thumb: 222 30% 27%;
+    --scrollbar-thumb-hover: 222 30% 37%;
+
+    --gradient-dawn: linear-gradient(
+      135deg,
+      hsl(224 45% 10%) 0%,
+      hsl(258 40% 12%) 50%,
+      hsl(224 40% 9%) 100%
+    );
+    --gradient-primary: linear-gradient(135deg, hsl(258 90% 72%) 0%, hsl(280 80% 74%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(38 92% 58%) 0%, hsl(258 90% 72%) 100%);
+  }
+
+  /* ============================================================
+     Theme: Calm Indigo
+     Indigo primary + emerald success. Accessible, friendly, still professional.
+     ============================================================ */
+  [data-palette='indigo'] {
+    --font-heading: 'Lexend', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
+
+    --background: 0 0% 100%;
+    --foreground: 226 40% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: 226 40% 13%;
+    --card-hover: 230 20% 98%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 226 40% 13%;
+
+    --primary: 244 63% 47%;
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 244 63% 42%;
+    --primary-active: 244 63% 37%;
+
+    --secondary: 230 20% 95%;
+    --secondary-foreground: 226 40% 16%;
+    --secondary-hover: 230 20% 91%;
+    --secondary-active: 230 20% 87%;
+
+    --muted: 230 20% 95%;
+    --muted-foreground: 226 12% 42%;
+
+    --accent: 160 84% 30%;
+    --accent-foreground: 0 0% 100%;
+    --accent-hover: 160 84% 25%;
+
+    --destructive: 0 74% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-hover: 0 74% 46%;
+    --destructive-active: 0 74% 41%;
+
+    --success: 160 84% 30%;
+    --success-foreground: 160 60% 96%;
+    --success-hover: 160 84% 25%;
+    --success-active: 160 84% 20%;
+
+    --warning: 32 95% 44%;
+    --warning-foreground: 32 100% 98%;
+    --warning-hover: 32 95% 39%;
+    --warning-active: 32 95% 34%;
+
+    --error: 0 74% 51%;
+    --error-foreground: 0 0% 100%;
+    --error-hover: 0 74% 46%;
+    --error-active: 0 74% 41%;
+
+    --info: 244 63% 47%;
+    --info-foreground: 0 0% 100%;
+    --info-hover: 244 63% 42%;
+    --info-active: 244 63% 37%;
+
+    --border: 230 20% 88%;
+    --border-strong: 230 20% 75%;
+    --border-subtle: 230 20% 93%;
+    --divider: 230 20% 88%;
+
+    --input: 230 20% 88%;
+    --input-background: 0 0% 100%;
+    --input-foreground: 226 40% 13%;
+    --input-border: 230 20% 88%;
+    --input-focus: 244 63% 47%;
+    --input-disabled: 230 20% 93%;
+    --input-error: 0 74% 51%;
+
+    --ring: 244 63% 47%;
+    --modal: 0 0% 100%;
+    --modal-foreground: 226 40% 13%;
+    --modal-overlay: 226 40% 13%;
+    --overlay: 226 40% 13%;
+
+    --scrollbar-track: 230 20% 95%;
+    --scrollbar-thumb: 230 12% 75%;
+    --scrollbar-thumb-hover: 230 12% 65%;
+
+    --gradient-dawn: linear-gradient(
+      135deg,
+      hsl(244 60% 97%) 0%,
+      hsl(160 50% 96%) 50%,
+      hsl(230 30% 98%) 100%
+    );
+    --gradient-primary: linear-gradient(135deg, hsl(244 63% 47%) 0%, hsl(260 60% 55%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(160 84% 30%) 0%, hsl(244 63% 47%) 100%);
+  }
+
+  .dark[data-palette='indigo'] {
+    --background: 230 30% 7%;
+    --foreground: 220 25% 96%;
+    --card: 230 28% 9%;
+    --card-foreground: 220 25% 96%;
+    --card-hover: 228 25% 13%;
+    --popover: 230 28% 9%;
+    --popover-foreground: 220 25% 96%;
+
+    --primary: 243 75% 68%;
+    --primary-foreground: 230 30% 9%;
+    --primary-hover: 243 75% 73%;
+    --primary-active: 243 75% 78%;
+
+    --secondary: 228 25% 16%;
+    --secondary-foreground: 220 25% 96%;
+    --secondary-hover: 228 25% 20%;
+    --secondary-active: 228 25% 24%;
+
+    --muted: 228 25% 16%;
+    --muted-foreground: 225 15% 65%;
+
+    --accent: 158 64% 45%;
+    --accent-foreground: 230 30% 9%;
+    --accent-hover: 158 64% 50%;
+
+    --destructive: 0 65% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-hover: 0 65% 55%;
+    --destructive-active: 0 65% 60%;
+
+    --success: 158 64% 45%;
+    --success-foreground: 160 60% 96%;
+    --success-hover: 158 64% 50%;
+    --success-active: 158 64% 55%;
+
+    --warning: 32 95% 58%;
+    --warning-foreground: 32 30% 10%;
+    --warning-hover: 32 95% 63%;
+    --warning-active: 32 95% 68%;
+
+    --error: 0 65% 50%;
+    --error-foreground: 0 0% 100%;
+    --error-hover: 0 65% 55%;
+    --error-active: 0 65% 60%;
+
+    --info: 243 75% 68%;
+    --info-foreground: 230 30% 9%;
+    --info-hover: 243 75% 73%;
+    --info-active: 243 75% 78%;
+
+    --border: 228 25% 17%;
+    --border-strong: 228 25% 30%;
+    --border-subtle: 228 25% 13%;
+    --divider: 228 25% 19%;
+
+    --input: 228 25% 17%;
+    --input-background: 228 25% 11%;
+    --input-foreground: 220 25% 96%;
+    --input-border: 228 25% 17%;
+    --input-focus: 243 75% 68%;
+    --input-disabled: 228 25% 15%;
+    --input-error: 0 65% 53%;
+
+    --ring: 243 75% 68%;
+    --modal: 230 28% 9%;
+    --modal-foreground: 220 25% 96%;
+    --modal-overlay: 0 0% 0%;
+    --overlay: 0 0% 0%;
+
+    --scrollbar-track: 230 28% 10%;
+    --scrollbar-thumb: 228 25% 27%;
+    --scrollbar-thumb-hover: 228 25% 37%;
+
+    --gradient-dawn: linear-gradient(
+      135deg,
+      hsl(230 30% 10%) 0%,
+      hsl(243 40% 12%) 50%,
+      hsl(230 28% 9%) 100%
+    );
+    --gradient-primary: linear-gradient(135deg, hsl(243 75% 68%) 0%, hsl(260 65% 72%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(158 64% 45%) 0%, hsl(243 75% 68%) 100%);
   }
 
   /* Subtle texture background - theme aware */
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
     background-image:
-      radial-gradient(circle at 20% 50%, hsla(221, 83%, 53%, 0.03) 0%, transparent 50%),
-      radial-gradient(circle at 80% 80%, hsla(270, 50%, 45%, 0.03) 0%, transparent 50%);
+      radial-gradient(circle at 20% 50%, hsl(var(--primary) / 0.04) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, hsl(var(--accent) / 0.04) 0%, transparent 50%);
     background-attachment: fixed;
   }
 
   .dark body {
     background-image:
-      radial-gradient(circle at 20% 50%, hsla(217, 91%, 60%, 0.05) 0%, transparent 50%),
-      radial-gradient(circle at 80% 80%, hsla(270, 60%, 50%, 0.05) 0%, transparent 50%);
+      radial-gradient(circle at 20% 50%, hsl(var(--primary) / 0.06) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, hsl(var(--accent) / 0.06) 0%, transparent 50%);
   }
 
   /* Themed scrollbars - adapt to light/dark via CSS variables */
@@ -226,7 +587,7 @@
   h4,
   h5,
   h6 {
-    @apply font-sans text-foreground;
+    @apply font-heading text-foreground;
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.02em;

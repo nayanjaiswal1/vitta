@@ -73,19 +73,9 @@ mv tailwind.config.design-system.js tailwind.config.js
 
 ## Usage
 
-### 1. Wrap Your App with ThemeProvider
+### 1. App is already wrapped with ThemeProvider
 
-```tsx
-import { ThemeProvider } from '@/design-system';
-
-function App() {
-  return (
-    <ThemeProvider defaultTheme="system">
-      {/* Your app */}
-    </ThemeProvider>
-  );
-}
-```
+Theming (light/dark mode + color palette) lives in `@/contexts/ThemeContext`, wired up once in `main.tsx`. It applies a `.dark` class and a `data-palette` attribute to `<html>`; the CSS variables consumed by this design system are defined per-palette in `src/styles/index.css`. Don't add a second theme provider here.
 
 ### 2. Use Design System Components
 
@@ -111,7 +101,7 @@ function Example() {
 ### 3. Access Theme (Only for Toggle UI)
 
 ```tsx
-import { useTheme } from '@/design-system';
+import { useTheme } from '@/contexts/ThemeContext';
 
 function ThemeToggle() {
   const { theme, setTheme } = useTheme();
@@ -200,43 +190,15 @@ function Component() {
 }
 ```
 
-## Adding a New Theme
+## Adding a New Color Palette
 
-1. Create theme file: `themes/brand.theme.ts`
+Palettes (currently `trust`, `wealth`, `indigo`) are pure CSS variable blocks, not component code.
 
-```ts
-import { Theme } from './theme.types';
+1. Add a `[data-palette="yourname"]` block (light) and `.dark[data-palette="yourname"]` block (dark) to `src/styles/index.css`, setting every semantic color variable (`--primary`, `--accent`, `--success`, etc.) plus `--font-heading`/`--font-body`.
+2. Add `'yourname'` to the `Palette` type in `src/types/context.types.ts`.
+3. Add it to `PALETTE_OPTIONS` in `src/components/theme/PaletteSwitcher.tsx` so it shows up in the switcher.
 
-export const brandTheme: Theme = {
-  name: 'brand',
-  colors: {
-    // ALL keys from ThemeColors interface MUST be present
-    background: '...',
-    foreground: '...',
-    // ... all other keys
-  },
-};
-```
-
-2. Register in `themes/index.ts`:
-
-```ts
-import { brandTheme } from './brand.theme';
-
-export const themes = {
-  light: lightTheme,
-  dark: darkTheme,
-  brand: brandTheme, // Add here
-};
-```
-
-3. Update `ThemeName` type in `theme.types.ts`:
-
-```ts
-export type ThemeName = 'light' | 'dark' | 'brand' | 'system';
-```
-
-**NO component code changes required!**
+**NO component code changes required** — components only ever consume `bg-primary`, `text-foreground`, etc.
 
 ## Design Tokens Reference
 
@@ -377,7 +339,7 @@ Consider adding ESLint rules to enforce:
 **A:** No. All styling must go through the design system.
 
 ### Q: How do I debug which theme is active?
-**A:** Use the `useTheme` hook: `const { resolvedTheme } = useTheme();`. But components should NEVER check this value.
+**A:** Use the `useTheme` hook from `@/contexts/ThemeContext`: `const { actualTheme, palette } = useTheme();`. But components should NEVER branch rendering on this value — only toggle UI reads it.
 
 ### Q: Can I create a one-off component style?
 **A:** No. All components must either use existing primitives or create a new primitive that follows the design system rules.

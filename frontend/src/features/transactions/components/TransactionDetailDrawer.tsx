@@ -381,7 +381,7 @@ export default function TransactionDetailDrawer({
                     <div className="flex items-center gap-2">
                       <div
                         className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-medium text-white"
-                        style={{ backgroundColor: item.category?.color || '#6b7280' }}
+                        style={{ backgroundColor: item.category?.color || 'hsl(var(--muted-foreground))' }}
                       >
                         {item.category?.name?.charAt(0)?.toUpperCase() || '?'}
                       </div>

@@ -61,14 +61,14 @@ export default function CategoryDetailPage() {
         label: 'Transactions',
         value: transactionCount,
         icon: Calendar,
-        color: '#3b82f6',
+        color: 'hsl(var(--primary))',
       },
       {
         id: 'total',
         label: 'Total Amount',
         value: formatLocale(totalAmount),
         icon: DollarSign,
-        color: categoryData?.type === 'income' ? '#10b981' : '#ef4444',
+        color: categoryData?.type === 'income' ? 'hsl(var(--success))' : 'hsl(var(--destructive))',
         details: [
           { label: 'Total Amount', value: formatLocale(totalAmount) },
           {
@@ -83,7 +83,7 @@ export default function CategoryDetailPage() {
         label: 'Type',
         value: categoryData?.type === 'income' ? 'Income' : 'Expense',
         icon: categoryData?.type === 'income' ? TrendingUp : TrendingDown,
-        color: categoryData?.type === 'income' ? '#10b981' : '#ef4444',
+        color: categoryData?.type === 'income' ? 'hsl(var(--success))' : 'hsl(var(--destructive))',
       },
     ],
     [transactionCount, totalAmount, categoryData, formatLocale],
@@ -113,7 +113,7 @@ export default function CategoryDetailPage() {
           <div className="flex items-center gap-3 flex-1">
             <div
               className="h-12 w-12 rounded-full flex items-center justify-center"
-              style={{ backgroundColor: categoryData?.color || '#3B82F6' }}
+              style={{ backgroundColor: categoryData?.color || 'hsl(var(--primary))' }}
             >
               {categoryData?.icon && <span className="text-2xl">{categoryData.icon}</span>}
             </div>

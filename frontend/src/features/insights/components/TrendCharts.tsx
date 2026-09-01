@@ -57,22 +57,41 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({ trends }) => {
       <div className="mb-6">
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#374151" opacity={0.3} />
-            <XAxis dataKey="category" stroke="#9ca3af" style={{ fontSize: '12px' }} />
-            <YAxis stroke="#9ca3af" style={{ fontSize: '12px' }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.5} />
+            <XAxis
+              dataKey="category"
+              stroke="hsl(var(--muted-foreground))"
+              style={{ fontSize: '12px' }}
+            />
+            <YAxis stroke="hsl(var(--muted-foreground))" style={{ fontSize: '12px' }} />
             <Tooltip
               contentStyle={{
-                backgroundColor: '#1f2937',
-                border: '1px solid #374151',
+                backgroundColor: 'hsl(var(--popover))',
+                border: '1px solid hsl(var(--border))',
                 borderRadius: '8px',
-                color: '#fff',
+                color: 'hsl(var(--popover-foreground))',
               }}
               formatter={(value: number) => `${symbol()}${value.toFixed(2)}`}
             />
             <Legend />
-            <Bar dataKey="currentMonth" fill="#3b82f6" name="Current Month" radius={[8, 8, 0, 0]} />
-            <Bar dataKey="lastMonth" fill="#8b5cf6" name="Last Month" radius={[8, 8, 0, 0]} />
-            <Bar dataKey="threeMonthAvg" fill="#10b981" name="3-Month Avg" radius={[8, 8, 0, 0]} />
+            <Bar
+              dataKey="currentMonth"
+              fill="hsl(var(--primary))"
+              name="Current Month"
+              radius={[8, 8, 0, 0]}
+            />
+            <Bar
+              dataKey="lastMonth"
+              fill="hsl(var(--accent))"
+              name="Last Month"
+              radius={[8, 8, 0, 0]}
+            />
+            <Bar
+              dataKey="threeMonthAvg"
+              fill="hsl(var(--success))"
+              name="3-Month Avg"
+              radius={[8, 8, 0, 0]}
+            />
           </BarChart>
         </ResponsiveContainer>
       </div>

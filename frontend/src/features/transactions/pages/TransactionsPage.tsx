@@ -408,7 +408,7 @@ export default function TransactionsPage() {
         label: 'Transactions',
         value: transactionData.length,
         icon: DollarSign,
-        color: '#3b82f6',
+        color: 'hsl(var(--primary))',
         details: [
           { label: 'Total Transactions', value: transactionData.length },
           {
@@ -427,7 +427,7 @@ export default function TransactionsPage() {
         label: 'Income',
         value: formatLocale(totalIncome),
         icon: TrendingUp,
-        color: '#10b981',
+        color: 'hsl(var(--success))',
         details: [
           { label: 'Total Income', value: formatLocale(totalIncome) },
           {
@@ -446,7 +446,7 @@ export default function TransactionsPage() {
         label: 'Expense',
         value: formatLocale(totalExpense),
         icon: TrendingDown,
-        color: '#ef4444',
+        color: 'hsl(var(--destructive))',
         details: [
           { label: 'Total Expense', value: formatLocale(totalExpense) },
           {
@@ -465,7 +465,7 @@ export default function TransactionsPage() {
         label: 'Net',
         value: formatLocale(Math.abs(netAmount)),
         icon: netAmount >= 0 ? TrendingUp : TrendingDown,
-        color: netAmount >= 0 ? '#10b981' : '#ef4444',
+        color: netAmount >= 0 ? 'hsl(var(--success))' : 'hsl(var(--destructive))',
         details: [
           { label: 'Net Amount', value: formatLocale(netAmount) },
           { label: 'Status', value: netAmount >= 0 ? 'Surplus' : 'Deficit' },

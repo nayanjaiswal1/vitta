@@ -4,6 +4,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { LogOut, User, Settings, CreditCard, Menu, ChevronRight } from 'lucide-react';
 import ThemeToggleButton from '@/components/theme/ThemeToggleButton';
+import PaletteSwitcher from '@/components/theme/PaletteSwitcher';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { authApi } from '@services/api';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
@@ -132,6 +133,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
 
       {/* Right side controls */}
       <div className="flex items-center gap-3">
+        <PaletteSwitcher />
         <ThemeToggleButton />
 
         {/* Notification bell */}

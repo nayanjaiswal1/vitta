@@ -66,14 +66,14 @@ export default function TagDetailPage() {
         label: 'Transactions',
         value: transactionCount,
         icon: Calendar,
-        color: '#3b82f6',
+        color: 'hsl(var(--primary))',
       },
       {
         id: 'income',
         label: 'Income',
         value: formatLocale(totalIncome),
         icon: TrendingUp,
-        color: '#10b981',
+        color: 'hsl(var(--success))',
         details: [
           { label: 'Total Income', value: formatLocale(totalIncome) },
           {
@@ -87,7 +87,7 @@ export default function TagDetailPage() {
         label: 'Expense',
         value: formatLocale(totalExpense),
         icon: TrendingDown,
-        color: '#ef4444',
+        color: 'hsl(var(--destructive))',
         details: [
           { label: 'Total Expense', value: formatLocale(totalExpense) },
           {
@@ -101,7 +101,7 @@ export default function TagDetailPage() {
         label: 'Net',
         value: formatLocale(Math.abs(totalIncome - totalExpense)),
         icon: totalIncome - totalExpense >= 0 ? TrendingUp : TrendingDown,
-        color: totalIncome - totalExpense >= 0 ? '#10b981' : '#ef4444',
+        color: totalIncome - totalExpense >= 0 ? 'hsl(var(--success))' : 'hsl(var(--destructive))',
       },
     ],
     [transactionCount, totalIncome, totalExpense, transactionsList, formatLocale],
@@ -132,7 +132,7 @@ export default function TagDetailPage() {
           <div className="flex items-center gap-3 flex-1">
             <div
               className="h-12 w-12 rounded-full flex items-center justify-center"
-              style={{ backgroundColor: tagData?.color || '#3B82F6' }}
+              style={{ backgroundColor: tagData?.color || 'hsl(var(--primary))' }}
             >
               <Tag className="h-6 w-6 text-white" />
             </div>

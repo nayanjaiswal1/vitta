@@ -82,7 +82,7 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
               <Line
                 type="monotone"
                 dataKey="netWorth"
-                stroke="#8B5CF6"
+                stroke="hsl(var(--primary))"
                 strokeWidth={2}
                 dot={{ r: 3 }}
               />

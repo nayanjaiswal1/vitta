@@ -84,7 +84,7 @@ export default function CategoriesTab() {
             {level > 0 && <ChevronRight className="h-4 w-4 text-muted-foreground" />}
             <div
               className="h-5 w-5 rounded-full flex-shrink-0 ring-2 ring-offset-2 ring-offset-background ring-transparent"
-              style={{ backgroundColor: category.color || '#3B82F6' }}
+              style={{ backgroundColor: category.color || 'hsl(var(--primary))' }}
             />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">

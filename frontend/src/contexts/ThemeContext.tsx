@@ -1,13 +1,19 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import type { Theme, ThemeContextType } from '@/types/context.types';
+import type { Theme, Palette, ThemeContextType } from '@/types/context.types';
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+const PALETTES: Palette[] = ['trust', 'wealth', 'indigo'];
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
-    // Get theme from localStorage or default to 'system'
     const stored = localStorage.getItem('theme') as Theme;
     return stored || 'system';
+  });
+
+  const [palette, setPaletteState] = useState<Palette>(() => {
+    const stored = localStorage.getItem('palette') as Palette;
+    return stored && PALETTES.includes(stored) ? stored : 'trust';
   });
 
   const [actualTheme, setActualTheme] = useState<'light' | 'dark'>('light');
@@ -29,15 +35,26 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const applyPalette = (newPalette: Palette) => {
+    document.documentElement.setAttribute('data-palette', newPalette);
+  };
+
   const setTheme = (newTheme: Theme) => {
     setThemeState(newTheme);
     localStorage.setItem('theme', newTheme);
     applyTheme(newTheme);
   };
 
-  // Apply theme on mount
+  const setPalette = (newPalette: Palette) => {
+    setPaletteState(newPalette);
+    localStorage.setItem('palette', newPalette);
+    applyPalette(newPalette);
+  };
+
+  // Apply theme and palette on mount
   useEffect(() => {
     applyTheme(theme);
+    applyPalette(palette);
   }, []);
 
   // Listen for system theme changes
@@ -54,7 +71,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme]);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, actualTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, actualTheme, palette, setPalette }}>
       {children}
     </ThemeContext.Provider>
   );

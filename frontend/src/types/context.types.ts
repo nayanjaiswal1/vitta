@@ -6,11 +6,14 @@
 // ==================== Theme Context Types ====================
 
 export type Theme = 'light' | 'dark' | 'system';
+export type Palette = 'trust' | 'wealth' | 'indigo';
 
 export interface ThemeContextType {
   theme: Theme;
   setTheme: (theme: Theme) => void;
   actualTheme: 'light' | 'dark';
+  palette: Palette;
+  setPalette: (palette: Palette) => void;
 }
 
 // ==================== Auth Context Types ====================

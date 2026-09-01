@@ -1,12 +1,13 @@
 import ThemeToggle from '@/components/theme/ThemeToggle';
+import { PALETTE_OPTIONS } from '@/components/theme/PaletteSwitcher';
 import { useTheme } from '@/contexts/ThemeContext';
-import { Sun, Moon, Monitor, Globe, Languages } from 'lucide-react';
+import { Sun, Moon, Monitor, Globe, Languages, Check } from 'lucide-react';
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 import { useLocale } from '@/hooks/useLocale';
 import { useTranslation } from 'react-i18next';
 
 export default function AppearanceTab() {
-  const { theme, actualTheme } = useTheme();
+  const { theme, actualTheme, palette, setPalette } = useTheme();
   const { isRTL } = useLocale();
   const { t } = useTranslation('settings');
 
@@ -52,6 +53,40 @@ export default function AppearanceTab() {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Color Theme (palette) Settings */}
+      <div className="space-y-4">
+        <div>
+          <label className="mb-3 block text-sm font-medium text-foreground">
+            {t('appearance.colorTheme', 'Color theme')}
+          </label>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {PALETTE_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setPalette(option.value)}
+                aria-pressed={palette === option.value}
+                className={`flex items-center gap-3 rounded-lg border p-3 text-left transition-colors duration-200 cursor-pointer ${
+                  palette === option.value
+                    ? 'border-primary bg-accent/10'
+                    : 'border-border hover:border-border-strong'
+                }`}
+              >
+                <span
+                  className="h-8 w-8 shrink-0 rounded-full border border-border"
+                  style={{ background: option.swatch }}
+                  aria-hidden="true"
+                />
+                <span className="flex-1 text-sm font-medium text-foreground">{option.label}</span>
+                {palette === option.value && (
+                  <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Theme Settings */}

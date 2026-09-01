@@ -101,7 +101,7 @@ export default function GroupDetailPage() {
         label: 'Members',
         value: totalMembers.toString(),
         icon: Users,
-        color: '#3b82f6',
+        color: 'hsl(var(--primary))',
         details: [
           { label: 'Total Members', value: totalMembers },
           {
@@ -115,7 +115,7 @@ export default function GroupDetailPage() {
         label: 'Total Expenses',
         value: formatLocale(totalExpenses),
         icon: DollarSign,
-        color: '#10b981',
+        color: 'hsl(var(--success))',
         details: [
           { label: 'Total Amount', value: formatLocale(totalExpenses) },
           { label: 'Number of Expenses', value: groupData.expenseCount || 0 },
@@ -126,7 +126,7 @@ export default function GroupDetailPage() {
         label: yourBalance >= 0 ? 'You are owed' : 'You owe',
         value: formatLocale(Math.abs(yourBalance)),
         icon: TrendingUp,
-        color: yourBalance >= 0 ? '#10b981' : '#ef4444',
+        color: yourBalance >= 0 ? 'hsl(var(--success))' : 'hsl(var(--destructive))',
         details: [
           { label: 'Your Balance', value: formatLocale(yourBalance) },
           { label: 'Status', value: yourBalance >= 0 ? 'Owed to you' : 'You owe' },

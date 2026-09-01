@@ -138,33 +138,34 @@ export default function AccountDetailPage() {
         action: { label: 'Back to Accounts', onClick: () => navigate('/accounts') },
       }}
     >
+      {account && (
       <div className="max-w-7xl mx-auto space-y-6 pb-10 animate-in fade-in duration-500">
         <Helmet>
           <title>{account.name} – Finance Management System</title>
         </Helmet>
 
         {/* Account Overview Card */}
-        <div className="relative overflow-hidden rounded-2xl bg-[#0d1117] text-white shadow-xl">
-          <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 rounded-full bg-primary/10/5 blur-3xl pointer-events-none" />
+        <div className="relative overflow-hidden rounded-2xl bg-primary text-primary-foreground shadow-xl">
+          <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-primary-foreground/5 blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-64 h-64 rounded-full bg-primary-foreground/10 blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-5 py-4">
             {/* Left: Icon + Name + Badge + Subtitle */}
             <div className="flex items-center gap-4">
-              <div className="h-11 w-11 bg-white/10 backdrop-blur-md rounded-xl flex items-center justify-center border border-white/10 flex-shrink-0">
-                <Icon className="w-5 h-5 text-primary" />
+              <div className="h-11 w-11 bg-primary-foreground/10 backdrop-blur-md rounded-xl flex items-center justify-center border border-primary-foreground/10 flex-shrink-0">
+                <Icon className="w-5 h-5 text-primary-foreground" />
               </div>
               <div>
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <h1 className="text-lg font-bold tracking-tight text-white leading-none">
+                  <h1 className="text-lg font-bold tracking-tight text-primary-foreground leading-none">
                     {account.name}
                   </h1>
-                  <span className="capitalize px-2 py-0.5 rounded-full bg-primary/20 border border-primary/30 text-primary text-[11px] font-semibold tracking-wide">
+                  <span className="capitalize px-2 py-0.5 rounded-full bg-primary-foreground/20 border border-primary-foreground/30 text-primary-foreground text-[11px] font-semibold tracking-wide">
                     {account.type}
                   </span>
                 </div>
                 {(account.description || account.accountNumber) && (
-                  <p className="mt-1 text-sm text-muted-foreground leading-none">
+                  <p className="mt-1 text-sm text-primary-foreground/70 leading-none">
                     {account.description ||
                       (account.accountNumber ? `•••• ${account.accountNumber.slice(-4)}` : '')}
                   </p>
@@ -174,17 +175,17 @@ export default function AccountDetailPage() {
 
             {/* Right: Balance */}
             <div className="flex flex-col items-start sm:items-end flex-shrink-0">
-              <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-widest mb-1">
+              <p className="text-[10px] text-primary-foreground/70 font-semibold uppercase tracking-widest mb-1">
                 Current Balance
               </p>
               {isEditingBalance ? (
-                <div className="flex items-center gap-2 bg-white/10 p-1 rounded-lg backdrop-blur-sm">
+                <div className="flex items-center gap-2 bg-primary-foreground/10 p-1 rounded-lg backdrop-blur-sm">
                   <input
                     type="number"
                     step="0.01"
                     value={editedBalance}
                     onChange={(e) => setEditedBalance(e.target.value)}
-                    className="w-32 px-2 py-1 bg-muted/10/50 text-white border border-border rounded focus:outline-none focus:border-primary/30 text-xl font-bold font-mono"
+                    className="w-32 px-2 py-1 bg-primary-foreground/10 text-primary-foreground border border-primary-foreground/30 rounded focus:outline-none focus:border-primary-foreground/50 text-xl font-bold font-mono"
                     autoFocus
                   />
                   <Button
@@ -207,14 +208,14 @@ export default function AccountDetailPage() {
                 </div>
               ) : (
                 <div className="group flex items-center gap-2">
-                  <span className="text-2xl font-bold text-white tracking-tight">
+                  <span className="text-2xl font-bold text-primary-foreground tracking-tight">
                     {formatLocale(Number(account.balance ?? 0))}
                   </span>
                   <Button
                     variant="ghost"
                     size="icon"
                     onClick={handleEditBalance}
-                    className="opacity-0 group-hover:opacity-100 p-1.5 text-muted-foreground hover:text-white hover:bg-white/10 rounded-lg transition-all"
+                    className="opacity-0 group-hover:opacity-100 p-1.5 text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10 rounded-lg transition-all"
                     title="Edit Balance"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
@@ -222,7 +223,7 @@ export default function AccountDetailPage() {
                 </div>
               )}
               {account.lastReconciledAt && !isEditingBalance && (
-                <p className="text-[10px] text-muted-foreground mt-1">
+                <p className="text-[10px] text-primary-foreground/70 mt-1">
                   Updated {new Date(account.lastReconciledAt).toLocaleDateString()}
                 </p>
               )}
@@ -279,6 +280,7 @@ export default function AccountDetailPage() {
           </div>
         </div>
       </div>
+      )}
     </QueryBoundary>
   );
 }

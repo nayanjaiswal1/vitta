@@ -96,7 +96,7 @@ export default function InvestmentsPage() {
         label: 'Invested',
         value: formatLocale(portfolioStats.totalInvested),
         icon: DollarSign,
-        color: '#3b82f6',
+        color: 'hsl(var(--primary))',
         details: [
           { label: 'Total Invested', value: formatLocale(portfolioStats.totalInvested) },
           { label: 'Number of Investments', value: investments?.length || 0 },
@@ -107,7 +107,7 @@ export default function InvestmentsPage() {
         label: 'Current Value',
         value: formatLocale(portfolioStats.totalCurrentValue),
         icon: TrendingUp,
-        color: '#10b981',
+        color: 'hsl(var(--success))',
         details: [
           { label: 'Current Value', value: formatLocale(portfolioStats.totalCurrentValue) },
           { label: 'Profit/Loss', value: formatLocale(portfolioStats.totalROI) },
@@ -118,7 +118,7 @@ export default function InvestmentsPage() {
         label: 'ROI',
         value: formatLocale(portfolioStats.totalROI),
         icon: portfolioStats.totalROI >= 0 ? TrendingUp : TrendingDown,
-        color: portfolioStats.totalROI >= 0 ? '#10b981' : '#ef4444',
+        color: portfolioStats.totalROI >= 0 ? 'hsl(var(--success))' : 'hsl(var(--destructive))',
         details: [
           { label: 'Total ROI', value: formatLocale(portfolioStats.totalROI) },
           {
@@ -132,7 +132,8 @@ export default function InvestmentsPage() {
         label: 'ROI %',
         value: Number(portfolioStats.totalROIPercentage).toFixed(2) + '%',
         icon: Percent,
-        color: portfolioStats.totalROIPercentage >= 0 ? '#10b981' : '#ef4444',
+        color:
+          portfolioStats.totalROIPercentage >= 0 ? 'hsl(var(--success))' : 'hsl(var(--destructive))',
       },
     ],
     [portfolioStats, investments, formatLocale],

@@ -13,6 +13,13 @@ interface SharedExpensesListProps {
   filter?: 'all' | 'debts' | 'groups';
 }
 
+const ICON_COLOR_CLASSES: Record<string, string> = {
+  success: 'bg-success/10 text-success',
+  destructive: 'bg-destructive/10 text-destructive',
+  primary: 'bg-primary/10 text-primary',
+  muted: 'bg-muted text-muted-foreground',
+};
+
 export function SharedExpensesList({ filter = 'all' }: SharedExpensesListProps) {
   const navigate = useNavigate();
 
@@ -50,19 +57,13 @@ export function SharedExpensesList({ filter = 'all' }: SharedExpensesListProps) 
               <CardContent className="flex items-center gap-4 p-4">
                 {/* Icon */}
                 <Avatar
-                  className={`bg-${expense.iconColor}-100`}
-                  style={{
-                    backgroundColor: `var(--${expense.iconColor}-100, #e5e7eb)`,
-                  }}
+                  className={ICON_COLOR_CLASSES[expense.iconColor] ?? ICON_COLOR_CLASSES.muted}
                 >
                   <AvatarFallback>
                     {expense.iconType === 'person' ? (
-                      <UserIcon
-                        className={`text-${expense.iconColor}-600`}
-                        style={{ color: `var(--${expense.iconColor}-600, #4b5563)` }}
-                      />
+                      <UserIcon className="h-4 w-4" />
                     ) : (
-                      <UsersIcon className="text-primary" />
+                      <UsersIcon className="h-4 w-4" />
                     )}
                   </AvatarFallback>
                 </Avatar>

@@ -40,7 +40,7 @@ export function useSharedExpenses(filters?: { isOneToOne?: boolean; type?: strin
           displayName: expense.name,
           displaySubtitle: `${expense.participantCount} people`,
           iconType: 'group' as const,
-          iconColor: 'blue',
+          iconColor: 'primary',
           sortKey: expense.name.toLowerCase(),
         };
       }
@@ -70,8 +70,8 @@ function getDebtSubtitle(balance: number, _expense: SharedExpenseGroup): string 
 }
 
 function getDebtColor(direction?: DebtDirection): string {
-  if (!direction) return 'gray';
-  return direction === DebtDirection.LEND ? 'green' : 'red';
+  if (!direction) return 'muted';
+  return direction === DebtDirection.LEND ? 'success' : 'destructive';
 }
 
 export function useConsolidatedDebts() {
