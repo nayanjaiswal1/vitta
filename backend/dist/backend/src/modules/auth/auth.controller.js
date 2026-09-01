@@ -41,7 +41,7 @@ let AuthController = AuthController_1 = class AuthController {
     }
     setAuthCookies(res, accessToken, refreshToken) {
         const isProduction = process.env.NODE_ENV === 'production';
-        const sameSite = isProduction ? 'strict' : 'lax';
+        const sameSite = isProduction ? 'none' : 'lax';
         res.cookie('accessToken', accessToken, {
             httpOnly: true,
             secure: isProduction,
@@ -59,16 +59,17 @@ let AuthController = AuthController_1 = class AuthController {
     }
     clearAuthCookies(res) {
         const isProduction = process.env.NODE_ENV === 'production';
+        const sameSite = isProduction ? 'none' : 'lax';
         res.clearCookie('accessToken', {
             httpOnly: true,
             secure: isProduction,
-            sameSite: isProduction ? 'strict' : 'lax',
+            sameSite,
             path: '/',
         });
         res.clearCookie('refreshToken', {
             httpOnly: true,
             secure: isProduction,
-            sameSite: isProduction ? 'strict' : 'lax',
+            sameSite,
             path: '/',
         });
     }

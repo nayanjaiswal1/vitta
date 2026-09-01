@@ -47,10 +47,10 @@ export class AuthController {
   private setAuthCookies(res: Response, accessToken: string, refreshToken: string): void {
     const isProduction = process.env.NODE_ENV === 'production';
 
-    // SameSite=strict provides CSRF protection by only allowing the cookie to be sent
-    // in first-party contexts (same site requests). Cross-site requests will not include
-    // the cookie, preventing CSRF attacks.
-    const sameSite: 'strict' | 'lax' = isProduction ? 'strict' : 'lax';
+    // Frontend and backend are deployed as separate cross-site origins (e.g. two
+    // Render services), so the cookie must be SameSite=None to be sent on API
+    // requests at all. None requires Secure, which is only valid over HTTPS.
+    const sameSite: 'none' | 'lax' = isProduction ? 'none' : 'lax';
 
     // Set access token cookie (aligned with JWT_EXPIRATION in .env - 7 days)
     res.cookie('accessToken', accessToken, {
@@ -73,19 +73,20 @@ export class AuthController {
 
   private clearAuthCookies(res: Response): void {
     const isProduction = process.env.NODE_ENV === 'production';
+    const sameSite: 'none' | 'lax' = isProduction ? 'none' : 'lax';
 
     // Clear cookies with the same options used when setting them
     res.clearCookie('accessToken', {
       httpOnly: true,
       secure: isProduction,
-      sameSite: isProduction ? 'strict' : 'lax',
+      sameSite,
       path: '/',
     });
 
     res.clearCookie('refreshToken', {
       httpOnly: true,
       secure: isProduction,
-      sameSite: isProduction ? 'strict' : 'lax',
+      sameSite,
       path: '/',
     });
   }

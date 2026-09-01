@@ -1188,11 +1188,10 @@ export class AuthService {
 
       const result = await this.googleOAuth(code);
 
-      // Set httpOnly cookies with secure settings
-      // SameSite=strict provides CSRF protection by only allowing the cookie to be sent
-      // in first-party contexts (same site requests). Cross-site requests will not include
-      // the cookie, preventing CSRF attacks.
-      const sameSite: 'strict' | 'lax' = isProduction ? 'strict' : 'lax';
+      // Set httpOnly cookies with secure settings.
+      // Frontend and backend are separate cross-site origins, so the cookie must be
+      // SameSite=None (requires Secure) to be sent on cross-origin API requests at all.
+      const sameSite: 'none' | 'lax' = isProduction ? 'none' : 'lax';
       const cookieOptions = {
         httpOnly: true,
         secure: isProduction,

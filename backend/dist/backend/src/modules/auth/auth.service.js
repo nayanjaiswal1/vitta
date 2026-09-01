@@ -898,7 +898,7 @@ let AuthService = AuthService_1 = class AuthService {
                 throw new common_1.BadRequestException('Authorization code is required');
             }
             const result = await this.googleOAuth(code);
-            const sameSite = isProduction ? 'strict' : 'lax';
+            const sameSite = isProduction ? 'none' : 'lax';
             const cookieOptions = {
                 httpOnly: true,
                 secure: isProduction,
