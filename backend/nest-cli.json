@@ -1,5 +1,9 @@
 {
   "collection": "@nestjs/schematics",
   "sourceRoot": "src",
-  "entryFile": "backend/src/main"
+  "entryFile": "backend/src/main",
+  "compilerOptions": {
+    "builder": "swc",
+    "typeCheck": false
+  }
 }

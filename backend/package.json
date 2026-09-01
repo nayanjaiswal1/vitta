@@ -106,6 +106,8 @@
     "@aws-sdk/s3-request-presigner": "^3.576.0",
     "@nestjs/cli": "^10.3.2",
     "@nestjs/testing": "^10.3.3",
+    "@swc/cli": "^0.5.2",
+    "@swc/core": "^1.16.1",
     "@types/bcryptjs": "^3.0.0",
     "@types/express": "^4.17.21",
     "@types/jest": "^30.0.0",
