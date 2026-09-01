@@ -30,6 +30,7 @@
     "seed:audit": "ts-node -r tsconfig-paths/register src/scripts/seed-audit-logs.ts",
     "seed:demo": "ts-node -r tsconfig-paths/register src/scripts/seed-comprehensive-demo.ts",
     "create-admin": "ts-node -r tsconfig-paths/register src/scripts/create-admin.ts",
+    "promote-admin": "ts-node -r tsconfig-paths/register src/scripts/promote-to-admin.ts",
     "backup": "bash ../scripts/backup.sh",
     "backup:full": "bash ../scripts/backup.sh --full",
     "backup:list": "bash ../scripts/backup.sh --list",
