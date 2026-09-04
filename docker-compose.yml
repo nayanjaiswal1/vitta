@@ -35,8 +35,11 @@ services:
       dockerfile: Dockerfile
       target: development
     container_name: fms-backend
+    env_file:
+      - ./backend/.env
     environment:
       NODE_ENV: development
+      NODE_OPTIONS: --max-old-space-size=4096
       DATABASE_HOST: postgres
       DATABASE_PORT: 5432
       DATABASE_USER: ${POSTGRES_USER:-fms_user}
@@ -56,6 +59,7 @@ services:
         condition: service_healthy
     volumes:
       - ./backend/src:/app/src
+      - ./shared:/shared:ro
       - backend_node_modules:/app/node_modules
       - uploads:/app/uploads
     command: npm run start:dev
