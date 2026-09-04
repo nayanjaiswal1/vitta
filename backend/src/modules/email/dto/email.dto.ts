@@ -1,4 +1,12 @@
-import { IsString, IsEnum, IsOptional, IsEmail, IsBoolean, IsNumber } from 'class-validator';
+import {
+  IsString,
+  IsEnum,
+  IsOptional,
+  IsEmail,
+  IsBoolean,
+  IsNumber,
+  IsArray,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { EmailProvider } from '@database/entities';
 
@@ -64,4 +72,32 @@ export class EmailPreferencesDto {
   @ApiPropertyOptional({ example: ['bank', 'receipt', 'invoice'] })
   @IsOptional()
   keywords?: string[];
+
+  @ApiPropertyOptional({ example: true })
+  @IsOptional()
+  @IsBoolean()
+  parseTransactions?: boolean;
+
+  @ApiPropertyOptional({ example: true })
+  @IsOptional()
+  @IsBoolean()
+  parseOrders?: boolean;
+
+  @ApiPropertyOptional({
+    example: ['credit_cards@icici.bank.in'],
+    description: 'Only sync emails from these sender addresses',
+  })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  filterSenders?: string[];
+
+  @ApiPropertyOptional({
+    example: ['Bank/ICICI Bank'],
+    description: 'Only sync emails with these Gmail labels',
+  })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  filterLabels?: string[];
 }

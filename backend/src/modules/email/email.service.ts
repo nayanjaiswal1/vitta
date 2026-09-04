@@ -11,6 +11,7 @@ import {
   EmailParsingStatus,
   TransactionSource,
   EmailConnectionStatus,
+  User,
 } from '@database/entities';
 import { ConnectEmailDto, SyncEmailDto, EmailPreferencesDto } from './dto/email.dto';
 import { GmailOAuthService } from './gmail-oauth.service';
@@ -18,6 +19,10 @@ import { EmailParserService } from './email-parser.service';
 import { EmailCategorizationService } from './email-categorization.service';
 import { AiProviderService } from '@modules/ai/ai-provider.service';
 import { MailService } from '../mail/mail.service';
+import { BankStatementParserService } from '../import/bank-statement-parser.service';
+import * as fs from 'fs/promises';
+import * as os from 'os';
+import * as path from 'path';
 
 @Injectable()
 export class EmailService {
@@ -32,11 +37,14 @@ export class EmailService {
     private accountRepository: Repository<Account>,
     @InjectRepository(EmailMessage)
     private emailMessageRepository: Repository<EmailMessage>,
+    @InjectRepository(User)
+    private userRepository: Repository<User>,
     private gmailOAuthService: GmailOAuthService,
     private emailParserService: EmailParserService,
     private emailCategorizationService: EmailCategorizationService,
     private aiProviderService: AiProviderService,
     private mailService: MailService,
+    private bankStatementParserService: BankStatementParserService,
   ) {}
 
   /**
@@ -260,6 +268,8 @@ export class EmailService {
 
       // Get user's AI config to track which provider was used
       const aiConfig = await this.aiProviderService.getOrCreateUserConfig(userId);
+      // Needed for password-pattern generation when unlocking statement PDFs (see below)
+      const user = await this.userRepository.findOne({ where: { id: userId } });
 
       // Parse each email
       for (const message of messages) {
@@ -276,7 +286,11 @@ export class EmailService {
         );
 
         try {
-          // Extract transactions
+          // Extract transactions. Not gated on isBulkMail (List-Unsubscribe) — that blunt
+          // signal was rejecting real transactional mail from senders (e.g. CRED) that carry
+          // an unsubscribe header even on payment confirmations. extractPrimaryAmount's own
+          // windowed "your/masked-account" check is the precise fix for third-party news
+          // copy (the original problem) without that false-negative cost.
           if (connection.preferences?.parseTransactions) {
             const transactions = await this.emailParserService.parseTransactions(
               userId,
@@ -297,8 +311,10 @@ export class EmailService {
             );
           }
 
-          // Extract orders
-          if (connection.preferences?.parseOrders) {
+          // Extract orders (promotional/marketing bulk mail produces the same kind of noise
+          // here as it does for transactions — e.g. a "Sale ends tonight!" footer read as an
+          // order — so skip it too)
+          if (connection.preferences?.parseOrders && !headers.isBulkMail) {
             const orders = await this.emailParserService.parseOrders(
               userId,
               headers.from,
@@ -310,6 +326,27 @@ export class EmailService {
 
             // Update email message with order data
             await this.updateEmailMessageWithParsedData(emailMessage.id, { orders }, aiConfig);
+          }
+
+          // Detect and process bank/card e-statement PDFs (separate from single-transaction
+          // alerts above): download the attachment, unlock it if password-protected using the
+          // user's known password patterns (name/DOB variants — see PasswordGeneratorService),
+          // and extract every transaction line it contains.
+          if (connection.preferences?.parseTransactions && user) {
+            const pdfAttachments = this.gmailOAuthService.findPdfAttachments(message);
+            const looksLikeStatement = this.emailParserService.isStatementEmail(headers.subject);
+
+            if (pdfAttachments.length > 0 && looksLikeStatement) {
+              const statementTransactions = await this.processStatementAttachment(
+                userId,
+                user,
+                accessToken,
+                message.id!,
+                pdfAttachments[0],
+                emailMessage.id,
+              );
+              extractedTransactions.push(...statementTransactions);
+            }
           }
 
           // Mark parsing as successful
@@ -421,6 +458,74 @@ export class EmailService {
       totalTransactionsSaved,
       results,
     };
+  }
+
+  /**
+   * Download a statement PDF attachment, unlock it (stored/pattern-generated passwords) and
+   * parse every transaction line from it. Returns the same shape saveExtractedTransactions
+   * expects, so statement-derived transactions flow through the exact same save/dedup path as
+   * single-transaction email alerts. Errors propagate to the caller's per-message try/catch.
+   */
+  private async processStatementAttachment(
+    userId: string,
+    user: User,
+    accessToken: string,
+    messageId: string,
+    attachment: { filename: string; attachmentId: string },
+    emailMessageId: string,
+  ): Promise<
+    Array<{
+      amount: number;
+      currency: string;
+      description: string;
+      date: string;
+      type: 'income' | 'expense';
+      merchant?: string;
+      confidence: number;
+      emailMessageId: string;
+    }>
+  > {
+    const bytes = await this.gmailOAuthService.fetchAttachment(
+      accessToken,
+      messageId,
+      attachment.attachmentId,
+    );
+
+    const tmpPath = path.join(
+      os.tmpdir(),
+      `statement-${messageId}-${Date.now()}-${attachment.filename.replace(/[^a-zA-Z0-9.-]/g, '_')}`,
+    );
+
+    try {
+      await fs.writeFile(tmpPath, bytes);
+
+      const result = await this.bankStatementParserService.parseStatement({
+        userId,
+        user,
+        filePath: tmpPath,
+        useAutoGeneration: true,
+      });
+
+      this.logger.log(
+        `Parsed statement attachment ${attachment.filename}: ${result.transactions.length} transaction(s), ` +
+          `bank: ${result.bankName || 'unknown'}, confidence: ${result.confidence}%`,
+      );
+
+      return result.transactions.map((t) => ({
+        amount: Math.abs(t.amount),
+        currency: 'INR',
+        description: t.description,
+        date: t.date,
+        type: (t.transactionType === 'income' || t.type === 'credit' ? 'income' : 'expense') as
+          | 'income'
+          | 'expense',
+        merchant: result.bankName,
+        confidence: Math.min(result.confidence, 100) / 100,
+        emailMessageId,
+      }));
+    } finally {
+      await fs.unlink(tmpPath).catch(() => undefined);
+    }
   }
 
   /**
@@ -583,7 +688,7 @@ export class EmailService {
         name: 'Email Transactions',
         type: 'wallet' as any,
         balance: 0,
-        currency: 'USD',
+        currency: 'INR',
         description: 'Auto-created account for email-synced transactions',
       });
       defaultAccount = await this.accountRepository.save(defaultAccount);
@@ -705,9 +810,14 @@ export class EmailService {
         // Create new transaction
         const transaction = (this.transactionRepository as any).create({
           userId,
+          createdByUserId: userId,
           accountId: defaultAccount.id,
           type: extracted.type === 'income' ? TransactionType.INCOME : TransactionType.EXPENSE,
           amount: extracted.amount,
+          // Email-parsed amounts are near-universally INR (₹/Rs) for this user base; default
+          // there when a source didn't explicitly resolve a currency rather than falling back
+          // to the entity's USD column default.
+          currency: extracted.currency || 'INR',
           description: extracted.description,
           date: new Date(extracted.date),
           notes: `Auto-imported from email. Merchant: ${extracted.merchant || 'Unknown'}. Confidence: ${extracted.confidence}`,

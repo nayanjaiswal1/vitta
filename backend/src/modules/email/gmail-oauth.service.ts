@@ -117,6 +117,75 @@ export class GmailOAuthService {
     return google.gmail({ version: 'v1', auth: oauth });
   }
 
+  private sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  private isQuotaExceededError(error: any): boolean {
+    return (
+      error?.code === 429 ||
+      error?.response?.status === 429 ||
+      /quota exceeded/i.test(error?.message || '')
+    );
+  }
+
+  /**
+   * Run fn, retrying with backoff if Gmail reports its per-minute quota exceeded. A burst of
+   * concurrent requests can trip this even at modest total volume — worth a short wait-and-retry
+   * rather than failing the whole sync outright.
+   */
+  private async withQuotaRetry<T>(fn: () => Promise<T>, retries = 3): Promise<T> {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await fn();
+      } catch (error) {
+        if (!this.isQuotaExceededError(error) || attempt >= retries) throw error;
+        const delayMs = 2000 * Math.pow(2, attempt); // 2s, 4s, 8s
+        this.logger.warn(`Gmail quota hit, retrying in ${delayMs}ms (attempt ${attempt + 1})`);
+        await this.sleep(delayMs);
+      }
+    }
+  }
+
+  /**
+   * Fetch full message details for a batch of message stubs, with bounded concurrency
+   * instead of one request at a time — cuts sync time significantly — while pacing batches
+   * and retrying on quota errors to stay under Gmail's per-user-per-minute limit.
+   */
+  private async fetchMessageDetails(
+    gmail: gmail_v1.Gmail,
+    stubs: { id?: string | null }[],
+  ): Promise<gmail_v1.Schema$Message[]> {
+    const CONCURRENCY = 5;
+    const BATCH_DELAY_MS = 300;
+    const results: gmail_v1.Schema$Message[] = [];
+
+    for (let i = 0; i < stubs.length; i += CONCURRENCY) {
+      const batch = stubs.slice(i, i + CONCURRENCY);
+      const settled = await Promise.all(
+        batch.map(async (stub) => {
+          if (!stub.id) return null;
+          try {
+            const detail = await this.withQuotaRetry(() =>
+              gmail.users.messages.get({ userId: 'me', id: stub.id!, format: 'full' }),
+            );
+            return detail.data;
+          } catch (error) {
+            this.logger.warn(`Failed to fetch message ${stub.id}`, error);
+            return null;
+          }
+        }),
+      );
+      results.push(...settled.filter((m): m is gmail_v1.Schema$Message => m !== null));
+
+      if (i + CONCURRENCY < stubs.length) {
+        await this.sleep(BATCH_DELAY_MS);
+      }
+    }
+
+    return results;
+  }
+
   /**
    * Fetch emails from Gmail
    */
@@ -139,31 +208,20 @@ export class GmailOAuthService {
       // Default query: emails from last 30 days
       const defaultQuery = options.query || 'newer_than:30d';
 
-      const response = await gmail.users.messages.list({
-        userId: 'me',
-        q: defaultQuery,
-        maxResults: options.maxResults || 100,
-        labelIds: options.labelIds,
-        pageToken: options.pageToken,
-      });
+      const response = await this.withQuotaRetry(() =>
+        gmail.users.messages.list({
+          userId: 'me',
+          q: defaultQuery,
+          maxResults: options.maxResults || 100,
+          labelIds: options.labelIds,
+          pageToken: options.pageToken,
+        }),
+      );
 
       const messages = response.data.messages || [];
-      const detailedMessages = [];
-
-      // Batch fetch message details
-      for (const message of messages.slice(0, 50)) {
-        // Limit to 50 to avoid quota issues
-        try {
-          const detail = await gmail.users.messages.get({
-            userId: 'me',
-            id: message.id!,
-            format: 'full',
-          });
-          detailedMessages.push(detail.data);
-        } catch (error) {
-          this.logger.warn(`Failed to fetch message ${message.id}`, error);
-        }
-      }
+      // Limit to 50 to avoid quota issues; fetched concurrently (bounded) rather than one at a
+      // time — sequential awaits here were the dominant cost of a sync (hundreds of round-trips).
+      const detailedMessages = await this.fetchMessageDetails(gmail, messages.slice(0, 50));
 
       return {
         messages: detailedMessages,
@@ -196,26 +254,15 @@ export class GmailOAuthService {
       });
 
       const history = response.data.history || [];
-      const messages = [];
+      const addedIds = history
+        .flatMap((item) => item.messagesAdded || [])
+        .map((added) => added.message?.id)
+        .filter((id): id is string => !!id);
 
-      for (const item of history) {
-        if (item.messagesAdded) {
-          for (const added of item.messagesAdded) {
-            if (added.message?.id) {
-              try {
-                const detail = await gmail.users.messages.get({
-                  userId: 'me',
-                  id: added.message.id,
-                  format: 'full',
-                });
-                messages.push(detail.data);
-              } catch (error) {
-                this.logger.warn(`Failed to fetch message ${added.message.id}`, error);
-              }
-            }
-          }
-        }
-      }
+      const messages = await this.fetchMessageDetails(
+        gmail,
+        addedIds.map((id) => ({ id })),
+      );
 
       return {
         messages,
@@ -255,6 +302,56 @@ export class GmailOAuthService {
   }
 
   /**
+   * Find PDF attachment parts in a Gmail message (e.g. bank/card e-statements).
+   */
+  findPdfAttachments(
+    message: gmail_v1.Schema$Message,
+  ): { filename: string; attachmentId: string }[] {
+    const attachments: { filename: string; attachmentId: string }[] = [];
+
+    const walk = (part: gmail_v1.Schema$MessagePart) => {
+      const isPdf =
+        part.mimeType === 'application/pdf' || part.filename?.toLowerCase().endsWith('.pdf');
+      if (isPdf && part.body?.attachmentId && part.filename) {
+        attachments.push({ filename: part.filename, attachmentId: part.body.attachmentId });
+      }
+      if (part.parts) {
+        part.parts.forEach(walk);
+      }
+    };
+
+    if (message.payload) {
+      walk(message.payload);
+    }
+
+    return attachments;
+  }
+
+  /**
+   * Download a message attachment's raw bytes.
+   */
+  async fetchAttachment(
+    accessToken: string,
+    messageId: string,
+    attachmentId: string,
+  ): Promise<Buffer> {
+    const gmail = this.getGmailClient(accessToken);
+    const response = await gmail.users.messages.attachments.get({
+      userId: 'me',
+      messageId,
+      id: attachmentId,
+    });
+
+    const data = response.data.data;
+    if (!data) {
+      throw new BadRequestException('Attachment has no data');
+    }
+
+    // Gmail attachment bytes are base64url-encoded.
+    return Buffer.from(data, 'base64url');
+  }
+
+  /**
    * Extract headers from Gmail message
    */
   extractHeaders(message: gmail_v1.Schema$Message): {
@@ -262,6 +359,7 @@ export class GmailOAuthService {
     to: string;
     subject: string;
     date: string;
+    isBulkMail: boolean;
   } {
     const headers = message.payload?.headers || [];
 
@@ -270,11 +368,17 @@ export class GmailOAuthService {
       return header?.value || '';
     };
 
+    // RFC 2369 List-Unsubscribe is near-universal on newsletters/digests and never present on
+    // personal transaction alerts — a reliable signal to keep amount-pattern matching from
+    // treating "Company X paid ₹Y to investors" news copy as the user's own transaction.
+    const isBulkMail = headers.some((h) => h.name?.toLowerCase() === 'list-unsubscribe');
+
     return {
       from: getHeader('From'),
       to: getHeader('To'),
       subject: getHeader('Subject'),
       date: getHeader('Date'),
+      isBulkMail,
     };
   }
 }

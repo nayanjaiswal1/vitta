@@ -3,11 +3,23 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { User, UserRole, SubscriptionTier } from '@database/entities';
+import { In, Repository } from 'typeorm';
+import {
+  User,
+  UserRole,
+  SubscriptionTier,
+  Subscription,
+  SubscriptionStatus,
+} from '@database/entities';
 import { SessionsService } from '@modules/sessions/sessions.service';
 import { Request } from 'express';
 import { getTierFeatures, FeatureFlag } from '@common/config/subscription-config';
+
+const ACTIVE_SUBSCRIPTION_STATUSES = [
+  SubscriptionStatus.ACTIVE,
+  SubscriptionStatus.TRIALING,
+  SubscriptionStatus.PAST_DUE,
+];
 
 export interface JwtPayload {
   sub: string;
@@ -24,6 +36,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     private configService: ConfigService,
     @InjectRepository(User)
     private userRepository: Repository<User>,
+    @InjectRepository(Subscription)
+    private subscriptionRepository: Repository<Subscription>,
     private sessionsService: SessionsService,
   ) {
     super({
@@ -68,13 +82,18 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
     // Get allowed features based on subscription tier
     // Admin users get all features
-    // TODO: join Subscription table for subscriptionTier
     let allowedFeatures: FeatureFlag[];
+    let subscriptionTier: SubscriptionTier = SubscriptionTier.FREE;
     if (user.role === UserRole.ADMIN) {
       // Admin gets all features
       allowedFeatures = Object.values(FeatureFlag);
+      subscriptionTier = SubscriptionTier.ENTERPRISE;
     } else {
-      allowedFeatures = getTierFeatures(SubscriptionTier.FREE);
+      const subscription = await this.subscriptionRepository.findOne({
+        where: { userId: user.id, status: In(ACTIVE_SUBSCRIPTION_STATUSES) },
+      });
+      subscriptionTier = subscription?.tier ?? SubscriptionTier.FREE;
+      allowedFeatures = getTierFeatures(subscriptionTier);
     }
 
     return {
@@ -85,8 +104,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       firstName: user.firstName,
       lastName: user.lastName,
       role: user.role,
-      // TODO: join Subscription table for subscriptionTier
-      subscriptionTier: SubscriptionTier.FREE,
+      subscriptionTier,
       sessionId: payload.sessionId,
       allowedFeatures,
       isDemo: user.isDemo,

@@ -8,21 +8,28 @@ import {
   UseGuards,
   Patch,
   Query,
+  BadRequestException,
 } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { InjectQueue } from '@nestjs/bull';
+import { Queue } from 'bull';
 import { EmailService } from './email.service';
 import { ConnectEmailDto, SyncEmailDto, EmailPreferencesDto } from './dto/email.dto';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { BlockDemo } from '@common/decorators/block-demo.decorator';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { EmailParsingStatus } from '@database/entities';
+import { EmailSyncJobData } from './processors/email-sync.processor';
 
 @ApiTags('Email')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('email')
 export class EmailController {
-  constructor(private readonly emailService: EmailService) {}
+  constructor(
+    private readonly emailService: EmailService,
+    @InjectQueue('email') private readonly emailQueue: Queue<EmailSyncJobData>,
+  ) {}
 
   @Get('gmail/auth-url')
   @BlockDemo()
@@ -67,8 +74,30 @@ export class EmailController {
   @BlockDemo()
   @ApiOperation({ summary: 'Sync emails and extract transactions' })
   @ApiResponse({ status: 200, description: 'Email sync completed' })
-  syncEmails(@CurrentUser('id') userId: string, @Body() syncDto: SyncEmailDto) {
-    return this.emailService.syncEmails(userId, syncDto);
+  async syncEmails(@CurrentUser('id') userId: string, @Body() syncDto: SyncEmailDto) {
+    // Routed through the 'email' Bull queue (already configured with a rate limiter, retry
+    // backoff and stalled-job recovery) rather than calling EmailService directly, so only one
+    // worker ever executes a given sync even when the API runs behind multiple instances
+    // sharing the same Redis-backed queue. Overlapping syncs of the same connection are still
+    // prevented by EmailService's own status check (SYNCING blocks a second run) — deliberately
+    // not also using a fixed Bull jobId for that, since a completed job's id lingers for an
+    // hour (removeOnComplete.age) and add() with a reused id returns the stale cached result
+    // instead of running again.
+    // The controller still awaits completion so the response shape (and the frontend toast
+    // that reads transactionsSaved/emailsProcessed from it) is unchanged.
+    const job = await this.emailQueue.add(
+      syncDto.connectionId ? 'sync-single-connection' : 'sync-emails',
+      { userId, connectionId: syncDto.connectionId, notifyUser: false },
+    );
+
+    try {
+      return await job.finished();
+    } catch (error) {
+      // Bull rejects with a plain Error reconstructed from the job's failure reason, losing
+      // the original exception's status code — surface it as a 400 rather than a bare 500 so
+      // the frontend keeps getting a readable message.
+      throw new BadRequestException(error.message);
+    }
   }
 
   @Patch('connections/:connectionId/preferences')

@@ -10,14 +10,22 @@ import { EmailCategorizationService } from './email-categorization.service';
 import { EmailSyncProcessor } from './processors/email-sync.processor';
 import { GmailService } from './services/gmail.service';
 import { EmailClassificationService } from './services/email-classification.service';
-import { EmailConnection, Transaction, Account, EmailMessage, Category } from '@database/entities';
+import {
+  EmailConnection,
+  Transaction,
+  Account,
+  EmailMessage,
+  Category,
+  User,
+} from '@database/entities';
 import { AiModule } from '@modules/ai/ai.module';
 import { SettingsModule } from '@modules/settings/settings.module';
 import { MailModule } from '@modules/mail/mail.module';
+import { ImportModule } from '../import/import.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([EmailConnection, Transaction, Account, EmailMessage, Category]),
+    TypeOrmModule.forFeature([EmailConnection, Transaction, Account, EmailMessage, Category, User]),
     BullModule.registerQueue({
       name: 'email',
       defaultJobOptions: {
@@ -49,6 +57,7 @@ import { MailModule } from '@modules/mail/mail.module';
     AiModule,
     SettingsModule,
     MailModule,
+    ImportModule,
   ],
   controllers: [EmailController],
   providers: [

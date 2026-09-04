@@ -23,6 +23,7 @@ import {
   PhoneVerification,
   OAuthConnection,
   TwoFactorBackupCode,
+  Subscription,
 } from '@database/entities';
 import { SessionsModule } from '@modules/sessions/sessions.module';
 import { MailModule } from '@modules/mail/mail.module';
@@ -44,6 +45,7 @@ import { AUTH_JOBS_QUEUE } from './auth-jobs.processor';
       PhoneVerification,
       OAuthConnection,
       TwoFactorBackupCode,
+      Subscription,
     ]),
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({

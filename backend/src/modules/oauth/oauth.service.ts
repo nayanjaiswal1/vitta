@@ -286,6 +286,15 @@ export class OAuthService {
       state: Buffer.from(JSON.stringify({ userId })).toString('base64'),
     });
 
+    if (provider === OAuthProvider.GOOGLE) {
+      // Without these, Google only issues a refresh_token on a user's very first-ever
+      // consent for this client — every later (re)connect gets access-token-only, which
+      // silently stops working once it expires in ~1hr with no way to refresh. access_type
+      // requests one; prompt=consent forces Google to reissue it even on a repeat consent.
+      params.set('access_type', 'offline');
+      params.set('prompt', 'consent');
+    }
+
     return `${baseUrls[provider]}?${params.toString()}`;
   }
 

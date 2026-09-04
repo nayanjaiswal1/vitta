@@ -5,6 +5,7 @@ import * as cheerio from 'cheerio';
 export interface ParsedTransaction {
   description: string;
   amount: number;
+  currency: string;
   date: string;
   type: 'income' | 'expense';
   category?: string;
@@ -176,6 +177,27 @@ export class EmailParserService {
   }
 
   /**
+   * Check if an email looks like a bank/card e-statement notification (as opposed to a
+   * single-transaction alert) — the caller still requires a PDF attachment before treating
+   * it as one.
+   */
+  isStatementEmail(subject: string): boolean {
+    const statementKeywords = [
+      'e-statement',
+      'estatement',
+      'account statement',
+      'card statement',
+      'monthly statement',
+      'statement for',
+      'your statement',
+      'statement of account',
+    ];
+
+    const text = subject.toLowerCase();
+    return statementKeywords.some((keyword) => text.includes(keyword));
+  }
+
+  /**
    * Check if email contains order information
    */
   private isOrderEmail(subject: string, body: string): boolean {
@@ -204,37 +226,40 @@ export class EmailParserService {
   ): ParsedTransaction[] {
     const transactions: ParsedTransaction[] = [];
 
-    // Extract merchant name
-    const merchant = this.extractMerchant(from);
+    // Extract merchant name: prefer the merchant named in the body (e.g. "Info: AMAZON PAY")
+    // over the sender, which for bank alert emails is just the bank itself.
+    const merchant = this.extractMerchantFromBody(body) || this.extractMerchant(from);
 
-    // Extract amounts
-    const amounts = this.extractAmounts(body);
+    // Extract the amount tied to the transaction phrase itself (e.g. "transaction of INR 149.00").
+    // Deliberately does NOT fall back to "every currency figure in the email" — a newsletter
+    // mentioning a course price or a stock quote is not a transaction, and grabbing every amount
+    // in the body was flooding the transactions table with false positives from non-transactional
+    // mail. An email with no anchored amount falls through to AI extraction instead (see
+    // parseTransactions), which is better equipped to judge ambiguous cases.
+    const primary = this.extractPrimaryAmount(body);
 
-    // Extract dates
+    if (primary === null) {
+      return transactions;
+    }
+
     const dates = this.extractDates(body);
-
-    // Determine transaction type
     const type = this.determineTransactionType(subject, body);
 
-    // If we found amount, create transaction
-    if (amounts.length > 0) {
-      amounts.forEach((amount, index) => {
-        transactions.push({
-          description: subject.substring(0, 200),
-          amount: Math.abs(amount),
-          date: dates[index] || new Date().toISOString().split('T')[0],
-          type,
-          merchant,
-          confidence: 0.7,
-          metadata: {
-            from,
-            subject,
-            extractedAt: new Date().toISOString(),
-            source: 'email',
-          },
-        });
-      });
-    }
+    transactions.push({
+      description: subject.substring(0, 200),
+      amount: Math.abs(primary.amount),
+      currency: primary.currency,
+      date: dates[0] || new Date().toISOString().split('T')[0],
+      type,
+      merchant,
+      confidence: 0.7,
+      metadata: {
+        from,
+        subject,
+        extractedAt: new Date().toISOString(),
+        source: 'email',
+      },
+    });
 
     return transactions;
   }
@@ -323,6 +348,53 @@ export class EmailParserService {
   }
 
   /**
+   * Extract the single amount tied to the actual transaction (as opposed to incidental
+   * figures like "available credit limit"), by anchoring on the verb/phrase next to it.
+   * Covers bank transaction-alert wording: "transaction of", "spent", "charged", "debited
+   * for/by", "paid", "purchase of", "credited with/by".
+   *
+   * The anchor phrase alone isn't enough to rule out third-party news copy — e.g. a market
+   * digest saying "Canara Bank ... paid Rs 248.10 crore in annual interest ... to investors"
+   * matches the same pattern without being the *user's* transaction. Real personal alerts
+   * consistently address the reader directly ("your account", "your card") or show a masked
+   * account/card number (xx4388, XXXX-7005); third-person news narration does neither, so
+   * require one of those as a second, independent signal.
+   */
+  private extractPrimaryAmount(text: string): { amount: number; currency: string } | null {
+    const pattern =
+      /(?:transaction of|spent|charged|debited(?:\s+(?:for|by))?|paid|purchase of|credited(?:\s+(?:with|by))?)\s*(₹|INR|Rs\.?|USD|\$)\s*([\d,]+(?:\.\d{2})?)/i;
+
+    const match = text.match(pattern);
+    if (!match || match.index === undefined) return null;
+
+    const amount = parseFloat(match[2].replace(/,/g, ''));
+    if (isNaN(amount) || amount <= 0) return null;
+
+    // Scoped to a window around the match, not the whole email: a long newsletter will
+    // almost always contain "your" *somewhere* (nav chrome, an unrelated section, the
+    // unsubscribe footer) even when the transaction phrase itself is third-person news
+    // copy. Checking the whole body made this signal worthless in practice.
+    const windowStart = Math.max(0, match.index - 150);
+    const windowEnd = Math.min(text.length, match.index + match[0].length + 150);
+    const window = text.slice(windowStart, windowEnd);
+
+    const isAddressedToReader =
+      /\byour\b|\byou'?ve\b|\bxx[-\s]?\d{2,4}\b|\bxxxx[-\s]?\d{2,4}\b|\*{2,}\d{4}\b/i.test(window);
+    if (!isAddressedToReader) return null;
+
+    const currency = /₹|INR|Rs\.?/i.test(match[1]) ? 'INR' : 'USD';
+    return { amount, currency };
+  }
+
+  /**
+   * Extract merchant name from body text, e.g. bank alert emails carry it as "Info: MERCHANT."
+   */
+  private extractMerchantFromBody(text: string): string | undefined {
+    const match = text.match(/\bInfo:\s*([^.]+)/i);
+    return match ? match[1].trim() : undefined;
+  }
+
+  /**
    * Extract dates from text
    */
   private extractDates(text: string): string[] {
@@ -333,15 +405,36 @@ export class EmailParserService {
       /(\d{1,2}[-/]\d{1,2}[-/]\d{2,4})/g,
       /(\d{4}[-/]\d{1,2}[-/]\d{1,2})/g,
       /(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{2,4})/gi,
+      // "Aug 29, 2026" — month name before day (ICICI and most Indian bank alert emails)
+      /((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+\d{2,4})/gi,
     ];
+
+    // Sanity bound: a transaction-alert email is never dated far outside "recent". This guards
+    // against the dash/slash pattern above matching an unrelated digit sequence — a reference
+    // or invoice number fragment (e.g. "...-6447") gets read as a date and, via JS's two-digit-
+    // year rule, lands decades away. A real date match elsewhere in the body should win instead
+    // of that garbage value being used as-is.
+    const now = new Date();
+    const earliestPlausible = new Date(now.getFullYear() - 5, 0, 1);
+    const latestPlausible = new Date(now.getFullYear() + 1, 11, 31);
 
     for (const pattern of datePatterns) {
       let match;
       while ((match = pattern.exec(text)) !== null) {
         try {
           const parsedDate = new Date(match[1]);
-          if (!isNaN(parsedDate.getTime())) {
-            dates.push(parsedDate.toISOString().split('T')[0]);
+          if (
+            !isNaN(parsedDate.getTime()) &&
+            parsedDate >= earliestPlausible &&
+            parsedDate <= latestPlausible
+          ) {
+            // Use local getters, not toISOString(): the string was parsed as local
+            // wall-clock time, so converting to UTC can shift the calendar date by a
+            // day in timezones ahead of UTC (e.g. IST).
+            const y = parsedDate.getFullYear();
+            const m = String(parsedDate.getMonth() + 1).padStart(2, '0');
+            const d = String(parsedDate.getDate()).padStart(2, '0');
+            dates.push(`${y}-${m}-${d}`);
           }
         } catch (e) {
           // Invalid date, skip
@@ -435,6 +528,7 @@ export class EmailParserService {
           transactions.push({
             description: tx.description || subject,
             amount: tx.amount,
+            currency: tx.currency || 'INR',
             date: tx.date,
             type: tx.type || 'expense',
             merchant: tx.merchant,
