@@ -219,7 +219,6 @@ export default function AnalyticsPageRedesigned() {
   return (
     <div className="space-y-8">
       <PageHeader
-        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Analytics' }]}
         buttons={[
           {
             label: 'Export PDF',
@@ -323,7 +322,7 @@ export default function AnalyticsPageRedesigned() {
             </section>
 
             {netWorth && (
-              <section className="rounded-lg bg-gradient-to-r from-blue-600 to-blue-800 p-6 text-white shadow-card-hover">
+              <section className="rounded-card bg-primary p-6 text-primary-foreground shadow-card">
                 <h2 className="text-lg font-semibold">Net Worth</h2>
                 <p className="mt-2 text-4xl font-bold">
                   {symbol()}

@@ -42,11 +42,6 @@ export default function GroupsPage() {
     <div className="space-y-6">
       {/* Page Header */}
       <PageHeader
-        breadcrumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'Shared Finance', href: '/shared-finance' },
-          { label: 'Groups' },
-        ]}
         showSearch={true}
         searchValue={searchTerm}
         onSearchChange={setSearchTerm}

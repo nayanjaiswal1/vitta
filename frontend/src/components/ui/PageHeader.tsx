@@ -1,53 +1,45 @@
 import { ReactNode } from 'react';
 import { Search, Filter } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
-interface Breadcrumb {
-  label: string;
-  href?: string;
-}
+import { Input } from '@/components/ui/input';
 
 interface PageHeaderButton {
   label: string;
-  icon?: any;
+  icon?: React.ComponentType<{ className?: string }>;
   onClick: () => void;
   variant?: 'primary' | 'secondary' | 'outline';
   className?: string;
   disabled?: boolean;
 }
 
+/**
+ * Search + actions row for a page.
+ *
+ * It used to also accept `title` and `breadcrumbs`, typed and documented, and
+ * then discard both — the breadcrumb trail is rendered by the app header from
+ * the route, so nine pages were passing data nowhere. Those props are gone.
+ */
 interface PageHeaderProps {
-  // Title and breadcrumbs
-  title?: string;
-  breadcrumbs?: Breadcrumb[];
   description?: string;
 
-  // Search functionality
   searchValue?: string;
   onSearchChange?: (value: string) => void;
   searchPlaceholder?: string;
   showSearch?: boolean;
 
-  // Filter functionality
   showFilter?: boolean;
   onFilterClick?: () => void;
   activeFiltersCount?: number;
 
-  // Action buttons
   buttons?: PageHeaderButton[];
 
-  // Custom content (for special cases)
   customLeft?: ReactNode;
   customRight?: ReactNode;
-  customContent?: ReactNode;
 
-  // Styling
   className?: string;
 }
 
 export function PageHeader({
-  title: _title,
-  breadcrumbs: _breadcrumbs,
   description,
   searchValue = '',
   onSearchChange,
@@ -61,80 +53,58 @@ export function PageHeader({
   customRight,
   className = '',
 }: PageHeaderProps) {
-  const getButtonVariant = (
-    variant: PageHeaderButton['variant'] = 'secondary',
-  ): 'default' | 'outline' => {
-    return variant === 'primary' ? 'default' : 'outline';
-  };
-
   return (
-    <div className={`${className}`}>
-      {/* Description */}
-      {description && (
-        <div className="mb-4">
-          <p className="text-muted-foreground">{description}</p>
-        </div>
-      )}
+    <div className={className}>
+      {description && <p className="mb-4 text-sm text-muted-foreground">{description}</p>}
 
-      {/* Search and Actions Row */}
-      <div className="flex flex-col gap-3 sm:gap-0 sm:flex-row sm:items-center sm:justify-between">
-        {/* Left side: Search or custom content */}
-        <div className="flex-1 min-w-0">
-          {customLeft ? (
-            customLeft
-          ) : showSearch ? (
-            <div className="relative max-w-md">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 sm:h-5 sm:w-5 -translate-y-1/2 text-muted-foreground" />
-              <input
-                type="text"
-                placeholder={searchPlaceholder}
-                value={searchValue}
-                onChange={(e) => onSearchChange?.(e.target.value)}
-                className="w-full rounded-input border border-border bg-background text-foreground py-2 pl-9 sm:pl-10 pr-3 sm:pr-4 text-sm sm:text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary placeholder:text-muted-foreground"
-              />
-            </div>
-          ) : (
-            <div /> // Empty placeholder to maintain layout
-          )}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
+        <div className="min-w-0 flex-1">
+          {customLeft ??
+            (showSearch ? (
+              <div className="relative max-w-md">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <Input
+                  type="search"
+                  aria-label={searchPlaceholder}
+                  placeholder={searchPlaceholder}
+                  value={searchValue}
+                  onChange={(e) => onSearchChange?.(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
+            ) : null)}
         </div>
 
-        {/* Right side: Filter + Buttons or custom content */}
         <div className="flex flex-wrap items-center gap-2">
-          {customRight ? (
-            customRight
-          ) : (
+          {customRight ?? (
             <>
-              {/* Filter button */}
               {showFilter && (
-                <Button
-                  onClick={onFilterClick}
-                  variant="outline"
-                  size="sm"
-                  className="whitespace-nowrap"
-                >
-                  <Filter className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                <Button onClick={onFilterClick} variant="outline" size="sm">
+                  <Filter className="h-4 w-4" aria-hidden="true" />
                   <span className="hidden xs:inline">Filters</span>
                   {activeFiltersCount > 0 && (
-                    <span className="rounded-full bg-primary text-primary-foreground px-1.5 sm:px-2 py-0.5 text-xs">
+                    <span className="rounded-full bg-primary px-1.5 py-0.5 text-xs text-primary-foreground">
                       {activeFiltersCount}
                     </span>
                   )}
                 </Button>
               )}
 
-              {/* Action buttons */}
-              {buttons.map((button, index) => {
+              {buttons.map((button) => {
                 const Icon = button.icon;
                 return (
                   <Button
-                    key={index}
+                    key={button.label}
                     onClick={button.onClick}
                     disabled={button.disabled}
-                    variant={getButtonVariant(button.variant)}
+                    variant={button.variant === 'primary' ? 'default' : 'outline'}
                     size="sm"
-                    className={`whitespace-nowrap ${button.className || ''}`}
+                    className={button.className}
                   >
-                    {Icon && <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
+                    {Icon && <Icon className="h-4 w-4" />}
                     {button.label}
                   </Button>
                 );

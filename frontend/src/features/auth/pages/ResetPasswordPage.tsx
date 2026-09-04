@@ -243,23 +243,22 @@ export default function ResetPasswordPage() {
 
       {/* Right Side - Visual */}
       <div className="relative hidden w-0 flex-1 lg:block">
-        <div className="absolute inset-0 bg-zinc-900">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20 mix-blend-overlay" />
+        <div className="absolute inset-0 bg-panel">
           <div className="flex h-full items-center justify-center p-12">
             <div className="max-w-lg text-center space-y-8">
-              <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl font-sans">
+              <h1 className="text-3xl font-semibold tracking-tight text-panel-foreground">
                 Account Recovery
               </h1>
-              <p className="text-lg text-zinc-400">
+              <p className="text-base text-panel-muted">
                 Regain access to your financial dashboard securely.
               </p>
 
               {/* Abstract Visual Element */}
               <div className="relative mx-auto w-64 h-64 mt-12">
-                <div className="absolute inset-0 rounded-full border border-white/10 animate-[spin_20s_linear_infinite]" />
-                <div className="absolute inset-8 rounded-full border border-white/20 animate-[spin_15s_linear_infinite_reverse]" />
+                <div className="absolute inset-0 rounded-full border border-panel-border animate-[spin_20s_linear_infinite]" />
+                <div className="absolute inset-8 rounded-full border border-panel-border animate-[spin_15s_linear_infinite_reverse]" />
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-20 h-20 bg-white/10 rounded-full backdrop-blur-xl border border-white/20 flex items-center justify-center">
+                  <div className="w-20 h-20 bg-white/10 rounded-full backdrop-blur-xl border border-panel-border flex items-center justify-center">
                     <div className="w-3 h-3 bg-success rounded-full shadow-[0_0_20px_hsl(var(--success)_0.5)] animate-pulse" />
                   </div>
                 </div>

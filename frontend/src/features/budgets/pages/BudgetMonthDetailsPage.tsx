@@ -101,7 +101,7 @@ export default function BudgetMonthDetailsPage() {
       {/* Overview Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Total Budget Card */}
-        <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 to-gray-800 p-5 text-white shadow-card-hover">
+        <div className="rounded-card bg-primary p-5 text-primary-foreground shadow-card">
           <div className="absolute top-0 right-0 -mt-4 -mr-4 h-24 w-24 rounded-full bg-white/5 blur-2xl"></div>
           <div className="relative z-10">
             <div className="flex items-center gap-2 mb-3">
@@ -327,7 +327,7 @@ export default function BudgetMonthDetailsPage() {
                         {needToSpend > 0 && (
                           <div className="mt-2 pt-2 border-t border-border">
                             <div className="flex items-center gap-1.5">
-                              <Target className="h-3 w-3 text-accent" />
+                              <Target className="h-3 w-3 text-brand" />
                               <span className="text-[10px] text-muted-foreground font-medium">
                                 Need: {symbol()}
                                 {needToSpend.toFixed(2)}/day

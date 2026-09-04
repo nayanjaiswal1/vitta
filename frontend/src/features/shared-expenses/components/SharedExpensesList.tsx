@@ -1,9 +1,9 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UserIcon, UsersIcon } from 'lucide-react';
-import { Card, CardContent } from '@/design-system/Card';
-import { Badge } from '@/design-system/Badge';
-import { Avatar, AvatarFallback } from '@/design-system/Avatar';
+import { Card, CardContent } from '@/design-system';
+import { Badge } from '@/design-system';
+import { Avatar, AvatarFallback } from '@/design-system';
 import { useSharedExpenses } from '../hooks/useSharedExpenses';
 import { SharedExpenseDisplayData } from '../types';
 import { getCurrencySymbol } from '@/stores/preferencesStore';

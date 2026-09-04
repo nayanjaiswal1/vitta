@@ -19,18 +19,14 @@ export function StatCards({ cards }: StatCardsProps) {
         <div
           key={stat.title}
           onClick={stat.onClick}
-          className="group relative overflow-hidden rounded-2xl bg-card p-4 shadow-card border border-border/50 transition-all duration-300 hover:shadow-card hover:-translate-y-1 cursor-pointer"
+          className="group cursor-pointer rounded-card border border-border bg-card p-4 shadow-card transition-colors hover:bg-card-hover hover:border-border-strong"
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-primary/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-
-          <div className="relative flex items-center justify-between">
+          <div className="flex items-center justify-between">
             <div>
               <p className="text-xs font-medium text-muted-foreground">{stat.title}</p>
               <p className="mt-1 text-2xl font-bold text-foreground tracking-tight">{stat.value}</p>
             </div>
-            <div
-              className={`rounded-xl p-2.5 ${stat.color} bg-opacity-10 transition-transform duration-300 group-hover:scale-110`}
-            >
+            <div className={`rounded-xl p-2.5 ${stat.color} bg-opacity-10`}>
               <stat.icon className={`h-5 w-5 ${stat.color.replace('bg-', 'text-')}`} />
             </div>
           </div>

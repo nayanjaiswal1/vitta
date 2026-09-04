@@ -416,7 +416,7 @@ export default function AIBudgetWizardPage() {
           <Button
             onClick={handleGenerate}
             disabled={generateMutation.isPending}
-            className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-5 py-2.5 sm:py-3 rounded-lg hover:from-blue-700 hover:to-blue-800 disabled:opacity-50 shadow-card hover:shadow-card-hover transition-all font-medium"
+            className="h-9 w-full inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-button bg-primary px-4 text-sm font-medium text-primary-foreground shadow-button transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-50"
           >
             {generateMutation.isPending ? (
               <>
@@ -437,7 +437,7 @@ export default function AIBudgetWizardPage() {
       {step === 2 && generatedBudgets && (
         <div className="space-y-4">
           {/* Month Banner */}
-          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg shadow p-4 text-white">
+          <div className="rounded-card bg-primary p-4 text-primary-foreground">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm opacity-90">Creating budgets for</p>
@@ -621,7 +621,7 @@ export default function AIBudgetWizardPage() {
               onClick={handleSaveBudgets}
               disabled={saveBudgetsMutation.isPending || remaining < 0}
               size="sm"
-              className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-green-600 to-green-700 text-white px-5 py-2.5 rounded-lg hover:from-green-700 hover:to-green-800 disabled:opacity-50 transition-all font-medium shadow-card hover:shadow-card-hover"
+              className="inline-flex h-9 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-button bg-success px-4 text-sm font-medium text-success-foreground shadow-button transition-colors hover:bg-success-hover disabled:pointer-events-none disabled:opacity-50"
             >
               {saveBudgetsMutation.isPending ? (
                 <>

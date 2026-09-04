@@ -133,7 +133,9 @@ export default function InvestmentsPage() {
         value: Number(portfolioStats.totalROIPercentage).toFixed(2) + '%',
         icon: Percent,
         color:
-          portfolioStats.totalROIPercentage >= 0 ? 'hsl(var(--success))' : 'hsl(var(--destructive))',
+          portfolioStats.totalROIPercentage >= 0
+            ? 'hsl(var(--success))'
+            : 'hsl(var(--destructive))',
       },
     ],
     [portfolioStats, investments, formatLocale],
@@ -145,7 +147,6 @@ export default function InvestmentsPage() {
     <div className="space-y-6">
       {/* Page Header */}
       <PageHeader
-        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Investments' }]}
         showSearch={true}
         searchValue={searchTerm}
         onSearchChange={setSearchTerm}

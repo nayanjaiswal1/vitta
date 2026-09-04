@@ -2,20 +2,14 @@ import { cn } from '@/lib/utils';
 import React, { useState, useEffect, useMemo } from 'react';
 import type { ParsedTransaction } from '@/types';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/design-system/Badge';
-import { Checkbox } from '@/design-system/Checkbox';
-import { Input } from '@/design-system/Input';
-import { Label } from '@/design-system/Label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/design-system/Select';
-import { Modal } from '@/design-system/Modal';
+import { Badge } from '@/design-system';
+import { Checkbox } from '@/design-system';
+import { Input } from '@/design-system';
+import { Label } from '@/design-system';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/design-system';
+import { Modal } from '@/design-system';
 import {
   AlertCircle,
   CheckCircle2,
@@ -28,7 +22,7 @@ import {
 } from 'lucide-react';
 import { apiClient } from '@/services/api';
 import { useToast } from '@/hooks/use-toast';
-import { ElegantTable } from '@/design-system/ElegantTable';
+import { ElegantTable } from '@/design-system';
 import { ColumnDef } from '@tanstack/react-table';
 import type { EditableTransaction } from '@/types/transaction.types';
 
@@ -88,7 +82,8 @@ export function TransactionBulkImport({
     const initialTransactions = parsedTransactions.map((tx, index) => ({
       ...tx,
       // Use AI-suggested transaction type if available, otherwise default based on debit/credit
-      transactionType: (tx as any).transactionType || ((tx.type as string) === 'credit' ? 'income' : 'expense'),
+      transactionType:
+        (tx as any).transactionType || ((tx.type as string) === 'credit' ? 'income' : 'expense'),
       // Use AI-suggested category if available
       categoryId: (tx as any).suggestedCategory || undefined,
       // Add a unique ID for the table if not present

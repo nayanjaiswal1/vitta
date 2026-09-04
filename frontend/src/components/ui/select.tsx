@@ -18,7 +18,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           value={value}
           onChange={(e) => onValueChange?.(e.target.value)}
           className={`
-            flex h-10 ${fullWidth ? 'w-full' : ''} items-center justify-between rounded-md
+            flex h-9 ${fullWidth ? 'w-full' : ''} items-center justify-between rounded-input
             border ${error ? 'border-destructive' : 'border-input'}
             bg-background px-3 py-2 pr-10 text-sm
             ring-offset-background placeholder:text-muted-foreground

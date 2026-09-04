@@ -118,23 +118,22 @@ export function VerifyEmailPage() {
 
       {/* Right Side - Visual */}
       <div className="relative hidden w-0 flex-1 lg:block">
-        <div className="absolute inset-0 bg-zinc-900">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20 mix-blend-overlay" />
+        <div className="absolute inset-0 bg-panel">
           <div className="flex h-full items-center justify-center p-12">
             <div className="max-w-lg text-center space-y-8">
-              <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl font-sans">
+              <h1 className="text-3xl font-semibold tracking-tight text-panel-foreground">
                 Welcome to FMS
               </h1>
-              <p className="text-lg text-zinc-400">
+              <p className="text-base text-panel-muted">
                 Verify your email to get started with the most powerful financial management system.
               </p>
 
               {/* Abstract Visual Element */}
               <div className="relative mx-auto w-64 h-64 mt-12">
-                <div className="absolute inset-0 rounded-full border border-white/10 animate-pulse" />
-                <div className="absolute inset-12 rounded-full border border-white/20" />
+                <div className="absolute inset-0 rounded-full border border-panel-border" />
+                <div className="absolute inset-12 rounded-full border border-panel-border" />
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-24 h-24 bg-white/5 rounded-full backdrop-blur-xl border border-white/10 flex items-center justify-center">
+                  <div className="w-24 h-24 bg-white/5 rounded-full backdrop-blur-xl border border-panel-border flex items-center justify-center">
                     <div className="w-12 h-12 bg-primary rounded-full opacity-80 blur-xl" />
                   </div>
                 </div>

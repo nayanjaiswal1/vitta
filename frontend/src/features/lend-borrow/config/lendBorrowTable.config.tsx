@@ -142,7 +142,7 @@ export const getLendBorrowColumns = (
                 onClick={() => onConvertToGroup(row)}
                 variant="link"
                 size="sm"
-                className="h-auto p-0 text-accent hover:text-accent/80"
+                className="h-auto p-0 text-brand hover:text-brand/80"
                 title="Convert to shared expense group"
               >
                 <Users className="h-4 w-4" />

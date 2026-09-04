@@ -43,39 +43,26 @@ export default function RegisterPage() {
   };
 
   const visualProps = {
-    title: (
-      <>
-        Join the financial <br />
-        <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 to-yellow-400">
-          revolution today.
-        </span>
-      </>
-    ),
+    title: 'Start tracking in a couple of minutes.',
     description:
-      'Start your journey towards financial freedom. Create an account in minutes and take control of your wealth.',
+      'Create an account, connect or import your transactions, and get a running view of your finances.',
     features: [
       {
-        icon: <CheckCircle2 className="w-4 h-4 text-success" />,
-        title: 'Free Forever',
-        description: 'No hidden fees or premium tiers. All features included.',
+        icon: <CheckCircle2 className="h-4 w-4" />,
+        title: 'Free, all features',
+        description: 'no tiers and no hidden fees',
       },
       {
-        icon: <Zap className="w-4 h-4 text-warning" />,
-        title: 'Quick Setup',
-        description: 'Get started in under 2 minutes with our simple onboarding.',
+        icon: <Zap className="h-4 w-4" />,
+        title: 'Quick setup',
+        description: 'under two minutes to your first import',
       },
       {
-        icon: <ShieldCheck className="w-4 h-4 text-primary" />,
-        title: 'Privacy First',
-        description: 'Your data is encrypted and never shared with third parties.',
+        icon: <ShieldCheck className="h-4 w-4" />,
+        title: 'Privacy first',
+        description: 'encrypted, never shared with third parties',
       },
     ],
-    testimonial: {
-      quote:
-        "FMS transformed how I manage my finances. It's intuitive, powerful, and completely free!",
-      author: 'John Doe',
-      role: 'Product Designer',
-    },
   };
 
   return (
@@ -126,11 +113,9 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={registerMutation.isPending}
-          className="group relative inline-flex items-center justify-center whitespace-nowrap rounded-xl text-sm font-semibold ring-offset-background transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-gradient-to-r from-primary via-primary to-primary/90 text-primary-foreground hover:shadow-xl hover:shadow-primary/30 hover:scale-[1.02] active:scale-[0.98] h-12 px-8 w-full shadow-card-hover shadow-primary/20 overflow-hidden"
+          className="inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-button bg-primary px-6 text-base font-medium text-primary-foreground shadow-button transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50"
         >
-          {/* Shine effect on hover */}
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700" />
-          <span className="relative flex items-center gap-2">
+          <span className="flex items-center gap-2">
             {registerMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
             {registerMutation.isPending ? (
               'Creating account...'

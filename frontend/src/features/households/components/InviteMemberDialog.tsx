@@ -7,7 +7,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/design-system/AlertDialog';
+} from '@/design-system';
 import { Button } from '@/components/ui/button';
 import { toast } from 'react-hot-toast';
 import { createInvitation } from '@/features/households/api/households.api';
@@ -65,9 +65,7 @@ export default function InviteMemberDialog({
           />
         </div>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => onOpenChange(false)}>
-            Cancel
-          </AlertDialogCancel>
+          <AlertDialogCancel onClick={() => onOpenChange(false)}>Cancel</AlertDialogCancel>
           <Button form="configurable-form" type="submit" disabled={isLoading}>
             {isLoading ? 'Sending...' : 'Send Invitation'}
           </Button>

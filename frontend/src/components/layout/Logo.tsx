@@ -13,9 +13,7 @@ export const Logo: React.FC<LogoProps> = ({
 }) => {
   return (
     <div className="flex items-center gap-3 select-none">
-      <div
-        className={`relative flex items-center justify-center ${className} transition-transform duration-300 hover:scale-105`}
-      >
+      <div className={`relative flex items-center justify-center ${className}`}>
         <svg
           viewBox="0 0 100 100"
           fill="none"
@@ -48,7 +46,6 @@ export const Logo: React.FC<LogoProps> = ({
             strokeLinecap="round"
             strokeLinejoin="round"
             fill="none"
-            className={animate ? 'animate-pulse-glow' : ''}
           />
 
           {/* Inner Data Graph / Neural Network */}
@@ -79,7 +76,7 @@ export const Logo: React.FC<LogoProps> = ({
 
       {showText && (
         <div className="flex flex-col">
-          <span className="text-xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-600 tracking-tight leading-none group-hover:to-pink-600 transition-all duration-300">
+          <span className="text-xl font-semibold leading-none tracking-tight text-foreground">
             FMS
           </span>
           <span className="text-[0.65rem] font-semibold text-muted-foreground tracking-[0.2em] uppercase leading-none mt-1">

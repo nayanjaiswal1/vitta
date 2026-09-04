@@ -3,15 +3,9 @@ import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { X, Users, DollarSign, TrendingUp, Repeat, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/design-system/Input';
-import { Label } from '@/design-system/Label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/design-system/Select';
+import { Input } from '@/design-system';
+import { Label } from '@/design-system';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/design-system';
 import { toast } from 'react-hot-toast';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useGroups } from '@/features/groups/hooks/useGroups';
@@ -44,13 +38,7 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
   const { symbol } = useCurrency();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const {
-    register,
-    handleSubmit,
-    watch,
-    setValue,
-    reset,
-  } = useForm<LinkFormData>({
+  const { register, handleSubmit, watch, setValue, reset } = useForm<LinkFormData>({
     defaultValues: {
       linkType: '',
       selectedGroupId: '',
@@ -74,7 +62,6 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
 
   // Fetch groups
   const { data: groups = [] } = useGroups();
-
 
   // Fetch investments
   const { data: investments = [] } = useInvestments();

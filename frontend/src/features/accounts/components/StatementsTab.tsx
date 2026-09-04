@@ -169,8 +169,8 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
   const getMethodBadge = (method?: string) => {
     if (!method) return null;
     const colors = {
-      gemini: 'bg-accent/10 text-accent',
-      ai: 'bg-accent/10 text-accent',
+      gemini: 'bg-brand/10 text-brand',
+      ai: 'bg-brand/10 text-brand',
       regex: 'bg-primary/10 text-primary',
       hybrid: 'bg-success/10 text-success',
       ocr_space: 'bg-warning/10 text-warning',

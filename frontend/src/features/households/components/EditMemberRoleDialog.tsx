@@ -7,7 +7,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/design-system/AlertDialog';
+} from '@/design-system';
 
 interface EditMemberRoleDialogProps {
   householdId?: string;

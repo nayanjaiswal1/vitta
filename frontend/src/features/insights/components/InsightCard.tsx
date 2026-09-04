@@ -15,9 +15,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { Insight, InsightSeverity } from '../types/insights.types';
 import { useCurrency } from '@/hooks/useCurrency';
-import { Card } from '@/design-system/components/Card/Card';
-import { Badge } from '@/design-system/components/Badge/Badge';
-import { cn } from '@/design-system/utils/cn';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 interface InsightCardProps {
   insight: Insight;
@@ -28,7 +28,9 @@ export const InsightCard: React.FC<InsightCardProps> = ({ insight, onActionClick
   const [expanded, setExpanded] = useState(false);
   const { symbol } = useCurrency();
 
-  const getSeverityVariant = (severity: InsightSeverity | 'info' | 'warning' | 'success' | 'error') => {
+  const getSeverityVariant = (
+    severity: InsightSeverity | 'info' | 'warning' | 'success' | 'error',
+  ) => {
     switch (severity) {
       case InsightSeverity.SUCCESS:
         return 'success';
@@ -60,7 +62,9 @@ export const InsightCard: React.FC<InsightCardProps> = ({ insight, onActionClick
     }
   };
 
-  const getSeverityIcon = (severity: InsightSeverity | 'info' | 'warning' | 'success' | 'error') => {
+  const getSeverityIcon = (
+    severity: InsightSeverity | 'info' | 'warning' | 'success' | 'error',
+  ) => {
     switch (severity) {
       case InsightSeverity.SUCCESS:
         return CheckCircle;

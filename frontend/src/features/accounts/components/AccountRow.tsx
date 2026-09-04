@@ -21,7 +21,7 @@ const getAccountIconDetails = (type: string) => {
     case 'cash':
       return { Icon: Banknote, color: 'text-success', bg: 'bg-success/10' };
     case 'investment':
-      return { Icon: TrendingUp, color: 'text-accent', bg: 'bg-accent/10' };
+      return { Icon: TrendingUp, color: 'text-brand', bg: 'bg-brand/10' };
     case 'checking':
     case 'savings':
     case 'bank':

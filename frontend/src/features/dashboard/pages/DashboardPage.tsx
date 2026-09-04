@@ -1,13 +1,7 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useAuthStore } from '@stores/authStore';
 import { useQuery } from '@tanstack/react-query';
-import {
-  accountsApi,
-  transactionsApi,
-  budgetsApi,
-  investmentsApi,
-  exportApi,
-} from '@services/api';
+import { accountsApi, transactionsApi, budgetsApi, investmentsApi, exportApi } from '@services/api';
 import { dashboardApi } from '@services/dashboard.api';
 import { Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -273,18 +267,18 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8 pb-8">
       {/* Hero Section */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary/10 via-primary/5 to-background p-6 border border-primary/10 shadow-card">
-        <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="rounded-card border border-border bg-card p-5 shadow-card">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground mb-1">
-              {greeting}, <span className="text-gradient">{user?.firstName ?? 'there'}</span>
+            <h1 className="mb-1">
+              {greeting}, {user?.firstName ?? 'there'}
             </h1>
             <p className="text-muted-foreground text-sm max-w-2xl">
               Here's your financial overview for {format(new Date(), 'MMMM yyyy')}. You're on track
               with your budget goals this month.
             </p>
           </div>
-          <div className="flex gap-3">
+          <div className="flex gap-2">
             <DashboardCustomizer
               isCustomizing={modal.isCustomizing}
               onToggleCustomizing={() =>
@@ -293,10 +287,6 @@ export default function DashboardPage() {
             />
           </div>
         </div>
-
-        {/* Decorative background elements */}
-        <div className="absolute top-0 right-0 -mt-20 -mr-20 w-96 h-96 bg-primary/10 rounded-full blur-3xl opacity-50 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 -mb-20 -ml-20 w-72 h-72 bg-accent/10 rounded-full blur-3xl opacity-50 pointer-events-none" />
       </div>
 
       {/* Customizable Widget Grid */}
@@ -350,21 +340,14 @@ export default function DashboardPage() {
 
       {/* Empty State */}
       {visibleWidgets.length === 0 && (
-        <div className="text-center py-24 bg-card/50 backdrop-blur-sm rounded-3xl border border-dashed border-border">
-          <div className="relative inline-block mb-6">
-            <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full" />
-            <Wallet className="relative h-20 w-20 text-primary mx-auto animate-float" />
-          </div>
-          <h3 className="text-2xl font-bold text-foreground mb-3">Your Dashboard is Empty</h3>
-          <p className="text-muted-foreground mb-8 max-w-md mx-auto text-lg">
-            Customize your dashboard to see the metrics that matter most to you.
+        <div className="rounded-card border border-dashed border-border bg-card py-16 text-center">
+          <Wallet className="mx-auto mb-4 h-8 w-8 text-muted-foreground" />
+          <h3 className="mb-1">Your dashboard is empty</h3>
+          <p className="mx-auto mb-6 max-w-md text-sm text-muted-foreground">
+            Add widgets to see the metrics that matter most to you.
           </p>
-          <Button
-            variant="default"
-            onClick={() => setModal((prev) => ({ ...prev, isCustomizing: true }))}
-            className="btn-primary px-8 py-3 text-base shadow-card-hover hover:shadow-primary/25"
-          >
-            Add Widgets
+          <Button onClick={() => setModal((prev) => ({ ...prev, isCustomizing: true }))}>
+            Add widgets
           </Button>
         </div>
       )}

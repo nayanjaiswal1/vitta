@@ -1,8 +1,8 @@
 import { cn } from '@/lib/utils';
 import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system';
 import { Button } from '@/components/ui/button';
-import { Alert, AlertDescription } from '@/design-system/Alert';
+import { Alert, AlertDescription } from '@/design-system';
 import { FileText, Download, ZoomIn, ZoomOut, AlertTriangle } from 'lucide-react';
 
 interface PDFViewerProps {

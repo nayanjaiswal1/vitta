@@ -49,7 +49,7 @@ export function CategorySearch({
           <Button
             onClick={onOpenAI}
             size="sm"
-            className="w-full md:w-auto overflow-hidden px-5 py-3.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-600 hover:via-purple-600 hover:to-pink-600 text-white rounded-xl font-medium shadow-md shadow-purple-500/20 hover:shadow-xl hover:shadow-purple-500/30 hover:-translate-y-0.5 transition-all duration-300"
+            className="h-9 w-full md:w-auto inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-button bg-primary px-4 text-sm font-medium text-primary-foreground shadow-button transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-50"
           >
             <div className="flex items-center justify-center gap-2">
               <Sparkles className="h-4 w-4 animate-pulse" />

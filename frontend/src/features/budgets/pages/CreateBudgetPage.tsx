@@ -137,7 +137,7 @@ export default function CreateBudgetPage() {
       {/* Premium ambient background blobs */}
       <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[120px] pointer-events-none mix-blend-multiply mix-blend-screen" />
       <div className="absolute top-[40%] right-[-10%] w-[30%] h-[30%] bg-primary/10 rounded-full blur-[100px] pointer-events-none mix-blend-multiply mix-blend-screen" />
-      <div className="absolute bottom-[-10%] left-[20%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[120px] pointer-events-none mix-blend-multiply mix-blend-screen" />
+      <div className="absolute bottom-[-10%] left-[20%] w-[40%] h-[40%] bg-brand/10 rounded-full blur-[120px] pointer-events-none mix-blend-multiply mix-blend-screen" />
 
       <div className="relative z-10">
         <BudgetHeader budgetMonth={budgetMonth} onMonthChange={setBudgetMonth} />
@@ -154,38 +154,24 @@ export default function CreateBudgetPage() {
 
         <div className="max-w-6xl mx-auto px-6 md:px-8 py-6 pb-24">
           {categoryBudgets.length === 0 ? (
-            <div className="relative group rounded-3xl p-[1px] bg-gradient-to-b from-border/50 to-transparent overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-indigo-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
-              <div className="relative bg-card/80 backdrop-blur-xl rounded-3xl p-12 md:p-20 text-center border-none shadow-2xl shadow-black/5">
-                <div className="max-w-md mx-auto">
-                  <div className="relative w-24 h-24 mx-auto mb-8">
-                    <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 to-primary rounded-3xl blur-xl opacity-30 animate-pulse-glow"></div>
-                    <div className="relative w-full h-full bg-gradient-to-br from-background to-muted border border-border/50 shadow-inner rounded-3xl flex items-center justify-center transform transition-transform duration-500 hover:scale-110 hover:-rotate-3">
-                      <Sparkles className="h-12 w-12 text-primary drop-shadow-md" />
-                    </div>
-                  </div>
-                  <h3 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70 mb-4 tracking-tight">
-                    Design Your Financial Future
-                  </h3>
-                  <p className="text-base text-muted-foreground leading-relaxed mb-10">
-                    Search for categories above to build your budget piece by piece, or harness the
-                    power of AI to instantly craft a personalized budget based on your unique
-                    profile.
-                  </p>
-                  <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                    <Button
-                      onClick={() => setShowAiModal(true)}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-gradient-to-r from-primary to-indigo-600 hover:from-primary/90 hover:to-indigo-600/90 text-white rounded-xl shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/40 hover:-translate-y-0.5 transition-all duration-300 font-semibold"
-                    >
-                      <Sparkles className="h-5 w-5 animate-pulse" />
-                      Auto-Generate with AI
-                    </Button>
-                  </div>
+            <div className="rounded-card border border-dashed border-border bg-card p-10 text-center md:p-16">
+              <div className="mx-auto max-w-md">
+                <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-card border border-border bg-muted">
+                  <Sparkles className="h-6 w-6 text-primary" />
                 </div>
+                <h3 className="mb-2">Start your budget</h3>
+                <p className="mb-8 text-sm leading-relaxed text-muted-foreground">
+                  Search for categories above to build the budget line by line, or let AI draft one
+                  from your spending history.
+                </p>
+                <Button onClick={() => setShowAiModal(true)}>
+                  <Sparkles className="h-4 w-4" />
+                  Generate with AI
+                </Button>
               </div>
             </div>
           ) : (
-            <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden divide-y divide-border">
+            <div className="overflow-hidden rounded-card border border-border bg-card shadow-card divide-y divide-border">
               {categoryBudgets.map((cb, index) => (
                 <CategoryRow
                   key={cb.categoryId}

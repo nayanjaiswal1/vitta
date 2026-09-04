@@ -33,10 +33,10 @@ export const FinancialHealthScore: React.FC<FinancialHealthScoreProps> = ({ heal
   };
 
   const getProgressColor = (score: number) => {
-    if (score >= 80) return 'from-success to-green-400';
-    if (score >= 60) return 'from-info to-cyan-400';
-    if (score >= 40) return 'from-warning to-orange-400';
-    return 'from-error to-rose-400';
+    if (score >= 80) return 'bg-success';
+    if (score >= 60) return 'bg-info';
+    if (score >= 40) return 'bg-warning';
+    return 'bg-error';
   };
 
   const getTrendIcon = () => {
@@ -141,7 +141,7 @@ export const FinancialHealthScore: React.FC<FinancialHealthScoreProps> = ({ heal
             </div>
             <div className="w-full bg-muted rounded-full h-2">
               <div
-                className={`h-2 rounded-full bg-gradient-to-r ${getProgressColor(health.breakdown.savingsRate.score * 4)}`}
+                className={`h-2 rounded-full ${getProgressColor(health.breakdown.savingsRate.score * 4)}`}
                 style={{ width: `${(health.breakdown.savingsRate.score / 25) * 100}%` }}
               />
             </div>
@@ -160,7 +160,7 @@ export const FinancialHealthScore: React.FC<FinancialHealthScoreProps> = ({ heal
             </div>
             <div className="w-full bg-muted rounded-full h-2">
               <div
-                className={`h-2 rounded-full bg-gradient-to-r ${getProgressColor(health.breakdown.budgetAdherence.score * 4)}`}
+                className={`h-2 rounded-full ${getProgressColor(health.breakdown.budgetAdherence.score * 4)}`}
                 style={{ width: `${(health.breakdown.budgetAdherence.score / 25) * 100}%` }}
               />
             </div>
@@ -179,7 +179,7 @@ export const FinancialHealthScore: React.FC<FinancialHealthScoreProps> = ({ heal
             </div>
             <div className="w-full bg-muted rounded-full h-2">
               <div
-                className={`h-2 rounded-full bg-gradient-to-r ${getProgressColor(health.breakdown.expenseRatio.score * 4)}`}
+                className={`h-2 rounded-full ${getProgressColor(health.breakdown.expenseRatio.score * 4)}`}
                 style={{ width: `${(health.breakdown.expenseRatio.score / 25) * 100}%` }}
               />
             </div>
@@ -198,7 +198,7 @@ export const FinancialHealthScore: React.FC<FinancialHealthScoreProps> = ({ heal
             </div>
             <div className="w-full bg-muted rounded-full h-2">
               <div
-                className={`h-2 rounded-full bg-gradient-to-r ${getProgressColor(health.breakdown.stability.score * 4)}`}
+                className={`h-2 rounded-full ${getProgressColor(health.breakdown.stability.score * 4)}`}
                 style={{ width: `${(health.breakdown.stability.score / 25) * 100}%` }}
               />
             </div>

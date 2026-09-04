@@ -7,7 +7,7 @@ import {
   RowSelectionState,
 } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { Checkbox } from '@/design-system/Checkbox';
+import { Checkbox } from '@/design-system';
 import { ConfigDrivenMenu, MenuActionItem } from '@/components/shared/ConfigDrivenMenu';
 
 interface ElegantTableProps<T> {

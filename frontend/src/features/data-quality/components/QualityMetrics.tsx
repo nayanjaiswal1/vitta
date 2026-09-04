@@ -1,6 +1,6 @@
 import { PieChart, BarChart3, TrendingUp, Table } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/design-system/Card';
-import { Progress } from '@/design-system/Progress';
+import { Card, CardContent, CardHeader, CardTitle } from '@/design-system';
+import { Progress } from '@/design-system';
 
 interface CategorizationMetrics {
   totalCategorized: number;

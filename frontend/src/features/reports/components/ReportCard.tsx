@@ -1,8 +1,8 @@
 import { Report } from '../types';
 import { getFavoriteLabelForReport } from '../config/reportActionsConfig';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/design-system/Badge';
+import { Badge } from '@/design-system';
 import { FileText, Star, Calendar, Play, Edit, Copy, Trash2, Download } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ConfigDrivenMenu, MenuActionItem } from '@/components/shared/ConfigDrivenMenu';
@@ -36,14 +36,14 @@ export default function ReportCard({
   const getTypeBadgeColor = (type: string) => {
     const colors: Record<string, string> = {
       monthly_summary: 'bg-primary/10 text-primary',
-      tax_report: 'bg-accent/10 text-accent',
+      tax_report: 'bg-brand/10 text-brand',
       year_over_year: 'bg-success/10 text-success',
       month_over_month: 'bg-success/10 text-success',
       quarter_over_quarter: 'bg-success/10 text-success',
       budget_vs_actual: 'bg-warning/10 text-warning',
       category_spending: 'bg-warning/10 text-warning',
       investment_performance: 'bg-primary/10 text-primary',
-      group_expense_settlement: 'bg-accent/10 text-accent',
+      group_expense_settlement: 'bg-brand/10 text-brand',
       cash_flow: 'bg-primary/10 text-primary',
       net_worth: 'bg-success/10 text-success',
       profit_loss: 'bg-destructive/10 text-destructive',

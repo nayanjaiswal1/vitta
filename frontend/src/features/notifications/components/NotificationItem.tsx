@@ -1,9 +1,9 @@
 import { Check, Trash2 } from 'lucide-react';
 import { getNotificationIcon, getNotificationCardClass } from '../utils/notificationHelpers';
-import { Card } from '@/design-system/components/Card/Card';
-import { Badge } from '@/design-system/components/Badge/Badge';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/design-system/utils/cn';
+import { cn } from '@/lib/utils';
 import type { Notification } from '@/types';
 
 interface NotificationItemProps {

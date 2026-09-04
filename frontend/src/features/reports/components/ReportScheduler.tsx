@@ -3,17 +3,11 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { ReportSchedule, ReportScheduleFrequency } from '../types';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
-import { Label } from '@/design-system/Label';
-import { Input } from '@/design-system/Input';
-import { Switch } from '@/design-system/Switch';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/design-system/Select';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system';
+import { Label } from '@/design-system';
+import { Input } from '@/design-system';
+import { Switch } from '@/design-system';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/design-system';
 import { Calendar, Clock } from 'lucide-react';
 
 const scheduleSchema = z.object({

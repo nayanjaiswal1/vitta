@@ -4,7 +4,6 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { LogOut, User, Settings, CreditCard, Menu, ChevronRight } from 'lucide-react';
 import ThemeToggleButton from '@/components/theme/ThemeToggleButton';
-import PaletteSwitcher from '@/components/theme/PaletteSwitcher';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { authApi } from '@services/api';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
@@ -133,7 +132,6 @@ export default function Header({ onMenuClick }: HeaderProps) {
 
       {/* Right side controls */}
       <div className="flex items-center gap-3">
-        <PaletteSwitcher />
         <ThemeToggleButton />
 
         {/* Notification bell */}
@@ -143,23 +141,17 @@ export default function Header({ onMenuClick }: HeaderProps) {
         <div className="relative" ref={dropdownRef}>
           <button
             onClick={() => setIsProfileOpen(!isProfileOpen)}
-            className="group relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-primary shadow-lg transition-all duration-200 hover:shadow-glow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-primary transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             aria-label={`${user?.firstName} ${user?.lastName} - Profile menu`}
             aria-expanded={isProfileOpen}
             type="button"
           >
-            <User
-              className="h-5 w-5 text-primary-foreground transition-transform group-hover:scale-110"
-              aria-hidden="true"
-            />
+            <User className="h-4 w-4 text-primary-foreground" aria-hidden="true" />
           </button>
 
           {/* Dropdown menu */}
           {isProfileOpen && (
-            <div className="absolute right-0 mt-2 w-56 rounded-lg border border-border/50 bg-card/95 backdrop-blur-md shadow-xl animate-scale-in overflow-hidden">
-              {/* Subtle gradient border effect */}
-              <div className="absolute inset-0 rounded-lg bg-gradient-to-br from-primary/20 via-transparent to-accent/20 opacity-50 pointer-events-none" />
-
+            <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-card border border-border bg-popover shadow-dropdown animate-scale-in">
               <div className="relative px-4 py-3 border-b border-border/50">
                 <p className="font-medium text-foreground">
                   {user?.firstName} {user?.lastName}
@@ -191,10 +183,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
                   className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-foreground justify-start h-auto group"
                   type="button"
                 >
-                  <CreditCard
-                    className="h-4 w-4 transition-transform group-hover:scale-110"
-                    aria-hidden="true"
-                  />
+                  <CreditCard className="h-4 w-4" aria-hidden="true" />
                   <span>Subscription</span>
                 </Button>
               </div>

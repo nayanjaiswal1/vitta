@@ -5,7 +5,7 @@ import JobStatistics from '../components/JobStatistics';
 import JobList from '../components/JobList';
 import JobDetails from '../components/JobDetails';
 import QueueControls from '../components/QueueControls';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design-system/Tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design-system';
 import { AlertCircle, Trash2, RefreshCw, Activity, ListChecks, Settings2 } from 'lucide-react';
 import {
   AlertDialog,
@@ -16,7 +16,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/design-system/AlertDialog';
+} from '@/design-system';
 import { PageHeader } from '@/components/ui/PageHeader';
 
 export default function JobsPageRedesigned() {
@@ -75,7 +75,6 @@ export default function JobsPageRedesigned() {
     <div className="space-y-6">
       {/* Page Header */}
       <PageHeader
-        breadcrumbs={[{ label: 'Admin', href: '/admin/super' }, { label: 'Job Monitor' }]}
         buttons={[
           {
             label: 'Check Stuck',

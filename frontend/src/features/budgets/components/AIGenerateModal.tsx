@@ -43,9 +43,9 @@ export function AIGenerateModal({
 
         <div className="mb-8">
           <div className="relative w-16 h-16 mb-5">
-            <div className="absolute inset-0 bg-gradient-to-br from-accent/20 to-primary/20 rounded-2xl blur-xl"></div>
-            <div className="relative w-full h-full bg-gradient-to-br from-accent/20 to-primary/10 rounded-2xl flex items-center justify-center">
-              <Sparkles className="h-8 w-8 text-accent" />
+            <div className="absolute inset-0 bg-gradient-to-br from-brand/20 to-primary/20 rounded-2xl blur-xl"></div>
+            <div className="relative w-full h-full bg-gradient-to-br from-brand/20 to-primary/10 rounded-2xl flex items-center justify-center">
+              <Sparkles className="h-8 w-8 text-brand" />
             </div>
           </div>
 
@@ -89,7 +89,7 @@ export function AIGenerateModal({
             onClick={onGenerate}
             disabled={isGenerating || monthlyIncome <= 0}
             size="sm"
-            className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg hover:shadow-xl hover:shadow-purple-500/40 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed disabled:shadow-none transition-all duration-300 font-semibold"
+            className="h-11 w-full inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-button bg-primary px-4 text-sm font-medium text-primary-foreground shadow-button transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-50"
           >
             {isGenerating ? (
               <>

@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/design-system/Card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/design-system';
 
 interface SpendingLimitsSectionProps {
   householdId?: string;

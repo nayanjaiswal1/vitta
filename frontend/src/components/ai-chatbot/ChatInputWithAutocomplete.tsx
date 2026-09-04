@@ -218,7 +218,7 @@ export default function ChatInputWithAutocomplete({
   const getTypeBadge = (type: string) => {
     const badges = {
       category: { label: 'Category', color: 'bg-primary/10 text-primary' },
-      tag: { label: 'Tag', color: 'bg-accent/10 text-accent' },
+      tag: { label: 'Tag', color: 'bg-brand/10 text-brand' },
       group: { label: 'Group', color: 'bg-success/10 text-success' },
       person: { label: 'Person', color: 'bg-warning/10 text-warning' },
     };

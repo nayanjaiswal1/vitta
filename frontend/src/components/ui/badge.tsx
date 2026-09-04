@@ -2,23 +2,29 @@ import React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
+/**
+ * Single badge implementation for the app.
+ *
+ * Status variants are soft tints rather than solid fills: badges mostly appear
+ * inside dense tables, and a column of saturated green/red pills fights the
+ * numbers for attention. Solid fills are reserved for `default`, where the
+ * badge is the emphasis.
+ */
 const badgeVariants = cva(
-  'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+  'inline-flex items-center gap-1 rounded-badge border px-2 py-0.5 text-xs font-medium transition-colors',
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary-hover border-transparent',
-        secondary:
-          'bg-secondary text-secondary-foreground hover:bg-secondary-hover border-transparent',
-        destructive:
-          'bg-destructive text-destructive-foreground hover:bg-destructive-hover border-transparent',
-        outline: 'text-foreground border-border hover:bg-accent',
-        success: 'bg-success text-success-foreground hover:bg-success-hover border-transparent',
-        warning: 'bg-warning text-warning-foreground hover:bg-warning-hover border-transparent',
-        error: 'bg-error text-error-foreground hover:bg-error-hover border-transparent',
-        info: 'bg-primary/10 text-primary hover:bg-primary/20 border-transparent',
-        ghost: 'hover:bg-accent border-transparent',
-        muted: 'bg-muted text-muted-foreground border-transparent',
+        default: 'border-transparent bg-primary text-primary-foreground',
+        secondary: 'border-border bg-secondary text-secondary-foreground',
+        outline: 'border-border text-foreground',
+        muted: 'border-transparent bg-muted text-muted-foreground',
+
+        success: 'border-success/25 bg-success/10 text-success',
+        warning: 'border-warning/25 bg-warning/10 text-warning',
+        info: 'border-info/25 bg-info/10 text-info',
+        error: 'border-error/25 bg-error/10 text-error',
+        destructive: 'border-destructive/25 bg-destructive/10 text-destructive',
       },
     },
     defaultVariants: {
@@ -30,6 +36,6 @@ const badgeVariants = cva(
 export interface BadgeProps
   extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof badgeVariants> {}
 
-export const Badge = ({ className, variant, ...props }: BadgeProps) => {
-  return <div className={cn(badgeVariants({ variant }), className)} {...props} />;
-};
+export const Badge = ({ className, variant, ...props }: BadgeProps) => (
+  <div className={cn(badgeVariants({ variant }), className)} {...props} />
+);

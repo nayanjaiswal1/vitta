@@ -12,7 +12,7 @@ export function AIGenerateButton({ onClick, isLoading, disabled }: AIGenerateBut
     <Button
       onClick={onClick}
       disabled={disabled}
-      className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-gradient-to-r from-purple-600 via-purple-600 to-blue-600 text-white rounded-xl hover:from-purple-700 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed font-semibold shadow-card-hover hover:shadow-xl transition-all transform hover:-translate-y-0.5"
+      className="h-11 w-full inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-button bg-primary px-4 text-sm font-medium text-primary-foreground shadow-button transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-50"
     >
       {isLoading ? (
         <>

@@ -97,14 +97,11 @@ export function NotificationBell() {
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
         <button
-          className="group relative rounded-lg p-2 text-muted-foreground transition-all duration-200 hover:bg-accent/20 hover:text-accent focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
+          className="group relative rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           aria-label={`Notifications ${unreadCount > 0 ? `(${unreadCount} unread)` : ''}`}
           type="button"
         >
-          <Bell
-            className="h-5 w-5 transition-transform group-hover:scale-110 group-hover:rotate-12"
-            aria-hidden="true"
-          />
+          <Bell className="h-5 w-5" aria-hidden="true" />
           {unreadCount > 0 && (
             <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground animate-pulse">
               {unreadCount > 9 ? '9+' : unreadCount}
@@ -152,7 +149,7 @@ export function NotificationBell() {
                 <div
                   key={notification.id}
                   className={`p-4 transition-colors hover:bg-accent/10 ${
-                    !notification.isRead ? 'bg-accent/5' : ''
+                    !notification.isRead ? 'bg-brand/5' : ''
                   }`}
                 >
                   <div className="flex gap-3">

@@ -143,15 +143,15 @@ export function AIInsights({ aiResponse }: AIInsightsProps) {
 
       {/* Recommendations */}
       {aiResponse.recommendations.length > 0 && (
-        <div className="bg-accent/10 rounded-xl p-5 border-2 border-accent/30">
+        <div className="bg-brand/10 rounded-xl p-5 border-2 border-brand/30">
           <div className="flex items-center gap-2 mb-3">
-            <Lightbulb className="h-5 w-5 text-accent" />
+            <Lightbulb className="h-5 w-5 text-brand" />
             <h3 className="font-bold text-foreground">AI Recommendations</h3>
           </div>
           <ul className="space-y-2">
             {aiResponse.recommendations.map((rec, index) => (
               <li key={index} className="flex gap-2 text-sm text-muted-foreground">
-                <span className="text-accent font-bold">•</span>
+                <span className="text-brand font-bold">•</span>
                 <span>{rec}</span>
               </li>
             ))}

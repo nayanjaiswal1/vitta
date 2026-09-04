@@ -142,7 +142,7 @@ export default function GoogleCallbackPage() {
   }, [searchParams, setAuth, handleError, handleSuccess]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-dawn px-4">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="text-center max-w-md w-full">
         {state.status === 'error' && state.error ? (
           <div className="rounded-xl bg-destructive/10 border border-destructive/30 p-8 shadow-card-hover">

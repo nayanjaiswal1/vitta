@@ -36,7 +36,7 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
         <h3 className="text-base font-semibold text-foreground">
           {config?.title || 'Net Worth Tracker'}
         </h3>
-        <TrendingUp className="h-5 w-5 text-accent" />
+        <TrendingUp className="h-5 w-5 text-brand" />
       </div>
 
       <div className="mb-4">

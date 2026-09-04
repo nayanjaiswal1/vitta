@@ -6,11 +6,11 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/design-system/Dialog';
-import { Badge } from '@/design-system/Badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/design-system/Card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design-system/Tabs';
-import { ScrollArea } from '@/design-system/ScrollArea';
+} from '@/design-system';
+import { Badge } from '@/design-system';
+import { Card, CardContent, CardHeader, CardTitle } from '@/design-system';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design-system';
+import { ScrollArea } from '@/design-system';
 import { Loader2, AlertCircle, Info, AlertTriangle, Bug } from 'lucide-react';
 import { format } from 'date-fns';
 

@@ -1,15 +1,15 @@
 import { cn } from '@/lib/utils';
 import React, { useState, useCallback, useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system';
 import { Button } from '@/components/ui/button';
-import { Alert, AlertDescription } from '@/design-system/Alert';
-import { Badge } from '@/design-system/Badge';
-import { Label } from '@/design-system/Label';
-import { Input } from '@/design-system/Input';
-import { Checkbox } from '@/design-system/Checkbox';
-import { RadioGroup, RadioGroupItem } from '@/design-system/RadioGroup';
-import { Progress } from '@/design-system/Progress';
+import { Alert, AlertDescription } from '@/design-system';
+import { Badge } from '@/design-system';
+import { Label } from '@/design-system';
+import { Input } from '@/design-system';
+import { Checkbox } from '@/design-system';
+import { RadioGroup, RadioGroupItem } from '@/design-system';
+import { Progress } from '@/design-system';
 import {
   Upload,
   FileText,

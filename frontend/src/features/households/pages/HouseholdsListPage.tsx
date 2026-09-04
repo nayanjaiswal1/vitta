@@ -45,11 +45,7 @@ export default function HouseholdsListPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {list.map((household) => (
               <Link key={household.id} to={`/households/${household.id}`} className="block">
-                <Card
-                  variant="elevated"
-                  interactive
-                  className="h-full transition-all hover:scale-[1.02]"
-                >
+                <Card variant="elevated" interactive className="h-full">
                   <CardHeader>
                     <div className="flex items-start justify-between">
                       <div className="flex-1">

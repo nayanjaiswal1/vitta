@@ -53,7 +53,7 @@ describe('Button', () => {
     it('should render with outline variant', () => {
       render(<Button variant="outline">Outline</Button>);
       const button = screen.getByRole('button');
-      expect(button).toHaveClass('border-2');
+      expect(button).toHaveClass('border', 'border-border-strong');
     });
 
     it('should render with secondary variant', () => {
@@ -65,7 +65,7 @@ describe('Button', () => {
     it('should render with ghost variant', () => {
       render(<Button variant="ghost">Ghost</Button>);
       const button = screen.getByRole('button');
-      expect(button).toHaveClass('hover:bg-accent');
+      expect(button).toHaveClass('hover:bg-secondary');
     });
 
     it('should render with link variant', () => {
@@ -73,37 +73,36 @@ describe('Button', () => {
       const button = screen.getByRole('button');
       expect(button).toHaveClass('underline-offset-4');
     });
-
-    it('should render with gradient variant', () => {
-      render(<Button variant="gradient">Gradient</Button>);
-      const button = screen.getByRole('button');
-      expect(button).toHaveClass('bg-gradient-primary');
-    });
   });
 
   describe('sizes', () => {
     it('should render with default size', () => {
       render(<Button>Default Size</Button>);
       const button = screen.getByRole('button');
-      expect(button).toHaveClass('h-10');
+      expect(button).toHaveClass('h-9');
     });
 
     it('should render with small size', () => {
       render(<Button size="sm">Small</Button>);
       const button = screen.getByRole('button');
-      expect(button).toHaveClass('h-9');
+      expect(button).toHaveClass('h-8');
     });
 
     it('should render with large size', () => {
       render(<Button size="lg">Large</Button>);
       const button = screen.getByRole('button');
-      expect(button).toHaveClass('h-12');
+      expect(button).toHaveClass('h-11');
     });
 
     it('should render with icon size', () => {
       render(<Button size="icon">Icon</Button>);
       const button = screen.getByRole('button');
-      expect(button).toHaveClass('h-10', 'w-10');
+      expect(button).toHaveClass('h-9', 'w-9');
+    });
+
+    it('should space an icon away from the label', () => {
+      render(<Button>Labelled</Button>);
+      expect(screen.getByRole('button')).toHaveClass('gap-2');
     });
   });
 
@@ -158,7 +157,7 @@ describe('Button', () => {
     it('should have disabled styling', () => {
       render(<Button disabled>Disabled</Button>);
       const button = screen.getByRole('button');
-      expect(button).toHaveClass('opacity-50');
+      expect(button).toHaveClass('disabled:opacity-50');
     });
   });
 

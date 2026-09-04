@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
   DropdownMenuLabel,
-} from '@/design-system/DropdownMenu';
+} from '@/design-system';
 import { DEFAULT_BUDGET_MENU, type BudgetMenuConfig } from '../config/budget-actions.config';
 
 interface Budget {

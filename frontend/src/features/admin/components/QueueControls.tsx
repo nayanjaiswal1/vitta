@@ -1,8 +1,8 @@
 import { useQueues, useQueueStatus, useControlQueue } from '../hooks/useJobs';
 import { QueueAction } from '../types';
-import { Card, CardContent, CardHeader, CardTitle } from '@/design-system/Card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/design-system';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/design-system/Badge';
+import { Badge } from '@/design-system';
 import { Pause, Play, Trash2, Loader2 } from 'lucide-react';
 import {
   AlertDialog,
@@ -13,7 +13,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/design-system/AlertDialog';
+} from '@/design-system';
 import { useState } from 'react';
 
 export default function QueueControls() {

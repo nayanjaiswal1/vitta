@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/design-system/Tabs';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/design-system';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SharedExpensesList } from '../components/SharedExpensesList';
 
@@ -13,11 +13,6 @@ export function SharedExpensesPage() {
     <div className="space-y-6">
       {/* Page Header */}
       <PageHeader
-        breadcrumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'Shared Finance', href: '/shared-finance' },
-          { label: 'Shared Expenses' },
-        ]}
         buttons={[
           {
             label: 'New Expense',

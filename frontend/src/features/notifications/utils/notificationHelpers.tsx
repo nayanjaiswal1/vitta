@@ -1,6 +1,6 @@
 import { CheckCircle, AlertCircle, Info } from 'lucide-react';
-import { cn } from '@/design-system/utils/cn';
-import type { BadgeProps } from '@/design-system/components/Badge/Badge';
+import { cn } from '@/lib/utils';
+import type { BadgeProps } from '@/components/ui/badge';
 
 export function getNotificationIcon(type: string) {
   const iconClass = 'h-6 w-6';

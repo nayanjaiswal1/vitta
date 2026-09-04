@@ -1,25 +1,12 @@
 import { useState } from 'react';
 import { useJobs } from '../hooks/useJobs';
 import { Job, JobStatus, JobType, JobListProps } from '@/types/admin.types';
-import { Badge } from '@/design-system/Badge';
+import { Badge } from '@/design-system';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/design-system/Input';
+import { Input } from '@/design-system';
 import { QueryBoundary } from '@/design-system';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/design-system/Table';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/design-system/Select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/design-system';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/design-system';
 import { Eye, RefreshCw, X, Search, ChevronLeft, ChevronRight, ListChecks } from 'lucide-react';
 import { format } from 'date-fns';
 

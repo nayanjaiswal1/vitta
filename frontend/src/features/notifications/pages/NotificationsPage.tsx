@@ -84,7 +84,6 @@ export default function NotificationsPage() {
     <div className="space-y-6">
       {/* Page Header */}
       <PageHeader
-        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Notifications' }]}
         buttons={
           unreadCount?.count && unreadCount.count > 0
             ? [
@@ -97,16 +96,6 @@ export default function NotificationsPage() {
                 },
               ]
             : []
-        }
-        customContent={
-          unreadCount?.count && unreadCount.count > 0 ? (
-            <div className="flex items-center gap-3">
-              <span className="text-sm text-muted-foreground">Unread:</span>
-              <span className="inline-flex items-center justify-center rounded-full bg-destructive px-2.5 py-0.5 text-xs font-medium text-destructive-foreground">
-                {unreadCount.count}
-              </span>
-            </div>
-          ) : null
         }
       />
 

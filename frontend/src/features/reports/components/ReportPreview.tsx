@@ -1,18 +1,11 @@
 import { useEffect } from 'react';
 import { useReport } from '../hooks/useReports';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system';
 import { Button } from '@/components/ui/button';
-import { Alert, AlertDescription } from '@/design-system/Alert';
-import { Skeleton } from '@/design-system/Skeleton';
+import { Alert, AlertDescription } from '@/design-system';
+import { Skeleton } from '@/design-system';
 import { RefreshCw, AlertCircle } from 'lucide-react';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/design-system/Table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/design-system';
 
 interface ReportPreviewProps {
   reportId: string;

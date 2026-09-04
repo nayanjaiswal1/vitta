@@ -12,21 +12,15 @@ import {
   ReportMetric,
   ReportGroupBy,
 } from '../types';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/design-system/Input';
-import { Label } from '@/design-system/Label';
-import { Textarea } from '@/design-system/Textarea';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/design-system/Select';
-import { Checkbox } from '@/design-system/Checkbox';
+import { Input } from '@/design-system';
+import { Label } from '@/design-system';
+import { Textarea } from '@/design-system';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/design-system';
+import { Checkbox } from '@/design-system';
 import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/design-system/Popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@/design-system';
 import { format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';

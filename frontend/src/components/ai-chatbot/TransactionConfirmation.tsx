@@ -203,7 +203,7 @@ export default function TransactionConfirmation({
             {parsedData.mentions.map((mention, index) => (
               <span
                 key={index}
-                className="px-2 py-0.5 text-xs font-medium rounded-full bg-accent/10 text-accent"
+                className="px-2 py-0.5 text-xs font-medium rounded-full bg-brand/10 text-brand"
               >
                 @{mention}
               </span>

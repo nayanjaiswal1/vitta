@@ -6,7 +6,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/design-system/Dialog';
+} from '@/design-system';
 import { Button } from '@/components/ui/button';
 import { useCreateHousehold } from '../hooks/useHouseholds';
 import type { CreateHouseholdDto } from '../types';

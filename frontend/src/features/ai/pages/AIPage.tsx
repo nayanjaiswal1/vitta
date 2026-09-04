@@ -161,7 +161,7 @@ export default function AIPage() {
           icon={Sparkles}
           title="Auto-Categorize"
           description="Automatically categorize uncategorized transactions"
-          color="bg-accent/10 text-accent"
+          color="bg-brand/10 text-brand"
         />
         <AIToolCard
           icon={FileText}

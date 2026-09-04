@@ -248,7 +248,7 @@ export function QuickMarkDropdown({
                   className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-muted"
                 >
                   <span className="flex items-center gap-2">
-                    <Wallet className="h-4 w-4 text-accent" />
+                    <Wallet className="h-4 w-4 text-brand" />
                     Change Category
                   </span>
                   <ChevronDown

@@ -25,8 +25,8 @@ const TIER_CONFIG = {
   },
   [SubscriptionTier.PREMIUM]: {
     label: 'Premium',
-    color: 'text-accent',
-    bgColor: 'bg-accent/10',
+    color: 'text-brand',
+    bgColor: 'bg-brand/10',
     icon: Crown,
   },
   [SubscriptionTier.ENTERPRISE]: {

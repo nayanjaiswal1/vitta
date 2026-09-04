@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useReportTemplates } from '../hooks/useReports';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system/Card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/design-system/Badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design-system/Tabs';
+import { Badge } from '@/design-system';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design-system';
 import {
   Dialog,
   DialogContent,
@@ -11,9 +11,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/design-system/Dialog';
-import { Input } from '@/design-system/Input';
-import { Label } from '@/design-system/Label';
+} from '@/design-system';
+import { Input } from '@/design-system';
+import { Label } from '@/design-system';
 import { Plus, FileText, TrendingUp, BarChart3, PieChart, DollarSign } from 'lucide-react';
 
 const categoryIcons: Record<string, any> = {
@@ -27,9 +27,9 @@ const categoryIcons: Record<string, any> = {
 const categoryColors: Record<string, string> = {
   financial: 'bg-primary/10 text-primary',
   comparison: 'bg-success/10 text-success',
-  analysis: 'bg-accent/10 text-accent',
+  analysis: 'bg-brand/10 text-brand',
   investment: 'bg-primary/10 text-primary',
-  group: 'bg-accent/10 text-accent',
+  group: 'bg-brand/10 text-brand',
 };
 
 export default function ReportTemplates({ onClose }: { onClose?: () => void }) {

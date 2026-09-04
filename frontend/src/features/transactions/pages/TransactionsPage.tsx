@@ -37,9 +37,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/button';
 import { extractArrayData } from '@/utils/response';
 import type { Transaction } from '@/types/entities';
-import {
-  useDeleteTransaction,
-} from '../hooks/useTransactionMutations';
+import { useDeleteTransaction } from '../hooks/useTransactionMutations';
 
 interface ModalState {
   historyTransaction: Transaction | null;
@@ -482,7 +480,6 @@ export default function TransactionsPage() {
 
       {/* Page Header - Single Row */}
       <PageHeader
-        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Transactions' }]}
         showSearch={true}
         searchValue={searchTerm || ''}
         onSearchChange={handleSearchChange}

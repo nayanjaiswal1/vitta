@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, QueryBoundary } from '@/design-system';
-import { Badge } from '@/design-system/Badge';
+import { Badge } from '@/design-system';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,7 +10,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/design-system/AlertDialog';
+} from '@/design-system';
 import {
   useMembers,
   useRemoveMember,
@@ -47,7 +47,7 @@ const ROLE_COLORS = {
   [HouseholdRole.ADULT_MEMBER]: 'bg-muted text-muted-foreground',
   [HouseholdRole.TEEN]: 'bg-info/10 text-info',
   [HouseholdRole.CHILD]: 'bg-success/10 text-success',
-  [HouseholdRole.GUEST]: 'bg-accent text-accent-foreground',
+  [HouseholdRole.GUEST]: 'bg-accent text-brand-foreground',
 };
 
 export default function MembersSection({ householdId, isAdmin }: MembersSectionProps) {

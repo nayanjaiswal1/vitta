@@ -58,17 +58,17 @@ export function AccountCardsView({
   const statementsList = reconciliationHistory || [];
 
   const getCardGradient = (type: string, index: number) => {
-    const gradients = [
-      'from-blue-500/90 via-blue-600/90 to-indigo-700/90',
-      'from-purple-500/90 via-purple-600/90 to-pink-600/90',
-      'from-emerald-500/90 via-teal-600/90 to-cyan-700/90',
-      'from-orange-500/90 via-red-600/90 to-pink-700/90',
-      'from-indigo-500/90 via-purple-600/90 to-blue-700/90',
-      'from-rose-500/90 via-pink-600/90 to-fuchsia-700/90',
-      'from-teal-500/90 via-emerald-600/90 to-green-700/90',
-      'from-amber-500/90 via-orange-600/90 to-red-700/90',
+    // Flat colours from the shared categorical series, not a rainbow of
+    // three-stop gradients - the card has to stay readable behind text.
+    const colors = [
+      'bg-series-1',
+      'bg-series-2',
+      'bg-series-3',
+      'bg-series-4',
+      'bg-series-5',
+      'bg-series-6',
     ];
-    return gradients[index % gradients.length];
+    return colors[index % colors.length];
   };
 
   return (
@@ -87,7 +87,7 @@ export function AccountCardsView({
                 className={`relative group cursor-pointer transition-all duration-300 ${
                   isSelected
                     ? 'ring-4 ring-primary/50 rounded-3xl transform scale-[1.02]'
-                    : 'hover:scale-[1.02]'
+                    : 'hover:border-border-strong'
                 }`}
                 onClick={() => handleCardClick(account.id)}
               >
@@ -99,10 +99,9 @@ export function AccountCardsView({
                   }}
                 >
                   {/* Gradient Background */}
-                  <div className={`absolute inset-0 bg-gradient-to-br ${gradient} opacity-90`} />
+                  <div className={`absolute inset-0 ${gradient}`} />
 
                   {/* Glass Effect Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/10" />
 
                   {/* Decorative Blur Circles */}
                   <div className="absolute -top-10 -right-10 w-32 h-32 bg-white/20 rounded-full blur-3xl" />

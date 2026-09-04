@@ -3,14 +3,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useReports, useGeneratedReports } from '../hooks/useReports';
 import { Report, ReportFormat, CreateReportDto, UpdateReportDto } from '../types';
 import { Button } from '@/components/ui/button';
-import { Modal } from '@/design-system/Modal';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/design-system/Select';
+import { Modal } from '@/design-system';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/design-system';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,8 +14,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/design-system/AlertDialog';
-import { Badge } from '@/design-system/Badge';
+} from '@/design-system';
+import { Badge } from '@/design-system';
 import ReportList from '../components/ReportList';
 import ReportBuilder from '../components/ReportBuilder';
 import ReportTemplates from '../components/ReportTemplates';
@@ -150,7 +144,6 @@ export default function ReportsPage() {
     <div className="space-y-6">
       {/* Page Header with Search and Buttons */}
       <PageHeader
-        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Reports' }]}
         showSearch={true}
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}

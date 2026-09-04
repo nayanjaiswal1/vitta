@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ColumnDef } from '@tanstack/react-table';
-import { ElegantTable } from '@/design-system/ElegantTable';
+import { ElegantTable } from '@/design-system';
 import { format, isSameDay, isSameYear } from 'date-fns';
 import { Calendar, Paperclip, Save, X, Check, Link2 } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';

@@ -192,11 +192,6 @@ export default function LendBorrowPage() {
     <div className="space-y-6">
       {/* Page Header */}
       <PageHeader
-        breadcrumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'Shared Finance', href: '/shared-finance' },
-          { label: 'Lend & Borrow' },
-        ]}
         showSearch={true}
         searchValue={searchTerm}
         onSearchChange={setSearchTerm}

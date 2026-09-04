@@ -1,10 +1,10 @@
 import React from 'react';
 import { CheckCircle, XCircle } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
-import { Badge } from '@/design-system/components/Badge/Badge';
-import { Card } from '@/design-system/components/Card/Card';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/design-system/utils/cn';
+import { cn } from '@/lib/utils';
 
 interface MatchCardProps {
   statementTransaction: {

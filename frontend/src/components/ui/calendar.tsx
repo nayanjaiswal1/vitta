@@ -100,7 +100,7 @@ export const Calendar: React.FC<CalendarProps> = ({
               type="button"
               className={`
                 h-9 w-9 p-0 font-normal rounded-md
-                hover:bg-accent hover:text-accent-foreground
+                hover:bg-accent hover:text-brand-foreground
                 ${selected ? 'bg-primary text-primary-foreground' : ''}
                 ${isDisabled ? 'opacity-50 cursor-not-allowed' : ''}
               `}
