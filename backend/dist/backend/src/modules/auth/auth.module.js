@@ -43,6 +43,7 @@ exports.AuthModule = AuthModule = __decorate([
                 entities_1.PhoneVerification,
                 entities_1.OAuthConnection,
                 entities_1.TwoFactorBackupCode,
+                entities_1.Subscription,
             ]),
             passport_1.PassportModule.register({ defaultStrategy: 'jwt' }),
             jwt_1.JwtModule.registerAsync({

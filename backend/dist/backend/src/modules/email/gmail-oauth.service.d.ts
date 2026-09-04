@@ -17,6 +17,10 @@ export declare class GmailOAuthService {
         expiresAt: Date;
     }>;
     getGmailClient(accessToken: string): gmail_v1.Gmail;
+    private sleep;
+    private isQuotaExceededError;
+    private withQuotaRetry;
+    private fetchMessageDetails;
     fetchEmails(accessToken: string, options?: {
         maxResults?: number;
         query?: string;
@@ -35,10 +39,16 @@ export declare class GmailOAuthService {
         text: string;
         html: string;
     };
+    findPdfAttachments(message: gmail_v1.Schema$Message): {
+        filename: string;
+        attachmentId: string;
+    }[];
+    fetchAttachment(accessToken: string, messageId: string, attachmentId: string): Promise<Buffer>;
     extractHeaders(message: gmail_v1.Schema$Message): {
         from: string;
         to: string;
         subject: string;
         date: string;
+        isBulkMail: boolean;
     };
 }

@@ -18,6 +18,8 @@ export declare class UpdateSettingsDto {
             [senderEmail: string]: string;
         };
     };
+    monthlyIncome?: number;
+    fixedExpenses?: string[];
 }
 export declare class ParsingPreferencesDto {
     minConfidenceScore?: number;

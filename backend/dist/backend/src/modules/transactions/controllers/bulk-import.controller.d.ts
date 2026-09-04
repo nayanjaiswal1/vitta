@@ -81,7 +81,7 @@ export declare class BulkImportController {
         merchantName: unknown;
         documentSummary: Record<string, unknown>;
         collaboration: {
-            contextType: "family" | "group" | "shared" | "lend" | "borrow" | import("../dto/transaction.dto").TransactionScope.SHARED | import("../dto/transaction.dto").TransactionScope.GROUP | import("../dto/transaction.dto").TransactionScope.FAMILY | import("../dto/transaction.dto").TransactionScope.LEND | import("../dto/transaction.dto").TransactionScope.BORROW;
+            contextType: "family" | "group" | "lend" | "borrow" | import("../dto/transaction.dto").TransactionScope.SHARED | import("../dto/transaction.dto").TransactionScope.GROUP | import("../dto/transaction.dto").TransactionScope.FAMILY | import("../dto/transaction.dto").TransactionScope.LEND | import("../dto/transaction.dto").TransactionScope.BORROW | "shared";
             contextId: string;
             payerParticipantId: string;
             splitMethod: "equal" | "exact" | "percentage" | "shares";

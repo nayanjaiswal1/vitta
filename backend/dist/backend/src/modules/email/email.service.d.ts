@@ -1,23 +1,26 @@
 import { Repository } from 'typeorm';
-import { EmailConnection, EmailProvider, Transaction, Account, EmailMessage, EmailParsingStatus, EmailConnectionStatus } from '@database/entities';
+import { EmailConnection, EmailProvider, Transaction, Account, EmailMessage, EmailParsingStatus, EmailConnectionStatus, User } from '@database/entities';
 import { ConnectEmailDto, SyncEmailDto, EmailPreferencesDto } from './dto/email.dto';
 import { GmailOAuthService } from './gmail-oauth.service';
 import { EmailParserService } from './email-parser.service';
 import { EmailCategorizationService } from './email-categorization.service';
 import { AiProviderService } from '@modules/ai/ai-provider.service';
 import { MailService } from '../mail/mail.service';
+import { BankStatementParserService } from '../import/bank-statement-parser.service';
 export declare class EmailService {
     private emailConnectionRepository;
     private transactionRepository;
     private accountRepository;
     private emailMessageRepository;
+    private userRepository;
     private gmailOAuthService;
     private emailParserService;
     private emailCategorizationService;
     private aiProviderService;
     private mailService;
+    private bankStatementParserService;
     private readonly logger;
-    constructor(emailConnectionRepository: Repository<EmailConnection>, transactionRepository: Repository<Transaction>, accountRepository: Repository<Account>, emailMessageRepository: Repository<EmailMessage>, gmailOAuthService: GmailOAuthService, emailParserService: EmailParserService, emailCategorizationService: EmailCategorizationService, aiProviderService: AiProviderService, mailService: MailService);
+    constructor(emailConnectionRepository: Repository<EmailConnection>, transactionRepository: Repository<Transaction>, accountRepository: Repository<Account>, emailMessageRepository: Repository<EmailMessage>, userRepository: Repository<User>, gmailOAuthService: GmailOAuthService, emailParserService: EmailParserService, emailCategorizationService: EmailCategorizationService, aiProviderService: AiProviderService, mailService: MailService, bankStatementParserService: BankStatementParserService);
     send(options: {
         to: string;
         subject: string;
@@ -57,6 +60,7 @@ export declare class EmailService {
         results?: undefined;
     }>;
     private syncAllConnections;
+    private processStatementAttachment;
     private saveEmailMessage;
     private updateEmailMessageWithParsedData;
     private ensureValidToken;

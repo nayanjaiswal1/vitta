@@ -1,10 +1,43 @@
 "use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
 var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
@@ -23,17 +56,23 @@ const email_parser_service_1 = require("./email-parser.service");
 const email_categorization_service_1 = require("./email-categorization.service");
 const ai_provider_service_1 = require("../ai/ai-provider.service");
 const mail_service_1 = require("../mail/mail.service");
+const bank_statement_parser_service_1 = require("../import/bank-statement-parser.service");
+const fs = __importStar(require("fs/promises"));
+const os = __importStar(require("os"));
+const path = __importStar(require("path"));
 let EmailService = EmailService_1 = class EmailService {
-    constructor(emailConnectionRepository, transactionRepository, accountRepository, emailMessageRepository, gmailOAuthService, emailParserService, emailCategorizationService, aiProviderService, mailService) {
+    constructor(emailConnectionRepository, transactionRepository, accountRepository, emailMessageRepository, userRepository, gmailOAuthService, emailParserService, emailCategorizationService, aiProviderService, mailService, bankStatementParserService) {
         this.emailConnectionRepository = emailConnectionRepository;
         this.transactionRepository = transactionRepository;
         this.accountRepository = accountRepository;
         this.emailMessageRepository = emailMessageRepository;
+        this.userRepository = userRepository;
         this.gmailOAuthService = gmailOAuthService;
         this.emailParserService = emailParserService;
         this.emailCategorizationService = emailCategorizationService;
         this.aiProviderService = aiProviderService;
         this.mailService = mailService;
+        this.bankStatementParserService = bankStatementParserService;
         this.logger = new common_1.Logger(EmailService_1.name);
     }
     async send(options) {
@@ -191,6 +230,7 @@ let EmailService = EmailService_1 = class EmailService {
             const extractedTransactions = [];
             const extractedOrders = [];
             const aiConfig = await this.aiProviderService.getOrCreateUserConfig(userId);
+            const user = await this.userRepository.findOne({ where: { id: userId } });
             for (const message of messages) {
                 const headers = this.gmailOAuthService.extractHeaders(message);
                 const body = this.gmailOAuthService.extractEmailBody(message);
@@ -201,10 +241,18 @@ let EmailService = EmailService_1 = class EmailService {
                         extractedTransactions.push(...transactions.map((t) => ({ ...t, emailMessageId: emailMessage.id })));
                         await this.updateEmailMessageWithParsedData(emailMessage.id, { transactions }, aiConfig);
                     }
-                    if (connection.preferences?.parseOrders) {
+                    if (connection.preferences?.parseOrders && !headers.isBulkMail) {
                         const orders = await this.emailParserService.parseOrders(userId, headers.from, headers.subject, body.text, body.html);
                         extractedOrders.push(...orders);
                         await this.updateEmailMessageWithParsedData(emailMessage.id, { orders }, aiConfig);
+                    }
+                    if (connection.preferences?.parseTransactions && user) {
+                        const pdfAttachments = this.gmailOAuthService.findPdfAttachments(message);
+                        const looksLikeStatement = this.emailParserService.isStatementEmail(headers.subject);
+                        if (pdfAttachments.length > 0 && looksLikeStatement) {
+                            const statementTransactions = await this.processStatementAttachment(userId, user, accessToken, message.id, pdfAttachments[0], emailMessage.id);
+                            extractedTransactions.push(...statementTransactions);
+                        }
                     }
                     emailMessage.parsingStatus = entities_1.EmailParsingStatus.SUCCESS;
                     emailMessage.parsedAt = new Date();
@@ -298,6 +346,34 @@ let EmailService = EmailService_1 = class EmailService {
             totalTransactionsSaved,
             results,
         };
+    }
+    async processStatementAttachment(userId, user, accessToken, messageId, attachment, emailMessageId) {
+        const bytes = await this.gmailOAuthService.fetchAttachment(accessToken, messageId, attachment.attachmentId);
+        const tmpPath = path.join(os.tmpdir(), `statement-${messageId}-${Date.now()}-${attachment.filename.replace(/[^a-zA-Z0-9.-]/g, '_')}`);
+        try {
+            await fs.writeFile(tmpPath, bytes);
+            const result = await this.bankStatementParserService.parseStatement({
+                userId,
+                user,
+                filePath: tmpPath,
+                useAutoGeneration: true,
+            });
+            this.logger.log(`Parsed statement attachment ${attachment.filename}: ${result.transactions.length} transaction(s), ` +
+                `bank: ${result.bankName || 'unknown'}, confidence: ${result.confidence}%`);
+            return result.transactions.map((t) => ({
+                amount: Math.abs(t.amount),
+                currency: 'INR',
+                description: t.description,
+                date: t.date,
+                type: (t.transactionType === 'income' || t.type === 'credit' ? 'income' : 'expense'),
+                merchant: result.bankName,
+                confidence: Math.min(result.confidence, 100) / 100,
+                emailMessageId,
+            }));
+        }
+        finally {
+            await fs.unlink(tmpPath).catch(() => undefined);
+        }
     }
     async saveEmailMessage(userId, connectionId, message, headers, body) {
         const existing = await this.emailMessageRepository.findOne({
@@ -400,7 +476,7 @@ let EmailService = EmailService_1 = class EmailService {
                 name: 'Email Transactions',
                 type: 'wallet',
                 balance: 0,
-                currency: 'USD',
+                currency: 'INR',
                 description: 'Auto-created account for email-synced transactions',
             });
             defaultAccount = await this.accountRepository.save(defaultAccount);
@@ -484,9 +560,11 @@ let EmailService = EmailService_1 = class EmailService {
                 const categorization = await this.emailCategorizationService.categorizeTransaction(userId, extracted.merchant, extracted.description, extracted.amount, extracted.type);
                 const transaction = this.transactionRepository.create({
                     userId,
+                    createdByUserId: userId,
                     accountId: defaultAccount.id,
                     type: extracted.type === 'income' ? entities_1.TransactionType.INCOME : entities_1.TransactionType.EXPENSE,
                     amount: extracted.amount,
+                    currency: extracted.currency || 'INR',
                     description: extracted.description,
                     date: new Date(extracted.date),
                     notes: `Auto-imported from email. Merchant: ${extracted.merchant || 'Unknown'}. Confidence: ${extracted.confidence}`,
@@ -708,7 +786,9 @@ exports.EmailService = EmailService = EmailService_1 = __decorate([
     __param(1, (0, typeorm_1.InjectRepository)(entities_1.Transaction)),
     __param(2, (0, typeorm_1.InjectRepository)(entities_1.Account)),
     __param(3, (0, typeorm_1.InjectRepository)(entities_1.EmailMessage)),
+    __param(4, (0, typeorm_1.InjectRepository)(entities_1.User)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
+        typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,
@@ -716,6 +796,7 @@ exports.EmailService = EmailService = EmailService_1 = __decorate([
         email_parser_service_1.EmailParserService,
         email_categorization_service_1.EmailCategorizationService,
         ai_provider_service_1.AiProviderService,
-        mail_service_1.MailService])
+        mail_service_1.MailService,
+        bank_statement_parser_service_1.BankStatementParserService])
 ], EmailService);
 //# sourceMappingURL=email.service.js.map

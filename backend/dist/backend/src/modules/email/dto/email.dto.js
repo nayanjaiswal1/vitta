@@ -92,4 +92,36 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Array)
 ], EmailPreferencesDto.prototype, "keywords", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ example: true }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], EmailPreferencesDto.prototype, "parseTransactions", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ example: true }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], EmailPreferencesDto.prototype, "parseOrders", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        example: ['credit_cards@icici.bank.in'],
+        description: 'Only sync emails from these sender addresses',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsString)({ each: true }),
+    __metadata("design:type", Array)
+], EmailPreferencesDto.prototype, "filterSenders", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        example: ['Bank/ICICI Bank'],
+        description: 'Only sync emails with these Gmail labels',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsString)({ each: true }),
+    __metadata("design:type", Array)
+], EmailPreferencesDto.prototype, "filterLabels", void 0);
 //# sourceMappingURL=email.dto.js.map

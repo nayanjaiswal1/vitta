@@ -2,6 +2,7 @@ import { AiProviderService } from '@modules/ai/ai-provider.service';
 export interface ParsedTransaction {
     description: string;
     amount: number;
+    currency: string;
     date: string;
     type: 'income' | 'expense';
     category?: string;
@@ -43,11 +44,14 @@ export declare class EmailParserService {
     parseOrders(userId: string, from: string, subject: string, body: string, html: string): Promise<ParsedOrder[]>;
     private extractTextFromHtml;
     private isTransactionEmail;
+    isStatementEmail(subject: string): boolean;
     private isOrderEmail;
     private extractTransactionsByPattern;
     private extractOrdersByPattern;
     private extractMerchant;
     private extractAmounts;
+    private extractPrimaryAmount;
+    private extractMerchantFromBody;
     private extractDates;
     private determineTransactionType;
     private extractOrderNumber;

@@ -41,9 +41,9 @@ export declare class TransactionDocumentIngestionService {
             reviewNotes: string;
             ownerUserId: string;
             merchantName: unknown;
-            documentSummary: DocumentProcessingResponse | Record<string, any>;
+            documentSummary: Record<string, any> | DocumentProcessingResponse;
             collaboration: {
-                contextType: "family" | "group" | "shared" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW;
+                contextType: "family" | "group" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared";
                 contextId: string;
                 payerParticipantId: string;
                 splitMethod: "equal" | "exact" | "percentage" | "shares";

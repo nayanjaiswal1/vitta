@@ -15,6 +15,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.EmailController = void 0;
 const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
+const bull_1 = require("@nestjs/bull");
 const email_service_1 = require("./email.service");
 const email_dto_1 = require("./dto/email.dto");
 const jwt_auth_guard_1 = require("../../common/guards/jwt-auth.guard");
@@ -22,8 +23,9 @@ const block_demo_decorator_1 = require("../../common/decorators/block-demo.decor
 const current_user_decorator_1 = require("../../common/decorators/current-user.decorator");
 const entities_1 = require("../../database/entities");
 let EmailController = class EmailController {
-    constructor(emailService) {
+    constructor(emailService, emailQueue) {
         this.emailService = emailService;
+        this.emailQueue = emailQueue;
     }
     getGmailAuthUrl() {
         return this.emailService.getGmailAuthUrl();
@@ -40,8 +42,14 @@ let EmailController = class EmailController {
     disconnectEmail(userId, connectionId) {
         return this.emailService.disconnectEmail(userId, connectionId);
     }
-    syncEmails(userId, syncDto) {
-        return this.emailService.syncEmails(userId, syncDto);
+    async syncEmails(userId, syncDto) {
+        const job = await this.emailQueue.add(syncDto.connectionId ? 'sync-single-connection' : 'sync-emails', { userId, connectionId: syncDto.connectionId, notifyUser: false });
+        try {
+            return await job.finished();
+        }
+        catch (error) {
+            throw new common_1.BadRequestException(error.message);
+        }
     }
     updatePreferences(userId, connectionId, preferencesDto) {
         return this.emailService.updatePreferences(userId, connectionId, preferencesDto);
@@ -132,7 +140,7 @@ __decorate([
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, email_dto_1.SyncEmailDto]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], EmailController.prototype, "syncEmails", null);
 __decorate([
     (0, common_1.Patch)('connections/:connectionId/preferences'),
@@ -219,6 +227,7 @@ exports.EmailController = EmailController = __decorate([
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     (0, common_1.Controller)('email'),
-    __metadata("design:paramtypes", [email_service_1.EmailService])
+    __param(1, (0, bull_1.InjectQueue)('email')),
+    __metadata("design:paramtypes", [email_service_1.EmailService, Object])
 ], EmailController);
 //# sourceMappingURL=email.controller.js.map

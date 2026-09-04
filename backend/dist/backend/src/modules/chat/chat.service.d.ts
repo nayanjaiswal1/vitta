@@ -151,9 +151,9 @@ export declare class ChatService {
             reviewNotes: string;
             ownerUserId: string;
             merchantName: unknown;
-            documentSummary: import("@database/entities").DocumentProcessingResponse | Record<string, any>;
+            documentSummary: Record<string, any> | import("@database/entities").DocumentProcessingResponse;
             collaboration: {
-                contextType: "family" | "group" | "shared" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW;
+                contextType: "family" | "group" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared";
                 contextId: string;
                 payerParticipantId: string;
                 splitMethod: "equal" | "exact" | "percentage" | "shares";

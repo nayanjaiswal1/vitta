@@ -191,6 +191,10 @@ let OAuthService = OAuthService_1 = class OAuthService {
             scope: scopes[provider],
             state: Buffer.from(JSON.stringify({ userId })).toString('base64'),
         });
+        if (provider === entities_1.OAuthProvider.GOOGLE) {
+            params.set('access_type', 'offline');
+            params.set('prompt', 'consent');
+        }
         return `${baseUrls[provider]}?${params.toString()}`;
     }
     async exchangeCodeForTokens(provider, code) {

@@ -131,6 +131,20 @@ let EmailParserService = EmailParserService_1 = class EmailParserService {
         const text = (subject + ' ' + body).toLowerCase();
         return transactionKeywords.some((keyword) => text.includes(keyword));
     }
+    isStatementEmail(subject) {
+        const statementKeywords = [
+            'e-statement',
+            'estatement',
+            'account statement',
+            'card statement',
+            'monthly statement',
+            'statement for',
+            'your statement',
+            'statement of account',
+        ];
+        const text = subject.toLowerCase();
+        return statementKeywords.some((keyword) => text.includes(keyword));
+    }
     isOrderEmail(subject, body) {
         const orderKeywords = [
             'order confirmed',
@@ -147,28 +161,28 @@ let EmailParserService = EmailParserService_1 = class EmailParserService {
     }
     extractTransactionsByPattern(from, subject, body) {
         const transactions = [];
-        const merchant = this.extractMerchant(from);
-        const amounts = this.extractAmounts(body);
+        const merchant = this.extractMerchantFromBody(body) || this.extractMerchant(from);
+        const primary = this.extractPrimaryAmount(body);
+        if (primary === null) {
+            return transactions;
+        }
         const dates = this.extractDates(body);
         const type = this.determineTransactionType(subject, body);
-        if (amounts.length > 0) {
-            amounts.forEach((amount, index) => {
-                transactions.push({
-                    description: subject.substring(0, 200),
-                    amount: Math.abs(amount),
-                    date: dates[index] || new Date().toISOString().split('T')[0],
-                    type,
-                    merchant,
-                    confidence: 0.7,
-                    metadata: {
-                        from,
-                        subject,
-                        extractedAt: new Date().toISOString(),
-                        source: 'email',
-                    },
-                });
-            });
-        }
+        transactions.push({
+            description: subject.substring(0, 200),
+            amount: Math.abs(primary.amount),
+            currency: primary.currency,
+            date: dates[0] || new Date().toISOString().split('T')[0],
+            type,
+            merchant,
+            confidence: 0.7,
+            metadata: {
+                from,
+                subject,
+                extractedAt: new Date().toISOString(),
+                source: 'email',
+            },
+        });
         return transactions;
     }
     extractOrdersByPattern(from, subject, body) {
@@ -228,20 +242,50 @@ let EmailParserService = EmailParserService_1 = class EmailParserService {
         }
         return amounts;
     }
+    extractPrimaryAmount(text) {
+        const pattern = /(?:transaction of|spent|charged|debited(?:\s+(?:for|by))?|paid|purchase of|credited(?:\s+(?:with|by))?)\s*(₹|INR|Rs\.?|USD|\$)\s*([\d,]+(?:\.\d{2})?)/i;
+        const match = text.match(pattern);
+        if (!match || match.index === undefined)
+            return null;
+        const amount = parseFloat(match[2].replace(/,/g, ''));
+        if (isNaN(amount) || amount <= 0)
+            return null;
+        const windowStart = Math.max(0, match.index - 150);
+        const windowEnd = Math.min(text.length, match.index + match[0].length + 150);
+        const window = text.slice(windowStart, windowEnd);
+        const isAddressedToReader = /\byour\b|\byou'?ve\b|\bxx[-\s]?\d{2,4}\b|\bxxxx[-\s]?\d{2,4}\b|\*{2,}\d{4}\b/i.test(window);
+        if (!isAddressedToReader)
+            return null;
+        const currency = /₹|INR|Rs\.?/i.test(match[1]) ? 'INR' : 'USD';
+        return { amount, currency };
+    }
+    extractMerchantFromBody(text) {
+        const match = text.match(/\bInfo:\s*([^.]+)/i);
+        return match ? match[1].trim() : undefined;
+    }
     extractDates(text) {
         const dates = [];
         const datePatterns = [
             /(\d{1,2}[-/]\d{1,2}[-/]\d{2,4})/g,
             /(\d{4}[-/]\d{1,2}[-/]\d{1,2})/g,
             /(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{2,4})/gi,
+            /((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+\d{2,4})/gi,
         ];
+        const now = new Date();
+        const earliestPlausible = new Date(now.getFullYear() - 5, 0, 1);
+        const latestPlausible = new Date(now.getFullYear() + 1, 11, 31);
         for (const pattern of datePatterns) {
             let match;
             while ((match = pattern.exec(text)) !== null) {
                 try {
                     const parsedDate = new Date(match[1]);
-                    if (!isNaN(parsedDate.getTime())) {
-                        dates.push(parsedDate.toISOString().split('T')[0]);
+                    if (!isNaN(parsedDate.getTime()) &&
+                        parsedDate >= earliestPlausible &&
+                        parsedDate <= latestPlausible) {
+                        const y = parsedDate.getFullYear();
+                        const m = String(parsedDate.getMonth() + 1).padStart(2, '0');
+                        const d = String(parsedDate.getDate()).padStart(2, '0');
+                        dates.push(`${y}-${m}-${d}`);
                     }
                 }
                 catch (e) {
@@ -303,6 +347,7 @@ let EmailParserService = EmailParserService_1 = class EmailParserService {
                     transactions.push({
                         description: tx.description || subject,
                         amount: tx.amount,
+                        currency: tx.currency || 'INR',
                         date: tx.date,
                         type: tx.type || 'expense',
                         merchant: tx.merchant,

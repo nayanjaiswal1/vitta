@@ -23,13 +23,14 @@ const entities_1 = require("../../database/entities");
 const ai_module_1 = require("../ai/ai.module");
 const settings_module_1 = require("../settings/settings.module");
 const mail_module_1 = require("../mail/mail.module");
+const import_module_1 = require("../import/import.module");
 let EmailModule = class EmailModule {
 };
 exports.EmailModule = EmailModule;
 exports.EmailModule = EmailModule = __decorate([
     (0, common_1.Module)({
         imports: [
-            typeorm_1.TypeOrmModule.forFeature([entities_1.EmailConnection, entities_1.Transaction, entities_1.Account, entities_1.EmailMessage, entities_1.Category]),
+            typeorm_1.TypeOrmModule.forFeature([entities_1.EmailConnection, entities_1.Transaction, entities_1.Account, entities_1.EmailMessage, entities_1.Category, entities_1.User]),
             bull_1.BullModule.registerQueue({
                 name: 'email',
                 defaultJobOptions: {
@@ -61,6 +62,7 @@ exports.EmailModule = EmailModule = __decorate([
             ai_module_1.AiModule,
             settings_module_1.SettingsModule,
             mail_module_1.MailModule,
+            import_module_1.ImportModule,
         ],
         controllers: [email_controller_1.EmailController],
         providers: [

@@ -85,32 +85,66 @@ let GmailOAuthService = GmailOAuthService_1 = class GmailOAuthService {
         oauth.setCredentials({ access_token: accessToken });
         return googleapis_1.google.gmail({ version: 'v1', auth: oauth });
     }
+    sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+    isQuotaExceededError(error) {
+        return (error?.code === 429 ||
+            error?.response?.status === 429 ||
+            /quota exceeded/i.test(error?.message || ''));
+    }
+    async withQuotaRetry(fn, retries = 3) {
+        for (let attempt = 0;; attempt++) {
+            try {
+                return await fn();
+            }
+            catch (error) {
+                if (!this.isQuotaExceededError(error) || attempt >= retries)
+                    throw error;
+                const delayMs = 2000 * Math.pow(2, attempt);
+                this.logger.warn(`Gmail quota hit, retrying in ${delayMs}ms (attempt ${attempt + 1})`);
+                await this.sleep(delayMs);
+            }
+        }
+    }
+    async fetchMessageDetails(gmail, stubs) {
+        const CONCURRENCY = 5;
+        const BATCH_DELAY_MS = 300;
+        const results = [];
+        for (let i = 0; i < stubs.length; i += CONCURRENCY) {
+            const batch = stubs.slice(i, i + CONCURRENCY);
+            const settled = await Promise.all(batch.map(async (stub) => {
+                if (!stub.id)
+                    return null;
+                try {
+                    const detail = await this.withQuotaRetry(() => gmail.users.messages.get({ userId: 'me', id: stub.id, format: 'full' }));
+                    return detail.data;
+                }
+                catch (error) {
+                    this.logger.warn(`Failed to fetch message ${stub.id}`, error);
+                    return null;
+                }
+            }));
+            results.push(...settled.filter((m) => m !== null));
+            if (i + CONCURRENCY < stubs.length) {
+                await this.sleep(BATCH_DELAY_MS);
+            }
+        }
+        return results;
+    }
     async fetchEmails(accessToken, options = {}) {
         try {
             const gmail = this.getGmailClient(accessToken);
             const defaultQuery = options.query || 'newer_than:30d';
-            const response = await gmail.users.messages.list({
+            const response = await this.withQuotaRetry(() => gmail.users.messages.list({
                 userId: 'me',
                 q: defaultQuery,
                 maxResults: options.maxResults || 100,
                 labelIds: options.labelIds,
                 pageToken: options.pageToken,
-            });
+            }));
             const messages = response.data.messages || [];
-            const detailedMessages = [];
-            for (const message of messages.slice(0, 50)) {
-                try {
-                    const detail = await gmail.users.messages.get({
-                        userId: 'me',
-                        id: message.id,
-                        format: 'full',
-                    });
-                    detailedMessages.push(detail.data);
-                }
-                catch (error) {
-                    this.logger.warn(`Failed to fetch message ${message.id}`, error);
-                }
-            }
+            const detailedMessages = await this.fetchMessageDetails(gmail, messages.slice(0, 50));
             return {
                 messages: detailedMessages,
                 nextPageToken: response.data.nextPageToken,
@@ -131,26 +165,11 @@ let GmailOAuthService = GmailOAuthService_1 = class GmailOAuthService {
                 historyTypes: ['messageAdded'],
             });
             const history = response.data.history || [];
-            const messages = [];
-            for (const item of history) {
-                if (item.messagesAdded) {
-                    for (const added of item.messagesAdded) {
-                        if (added.message?.id) {
-                            try {
-                                const detail = await gmail.users.messages.get({
-                                    userId: 'me',
-                                    id: added.message.id,
-                                    format: 'full',
-                                });
-                                messages.push(detail.data);
-                            }
-                            catch (error) {
-                                this.logger.warn(`Failed to fetch message ${added.message.id}`, error);
-                            }
-                        }
-                    }
-                }
-            }
+            const addedIds = history
+                .flatMap((item) => item.messagesAdded || [])
+                .map((added) => added.message?.id)
+                .filter((id) => !!id);
+            const messages = await this.fetchMessageDetails(gmail, addedIds.map((id) => ({ id })));
             return {
                 messages,
                 historyId: response.data.historyId,
@@ -180,17 +199,48 @@ let GmailOAuthService = GmailOAuthService_1 = class GmailOAuthService {
         }
         return { text, html };
     }
+    findPdfAttachments(message) {
+        const attachments = [];
+        const walk = (part) => {
+            const isPdf = part.mimeType === 'application/pdf' || part.filename?.toLowerCase().endsWith('.pdf');
+            if (isPdf && part.body?.attachmentId && part.filename) {
+                attachments.push({ filename: part.filename, attachmentId: part.body.attachmentId });
+            }
+            if (part.parts) {
+                part.parts.forEach(walk);
+            }
+        };
+        if (message.payload) {
+            walk(message.payload);
+        }
+        return attachments;
+    }
+    async fetchAttachment(accessToken, messageId, attachmentId) {
+        const gmail = this.getGmailClient(accessToken);
+        const response = await gmail.users.messages.attachments.get({
+            userId: 'me',
+            messageId,
+            id: attachmentId,
+        });
+        const data = response.data.data;
+        if (!data) {
+            throw new common_1.BadRequestException('Attachment has no data');
+        }
+        return Buffer.from(data, 'base64url');
+    }
     extractHeaders(message) {
         const headers = message.payload?.headers || [];
         const getHeader = (name) => {
             const header = headers.find((h) => h.name?.toLowerCase() === name.toLowerCase());
             return header?.value || '';
         };
+        const isBulkMail = headers.some((h) => h.name?.toLowerCase() === 'list-unsubscribe');
         return {
             from: getHeader('From'),
             to: getHeader('To'),
             subject: getHeader('Subject'),
             date: getHeader('Date'),
+            isBulkMail,
         };
     }
 };

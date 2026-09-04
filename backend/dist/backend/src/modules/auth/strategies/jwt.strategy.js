@@ -23,8 +23,13 @@ const typeorm_2 = require("typeorm");
 const entities_1 = require("../../../database/entities");
 const sessions_service_1 = require("../../sessions/sessions.service");
 const subscription_config_1 = require("../../../common/config/subscription-config");
+const ACTIVE_SUBSCRIPTION_STATUSES = [
+    entities_1.SubscriptionStatus.ACTIVE,
+    entities_1.SubscriptionStatus.TRIALING,
+    entities_1.SubscriptionStatus.PAST_DUE,
+];
 let JwtStrategy = JwtStrategy_1 = class JwtStrategy extends (0, passport_1.PassportStrategy)(passport_jwt_1.Strategy) {
-    constructor(configService, userRepository, sessionsService) {
+    constructor(configService, userRepository, subscriptionRepository, sessionsService) {
         super({
             jwtFromRequest: passport_jwt_1.ExtractJwt.fromExtractors([
                 (request) => {
@@ -37,6 +42,7 @@ let JwtStrategy = JwtStrategy_1 = class JwtStrategy extends (0, passport_1.Passp
         });
         this.configService = configService;
         this.userRepository = userRepository;
+        this.subscriptionRepository = subscriptionRepository;
         this.sessionsService = sessionsService;
         this.logger = new common_1.Logger(JwtStrategy_1.name);
     }
@@ -57,11 +63,17 @@ let JwtStrategy = JwtStrategy_1 = class JwtStrategy extends (0, passport_1.Passp
             });
         }
         let allowedFeatures;
+        let subscriptionTier = entities_1.SubscriptionTier.FREE;
         if (user.role === entities_1.UserRole.ADMIN) {
             allowedFeatures = Object.values(subscription_config_1.FeatureFlag);
+            subscriptionTier = entities_1.SubscriptionTier.ENTERPRISE;
         }
         else {
-            allowedFeatures = (0, subscription_config_1.getTierFeatures)(entities_1.SubscriptionTier.FREE);
+            const subscription = await this.subscriptionRepository.findOne({
+                where: { userId: user.id, status: (0, typeorm_2.In)(ACTIVE_SUBSCRIPTION_STATUSES) },
+            });
+            subscriptionTier = subscription?.tier ?? entities_1.SubscriptionTier.FREE;
+            allowedFeatures = (0, subscription_config_1.getTierFeatures)(subscriptionTier);
         }
         return {
             id: user.id,
@@ -70,7 +82,7 @@ let JwtStrategy = JwtStrategy_1 = class JwtStrategy extends (0, passport_1.Passp
             firstName: user.firstName,
             lastName: user.lastName,
             role: user.role,
-            subscriptionTier: entities_1.SubscriptionTier.FREE,
+            subscriptionTier,
             sessionId: payload.sessionId,
             allowedFeatures,
             isDemo: user.isDemo,
@@ -81,7 +93,9 @@ exports.JwtStrategy = JwtStrategy;
 exports.JwtStrategy = JwtStrategy = JwtStrategy_1 = __decorate([
     (0, common_1.Injectable)(),
     __param(1, (0, typeorm_1.InjectRepository)(entities_1.User)),
+    __param(2, (0, typeorm_1.InjectRepository)(entities_1.Subscription)),
     __metadata("design:paramtypes", [config_1.ConfigService,
+        typeorm_2.Repository,
         typeorm_2.Repository,
         sessions_service_1.SessionsService])
 ], JwtStrategy);

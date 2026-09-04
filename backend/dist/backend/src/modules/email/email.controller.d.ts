@@ -1,9 +1,12 @@
+import { Queue } from 'bull';
 import { EmailService } from './email.service';
 import { ConnectEmailDto, SyncEmailDto, EmailPreferencesDto } from './dto/email.dto';
 import { EmailParsingStatus } from '@database/entities';
+import { EmailSyncJobData } from './processors/email-sync.processor';
 export declare class EmailController {
     private readonly emailService;
-    constructor(emailService: EmailService);
+    private readonly emailQueue;
+    constructor(emailService: EmailService, emailQueue: Queue<EmailSyncJobData>);
     getGmailAuthUrl(): {
         authUrl: string;
     };
@@ -11,29 +14,7 @@ export declare class EmailController {
     connectEmail(userId: string, connectDto: ConnectEmailDto): Promise<import("@database/entities").EmailConnection>;
     getConnections(userId: string): Promise<import("@database/entities").EmailConnection[]>;
     disconnectEmail(userId: string, connectionId: string): Promise<import("@database/entities").EmailConnection>;
-    syncEmails(userId: string, syncDto: SyncEmailDto): Promise<{
-        success: boolean;
-        emailsProcessed: number;
-        transactionsSaved: number;
-        message: string;
-        connectionsProcessed: number;
-        results: any[];
-        transactionsExtracted?: undefined;
-        ordersExtracted?: undefined;
-        transactions?: undefined;
-        orders?: undefined;
-    } | {
-        success: boolean;
-        emailsProcessed: any;
-        transactionsExtracted: number;
-        transactionsSaved: number;
-        ordersExtracted: number;
-        transactions: import("@database/entities").Transaction[];
-        orders: any[];
-        message?: undefined;
-        connectionsProcessed?: undefined;
-        results?: undefined;
-    }>;
+    syncEmails(userId: string, syncDto: SyncEmailDto): Promise<any>;
     updatePreferences(userId: string, connectionId: string, preferencesDto: EmailPreferencesDto): Promise<import("@database/entities").EmailConnection>;
     getSyncStatus(userId: string, connectionId: string): Promise<{
         connectionId: string;

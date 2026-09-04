@@ -88,6 +88,22 @@ __decorate([
     (0, class_validator_1.IsObject)(),
     __metadata("design:type", Object)
 ], UpdateSettingsDto.prototype, "parsingPreferences", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Saved monthly income for budget tools' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Number)
+], UpdateSettingsDto.prototype, "monthlyIncome", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Saved recurring/fixed monthly expenses for budget tools',
+        type: [String],
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsString)({ each: true }),
+    __metadata("design:type", Array)
+], UpdateSettingsDto.prototype, "fixedExpenses", void 0);
 class ParsingPreferencesDto {
 }
 exports.ParsingPreferencesDto = ParsingPreferencesDto;

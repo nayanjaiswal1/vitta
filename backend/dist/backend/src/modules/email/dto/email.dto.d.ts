@@ -16,4 +16,8 @@ export declare class EmailPreferencesDto {
     syncIntervalMinutes?: number;
     notifyOnNewTransactions?: boolean;
     keywords?: string[];
+    parseTransactions?: boolean;
+    parseOrders?: boolean;
+    filterSenders?: string[];
+    filterLabels?: string[];
 }
