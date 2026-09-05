@@ -93,7 +93,7 @@ export default function MobileNav({ isOpen, onClose }: MobileNavProps) {
       />
 
       {/* Drawer */}
-      <div className="fixed inset-y-0 left-0 z-50 w-64 transform bg-background shadow-xl transition-transform lg:hidden flex flex-col">
+      <div className="fixed inset-y-0 left-0 z-50 w-64 transform bg-sidebar shadow-xl transition-transform lg:hidden flex flex-col">
         {/* Header */}
         <div className="flex h-16 items-center justify-between border-b px-6 flex-shrink-0">
           <Logo />

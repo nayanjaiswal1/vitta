@@ -30,7 +30,7 @@ export function AIGenerateModal({
         role="presentation"
       ></div>
 
-      <div className="relative bg-card rounded-2xl shadow-2xl max-w-lg w-full p-8 animate-in fade-in zoom-in duration-300">
+      <div className="relative bg-card rounded-card shadow-2xl max-w-lg w-full p-8 animate-in fade-in zoom-in duration-300">
         <Button
           variant="ghost"
           size="icon"
@@ -43,8 +43,8 @@ export function AIGenerateModal({
 
         <div className="mb-8">
           <div className="relative w-16 h-16 mb-5">
-            <div className="absolute inset-0 bg-gradient-to-br from-brand/20 to-primary/20 rounded-2xl blur-xl"></div>
-            <div className="relative w-full h-full bg-gradient-to-br from-brand/20 to-primary/10 rounded-2xl flex items-center justify-center">
+            <div className="absolute inset-0 bg-gradient-to-br from-brand/20 to-primary/20 rounded-card blur-xl"></div>
+            <div className="relative w-full h-full bg-gradient-to-br from-brand/20 to-primary/10 rounded-card flex items-center justify-center">
               <Sparkles className="h-8 w-8 text-brand" />
             </div>
           </div>

@@ -52,7 +52,7 @@ export function SplitTypeSelector({
         control={control}
         render={() => (
           <div className="space-y-2">
-            <div className="grid grid-cols-4 gap-1 rounded-lg bg-muted p-1">
+            <div className="grid grid-cols-4 gap-1 rounded-card border border-border bg-background p-1">
               {splitTypes.map(({ type, icon: Icon, label }) => {
                 const isSelected = selectedType === type;
                 return (

@@ -42,7 +42,7 @@ export function WidgetWrapper({
       className={`${getSizeClass(widget.size)} h-full transition-all duration-200`}
     >
       <div
-        className={`relative h-full rounded-2xl bg-card border border-border/50 shadow-card overflow-hidden transition-all duration-200 ${
+        className={`relative h-full rounded-card bg-card border border-border/50 shadow-card overflow-hidden transition-all duration-200 ${
           isCustomizing
             ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
             : 'hover:shadow-card'

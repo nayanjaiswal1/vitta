@@ -86,34 +86,22 @@ export function AccountCardsView({
                 key={account.id}
                 className={`relative group cursor-pointer transition-all duration-300 ${
                   isSelected
-                    ? 'ring-4 ring-primary/50 rounded-3xl transform scale-[1.02]'
+                    ? 'ring-2 ring-ring ring-offset-2 ring-offset-background rounded-2xl'
                     : 'hover:border-border-strong'
                 }`}
                 onClick={() => handleCardClick(account.id)}
               >
                 {/* Glass Card */}
                 <div
-                  className="relative rounded-3xl overflow-hidden shadow-xl backdrop-blur-xl border border-white/20 aspect-[1.586/1]"
-                  style={{
-                    background: `linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05))`,
-                  }}
+                  className={`relative overflow-hidden rounded-2xl shadow-card aspect-[1.586/1] ${gradient}`}
                 >
-                  {/* Gradient Background */}
-                  <div className={`absolute inset-0 ${gradient}`} />
-
-                  {/* Glass Effect Overlay */}
-
-                  {/* Decorative Blur Circles */}
-                  <div className="absolute -top-10 -right-10 w-32 h-32 bg-white/20 rounded-full blur-3xl" />
-                  <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-black/10 rounded-full blur-3xl" />
-
                   {/* Card Content */}
-                  <div className="relative h-full p-6 flex flex-col justify-between text-white">
+                  <div className="flex h-full flex-col justify-between p-5 text-series-foreground">
                     {/* Top Section */}
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-white/20 backdrop-blur-sm rounded-xl">
-                          <Icon className="h-5 w-5 text-white" />
+                        <div className="rounded-card bg-series-foreground/15 p-2">
+                          <Icon className="h-5 w-5 text-series-foreground" />
                         </div>
                         <p className="text-[10px] font-bold opacity-80 uppercase tracking-widest">
                           {account.type}
@@ -130,7 +118,7 @@ export function AccountCardsView({
                             e.stopPropagation();
                             onEdit(account);
                           }}
-                          className="p-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-lg transition-all"
+                          className="rounded-card bg-series-foreground/15 p-2 hover:bg-series-foreground/25 transition-all"
                           title="Edit"
                         >
                           <Edit className="h-3.5 w-3.5" />
@@ -142,7 +130,7 @@ export function AccountCardsView({
                             e.stopPropagation();
                             onDelete(account.id, account.name);
                           }}
-                          className="p-2 bg-white/20 hover:bg-destructive/30 backdrop-blur-sm rounded-lg transition-all"
+                          className="rounded-card bg-series-foreground/15 p-2 hover:bg-destructive/40 transition-all"
                           title="Delete"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -169,7 +157,7 @@ export function AccountCardsView({
                         </p>
                       </div>
                       {account.currency && account.currency !== 'USD' && (
-                        <span className="px-2 py-1 rounded-md bg-white/20 text-xs font-bold backdrop-blur-md">
+                        <span className="px-2 py-1 rounded-card bg-series-foreground/15 text-xs font-bold backdrop-blur-md">
                           {account.currency}
                         </span>
                       )}
@@ -190,9 +178,9 @@ export function AccountCardsView({
         {selectedAccount && (
           <div className="max-w-5xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
             {/* Glass Panel */}
-            <div className="rounded-3xl overflow-hidden backdrop-blur-xl bg-card/90 border border-border/50 shadow-2xl">
+            <div className="overflow-hidden rounded-card border border-border bg-card shadow-lg">
               {/* Tabs */}
-              <div className="flex border-b border-border/50 bg-muted/20">
+              <div className="flex border-b border-border bg-muted/40">
                 <Button
                   variant="ghost"
                   onClick={() => setActiveTab('transactions')}
@@ -245,7 +233,7 @@ export function AccountCardsView({
                         <div
                           key={transaction.id}
                           onClick={() => navigate(`/transactions?id=${transaction.id}`)}
-                          className="flex items-center justify-between p-4 rounded-2xl bg-card/60 backdrop-blur-sm hover:bg-card/80 transition-all cursor-pointer border border-border/30"
+                          className="flex items-center justify-between p-4 rounded-card bg-card/60 backdrop-blur-sm hover:bg-card/80 transition-all cursor-pointer border border-border/30"
                         >
                           <div className="flex items-center gap-3 flex-1">
                             <div
@@ -286,7 +274,7 @@ export function AccountCardsView({
                       <Button
                         variant="ghost"
                         onClick={() => navigate(`/transactions?accountId=${selectedAccount.id}`)}
-                        className="w-full rounded-2xl"
+                        className="w-full rounded-card"
                       >
                         View All Transactions →
                       </Button>
@@ -341,7 +329,7 @@ export function AccountCardsView({
                             reconciliation.status === 'in_progress' &&
                             navigate(`/reconciliation/${reconciliation.id}`)
                           }
-                          className={`p-4 rounded-2xl bg-card/60 backdrop-blur-sm hover:bg-card/80 transition-all border border-border/30 ${
+                          className={`rounded-card border border-border bg-card p-4 transition-colors hover:bg-card-hover ${
                             reconciliation.status === 'in_progress'
                               ? 'cursor-pointer'
                               : 'cursor-default'
@@ -402,7 +390,7 @@ export function AccountCardsView({
                     <Button
                       variant="ghost"
                       onClick={() => onReconcile(selectedAccount)}
-                      className="w-full rounded-2xl"
+                      className="w-full rounded-card"
                     >
                       Upload New Statement →
                     </Button>

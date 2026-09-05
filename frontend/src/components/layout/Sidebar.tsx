@@ -96,7 +96,7 @@ export default function Sidebar() {
   const hasAdminAccess = user?.allowedFeatures?.includes(FeatureFlag.ADMIN_PANEL) || false;
 
   return (
-    <div className="flex w-64 flex-col border-r bg-background transition-colors h-full">
+    <div className="flex h-full w-64 flex-col border-r border-sidebar-border bg-sidebar">
       {/* Header */}
       <div
         className="flex h-16 items-center border-b px-6 flex-shrink-0 group cursor-pointer hover:bg-accent/5 transition-colors"
@@ -142,7 +142,7 @@ export default function Sidebar() {
       </nav>
 
       {/* System Navigation (pinned at bottom) */}
-      <div className="border-t bg-background px-3 py-3 flex-shrink-0">
+      <div className="shrink-0 border-t border-sidebar-border bg-sidebar px-3 py-3">
         <div className="space-y-1">
           {systemMenuItems.map((item) => (
             <NavItem key={item.id} item={item} />

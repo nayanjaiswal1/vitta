@@ -11,7 +11,7 @@ export default function ThemeToggle() {
   ];
 
   return (
-    <div className="inline-flex items-center gap-1 rounded-lg bg-muted p-1">
+    <div className="inline-flex items-center gap-1 rounded-card border border-border bg-background p-1">
       {themes.map(({ value, icon: Icon, label }) => (
         <button
           key={value}
@@ -21,7 +21,7 @@ export default function ThemeToggle() {
             transition-colors duration-200
             ${
               theme === value
-                ? 'bg-background text-foreground shadow-sm'
+                ? 'bg-card text-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground'
             }
           `}

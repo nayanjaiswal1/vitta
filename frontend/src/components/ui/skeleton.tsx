@@ -6,7 +6,7 @@ interface SkeletonProps {
   height?: string | number;
   variant?: 'text' | 'rectangular' | 'circular';
   className?: string;
-  animation?: 'pulse' | 'wave' | 'none';
+  animation?: 'pulse' | 'none';
 }
 
 /**
@@ -28,11 +28,7 @@ export const Skeleton = memo(
       circular: 'rounded-full',
     }[variant];
 
-    const animationClass = {
-      pulse: 'animate-pulse',
-      wave: 'animate-shimmer',
-      none: '',
-    }[animation];
+    const animationClass = animation === 'pulse' ? 'animate-pulse' : '';
 
     const style: CSSProperties = {
       width: typeof width === 'number' ? `${width}px` : width,

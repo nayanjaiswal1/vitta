@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Globe, Check } from 'lucide-react';
 import { SupportedLanguage } from '@/i18n/config';
 import { useLocale } from '@/hooks/useLocale';
-import { Button } from '@/components/ui/button';
 
 interface LanguageSwitcherProps {
   variant?: 'select' | 'inline';
@@ -35,27 +34,45 @@ export function LanguageSwitcher({
 
   if (variant === 'inline') {
     return (
-      <div className={`space-y-2 ${className}`}>
-        {supportedLanguages.map((lang) => (
-          <Button
-            key={lang}
-            variant={language === lang ? 'default' : 'ghost'}
-            onClick={() => handleLanguageChange(lang)}
-            disabled={isChanging}
-            className="w-full flex items-center justify-between px-4 py-3 rounded-lg h-auto"
-          >
-            <div className="flex items-center gap-3">
-              {showIcon && <Globe className="h-4 w-4" />}
-              <div className="text-left">
-                <div className="font-medium">{availableLanguages[lang].nativeName}</div>
-                {showLabel && (
-                  <div className="text-sm opacity-75">{availableLanguages[lang].name}</div>
+      // A selected row gets a tint and a border, not a solid primary fill:
+      // at full width, `bg-primary` was a glaring bar across the page in dark
+      // mode. Two columns keeps nine languages from running off the fold.
+      <div className={`grid gap-2 sm:grid-cols-2 ${className}`} role="radiogroup">
+        {supportedLanguages.map((lang) => {
+          const isSelected = language === lang;
+          return (
+            <button
+              key={lang}
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
+              onClick={() => handleLanguageChange(lang)}
+              disabled={isChanging}
+              className={`flex items-center justify-between gap-3 rounded-card border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ${
+                isSelected
+                  ? 'border-primary bg-primary/10 text-foreground'
+                  : 'border-border bg-card text-foreground hover:bg-accent'
+              }`}
+            >
+              <span className="flex min-w-0 items-center gap-2.5">
+                {showIcon && (
+                  <Globe className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 )}
-              </div>
-            </div>
-            {language === lang && <Check className="h-4 w-4" />}
-          </Button>
-        ))}
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-medium">
+                    {availableLanguages[lang].nativeName}
+                  </span>
+                  {showLabel && (
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {availableLanguages[lang].name}
+                    </span>
+                  )}
+                </span>
+              </span>
+              {isSelected && <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />}
+            </button>
+          );
+        })}
       </div>
     );
   }
@@ -67,7 +84,7 @@ export function LanguageSwitcher({
         value={language}
         onChange={(e) => handleLanguageChange(e.target.value as SupportedLanguage)}
         disabled={isChanging}
-        className="px-3 py-2 border border-input bg-background rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="h-9 rounded-input border border-input-border bg-input-background px-3 text-sm text-input-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {supportedLanguages.map((lang) => (
           <option key={lang} value={lang}>

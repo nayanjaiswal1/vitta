@@ -17,11 +17,26 @@
     --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-    --background: 210 20% 98%;
+    /* Shadows live here rather than in tailwind.config so the dark theme can
+       redefine them. A black shadow over a near-black page renders as nothing,
+       which is why dark UIs look flat when the scale is shared. */
+    --shadow-sm: 0 1px 2px 0 hsl(214 30% 12% / 0.06);
+    --shadow: 0 1px 3px 0 hsl(214 30% 12% / 0.08), 0 1px 2px -1px hsl(214 30% 12% / 0.06);
+    --shadow-md: 0 4px 8px -2px hsl(214 30% 12% / 0.09), 0 2px 4px -2px hsl(214 30% 12% / 0.05);
+    --shadow-lg: 0 12px 20px -6px hsl(214 30% 12% / 0.11), 0 4px 8px -4px hsl(214 30% 12% / 0.06);
+    --shadow-xl: 0 20px 32px -10px hsl(214 30% 12% / 0.15);
+    --shadow-2xl: 0 28px 48px -14px hsl(214 30% 12% / 0.19);
+    --shadow-card: 0 1px 2px 0 hsl(214 30% 12% / 0.05);
+    --shadow-card-hover:
+      0 4px 8px -2px hsl(214 30% 12% / 0.09), 0 2px 4px -2px hsl(214 30% 12% / 0.05);
+    --shadow-button: 0 1px 2px 0 hsl(214 30% 12% / 0.05);
+    --shadow-inner: inset 0 1px 2px 0 hsl(214 30% 12% / 0.06);
+
+    --background: 220 16% 95%;
     --foreground: 213 55% 12%;
     --card: 0 0% 100%;
     --card-foreground: 213 55% 12%;
-    --card-hover: 213 20% 98%;
+    --card-hover: 220 16% 97%;
     --popover: 0 0% 100%;
     --popover-foreground: 213 55% 12%;
 
@@ -30,23 +45,23 @@
     --primary-hover: 213 60% 23%;
     --primary-active: 213 60% 29%;
 
-    --secondary: 213 20% 95%;
+    --secondary: 220 14% 94%;
     --secondary-foreground: 213 55% 15%;
-    --secondary-hover: 213 20% 91%;
-    --secondary-active: 213 20% 87%;
+    --secondary-hover: 220 14% 90%;
+    --secondary-active: 220 14% 87%;
 
-    --muted: 213 20% 95%;
-    --muted-foreground: 213 12% 38%;
+    --muted: 220 14% 94%;
+    --muted-foreground: 218 10% 38%;
 
     /* `accent` is the neutral hover/active surface (menu items, rows, nav).
        It is deliberately NOT the brand colour — `hover:bg-accent` fires on
        almost every interactive row in the app and must stay quiet. */
-    --accent: 213 20% 94%;
+    --accent: 220 14% 92%;
     --accent-foreground: 213 55% 12%;
-    --accent-hover: 213 20% 90%;
+    --accent-hover: 220 14% 88%;
 
     /* `brand` is the amber highlight, for tinted chips and emphasis only. */
-    --brand: 32 95% 38%;
+    --brand: 30 92% 33%;
     --brand-foreground: 0 0% 100%;
 
     --destructive: 0 72% 42%;
@@ -59,10 +74,10 @@
     --success-hover: 142 72% 24%;
     --success-active: 142 72% 20%;
 
-    --warning: 32 95% 44%;
+    --warning: 30 92% 33%;
     --warning-foreground: 0 0% 100%;
-    --warning-hover: 32 95% 39%;
-    --warning-active: 32 95% 34%;
+    --warning-hover: 30 92% 28%;
+    --warning-active: 30 92% 24%;
 
     --error: 0 72% 42%;
     --error-foreground: 0 0% 100%;
@@ -74,15 +89,15 @@
     --info-hover: 213 60% 35%;
     --info-active: 213 60% 30%;
 
-    --border: 213 20% 88%;
-    --border-strong: 213 16% 70%;
-    --border-subtle: 213 20% 93%;
-    --divider: 213 20% 88%;
+    --border: 218 13% 82%;
+    --border-strong: 218 11% 52%;
+    --border-subtle: 218 14% 90%;
+    --divider: 218 13% 82%;
 
-    --input: 213 20% 88%;
+    --input: 218 11% 57%;
     --input-background: 0 0% 100%;
     --input-foreground: 213 55% 12%;
-    --input-border: 213 20% 88%;
+    --input-border: 218 11% 57%;
     --input-focus: 213 60% 17%;
     --input-disabled: 213 20% 93%;
     --input-error: 0 72% 42%;
@@ -100,14 +115,21 @@
        navy/amber brand and spaced far enough apart to stay tellable at small
        sizes. Use these instead of picking a Tailwind hue per component. */
     --series-1: 213 60% 40%;
-    --series-2: 32 85% 45%;
+    --series-2: 30 92% 36%;
     --series-3: 168 55% 32%;
     --series-4: 262 42% 52%;
     --series-5: 348 58% 48%;
     --series-6: 95 40% 36%;
+    /* Series colours are used as solid tiles with text on them (account
+       cards) as well as chart marks. One paired foreground works because all
+       six sit in the same lightness band within a theme. */
+    --series-foreground: 0 0% 100%;
 
     /* The auth marketing panel is deliberately dark in both modes, so it does
        not follow the theme. Declared once here rather than hardcoded inline. */
+    --sidebar: 0 0% 100%;
+    --sidebar-border: 218 13% 82%;
+
     --panel: 213 55% 11%;
     --panel-foreground: 210 30% 96%;
     --panel-muted: 213 18% 62%;
@@ -117,87 +139,114 @@
   .dark {
     color-scheme: dark;
 
-    --background: 220 40% 7%;
-    --foreground: 210 30% 95%;
-    --card: 220 34% 10%;
-    --card-foreground: 210 30% 95%;
-    --card-hover: 215 28% 14%;
-    --popover: 220 34% 10%;
-    --popover-foreground: 210 30% 95%;
+    /* Surface ramp. Shadows are nearly invisible on a dark ground, so depth
+       comes from stepping lightness per layer instead: page -> card ->
+       popover -> hover. Steps are wide enough to read (>= 1.25:1 card/page),
+       and the base is a soft near-black, not #000, to avoid halation. */
+    --background: 220 20% 7%;
+    --foreground: 213 20% 94%;
+    --card: 220 16% 12%;
+    --card-foreground: 213 20% 94%;
+    --card-hover: 220 15% 16%;
+    --popover: 220 15% 15%;
+    --popover-foreground: 213 20% 94%;
 
-    --primary: 213 70% 60%;
-    --primary-foreground: 220 45% 8%;
-    --primary-hover: 213 70% 66%;
-    --primary-active: 213 70% 72%;
+    /* Accents are desaturated relative to light mode; full-chroma hues
+       vibrate against a dark ground. */
+    --primary: 213 62% 62%;
+    --primary-foreground: 222 45% 9%;
+    --primary-hover: 213 62% 68%;
+    --primary-active: 213 62% 74%;
 
-    --secondary: 215 28% 16%;
-    --secondary-foreground: 210 30% 95%;
-    --secondary-hover: 215 28% 20%;
-    --secondary-active: 215 28% 24%;
+    --secondary: 220 14% 18%;
+    --secondary-foreground: 213 20% 94%;
+    --secondary-hover: 220 14% 22%;
+    --secondary-active: 220 14% 26%;
 
-    --muted: 215 28% 16%;
-    --muted-foreground: 215 16% 68%;
+    --muted: 220 14% 18%;
+    --muted-foreground: 218 12% 70%;
 
-    --accent: 215 28% 18%;
-    --accent-foreground: 210 30% 95%;
-    --accent-hover: 215 28% 22%;
+    --accent: 220 14% 20%;
+    --accent-foreground: 213 20% 94%;
+    --accent-hover: 220 14% 24%;
 
-    --brand: 32 92% 62%;
-    --brand-foreground: 220 45% 8%;
+    --brand: 32 80% 62%;
+    --brand-foreground: 222 45% 9%;
 
-    --destructive: 0 70% 58%;
-    --destructive-foreground: 220 45% 8%;
-    --destructive-hover: 0 70% 64%;
-    --destructive-active: 0 70% 70%;
+    --destructive: 0 62% 64%;
+    --destructive-foreground: 222 45% 9%;
+    --destructive-hover: 0 62% 70%;
+    --destructive-active: 0 62% 76%;
 
-    --success: 142 62% 48%;
-    --success-foreground: 220 45% 8%;
-    --success-hover: 142 62% 54%;
-    --success-active: 142 62% 60%;
+    --success: 142 52% 52%;
+    --success-foreground: 222 45% 9%;
+    --success-hover: 142 52% 58%;
+    --success-active: 142 52% 64%;
 
-    --warning: 32 95% 58%;
-    --warning-foreground: 220 45% 8%;
-    --warning-hover: 32 95% 64%;
-    --warning-active: 32 95% 70%;
+    --warning: 32 80% 60%;
+    --warning-foreground: 222 45% 9%;
+    --warning-hover: 32 80% 66%;
+    --warning-active: 32 80% 72%;
 
-    --error: 0 70% 58%;
-    --error-foreground: 220 45% 8%;
-    --error-hover: 0 70% 64%;
-    --error-active: 0 70% 70%;
+    --error: 0 62% 64%;
+    --error-foreground: 222 45% 9%;
+    --error-hover: 0 62% 70%;
+    --error-active: 0 62% 76%;
 
-    --info: 213 70% 60%;
-    --info-foreground: 220 45% 8%;
-    --info-hover: 213 70% 66%;
-    --info-active: 213 70% 72%;
+    --info: 213 62% 62%;
+    --info-foreground: 222 45% 9%;
+    --info-hover: 213 62% 68%;
+    --info-active: 213 62% 74%;
 
-    --border: 215 26% 20%;
-    --border-strong: 215 22% 34%;
-    --border-subtle: 215 28% 15%;
-    --divider: 215 26% 20%;
+    /* A dark card's edge is what separates it from the page, so borders are
+       lighter here than the light-theme equivalents, not darker. */
+    --border: 218 12% 24%;
+    --border-strong: 216 12% 44%;
+    --border-subtle: 220 14% 17%;
+    --divider: 218 12% 24%;
 
-    --input: 215 26% 20%;
-    --input-background: 215 28% 12%;
-    --input-foreground: 210 30% 95%;
-    --input-border: 215 26% 20%;
-    --input-focus: 213 70% 60%;
-    --input-disabled: 215 28% 15%;
-    --input-error: 0 70% 60%;
+    --input: 216 12% 42%;
+    --input-background: 220 16% 10%;
+    --input-foreground: 213 20% 94%;
+    --input-border: 216 12% 42%;
+    --input-focus: 213 62% 62%;
+    --input-disabled: 220 14% 14%;
+    --input-error: 0 62% 64%;
 
-    --ring: 213 70% 60%;
-    --modal: 220 34% 10%;
-    --modal-foreground: 210 30% 95%;
-    --modal-overlay: 0 0% 0%;
-    --overlay: 0 0% 0%;
+    --ring: 213 70% 66%;
+    --modal: 220 15% 15%;
+    --modal-foreground: 213 20% 94%;
+    --modal-overlay: 220 30% 3%;
+    --overlay: 220 30% 3%;
 
-    --scrollbar-thumb: 215 22% 30%;
-    --scrollbar-thumb-hover: 215 22% 42%;
+    --scrollbar-thumb: 218 12% 30%;
+    --scrollbar-thumb-hover: 218 12% 42%;
 
-    --series-1: 213 70% 62%;
-    --series-2: 32 88% 60%;
-    --series-3: 168 52% 48%;
-    --series-4: 262 55% 68%;
-    --series-5: 348 65% 64%;
-    --series-6: 95 40% 52%;
+    --series-1: 213 62% 64%;
+    --series-2: 32 78% 60%;
+    --series-3: 168 46% 52%;
+    --series-4: 262 50% 70%;
+    --series-5: 348 58% 66%;
+    --series-6: 95 38% 56%;
+    --series-foreground: 222 45% 9%;
+
+    --sidebar: 220 16% 10%;
+    --sidebar-border: 218 12% 20%;
+
+    /* Deeper, wider shadows plus a 1px top highlight: on a dark ground the
+       highlight is what actually reads as "this surface is raised", the
+       shadow only grounds it. */
+    --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.4);
+    --shadow: 0 1px 3px 0 hsl(0 0% 0% / 0.5), inset 0 1px 0 0 hsl(210 40% 100% / 0.04);
+    --shadow-md: 0 6px 12px -3px hsl(0 0% 0% / 0.55), inset 0 1px 0 0 hsl(210 40% 100% / 0.05);
+    --shadow-lg: 0 16px 28px -8px hsl(0 0% 0% / 0.6), inset 0 1px 0 0 hsl(210 40% 100% / 0.06);
+    --shadow-xl: 0 24px 44px -12px hsl(0 0% 0% / 0.7);
+    --shadow-2xl: 0 32px 60px -16px hsl(0 0% 0% / 0.8);
+    --shadow-card: 0 1px 2px 0 hsl(0 0% 0% / 0.4);
+    --shadow-card-hover:
+      0 6px 12px -3px hsl(0 0% 0% / 0.55), inset 0 1px 0 0 hsl(210 40% 100% / 0.05);
+    --shadow-button: 0 1px 2px 0 hsl(0 0% 0% / 0.45);
+    --shadow-inner: inset 0 1px 2px 0 hsl(0 0% 0% / 0.45);
   }
 
   body {
@@ -267,6 +316,12 @@
     @apply text-sm;
   }
 
+  /* Any table in a finance app is mostly numbers, and proportional digits
+     make a column of them jitter. Tabular figures by default. */
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
   /* Monospace, tabular figures for anything that has to line up in a column. */
   .font-mono,
   code,
@@ -298,6 +353,49 @@
   :focus-visible {
     outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: hsl(var(--primary) / 0.28);
+    color: hsl(var(--foreground));
+  }
+
+  /* Chrome paints autofilled fields with its own pale blue and marks it
+     !important, so the only way through is an inset shadow large enough to
+     cover the field. Without this, every saved-password login renders as a
+     light-blue box in the middle of the dark form. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: hsl(var(--input-foreground));
+    -webkit-box-shadow: 0 0 0 1000px hsl(var(--input-background)) inset;
+    box-shadow: 0 0 0 1000px hsl(var(--input-background)) inset;
+    caret-color: hsl(var(--input-foreground));
+    /* Chrome re-applies its background on some events; stalling the
+       transition indefinitely is the standard way to keep ours. */
+    transition: background-color 9999s ease-in-out 0s;
+  }
+
+  /* Native pickers and spinners ship black glyphs that vanish on a dark
+     field. `color-scheme` handles most of it; these are the stragglers. */
+  .dark input[type='date']::-webkit-calendar-picker-indicator,
+  .dark input[type='time']::-webkit-calendar-picker-indicator,
+  .dark input[type='datetime-local']::-webkit-calendar-picker-indicator,
+  .dark input[type='month']::-webkit-calendar-picker-indicator {
+    filter: invert(1) opacity(0.7);
+  }
+
+  .dark input[type='search']::-webkit-search-cancel-button {
+    filter: invert(1) opacity(0.6);
+  }
+
+  /* Dark surfaces make user-supplied imagery glare. Taking the edge off
+     keeps a statement thumbnail from being the brightest thing on screen. */
+  .dark img:not([src$='.svg']),
+  .dark video {
+    filter: brightness(0.92) contrast(1.02);
   }
 }
 

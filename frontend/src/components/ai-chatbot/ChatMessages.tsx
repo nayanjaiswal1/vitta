@@ -91,7 +91,7 @@ export default function ChatMessages({
               <Button
                 onClick={() => onOpenTransaction?.(msg.transactionCard!.transactionId)}
                 variant="outline"
-                className="w-full max-w-md rounded-2xl p-4 text-left shadow-sm transition hover:border-border-strong hover:shadow"
+                className="w-full max-w-md rounded-card p-4 text-left shadow-sm transition hover:border-border-strong hover:shadow"
               >
                 <p className="text-xs uppercase tracking-wide text-muted-foreground">
                   {msg.transactionCard.scope || 'transaction'}

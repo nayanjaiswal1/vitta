@@ -47,7 +47,7 @@ export const TabsList = ({
 }) => {
   return (
     <div
-      className={`inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground ${className}`}
+      className={`inline-flex h-9 items-center justify-center rounded-card border border-border bg-background p-1 text-muted-foreground ${className}`}
     >
       {children}
     </div>
@@ -71,7 +71,7 @@ export const TabsTrigger = ({
   return (
     <button
       className={`inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50 ${
-        isActive ? 'bg-background text-foreground shadow-sm' : ''
+        isActive ? 'bg-card text-foreground shadow-sm' : ''
       } ${className}`}
       onClick={() => context.onValueChange(value)}
     >

@@ -140,6 +140,14 @@ export default {
           4: 'hsl(var(--series-4))',
           5: 'hsl(var(--series-5))',
           6: 'hsl(var(--series-6))',
+          foreground: 'hsl(var(--series-foreground))',
+        },
+
+        // App chrome (sidebar, top bar). Its own level so the window reads as
+        // navigation + canvas rather than one flat sheet.
+        sidebar: {
+          DEFAULT: 'hsl(var(--sidebar))',
+          border: 'hsl(var(--sidebar-border))',
         },
 
         // Fixed-dark auth panel; intentionally identical in light and dark.
@@ -153,6 +161,20 @@ export default {
         ring: 'hsl(var(--ring))',
         overlay: 'hsl(var(--overlay))',
       },
+
+      /**
+       * Tailwind's own defaults for these are fixed light-mode values, and
+       * they apply whenever a class omits the colour — which is most of the
+       * time. Left alone, `border-b` paints gray-200, `divide-y` the same,
+       * and `ring-offset-2` punches a white halo around focused controls, all
+       * of it clearly wrong on a dark page. Pointing the defaults at tokens
+       * fixes every bare usage at once.
+       */
+      borderColor: { DEFAULT: 'hsl(var(--border))' },
+      divideColor: { DEFAULT: 'hsl(var(--border))' },
+      ringColor: { DEFAULT: 'hsl(var(--ring))' },
+      ringOffsetColor: { DEFAULT: 'hsl(var(--background))' },
+      outlineColor: { DEFAULT: 'hsl(var(--ring))' },
 
       /**
        * One ramp, derived from --radius (6px). The semantic aliases exist so
@@ -177,21 +199,23 @@ export default {
         modal: 'calc(var(--radius) + 2px)',
       },
 
+      // Every shadow resolves through a CSS variable so `.dark` can supply a
+      // deeper one with a top highlight. See the note in index.css.
       boxShadow: {
-        sm: '0 1px 2px 0 rgb(0 0 0 / 0.06)',
-        DEFAULT: '0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.06)',
-        md: '0 4px 8px -2px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.05)',
-        lg: '0 12px 20px -6px rgb(0 0 0 / 0.10), 0 4px 8px -4px rgb(0 0 0 / 0.06)',
-        xl: '0 20px 32px -10px rgb(0 0 0 / 0.14)',
-        '2xl': '0 28px 48px -14px rgb(0 0 0 / 0.18)',
-        inner: 'inset 0 1px 2px 0 rgb(0 0 0 / 0.06)',
+        sm: 'var(--shadow-sm)',
+        DEFAULT: 'var(--shadow)',
+        md: 'var(--shadow-md)',
+        lg: 'var(--shadow-lg)',
+        xl: 'var(--shadow-xl)',
+        '2xl': 'var(--shadow-2xl)',
+        inner: 'var(--shadow-inner)',
         none: 'none',
 
-        card: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
-        'card-hover': '0 4px 8px -2px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.05)',
-        button: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
-        dropdown: '0 12px 20px -6px rgb(0 0 0 / 0.10), 0 4px 8px -4px rgb(0 0 0 / 0.06)',
-        modal: '0 20px 32px -10px rgb(0 0 0 / 0.14)',
+        card: 'var(--shadow-card)',
+        'card-hover': 'var(--shadow-card-hover)',
+        button: 'var(--shadow-button)',
+        dropdown: 'var(--shadow-lg)',
+        modal: 'var(--shadow-xl)',
       },
 
       keyframes: {
@@ -203,16 +227,11 @@ export default {
           from: { opacity: '0', transform: 'scale(0.97)' },
           to: { opacity: '1', transform: 'scale(1)' },
         },
-        shimmer: {
-          '0%': { backgroundPosition: '-200% 0' },
-          '100%': { backgroundPosition: '200% 0' },
-        },
       },
 
       animation: {
         'fade-in': 'fadeIn 150ms ease-out',
         'scale-in': 'scaleIn 150ms ease-out',
-        shimmer: 'shimmer 2s linear infinite',
       },
     },
   },

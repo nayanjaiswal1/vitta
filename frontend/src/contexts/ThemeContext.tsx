@@ -21,6 +21,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       const resolved = theme === 'system' ? getSystemTheme() : theme;
       setActualTheme(resolved);
       document.documentElement.classList.toggle('dark', resolved === 'dark');
+
+      // The media-query <meta> tags in index.html only follow the OS, so an
+      // explicit light/dark override would leave the mobile browser chrome
+      // mismatched. Read the resolved token and set it directly.
+      const background = getComputedStyle(document.documentElement)
+        .getPropertyValue('--background')
+        .trim();
+      if (background) {
+        document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+          meta.removeAttribute('media');
+          meta.content = `hsl(${background})`;
+        });
+      }
     };
 
     apply();

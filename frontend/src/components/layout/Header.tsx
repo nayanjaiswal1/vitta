@@ -111,7 +111,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
 
   return (
     <div
-      className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 z-40 bg-background/80 backdrop-blur-sm border-b border-border/50"
+      className="z-40 flex items-center justify-between gap-3 border-b border-sidebar-border bg-sidebar px-4 py-3 sm:px-6 sm:py-4"
       role="toolbar"
       aria-label="User actions"
     >
@@ -152,7 +152,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
           {/* Dropdown menu */}
           {isProfileOpen && (
             <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-card border border-border bg-popover shadow-dropdown animate-scale-in">
-              <div className="relative px-4 py-3 border-b border-border/50">
+              <div className="relative px-4 py-3 border-b border-border">
                 <p className="font-medium text-foreground">
                   {user?.firstName} {user?.lastName}
                 </p>
@@ -187,7 +187,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
                   <span>Subscription</span>
                 </Button>
               </div>
-              <div className="relative border-t border-border/50 py-2">
+              <div className="relative border-t border-border py-2">
                 <Button
                   onClick={() => {
                     setIsProfileOpen(false);
