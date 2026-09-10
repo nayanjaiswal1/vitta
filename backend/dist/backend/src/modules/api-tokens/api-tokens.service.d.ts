@@ -13,6 +13,7 @@ export declare class ApiTokensService {
     findOne(id: string, userId: string): Promise<ApiToken>;
     update(id: string, userId: string, dto: UpdateApiTokenDto): Promise<ApiToken>;
     revoke(id: string, userId: string): Promise<void>;
+    revokeByRawToken(rawToken: string): Promise<void>;
     delete(id: string, userId: string): Promise<void>;
     validateToken(tokenString: string): Promise<ApiToken | null>;
     hasScope(token: ApiToken, requiredScopes: ApiTokenScope[]): boolean;

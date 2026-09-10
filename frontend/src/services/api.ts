@@ -23,6 +23,7 @@ export { documentProcessingApi } from './api/documentProcessing.api';
 export { adminApi, auditApi } from './api/admin.api';
 export { gdprApi } from './api/gdpr.api';
 export { importApi, exportApi, emailApi } from './api/importExport.api';
+export { mcpOAuthApi } from './api/mcp.api';
 export { reportsApi } from './api/reports.api';
 export { balanceSnapshotsApi, reconciliationApi } from './api/balanceSnapshots.api';
 

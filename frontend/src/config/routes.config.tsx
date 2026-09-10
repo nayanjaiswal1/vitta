@@ -42,6 +42,7 @@ const ActivityLogPage = lazy(() => import('@features/audit/pages/ActivityLogPage
 const BalanceTrackerPage = lazy(() => import('@features/balance-tracker/pages/BalanceTrackerPage'));
 const DataQualityPage = lazy(() => import('@features/data-quality/pages/DataQualityPage'));
 const JobsPage = lazy(() => import('@features/admin/pages/JobsPage'));
+const McpConsentPage = lazy(() => import('@features/mcp/pages/McpConsentPage'));
 
 // Settings tab components
 const AppearanceTab = lazy(() => import('@features/settings/components/AppearanceTab'));
@@ -285,6 +286,10 @@ export const protectedRoutes: RouteObject[] = [
         <EmailPage />
       </FeatureGate>
     ),
+  },
+  {
+    path: '/mcp/consent',
+    element: <McpConsentPage />,
   },
   {
     path: '/email/callback',

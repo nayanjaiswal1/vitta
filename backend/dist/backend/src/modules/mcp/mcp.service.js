@@ -10,11 +10,12 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 var McpService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.McpService = exports.TOOL_PERMISSIONS = void 0;
+exports.McpService = exports.TOOL_PERMISSIONS = exports.MCP_TOOLS = void 0;
 const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const transactions_service_1 = require("../transactions/transactions.service");
 const accounts_service_1 = require("../accounts/accounts.service");
+const account_matching_service_1 = require("../accounts/account-matching.service");
 const categories_service_1 = require("../categories/categories.service");
 const budgets_service_1 = require("../budgets/budgets.service");
 const groups_service_1 = require("../groups/groups.service");
@@ -23,34 +24,291 @@ const audit_service_1 = require("../audit/audit.service");
 const api_tokens_service_1 = require("../api-tokens/api-tokens.service");
 const entities_1 = require("../../database/entities");
 const entities_2 = require("../../database/entities");
-exports.TOOL_PERMISSIONS = {
-    accounts_list: [entities_1.ApiTokenScope.READ],
-    account_get: [entities_1.ApiTokenScope.READ],
-    account_create: [entities_1.ApiTokenScope.WRITE],
-    account_update_balance: [entities_1.ApiTokenScope.WRITE],
-    transactions_list: [entities_1.ApiTokenScope.READ],
-    transaction_create: [entities_1.ApiTokenScope.WRITE],
-    transaction_get_stats: [entities_1.ApiTokenScope.READ],
-    transactions_bulk_create: [entities_1.ApiTokenScope.WRITE],
-    categories_list: [entities_1.ApiTokenScope.READ],
-    category_create: [entities_1.ApiTokenScope.WRITE],
-    budgets_list: [entities_1.ApiTokenScope.READ],
-    budget_create: [entities_1.ApiTokenScope.WRITE],
-    budget_get_spent: [entities_1.ApiTokenScope.READ],
-    groups_list: [entities_1.ApiTokenScope.READ],
-    group_create: [entities_1.ApiTokenScope.WRITE],
-    group_add_member: [entities_1.ApiTokenScope.WRITE],
-    group_create_expense: [entities_1.ApiTokenScope.WRITE],
-    group_settle_up: [entities_1.ApiTokenScope.WRITE],
-    analytics_summary: [entities_1.ApiTokenScope.READ],
-    analytics_financial_overview: [entities_1.ApiTokenScope.READ],
-    analytics_monthly_trends: [entities_1.ApiTokenScope.READ],
+const redact_1 = require("../../common/utils/redact");
+const money = {
+    type: 'number',
+    description: 'Always >= 0; direction comes from `type` (income/expense), not the sign',
 };
+const MAX_BULK_TRANSACTIONS = 200;
+const isoDate = { type: 'string', description: 'ISO 8601 date' };
+exports.MCP_TOOLS = [
+    {
+        name: 'account_resolve',
+        category: 'accounts',
+        description: 'One tool for every account lookup: pass `id` to get one account; pass statement/email fields (bankName, accountNumberLast4, ifscCode, accountHolderName, branchName, keywords) to match against existing accounts and auto-create one if nothing matches closely enough; pass nothing to list all accounts.',
+        scopes: [entities_1.ApiTokenScope.WRITE],
+        inputSchema: {
+            type: 'object',
+            properties: {
+                id: { type: 'string', description: 'Account id to fetch a single account' },
+                accountNumberLast4: { type: 'string' },
+                bankName: { type: 'string' },
+                accountHolderName: { type: 'string' },
+                ifscCode: { type: 'string' },
+                branchName: { type: 'string' },
+                keywords: { type: 'array', items: { type: 'string' } },
+                balance: money,
+                currency: { type: 'string' },
+            },
+        },
+    },
+    {
+        name: 'account_update_balance',
+        category: 'accounts',
+        description: 'Overwrite an account’s cached balance directly.',
+        scopes: [entities_1.ApiTokenScope.ADMIN],
+        inputSchema: {
+            type: 'object',
+            required: ['id', 'amount'],
+            properties: { id: { type: 'string' }, amount: money, reason: { type: 'string' } },
+        },
+    },
+    {
+        name: 'transactions_list',
+        category: 'transactions',
+        description: 'List transactions with optional filters.',
+        scopes: [entities_1.ApiTokenScope.READ],
+        inputSchema: {
+            type: 'object',
+            properties: {
+                accountId: { type: 'string' },
+                categoryId: { type: 'string' },
+                type: { type: 'string', enum: ['income', 'expense'] },
+                startDate: isoDate,
+                endDate: isoDate,
+                limit: { type: 'number' },
+                offset: { type: 'number' },
+            },
+        },
+    },
+    {
+        name: 'transaction_create',
+        category: 'transactions',
+        description: 'Create a transaction. Pass fields directly for a single transaction — use `lineItems` (each with amount, description, optional categoryId) to record one invoice as ONE transaction with categorized line items, not several transactions. Or pass { transactions: [...] } to create many independent transactions in one call.',
+        scopes: [entities_1.ApiTokenScope.WRITE],
+        inputSchema: {
+            type: 'object',
+            properties: {
+                accountId: { type: 'string' },
+                categoryId: { type: 'string' },
+                amount: money,
+                description: { type: 'string' },
+                date: isoDate,
+                type: { type: 'string', enum: ['income', 'expense'] },
+                notes: { type: 'string' },
+                tags: { type: 'array', items: { type: 'string' } },
+                idempotencyKey: {
+                    type: 'string',
+                    description: 'Optional stable key (e.g. hash of date+amount+description+accountId) — a repeat call with the same key is a no-op instead of a duplicate. Use this when re-sending a batch that might partially overlap a previous import.',
+                },
+                lineItems: {
+                    type: 'array',
+                    description: 'Split this one transaction into categorized line items (e.g. invoice items)',
+                    items: {
+                        type: 'object',
+                        required: ['amount', 'description'],
+                        properties: {
+                            amount: money,
+                            description: { type: 'string' },
+                            categoryId: { type: 'string' },
+                        },
+                    },
+                },
+                transactions: {
+                    type: 'array',
+                    description: 'Provide this instead of the fields above to create many transactions at once',
+                    items: { type: 'object' },
+                },
+            },
+        },
+    },
+    {
+        name: 'transaction_get_stats',
+        category: 'transactions',
+        description: 'Get income/expense statistics for a date range.',
+        scopes: [entities_1.ApiTokenScope.READ],
+        inputSchema: {
+            type: 'object',
+            required: ['startDate', 'endDate'],
+            properties: { startDate: isoDate, endDate: isoDate },
+        },
+    },
+    {
+        name: 'statement_import',
+        category: 'transactions',
+        description: 'One call for a whole parsed statement/invoice/mailbox: pass { account: {...match fields, same shape as account_resolve}, transactions: [...] } and it resolves or creates the account, then inserts every transaction against it.',
+        scopes: [entities_1.ApiTokenScope.WRITE],
+        inputSchema: {
+            type: 'object',
+            required: ['transactions'],
+            properties: {
+                account: { type: 'object', description: 'Same shape as account_resolve match fields' },
+                transactions: { type: 'array', items: { type: 'object' } },
+            },
+        },
+    },
+    {
+        name: 'categories_list',
+        category: 'categories',
+        description: 'List categories (tree or flat).',
+        scopes: [entities_1.ApiTokenScope.READ],
+        inputSchema: {
+            type: 'object',
+            properties: { type: { type: 'string' }, tree: { type: 'boolean' } },
+        },
+    },
+    {
+        name: 'category_create',
+        category: 'categories',
+        description: 'Create a new category.',
+        scopes: [entities_1.ApiTokenScope.WRITE],
+        inputSchema: {
+            type: 'object',
+            required: ['name', 'type'],
+            properties: {
+                name: { type: 'string' },
+                type: { type: 'string' },
+                icon: { type: 'string' },
+                color: { type: 'string' },
+                parentId: { type: 'string' },
+            },
+        },
+    },
+    {
+        name: 'budgets_list',
+        category: 'budgets',
+        description: 'List all budgets.',
+        scopes: [entities_1.ApiTokenScope.READ],
+        inputSchema: { type: 'object', properties: { active: { type: 'boolean' } } },
+    },
+    {
+        name: 'budget_create',
+        category: 'budgets',
+        description: 'Create a new budget.',
+        scopes: [entities_1.ApiTokenScope.WRITE],
+        inputSchema: {
+            type: 'object',
+            required: ['name', 'amount', 'period'],
+            properties: {
+                name: { type: 'string' },
+                amount: money,
+                period: { type: 'string' },
+                categoryId: { type: 'string' },
+                startDate: isoDate,
+                alertThreshold: { type: 'number' },
+            },
+        },
+    },
+    {
+        name: 'budget_get_spent',
+        category: 'budgets',
+        description: 'Get amount spent against a budget.',
+        scopes: [entities_1.ApiTokenScope.READ],
+        inputSchema: { type: 'object', required: ['id'], properties: { id: { type: 'string' } } },
+    },
+    {
+        name: 'groups_list',
+        category: 'groups',
+        description: 'List all groups.',
+        scopes: [entities_1.ApiTokenScope.READ],
+        inputSchema: { type: 'object', properties: {} },
+    },
+    {
+        name: 'group_create',
+        category: 'groups',
+        description: 'Create a new group.',
+        scopes: [entities_1.ApiTokenScope.WRITE],
+        inputSchema: {
+            type: 'object',
+            required: ['name'],
+            properties: {
+                name: { type: 'string' },
+                description: { type: 'string' },
+                currency: { type: 'string' },
+            },
+        },
+    },
+    {
+        name: 'group_add_member',
+        category: 'groups',
+        description: 'Add a member to a group — grants a third party access to this group’s data.',
+        scopes: [entities_1.ApiTokenScope.ADMIN],
+        inputSchema: {
+            type: 'object',
+            required: ['groupId', 'email'],
+            properties: {
+                groupId: { type: 'string' },
+                email: { type: 'string' },
+                role: { type: 'string' },
+            },
+        },
+    },
+    {
+        name: 'group_create_expense',
+        category: 'groups',
+        description: 'Create a group expense.',
+        scopes: [entities_1.ApiTokenScope.WRITE],
+        inputSchema: {
+            type: 'object',
+            required: ['groupId', 'amount', 'description', 'paidById'],
+            properties: {
+                groupId: { type: 'string' },
+                description: { type: 'string' },
+                amount: money,
+                paidById: { type: 'string' },
+                splitType: { type: 'string' },
+                splits: { type: 'array', items: { type: 'object' } },
+            },
+        },
+    },
+    {
+        name: 'group_settle_up',
+        category: 'groups',
+        description: 'Settle debts between group members — moves money between users.',
+        scopes: [entities_1.ApiTokenScope.ADMIN],
+        inputSchema: {
+            type: 'object',
+            required: ['groupId', 'fromUserId', 'toUserId', 'amount'],
+            properties: {
+                groupId: { type: 'string' },
+                fromUserId: { type: 'string' },
+                toUserId: { type: 'string' },
+                amount: money,
+            },
+        },
+    },
+    {
+        name: 'analytics_summary',
+        category: 'analytics',
+        description: 'Get financial analytics summary.',
+        scopes: [entities_1.ApiTokenScope.READ],
+        inputSchema: {
+            type: 'object',
+            properties: { startDate: isoDate, endDate: isoDate },
+        },
+    },
+    {
+        name: 'analytics_financial_overview',
+        category: 'analytics',
+        description: 'Get complete financial overview.',
+        scopes: [entities_1.ApiTokenScope.READ],
+        inputSchema: { type: 'object', properties: { startDate: isoDate, endDate: isoDate } },
+    },
+    {
+        name: 'analytics_monthly_trends',
+        category: 'analytics',
+        description: 'Get monthly income/expense trends.',
+        scopes: [entities_1.ApiTokenScope.READ],
+        inputSchema: { type: 'object', properties: { months: { type: 'number' } } },
+    },
+];
+exports.TOOL_PERMISSIONS = Object.fromEntries(exports.MCP_TOOLS.map((t) => [t.name, t.scopes]));
 let McpService = McpService_1 = class McpService {
-    constructor(configService, transactionsService, accountsService, categoriesService, budgetsService, groupsService, analyticsService, auditService, apiTokensService) {
+    constructor(configService, transactionsService, accountsService, accountMatchingService, categoriesService, budgetsService, groupsService, analyticsService, auditService, apiTokensService) {
         this.configService = configService;
         this.transactionsService = transactionsService;
         this.accountsService = accountsService;
+        this.accountMatchingService = accountMatchingService;
         this.categoriesService = categoriesService;
         this.budgetsService = budgetsService;
         this.groupsService = groupsService;
@@ -62,11 +320,51 @@ let McpService = McpService_1 = class McpService {
     async validateApiKey(apiKey) {
         return this.apiTokensService.validateToken(apiKey);
     }
+    async authenticate(authHeader, apiKeyHeader) {
+        const raw = apiKeyHeader || (authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : undefined);
+        if (!raw?.startsWith('fms_'))
+            return null;
+        const token = await this.validateApiKey(raw);
+        if (!token)
+            return null;
+        return {
+            user: {
+                userId: token.userId,
+                email: token.user?.email || 'agent@system',
+                role: 'agent',
+                subscriptionTier: token.user?.subscriptionTier || 'enterprise',
+            },
+            tokenId: token.id,
+            permissions: token.scopes,
+        };
+    }
     hasPermission(token, requiredScopes) {
         return this.apiTokensService.hasScope(token, requiredScopes);
     }
     getToolRequiredScopes(toolName) {
         return exports.TOOL_PERMISSIONS[toolName] || [entities_1.ApiTokenScope.READ];
+    }
+    listToolsByCategory() {
+        const byCategory = new Map();
+        for (const tool of exports.MCP_TOOLS) {
+            const list = byCategory.get(tool.category) || [];
+            list.push(tool);
+            byCategory.set(tool.category, list);
+        }
+        return {
+            tools: Array.from(byCategory.entries()).map(([category, tools]) => ({
+                category,
+                tools: tools.map((t) => ({
+                    name: t.name,
+                    description: t.description,
+                    requires: t.scopes.includes(entities_1.ApiTokenScope.ADMIN)
+                        ? 'admin'
+                        : t.scopes.includes(entities_1.ApiTokenScope.WRITE)
+                            ? 'write'
+                            : 'read',
+                })),
+            })),
+        };
     }
     async accountsList(userId, _args) {
         return this.accountsService.findAll(userId, {});
@@ -74,10 +372,73 @@ let McpService = McpService_1 = class McpService {
     async accountGet(userId, id) {
         return this.accountsService.findOne(id, userId);
     }
-    async accountCreate(userId, data) {
-        const account = await this.accountsService.create(userId, data);
-        await this.auditAction(userId, { accountId: account.id, name: data.name, type: data.type });
-        return account;
+    async accountMatchOrCreate(userId, data) {
+        const match = await this.accountMatchingService.findBestMatchingAccount(userId, data);
+        if (match) {
+            await this.accountMatchingService.updateAccountMetadata(match.account.id, {
+                accountNumberLast4: data.accountNumberLast4,
+                bankName: data.bankName,
+                metadata: data.branchName ? { branchName: data.branchName } : undefined,
+            });
+            return {
+                created: false,
+                account: await this.accountsService.findOne(match.account.id, userId),
+                confidence: match.confidence,
+                matchReason: match.matchReason,
+            };
+        }
+        const last4 = data.accountNumberLast4?.slice(-4);
+        const account = await this.accountsService.create(userId, {
+            name: data.bankName ? `${data.bankName} ${last4 || ''}`.trim() : 'Imported Account',
+            type: entities_1.AccountType.BANK,
+            balance: data.balance ?? 0,
+            currency: data.currency,
+            institution: data.bankName,
+            accountNumber: last4,
+            ifscCode: data.ifscCode,
+            matchingKeywords: data.keywords,
+        });
+        await this.auditAction(userId, {
+            accountId: account.id,
+            name: account.name,
+            autoCreated: true,
+        });
+        return { created: true, account, confidence: 0, matchReason: 'No existing account matched' };
+    }
+    async accountResolve(userId, args) {
+        if (args?.id) {
+            return this.accountGet(userId, args.id);
+        }
+        const hasMatchFields = McpService_1.ACCOUNT_MATCH_FIELDS.some((key) => args?.[key] !== undefined);
+        if (hasMatchFields) {
+            return this.accountMatchOrCreate(userId, args);
+        }
+        return this.accountsList(userId, {});
+    }
+    async statementImport(userId, data) {
+        if ((data.transactions?.length || 0) > MAX_BULK_TRANSACTIONS) {
+            throw new common_1.HttpException(`Too many transactions in one call (${data.transactions.length}, max ${MAX_BULK_TRANSACTIONS}). Split into multiple statement_import calls.`, common_1.HttpStatus.BAD_REQUEST);
+        }
+        const accountResult = await this.accountMatchOrCreate(userId, data.account || {});
+        const results = [];
+        for (const tx of data.transactions || []) {
+            results.push(await this.transactionsService.create(userId, {
+                ...tx,
+                accountId: tx.accountId || accountResult.account.id,
+            }));
+        }
+        await this.auditAction(userId, {
+            accountId: accountResult.account.id,
+            accountCreated: accountResult.created,
+            count: results.length,
+        });
+        return {
+            account: accountResult.account,
+            accountCreated: accountResult.created,
+            accountConfidence: accountResult.confidence,
+            created: results.length,
+            transactions: results,
+        };
     }
     async accountUpdateBalance(userId, data) {
         const account = await this.accountsService.updateBalance(data.id, data.amount, userId);
@@ -96,6 +457,17 @@ let McpService = McpService_1 = class McpService {
         });
     }
     async transactionCreate(userId, data) {
+        if (Array.isArray(data.transactions)) {
+            if (data.transactions.length > MAX_BULK_TRANSACTIONS) {
+                throw new common_1.HttpException(`Too many transactions in one call (${data.transactions.length}, max ${MAX_BULK_TRANSACTIONS}). Split into multiple calls.`, common_1.HttpStatus.BAD_REQUEST);
+            }
+            const results = [];
+            for (const tx of data.transactions) {
+                results.push(await this.transactionsService.create(userId, tx));
+            }
+            await this.auditAction(userId, { count: results.length });
+            return { created: results.length, transactions: results };
+        }
         const transaction = await this.transactionsService.create(userId, data);
         await this.auditAction(userId, {
             transactionId: transaction.id,
@@ -106,15 +478,6 @@ let McpService = McpService_1 = class McpService {
     }
     async transactionGetStats(userId, data) {
         return this.transactionsService.getStats(userId, new Date(data.startDate), new Date(data.endDate));
-    }
-    async transactionsBulkCreate(userId, data) {
-        const results = [];
-        for (const tx of data.transactions) {
-            const created = await this.transactionsService.create(userId, tx);
-            results.push(created);
-        }
-        await this.auditAction(userId, { count: results.length });
-        return { created: results.length, transactions: results };
     }
     async categoriesList(userId, args) {
         const { type, tree = true } = args;
@@ -196,6 +559,73 @@ let McpService = McpService_1 = class McpService {
     async analyticsMonthlyTrends(userId, data) {
         return this.analyticsService.getMonthlyTrends(userId, data?.months || 6);
     }
+    async callTool(tool, args, session) {
+        const userId = session.user.userId;
+        let result;
+        switch (tool) {
+            case 'account_resolve':
+                result = await this.accountResolve(userId, args || {});
+                break;
+            case 'account_update_balance':
+                result = await this.accountUpdateBalance(userId, args);
+                break;
+            case 'transactions_list':
+                result = await this.transactionsList(userId, args || {});
+                break;
+            case 'transaction_create':
+                result = await this.transactionCreate(userId, args);
+                break;
+            case 'transaction_get_stats':
+                result = await this.transactionGetStats(userId, args);
+                break;
+            case 'statement_import':
+                result = await this.statementImport(userId, args);
+                break;
+            case 'categories_list':
+                result = await this.categoriesList(userId, args || {});
+                break;
+            case 'category_create':
+                result = await this.categoryCreate(userId, args);
+                break;
+            case 'budgets_list':
+                result = await this.budgetsList(userId, args || {});
+                break;
+            case 'budget_create':
+                result = await this.budgetCreate(userId, args);
+                break;
+            case 'budget_get_spent':
+                result = await this.budgetGetSpent(userId, args.id);
+                break;
+            case 'groups_list':
+                result = await this.groupsList(userId);
+                break;
+            case 'group_create':
+                result = await this.groupCreate(userId, args);
+                break;
+            case 'group_add_member':
+                result = await this.groupAddMember(userId, args);
+                break;
+            case 'group_create_expense':
+                result = await this.groupCreateExpense(userId, args);
+                break;
+            case 'group_settle_up':
+                result = await this.groupSettleUp(userId, args);
+                break;
+            case 'analytics_summary':
+                result = await this.analyticsSummary(userId, args);
+                break;
+            case 'analytics_financial_overview':
+                result = await this.analyticsFinancialOverview(userId, args);
+                break;
+            case 'analytics_monthly_trends':
+                result = await this.analyticsMonthlyTrends(userId, args);
+                break;
+            default:
+                throw new common_1.HttpException(`Unknown tool: ${tool}`, common_1.HttpStatus.BAD_REQUEST);
+        }
+        const maskBalances = this.configService.get('MCP_MASK_BALANCES', 'true') !== 'false';
+        return (0, redact_1.redactMcpResult)(result, session.permissions, maskBalances);
+    }
     async auditAction(userId, details) {
         try {
             await this.auditService.log({
@@ -211,11 +641,20 @@ let McpService = McpService_1 = class McpService {
     }
 };
 exports.McpService = McpService;
+McpService.ACCOUNT_MATCH_FIELDS = [
+    'accountNumberLast4',
+    'bankName',
+    'accountHolderName',
+    'ifscCode',
+    'branchName',
+    'keywords',
+];
 exports.McpService = McpService = McpService_1 = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [config_1.ConfigService,
         transactions_service_1.TransactionsService,
         accounts_service_1.AccountsService,
+        account_matching_service_1.AccountMatchingService,
         categories_service_1.CategoriesService,
         budgets_service_1.BudgetsService,
         groups_service_1.GroupsService,

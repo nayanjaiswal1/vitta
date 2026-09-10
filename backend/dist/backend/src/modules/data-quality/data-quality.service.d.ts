@@ -9,13 +9,13 @@ export declare const TransactionValidationSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     description?: string;
     category?: string;
-    amount?: number;
     date?: string;
+    amount?: number;
 }, {
     description?: string;
     category?: string;
-    amount?: number;
     date?: string;
+    amount?: number;
 }>;
 export type TransactionValidation = z.infer<typeof TransactionValidationSchema>;
 export interface CategorizationMetrics {

@@ -89,6 +89,12 @@ export class ApiTokensService {
     this.logger.log(`Revoked API token ${id} for user ${userId}`);
   }
 
+  /** Revokes a token by its raw value (holder proves ownership by presenting it), e.g. OAuth /revoke. */
+  async revokeByRawToken(rawToken: string): Promise<void> {
+    const hash = crypto.createHash('sha256').update(rawToken).digest('hex');
+    await this.apiTokenRepository.update({ tokenHash: hash }, { revokedAt: new Date() });
+  }
+
   async delete(id: string, userId: string): Promise<void> {
     const token = await this.findOne(id, userId);
     await this.apiTokenRepository.remove(token);

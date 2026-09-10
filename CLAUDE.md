@@ -60,7 +60,7 @@ Token-first, theme-agnostic design system in `frontend/src/design-system/`. Use 
 
 ## Recent Features
 
-- **AI Agent Protocol (MCP)** - Enable AI tools to interact with FMS via MCP endpoints (`/mcp/tools`, `/mcp/call`, `/mcp/stream`, `/mcp/health`)
+- **AI Agent Protocol (MCP)** - Spec-compliant MCP (JSON-RPC + OAuth 2.1/PKCE/DCR) at `POST /mcp`, so Claude Desktop/claude.ai can connect as a remote connector; legacy REST shape kept at `/mcp/v1/{tools,call,health}`. See `docs/mcp-protocol.md`.
 - **API Tokens** - Users can create API tokens with scopes (read/write/admin) for AI tool integration
 
 ## Security Notes

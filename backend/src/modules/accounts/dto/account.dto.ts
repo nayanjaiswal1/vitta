@@ -1,4 +1,4 @@
-import { IsString, IsNumber, IsEnum, IsOptional, MaxLength } from 'class-validator';
+import { IsString, IsNumber, IsEnum, IsOptional, IsArray, MaxLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AccountType } from '../../../database/entities/enums';
 
@@ -48,6 +48,21 @@ export class CreateAccountDto {
   @IsString()
   @MaxLength(200)
   statementPassword?: string;
+
+  @ApiPropertyOptional({ description: 'IFSC code, used for statement/email account matching' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  ifscCode?: string;
+
+  @ApiPropertyOptional({
+    description: 'Extra keywords (merchant names, aliases) used for account matching',
+    type: [String],
+  })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  matchingKeywords?: string[];
 }
 
 export class UpdateAccountDto {

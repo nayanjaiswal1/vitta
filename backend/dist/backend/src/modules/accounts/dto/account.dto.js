@@ -70,6 +70,23 @@ __decorate([
     (0, class_validator_1.MaxLength)(200),
     __metadata("design:type", String)
 ], CreateAccountDto.prototype, "statementPassword", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'IFSC code, used for statement/email account matching' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(64),
+    __metadata("design:type", String)
+], CreateAccountDto.prototype, "ifscCode", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Extra keywords (merchant names, aliases) used for account matching',
+        type: [String],
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsString)({ each: true }),
+    __metadata("design:type", Array)
+], CreateAccountDto.prototype, "matchingKeywords", void 0);
 class UpdateAccountDto {
 }
 exports.UpdateAccountDto = UpdateAccountDto;

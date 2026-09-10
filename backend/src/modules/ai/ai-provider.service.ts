@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AiConfig, AIProvider } from '@database/entities';
 import { OllamaService } from './ollama.service';
+import { redactPii } from '@common/utils/redact';
 import axios from 'axios';
 
 export interface ExtractedTransactionData {
@@ -88,16 +89,25 @@ export class AiProviderService {
       return { transactions: [], orders: [] };
     }
 
+    // Scrub account numbers/IFSC/card/phone/UPI details before any of this leaves the
+    // server for a third-party AI provider. Amounts, dates, and merchant names survive
+    // since they're the extraction target.
+    const redactedContent = {
+      from: redactPii(emailContent.from),
+      subject: redactPii(emailContent.subject),
+      body: redactPii(emailContent.body),
+    };
+
     try {
       let result: ExtractedTransactionData;
 
       switch (config.provider) {
         case AIProvider.OPENAI:
-          result = await this.extractWithOpenAI(config, emailContent);
+          result = await this.extractWithOpenAI(config, redactedContent);
           break;
 
         case AIProvider.OLLAMA:
-          result = await this.extractWithOllama(config, emailContent);
+          result = await this.extractWithOllama(config, redactedContent);
           break;
 
         case AIProvider.NONE:

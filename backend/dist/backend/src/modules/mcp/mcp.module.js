@@ -10,8 +10,12 @@ exports.McpModule = void 0;
 const common_1 = require("@nestjs/common");
 const jwt_1 = require("@nestjs/jwt");
 const config_1 = require("@nestjs/config");
+const typeorm_1 = require("@nestjs/typeorm");
 const mcp_service_1 = require("./mcp.service");
 const mcp_controller_1 = require("./mcp.controller");
+const mcp_jsonrpc_controller_1 = require("./mcp-jsonrpc.controller");
+const mcp_oauth_controller_1 = require("./mcp-oauth.controller");
+const entities_1 = require("../../database/entities");
 const transactions_module_1 = require("../transactions/transactions.module");
 const accounts_module_1 = require("../accounts/accounts.module");
 const categories_module_1 = require("../categories/categories.module");
@@ -29,6 +33,7 @@ exports.McpModule = McpModule = __decorate([
     (0, common_1.Module)({
         imports: [
             config_1.ConfigModule,
+            typeorm_1.TypeOrmModule.forFeature([entities_1.McpOAuthClient, entities_1.McpAuthCode]),
             jwt_1.JwtModule.registerAsync({
                 imports: [config_1.ConfigModule],
                 useFactory: (configService) => ({
@@ -47,7 +52,7 @@ exports.McpModule = McpModule = __decorate([
             audit_module_1.AuditModule,
             api_tokens_module_1.ApiTokensModule,
         ],
-        controllers: [mcp_controller_1.McpController],
+        controllers: [mcp_controller_1.McpController, mcp_jsonrpc_controller_1.McpJsonRpcController, mcp_oauth_controller_1.McpOAuthController],
         providers: [mcp_service_1.McpService],
         exports: [mcp_service_1.McpService],
     })

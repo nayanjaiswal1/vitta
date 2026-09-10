@@ -2,288 +2,137 @@
 
 ## Overview
 
-The Finance Management System (FMS) implements the **Model Context Protocol (MCP)** to enable AI agents to interact directly with the FMS API. MCP is an open standard developed by Anthropic that provides a standardized way for AI applications to connect to external data sources and tools.
+FMS exposes its data (accounts, transactions, budgets, groups, analytics) to AI agents via two transports:
+
+1. **`POST /mcp`** — the real, spec-compliant [Model Context Protocol](https://modelcontextprotocol.io): JSON-RPC 2.0 over Streamable HTTP, with OAuth 2.1 + PKCE + Dynamic Client Registration for auth. This is what **Claude Desktop and claude.ai's "remote MCP connector" feature** connect to — any standard MCP client works, no FMS-specific SDK required.
+2. **`/mcp/v1/*`** — a legacy hand-rolled REST shape (`GET /mcp/v1/tools`, `POST /mcp/v1/call`, `GET /mcp/v1/health`), kept for agents already configured against it. Prefer the JSON-RPC transport for anything new.
+
+Both transports share the same tool implementations and the same redaction/scope rules — see `backend/src/modules/mcp/mcp.service.ts` (`MCP_TOOLS` is the single source of truth for every tool's name, description, required scope, and input schema).
 
 ## Architecture
 
 ```
-┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-│   AI Agent      │────▶│   MCP Client    │────▶│   FMS MCP       │
-│   (Claude,      │     │   (SDK)        │     │   Server        │
-│    ChatGPT)     │     │                │     │                 │
-└─────────────────┘     └─────────────────┘     └────────┬────────┘
-                                                         │
-                                                         ▼
-                                                ┌─────────────────┐
-                                                │   FMS Services  │
-                                                │  (Accounts,     │
-                                                │   Transactions, │
-                                                │   Budgets...)   │
-                                                └─────────────────┘
+┌─────────────────┐     ┌──────────────────────┐     ┌─────────────────┐
+│   AI Agent      │────▶│  POST /mcp           │────▶│   FMS Services  │
+│  (Claude, any   │     │  (JSON-RPC, OAuth)   │     │  (Accounts,     │
+│   MCP client)   │     │                       │     │   Transactions, │
+└─────────────────┘     └──────────────────────┘     │   Budgets...)   │
+                                                        └─────────────────┘
 ```
 
-## Features
+## Available Tools
 
-### Available Tools
+`MCP_TOOLS` in `mcp.service.ts` is authoritative; this list is a summary.
 
-#### Accounts (4 tools)
+#### Accounts
 
-- `accounts_list` - List all accounts with optional filters
-- `account_get` - Get detailed account information
-- `account_create` - Create a new account
-- `account_update_balance` - Update account balance
+- `account_resolve` — one tool for every account lookup: no args → list all; `id` → get one; statement/email fields (`bankName`, `accountNumberLast4`, `ifscCode`, `accountHolderName`, `branchName`, `keywords`) → fuzzy-match against existing accounts and auto-create one if nothing matches closely enough (reuses `AccountMatchingService`, the same logic used for statement uploads).
+- `account_update_balance` *(admin scope)* — overwrite the cached balance directly.
 
-#### Transactions (4 tools)
+#### Transactions
 
-- `transactions_list` - List transactions with filters (date, account, category)
-- `transaction_create` - Create a new transaction
-- `transaction_get_stats` - Get income vs expense statistics
-- `transactions_bulk_create` - Bulk create transactions (for imports)
+- `transactions_list` — list with filters (account, category, type, date range).
+- `transaction_create` — pass fields directly for a single transaction (use `lineItems` to record one invoice as one transaction with categorized line items, instead of one transaction per line), or `{ transactions: [...] }` to create many at once.
+- `transaction_get_stats` — income/expense stats for a date range.
+- `statement_import` — one call for a whole parsed statement/invoice/mailbox: `{ account: {...match fields}, transactions: [...] }` resolves-or-creates the account and inserts every transaction against it.
 
-#### Categories (2 tools)
+#### Categories
 
-- `categories_list` - List categories (tree or flat structure)
-- `category_create` - Create a new category
+- `categories_list`, `category_create`
 
-#### Budgets (3 tools)
+#### Budgets
 
-- `budgets_list` - List all budgets
-- `budget_create` - Create a new budget
-- `budget_get_spent` - Calculate spent amount against a budget
+- `budgets_list`, `budget_create`, `budget_get_spent`
 
-#### Groups (5 tools)
+#### Groups
 
-- `groups_list` - List all groups
-- `group_create` - Create a new expense group
-- `group_add_member` - Add a member to group
-- `group_create_expense` - Create group expense with splitting
-- `group_settle_up` - Settle debts between members
+- `groups_list`, `group_create`, `group_create_expense`
+- `group_add_member` *(admin scope)* — grants a third party access to the group's data.
+- `group_settle_up` *(admin scope)* — moves money between users.
 
-#### Analytics (3 tools)
+#### Analytics
 
-- `analytics_summary` - Get financial analytics summary
-- `analytics_financial_overview` - Get complete financial overview
-- `analytics_monthly_trends` - Get monthly trends analysis
+- `analytics_summary`, `analytics_financial_overview`, `analytics_monthly_trends`
+
+## Data Privacy
+
+Every tool response — on both transports — passes through `redactMcpResult()` (`backend/src/common/utils/redact.ts`) before it leaves the server:
+
+- `statementPassword`, `alternateAccountNumbers`, `iban`, `swiftCode`, `routingNumber`, and `matchingKeywords` are **always stripped**, regardless of scope.
+- `ifscCode` and `accountNumberLast4` are masked to their last 4 characters (`••••1234`) unless the caller holds **admin** scope.
+- Balances (`balance`, `lastReconciledBalance`) are masked unless the caller holds admin scope (`MCP_MASK_BALANCES=false` disables this).
+
+Separately, the email-based transaction parser (`ai-provider.service.ts`) scrubs account numbers, IFSC/card numbers, phone numbers, and UPI IDs out of email content via `redactPii()` before sending it to any external AI provider (OpenAI/Ollama).
 
 ## Authentication
 
-### Option 1: Agent API Key (Recommended for AI Agents)
+Both transports accept an `fms_`-prefixed API token, either as:
 
 ```
-x-agent-api-key: your-agent-api-key
+Authorization: Bearer fms_xxxxxxxx
 ```
 
-Configure API keys in environment:
+or, on the legacy `/mcp/v1/*` routes only, as:
 
 ```
-MCP_VALID_API_KEYS=key1:userId1:read|write,key2:userId2:read
+x-agent-api-key: fms_xxxxxxxx
 ```
 
-Format: `key:userId:permissions`
+Tokens are managed in **Settings → API Tokens** (scopes: `read`, `write`, `admin`) — create one manually there for a script or agent that doesn't support OAuth. There is no JWT-bearer fallback: a stolen user session token cannot be used as an MCP credential.
 
-### Option 2: JWT Token (For User-Initiated Actions)
+### OAuth 2.1 + PKCE (for Claude Desktop / claude.ai)
 
-```
-Authorization: Bearer jwt-token
-```
+The JSON-RPC transport additionally supports the standard MCP OAuth flow, so a user can click "Connect" in Claude and approve access interactively instead of copy-pasting a token:
 
-## HTTP API Endpoints
+1. Client discovers `GET /.well-known/oauth-protected-resource` and `GET /.well-known/oauth-authorization-server`.
+2. Client registers via `POST /oauth/register` (RFC 7591 Dynamic Client Registration) — public clients only, no client secret is ever issued.
+3. Client sends the user to `GET /oauth/authorize` (with a PKCE `code_challenge`); FMS redirects to the frontend's `/mcp/consent` approval screen.
+4. User approves; the frontend calls `POST /oauth/consent` (session-cookie authenticated) and is redirected back to the client with an authorization code.
+5. Client exchanges the code at `POST /oauth/token` (`grant_type=authorization_code`, PKCE verifier required) for an access token (1h) + refresh token (30d, rotated on use).
+6. `POST /oauth/revoke` revokes a token by value.
 
-### List Tools
+OAuth-issued tokens are ordinary rows in the same `api_tokens` table as manually-created ones (named `"<App Name> · mcp:<clientId>:access"`), so they show up in and can be revoked from **Settings → API Tokens** like any other token — there's no separate "connected apps" page.
 
-```
-GET /api/mcp/tools
-```
+## HTTP Endpoints
 
-### Call Tool
-
-```
-POST /api/mcp/call
-Content-Type: application/json
-
-{
-  "tool": "accounts_list",
-  "arguments": {
-    "type": "BANK"
-  }
-}
-```
-
-### SSE Stream (Real-time Events)
+### JSON-RPC transport (recommended)
 
 ```
-GET /api/mcp/stream?clientId=your-client-id
+POST /mcp          # initialize, tools/list, tools/call (JSON-RPC 2.0 / Streamable HTTP)
+GET  /mcp          # SSE stream for server-initiated messages (stateless: no session id)
 ```
 
-### Health Check
+### Legacy REST transport
 
 ```
-GET /api/mcp/health
+GET  /mcp/v1/tools   # list tools grouped by category
+POST /mcp/v1/call    # { "tool": "account_resolve", "arguments": { "type": "bank" } }
+GET  /mcp/v1/health
 ```
 
-## Client SDK Usage
-
-### Installation
+## Client SDK Usage (legacy REST transport)
 
 ```typescript
-import { FmsMcpClient, FmsMcpAgent } from '@fms/shared';
-```
+import { FmsMcpClient, FmsMcpAgent, createFmsAgent } from '@fms/shared';
 
-### Basic Client Usage
-
-```typescript
-const client = new FmsMcpClient({
+const agent = createFmsAgent({
   baseUrl: 'http://localhost:3000/api',
-  apiKey: 'your-agent-api-key',
+  apiKey: 'fms_xxxxxxxx',
 });
-
-const tools = await client.listTools();
-const result = await client.callTool('accounts_list', { type: 'BANK' });
-```
-
-### Agent SDK Usage (Recommended)
-
-```typescript
-const agent = await FmsMcpAgent.create({
-  baseUrl: 'http://localhost:3000/api',
-  jwtToken: 'user-jwt-token',
-});
-
 await agent.initialize();
 
 const accounts = await agent.accounts();
-const bankAccounts = await accounts.list({ type: 'BANK' });
+const bankAccounts = await (await accounts).resolve({});
 
 const transactions = await agent.transactions();
-const stats = await transactions.getStats('2024-01-01', '2024-12-31');
-
-const analytics = await agent.analytics();
-const overview = await analytics.overview();
+const stats = await (await transactions).getStats('2024-01-01', '2024-12-31');
 ```
 
-### Natural Language Query Handler
-
-```typescript
-async function handleQuery(agent: FmsMcpAgent, query: string) {
-  const lowerQuery = query.toLowerCase();
-
-  if (lowerQuery.includes('account') || lowerQuery.includes('balance')) {
-    return await agent.accounts().list({ isActive: true });
-  }
-
-  if (lowerQuery.includes('budget') || lowerQuery.includes('spending')) {
-    return await agent.budgets().list({ active: true });
-  }
-
-  if (lowerQuery.includes('transaction') || lowerQuery.includes('expense')) {
-    return await agent.transactions().list({ limit: 10 });
-  }
-
-  if (lowerQuery.includes('analytics') || lowerQuery.includes('overview')) {
-    const today = new Date().toISOString().split('T')[0];
-    const monthStart = today.substring(0, 7) + '-01';
-    return await agent.analytics().summary(monthStart, today);
-  }
-
-  throw new Error('Query not understood');
-}
-```
-
-## Configuration
-
-### Environment Variables
-
-```env
-# MCP Server Configuration
-MCP_SERVER_NAME=FMS AI Agent
-MCP_VERSION=1.0.0
-
-# API Keys (comma-separated)
-# Format: key:userId:permissions
-MCP_VALID_API_KEYS=agent-key-1:user123:read|write,agent-key-2:user456:read
-```
-
-## Claude Desktop Integration
-
-Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "fms": {
-      "command": "node",
-      "args": ["/path/to/backend/build/index.js"],
-      "env": {
-        "MCP_VALID_API_KEYS": "your-key:user123:read|write"
-      }
-    }
-  }
-}
-```
-
-## Security
-
-### Permission Scopes
-
-- `read` - View accounts, transactions, budgets, analytics
-- `write` - Create and update transactions, accounts, budgets
-- `delete` - Delete transactions and other data
-- `admin` - Full access including user management
-
-### Audit Logging
-
-All MCP tool calls are logged to the audit system with:
-
-- User/Agent ID
-- Tool called
-- Arguments passed
-- Timestamp
-
-### Rate Limiting
-
-- MCP requests are subject to the same rate limiting as regular API requests
-- Configured via ThrottlerModule in NestJS
-
-## Error Handling
-
-```typescript
-try {
-  const result = await agent.transactions().create({
-    accountId: 'acc_xxx',
-    amount: 100,
-    description: 'Test transaction',
-  });
-} catch (error) {
-  if (error.message.includes('unauthorized')) {
-    // Handle authentication error
-  } else if (error.message.includes('not found')) {
-    // Handle not found error
-  } else {
-    // Handle other errors
-  }
-}
-```
+For the JSON-RPC transport, use any standard MCP client SDK (e.g. `@modelcontextprotocol/sdk`'s client) pointed at `POST /mcp` — no FMS-specific wrapper needed.
 
 ## Example: Complete AI Conversation
 
 ```
-User: Show me my bank account balances
-
-AI Tool Call: accounts_list({ type: "BANK" })
-Result: {
-  accounts: [
-    { id: "acc_1", name: "Main Checking", balance: 5000, type: "BANK" },
-    { id: "acc_2", name: "Savings", balance: 15000, type: "BANK" }
-  ]
-}
-
-AI Response: "Your bank accounts are:
-- Main Checking: $5,000.00
-- Savings: $15,000.00
-Total: $20,000.00"
-
----
-
 User: I spent $50 on groceries yesterday
 
 AI Tool Call: transaction_create({
@@ -298,20 +147,18 @@ AI Response: "I've recorded your $50 grocery expense to Main Checking account."
 
 ---
 
-User: How much have I spent this month?
+User: [uploads a bank statement PDF directly in chat]
 
-AI Tool Call: transaction_get_stats({
-  startDate: "2024-01-01",
-  endDate: "2024-01-16"
+AI Tool Call: statement_import({
+  account: { bankName: "HDFC Bank", accountNumberLast4: "4321", ifscCode: "HDFC0001234" },
+  transactions: [ /* every row the AI extracted from the PDF */ ]
 })
-Result: { income: 3000, expenses: 1200, net: 1800 }
+Result: { account: {...}, accountCreated: false, created: 42, transactions: [...] }
 
-AI Response: "This month you've earned $3,000 and spent $1,200, leaving a net savings of $1,800."
+AI Response: "Matched this to your HDFC Bank ••••4321 account and imported 42 transactions."
 ```
 
 ## MCP Protocol Reference
-
-For more information about the MCP protocol:
 
 - [MCP Documentation](https://modelcontextprotocol.io)
 - [MCP SDK (TypeScript)](https://github.com/modelcontextprotocol/typescript-sdk)

@@ -54,6 +54,8 @@ __exportStar(require("./ledger-entry-split.entity"), exports);
 __exportStar(require("./ledger-entry.entity"), exports);
 __exportStar(require("./ledger-group-member.entity"), exports);
 __exportStar(require("./ledger-group.entity"), exports);
+__exportStar(require("./mcp-auth-code.entity"), exports);
+__exportStar(require("./mcp-oauth-client.entity"), exports);
 __exportStar(require("./notification-preference.entity"), exports);
 __exportStar(require("./notification.entity"), exports);
 __exportStar(require("./oauth-connection.entity"), exports);

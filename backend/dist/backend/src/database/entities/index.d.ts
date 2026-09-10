@@ -38,6 +38,8 @@ export * from './ledger-entry-split.entity';
 export * from './ledger-entry.entity';
 export * from './ledger-group-member.entity';
 export * from './ledger-group.entity';
+export * from './mcp-auth-code.entity';
+export * from './mcp-oauth-client.entity';
 export * from './notification-preference.entity';
 export * from './notification.entity';
 export * from './oauth-connection.entity';

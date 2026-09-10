@@ -8,6 +8,8 @@ export declare class CreateAccountDto {
     accountNumber?: string;
     description?: string;
     statementPassword?: string;
+    ifscCode?: string;
+    matchingKeywords?: string[];
 }
 export declare class UpdateAccountDto {
     name?: string;

@@ -1,6 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { TransactionsService } from '@modules/transactions/transactions.service';
 import { AccountsService } from '@modules/accounts/accounts.service';
+import { AccountMatchingService } from '@modules/accounts/account-matching.service';
 import { CategoriesService } from '@modules/categories/categories.service';
 import { BudgetsService } from '@modules/budgets/budgets.service';
 import { GroupsService } from '@modules/groups/groups.service';
@@ -20,11 +21,20 @@ export interface McpSession {
     tokenId?: string;
     permissions: string[];
 }
+export interface McpToolDef {
+    name: string;
+    category: string;
+    description: string;
+    scopes: ApiTokenScope[];
+    inputSchema: Record<string, any>;
+}
+export declare const MCP_TOOLS: McpToolDef[];
 export declare const TOOL_PERMISSIONS: Record<string, ApiTokenScope[]>;
 export declare class McpService {
     private readonly configService;
     private readonly transactionsService;
     private readonly accountsService;
+    private readonly accountMatchingService;
     private readonly categoriesService;
     private readonly budgetsService;
     private readonly groupsService;
@@ -32,10 +42,21 @@ export declare class McpService {
     private readonly auditService;
     private readonly apiTokensService;
     private readonly logger;
-    constructor(configService: ConfigService, transactionsService: TransactionsService, accountsService: AccountsService, categoriesService: CategoriesService, budgetsService: BudgetsService, groupsService: GroupsService, analyticsService: AnalyticsService, auditService: AuditService, apiTokensService: ApiTokensService);
+    constructor(configService: ConfigService, transactionsService: TransactionsService, accountsService: AccountsService, accountMatchingService: AccountMatchingService, categoriesService: CategoriesService, budgetsService: BudgetsService, groupsService: GroupsService, analyticsService: AnalyticsService, auditService: AuditService, apiTokensService: ApiTokensService);
     validateApiKey(apiKey: string): Promise<ApiToken | null>;
+    authenticate(authHeader?: string, apiKeyHeader?: string): Promise<McpSession | null>;
     hasPermission(token: ApiToken, requiredScopes: ApiTokenScope[]): boolean;
     getToolRequiredScopes(toolName: string): ApiTokenScope[];
+    listToolsByCategory(): {
+        tools: {
+            category: string;
+            tools: {
+                name: string;
+                description: string;
+                requires: string;
+            }[];
+        }[];
+    };
     accountsList(userId: string, _args: Record<string, any>): Promise<{
         accounts: (import("@database/entities").Account & {
             statementPassword: string | null;
@@ -55,7 +76,61 @@ export declare class McpService {
     accountGet(userId: string, id: string): Promise<import("@database/entities").Account & {
         statementPassword: string | null;
     }>;
-    accountCreate(userId: string, data: Record<string, any>): Promise<import("@database/entities").Account>;
+    accountMatchOrCreate(userId: string, data: {
+        accountNumberLast4?: string;
+        bankName?: string;
+        accountHolderName?: string;
+        ifscCode?: string;
+        branchName?: string;
+        keywords?: string[];
+        balance?: number;
+        currency?: string;
+    }): Promise<{
+        created: boolean;
+        account: import("@database/entities").Account & {
+            statementPassword: string | null;
+        };
+        confidence: number;
+        matchReason: string;
+    }>;
+    private static readonly ACCOUNT_MATCH_FIELDS;
+    accountResolve(userId: string, args: Record<string, any>): Promise<(import("@database/entities").Account & {
+        statementPassword: string | null;
+    }) | {
+        accounts: (import("@database/entities").Account & {
+            statementPassword: string | null;
+        })[];
+        summary: {
+            totalAccounts: number;
+            totalBalance: number;
+        };
+        pagination: {
+            page: number;
+            limit: number;
+            total: number;
+            totalPages: number;
+            hasNextPage: boolean;
+        };
+    } | {
+        created: boolean;
+        account: import("@database/entities").Account & {
+            statementPassword: string | null;
+        };
+        confidence: number;
+        matchReason: string;
+    }>;
+    statementImport(userId: string, data: {
+        account?: Parameters<McpService['accountMatchOrCreate']>[1];
+        transactions: Record<string, any>[];
+    }): Promise<{
+        account: import("@database/entities").Account & {
+            statementPassword: string | null;
+        };
+        accountCreated: boolean;
+        accountConfidence: number;
+        created: number;
+        transactions: any[];
+    }>;
     accountUpdateBalance(userId: string, data: {
         id: string;
         amount: number;
@@ -185,7 +260,12 @@ export declare class McpService {
         createdAt: Date;
         updatedAt: Date;
     }[]>;
-    transactionCreate(userId: string, data: Record<string, any>): Promise<import("@database/entities").Transaction>;
+    transactionCreate(userId: string, data: Record<string, any> & {
+        transactions?: Record<string, any>[];
+    }): Promise<import("@database/entities").Transaction | {
+        created: number;
+        transactions: any[];
+    }>;
     transactionGetStats(userId: string, data: {
         startDate: string;
         endDate: string;
@@ -194,12 +274,6 @@ export declare class McpService {
         expense: number;
         savings: number;
         transactionCount: number;
-    }>;
-    transactionsBulkCreate(userId: string, data: {
-        transactions: Record<string, any>[];
-    }): Promise<{
-        created: number;
-        transactions: any[];
     }>;
     categoriesList(userId: string, args: {
         type?: string;
@@ -448,5 +522,6 @@ export declare class McpService {
             savingsRate: number;
         }[];
     }>;
+    callTool(tool: string, args: Record<string, any>, session: McpSession): Promise<any>;
     private auditAction;
 }

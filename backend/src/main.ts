@@ -5,7 +5,7 @@ import { JwtService } from '@nestjs/jwt';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository, Like, ObjectLiteral } from 'typeorm';
 import { DocumentProcessingRequest, GeneratedReport, ImportLog } from '@database/entities';
-import { Logger } from '@nestjs/common';
+import { Logger, RequestMethod } from '@nestjs/common';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import * as express from 'express';
@@ -24,8 +24,13 @@ async function bootstrap() {
   app = await NestFactory.create(AppModule, {
     // Required for Stripe webhook signature verification.
     rawBody: true,
+    // Disabled so we can raise the default json/urlencoded body limit below — an MCP
+    // client bulk-importing a whole parsed statement can exceed Express's 100kb default.
+    bodyParser: false,
     logger: ['error', 'warn', 'log', 'debug', 'verbose'],
   });
+  app.useBodyParser('json', { limit: '2mb' });
+  app.useBodyParser('urlencoded', { extended: true, limit: '2mb' });
 
   const configService = app.get(ConfigService) as ConfigService;
   const logger = new Logger('Bootstrap');
@@ -86,15 +91,33 @@ async function bootstrap() {
     process.on(signal, () => shutdown(signal));
   });
 
-  // Global prefix
+  // Global prefix — excludes the spec-compliant MCP transport and its OAuth flow, since
+  // an MCP client (Claude Desktop, claude.ai) expects these at the bare paths it's told
+  // to use, not prefixed under /api.
   const apiPrefix = configService.get<string>('app.apiPrefix') || 'api';
-  app.setGlobalPrefix(apiPrefix);
+  app.setGlobalPrefix(apiPrefix, {
+    exclude: [
+      { path: 'mcp', method: RequestMethod.ALL },
+      { path: 'oauth/register', method: RequestMethod.ALL },
+      { path: 'oauth/authorize', method: RequestMethod.ALL },
+      { path: 'oauth/consent', method: RequestMethod.ALL },
+      { path: 'oauth/token', method: RequestMethod.ALL },
+      { path: 'oauth/revoke', method: RequestMethod.ALL },
+      { path: '.well-known/oauth-authorization-server', method: RequestMethod.ALL },
+      { path: '.well-known/oauth-protected-resource', method: RequestMethod.ALL },
+    ],
+  });
 
   // Security
   app.use(helmet());
   app.use(cookieParser());
+  // claude.ai's remote MCP connector runs in the browser and needs its own CORS
+  // grant alongside the app's own frontend origin (independent of and in addition to
+  // the MCP endpoints' bearer-token auth, which CORS doesn't affect either way).
   app.enableCors({
-    origin: configService.get<string>('app.corsOrigin'),
+    origin: [configService.get<string>('app.corsOrigin'), 'https://claude.ai'].filter(
+      Boolean,
+    ) as string[],
     credentials: true,
   });
 

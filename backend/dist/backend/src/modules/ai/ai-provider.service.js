@@ -22,6 +22,7 @@ const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const entities_1 = require("../../database/entities");
 const ollama_service_1 = require("./ollama.service");
+const redact_1 = require("../../common/utils/redact");
 const axios_1 = __importDefault(require("axios"));
 let AiProviderService = AiProviderService_1 = class AiProviderService {
     constructor(aiConfigRepository, ollamaService) {
@@ -61,14 +62,19 @@ let AiProviderService = AiProviderService_1 = class AiProviderService {
             this.logger.warn(`AI config is inactive for user ${userId}`);
             return { transactions: [], orders: [] };
         }
+        const redactedContent = {
+            from: (0, redact_1.redactPii)(emailContent.from),
+            subject: (0, redact_1.redactPii)(emailContent.subject),
+            body: (0, redact_1.redactPii)(emailContent.body),
+        };
         try {
             let result;
             switch (config.provider) {
                 case entities_1.AIProvider.OPENAI:
-                    result = await this.extractWithOpenAI(config, emailContent);
+                    result = await this.extractWithOpenAI(config, redactedContent);
                     break;
                 case entities_1.AIProvider.OLLAMA:
-                    result = await this.extractWithOllama(config, emailContent);
+                    result = await this.extractWithOllama(config, redactedContent);
                     break;
                 case entities_1.AIProvider.NONE:
                 default:

@@ -46,6 +46,8 @@ let AccountsService = AccountsService_1 = class AccountsService {
             accountNumberLast4: createDto.accountNumber,
             description: createDto.description,
             statementPassword: createDto.statementPassword,
+            ifscCode: createDto.ifscCode,
+            matchingKeywords: createDto.matchingKeywords,
             userId,
         };
         if (accountData.statementPassword) {

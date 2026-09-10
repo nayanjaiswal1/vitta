@@ -58,8 +58,11 @@ let httpServer = null;
 async function bootstrap() {
     app = await core_1.NestFactory.create(app_module_1.AppModule, {
         rawBody: true,
+        bodyParser: false,
         logger: ['error', 'warn', 'log', 'debug', 'verbose'],
     });
+    app.useBodyParser('json', { limit: '2mb' });
+    app.useBodyParser('urlencoded', { extended: true, limit: '2mb' });
     const configService = app.get(config_1.ConfigService);
     const logger = new common_1.Logger('Bootstrap');
     const signals = ['SIGTERM', 'SIGINT'];
@@ -106,11 +109,22 @@ async function bootstrap() {
         process.on(signal, () => shutdown(signal));
     });
     const apiPrefix = configService.get('app.apiPrefix') || 'api';
-    app.setGlobalPrefix(apiPrefix);
+    app.setGlobalPrefix(apiPrefix, {
+        exclude: [
+            { path: 'mcp', method: common_1.RequestMethod.ALL },
+            { path: 'oauth/register', method: common_1.RequestMethod.ALL },
+            { path: 'oauth/authorize', method: common_1.RequestMethod.ALL },
+            { path: 'oauth/consent', method: common_1.RequestMethod.ALL },
+            { path: 'oauth/token', method: common_1.RequestMethod.ALL },
+            { path: 'oauth/revoke', method: common_1.RequestMethod.ALL },
+            { path: '.well-known/oauth-authorization-server', method: common_1.RequestMethod.ALL },
+            { path: '.well-known/oauth-protected-resource', method: common_1.RequestMethod.ALL },
+        ],
+    });
     app.use((0, helmet_1.default)());
     app.use((0, cookie_parser_1.default)());
     app.enableCors({
-        origin: configService.get('app.corsOrigin'),
+        origin: [configService.get('app.corsOrigin'), 'https://claude.ai'].filter(Boolean),
         credentials: true,
     });
     const uploadRoot = configService.get('upload.uploadPath') || './uploads';

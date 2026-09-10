@@ -12,7 +12,6 @@ export interface McpToolCategory {
 export interface McpConfig {
   baseUrl: string;
   apiKey?: string;
-  jwtToken?: string;
 }
 
 export interface McpToolCallResult {
@@ -20,15 +19,19 @@ export interface McpToolCallResult {
   isError?: boolean;
 }
 
+/**
+ * Client for the legacy REST shape at /mcp/v1/* (kept for existing agents). New MCP
+ * clients (Claude Desktop, claude.ai) should connect to the spec-compliant JSON-RPC +
+ * OAuth transport at POST /mcp instead — that one speaks standard MCP over
+ * Streamable HTTP, so any off-the-shelf MCP SDK client works without this wrapper.
+ */
 export class FmsMcpClient {
   private baseUrl: string;
   private apiKey?: string;
-  private jwtToken?: string;
 
   constructor(config: McpConfig) {
     this.baseUrl = config.baseUrl.replace(/\/$/, '');
     this.apiKey = config.apiKey;
-    this.jwtToken = config.jwtToken;
   }
 
   private getHeaders(): Record<string, string> {
@@ -37,18 +40,14 @@ export class FmsMcpClient {
     };
 
     if (this.apiKey) {
-      headers['x-agent-api-key'] = this.apiKey;
-    }
-
-    if (this.jwtToken) {
-      headers['Authorization'] = `Bearer ${this.jwtToken}`;
+      headers['Authorization'] = `Bearer ${this.apiKey}`;
     }
 
     return headers;
   }
 
   async listTools(): Promise<McpToolCategory[]> {
-    const response = await fetch(`${this.baseUrl}/mcp/tools`, {
+    const response = await fetch(`${this.baseUrl}/mcp/v1/tools`, {
       method: 'GET',
       headers: this.getHeaders(),
     });
@@ -62,7 +61,7 @@ export class FmsMcpClient {
   }
 
   async callTool(toolName: string, args: Record<string, any> = {}): Promise<McpToolCallResult> {
-    const response = await fetch(`${this.baseUrl}/mcp/call`, {
+    const response = await fetch(`${this.baseUrl}/mcp/v1/call`, {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({
@@ -79,7 +78,7 @@ export class FmsMcpClient {
   }
 
   async healthCheck(): Promise<{ status: string; version: string }> {
-    const response = await fetch(`${this.baseUrl}/mcp/health`, {
+    const response = await fetch(`${this.baseUrl}/mcp/v1/health`, {
       method: 'GET',
       headers: this.getHeaders(),
     });
@@ -89,15 +88,6 @@ export class FmsMcpClient {
     }
 
     return response.json();
-  }
-
-  async connectSse(clientId?: string): Promise<EventSource> {
-    const params = clientId ? `?clientId=${clientId}` : '';
-    const eventSource = new EventSource(`${this.baseUrl}/mcp/stream${params}`, {
-      withCredentials: !!this.jwtToken,
-    });
-
-    return eventSource;
   }
 }
 
@@ -136,16 +126,18 @@ export class FmsMcpAgent {
 
   async accounts() {
     return {
-      list: (args?: { type?: string; isActive?: boolean }) =>
-        this.execute('accounts_list', args || {}),
-      get: (id: string) => this.execute('account_get', { id }),
-      create: (data: {
-        name: string;
-        type: string;
+      /** No args -> list all; `id` -> get one; statement/email fields -> match-or-create. */
+      resolve: (args?: {
+        id?: string;
+        accountNumberLast4?: string;
+        bankName?: string;
+        accountHolderName?: string;
+        ifscCode?: string;
+        branchName?: string;
+        keywords?: string[];
         balance?: number;
         currency?: string;
-        bankName?: string;
-      }) => this.execute('account_create', data),
+      }) => this.execute('account_resolve', args || {}),
       updateBalance: (id: string, amount: number, reason?: string) =>
         this.execute('account_update_balance', { id, amount, reason }),
     };
@@ -162,27 +154,26 @@ export class FmsMcpAgent {
         limit?: number;
         offset?: number;
       }) => this.execute('transactions_list', args || {}),
-      create: (data: {
-        accountId: string;
-        categoryId?: string;
-        amount: number;
-        description: string;
-        date?: string;
-        notes?: string;
-        tags?: string[];
-      }) => this.execute('transaction_create', data),
+      /** Pass a single transaction's fields, or `{ transactions: [...] }` for many at once. */
+      create: (
+        data:
+          | {
+              accountId: string;
+              categoryId?: string;
+              amount: number;
+              description: string;
+              date?: string;
+              notes?: string;
+              tags?: string[];
+              lineItems?: Array<{ amount: number; description: string; categoryId?: string }>;
+            }
+          | { transactions: Record<string, any>[] },
+      ) => this.execute('transaction_create', data),
       getStats: (startDate: string, endDate: string, accountId?: string, groupId?: string) =>
         this.execute('transaction_get_stats', { startDate, endDate, accountId, groupId }),
-      bulkCreate: (
-        transactions: Array<{
-          accountId: string;
-          categoryId?: string;
-          amount: number;
-          description: string;
-          date: string;
-          notes?: string;
-        }>,
-      ) => this.execute('transactions_bulk_create', { transactions }),
+      /** One call: resolves/creates the account from `account`, then inserts every row in `transactions`. */
+      importStatement: (data: { account?: Record<string, any>; transactions: Record<string, any>[] }) =>
+        this.execute('statement_import', data),
     };
   }
 
@@ -244,19 +235,6 @@ export class FmsMcpAgent {
     };
   }
 
-  onSseEvent(eventSource: EventSource, callback: (event: string, data: any) => void): void {
-    eventSource.addEventListener('ping', (event) => {
-      callback('ping', JSON.parse(event.data));
-    });
-
-    eventSource.addEventListener('notification', (event) => {
-      callback('notification', JSON.parse(event.data));
-    });
-
-    eventSource.onerror = (error) => {
-      console.error('SSE error:', error);
-    };
-  }
 }
 
 export const createFmsAgent = (config: McpConfig): FmsMcpAgent => {

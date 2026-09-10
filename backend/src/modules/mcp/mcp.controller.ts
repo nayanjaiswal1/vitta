@@ -1,41 +1,28 @@
-import {
-  Controller,
-  Post,
-  Get,
-  Body,
-  Headers,
-  HttpException,
-  HttpStatus,
-  Sse,
-  Query,
-} from '@nestjs/common';
+import { Controller, Post, Get, Body, Headers, HttpException, HttpStatus } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiHeader } from '@nestjs/swagger';
-import { Observable, Subject, interval, map, merge, takeUntil } from 'rxjs';
-import { JwtService } from '@nestjs/jwt';
-import { McpService, McpSession } from './mcp.service';
-import { ApiTokensService } from '@modules/api-tokens/api-tokens.service';
-import { ApiTokenScope as TokenScope } from '@database/entities';
+import { Public } from '@common/decorators/public.decorator';
+import { McpService } from './mcp.service';
 
 interface ToolCallRequest {
   tool: string;
   arguments: Record<string, any>;
 }
 
-interface SseEvent {
-  event: string;
-  data: any;
-}
-
-@Controller('mcp')
-@ApiTags('MCP (AI Agent Protocol)')
+/**
+ * Legacy REST shape, kept for existing agents configured against it. New MCP clients
+ * (Claude Desktop, claude.ai) should use the spec-compliant JSON-RPC transport at
+ * POST /mcp (see mcp-jsonrpc.controller.ts), which also supports OAuth.
+ *
+ * @Public() — this controller does its own auth via McpService.authenticate() (the
+ * `fms_` API token, via x-agent-api-key or Authorization header), which is a different
+ * credential than the app-wide session JWT the global JwtAuthGuard checks. Without this,
+ * every request here 401s before reaching the handler regardless of a valid API key.
+ */
+@Public()
+@Controller('mcp/v1')
+@ApiTags('MCP (AI Agent Protocol) - legacy REST')
 export class McpController {
-  private readonly sseClients: Map<string, Subject<SseEvent>> = new Map();
-
-  constructor(
-    private readonly mcpService: McpService,
-    private readonly jwtService: JwtService,
-    private readonly apiTokensService: ApiTokensService,
-  ) {}
+  constructor(private readonly mcpService: McpService) {}
 
   @Get('tools')
   @ApiOperation({ summary: 'List all available MCP tools' })
@@ -45,111 +32,17 @@ export class McpController {
     @Headers('authorization') auth: string,
     @Headers('x-agent-api-key') apiKey: string,
   ) {
-    const session = await this.validateAuth(auth, apiKey);
+    const session = await this.mcpService.authenticate(auth, apiKey);
     if (!session) {
       throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
     }
 
-    return {
-      tools: [
-        {
-          category: 'accounts',
-          tools: [
-            { name: 'accounts_list', description: 'List all accounts', requires: 'read' },
-            { name: 'account_get', description: 'Get account details', requires: 'read' },
-            { name: 'account_create', description: 'Create a new account', requires: 'write' },
-            {
-              name: 'account_update_balance',
-              description: 'Update account balance',
-              requires: 'write',
-            },
-          ],
-        },
-        {
-          category: 'transactions',
-          tools: [
-            {
-              name: 'transactions_list',
-              description: 'List transactions with filters',
-              requires: 'read',
-            },
-            { name: 'transaction_create', description: 'Create a transaction', requires: 'write' },
-            {
-              name: 'transaction_get_stats',
-              description: 'Get income/expense statistics',
-              requires: 'read',
-            },
-            {
-              name: 'transactions_bulk_create',
-              description: 'Bulk create transactions',
-              requires: 'write',
-            },
-          ],
-        },
-        {
-          category: 'categories',
-          tools: [
-            {
-              name: 'categories_list',
-              description: 'List categories (tree or flat)',
-              requires: 'read',
-            },
-            { name: 'category_create', description: 'Create a new category', requires: 'write' },
-          ],
-        },
-        {
-          category: 'budgets',
-          tools: [
-            { name: 'budgets_list', description: 'List all budgets', requires: 'read' },
-            { name: 'budget_create', description: 'Create a new budget', requires: 'write' },
-            { name: 'budget_get_spent', description: 'Get budget spent amount', requires: 'read' },
-          ],
-        },
-        {
-          category: 'groups',
-          tools: [
-            { name: 'groups_list', description: 'List all groups', requires: 'read' },
-            { name: 'group_create', description: 'Create a new group', requires: 'write' },
-            { name: 'group_add_member', description: 'Add a member to group', requires: 'write' },
-            {
-              name: 'group_create_expense',
-              description: 'Create group expense',
-              requires: 'write',
-            },
-            {
-              name: 'group_settle_up',
-              description: 'Settle debts between members',
-              requires: 'write',
-            },
-          ],
-        },
-        {
-          category: 'analytics',
-          tools: [
-            {
-              name: 'analytics_summary',
-              description: 'Get financial analytics summary',
-              requires: 'read',
-            },
-            {
-              name: 'analytics_financial_overview',
-              description: 'Get complete financial overview',
-              requires: 'read',
-            },
-            {
-              name: 'analytics_monthly_trends',
-              description: 'Get monthly trends',
-              requires: 'read',
-            },
-          ],
-        },
-      ],
-    };
+    return this.mcpService.listToolsByCategory();
   }
 
   @Post('call')
   @ApiOperation({ summary: 'Call an MCP tool' })
-  @ApiHeader({ name: 'Authorization', description: 'Bearer token' })
+  @ApiHeader({ name: 'Authorization', description: 'Bearer fms_<token>' })
   @ApiHeader({ name: 'x-agent-api-key', description: 'Agent API key' })
   @ApiResponse({ status: 200, description: 'Tool execution result' })
   @ApiResponse({ status: 400, description: 'Invalid request' })
@@ -160,7 +53,7 @@ export class McpController {
     @Headers('authorization') auth: string,
     @Headers('x-agent-api-key') apiKey: string,
   ) {
-    const session = await this.validateAuth(auth, apiKey);
+    const session = await this.mcpService.authenticate(auth, apiKey);
     if (!session) {
       throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
     }
@@ -184,83 +77,12 @@ export class McpController {
     }
 
     try {
-      let result: any;
-
-      switch (tool) {
-        case 'accounts_list':
-          result = await this.mcpService.accountsList(session.user.userId, args || {});
-          break;
-        case 'account_get':
-          result = await this.mcpService.accountGet(session.user.userId, args.id);
-          break;
-        case 'account_create':
-          result = await this.mcpService.accountCreate(session.user.userId, args as any);
-          break;
-        case 'account_update_balance':
-          result = await this.mcpService.accountUpdateBalance(session.user.userId, args as any);
-          break;
-        case 'transactions_list':
-          result = await this.mcpService.transactionsList(session.user.userId, args || {});
-          break;
-        case 'transaction_create':
-          result = await this.mcpService.transactionCreate(session.user.userId, args as any);
-          break;
-        case 'transaction_get_stats':
-          result = await this.mcpService.transactionGetStats(session.user.userId, args as any);
-          break;
-        case 'transactions_bulk_create':
-          result = await this.mcpService.transactionsBulkCreate(session.user.userId, args as any);
-          break;
-        case 'categories_list':
-          result = await this.mcpService.categoriesList(session.user.userId, args || {});
-          break;
-        case 'category_create':
-          result = await this.mcpService.categoryCreate(session.user.userId, args as any);
-          break;
-        case 'budgets_list':
-          result = await this.mcpService.budgetsList(session.user.userId, args || {});
-          break;
-        case 'budget_create':
-          result = await this.mcpService.budgetCreate(session.user.userId, args as any);
-          break;
-        case 'budget_get_spent':
-          result = await this.mcpService.budgetGetSpent(session.user.userId, args.id);
-          break;
-        case 'groups_list':
-          result = await this.mcpService.groupsList(session.user.userId);
-          break;
-        case 'group_create':
-          result = await this.mcpService.groupCreate(session.user.userId, args as any);
-          break;
-        case 'group_add_member':
-          result = await this.mcpService.groupAddMember(session.user.userId, args as any);
-          break;
-        case 'group_create_expense':
-          result = await this.mcpService.groupCreateExpense(session.user.userId, args as any);
-          break;
-        case 'group_settle_up':
-          result = await this.mcpService.groupSettleUp(session.user.userId, args as any);
-          break;
-        case 'analytics_summary':
-          result = await this.mcpService.analyticsSummary(session.user.userId, args as any);
-          break;
-        case 'analytics_financial_overview':
-          result = await this.mcpService.analyticsFinancialOverview(
-            session.user.userId,
-            args as any,
-          );
-          break;
-        case 'analytics_monthly_trends':
-          result = await this.mcpService.analyticsMonthlyTrends(session.user.userId, args);
-          break;
-        default:
-          throw new HttpException(`Unknown tool: ${tool}`, HttpStatus.BAD_REQUEST);
-      }
-
+      const result = await this.mcpService.callTool(tool, args || {}, session);
       return {
         content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
       };
     } catch (error) {
+      if (error instanceof HttpException) throw error;
       throw new HttpException(
         `Tool execution failed: ${error.message}`,
         HttpStatus.INTERNAL_SERVER_ERROR,
@@ -268,86 +90,10 @@ export class McpController {
     }
   }
 
-  @Sse('stream')
-  @ApiOperation({ summary: 'SSE stream for real-time MCP events' })
-  @ApiResponse({ status: 200, description: 'SSE stream established' })
-  sseStream(@Query('clientId') clientId: string): Observable<any> {
-    const clientIdStr = clientId || `client_${Date.now()}`;
-    const subject = new Subject<SseEvent>();
-    this.sseClients.set(clientIdStr, subject);
-
-    const disconnect$ = new Subject<void>();
-
-    const keepAlive$ = interval(30000).pipe(
-      map(() => new MessageEvent('ping', { data: JSON.stringify({ timestamp: Date.now() }) })),
-    );
-
-    const events$ = subject
-      .asObservable()
-      .pipe(map((event) => new MessageEvent(event.event, { data: JSON.stringify(event.data) })));
-
-    return merge(keepAlive$, events$).pipe(takeUntil(disconnect$));
-  }
-
   @Get('health')
   @ApiOperation({ summary: 'Check MCP service health' })
   @ApiResponse({ status: 200, description: 'Service is healthy' })
-  @ApiResponse({ status: 503, description: 'Service unavailable' })
   healthCheck() {
-    return {
-      status: 'ok',
-      server: 'FMS AI Agent',
-      version: '1.0.0',
-      transport: 'http',
-      connectedClients: this.sseClients.size,
-    };
-  }
-
-  private async validateAuth(auth: string, apiKey: string): Promise<McpSession | null> {
-    if (apiKey && apiKey.startsWith('fms_')) {
-      const token = await this.mcpService.validateApiKey(apiKey);
-      if (!token) {
-        return null;
-      }
-      return {
-        user: {
-          userId: token.userId,
-          email: token.user?.email || 'agent@system',
-          role: 'agent',
-          subscriptionTier: (token.user as any)?.subscriptionTier || 'enterprise',
-        },
-        tokenId: token.id,
-        permissions: token.scopes,
-      };
-    }
-
-    if (auth?.startsWith('Bearer ')) {
-      const token = auth.substring(7);
-      try {
-        const payload = this.jwtService.verify(token);
-        // Derive permissions from the authenticated user's role rather than
-        // granting full admin to every JWT. Admins keep elevated scopes;
-        // regular users are restricted to read-only so that any write/admin
-        // action requires an explicitly-scoped API token.
-        const role: string | undefined = payload.role;
-        const permissions =
-          role === 'admin' || role === 'super_admin'
-            ? [TokenScope.READ, TokenScope.WRITE, TokenScope.ADMIN]
-            : [TokenScope.READ];
-        return {
-          user: {
-            userId: payload.sub || payload.id,
-            email: payload.email,
-            role: payload.role,
-            subscriptionTier: payload.subscriptionTier,
-          },
-          permissions,
-        };
-      } catch {
-        return null;
-      }
-    }
-
-    return null;
+    return { status: 'ok', server: 'FMS AI Agent', version: '1.0.0', transport: 'http' };
   }
 }

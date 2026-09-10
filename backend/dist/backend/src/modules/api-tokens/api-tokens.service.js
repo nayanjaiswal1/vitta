@@ -115,6 +115,10 @@ let ApiTokensService = ApiTokensService_1 = class ApiTokensService {
         await this.apiTokenRepository.save(token);
         this.logger.log(`Revoked API token ${id} for user ${userId}`);
     }
+    async revokeByRawToken(rawToken) {
+        const hash = crypto.createHash('sha256').update(rawToken).digest('hex');
+        await this.apiTokenRepository.update({ tokenHash: hash }, { revokedAt: new Date() });
+    }
     async delete(id, userId) {
         const token = await this.findOne(id, userId);
         await this.apiTokenRepository.remove(token);
