@@ -43,7 +43,7 @@ let McpController = class McpController {
             throw new common_1.HttpException(`Forbidden: requires ${requiredScopes.join(' or ')} permission`, common_1.HttpStatus.FORBIDDEN);
         }
         try {
-            const result = await this.mcpService.callTool(tool, args || {}, session);
+            const result = await this.mcpService.callToolSafely(tool, args || {}, session);
             return {
                 content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
             };
@@ -51,7 +51,7 @@ let McpController = class McpController {
         catch (error) {
             if (error instanceof common_1.HttpException)
                 throw error;
-            throw new common_1.HttpException(`Tool execution failed: ${error.message}`, common_1.HttpStatus.INTERNAL_SERVER_ERROR);
+            throw new common_1.HttpException('Tool execution failed', common_1.HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
     healthCheck() {

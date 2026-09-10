@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
+import { isOAuthSpecPath } from '@common/constants/oauth-spec-routes';
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -25,6 +26,21 @@ export class AllExceptionsFilter implements ExceptionFilter {
         ? exception.getResponse()
         : { message: 'Internal server error' };
 
+    this.logger.error(
+      `${request.method} ${request.url}`,
+      exception instanceof Error ? exception.stack : 'Unknown error',
+    );
+
+    // OAuth/MCP clients parse RFC 6749 §5.2 `{error, error_description}`, not our envelope.
+    if (isOAuthSpecPath(request.path)) {
+      const detail = typeof message === 'string' ? message : (message as any)?.message;
+      response.status(status).json({
+        error: status === HttpStatus.UNAUTHORIZED ? 'invalid_client' : 'invalid_request',
+        error_description: Array.isArray(detail) ? detail.join(', ') : detail || 'Request failed',
+      });
+      return;
+    }
+
     const errorResponse = {
       success: false,
       statusCode: status,
@@ -33,11 +49,6 @@ export class AllExceptionsFilter implements ExceptionFilter {
       method: request.method,
       error: typeof message === 'string' ? { message } : message,
     };
-
-    this.logger.error(
-      `${request.method} ${request.url}`,
-      exception instanceof Error ? exception.stack : 'Unknown error',
-    );
 
     response.status(status).json(errorResponse);
   }

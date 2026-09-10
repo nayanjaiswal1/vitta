@@ -6,7 +6,7 @@ import { McpService } from './mcp.service';
 import { McpController } from './mcp.controller';
 import { McpJsonRpcController } from './mcp-jsonrpc.controller';
 import { McpOAuthController } from './mcp-oauth.controller';
-import { McpOAuthClient, McpAuthCode } from '@database/entities';
+import { McpOAuthClient, McpAuthCode, User } from '@database/entities';
 import { TransactionsModule } from '@modules/transactions/transactions.module';
 import { AccountsModule } from '@modules/accounts/accounts.module';
 import { CategoriesModule } from '@modules/categories/categories.module';
@@ -21,7 +21,7 @@ import { ApiTokensModule } from '@modules/api-tokens/api-tokens.module';
 @Module({
   imports: [
     ConfigModule,
-    TypeOrmModule.forFeature([McpOAuthClient, McpAuthCode]),
+    TypeOrmModule.forFeature([McpOAuthClient, McpAuthCode, User]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({

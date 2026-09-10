@@ -77,16 +77,13 @@ export class McpController {
     }
 
     try {
-      const result = await this.mcpService.callTool(tool, args || {}, session);
+      const result = await this.mcpService.callToolSafely(tool, args || {}, session);
       return {
         content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
       };
     } catch (error) {
       if (error instanceof HttpException) throw error;
-      throw new HttpException(
-        `Tool execution failed: ${error.message}`,
-        HttpStatus.INTERNAL_SERVER_ERROR,
-      );
+      throw new HttpException('Tool execution failed', HttpStatus.INTERNAL_SERVER_ERROR);
     }
   }
 

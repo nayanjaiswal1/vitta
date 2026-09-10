@@ -228,12 +228,22 @@ let GroupsService = class GroupsService {
     }
     async settleUp(groupId, userId, settleDto) {
         await this.checkMemberAccess(groupId, userId);
+        const [fromMember, toMember] = await Promise.all([
+            this.memberRepository.findOne({ where: { groupId, userId: settleDto.fromUserId } }),
+            this.memberRepository.findOne({ where: { groupId, userId: settleDto.toUserId } }),
+        ]);
+        if (!fromMember || !toMember) {
+            throw new common_1.BadRequestException(`Both parties must be members of this group (${!fromMember ? 'payer' : 'payee'} is not)`);
+        }
+        if (settleDto.fromUserId === settleDto.toUserId) {
+            throw new common_1.BadRequestException('Cannot settle up with yourself');
+        }
         const settlement = this.transactionRepository.create({
             groupId,
             description: `Settlement: ${settleDto.fromUserId} → ${settleDto.toUserId}`,
             amount: settleDto.amount,
             date: settleDto.date || new Date(),
-            paidByMemberId: settleDto.toUserId,
+            paidByMemberId: toMember.id,
             splitType: entities_1.LedgerSplitType.EXACT,
             kind: entities_1.LedgerEntryKind.SETTLEMENT,
             currency: 'USD',

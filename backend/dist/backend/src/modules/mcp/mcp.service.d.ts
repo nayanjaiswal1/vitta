@@ -8,7 +8,8 @@ import { GroupsService } from '@modules/groups/groups.service';
 import { AnalyticsService } from '@modules/analytics/analytics.service';
 import { AuditService } from '@modules/audit/audit.service';
 import { ApiTokensService } from '@modules/api-tokens/api-tokens.service';
-import { ApiToken, ApiTokenScope } from '@database/entities';
+import { Repository } from 'typeorm';
+import { ApiToken, ApiTokenScope, User } from '@database/entities';
 import { AuditAction } from '@database/entities';
 export interface McpUser {
     userId: string;
@@ -41,8 +42,9 @@ export declare class McpService {
     private readonly analyticsService;
     private readonly auditService;
     private readonly apiTokensService;
+    private readonly userRepository;
     private readonly logger;
-    constructor(configService: ConfigService, transactionsService: TransactionsService, accountsService: AccountsService, accountMatchingService: AccountMatchingService, categoriesService: CategoriesService, budgetsService: BudgetsService, groupsService: GroupsService, analyticsService: AnalyticsService, auditService: AuditService, apiTokensService: ApiTokensService);
+    constructor(configService: ConfigService, transactionsService: TransactionsService, accountsService: AccountsService, accountMatchingService: AccountMatchingService, categoriesService: CategoriesService, budgetsService: BudgetsService, groupsService: GroupsService, analyticsService: AnalyticsService, auditService: AuditService, apiTokensService: ApiTokensService, userRepository: Repository<User>);
     validateApiKey(apiKey: string): Promise<ApiToken | null>;
     authenticate(authHeader?: string, apiKeyHeader?: string): Promise<McpSession | null>;
     hasPermission(token: ApiToken, requiredScopes: ApiTokenScope[]): boolean;
@@ -135,7 +137,9 @@ export declare class McpService {
         id: string;
         amount: number;
         reason?: string;
-    }): Promise<import("typeorm").UpdateResult>;
+    }): Promise<import("@database/entities").Account & {
+        statementPassword: string | null;
+    }>;
     transactionsList(userId: string, args: Record<string, any>): Promise<{
         direction: import("@database/entities").TransactionType;
         scope: import("../transactions/dto/transaction.dto").TransactionScope;
@@ -147,7 +151,7 @@ export declare class McpService {
         merchantName: unknown;
         documentSummary: Record<string, any> | import("@database/entities").DocumentProcessingResponse;
         collaboration: {
-            contextType: "family" | "group" | "lend" | "borrow" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared";
+            contextType: "group" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared" | "family" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
             splitMethod: "equal" | "exact" | "percentage" | "shares";
@@ -218,7 +222,7 @@ export declare class McpService {
             };
         }[];
         userId: string;
-        user: import("@database/entities").User;
+        user: User;
         accountId: string;
         account: import("@database/entities").Account;
         categoryId: string | null;
@@ -249,9 +253,9 @@ export declare class McpService {
         ledgerEntry: import("@database/entities").LedgerEntry | null;
         metadata: Record<string, unknown> | null;
         createdByUserId: string;
-        createdByUser: import("@database/entities").User;
+        createdByUser: User;
         updatedByUserId: string | null;
-        updatedByUser: import("@database/entities").User | null;
+        updatedByUser: User | null;
         lineItems: import("@database/entities").TransactionLineItem[];
         tagLinks: import("@database/entities").TransactionTag[];
         version: number;
@@ -291,7 +295,7 @@ export declare class McpService {
         description: string | null;
         usageCount: number;
         userId: string | null;
-        user: import("@database/entities").User | null;
+        user: User | null;
         parentId: string | null;
         parent: import("@database/entities").Category | null;
         path: string | null;
@@ -307,7 +311,7 @@ export declare class McpService {
     }): Promise<{
         spent: number;
         userId: string;
-        user: import("@database/entities").User;
+        user: User;
         name: string;
         amount: number;
         currency: string;
@@ -337,7 +341,7 @@ export declare class McpService {
     budgetCreate(userId: string, data: Record<string, any>): Promise<{
         spent: number;
         userId: string;
-        user: import("@database/entities").User;
+        user: User;
         name: string;
         amount: number;
         currency: string;
@@ -367,7 +371,7 @@ export declare class McpService {
     budgetGetSpent(userId: string, id: string): Promise<{
         spent: number;
         userId: string;
-        user: import("@database/entities").User;
+        user: User;
         name: string;
         amount: number;
         currency: string;
@@ -522,6 +526,7 @@ export declare class McpService {
             savingsRate: number;
         }[];
     }>;
+    callToolSafely(tool: string, args: Record<string, any>, session: McpSession): Promise<any>;
     callTool(tool: string, args: Record<string, any>, session: McpSession): Promise<any>;
     private auditAction;
 }

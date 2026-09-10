@@ -6,6 +6,6 @@ export interface Response<T> {
     message?: string;
     timestamp: string;
 }
-export declare class TransformInterceptor<T> implements NestInterceptor<T, Response<T>> {
-    intercept(_context: ExecutionContext, next: CallHandler): Observable<Response<T>>;
+export declare class TransformInterceptor<T> implements NestInterceptor<T, Response<T> | T> {
+    intercept(context: ExecutionContext, next: CallHandler): Observable<Response<T> | T>;
 }

@@ -323,14 +323,29 @@ export class GroupsService {
   async settleUp(groupId: string, userId: string, settleDto: SettleUpDto) {
     await this.checkMemberAccess(groupId, userId);
 
-    // Create settlement transaction (LedgerEntry)
-    // TODO: resolve paidByMemberId from userId to LedgerGroupMember.id
+    // The caller being a member says nothing about the two parties they name, so both
+    // have to be checked before we write a settlement between them.
+    const [fromMember, toMember] = await Promise.all([
+      this.memberRepository.findOne({ where: { groupId, userId: settleDto.fromUserId } }),
+      this.memberRepository.findOne({ where: { groupId, userId: settleDto.toUserId } }),
+    ]);
+
+    if (!fromMember || !toMember) {
+      throw new BadRequestException(
+        `Both parties must be members of this group (${!fromMember ? 'payer' : 'payee'} is not)`,
+      );
+    }
+
+    if (settleDto.fromUserId === settleDto.toUserId) {
+      throw new BadRequestException('Cannot settle up with yourself');
+    }
+
     const settlement = this.transactionRepository.create({
       groupId,
       description: `Settlement: ${settleDto.fromUserId} → ${settleDto.toUserId}`,
       amount: settleDto.amount,
       date: settleDto.date || new Date(),
-      paidByMemberId: settleDto.toUserId, // TODO: should be member ID, not user ID
+      paidByMemberId: toMember.id,
       splitType: LedgerSplitType.EXACT,
       kind: LedgerEntryKind.SETTLEMENT,
       currency: 'USD',

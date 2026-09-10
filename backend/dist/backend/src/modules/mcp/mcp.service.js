@@ -8,6 +8,9 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 var McpService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.McpService = exports.TOOL_PERMISSIONS = exports.MCP_TOOLS = void 0;
@@ -22,6 +25,8 @@ const groups_service_1 = require("../groups/groups.service");
 const analytics_service_1 = require("../analytics/analytics.service");
 const audit_service_1 = require("../audit/audit.service");
 const api_tokens_service_1 = require("../api-tokens/api-tokens.service");
+const typeorm_1 = require("@nestjs/typeorm");
+const typeorm_2 = require("typeorm");
 const entities_1 = require("../../database/entities");
 const entities_2 = require("../../database/entities");
 const redact_1 = require("../../common/utils/redact");
@@ -30,6 +35,7 @@ const money = {
     description: 'Always >= 0; direction comes from `type` (income/expense), not the sign',
 };
 const MAX_BULK_TRANSACTIONS = 200;
+const MAX_PAGE_SIZE = 1000;
 const isoDate = { type: 'string', description: 'ISO 8601 date' };
 exports.MCP_TOOLS = [
     {
@@ -304,7 +310,7 @@ exports.MCP_TOOLS = [
 ];
 exports.TOOL_PERMISSIONS = Object.fromEntries(exports.MCP_TOOLS.map((t) => [t.name, t.scopes]));
 let McpService = McpService_1 = class McpService {
-    constructor(configService, transactionsService, accountsService, accountMatchingService, categoriesService, budgetsService, groupsService, analyticsService, auditService, apiTokensService) {
+    constructor(configService, transactionsService, accountsService, accountMatchingService, categoriesService, budgetsService, groupsService, analyticsService, auditService, apiTokensService, userRepository) {
         this.configService = configService;
         this.transactionsService = transactionsService;
         this.accountsService = accountsService;
@@ -315,6 +321,7 @@ let McpService = McpService_1 = class McpService {
         this.analyticsService = analyticsService;
         this.auditService = auditService;
         this.apiTokensService = apiTokensService;
+        this.userRepository = userRepository;
         this.logger = new common_1.Logger(McpService_1.name);
     }
     async validateApiKey(apiKey) {
@@ -441,9 +448,16 @@ let McpService = McpService_1 = class McpService {
         };
     }
     async accountUpdateBalance(userId, data) {
-        const account = await this.accountsService.updateBalance(data.id, data.amount, userId);
-        await this.auditAction(userId, { accountId: data.id, amount: data.amount });
-        return account;
+        const current = await this.accountsService.findOne(data.id, userId);
+        const delta = data.amount - Number(current.balance ?? 0);
+        await this.accountsService.updateBalance(data.id, delta, userId);
+        await this.auditAction(userId, {
+            accountId: data.id,
+            previousBalance: Number(current.balance ?? 0),
+            newBalance: data.amount,
+            reason: data.reason,
+        });
+        return this.accountsService.findOne(data.id, userId);
     }
     async transactionsList(userId, args) {
         return this.transactionsService.findAll(userId, {
@@ -452,7 +466,7 @@ let McpService = McpService_1 = class McpService {
             type: args.type,
             startDate: args.startDate,
             endDate: args.endDate,
-            limit: args.limit || 50,
+            limit: Math.min(Number(args.limit) || 50, MAX_PAGE_SIZE),
             offset: args.offset,
         });
     }
@@ -514,8 +528,12 @@ let McpService = McpService_1 = class McpService {
         return group;
     }
     async groupAddMember(userId, data) {
+        const invitee = await this.userRepository.findOne({ where: { email: data.email } });
+        if (!invitee) {
+            throw new common_1.HttpException(`No FMS user with email ${data.email}. They need an account before they can join a group.`, common_1.HttpStatus.BAD_REQUEST);
+        }
         const member = await this.groupsService.addMember(data.groupId, userId, {
-            userId: data.email,
+            userId: invitee.id,
             role: data.role,
         });
         await this.auditAction(userId, { groupId: data.groupId, email: data.email, role: data.role });
@@ -558,6 +576,17 @@ let McpService = McpService_1 = class McpService {
     }
     async analyticsMonthlyTrends(userId, data) {
         return this.analyticsService.getMonthlyTrends(userId, data?.months || 6);
+    }
+    async callToolSafely(tool, args, session) {
+        try {
+            return await this.callTool(tool, args, session);
+        }
+        catch (error) {
+            if (error instanceof common_1.HttpException)
+                throw error;
+            this.logger.error(`MCP tool ${tool} failed for user ${session.user.userId}`, error instanceof Error ? error.stack : String(error));
+            throw new common_1.HttpException('Tool execution failed', common_1.HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
     async callTool(tool, args, session) {
         const userId = session.user.userId;
@@ -651,6 +680,7 @@ McpService.ACCOUNT_MATCH_FIELDS = [
 ];
 exports.McpService = McpService = McpService_1 = __decorate([
     (0, common_1.Injectable)(),
+    __param(10, (0, typeorm_1.InjectRepository)(entities_1.User)),
     __metadata("design:paramtypes", [config_1.ConfigService,
         transactions_service_1.TransactionsService,
         accounts_service_1.AccountsService,
@@ -660,6 +690,7 @@ exports.McpService = McpService = McpService_1 = __decorate([
         groups_service_1.GroupsService,
         analytics_service_1.AnalyticsService,
         audit_service_1.AuditService,
-        api_tokens_service_1.ApiTokensService])
+        api_tokens_service_1.ApiTokensService,
+        typeorm_2.Repository])
 ], McpService);
 //# sourceMappingURL=mcp.service.js.map

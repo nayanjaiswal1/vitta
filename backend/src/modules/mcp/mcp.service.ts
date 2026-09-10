@@ -9,7 +9,9 @@ import { GroupsService } from '@modules/groups/groups.service';
 import { AnalyticsService } from '@modules/analytics/analytics.service';
 import { AuditService } from '@modules/audit/audit.service';
 import { ApiTokensService } from '@modules/api-tokens/api-tokens.service';
-import { AccountType, ApiToken, ApiTokenScope } from '@database/entities';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { AccountType, ApiToken, ApiTokenScope, User } from '@database/entities';
 import { AuditAction } from '@database/entities';
 import { redactMcpResult } from '@common/utils/redact';
 
@@ -44,6 +46,7 @@ const money = {
 // in dev. A caller dumping "everything in one mailbox" must page past this rather than
 // risk a request that runs for minutes and blows through any reasonable proxy timeout.
 const MAX_BULK_TRANSACTIONS = 200;
+const MAX_PAGE_SIZE = 1000;
 const isoDate = { type: 'string', description: 'ISO 8601 date' };
 
 /**
@@ -349,6 +352,7 @@ export class McpService {
     private readonly analyticsService: AnalyticsService,
     private readonly auditService: AuditService,
     private readonly apiTokensService: ApiTokensService,
+    @InjectRepository(User) private readonly userRepository: Repository<User>,
   ) {}
 
   async validateApiKey(apiKey: string): Promise<ApiToken | null> {
@@ -551,9 +555,21 @@ export class McpService {
     userId: string,
     data: { id: string; amount: number; reason?: string },
   ) {
-    const account = await this.accountsService.updateBalance(data.id, data.amount, userId);
-    await this.auditAction(userId, { accountId: data.id, amount: data.amount });
-    return account;
+    // The tool contract is "set the balance to `amount`", but AccountsService.updateBalance
+    // applies a delta (the transactions flow relies on that), so convert here rather than
+    // change semantics under those callers.
+    // ponytail: read-then-delta, not atomic. A concurrent transaction between these two
+    // calls skews the result; use a single UPDATE ... SET balance = :amount if that shows up.
+    const current = await this.accountsService.findOne(data.id, userId);
+    const delta = data.amount - Number(current.balance ?? 0);
+    await this.accountsService.updateBalance(data.id, delta, userId);
+    await this.auditAction(userId, {
+      accountId: data.id,
+      previousBalance: Number(current.balance ?? 0),
+      newBalance: data.amount,
+      reason: data.reason,
+    });
+    return this.accountsService.findOne(data.id, userId);
   }
 
   async transactionsList(userId: string, args: Record<string, any>) {
@@ -563,7 +579,7 @@ export class McpService {
       type: args.type,
       startDate: args.startDate,
       endDate: args.endDate,
-      limit: args.limit || 50,
+      limit: Math.min(Number(args.limit) || 50, MAX_PAGE_SIZE),
       offset: args.offset,
     });
   }
@@ -651,8 +667,18 @@ export class McpService {
   }
 
   async groupAddMember(userId: string, data: { groupId: string; email: string; role?: string }) {
+    // ledger_group_members.user_id is a uuid column — an email goes in as a cast error and
+    // surfaces as a raw Postgres message, so resolve it to a real user first.
+    const invitee = await this.userRepository.findOne({ where: { email: data.email } });
+    if (!invitee) {
+      throw new HttpException(
+        `No FMS user with email ${data.email}. They need an account before they can join a group.`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     const member = await this.groupsService.addMember(data.groupId, userId, {
-      userId: data.email,
+      userId: invitee.id,
       role: data.role as any,
     });
     await this.auditAction(userId, { groupId: data.groupId, email: data.email, role: data.role });
@@ -710,6 +736,24 @@ export class McpService {
    * `/mcp/call` route and the JSON-RPC `tools/call` transport), so redaction is
    * applied exactly once regardless of which transport the caller used.
    */
+  /**
+   * Single entry point for both transports. Keeps internal failures (driver errors, cast
+   * errors, stack traces) out of the client-visible response — only messages we raised
+   * deliberately as HttpException are safe to pass through.
+   */
+  async callToolSafely(tool: string, args: Record<string, any>, session: McpSession) {
+    try {
+      return await this.callTool(tool, args, session);
+    } catch (error) {
+      if (error instanceof HttpException) throw error;
+      this.logger.error(
+        `MCP tool ${tool} failed for user ${session.user.userId}`,
+        error instanceof Error ? error.stack : String(error),
+      );
+      throw new HttpException('Tool execution failed', HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  }
+
   async callTool(tool: string, args: Record<string, any>, session: McpSession) {
     const userId = session.user.userId;
     let result: any;

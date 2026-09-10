@@ -9,8 +9,13 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.TransformInterceptor = void 0;
 const common_1 = require("@nestjs/common");
 const operators_1 = require("rxjs/operators");
+const oauth_spec_routes_1 = require("../constants/oauth-spec-routes");
 let TransformInterceptor = class TransformInterceptor {
-    intercept(_context, next) {
+    intercept(context, next) {
+        const request = context.switchToHttp().getRequest();
+        if ((0, oauth_spec_routes_1.isOAuthSpecPath)(request.path)) {
+            return next.handle();
+        }
         return next.handle().pipe((0, operators_1.map)((data) => ({
             success: true,
             data: data?.data !== undefined ? data.data : data,

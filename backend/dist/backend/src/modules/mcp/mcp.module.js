@@ -33,7 +33,7 @@ exports.McpModule = McpModule = __decorate([
     (0, common_1.Module)({
         imports: [
             config_1.ConfigModule,
-            typeorm_1.TypeOrmModule.forFeature([entities_1.McpOAuthClient, entities_1.McpAuthCode]),
+            typeorm_1.TypeOrmModule.forFeature([entities_1.McpOAuthClient, entities_1.McpAuthCode, entities_1.User]),
             jwt_1.JwtModule.registerAsync({
                 imports: [config_1.ConfigModule],
                 useFactory: (configService) => ({

@@ -72,7 +72,7 @@ let McpJsonRpcController = class McpJsonRpcController {
             };
         }
         try {
-            const result = await this.mcpService.callTool(name, args, session);
+            const result = await this.mcpService.callToolSafely(name, args, session);
             return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
         }
         catch (error) {

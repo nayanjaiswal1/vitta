@@ -9,6 +9,7 @@ var AllExceptionsFilter_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AllExceptionsFilter = void 0;
 const common_1 = require("@nestjs/common");
+const oauth_spec_routes_1 = require("../constants/oauth-spec-routes");
 let AllExceptionsFilter = AllExceptionsFilter_1 = class AllExceptionsFilter {
     constructor() {
         this.logger = new common_1.Logger(AllExceptionsFilter_1.name);
@@ -21,6 +22,15 @@ let AllExceptionsFilter = AllExceptionsFilter_1 = class AllExceptionsFilter {
         const message = exception instanceof common_1.HttpException
             ? exception.getResponse()
             : { message: 'Internal server error' };
+        this.logger.error(`${request.method} ${request.url}`, exception instanceof Error ? exception.stack : 'Unknown error');
+        if ((0, oauth_spec_routes_1.isOAuthSpecPath)(request.path)) {
+            const detail = typeof message === 'string' ? message : message?.message;
+            response.status(status).json({
+                error: status === common_1.HttpStatus.UNAUTHORIZED ? 'invalid_client' : 'invalid_request',
+                error_description: Array.isArray(detail) ? detail.join(', ') : detail || 'Request failed',
+            });
+            return;
+        }
         const errorResponse = {
             success: false,
             statusCode: status,
@@ -29,7 +39,6 @@ let AllExceptionsFilter = AllExceptionsFilter_1 = class AllExceptionsFilter {
             method: request.method,
             error: typeof message === 'string' ? { message } : message,
         };
-        this.logger.error(`${request.method} ${request.url}`, exception instanceof Error ? exception.stack : 'Unknown error');
         response.status(status).json(errorResponse);
     }
 };
