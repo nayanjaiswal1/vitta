@@ -63,6 +63,7 @@ async function bootstrap() {
     });
     app.useBodyParser('json', { limit: '2mb' });
     app.useBodyParser('urlencoded', { extended: true, limit: '2mb' });
+    app.getHttpAdapter().getInstance().set('trust proxy', 1);
     const configService = app.get(config_1.ConfigService);
     const logger = new common_1.Logger('Bootstrap');
     const signals = ['SIGTERM', 'SIGINT'];

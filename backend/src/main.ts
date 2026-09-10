@@ -32,6 +32,12 @@ async function bootstrap() {
   app.useBodyParser('json', { limit: '2mb' });
   app.useBodyParser('urlencoded', { extended: true, limit: '2mb' });
 
+  // Trust exactly one reverse-proxy hop (Render terminates TLS at its edge and forwards
+  // plain HTTP internally) so req.protocol reflects the client-facing https, not the
+  // internal http. Without this, every URL the MCP OAuth endpoints advertise in
+  // .well-known metadata comes out as http://, which OAuth 2.1 / MCP clients reject.
+  app.getHttpAdapter().getInstance().set('trust proxy', 1);
+
   const configService = app.get(ConfigService) as ConfigService;
   const logger = new Logger('Bootstrap');
 
