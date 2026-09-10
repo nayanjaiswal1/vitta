@@ -69,7 +69,7 @@ export default function Modal({
         <div className="border-t border-border/50 flex-shrink-0" />
 
         {/* Scrollable content area */}
-        <div className="flex-1 overflow-y-auto px-5 min-h-0">{children}</div>
+        <div className="flex-1 overflow-y-auto px-5 pb-5 min-h-0">{children}</div>
 
         {/* Fixed footer at bottom */}
         {footer && (

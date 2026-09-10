@@ -42,7 +42,7 @@ function Breadcrumb() {
     }
   }
 
-  if (crumbs.length === 0) return null;
+  if (crumbs.length === 0) return <div className="flex-1" />;
 
   return (
     <nav
@@ -111,7 +111,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
 
   return (
     <div
-      className="z-40 flex items-center justify-between gap-3 border-b border-sidebar-border bg-sidebar px-4 py-3 sm:px-6 sm:py-4"
+      className="z-40 flex h-16 items-center justify-between gap-3 border-b border-sidebar-border bg-sidebar px-4 sm:px-6"
       role="toolbar"
       aria-label="User actions"
     >

@@ -1,7 +1,7 @@
-import { FieldValues, UseFormReturn } from 'react-hook-form';
+import { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { FieldConfig } from '@/types/form.types';
 import { FieldWrapper } from './FieldWrapper';
-import { Percent } from 'lucide-react';
+import { Percent, Plus, Minus } from 'lucide-react';
 import { usePreferencesStore } from '../../../stores/preferencesStore';
 
 interface CurrencyFieldProps<TFieldValues extends FieldValues> {
@@ -10,17 +10,48 @@ interface CurrencyFieldProps<TFieldValues extends FieldValues> {
   error?: string;
 }
 
+/**
+ * Optional `field.props.sign` config lets the amount input double as a +/- type
+ * toggle (e.g. transaction income/expense) instead of a separate radio field.
+ */
+interface SignConfig {
+  field: string;
+  positiveValue: string;
+  negativeValue: string;
+}
+
 export function CurrencyField<TFieldValues extends FieldValues>({
   field,
   form,
   error,
 }: CurrencyFieldProps<TFieldValues>) {
-  const { register } = form;
+  const { register, watch, setValue } = form;
   const isCurrency = field.type === 'currency';
   const currencyInfo = usePreferencesStore((state) => state.getCurrencyInfo());
   const currencySymbol = isCurrency ? currencyInfo.symbol : '%';
 
+  const sign = field.props?.sign as SignConfig | undefined;
+  const signValue = sign ? watch(sign.field as Path<TFieldValues>) : undefined;
+  const isNegative = sign ? signValue === sign.negativeValue : false;
+
+  const toggleSign = () => {
+    if (!sign) return;
+    setValue(sign.field as Path<TFieldValues>, (isNegative ? sign.positiveValue : sign.negativeValue) as any, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // Typing +/- flips the sign toggle instead of being entered as a character
+    if (sign && (e.key === '+' || e.key === '-')) {
+      e.preventDefault();
+      setValue(sign.field as Path<TFieldValues>, (e.key === '+' ? sign.positiveValue : sign.negativeValue) as any, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      return;
+    }
     // Prevent invalid characters for number input
     const invalidChars = ['e', 'E', '+'];
     if (invalidChars.includes(e.key)) {
@@ -35,7 +66,22 @@ export function CurrencyField<TFieldValues extends FieldValues>({
       required={field.required}
       description={field.description}
     >
-      <div className="relative">
+      <div className="flex">
+        {sign && (
+          <button
+            type="button"
+            onClick={toggleSign}
+            aria-label={isNegative ? 'Expense — click to switch to income' : 'Income — click to switch to expense'}
+            className={`flex w-11 flex-shrink-0 items-center justify-center rounded-l-lg border border-r-0 transition-colors ${
+              isNegative
+                ? 'border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20'
+                : 'border-success/30 bg-success/10 text-success hover:bg-success/20'
+            }`}
+          >
+            {isNegative ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+          </button>
+        )}
+        <div className="relative flex-1">
         <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
           {isCurrency ? (
             <span className="text-sm font-medium text-muted-foreground">{currencySymbol}</span>
@@ -82,7 +128,8 @@ export function CurrencyField<TFieldValues extends FieldValues>({
           readOnly={field.readonly}
           onKeyDown={handleKeyDown}
           className={`
-            w-full rounded-lg border py-2.5 pl-10 pr-4 text-sm transition-all
+            w-full border py-2.5 pl-10 pr-4 text-sm transition-all
+            ${sign ? 'rounded-r-lg' : 'rounded-lg'}
             ${
               error
                 ? 'border-destructive/30 bg-destructive/10 focus:border-destructive focus:ring-destructive'
@@ -93,6 +140,7 @@ export function CurrencyField<TFieldValues extends FieldValues>({
             ${field.className || ''}
           `}
         />
+        </div>
       </div>
     </FieldWrapper>
   );

@@ -1,11 +1,7 @@
 import { z, ZodType, ZodTypeDef } from 'zod';
 import { FormConfig, FieldConfig } from '@/types/form.types';
 import { format } from 'date-fns';
-import {
-  TRANSACTION_TYPE_OPTIONS,
-  TRANSACTION_SOURCE_TYPE_OPTIONS,
-  TRANSACTION_SCOPE_OPTIONS,
-} from '../../../config/select-options.config';
+import { TRANSACTION_SCOPE_OPTIONS } from '../../../config/select-options.config';
 import type { TransactionFormData } from '@/types/transaction.types';
 
 export const transactionSchema = z.object({
@@ -48,23 +44,12 @@ export function getTransactionFormConfig(
   onCreateCategory?: (name: string) => Promise<string>,
   onCreateTag?: (name: string) => Promise<string>,
   isMultiItem?: boolean,
+  showAdvanced?: boolean,
 ): FormConfig<TransactionFormData> {
   return {
     title: transaction ? 'Edit Transaction' : 'Add Transaction',
     description: 'Track your income and expenses',
     sections: [
-      {
-        title: 'Transaction Details',
-        fields: [
-          {
-            name: 'type',
-            label: 'Type',
-            type: 'radio',
-            required: true,
-            options: TRANSACTION_TYPE_OPTIONS,
-          },
-        ],
-      },
       {
         fields: [
           ...(!isMultiItem
@@ -76,6 +61,9 @@ export function getTransactionFormConfig(
                   required: true,
                   step: 0.01,
                   placeholder: '0.00',
+                  props: {
+                    sign: { field: 'type', positiveValue: 'income', negativeValue: 'expense' },
+                  },
                 },
               ] as FieldConfig<TransactionFormData>[])
             : []),
@@ -128,57 +116,64 @@ export function getTransactionFormConfig(
         ],
         columns: isMultiItem ? 1 : 2,
       },
-      {
-        fields: [
-          {
-            name: 'tagIds',
-            label: 'Tags',
-            type: 'creatable-multiselect',
-            description: 'Search, select or create tags (optional)',
-            placeholder: 'Search or create tags...',
-            options: Array.isArray(tags)
-              ? tags.map((t) => ({
-                  value: t.id,
-                  label: t.name,
-                  color: t.color,
-                }))
-              : [],
-            onCreateNew: onCreateTag,
-          },
-        ],
-      },
-      {
-        title: 'Link to Source (Optional)',
-        description:
-          'Link this transaction to an investment, group expense, person, or recurring transaction',
-        fields: [
-          {
-            name: 'sourceType',
-            label: 'Source Type',
-            type: 'select',
-            placeholder: 'Select source type...',
-            options: TRANSACTION_SOURCE_TYPE_OPTIONS,
-          },
-          {
-            name: 'scope',
-            label: 'Transaction Scope',
-            type: 'select',
-            description: 'Who can see this transaction',
-            options: TRANSACTION_SCOPE_OPTIONS,
-          },
-        ],
-      },
-      {
-        fields: [
-          {
-            name: 'notes',
-            label: 'Notes',
-            type: 'textarea',
-            placeholder: 'Add any additional notes...',
-            rows: 3,
-          },
-        ],
-      },
+      ...(showAdvanced
+        ? ([
+            {
+              fields: [
+                {
+                  name: 'tagIds',
+                  label: 'Tags',
+                  type: 'creatable-multiselect',
+                  description: 'Search, select or create tags (optional)',
+                  placeholder: 'Search or create tags...',
+                  options: Array.isArray(tags)
+                    ? tags.map((t) => ({
+                        value: t.id,
+                        label: t.name,
+                        color: t.color,
+                      }))
+                    : [],
+                  onCreateNew: onCreateTag,
+                },
+              ],
+            },
+            {
+              title: 'Link to Source (Optional)',
+              description:
+                'Link this transaction to an investment, group expense, person, or recurring transaction',
+              fields: [
+                {
+                  // Rendered by SourceLinkSelector (via renderFieldExtra) as a segmented
+                  // tab control instead of a dropdown — see SourceLinkSelector.tsx
+                  name: 'sourceType',
+                  label: 'Source Type',
+                  type: 'custom',
+                },
+                {
+                  name: 'scope',
+                  label: 'Transaction Scope',
+                  type: 'select',
+                  description: 'Who can see this transaction',
+                  options: TRANSACTION_SCOPE_OPTIONS,
+                  // Only relevant once the transaction is linked to something other than a plain manual entry
+                  condition: (values: Partial<TransactionFormData>) =>
+                    !!values.sourceType && values.sourceType !== 'manual',
+                },
+              ],
+            },
+            {
+              fields: [
+                {
+                  name: 'notes',
+                  label: 'Notes',
+                  type: 'textarea',
+                  placeholder: 'Add any additional notes...',
+                  rows: 3,
+                },
+              ],
+            },
+          ] as FormConfig<TransactionFormData>['sections'])
+        : []),
     ],
     schema: transactionSchema as unknown as ZodType<TransactionFormData, ZodTypeDef, TransactionFormData>,
     defaultValues: {

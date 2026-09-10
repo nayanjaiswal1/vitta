@@ -50,6 +50,14 @@ export default function TransactionModal({
   const [descriptionInput, setDescriptionInput] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [formValues, setFormValues] = useState<Partial<TransactionFormData>>({});
+  // Advanced fields (tags, notes, source linking) start expanded only if the transaction already uses them
+  const [showAdvanced, setShowAdvanced] = useState(
+    !!(
+      transaction?.notes ||
+      transaction?.tags?.length ||
+      (transaction?.sourceType && transaction.sourceType !== 'manual')
+    ),
+  );
 
   const createTransaction = useCreateTransaction();
   const updateTransaction = useUpdateTransaction();
@@ -138,6 +146,7 @@ export default function TransactionModal({
     handleCreateCategory,
     handleCreateTag,
     isMultiItem, // Pass multi-item mode to config
+    showAdvanced,
   );
 
   // Handle suggestion selection
@@ -322,6 +331,19 @@ export default function TransactionModal({
             />
           </div>
         ) : null}
+
+        {/* Advanced options toggle - tags, notes, source linking */}
+        {!showAdvanced && (
+          <Button
+            type="button"
+            variant="link"
+            size="sm"
+            onClick={() => setShowAdvanced(true)}
+            className="h-auto p-0 font-medium"
+          >
+            + Add tags, notes, or link to a source
+          </Button>
+        )}
 
         {/* Suggestions container */}
         <div className="relative">
