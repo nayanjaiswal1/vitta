@@ -103,7 +103,10 @@ export class McpOAuthController {
   }
 
   @Public()
-  @Post('oauth/register')
+  // Some MCP/OAuth clients (observed: Claude's connector) POST to the bare
+  // conventional `/register` path instead of following `registration_endpoint` from
+  // the .well-known metadata. Alias it rather than relying on clients reading metadata.
+  @Post(['oauth/register', 'register'])
   async register(@Body() body: { client_name?: string; redirect_uris?: string[] }) {
     const redirectUris = body.redirect_uris || [];
     if (!body.client_name || redirectUris.length === 0) {

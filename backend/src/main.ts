@@ -105,6 +105,8 @@ async function bootstrap() {
     exclude: [
       { path: 'mcp', method: RequestMethod.ALL },
       { path: 'oauth/register', method: RequestMethod.ALL },
+      // Alias some MCP/OAuth clients hit by convention instead of registration_endpoint.
+      { path: 'register', method: RequestMethod.ALL },
       { path: 'oauth/authorize', method: RequestMethod.ALL },
       { path: 'oauth/consent', method: RequestMethod.ALL },
       { path: 'oauth/token', method: RequestMethod.ALL },

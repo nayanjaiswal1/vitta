@@ -114,6 +114,7 @@ async function bootstrap() {
         exclude: [
             { path: 'mcp', method: common_1.RequestMethod.ALL },
             { path: 'oauth/register', method: common_1.RequestMethod.ALL },
+            { path: 'register', method: common_1.RequestMethod.ALL },
             { path: 'oauth/authorize', method: common_1.RequestMethod.ALL },
             { path: 'oauth/consent', method: common_1.RequestMethod.ALL },
             { path: 'oauth/token', method: common_1.RequestMethod.ALL },
