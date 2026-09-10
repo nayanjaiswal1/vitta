@@ -113,6 +113,7 @@ async function bootstrap() {
       { path: 'oauth/revoke', method: RequestMethod.ALL },
       { path: '.well-known/oauth-authorization-server', method: RequestMethod.ALL },
       { path: '.well-known/oauth-protected-resource', method: RequestMethod.ALL },
+      { path: '.well-known/oauth-protected-resource/mcp', method: RequestMethod.ALL },
     ],
   });
 

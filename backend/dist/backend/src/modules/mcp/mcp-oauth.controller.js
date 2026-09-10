@@ -274,7 +274,7 @@ __decorate([
 ], McpOAuthController.prototype, "authorizationServerMetadata", null);
 __decorate([
     (0, public_decorator_1.Public)(),
-    (0, common_1.Get)('.well-known/oauth-protected-resource'),
+    (0, common_1.Get)(['.well-known/oauth-protected-resource', '.well-known/oauth-protected-resource/mcp']),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),

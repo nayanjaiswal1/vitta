@@ -90,8 +90,11 @@ export class McpOAuthController {
     };
   }
 
+  // RFC 9728: since the protected resource's identifier (`${issuer}/mcp`) has a path
+  // component, spec-compliant clients look for its metadata at
+  // .well-known/oauth-protected-resource/mcp, not the bare .well-known path.
   @Public()
-  @Get('.well-known/oauth-protected-resource')
+  @Get(['.well-known/oauth-protected-resource', '.well-known/oauth-protected-resource/mcp'])
   protectedResourceMetadata(@Req() req: Request) {
     const issuer = originOf(req);
     return {

@@ -48,7 +48,7 @@ export class McpJsonRpcController {
       const issuer = `${req.protocol}://${req.get('host')}`;
       res.setHeader(
         'WWW-Authenticate',
-        `Bearer resource_metadata="${issuer}/.well-known/oauth-protected-resource"`,
+        `Bearer resource_metadata="${issuer}/.well-known/oauth-protected-resource/mcp"`,
       );
       res.status(401).json({ error: 'unauthorized' });
       return;

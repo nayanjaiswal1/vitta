@@ -121,6 +121,7 @@ async function bootstrap() {
             { path: 'oauth/revoke', method: common_1.RequestMethod.ALL },
             { path: '.well-known/oauth-authorization-server', method: common_1.RequestMethod.ALL },
             { path: '.well-known/oauth-protected-resource', method: common_1.RequestMethod.ALL },
+            { path: '.well-known/oauth-protected-resource/mcp', method: common_1.RequestMethod.ALL },
         ],
     });
     app.use((0, helmet_1.default)());

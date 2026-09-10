@@ -36,7 +36,7 @@ let McpJsonRpcController = class McpJsonRpcController {
         const session = await this.mcpService.authenticate(req.headers['authorization'], undefined);
         if (!session) {
             const issuer = `${req.protocol}://${req.get('host')}`;
-            res.setHeader('WWW-Authenticate', `Bearer resource_metadata="${issuer}/.well-known/oauth-protected-resource"`);
+            res.setHeader('WWW-Authenticate', `Bearer resource_metadata="${issuer}/.well-known/oauth-protected-resource/mcp"`);
             res.status(401).json({ error: 'unauthorized' });
             return;
         }
