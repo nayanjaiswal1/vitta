@@ -48,6 +48,7 @@ const common_1 = require("@nestjs/common");
 const password_generator_service_1 = require("./password-generator.service");
 const fs = __importStar(require("fs"));
 const pdf_mjs_1 = require("pdfjs-dist/legacy/build/pdf.mjs");
+const pdf_table_extractor_util_1 = require("./pdf-table-extractor.util");
 let PasswordHandlerService = PasswordHandlerService_1 = class PasswordHandlerService {
     constructor(passwordGeneratorService) {
         this.passwordGeneratorService = passwordGeneratorService;
@@ -58,10 +59,10 @@ let PasswordHandlerService = PasswordHandlerService_1 = class PasswordHandlerSer
         const passwords = this.buildPasswordList(options, maxAttempts);
         this.logger.log(`Attempting to unlock PDF with ${passwords.length} password candidates (max: ${maxAttempts})`);
         const fileBuffer = await fs.promises.readFile(filePath);
-        const uint8Array = new Uint8Array(fileBuffer.buffer, fileBuffer.byteOffset, fileBuffer.byteLength);
         let attemptsCount = 0;
         for (const passwordInfo of passwords) {
             attemptsCount++;
+            const uint8Array = new Uint8Array(fileBuffer);
             try {
                 this.logger.debug(`Password attempt ${attemptsCount}/${passwords.length}: ${passwordInfo.source}`);
                 const loadingTask = (0, pdf_mjs_1.getDocument)({
@@ -86,9 +87,9 @@ let PasswordHandlerService = PasswordHandlerService_1 = class PasswordHandlerSer
                         lastY = y;
                     }
                     fullText += pageText.trim() + '\n\n';
-                    const pageTable = this.extractTableFromStructuredText(items);
-                    if (pageTable.length > 0) {
-                        tables.push({ page: i, rows: pageTable });
+                    const pageTable = (0, pdf_table_extractor_util_1.extractTableFromPositionedItems)(items);
+                    if (pageTable.data.length > 0) {
+                        tables.push(pageTable);
                     }
                 }
                 const metadata = await pdfDocument.getMetadata().catch(() => null);
@@ -96,7 +97,7 @@ let PasswordHandlerService = PasswordHandlerService_1 = class PasswordHandlerSer
                 this.logger.log(`✅ PDF unlocked successfully with password from: ${passwordInfo.source} (attempt ${attemptsCount})`);
                 return {
                     text: fullText,
-                    tables: tables.length > 0 ? tables : this.extractTablesFromText(fullText),
+                    tables: tables.length > 0 ? tables : (0, pdf_table_extractor_util_1.extractTablesFromText)(fullText),
                     numPages: pdfDocument.numPages,
                     passwordUsed: passwordInfo.password,
                     attemptsCount,
@@ -180,63 +181,6 @@ let PasswordHandlerService = PasswordHandlerService_1 = class PasswordHandlerSer
             errorName === 'passwordexception' ||
             error?.code === 1 ||
             error?.code === 2);
-    }
-    extractTableFromStructuredText(items) {
-        const table = [];
-        const rows = new Map();
-        for (const item of items) {
-            const x = Math.round(item.transform[4] / 10) * 10;
-            const y = Math.round(item.transform[5] / 10) * 10;
-            const text = item.str.trim();
-            if (!text)
-                continue;
-            if (!rows.has(y)) {
-                rows.set(y, new Map());
-            }
-            const row = rows.get(y);
-            if (row.has(x)) {
-                row.set(x, row.get(x) + ' ' + text);
-            }
-            else {
-                row.set(x, text);
-            }
-        }
-        const sortedRows = Array.from(rows.entries()).sort((a, b) => b[0] - a[0]);
-        for (const [, rowMap] of sortedRows) {
-            const sortedCols = Array.from(rowMap.entries()).sort((a, b) => a[0] - b[0]);
-            const rowArray = sortedCols.map(([, text]) => text);
-            if (rowArray.length >= 2) {
-                table.push(rowArray);
-            }
-        }
-        return table;
-    }
-    extractTablesFromText(text) {
-        const lines = text.split('\n');
-        const tables = [];
-        let currentTable = [];
-        for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed) {
-                if (currentTable.length > 0) {
-                    tables.push({ rows: currentTable });
-                    currentTable = [];
-                }
-                continue;
-            }
-            const columns = trimmed.split(/\s{2,}/);
-            if (columns.length > 1) {
-                currentTable.push(columns);
-            }
-            else if (currentTable.length > 0) {
-                tables.push({ rows: currentTable });
-                currentTable = [];
-            }
-        }
-        if (currentTable.length > 0) {
-            tables.push({ rows: currentTable });
-        }
-        return tables;
     }
     isValidPassword(password) {
         return password && password.length > 0 && password.length <= 128;

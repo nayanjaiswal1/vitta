@@ -14,10 +14,13 @@ exports.DocumentProcessingProcessor = void 0;
 const bull_1 = require("@nestjs/bull");
 const common_1 = require("@nestjs/common");
 const document_processing_service_1 = require("./document-processing.service");
+const job_monitor_service_1 = require("../job-monitor/job-monitor.service");
+const entities_1 = require("../../database/entities");
 const path_1 = require("path");
 let DocumentProcessingProcessor = DocumentProcessingProcessor_1 = class DocumentProcessingProcessor {
-    constructor(documentProcessingService) {
+    constructor(documentProcessingService, jobMonitorService) {
         this.documentProcessingService = documentProcessingService;
+        this.jobMonitorService = jobMonitorService;
         this.logger = new common_1.Logger(DocumentProcessingProcessor_1.name);
     }
     async handleStatementProcessing(job) {
@@ -100,12 +103,21 @@ let DocumentProcessingProcessor = DocumentProcessingProcessor_1 = class Document
     }
     onActive(job) {
         this.logger.log(`[Job ${job.id}] Started processing: ${job.data.fileName}`);
+        if (job.name === 'process-statement') {
+            void this.jobMonitorService.updateJobStatus(String(job.id), entities_1.JobStatus.ACTIVE);
+        }
     }
     onCompleted(job, _result) {
         this.logger.log(`[Job ${job.id}] Completed processing: ${job.data.fileName}`);
+        if (job.name === 'process-statement') {
+            void this.jobMonitorService.updateJobStatus(String(job.id), entities_1.JobStatus.COMPLETED);
+        }
     }
     onFailed(job, error) {
         this.logger.error(`[Job ${job.id}] ❌ Failed processing: ${job.data.fileName}. Error: ${error.message}`);
+        if (job.name === 'process-statement') {
+            void this.jobMonitorService.updateJobStatus(String(job.id), entities_1.JobStatus.FAILED, error.message);
+        }
     }
 };
 exports.DocumentProcessingProcessor = DocumentProcessingProcessor;
@@ -141,6 +153,7 @@ __decorate([
 ], DocumentProcessingProcessor.prototype, "onFailed", null);
 exports.DocumentProcessingProcessor = DocumentProcessingProcessor = DocumentProcessingProcessor_1 = __decorate([
     (0, bull_1.Processor)('statement-processing'),
-    __metadata("design:paramtypes", [document_processing_service_1.DocumentProcessingService])
+    __metadata("design:paramtypes", [document_processing_service_1.DocumentProcessingService,
+        job_monitor_service_1.JobMonitorService])
 ], DocumentProcessingProcessor);
 //# sourceMappingURL=document-processing.processor.js.map

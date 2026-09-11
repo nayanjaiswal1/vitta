@@ -1,13 +1,15 @@
 import { Queue } from 'bull';
 import { DocumentProcessingService } from './document-processing.service';
+import { JobMonitorService } from '../job-monitor/job-monitor.service';
 import { DocumentProcessingProvider } from '@database/entities';
 import { ProcessStatementWithPasswordDto } from './dto/process-statement-with-password.dto';
 import { StatementProcessingJobData } from './document-processing.processor';
 export declare class DocumentProcessingController {
     private readonly documentProcessingService;
+    private readonly jobMonitorService;
     private readonly statementQueue;
     private readonly logger;
-    constructor(documentProcessingService: DocumentProcessingService, statementQueue: Queue<StatementProcessingJobData>);
+    constructor(documentProcessingService: DocumentProcessingService, jobMonitorService: JobMonitorService, statementQueue: Queue<StatementProcessingJobData>);
     processDocument(userId: string, file: Express.Multer.File, body?: {
         provider?: DocumentProcessingProvider;
         allowDuplicate?: boolean;

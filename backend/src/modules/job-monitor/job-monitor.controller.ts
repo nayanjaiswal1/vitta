@@ -19,6 +19,7 @@ import { RolesGuard } from '@common/guards/roles.guard';
 import { Roles } from '@common/decorators/roles.decorator';
 import { UserRole } from '@database/entities';
 import { JobMonitorService } from './job-monitor.service';
+import { JobKind } from '@database/entities';
 import { JobQueryDto, RetryJobDto, QueueControlDto, CleanJobsDto, QueueAction } from './dto';
 
 @Controller('job-monitor')
@@ -244,6 +245,7 @@ export class JobMonitorController {
       case 'transaction-jobs':
         return this.transactionJobsQueue;
       case 'statement-processing':
+      case JobKind.DOCUMENT_PROCESSING:
         return this.statementProcessingQueue;
       default:
         return null;

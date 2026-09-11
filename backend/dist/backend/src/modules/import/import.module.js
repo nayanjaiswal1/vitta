@@ -26,6 +26,8 @@ const statement_deduplication_service_1 = require("./statement-parsing/statement
 const statement_parser_plugin_registry_service_1 = require("./statement-parsing/statement-parser-plugin-registry.service");
 const regex_statement_parser_plugin_1 = require("./statement-parsing/regex-statement-parser.plugin");
 const table_statement_parser_plugin_1 = require("./statement-parsing/table-statement-parser.plugin");
+const credit_card_statement_parser_service_1 = require("./credit-card-statement-parser.service");
+const credit_card_statement_parser_plugin_1 = require("./statement-parsing/credit-card-statement-parser.plugin");
 const statement_ai_gateway_service_1 = require("./statement-parsing/statement-ai-gateway.service");
 const gemini_statement_ai_provider_1 = require("./statement-parsing/gemini-statement-ai.provider");
 const openai_statement_ai_provider_1 = require("./statement-parsing/openai-statement-ai.provider");
@@ -60,6 +62,8 @@ exports.ImportModule = ImportModule = __decorate([
             statement_parser_plugin_registry_service_1.StatementParserPluginRegistryService,
             regex_statement_parser_plugin_1.RegexStatementParserPlugin,
             table_statement_parser_plugin_1.TableStatementParserPlugin,
+            credit_card_statement_parser_service_1.CreditCardStatementParserService,
+            credit_card_statement_parser_plugin_1.CreditCardStatementParserPlugin,
             statement_ai_gateway_service_1.StatementAiGatewayService,
             gemini_statement_ai_provider_1.GeminiStatementAiProvider,
             openai_statement_ai_provider_1.OpenAiStatementAiProvider,

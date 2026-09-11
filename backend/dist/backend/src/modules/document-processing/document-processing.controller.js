@@ -20,13 +20,16 @@ const bull_1 = require("@nestjs/bull");
 const jwt_auth_guard_1 = require("../../common/guards/jwt-auth.guard");
 const current_user_decorator_1 = require("../../common/decorators/current-user.decorator");
 const document_processing_service_1 = require("./document-processing.service");
+const job_monitor_service_1 = require("../job-monitor/job-monitor.service");
+const entities_1 = require("../../database/entities");
 const process_statement_with_password_dto_1 = require("./dto/process-statement-with-password.dto");
 const swagger_1 = require("@nestjs/swagger");
 const multer_1 = require("multer");
 const path_1 = require("path");
 let DocumentProcessingController = DocumentProcessingController_1 = class DocumentProcessingController {
-    constructor(documentProcessingService, statementQueue) {
+    constructor(documentProcessingService, jobMonitorService, statementQueue) {
         this.documentProcessingService = documentProcessingService;
+        this.jobMonitorService = jobMonitorService;
         this.statementQueue = statementQueue;
         this.logger = new common_1.Logger(DocumentProcessingController_1.name);
     }
@@ -120,28 +123,21 @@ let DocumentProcessingController = DocumentProcessingController_1 = class Docume
             throw new common_1.BadRequestException('No file uploaded');
         }
         const userId = req.user.id;
-        if ((dto.rememberPassword = 'true'))
-            dto.rememberPassword;
-        if (dto.rememberPassword === 'false')
-            dto.rememberPassword = false;
-        if ((dto.autoGeneratePasswords = 'true'))
-            dto.autoGeneratePasswords;
-        if (dto.autoGeneratePasswords === 'false')
-            dto.autoGeneratePasswords = false;
-        if ((dto.storeTrainingData = 'true'))
-            dto.storeTrainingData;
-        if (dto.storeTrainingData === 'false')
-            dto.storeTrainingData = false;
-        if ((dto.overrideWrongAccount = 'true'))
-            dto.overrideWrongAccount;
-        if (dto.overrideWrongAccount === 'false')
-            dto.overrideWrongAccount = false;
+        const toBool = (v) => (typeof v === 'string' ? v === 'true' : v);
+        dto.rememberPassword = toBool(dto.rememberPassword);
+        dto.autoGeneratePasswords = toBool(dto.autoGeneratePasswords);
+        dto.storeTrainingData = toBool(dto.storeTrainingData);
+        dto.overrideWrongAccount = toBool(dto.overrideWrongAccount);
         this.logger.log(`[processStatement] Queueing statement: ${file.originalname} for user ${userId}, ` +
             `accountId: ${dto.accountId || 'none'}, method: ${dto.processingMethod || 'auto'}, ` +
             `password provided: ${dto.password ? 'YES' : 'NO'} (length=${dto.password?.length || 0}), ` +
             `autoGen: ${dto.autoGeneratePasswords}, rememberPassword: ${dto.rememberPassword}`);
         this.logger.debug(`[processStatement] Full DTO: ${JSON.stringify(dto)}`);
         const queuedRequest = await this.documentProcessingService.createQueuedStatementRequest(userId, file, dto);
+        const monitorJob = await this.jobMonitorService.createJob(entities_1.JobKind.DOCUMENT_PROCESSING, userId, {
+            fileName: file.originalname,
+            requestId: queuedRequest.id,
+        });
         const job = await this.statementQueue.add('process-statement', {
             requestId: queuedRequest.id,
             userId,
@@ -150,7 +146,7 @@ let DocumentProcessingController = DocumentProcessingController_1 = class Docume
             fileSize: file.size,
             mimeType: file.mimetype,
             dto,
-        });
+        }, { jobId: monitorJob.id });
         this.logger.log(`[processStatement] ✅ Statement queued successfully. Job ID: ${job.id}`);
         return {
             success: true,
@@ -570,7 +566,8 @@ __decorate([
 exports.DocumentProcessingController = DocumentProcessingController = DocumentProcessingController_1 = __decorate([
     (0, common_1.Controller)('document-processing'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
-    __param(1, (0, bull_1.InjectQueue)('statement-processing')),
-    __metadata("design:paramtypes", [document_processing_service_1.DocumentProcessingService, Object])
+    __param(2, (0, bull_1.InjectQueue)('statement-processing')),
+    __metadata("design:paramtypes", [document_processing_service_1.DocumentProcessingService,
+        job_monitor_service_1.JobMonitorService, Object])
 ], DocumentProcessingController);
 //# sourceMappingURL=document-processing.controller.js.map

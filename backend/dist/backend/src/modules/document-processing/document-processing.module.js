@@ -22,6 +22,7 @@ const ai_module_1 = require("../ai/ai.module");
 const import_module_1 = require("../import/import.module");
 const accounts_module_1 = require("../accounts/accounts.module");
 const transactions_module_1 = require("../transactions/transactions.module");
+const job_monitor_module_1 = require("../job-monitor/job-monitor.module");
 let DocumentProcessingModule = class DocumentProcessingModule {
 };
 exports.DocumentProcessingModule = DocumentProcessingModule;
@@ -52,6 +53,7 @@ exports.DocumentProcessingModule = DocumentProcessingModule = __decorate([
             import_module_1.ImportModule,
             accounts_module_1.AccountsModule,
             (0, common_1.forwardRef)(() => transactions_module_1.TransactionsModule),
+            job_monitor_module_1.JobMonitorModule,
         ],
         controllers: [document_processing_controller_1.DocumentProcessingController],
         providers: [document_processing_service_1.DocumentProcessingService, document_processing_processor_1.DocumentProcessingProcessor],

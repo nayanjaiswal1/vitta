@@ -1,6 +1,11 @@
 import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import * as fs from 'fs';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import {
+  StatementTable,
+  extractTableFromPositionedItems,
+  extractTablesFromText,
+} from './pdf-table-extractor.util';
 
 export interface PdfParseResult {
   text: string;
@@ -8,7 +13,7 @@ export interface PdfParseResult {
   metadata: any;
   isPasswordProtected: boolean;
   passwordUsed?: string;
-  tables?: any[];
+  tables?: StatementTable[];
   confidence: number;
 }
 
@@ -22,71 +27,18 @@ export class PdfParserService {
    */
   async parsePdf(filePath: string): Promise<PdfParseResult> {
     try {
-      const dataBuffer = await fs.promises.readFile(filePath);
-      // Convert Buffer to Uint8Array for pdfjs-dist
-      const uint8Array = new Uint8Array(
-        dataBuffer.buffer,
-        dataBuffer.byteOffset,
-        dataBuffer.byteLength,
-      );
-
-      const loadingTask = getDocument({
-        data: uint8Array,
-      });
-
-      const pdfDocument = await loadingTask.promise;
-
-      // Extract text from all pages
-      let fullText = '';
-      for (let i = 1; i <= pdfDocument.numPages; i++) {
-        const page = await pdfDocument.getPage(i);
-        const textContent = await page.getTextContent();
-
-        const items = textContent.items as any[];
-        let pageText = '';
-        let lastY = -1;
-
-        for (const item of items) {
-          const y = item.transform[5];
-
-          // Add newline if Y position changed significantly
-          if (lastY !== -1 && Math.abs(y - lastY) > 5) {
-            pageText += '\n';
-          }
-
-          pageText += item.str + ' ';
-          lastY = y;
-        }
-
-        fullText += pageText.trim() + '\n\n';
-      }
-
-      // Get metadata
-      const metadata = await pdfDocument.getMetadata().catch(() => null);
-
-      // Clean up
-      await pdfDocument.destroy();
+      const { text, tables, numPages, metadata } = await this.extractContent(filePath);
 
       return {
-        text: fullText,
-        numPages: pdfDocument.numPages,
-        metadata: metadata?.info || null,
+        text,
+        numPages,
+        metadata,
         isPasswordProtected: false,
-        tables: this.extractTables(fullText),
+        tables,
         confidence: 90, // High confidence for non-encrypted PDFs
       };
     } catch (error: any) {
-      // Check if it's a password error
-      const isPasswordError =
-        error.message?.toLowerCase().includes('password') ||
-        error.message?.toLowerCase().includes('encrypted') ||
-        error.message?.toLowerCase().includes('incorrectpassword') ||
-        error.message?.toLowerCase().includes('needpassword') ||
-        error.name?.toLowerCase() === 'passwordexception' ||
-        error?.code === 1 || // PDFJS error code for password required
-        error?.code === 2; // PDFJS error code for incorrect password
-
-      if (isPasswordError) {
+      if (this.isPasswordError(error)) {
         throw new BadRequestException({
           error: 'PASSWORD_REQUIRED',
           message: 'PDF is password-protected. Please provide a password.',
@@ -107,59 +59,15 @@ export class PdfParserService {
    */
   async parsePdfWithPassword(filePath: string, password: string): Promise<PdfParseResult> {
     try {
-      const dataBuffer = await fs.promises.readFile(filePath);
-      // Convert Buffer to Uint8Array for pdfjs-dist
-      const uint8Array = new Uint8Array(
-        dataBuffer.buffer,
-        dataBuffer.byteOffset,
-        dataBuffer.byteLength,
-      );
-
-      const loadingTask = getDocument({
-        data: uint8Array,
-        password: password,
-      });
-
-      const pdfDocument = await loadingTask.promise;
-
-      // Extract text from all pages
-      let fullText = '';
-      for (let i = 1; i <= pdfDocument.numPages; i++) {
-        const page = await pdfDocument.getPage(i);
-        const textContent = await page.getTextContent();
-
-        const items = textContent.items as any[];
-        let pageText = '';
-        let lastY = -1;
-
-        for (const item of items) {
-          const y = item.transform[5];
-
-          // Add newline if Y position changed significantly
-          if (lastY !== -1 && Math.abs(y - lastY) > 5) {
-            pageText += '\n';
-          }
-
-          pageText += item.str + ' ';
-          lastY = y;
-        }
-
-        fullText += pageText.trim() + '\n\n';
-      }
-
-      // Get metadata
-      const metadata = await pdfDocument.getMetadata().catch(() => null);
-
-      // Clean up
-      await pdfDocument.destroy();
+      const { text, tables, numPages, metadata } = await this.extractContent(filePath, password);
 
       return {
-        text: fullText,
-        numPages: pdfDocument.numPages,
-        metadata: metadata?.info || null,
+        text,
+        numPages,
+        metadata,
         isPasswordProtected: true,
         passwordUsed: password,
-        tables: this.extractTables(fullText),
+        tables,
         confidence: 85, // Good confidence since we successfully parsed
       };
     } catch (error: any) {
@@ -168,47 +76,67 @@ export class PdfParserService {
     }
   }
 
+  private isPasswordError(error: any): boolean {
+    return (
+      error.message?.toLowerCase().includes('password') ||
+      error.message?.toLowerCase().includes('encrypted') ||
+      error.message?.toLowerCase().includes('incorrectpassword') ||
+      error.message?.toLowerCase().includes('needpassword') ||
+      error.name?.toLowerCase() === 'passwordexception' ||
+      error?.code === 1 || // PDFJS error code for password required
+      error?.code === 2 // PDFJS error code for incorrect password
+    );
+  }
+
   /**
-   * Extract tables from PDF text (basic implementation)
-   * For better table extraction, consider using tabula-js or camelot
+   * Extracts text + reconstructed tables from every page of a PDF, optionally decrypting it
+   * first. Shared by parsePdf/parsePdfWithPassword so the extraction logic (and the table shape
+   * it produces) only lives in one place.
    */
-  private extractTables(text: string): any[] {
-    // Simple table detection - look for aligned columns
-    const lines = text.split('\n');
-    const tables: any[] = [];
-    let currentTable: string[] = [];
-    let inTable = false;
+  private async extractContent(
+    filePath: string,
+    password?: string,
+  ): Promise<{ text: string; tables: StatementTable[]; numPages: number; metadata: any }> {
+    const dataBuffer = await fs.promises.readFile(filePath);
+    const uint8Array = new Uint8Array(dataBuffer.buffer, dataBuffer.byteOffset, dataBuffer.byteLength);
 
-    for (const line of lines) {
-      // Detect table-like lines (multiple spaces or tabs)
-      const hasMultipleSpaces = line.includes('  ') || line.includes('\t');
-      const hasNumbers = /\d/.test(line);
+    const loadingTask = getDocument(password !== undefined ? { data: uint8Array, password } : { data: uint8Array });
+    const pdfDocument = await loadingTask.promise;
 
-      if (hasMultipleSpaces && hasNumbers && line.trim().length > 0) {
-        inTable = true;
-        currentTable.push(line);
-      } else if (inTable && currentTable.length > 2) {
-        // End of table
-        tables.push({
-          rows: currentTable,
-          lineCount: currentTable.length,
-        });
-        currentTable = [];
-        inTable = false;
-      } else if (!hasMultipleSpaces) {
-        inTable = false;
-        currentTable = [];
+    let fullText = '';
+    const tables: StatementTable[] = [];
+
+    for (let i = 1; i <= pdfDocument.numPages; i++) {
+      const page = await pdfDocument.getPage(i);
+      const textContent = await page.getTextContent();
+      const items = textContent.items as any[];
+
+      let pageText = '';
+      let lastY = -1;
+      for (const item of items) {
+        const y = item.transform[5];
+        if (lastY !== -1 && Math.abs(y - lastY) > 5) {
+          pageText += '\n';
+        }
+        pageText += item.str + ' ';
+        lastY = y;
+      }
+      fullText += pageText.trim() + '\n\n';
+
+      const pageTable = extractTableFromPositionedItems(items);
+      if (pageTable.data.length > 0) {
+        tables.push(pageTable);
       }
     }
 
-    // Add last table if exists
-    if (currentTable.length > 2) {
-      tables.push({
-        rows: currentTable,
-        lineCount: currentTable.length,
-      });
-    }
+    const metadata = await pdfDocument.getMetadata().catch(() => null);
+    await pdfDocument.destroy();
 
-    return tables;
+    return {
+      text: fullText,
+      tables: tables.length > 0 ? tables : extractTablesFromText(fullText),
+      numPages: pdfDocument.numPages,
+      metadata: metadata?.info || null,
+    };
   }
 }

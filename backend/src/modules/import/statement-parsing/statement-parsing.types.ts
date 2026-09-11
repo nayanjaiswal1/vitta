@@ -1,4 +1,5 @@
 import { ParsedTransaction } from '../bank-statement-regex-parser.service';
+import { StatementTable } from '../pdf-table-extractor.util';
 
 export type StatementFileType = 'pdf' | 'scanned-pdf' | 'csv' | 'xlsx' | 'image' | 'unknown';
 
@@ -10,7 +11,7 @@ export interface NormalizedStatementDocument {
   filePath?: string;
   fileType: StatementFileType;
   extractedText: string;
-  tables?: Array<{ data?: Array<{ cells: string[] }> }>;
+  tables?: StatementTable[];
   pageCount?: number;
   metadata?: Record<string, unknown>;
   layoutFingerprint: string;

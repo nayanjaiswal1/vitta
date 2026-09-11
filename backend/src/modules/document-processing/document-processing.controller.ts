@@ -23,7 +23,8 @@ import { Queue } from 'bull';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser as GetUser } from '@common/decorators/current-user.decorator';
 import { DocumentProcessingService } from './document-processing.service';
-import { DocumentProcessingProvider } from '@database/entities';
+import { JobMonitorService } from '../job-monitor/job-monitor.service';
+import { DocumentProcessingProvider, JobKind } from '@database/entities';
 import { ProcessStatementWithPasswordDto } from './dto/process-statement-with-password.dto';
 import { ApiOperation, ApiResponse, ApiConsumes, ApiBody } from '@nestjs/swagger';
 import { diskStorage } from 'multer';
@@ -37,6 +38,7 @@ export class DocumentProcessingController {
 
   constructor(
     private readonly documentProcessingService: DocumentProcessingService,
+    private readonly jobMonitorService: JobMonitorService,
     @InjectQueue('statement-processing')
     private readonly statementQueue: Queue<StatementProcessingJobData>,
   ) {}
@@ -410,14 +412,11 @@ export class DocumentProcessingController {
     const userId = req.user.id;
 
     // Transform string booleans from FormData to actual booleans
-    if ((dto.rememberPassword = 'true' as any)) dto.rememberPassword;
-    if (dto.rememberPassword === ('false' as any)) dto.rememberPassword = false;
-    if ((dto.autoGeneratePasswords = 'true' as any)) dto.autoGeneratePasswords;
-    if (dto.autoGeneratePasswords === ('false' as any)) dto.autoGeneratePasswords = false;
-    if ((dto.storeTrainingData = 'true' as any)) dto.storeTrainingData;
-    if (dto.storeTrainingData === ('false' as any)) dto.storeTrainingData = false;
-    if ((dto.overrideWrongAccount = 'true' as any)) dto.overrideWrongAccount;
-    if (dto.overrideWrongAccount === ('false' as any)) dto.overrideWrongAccount = false;
+    const toBool = (v: unknown) => (typeof v === 'string' ? v === 'true' : v);
+    dto.rememberPassword = toBool(dto.rememberPassword) as any;
+    dto.autoGeneratePasswords = toBool(dto.autoGeneratePasswords) as any;
+    dto.storeTrainingData = toBool(dto.storeTrainingData) as any;
+    dto.overrideWrongAccount = toBool(dto.overrideWrongAccount) as any;
 
     this.logger.log(
       `[processStatement] Queueing statement: ${file.originalname} for user ${userId}, ` +
@@ -434,16 +433,27 @@ export class DocumentProcessingController {
       dto,
     );
 
-    // Queue the job for background processing
-    const job = await this.statementQueue.add('process-statement', {
-      requestId: queuedRequest.id,
-      userId,
-      filePath: file.path,
+    // Create the trackable job row first so its id can be reused as the Bull job id —
+    // that's what lets the admin Jobs page's retry/cancel find the matching Bull job.
+    const monitorJob = await this.jobMonitorService.createJob(JobKind.DOCUMENT_PROCESSING, userId, {
       fileName: file.originalname,
-      fileSize: file.size,
-      mimeType: file.mimetype,
-      dto,
+      requestId: queuedRequest.id,
     });
+
+    // Queue the job for background processing
+    const job = await this.statementQueue.add(
+      'process-statement',
+      {
+        requestId: queuedRequest.id,
+        userId,
+        filePath: file.path,
+        fileName: file.originalname,
+        fileSize: file.size,
+        mimeType: file.mimetype,
+        dto,
+      },
+      { jobId: monitorJob.id },
+    );
 
     this.logger.log(`[processStatement] ✅ Statement queued successfully. Job ID: ${job.id}`);
 

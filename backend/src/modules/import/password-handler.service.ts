@@ -3,6 +3,11 @@ import { User } from '@/database/entities/user.entity';
 import { PasswordGeneratorService } from './password-generator.service';
 import * as fs from 'fs';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import {
+  StatementTable,
+  extractTableFromPositionedItems,
+  extractTablesFromText,
+} from './pdf-table-extractor.util';
 
 export interface PasswordUnlockOptions {
   userPassword?: string;
@@ -16,7 +21,7 @@ export interface PasswordUnlockOptions {
 
 export interface PasswordUnlockResult {
   text: string;
-  tables?: any[];
+  tables?: StatementTable[];
   numPages: number;
   passwordUsed?: string;
   attemptsCount: number;
@@ -44,20 +49,18 @@ export class PasswordHandlerService {
       `Attempting to unlock PDF with ${passwords.length} password candidates (max: ${maxAttempts})`,
     );
 
-    // Cache file buffer to avoid reading file multiple times
-    // Convert Buffer to Uint8Array for pdfjs-dist
+    // Cache the file bytes to avoid reading the file multiple times, but hand pdfjs-dist a
+    // fresh Uint8Array COPY per attempt — it transfers/detaches the buffer it's given (even
+    // on a failed password), so reusing one view across attempts makes every attempt after
+    // the first throw an unrelated "Cannot transfer object of unsupported type" error.
     const fileBuffer = await fs.promises.readFile(filePath);
-    const uint8Array = new Uint8Array(
-      fileBuffer.buffer,
-      fileBuffer.byteOffset,
-      fileBuffer.byteLength,
-    );
 
     let attemptsCount = 0;
 
     // Try each password
     for (const passwordInfo of passwords) {
       attemptsCount++;
+      const uint8Array = new Uint8Array(fileBuffer);
 
       try {
         this.logger.debug(
@@ -74,7 +77,7 @@ export class PasswordHandlerService {
 
         // Extract text from all pages with better formatting
         let fullText = '';
-        const tables = [];
+        const tables: StatementTable[] = [];
 
         for (let i = 1; i <= pdfDocument.numPages; i++) {
           const page = await pdfDocument.getPage(i);
@@ -100,9 +103,9 @@ export class PasswordHandlerService {
           fullText += pageText.trim() + '\n\n';
 
           // Try to extract table-like structures
-          const pageTable = this.extractTableFromStructuredText(items);
-          if (pageTable.length > 0) {
-            tables.push({ page: i, rows: pageTable });
+          const pageTable = extractTableFromPositionedItems(items);
+          if (pageTable.data.length > 0) {
+            tables.push(pageTable);
           }
         }
 
@@ -118,7 +121,7 @@ export class PasswordHandlerService {
 
         return {
           text: fullText,
-          tables: tables.length > 0 ? tables : this.extractTablesFromText(fullText),
+          tables: tables.length > 0 ? tables : extractTablesFromText(fullText),
           numPages: pdfDocument.numPages,
           passwordUsed: passwordInfo.password,
           attemptsCount,
@@ -259,87 +262,6 @@ export class PasswordHandlerService {
       error?.code === 1 || // PDFJS error code for password required
       error?.code === 2 // PDFJS error code for incorrect password
     );
-  }
-
-  /**
-   * Extract table from structured PDF text using positioning
-   */
-  private extractTableFromStructuredText(items: any[]): string[][] {
-    const table: string[][] = [];
-    const rows = new Map<number, Map<number, string>>();
-
-    // LedgerGroup items by Y position (rows) and X position (columns)
-    for (const item of items) {
-      const x = Math.round(item.transform[4] / 10) * 10; // Round X to nearest 10
-      const y = Math.round(item.transform[5] / 10) * 10; // Round Y to nearest 10
-      const text = item.str.trim();
-
-      if (!text) continue;
-
-      if (!rows.has(y)) {
-        rows.set(y, new Map());
-      }
-
-      const row = rows.get(y);
-      if (row.has(x)) {
-        row.set(x, row.get(x) + ' ' + text);
-      } else {
-        row.set(x, text);
-      }
-    }
-
-    // Convert to array and sort by Y (top to bottom)
-    const sortedRows = Array.from(rows.entries()).sort((a, b) => b[0] - a[0]);
-
-    // Convert each row to array and sort columns by X (left to right)
-    for (const [, rowMap] of sortedRows) {
-      const sortedCols = Array.from(rowMap.entries()).sort((a, b) => a[0] - b[0]);
-      const rowArray = sortedCols.map(([, text]) => text);
-
-      // Only include rows with multiple columns (likely part of a table)
-      if (rowArray.length >= 2) {
-        table.push(rowArray);
-      }
-    }
-
-    return table;
-  }
-
-  /**
-   * Extract tables from PDF text (simple implementation)
-   */
-  private extractTablesFromText(text: string): any[] {
-    // Simple table extraction: look for rows with multiple columns separated by whitespace
-    const lines = text.split('\n');
-    const tables: any[] = [];
-    let currentTable: string[][] = [];
-
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed) {
-        if (currentTable.length > 0) {
-          tables.push({ rows: currentTable });
-          currentTable = [];
-        }
-        continue;
-      }
-
-      // Split by multiple spaces (potential table columns)
-      const columns = trimmed.split(/\s{2,}/);
-      if (columns.length > 1) {
-        currentTable.push(columns);
-      } else if (currentTable.length > 0) {
-        // End of table
-        tables.push({ rows: currentTable });
-        currentTable = [];
-      }
-    }
-
-    if (currentTable.length > 0) {
-      tables.push({ rows: currentTable });
-    }
-
-    return tables;
   }
 
   /**

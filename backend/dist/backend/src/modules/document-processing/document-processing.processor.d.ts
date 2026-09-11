@@ -1,5 +1,6 @@
 import { Job } from 'bull';
 import { DocumentProcessingService } from './document-processing.service';
+import { JobMonitorService } from '../job-monitor/job-monitor.service';
 import { ProcessStatementWithPasswordDto } from './dto/process-statement-with-password.dto';
 export interface StatementProcessingJobData {
     requestId?: string;
@@ -22,13 +23,14 @@ export interface DocumentProcessingJobData {
 }
 export declare class DocumentProcessingProcessor {
     private readonly documentProcessingService;
+    private readonly jobMonitorService;
     private readonly logger;
-    constructor(documentProcessingService: DocumentProcessingService);
+    constructor(documentProcessingService: DocumentProcessingService, jobMonitorService: JobMonitorService);
     handleStatementProcessing(job: Job<StatementProcessingJobData>): Promise<{
         success: boolean;
         result: {
-            request: import("../../database/entities").DocumentProcessingRequest;
-            response: import("../../database/entities").DocumentProcessingResponse;
+            request: import("@database/entities").DocumentProcessingRequest;
+            response: import("@database/entities").DocumentProcessingResponse;
             parseResult: import("./document-processing.service").ParseResult;
             validationWarnings?: unknown[];
         };
@@ -39,7 +41,7 @@ export declare class DocumentProcessingProcessor {
         extractedData: Record<string, unknown>;
         requestId: string;
         responseId: string;
-        provider: import("../../database/entities").DocumentProcessingProvider;
+        provider: import("@database/entities").DocumentProcessingProvider;
         confidence: number;
         processingTimeMs: number;
     }>;

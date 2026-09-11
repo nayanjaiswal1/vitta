@@ -7,6 +7,9 @@ export interface ParsedTransaction {
     reference?: string;
     category?: string;
     transactionType?: 'expense' | 'income' | 'transfer' | 'lend' | 'borrow';
+    subType?: string;
+    upiReferenceId?: string;
+    vpa?: string;
 }
 export interface BankStatementParseResult {
     transactions: ParsedTransaction[];
@@ -26,8 +29,13 @@ export declare class BankStatementRegexParserService {
     private readonly logger;
     parseStatement(pdfText: string, tables?: any[]): Promise<BankStatementParseResult>;
     private extractTransactions;
+    private extractTransactionsFromText;
     private extractFromTables;
-    private findColumnIndex;
+    private isNoiseRow;
+    private hasValue;
+    private detectColumnRoles;
+    private hasPlausibleDateColumn;
+    private resolveDatesAndBuild;
     private extractAccountNumber;
     private detectBankName;
     private extractStatementPeriod;

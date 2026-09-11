@@ -60,7 +60,7 @@ export declare class TransactionDocumentIngestionService {
                 userId?: undefined;
                 participants?: undefined;
             };
-            documentSummary: Record<string, any> | DocumentProcessingResponse;
+            documentSummary: DocumentProcessingResponse | Record<string, any>;
             collaboration: {
                 contextType: TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
                 contextId: string;

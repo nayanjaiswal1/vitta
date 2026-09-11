@@ -168,9 +168,9 @@ export declare class ChatService {
                 userId?: undefined;
                 participants?: undefined;
             };
-            documentSummary: Record<string, any> | import("@database/entities").DocumentProcessingResponse;
+            documentSummary: import("@database/entities").DocumentProcessingResponse | Record<string, any>;
             collaboration: {
-                contextType: TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
+                contextType: "group" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "family";
                 contextId: string;
                 payerParticipantId: string;
                 splitMethod: "equal" | "exact" | "percentage" | "shares";

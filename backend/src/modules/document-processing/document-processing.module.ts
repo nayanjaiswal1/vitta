@@ -13,6 +13,7 @@ import { AiModule } from '../ai/ai.module';
 import { ImportModule } from '../import/import.module';
 import { AccountsModule } from '../accounts/accounts.module';
 import { TransactionsModule } from '../transactions/transactions.module';
+import { JobMonitorModule } from '../job-monitor/job-monitor.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { TransactionsModule } from '../transactions/transactions.module';
     ImportModule, // Import for bank statement parsers
     AccountsModule, // Import for AccountMatchingService
     forwardRef(() => TransactionsModule),
+    JobMonitorModule,
   ],
   controllers: [DocumentProcessingController],
   providers: [DocumentProcessingService, DocumentProcessingProcessor],

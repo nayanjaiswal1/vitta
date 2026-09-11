@@ -20,6 +20,7 @@ const roles_guard_1 = require("../../common/guards/roles.guard");
 const roles_decorator_1 = require("../../common/decorators/roles.decorator");
 const entities_1 = require("../../database/entities");
 const job_monitor_service_1 = require("./job-monitor.service");
+const entities_2 = require("../../database/entities");
 const dto_1 = require("./dto");
 let JobMonitorController = class JobMonitorController {
     constructor(jobMonitorService, reportsQueue, insightsQueue, emailQueue, transactionJobsQueue, statementProcessingQueue) {
@@ -159,6 +160,7 @@ let JobMonitorController = class JobMonitorController {
             case 'transaction-jobs':
                 return this.transactionJobsQueue;
             case 'statement-processing':
+            case entities_2.JobKind.DOCUMENT_PROCESSING:
                 return this.statementProcessingQueue;
             default:
                 return null;

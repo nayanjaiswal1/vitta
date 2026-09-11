@@ -1,4 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { StatementTable } from './pdf-table-extractor.util';
+import { DayMonth, inferYears, parseYearlessDate } from './statement-date-utils';
+import { detectTransactionSubType } from './statement-subtype-utils';
 
 export interface ParsedTransaction {
   date: string;
@@ -9,7 +12,39 @@ export interface ParsedTransaction {
   reference?: string;
   category?: string;
   transactionType?: 'expense' | 'income' | 'transfer' | 'lend' | 'borrow';
+  subType?: string;
+  upiReferenceId?: string;
+  vpa?: string;
 }
+
+type ColumnRole = 'date' | 'description' | 'debit' | 'credit' | 'balance' | 'amount';
+
+const HEADER_KEYWORDS: Record<ColumnRole, string[]> = {
+  date: ['date', 'trans date', 'posting date', 'value date', 'txn date'],
+  description: ['description', 'particulars', 'details', 'narration'],
+  debit: ['debit', 'dr', 'withdrawal'],
+  credit: ['credit', 'cr', 'deposit'],
+  balance: ['balance', 'closing balance'],
+  amount: ['amount'],
+};
+
+/** Matches a date with an explicit year (yearless dates are handled separately via parseYearlessDate). */
+const DATE_LIKE_CELL =
+  /^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}$|^\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}$|^\d{1,2}[\-\/]\w{3}[\-\/]\d{2,4}$/;
+
+/** Lines that look like table rows but are page furniture, not transactions. */
+const NOISE_ROW_PATTERNS = [
+  /page\s+\d+\s+of\s+\d+/i,
+  /brought\s+forward/i,
+  /carried\s+forward/i,
+  /^statement\s+of\s+account/i,
+  /^registered\s+office/i,
+  /computer\s+generated/i,
+  /^ifsc\s*:/i,
+  /^branch\s*:/i,
+  /^opening\s+balance/i,
+  /^closing\s+balance/i,
+];
 
 export interface BankStatementParseResult {
   transactions: ParsedTransaction[];
@@ -45,8 +80,12 @@ export class BankStatementRegexParserService {
     const statementPeriod = this.extractStatementPeriod(pdfText);
     const balances = this.extractBalances(pdfText);
 
-    // Extract transactions
-    const transactions = this.extractTransactions(pdfText, tables);
+    // Extract transactions. Yearless dates ("01/12") get their year inferred relative to
+    // the statement period's start year when we have one, else the current year.
+    const seedYear = statementPeriod
+      ? parseInt(statementPeriod.from.slice(0, 4), 10)
+      : new Date().getFullYear();
+    const transactions = this.extractTransactions(pdfText, tables, seedYear);
 
     if (transactions.length === 0) {
       notes.push('No transactions found using regex patterns');
@@ -79,9 +118,29 @@ export class BankStatementRegexParserService {
   }
 
   /**
+   * Extract transactions, preferring structured table rows (accurate column boundaries) and
+   * only falling back to whole-text regex sweeps when no table produced any rows — matching
+   * how a human would read the statement: look at the transaction table first.
+   */
+  private extractTransactions(
+    text: string,
+    tables: StatementTable[] | undefined,
+    seedYear: number,
+  ): ParsedTransaction[] {
+    if (tables && tables.length > 0) {
+      const tableTransactions = this.extractFromTables(tables, seedYear);
+      if (tableTransactions.length > 0) {
+        return this.sortByDate(this.removeDuplicates(tableTransactions));
+      }
+    }
+
+    return this.sortByDate(this.removeDuplicates(this.extractTransactionsFromText(text)));
+  }
+
+  /**
    * Extract transactions from text using multiple regex patterns
    */
-  private extractTransactions(text: string, tables?: any[]): ParsedTransaction[] {
+  private extractTransactionsFromText(text: string): ParsedTransaction[] {
     const transactions: ParsedTransaction[] = [];
 
     // Pattern 1: Standard format with date, description, debit/credit, balance
@@ -244,106 +303,236 @@ export class BankStatementRegexParserService {
       });
     }
 
-    // Pattern 4: From tables if available
-    if (tables && tables.length > 0) {
-      const tableTransactions = this.extractFromTables(tables);
-      transactions.push(...tableTransactions);
-    }
-
-    // Remove duplicates based on date, description, and amount
-    const uniqueTransactions = this.removeDuplicates(transactions);
-
-    // Sort by date
-    return this.sortByDate(uniqueTransactions);
+    return transactions;
   }
 
   /**
-   * Extract transactions from table structures
+   * Extract transactions from reconstructed table rows. Detects column roles from a header
+   * row when one exists (needs >=3 roles matched to trust it — a couple of accidental keyword
+   * hits shouldn't override real columns), falls back to the standard
+   * [date, description, debit, credit, balance] layout otherwise, skips page furniture rows,
+   * and stitches together rows split across a page/line wrap (a bare description line followed
+   * by a bare amount line is one transaction, not two).
    */
-  private extractFromTables(tables: any[]): ParsedTransaction[] {
+  private extractFromTables(tables: StatementTable[], seedYear: number): ParsedTransaction[] {
     const transactions: ParsedTransaction[] = [];
 
     for (const table of tables) {
-      if (!table.data || table.data.length < 2) continue;
+      if (!table.data || table.data.length < 1) continue;
 
-      // Find header row to identify columns
-      const headerRow = table.data[0].cells;
-      const dateColIndex = this.findColumnIndex(headerRow, ['date', 'trans date', 'posting date']);
-      const descColIndex = this.findColumnIndex(headerRow, [
-        'description',
-        'particulars',
-        'details',
-        'narration',
-      ]);
-      const amountColIndex = this.findColumnIndex(headerRow, ['amount', 'withdrawal', 'deposit']);
-      const debitColIndex = this.findColumnIndex(headerRow, ['debit', 'dr', 'withdrawal']);
-      const creditColIndex = this.findColumnIndex(headerRow, ['credit', 'cr', 'deposit']);
+      const roleMap = this.detectColumnRoles(table.data);
+      if (!roleMap) continue;
 
-      if (dateColIndex === -1 || descColIndex === -1) continue;
+      const headerRowIndex = roleMap.fromHeader ? roleMap.headerRowIndex : -1;
+      const rawRows: Array<{
+        date?: string;
+        description: string;
+        debit?: string;
+        credit?: string;
+        amount?: string;
+        balance?: string;
+      }> = [];
 
-      // Process data rows
-      for (let i = 1; i < table.data.length; i++) {
-        const row = table.data[i].cells;
+      let pendingDescription: string | null = null;
 
-        const date = row[dateColIndex];
-        const description = row[descColIndex];
+      for (let i = 0; i < table.data.length; i++) {
+        if (i === headerRowIndex) continue;
+        const cells = table.data[i].cells;
+        if (this.isNoiseRow(cells)) continue;
 
-        if (!date || !description) continue;
+        const get = (role: ColumnRole) => {
+          const idx = roleMap.roles[role];
+          return idx === undefined ? undefined : cells[idx]?.trim();
+        };
 
-        // Single amount column
-        if (amountColIndex !== -1) {
-          const amount = this.parseAmount(row[amountColIndex]);
-          if (amount !== 0) {
-            transactions.push({
-              date: this.normalizeDate(date),
-              description: description.trim(),
-              amount: Math.abs(amount),
-              type: amount < 0 ? 'debit' : 'credit',
-            });
-          }
+        const date = get('date');
+        const description = get('description') || '';
+        const debit = get('debit');
+        const credit = get('credit');
+        const amount = get('amount');
+        const balance = get('balance');
+        const hasAmount = !!(this.hasValue(debit) || this.hasValue(credit) || this.hasValue(amount));
+
+        if (!date && !hasAmount && description) {
+          // Continuation line: extra description text wrapped onto its own row.
+          pendingDescription = pendingDescription ? `${pendingDescription} ${description}` : description;
+          continue;
         }
 
-        // Separate debit/credit columns
-        if (debitColIndex !== -1 && row[debitColIndex]) {
-          const amount = this.parseAmount(row[debitColIndex]);
-          if (amount > 0) {
-            transactions.push({
-              date: this.normalizeDate(date),
-              description: description.trim(),
-              amount,
-              type: 'debit',
-            });
+        if (!date || !hasAmount) {
+          // Incomplete row we can't place yet — fold whatever text it has into the pending
+          // description so it isn't lost if the next row completes the transaction.
+          if (description) {
+            pendingDescription = pendingDescription
+              ? `${pendingDescription} ${description}`
+              : description;
           }
+          continue;
         }
 
-        if (creditColIndex !== -1 && row[creditColIndex]) {
-          const amount = this.parseAmount(row[creditColIndex]);
-          if (amount > 0) {
-            transactions.push({
-              date: this.normalizeDate(date),
-              description: description.trim(),
-              amount,
-              type: 'credit',
-            });
-          }
-        }
+        const finalDescription = pendingDescription
+          ? `${pendingDescription} ${description}`.trim()
+          : description;
+        pendingDescription = null;
+
+        rawRows.push({ date, description: finalDescription, debit, credit, amount, balance });
       }
+
+      transactions.push(...this.resolveDatesAndBuild(rawRows, seedYear));
     }
 
     return transactions;
   }
 
+  /** True if a table row is page furniture (headers/footers/addresses) rather than a transaction. */
+  private isNoiseRow(cells: string[]): boolean {
+    const joined = cells.join(' ');
+    return NOISE_ROW_PATTERNS.some((pattern) => pattern.test(joined));
+  }
+
+  private hasValue(cell: string | undefined): boolean {
+    return !!cell && cell !== '-' && cell !== '.' && /\d/.test(cell);
+  }
+
   /**
-   * Find column index by matching header names
+   * Finds a header row (first 5 rows) that matches >=3 known column-name keywords. If none
+   * qualifies, falls back to the standard positional layout for the row's column count —
+   * still requires that shape to be plausible (>=3 columns) rather than guessing blindly.
    */
-  private findColumnIndex(headers: string[], keywords: string[]): number {
-    for (let i = 0; i < headers.length; i++) {
-      const header = headers[i].toLowerCase().trim();
-      if (keywords.some((keyword) => header.includes(keyword))) {
-        return i;
+  private detectColumnRoles(
+    rows: Array<{ cells: string[] }>,
+  ): { roles: Partial<Record<ColumnRole, number>>; fromHeader: boolean; headerRowIndex: number } | null {
+    const searchLimit = Math.min(5, rows.length);
+
+    for (let i = 0; i < searchLimit; i++) {
+      const headerCells = rows[i].cells;
+      const roles: Partial<Record<ColumnRole, number>> = {};
+
+      headerCells.forEach((cell, colIndex) => {
+        const normalized = cell.toLowerCase().trim();
+        for (const role of Object.keys(HEADER_KEYWORDS) as ColumnRole[]) {
+          if (roles[role] !== undefined) continue;
+          if (HEADER_KEYWORDS[role].some((keyword) => normalized.includes(keyword))) {
+            roles[role] = colIndex;
+          }
+        }
+      });
+
+      if (
+        Object.keys(roles).length >= 3 &&
+        roles.date !== undefined &&
+        this.hasPlausibleDateColumn(rows, roles.date, i + 1)
+      ) {
+        return { roles, fromHeader: true, headerRowIndex: i };
       }
     }
-    return -1;
+
+    // Positional fallback: the widest row tells us the table's column count. Only trust it
+    // if that column actually looks like dates — otherwise this is a summary/info table
+    // (e.g. a credit-card statement's "Full Name / Opening Balance / Contact Number" block),
+    // not the transaction table, and treating it as one produces garbage rows.
+    const maxColumns = Math.max(...rows.map((row) => row.cells.length));
+    if (maxColumns >= 3 && maxColumns <= 6) {
+      const layouts: Record<number, ColumnRole[]> = {
+        3: ['date', 'description', 'amount'],
+        4: ['date', 'description', 'amount', 'balance'],
+        5: ['date', 'description', 'debit', 'credit', 'balance'],
+        6: ['date', 'description', 'debit', 'credit', 'balance', 'balance'],
+      };
+      const layout = layouts[maxColumns];
+      if (layout && this.hasPlausibleDateColumn(rows, 0, 0)) {
+        const roles: Partial<Record<ColumnRole, number>> = {};
+        layout.forEach((role, index) => {
+          if (roles[role] === undefined) roles[role] = index;
+        });
+        return { roles, fromHeader: false, headerRowIndex: -1 };
+      }
+    }
+
+    return null;
+  }
+
+  /** True if at least a third of the non-empty cells in this column look like a date. */
+  private hasPlausibleDateColumn(
+    rows: Array<{ cells: string[] }>,
+    columnIndex: number,
+    fromRow: number,
+  ): boolean {
+    let candidates = 0;
+    let dateLike = 0;
+
+    for (let i = fromRow; i < rows.length; i++) {
+      const cell = rows[i].cells[columnIndex]?.trim();
+      if (!cell) continue;
+      candidates += 1;
+      if (DATE_LIKE_CELL.test(cell) || parseYearlessDate(cell)) {
+        dateLike += 1;
+      }
+    }
+
+    return candidates > 0 && dateLike / candidates >= 0.34;
+  }
+
+  /**
+   * Resolves each row's date (inferring the year for yearless dates as one batch, in row
+   * order) and turns the debit/credit/amount cells into a signed ParsedTransaction.
+   */
+  private resolveDatesAndBuild(
+    rows: Array<{
+      date?: string;
+      description: string;
+      debit?: string;
+      credit?: string;
+      amount?: string;
+      balance?: string;
+    }>,
+    seedYear: number,
+  ): ParsedTransaction[] {
+    const yearless: DayMonth[] = [];
+    const yearlessIndexes: number[] = [];
+
+    rows.forEach((row, index) => {
+      const parsed = row.date ? parseYearlessDate(row.date) : null;
+      if (parsed) {
+        yearless.push(parsed);
+        yearlessIndexes.push(index);
+      }
+    });
+
+    const inferredYears = inferYears(yearless, seedYear);
+    const resolvedDates = new Map<number, string>();
+    yearlessIndexes.forEach((rowIndex, i) => {
+      const { day, month } = yearless[i];
+      const year = inferredYears[i];
+      resolvedDates.set(
+        rowIndex,
+        `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+      );
+    });
+
+    const transactions: ParsedTransaction[] = [];
+
+    rows.forEach((row, index) => {
+      const date = resolvedDates.get(index) ?? this.normalizeDate(row.date!);
+      const description = row.description.trim();
+      const subTypeInfo = detectTransactionSubType(description);
+      const balance = this.hasValue(row.balance) ? this.parseAmount(row.balance!) : undefined;
+
+      const pushTxn = (amountStr: string, type: 'debit' | 'credit') => {
+        const amount = Math.abs(this.parseAmount(amountStr));
+        if (amount <= 0) return;
+        transactions.push({ date, description, amount, type, balance, ...subTypeInfo });
+      };
+
+      if (this.hasValue(row.amount)) {
+        const signedAmount = this.parseAmount(row.amount!);
+        pushTxn(row.amount!, signedAmount < 0 ? 'debit' : 'credit');
+      }
+      if (this.hasValue(row.debit)) pushTxn(row.debit!, 'debit');
+      if (this.hasValue(row.credit)) pushTxn(row.credit!, 'credit');
+    });
+
+    return transactions;
   }
 
   /**

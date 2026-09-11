@@ -2,6 +2,8 @@ import { Processor, Process, OnQueueActive, OnQueueCompleted, OnQueueFailed } fr
 import { Job } from 'bull';
 import { Logger } from '@nestjs/common';
 import { DocumentProcessingService } from './document-processing.service';
+import { JobMonitorService } from '../job-monitor/job-monitor.service';
+import { JobStatus } from '@database/entities';
 import { ProcessStatementWithPasswordDto } from './dto/process-statement-with-password.dto';
 import { dirname } from 'path';
 
@@ -30,7 +32,10 @@ export interface DocumentProcessingJobData {
 export class DocumentProcessingProcessor {
   private readonly logger = new Logger(DocumentProcessingProcessor.name);
 
-  constructor(private readonly documentProcessingService: DocumentProcessingService) {}
+  constructor(
+    private readonly documentProcessingService: DocumentProcessingService,
+    private readonly jobMonitorService: JobMonitorService,
+  ) {}
 
   @Process('process-statement')
   async handleStatementProcessing(job: Job<StatementProcessingJobData>) {
@@ -146,11 +151,17 @@ export class DocumentProcessingProcessor {
   @OnQueueActive()
   onActive(job: Job<StatementProcessingJobData | DocumentProcessingJobData>) {
     this.logger.log(`[Job ${job.id}] Started processing: ${job.data.fileName}`);
+    if (job.name === 'process-statement') {
+      void this.jobMonitorService.updateJobStatus(String(job.id), JobStatus.ACTIVE);
+    }
   }
 
   @OnQueueCompleted()
   onCompleted(job: Job<StatementProcessingJobData | DocumentProcessingJobData>, _result: any) {
     this.logger.log(`[Job ${job.id}] Completed processing: ${job.data.fileName}`);
+    if (job.name === 'process-statement') {
+      void this.jobMonitorService.updateJobStatus(String(job.id), JobStatus.COMPLETED);
+    }
   }
 
   @OnQueueFailed()
@@ -158,5 +169,8 @@ export class DocumentProcessingProcessor {
     this.logger.error(
       `[Job ${job.id}] ❌ Failed processing: ${job.data.fileName}. Error: ${error.message}`,
     );
+    if (job.name === 'process-statement') {
+      void this.jobMonitorService.updateJobStatus(String(job.id), JobStatus.FAILED, error.message);
+    }
   }
 }

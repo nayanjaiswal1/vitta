@@ -11,7 +11,7 @@ export class StatementNormalizerService {
       filePath,
       fileType: this.detectFileType(filePath, extractedText),
       extractedText,
-      tables: pdfData.tables as Array<{ data?: Array<{ cells: string[] }> }> | undefined,
+      tables: pdfData.tables,
       pageCount: pdfData.numPages,
       metadata: (pdfData.metadata as Record<string, unknown>) || undefined,
       layoutFingerprint: this.buildLayoutFingerprint(extractedText, pdfData.tables),

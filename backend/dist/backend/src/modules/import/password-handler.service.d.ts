@@ -1,5 +1,6 @@
 import { User } from '@/database/entities/user.entity';
 import { PasswordGeneratorService } from './password-generator.service';
+import { StatementTable } from './pdf-table-extractor.util';
 export interface PasswordUnlockOptions {
     userPassword?: string;
     storedPassword?: string;
@@ -11,7 +12,7 @@ export interface PasswordUnlockOptions {
 }
 export interface PasswordUnlockResult {
     text: string;
-    tables?: any[];
+    tables?: StatementTable[];
     numPages: number;
     passwordUsed?: string;
     attemptsCount: number;
@@ -24,7 +25,5 @@ export declare class PasswordHandlerService {
     attemptUnlock(filePath: string, options: PasswordUnlockOptions): Promise<PasswordUnlockResult>;
     private buildPasswordList;
     private isPasswordError;
-    private extractTableFromStructuredText;
-    private extractTablesFromText;
     isValidPassword(password: string): boolean;
 }

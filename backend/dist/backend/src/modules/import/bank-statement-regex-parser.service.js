@@ -9,6 +9,29 @@ var BankStatementRegexParserService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BankStatementRegexParserService = void 0;
 const common_1 = require("@nestjs/common");
+const statement_date_utils_1 = require("./statement-date-utils");
+const statement_subtype_utils_1 = require("./statement-subtype-utils");
+const HEADER_KEYWORDS = {
+    date: ['date', 'trans date', 'posting date', 'value date', 'txn date'],
+    description: ['description', 'particulars', 'details', 'narration'],
+    debit: ['debit', 'dr', 'withdrawal'],
+    credit: ['credit', 'cr', 'deposit'],
+    balance: ['balance', 'closing balance'],
+    amount: ['amount'],
+};
+const DATE_LIKE_CELL = /^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}$|^\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}$|^\d{1,2}[\-\/]\w{3}[\-\/]\d{2,4}$/;
+const NOISE_ROW_PATTERNS = [
+    /page\s+\d+\s+of\s+\d+/i,
+    /brought\s+forward/i,
+    /carried\s+forward/i,
+    /^statement\s+of\s+account/i,
+    /^registered\s+office/i,
+    /computer\s+generated/i,
+    /^ifsc\s*:/i,
+    /^branch\s*:/i,
+    /^opening\s+balance/i,
+    /^closing\s+balance/i,
+];
 let BankStatementRegexParserService = BankStatementRegexParserService_1 = class BankStatementRegexParserService {
     constructor() {
         this.logger = new common_1.Logger(BankStatementRegexParserService_1.name);
@@ -19,7 +42,10 @@ let BankStatementRegexParserService = BankStatementRegexParserService_1 = class 
         const bankName = this.detectBankName(pdfText);
         const statementPeriod = this.extractStatementPeriod(pdfText);
         const balances = this.extractBalances(pdfText);
-        const transactions = this.extractTransactions(pdfText, tables);
+        const seedYear = statementPeriod
+            ? parseInt(statementPeriod.from.slice(0, 4), 10)
+            : new Date().getFullYear();
+        const transactions = this.extractTransactions(pdfText, tables, seedYear);
         if (transactions.length === 0) {
             notes.push('No transactions found using regex patterns');
         }
@@ -37,7 +63,16 @@ let BankStatementRegexParserService = BankStatementRegexParserService_1 = class 
             parserNotes: notes.length > 0 ? notes : undefined,
         };
     }
-    extractTransactions(text, tables) {
+    extractTransactions(text, tables, seedYear) {
+        if (tables && tables.length > 0) {
+            const tableTransactions = this.extractFromTables(tables, seedYear);
+            if (tableTransactions.length > 0) {
+                return this.sortByDate(this.removeDuplicates(tableTransactions));
+            }
+        }
+        return this.sortByDate(this.removeDuplicates(this.extractTransactionsFromText(text)));
+    }
+    extractTransactionsFromText(text) {
         const transactions = [];
         const pattern1 = /(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\s+(.+?)\s+([\+\-]?\$?[\d,]+\.\d{2})(?:\s+([\d,]+\.\d{2}))?/g;
         let match;
@@ -144,82 +179,159 @@ let BankStatementRegexParserService = BankStatementRegexParserService_1 = class 
                 type,
             });
         }
-        if (tables && tables.length > 0) {
-            const tableTransactions = this.extractFromTables(tables);
-            transactions.push(...tableTransactions);
-        }
-        const uniqueTransactions = this.removeDuplicates(transactions);
-        return this.sortByDate(uniqueTransactions);
+        return transactions;
     }
-    extractFromTables(tables) {
+    extractFromTables(tables, seedYear) {
         const transactions = [];
         for (const table of tables) {
-            if (!table.data || table.data.length < 2)
+            if (!table.data || table.data.length < 1)
                 continue;
-            const headerRow = table.data[0].cells;
-            const dateColIndex = this.findColumnIndex(headerRow, ['date', 'trans date', 'posting date']);
-            const descColIndex = this.findColumnIndex(headerRow, [
-                'description',
-                'particulars',
-                'details',
-                'narration',
-            ]);
-            const amountColIndex = this.findColumnIndex(headerRow, ['amount', 'withdrawal', 'deposit']);
-            const debitColIndex = this.findColumnIndex(headerRow, ['debit', 'dr', 'withdrawal']);
-            const creditColIndex = this.findColumnIndex(headerRow, ['credit', 'cr', 'deposit']);
-            if (dateColIndex === -1 || descColIndex === -1)
+            const roleMap = this.detectColumnRoles(table.data);
+            if (!roleMap)
                 continue;
-            for (let i = 1; i < table.data.length; i++) {
-                const row = table.data[i].cells;
-                const date = row[dateColIndex];
-                const description = row[descColIndex];
-                if (!date || !description)
+            const headerRowIndex = roleMap.fromHeader ? roleMap.headerRowIndex : -1;
+            const rawRows = [];
+            let pendingDescription = null;
+            for (let i = 0; i < table.data.length; i++) {
+                if (i === headerRowIndex)
                     continue;
-                if (amountColIndex !== -1) {
-                    const amount = this.parseAmount(row[amountColIndex]);
-                    if (amount !== 0) {
-                        transactions.push({
-                            date: this.normalizeDate(date),
-                            description: description.trim(),
-                            amount: Math.abs(amount),
-                            type: amount < 0 ? 'debit' : 'credit',
-                        });
-                    }
+                const cells = table.data[i].cells;
+                if (this.isNoiseRow(cells))
+                    continue;
+                const get = (role) => {
+                    const idx = roleMap.roles[role];
+                    return idx === undefined ? undefined : cells[idx]?.trim();
+                };
+                const date = get('date');
+                const description = get('description') || '';
+                const debit = get('debit');
+                const credit = get('credit');
+                const amount = get('amount');
+                const balance = get('balance');
+                const hasAmount = !!(this.hasValue(debit) || this.hasValue(credit) || this.hasValue(amount));
+                if (!date && !hasAmount && description) {
+                    pendingDescription = pendingDescription ? `${pendingDescription} ${description}` : description;
+                    continue;
                 }
-                if (debitColIndex !== -1 && row[debitColIndex]) {
-                    const amount = this.parseAmount(row[debitColIndex]);
-                    if (amount > 0) {
-                        transactions.push({
-                            date: this.normalizeDate(date),
-                            description: description.trim(),
-                            amount,
-                            type: 'debit',
-                        });
+                if (!date || !hasAmount) {
+                    if (description) {
+                        pendingDescription = pendingDescription
+                            ? `${pendingDescription} ${description}`
+                            : description;
                     }
+                    continue;
                 }
-                if (creditColIndex !== -1 && row[creditColIndex]) {
-                    const amount = this.parseAmount(row[creditColIndex]);
-                    if (amount > 0) {
-                        transactions.push({
-                            date: this.normalizeDate(date),
-                            description: description.trim(),
-                            amount,
-                            type: 'credit',
-                        });
-                    }
-                }
+                const finalDescription = pendingDescription
+                    ? `${pendingDescription} ${description}`.trim()
+                    : description;
+                pendingDescription = null;
+                rawRows.push({ date, description: finalDescription, debit, credit, amount, balance });
             }
+            transactions.push(...this.resolveDatesAndBuild(rawRows, seedYear));
         }
         return transactions;
     }
-    findColumnIndex(headers, keywords) {
-        for (let i = 0; i < headers.length; i++) {
-            const header = headers[i].toLowerCase().trim();
-            if (keywords.some((keyword) => header.includes(keyword))) {
-                return i;
+    isNoiseRow(cells) {
+        const joined = cells.join(' ');
+        return NOISE_ROW_PATTERNS.some((pattern) => pattern.test(joined));
+    }
+    hasValue(cell) {
+        return !!cell && cell !== '-' && cell !== '.' && /\d/.test(cell);
+    }
+    detectColumnRoles(rows) {
+        const searchLimit = Math.min(5, rows.length);
+        for (let i = 0; i < searchLimit; i++) {
+            const headerCells = rows[i].cells;
+            const roles = {};
+            headerCells.forEach((cell, colIndex) => {
+                const normalized = cell.toLowerCase().trim();
+                for (const role of Object.keys(HEADER_KEYWORDS)) {
+                    if (roles[role] !== undefined)
+                        continue;
+                    if (HEADER_KEYWORDS[role].some((keyword) => normalized.includes(keyword))) {
+                        roles[role] = colIndex;
+                    }
+                }
+            });
+            if (Object.keys(roles).length >= 3 &&
+                roles.date !== undefined &&
+                this.hasPlausibleDateColumn(rows, roles.date, i + 1)) {
+                return { roles, fromHeader: true, headerRowIndex: i };
             }
         }
-        return -1;
+        const maxColumns = Math.max(...rows.map((row) => row.cells.length));
+        if (maxColumns >= 3 && maxColumns <= 6) {
+            const layouts = {
+                3: ['date', 'description', 'amount'],
+                4: ['date', 'description', 'amount', 'balance'],
+                5: ['date', 'description', 'debit', 'credit', 'balance'],
+                6: ['date', 'description', 'debit', 'credit', 'balance', 'balance'],
+            };
+            const layout = layouts[maxColumns];
+            if (layout && this.hasPlausibleDateColumn(rows, 0, 0)) {
+                const roles = {};
+                layout.forEach((role, index) => {
+                    if (roles[role] === undefined)
+                        roles[role] = index;
+                });
+                return { roles, fromHeader: false, headerRowIndex: -1 };
+            }
+        }
+        return null;
+    }
+    hasPlausibleDateColumn(rows, columnIndex, fromRow) {
+        let candidates = 0;
+        let dateLike = 0;
+        for (let i = fromRow; i < rows.length; i++) {
+            const cell = rows[i].cells[columnIndex]?.trim();
+            if (!cell)
+                continue;
+            candidates += 1;
+            if (DATE_LIKE_CELL.test(cell) || (0, statement_date_utils_1.parseYearlessDate)(cell)) {
+                dateLike += 1;
+            }
+        }
+        return candidates > 0 && dateLike / candidates >= 0.34;
+    }
+    resolveDatesAndBuild(rows, seedYear) {
+        const yearless = [];
+        const yearlessIndexes = [];
+        rows.forEach((row, index) => {
+            const parsed = row.date ? (0, statement_date_utils_1.parseYearlessDate)(row.date) : null;
+            if (parsed) {
+                yearless.push(parsed);
+                yearlessIndexes.push(index);
+            }
+        });
+        const inferredYears = (0, statement_date_utils_1.inferYears)(yearless, seedYear);
+        const resolvedDates = new Map();
+        yearlessIndexes.forEach((rowIndex, i) => {
+            const { day, month } = yearless[i];
+            const year = inferredYears[i];
+            resolvedDates.set(rowIndex, `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`);
+        });
+        const transactions = [];
+        rows.forEach((row, index) => {
+            const date = resolvedDates.get(index) ?? this.normalizeDate(row.date);
+            const description = row.description.trim();
+            const subTypeInfo = (0, statement_subtype_utils_1.detectTransactionSubType)(description);
+            const balance = this.hasValue(row.balance) ? this.parseAmount(row.balance) : undefined;
+            const pushTxn = (amountStr, type) => {
+                const amount = Math.abs(this.parseAmount(amountStr));
+                if (amount <= 0)
+                    return;
+                transactions.push({ date, description, amount, type, balance, ...subTypeInfo });
+            };
+            if (this.hasValue(row.amount)) {
+                const signedAmount = this.parseAmount(row.amount);
+                pushTxn(row.amount, signedAmount < 0 ? 'debit' : 'credit');
+            }
+            if (this.hasValue(row.debit))
+                pushTxn(row.debit, 'debit');
+            if (this.hasValue(row.credit))
+                pushTxn(row.credit, 'credit');
+        });
+        return transactions;
     }
     extractAccountNumber(text) {
         const patterns = [
