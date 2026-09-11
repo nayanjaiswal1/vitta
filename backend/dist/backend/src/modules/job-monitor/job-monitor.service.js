@@ -18,6 +18,46 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const entities_1 = require("../../database/entities");
+const QUEUE_NAME_BY_KIND = {
+    [entities_1.JobKind.DOCUMENT_PROCESSING]: 'statement-processing',
+    [entities_1.JobKind.EMAIL_SYNC]: 'email',
+    [entities_1.JobKind.TRANSACTION_IMPORT]: 'transaction-jobs',
+    [entities_1.JobKind.REPORT_GENERATION]: 'reports',
+    [entities_1.JobKind.INSIGHTS_GENERATION]: 'insights',
+};
+function toApiJob(job) {
+    const duration = job.startedAt && job.completedAt
+        ? job.completedAt.getTime() - job.startedAt.getTime()
+        : 0;
+    return {
+        id: job.id,
+        bullJobId: job.id,
+        queueName: QUEUE_NAME_BY_KIND[job.kind] ?? job.kind,
+        type: job.kind,
+        status: job.status,
+        priority: job.priority,
+        data: job.payload,
+        progress: null,
+        result: job.result,
+        error: job.errorMessage,
+        stackTrace: null,
+        attempts: job.attempts,
+        maxAttempts: job.maxAttempts,
+        userId: job.userId,
+        startedAt: job.startedAt,
+        completedAt: job.completedAt,
+        failedAt: job.status === entities_1.JobStatus.FAILED ? job.completedAt : null,
+        processedBy: null,
+        duration,
+        timeout: null,
+        isDuplicate: false,
+        deduplicationKey: null,
+        rateLimitKey: null,
+        metadata: job.payload,
+        createdAt: job.createdAt,
+        updatedAt: job.updatedAt,
+    };
+}
 let JobMonitorService = JobMonitorService_1 = class JobMonitorService {
     constructor(jobRepository, jobLogRepository) {
         this.jobRepository = jobRepository;
@@ -68,13 +108,16 @@ let JobMonitorService = JobMonitorService_1 = class JobMonitorService {
             .skip((page - 1) * limit)
             .take(limit);
         const [jobs, total] = await qb.getManyAndCount();
-        return { jobs, total, page, limit, totalPages: Math.ceil(total / limit) };
+        return { jobs: jobs.map(toApiJob), total, page, limit, totalPages: Math.ceil(total / limit) };
     }
     async getJobById(id) {
         const job = await this.jobRepository.findOne({ where: { id } });
         if (!job)
             throw new common_1.NotFoundException(`Job ${id} not found`);
         return job;
+    }
+    async getJobByIdForApi(id) {
+        return toApiJob(await this.getJobById(id));
     }
     async getJobLogs(jobId, limit = 100) {
         return this.jobLogRepository.find({
@@ -87,18 +130,34 @@ let JobMonitorService = JobMonitorService_1 = class JobMonitorService {
         const qb = this.jobRepository.createQueryBuilder('job');
         if (userId)
             qb.where('job.userId = :userId', { userId });
-        const [total, waiting, active, completed, failed] = await Promise.all([
+        const [total, waiting, active, completed, failed, delayed, paused, byKindRows, completedJobs] = await Promise.all([
             qb.getCount(),
             qb.clone().andWhere('job.status = :s', { s: entities_1.JobStatus.WAITING }).getCount(),
             qb.clone().andWhere('job.status = :s', { s: entities_1.JobStatus.ACTIVE }).getCount(),
             qb.clone().andWhere('job.status = :s', { s: entities_1.JobStatus.COMPLETED }).getCount(),
             qb.clone().andWhere('job.status = :s', { s: entities_1.JobStatus.FAILED }).getCount(),
+            qb.clone().andWhere('job.status = :s', { s: entities_1.JobStatus.DELAYED }).getCount(),
+            qb.clone().andWhere('job.status = :s', { s: entities_1.JobStatus.PAUSED }).getCount(),
+            qb.clone().select('job.kind', 'kind').addSelect('COUNT(*)', 'count').groupBy('job.kind').getRawMany(),
+            qb
+                .clone()
+                .andWhere('job.status = :s', { s: entities_1.JobStatus.COMPLETED })
+                .andWhere('job.started_at IS NOT NULL')
+                .andWhere('job.completed_at IS NOT NULL')
+                .getMany(),
         ]);
         const totalProcessed = completed + failed;
+        const byType = Object.fromEntries(byKindRows.map((row) => [row.kind, Number(row.count)]));
+        const avgDuration = completedJobs.length
+            ? Math.round(completedJobs.reduce((sum, job) => sum + (job.completedAt.getTime() - job.startedAt.getTime()), 0) / completedJobs.length)
+            : 0;
         return {
             total,
-            byStatus: { waiting, active, completed, failed },
+            byStatus: { waiting, active, completed, failed, delayed, paused },
+            byType,
             successRate: totalProcessed > 0 ? Math.round((completed / totalProcessed) * 10000) / 100 : 0,
+            avgDuration,
+            activeJobs: active,
         };
     }
     async cleanOldJobs(dto) {

@@ -35,7 +35,7 @@ let JobMonitorController = class JobMonitorController {
         return await this.jobMonitorService.getJobs(query);
     }
     async getJobById(id) {
-        return await this.jobMonitorService.getJobById(id);
+        return await this.jobMonitorService.getJobByIdForApi(id);
     }
     async getJobLogs(id) {
         return await this.jobMonitorService.getJobLogs(id);

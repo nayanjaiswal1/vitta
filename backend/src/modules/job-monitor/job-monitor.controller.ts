@@ -48,7 +48,7 @@ export class JobMonitorController {
    */
   @Get('jobs/:id')
   async getJobById(@Param('id') id: string) {
-    return await this.jobMonitorService.getJobById(id);
+    return await this.jobMonitorService.getJobByIdForApi(id);
   }
 
   /**
