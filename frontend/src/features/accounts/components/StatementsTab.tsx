@@ -76,8 +76,11 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
         params: { accountId },
       });
     },
-    refetchInterval: (data) => {
-      // Auto-refresh every 2 seconds if there are processing statements
+    refetchInterval: (query) => {
+      // Auto-refresh every 2 seconds if there are processing statements.
+      // TanStack Query v5 passes the Query instance here, not the data itself —
+      // read query.state.data (see useJobStatus.ts for the same pattern).
+      const data = query.state.data;
       if (!Array.isArray(data)) return false;
       const hasProcessing = data.some(
         (s: StatementItem) =>
