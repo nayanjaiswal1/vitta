@@ -1,10 +1,15 @@
 import { TransactionsService } from './transactions.service';
+import { AiService } from '../ai/ai.service';
+import { GroupsService } from '../groups/groups.service';
 import { Transaction } from '@database/entities';
 import { CreateTransactionDto, UpdateTransactionDto, GetStatsDto, TransactionFilters } from './dto/transaction.dto';
 import { RecordTransactionSettlementDto } from './dto/record-transaction-settlement.dto';
+import { SplitTransactionDto } from '../groups/dto/split-transaction.dto';
 export declare class TransactionsController {
     private readonly transactionsService;
-    constructor(transactionsService: TransactionsService);
+    private readonly aiService;
+    private readonly groupsService;
+    constructor(transactionsService: TransactionsService, aiService: AiService, groupsService: GroupsService);
     create(userId: string, createDto: CreateTransactionDto): Promise<Transaction>;
     findAll(userId: string, filters: TransactionFilters): Promise<{
         direction: import("@database/entities").TransactionType;
@@ -15,6 +20,26 @@ export declare class TransactionsController {
         reviewNotes: string;
         ownerUserId: string;
         merchantName: unknown;
+        paidBy: {
+            kind: "participant";
+            id: string;
+            name: string;
+            userId: string;
+            participants: {
+                memberId: string;
+                name: string;
+                userId: string;
+                shareAmount: number;
+            }[];
+            iconKey?: undefined;
+        } | {
+            kind: "account";
+            id: string;
+            name: string;
+            iconKey: string;
+            userId?: undefined;
+            participants?: undefined;
+        };
         documentSummary: Record<string, any> | import("@database/entities").DocumentProcessingResponse;
         collaboration: {
             contextType: "family" | "group" | "lend" | "borrow" | import("./dto/transaction.dto").TransactionScope.SHARED | import("./dto/transaction.dto").TransactionScope.GROUP | import("./dto/transaction.dto").TransactionScope.FAMILY | import("./dto/transaction.dto").TransactionScope.LEND | import("./dto/transaction.dto").TransactionScope.BORROW | "shared";
@@ -103,6 +128,8 @@ export declare class TransactionsController {
         notes: string | null;
         location: string | null;
         referenceNumber: string | null;
+        aiDisplayName: string | null;
+        aiIconKey: string | null;
         transferToAccountId: string | null;
         transferToAccount: import("@database/entities").Account | null;
         transferPairId: string | null;
@@ -145,6 +172,26 @@ export declare class TransactionsController {
         reviewNotes: string;
         ownerUserId: string;
         merchantName: unknown;
+        paidBy: {
+            kind: "participant";
+            id: string;
+            name: string;
+            userId: string;
+            participants: {
+                memberId: string;
+                name: string;
+                userId: string;
+                shareAmount: number;
+            }[];
+            iconKey?: undefined;
+        } | {
+            kind: "account";
+            id: string;
+            name: string;
+            iconKey: string;
+            userId?: undefined;
+            participants?: undefined;
+        };
         documentSummary: Record<string, any> | import("@database/entities").DocumentProcessingResponse;
         collaboration: {
             contextType: "family" | "group" | "lend" | "borrow" | import("./dto/transaction.dto").TransactionScope.SHARED | import("./dto/transaction.dto").TransactionScope.GROUP | import("./dto/transaction.dto").TransactionScope.FAMILY | import("./dto/transaction.dto").TransactionScope.LEND | import("./dto/transaction.dto").TransactionScope.BORROW | "shared";
@@ -233,6 +280,8 @@ export declare class TransactionsController {
         notes: string | null;
         location: string | null;
         referenceNumber: string | null;
+        aiDisplayName: string | null;
+        aiIconKey: string | null;
         transferToAccountId: string | null;
         transferToAccount: import("@database/entities").Account | null;
         transferPairId: string | null;
@@ -279,6 +328,26 @@ export declare class TransactionsController {
         reviewNotes: string;
         ownerUserId: string;
         merchantName: unknown;
+        paidBy: {
+            kind: "participant";
+            id: string;
+            name: string;
+            userId: string;
+            participants: {
+                memberId: string;
+                name: string;
+                userId: string;
+                shareAmount: number;
+            }[];
+            iconKey?: undefined;
+        } | {
+            kind: "account";
+            id: string;
+            name: string;
+            iconKey: string;
+            userId?: undefined;
+            participants?: undefined;
+        };
         documentSummary: Record<string, unknown>;
         collaboration: {
             contextType: "family" | "group" | "lend" | "borrow" | import("./dto/transaction.dto").TransactionScope.SHARED | import("./dto/transaction.dto").TransactionScope.GROUP | import("./dto/transaction.dto").TransactionScope.FAMILY | import("./dto/transaction.dto").TransactionScope.LEND | import("./dto/transaction.dto").TransactionScope.BORROW | "shared";
@@ -367,6 +436,8 @@ export declare class TransactionsController {
         notes: string | null;
         location: string | null;
         referenceNumber: string | null;
+        aiDisplayName: string | null;
+        aiIconKey: string | null;
         transferToAccountId: string | null;
         transferToAccount: import("@database/entities").Account | null;
         transferPairId: string | null;
@@ -403,6 +474,26 @@ export declare class TransactionsController {
         reviewNotes: string;
         ownerUserId: string;
         merchantName: unknown;
+        paidBy: {
+            kind: "participant";
+            id: string;
+            name: string;
+            userId: string;
+            participants: {
+                memberId: string;
+                name: string;
+                userId: string;
+                shareAmount: number;
+            }[];
+            iconKey?: undefined;
+        } | {
+            kind: "account";
+            id: string;
+            name: string;
+            iconKey: string;
+            userId?: undefined;
+            participants?: undefined;
+        };
         documentSummary: Record<string, any> | import("@database/entities").DocumentProcessingResponse;
         collaboration: {
             contextType: "family" | "group" | "lend" | "borrow" | import("./dto/transaction.dto").TransactionScope.SHARED | import("./dto/transaction.dto").TransactionScope.GROUP | import("./dto/transaction.dto").TransactionScope.FAMILY | import("./dto/transaction.dto").TransactionScope.LEND | import("./dto/transaction.dto").TransactionScope.BORROW | "shared";
@@ -491,6 +582,8 @@ export declare class TransactionsController {
         notes: string | null;
         location: string | null;
         referenceNumber: string | null;
+        aiDisplayName: string | null;
+        aiIconKey: string | null;
         transferToAccountId: string | null;
         transferToAccount: import("@database/entities").Account | null;
         transferPairId: string | null;
@@ -518,41 +611,12 @@ export declare class TransactionsController {
         createdAt: Date;
         updatedAt: Date;
     }>;
-    convertToGroupExpense(id: string, userId: string): Promise<{
-        success: boolean;
-        message: string;
-        transaction: {
-            id: string;
-            amount: number;
-            description: string;
-            date: Date;
-            categoryId: string;
-        };
-        redirectTo: string;
-        prefilledData: {
-            description: string;
-            amount: number;
-            date: Date;
-            linkedTransactionId: string;
-        };
+    generateAiName(id: string, userId: string): Promise<{
+        aiDisplayName: string;
+        aiIconKey: string;
     }>;
-    convertToLendBorrow(id: string, userId: string): Promise<{
+    splitTransaction(id: string, userId: string, dto: SplitTransactionDto): Promise<import("@database/entities").LedgerEntry>;
+    deleteSplit(id: string, userId: string): Promise<{
         success: boolean;
-        message: string;
-        transaction: {
-            id: string;
-            amount: number;
-            description: string;
-            date: Date;
-            type: import("@database/entities").TransactionType;
-        };
-        redirectTo: string;
-        prefilledData: {
-            description: string;
-            amount: number;
-            date: Date;
-            type: string;
-            linkedTransactionId: string;
-        };
     }>;
 }

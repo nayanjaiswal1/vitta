@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { GroupsService } from './groups.service';
 import { GroupCommentsService } from './group-comments.service';
@@ -9,9 +9,13 @@ import {
   LedgerGroup,
   LedgerGroupMember,
   LedgerEntry,
+  LedgerEntrySplit,
+  LedgerSplitLineItem,
   LedgerComment,
   RecurrenceRule,
   Budget,
+  Transaction,
+  TransactionLineItem,
 } from '@database/entities';
 // TODO: GroupComment → LedgerComment, RecurringGroupTransaction → RecurrenceRule, GroupBudget removed
 const GroupComment = LedgerComment;
@@ -25,12 +29,16 @@ import { TransactionsModule } from '../transactions/transactions.module';
       LedgerGroup,
       LedgerGroupMember,
       LedgerEntry,
+      LedgerEntrySplit,
+      LedgerSplitLineItem,
       GroupComment,
       RecurringGroupTransaction,
       Budget,
+      Transaction,
+      TransactionLineItem,
     ]),
     NotificationsModule,
-    TransactionsModule,
+    forwardRef(() => TransactionsModule),
   ],
   controllers: [GroupsController],
   providers: [

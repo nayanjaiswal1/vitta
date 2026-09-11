@@ -12,7 +12,18 @@ const ALWAYS_DROP = [
     'matchingKeywords',
 ];
 const MASK_UNLESS_ADMIN = ['ifscCode', 'accountNumberLast4'];
-const BALANCE_FIELDS = ['balance', 'lastReconciledBalance', 'totalBalance'];
+const ACCOUNT_NOISE_FIELDS = [
+    'reconciliationStatus',
+    'lastReconciledAt',
+    'lastReconciledBalance',
+    'isTemporary',
+    'tempAccountSource',
+    'linkedToAccountId',
+    'statementMetadata',
+    'matchingConfidence',
+];
+const GENERIC_NOISE_FIELDS = ['deletedAt', 'version'];
+const BALANCE_FIELDS = ['balance', 'totalBalance'];
 function maskTail(value, visible = 4) {
     return `••••${value.slice(-visible)}`;
 }
@@ -32,14 +43,24 @@ function redactMcpResult(value, scopes, maskBalances) {
     }
     const isAdmin = scopes.includes(entities_1.ApiTokenScope.ADMIN);
     const out = { ...value };
+    for (const key of GENERIC_NOISE_FIELDS)
+        delete out[key];
     if (isAccountShape(out)) {
         for (const key of ALWAYS_DROP)
+            delete out[key];
+        for (const key of ACCOUNT_NOISE_FIELDS)
             delete out[key];
         if (!isAdmin) {
             for (const key of MASK_UNLESS_ADMIN) {
                 if (typeof out[key] === 'string' && out[key])
                     out[key] = maskTail(out[key]);
             }
+        }
+    }
+    for (const key of Object.keys(out)) {
+        const v = out[key];
+        if (v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0)) {
+            delete out[key];
         }
     }
     if (!isAdmin && maskBalances) {

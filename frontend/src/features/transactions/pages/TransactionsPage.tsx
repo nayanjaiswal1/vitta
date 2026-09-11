@@ -15,7 +15,15 @@ import {
   DollarSign,
   Mail,
   RefreshCw,
+  ChevronDown,
+  Filter,
 } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import TransactionModal from '../components/TransactionModal';
 import TransactionHistoryModal from '../components/TransactionHistoryModal';
 import TransactionCards from '../components/TransactionCards';
@@ -24,6 +32,7 @@ import FileUploadModal from '../components/FileUploadModal';
 import { ElegantTransactionTable } from '../components/ElegantTransactionTable';
 import TransactionDetailDrawer from '../components/TransactionDetailDrawer';
 import { LinkTransactionModal } from '../components/LinkTransactionModal';
+import { SplitTransactionModal } from '../components/SplitTransactionModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useUrlParams } from '@/hooks/useUrlParams';
@@ -42,6 +51,7 @@ import { useDeleteTransaction } from '../hooks/useTransactionMutations';
 interface ModalState {
   historyTransaction: Transaction | null;
   linkTransaction: Transaction | null;
+  splitTransaction: Transaction | null;
   isFileUploadOpen: boolean;
 }
 
@@ -55,6 +65,7 @@ export default function TransactionsPage() {
   const [modals, setModals] = useState<ModalState>({
     historyTransaction: null,
     linkTransaction: null,
+    splitTransaction: null,
     isFileUploadOpen: false,
   });
   const isMobile = useIsMobile();
@@ -161,37 +172,6 @@ export default function TransactionsPage() {
     },
   });
 
-  const convertToGroupExpenseMutation = useMutation({
-    mutationFn: (id: string) => transactionsApi.convertToGroupExpense(id),
-    onSuccess: (data) => {
-      toast.success('Ready to convert to group expense\nRedirecting to create group expense...');
-      // Navigate to groups page with pre-filled data
-      setTimeout(() => {
-        navigate('/groups/new', {
-          state: { prefilledData: data.prefilledData },
-        });
-      }, 1000);
-    },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to convert transaction');
-    },
-  });
-
-  const convertToLendBorrowMutation = useMutation({
-    mutationFn: (id: string) => transactionsApi.convertToLendBorrow(id),
-    onSuccess: (data) => {
-      toast.success('Ready to convert to lend/borrow\nRedirecting to create lend/borrow record...');
-      // Navigate to lend-borrow page with pre-filled data
-      setTimeout(() => {
-        navigate('/lend-borrow', {
-          state: { prefilledData: data.prefilledData },
-        });
-      }, 1000);
-    },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to convert transaction');
-    },
-  });
 
   const handleEdit = (transaction: any) => {
     navigate(`/transactions/edit/${transaction.id}`);
@@ -340,28 +320,8 @@ export default function TransactionsPage() {
     await addAttachmentMutation.mutateAsync({ id, files });
   };
 
-  const handleConvertToGroupExpense = async (transaction: any) => {
-    confirm({
-      title: 'Convert to Group Expense',
-      message: `Convert this transaction (${transaction.description}) to a group expense? You'll be redirected to create the group expense.`,
-      variant: 'info',
-      confirmLabel: 'Convert',
-      onConfirm: async () => {
-        await convertToGroupExpenseMutation.mutateAsync(transaction.id);
-      },
-    });
-  };
-
-  const handleConvertToLendBorrow = async (transaction: any) => {
-    confirm({
-      title: 'Convert to Lend/Borrow',
-      message: `Convert this transaction (${transaction.description}) to a lend/borrow record? You'll be redirected to create the lend/borrow entry.`,
-      variant: 'info',
-      confirmLabel: 'Convert',
-      onConfirm: async () => {
-        await convertToLendBorrowMutation.mutateAsync(transaction.id);
-      },
-    });
+  const handleOpenSplit = (transaction: any) => {
+    setModals((prev) => ({ ...prev, splitTransaction: transaction }));
   };
 
   const handleSelectOne = (id: string) => {
@@ -484,35 +444,59 @@ export default function TransactionsPage() {
         searchValue={searchTerm || ''}
         onSearchChange={handleSearchChange}
         searchPlaceholder="Search transactions..."
-        showFilter={true}
-        onFilterClick={handleOpenFilterModal}
-        activeFiltersCount={activeFiltersCount}
-        buttons={[
-          ...(hasEmailConnections
-            ? [
-                {
-                  label: 'Sync Emails',
-                  icon: isSyncing ? RefreshCw : Mail,
-                  onClick: () => syncAll(),
-                  variant: 'secondary' as const,
-                  disabled: isSyncing,
-                  className: isSyncing ? 'animate-spin' : '',
-                },
-              ]
-            : []),
-          {
-            label: 'Import Invoice',
-            icon: Upload,
-            onClick: () => setModals((prev) => ({ ...prev, isFileUploadOpen: true })),
-            variant: 'secondary' as const,
-          },
-          {
-            label: 'Add Transaction',
-            icon: Plus,
-            onClick: () => navigate('/transactions/new'),
-            variant: 'primary' as const,
-          },
-        ]}
+        customRight={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button onClick={handleOpenFilterModal} variant="outline" size="sm">
+              <Filter className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden xs:inline">Filters</span>
+              {activeFiltersCount > 0 && (
+                <span className="rounded-full bg-primary px-1.5 py-0.5 text-xs text-primary-foreground">
+                  {activeFiltersCount}
+                </span>
+              )}
+            </Button>
+
+            {hasEmailConnections && (
+              <Button
+                onClick={() => syncAll()}
+                disabled={isSyncing}
+                variant="outline"
+                size="sm"
+                className={isSyncing ? 'animate-spin' : ''}
+              >
+                {isSyncing ? <RefreshCw className="h-4 w-4" /> : <Mail className="h-4 w-4" />}
+                Sync Emails
+              </Button>
+            )}
+
+            <div className="inline-flex">
+              <Button
+                onClick={() => navigate('/transactions/new')}
+                variant="default"
+                size="sm"
+                className="rounded-r-none"
+              >
+                <Plus className="h-4 w-4" />
+                Add Transaction
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="default" size="sm" className="rounded-l-none border-l border-primary-foreground/20 px-2">
+                    <ChevronDown className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    onClick={() => setModals((prev) => ({ ...prev, isFileUploadOpen: true }))}
+                  >
+                    <Upload className="mr-2 h-4 w-4" />
+                    Import Invoice
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+        }
       />
 
       {/* Active Filters - Responsive */}
@@ -606,8 +590,7 @@ export default function TransactionsPage() {
           onBulkUpdate={handleBulkUpdate}
           onAddAttachment={handleAddAttachment}
           onRowClick={handleRowClick}
-          onConvertToGroupExpense={handleConvertToGroupExpense}
-          onConvertToLendBorrow={handleConvertToLendBorrow}
+          onSplit={handleOpenSplit}
           loading={isLoading}
         />
       )}
@@ -646,6 +629,7 @@ export default function TransactionsPage() {
         onClose={handleCloseDrawer}
         onEdit={(transaction) => navigate(`/transactions/edit/${transaction.id}`)}
         onLink={(transaction) => setModals((prev) => ({ ...prev, linkTransaction: transaction }))}
+        onSplit={handleOpenSplit}
       />
 
       {/* Link Transaction Modal */}
@@ -653,6 +637,12 @@ export default function TransactionsPage() {
         isOpen={!!modals.linkTransaction}
         onClose={() => setModals((prev) => ({ ...prev, linkTransaction: null }))}
         transaction={modals.linkTransaction}
+      />
+
+      <SplitTransactionModal
+        isOpen={!!modals.splitTransaction}
+        onClose={() => setModals((prev) => ({ ...prev, splitTransaction: null }))}
+        transaction={modals.splitTransaction}
       />
 
       {/* Excel-style Status Bar */}

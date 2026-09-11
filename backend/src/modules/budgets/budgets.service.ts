@@ -1,4 +1,10 @@
-import { Injectable, NotFoundException, ForbiddenException, Optional } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+  BadRequestException,
+  Optional,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between, LessThanOrEqual, MoreThanOrEqual, In } from 'typeorm';
 import {
@@ -31,6 +37,13 @@ export class BudgetsService {
   ) {}
 
   async create(userId: string, createDto: CreateBudgetDto) {
+    if (createDto.idempotencyKey) {
+      const existing = await this.budgetRepository.findOne({
+        where: { userId, idempotencyKey: createDto.idempotencyKey },
+      });
+      if (existing) return this.findOne(existing.id, userId);
+    }
+
     // Check usage limit
     if (this.subscriptionsService) {
       const hasReachedLimit = await this.subscriptionsService.checkUsageLimit(userId, 'maxBudgets');
@@ -43,8 +56,22 @@ export class BudgetsService {
       }
     }
 
+    const { type, groupId, alertThreshold, ...rest } = createDto;
+    const scopeIdField: Record<string, string | undefined> = {
+      category: rest.categoryId,
+      tag: rest.tagId,
+      account: rest.accountId,
+      group: groupId,
+    };
+    if (type !== 'overall' && !scopeIdField[type]) {
+      throw new BadRequestException(`type "${type}" requires a matching ${type}Id`);
+    }
+
     const budget = this.budgetRepository.create({
-      ...createDto,
+      ...rest,
+      scope: type,
+      ledgerGroupId: groupId,
+      alertThresholdPercent: alertThreshold,
       userId,
     });
 
@@ -161,7 +188,9 @@ export class BudgetsService {
     // Store old values
     const oldValues = { name: budget.name, amount: budget.amount, type: budget.scope };
 
-    Object.assign(budget, updateDto);
+    const { alertThreshold, ...rest } = updateDto;
+    Object.assign(budget, rest);
+    if (alertThreshold !== undefined) budget.alertThresholdPercent = alertThreshold;
     const saved = await this.budgetRepository.save(budget);
 
     // Audit log

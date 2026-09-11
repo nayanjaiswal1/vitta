@@ -215,7 +215,7 @@ export default function AccountDetailPage() {
                       variant="ghost"
                       size="icon"
                       onClick={handleEditBalance}
-                      className="opacity-0 group-hover:opacity-100 p-1.5 text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10 rounded-lg transition-all"
+                      className="group-reveal p-1.5 text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10 rounded-lg transition-all"
                       title="Edit Balance"
                     >
                       <Edit2 className="w-3.5 h-3.5" />

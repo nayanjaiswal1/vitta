@@ -119,9 +119,14 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'text', nullable: true }),
     __metadata("design:type", String)
 ], Budget.prototype, "notes", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 120, nullable: true, name: 'idempotency_key' }),
+    __metadata("design:type", String)
+], Budget.prototype, "idempotencyKey", void 0);
 exports.Budget = Budget = __decorate([
     (0, typeorm_1.Entity)({ name: 'budgets' }),
     (0, typeorm_1.Index)(['userId', 'isActive', 'startDate']),
+    (0, typeorm_1.Index)(['userId', 'idempotencyKey'], { unique: true, where: '"idempotency_key" IS NOT NULL' }),
     (0, typeorm_1.Check)(`"amount" >= 0`),
     (0, typeorm_1.Check)(`"alert_threshold_percent" BETWEEN 0 AND 200`),
     (0, typeorm_1.Check)(`"end_date" IS NULL OR "end_date" >= "start_date"`),

@@ -44,11 +44,13 @@ export const transactionsApi = {
     api.post(`/transactions/patterns/${patternId}/disable`),
   deletePattern: (patternId: string): ApiResponse<void> =>
     api.delete(`/transactions/patterns/${patternId}`),
-  // Quick mark conversions
-  convertToGroupExpense: (id: string): ApiResponse<any> =>
-    api.post(`/transactions/${id}/convert-to-group-expense`),
-  convertToLendBorrow: (id: string): ApiResponse<any> =>
-    api.post(`/transactions/${id}/convert-to-lend-borrow`),
+  // AI display name + icon
+  generateAiName: (id: string): ApiResponse<{ aiDisplayName: string | null; aiIconKey: string | null }> =>
+    api.post(`/transactions/${id}/ai-name`),
+  // Splitwise-style split (whole-amount or itemized) with a group or one-to-one participant
+  splitTransaction: (id: string, data: any): ApiResponse<any> =>
+    api.post(`/transactions/${id}/split`, data),
+  deleteSplit: (id: string): ApiResponse<void> => api.delete(`/transactions/${id}/split`),
   parseFile: (file: File): ApiResponse<any> => {
     const formData = new FormData();
     formData.append('file', file);

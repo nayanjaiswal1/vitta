@@ -101,7 +101,7 @@ export default function CategoriesTab() {
               </div>
             </div>
           </div>
-          <div className="flex gap-1 flex-shrink-0 ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="flex gap-1 flex-shrink-0 ml-2 group-reveal">
             {!category.isReadOnly && (
               <>
                 <Button

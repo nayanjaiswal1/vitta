@@ -107,31 +107,19 @@ export function useTransactionsManagement(params?: TransactionsFilters) {
     },
   });
 
-  // Convert to group expense mutation
-  const convertToGroupExpenseMutation = useMutation({
-    mutationFn: (id: string) => transactionsApi.convertToGroupExpense(id),
+  // Split a transaction with a group or one-to-one participant (whole-amount or itemized).
+  // Replaces the old convertToGroupExpense/convertToLendBorrow redirects — see
+  // SplitTransactionModal for the UI that collects group/participant + amounts.
+  const splitTransactionMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: any }) =>
+      transactionsApi.splitTransaction(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.groups.all });
-      toast.success('Converted to group expense successfully');
+      toast.success('Transaction split successfully');
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Failed to convert to group expense';
-      toast.error(message);
-    },
-  });
-
-  // Convert to lend/borrow mutation
-  const convertToLendBorrowMutation = useMutation({
-    mutationFn: (id: string) => transactionsApi.convertToLendBorrow(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.groups.all });
-      toast.success('Converted to lend/borrow successfully');
-    },
-    onError: (error: any) => {
-      const message = error.response?.data?.message || 'Failed to convert to lend/borrow';
-      toast.error(message);
+      toast.error(error.response?.data?.message || 'Failed to split transaction');
     },
   });
 
@@ -163,8 +151,7 @@ export function useTransactionsManagement(params?: TransactionsFilters) {
     unmerge: unmergeMutation.mutate,
     update: updateMutation.mutate,
     addAttachments: addAttachmentMutation.mutate,
-    convertToGroupExpense: convertToGroupExpenseMutation.mutate,
-    convertToLendBorrow: convertToLendBorrowMutation.mutate,
+    splitTransaction: splitTransactionMutation.mutate,
     merge: mergeMutation.mutate,
 
     // Mutation states
@@ -173,7 +160,7 @@ export function useTransactionsManagement(params?: TransactionsFilters) {
     isUnmerging: unmergeMutation.isPending,
     isUpdating: updateMutation.isPending,
     isAddingAttachments: addAttachmentMutation.isPending,
-    isConverting: convertToGroupExpenseMutation.isPending || convertToLendBorrowMutation.isPending,
+    isSplitting: splitTransactionMutation.isPending,
     isMerging: mergeMutation.isPending,
   };
 }

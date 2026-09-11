@@ -1,3 +1,5 @@
+export declare const AI_ICON_KEYS: readonly ["shopping", "home", "transport", "food", "coffee", "phone", "health", "work", "gift", "utilities", "salary", "groceries", "travel", "entertainment", "fuel", "pharmacy", "education", "subscription", "rent", "insurance", "misc"];
+export type AiIconKey = (typeof AI_ICON_KEYS)[number];
 export declare class AutoCategorizeDto {
     description: string;
     amount: number;

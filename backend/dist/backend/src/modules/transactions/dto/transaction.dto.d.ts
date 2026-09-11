@@ -57,6 +57,8 @@ export declare class CreateTransactionDto {
     sourceType?: TransactionSource;
     sourceId?: string;
     idempotencyKey?: string;
+    aiDisplayName?: string;
+    aiIconKey?: string;
 }
 export declare class UpdateTransactionDto {
     version?: number;

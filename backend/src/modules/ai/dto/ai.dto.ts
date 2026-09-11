@@ -1,6 +1,37 @@
 import { IsString, IsOptional, IsNumber, IsArray } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+/**
+ * Allowed icon keys for AI-generated transaction display names.
+ * Kept in sync with `categoryIconMap` in
+ * frontend/src/features/transactions/utils/transactionIcons.ts.
+ */
+export const AI_ICON_KEYS = [
+  'shopping',
+  'home',
+  'transport',
+  'food',
+  'coffee',
+  'phone',
+  'health',
+  'work',
+  'gift',
+  'utilities',
+  'salary',
+  'groceries',
+  'travel',
+  'entertainment',
+  'fuel',
+  'pharmacy',
+  'education',
+  'subscription',
+  'rent',
+  'insurance',
+  'misc',
+] as const;
+
+export type AiIconKey = (typeof AI_ICON_KEYS)[number];
+
 export class AutoCategorizeDto {
   @ApiProperty({ example: 'Starbucks Coffee Purchase' })
   @IsString()

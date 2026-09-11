@@ -73,7 +73,7 @@ export default function TagsTab() {
                 style={{ backgroundColor: tag.color }}
               >
                 <span className="truncate flex-1">{tag.name}</span>
-                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="flex items-center gap-1 group-reveal">
                   <Button
                     onClick={(e) => {
                       e.stopPropagation();

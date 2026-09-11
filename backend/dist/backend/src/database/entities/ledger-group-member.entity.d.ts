@@ -14,4 +14,5 @@ export declare class LedgerGroupMember extends SoftDeletableEntity {
     balance: number;
     isActive: boolean;
     leftAt: Date | null;
+    get displayLabel(): string;
 }

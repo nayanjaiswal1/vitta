@@ -54,6 +54,11 @@ export class CreateBudgetDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsUUID()
+  accountId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
   groupId?: string;
 
   @ApiPropertyOptional({ example: true })
@@ -72,6 +77,11 @@ export class CreateBudgetDto {
   @IsOptional()
   @IsString()
   notes?: string;
+
+  @ApiPropertyOptional({ description: 'Repeat calls with the same key return the existing budget instead of creating a duplicate' })
+  @IsOptional()
+  @IsString()
+  idempotencyKey?: string;
 }
 
 export class UpdateBudgetDto {

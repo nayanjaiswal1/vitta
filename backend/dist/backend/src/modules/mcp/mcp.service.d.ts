@@ -78,6 +78,7 @@ export declare class McpService {
     accountGet(userId: string, id: string): Promise<import("@database/entities").Account & {
         statementPassword: string | null;
     }>;
+    private inferUserCurrency;
     accountMatchOrCreate(userId: string, data: {
         accountNumberLast4?: string;
         bankName?: string;
@@ -149,9 +150,29 @@ export declare class McpService {
         reviewNotes: string;
         ownerUserId: string;
         merchantName: unknown;
+        paidBy: {
+            kind: "participant";
+            id: string;
+            name: string;
+            userId: string;
+            participants: {
+                memberId: string;
+                name: string;
+                userId: string;
+                shareAmount: number;
+            }[];
+            iconKey?: undefined;
+        } | {
+            kind: "account";
+            id: string;
+            name: string;
+            iconKey: string;
+            userId?: undefined;
+            participants?: undefined;
+        };
         documentSummary: Record<string, any> | import("@database/entities").DocumentProcessingResponse;
         collaboration: {
-            contextType: "group" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared" | "family" | "lend" | "borrow";
+            contextType: "family" | "group" | "lend" | "borrow" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared";
             contextId: string;
             payerParticipantId: string;
             splitMethod: "equal" | "exact" | "percentage" | "shares";
@@ -237,6 +258,8 @@ export declare class McpService {
         notes: string | null;
         location: string | null;
         referenceNumber: string | null;
+        aiDisplayName: string | null;
+        aiIconKey: string | null;
         transferToAccountId: string | null;
         transferToAccount: import("@database/entities").Account | null;
         transferPairId: string | null;
@@ -264,6 +287,9 @@ export declare class McpService {
         createdAt: Date;
         updatedAt: Date;
     }[]>;
+    private static readonly UUID_RE;
+    private resolveCategoryId;
+    private resolveTransactionCategories;
     transactionCreate(userId: string, data: Record<string, any> & {
         transactions?: Record<string, any>[];
     }): Promise<import("@database/entities").Transaction | {
@@ -333,12 +359,15 @@ export declare class McpService {
         aiGenerated: boolean;
         autoRollover: boolean;
         notes: string | null;
+        idempotencyKey: string | null;
         deletedAt: Date | null;
         id: string;
         createdAt: Date;
         updatedAt: Date;
     }[]>;
-    budgetCreate(userId: string, data: Record<string, any>): Promise<{
+    budgetCreate(userId: string, data: Record<string, any> & {
+        budgets?: Record<string, any>[];
+    }): Promise<{
         spent: number;
         userId: string;
         user: User;
@@ -363,10 +392,14 @@ export declare class McpService {
         aiGenerated: boolean;
         autoRollover: boolean;
         notes: string | null;
+        idempotencyKey: string | null;
         deletedAt: Date | null;
         id: string;
         createdAt: Date;
         updatedAt: Date;
+    } | {
+        created: number;
+        budgets: any[];
     }>;
     budgetGetSpent(userId: string, id: string): Promise<{
         spent: number;
@@ -393,6 +426,7 @@ export declare class McpService {
         aiGenerated: boolean;
         autoRollover: boolean;
         notes: string | null;
+        idempotencyKey: string | null;
         deletedAt: Date | null;
         id: string;
         createdAt: Date;
@@ -405,13 +439,13 @@ export declare class McpService {
         email: string;
         role?: string;
     }): Promise<import("@database/entities").LedgerGroupMember>;
-    groupCreateExpense(userId: string, data: Record<string, any>): Promise<import("@database/entities").LedgerEntry[]>;
+    groupCreateExpense(userId: string, data: Record<string, any>): Promise<import("@database/entities").LedgerEntry>;
     groupSettleUp(userId: string, data: {
         groupId: string;
         fromUserId: string;
         toUserId: string;
         amount: number;
-    }): Promise<import("@database/entities").LedgerEntry[]>;
+    }): Promise<import("@database/entities").LedgerEntry>;
     analyticsSummary(userId: string, data: {
         startDate?: string;
         endDate?: string;

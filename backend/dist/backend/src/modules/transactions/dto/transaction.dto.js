@@ -14,6 +14,7 @@ const class_validator_1 = require("class-validator");
 const class_transformer_1 = require("class-transformer");
 const swagger_1 = require("@nestjs/swagger");
 const entities_1 = require("../../../database/entities");
+const ai_dto_1 = require("../../ai/dto/ai.dto");
 var TransactionType;
 (function (TransactionType) {
     TransactionType["INCOME"] = "income";
@@ -167,6 +168,22 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateTransactionDto.prototype, "idempotencyKey", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Clean, human-friendly display name, distinct from the raw description. Set by the caller (e.g. an MCP client) that already has context — the app never auto-generates this on create.',
+        maxLength: 120,
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(120),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "aiDisplayName", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Icon key for aiDisplayName', enum: ai_dto_1.AI_ICON_KEYS }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)(ai_dto_1.AI_ICON_KEYS),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "aiIconKey", void 0);
 class UpdateTransactionDto {
 }
 exports.UpdateTransactionDto = UpdateTransactionDto;

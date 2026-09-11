@@ -51,4 +51,15 @@ export class LedgerGroupMember extends SoftDeletableEntity {
 
   @Column({ type: 'timestamptz', nullable: true, name: 'left_at' })
   leftAt!: Date | null;
+
+  /** Best available human label: explicit displayName, then the linked user's name, then contact info. */
+  get displayLabel(): string {
+    if (this.displayName) {
+      return this.displayName;
+    }
+    if (this.user) {
+      return `${this.user.firstName} ${this.user.lastName}`.trim();
+    }
+    return this.externalEmail || this.externalPhone || this.userId || this.id;
+  }
 }

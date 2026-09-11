@@ -118,7 +118,8 @@ export declare enum LedgerSplitType {
     EXACT = "exact",
     PERCENTAGE = "percentage",
     SHARES = "shares",
-    FULL = "full"
+    FULL = "full",
+    ITEMIZED = "itemized"
 }
 export declare enum LedgerEntryKind {
     EXPENSE = "expense",

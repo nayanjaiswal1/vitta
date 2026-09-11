@@ -72,6 +72,8 @@ export interface CanonicalTransactionCreateInput {
   lendBorrowId?: string | null;
   groupTransactionId?: string | null;
   idempotencyKey?: string;
+  aiDisplayName?: string | null;
+  aiIconKey?: string | null;
 }
 
 @Injectable()
@@ -179,6 +181,8 @@ export class TransactionsService {
       sourceRef: input.sourceId || input.statementId || null,
       referenceNumber: input.referenceNumber || null,
       transferToAccountId: input.transferToAccountId || null,
+      aiDisplayName: input.aiDisplayName || null,
+      aiIconKey: input.aiIconKey || null,
       metadata: this.buildMetadataPatch(
         input as Partial<CreateTransactionDto & UpdateTransactionDto>,
         undefined,
@@ -303,6 +307,12 @@ export class TransactionsService {
       .leftJoinAndSelect('transaction.tagLinks', 'tagLinks')
       .leftJoinAndSelect('transaction.lineItems', 'lineItems')
       .leftJoinAndSelect('lineItems.category', 'lineItemCategory')
+      .leftJoinAndSelect('transaction.ledgerEntry', 'ledgerEntry')
+      .leftJoinAndSelect('ledgerEntry.paidByMember', 'paidByMember')
+      .leftJoinAndSelect('paidByMember.user', 'paidByUser')
+      .leftJoinAndSelect('ledgerEntry.splits', 'ledgerSplits')
+      .leftJoinAndSelect('ledgerSplits.member', 'splitMember')
+      .leftJoinAndSelect('splitMember.user', 'splitMemberUser')
       .where('transaction.userId = :userId', { userId })
       .andWhere('transaction.deletedAt IS NULL');
 
@@ -444,7 +454,19 @@ export class TransactionsService {
   async findOne(id: string, userId: string) {
     const transaction = await this.transactionRepository.findOne({
       where: { id, userId },
-      relations: ['account', 'category', 'tagLinks', 'lineItems', 'lineItems.category'],
+      relations: [
+        'account',
+        'category',
+        'tagLinks',
+        'lineItems',
+        'lineItems.category',
+        'ledgerEntry',
+        'ledgerEntry.paidByMember',
+        'ledgerEntry.paidByMember.user',
+        'ledgerEntry.splits',
+        'ledgerEntry.splits.member',
+        'ledgerEntry.splits.member.user',
+      ],
     });
     if (!transaction) throw new NotFoundException('Transaction not found');
 
@@ -1073,84 +1095,6 @@ export class TransactionsService {
     );
   }
 
-  /**
-   * Convert transaction to group expense
-   * Returns the transaction with a flag indicating it should be converted to a group expense
-   */
-  async convertToGroupExpense(transactionId: string, userId: string) {
-    const transaction = await this.findOne(transactionId, userId);
-
-    if (!transaction) {
-      throw new NotFoundException('Transaction not found');
-    }
-
-    // Check if transaction is already linked to a group
-    if (transaction.ledgerEntryId /* was groupTransactionId */) {
-      throw new BadRequestException('Transaction is already linked to a group expense');
-    }
-
-    // Return transaction data for group expense creation
-    return {
-      success: true,
-      message: 'Transaction ready for group expense conversion',
-      transaction: {
-        id: transaction.id,
-        amount: transaction.amount,
-        description: transaction.description,
-        date: transaction.date,
-        categoryId: transaction.categoryId,
-      },
-      redirectTo: '/groups/new',
-      prefilledData: {
-        description: transaction.description,
-        amount: transaction.amount,
-        date: transaction.date,
-        linkedTransactionId: transaction.id,
-      },
-    };
-  }
-
-  /**
-   * Convert transaction to lend/borrow
-   * Returns the transaction with a flag indicating it should be converted to lend/borrow
-   */
-  async convertToLendBorrow(transactionId: string, userId: string) {
-    const transaction = await this.findOne(transactionId, userId);
-
-    if (!transaction) {
-      throw new NotFoundException('Transaction not found');
-    }
-
-    // Check if transaction is already linked to lend/borrow (via ledgerEntryId)
-    if ((transaction as any).lendBorrowId || transaction.ledgerEntryId) {
-      throw new BadRequestException('Transaction is already linked to a lend/borrow record');
-    }
-
-    // Determine if it's lend or borrow based on transaction type
-    const isLend = transaction.type === TransactionType.EXPENSE; // LedgerEntry means money going out (lending)
-
-    // Return transaction data for lend/borrow creation
-    return {
-      success: true,
-      message: 'Transaction ready for lend/borrow conversion',
-      transaction: {
-        id: transaction.id,
-        amount: transaction.amount,
-        description: transaction.description,
-        date: transaction.date,
-        type: transaction.type,
-      },
-      redirectTo: '/lend-borrow',
-      prefilledData: {
-        description: transaction.description,
-        amount: transaction.amount,
-        date: transaction.date,
-        type: isLend ? 'lend' : 'borrow',
-        linkedTransactionId: transaction.id,
-      },
-    };
-  }
-
   private buildMetadataPatch(
     dto: Partial<CreateTransactionDto & UpdateTransactionDto>,
     current: Record<string, any> = {},
@@ -1312,6 +1256,7 @@ export class TransactionsService {
       reviewNotes: (metadata.reviewNotes as string | null) || null,
       ownerUserId: transaction.userId,
       merchantName: documentSummary?.merchantName || (metadata.merchantName as string) || null,
+      paidBy: this.buildPaidBy(transaction),
       documentSummary,
       collaboration,
       attachments: this.extractAttachments(metadata),
@@ -1328,6 +1273,41 @@ export class TransactionsService {
         },
       })),
     };
+  }
+
+  /**
+   * "Paid by" is a read-time projection, not a stored column: a linked LedgerEntry means the
+   * transaction is shared, so we show who paid + everyone splitting it; otherwise fall back to
+   * the account, exactly like a personal transaction shows today.
+   */
+  private buildPaidBy(transaction: Transaction) {
+    const entry = transaction.ledgerEntry;
+    if (entry?.paidByMember) {
+      const payer = entry.paidByMember;
+      return {
+        kind: 'participant' as const,
+        id: payer.id,
+        name: payer.displayLabel,
+        userId: payer.userId || null,
+        participants: (entry.splits || []).map((split) => ({
+          memberId: split.memberId,
+          name: split.member?.displayLabel || split.memberId,
+          userId: split.member?.userId || null,
+          shareAmount: Number(split.shareAmount),
+        })),
+      };
+    }
+
+    if (transaction.account) {
+      return {
+        kind: 'account' as const,
+        id: transaction.account.id,
+        name: transaction.account.name,
+        iconKey: transaction.account.icon || transaction.account.type,
+      };
+    }
+
+    return null;
   }
 
   private deriveScope(transaction: Transaction) {
@@ -1436,6 +1416,7 @@ export class TransactionsService {
         (resolvedDocumentSummary as Record<string, unknown>)?.merchantName ||
         (metadata.merchantName as string) ||
         null,
+      paidBy: this.buildPaidBy(transaction),
       documentSummary: resolvedDocumentSummary,
       collaboration,
       attachments: this.extractAttachments(metadata),

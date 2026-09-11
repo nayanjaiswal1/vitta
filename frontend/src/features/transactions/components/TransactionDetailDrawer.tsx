@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'react-hot-toast';
 import {
   X,
   Receipt,
@@ -7,7 +9,7 @@ import {
   Clock3,
   FileText,
   ArrowRight,
-  DollarSign,
+  Sparkles,
   Calendar,
   CreditCard,
   Tag,
@@ -15,7 +17,13 @@ import {
   ExternalLink,
   Link2,
 } from 'lucide-react';
-import { sourceTypeIconMap, sourceTypeLabels, sourceTypeColors } from '../utils/transactionIcons';
+import {
+  sourceTypeIconMap,
+  sourceTypeLabels,
+  sourceTypeColors,
+  getTransactionIcon,
+} from '../utils/transactionIcons';
+import { transactionsApi } from '@services/api';
 import { useUpdateTransaction } from '../hooks/useTransactionMutations';
 import { Button } from '@/components/ui/button';
 import { ConfigDrivenActionMenu } from '@/components/transaction/ConfigDrivenActionMenu';
@@ -30,6 +38,7 @@ interface TransactionDetailDrawerProps {
   onClose: () => void;
   onEdit: (transaction: any) => void;
   onLink?: (transaction: any) => void;
+  onSplit?: (transaction: any) => void;
 }
 
 export default function TransactionDetailDrawer({
@@ -37,12 +46,25 @@ export default function TransactionDetailDrawer({
   onClose,
   onEdit,
   onLink,
+  onSplit,
 }: TransactionDetailDrawerProps) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [splitMethod, setSplitMethod] = useState('equal');
   const [participants, setParticipants] = useState<any[]>([]);
 
   const updateTransaction = useUpdateTransaction();
+
+  const generateAiNameMutation = useMutation({
+    mutationFn: (id: string) => transactionsApi.generateAiName(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      toast.success('Name generated');
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Failed to generate a name');
+    },
+  });
 
   useEffect(() => {
     if (!transaction) {
@@ -155,13 +177,44 @@ export default function TransactionDetailDrawer({
                 )}
               </div>
 
-              {/* Description */}
-              <h2 className="text-xl font-semibold text-foreground line-clamp-2">
-                {transaction.description}
-              </h2>
+              {/* Name */}
+              {(() => {
+                const TxnIcon = getTransactionIcon(transaction);
+                const displayName = transaction.aiDisplayName || transaction.description;
+                return (
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                      <TxnIcon className="h-4.5 w-4.5 text-primary" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h2 className="text-xl font-semibold text-foreground line-clamp-2">
+                        {displayName}
+                      </h2>
+                      {transaction.aiDisplayName &&
+                        transaction.aiDisplayName !== transaction.description && (
+                          <p className="text-xs text-muted-foreground line-clamp-1">
+                            {transaction.description}
+                          </p>
+                        )}
+                      {!transaction.aiDisplayName && (
+                        <Button
+                          onClick={() => generateAiNameMutation.mutate(transaction.id)}
+                          disabled={generateAiNameMutation.isPending}
+                          variant="ghost"
+                          size="sm"
+                          className="mt-1 h-auto gap-1 px-0 text-xs text-muted-foreground hover:text-primary"
+                        >
+                          <Sparkles className="h-3 w-3" />
+                          {generateAiNameMutation.isPending ? 'Generating…' : 'Generate a name'}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Amount */}
-              <p className={`mt-2 text-2xl font-bold ${amountColor}`}>
+              <p className={`mt-2 pl-12 text-2xl font-bold ${amountColor}`}>
                 {transaction.type === 'income' ? '+' : '-'}
                 {transaction.currency || '$'} {Number(transaction.amount || 0).toFixed(2)}
               </p>
@@ -208,12 +261,30 @@ export default function TransactionDetailDrawer({
             </div>
 
             <div className="flex items-center gap-3 rounded-xl bg-muted/5 p-3">
-              <Building className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <p className="text-xs text-muted-foreground">Account</p>
-                <p className="text-sm font-medium text-foreground">
-                  {transaction.account?.name || 'Unknown'}
+              {transaction.paidBy?.kind === 'participant' ? (
+                <Users className="h-5 w-5 text-muted-foreground" />
+              ) : (
+                <Building className="h-5 w-5 text-muted-foreground" />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="text-xs text-muted-foreground">Paid by</p>
+                <p className="truncate text-sm font-medium text-foreground">
+                  {transaction.paidBy?.name || transaction.account?.name || 'Unknown'}
                 </p>
+                {transaction.paidBy?.kind === 'participant' &&
+                  transaction.paidBy.participants?.length > 0 && (
+                    <div className="mt-1 flex -space-x-1.5">
+                      {transaction.paidBy.participants.slice(0, 5).map((p: any) => (
+                        <div
+                          key={p.memberId}
+                          title={p.name}
+                          className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-card bg-primary/20 text-[9px] font-medium text-primary"
+                        >
+                          {p.name?.charAt(0)?.toUpperCase() || '?'}
+                        </div>
+                      ))}
+                    </div>
+                  )}
               </div>
             </div>
           </div>
@@ -373,32 +444,40 @@ export default function TransactionDetailDrawer({
                 </span>
               </div>
               <div className="space-y-2">
-                {transaction.lineItems.map((item: any, index: number) => (
-                  <div
-                    key={item.id || index}
-                    className="flex items-center justify-between rounded-lg bg-muted/5 px-3 py-2"
-                  >
-                    <div className="flex items-center gap-2">
-                      <div
-                        className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-medium text-white"
-                        style={{ backgroundColor: item.category?.color || 'hsl(var(--muted-foreground))' }}
-                      >
-                        {item.category?.name?.charAt(0)?.toUpperCase() || '?'}
+                {transaction.lineItems.map((item: any, index: number) => {
+                  const canSplit = onSplit && transaction.paidBy?.kind !== 'participant';
+                  return (
+                    <div
+                      key={item.id || index}
+                      onClick={canSplit ? () => onSplit!(transaction) : undefined}
+                      role={canSplit ? 'button' : undefined}
+                      className={`flex items-center justify-between rounded-lg bg-muted/5 px-3 py-2 ${
+                        canSplit ? 'cursor-pointer transition hover:bg-muted/10' : ''
+                      }`}
+                      title={canSplit ? 'Split this expense' : undefined}
+                    >
+                      <div className="flex items-center gap-2">
+                        <div
+                          className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-medium text-white"
+                          style={{ backgroundColor: item.category?.color || 'hsl(var(--muted-foreground))' }}
+                        >
+                          {item.category?.name?.charAt(0)?.toUpperCase() || '?'}
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-foreground">
+                            {item.description || item.category?.name || 'Expense'}
+                          </p>
+                          {item.category && (
+                            <p className="text-xs text-muted-foreground">{item.category.name}</p>
+                          )}
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-sm font-medium text-foreground">
-                          {item.description || item.category?.name || 'Expense'}
-                        </p>
-                        {item.category && (
-                          <p className="text-xs text-muted-foreground">{item.category.name}</p>
-                        )}
-                      </div>
+                      <p className="text-sm font-medium text-foreground">
+                        {transaction.currency || '$'} {Number(item.amount).toFixed(2)}
+                      </p>
                     </div>
-                    <p className="text-sm font-medium text-foreground">
-                      {transaction.currency || '$'} {Number(item.amount).toFixed(2)}
-                    </p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
@@ -434,6 +513,7 @@ export default function TransactionDetailDrawer({
                 actions={getFilteredActions(TRANSACTION_DETAIL_ACTIONS, transaction, {
                   onEdit: true,
                   onLink: !!onLink,
+                  onSplit: !!onSplit,
                 })}
                 transaction={transaction}
                 onAction={(actionId: string) => {
@@ -444,33 +524,15 @@ export default function TransactionDetailDrawer({
                     case 'link':
                       onLink?.(transaction);
                       break;
+                    case 'split':
+                      onSplit?.(transaction);
+                      break;
                   }
                 }}
                 variant="button"
                 layout="vertical"
               />
             </div>
-
-            {!isLinked && (
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <Button
-                  onClick={() => navigate(`/groups/new?fromTransaction=${transaction.id}`)}
-                  variant="outline"
-                  size="sm"
-                >
-                  <Users className="h-4 w-4" />
-                  Group
-                </Button>
-                <Button
-                  onClick={() => navigate(`/lend-borrow/new?fromTransaction=${transaction.id}`)}
-                  variant="outline"
-                  size="sm"
-                >
-                  <DollarSign className="h-4 w-4" />
-                  Lend/Borrow
-                </Button>
-              </div>
-            )}
           </div>
 
           {/* Activity */}

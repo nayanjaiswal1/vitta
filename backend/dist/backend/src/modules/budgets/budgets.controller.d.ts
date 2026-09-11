@@ -28,6 +28,7 @@ export declare class BudgetsController {
         aiGenerated: boolean;
         autoRollover: boolean;
         notes: string | null;
+        idempotencyKey: string | null;
         deletedAt: Date | null;
         id: string;
         createdAt: Date;
@@ -58,6 +59,7 @@ export declare class BudgetsController {
         aiGenerated: boolean;
         autoRollover: boolean;
         notes: string | null;
+        idempotencyKey: string | null;
         deletedAt: Date | null;
         id: string;
         createdAt: Date;
@@ -88,6 +90,7 @@ export declare class BudgetsController {
         aiGenerated: boolean;
         autoRollover: boolean;
         notes: string | null;
+        idempotencyKey: string | null;
         deletedAt: Date | null;
         id: string;
         createdAt: Date;
@@ -149,6 +152,7 @@ export declare class BudgetsController {
         aiGenerated: boolean;
         autoRollover: boolean;
         notes: string | null;
+        idempotencyKey: string | null;
         deletedAt: Date | null;
         id: string;
         createdAt: Date;
@@ -183,6 +187,7 @@ export declare class BudgetsController {
         aiGenerated: boolean;
         autoRollover: boolean;
         notes: string | null;
+        idempotencyKey: string | null;
         deletedAt: Date | null;
         id: string;
         createdAt: Date;
@@ -213,6 +218,7 @@ export declare class BudgetsController {
         aiGenerated: boolean;
         autoRollover: boolean;
         notes: string | null;
+        idempotencyKey: string | null;
         deletedAt: Date | null;
         id: string;
         createdAt: Date;
@@ -243,6 +249,7 @@ export declare class BudgetsController {
         aiGenerated: boolean;
         autoRollover: boolean;
         notes: string | null;
+        idempotencyKey: string | null;
         deletedAt: Date | null;
         id: string;
         createdAt: Date;
@@ -273,6 +280,7 @@ export declare class BudgetsController {
         aiGenerated: boolean;
         autoRollover: boolean;
         notes: string | null;
+        idempotencyKey: string | null;
         deletedAt: Date | null;
         id: string;
         createdAt: Date;
@@ -303,6 +311,7 @@ export declare class BudgetsController {
         aiGenerated: boolean;
         autoRollover: boolean;
         notes: string | null;
+        idempotencyKey: string | null;
         deletedAt: Date | null;
         id: string;
         createdAt: Date;

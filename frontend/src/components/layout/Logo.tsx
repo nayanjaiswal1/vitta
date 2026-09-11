@@ -21,11 +21,18 @@ export const Logo: React.FC<LogoProps> = ({
           className="w-full h-full drop-shadow-lg"
           aria-label="FMS Logo"
         >
+          {/* Vastu-aligned palette: emerald (Mercury/Budh - commerce, growth)
+              to gold (Kubera/Jupiter - wealth, prosperity). Avoids black/dark
+              tones as the dominant color, per Vastu guidance for wealth marks. */}
           <defs>
-            <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="hsl(var(--primary))" /> {/* primary */}
-              <stop offset="50%" stopColor="hsl(var(--accent))" /> {/* transition */}
-              <stop offset="100%" stopColor="hsl(var(--accent))" /> {/* card gradient end */}
+            <linearGradient id="logoCoin" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#10B981" />
+              <stop offset="55%" stopColor="#F2B705" />
+              <stop offset="100%" stopColor="#E08E0B" />
+            </linearGradient>
+            <linearGradient id="logoRing" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#059669" />
+              <stop offset="100%" stopColor="#C97A00" />
             </linearGradient>
 
             <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
@@ -38,39 +45,18 @@ export const Logo: React.FC<LogoProps> = ({
             </filter>
           </defs>
 
-          {/* Hexagon Outline - Outer Shell */}
-          <path
-            d="M50 5 L90 28 V72 L50 95 L10 72 V28 Z"
-            stroke="url(#logoGradient)"
-            strokeWidth="6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-          />
+          {/* Coin mark - wealth motif */}
+          <circle cx="50" cy="50" r="42" fill="url(#logoCoin)" />
+          <circle cx="50" cy="50" r="42" stroke="url(#logoRing)" strokeWidth="3" fill="none" />
 
-          {/* Inner Data Graph / Neural Network */}
-          <g transform="translate(0, 5)">
-            <path
-              d="M30 65 L45 50 L60 60 L75 35"
-              stroke="url(#logoGradient)"
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              fill="none"
-            />
-            {/* Nodes */}
-            <circle cx="30" cy="65" r="4" fill="hsl(var(--primary))" />
-            <circle cx="45" cy="50" r="4" fill="hsl(var(--primary))" />
-            <circle cx="60" cy="60" r="4" fill="hsl(var(--accent))" />
-            <circle cx="75" cy="35" r="4" fill="hsl(var(--accent))" />
+          {/* Ascending bars - growth motif */}
+          <g filter="url(#glow)">
+            <rect x="30" y="56" width="9" height="20" rx="2" fill="#FFFFFF" fillOpacity="0.95" />
+            <rect x="45" y="46" width="9" height="30" rx="2" fill="#FFFFFF" fillOpacity="0.95" />
+            <rect x="60" y="34" width="9" height="42" rx="2" fill="#FFFFFF" fillOpacity="0.95" />
+            {/* Rising sun/coin-shine accent */}
+            <circle cx="64.5" cy="26" r="5.5" fill="#FFE8A3" />
           </g>
-
-          {/* Subtle fill for depth */}
-          <path
-            d="M50 15 L80 32 V68 L50 85 L20 68 V32 Z"
-            fill="url(#logoGradient)"
-            fillOpacity="0.05"
-          />
         </svg>
       </div>
 

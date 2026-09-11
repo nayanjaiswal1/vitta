@@ -37,7 +37,7 @@ export declare class GroupsController {
     addMember(id: string, userId: string, addMemberDto: AddMemberDto): Promise<import("../../database/entities").LedgerGroupMember>;
     removeMember(id: string, memberId: string, userId: string): Promise<import("../../database/entities").LedgerGroupMember>;
     getTransactions(id: string, userId: string): Promise<import("../../database/entities").LedgerEntry[]>;
-    addTransaction(id: string, userId: string, createDto: CreateGroupTransactionDto): Promise<import("../../database/entities").LedgerEntry[]>;
+    addTransaction(id: string, userId: string, createDto: CreateGroupTransactionDto): Promise<import("../../database/entities").LedgerEntry>;
     updateTransaction(id: string, transactionId: string, userId: string, updateDto: UpdateGroupTransactionDto): Promise<import("../../database/entities").LedgerEntry>;
     deleteTransaction(id: string, transactionId: string, userId: string): Promise<import("../../database/entities").LedgerEntry>;
     getBalances(id: string, userId: string): Promise<{
@@ -57,7 +57,7 @@ export declare class GroupsController {
         toName: string;
         amount: number;
     }[]>;
-    settleUp(id: string, userId: string, settleDto: SettleUpDto): Promise<import("../../database/entities").LedgerEntry[]>;
+    settleUp(id: string, userId: string, settleDto: SettleUpDto): Promise<import("../../database/entities").LedgerEntry>;
     getComments(id: string, userId: string): Promise<import("../../database/entities").LedgerComment[]>;
     createComment(id: string, userId: string, createDto: CreateGroupCommentDto): Promise<import("../../database/entities").LedgerComment>;
     updateComment(commentId: string, userId: string, updateDto: UpdateGroupCommentDto): Promise<import("../../database/entities").LedgerComment>;

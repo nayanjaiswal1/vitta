@@ -17,6 +17,15 @@ const enums_1 = require("./enums");
 const ledger_group_entity_1 = require("./ledger-group.entity");
 const user_entity_1 = require("./user.entity");
 let LedgerGroupMember = class LedgerGroupMember extends base_entity_1.SoftDeletableEntity {
+    get displayLabel() {
+        if (this.displayName) {
+            return this.displayName;
+        }
+        if (this.user) {
+            return `${this.user.firstName} ${this.user.lastName}`.trim();
+        }
+        return this.externalEmail || this.externalPhone || this.userId || this.id;
+    }
 };
 exports.LedgerGroupMember = LedgerGroupMember;
 __decorate([

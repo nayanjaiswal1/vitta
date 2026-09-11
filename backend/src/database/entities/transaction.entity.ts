@@ -89,6 +89,12 @@ export class Transaction extends VersionedSoftDeletableEntity {
   @Column({ type: 'varchar', length: 255, nullable: true, name: 'merchant_name' })
   merchantName!: string | null;
 
+  @Column({ type: 'varchar', length: 120, nullable: true, name: 'ai_display_name' })
+  aiDisplayName!: string | null;
+
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'ai_icon_key' })
+  aiIconKey!: string | null;
+
   // Transfer pair: each transfer is recorded as two rows, each pointing to its counterparty.
   @Column({ type: 'uuid', nullable: true, name: 'transfer_to_account_id' })
   transferToAccountId!: string | null;

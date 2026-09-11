@@ -154,7 +154,7 @@ export function ConfigDrivenMenu({
 
   // Support both new and legacy API
   const isNewAPI = !!config;
-  const isLegacyAPI = !isNewAPI && actions && label;
+  const isLegacyAPI = !isNewAPI && !!actions;
 
   // Handle legacy API - delegate to LegacyConfigDrivenMenu
   if (isLegacyAPI) {

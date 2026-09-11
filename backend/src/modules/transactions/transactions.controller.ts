@@ -9,9 +9,13 @@ import {
   Query,
   UseGuards,
   BadRequestException,
+  Inject,
+  forwardRef,
 } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { TransactionsService } from './transactions.service';
+import { AiService } from '../ai/ai.service';
+import { GroupsService } from '../groups/groups.service';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { Ownership } from '@common/decorators/ownership.decorator';
@@ -23,13 +27,19 @@ import {
   TransactionFilters,
 } from './dto/transaction.dto';
 import { RecordTransactionSettlementDto } from './dto/record-transaction-settlement.dto';
+import { SplitTransactionDto } from '../groups/dto/split-transaction.dto';
 
 @ApiTags('Transactions')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('transactions')
 export class TransactionsController {
-  constructor(private readonly transactionsService: TransactionsService) {}
+  constructor(
+    private readonly transactionsService: TransactionsService,
+    private readonly aiService: AiService,
+    @Inject(forwardRef(() => GroupsService))
+    private readonly groupsService: GroupsService,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a new transaction' })
@@ -103,17 +113,30 @@ export class TransactionsController {
     return this.transactionsService.recordSettlement(id, userId, settlementDto);
   }
 
-  @Post(':id/convert-to-group-expense')
+  @Post(':id/ai-name')
   @Ownership(Transaction)
-  @ApiOperation({ summary: 'Convert transaction to group expense' })
-  convertToGroupExpense(@Param('id') id: string, @CurrentUser('id') userId: string) {
-    return this.transactionsService.convertToGroupExpense(id, userId);
+  @ApiOperation({ summary: 'Generate an AI display name + icon for a transaction' })
+  generateAiName(@Param('id') id: string, @CurrentUser('id') userId: string) {
+    return this.aiService.generateTransactionDisplayName(userId, id);
   }
 
-  @Post(':id/convert-to-lend-borrow')
+  @Post(':id/split')
   @Ownership(Transaction)
-  @ApiOperation({ summary: 'Convert transaction to lend/borrow' })
-  convertToLendBorrow(@Param('id') id: string, @CurrentUser('id') userId: string) {
-    return this.transactionsService.convertToLendBorrow(id, userId);
+  @ApiOperation({
+    summary: 'Split a transaction (whole-amount or itemized) with a group or one-to-one participant',
+  })
+  splitTransaction(
+    @Param('id') id: string,
+    @CurrentUser('id') userId: string,
+    @Body() dto: SplitTransactionDto,
+  ) {
+    return this.groupsService.splitTransaction(userId, id, dto);
+  }
+
+  @Delete(':id/split')
+  @Ownership(Transaction)
+  @ApiOperation({ summary: 'Undo a transaction split' })
+  deleteSplit(@Param('id') id: string, @CurrentUser('id') userId: string) {
+    return this.groupsService.deleteSplit(userId, id);
   }
 }

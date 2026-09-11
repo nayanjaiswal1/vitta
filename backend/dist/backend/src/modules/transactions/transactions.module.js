@@ -28,6 +28,8 @@ const document_processing_response_entity_1 = require("../../database/entities/d
 const accounts_module_1 = require("../accounts/accounts.module");
 const audit_module_1 = require("../audit/audit.module");
 const document_processing_module_1 = require("../document-processing/document-processing.module");
+const ai_module_1 = require("../ai/ai.module");
+const groups_module_1 = require("../groups/groups.module");
 let TransactionsModule = class TransactionsModule {
 };
 exports.TransactionsModule = TransactionsModule;
@@ -71,7 +73,9 @@ exports.TransactionsModule = TransactionsModule = __decorate([
             }),
             accounts_module_1.AccountsModule,
             audit_module_1.AuditModule,
+            ai_module_1.AiModule,
             (0, common_1.forwardRef)(() => document_processing_module_1.DocumentProcessingModule),
+            (0, common_1.forwardRef)(() => groups_module_1.GroupsModule),
         ],
         controllers: [
             transactions_controller_1.TransactionsController,

@@ -151,6 +151,26 @@ export declare class ChatService {
             reviewNotes: string;
             ownerUserId: string;
             merchantName: unknown;
+            paidBy: {
+                kind: "participant";
+                id: string;
+                name: string;
+                userId: string;
+                participants: {
+                    memberId: string;
+                    name: string;
+                    userId: string;
+                    shareAmount: number;
+                }[];
+                iconKey?: undefined;
+            } | {
+                kind: "account";
+                id: string;
+                name: string;
+                iconKey: string;
+                userId?: undefined;
+                participants?: undefined;
+            };
             documentSummary: Record<string, any> | import("@database/entities").DocumentProcessingResponse;
             collaboration: {
                 contextType: "family" | "group" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared";
@@ -239,6 +259,8 @@ export declare class ChatService {
             notes: string | null;
             location: string | null;
             referenceNumber: string | null;
+            aiDisplayName: string | null;
+            aiIconKey: string | null;
             transferToAccountId: string | null;
             transferToAccount: Account | null;
             transferPairId: string | null;

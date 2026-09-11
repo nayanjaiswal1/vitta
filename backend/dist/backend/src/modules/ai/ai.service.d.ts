@@ -90,6 +90,10 @@ export declare class AiService {
         recommendations: unknown;
         generatedAt: string;
     }>;
+    generateTransactionDisplayName(userId: string, transactionId: string): Promise<{
+        aiDisplayName: string;
+        aiIconKey: string;
+    }>;
     private checkOpenAIAvailability;
     private calculateStringSimilarity;
     private levenshteinDistance;

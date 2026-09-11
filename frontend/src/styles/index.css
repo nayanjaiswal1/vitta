@@ -408,4 +408,16 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
+
+  /* Dimmed by default instead of opacity-0: stays discoverable on touch
+     devices and for keyboard focus, which never trigger :hover. */
+  .group-reveal {
+    opacity: 0.6;
+    transition: opacity 150ms;
+  }
+
+  .group:hover .group-reveal,
+  .group:focus-within .group-reveal {
+    opacity: 1;
+  }
 }

@@ -1,6 +1,7 @@
-import { AccountWithStatus } from '@/types/account.types';
+import { AccountWithStatus, AccountActions as AccountActionsType } from '@/types/account.types';
 import type { AccountType } from '@/types/entities';
 import { AccountBadge } from './AccountBadge';
+import { AccountActions } from './AccountActions';
 import {
   AlertCircle,
   CheckCircle2,
@@ -34,9 +35,10 @@ const getAccountIconDetails = (type: string) => {
 interface AccountRowProps {
   account: AccountWithStatus;
   onClick?: (id: string) => void;
+  actions: AccountActionsType;
 }
 
-export function AccountRow({ account, onClick }: AccountRowProps) {
+export function AccountRow({ account, onClick, actions }: AccountRowProps) {
   const { formatLocale } = useCurrency();
   const { Icon, color, bg } = getAccountIconDetails(account.type);
 
@@ -77,7 +79,9 @@ export function AccountRow({ account, onClick }: AccountRowProps) {
           {formatLocale(Number(account.balance))}
         </span>
       </td>
-      <td className="px-6 py-4 text-right" />
+      <td className="px-6 py-4 text-right">
+        <AccountActions account={account} actions={actions} variant="dropdown" />
+      </td>
     </tr>
   );
 }

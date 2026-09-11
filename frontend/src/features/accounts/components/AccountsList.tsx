@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AccountWithStatus } from '@/types/account.types';
+import { AccountWithStatus, AccountActions as AccountActionsType } from '@/types/account.types';
 import { AccountRow } from './AccountRow';
 
 interface AccountsListProps {
@@ -9,6 +9,7 @@ interface AccountsListProps {
   onLoadMore?: () => void;
   hasNextPage?: boolean;
   isFetchingNextPage?: boolean;
+  actions: AccountActionsType;
 }
 
 function AccountSkeleton() {
@@ -46,6 +47,7 @@ export function AccountsList({
   onLoadMore,
   hasNextPage,
   isFetchingNextPage,
+  actions,
 }: AccountsListProps) {
   const safeAccounts = Array.isArray(accounts) ? accounts : [];
   const sentinelRef = useRef<HTMLTableRowElement>(null);
@@ -102,7 +104,7 @@ export function AccountsList({
         {thead}
         <tbody className="bg-card">
           {safeAccounts.map((account) => (
-            <AccountRow key={account.id} account={account} onClick={onRowClick} />
+            <AccountRow key={account.id} account={account} onClick={onRowClick} actions={actions} />
           ))}
 
           {safeAccounts.length === 0 && (

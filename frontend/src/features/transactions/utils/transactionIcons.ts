@@ -25,8 +25,19 @@ import {
   FileText,
   MessageSquare,
   Database,
+  ShoppingBasket,
+  Plane,
+  Clapperboard,
+  Fuel,
+  Pill,
+  GraduationCap,
+  Repeat as SubscriptionIcon,
+  KeyRound,
+  Shield,
+  Tag,
 } from 'lucide-react';
 
+// Keep in sync with backend AI_ICON_KEYS (backend/src/modules/ai/dto/ai.dto.ts)
 export const categoryIconMap: Record<string, any> = {
   shopping: ShoppingCart,
   home: Home,
@@ -39,6 +50,16 @@ export const categoryIconMap: Record<string, any> = {
   gift: Gift,
   utilities: Zap,
   salary: DollarSign,
+  groceries: ShoppingBasket,
+  travel: Plane,
+  entertainment: Clapperboard,
+  fuel: Fuel,
+  pharmacy: Pill,
+  education: GraduationCap,
+  subscription: SubscriptionIcon,
+  rent: KeyRound,
+  insurance: Shield,
+  misc: Tag,
 };
 
 export const accountIconMap: Record<string, any> = {
@@ -105,4 +126,22 @@ export function getAccountIcon(account: { icon?: string | null; type?: string })
     return accountIconMap[account.icon.toLowerCase()] || accountIconMap.default;
   }
   return accountIconMap[account.type?.toLowerCase() || 'default'] || accountIconMap.default;
+}
+
+/**
+ * Icon for a transaction: prefers the AI-picked icon key, falls back to the category's icon.
+ */
+export function getTransactionIcon(transaction: {
+  aiIconKey?: string | null;
+  category?: { icon?: string | null } | null;
+}) {
+  if (transaction.aiIconKey) {
+    const icon = categoryIconMap[transaction.aiIconKey.toLowerCase()];
+    if (icon) return icon;
+  }
+  if (transaction.category?.icon) {
+    const icon = categoryIconMap[transaction.category.icon.toLowerCase()];
+    if (icon) return icon;
+  }
+  return Tag;
 }

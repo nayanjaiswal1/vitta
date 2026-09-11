@@ -267,7 +267,7 @@ export default function BudgetMonthDetailsPage() {
                           </div>
                         </div>
 
-                        <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="group-reveal">
                           <BudgetActionsDropdown
                             budget={budget}
                             onEdit={() => budgetModal.openEdit(budget)}

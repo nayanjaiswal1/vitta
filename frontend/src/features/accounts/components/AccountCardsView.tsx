@@ -109,7 +109,7 @@ export function AccountCardsView({
                       </div>
 
                       <div
-                        className={`flex gap-2 transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}
+                        className={`flex gap-2 ${isSelected ? 'opacity-100' : 'group-reveal'}`}
                       >
                         <Button
                           variant="ghost"

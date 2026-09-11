@@ -9,9 +9,32 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.GenerateBudgetDto = exports.SmartSuggestionsDto = exports.NaturalLanguageQueryDto = exports.GenerateInsightsDto = exports.DetectDuplicatesDto = exports.ParseReceiptDto = exports.AutoCategorizeDto = void 0;
+exports.GenerateBudgetDto = exports.SmartSuggestionsDto = exports.NaturalLanguageQueryDto = exports.GenerateInsightsDto = exports.DetectDuplicatesDto = exports.ParseReceiptDto = exports.AutoCategorizeDto = exports.AI_ICON_KEYS = void 0;
 const class_validator_1 = require("class-validator");
 const swagger_1 = require("@nestjs/swagger");
+exports.AI_ICON_KEYS = [
+    'shopping',
+    'home',
+    'transport',
+    'food',
+    'coffee',
+    'phone',
+    'health',
+    'work',
+    'gift',
+    'utilities',
+    'salary',
+    'groceries',
+    'travel',
+    'entertainment',
+    'fuel',
+    'pharmacy',
+    'education',
+    'subscription',
+    'rent',
+    'insurance',
+    'misc',
+];
 class AutoCategorizeDto {
 }
 exports.AutoCategorizeDto = AutoCategorizeDto;

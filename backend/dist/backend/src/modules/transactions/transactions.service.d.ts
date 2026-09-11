@@ -42,6 +42,8 @@ export interface CanonicalTransactionCreateInput {
     lendBorrowId?: string | null;
     groupTransactionId?: string | null;
     idempotencyKey?: string;
+    aiDisplayName?: string | null;
+    aiIconKey?: string | null;
 }
 export declare class TransactionsService {
     private transactionRepository;
@@ -70,6 +72,26 @@ export declare class TransactionsService {
         reviewNotes: string;
         ownerUserId: string;
         merchantName: unknown;
+        paidBy: {
+            kind: "participant";
+            id: string;
+            name: string;
+            userId: string;
+            participants: {
+                memberId: string;
+                name: string;
+                userId: string;
+                shareAmount: number;
+            }[];
+            iconKey?: undefined;
+        } | {
+            kind: "account";
+            id: string;
+            name: string;
+            iconKey: string;
+            userId?: undefined;
+            participants?: undefined;
+        };
         documentSummary: Record<string, any> | DocumentProcessingResponse;
         collaboration: {
             contextType: "family" | "group" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared";
@@ -158,6 +180,8 @@ export declare class TransactionsService {
         notes: string | null;
         location: string | null;
         referenceNumber: string | null;
+        aiDisplayName: string | null;
+        aiIconKey: string | null;
         transferToAccountId: string | null;
         transferToAccount: Account | null;
         transferPairId: string | null;
@@ -196,6 +220,26 @@ export declare class TransactionsService {
         reviewNotes: string;
         ownerUserId: string;
         merchantName: unknown;
+        paidBy: {
+            kind: "participant";
+            id: string;
+            name: string;
+            userId: string;
+            participants: {
+                memberId: string;
+                name: string;
+                userId: string;
+                shareAmount: number;
+            }[];
+            iconKey?: undefined;
+        } | {
+            kind: "account";
+            id: string;
+            name: string;
+            iconKey: string;
+            userId?: undefined;
+            participants?: undefined;
+        };
         documentSummary: Record<string, any> | DocumentProcessingResponse;
         collaboration: {
             contextType: "family" | "group" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared";
@@ -284,6 +328,8 @@ export declare class TransactionsService {
         notes: string | null;
         location: string | null;
         referenceNumber: string | null;
+        aiDisplayName: string | null;
+        aiIconKey: string | null;
         transferToAccountId: string | null;
         transferToAccount: Account | null;
         transferPairId: string | null;
@@ -330,6 +376,26 @@ export declare class TransactionsService {
         reviewNotes: string;
         ownerUserId: string;
         merchantName: unknown;
+        paidBy: {
+            kind: "participant";
+            id: string;
+            name: string;
+            userId: string;
+            participants: {
+                memberId: string;
+                name: string;
+                userId: string;
+                shareAmount: number;
+            }[];
+            iconKey?: undefined;
+        } | {
+            kind: "account";
+            id: string;
+            name: string;
+            iconKey: string;
+            userId?: undefined;
+            participants?: undefined;
+        };
         documentSummary: Record<string, unknown>;
         collaboration: {
             contextType: "family" | "group" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared";
@@ -418,6 +484,8 @@ export declare class TransactionsService {
         notes: string | null;
         location: string | null;
         referenceNumber: string | null;
+        aiDisplayName: string | null;
+        aiIconKey: string | null;
         transferToAccountId: string | null;
         transferToAccount: Account | null;
         transferPairId: string | null;
@@ -459,6 +527,26 @@ export declare class TransactionsService {
         reviewNotes: string;
         ownerUserId: string;
         merchantName: unknown;
+        paidBy: {
+            kind: "participant";
+            id: string;
+            name: string;
+            userId: string;
+            participants: {
+                memberId: string;
+                name: string;
+                userId: string;
+                shareAmount: number;
+            }[];
+            iconKey?: undefined;
+        } | {
+            kind: "account";
+            id: string;
+            name: string;
+            iconKey: string;
+            userId?: undefined;
+            participants?: undefined;
+        };
         documentSummary: Record<string, any> | DocumentProcessingResponse;
         collaboration: {
             contextType: "family" | "group" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared";
@@ -547,6 +635,8 @@ export declare class TransactionsService {
         notes: string | null;
         location: string | null;
         referenceNumber: string | null;
+        aiDisplayName: string | null;
+        aiIconKey: string | null;
         transferToAccountId: string | null;
         transferToAccount: Account | null;
         transferPairId: string | null;
@@ -597,6 +687,26 @@ export declare class TransactionsService {
         reviewNotes: string;
         ownerUserId: string;
         merchantName: unknown;
+        paidBy: {
+            kind: "participant";
+            id: string;
+            name: string;
+            userId: string;
+            participants: {
+                memberId: string;
+                name: string;
+                userId: string;
+                shareAmount: number;
+            }[];
+            iconKey?: undefined;
+        } | {
+            kind: "account";
+            id: string;
+            name: string;
+            iconKey: string;
+            userId?: undefined;
+            participants?: undefined;
+        };
         documentSummary: Record<string, any> | DocumentProcessingResponse;
         collaboration: {
             contextType: "family" | "group" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared";
@@ -685,6 +795,8 @@ export declare class TransactionsService {
         notes: string | null;
         location: string | null;
         referenceNumber: string | null;
+        aiDisplayName: string | null;
+        aiIconKey: string | null;
         transferToAccountId: string | null;
         transferToAccount: Account | null;
         transferPairId: string | null;
@@ -732,6 +844,8 @@ export declare class TransactionsService {
         location: string | null;
         referenceNumber: string | null;
         merchantName: string | null;
+        aiDisplayName: string | null;
+        aiIconKey: string | null;
         transferToAccountId: string | null;
         transferToAccount: Account | null;
         transferPairId: string | null;
@@ -778,6 +892,26 @@ export declare class TransactionsService {
         reviewNotes: string;
         ownerUserId: string;
         merchantName: unknown;
+        paidBy: {
+            kind: "participant";
+            id: string;
+            name: string;
+            userId: string;
+            participants: {
+                memberId: string;
+                name: string;
+                userId: string;
+                shareAmount: number;
+            }[];
+            iconKey?: undefined;
+        } | {
+            kind: "account";
+            id: string;
+            name: string;
+            iconKey: string;
+            userId?: undefined;
+            participants?: undefined;
+        };
         documentSummary: Record<string, unknown>;
         collaboration: {
             contextType: "family" | "group" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared";
@@ -866,6 +1000,8 @@ export declare class TransactionsService {
         notes: string | null;
         location: string | null;
         referenceNumber: string | null;
+        aiDisplayName: string | null;
+        aiIconKey: string | null;
         transferToAccountId: string | null;
         transferToAccount: Account | null;
         transferPairId: string | null;
@@ -893,48 +1029,12 @@ export declare class TransactionsService {
         createdAt: Date;
         updatedAt: Date;
     }[]>;
-    convertToGroupExpense(transactionId: string, userId: string): Promise<{
-        success: boolean;
-        message: string;
-        transaction: {
-            id: string;
-            amount: number;
-            description: string;
-            date: Date;
-            categoryId: string;
-        };
-        redirectTo: string;
-        prefilledData: {
-            description: string;
-            amount: number;
-            date: Date;
-            linkedTransactionId: string;
-        };
-    }>;
-    convertToLendBorrow(transactionId: string, userId: string): Promise<{
-        success: boolean;
-        message: string;
-        transaction: {
-            id: string;
-            amount: number;
-            description: string;
-            date: Date;
-            type: TransactionType;
-        };
-        redirectTo: string;
-        prefilledData: {
-            description: string;
-            amount: number;
-            date: Date;
-            type: string;
-            linkedTransactionId: string;
-        };
-    }>;
     private buildMetadataPatch;
     private assertVersionCompatibility;
     private loadTransactionsForSideEffects;
     private runPostCreateSideEffects;
     private serializeTransactionView;
+    private buildPaidBy;
     private deriveScope;
     private mapTypeToScope;
     private getDocumentSummary;

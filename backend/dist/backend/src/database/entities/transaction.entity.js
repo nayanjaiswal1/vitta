@@ -104,6 +104,14 @@ __decorate([
     __metadata("design:type", String)
 ], Transaction.prototype, "merchantName", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 120, nullable: true, name: 'ai_display_name' }),
+    __metadata("design:type", String)
+], Transaction.prototype, "aiDisplayName", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 64, nullable: true, name: 'ai_icon_key' }),
+    __metadata("design:type", String)
+], Transaction.prototype, "aiIconKey", void 0);
+__decorate([
     (0, typeorm_1.Column)({ type: 'uuid', nullable: true, name: 'transfer_to_account_id' }),
     __metadata("design:type", String)
 ], Transaction.prototype, "transferToAccountId", void 0);

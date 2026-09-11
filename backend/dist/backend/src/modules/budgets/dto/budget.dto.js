@@ -65,6 +65,12 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
+], CreateBudgetDto.prototype, "accountId", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)(),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
 ], CreateBudgetDto.prototype, "groupId", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({ example: true }),
@@ -86,6 +92,12 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateBudgetDto.prototype, "notes", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Repeat calls with the same key return the existing budget instead of creating a duplicate' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], CreateBudgetDto.prototype, "idempotencyKey", void 0);
 class UpdateBudgetDto {
 }
 exports.UpdateBudgetDto = UpdateBudgetDto;

@@ -25,6 +25,7 @@ const groups_service_1 = require("../groups/groups.service");
 const analytics_service_1 = require("../analytics/analytics.service");
 const audit_service_1 = require("../audit/audit.service");
 const api_tokens_service_1 = require("../api-tokens/api-tokens.service");
+const ai_dto_1 = require("../ai/dto/ai.dto");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const entities_1 = require("../../database/entities");
@@ -35,6 +36,7 @@ const money = {
     description: 'Always >= 0; direction comes from `type` (income/expense), not the sign',
 };
 const MAX_BULK_TRANSACTIONS = 200;
+const MAX_BULK_BUDGETS = 50;
 const MAX_PAGE_SIZE = 1000;
 const isoDate = { type: 'string', description: 'ISO 8601 date' };
 exports.MCP_TOOLS = [
@@ -90,19 +92,28 @@ exports.MCP_TOOLS = [
     {
         name: 'transaction_create',
         category: 'transactions',
-        description: 'Create a transaction. Pass fields directly for a single transaction — use `lineItems` (each with amount, description, optional categoryId) to record one invoice as ONE transaction with categorized line items, not several transactions. Or pass { transactions: [...] } to create many independent transactions in one call.',
+        description: 'Create a transaction. Pass fields directly for a single transaction — use `lineItems` (each with amount, description, optional categoryId) to record one invoice as ONE transaction with categorized line items, not several transactions. Or pass { transactions: [...] } to create many independent transactions in one call. Every `categoryId` (top-level and per line item) also accepts a plain category name — it is resolved against the user\'s categories or created if it doesn\'t exist yet, so you don\'t need categories_list/category_create first.',
         scopes: [entities_1.ApiTokenScope.WRITE],
         inputSchema: {
             type: 'object',
             properties: {
                 accountId: { type: 'string' },
-                categoryId: { type: 'string' },
+                categoryId: { type: 'string', description: 'Category id, or a plain name to resolve/create' },
                 amount: money,
                 description: { type: 'string' },
                 date: isoDate,
                 type: { type: 'string', enum: ['income', 'expense'] },
                 notes: { type: 'string' },
                 tags: { type: 'array', items: { type: 'string' } },
+                aiDisplayName: {
+                    type: 'string',
+                    description: 'A clean, human-friendly name for this transaction (max 120 chars), distinct from the raw description — e.g. "Weekly groceries" instead of "DMART AUNDH PUNE#4471". Set this yourself when you have enough context; the app will not auto-generate one for transactions created via this tool.',
+                },
+                aiIconKey: {
+                    type: 'string',
+                    enum: ai_dto_1.AI_ICON_KEYS,
+                    description: 'Best-matching icon key for aiDisplayName, from the enum list.',
+                },
                 idempotencyKey: {
                     type: 'string',
                     description: 'Optional stable key (e.g. hash of date+amount+description+accountId) — a repeat call with the same key is a no-op instead of a duplicate. Use this when re-sending a batch that might partially overlap a previous import.',
@@ -116,7 +127,7 @@ exports.MCP_TOOLS = [
                         properties: {
                             amount: money,
                             description: { type: 'string' },
-                            categoryId: { type: 'string' },
+                            categoryId: { type: 'string', description: 'Category id, or a plain name to resolve/create' },
                         },
                     },
                 },
@@ -142,7 +153,7 @@ exports.MCP_TOOLS = [
     {
         name: 'statement_import',
         category: 'transactions',
-        description: 'One call for a whole parsed statement/invoice/mailbox: pass { account: {...match fields, same shape as account_resolve}, transactions: [...] } and it resolves or creates the account, then inserts every transaction against it.',
+        description: 'The one-call path for "add this expense/receipt/statement": pass { account: {...match fields, same shape as account_resolve}, transactions: [...] } and it resolves or creates the account, then inserts every transaction against it (each transaction can use `lineItems` with a category name, same as transaction_create). Works for a single transaction too — prefer this over account_resolve + transaction_create.',
         scopes: [entities_1.ApiTokenScope.WRITE],
         inputSchema: {
             type: 'object',
@@ -190,18 +201,38 @@ exports.MCP_TOOLS = [
     {
         name: 'budget_create',
         category: 'budgets',
-        description: 'Create a new budget.',
+        description: 'Create a budget. Pass fields directly for a single budget, or { budgets: [...] } to create many at once (e.g. a full monthly plan across rent/groceries/transport in one call) — each entry takes the same fields as a single call.',
         scopes: [entities_1.ApiTokenScope.WRITE],
         inputSchema: {
             type: 'object',
-            required: ['name', 'amount', 'period'],
             properties: {
                 name: { type: 'string' },
                 amount: money,
-                period: { type: 'string' },
+                period: {
+                    type: 'string',
+                    enum: ['daily', 'weekly', 'biweekly', 'monthly', 'quarterly', 'yearly', 'custom'],
+                },
+                type: {
+                    type: 'string',
+                    enum: ['overall', 'category', 'tag', 'account', 'group'],
+                    description: 'Budget scope. "category"/"tag"/"account"/"group" require the matching *Id field.',
+                },
                 categoryId: { type: 'string' },
+                tagId: { type: 'string' },
+                accountId: { type: 'string' },
+                groupId: { type: 'string' },
                 startDate: isoDate,
+                endDate: isoDate,
                 alertThreshold: { type: 'number' },
+                idempotencyKey: {
+                    type: 'string',
+                    description: 'Optional stable key (e.g. hash of name+period+type) — a repeat call with the same key returns the existing budget instead of creating a duplicate.',
+                },
+                budgets: {
+                    type: 'array',
+                    description: 'Provide this instead of the fields above to create many budgets at once',
+                    items: { type: 'object' },
+                },
             },
         },
     },
@@ -379,6 +410,16 @@ let McpService = McpService_1 = class McpService {
     async accountGet(userId, id) {
         return this.accountsService.findOne(id, userId);
     }
+    async inferUserCurrency(userId) {
+        const { accounts } = await this.accountsService.findAll(userId, { limit: 1000 });
+        if (accounts.length === 0)
+            return 'USD';
+        const counts = new Map();
+        for (const acc of accounts) {
+            counts.set(acc.currency, (counts.get(acc.currency) || 0) + 1);
+        }
+        return [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    }
     async accountMatchOrCreate(userId, data) {
         const match = await this.accountMatchingService.findBestMatchingAccount(userId, data);
         if (match) {
@@ -395,11 +436,16 @@ let McpService = McpService_1 = class McpService {
             };
         }
         const last4 = data.accountNumberLast4?.slice(-4);
+        const name = data.bankName
+            ? `${data.bankName} ${last4 || ''}`.trim()
+            : last4
+                ? `Card •••${last4}`
+                : 'Imported Account';
         const account = await this.accountsService.create(userId, {
-            name: data.bankName ? `${data.bankName} ${last4 || ''}`.trim() : 'Imported Account',
+            name,
             type: entities_1.AccountType.BANK,
             balance: data.balance ?? 0,
-            currency: data.currency,
+            currency: data.currency ?? (await this.inferUserCurrency(userId)),
             institution: data.bankName,
             accountNumber: last4,
             ifscCode: data.ifscCode,
@@ -429,6 +475,7 @@ let McpService = McpService_1 = class McpService {
         const accountResult = await this.accountMatchOrCreate(userId, data.account || {});
         const results = [];
         for (const tx of data.transactions || []) {
+            await this.resolveTransactionCategories(userId, tx);
             results.push(await this.transactionsService.create(userId, {
                 ...tx,
                 accountId: tx.accountId || accountResult.account.id,
@@ -470,6 +517,27 @@ let McpService = McpService_1 = class McpService {
             offset: args.offset,
         });
     }
+    async resolveCategoryId(userId, value, type) {
+        if (!value)
+            return undefined;
+        if (McpService_1.UUID_RE.test(value))
+            return value;
+        const matches = await this.categoriesService.findAll(userId, { search: value });
+        const exact = matches.find((c) => c.name.toLowerCase() === value.toLowerCase());
+        if (exact)
+            return exact.id;
+        const created = await this.categoriesService.create(userId, { name: value, type });
+        return created.id;
+    }
+    async resolveTransactionCategories(userId, tx) {
+        const type = tx.type || 'expense';
+        tx.categoryId = await this.resolveCategoryId(userId, tx.categoryId, type);
+        if (Array.isArray(tx.lineItems)) {
+            for (const item of tx.lineItems) {
+                item.categoryId = await this.resolveCategoryId(userId, item.categoryId, type);
+            }
+        }
+    }
     async transactionCreate(userId, data) {
         if (Array.isArray(data.transactions)) {
             if (data.transactions.length > MAX_BULK_TRANSACTIONS) {
@@ -477,11 +545,13 @@ let McpService = McpService_1 = class McpService {
             }
             const results = [];
             for (const tx of data.transactions) {
+                await this.resolveTransactionCategories(userId, tx);
                 results.push(await this.transactionsService.create(userId, tx));
             }
             await this.auditAction(userId, { count: results.length });
             return { created: results.length, transactions: results };
         }
+        await this.resolveTransactionCategories(userId, data);
         const transaction = await this.transactionsService.create(userId, data);
         await this.auditAction(userId, {
             transactionId: transaction.id,
@@ -512,6 +582,17 @@ let McpService = McpService_1 = class McpService {
         return this.budgetsService.findAll(userId);
     }
     async budgetCreate(userId, data) {
+        if (Array.isArray(data.budgets)) {
+            if (data.budgets.length > MAX_BULK_BUDGETS) {
+                throw new common_1.HttpException(`Too many budgets in one call (${data.budgets.length}, max ${MAX_BULK_BUDGETS}). Split into multiple calls.`, common_1.HttpStatus.BAD_REQUEST);
+            }
+            const results = [];
+            for (const b of data.budgets) {
+                results.push(await this.budgetsService.create(userId, b));
+            }
+            await this.auditAction(userId, { count: results.length });
+            return { created: results.length, budgets: results };
+        }
         const budget = await this.budgetsService.create(userId, data);
         await this.auditAction(userId, { budgetId: budget.id, name: data.name, amount: data.amount });
         return budget;
@@ -678,6 +759,7 @@ McpService.ACCOUNT_MATCH_FIELDS = [
     'branchName',
     'keywords',
 ];
+McpService.UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 exports.McpService = McpService = McpService_1 = __decorate([
     (0, common_1.Injectable)(),
     __param(10, (0, typeorm_1.InjectRepository)(entities_1.User)),

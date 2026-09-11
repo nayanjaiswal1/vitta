@@ -11,10 +11,12 @@ import {
   IsObject,
   ValidateIf,
   IsArray,
+  IsIn,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { TransactionSource } from '@database/entities';
+import { AI_ICON_KEYS } from '../../ai/dto/ai.dto';
 
 export enum TransactionType {
   INCOME = 'income',
@@ -147,6 +149,21 @@ export class CreateTransactionDto {
   @IsOptional()
   @IsString()
   idempotencyKey?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Clean, human-friendly display name, distinct from the raw description. Set by the caller (e.g. an MCP client) that already has context — the app never auto-generates this on create.',
+    maxLength: 120,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  aiDisplayName?: string;
+
+  @ApiPropertyOptional({ description: 'Icon key for aiDisplayName', enum: AI_ICON_KEYS })
+  @IsOptional()
+  @IsIn(AI_ICON_KEYS)
+  aiIconKey?: string;
 }
 
 export class UpdateTransactionDto {

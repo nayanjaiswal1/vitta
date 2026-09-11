@@ -20,6 +20,9 @@ export interface Transaction {
   reviewNotes?: string | null;
   ownerUserId?: string;
   merchantName?: string | null;
+  aiDisplayName?: string | null;
+  aiIconKey?: string | null;
+  paidBy?: TransactionPaidBy | null;
   categoryId: string;
   accountId: string;
   notes?: string;
@@ -45,6 +48,23 @@ export interface Transaction {
   createdAt?: string;
   updatedAt?: string;
 }
+
+export interface TransactionPaidByParticipant {
+  memberId: string;
+  name: string;
+  userId?: string | null;
+  shareAmount: number;
+}
+
+export type TransactionPaidBy =
+  | { kind: 'account'; id: string; name: string; iconKey?: string | null }
+  | {
+      kind: 'participant';
+      id: string;
+      name: string;
+      userId?: string | null;
+      participants: TransactionPaidByParticipant[];
+    };
 
 export interface TransactionLineItem {
   id: string;

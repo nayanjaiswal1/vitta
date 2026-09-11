@@ -10,7 +10,16 @@
  * - Extends with conditional actions based on transaction state
  */
 
-import { Edit, History, Trash2, Users, HandCoins, Link2, Upload, Repeat } from 'lucide-react';
+import {
+  Edit,
+  PenLine,
+  History,
+  Trash2,
+  Users,
+  Link2,
+  Upload,
+  Repeat,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 /**
@@ -18,12 +27,12 @@ import type { LucideIcon } from 'lucide-react';
  */
 export enum TransactionActionId {
   EDIT = 'edit',
+  INLINE_EDIT = 'inlineEdit',
   DELETE = 'delete',
   HISTORY = 'history',
   ATTACHMENT = 'attachment',
   LINK = 'link',
-  CONVERT_TO_GROUP = 'convertToGroupExpense',
-  CONVERT_TO_LEND_BORROW = 'convertToLendBorrow',
+  SPLIT = 'split',
   UNMERGE = 'unmerge',
   MARK = 'mark',
   DUPLICATE = 'duplicate',
@@ -68,6 +77,13 @@ export const TRANSACTION_BASE_ACTIONS: TransactionAction[] = [
  */
 export const TRANSACTION_TABLE_ACTIONS: TransactionAction[] = [
   {
+    id: TransactionActionId.INLINE_EDIT,
+    label: 'Quick Edit',
+    icon: PenLine,
+    variant: 'default',
+    showLabel: false,
+  },
+  {
     id: TransactionActionId.EDIT,
     label: 'Full Edit',
     icon: Edit,
@@ -98,20 +114,12 @@ export const TRANSACTION_TABLE_ACTIONS: TransactionAction[] = [
     condition: (tx: any) => !tx.sourceId || tx.sourceType === 'manual',
   },
   {
-    id: TransactionActionId.CONVERT_TO_GROUP,
-    label: 'Convert to Group Expense',
+    id: TransactionActionId.SPLIT,
+    label: 'Split with someone',
     icon: Users,
     variant: 'secondary',
     showLabel: false,
-    condition: (tx: any) => !tx.sourceId || tx.sourceType === 'manual',
-  },
-  {
-    id: TransactionActionId.CONVERT_TO_LEND_BORROW,
-    label: 'Convert to Lend/Borrow',
-    icon: HandCoins,
-    variant: 'secondary',
-    showLabel: false,
-    condition: (tx: any) => !tx.sourceId || tx.sourceType === 'manual',
+    condition: (tx: any) => !tx.paidBy || tx.paidBy.kind !== 'participant',
   },
   {
     id: TransactionActionId.DELETE,
@@ -176,6 +184,14 @@ export const TRANSACTION_DETAIL_ACTIONS: TransactionAction[] = [
     variant: 'outline',
     showLabel: true,
   },
+  {
+    id: TransactionActionId.SPLIT,
+    label: 'Split',
+    icon: Users,
+    variant: 'outline',
+    showLabel: true,
+    condition: (tx: any) => !tx.paidBy || tx.paidBy.kind !== 'participant',
+  },
 ];
 
 /**
@@ -218,18 +234,11 @@ export interface QuickMarkMenuSection {
 
 export const QUICK_MARK_SECTIONS: QuickMarkMenuSection[] = [
   {
-    id: 'group',
-    label: 'Add to Group Expense',
+    id: 'split',
+    label: 'Split with someone',
     icon: Users,
     color: 'primary',
-    condition: (tx: any) => !tx.sourceId || tx.sourceType === 'manual',
-  },
-  {
-    id: 'lend',
-    label: 'Mark as Lend/Borrow',
-    icon: HandCoins,
-    color: 'warning',
-    condition: (tx: any) => !tx.sourceId || tx.sourceType === 'manual',
+    condition: (tx: any) => !tx.paidBy || tx.paidBy.kind !== 'participant',
   },
   {
     id: 'category',

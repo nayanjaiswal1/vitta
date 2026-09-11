@@ -8,6 +8,7 @@ import { useCurrency } from '@/hooks/useCurrency';
 import {
   getCategoryIcon,
   getAccountIcon,
+  getTransactionIcon,
   sourceTypeIconMap,
   sourceIconMap,
   sourceLabels,
@@ -36,8 +37,7 @@ interface ElegantTransactionTableProps {
   onBulkUpdate?: (changes: { id: string; data: Record<string, any> }[]) => Promise<void>;
   onAddAttachment?: (id: string, files: FileList) => void;
   onRowClick?: (transaction: Transaction) => void;
-  onConvertToGroupExpense?: (transaction: Transaction) => void;
-  onConvertToLendBorrow?: (transaction: Transaction) => void;
+  onSplit?: (transaction: Transaction) => void;
   onNavigateToSource?: (sourceType: string, sourceId: string) => void;
   onLink?: (transaction: Transaction) => void;
   loading?: boolean;
@@ -57,8 +57,7 @@ export function ElegantTransactionTable({
   onBulkUpdate,
   onAddAttachment,
   onRowClick,
-  onConvertToGroupExpense,
-  onConvertToLendBorrow,
+  onSplit,
   onNavigateToSource,
   onLink,
   loading,
@@ -185,7 +184,8 @@ export function ElegantTransactionTable({
   );
 
   const startEditing = useCallback(
-    (id: string, field: string) => {
+    (id: string, field: string, e?: React.MouseEvent) => {
+      e?.stopPropagation(); // keep the row's onRowClick from also firing on the same click
       const rowIndex = sortedTransactions.findIndex((t) => t.id === id);
       setEditingCell({ id, field, rowIndex });
     },
@@ -275,7 +275,7 @@ export function ElegantTransactionTable({
 
           if (!showDate && !isEditing) {
             return (
-              <div className={cellStyle} onClick={() => startEditing(row.original.id, 'date')} />
+              <div className={cellStyle} onClick={(e) => startEditing(row.original.id, 'date', e)} />
             );
           }
 
@@ -286,7 +286,7 @@ export function ElegantTransactionTable({
           return (
             <div
               className={`${cellStyle} gap-1.5 cursor-text ${hasChange ? 'bg-warning/10' : ''} ${isEditing ? editingStyle : ''}`}
-              onClick={() => startEditing(row.original.id, 'date')}
+              onClick={(e) => startEditing(row.original.id, 'date', e)}
             >
               <Calendar className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
               {isEditing ? (
@@ -319,54 +319,6 @@ export function ElegantTransactionTable({
         size: 120,
       },
       {
-        accessorKey: 'sourceType',
-        header: 'Source',
-        cell: ({ row }) => {
-          const sourceType = row.original.sourceType;
-          const sourceId = row.original.sourceId;
-          const hasSource = sourceType && sourceType !== 'manual' && sourceId;
-
-          if (!hasSource) {
-            return <div className={cellStyle} />;
-          }
-
-          const SourceIcon = sourceTypeIconMap[sourceType] || Link2;
-          const label = sourceTypeLabels[sourceType] || 'Linked';
-
-          const handleClick = (e: React.MouseEvent) => {
-            e.stopPropagation();
-            if (onNavigateToSource) {
-              onNavigateToSource(sourceType, sourceId);
-            } else {
-              // Default navigation based on source type
-              const routes: Record<string, string> = {
-                investment: `/investments/${sourceId}`,
-                shared_expense: `/groups/${sourceId}`,
-                lend_borrow: `/lend-borrow/${sourceId}`,
-                group: `/groups/${sourceId}`,
-                recurring: `/transactions/${sourceId}`,
-              };
-              const route = routes[sourceType];
-              if (route) {
-                navigate(route);
-              }
-            }
-          };
-
-          return (
-            <div
-              className={`${cellStyle} gap-1.5 cursor-pointer hover:bg-accent`}
-              title={`View ${label} - Click to open`}
-              onClick={handleClick}
-            >
-              <Link2 className="h-3.5 w-3.5 text-primary flex-shrink-0" />
-              <SourceIcon className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
-            </div>
-          );
-        },
-        size: 70,
-      },
-      {
         accessorKey: 'description',
         header: 'Description',
         cell: ({ row }) => {
@@ -381,18 +333,64 @@ export function ElegantTransactionTable({
           const source = row.original.source;
           const hasSourceIndicator = source && source !== 'manual';
           const SourceIcon = hasSourceIndicator ? sourceIconMap[source] : null;
-          const sourceLabel = hasSourceIndicator ? sourceLabels[source] : null;
+          const confidence = row.original.metadata?.confidence as number | undefined;
+          const sourceLabel = hasSourceIndicator
+            ? source === 'email' && confidence
+              ? `${sourceLabels[source]} (${Math.round(confidence * 100)}% confidence)`
+              : sourceLabels[source]
+            : null;
+          const sourceType = row.original.sourceType;
+          const sourceId = row.original.sourceId;
+          const hasLinkedSource = sourceType && sourceType !== 'manual' && sourceId;
+          const LinkedSourceIcon = hasLinkedSource ? sourceTypeIconMap[sourceType] || Link2 : null;
+          const linkedSourceLabel = hasLinkedSource ? sourceTypeLabels[sourceType] || 'Linked' : null;
+          const handleLinkedSourceClick = (e: React.MouseEvent) => {
+            e.stopPropagation();
+            if (onNavigateToSource) {
+              onNavigateToSource(sourceType, sourceId);
+              return;
+            }
+            const routes: Record<string, string> = {
+              investment: `/investments/${sourceId}`,
+              shared_expense: `/groups/${sourceId}`,
+              lend_borrow: `/lend-borrow/${sourceId}`,
+              group: `/groups/${sourceId}`,
+              recurring: `/transactions/${sourceId}`,
+            };
+            const route = routes[sourceType];
+            if (route) {
+              navigate(route);
+            }
+          };
+          const aiDisplayName = (row.original as any).aiDisplayName;
+          const TxnIcon = !isEditing ? getTransactionIcon(row.original as any) : null;
+          const primaryText = aiDisplayName || displayValue;
+          const showSubtitle = aiDisplayName && aiDisplayName !== displayValue;
 
           return (
             <div
               className={`${cellStyle} gap-1.5 cursor-text ${hasChange ? 'bg-warning/10' : ''} ${isEditing ? editingStyle : ''}`}
-              onClick={() => startEditing(row.original.id, 'description')}
+              onClick={(e) => startEditing(row.original.id, 'description', e)}
             >
+              {TxnIcon && (
+                <div className="flex-shrink-0" title={showSubtitle ? displayValue : undefined}>
+                  <TxnIcon className="h-3.5 w-3.5 text-muted-foreground" />
+                </div>
+              )}
               {hasSourceIndicator && SourceIcon && !isEditing && (
                 <div className="flex-shrink-0" title={sourceLabel}>
                   <SourceIcon
                     className={`h-3.5 w-3.5 ${source === 'email' ? 'text-primary' : 'text-muted-foreground'}`}
                   />
+                </div>
+              )}
+              {hasLinkedSource && LinkedSourceIcon && !isEditing && (
+                <div
+                  className="flex-shrink-0 cursor-pointer"
+                  title={`View ${linkedSourceLabel} - Click to open`}
+                  onClick={handleLinkedSourceClick}
+                >
+                  <LinkedSourceIcon className="h-3.5 w-3.5 text-primary" />
                 </div>
               )}
               {isEditing ? (
@@ -420,12 +418,12 @@ export function ElegantTransactionTable({
                   className={inputStyle}
                 />
               ) : (
-                <span className="text-sm text-foreground truncate flex items-center gap-1">
-                  {displayValue}
-                  {source === 'email' && row.original.metadata?.confidence && (
-                    <span className="text-xs text-muted-foreground font-normal">
-                      ({Math.round((row.original.metadata?.confidence as number) * 100)}%)
-                    </span>
+                <span className="min-w-0 flex flex-col justify-center">
+                  <span className="text-sm text-foreground truncate flex items-center gap-1">
+                    {primaryText}
+                  </span>
+                  {showSubtitle && (
+                    <span className="text-xs text-muted-foreground truncate">{displayValue}</span>
                   )}
                 </span>
               )}
@@ -451,8 +449,8 @@ export function ElegantTransactionTable({
 
           return (
             <div
-              className={`${cellStyle} gap-1.5 cursor-pointer ${hasChange ? 'bg-warning/10' : ''} ${isEditing ? editingStyle : ''}`}
-              onClick={() => startEditing(row.original.id, 'categoryId')}
+              className={`${cellStyle} gap-1.5 cursor-pointer min-w-0 ${hasChange ? 'bg-warning/10' : ''} ${isEditing ? editingStyle : ''}`}
+              onClick={(e) => startEditing(row.original.id, 'categoryId', e)}
             >
               {isEditing ? (
                 <select
@@ -499,7 +497,9 @@ export function ElegantTransactionTable({
                   {CategoryIcon && (
                     <CategoryIcon className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
                   )}
-                  <span className="text-sm text-foreground">{category.name}</span>
+                  <span className="text-sm text-foreground truncate" title={category.name}>
+                    {category.name}
+                  </span>
                 </>
               )}
             </div>
@@ -509,8 +509,28 @@ export function ElegantTransactionTable({
       },
       {
         accessorKey: 'accountId',
-        header: 'Account',
+        header: 'Paid by',
         cell: ({ row, table }) => {
+          const paidBy = (row.original as any).paidBy;
+          if (paidBy?.kind === 'participant') {
+            return (
+              <div className={`${cellStyle} gap-1.5`}>
+                <div className="flex -space-x-1.5">
+                  {(paidBy.participants || []).slice(0, 4).map((p: any) => (
+                    <div
+                      key={p.memberId}
+                      title={p.name}
+                      className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-card bg-primary/20 text-[9px] font-medium text-primary"
+                    >
+                      {p.name?.charAt(0)?.toUpperCase() || '?'}
+                    </div>
+                  ))}
+                </div>
+                <span className="truncate text-sm text-foreground">{paidBy.name}</span>
+              </div>
+            );
+          }
+
           const rows = table.getRowModel().rows;
           const currentIndex = rows.findIndex((r) => r.id === row.id);
           const isEditing =
@@ -528,7 +548,7 @@ export function ElegantTransactionTable({
             return (
               <div
                 className={cellStyle}
-                onClick={() => startEditing(row.original.id, 'accountId')}
+                onClick={(e) => startEditing(row.original.id, 'accountId', e)}
               />
             );
           }
@@ -536,7 +556,7 @@ export function ElegantTransactionTable({
           return (
             <div
               className={`${cellStyle} gap-1.5 cursor-pointer ${hasChange ? 'bg-warning/10' : ''} ${isEditing ? editingStyle : ''}`}
-              onClick={() => startEditing(row.original.id, 'accountId')}
+              onClick={(e) => startEditing(row.original.id, 'accountId', e)}
             >
               {isEditing ? (
                 <select
@@ -596,7 +616,7 @@ export function ElegantTransactionTable({
           return (
             <div
               className={`${cellStyle} justify-end gap-1 cursor-text ${hasChange ? 'bg-warning/10' : ''} ${isEditing ? editingStyle : ''}`}
-              onClick={() => startEditing(row.original.id, 'amount')}
+              onClick={(e) => startEditing(row.original.id, 'amount', e)}
             >
               {isEditing ? (
                 <input
@@ -660,8 +680,7 @@ export function ElegantTransactionTable({
     const availableCallbacks = {
       onHistory: !!onHistory,
       onLink: !!onLink,
-      onConvertToGroupExpense: !!onConvertToGroupExpense,
-      onConvertToLendBorrow: !!onConvertToLendBorrow,
+      onSplit: !!onSplit,
       onAddAttachment: !!onAddAttachment,
     };
 
@@ -678,13 +697,16 @@ export function ElegantTransactionTable({
       action: action.id,
       icon: <action.icon className="h-4 w-4" />,
     }));
-  }, [onHistory, onConvertToGroupExpense, onConvertToLendBorrow, onLink, onAddAttachment]);
+  }, [onHistory, onSplit, onLink, onAddAttachment]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [attachmentRowId, setAttachmentRowId] = useState<string | null>(null);
 
   const handleRowAction = (action: string, row: Transaction) => {
     switch (action) {
+      case 'inlineEdit':
+        startEditing(row.id, EDITABLE_FIELDS[0]);
+        break;
       case 'edit':
         onEdit(row);
         break;
@@ -701,11 +723,8 @@ export function ElegantTransactionTable({
         setAttachmentRowId(row.id);
         fileInputRef.current?.click();
         break;
-      case 'convertToGroupExpense':
-        onConvertToGroupExpense?.(row);
-        break;
-      case 'convertToLendBorrow':
-        onConvertToLendBorrow?.(row);
+      case 'split':
+        onSplit?.(row);
         break;
       case 'link':
         onLink?.(row);

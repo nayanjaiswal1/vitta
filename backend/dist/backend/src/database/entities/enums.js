@@ -141,6 +141,7 @@ var LedgerSplitType;
     LedgerSplitType["PERCENTAGE"] = "percentage";
     LedgerSplitType["SHARES"] = "shares";
     LedgerSplitType["FULL"] = "full";
+    LedgerSplitType["ITEMIZED"] = "itemized";
 })(LedgerSplitType || (exports.LedgerSplitType = LedgerSplitType = {}));
 var LedgerEntryKind;
 (function (LedgerEntryKind) {

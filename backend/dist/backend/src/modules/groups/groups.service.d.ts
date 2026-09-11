@@ -1,16 +1,19 @@
-import { Repository } from 'typeorm';
-import { LedgerGroup, LedgerGroupMember, LedgerEntry, LedgerMemberRole } from '@database/entities';
+import { DataSource, Repository } from 'typeorm';
+import { LedgerGroup, LedgerGroupMember, LedgerEntry, LedgerMemberRole, Transaction } from '@database/entities';
 import { CreateGroupDto, UpdateGroupDto, AddMemberDto } from './dto/group.dto';
 import { CreateGroupTransactionDto, UpdateGroupTransactionDto, SettleUpDto } from './dto/group-transaction.dto';
+import { SplitTransactionDto } from './dto/split-transaction.dto';
 import { NotificationsGateway } from '../notifications/notifications.gateway';
 import { TransactionCollaborationService } from '../transactions/transaction-collaboration.service';
 export declare class GroupsService {
     private groupRepository;
     private memberRepository;
     private transactionRepository;
+    private sourceTransactionRepository;
+    private dataSource;
     private notificationsGateway;
     private readonly transactionCollaborationService;
-    constructor(groupRepository: Repository<LedgerGroup>, memberRepository: Repository<LedgerGroupMember>, transactionRepository: Repository<LedgerEntry>, notificationsGateway: NotificationsGateway, transactionCollaborationService: TransactionCollaborationService);
+    constructor(groupRepository: Repository<LedgerGroup>, memberRepository: Repository<LedgerGroupMember>, transactionRepository: Repository<LedgerEntry>, sourceTransactionRepository: Repository<Transaction>, dataSource: DataSource, notificationsGateway: NotificationsGateway, transactionCollaborationService: TransactionCollaborationService);
     private broadcastGroupEvent;
     create(userId: string, createDto: CreateGroupDto): Promise<LedgerGroup>;
     findAll(userId: string, filters?: {
@@ -25,11 +28,11 @@ export declare class GroupsService {
     removeMember(groupId: string, requestUserId: string, memberUserId: string): Promise<LedgerGroupMember>;
     updateMemberRole(groupId: string, requestUserId: string, memberUserId: string, role: LedgerMemberRole): Promise<LedgerGroupMember>;
     getMembers(groupId: string, userId: string): Promise<LedgerGroupMember[]>;
-    addTransaction(groupId: string, userId: string, createDto: CreateGroupTransactionDto): Promise<LedgerEntry[]>;
+    addTransaction(groupId: string, userId: string, createDto: CreateGroupTransactionDto): Promise<LedgerEntry>;
     getTransactions(groupId: string, userId: string): Promise<LedgerEntry[]>;
     updateTransaction(groupId: string, transactionId: string, userId: string, updateDto: UpdateGroupTransactionDto): Promise<LedgerEntry>;
     deleteTransaction(groupId: string, transactionId: string, userId: string): Promise<LedgerEntry>;
-    settleUp(groupId: string, userId: string, settleDto: SettleUpDto): Promise<LedgerEntry[]>;
+    settleUp(groupId: string, userId: string, settleDto: SettleUpDto): Promise<LedgerEntry>;
     getBalances(groupId: string, userId: string): Promise<{
         userId: string;
         memberId: string;
@@ -67,6 +70,15 @@ export declare class GroupsService {
             attachments?: string[];
         };
     }): Promise<LedgerGroup>;
+    splitTransaction(userId: string, transactionId: string, dto: SplitTransactionDto): Promise<LedgerEntry>;
+    deleteSplit(userId: string, transactionId: string): Promise<{
+        success: boolean;
+    }>;
+    private loadExistingGroupForSplit;
+    private createGroupForSplit;
+    private computeItemizedSplit;
+    private resolveAmountOverrides;
+    private splitEqually;
     getUnifiedBalances(userId: string): Promise<{
         groups: {
             groupId: string;
@@ -85,8 +97,9 @@ export declare class GroupsService {
     private recalculateMemberBalances;
     private buildGroupLedger;
     private mapGroupSettlementRecords;
-    private normalizeGroupSplits;
+    private loadGroupMembers;
+    private assertSplitsSumToAmount;
+    private persistSplits;
     private resolveGroupParticipantId;
     private getOutstandingBalance;
-    private getGroupMemberDisplayName;
 }

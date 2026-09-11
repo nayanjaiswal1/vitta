@@ -33,6 +33,8 @@ export declare class BulkImportController {
         location: string | null;
         referenceNumber: string | null;
         merchantName: string | null;
+        aiDisplayName: string | null;
+        aiIconKey: string | null;
         transferToAccountId: string | null;
         transferToAccount: import("@database/entities").Account | null;
         transferPairId: string | null;
@@ -79,6 +81,26 @@ export declare class BulkImportController {
         reviewNotes: string;
         ownerUserId: string;
         merchantName: unknown;
+        paidBy: {
+            kind: "participant";
+            id: string;
+            name: string;
+            userId: string;
+            participants: {
+                memberId: string;
+                name: string;
+                userId: string;
+                shareAmount: number;
+            }[];
+            iconKey?: undefined;
+        } | {
+            kind: "account";
+            id: string;
+            name: string;
+            iconKey: string;
+            userId?: undefined;
+            participants?: undefined;
+        };
         documentSummary: Record<string, unknown>;
         collaboration: {
             contextType: "family" | "group" | "lend" | "borrow" | import("../dto/transaction.dto").TransactionScope.SHARED | import("../dto/transaction.dto").TransactionScope.GROUP | import("../dto/transaction.dto").TransactionScope.FAMILY | import("../dto/transaction.dto").TransactionScope.LEND | import("../dto/transaction.dto").TransactionScope.BORROW | "shared";
@@ -167,6 +189,8 @@ export declare class BulkImportController {
         notes: string | null;
         location: string | null;
         referenceNumber: string | null;
+        aiDisplayName: string | null;
+        aiIconKey: string | null;
         transferToAccountId: string | null;
         transferToAccount: import("@database/entities").Account | null;
         transferPairId: string | null;

@@ -136,6 +136,7 @@ export enum LedgerSplitType {
   PERCENTAGE = 'percentage',
   SHARES = 'shares',
   FULL = 'full',
+  ITEMIZED = 'itemized',
 }
 
 export enum LedgerEntryKind {

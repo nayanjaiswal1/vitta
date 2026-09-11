@@ -15,6 +15,7 @@ const base_entity_1 = require("../common/base.entity");
 const money_1 = require("../common/money");
 const ledger_entry_entity_1 = require("./ledger-entry.entity");
 const ledger_group_member_entity_1 = require("./ledger-group-member.entity");
+const ledger_split_line_item_entity_1 = require("./ledger-split-line-item.entity");
 let LedgerEntrySplit = class LedgerEntrySplit extends base_entity_1.BaseEntity {
 };
 exports.LedgerEntrySplit = LedgerEntrySplit;
@@ -44,6 +45,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'numeric', precision: 10, scale: 4, nullable: true, name: 'share_units' }),
     __metadata("design:type", String)
 ], LedgerEntrySplit.prototype, "shareUnits", void 0);
+__decorate([
+    (0, typeorm_1.OneToMany)(() => ledger_split_line_item_entity_1.LedgerSplitLineItem, (li) => li.split),
+    __metadata("design:type", Array)
+], LedgerEntrySplit.prototype, "lineItems", void 0);
 exports.LedgerEntrySplit = LedgerEntrySplit = __decorate([
     (0, typeorm_1.Entity)({ name: 'ledger_entry_splits' }),
     (0, typeorm_1.Index)('uq_ledger_entry_splits__entry_id_member_id', ['entryId', 'memberId'], {

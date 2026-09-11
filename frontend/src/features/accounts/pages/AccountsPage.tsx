@@ -121,6 +121,7 @@ export default function AccountsPage() {
             onLoadMore={handleLoadMore}
             hasNextPage={hasNextPage}
             isFetchingNextPage={isFetchingNextPage}
+            actions={actions}
           />
         ) : (
           <div className="p-6 bg-muted/10/50">

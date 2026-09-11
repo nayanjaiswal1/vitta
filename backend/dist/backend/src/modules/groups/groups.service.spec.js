@@ -12,7 +12,7 @@ describe('GroupsService', () => {
             userId: 'user-1',
             role: entities_1.LedgerMemberRole.ADMIN,
             balance: 0,
-            isExternalContact: false,
+            isActive: true,
             user: { firstName: 'Nayan', lastName: 'Owner' },
         },
         {
@@ -21,7 +21,7 @@ describe('GroupsService', () => {
             userId: 'user-2',
             role: entities_1.LedgerMemberRole.MEMBER,
             balance: 0,
-            isExternalContact: false,
+            isActive: true,
             user: { firstName: 'Amit', lastName: 'Friend' },
         },
     ];
@@ -33,12 +33,15 @@ describe('GroupsService', () => {
             amount: 100,
             currency: 'INR',
             date: new Date('2026-03-07T00:00:00.000Z'),
-            paidBy: 'user-1',
+            paidByMemberId: 'member-owner',
             splitType: entities_1.LedgerSplitType.EQUAL,
-            splits: { 'user-1': 50, 'user-2': 50 },
-            isSettlement: false,
+            kind: entities_1.LedgerEntryKind.EXPENSE,
+            splits: [
+                { memberId: 'member-owner', shareAmount: 50 },
+                { memberId: 'member-friend', shareAmount: 50 },
+            ],
             createdAt: new Date('2026-03-07T00:00:00.000Z'),
-            createdBy: 'user-1',
+            createdByUserId: 'user-1',
         },
         {
             id: 'tx-2',
@@ -47,12 +50,12 @@ describe('GroupsService', () => {
             amount: 20,
             currency: 'INR',
             date: new Date('2026-03-08T00:00:00.000Z'),
-            paidBy: 'user-1',
+            paidByMemberId: 'member-owner',
             splitType: entities_1.LedgerSplitType.EXACT,
-            splits: { 'user-2': 20 },
-            isSettlement: true,
+            kind: entities_1.LedgerEntryKind.SETTLEMENT,
+            splits: [{ memberId: 'member-friend', shareAmount: 20 }],
             createdAt: new Date('2026-03-08T00:00:00.000Z'),
-            createdBy: 'user-2',
+            createdByUserId: 'user-2',
             notes: 'Paid back',
         },
     ];
@@ -72,19 +75,28 @@ describe('GroupsService', () => {
         findOne: jest.fn(),
         find: jest.fn(),
     };
+    const dataSource = {
+        transaction: jest.fn(async (fn) => fn({
+            create: (_entity, data) => data,
+            save: jest.fn(async (_entity, data) => data),
+            delete: jest.fn(),
+        })),
+    };
     let service;
     beforeEach(() => {
         jest.clearAllMocks();
         memberRepository.findOne.mockImplementation(({ where }) => {
-            if (where.groupId === 'group-1' && where.userId === 'user-1' && where.isActive === true) {
-                return Promise.resolve(members[0]);
-            }
             return Promise.resolve(members.find((member) => member.groupId === where.groupId && member.userId === where.userId) || null);
         });
-        memberRepository.find.mockResolvedValue(members);
+        memberRepository.find.mockImplementation(({ where } = {}) => {
+            if (where?.groupId) {
+                return Promise.resolve(members.filter((member) => member.groupId === where.groupId));
+            }
+            return Promise.resolve(members);
+        });
         memberRepository.save.mockImplementation(async (value) => value);
         transactionRepository.find.mockResolvedValue(transactions);
-        service = new groups_service_1.GroupsService(groupRepository, memberRepository, transactionRepository, undefined, collaborationService);
+        service = new groups_service_1.GroupsService(groupRepository, memberRepository, transactionRepository, transactionRepository, dataSource, undefined, collaborationService);
     });
     it('derives balances from canonical group ledger state', async () => {
         const balances = await service.getBalances('group-1', 'user-1');
@@ -112,6 +124,27 @@ describe('GroupsService', () => {
                 amount: 30,
             }),
         ]);
+    });
+    it('persists one LedgerEntrySplit row per member when adding an expense', async () => {
+        await service.addTransaction('group-1', 'user-1', {
+            description: 'Groceries',
+            amount: 100,
+            date: '2026-03-09',
+            paidBy: 'user-1',
+            splitType: entities_1.LedgerSplitType.EQUAL,
+            splits: { 'member-owner': 50, 'member-friend': 50 },
+        });
+        expect(dataSource.transaction).toHaveBeenCalled();
+    });
+    it('rejects splits that do not sum to the transaction amount', async () => {
+        await expect(service.addTransaction('group-1', 'user-1', {
+            description: 'Groceries',
+            amount: 100,
+            date: '2026-03-09',
+            paidBy: 'user-1',
+            splitType: entities_1.LedgerSplitType.EQUAL,
+            splits: { 'member-owner': 40, 'member-friend': 40 },
+        })).rejects.toThrow('Split amounts must equal transaction amount');
     });
 });
 //# sourceMappingURL=groups.service.spec.js.map

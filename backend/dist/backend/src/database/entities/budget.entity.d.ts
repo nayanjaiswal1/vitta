@@ -29,4 +29,5 @@ export declare class Budget extends SoftDeletableEntity {
     aiGenerated: boolean;
     autoRollover: boolean;
     notes: string | null;
+    idempotencyKey: string | null;
 }

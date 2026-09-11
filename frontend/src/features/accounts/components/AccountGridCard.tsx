@@ -60,8 +60,8 @@ export function AccountGridCard({
             {account.type}
           </span>
           <div className="flex gap-2">
-            {/* Action Buttons (Hidden by default) */}
-            <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            {/* Action Buttons (dimmed until hover/focus) */}
+            <div className="flex gap-1 group-reveal">
               <Button
                 size="icon"
                 variant="ghost"
@@ -132,7 +132,7 @@ export function AccountGridCard({
                 e.stopPropagation();
                 onReconcile(account);
               }}
-              className="opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0"
+              className="group-reveal transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0"
             >
               Reconcile
             </Button>

@@ -27,6 +27,8 @@ export declare class Transaction extends VersionedSoftDeletableEntity {
     location: string | null;
     referenceNumber: string | null;
     merchantName: string | null;
+    aiDisplayName: string | null;
+    aiIconKey: string | null;
     transferToAccountId: string | null;
     transferToAccount: Account | null;
     transferPairId: string | null;

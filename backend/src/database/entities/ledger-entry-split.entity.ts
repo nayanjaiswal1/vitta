@@ -1,8 +1,9 @@
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { BaseEntity } from '../common/base.entity';
 import { MoneyColumn } from '../common/money';
 import { LedgerEntry } from './ledger-entry.entity';
 import { LedgerGroupMember } from './ledger-group-member.entity';
+import { LedgerSplitLineItem } from './ledger-split-line-item.entity';
 
 @Entity({ name: 'ledger_entry_splits' })
 @Index('uq_ledger_entry_splits__entry_id_member_id', ['entryId', 'memberId'], {
@@ -29,4 +30,7 @@ export class LedgerEntrySplit extends BaseEntity {
 
   @Column({ type: 'numeric', precision: 10, scale: 4, nullable: true, name: 'share_units' })
   shareUnits!: string | null;
+
+  @OneToMany(() => LedgerSplitLineItem, (li) => li.split)
+  lineItems!: LedgerSplitLineItem[];
 }

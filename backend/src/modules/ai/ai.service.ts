@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException, Logger } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
@@ -11,15 +11,17 @@ import {
   GenerateInsightsDto,
   NaturalLanguageQueryDto,
   GenerateBudgetDto,
+  AI_ICON_KEYS,
 } from './dto/ai.dto';
 import { AI_CONSTANTS } from '../../shared/constants/auth.constants';
 
 /**
- * AI Service for OpenAI-powered features
+ * AI Service for OpenAI/Gemini-powered features
  *
- * Configurable via environment variables:
- * - OPENAI_API_KEY: Your OpenAI API key (required)
- * - OPENAI_MODEL: The model to use (optional, default: gpt-4o-mini)
+ * Configurable via environment variables (OpenAI takes priority if both are set):
+ * - OPENAI_API_KEY / OPENAI_MODEL (default: gpt-4o-mini)
+ * - GEMINI_API_KEY / GEMINI_MODEL (default: gemini-2.0-flash), via Gemini's
+ *   OpenAI-compatible endpoint
  *
  * Supported models (ordered by recommendation):
  * - gpt-4o-mini: 60% cheaper than GPT-3.5, better performance, 128K context (RECOMMENDED)
@@ -51,13 +53,21 @@ export class AiService {
     private configService: ConfigService,
   ) {
     const apiKey = this.configService.get<string>('OPENAI_API_KEY');
+    const geminiKey = this.configService.get<string>('GEMINI_API_KEY');
+
     if (apiKey) {
+      this.openai = new OpenAI({ apiKey, maxRetries: 3 });
+      this.model = this.configService.get<string>('OPENAI_MODEL', 'gpt-4o-mini');
+    } else if (geminiKey) {
+      // ponytail: Gemini exposes an OpenAI-compatible chat completions endpoint,
+      // so the existing OpenAI client works unchanged against it.
       this.openai = new OpenAI({
-        apiKey,
+        apiKey: geminiKey,
+        baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
         maxRetries: 3,
       });
+      this.model = this.configService.get<string>('GEMINI_MODEL', 'gemini-2.0-flash');
     }
-    this.model = this.configService.get<string>('OPENAI_MODEL', 'gpt-4o-mini');
   }
 
   private sanitizeForPrompt(input: string): string {
@@ -919,12 +929,79 @@ Use only categories and tags from the provided lists. Ensure all category names 
   }
 
   /**
+   * Generate a clean, human-friendly display name + icon for a transaction, user-triggered
+   * from the transaction detail view. Distinct from the raw merchant/description text.
+   */
+  async generateTransactionDisplayName(userId: string, transactionId: string) {
+    this.checkOpenAIAvailability();
+
+    const transaction = await this.transactionRepository.findOne({
+      where: { id: transactionId, userId },
+      relations: ['category', 'lineItems'],
+    });
+    if (!transaction) {
+      throw new NotFoundException('Transaction not found');
+    }
+
+    const lineItemList = (transaction.lineItems || [])
+      .slice(0, 20)
+      .map((item) => `- ${this.sanitizeForPrompt(item.description)}`)
+      .join('\n');
+
+    const prompt = `You are naming a financial transaction for a personal finance app. Given the raw details below, produce a short, human-friendly display name (max 8 words, no merchant boilerplate like store numbers) and pick the single best-matching icon key.
+
+Transaction:
+- Raw description: ${this.sanitizeForPrompt(transaction.description)}
+${transaction.merchantName ? `- Merchant: ${this.sanitizeForPrompt(transaction.merchantName)}` : ''}
+- Amount: ${transaction.amount} ${transaction.currency}
+${transaction.category ? `- Category: ${this.sanitizeForPrompt(transaction.category.name)}` : ''}
+${lineItemList ? `- Items:\n${lineItemList}` : ''}
+
+Allowed icon keys (pick exactly one): ${AI_ICON_KEYS.join(', ')}
+
+Return ONLY a JSON object: { "displayName": string, "iconKey": string }`;
+
+    try {
+      const completion = await this.openai.chat.completions.create({
+        model: this.model,
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.3,
+        max_tokens: 100,
+      });
+
+      const responseText = completion.choices[0]?.message?.content?.trim();
+      const jsonMatch = responseText?.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        throw new Error('No response from AI');
+      }
+      const parsed = JSON.parse(jsonMatch[0]) as { displayName?: string; iconKey?: string };
+
+      const displayName = (parsed.displayName || '').trim().slice(0, 120) || null;
+      const iconKey = AI_ICON_KEYS.includes(parsed.iconKey as (typeof AI_ICON_KEYS)[number])
+        ? (parsed.iconKey as string)
+        : null;
+
+      transaction.aiDisplayName = displayName;
+      transaction.aiIconKey = iconKey;
+      await this.transactionRepository.save(transaction);
+
+      return { aiDisplayName: displayName, aiIconKey: iconKey };
+    } catch (error) {
+      this.logger.error('Failed to generate transaction display name', {
+        error: error.message,
+        transactionId,
+      });
+      throw new BadRequestException('Failed to generate a display name. Please try again.');
+    }
+  }
+
+  /**
    * Helper: Check if OpenAI is configured
    */
   private checkOpenAIAvailability() {
     if (!this.openai) {
       throw new BadRequestException(
-        'AI features are not available. OpenAI API key is not configured.',
+        'AI features are not available. Configure OPENAI_API_KEY or GEMINI_API_KEY.',
       );
     }
   }

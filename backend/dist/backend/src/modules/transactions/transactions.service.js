@@ -109,6 +109,8 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             sourceRef: input.sourceId || input.statementId || null,
             referenceNumber: input.referenceNumber || null,
             transferToAccountId: input.transferToAccountId || null,
+            aiDisplayName: input.aiDisplayName || null,
+            aiIconKey: input.aiIconKey || null,
             metadata: this.buildMetadataPatch(input, undefined, totalAmount, userId, input.type, account.currency),
         });
         const saved = await manager.save(transaction);
@@ -185,6 +187,12 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             .leftJoinAndSelect('transaction.tagLinks', 'tagLinks')
             .leftJoinAndSelect('transaction.lineItems', 'lineItems')
             .leftJoinAndSelect('lineItems.category', 'lineItemCategory')
+            .leftJoinAndSelect('transaction.ledgerEntry', 'ledgerEntry')
+            .leftJoinAndSelect('ledgerEntry.paidByMember', 'paidByMember')
+            .leftJoinAndSelect('paidByMember.user', 'paidByUser')
+            .leftJoinAndSelect('ledgerEntry.splits', 'ledgerSplits')
+            .leftJoinAndSelect('ledgerSplits.member', 'splitMember')
+            .leftJoinAndSelect('splitMember.user', 'splitMemberUser')
             .where('transaction.userId = :userId', { userId })
             .andWhere('transaction.deletedAt IS NULL');
         if (filters?.startDate && filters?.endDate) {
@@ -275,7 +283,19 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
     async findOne(id, userId) {
         const transaction = await this.transactionRepository.findOne({
             where: { id, userId },
-            relations: ['account', 'category', 'tagLinks', 'lineItems', 'lineItems.category'],
+            relations: [
+                'account',
+                'category',
+                'tagLinks',
+                'lineItems',
+                'lineItems.category',
+                'ledgerEntry',
+                'ledgerEntry.paidByMember',
+                'ledgerEntry.paidByMember.user',
+                'ledgerEntry.splits',
+                'ledgerEntry.splits.member',
+                'ledgerEntry.splits.member.user',
+            ],
         });
         if (!transaction)
             throw new common_1.NotFoundException('Transaction not found');
@@ -685,62 +705,6 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
         });
         return Promise.all(mergedTransactions.map((transaction) => this.serializeTransactionView(transaction)));
     }
-    async convertToGroupExpense(transactionId, userId) {
-        const transaction = await this.findOne(transactionId, userId);
-        if (!transaction) {
-            throw new common_1.NotFoundException('Transaction not found');
-        }
-        if (transaction.ledgerEntryId) {
-            throw new common_1.BadRequestException('Transaction is already linked to a group expense');
-        }
-        return {
-            success: true,
-            message: 'Transaction ready for group expense conversion',
-            transaction: {
-                id: transaction.id,
-                amount: transaction.amount,
-                description: transaction.description,
-                date: transaction.date,
-                categoryId: transaction.categoryId,
-            },
-            redirectTo: '/groups/new',
-            prefilledData: {
-                description: transaction.description,
-                amount: transaction.amount,
-                date: transaction.date,
-                linkedTransactionId: transaction.id,
-            },
-        };
-    }
-    async convertToLendBorrow(transactionId, userId) {
-        const transaction = await this.findOne(transactionId, userId);
-        if (!transaction) {
-            throw new common_1.NotFoundException('Transaction not found');
-        }
-        if (transaction.lendBorrowId || transaction.ledgerEntryId) {
-            throw new common_1.BadRequestException('Transaction is already linked to a lend/borrow record');
-        }
-        const isLend = transaction.type === entities_1.TransactionType.EXPENSE;
-        return {
-            success: true,
-            message: 'Transaction ready for lend/borrow conversion',
-            transaction: {
-                id: transaction.id,
-                amount: transaction.amount,
-                description: transaction.description,
-                date: transaction.date,
-                type: transaction.type,
-            },
-            redirectTo: '/lend-borrow',
-            prefilledData: {
-                description: transaction.description,
-                amount: transaction.amount,
-                date: transaction.date,
-                type: isLend ? 'lend' : 'borrow',
-                linkedTransactionId: transaction.id,
-            },
-        };
-    }
     buildMetadataPatch(dto, current = {}, amount, ownerUserId, transactionType, currency) {
         const metadataPatch = { ...(dto.contextSnapshot || {}) };
         const reservedKeys = [
@@ -861,6 +825,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             reviewNotes: metadata.reviewNotes || null,
             ownerUserId: transaction.userId,
             merchantName: documentSummary?.merchantName || metadata.merchantName || null,
+            paidBy: this.buildPaidBy(transaction),
             documentSummary,
             collaboration,
             attachments: this.extractAttachments(metadata),
@@ -877,6 +842,33 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
                 },
             })),
         };
+    }
+    buildPaidBy(transaction) {
+        const entry = transaction.ledgerEntry;
+        if (entry?.paidByMember) {
+            const payer = entry.paidByMember;
+            return {
+                kind: 'participant',
+                id: payer.id,
+                name: payer.displayLabel,
+                userId: payer.userId || null,
+                participants: (entry.splits || []).map((split) => ({
+                    memberId: split.memberId,
+                    name: split.member?.displayLabel || split.memberId,
+                    userId: split.member?.userId || null,
+                    shareAmount: Number(split.shareAmount),
+                })),
+            };
+        }
+        if (transaction.account) {
+            return {
+                kind: 'account',
+                id: transaction.account.id,
+                name: transaction.account.name,
+                iconKey: transaction.account.icon || transaction.account.type,
+            };
+        }
+        return null;
     }
     deriveScope(transaction) {
         if (transaction.ledgerEntryId)
@@ -950,6 +942,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             merchantName: resolvedDocumentSummary?.merchantName ||
                 metadata.merchantName ||
                 null,
+            paidBy: this.buildPaidBy(transaction),
             documentSummary: resolvedDocumentSummary,
             collaboration,
             attachments: this.extractAttachments(metadata),

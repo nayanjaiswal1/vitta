@@ -1,0 +1,68 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const budgets_service_1 = require("./budgets.service");
+const common_1 = require("@nestjs/common");
+const entities_1 = require("../../database/entities");
+describe('BudgetsService.create', () => {
+    const budgetRepository = {
+        create: jest.fn((data) => data),
+        save: jest.fn(async (budget) => ({ id: 'budget-1', ...budget })),
+        findOne: jest.fn(async () => ({ id: 'budget-1', scope: entities_1.BudgetScope.CATEGORY, userId: 'user-1' })),
+    };
+    const transactionRepository = { find: jest.fn(async () => []) };
+    const categoryRepository = {};
+    const auditService = { createAuditLog: jest.fn(async () => undefined) };
+    const cacheService = {};
+    const service = new budgets_service_1.BudgetsService(budgetRepository, transactionRepository, categoryRepository, undefined, undefined, auditService, cacheService);
+    beforeEach(() => jest.clearAllMocks());
+    it('maps the DTO "type" field to the entity\'s "scope" column instead of dropping it', async () => {
+        await service.create('user-1', {
+            name: 'Groceries',
+            amount: 500,
+            period: entities_1.RecurrencePeriod.MONTHLY,
+            type: entities_1.BudgetScope.CATEGORY,
+            categoryId: 'cat-1',
+            startDate: '2026-01-01',
+        });
+        const created = budgetRepository.create.mock.calls[0][0];
+        expect(created.scope).toBe(entities_1.BudgetScope.CATEGORY);
+        expect(created.type).toBeUndefined();
+    });
+    it('rejects a non-overall scope with no matching *Id instead of hitting the DB CHECK constraint', async () => {
+        await expect(service.create('user-1', {
+            name: 'Groceries',
+            amount: 500,
+            period: entities_1.RecurrencePeriod.MONTHLY,
+            type: entities_1.BudgetScope.CATEGORY,
+            startDate: '2026-01-01',
+        })).rejects.toThrow(common_1.BadRequestException);
+        expect(budgetRepository.save).not.toHaveBeenCalled();
+    });
+    it('returns the existing budget instead of creating a duplicate when idempotencyKey repeats', async () => {
+        budgetRepository.findOne.mockResolvedValueOnce({ id: 'budget-existing', scope: entities_1.BudgetScope.OVERALL, userId: 'user-1' });
+        await service.create('user-1', {
+            name: 'Overall',
+            amount: 1000,
+            period: entities_1.RecurrencePeriod.MONTHLY,
+            type: entities_1.BudgetScope.OVERALL,
+            startDate: '2026-01-01',
+            idempotencyKey: 'plan-2026-01',
+        });
+        expect(budgetRepository.create).not.toHaveBeenCalled();
+        expect(budgetRepository.save).not.toHaveBeenCalled();
+    });
+    it('maps alertThreshold to alertThresholdPercent', async () => {
+        await service.create('user-1', {
+            name: 'Overall',
+            amount: 1000,
+            period: entities_1.RecurrencePeriod.MONTHLY,
+            type: entities_1.BudgetScope.OVERALL,
+            startDate: '2026-01-01',
+            alertThreshold: 90,
+        });
+        const created = budgetRepository.create.mock.calls[0][0];
+        expect(created.alertThresholdPercent).toBe(90);
+        expect(created.alertThreshold).toBeUndefined();
+    });
+});
+//# sourceMappingURL=budgets.service.spec.js.map

@@ -112,7 +112,7 @@ export default function TransactionConfirmation({
             onClick={() => handleStartEdit('amount', parsedData.amount)}
             variant="ghost"
             size="icon"
-            className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground"
+            className="h-6 w-6 group-reveal text-muted-foreground hover:text-foreground"
           >
             <Edit2 className="w-3 h-3" />
           </Button>
@@ -164,7 +164,7 @@ export default function TransactionConfirmation({
               onClick={() => handleStartEdit('description', parsedData.description)}
               variant="ghost"
               size="icon"
-              className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground"
+              className="h-6 w-6 group-reveal text-muted-foreground hover:text-foreground"
             >
               <Edit2 className="w-3 h-3" />
             </Button>

@@ -33,6 +33,13 @@ let BudgetsService = class BudgetsService {
         this.cacheService = cacheService;
     }
     async create(userId, createDto) {
+        if (createDto.idempotencyKey) {
+            const existing = await this.budgetRepository.findOne({
+                where: { userId, idempotencyKey: createDto.idempotencyKey },
+            });
+            if (existing)
+                return this.findOne(existing.id, userId);
+        }
         if (this.subscriptionsService) {
             const hasReachedLimit = await this.subscriptionsService.checkUsageLimit(userId, 'maxBudgets');
             if (hasReachedLimit) {
@@ -41,8 +48,21 @@ let BudgetsService = class BudgetsService {
                 throw new common_1.ForbiddenException(`You have reached your budgets limit of ${limit}. Upgrade your plan to add more.`);
             }
         }
+        const { type, groupId, alertThreshold, ...rest } = createDto;
+        const scopeIdField = {
+            category: rest.categoryId,
+            tag: rest.tagId,
+            account: rest.accountId,
+            group: groupId,
+        };
+        if (type !== 'overall' && !scopeIdField[type]) {
+            throw new common_1.BadRequestException(`type "${type}" requires a matching ${type}Id`);
+        }
         const budget = this.budgetRepository.create({
-            ...createDto,
+            ...rest,
+            scope: type,
+            ledgerGroupId: groupId,
+            alertThresholdPercent: alertThreshold,
             userId,
         });
         const saved = await this.budgetRepository.save(budget);
@@ -119,7 +139,10 @@ let BudgetsService = class BudgetsService {
     async update(id, userId, updateDto) {
         const budget = await this.findOne(id, userId);
         const oldValues = { name: budget.name, amount: budget.amount, type: budget.scope };
-        Object.assign(budget, updateDto);
+        const { alertThreshold, ...rest } = updateDto;
+        Object.assign(budget, rest);
+        if (alertThreshold !== undefined)
+            budget.alertThresholdPercent = alertThreshold;
         const saved = await this.budgetRepository.save(budget);
         await this.auditService.createAuditLog({
             userId,

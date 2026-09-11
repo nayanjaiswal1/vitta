@@ -13,10 +13,26 @@ const ALWAYS_DROP = [
 // Fields masked to their last few characters unless the caller holds ADMIN scope.
 const MASK_UNLESS_ADMIN = ['ifscCode', 'accountNumberLast4'];
 
+// Internal bookkeeping on every account row that's never relevant to an MCP caller's
+// next action (reconciliation/dedup/import-matching machinery, not account data).
+const ACCOUNT_NOISE_FIELDS = [
+  'reconciliationStatus',
+  'lastReconciledAt',
+  'lastReconciledBalance',
+  'isTemporary',
+  'tempAccountSource',
+  'linkedToAccountId',
+  'statementMetadata',
+  'matchingConfidence',
+];
+
+// Row-versioning/soft-delete bookkeeping present on every entity, dropped everywhere.
+const GENERIC_NOISE_FIELDS = ['deletedAt', 'version'];
+
 // Masked wherever they appear (not just inside an account-shaped object) — e.g.
 // accounts_list's `summary.totalBalance` aggregate is a sibling of `accounts`, not a
 // field on an individual account, but it's derived straight from those balances.
-const BALANCE_FIELDS = ['balance', 'lastReconciledBalance', 'totalBalance'];
+const BALANCE_FIELDS = ['balance', 'totalBalance'];
 
 function maskTail(value: string, visible = 4): string {
   return `••••${value.slice(-visible)}`;
@@ -49,12 +65,25 @@ export function redactMcpResult(value: any, scopes: ApiTokenScope[], maskBalance
   const isAdmin = scopes.includes(ApiTokenScope.ADMIN);
   const out: Record<string, any> = { ...value };
 
+  for (const key of GENERIC_NOISE_FIELDS) delete out[key];
+
   if (isAccountShape(out)) {
     for (const key of ALWAYS_DROP) delete out[key];
+    for (const key of ACCOUNT_NOISE_FIELDS) delete out[key];
     if (!isAdmin) {
       for (const key of MASK_UNLESS_ADMIN) {
         if (typeof out[key] === 'string' && out[key]) out[key] = maskTail(out[key]);
       }
+    }
+  }
+
+  // Drop fields that were never set, not fields deliberately masked to null below —
+  // masking must run after this so a hidden balance still reaches the caller as `null`
+  // rather than vanishing (which would read as "field doesn't exist" instead of "hidden").
+  for (const key of Object.keys(out)) {
+    const v = out[key];
+    if (v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0)) {
+      delete out[key];
     }
   }
 

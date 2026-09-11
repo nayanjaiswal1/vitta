@@ -16,15 +16,20 @@ exports.TransactionsController = void 0;
 const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
 const transactions_service_1 = require("./transactions.service");
+const ai_service_1 = require("../ai/ai.service");
+const groups_service_1 = require("../groups/groups.service");
 const jwt_auth_guard_1 = require("../../common/guards/jwt-auth.guard");
 const current_user_decorator_1 = require("../../common/decorators/current-user.decorator");
 const ownership_decorator_1 = require("../../common/decorators/ownership.decorator");
 const entities_1 = require("../../database/entities");
 const transaction_dto_1 = require("./dto/transaction.dto");
 const record_transaction_settlement_dto_1 = require("./dto/record-transaction-settlement.dto");
+const split_transaction_dto_1 = require("../groups/dto/split-transaction.dto");
 let TransactionsController = class TransactionsController {
-    constructor(transactionsService) {
+    constructor(transactionsService, aiService, groupsService) {
         this.transactionsService = transactionsService;
+        this.aiService = aiService;
+        this.groupsService = groupsService;
     }
     create(userId, createDto) {
         return this.transactionsService.create(userId, createDto);
@@ -58,11 +63,14 @@ let TransactionsController = class TransactionsController {
     recordSettlement(id, userId, settlementDto) {
         return this.transactionsService.recordSettlement(id, userId, settlementDto);
     }
-    convertToGroupExpense(id, userId) {
-        return this.transactionsService.convertToGroupExpense(id, userId);
+    generateAiName(id, userId) {
+        return this.aiService.generateTransactionDisplayName(userId, id);
     }
-    convertToLendBorrow(id, userId) {
-        return this.transactionsService.convertToLendBorrow(id, userId);
+    splitTransaction(id, userId, dto) {
+        return this.groupsService.splitTransaction(userId, id, dto);
+    }
+    deleteSplit(id, userId) {
+        return this.groupsService.deleteSplit(userId, id);
     }
 };
 exports.TransactionsController = TransactionsController;
@@ -146,30 +154,46 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], TransactionsController.prototype, "recordSettlement", null);
 __decorate([
-    (0, common_1.Post)(':id/convert-to-group-expense'),
+    (0, common_1.Post)(':id/ai-name'),
     (0, ownership_decorator_1.Ownership)(entities_1.Transaction),
-    (0, swagger_1.ApiOperation)({ summary: 'Convert transaction to group expense' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Generate an AI display name + icon for a transaction' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, current_user_decorator_1.CurrentUser)('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", void 0)
-], TransactionsController.prototype, "convertToGroupExpense", null);
+], TransactionsController.prototype, "generateAiName", null);
 __decorate([
-    (0, common_1.Post)(':id/convert-to-lend-borrow'),
+    (0, common_1.Post)(':id/split'),
     (0, ownership_decorator_1.Ownership)(entities_1.Transaction),
-    (0, swagger_1.ApiOperation)({ summary: 'Convert transaction to lend/borrow' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Split a transaction (whole-amount or itemized) with a group or one-to-one participant',
+    }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, current_user_decorator_1.CurrentUser)('id')),
+    __param(2, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, split_transaction_dto_1.SplitTransactionDto]),
+    __metadata("design:returntype", void 0)
+], TransactionsController.prototype, "splitTransaction", null);
+__decorate([
+    (0, common_1.Delete)(':id/split'),
+    (0, ownership_decorator_1.Ownership)(entities_1.Transaction),
+    (0, swagger_1.ApiOperation)({ summary: 'Undo a transaction split' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, current_user_decorator_1.CurrentUser)('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", void 0)
-], TransactionsController.prototype, "convertToLendBorrow", null);
+], TransactionsController.prototype, "deleteSplit", null);
 exports.TransactionsController = TransactionsController = __decorate([
     (0, swagger_1.ApiTags)('Transactions'),
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     (0, common_1.Controller)('transactions'),
-    __metadata("design:paramtypes", [transactions_service_1.TransactionsService])
+    __param(2, (0, common_1.Inject)((0, common_1.forwardRef)(() => groups_service_1.GroupsService))),
+    __metadata("design:paramtypes", [transactions_service_1.TransactionsService,
+        ai_service_1.AiService,
+        groups_service_1.GroupsService])
 ], TransactionsController);
 //# sourceMappingURL=transactions.controller.js.map
