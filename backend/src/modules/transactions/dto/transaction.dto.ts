@@ -41,21 +41,6 @@ export enum TransactionScope {
   BORROW = 'borrow',
 }
 
-export enum PaymentMode {
-  CASH = 'cash',
-  CREDIT_CARD = 'credit_card',
-  DEBIT_CARD = 'debit_card',
-  BANK_TRANSFER = 'bank_transfer',
-  UPI = 'upi',
-  WALLET = 'wallet',
-  NET_BANKING = 'net_banking',
-  AUTO_DEBIT = 'auto_debit',
-  CHEQUE = 'cheque',
-  BNPL = 'bnpl',
-  CRYPTO = 'crypto',
-  OTHER = 'other',
-}
-
 export class CreateTransactionDto {
   @ApiProperty({ enum: TransactionType, description: 'Type of transaction' })
   @IsEnum(TransactionType, { message: 'Type must be one of: income, expense, transfer' })
@@ -82,8 +67,18 @@ export class CreateTransactionDto {
 
   @ApiPropertyOptional({ description: 'Category ID', format: 'uuid' })
   @IsOptional()
+  @ValidateIf((o) => o.categoryId !== null && o.categoryId !== undefined && o.categoryId !== '')
   @IsUUID('4', { message: 'Category ID must be a valid UUID' })
   categoryId?: string;
+
+  @ApiPropertyOptional({
+    description: 'Transaction currency code (defaults to the account currency)',
+    maxLength: 3,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(3, { message: 'Currency code must be 3 characters' })
+  currency?: string;
 
   @ApiPropertyOptional({ description: 'Transaction notes' })
   @IsOptional()
@@ -116,11 +111,6 @@ export class CreateTransactionDto {
   @IsEnum(TransactionScope)
   scope?: TransactionScope;
 
-  @ApiPropertyOptional({ enum: PaymentMode })
-  @IsOptional()
-  @IsEnum(PaymentMode)
-  paymentMode?: PaymentMode;
-
   @ApiPropertyOptional({ description: 'Save item for manual review' })
   @IsOptional()
   reviewRequired?: boolean;
@@ -142,8 +132,9 @@ export class CreateTransactionDto {
 
   @ApiPropertyOptional({ description: 'Source ID' })
   @IsOptional()
+  @ValidateIf((o) => o.sourceId !== null && o.sourceId !== undefined && o.sourceId !== '')
   @IsUUID('4')
-  sourceId?: string;
+  sourceId?: string | null;
 
   @ApiPropertyOptional({ description: 'Idempotency key to prevent duplicate creation' })
   @IsOptional()
@@ -209,6 +200,15 @@ export class UpdateTransactionDto {
   @IsUUID('4', { message: 'Category ID must be a valid UUID' })
   categoryId?: string | null;
 
+  @ApiPropertyOptional({
+    description: 'Transaction currency code (defaults to the account currency)',
+    maxLength: 3,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(3, { message: 'Currency code must be 3 characters' })
+  currency?: string;
+
   @ApiPropertyOptional({ description: 'Transaction notes' })
   @IsOptional()
   @IsString()
@@ -240,11 +240,6 @@ export class UpdateTransactionDto {
   @IsEnum(TransactionScope)
   scope?: TransactionScope;
 
-  @ApiPropertyOptional({ enum: PaymentMode })
-  @IsOptional()
-  @IsEnum(PaymentMode)
-  paymentMode?: PaymentMode | null;
-
   @ApiPropertyOptional({ description: 'Save item for manual review' })
   @IsOptional()
   reviewRequired?: boolean;
@@ -253,6 +248,17 @@ export class UpdateTransactionDto {
   @IsOptional()
   @IsString()
   reviewNotes?: string | null;
+
+  @ApiPropertyOptional({ description: 'Source type', enum: TransactionSource })
+  @IsOptional()
+  @IsEnum(TransactionSource)
+  sourceType?: TransactionSource;
+
+  @ApiPropertyOptional({ description: 'Source ID' })
+  @IsOptional()
+  @ValidateIf((o) => o.sourceId !== null && o.sourceId !== undefined && o.sourceId !== '')
+  @IsUUID('4')
+  sourceId?: string | null;
 }
 
 export class GetStatsDto {

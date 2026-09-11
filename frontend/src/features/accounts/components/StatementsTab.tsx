@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { apiClient } from '@services/api';
 import { Button } from '@/components/ui/button';
@@ -14,7 +14,7 @@ import {
   TrendingUp,
   RotateCcw,
 } from 'lucide-react';
-import { StatementUpload } from '@/components/statements/StatementUpload';
+import { StatementUploadFlow, type StatementUploadFlowHandle } from './StatementUploadFlow';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 
@@ -62,6 +62,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
   const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [showUpload, setShowUpload] = useState(false);
+  const uploadFlowRef = useRef<StatementUploadFlowHandle>(null);
 
   // Fetch all statements
   const {
@@ -218,35 +219,28 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
     );
   }
 
+  const uploadFlow = (
+    <StatementUploadFlow
+      ref={uploadFlowRef}
+      accountId={accountId}
+      accountName={accountName}
+      onImported={refetch}
+      onOpenChange={setShowUpload}
+    />
+  );
+
   if (!allStatements || allStatements.length === 0) {
     return (
       <>
-        {showUpload ? (
-          <div className="mb-6">
-            <StatementUpload
-              accountId={accountId}
-              accountName={accountName}
-              onSuccess={() => {
-                setShowUpload(false);
-                refetch();
-              }}
-            />
-            <Button
-              variant="link"
-              onClick={() => setShowUpload(false)}
-              className="mt-4 text-muted-foreground"
-            >
-              ← Back to Statements
-            </Button>
-          </div>
-        ) : (
+        {uploadFlow}
+        {!showUpload && (
           <div className="py-16 text-center bg-muted rounded-lg">
             <FileText className="mx-auto h-12 w-12 text-muted-foreground mb-3" />
             <p className="text-foreground font-medium mb-1">No statements uploaded</p>
             <p className="text-sm text-muted-foreground mb-4">
               Upload bank statements to start processing and view transactions
             </p>
-            <Button variant="default" onClick={() => setShowUpload(true)} size="sm">
+            <Button variant="default" onClick={() => uploadFlowRef.current?.open()} size="sm">
               <Upload className="w-4 h-4" />
               Upload Statement
             </Button>
@@ -258,26 +252,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
 
   return (
     <div className="space-y-4">
-      {/* Upload Section */}
-      {showUpload && (
-        <div className="mb-6">
-          <StatementUpload
-            accountId={accountId}
-            accountName={accountName}
-            onSuccess={() => {
-              setShowUpload(false);
-              refetch();
-            }}
-          />
-          <Button
-            variant="link"
-            onClick={() => setShowUpload(false)}
-            className="mt-4 text-muted-foreground"
-          >
-            ← Back to Statements
-          </Button>
-        </div>
-      )}
+      {uploadFlow}
 
       {!showUpload && (
         <>
@@ -320,7 +295,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
               <Button
                 variant="default"
                 size="sm"
-                onClick={() => setShowUpload(true)}
+                onClick={() => uploadFlowRef.current?.open()}
                 className="whitespace-nowrap"
               >
                 <Upload className="w-4 h-4" />

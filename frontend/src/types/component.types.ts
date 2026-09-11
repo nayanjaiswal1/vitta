@@ -56,6 +56,7 @@ export interface StatementUploadProps {
   accountId: string;
   accountName: string;
   onSuccess?: (result: Record<string, unknown>) => void;
+  initialFile?: File | null;
 }
 
 // ==================== Generic Modal Types ====================

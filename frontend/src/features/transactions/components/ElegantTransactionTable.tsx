@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { ColumnDef } from '@tanstack/react-table';
 import { ElegantTable } from '@/design-system';
 import { format, isSameDay, isSameYear } from 'date-fns';
-import { Calendar, Paperclip, Save, X, Check, Link2 } from 'lucide-react';
+import { Calendar, Paperclip, Save, X, Check, Link2, PenLine, SlidersHorizontal } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
+import type { CurrencyCode } from '@/utils/currency';
 import {
-  getCategoryIcon,
   getAccountIcon,
   getTransactionIcon,
   sourceTypeIconMap,
@@ -16,6 +16,15 @@ import {
 } from '../utils/transactionIcons';
 import type { Transaction, Category, Account } from '@/types/entities';
 import { Button } from '@/components/ui/button';
+import { LoadingState } from '@/components/ui/EmptyState';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuCheckboxItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
 import { getFilteredActions, TRANSACTION_TABLE_ACTIONS } from '@/config/transaction-actions.config';
 
 interface PendingChange {
@@ -45,6 +54,13 @@ interface ElegantTransactionTableProps {
 }
 
 const EDITABLE_FIELDS = ['date', 'description', 'categoryId', 'accountId', 'amount'];
+const COLUMN_VISIBILITY_STORAGE_KEY = 'fms-transactions-hidden-columns';
+const COLUMN_OPTIONS = [
+  { key: 'date', label: 'Date' },
+  { key: 'description', label: 'Description' },
+  { key: 'accountId', label: 'Paid by' },
+  { key: 'amount', label: 'Amount' },
+];
 
 export function ElegantTransactionTable({
   transactions,
@@ -72,6 +88,22 @@ export function ElegantTransactionTable({
   } | null>(null);
   const [pendingChanges, setPendingChanges] = useState<Map<string, PendingChange>>(new Map());
   const [isSaving, setIsSaving] = useState(false);
+  // ponytail: single page-level toggle gates inline cell editing for every row
+  const [editModeEnabled, setEditModeEnabled] = useState(false);
+  const [userHiddenColumns, setUserHiddenColumns] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(COLUMN_VISIBILITY_STORAGE_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  });
+  const toggleColumnVisibility = (key: string) => {
+    setUserHiddenColumns((prev) => {
+      const next = prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key];
+      localStorage.setItem(COLUMN_VISIBILITY_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
   const currentYear = new Date().getFullYear();
 
   const getCategoryData = (categoryId: string) => {
@@ -186,10 +218,11 @@ export function ElegantTransactionTable({
   const startEditing = useCallback(
     (id: string, field: string, e?: React.MouseEvent) => {
       e?.stopPropagation(); // keep the row's onRowClick from also firing on the same click
+      if (!editModeEnabled) return; // inline edit only works while edit mode is on
       const rowIndex = sortedTransactions.findIndex((t) => t.id === id);
       setEditingCell({ id, field, rowIndex });
     },
-    [sortedTransactions],
+    [sortedTransactions, editModeEnabled],
   );
 
   const handleBlur = useCallback(
@@ -367,15 +400,58 @@ export function ElegantTransactionTable({
           const primaryText = aiDisplayName || displayValue;
           const showSubtitle = aiDisplayName && aiDisplayName !== displayValue;
 
+          const isEditingCategory =
+            editingCell?.id === row.original.id && editingCell?.field === 'categoryId';
+          const categoryValue = getFieldValue(row.original.id, 'categoryId', row.original.categoryId);
+          const categoryHasChange = pendingChanges.has(`${row.original.id}-categoryId`);
+          const category = getCategoryData(categoryValue);
+
           return (
             <div
               className={`${cellStyle} gap-1.5 cursor-text ${hasChange ? 'bg-warning/10' : ''} ${isEditing ? editingStyle : ''}`}
               onClick={(e) => startEditing(row.original.id, 'description', e)}
             >
-              {TxnIcon && (
-                <div className="flex-shrink-0" title={showSubtitle ? displayValue : undefined}>
-                  <TxnIcon className="h-3.5 w-3.5 text-muted-foreground" />
-                </div>
+              {isEditingCategory ? (
+                <select
+                  defaultValue={categoryValue}
+                  autoFocus
+                  onClick={(e) => e.stopPropagation()}
+                  onChange={(e) => {
+                    handleBlur(row.original.id, 'categoryId', e.target.value, row.original.categoryId);
+                    setEditingCell(null);
+                  }}
+                  onBlur={(e) =>
+                    handleBlur(row.original.id, 'categoryId', e.target.value, row.original.categoryId)
+                  }
+                  onKeyDown={(e) =>
+                    handleKeyDown(
+                      e,
+                      row.original.id,
+                      'categoryId',
+                      () => e.currentTarget.value,
+                      row.original.categoryId,
+                    )
+                  }
+                  className={`${inputStyle} flex-shrink-0 w-auto cursor-pointer`}
+                >
+                  <option value="">Uncategorized</option>
+                  {Array.isArray(categories) &&
+                    categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                </select>
+              ) : (
+                TxnIcon && (
+                  <div
+                    className={`flex-shrink-0 cursor-pointer rounded ${categoryHasChange ? 'bg-warning/10' : ''}`}
+                    title={category.name}
+                    onClick={(e) => startEditing(row.original.id, 'categoryId', e)}
+                  >
+                    <TxnIcon className="h-3.5 w-3.5 text-muted-foreground" />
+                  </div>
+                )
               )}
               {hasSourceIndicator && SourceIcon && !isEditing && (
                 <div className="flex-shrink-0" title={sourceLabel}>
@@ -431,81 +507,6 @@ export function ElegantTransactionTable({
           );
         },
         size: 250,
-      },
-      {
-        accessorKey: 'categoryId',
-        header: 'Category',
-        cell: ({ row }) => {
-          const isEditing =
-            editingCell?.id === row.original.id && editingCell?.field === 'categoryId';
-          const displayValue = getFieldValue(
-            row.original.id,
-            'categoryId',
-            row.original.categoryId,
-          );
-          const hasChange = pendingChanges.has(`${row.original.id}-categoryId`);
-          const category = getCategoryData(displayValue);
-          const CategoryIcon = getCategoryIcon(category.icon);
-
-          return (
-            <div
-              className={`${cellStyle} gap-1.5 cursor-pointer min-w-0 ${hasChange ? 'bg-warning/10' : ''} ${isEditing ? editingStyle : ''}`}
-              onClick={(e) => startEditing(row.original.id, 'categoryId', e)}
-            >
-              {isEditing ? (
-                <select
-                  defaultValue={displayValue}
-                  autoFocus
-                  onChange={(e) => {
-                    handleBlur(
-                      row.original.id,
-                      'categoryId',
-                      e.target.value,
-                      row.original.categoryId,
-                    );
-                    navigateCell('next');
-                  }}
-                  onBlur={(e) =>
-                    handleBlur(
-                      row.original.id,
-                      'categoryId',
-                      e.target.value,
-                      row.original.categoryId,
-                    )
-                  }
-                  onKeyDown={(e) =>
-                    handleKeyDown(
-                      e,
-                      row.original.id,
-                      'categoryId',
-                      () => e.currentTarget.value,
-                      row.original.categoryId,
-                    )
-                  }
-                  className={`${inputStyle} cursor-pointer`}
-                >
-                  <option value="">Uncategorized</option>
-                  {Array.isArray(categories) &&
-                    categories.map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </option>
-                    ))}
-                </select>
-              ) : (
-                <>
-                  {CategoryIcon && (
-                    <CategoryIcon className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
-                  )}
-                  <span className="text-sm text-foreground truncate" title={category.name}>
-                    {category.name}
-                  </span>
-                </>
-              )}
-            </div>
-          );
-        },
-        size: 150,
       },
       {
         accessorKey: 'accountId',
@@ -595,7 +596,9 @@ export function ElegantTransactionTable({
               ) : (
                 <>
                   <AccountIcon className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
-                  <span className="text-sm text-foreground">{account.name}</span>
+                  <span className="truncate text-sm text-foreground" title={account.name}>
+                    {account.name}
+                  </span>
                 </>
               )}
             </div>
@@ -606,16 +609,20 @@ export function ElegantTransactionTable({
       {
         accessorKey: 'amount',
         header: 'Amount',
+        meta: { align: 'center' },
         cell: ({ row }) => {
           const isEditing = editingCell?.id === row.original.id && editingCell?.field === 'amount';
           const displayValue = getFieldValue(row.original.id, 'amount', row.original.amount);
           const hasChange = pendingChanges.has(`${row.original.id}-amount`);
           const isIncome = row.original.type === 'income';
           const hasAttachments = row.original.attachments && row.original.attachments.length > 0;
+          const txnCurrency = getAccountData(row.original.accountId)?.currency as
+            | CurrencyCode
+            | undefined;
 
           return (
             <div
-              className={`${cellStyle} justify-end gap-1 cursor-text ${hasChange ? 'bg-warning/10' : ''} ${isEditing ? editingStyle : ''}`}
+              className={`${cellStyle} justify-center gap-1 cursor-text ${hasChange ? 'bg-warning/10' : ''} ${isEditing ? editingStyle : ''}`}
               onClick={(e) => startEditing(row.original.id, 'amount', e)}
             >
               {isEditing ? (
@@ -641,15 +648,14 @@ export function ElegantTransactionTable({
                       row.original.amount,
                     )
                   }
-                  className={`${inputStyle} text-right`}
+                  className={`${inputStyle} text-center`}
                 />
               ) : (
                 <>
                   <span
-                    className={`text-sm font-medium ${isIncome ? 'text-success' : 'text-destructive'}`}
+                    className={`whitespace-nowrap text-sm font-medium ${isIncome ? 'text-success' : 'text-foreground'}`}
                   >
-                    {isIncome ? '+' : '-'}
-                    {formatLocale(Number(displayValue))}
+                    {formatLocale(Number(displayValue), txnCurrency)}
                   </span>
                   {hasAttachments && <Paperclip className="h-3 w-3 text-muted-foreground" />}
                 </>
@@ -657,7 +663,7 @@ export function ElegantTransactionTable({
             </div>
           );
         },
-        size: 130,
+        size: 150,
       },
     ],
     [
@@ -673,7 +679,11 @@ export function ElegantTransactionTable({
       startEditing,
       navigateCell,
     ],
-  ).filter((col) => !hiddenColumns.includes((col as any).accessorKey));
+  ).filter(
+    (col) =>
+      !hiddenColumns.includes((col as any).accessorKey) &&
+      !userHiddenColumns.includes((col as any).accessorKey),
+  );
 
   const rowActions = useMemo(() => {
     // Build available callbacks for conditional action rendering
@@ -695,7 +705,9 @@ export function ElegantTransactionTable({
     return filteredActions.map((action) => ({
       label: action.label,
       action: action.id,
-      icon: <action.icon className="h-4 w-4" />,
+      icon: action.icon,
+      className: action.variant === 'destructive' ? 'text-destructive' : undefined,
+      separator: action.variant === 'destructive' ? ('before' as const) : undefined,
     }));
   }, [onHistory, onSplit, onLink, onAddAttachment]);
 
@@ -704,9 +716,6 @@ export function ElegantTransactionTable({
 
   const handleRowAction = (action: string, row: Transaction) => {
     switch (action) {
-      case 'inlineEdit':
-        startEditing(row.id, EDITABLE_FIELDS[0]);
-        break;
       case 'edit':
         onEdit(row);
         break;
@@ -743,11 +752,7 @@ export function ElegantTransactionTable({
   };
 
   if (loading) {
-    return (
-      <div className="rounded-lg bg-card p-12 text-center shadow">
-        <p className="text-muted-foreground">Loading transactions...</p>
-      </div>
-    );
+    return <LoadingState message="Loading transactions..." />;
   }
 
   const hasChanges = pendingChanges.size > 0;
@@ -755,6 +760,40 @@ export function ElegantTransactionTable({
 
   return (
     <div className="w-full rounded-lg bg-card shadow overflow-hidden">
+      <div className="flex items-center justify-end gap-2 border-b px-4 py-2">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm" className="px-2" title="Columns">
+              <SlidersHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuLabel>Show columns</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            {COLUMN_OPTIONS.filter((c) => !hiddenColumns.includes(c.key)).map((c) => (
+              <DropdownMenuCheckboxItem
+                key={c.key}
+                checked={!userHiddenColumns.includes(c.key)}
+                onCheckedChange={() => toggleColumnVisibility(c.key)}
+                onSelect={(e) => e.preventDefault()}
+              >
+                {c.label}
+              </DropdownMenuCheckboxItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <Button
+          variant={editModeEnabled ? 'default' : 'outline'}
+          size="sm"
+          onClick={() => {
+            setEditModeEnabled((prev) => !prev);
+            setEditingCell(null);
+          }}
+        >
+          <PenLine className="h-4 w-4" />
+          {editModeEnabled ? 'Done Editing' : 'Edit'}
+        </Button>
+      </div>
       <ElegantTable
         data={sortedTransactions}
         columns={columns}

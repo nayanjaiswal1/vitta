@@ -231,6 +231,7 @@ export const MCP_TOOLS: McpToolDef[] = [
     scopes: [ApiTokenScope.WRITE],
     inputSchema: {
       type: 'object',
+      required: ['name', 'amount', 'period', 'startDate'],
       properties: {
         name: { type: 'string' },
         amount: money,
@@ -241,7 +242,8 @@ export const MCP_TOOLS: McpToolDef[] = [
         type: {
           type: 'string',
           enum: ['overall', 'category', 'tag', 'account', 'group'],
-          description: 'Budget scope. "category"/"tag"/"account"/"group" require the matching *Id field.',
+          description:
+            'Optional — auto-inferred from whichever *Id field you pass (categoryId→category, tagId→tag, accountId→account, groupId→group), or "overall" if none. Only set this to force "overall" explicitly.',
         },
         categoryId: { type: 'string' },
         tagId: { type: 'string' },

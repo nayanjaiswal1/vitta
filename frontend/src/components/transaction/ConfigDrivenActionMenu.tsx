@@ -31,6 +31,7 @@ function mapActionVariantToButton(variant?: string): any {
     destructive: 'ghost',
     secondary: 'ghost',
     ghost: 'ghost',
+    outline: 'outline',
   };
   return variantMap[variant || 'default'] || 'ghost';
 }

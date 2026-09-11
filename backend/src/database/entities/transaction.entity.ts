@@ -5,7 +5,7 @@ import { Account } from './account.entity';
 import { Category } from './category.entity';
 import { DocumentProcessingRequest } from './document-processing-request.entity';
 import { LedgerEntry } from './ledger-entry.entity';
-import { PaymentMode, TransactionSource, TransactionStatus, TransactionType } from './enums';
+import { TransactionSource, TransactionStatus, TransactionType } from './enums';
 import { RecurrenceRule } from './recurrence-rule.entity';
 import { TransactionAttachment } from './transaction-attachment.entity';
 import { TransactionLineItem } from './transaction-line-item.entity';
@@ -163,15 +163,6 @@ export class Transaction extends VersionedSoftDeletableEntity {
     enumName: 'transaction_status',
   })
   status!: TransactionStatus;
-
-  @Column({
-    type: 'enum',
-    enum: PaymentMode,
-    default: PaymentMode.OTHER,
-    enumName: 'payment_mode',
-    name: 'payment_mode',
-  })
-  paymentMode!: PaymentMode;
 
   @Column({ type: 'jsonb', nullable: true })
   metadata!: Record<string, unknown> | null;

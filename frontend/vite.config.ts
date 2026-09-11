@@ -124,8 +124,24 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:3000',
+        // ponytail: VITE_PROXY_TARGET lets a dev point locally at the deployed backend
+        // (e.g. Render) without touching its CORS allowlist. Proxying server-side
+        // sidesteps browser CORS entirely, but the target's auth cookies are still set
+        // as Secure + SameSite=None (required for its own cross-site prod setup), which
+        // browsers silently drop on a plain http://localhost response — so strip that
+        // when proxying, local dev talks over http.
+        target: process.env.VITE_PROXY_TARGET || 'http://localhost:3000',
         changeOrigin: true,
+        configure: (proxy) => {
+          proxy.on('proxyRes', (proxyRes) => {
+            const setCookie = proxyRes.headers['set-cookie'];
+            if (setCookie) {
+              proxyRes.headers['set-cookie'] = setCookie.map((cookie) =>
+                cookie.replace(/;\s*Secure/gi, '').replace(/SameSite=None/gi, 'SameSite=Lax'),
+              );
+            }
+          });
+        },
       },
     },
   },

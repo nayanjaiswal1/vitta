@@ -36,7 +36,6 @@ export type {
   TransactionDirection,
   TransactionScope,
   TransactionStatus,
-  PaymentMode,
   ParticipantKind,
   SplitMethod,
 } from '@shared/types/entities';
@@ -88,6 +87,7 @@ export interface TransactionFormData {
   date: string;
   accountId: string;
   categoryId?: string;
+  currency?: string;
   tagIds?: string[];
   notes?: string;
   sourceType?: 'manual' | 'investment' | 'shared_expense' | 'lend_borrow' | 'group' | 'recurring';

@@ -5,6 +5,7 @@ import { accountsApi, transactionsApi, budgetsApi, investmentsApi, exportApi } f
 import { dashboardApi } from '@services/dashboard.api';
 import { Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { startOfMonth, endOfMonth, format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
@@ -340,16 +341,16 @@ export default function DashboardPage() {
 
       {/* Empty State */}
       {visibleWidgets.length === 0 && (
-        <div className="rounded-card border border-dashed border-border bg-card py-16 text-center">
-          <Wallet className="mx-auto mb-4 h-8 w-8 text-muted-foreground" />
-          <h3 className="mb-1">Your dashboard is empty</h3>
-          <p className="mx-auto mb-6 max-w-md text-sm text-muted-foreground">
-            Add widgets to see the metrics that matter most to you.
-          </p>
-          <Button onClick={() => setModal((prev) => ({ ...prev, isCustomizing: true }))}>
-            Add widgets
-          </Button>
-        </div>
+        <EmptyState
+          icon={Wallet}
+          title="Your dashboard is empty"
+          description="Add widgets to see the metrics that matter most to you."
+          className="rounded-card border border-dashed border-border"
+          action={{
+            label: 'Add widgets',
+            onClick: () => setModal((prev) => ({ ...prev, isCustomizing: true })),
+          }}
+        />
       )}
 
       {/* Widget Config Modal */}

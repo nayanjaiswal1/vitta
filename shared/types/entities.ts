@@ -15,7 +15,6 @@ export interface Transaction {
   direction?: TransactionDirection;
   scope?: TransactionScope;
   status?: TransactionStatus;
-  paymentMode?: PaymentMode | null;
   reviewRequired?: boolean;
   reviewNotes?: string | null;
   ownerUserId?: string;
@@ -82,19 +81,6 @@ export type TransactionSourceType = 'manual' | 'investment' | 'shared_expense' |
 export type TransactionDirection = 'income' | 'expense' | 'transfer';
 export type TransactionScope = 'personal' | 'shared' | 'group' | 'family' | 'lend' | 'borrow';
 export type TransactionStatus = 'draft' | 'pending_review' | 'confirmed' | 'settled' | 'cancelled';
-export type PaymentMode =
-  | 'cash'
-  | 'credit_card'
-  | 'debit_card'
-  | 'bank_transfer'
-  | 'upi'
-  | 'wallet'
-  | 'net_banking'
-  | 'auto_debit'
-  | 'cheque'
-  | 'bnpl'
-  | 'crypto'
-  | 'other';
 export type ParticipantKind = 'user' | 'contact' | 'ad_hoc';
 export type SplitMethod = 'equal' | 'exact' | 'percentage' | 'shares';
 
@@ -119,7 +105,6 @@ export interface TransactionDocumentSummary {
   discount?: number | null;
   total?: number | null;
   currency?: string | null;
-  paymentMode?: PaymentMode | null;
   lineItems?: string[];
   provider?: string | null;
   confidence?: number | string | null;

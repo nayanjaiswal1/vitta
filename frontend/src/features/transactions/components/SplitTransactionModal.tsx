@@ -238,7 +238,7 @@ export function SplitTransactionModal({ isOpen, onClose, transaction }: SplitTra
         <div className="rounded-lg bg-muted/5 p-3">
           <p className="text-sm font-medium text-foreground">{transaction.description}</p>
           <p className="text-lg font-semibold text-foreground">
-            {currencySymbol} {formatLocale ? formatLocale(amount) : amount.toFixed(2)}
+            {formatLocale ? formatLocale(amount) : `${currencySymbol} ${amount.toFixed(2)}`}
           </p>
         </div>
 

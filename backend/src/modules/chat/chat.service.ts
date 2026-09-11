@@ -35,11 +35,7 @@ import {
   TransactionsService,
   CanonicalTransactionCreateInput,
 } from '../transactions/transactions.service';
-import {
-  PaymentMode,
-  TransactionScope,
-  TransactionStatus,
-} from '../transactions/dto/transaction.dto';
+import { TransactionScope, TransactionStatus } from '../transactions/dto/transaction.dto';
 import { StorageService } from '@common/storage/storage.service';
 import { TransactionDocumentIngestionService } from '../transactions/transaction-document-ingestion.service';
 import { CitationBuilder, Citation } from './utils/citation-builder';
@@ -787,7 +783,6 @@ ${text.substring(0, 5000)}
       categoryId: enriched.categoryId || baseDraft.categoryId,
       mentions: enriched.mentions || baseDraft.mentions || [],
       participantIds: enriched.participantIds || baseDraft.participantIds || [],
-      paymentMode: baseDraft.paymentMode || null,
       scope: baseDraft.scope || this.deriveScopeFromIntent(enriched),
       notes: baseDraft.notes || null,
     });
@@ -817,7 +812,6 @@ ${text.substring(0, 5000)}
         notes: draftTransaction.notes || undefined,
         source: TransactionSource.MANUAL,
         scope: draftTransaction.scope,
-        paymentMode: draftTransaction.paymentMode || undefined,
         status: shouldSavePending ? TransactionStatus.PENDING_REVIEW : TransactionStatus.CONFIRMED,
         reviewRequired: shouldSavePending,
         reviewNotes: shouldSavePending ? `Missing fields: ${missingFields.join(', ')}` : undefined,
@@ -984,7 +978,6 @@ Use @mentions for people/groups and #hashtags for tags!`;
       ...draft,
       accountId,
       scope: draft.scope || TransactionScope.PERSONAL,
-      paymentMode: draft.paymentMode || null,
     };
   }
 
@@ -1108,7 +1101,6 @@ Use @mentions for people/groups and #hashtags for tags!`;
       accountId: resolvedAccountId || null,
       type: extractedData.type === 'income' ? TransactionType.INCOME : TransactionType.EXPENSE,
       scope: TransactionScope.PERSONAL,
-      paymentMode: (extractedData.paymentMethod as PaymentMode | undefined) || null,
       documentSummary: {
         merchantName: extractedData.merchantName || extractedData.vendorName || null,
         invoiceNumber: extractedData.invoiceNumber || extractedData.receiptNumber || null,
@@ -1119,7 +1111,6 @@ Use @mentions for people/groups and #hashtags for tags!`;
         discount: extractedData.discount || null,
         total: extractedData.total || extractedData.amount || null,
         currency: extractedData.currency || null,
-        paymentMode: extractedData.paymentMethod || null,
         lineItems: extractedData.items || [],
         provider: extractedData.provider || null,
         confidence: extractedData.confidence || null,

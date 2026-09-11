@@ -765,15 +765,46 @@ export class DocumentProcessingService {
     }
     where.isDeleted = false;
 
-    return this.requestRepository
-      .find({
-        where: where as FindOptionsWhere<DocumentProcessingRequest>,
-        relations: ['responses'],
-        order: { createdAt: 'DESC' },
-        take: limit,
-        skip: offset,
-      })
-      .then((requests) => requests.map((request) => this.sortResponsesNewestFirst(request)));
+    const requests = await this.requestRepository.find({
+      where: where as FindOptionsWhere<DocumentProcessingRequest>,
+      relations: ['responses'],
+      select: {
+        id: true,
+        fileName: true,
+        originalFileName: true,
+        fileSizeBytes: true,
+        provider: true,
+        status: true,
+        createdAt: true,
+        responses: {
+          id: true,
+          provider: true,
+          extractedData: true,
+          responsePayload: true,
+          confidence: true,
+          processingTimeMs: true,
+          reviewRequired: true,
+          errorMessage: true,
+        },
+      },
+      order: { createdAt: 'DESC' },
+      take: limit,
+      skip: offset,
+    });
+
+    // List view only needs summary fields; the per-transaction arrays (large) are
+    // only needed on the single-statement detail endpoint (getRequest).
+    for (const request of requests) {
+      for (const response of request.responses || []) {
+        if (response.extractedData) {
+          const { transactions, importedTransactionIds, ...summary } =
+            response.extractedData as Record<string, unknown>;
+          response.extractedData = summary;
+        }
+      }
+    }
+
+    return requests.map((request) => this.sortResponsesNewestFirst(request));
   }
 
   /**

@@ -37,7 +37,6 @@ import {
   TransactionFilters,
   TransactionScope,
   TransactionStatus,
-  PaymentMode,
 } from './dto/transaction.dto';
 import { StorageService } from '@common/storage/storage.service';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
@@ -51,13 +50,13 @@ export interface CanonicalTransactionCreateInput {
   date: Date;
   accountId: string;
   categoryId?: string | null;
+  currency?: string;
   notes?: string;
   location?: string;
   tagIds?: string[];
   metadata?: Record<string, any>;
   status?: TransactionStatus;
   scope?: TransactionScope;
-  paymentMode?: PaymentMode | null;
   reviewRequired?: boolean;
   reviewNotes?: string | null;
   lineItems?: { amount: number; categoryId?: string; description?: string }[];
@@ -171,7 +170,7 @@ export class TransactionsService {
       type: input.type as Transaction['type'],
       date: input.date,
       accountId: input.accountId,
-      currency: account.currency || 'USD',
+      currency: input.currency || account.currency || 'USD',
       categoryId: input.categoryId || null,
       notes: input.notes,
       location: input.location,
@@ -189,7 +188,7 @@ export class TransactionsService {
         totalAmount,
         userId,
         input.type,
-        account.currency,
+        input.currency || account.currency,
       ),
     });
 
@@ -555,12 +554,15 @@ export class TransactionsService {
         }
       }
 
-      // Update transaction (exclude version field - it's used for concurrency check but not stored)
+      // Update transaction (exclude version field - it's used for concurrency check but not stored;
+      // sourceType/sourceId map onto the entity's sourceKind/sourceRef columns below)
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { version: _unusedVersion, ...transactionPatch } = updateDto;
+      const { version: _unusedVersion, sourceType, sourceId, ...transactionPatch } = updateDto;
 
       Object.assign(transaction, {
         ...transactionPatch,
+        ...(sourceType !== undefined && { sourceKind: sourceType }),
+        ...(sourceId !== undefined && { sourceRef: sourceId }),
         updatedByUserId: userId,
         metadata: this.buildMetadataPatch(
           updateDto,
@@ -568,7 +570,7 @@ export class TransactionsService {
           newAmount,
           userId,
           newType,
-          transaction.currency,
+          updateDto.currency ?? transaction.currency,
         ),
       });
       const updated = await transactionRepo.save(transaction);
@@ -1114,7 +1116,6 @@ export class TransactionsService {
       'sourceType',
       'status',
       'userId',
-      'paymentMode',
       'version',
     ];
 
@@ -1131,7 +1132,6 @@ export class TransactionsService {
 
     if (dto.scope !== undefined) nextMetadata.scope = dto.scope;
     if (dto.status !== undefined) nextMetadata.status = dto.status;
-    if (dto.paymentMode !== undefined) nextMetadata.paymentMode = dto.paymentMode;
     if (dto.reviewRequired !== undefined) nextMetadata.reviewRequired = dto.reviewRequired;
     if (dto.reviewNotes !== undefined) nextMetadata.reviewNotes = dto.reviewNotes;
 
@@ -1249,7 +1249,6 @@ export class TransactionsService {
       direction: transaction.type,
       scope,
       status: (metadata.status as TransactionStatus) || TransactionStatus.CONFIRMED,
-      paymentMode: (metadata.paymentMode as string | null) || null,
       reviewRequired:
         (metadata.reviewRequired as boolean) ??
         metadata.status === TransactionStatus.PENDING_REVIEW,
@@ -1360,10 +1359,6 @@ export class TransactionsService {
       discount: (extracted.discount as number) || null,
       total: (extracted.total as number) || (extracted.amount as number) || transaction.amount,
       currency: (extracted.currency as string) || transaction.currency,
-      paymentMode:
-        (extracted.paymentMethod as string) ||
-        ((transaction.metadata as Record<string, unknown>)?.paymentMode as string) ||
-        null,
       lineItems: (extracted.items as unknown[]) || [],
       provider: response?.provider || null,
       confidence: response?.confidence || null,
@@ -1406,7 +1401,6 @@ export class TransactionsService {
       direction: transaction.type,
       scope,
       status: (metadata.status as TransactionStatus) || TransactionStatus.CONFIRMED,
-      paymentMode: (metadata.paymentMode as string | null) || null,
       reviewRequired:
         (metadata.reviewRequired as boolean) ??
         metadata.status === TransactionStatus.PENDING_REVIEW,
@@ -1457,7 +1451,6 @@ export class TransactionsService {
       discount: extractedData.discount || null,
       total: extractedData.total || extractedData.amount || transaction.amount,
       currency: extractedData.currency || transaction.currency,
-      paymentMode: extractedData.paymentMethod || transaction.metadata?.paymentMode || null,
       lineItems: extractedData.items || [],
       provider: response.provider || null,
       confidence: response.confidence || null,

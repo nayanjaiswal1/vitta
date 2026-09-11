@@ -2,7 +2,7 @@ import { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { FieldConfig } from '@/types/form.types';
 import { FieldWrapper } from './FieldWrapper';
 import { Percent, Plus, Minus } from 'lucide-react';
-import { usePreferencesStore } from '../../../stores/preferencesStore';
+import { SUPPORTED_CURRENCIES, usePreferencesStore } from '../../../stores/preferencesStore';
 
 interface CurrencyFieldProps<TFieldValues extends FieldValues> {
   field: FieldConfig<TFieldValues>;
@@ -27,7 +27,11 @@ export function CurrencyField<TFieldValues extends FieldValues>({
 }: CurrencyFieldProps<TFieldValues>) {
   const { register, watch, setValue } = form;
   const isCurrency = field.type === 'currency';
-  const currencyInfo = usePreferencesStore((state) => state.getCurrencyInfo());
+  const preferenceCurrencyInfo = usePreferencesStore((state) => state.getCurrencyInfo());
+  // Reflect the form's own `currency` field (e.g. transaction currency override) when present,
+  // falling back to the user's global preference for forms that don't have one (e.g. account balance).
+  const selectedCurrencyCode = watch('currency' as Path<TFieldValues>) as string | undefined;
+  const currencyInfo = (selectedCurrencyCode && SUPPORTED_CURRENCIES[selectedCurrencyCode]) || preferenceCurrencyInfo;
   const currencySymbol = isCurrency ? currencyInfo.symbol : '%';
 
   const sign = field.props?.sign as SignConfig | undefined;

@@ -57,21 +57,23 @@ export function WidgetWrapper({
         {isCustomizing && (
           <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5 bg-background/90 backdrop-blur-md rounded-lg shadow-card-hover border border-border/50 p-1.5 pointer-events-auto animate-in fade-in zoom-in duration-200">
             {/* Drag Handle */}
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               {...attributes}
               {...listeners}
-              className="p-1.5 hover:bg-accent hover:text-brand-foreground rounded-md cursor-move transition-colors"
+              className="p-1.5 cursor-move"
               title="Drag to reorder"
             >
               <GripVertical className="h-4 w-4 text-muted-foreground" />
-            </button>
+            </Button>
 
             {/* Visibility Toggle */}
             <Button
               variant="ghost"
               size="icon"
               onClick={onToggleVisibility}
-              className="p-1.5 hover:bg-accent hover:text-brand-foreground rounded-md transition-colors"
+              className="p-1.5"
               title={widget.visible ? 'Hide widget' : 'Show widget'}
             >
               {widget.visible ? (
@@ -86,7 +88,7 @@ export function WidgetWrapper({
               variant="ghost"
               size="icon"
               onClick={onConfigure}
-              className="p-1.5 hover:bg-accent hover:text-brand-foreground rounded-md transition-colors"
+              className="p-1.5"
               title="Configure widget"
             >
               <Settings className="h-4 w-4 text-muted-foreground" />

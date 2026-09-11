@@ -2,6 +2,7 @@ import { format, parseISO } from 'date-fns';
 import { AlertTriangle, Calendar, TrendingUp } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { BudgetActionsDropdown } from './BudgetActionsDropdown';
+import { EmptyState } from '@/components/ui/EmptyState';
 
 interface Budget {
   id: string;
@@ -39,13 +40,11 @@ export default function BudgetCards({
 
   if (budgets.length === 0) {
     return (
-      <div className="rounded-lg border border-border bg-card p-8 text-center">
-        <TrendingUp className="mx-auto h-12 w-12 text-muted-foreground" />
-        <p className="mt-4 text-lg font-medium text-foreground">No budgets yet</p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Create your first budget to start tracking spending
-        </p>
-      </div>
+      <EmptyState
+        icon={TrendingUp}
+        title="No budgets yet"
+        description="Create your first budget to start tracking spending"
+      />
     );
   }
 

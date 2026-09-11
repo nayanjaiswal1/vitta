@@ -1,4 +1,5 @@
 import React from 'react';
+import { accentInteractive } from '@/lib/utils';
 
 export interface CalendarProps {
   mode?: 'single' | 'range';
@@ -100,7 +101,7 @@ export const Calendar: React.FC<CalendarProps> = ({
               type="button"
               className={`
                 h-9 w-9 p-0 font-normal rounded-md
-                hover:bg-accent hover:text-brand-foreground
+                ${accentInteractive}
                 ${selected ? 'bg-primary text-primary-foreground' : ''}
                 ${isDisabled ? 'opacity-50 cursor-not-allowed' : ''}
               `}

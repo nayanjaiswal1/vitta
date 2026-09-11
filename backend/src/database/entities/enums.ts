@@ -71,15 +71,6 @@ export enum TransactionSource {
   LEDGER_SETTLEMENT = 'ledger_settlement',
 }
 
-export enum PaymentMode {
-  CASH = 'cash',
-  CARD = 'card',
-  BANK_TRANSFER = 'bank_transfer',
-  CHECK = 'check',
-  DIGITAL_WALLET = 'digital_wallet',
-  OTHER = 'other',
-}
-
 export enum RecurrencePeriod {
   DAILY = 'daily',
   WEEKLY = 'weekly',

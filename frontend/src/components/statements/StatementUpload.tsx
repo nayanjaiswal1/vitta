@@ -47,12 +47,17 @@ const getStatementImportOutcome = (result: Record<string, unknown> | undefined) 
   };
 };
 
-export function StatementUpload({ accountId, accountName, onSuccess }: StatementUploadProps) {
+export function StatementUpload({
+  accountId,
+  accountName,
+  onSuccess,
+  initialFile,
+}: StatementUploadProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const [uploadState, setUploadState] = useState<UploadState>({
-    file: null,
+    file: initialFile ?? null,
     password: '',
     rememberPassword: false,
     status: 'idle',
@@ -383,10 +388,7 @@ export function StatementUpload({ accountId, accountName, onSuccess }: Statement
             <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-12 text-center hover:border-muted-foreground/50 transition-colors">
               <Upload className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
               <label htmlFor="file-upload" className="cursor-pointer">
-                <Button
-                  type="button"
-                  onClick={() => document.getElementById('file-upload')?.click()}
-                >
+                <Button type="button" tabIndex={-1}>
                   Select PDF File
                 </Button>
                 <input

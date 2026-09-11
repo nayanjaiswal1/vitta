@@ -7,6 +7,7 @@ import { useCurrency } from '@/hooks/useCurrency';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 
 import { Sparkles } from 'lucide-react';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { BudgetHeader } from '../components/BudgetHeader';
 import { CategorySearch } from '../components/CategorySearch';
 import { CategoryRow } from '../components/CategoryRow';
@@ -147,18 +148,12 @@ export default function CreateBudgetPage() {
 
       <div className="max-w-6xl mx-auto px-6 md:px-8 py-6 pb-24">
         {categoryBudgets.length === 0 ? (
-          <div className="rounded-card border border-dashed border-border bg-card p-10 text-center md:p-16">
-            <div className="mx-auto max-w-md">
-              <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-card border border-border bg-muted">
-                <Sparkles className="h-6 w-6 text-primary" />
-              </div>
-              <h3 className="mb-2">Start your budget</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                Search for categories above to build the budget line by line, or use AI Generate to
-                draft one from your spending history.
-              </p>
-            </div>
-          </div>
+          <EmptyState
+            icon={Sparkles}
+            title="Start your budget"
+            description="Search for categories above to build the budget line by line, or use AI Generate to draft one from your spending history."
+            className="rounded-card border border-dashed border-border"
+          />
         ) : (
           <div className="overflow-hidden rounded-card border border-border bg-card shadow-card divide-y divide-border">
             {categoryBudgets.map((cb, index) => (

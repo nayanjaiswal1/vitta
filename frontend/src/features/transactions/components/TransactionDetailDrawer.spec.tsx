@@ -47,7 +47,6 @@ describe('TransactionDetailDrawer', () => {
             currency: 'INR',
             amount: 2400,
             date: '2026-03-07T00:00:00.000Z',
-            paymentMode: 'upi',
             category: { name: 'Food' },
             account: { name: 'Primary' },
             reviewRequired: true,

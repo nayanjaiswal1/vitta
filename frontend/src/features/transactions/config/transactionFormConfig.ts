@@ -2,7 +2,13 @@ import { z, ZodType, ZodTypeDef } from 'zod';
 import { FormConfig, FieldConfig } from '@/types/form.types';
 import { format } from 'date-fns';
 import { TRANSACTION_SCOPE_OPTIONS } from '../../../config/select-options.config';
+import { SUPPORTED_CURRENCIES, usePreferencesStore } from '../../../stores/preferencesStore';
 import type { TransactionFormData } from '@/types/transaction.types';
+
+const CURRENCY_OPTIONS = Object.values(SUPPORTED_CURRENCIES).map((c) => ({
+  value: c.code,
+  label: `${c.symbol} ${c.code} — ${c.name}`,
+}));
 
 export const transactionSchema = z.object({
   type: z.enum(['expense', 'income'], {
@@ -19,6 +25,7 @@ export const transactionSchema = z.object({
   date: z.string().min(1, 'Date is required'),
   accountId: z.string().min(1, 'Account is required'),
   categoryId: z.string().optional(),
+  currency: z.string().length(3).optional(),
   tagIds: z.array(z.string()).optional(),
   notes: z.string().optional(),
   sourceType: z
@@ -68,13 +75,19 @@ export function getTransactionFormConfig(
               ] as FieldConfig<TransactionFormData>[])
             : []),
           {
+            name: 'currency' as const,
+            label: 'Currency',
+            type: 'select' as const,
+            options: CURRENCY_OPTIONS,
+          },
+          {
             name: 'date' as const,
             label: 'Date',
             type: 'date' as const,
             required: true,
           },
         ],
-        columns: isMultiItem ? 1 : 2,
+        columns: isMultiItem ? 2 : 3,
       },
       {
         fields: [
@@ -185,6 +198,10 @@ export function getTransactionFormConfig(
         : format(new Date(), 'yyyy-MM-dd'),
       accountId: transaction?.accountId || '',
       categoryId: transaction?.categoryId || '',
+      currency:
+        transaction?.currency ||
+        accounts?.find((a) => a.id === transaction?.accountId)?.currency ||
+        usePreferencesStore.getState().preferences.currency,
       tagIds: Array.isArray(transaction?.tags) ? transaction.tags.map((t: any) => t.id) : [],
       notes: transaction?.notes || '',
       sourceType: transaction?.sourceType || 'manual',

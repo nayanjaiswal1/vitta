@@ -43,7 +43,6 @@ export interface Transaction {
   direction?: import('@shared/types').TransactionDirection;
   scope?: import('@shared/types').TransactionScope;
   status?: import('@shared/types').TransactionStatus;
-  paymentMode?: import('@shared/types').PaymentMode | null;
   reviewRequired?: boolean;
   reviewNotes?: string | null;
   categoryId?: string;

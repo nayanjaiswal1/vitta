@@ -14,6 +14,7 @@ import { useInvestments } from '../hooks/useInvestments';
 import { queryKeys } from '@/lib/queryKeys';
 import { Button } from '@/components/ui/button';
 import { FormInput } from '@/components/ui/form-input';
+import { hasNoDataYet } from '@/lib/utils';
 
 export default function InvestmentsPage() {
   const navigate = useNavigate();
@@ -44,6 +45,12 @@ export default function InvestmentsPage() {
     queryKey: queryKeys.investments.portfolio(),
     queryFn: investmentsApi.getPortfolio,
   });
+
+  const hasNoInvestments = hasNoDataYet(
+    isLoading,
+    Boolean(searchTerm || typeFilter),
+    investments?.length ?? 0,
+  );
 
   // Fetch selected investment for edit mode
   const { data: selectedInvestmentData } = useQuery({
@@ -145,27 +152,30 @@ export default function InvestmentsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <PageHeader
-        showSearch={true}
-        searchValue={searchTerm}
-        onSearchChange={setSearchTerm}
-        searchPlaceholder="Search investments..."
-        showFilter={true}
-        onFilterClick={() => setShowFilters(!showFilters)}
-        activeFiltersCount={activeFiltersCount}
-        buttons={[
-          {
-            label: 'Add Investment',
-            icon: Plus,
-            onClick: () => navigate('/investments/new'),
-            variant: 'primary' as const,
-          },
-        ]}
-      />
+      {/* Page Header - hidden when there's nothing to search/filter yet, so the empty
+          state below is the only place offering to add the first investment */}
+      {!hasNoInvestments && (
+        <PageHeader
+          showSearch={true}
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+          searchPlaceholder="Search investments..."
+          showFilter={true}
+          onFilterClick={() => setShowFilters(!showFilters)}
+          activeFiltersCount={activeFiltersCount}
+          buttons={[
+            {
+              label: 'Add Investment',
+              icon: Plus,
+              onClick: () => navigate('/investments/new'),
+              variant: 'primary' as const,
+            },
+          ]}
+        />
+      )}
 
       {/* Filter Panel */}
-      {showFilters && (
+      {!hasNoInvestments && showFilters && (
         <div className="rounded-lg border border-border bg-card p-4 shadow-card">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             <div>
@@ -209,6 +219,7 @@ export default function InvestmentsPage() {
         onEdit={handleEdit}
         onDelete={handleDelete}
         onAddFirst={() => navigate('/investments/new')}
+        fullPageEmptyState={hasNoInvestments}
       />
 
       {/* Modal */}

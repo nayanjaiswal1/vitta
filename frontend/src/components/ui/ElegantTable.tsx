@@ -13,7 +13,13 @@ import { ConfigDrivenMenu, MenuActionItem } from '@/components/shared/ConfigDriv
 interface ElegantTableProps<T> {
   data: T[];
   columns: ColumnDef<T>[];
-  rowActions?: { label: string; action: string; icon?: React.ReactNode }[];
+  rowActions?: {
+    label: string;
+    action: string;
+    icon?: React.ReactNode;
+    className?: string;
+    separator?: 'before' | 'after';
+  }[];
   onRowAction?: (action: string, row: T) => void;
   onRowClick?: (row: T) => void;
   emptyMessage?: string;
@@ -90,6 +96,8 @@ export function ElegantTable<T>({
               icon: iconComponent || (() => null),
               label: action.label,
               onClick: () => onRowAction?.(action.action, row.original),
+              className: action.className,
+              separator: action.separator,
             };
           });
 
@@ -165,10 +173,14 @@ export function ElegantTable<T>({
         <thead className="sticky top-0 z-10 bg-muted">
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
+              {headerGroup.headers.map((header) => {
+                const align = (header.column.columnDef.meta as any)?.align;
+                const alignClass =
+                  align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left';
+                return (
                 <th
                   key={header.id}
-                  className="border-b px-4 py-3 text-left text-sm font-medium text-muted-foreground"
+                  className={`border-b px-4 py-3 text-sm font-medium text-muted-foreground ${alignClass}`}
                   style={{
                     width: header.column.columnDef.size
                       ? `${header.column.columnDef.size}px`
@@ -179,7 +191,8 @@ export function ElegantTable<T>({
                     ? null
                     : flexRender(header.column.columnDef.header, header.getContext())}
                 </th>
-              ))}
+                );
+              })}
             </tr>
           ))}
         </thead>

@@ -5,6 +5,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { getAxiosErrorMessage } from '@/utils/response';
 import { useEntityModal } from '@/hooks/useEntityModal';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/EmptyState';
 
 export default function SessionsTab() {
   const revokeAllModal = useEntityModal<void>();
@@ -200,13 +201,11 @@ export default function SessionsTab() {
             ))}
 
           {(!Array.isArray(sessions) || sessions.length === 0) && (
-            <div className="rounded-lg border border-border bg-card p-8 text-center">
-              <Monitor className="mx-auto h-12 w-12 text-muted-foreground" />
-              <h3 className="mt-4 font-medium text-foreground">No active sessions</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                You don't have any active sessions at the moment
-              </p>
-            </div>
+            <EmptyState
+              icon={Monitor}
+              title="No active sessions"
+              description="You don't have any active sessions at the moment"
+            />
           )}
         </div>
       )}

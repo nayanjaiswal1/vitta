@@ -12,7 +12,7 @@ import {
 } from '@database/entities';
 import { ParsedTransaction } from '../import/bank-statement-regex-parser.service';
 import { CanonicalTransactionCreateInput, TransactionsService } from './transactions.service';
-import { PaymentMode, TransactionScope, TransactionStatus } from './dto/transaction.dto';
+import { TransactionScope, TransactionStatus } from './dto/transaction.dto';
 
 interface StatementImportParams {
   userId: string;
@@ -304,7 +304,6 @@ export class TransactionDocumentIngestionService {
       statementId: request.id,
       status: TransactionStatus.CONFIRMED,
       scope: TransactionScope.PERSONAL,
-      paymentMode: this.normalizePaymentMode(extractedData.paymentMethod),
       metadata: {
         documentKind: 'invoice',
         documentRequestId: request.id,
@@ -320,7 +319,6 @@ export class TransactionDocumentIngestionService {
           discount: extractedData.discount || null,
           total: amount,
           currency: extractedData.currency || null,
-          paymentMode: this.normalizePaymentMode(extractedData.paymentMethod),
           lineItems: Array.isArray(extractedData.items) ? extractedData.items : [],
           provider: response.provider,
           confidence: response.confidence,
@@ -382,30 +380,6 @@ export class TransactionDocumentIngestionService {
     return extractedData.notes
       ? `${extractedData.notes}\nItems: ${itemNotes}`
       : `Items: ${itemNotes}`;
-  }
-
-  private normalizePaymentMode(value: unknown): PaymentMode | null {
-    if (!value) {
-      return null;
-    }
-
-    const normalized = String(value).trim().toLowerCase().replace(/\s+/g, '_');
-    const supportedModes = new Set<PaymentMode>([
-      PaymentMode.AUTO_DEBIT,
-      PaymentMode.BANK_TRANSFER,
-      PaymentMode.BNPL,
-      PaymentMode.CASH,
-      PaymentMode.CHEQUE,
-      PaymentMode.CRYPTO,
-      PaymentMode.CREDIT_CARD,
-      PaymentMode.DEBIT_CARD,
-      PaymentMode.NET_BANKING,
-      PaymentMode.OTHER,
-      PaymentMode.UPI,
-      PaymentMode.WALLET,
-    ]);
-
-    return supportedModes.has(normalized as PaymentMode) ? (normalized as PaymentMode) : null;
   }
 
   private normalizeDateValue(value: string | Date, context: string) {

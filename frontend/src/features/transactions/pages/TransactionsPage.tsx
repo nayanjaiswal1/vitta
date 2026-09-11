@@ -51,7 +51,6 @@ import { useDeleteTransaction } from '../hooks/useTransactionMutations';
 interface ModalState {
   historyTransaction: Transaction | null;
   linkTransaction: Transaction | null;
-  splitTransaction: Transaction | null;
   isFileUploadOpen: boolean;
 }
 
@@ -65,7 +64,6 @@ export default function TransactionsPage() {
   const [modals, setModals] = useState<ModalState>({
     historyTransaction: null,
     linkTransaction: null,
-    splitTransaction: null,
     isFileUploadOpen: false,
   });
   const isMobile = useIsMobile();
@@ -83,6 +81,7 @@ export default function TransactionsPage() {
   const filterMode = getParam('filter'); // 'open' to show filters
   const searchTerm = getParam('search');
   const selectedTransactionId = getParam('transactionId');
+  const splitTransactionId = getParam('splitTransactionId');
 
   // Parse filters from URL using the hook
   const filters = useMemo(() => {
@@ -130,6 +129,8 @@ export default function TransactionsPage() {
   const { data: selectedTransactionData } = useTransactionById(transactionId!);
 
   const { data: drawerTransactionData } = useTransactionById(selectedTransactionId!);
+
+  const { data: splitTransactionData } = useTransactionById(splitTransactionId!);
 
   const deleteTransaction = useDeleteTransaction();
 
@@ -321,7 +322,11 @@ export default function TransactionsPage() {
   };
 
   const handleOpenSplit = (transaction: any) => {
-    setModals((prev) => ({ ...prev, splitTransaction: transaction }));
+    setParam('splitTransactionId', transaction.id);
+  };
+
+  const handleCloseSplit = () => {
+    removeParam('splitTransactionId');
   };
 
   const handleSelectOne = (id: string) => {
@@ -640,9 +645,9 @@ export default function TransactionsPage() {
       />
 
       <SplitTransactionModal
-        isOpen={!!modals.splitTransaction}
-        onClose={() => setModals((prev) => ({ ...prev, splitTransaction: null }))}
-        transaction={modals.splitTransaction}
+        isOpen={!!splitTransactionId}
+        onClose={handleCloseSplit}
+        transaction={splitTransactionData ?? null}
       />
 
       {/* Excel-style Status Bar */}

@@ -149,12 +149,6 @@ export const TransactionDetailScreen: React.FC = () => {
           <Text style={styles.label}>Account</Text>
           <Text style={styles.value}>{transaction.account?.name || '—'}</Text>
         </View>
-        <Divider style={styles.divider} />
-
-        <View style={styles.row}>
-          <Text style={styles.label}>Payment Mode</Text>
-          <Text style={styles.value}>{transaction.paymentMode || 'Not set'}</Text>
-        </View>
 
         {transaction.reviewNotes ? (
           <>

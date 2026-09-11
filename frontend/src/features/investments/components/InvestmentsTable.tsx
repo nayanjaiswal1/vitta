@@ -1,7 +1,7 @@
 import { Edit, Trash2, TrendingUp } from 'lucide-react';
 import { format } from 'date-fns';
 import { useCurrency } from '@/hooks/useCurrency';
-import { Button } from '@/components/ui/button';
+import { EmptyState, LoadingState } from '@/components/ui/EmptyState';
 import type { Investment } from '@/types';
 
 interface InvestmentsTableProps {
@@ -10,6 +10,7 @@ interface InvestmentsTableProps {
   onEdit: (investment: Investment) => void;
   onDelete: (id: string) => void;
   onAddFirst: () => void;
+  fullPageEmptyState?: boolean;
 }
 
 export function InvestmentsTable({
@@ -18,29 +19,23 @@ export function InvestmentsTable({
   onEdit,
   onDelete,
   onAddFirst,
+  fullPageEmptyState,
 }: InvestmentsTableProps) {
   const { symbol } = useCurrency();
 
   if (isLoading) {
-    return (
-      <div className="rounded-lg bg-card p-12 text-center shadow">
-        <p className="text-muted-foreground">Loading investments...</p>
-      </div>
-    );
+    return <LoadingState message="Loading investments..." />;
   }
 
   if (!investments || investments.length === 0) {
     return (
-      <div className="rounded-lg bg-card p-12 text-center shadow">
-        <TrendingUp className="mx-auto h-12 w-12 text-muted-foreground" />
-        <p className="mt-4 text-lg font-medium text-foreground">No investments yet</p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Start tracking your investment portfolio
-        </p>
-        <Button onClick={onAddFirst} variant="default" className="mt-4">
-          Add Your First Investment
-        </Button>
-      </div>
+      <EmptyState
+        icon={TrendingUp}
+        title="No investments yet"
+        description="Start tracking your investment portfolio"
+        action={{ label: 'Add Your First Investment', onClick: onAddFirst }}
+        fullPage={fullPageEmptyState}
+      />
     );
   }
 

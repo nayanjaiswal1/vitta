@@ -1,6 +1,7 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { SoftDeletableEntity } from '../common/base.entity';
 import { Account } from './account.entity';
+import { DocumentProcessingResponse } from './document-processing-response.entity';
 import { DocumentProcessingProvider, DocumentProcessingStatus } from './enums';
 import { User } from './user.entity';
 
@@ -71,6 +72,9 @@ export class DocumentProcessingRequest extends SoftDeletableEntity {
 
   @OneToMany(() => DocumentProcessingRequest, (r) => r.originalRequest)
   retryAttempts!: DocumentProcessingRequest[];
+
+  @OneToMany(() => DocumentProcessingResponse, (response) => response.request)
+  responses!: DocumentProcessingResponse[];
 
   @Column({ type: 'smallint', default: 0, name: 'retry_count' })
   retryCount!: number;

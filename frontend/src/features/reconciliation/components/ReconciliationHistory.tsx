@@ -3,6 +3,7 @@ import { CheckCircle, XCircle, Clock, Calendar, DollarSign, Eye } from 'lucide-r
 import { useReconciliationHistory } from '../hooks/useReconciliation';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/EmptyState';
 
 interface ReconciliationHistoryProps {
   accountId: string;
@@ -65,14 +66,11 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = ({
 
   if (!history || history.length === 0) {
     return (
-      <div className="bg-card rounded-lg shadow p-8 text-center">
-        <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-        <h3 className="text-lg font-medium text-foreground mb-2">No Reconciliation History</h3>
-        <p className="text-muted-foreground">
-          You haven't reconciled this account yet. Start your first reconciliation to see the
-          history here.
-        </p>
-      </div>
+      <EmptyState
+        icon={Clock}
+        title="No Reconciliation History"
+        description="You haven't reconciled this account yet. Start your first reconciliation to see the history here."
+      />
     );
   }
 

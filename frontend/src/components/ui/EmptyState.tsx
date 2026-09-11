@@ -49,6 +49,11 @@ interface EmptyStateProps {
    * Custom className
    */
   className?: string;
+
+  /**
+   * Center the state in the page's available space instead of sitting at the top
+   */
+  fullPage?: boolean;
 }
 
 const sizeConfig = {
@@ -113,6 +118,7 @@ export function EmptyState({
   secondaryAction,
   size = 'md',
   className,
+  fullPage = false,
 }: EmptyStateProps) {
   const config = sizeConfig[size];
 
@@ -121,6 +127,7 @@ export function EmptyState({
       className={cn(
         'flex flex-col items-center justify-center text-center',
         config.padding,
+        fullPage && 'min-h-[60vh]',
         className,
       )}
     >

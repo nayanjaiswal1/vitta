@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { analyticsApi, exportApi } from '@services/api';
-import { Calendar, Download, AlertCircle, Plus } from 'lucide-react';
+import { Calendar, Download, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { getDateRangeFromPreset, type DatePreset } from '../config/analytics.config';
 import { KPICardsGrid } from '../components/KPICard';
@@ -293,23 +294,16 @@ export default function AnalyticsPageRedesigned() {
         errorTitle="Failed to load analytics data"
         errorDescription="Please try again."
         empty={
-          <div className="rounded-lg border border-border bg-card p-12 text-center">
-            <AlertCircle className="mx-auto h-12 w-12 text-muted-foreground" />
-            <h3 className="mt-4 text-lg font-semibold text-foreground">No data available</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              There are no transactions for the selected period.
-            </p>
-            <div className="mt-6 flex items-center justify-center gap-4">
-              <Button variant="default" onClick={() => navigate('/transactions')}>
-                <Plus className="h-4 w-4" />
-                Add Transaction
-              </Button>
-              <Button variant="outline" onClick={() => handleDatePreset('thisMonth')}>
-                <Calendar className="h-4 w-4" />
-                View This Month
-              </Button>
-            </div>
-          </div>
+          <EmptyState
+            icon={AlertCircle}
+            title="No data available"
+            description="There are no transactions for the selected period."
+            action={{ label: 'Add Transaction', onClick: () => navigate('/transactions') }}
+            secondaryAction={{
+              label: 'View This Month',
+              onClick: () => handleDatePreset('thisMonth'),
+            }}
+          />
         }
       >
         {kpis && (

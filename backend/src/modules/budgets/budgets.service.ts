@@ -13,6 +13,7 @@ import {
   NotificationKind,
   TransactionType,
   Category,
+  BudgetScope,
 } from '@database/entities';
 import { CreateBudgetDto, UpdateBudgetDto } from './dto/budget.dto';
 import { NotificationsGateway } from '@modules/notifications/notifications.gateway';
@@ -57,19 +58,45 @@ export class BudgetsService {
     }
 
     const { type, groupId, alertThreshold, ...rest } = createDto;
-    const scopeIdField: Record<string, string | undefined> = {
-      category: rest.categoryId,
-      tag: rest.tagId,
-      account: rest.accountId,
-      group: groupId,
+
+    for (const field of ['name', 'amount', 'period', 'startDate'] as const) {
+      if (rest[field] == null) {
+        throw new BadRequestException(`${field} is required`);
+      }
+    }
+
+    const scopeIdField: Partial<Record<BudgetScope, string | undefined>> = {
+      [BudgetScope.CATEGORY]: rest.categoryId,
+      [BudgetScope.TAG]: rest.tagId,
+      [BudgetScope.ACCOUNT]: rest.accountId,
+      [BudgetScope.GROUP]: groupId,
     };
-    if (type !== 'overall' && !scopeIdField[type]) {
-      throw new BadRequestException(`type "${type}" requires a matching ${type}Id`);
+
+    let scope: BudgetScope;
+    if (type !== undefined) {
+      if (!Object.values(BudgetScope).includes(type)) {
+        throw new BadRequestException(
+          `type "${type}" is invalid — must be one of: ${Object.values(BudgetScope).join(', ')}`,
+        );
+      }
+      scope = type;
+    } else {
+      // ponytail: no type given — infer scope from whichever *Id was actually sent instead of
+      // forcing every caller to pass a redundant type field that must match it exactly.
+      scope =
+        (Object.keys(scopeIdField) as BudgetScope[]).find((s) => scopeIdField[s]) ??
+        BudgetScope.OVERALL;
+    }
+
+    if (scope !== BudgetScope.OVERALL && !scopeIdField[scope]) {
+      // scope is already validated against BudgetScope above, so `${scope}Id` can only ever be
+      // categoryId/tagId/accountId/groupId — never "undefinedId" or a typo'd value.
+      throw new BadRequestException(`type "${scope}" requires ${scope}Id`);
     }
 
     const budget = this.budgetRepository.create({
       ...rest,
-      scope: type,
+      scope,
       ledgerGroupId: groupId,
       alertThresholdPercent: alertThreshold,
       userId,

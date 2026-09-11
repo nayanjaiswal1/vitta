@@ -12,7 +12,6 @@
 
 import {
   Edit,
-  PenLine,
   History,
   Trash2,
   Users,
@@ -27,7 +26,6 @@ import type { LucideIcon } from 'lucide-react';
  */
 export enum TransactionActionId {
   EDIT = 'edit',
-  INLINE_EDIT = 'inlineEdit',
   DELETE = 'delete',
   HISTORY = 'history',
   ATTACHMENT = 'attachment',
@@ -76,13 +74,6 @@ export const TRANSACTION_BASE_ACTIONS: TransactionAction[] = [
  * Table context actions - Full Edit, History, Attachment, Link, Delete
  */
 export const TRANSACTION_TABLE_ACTIONS: TransactionAction[] = [
-  {
-    id: TransactionActionId.INLINE_EDIT,
-    label: 'Quick Edit',
-    icon: PenLine,
-    variant: 'default',
-    showLabel: false,
-  },
   {
     id: TransactionActionId.EDIT,
     label: 'Full Edit',

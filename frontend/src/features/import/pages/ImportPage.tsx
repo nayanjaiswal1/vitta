@@ -274,7 +274,7 @@ function FileSessionCard({
                     {data.transactionCount} transactions found
                   </span>
                   {data.method && data.method !== 'basic' && (
-                    <span className="inline-flex items-center rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-brand-foreground">
+                    <span className="inline-flex items-center rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">
                       <Sparkles className="mr-1 h-3 w-3" />
                       {data.method === 'ai' ? 'AI Parsed' : 'AI Enhanced'}
                     </span>

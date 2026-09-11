@@ -4,6 +4,7 @@ import { FieldConfig } from '@/types/form.types';
 import { FieldWrapper } from './FieldWrapper';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
+import { CalendarDateBadge } from '@/components/ui/CalendarDateBadge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format, parseISO, isValid } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -72,20 +73,27 @@ function DateFieldComponent<TFieldValues extends FieldValues>({
             type="button"
             disabled={field.disabled || field.readonly}
             className={cn(
-              'flex w-full items-center gap-2 rounded-lg border px-4 py-2.5 text-left text-sm transition-all',
-              error
-                ? 'border-destructive/30 bg-destructive/10 focus:border-destructive focus:ring-destructive'
-                : 'border-border bg-background hover:bg-accent/30 focus:border-primary/20 focus:ring-primary',
-              (field.disabled || field.readonly) && 'cursor-not-allowed bg-muted/10 text-muted-foreground',
-              'focus:outline-none focus:ring-2 focus:ring-opacity-50',
+              'inline-flex w-fit items-center gap-2 rounded-lg text-left text-sm transition-all',
+              selectedDate
+                ? 'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50 rounded-md'
+                : cn(
+                    'border px-3 py-1.5',
+                    error
+                      ? 'border-destructive/30 bg-destructive/10 focus:border-destructive focus:ring-destructive'
+                      : 'border-border bg-background hover:bg-accent/30 focus:border-primary/20 focus:ring-primary',
+                    'focus:outline-none focus:ring-2 focus:ring-opacity-50',
+                  ),
+              (field.disabled || field.readonly) && 'cursor-not-allowed opacity-60',
               field.className,
             )}
           >
-            <CalendarIcon className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
             {selectedDate ? (
-              format(selectedDate, 'PP')
+              <CalendarDateBadge date={selectedDate} />
             ) : (
-              <span className="text-muted-foreground">{field.placeholder || 'Pick a date'}</span>
+              <>
+                <CalendarIcon className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
+                <span className="text-muted-foreground">{field.placeholder || 'Pick a date'}</span>
+              </>
             )}
           </button>
         </PopoverTrigger>

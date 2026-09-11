@@ -47,7 +47,7 @@ const ROLE_COLORS = {
   [HouseholdRole.ADULT_MEMBER]: 'bg-muted text-muted-foreground',
   [HouseholdRole.TEEN]: 'bg-info/10 text-info',
   [HouseholdRole.CHILD]: 'bg-success/10 text-success',
-  [HouseholdRole.GUEST]: 'bg-accent text-brand-foreground',
+  [HouseholdRole.GUEST]: 'bg-accent text-accent-foreground',
 };
 
 export default function MembersSection({ householdId, isAdmin }: MembersSectionProps) {

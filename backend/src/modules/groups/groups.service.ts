@@ -57,6 +57,7 @@ export class GroupsService {
   async create(userId: string, createDto: CreateGroupDto) {
     const group = this.groupRepository.create({
       ...createDto,
+      type: LedgerGroupType.GROUP,
       ownerUserId: userId,
     });
 

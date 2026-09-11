@@ -59,7 +59,6 @@ Core fields:
 - `direction`
 - `scope`
 - `status`
-- `paymentMode`
 - `date`
 - `ownerUserId`
 - `accountId`
@@ -94,7 +93,6 @@ Document summary:
   - `discount`
   - `total`
   - `currency`
-  - `paymentMode`
   - `lineItems[]`
   - `provider`
   - `confidence`

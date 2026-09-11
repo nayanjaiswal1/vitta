@@ -5,6 +5,7 @@ import { useCurrency } from '@/hooks/useCurrency';
 import { QuickMarkDropdown } from './QuickMarkDropdown';
 import { ConfigDrivenActionMenu } from '@/components/transaction/ConfigDrivenActionMenu';
 import { getFilteredActions, TRANSACTION_CARD_ACTIONS } from '@/config/transaction-actions.config';
+import { EmptyState } from '@/components/ui/EmptyState';
 import type { Transaction } from '@/types/entities';
 
 interface TransactionCardsProps {
@@ -38,11 +39,11 @@ export default function TransactionCards({
 
   if (transactions.length === 0) {
     return (
-      <div className="rounded-lg border border-border bg-card p-8 text-center">
-        <p className="text-muted-foreground">
-          No transactions found. Add your first transaction to get started.
-        </p>
-      </div>
+      <EmptyState
+        size="sm"
+        title="No transactions found"
+        description="Add your first transaction to get started."
+      />
     );
   }
 
