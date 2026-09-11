@@ -16,6 +16,11 @@ export class CreateCategoryDto {
   @IsString()
   icon?: string;
 
+  @ApiPropertyOptional({ description: 'URL of a custom uploaded icon image, takes precedence over `icon`' })
+  @IsOptional()
+  @IsString()
+  iconUrl?: string;
+
   @ApiPropertyOptional({ example: '#10B981' })
   @IsOptional()
   @IsString()
@@ -47,6 +52,11 @@ export class UpdateCategoryDto {
   @IsOptional()
   @IsString()
   icon?: string;
+
+  @ApiPropertyOptional({ description: 'URL of a custom uploaded icon image, takes precedence over `icon`' })
+  @IsOptional()
+  @IsString()
+  iconUrl?: string;
 
   @ApiPropertyOptional()
   @IsOptional()

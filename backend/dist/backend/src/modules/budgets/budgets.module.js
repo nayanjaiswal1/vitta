@@ -22,7 +22,7 @@ exports.BudgetsModule = BudgetsModule;
 exports.BudgetsModule = BudgetsModule = __decorate([
     (0, common_1.Module)({
         imports: [
-            typeorm_1.TypeOrmModule.forFeature([entities_1.Budget, entities_1.Transaction, entities_1.Category]),
+            typeorm_1.TypeOrmModule.forFeature([entities_1.Budget, entities_1.Transaction, entities_1.Category, entities_1.Account, entities_1.User]),
             notifications_module_1.NotificationsModule,
             subscriptions_module_1.SubscriptionsModule,
             audit_module_1.AuditModule,

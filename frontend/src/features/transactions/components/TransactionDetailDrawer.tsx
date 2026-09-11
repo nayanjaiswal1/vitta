@@ -18,6 +18,7 @@ import { sourceTypeIconMap, sourceTypeLabels, sourceTypeColors } from '../utils/
 import { useUpdateTransaction } from '../hooks/useTransactionMutations';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Button } from '@/components/ui/button';
+import { selectClassName } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { ConfigDrivenActionMenu } from '@/components/transaction/ConfigDrivenActionMenu';
 import {
@@ -320,7 +321,7 @@ export default function TransactionDetailDrawer({
                     <label className="text-xs text-muted-foreground">
                       Split Method
                       <select
-                        className="mt-1 w-full rounded-lg border border-border px-2 py-1.5 text-sm"
+                        className={selectClassName({ size: 'sm', className: 'mt-1 w-full' })}
                         value={splitMethod}
                         onChange={(e) => setSplitMethod(e.target.value)}
                       >

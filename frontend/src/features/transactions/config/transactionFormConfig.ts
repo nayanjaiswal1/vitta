@@ -1,5 +1,5 @@
 import { z, ZodType, ZodTypeDef } from 'zod';
-import { FormConfig, FieldConfig } from '@/types/form.types';
+import { FormConfig } from '@/types/form.types';
 import { format } from 'date-fns';
 import { TRANSACTION_SCOPE_OPTIONS } from '../../../config/select-options.config';
 import { SUPPORTED_CURRENCIES, usePreferencesStore } from '../../../stores/preferencesStore';
@@ -58,76 +58,49 @@ export function getTransactionFormConfig(
     title: transaction ? 'Edit Transaction' : 'Add Transaction',
     description: 'Track your income and expenses',
     sections: [
-      {
-        fields: [
-          ...(!isMultiItem
-            ? ([
-                {
-                  name: 'amount',
-                  label: 'Amount',
-                  type: 'currency',
-                  required: true,
-                  step: 0.01,
-                  min: 0.01,
-                  placeholder: '0.00',
-                  props: {
-                    sign: { field: 'type', positiveValue: 'income', negativeValue: 'expense' },
-                    currencySelect: { field: 'currency', options: CURRENCY_OPTIONS },
-                  },
-                },
-              ] as FieldConfig<TransactionFormData>[])
-            : ([
+      // Amount/Account/Description/Category are hand-rendered as icon-square pickers in
+      // TransactionModal's TransactionQuickFields (Splitwise-style compact layout) when not
+      // in multi-item mode. Multi-item mode keeps the original bordered fields here since a
+      // per-line-item form doesn't fit that compact layout.
+      ...(isMultiItem
+        ? ([
+            {
+              fields: [
                 {
                   name: 'currency' as const,
                   label: 'Currency',
                   type: 'select' as const,
                   options: CURRENCY_OPTIONS,
+                  grid: { colSpan: 2 },
                 },
-              ] as FieldConfig<TransactionFormData>[])),
-        ],
-        // Date moves to the footer row (next to Cancel/Add) — see TransactionModal.tsx.
-        columns: 1,
-      },
-      {
-        fields: [
-          {
-            name: 'description',
-            label: 'Description',
-            type: 'text',
-            required: true,
-            placeholder: 'What was this transaction for?',
-          },
-        ],
-      },
-      {
-        fields: [
-          {
-            name: 'accountId',
-            label: 'Account',
-            type: 'select',
-            required: true,
-            options: Array.isArray(accounts)
-              ? accounts.map((a) => ({ value: a.id, label: a.name }))
-              : [],
-          },
-          ...(!isMultiItem
-            ? ([
                 {
-                  name: 'categoryId',
-                  label: 'Category',
-                  type: 'searchable-select',
+                  name: 'accountId',
+                  label: 'Account',
+                  type: 'select',
                   required: true,
-                  placeholder: 'Search or create category...',
-                  options: Array.isArray(categories)
-                    ? categories.map((c: any) => ({ value: c.id, label: c.name, color: c.color }))
+                  options: Array.isArray(accounts)
+                    ? accounts.map((a) => ({ value: a.id, label: a.name }))
                     : [],
-                  onCreateNew: onCreateCategory,
+                  grid: { colSpan: 1 },
                 },
-              ] as FieldConfig<TransactionFormData>[])
-            : []),
-        ],
-        columns: isMultiItem ? 1 : 2,
-      },
+              ],
+              // Date moves to the footer row (next to Cancel/Add) — see TransactionModal.tsx.
+              columns: 3,
+            },
+            {
+              fields: [
+                {
+                  name: 'description',
+                  label: 'Description',
+                  type: 'text',
+                  required: true,
+                  placeholder: 'What was this transaction for?',
+                },
+              ],
+              columns: 1,
+            },
+          ] as FormConfig<TransactionFormData>['sections'])
+        : []),
       ...(showAdvanced
         ? ([
             {

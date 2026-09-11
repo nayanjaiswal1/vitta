@@ -125,10 +125,14 @@ export class AuditService {
    * Create an audit log entry
    */
   async createAuditLog(data: CreateAuditLogDto): Promise<AuditLog> {
+    // entityType is a loose string at call sites (some pass 'Budget'/'Account', others
+    // 'budget'/'account') but entity_kind is a real Postgres enum of lowercase values —
+    // a mismatch throws AFTER the caller's own DB write already committed, since this call
+    // always runs last. Normalize here once instead of auditing every call site's casing.
     const auditLog = this.auditLogRepository.create({
       userId: data.userId,
       action: data.action,
-      entityKind: data.entityType as any,
+      entityKind: data.entityType?.toLowerCase() as any,
       entityId: data.entityId ?? '',
       oldValue: data.oldValues ?? null,
       newValue: data.newValues ?? null,

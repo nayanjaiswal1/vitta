@@ -23,10 +23,12 @@ const audit_service_1 = require("../audit/audit.service");
 const entities_2 = require("../../database/entities");
 const cache_service_1 = require("../../common/services/cache.service");
 let BudgetsService = class BudgetsService {
-    constructor(budgetRepository, transactionRepository, categoryRepository, notificationsGateway, subscriptionsService, auditService, cacheService) {
+    constructor(budgetRepository, transactionRepository, categoryRepository, accountRepository, userRepository, notificationsGateway, subscriptionsService, auditService, cacheService) {
         this.budgetRepository = budgetRepository;
         this.transactionRepository = transactionRepository;
         this.categoryRepository = categoryRepository;
+        this.accountRepository = accountRepository;
+        this.userRepository = userRepository;
         this.notificationsGateway = notificationsGateway;
         this.subscriptionsService = subscriptionsService;
         this.auditService = auditService;
@@ -75,8 +77,38 @@ let BudgetsService = class BudgetsService {
         if (scope !== entities_1.BudgetScope.OVERALL && !scopeIdField[scope]) {
             throw new common_1.BadRequestException(`type "${scope}" requires ${scope}Id`);
         }
+        const duplicateWhere = {
+            userId,
+            isActive: true,
+            scope,
+            startDate: rest.startDate,
+        };
+        if (scope === entities_1.BudgetScope.CATEGORY)
+            duplicateWhere.categoryId = rest.categoryId;
+        if (scope === entities_1.BudgetScope.TAG)
+            duplicateWhere.tagId = rest.tagId;
+        if (scope === entities_1.BudgetScope.ACCOUNT)
+            duplicateWhere.accountId = rest.accountId;
+        if (scope === entities_1.BudgetScope.GROUP)
+            duplicateWhere.ledgerGroupId = groupId;
+        const duplicate = await this.budgetRepository.findOne({ where: duplicateWhere });
+        if (duplicate) {
+            throw new common_1.ConflictException(`An active "${duplicate.name}" budget already covers this period — edit it instead of creating another.`);
+        }
+        let currency = rest.currency;
+        if (!currency && rest.accountId) {
+            const account = await this.accountRepository.findOne({
+                where: { id: rest.accountId, userId },
+            });
+            currency = account?.currency;
+        }
+        if (!currency) {
+            const user = await this.userRepository.findOne({ where: { id: userId } });
+            currency = user?.currency;
+        }
         const budget = this.budgetRepository.create({
             ...rest,
+            currency,
             scope,
             ledgerGroupId: groupId,
             alertThresholdPercent: alertThreshold,
@@ -263,6 +295,7 @@ let BudgetsService = class BudgetsService {
         const budgets = await this.budgetRepository.find({
             where: {
                 userId,
+                isActive: true,
                 startDate: (0, typeorm_2.Between)(startOfYear, endOfYear),
             },
             order: { startDate: 'ASC' },
@@ -306,6 +339,7 @@ let BudgetsService = class BudgetsService {
         const budgets = await this.budgetRepository.find({
             where: {
                 userId,
+                isActive: true,
                 startDate: (0, typeorm_2.Between)(startOfMonth, endOfMonth),
             },
             order: { amount: 'DESC' },
@@ -483,9 +517,13 @@ exports.BudgetsService = BudgetsService = __decorate([
     __param(0, (0, typeorm_1.InjectRepository)(entities_1.Budget)),
     __param(1, (0, typeorm_1.InjectRepository)(entities_1.Transaction)),
     __param(2, (0, typeorm_1.InjectRepository)(entities_1.Category)),
-    __param(3, (0, common_1.Optional)()),
-    __param(4, (0, common_1.Optional)()),
+    __param(3, (0, typeorm_1.InjectRepository)(entities_1.Account)),
+    __param(4, (0, typeorm_1.InjectRepository)(entities_1.User)),
+    __param(5, (0, common_1.Optional)()),
+    __param(6, (0, common_1.Optional)()),
     __metadata("design:paramtypes", [typeorm_2.Repository,
+        typeorm_2.Repository,
+        typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,
         notifications_gateway_1.NotificationsGateway,

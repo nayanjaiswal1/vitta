@@ -1,5 +1,32 @@
 import React from 'react';
 import { ChevronDown } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+// Canonical native-<select> styling, shared by every select in the app so they all
+// match the Input component's look (bg-input-background, not the page bg-background).
+export function selectClassName({
+  size = 'default',
+  error,
+  className,
+}: {
+  size?: 'sm' | 'default' | 'field';
+  error?: boolean;
+  className?: string;
+} = {}) {
+  const sizeClasses: Record<NonNullable<typeof size>, string> = {
+    sm: 'h-8 px-2.5',
+    default: 'h-9 px-3',
+    field: 'px-4 py-2.5',
+  };
+  return cn(
+    'rounded-input border bg-input-background text-sm text-input-foreground transition-colors cursor-pointer',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    'disabled:cursor-not-allowed disabled:bg-input-disabled disabled:opacity-60',
+    sizeClasses[size],
+    error ? 'border-input-error focus-visible:ring-input-error' : 'border-input-border',
+    className,
+  );
+}
 
 interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   children: React.ReactNode;
@@ -17,18 +44,10 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           ref={ref}
           value={value}
           onChange={(e) => onValueChange?.(e.target.value)}
-          className={`
-            flex h-9 ${fullWidth ? 'w-full' : ''} items-center justify-between rounded-input
-            border ${error ? 'border-destructive' : 'border-input'}
-            bg-background px-3 py-2 pr-10 text-sm
-            ring-offset-background placeholder:text-muted-foreground
-            focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2
-            disabled:cursor-not-allowed disabled:opacity-50
-            appearance-none cursor-pointer
-            transition-colors
-            hover:border-ring/50
-            ${className}
-          `}
+          className={selectClassName({
+            error,
+            className: cn('flex items-center justify-between pr-10 appearance-none', fullWidth && 'w-full', className),
+          })}
           {...props}
         >
           {children}

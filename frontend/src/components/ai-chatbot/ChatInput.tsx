@@ -1,6 +1,7 @@
 import { Send, Paperclip, X } from 'lucide-react';
 import ChatInputWithAutocomplete from './ChatInputWithAutocomplete';
 import { Button } from '@/components/ui/button';
+import { selectClassName } from '@/components/ui/select';
 import { HStack } from '@/components/ui/Stack';
 
 interface ChatInputProps {
@@ -73,7 +74,7 @@ export default function ChatInput({
             <select
               value={selectedAccountId}
               onChange={(e) => setSelectedAccountId(e.target.value)}
-              className="flex-1 text-xs px-2 py-1.5 border border-border rounded-md bg-input text-foreground focus:ring-2 focus:ring-primary focus:border-transparent"
+              className={selectClassName({ size: 'sm', className: 'flex-1 text-xs' })}
             >
               <option value="">Select account</option>
               {accounts.map((account) => (
@@ -91,7 +92,7 @@ export default function ChatInput({
             <select
               value={selectedProvider}
               onChange={(e) => setSelectedProvider(e.target.value)}
-              className="flex-1 text-xs px-2 py-1.5 border border-border rounded-md bg-input text-foreground focus:ring-2 focus:ring-primary focus:border-transparent"
+              className={selectClassName({ size: 'sm', className: 'flex-1 text-xs' })}
             >
               <option value="ocr_space">📄 Free OCR (Basic)</option>
               <option value="gemini">✨ Google Gemini (Fast)</option>

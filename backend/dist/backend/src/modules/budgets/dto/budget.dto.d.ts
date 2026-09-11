@@ -8,6 +8,7 @@ export declare class CreateBudgetDto {
     type: BudgetScope;
     startDate: string;
     endDate: string;
+    currency?: string;
     categoryId?: string;
     tagId?: string;
     accountId?: string;

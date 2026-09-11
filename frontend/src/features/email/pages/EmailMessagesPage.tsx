@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card } from '@/design-system';
 import { Button } from '@/components/ui/button';
+import { selectClassName } from '@/components/ui/select';
 import { Badge } from '@/design-system';
 import { QueryBoundary } from '@/design-system';
 import { toast } from 'react-hot-toast';
@@ -137,7 +138,7 @@ const EmailMessagesPage: React.FC = () => {
                 setSelectedStatus(e.target.value);
                 setPage(0);
               }}
-              className="p-2 border rounded"
+              className={selectClassName()}
             >
               <option value="all">All</option>
               <option value="success">Success</option>

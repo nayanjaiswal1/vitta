@@ -21,6 +21,11 @@ export class Category extends VersionedSoftDeletableEntity {
   @Column({ type: 'varchar', length: 64, nullable: true })
   icon!: string | null;
 
+  // Custom icon image (SVG/PNG) uploaded via MCP, stored in the configured StorageProvider.
+  // Takes precedence over `icon` (the built-in icon-key) when rendering, if set.
+  @Column({ type: 'text', nullable: true, name: 'icon_url' })
+  iconUrl!: string | null;
+
   @Column({ type: 'varchar', length: 16, nullable: true })
   color!: string | null;
 

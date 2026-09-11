@@ -14,6 +14,7 @@ import { useInvestments } from '../hooks/useInvestments';
 import { queryKeys } from '@/lib/queryKeys';
 import { Button } from '@/components/ui/button';
 import { FormInput } from '@/components/ui/form-input';
+import { selectClassName } from '@/components/ui/select';
 import { hasNoDataYet } from '@/lib/utils';
 
 export default function InvestmentsPage() {
@@ -185,7 +186,7 @@ export default function InvestmentsPage() {
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-primary/20 focus:outline-none focus:ring-1 focus:ring-primary"
+                className={selectClassName({ className: 'w-full' })}
               >
                 <option value="">All Types</option>
                 <option value="stock">Stock</option>

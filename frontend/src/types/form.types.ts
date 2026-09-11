@@ -195,6 +195,11 @@ export interface ConfigurableFormProps<TFieldValues extends FieldValues> {
    * Function to render extra content for a specific field
    */
   renderFieldExtra?: (name: string) => React.ReactNode;
+  /**
+   * Extra content rendered before the configured sections (inside the FormProvider, so it
+   * can use useFormContext to register/read fields not declared in config.sections).
+   */
+  childrenBefore?: React.ReactNode;
   children?: React.ReactNode;
 }
 

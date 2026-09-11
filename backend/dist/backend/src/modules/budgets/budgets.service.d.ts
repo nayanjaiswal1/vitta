@@ -1,5 +1,5 @@
 import { Repository } from 'typeorm';
-import { Budget, Transaction, Category, BudgetScope } from '@database/entities';
+import { Budget, Transaction, Category, BudgetScope, Account, User } from '@database/entities';
 import { CreateBudgetDto, UpdateBudgetDto } from './dto/budget.dto';
 import { NotificationsGateway } from '@modules/notifications/notifications.gateway';
 import { SubscriptionsService } from '@modules/subscriptions/subscriptions.service';
@@ -9,15 +9,17 @@ export declare class BudgetsService {
     private budgetRepository;
     private transactionRepository;
     private categoryRepository;
+    private accountRepository;
+    private userRepository;
     private notificationsGateway;
     private subscriptionsService;
     private auditService;
     private cacheService;
-    constructor(budgetRepository: Repository<Budget>, transactionRepository: Repository<Transaction>, categoryRepository: Repository<Category>, notificationsGateway: NotificationsGateway, subscriptionsService: SubscriptionsService, auditService: AuditService, cacheService: CacheService);
+    constructor(budgetRepository: Repository<Budget>, transactionRepository: Repository<Transaction>, categoryRepository: Repository<Category>, accountRepository: Repository<Account>, userRepository: Repository<User>, notificationsGateway: NotificationsGateway, subscriptionsService: SubscriptionsService, auditService: AuditService, cacheService: CacheService);
     create(userId: string, createDto: CreateBudgetDto): Promise<{
         spent: number;
         userId: string;
-        user: import("@database/entities").User;
+        user: User;
         name: string;
         amount: number;
         currency: string;
@@ -30,7 +32,7 @@ export declare class BudgetsService {
         tagId: string | null;
         tag: import("@database/entities").Tag | null;
         accountId: string | null;
-        account: import("@database/entities").Account | null;
+        account: Account | null;
         ledgerGroupId: string | null;
         ledgerGroup: import("@database/entities").LedgerGroup | null;
         isActive: boolean;
@@ -54,7 +56,7 @@ export declare class BudgetsService {
     }): Promise<{
         spent: number;
         userId: string;
-        user: import("@database/entities").User;
+        user: User;
         name: string;
         amount: number;
         currency: string;
@@ -67,7 +69,7 @@ export declare class BudgetsService {
         tagId: string | null;
         tag: import("@database/entities").Tag | null;
         accountId: string | null;
-        account: import("@database/entities").Account | null;
+        account: Account | null;
         ledgerGroupId: string | null;
         ledgerGroup: import("@database/entities").LedgerGroup | null;
         isActive: boolean;
@@ -85,7 +87,7 @@ export declare class BudgetsService {
     findActive(userId: string): Promise<{
         spent: number;
         userId: string;
-        user: import("@database/entities").User;
+        user: User;
         name: string;
         amount: number;
         currency: string;
@@ -98,7 +100,7 @@ export declare class BudgetsService {
         tagId: string | null;
         tag: import("@database/entities").Tag | null;
         accountId: string | null;
-        account: import("@database/entities").Account | null;
+        account: Account | null;
         ledgerGroupId: string | null;
         ledgerGroup: import("@database/entities").LedgerGroup | null;
         isActive: boolean;
@@ -116,7 +118,7 @@ export declare class BudgetsService {
     findOne(id: string, userId: string): Promise<{
         spent: number;
         userId: string;
-        user: import("@database/entities").User;
+        user: User;
         name: string;
         amount: number;
         currency: string;
@@ -129,7 +131,7 @@ export declare class BudgetsService {
         tagId: string | null;
         tag: import("@database/entities").Tag | null;
         accountId: string | null;
-        account: import("@database/entities").Account | null;
+        account: Account | null;
         ledgerGroupId: string | null;
         ledgerGroup: import("@database/entities").LedgerGroup | null;
         isActive: boolean;
@@ -147,7 +149,7 @@ export declare class BudgetsService {
     update(id: string, userId: string, updateDto: UpdateBudgetDto): Promise<{
         spent: number;
         userId: string;
-        user: import("@database/entities").User;
+        user: User;
         name: string;
         amount: number;
         currency: string;
@@ -160,7 +162,7 @@ export declare class BudgetsService {
         tagId: string | null;
         tag: import("@database/entities").Tag | null;
         accountId: string | null;
-        account: import("@database/entities").Account | null;
+        account: Account | null;
         ledgerGroupId: string | null;
         ledgerGroup: import("@database/entities").LedgerGroup | null;
         isActive: boolean;
@@ -178,7 +180,7 @@ export declare class BudgetsService {
     remove(id: string, userId: string): Promise<{
         spent: number;
         userId: string;
-        user: import("@database/entities").User;
+        user: User;
         name: string;
         amount: number;
         currency: string;
@@ -191,7 +193,7 @@ export declare class BudgetsService {
         tagId: string | null;
         tag: import("@database/entities").Tag | null;
         accountId: string | null;
-        account: import("@database/entities").Account | null;
+        account: Account | null;
         ledgerGroupId: string | null;
         ledgerGroup: import("@database/entities").LedgerGroup | null;
         isActive: boolean;
@@ -209,7 +211,7 @@ export declare class BudgetsService {
     updateSpentAmount(budgetId: string): Promise<{
         spent: number;
         userId: string;
-        user: import("@database/entities").User;
+        user: User;
         name: string;
         amount: number;
         currency: string;
@@ -222,7 +224,7 @@ export declare class BudgetsService {
         tagId: string | null;
         tag: import("@database/entities").Tag | null;
         accountId: string | null;
-        account: import("@database/entities").Account | null;
+        account: Account | null;
         ledgerGroupId: string | null;
         ledgerGroup: import("@database/entities").LedgerGroup | null;
         isActive: boolean;
@@ -274,7 +276,7 @@ export declare class BudgetsService {
         remaining: number;
         isOverBudget: boolean;
         userId: string;
-        user: import("@database/entities").User;
+        user: User;
         name: string;
         amount: number;
         currency: string;
@@ -286,7 +288,7 @@ export declare class BudgetsService {
         tagId: string | null;
         tag: import("@database/entities").Tag | null;
         accountId: string | null;
-        account: import("@database/entities").Account | null;
+        account: Account | null;
         ledgerGroupId: string | null;
         ledgerGroup: import("@database/entities").LedgerGroup | null;
         isActive: boolean;
@@ -307,7 +309,7 @@ export declare class BudgetsService {
         remaining: number;
         isOverBudget: boolean;
         userId: string;
-        user: import("@database/entities").User;
+        user: User;
         name: string;
         amount: number;
         currency: string;
@@ -320,7 +322,7 @@ export declare class BudgetsService {
         tagId: string | null;
         tag: import("@database/entities").Tag | null;
         accountId: string | null;
-        account: import("@database/entities").Account | null;
+        account: Account | null;
         ledgerGroupId: string | null;
         ledgerGroup: import("@database/entities").LedgerGroup | null;
         isActive: boolean;

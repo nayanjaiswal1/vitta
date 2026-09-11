@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card } from '@/design-system';
 import { Button } from '@/components/ui/button';
 import { FormInput } from '@/components/ui/form-input';
+import { selectClassName } from '@/components/ui/select';
 import { Badge } from '@/design-system';
 import { QueryBoundary } from '@/design-system';
 import { toast } from 'react-hot-toast';
@@ -319,7 +320,7 @@ const EmailDetailPage: React.FC = () => {
                       <select
                         value={tx.type}
                         onChange={(e) => handleUpdateTransaction(idx, 'type', e.target.value)}
-                        className="w-full p-2 border rounded"
+                        className={selectClassName({ className: 'w-full' })}
                       >
                         <option value="expense">Expense</option>
                         <option value="income">Income</option>

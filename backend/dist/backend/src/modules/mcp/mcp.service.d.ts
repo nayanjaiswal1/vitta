@@ -8,6 +8,7 @@ import { GroupsService } from '@modules/groups/groups.service';
 import { AnalyticsService } from '@modules/analytics/analytics.service';
 import { AuditService } from '@modules/audit/audit.service';
 import { ApiTokensService } from '@modules/api-tokens/api-tokens.service';
+import { StorageService } from '@common/storage/storage.service';
 import { Repository } from 'typeorm';
 import { ApiToken, ApiTokenScope, User } from '@database/entities';
 import { AuditAction } from '@database/entities';
@@ -42,9 +43,10 @@ export declare class McpService {
     private readonly analyticsService;
     private readonly auditService;
     private readonly apiTokensService;
+    private readonly storageService;
     private readonly userRepository;
     private readonly logger;
-    constructor(configService: ConfigService, transactionsService: TransactionsService, accountsService: AccountsService, accountMatchingService: AccountMatchingService, categoriesService: CategoriesService, budgetsService: BudgetsService, groupsService: GroupsService, analyticsService: AnalyticsService, auditService: AuditService, apiTokensService: ApiTokensService, userRepository: Repository<User>);
+    constructor(configService: ConfigService, transactionsService: TransactionsService, accountsService: AccountsService, accountMatchingService: AccountMatchingService, categoriesService: CategoriesService, budgetsService: BudgetsService, groupsService: GroupsService, analyticsService: AnalyticsService, auditService: AuditService, apiTokensService: ApiTokensService, storageService: StorageService, userRepository: Repository<User>);
     validateApiKey(apiKey: string): Promise<ApiToken | null>;
     authenticate(authHeader?: string, apiKeyHeader?: string): Promise<McpSession | null>;
     hasPermission(token: ApiToken, requiredScopes: ApiTokenScope[]): boolean;
@@ -171,7 +173,7 @@ export declare class McpService {
         };
         documentSummary: Record<string, any> | import("@database/entities").DocumentProcessingResponse;
         collaboration: {
-            contextType: "family" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
+            contextType: import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
             splitMethod: "equal" | "exact" | "percentage" | "shares";
@@ -291,10 +293,8 @@ export declare class McpService {
     private resolveTransactionCategories;
     transactionCreate(userId: string, data: Record<string, any> & {
         transactions?: Record<string, any>[];
-    }): Promise<import("@database/entities").Transaction | {
-        created: number;
-        transactions: any[];
-    }>;
+    }): Promise<any>;
+    private attachInlineImage;
     contextList(userId: string): Promise<{
         categories: {
             type: import("@database/entities").CategoryKind;
@@ -302,6 +302,7 @@ export declare class McpService {
             name: string;
             kind: import("@database/entities").CategoryKind;
             icon: string | null;
+            iconUrl: string | null;
             color: string | null;
             isDefault: boolean;
             isActive: boolean;
@@ -339,6 +340,7 @@ export declare class McpService {
         name: string;
         kind: import("@database/entities").CategoryKind;
         icon: string | null;
+        iconUrl: string | null;
         color: string | null;
         isDefault: boolean;
         isActive: boolean;
@@ -357,6 +359,8 @@ export declare class McpService {
         updatedAt: Date;
     }[]>;
     categoryCreate(userId: string, data: Record<string, any>): Promise<import("@database/entities").Category>;
+    private decodeInlineImage;
+    private uploadCategoryIcon;
     budgetsList(userId: string, args: {
         active?: boolean;
     }): Promise<{

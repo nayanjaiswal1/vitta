@@ -86,7 +86,7 @@ let AuditService = class AuditService {
         const auditLog = this.auditLogRepository.create({
             userId: data.userId,
             action: data.action,
-            entityKind: data.entityType,
+            entityKind: data.entityType?.toLowerCase(),
             entityId: data.entityId ?? '',
             oldValue: data.oldValues ?? null,
             newValue: data.newValues ?? null,

@@ -2,6 +2,7 @@ import React from 'react';
 import { useWatch, useFormContext } from 'react-hook-form';
 import { Label } from '@components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from '@components/ui/tabs';
+import { selectClassName } from '@/components/ui/select';
 
 interface SourceLinkSelectorProps {
   investments: any[];
@@ -128,7 +129,7 @@ export function SourceLinkSelector({
             <select
               value={currentPersonGroupValue}
               onChange={(e) => handlePersonGroupChange(e.target.value)}
-              className="w-full rounded-md border border-border px-3 py-2 text-sm focus:border-primary/20 focus:outline-none focus:ring-1 focus:ring-primary"
+              className={selectClassName({ className: 'w-full' })}
             >
               <option value="">Select a person or group...</option>
               {personGroupOptions.map((option) => (
@@ -151,7 +152,7 @@ export function SourceLinkSelector({
             <select
               value={sourceId || ''}
               onChange={(e) => setValue('sourceId', e.target.value || null, { shouldDirty: true })}
-              className="w-full rounded-md border border-border px-3 py-2 text-sm focus:border-primary/20 focus:outline-none focus:ring-1 focus:ring-primary"
+              className={selectClassName({ className: 'w-full' })}
             >
               <option value="">Select from list...</option>
               {simpleOptions.map((option) => (

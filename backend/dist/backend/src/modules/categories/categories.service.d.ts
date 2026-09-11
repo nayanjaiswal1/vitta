@@ -19,6 +19,7 @@ export declare class CategoriesService {
         name: string;
         kind: CategoryKind;
         icon: string | null;
+        iconUrl: string | null;
         color: string | null;
         isDefault: boolean;
         isActive: boolean;
@@ -42,6 +43,7 @@ export declare class CategoriesService {
         name: string;
         kind: CategoryKind;
         icon: string | null;
+        iconUrl: string | null;
         color: string | null;
         isDefault: boolean;
         isActive: boolean;

@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { selectClassName } from '@/components/ui/select';
 import { SubscriptionTier, FeatureFlag } from '@/types/settings.types';
 import type { AdminUser as User } from '@/types/auth.types';
 
@@ -40,7 +41,7 @@ export const EditSubscriptionDialog = ({
           <select
             value={tier}
             onChange={(e) => onTierChange(e.target.value as SubscriptionTier)}
-            className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            className={selectClassName({ className: 'w-full' })}
           >
             {Object.values(SubscriptionTier).map((t) => (
               <option key={t} value={t}>

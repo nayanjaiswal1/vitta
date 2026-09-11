@@ -49,6 +49,14 @@ __decorate([
     __metadata("design:type", String)
 ], CreateBudgetDto.prototype, "endDate", void 0);
 __decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'ISO 4217 code. Omit to infer from accountId, then from your profile currency.',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], CreateBudgetDto.prototype, "currency", void 0);
+__decorate([
     (0, swagger_1.ApiPropertyOptional)(),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsUUID)(),

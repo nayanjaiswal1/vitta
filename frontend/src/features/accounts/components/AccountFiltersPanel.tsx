@@ -6,6 +6,7 @@ import { memo } from 'react';
 import { X } from 'lucide-react';
 import { AccountFilters } from '../types';
 import { Button } from '@/components/ui/button';
+import { selectClassName } from '@/components/ui/select';
 
 interface AccountFiltersPanelProps {
   filters: AccountFilters;
@@ -61,7 +62,7 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
             <select
               value={filters.accountType}
               onChange={(e) => onFiltersChange({ ...filters, accountType: e.target.value })}
-              className="w-full h-10 px-3 text-[14px] leading-[20px] border border-border rounded-input bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+              className={selectClassName({ className: 'w-full h-10 text-[14px] leading-[20px]' })}
             >
               <option value="">All Types</option>
               <option value="bank">Bank</option>
@@ -83,7 +84,7 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
               onChange={(e) =>
                 onFiltersChange({ ...filters, reconciliationStatus: e.target.value })
               }
-              className="w-full h-10 px-3 text-[14px] leading-[20px] border border-border rounded-input bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+              className={selectClassName({ className: 'w-full h-10 text-[14px] leading-[20px]' })}
             >
               <option value="">All Statuses</option>
               <option value="reconciled">Reconciled</option>

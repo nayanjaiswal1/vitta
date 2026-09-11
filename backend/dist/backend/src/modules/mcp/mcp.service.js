@@ -25,6 +25,7 @@ const groups_service_1 = require("../groups/groups.service");
 const analytics_service_1 = require("../analytics/analytics.service");
 const audit_service_1 = require("../audit/audit.service");
 const api_tokens_service_1 = require("../api-tokens/api-tokens.service");
+const storage_service_1 = require("../../common/storage/storage.service");
 const ai_dto_1 = require("../ai/dto/ai.dto");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
@@ -127,6 +128,10 @@ exports.MCP_TOOLS = [
                 idempotencyKey: {
                     type: 'string',
                     description: 'Optional stable key (e.g. hash of date+amount+description+accountId) — a repeat call with the same key is a no-op instead of a duplicate. Use this when re-sending a batch that might partially overlap a previous import.',
+                },
+                attachment: {
+                    type: 'string',
+                    description: 'Invoice/receipt image for this transaction, as a base64 data URI (e.g. "data:image/jpeg;base64,..." or "data:application/pdf;base64,..."). Stored and attached to the created transaction.',
                 },
                 lineItems: {
                     type: 'array',
@@ -237,7 +242,14 @@ exports.MCP_TOOLS = [
             properties: {
                 name: { type: 'string' },
                 type: { type: 'string' },
-                icon: { type: 'string' },
+                icon: {
+                    type: 'string',
+                    description: 'Built-in icon key (see categories_list for the existing set), or an emoji.',
+                },
+                iconImage: {
+                    type: 'string',
+                    description: 'Custom icon when no built-in icon key fits: raw SVG markup (e.g. "<svg ...>...</svg>") or a base64 data URI (e.g. "data:image/png;base64,..."). Stored and served back as iconUrl.',
+                },
                 color: { type: 'string' },
                 parentId: { type: 'string' },
             },
@@ -274,6 +286,10 @@ exports.MCP_TOOLS = [
                 tagId: { type: 'string' },
                 accountId: { type: 'string' },
                 groupId: { type: 'string' },
+                currency: {
+                    type: 'string',
+                    description: 'ISO 4217 code, e.g. "INR". Optional — inferred from accountId\'s account, then your profile currency, if omitted.',
+                },
                 startDate: isoDate,
                 endDate: isoDate,
                 alertThreshold: { type: 'number' },
@@ -394,7 +410,7 @@ exports.MCP_TOOLS = [
 ];
 exports.TOOL_PERMISSIONS = Object.fromEntries(exports.MCP_TOOLS.map((t) => [t.name, t.scopes]));
 let McpService = McpService_1 = class McpService {
-    constructor(configService, transactionsService, accountsService, accountMatchingService, categoriesService, budgetsService, groupsService, analyticsService, auditService, apiTokensService, userRepository) {
+    constructor(configService, transactionsService, accountsService, accountMatchingService, categoriesService, budgetsService, groupsService, analyticsService, auditService, apiTokensService, storageService, userRepository) {
         this.configService = configService;
         this.transactionsService = transactionsService;
         this.accountsService = accountsService;
@@ -405,6 +421,7 @@ let McpService = McpService_1 = class McpService {
         this.analyticsService = analyticsService;
         this.auditService = auditService;
         this.apiTokensService = apiTokensService;
+        this.storageService = storageService;
         this.userRepository = userRepository;
         this.logger = new common_1.Logger(McpService_1.name);
     }
@@ -598,20 +615,28 @@ let McpService = McpService_1 = class McpService {
             }
             const results = [];
             for (const tx of data.transactions) {
-                await this.resolveTransactionCategories(userId, tx);
-                const created = await this.transactionsService.create(userId, tx);
-                if (tx.split) {
-                    await this.groupsService.splitTransaction(userId, created.id, tx.split);
+                const { attachment, ...txRest } = tx;
+                await this.resolveTransactionCategories(userId, txRest);
+                let created = await this.transactionsService.create(userId, txRest);
+                if (txRest.split) {
+                    await this.groupsService.splitTransaction(userId, created.id, txRest.split);
+                }
+                if (attachment) {
+                    created = await this.attachInlineImage(userId, created.id, attachment, 'invoice');
                 }
                 results.push(created);
             }
             await this.auditAction(userId, { count: results.length });
             return { created: results.length, transactions: results };
         }
-        await this.resolveTransactionCategories(userId, data);
-        const transaction = await this.transactionsService.create(userId, data);
-        if (data.split) {
-            await this.groupsService.splitTransaction(userId, transaction.id, data.split);
+        const { attachment, ...rest } = data;
+        await this.resolveTransactionCategories(userId, rest);
+        let transaction = await this.transactionsService.create(userId, rest);
+        if (rest.split) {
+            await this.groupsService.splitTransaction(userId, transaction.id, rest.split);
+        }
+        if (attachment) {
+            transaction = await this.attachInlineImage(userId, transaction.id, attachment, 'invoice');
         }
         await this.auditAction(userId, {
             transactionId: transaction.id,
@@ -619,6 +644,10 @@ let McpService = McpService_1 = class McpService {
             description: data.description,
         });
         return transaction;
+    }
+    async attachInlineImage(userId, transactionId, image, baseName) {
+        const file = this.decodeInlineImage(image, 'attachment', baseName);
+        return this.transactionsService.addAttachments(transactionId, userId, [file]);
     }
     async contextList(userId) {
         const [categories, groups] = await Promise.all([
@@ -638,9 +667,47 @@ let McpService = McpService_1 = class McpService {
         return this.categoriesService.findAll(userId, type ? { type } : {});
     }
     async categoryCreate(userId, data) {
-        const category = await this.categoriesService.create(userId, data);
+        const { iconImage, ...rest } = data;
+        if (iconImage) {
+            rest.iconUrl = await this.uploadCategoryIcon(iconImage);
+        }
+        const category = await this.categoriesService.create(userId, rest);
         await this.auditAction(userId, { categoryId: category.id, name: data.name, type: data.type });
         return category;
+    }
+    decodeInlineImage(input, fieldName, baseName) {
+        const trimmed = input.trim();
+        let buffer;
+        let mimetype;
+        let extension;
+        const dataUriMatch = trimmed.match(/^data:([^;,]+)(;base64)?,(.*)$/s);
+        if (dataUriMatch) {
+            const [, mime, isBase64, payload] = dataUriMatch;
+            mimetype = mime;
+            buffer = isBase64
+                ? Buffer.from(payload, 'base64')
+                : Buffer.from(decodeURIComponent(payload), 'utf-8');
+            extension = mimetype === 'image/svg+xml' ? 'svg' : mimetype.split('/')[1] || 'bin';
+        }
+        else if (/^<\?xml|^<svg/i.test(trimmed)) {
+            mimetype = 'image/svg+xml';
+            buffer = Buffer.from(trimmed, 'utf-8');
+            extension = 'svg';
+        }
+        else {
+            throw new common_1.HttpException(`${fieldName} must be raw SVG markup or a base64 data URI`, common_1.HttpStatus.BAD_REQUEST);
+        }
+        return {
+            buffer,
+            originalname: `${baseName}.${extension}`,
+            mimetype,
+            size: buffer.length,
+        };
+    }
+    async uploadCategoryIcon(iconImage) {
+        const file = this.decodeInlineImage(iconImage, 'iconImage', 'icon');
+        const stored = await this.storageService.storeUploadedFile(file, { folder: 'category-icons' });
+        return stored.url;
     }
     async budgetsList(userId, args) {
         if (args.active) {
@@ -832,7 +899,7 @@ McpService.ACCOUNT_MATCH_FIELDS = [
 McpService.UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 exports.McpService = McpService = McpService_1 = __decorate([
     (0, common_1.Injectable)(),
-    __param(10, (0, typeorm_1.InjectRepository)(entities_1.User)),
+    __param(11, (0, typeorm_1.InjectRepository)(entities_1.User)),
     __metadata("design:paramtypes", [config_1.ConfigService,
         transactions_service_1.TransactionsService,
         accounts_service_1.AccountsService,
@@ -843,6 +910,7 @@ exports.McpService = McpService = McpService_1 = __decorate([
         analytics_service_1.AnalyticsService,
         audit_service_1.AuditService,
         api_tokens_service_1.ApiTokensService,
+        storage_service_1.StorageService,
         typeorm_2.Repository])
 ], McpService);
 //# sourceMappingURL=mcp.service.js.map

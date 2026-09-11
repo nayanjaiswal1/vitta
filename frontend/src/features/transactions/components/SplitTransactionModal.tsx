@@ -7,6 +7,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useCurrency } from '@/hooks/useCurrency';
 import Modal from '@/components/ui/Modal';
 import { Button } from '@/components/ui/button';
+import { selectClassName } from '@/components/ui/select';
 import { AddParticipantForm } from './AddParticipantForm';
 import { round2, splitEqually } from '../utils/splitMath';
 
@@ -244,7 +245,7 @@ export function SplitTransactionModal({
 
           {mode === 'existing' ? (
             <select
-              className="w-full rounded-lg border border-border px-3 py-2 text-sm"
+              className={selectClassName({ className: 'w-full' })}
               value={selectedGroupId}
               onChange={(e) => setSelectedGroupId(e.target.value)}
             >

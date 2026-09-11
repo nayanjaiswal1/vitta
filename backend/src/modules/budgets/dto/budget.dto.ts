@@ -41,6 +41,13 @@ export class CreateBudgetDto {
   @IsDateString()
   endDate: string;
 
+  @ApiPropertyOptional({
+    description: 'ISO 4217 code. Omit to infer from accountId, then from your profile currency.',
+  })
+  @IsOptional()
+  @IsString()
+  currency?: string;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsUUID()

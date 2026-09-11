@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Check, Search, Users } from 'lucide-react';
+import { Check, ChevronRight, Search, Users } from 'lucide-react';
 import { groupsApi } from '@services/api';
 import { useAuthStore } from '@/stores/authStore';
 import { useCurrency } from '@/hooks/useCurrency';
@@ -45,6 +45,9 @@ export function TransactionPaidBySection({
   const { symbol } = useCurrency();
 
   const [selection, setSelection] = useState<'me' | string>('me'); // 'me' | groupId | 'new'
+  // Collapsed to a single summary line by default (Splitwise-style) — expands into the
+  // carousel/search/participant picker only once the user taps it.
+  const [expanded, setExpanded] = useState(false);
   const [search, setSearch] = useState('');
   const [newParticipants, setNewParticipants] = useState<NewParticipant[]>([]);
   const [excludedKeys, setExcludedKeys] = useState<Set<string>>(new Set());
@@ -152,6 +155,33 @@ export function TransactionPaidBySection({
     const keys = participants.map((p) => p.key).filter((k) => !excludedKeys.has(k));
     return splitEqually(amount, keys);
   }, [participants, excludedKeys, amount]);
+
+  const summaryLabel = useMemo(() => {
+    if (selection === 'me') return 'you, not split';
+    if (selection === 'new') {
+      return newParticipants.length
+        ? `you and ${newParticipants.length} ${newParticipants.length === 1 ? 'person' : 'people'}, split equally`
+        : 'you, new split';
+    }
+    const group = groupList.find((g: any) => g.id === selection) || selectedGroup;
+    return group ? `you and split equally with ${(group as any).name}` : 'you, split equally';
+  }, [selection, newParticipants, groupList, selectedGroup]);
+
+  if (!expanded) {
+    return (
+      <button
+        type="button"
+        onClick={() => setExpanded(true)}
+        className="flex w-full items-center justify-between rounded-lg border border-border px-3 py-2.5 text-sm hover:bg-muted/10"
+      >
+        <span>
+          <span className="text-muted-foreground">Paid by </span>
+          <span className="font-medium text-foreground">{summaryLabel}</span>
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+      </button>
+    );
+  }
 
   return (
     <div className="space-y-3">

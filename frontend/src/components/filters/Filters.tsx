@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { FormInput } from '@/components/ui/form-input';
+import { selectClassName } from '@/components/ui/select';
 import type { FilterConfig, FiltersProps } from '@/types/common.types';
 
 // Re-export for backwards compatibility
@@ -26,16 +27,16 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
           <select
             value={(value as string) || ''}
             onChange={(e) => onChange(filter.key, e.target.value || undefined)}
-            className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
+            className={selectClassName({ className: 'block w-full' })}
           >
-            <option value="" className="bg-background text-foreground">
+            <option value="" className="bg-input-background text-input-foreground">
               {filter.placeholder || 'All'}
             </option>
             {filter.options?.map((option) => (
               <option
                 key={option.value}
                 value={option.value}
-                className="bg-background text-foreground"
+                className="bg-input-background text-input-foreground"
               >
                 {option.label}
               </option>

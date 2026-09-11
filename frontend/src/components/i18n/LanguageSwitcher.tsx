@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Globe, Check } from 'lucide-react';
 import { SupportedLanguage } from '@/i18n/config';
 import { useLocale } from '@/hooks/useLocale';
+import { selectClassName } from '@/components/ui/select';
 
 interface LanguageSwitcherProps {
   variant?: 'select' | 'inline';
@@ -84,7 +85,7 @@ export function LanguageSwitcher({
         value={language}
         onChange={(e) => handleLanguageChange(e.target.value as SupportedLanguage)}
         disabled={isChanging}
-        className="h-9 rounded-input border border-input-border bg-input-background px-3 text-sm text-input-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+        className={selectClassName()}
       >
         {supportedLanguages.map((lang) => (
           <option key={lang} value={lang}>

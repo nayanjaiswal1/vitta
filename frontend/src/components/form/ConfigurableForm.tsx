@@ -45,6 +45,11 @@ interface ConfigurableFormProps<TFieldValues extends FieldValues> {
    * Extra content rendered on the same row as the Cancel/Submit buttons, left-aligned.
    */
   footerLeft?: React.ReactNode;
+  /**
+   * Extra content rendered before the configured sections (inside the FormProvider, so it
+   * can use useFormContext to register/read fields not declared in config.sections).
+   */
+  childrenBefore?: React.ReactNode;
   children?: React.ReactNode;
 }
 
@@ -63,6 +68,7 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
   renderFieldExtra,
   onFieldChange,
   footerLeft,
+  childrenBefore,
   children,
 }: ConfigurableFormProps<TFieldValues>) {
   const form = useForm<TFieldValues>({
@@ -106,6 +112,7 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
   return (
     <FormProvider {...form}>
       <form onSubmit={onFormSubmit} className={cn('space-y-4', className)}>
+        {childrenBefore}
         {config.sections.map((section, sectionIndex) => {
           // Check section condition
           const values = watch() as Partial<TFieldValues>;

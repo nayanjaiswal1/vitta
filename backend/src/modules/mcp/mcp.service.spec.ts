@@ -32,6 +32,7 @@ describe('McpService category resolution', () => {
       { logAction: jest.fn() } as any,
       {} as any,
       {} as any,
+      {} as any,
     );
     return { service, categoriesService };
   }

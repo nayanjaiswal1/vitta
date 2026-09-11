@@ -3,6 +3,8 @@ import { FieldValues, UseFormReturn } from 'react-hook-form';
 import { FieldConfig } from '@/types/form.types';
 import { FieldWrapper } from './FieldWrapper';
 import { ChevronDown } from 'lucide-react';
+import { selectClassName } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
 interface SelectFieldProps<TFieldValues extends FieldValues> {
   field: FieldConfig<TFieldValues>;
@@ -34,26 +36,20 @@ function SelectFieldComponent<TFieldValues extends FieldValues>({
             },
           })}
           disabled={field.disabled}
-          className={`
-            w-full appearance-none rounded-lg border px-4 py-2.5 pr-10 text-sm transition-all
-            ${
-              error
-                ? 'border-destructive/50 bg-destructive/10 text-foreground focus:border-destructive focus:ring-destructive'
-                : 'border-input bg-background text-foreground focus:border-ring focus:ring-ring'
-            }
-            ${field.disabled ? 'cursor-not-allowed bg-muted text-muted-foreground' : 'cursor-pointer'}
-            focus:outline-none focus:ring-2 focus:ring-opacity-50
-            ${field.className || ''}
-          `}
+          className={selectClassName({
+            size: 'field',
+            error: !!error,
+            className: cn('w-full appearance-none pr-10', field.className),
+          })}
         >
-          <option value="" className="bg-background text-foreground">
+          <option value="" className="bg-input-background text-input-foreground">
             {field.placeholder || `Select ${field.label}`}
           </option>
           {field.options?.map((option) => (
             <option
               key={option.value}
               value={option.value}
-              className="bg-background text-foreground"
+              className="bg-input-background text-input-foreground"
             >
               {option.label}
             </option>

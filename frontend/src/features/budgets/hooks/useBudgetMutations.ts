@@ -13,6 +13,7 @@ export function useCreateBudget() {
       queryClient.invalidateQueries({ queryKey: queryKeys.budgets.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.budgetAlerts.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.monthlySummaries.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.budgetsByMonth.all });
       toast.success('Budget created successfully');
     },
     onError: (error) => {
@@ -31,6 +32,7 @@ export function useUpdateBudget() {
       queryClient.invalidateQueries({ queryKey: queryKeys.budgetAlerts.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.budgetProgress.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.monthlySummaries.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.budgetsByMonth.all });
       toast.success('Budget updated successfully');
     },
     onError: (error) => {
@@ -48,6 +50,7 @@ export function useDeleteBudget() {
       queryClient.invalidateQueries({ queryKey: queryKeys.budgets.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.budgetAlerts.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.monthlySummaries.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.budgetsByMonth.all });
       toast.success('Budget deleted successfully');
     },
     onError: (error) => {

@@ -5,6 +5,7 @@ export declare class Category extends VersionedSoftDeletableEntity {
     name: string;
     kind: CategoryKind;
     icon: string | null;
+    iconUrl: string | null;
     color: string | null;
     isDefault: boolean;
     isActive: boolean;

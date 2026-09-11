@@ -107,7 +107,7 @@ export declare class TransactionCollaborationService {
         ownerUserId: string;
         currency?: string | null;
     }): {
-        contextType: "family" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
+        contextType: TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
         contextId: string;
         payerParticipantId: string;
         splitMethod: SplitMethod;
@@ -170,7 +170,7 @@ export declare class TransactionCollaborationService {
         ownerUserId: string;
         currency?: string | null;
     }): {
-        contextType: "family" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
+        contextType: TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
         contextId: string;
         payerParticipantId: string;
         splitMethod: SplitMethod;

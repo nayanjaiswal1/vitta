@@ -33,6 +33,12 @@ __decorate([
     __metadata("design:type", String)
 ], CreateCategoryDto.prototype, "icon", void 0);
 __decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'URL of a custom uploaded icon image, takes precedence over `icon`' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], CreateCategoryDto.prototype, "iconUrl", void 0);
+__decorate([
     (0, swagger_1.ApiPropertyOptional)({ example: '#10B981' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
@@ -71,6 +77,12 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], UpdateCategoryDto.prototype, "icon", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'URL of a custom uploaded icon image, takes precedence over `icon`' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], UpdateCategoryDto.prototype, "iconUrl", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)(),
     (0, class_validator_1.IsOptional)(),

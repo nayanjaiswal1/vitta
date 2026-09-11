@@ -70,3 +70,6 @@ out/
 
 # k3s deploy secrets (real values, never commit)
 k8s/secrets.env
+
+# Local-only launcher with prod DB creds inline
+backend/run-with-neon.sh

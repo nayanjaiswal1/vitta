@@ -3,6 +3,7 @@ import { useAuditLogs, useAuditStatistics, useRefreshAuditLogs } from '../hooks/
 import { FieldDiff } from '@components/audit/FieldDiff';
 import { Activity, Search, Download, AlertCircle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { selectClassName } from '@/components/ui/select';
 import { formatDistanceToNow } from 'date-fns';
 
 interface AuditLog {
@@ -349,7 +350,7 @@ export const ActivityLogPage: React.FC = () => {
                         setSelectedAction(e.target.value);
                         setPage(1);
                       }}
-                      className="w-full px-2 py-1.5 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-primary bg-input text-foreground"
+                      className={selectClassName({ size: 'sm', className: 'w-full' })}
                     >
                       <option value="">All</option>
                       <option value="create">Create</option>
@@ -371,7 +372,7 @@ export const ActivityLogPage: React.FC = () => {
                         setSelectedEntityType(e.target.value);
                         setPage(1);
                       }}
-                      className="w-full px-2 py-1.5 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-primary bg-input text-foreground"
+                      className={selectClassName({ size: 'sm', className: 'w-full' })}
                     >
                       <option value="">All</option>
                       <option value="Transaction">Transaction</option>
@@ -392,7 +393,7 @@ export const ActivityLogPage: React.FC = () => {
                         setStartDate(e.target.value);
                         setPage(1);
                       }}
-                      className="w-full px-2 py-1.5 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-primary bg-input text-foreground"
+                      className={selectClassName({ size: 'sm', className: 'w-full' })}
                     />
                   </div>
                   <div>
@@ -406,7 +407,7 @@ export const ActivityLogPage: React.FC = () => {
                         setEndDate(e.target.value);
                         setPage(1);
                       }}
-                      className="w-full px-2 py-1.5 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-primary bg-input text-foreground"
+                      className={selectClassName({ size: 'sm', className: 'w-full' })}
                     />
                   </div>
                   <div className="col-span-4">

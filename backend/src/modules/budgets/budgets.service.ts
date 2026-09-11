@@ -3,6 +3,7 @@ import {
   NotFoundException,
   ForbiddenException,
   BadRequestException,
+  ConflictException,
   Optional,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -14,6 +15,8 @@ import {
   TransactionType,
   Category,
   BudgetScope,
+  Account,
+  User,
 } from '@database/entities';
 import { CreateBudgetDto, UpdateBudgetDto } from './dto/budget.dto';
 import { NotificationsGateway } from '@modules/notifications/notifications.gateway';
@@ -31,6 +34,10 @@ export class BudgetsService {
     private transactionRepository: Repository<Transaction>,
     @InjectRepository(Category)
     private categoryRepository: Repository<Category>,
+    @InjectRepository(Account)
+    private accountRepository: Repository<Account>,
+    @InjectRepository(User)
+    private userRepository: Repository<User>,
     @Optional() private notificationsGateway: NotificationsGateway,
     @Optional() private subscriptionsService: SubscriptionsService,
     private auditService: AuditService,
@@ -94,8 +101,45 @@ export class BudgetsService {
       throw new BadRequestException(`type "${scope}" requires ${scope}Id`);
     }
 
+    // Block a second active budget for the same scope + period (e.g. two "Overall" budgets
+    // for the same month) — a double form submission or a repeat create call must not fork
+    // the numbers users see for that period.
+    const duplicateWhere: Record<string, unknown> = {
+      userId,
+      isActive: true,
+      scope,
+      startDate: rest.startDate,
+    };
+    if (scope === BudgetScope.CATEGORY) duplicateWhere.categoryId = rest.categoryId;
+    if (scope === BudgetScope.TAG) duplicateWhere.tagId = rest.tagId;
+    if (scope === BudgetScope.ACCOUNT) duplicateWhere.accountId = rest.accountId;
+    if (scope === BudgetScope.GROUP) duplicateWhere.ledgerGroupId = groupId;
+
+    const duplicate = await this.budgetRepository.findOne({ where: duplicateWhere });
+    if (duplicate) {
+      throw new ConflictException(
+        `An active "${duplicate.name}" budget already covers this period — edit it instead of creating another.`,
+      );
+    }
+
+    // Currency isn't always given explicitly — infer from the pinned account, then the user's
+    // own profile currency, before falling back to the column's USD default. Without this an
+    // "overall" budget for an INR user with no accountId silently stored dollars.
+    let currency = rest.currency;
+    if (!currency && rest.accountId) {
+      const account = await this.accountRepository.findOne({
+        where: { id: rest.accountId, userId },
+      });
+      currency = account?.currency;
+    }
+    if (!currency) {
+      const user = await this.userRepository.findOne({ where: { id: userId } });
+      currency = user?.currency;
+    }
+
     const budget = this.budgetRepository.create({
       ...rest,
+      currency,
       scope,
       ledgerGroupId: groupId,
       alertThresholdPercent: alertThreshold,
@@ -349,6 +393,7 @@ export class BudgetsService {
     const budgets = await this.budgetRepository.find({
       where: {
         userId,
+        isActive: true,
         startDate: Between(startOfYear, endOfYear),
       },
       order: { startDate: 'ASC' },
@@ -411,6 +456,7 @@ export class BudgetsService {
     const budgets = await this.budgetRepository.find({
       where: {
         userId,
+        isActive: true,
         startDate: Between(startOfMonth, endOfMonth),
       },
       order: { amount: 'DESC' },

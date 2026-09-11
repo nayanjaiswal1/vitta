@@ -9,6 +9,7 @@ import { GroupsService } from '@modules/groups/groups.service';
 import { AnalyticsService } from '@modules/analytics/analytics.service';
 import { AuditService } from '@modules/audit/audit.service';
 import { ApiTokensService } from '@modules/api-tokens/api-tokens.service';
+import { StorageService } from '@common/storage/storage.service';
 import { AI_ICON_KEYS } from '@modules/ai/dto/ai.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -151,6 +152,11 @@ export const MCP_TOOLS: McpToolDef[] = [
           description:
             'Optional stable key (e.g. hash of date+amount+description+accountId) — a repeat call with the same key is a no-op instead of a duplicate. Use this when re-sending a batch that might partially overlap a previous import.',
         },
+        attachment: {
+          type: 'string',
+          description:
+            'Invoice/receipt image for this transaction, as a base64 data URI (e.g. "data:image/jpeg;base64,..." or "data:application/pdf;base64,..."). Stored and attached to the created transaction.',
+        },
         lineItems: {
           type: 'array',
           description:
@@ -266,7 +272,15 @@ export const MCP_TOOLS: McpToolDef[] = [
       properties: {
         name: { type: 'string' },
         type: { type: 'string' },
-        icon: { type: 'string' },
+        icon: {
+          type: 'string',
+          description: 'Built-in icon key (see categories_list for the existing set), or an emoji.',
+        },
+        iconImage: {
+          type: 'string',
+          description:
+            'Custom icon when no built-in icon key fits: raw SVG markup (e.g. "<svg ...>...</svg>") or a base64 data URI (e.g. "data:image/png;base64,..."). Stored and served back as iconUrl.',
+        },
         color: { type: 'string' },
         parentId: { type: 'string' },
       },
@@ -305,6 +319,11 @@ export const MCP_TOOLS: McpToolDef[] = [
         tagId: { type: 'string' },
         accountId: { type: 'string' },
         groupId: { type: 'string' },
+        currency: {
+          type: 'string',
+          description:
+            'ISO 4217 code, e.g. "INR". Optional — inferred from accountId\'s account, then your profile currency, if omitted.',
+        },
         startDate: isoDate,
         endDate: isoDate,
         alertThreshold: { type: 'number' },
@@ -444,6 +463,7 @@ export class McpService {
     private readonly analyticsService: AnalyticsService,
     private readonly auditService: AuditService,
     private readonly apiTokensService: ApiTokensService,
+    private readonly storageService: StorageService,
     @InjectRepository(User) private readonly userRepository: Repository<User>,
   ) {}
 
@@ -749,10 +769,14 @@ export class McpService {
       }
       const results = [];
       for (const tx of data.transactions) {
-        await this.resolveTransactionCategories(userId, tx);
-        const created = await this.transactionsService.create(userId, tx as any);
-        if (tx.split) {
-          await this.groupsService.splitTransaction(userId, created.id, tx.split as any);
+        const { attachment, ...txRest } = tx;
+        await this.resolveTransactionCategories(userId, txRest);
+        let created: any = await this.transactionsService.create(userId, txRest as any);
+        if (txRest.split) {
+          await this.groupsService.splitTransaction(userId, created.id, txRest.split as any);
+        }
+        if (attachment) {
+          created = await this.attachInlineImage(userId, created.id, attachment, 'invoice');
         }
         results.push(created);
       }
@@ -760,10 +784,14 @@ export class McpService {
       return { created: results.length, transactions: results };
     }
 
-    await this.resolveTransactionCategories(userId, data);
-    const transaction = await this.transactionsService.create(userId, data as any);
-    if (data.split) {
-      await this.groupsService.splitTransaction(userId, transaction.id, data.split as any);
+    const { attachment, ...rest } = data;
+    await this.resolveTransactionCategories(userId, rest);
+    let transaction: any = await this.transactionsService.create(userId, rest as any);
+    if (rest.split) {
+      await this.groupsService.splitTransaction(userId, transaction.id, rest.split as any);
+    }
+    if (attachment) {
+      transaction = await this.attachInlineImage(userId, transaction.id, attachment, 'invoice');
     }
     await this.auditAction(userId, {
       transactionId: transaction.id,
@@ -771,6 +799,17 @@ export class McpService {
       description: data.description,
     });
     return transaction;
+  }
+
+  /** Decodes an inline invoice/receipt image and attaches it via the normal attachment pipeline. */
+  private async attachInlineImage(
+    userId: string,
+    transactionId: string,
+    image: string,
+    baseName: string,
+  ) {
+    const file = this.decodeInlineImage(image, 'attachment', baseName);
+    return this.transactionsService.addAttachments(transactionId, userId, [file]);
   }
 
   /**
@@ -803,9 +842,61 @@ export class McpService {
   }
 
   async categoryCreate(userId: string, data: Record<string, any>) {
-    const category = await this.categoriesService.create(userId, data as any);
+    const { iconImage, ...rest } = data;
+    if (iconImage) {
+      rest.iconUrl = await this.uploadCategoryIcon(iconImage);
+    }
+    const category = await this.categoriesService.create(userId, rest as any);
     await this.auditAction(userId, { categoryId: category.id, name: data.name, type: data.type });
     return category;
+  }
+
+  /**
+   * Decodes raw SVG markup or a base64 data URI (e.g. "data:image/jpeg;base64,...") into a
+   * Multer-shaped file, so callers that only receive a JSON string over MCP can still reuse
+   * the normal multipart-upload plumbing (StorageService, addAttachments, ...).
+   */
+  private decodeInlineImage(input: string, fieldName: string, baseName: string): Express.Multer.File {
+    const trimmed = input.trim();
+    let buffer: Buffer;
+    let mimetype: string;
+    let extension: string;
+
+    const dataUriMatch = trimmed.match(/^data:([^;,]+)(;base64)?,(.*)$/s);
+    if (dataUriMatch) {
+      const [, mime, isBase64, payload] = dataUriMatch;
+      mimetype = mime;
+      buffer = isBase64
+        ? Buffer.from(payload, 'base64')
+        : Buffer.from(decodeURIComponent(payload), 'utf-8');
+      extension = mimetype === 'image/svg+xml' ? 'svg' : mimetype.split('/')[1] || 'bin';
+    } else if (/^<\?xml|^<svg/i.test(trimmed)) {
+      mimetype = 'image/svg+xml';
+      buffer = Buffer.from(trimmed, 'utf-8');
+      extension = 'svg';
+    } else {
+      throw new HttpException(
+        `${fieldName} must be raw SVG markup or a base64 data URI`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    return {
+      buffer,
+      originalname: `${baseName}.${extension}`,
+      mimetype,
+      size: buffer.length,
+    } as Express.Multer.File;
+  }
+
+  /**
+   * Stores a custom category icon (SVG markup or base64 data URI) via the configured
+   * StorageProvider (S3 in prod), and returns the public URL to save as Category.iconUrl.
+   */
+  private async uploadCategoryIcon(iconImage: string): Promise<string> {
+    const file = this.decodeInlineImage(iconImage, 'iconImage', 'icon');
+    const stored = await this.storageService.storeUploadedFile(file, { folder: 'category-icons' });
+    return stored.url;
   }
 
   async budgetsList(userId: string, args: { active?: boolean }) {

@@ -3,12 +3,19 @@ import { useQuery } from '@tanstack/react-query';
 import { useFormContext } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { accountsApi, categoriesApi, transactionsApi } from '@services/api';
+import { SUPPORTED_CURRENCIES } from '@/stores/preferencesStore';
 import { useTags } from '@/features/tags/hooks/useTags';
 import { useInvestments } from '@/features/investments/hooks/useInvestments';
 import { useLendBorrow } from '@/features/lend-borrow/hooks/useLendBorrow';
 import { useGroups } from '@/features/groups/hooks/useGroups';
 import { useSharedExpenses } from '@/features/shared-expenses/hooks/useSharedExpenses';
 import Modal from '@components/ui/Modal';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@components/ui/dropdown-menu';
 import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { useEntityForm } from '@hooks/useEntityForm';
 import { useFormProtection } from '@hooks/useFormProtection';
@@ -21,8 +28,18 @@ import { TransactionSuggestions } from './TransactionSuggestions';
 import { Checkbox } from '@components/ui/checkbox';
 import { Label } from '@components/ui/label';
 import { toast } from 'react-hot-toast';
-import { Upload, Mail, ExternalLink } from 'lucide-react';
+import {
+  Upload,
+  Mail,
+  ExternalLink,
+  Tag,
+  Wallet,
+  ArrowUpRight,
+  ArrowDownLeft,
+} from 'lucide-react';
+import { format } from 'date-fns';
 import { useCreateTransaction, useUpdateTransaction } from '../hooks/useTransactionMutations';
+import { getCategoryIcon } from '../utils/transactionIcons';
 import { useCreateCategory } from '../../categories/hooks/useCategoryMutations';
 import { useCreateTag } from '../../tags/hooks/useTagMutations';
 import { Button } from '@/components/ui/button';
@@ -41,30 +58,227 @@ interface LineItem {
   amount: number;
 }
 
-/** Date input + Import button, rendered together in the footer row next to Cancel/Add
- * instead of in the main grid. A plain native date input (no label block) so the whole
- * row stays on one line. Reads the same react-hook-form instance via context —
- * ConfigurableForm wraps everything in a FormProvider. */
-function TransactionModalFooterExtras({ onImportClick }: { onImportClick?: () => void }) {
-  const { register, formState } = useFormContext<TransactionFormData>();
-  const dateError = formState.errors.date;
+const CURRENCY_OPTIONS = Object.values(SUPPORTED_CURRENCIES).map((c) => ({
+  value: c.code,
+  label: `${c.symbol} ${c.code}`,
+}));
+
+/** Mini calendar-page icon that shows the actual selected day (month strip + big day
+ * number), instead of a generic calendar glyph — same idea as a phone's Calendar app icon. */
+function CalendarDateIcon({ date }: { date: string }) {
+  const d = date ? new Date(date) : new Date();
   return (
-    <>
-      <input
-        {...register('date')}
-        type="date"
-        aria-label="Date"
-        className={`rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 ${
-          dateError ? 'border-destructive' : 'border-border'
-        } bg-background`}
-      />
-      {onImportClick && (
-        <Button variant="outline" type="button" size="sm" onClick={onImportClick}>
-          <Upload className="h-4 w-4" />
-          Import
-        </Button>
-      )}
-    </>
+    <div className="flex h-12 w-12 flex-col overflow-hidden rounded-xl border border-border">
+      <div className="bg-primary py-1 text-center text-[9px] font-bold leading-none tracking-wide text-primary-foreground">
+        {format(d, 'MMM').toUpperCase()}
+      </div>
+      <div className="flex flex-1 items-center justify-center text-lg font-bold leading-none text-foreground">
+        {format(d, 'd')}
+      </div>
+    </div>
+  );
+}
+
+/** Import button, rendered in the footer row next to Cancel/Add. The date picker itself
+ * lives in the amount row now (see TransactionQuickFields). */
+function TransactionModalFooterExtras({ onImportClick }: { onImportClick?: () => void }) {
+  if (!onImportClick) return null;
+  return (
+    <Button variant="outline" type="button" size="sm" onClick={onImportClick}>
+      <Upload className="h-4 w-4" />
+      Import
+    </Button>
+  );
+}
+
+/** Icon-square picker: an icon button that opens a proper styled dropdown menu (not a
+ * native `<select>`, whose OS-rendered option list ignores our padding/spacing). */
+function IconSquarePicker({
+  icon: Icon,
+  color,
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
+  color?: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string; color?: string; icon?: string; iconUrl?: string }[];
+}) {
+  const selected = options.find((o) => o.value === value);
+  const SelectedIcon = (selected?.icon && getCategoryIcon(selected.icon)) || Icon;
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            aria-label={label}
+            className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted"
+            style={
+              selected?.color || color ? { backgroundColor: `${selected?.color || color}22` } : undefined
+            }
+          >
+            {selected?.iconUrl ? (
+              <img src={selected.iconUrl} alt="" className="h-6 w-6 object-contain" />
+            ) : (
+              <SelectedIcon
+                className="h-5 w-5 text-muted-foreground"
+                style={selected?.color || color ? { color: selected?.color || color } : undefined}
+              />
+            )}
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="max-h-72 overflow-y-auto">
+          <DropdownMenuItem onSelect={() => onChange('')}>{label}</DropdownMenuItem>
+          {options.map((o) => (
+            <DropdownMenuItem key={o.value} onSelect={() => onChange(o.value)}>
+              {o.label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <span className="max-w-[56px] truncate text-[10px] text-muted-foreground">
+        {selected?.label || label}
+      </span>
+    </div>
+  );
+}
+
+/** Splitwise-style compact fields for the primary description/category/amount/account
+ * inputs — icon-square pickers next to underlined inputs, matching the reference mock.
+ * Reads/writes the same react-hook-form instance ConfigurableForm creates, via context
+ * (rendered as ConfigurableForm's `childrenBefore`, inside its FormProvider).
+ * ponytail: category/account pickers only list existing options, no inline "create new"
+ * here — that still works via the Categories/Accounts pages. Add inline create if asked. */
+function TransactionQuickFields({
+  categories,
+  accounts,
+  onDescriptionChange,
+  descriptionSuggestions,
+}: {
+  categories: { value: string; label: string; color?: string; icon?: string; iconUrl?: string }[];
+  accounts: { value: string; label: string; currency?: string }[];
+  onDescriptionChange?: (value: string) => void;
+  descriptionSuggestions?: React.ReactNode;
+}) {
+  const { register, watch, setValue } = useFormContext<TransactionFormData>();
+  const descriptionField = register('description');
+  const categoryId = watch('categoryId');
+  const accountId = watch('accountId');
+  const type = watch('type');
+  const currency = watch('currency');
+  const dateValue = watch('date');
+  const isExpense = type === 'expense';
+  const currencySymbol = (currency && SUPPORTED_CURRENCIES[currency]?.symbol) || '';
+
+  const toggleSign = () =>
+    setValue('type', isExpense ? 'income' : 'expense', {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+
+  const handleAccountChange = (id: string) => {
+    setValue('accountId', id, { shouldDirty: true, shouldValidate: true });
+    const account = accounts.find((a) => a.value === id);
+    if (account?.currency) {
+      setValue('currency', account.currency, { shouldDirty: true });
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center gap-3">
+        <IconSquarePicker
+          icon={Tag}
+          label="Category"
+          value={categoryId || ''}
+          onChange={(v) => setValue('categoryId', v, { shouldDirty: true, shouldValidate: true })}
+          options={categories}
+        />
+        <div className="relative flex-1">
+          <input
+            {...descriptionField}
+            onChange={(e) => {
+              descriptionField.onChange(e);
+              onDescriptionChange?.(e.target.value);
+            }}
+            placeholder="Enter a description"
+            className="w-full border-0 border-b border-border bg-transparent pb-2 text-lg placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+          />
+          {descriptionSuggestions}
+        </div>
+      </div>
+      <div className="flex items-center gap-3">
+        <IconSquarePicker
+          icon={Wallet}
+          label="Account"
+          value={accountId || ''}
+          onChange={handleAccountChange}
+          options={accounts}
+        />
+        <div className="relative flex-1">
+          <div className="absolute left-0 bottom-1.5 flex h-7 w-8 items-center">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Currency"
+                  className="text-lg text-muted-foreground"
+                >
+                  {currencySymbol}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="max-h-72 overflow-y-auto">
+                {CURRENCY_OPTIONS.map((o) => (
+                  <DropdownMenuItem
+                    key={o.value}
+                    onSelect={() => setValue('currency', o.value, { shouldDirty: true })}
+                  >
+                    {o.label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+          <input
+            {...register('amount', { valueAsNumber: true })}
+            type="number"
+            step="0.01"
+            placeholder="0.00"
+            className="w-full border-0 border-b border-border bg-transparent pb-2 pl-6 pr-9 text-2xl placeholder:text-muted-foreground focus:outline-none focus:border-primary [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          />
+          <button
+            type="button"
+            onClick={toggleSign}
+            aria-label={
+              isExpense
+                ? 'Expense — click to switch to income'
+                : 'Income — click to switch to expense'
+            }
+            className={`absolute bottom-1 right-0 flex h-7 w-7 items-center justify-center ${
+              isExpense
+                ? 'text-destructive hover:text-destructive/80'
+                : 'text-success hover:text-success/80'
+            }`}
+          >
+            {isExpense ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownLeft className="h-4 w-4" />}
+          </button>
+        </div>
+        <div className="relative" title={dateValue ? format(new Date(dateValue), 'MMM d, yyyy') : undefined}>
+          <CalendarDateIcon date={dateValue} />
+          <input
+            {...register('date')}
+            type="date"
+            aria-label="Date"
+            className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
+          />
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -369,6 +583,35 @@ export default function TransactionModal({
               submitLabel: transaction ? 'Update Transaction' : 'Add Transaction',
               onDirtyChange: setIsDirty,
               initialValues: formValues,
+              childrenBefore: !isMultiItem && (
+                <TransactionQuickFields
+                  categories={(categories || []).map((c: any) => ({
+                    value: c.id,
+                    label: c.name,
+                    color: c.color,
+                    icon: c.icon,
+                    iconUrl: c.iconUrl,
+                  }))}
+                  accounts={extractArrayData(accounts).map((a: any) => ({
+                    value: a.id,
+                    label: a.name,
+                    currency: a.currency,
+                  }))}
+                  onDescriptionChange={handleDescriptionChange}
+                  descriptionSuggestions={
+                    showSuggestions &&
+                    !transaction && (
+                      <TransactionSuggestions
+                        description={descriptionInput}
+                        onSelectSuggestion={handleSelectSuggestion}
+                        onClose={() => setShowSuggestions(false)}
+                        categories={categories || []}
+                        accounts={accounts || []}
+                      />
+                    )
+                  }
+                />
+              ),
               onFieldChange: (fieldName: string, value: unknown) => {
                 if (fieldName === 'description') {
                   handleDescriptionChange(value as string);
@@ -391,17 +634,6 @@ export default function TransactionModal({
               />
             }
             renderFieldExtra={(fieldName) => {
-              if (fieldName === 'description' && showSuggestions && !transaction) {
-                return (
-                  <TransactionSuggestions
-                    description={descriptionInput}
-                    onSelectSuggestion={handleSelectSuggestion}
-                    onClose={() => setShowSuggestions(false)}
-                    categories={categories || []}
-                    accounts={accounts || []}
-                  />
-                );
-              }
               if (fieldName === 'sourceType') {
                 return (
                   <SourceLinkSelector
@@ -415,27 +647,33 @@ export default function TransactionModal({
               return null;
             }}
           >
-            {/* Multi-item toggle */}
-            <div className="flex items-center gap-2 p-3 bg-muted rounded-lg border">
-              <Checkbox
-                id="multi-item-toggle"
-                checked={isMultiItem}
-                onCheckedChange={(checked) => {
-                  setIsMultiItem(!!checked);
-                  if (checked && lineItems.length === 0) {
-                    // Initialize with one empty item
-                    setLineItems([{ categoryId: '', description: '', amount: 0 }]);
-                  }
+            {/* Multi-item toggle — collapsed to a link until opted into, same pattern as the
+                advanced-options toggle above */}
+            {!isMultiItem ? (
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                onClick={() => {
+                  setIsMultiItem(true);
+                  setLineItems([{ categoryId: '', description: '', amount: 0 }]);
                 }}
-              />
-              <Label htmlFor="multi-item-toggle" className="cursor-pointer">
-                Multiple items with different categories
-              </Label>
-            </div>
-
-            {/* Multi-item form */}
-            {isMultiItem && (
+                className="h-auto p-0 font-medium"
+              >
+                + Split into multiple items
+              </Button>
+            ) : (
               <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id="multi-item-toggle"
+                    checked={isMultiItem}
+                    onCheckedChange={(checked) => setIsMultiItem(!!checked)}
+                  />
+                  <Label htmlFor="multi-item-toggle" className="cursor-pointer">
+                    Multiple items with different categories
+                  </Label>
+                </div>
                 <MultiItemTransactionForm
                   categories={categories || []}
                   value={lineItems}

@@ -7,17 +7,15 @@ describe('BudgetsService.create', () => {
     const budgetRepository = {
         create: jest.fn((data) => data),
         save: jest.fn(async (budget) => ({ id: 'budget-1', ...budget })),
-        findOne: jest.fn(async () => ({
-            id: 'budget-1',
-            scope: entities_1.BudgetScope.CATEGORY,
-            userId: 'user-1',
-        })),
+        findOne: jest.fn(async ({ where } = {}) => where?.id ? { id: where.id, scope: entities_1.BudgetScope.CATEGORY, userId: where.userId } : null),
     };
     const transactionRepository = { find: jest.fn(async () => []) };
     const categoryRepository = {};
+    const accountRepository = { findOne: jest.fn(async () => undefined) };
+    const userRepository = { findOne: jest.fn(async () => undefined) };
     const auditService = { createAuditLog: jest.fn(async () => undefined) };
     const cacheService = {};
-    const service = new budgets_service_1.BudgetsService(budgetRepository, transactionRepository, categoryRepository, undefined, undefined, auditService, cacheService);
+    const service = new budgets_service_1.BudgetsService(budgetRepository, transactionRepository, categoryRepository, accountRepository, userRepository, undefined, undefined, auditService, cacheService);
     beforeEach(() => jest.clearAllMocks());
     it('maps the DTO "type" field to the entity\'s "scope" column instead of dropping it', async () => {
         await service.create('user-1', {
@@ -57,6 +55,22 @@ describe('BudgetsService.create', () => {
             idempotencyKey: 'plan-2026-01',
         });
         expect(budgetRepository.create).not.toHaveBeenCalled();
+        expect(budgetRepository.save).not.toHaveBeenCalled();
+    });
+    it('rejects a second active budget for the same scope and period instead of forking the numbers', async () => {
+        budgetRepository.findOne.mockResolvedValueOnce({
+            id: 'budget-existing',
+            name: 'Overall',
+            scope: entities_1.BudgetScope.OVERALL,
+            userId: 'user-1',
+        });
+        await expect(service.create('user-1', {
+            name: 'Overall (again)',
+            amount: 2000,
+            period: entities_1.RecurrencePeriod.MONTHLY,
+            type: entities_1.BudgetScope.OVERALL,
+            startDate: '2026-01-01',
+        })).rejects.toThrow(common_1.ConflictException);
         expect(budgetRepository.save).not.toHaveBeenCalled();
     });
     it('maps alertThreshold to alertThresholdPercent', async () => {

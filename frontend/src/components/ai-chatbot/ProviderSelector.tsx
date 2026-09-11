@@ -1,5 +1,6 @@
 import React from 'react';
 import { useAuthStore } from '@stores/authStore';
+import { selectClassName } from '@/components/ui/select';
 
 export interface ProviderSelectorProps {
   value: string;
@@ -59,10 +60,7 @@ export const ProviderSelector: React.FC<ProviderSelectorProps> = ({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
-        className="w-full px-3 py-2 border border-border rounded-lg
-                   bg-background text-foreground
-                   focus:ring-2 focus:ring-primary focus:border-transparent
-                   disabled:opacity-50 disabled:cursor-not-allowed"
+        className={selectClassName({ className: 'w-full' })}
       >
         {availableProviders.map(([key, provider]) => (
           <option key={key} value={key}>

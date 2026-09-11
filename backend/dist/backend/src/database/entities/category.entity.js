@@ -34,6 +34,10 @@ __decorate([
     __metadata("design:type", String)
 ], Category.prototype, "icon", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ type: 'text', nullable: true, name: 'icon_url' }),
+    __metadata("design:type", String)
+], Category.prototype, "iconUrl", void 0);
+__decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 16, nullable: true }),
     __metadata("design:type", String)
 ], Category.prototype, "color", void 0);
