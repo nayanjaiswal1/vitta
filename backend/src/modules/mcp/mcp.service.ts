@@ -120,13 +120,16 @@ export const MCP_TOOLS: McpToolDef[] = [
     name: 'transaction_create',
     category: 'transactions',
     description:
-      'Create a transaction. Pass fields directly for a single transaction — use `lineItems` (each with amount, description, optional categoryId) to record one invoice as ONE transaction with categorized line items, not several transactions. Or pass { transactions: [...] } to create many independent transactions in one call. Every `categoryId` (top-level and per line item) also accepts a plain category name — it is resolved against the user\'s categories or created if it doesn\'t exist yet, so you don\'t need categories_list/category_create first.',
+      "Create a transaction. Pass fields directly for a single transaction — use `lineItems` (each with amount, description, optional categoryId) to record one invoice as ONE transaction with categorized line items, not several transactions. Or pass { transactions: [...] } to create many independent transactions in one call. Every `categoryId` (top-level and per line item) also accepts a plain category name — it is resolved against the user's categories or created if it doesn't exist yet, so you don't need categories_list/category_create first.",
     scopes: [ApiTokenScope.WRITE],
     inputSchema: {
       type: 'object',
       properties: {
         accountId: { type: 'string' },
-        categoryId: { type: 'string', description: 'Category id, or a plain name to resolve/create' },
+        categoryId: {
+          type: 'string',
+          description: 'Category id, or a plain name to resolve/create',
+        },
         amount: money,
         description: { type: 'string' },
         date: isoDate,
@@ -158,7 +161,10 @@ export const MCP_TOOLS: McpToolDef[] = [
             properties: {
               amount: money,
               description: { type: 'string' },
-              categoryId: { type: 'string', description: 'Category id, or a plain name to resolve/create' },
+              categoryId: {
+                type: 'string',
+                description: 'Category id, or a plain name to resolve/create',
+              },
             },
           },
         },
@@ -196,12 +202,17 @@ export const MCP_TOOLS: McpToolDef[] = [
             },
             paidByMemberId: {
               type: 'string',
-              description: 'Who paid: a memberId, userId, or "new:<index>" into newGroup.participants. Defaults to the caller.',
+              description:
+                'Who paid: a memberId, userId, or "new:<index>" into newGroup.participants. Defaults to the caller.',
             },
-            splitType: { type: 'string', enum: ['equal', 'exact', 'percentage', 'shares', 'itemized'] },
+            splitType: {
+              type: 'string',
+              enum: ['equal', 'exact', 'percentage', 'shares', 'itemized'],
+            },
             splits: {
               type: 'object',
-              description: 'Required for non-itemized splitType: participant reference -> amount owed',
+              description:
+                'Required for non-itemized splitType: participant reference -> amount owed',
             },
           },
         },
@@ -808,7 +819,10 @@ export class McpService {
    * Creates one budget, or many in a single call when `budgets` is an array (e.g. a full
    * monthly plan across several categories). Mirrors transactionCreate's batch shape.
    */
-  async budgetCreate(userId: string, data: Record<string, any> & { budgets?: Record<string, any>[] }) {
+  async budgetCreate(
+    userId: string,
+    data: Record<string, any> & { budgets?: Record<string, any>[] },
+  ) {
     if (Array.isArray(data.budgets)) {
       if (data.budgets.length > MAX_BULK_BUDGETS) {
         throw new HttpException(

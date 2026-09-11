@@ -74,12 +74,16 @@ export class SplitAllocationDto {
 }
 
 export class SplitTransactionDto {
-  @ApiPropertyOptional({ description: 'Split with an existing group (mutually exclusive with newGroup)' })
+  @ApiPropertyOptional({
+    description: 'Split with an existing group (mutually exclusive with newGroup)',
+  })
   @IsOptional()
   @IsUUID('4')
   groupId?: string;
 
-  @ApiPropertyOptional({ description: 'Create a new group for this split (mutually exclusive with groupId)' })
+  @ApiPropertyOptional({
+    description: 'Create a new group for this split (mutually exclusive with groupId)',
+  })
   @IsOptional()
   @ValidateNested()
   @Type(() => NewSplitGroupDto)

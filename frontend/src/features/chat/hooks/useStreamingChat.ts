@@ -2,10 +2,7 @@ import { useState, useCallback, useRef } from 'react';
 import type { Message } from '@/types/api.types';
 
 // Re-export consolidated types from api.types for backwards compatibility
-export type {
-  Message as ChatMessage,
-  Citation,
-} from '@/types/api.types';
+export type { Message as ChatMessage, Citation } from '@/types/api.types';
 
 /**
  * Options for useStreamingChat hook

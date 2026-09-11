@@ -5,7 +5,8 @@ export const transactionsApi = {
   getAll: (params?: any): ApiResponse<any[]> => api.get('/transactions', { params }),
   getOne: (id: string): ApiResponse<any> => api.get(`/transactions/${id}`),
   getById: (id: string): ApiResponse<any> => api.get(`/transactions/${id}`),
-  getSource: (id: string): ApiResponse<TransactionSourceData> => api.get(`/transactions/${id}/source`),
+  getSource: (id: string): ApiResponse<TransactionSourceData> =>
+    api.get(`/transactions/${id}/source`),
   create: (data: any): ApiResponse<any> => api.post('/transactions', data),
   update: (id: string, data: any): ApiResponse<any> => api.patch(`/transactions/${id}`, data),
   delete: (id: string): ApiResponse<void> => api.delete(`/transactions/${id}`),
@@ -45,7 +46,9 @@ export const transactionsApi = {
   deletePattern: (patternId: string): ApiResponse<void> =>
     api.delete(`/transactions/patterns/${patternId}`),
   // AI display name + icon
-  generateAiName: (id: string): ApiResponse<{ aiDisplayName: string | null; aiIconKey: string | null }> =>
+  generateAiName: (
+    id: string,
+  ): ApiResponse<{ aiDisplayName: string | null; aiIconKey: string | null }> =>
     api.post(`/transactions/${id}/ai-name`),
   // Splitwise-style split (whole-amount or itemized) with a group or one-to-one participant
   splitTransaction: (id: string, data: any): ApiResponse<any> =>

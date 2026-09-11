@@ -5,14 +5,20 @@ describe('McpService category resolution', () => {
 
   function buildService(existing: { id: string; name: string }[] = []) {
     const categoriesService = {
-      findAll: jest.fn().mockImplementation((_userId: string, filters: { search?: string }) =>
-        Promise.resolve(
-          existing.filter((c) => c.name.toLowerCase().includes((filters.search || '').toLowerCase())),
+      findAll: jest
+        .fn()
+        .mockImplementation((_userId: string, filters: { search?: string }) =>
+          Promise.resolve(
+            existing.filter((c) =>
+              c.name.toLowerCase().includes((filters.search || '').toLowerCase()),
+            ),
+          ),
         ),
-      ),
-      create: jest.fn().mockImplementation((_userId: string, dto: { name: string }) =>
-        Promise.resolve({ id: 'created-id', name: dto.name }),
-      ),
+      create: jest
+        .fn()
+        .mockImplementation((_userId: string, dto: { name: string }) =>
+          Promise.resolve({ id: 'created-id', name: dto.name }),
+        ),
     };
     const service = new McpService(
       {} as any,
@@ -47,7 +53,11 @@ describe('McpService category resolution', () => {
 
   it('creates a new category when no existing one matches the name', async () => {
     const { service, categoriesService } = buildService([]);
-    const result = await (service as any).resolveCategoryId('user-1', 'Household & Kitchen', 'expense');
+    const result = await (service as any).resolveCategoryId(
+      'user-1',
+      'Household & Kitchen',
+      'expense',
+    );
     expect(result).toBe('created-id');
     expect(categoriesService.create).toHaveBeenCalledWith('user-1', {
       name: 'Household & Kitchen',

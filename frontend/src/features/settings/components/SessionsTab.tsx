@@ -134,7 +134,9 @@ export default function SessionsTab() {
                           : 'bg-muted text-muted-foreground'
                       }`}
                     >
-                      {getDeviceIcon(getDeviceInfoObject(session.deviceInfo)?.deviceType ?? 'Desktop')}
+                      {getDeviceIcon(
+                        getDeviceInfoObject(session.deviceInfo)?.deviceType ?? 'Desktop',
+                      )}
                     </div>
 
                     <div className="flex-1 min-w-0">

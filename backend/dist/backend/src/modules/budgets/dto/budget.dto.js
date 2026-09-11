@@ -93,7 +93,9 @@ __decorate([
     __metadata("design:type", String)
 ], CreateBudgetDto.prototype, "notes", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Repeat calls with the same key return the existing budget instead of creating a duplicate' }),
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Repeat calls with the same key return the existing budget instead of creating a duplicate',
+    }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)

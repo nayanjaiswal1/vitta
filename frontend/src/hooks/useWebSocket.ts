@@ -12,10 +12,7 @@ interface UseWebSocketOptions {
 }
 
 export function useWebSocket(options: UseWebSocketOptions = {}) {
-  const {
-    namespace = '/notifications',
-    autoConnect = true,
-  } = options;
+  const { namespace = '/notifications', autoConnect = true } = options;
 
   const socketRef = useRef<Socket | null>(null);
   const { user } = useAuthStore();

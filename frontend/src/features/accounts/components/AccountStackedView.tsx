@@ -3,7 +3,11 @@
  */
 
 import { memo } from 'react';
-import { AccountWithStatus, AccountActions as AccountActionsType, ReconciliationStatus } from '@/types/account.types';
+import {
+  AccountWithStatus,
+  AccountActions as AccountActionsType,
+  ReconciliationStatus,
+} from '@/types/account.types';
 import type { AccountType } from '@/types/entities';
 import { AccountIcon } from './AccountIcon';
 import { AccountBalance } from './AccountBalance';
@@ -70,7 +74,9 @@ export const AccountStackedView = memo<AccountStackedViewProps>(({ accounts, act
             {/* Type & Status */}
             <div className="flex items-center gap-3 pt-2">
               <AccountBadge type={account.type as AccountType} />
-              <ReconciliationStatusBadge status={account.reconciliationStatus as ReconciliationStatus} />
+              <ReconciliationStatusBadge
+                status={account.reconciliationStatus as ReconciliationStatus}
+              />
             </div>
 
             {/* View Details Link */}

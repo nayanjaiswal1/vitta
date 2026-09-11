@@ -191,7 +191,7 @@ export declare class ChatController {
             };
             documentSummary: Record<string, any> | import("../../database/entities").DocumentProcessingResponse;
             collaboration: {
-                contextType: "family" | "group" | "lend" | "borrow" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared";
+                contextType: "family" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
                 contextId: string;
                 payerParticipantId: string;
                 splitMethod: "equal" | "exact" | "percentage" | "shares";

@@ -38,7 +38,11 @@ interface Participant {
 
 type SplitMode = 'existing' | 'new';
 
-export function SplitTransactionModal({ isOpen, onClose, transaction }: SplitTransactionModalProps) {
+export function SplitTransactionModal({
+  isOpen,
+  onClose,
+  transaction,
+}: SplitTransactionModalProps) {
   const queryClient = useQueryClient();
   const currentUser = useAuthStore((state) => state.user);
   const { symbol, formatLocale } = useCurrency();
@@ -92,7 +96,10 @@ export function SplitTransactionModal({ isOpen, onClose, transaction }: SplitTra
         name:
           m.userId === currentUser?.id
             ? 'You'
-            : m.displayName || m.externalName || [m.user?.firstName, m.user?.lastName].filter(Boolean).join(' ') || 'Member',
+            : m.displayName ||
+              m.externalName ||
+              [m.user?.firstName, m.user?.lastName].filter(Boolean).join(' ') ||
+              'Member',
       }));
     }
     return [you, ...newParticipants];
@@ -118,7 +125,11 @@ export function SplitTransactionModal({ isOpen, onClose, transaction }: SplitTra
   };
 
   const equalSplits = useMemo(
-    () => splitEqually(amount, participants.map((p) => p.key)),
+    () =>
+      splitEqually(
+        amount,
+        participants.map((p) => p.key),
+      ),
     [amount, participants],
   );
 
@@ -297,7 +308,9 @@ export function SplitTransactionModal({ isOpen, onClose, transaction }: SplitTra
 
             {/* Split type */}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-foreground">Split method</label>
+              <label className="mb-1.5 block text-sm font-medium text-foreground">
+                Split method
+              </label>
               <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
                 <Button
                   type="button"
@@ -343,7 +356,10 @@ export function SplitTransactionModal({ isOpen, onClose, transaction }: SplitTra
                       <tr className="border-b border-border bg-muted/5">
                         <th className="p-2 text-left font-medium text-muted-foreground">Item</th>
                         {participants.map((p) => (
-                          <th key={p.key} className="p-2 text-center font-medium text-muted-foreground">
+                          <th
+                            key={p.key}
+                            className="p-2 text-center font-medium text-muted-foreground"
+                          >
                             {p.name}
                           </th>
                         ))}

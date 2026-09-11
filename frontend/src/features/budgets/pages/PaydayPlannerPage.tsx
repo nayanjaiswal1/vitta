@@ -115,7 +115,11 @@ export default function PaydayPlannerPage() {
   const categoryBreakdown = CATEGORIES.filter((c) => selectedCategories.has(c)).map((cat) => {
     const entered = categoryAmounts[cat];
     const estimated = entered === '' || entered === undefined;
-    return { category: cat, amount: estimated ? CATEGORY_DEFAULTS[cat] : Number(entered), estimated };
+    return {
+      category: cat,
+      amount: estimated ? CATEGORY_DEFAULTS[cat] : Number(entered),
+      estimated,
+    };
   });
 
   const totalFixed = rentNum + familyNum + mobileNum;
@@ -559,7 +563,14 @@ export default function PaydayPlannerPage() {
                 <div className="space-y-2">
                   {validAccounts.map((acc, i) => {
                     const kind = classifyAccount(acc.purpose);
-                    const inAmt = kind === 'salary' ? salaryNum : kind === 'daily' ? dailyTransfer : kind === 'savings' ? savingsTransfer : 0;
+                    const inAmt =
+                      kind === 'salary'
+                        ? salaryNum
+                        : kind === 'daily'
+                          ? dailyTransfer
+                          : kind === 'savings'
+                            ? savingsTransfer
+                            : 0;
                     const outAmt =
                       kind === 'salary'
                         ? ccTotal + totalFixed + dailyTransfer + savingsTransfer

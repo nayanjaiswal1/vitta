@@ -7,7 +7,11 @@ describe('BudgetsService.create', () => {
     const budgetRepository = {
         create: jest.fn((data) => data),
         save: jest.fn(async (budget) => ({ id: 'budget-1', ...budget })),
-        findOne: jest.fn(async () => ({ id: 'budget-1', scope: entities_1.BudgetScope.CATEGORY, userId: 'user-1' })),
+        findOne: jest.fn(async () => ({
+            id: 'budget-1',
+            scope: entities_1.BudgetScope.CATEGORY,
+            userId: 'user-1',
+        })),
     };
     const transactionRepository = { find: jest.fn(async () => []) };
     const categoryRepository = {};
@@ -39,7 +43,11 @@ describe('BudgetsService.create', () => {
         expect(budgetRepository.save).not.toHaveBeenCalled();
     });
     it('returns the existing budget instead of creating a duplicate when idempotencyKey repeats', async () => {
-        budgetRepository.findOne.mockResolvedValueOnce({ id: 'budget-existing', scope: entities_1.BudgetScope.OVERALL, userId: 'user-1' });
+        budgetRepository.findOne.mockResolvedValueOnce({
+            id: 'budget-existing',
+            scope: entities_1.BudgetScope.OVERALL,
+            userId: 'user-1',
+        });
         await service.create('user-1', {
             name: 'Overall',
             amount: 1000,

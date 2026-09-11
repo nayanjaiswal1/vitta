@@ -108,9 +108,7 @@ export function AccountCardsView({
                         </p>
                       </div>
 
-                      <div
-                        className={`flex gap-2 ${isSelected ? 'opacity-100' : 'group-reveal'}`}
-                      >
+                      <div className={`flex gap-2 ${isSelected ? 'opacity-100' : 'group-reveal'}`}>
                         <Button
                           variant="ghost"
                           size="icon"

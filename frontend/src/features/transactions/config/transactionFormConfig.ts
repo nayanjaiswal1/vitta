@@ -187,7 +187,11 @@ export function getTransactionFormConfig(
           ] as FormConfig<TransactionFormData>['sections'])
         : []),
     ],
-    schema: transactionSchema as unknown as ZodType<TransactionFormData, ZodTypeDef, TransactionFormData>,
+    schema: transactionSchema as unknown as ZodType<
+      TransactionFormData,
+      ZodTypeDef,
+      TransactionFormData
+    >,
     defaultValues: {
       type: transaction?.type || 'expense',
       amount: transaction?.amount || 0,

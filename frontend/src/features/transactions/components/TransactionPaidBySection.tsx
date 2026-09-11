@@ -18,7 +18,10 @@ interface NewParticipant {
 export interface TransactionPaidByValue {
   mode: 'me' | 'split';
   groupId?: string;
-  newGroup?: { name: string; participants: { displayName: string; email?: string; phone?: string }[] };
+  newGroup?: {
+    name: string;
+    participants: { displayName: string; email?: string; phone?: string }[];
+  };
   paidByMemberId?: string;
   splits?: Record<string, number>;
 }
@@ -33,7 +36,11 @@ interface TransactionPaidBySectionProps {
  * or person picked from a quick carousel (search falls back to the full list). Picking a
  * group/person expands its members inline so the equal split is assigned right here, instead
  * of saving the transaction first and opening a separate split modal afterward. */
-export function TransactionPaidBySection({ amount, description, onChange }: TransactionPaidBySectionProps) {
+export function TransactionPaidBySection({
+  amount,
+  description,
+  onChange,
+}: TransactionPaidBySectionProps) {
   const currentUser = useAuthStore((state) => state.user);
   const { symbol } = useCurrency();
 
@@ -88,7 +95,9 @@ export function TransactionPaidBySection({ amount, description, onChange }: Tran
       return;
     }
     const activeParticipants =
-      selection === 'new' ? [{ key: currentUser?.id || 'self', name: 'You' }, ...newParticipants] : participants;
+      selection === 'new'
+        ? [{ key: currentUser?.id || 'self', name: 'You' }, ...newParticipants]
+        : participants;
     const keys = activeParticipants.map((p) => p.key).filter((k) => !excludedKeys.has(k));
     onChange({
       mode: 'split',
@@ -245,7 +254,9 @@ export function TransactionPaidBySection({ amount, description, onChange }: Tran
                     type="button"
                     onClick={() => toggleParticipant(p.key)}
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded border-2 ${
-                      excludedKeys.has(p.key) ? 'border-border' : 'border-primary bg-primary text-primary-foreground'
+                      excludedKeys.has(p.key)
+                        ? 'border-border'
+                        : 'border-primary bg-primary text-primary-foreground'
                     }`}
                   >
                     {!excludedKeys.has(p.key) && <Check className="h-3.5 w-3.5" />}
@@ -260,7 +271,9 @@ export function TransactionPaidBySection({ amount, description, onChange }: Tran
                     {paidBy === p.key && ' (paid)'}
                   </button>
                   <span className="text-muted-foreground">
-                    {excludedKeys.has(p.key) ? '—' : `${symbol ? symbol() : ''} ${(equalSplits[p.key] || 0).toFixed(2)}`}
+                    {excludedKeys.has(p.key)
+                      ? '—'
+                      : `${symbol ? symbol() : ''} ${(equalSplits[p.key] || 0).toFixed(2)}`}
                   </span>
                 </div>
               ))}

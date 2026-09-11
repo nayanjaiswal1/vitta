@@ -78,7 +78,10 @@ export class CreateBudgetDto {
   @IsString()
   notes?: string;
 
-  @ApiPropertyOptional({ description: 'Repeat calls with the same key return the existing budget instead of creating a duplicate' })
+  @ApiPropertyOptional({
+    description:
+      'Repeat calls with the same key return the existing budget instead of creating a duplicate',
+  })
   @IsOptional()
   @IsString()
   idempotencyKey?: string;

@@ -123,7 +123,8 @@ export class TransactionsController {
   @Post(':id/split')
   @Ownership(Transaction)
   @ApiOperation({
-    summary: 'Split a transaction (whole-amount or itemized) with a group or one-to-one participant',
+    summary:
+      'Split a transaction (whole-amount or itemized) with a group or one-to-one participant',
   })
   splitTransaction(
     @Param('id') id: string,

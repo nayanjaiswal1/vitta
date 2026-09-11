@@ -10,7 +10,8 @@ export function extractArrayData<T>(
 
 export function extractData<T>(response: T | { data: T } | undefined | null): T | undefined {
   if (!response) return undefined;
-  if (typeof response === 'object' && response !== null && 'data' in response) return (response as { data: T }).data;
+  if (typeof response === 'object' && response !== null && 'data' in response)
+    return (response as { data: T }).data;
   return response as T;
 }
 

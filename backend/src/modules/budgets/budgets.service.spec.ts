@@ -6,7 +6,11 @@ describe('BudgetsService.create', () => {
   const budgetRepository = {
     create: jest.fn((data: any) => data),
     save: jest.fn(async (budget: any) => ({ id: 'budget-1', ...budget })),
-    findOne: jest.fn(async () => ({ id: 'budget-1', scope: BudgetScope.CATEGORY, userId: 'user-1' })),
+    findOne: jest.fn(async () => ({
+      id: 'budget-1',
+      scope: BudgetScope.CATEGORY,
+      userId: 'user-1',
+    })),
   };
   const transactionRepository = { find: jest.fn(async () => []) };
   const categoryRepository = {};
@@ -54,7 +58,11 @@ describe('BudgetsService.create', () => {
   });
 
   it('returns the existing budget instead of creating a duplicate when idempotencyKey repeats', async () => {
-    budgetRepository.findOne.mockResolvedValueOnce({ id: 'budget-existing', scope: BudgetScope.OVERALL, userId: 'user-1' });
+    budgetRepository.findOne.mockResolvedValueOnce({
+      id: 'budget-existing',
+      scope: BudgetScope.OVERALL,
+      userId: 'user-1',
+    });
 
     await service.create('user-1', {
       name: 'Overall',
@@ -111,7 +119,9 @@ describe('BudgetsService.create', () => {
         categoryId: 'cat-1',
         startDate: '2026-01-01',
       } as any),
-    ).rejects.toThrow('type "expense" is invalid — must be one of: overall, category, tag, account, group');
+    ).rejects.toThrow(
+      'type "expense" is invalid — must be one of: overall, category, tag, account, group',
+    );
     expect(budgetRepository.save).not.toHaveBeenCalled();
   });
 

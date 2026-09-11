@@ -19,9 +19,7 @@ let AdminModule = class AdminModule {
 exports.AdminModule = AdminModule;
 exports.AdminModule = AdminModule = __decorate([
     (0, common_1.Module)({
-        imports: [
-            typeorm_1.TypeOrmModule.forFeature([entities_1.User, entities_1.Transaction, entities_1.Budget, entities_1.Account, entities_1.AuditLog, entities_1.Subscription]),
-        ],
+        imports: [typeorm_1.TypeOrmModule.forFeature([entities_1.User, entities_1.Transaction, entities_1.Budget, entities_1.Account, entities_1.AuditLog, entities_1.Subscription])],
         controllers: [admin_controller_1.AdminController, feature_flags_admin_controller_1.FeatureFlagsAdminController],
         providers: [admin_service_1.AdminService, admin_dashboard_service_1.AdminDashboardService],
         exports: [admin_service_1.AdminService, admin_dashboard_service_1.AdminDashboardService],

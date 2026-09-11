@@ -5,7 +5,7 @@ interface AllowancesSectionProps {
   isAdmin?: boolean;
 }
 
-export default function AllowancesSection({}: AllowancesSectionProps) {
+export default function AllowancesSection(_props: AllowancesSectionProps) {
   return (
     <Card>
       <CardHeader>

@@ -62,13 +62,7 @@ export default function FileUploadModal({
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
   const queryClient = useQueryClient();
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    setValue,
-    watch,
-  } = useForm<ReviewFormData>({
+  const { register, handleSubmit, reset, setValue, watch } = useForm<ReviewFormData>({
     resolver: zodResolver(reviewFormSchema),
     defaultValues: {
       merchantName: '',

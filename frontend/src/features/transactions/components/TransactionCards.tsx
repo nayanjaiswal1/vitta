@@ -47,7 +47,9 @@ export default function TransactionCards({
         size="sm"
         title="No transactions found"
         description="Add your first transaction to get started."
-        action={onAddFirst ? { label: 'Add Your First Transaction', onClick: onAddFirst } : undefined}
+        action={
+          onAddFirst ? { label: 'Add Your First Transaction', onClick: onAddFirst } : undefined
+        }
         fullPage={fullPageEmptyState}
       />
     );
@@ -206,9 +208,7 @@ export default function TransactionCards({
   return (
     <div className="space-y-3">
       {safeTransactions.map((transaction) => (
-        <div key={transaction.id}>
-          {renderCard(transaction)}
-        </div>
+        <div key={transaction.id}>{renderCard(transaction)}</div>
       ))}
     </div>
   );

@@ -24,7 +24,11 @@ const CATEGORY_TABS: { value: SourceCategory; label: string }[] = [
 
 function toCategory(sourceType?: string): SourceCategory {
   if (sourceType === 'lend_borrow' || sourceType === 'group') return 'person_group';
-  if (sourceType === 'investment' || sourceType === 'shared_expense' || sourceType === 'recurring') {
+  if (
+    sourceType === 'investment' ||
+    sourceType === 'shared_expense' ||
+    sourceType === 'recurring'
+  ) {
     return sourceType;
   }
   return 'manual';
@@ -45,7 +49,9 @@ export function SourceLinkSelector({
     setValue('sourceId', null);
     if (next === 'person_group') {
       // Keep whichever of the two it already was; default to lend_borrow
-      setValue('sourceType', sourceType === 'group' ? 'group' : 'lend_borrow', { shouldDirty: true });
+      setValue('sourceType', sourceType === 'group' ? 'group' : 'lend_borrow', {
+        shouldDirty: true,
+      });
     } else {
       setValue('sourceType', next, { shouldDirty: true });
     }
@@ -55,7 +61,10 @@ export function SourceLinkSelector({
   const simpleOptions = (() => {
     if (category === 'investment') {
       return Array.isArray(investments)
-        ? investments.map((inv: any) => ({ value: inv.id, label: `${inv.name} - ${inv.type || ''}` }))
+        ? investments.map((inv: any) => ({
+            value: inv.id,
+            label: `${inv.name} - ${inv.type || ''}`,
+          }))
         : [];
     }
     if (category === 'shared_expense') {

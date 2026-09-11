@@ -91,13 +91,17 @@ class SplitTransactionDto {
 }
 exports.SplitTransactionDto = SplitTransactionDto;
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Split with an existing group (mutually exclusive with newGroup)' }),
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Split with an existing group (mutually exclusive with newGroup)',
+    }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsUUID)('4'),
     __metadata("design:type", String)
 ], SplitTransactionDto.prototype, "groupId", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Create a new group for this split (mutually exclusive with groupId)' }),
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Create a new group for this split (mutually exclusive with groupId)',
+    }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.ValidateNested)(),
     (0, class_transformer_1.Type)(() => NewSplitGroupDto),

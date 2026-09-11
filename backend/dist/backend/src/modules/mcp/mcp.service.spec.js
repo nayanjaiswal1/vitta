@@ -5,8 +5,12 @@ describe('McpService category resolution', () => {
     const uuid = '11111111-1111-1111-1111-111111111111';
     function buildService(existing = []) {
         const categoriesService = {
-            findAll: jest.fn().mockImplementation((_userId, filters) => Promise.resolve(existing.filter((c) => c.name.toLowerCase().includes((filters.search || '').toLowerCase())))),
-            create: jest.fn().mockImplementation((_userId, dto) => Promise.resolve({ id: 'created-id', name: dto.name })),
+            findAll: jest
+                .fn()
+                .mockImplementation((_userId, filters) => Promise.resolve(existing.filter((c) => c.name.toLowerCase().includes((filters.search || '').toLowerCase())))),
+            create: jest
+                .fn()
+                .mockImplementation((_userId, dto) => Promise.resolve({ id: 'created-id', name: dto.name })),
         };
         const service = new mcp_service_1.McpService({}, {}, {}, {}, categoriesService, {}, {}, {}, { logAction: jest.fn() }, {}, {});
         return { service, categoriesService };

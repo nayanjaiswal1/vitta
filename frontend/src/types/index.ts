@@ -68,10 +68,5 @@ export type {
 } from './api.types';
 // Enums (values) declared in group.types — re-export directly so isolatedModules
 // can see they are values, not types.
-export {
-  AllowanceFrequency,
-  HouseholdRole,
-  SpendingLimitPeriod,
-  SplitType,
-} from './group.types';
+export { AllowanceFrequency, HouseholdRole, SpendingLimitPeriod, SplitType } from './group.types';
 export type { AdminUser } from './auth.types';

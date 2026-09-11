@@ -178,7 +178,6 @@ export default function TransactionsPage() {
     },
   });
 
-
   const handleEdit = (transaction: any) => {
     navigate(`/transactions/edit/${transaction.id}`);
   };
@@ -459,65 +458,71 @@ export default function TransactionsPage() {
       {!hasNoTransactions && (
         <PageHeader
           showSearch={true}
-        searchValue={searchTerm || ''}
-        onSearchChange={handleSearchChange}
-        searchPlaceholder="Search transactions..."
-        customRight={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button onClick={handleOpenFilterModal} variant="outline" size="sm">
-              <Filter className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden xs:inline">Filters</span>
-              {activeFiltersCount > 0 && (
-                <span className="rounded-full bg-primary px-1.5 py-0.5 text-xs text-primary-foreground">
-                  {activeFiltersCount}
-                </span>
+          searchValue={searchTerm || ''}
+          onSearchChange={handleSearchChange}
+          searchPlaceholder="Search transactions..."
+          customRight={
+            <div className="flex flex-wrap items-center gap-2">
+              <Button onClick={handleOpenFilterModal} variant="outline" size="sm">
+                <Filter className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden xs:inline">Filters</span>
+                {activeFiltersCount > 0 && (
+                  <span className="rounded-full bg-primary px-1.5 py-0.5 text-xs text-primary-foreground">
+                    {activeFiltersCount}
+                  </span>
+                )}
+              </Button>
+
+              {hasEmailConnections && (
+                <Button
+                  onClick={() => syncAll()}
+                  disabled={isSyncing}
+                  variant="outline"
+                  size="sm"
+                  className={isSyncing ? 'animate-spin' : ''}
+                >
+                  {isSyncing ? <RefreshCw className="h-4 w-4" /> : <Mail className="h-4 w-4" />}
+                  Sync Emails
+                </Button>
               )}
-            </Button>
 
-            {hasEmailConnections && (
-              <Button
-                onClick={() => syncAll()}
-                disabled={isSyncing}
-                variant="outline"
-                size="sm"
-                className={isSyncing ? 'animate-spin' : ''}
-              >
-                {isSyncing ? <RefreshCw className="h-4 w-4" /> : <Mail className="h-4 w-4" />}
-                Sync Emails
-              </Button>
-            )}
-
-            <div className="inline-flex">
-              <Button
-                onClick={() =>
-                  navigate('/transactions/new', {
-                    state: filters.accountId ? { defaultAccountId: filters.accountId } : undefined,
-                  })
-                }
-                variant="default"
-                size="sm"
-                className="rounded-r-none"
-              >
-                <Plus className="h-4 w-4" />
-                Add Transaction
-              </Button>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="default" size="sm" className="rounded-l-none border-l border-primary-foreground/20 px-2">
-                    <ChevronDown className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem
-                    onClick={() => setModals((prev) => ({ ...prev, isFileUploadOpen: true }))}
-                  >
-                    <Upload className="mr-2 h-4 w-4" />
-                    Import Invoice
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <div className="inline-flex">
+                <Button
+                  onClick={() =>
+                    navigate('/transactions/new', {
+                      state: filters.accountId
+                        ? { defaultAccountId: filters.accountId }
+                        : undefined,
+                    })
+                  }
+                  variant="default"
+                  size="sm"
+                  className="rounded-r-none"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add Transaction
+                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="default"
+                      size="sm"
+                      className="rounded-l-none border-l border-primary-foreground/20 px-2"
+                    >
+                      <ChevronDown className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      onClick={() => setModals((prev) => ({ ...prev, isFileUploadOpen: true }))}
+                    >
+                      <Upload className="mr-2 h-4 w-4" />
+                      Import Invoice
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             </div>
-          </div>
           }
         />
       )}

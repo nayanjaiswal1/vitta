@@ -36,7 +36,8 @@ export function CurrencyField<TFieldValues extends FieldValues>({
   // Reflect the form's own `currency` field (e.g. transaction currency override) when present,
   // falling back to the user's global preference for forms that don't have one (e.g. account balance).
   const selectedCurrencyCode = watch('currency' as Path<TFieldValues>) as string | undefined;
-  const currencyInfo = (selectedCurrencyCode && SUPPORTED_CURRENCIES[selectedCurrencyCode]) || preferenceCurrencyInfo;
+  const currencyInfo =
+    (selectedCurrencyCode && SUPPORTED_CURRENCIES[selectedCurrencyCode]) || preferenceCurrencyInfo;
   const currencySymbol = isCurrency ? currencyInfo.symbol : '%';
 
   const currencySelect = field.props?.currencySelect as CurrencySelectConfig | undefined;
@@ -46,20 +47,28 @@ export function CurrencyField<TFieldValues extends FieldValues>({
 
   const toggleSign = () => {
     if (!sign) return;
-    setValue(sign.field as Path<TFieldValues>, (isNegative ? sign.positiveValue : sign.negativeValue) as any, {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
+    setValue(
+      sign.field as Path<TFieldValues>,
+      (isNegative ? sign.positiveValue : sign.negativeValue) as any,
+      {
+        shouldDirty: true,
+        shouldValidate: true,
+      },
+    );
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     // Typing +/- flips the sign toggle instead of being entered as a character
     if (sign && (e.key === '+' || e.key === '-')) {
       e.preventDefault();
-      setValue(sign.field as Path<TFieldValues>, (e.key === '+' ? sign.positiveValue : sign.negativeValue) as any, {
-        shouldDirty: true,
-        shouldValidate: true,
-      });
+      setValue(
+        sign.field as Path<TFieldValues>,
+        (e.key === '+' ? sign.positiveValue : sign.negativeValue) as any,
+        {
+          shouldDirty: true,
+          shouldValidate: true,
+        },
+      );
       return;
     }
     // Prevent invalid characters for number input
@@ -107,12 +116,22 @@ export function CurrencyField<TFieldValues extends FieldValues>({
           <button
             type="button"
             onClick={toggleSign}
-            aria-label={isNegative ? 'Expense — click to switch to income' : 'Income — click to switch to expense'}
+            aria-label={
+              isNegative
+                ? 'Expense — click to switch to income'
+                : 'Income — click to switch to expense'
+            }
             className={`absolute inset-y-0 right-0 z-10 flex w-7 items-center justify-center transition-colors ${
-              isNegative ? 'text-destructive hover:text-destructive/80' : 'text-success hover:text-success/80'
+              isNegative
+                ? 'text-destructive hover:text-destructive/80'
+                : 'text-success hover:text-success/80'
             }`}
           >
-            {isNegative ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownLeft className="h-4 w-4" />}
+            {isNegative ? (
+              <ArrowUpRight className="h-4 w-4" />
+            ) : (
+              <ArrowDownLeft className="h-4 w-4" />
+            )}
           </button>
         )}
         <input

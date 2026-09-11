@@ -16,7 +16,10 @@ export function CalendarDateBadge({ date }: { date: string | Date }) {
       >
         {month}
       </span>
-      <span aria-hidden="true" className="py-1 text-center text-lg font-extrabold leading-none text-foreground">
+      <span
+        aria-hidden="true"
+        className="py-1 text-center text-lg font-extrabold leading-none text-foreground"
+      >
         {d.getDate()}
       </span>
       <span className="sr-only">{`${weekday}, ${full}`}</span>

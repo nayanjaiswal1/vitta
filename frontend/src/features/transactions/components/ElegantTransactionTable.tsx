@@ -3,7 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import { ColumnDef } from '@tanstack/react-table';
 import { ElegantTable } from '@/design-system';
 import { format, isSameDay, isSameYear } from 'date-fns';
-import { Calendar, Paperclip, Save, X, Check, Link2, PenLine, SlidersHorizontal } from 'lucide-react';
+import {
+  Calendar,
+  Paperclip,
+  Save,
+  X,
+  Check,
+  Link2,
+  PenLine,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { CurrencyCode } from '@/utils/currency';
 import {
@@ -312,7 +321,10 @@ export function ElegantTransactionTable({
 
           if (!showDate && !isEditing) {
             return (
-              <div className={cellStyle} onClick={(e) => startEditing(row.original.id, 'date', e)} />
+              <div
+                className={cellStyle}
+                onClick={(e) => startEditing(row.original.id, 'date', e)}
+              />
             );
           }
 
@@ -380,7 +392,9 @@ export function ElegantTransactionTable({
           const sourceId = row.original.sourceId;
           const hasLinkedSource = sourceType && sourceType !== 'manual' && sourceId;
           const LinkedSourceIcon = hasLinkedSource ? sourceTypeIconMap[sourceType] || Link2 : null;
-          const linkedSourceLabel = hasLinkedSource ? sourceTypeLabels[sourceType] || 'Linked' : null;
+          const linkedSourceLabel = hasLinkedSource
+            ? sourceTypeLabels[sourceType] || 'Linked'
+            : null;
           const handleLinkedSourceClick = (e: React.MouseEvent) => {
             e.stopPropagation();
             if (onNavigateToSource) {
@@ -406,7 +420,11 @@ export function ElegantTransactionTable({
 
           const isEditingCategory =
             editingCell?.id === row.original.id && editingCell?.field === 'categoryId';
-          const categoryValue = getFieldValue(row.original.id, 'categoryId', row.original.categoryId);
+          const categoryValue = getFieldValue(
+            row.original.id,
+            'categoryId',
+            row.original.categoryId,
+          );
           const categoryHasChange = pendingChanges.has(`${row.original.id}-categoryId`);
           const category = getCategoryData(categoryValue);
 
@@ -421,11 +439,21 @@ export function ElegantTransactionTable({
                   autoFocus
                   onClick={(e) => e.stopPropagation()}
                   onChange={(e) => {
-                    handleBlur(row.original.id, 'categoryId', e.target.value, row.original.categoryId);
+                    handleBlur(
+                      row.original.id,
+                      'categoryId',
+                      e.target.value,
+                      row.original.categoryId,
+                    );
                     setEditingCell(null);
                   }}
                   onBlur={(e) =>
-                    handleBlur(row.original.id, 'categoryId', e.target.value, row.original.categoryId)
+                    handleBlur(
+                      row.original.id,
+                      'categoryId',
+                      e.target.value,
+                      row.original.categoryId,
+                    )
                   }
                   onKeyDown={(e) =>
                     handleKeyDown(

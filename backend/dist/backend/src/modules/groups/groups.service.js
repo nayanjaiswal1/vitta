@@ -95,7 +95,10 @@ let GroupsService = class GroupsService {
         const groups = await this.findAll(userId, filters);
         if (groups.length === 0)
             return [];
-        const withMembers = await Promise.all(groups.map((g) => this.groupRepository.findOne({ where: { id: g.id }, relations: ['members', 'members.user'] })));
+        const withMembers = await Promise.all(groups.map((g) => this.groupRepository.findOne({
+            where: { id: g.id },
+            relations: ['members', 'members.user'],
+        })));
         return withMembers.filter((g) => !!g);
     }
     async findOne(id, userId) {
@@ -359,9 +362,7 @@ let GroupsService = class GroupsService {
             return {
                 from: fromMember?.userId || fromMember?.id || suggestion.fromParticipantId,
                 fromId: fromMember?.id || suggestion.fromParticipantId,
-                fromName: fromMember
-                    ? fromMember.displayLabel
-                    : suggestion.fromParticipantId,
+                fromName: fromMember ? fromMember.displayLabel : suggestion.fromParticipantId,
                 to: toMember?.userId || toMember?.id || suggestion.toParticipantId,
                 toId: toMember?.id || suggestion.toParticipantId,
                 toName: toMember ? toMember.displayLabel : suggestion.toParticipantId,
@@ -549,7 +550,8 @@ let GroupsService = class GroupsService {
     }
     async createGroupForSplit(userId, newGroup) {
         const otherParticipants = newGroup.participants.filter((p) => p.userId !== userId);
-        const type = newGroup.type || (otherParticipants.length === 1 ? entities_1.LedgerGroupType.ONE_TO_ONE : entities_1.LedgerGroupType.GROUP);
+        const type = newGroup.type ||
+            (otherParticipants.length === 1 ? entities_1.LedgerGroupType.ONE_TO_ONE : entities_1.LedgerGroupType.GROUP);
         const group = this.groupRepository.create({
             name: newGroup.name,
             type,

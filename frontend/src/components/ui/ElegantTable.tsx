@@ -173,21 +173,25 @@ export function ElegantTable<T>({
               {headerGroup.headers.map((header) => {
                 const align = (header.column.columnDef.meta as any)?.align;
                 const alignClass =
-                  align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left';
+                  align === 'center'
+                    ? 'text-center'
+                    : align === 'right'
+                      ? 'text-right'
+                      : 'text-left';
                 return (
-                <th
-                  key={header.id}
-                  className={`border-b px-4 py-3 text-sm font-medium text-muted-foreground ${alignClass}`}
-                  style={{
-                    width: header.column.columnDef.size
-                      ? `${header.column.columnDef.size}px`
-                      : undefined,
-                  }}
-                >
-                  {header.isPlaceholder
-                    ? null
-                    : flexRender(header.column.columnDef.header, header.getContext())}
-                </th>
+                  <th
+                    key={header.id}
+                    className={`border-b px-4 py-3 text-sm font-medium text-muted-foreground ${alignClass}`}
+                    style={{
+                      width: header.column.columnDef.size
+                        ? `${header.column.columnDef.size}px`
+                        : undefined,
+                    }}
+                  >
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(header.column.columnDef.header, header.getContext())}
+                  </th>
                 );
               })}
             </tr>

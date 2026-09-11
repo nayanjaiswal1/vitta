@@ -7,12 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import {
-  LedgerEntry,
-  User,
-  Notification,
-  NotificationKind,
-} from '@database/entities';
+import { LedgerEntry, User, Notification, NotificationKind } from '@database/entities';
 // TODO: LendBorrow entity removed; LedgerEntry used as proxy. Full rewrite needed.
 // These enums/types no longer exist; using string aliases to unblock compilation.
 type LendBorrowStatus = string;

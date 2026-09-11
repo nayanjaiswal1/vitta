@@ -20,7 +20,11 @@ export function AddParticipantForm({ onAdd }: AddParticipantFormProps) {
       toast.error('Enter a name');
       return;
     }
-    onAdd({ name: name.trim(), email: email.trim() || undefined, phone: phone.trim() || undefined });
+    onAdd({
+      name: name.trim(),
+      email: email.trim() || undefined,
+      phone: phone.trim() || undefined,
+    });
     setName('');
     setEmail('');
     setPhone('');
@@ -29,7 +33,13 @@ export function AddParticipantForm({ onAdd }: AddParticipantFormProps) {
 
   if (!open) {
     return (
-      <Button type="button" onClick={() => setOpen(true)} variant="outline" size="sm" className="gap-1">
+      <Button
+        type="button"
+        onClick={() => setOpen(true)}
+        variant="outline"
+        size="sm"
+        className="gap-1"
+      >
         <UserPlus className="h-3.5 w-3.5" />
         Add person
       </Button>

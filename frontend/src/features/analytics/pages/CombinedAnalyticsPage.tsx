@@ -82,7 +82,13 @@ export default function CombinedAnalyticsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between rounded-xl border border-border bg-card p-3 shadow-card">
-        <Tabs tabs={tabs} activeTab={activeTab} onTabChange={handleTabChange} variant="underline" className="!border-b-0" />
+        <Tabs
+          tabs={tabs}
+          activeTab={activeTab}
+          onTabChange={handleTabChange}
+          variant="underline"
+          className="!border-b-0"
+        />
 
         {activeTab === 'analytics' && (
           <DropdownMenu>

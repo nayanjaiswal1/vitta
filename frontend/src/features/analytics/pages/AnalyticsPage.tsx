@@ -343,10 +343,7 @@ export default function AnalyticsPageRedesigned() {
                     </div>
                     <div className="space-y-2">
                       {categoryBreakdown.categories.map((category: any) => (
-                        <div
-                          key={category.categoryId || 'uncategorized'}
-                          className="p-3"
-                        >
+                        <div key={category.categoryId || 'uncategorized'} className="p-3">
                           <div className="mb-2 flex items-center justify-between text-sm">
                             <span className="font-medium text-foreground">
                               {category.categoryName}

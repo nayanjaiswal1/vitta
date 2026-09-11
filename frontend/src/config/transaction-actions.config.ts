@@ -10,15 +10,7 @@
  * - Extends with conditional actions based on transaction state
  */
 
-import {
-  Edit,
-  History,
-  Trash2,
-  Users,
-  Link2,
-  Upload,
-  Repeat,
-} from 'lucide-react';
+import { Edit, History, Trash2, Users, Link2, Upload, Repeat } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 /**

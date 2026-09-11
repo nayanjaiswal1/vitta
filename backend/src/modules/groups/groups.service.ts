@@ -143,7 +143,10 @@ export class GroupsService {
     // switch to a single query with relations if this ever needs to scale past a few dozen.
     const withMembers = await Promise.all(
       groups.map((g) =>
-        this.groupRepository.findOne({ where: { id: g.id }, relations: ['members', 'members.user'] }),
+        this.groupRepository.findOne({
+          where: { id: g.id },
+          relations: ['members', 'members.user'],
+        }),
       ),
     );
     return withMembers.filter((g): g is LedgerGroup => !!g);
@@ -311,7 +314,13 @@ export class GroupsService {
       } as any);
 
       const savedEntry = await manager.save(LedgerEntry, transaction);
-      await this.persistSplits(manager, savedEntry.id, createDto.splits, memberById, memberByUserId);
+      await this.persistSplits(
+        manager,
+        savedEntry.id,
+        createDto.splits,
+        memberById,
+        memberByUserId,
+      );
       return savedEntry;
     });
 
@@ -371,7 +380,13 @@ export class GroupsService {
 
       if (updateDto.splits) {
         await manager.delete(LedgerEntrySplit, { entryId: savedEntry.id });
-        await this.persistSplits(manager, savedEntry.id, updateDto.splits, memberById, memberByUserId);
+        await this.persistSplits(
+          manager,
+          savedEntry.id,
+          updateDto.splits,
+          memberById,
+          memberByUserId,
+        );
       }
 
       return savedEntry;
@@ -512,9 +527,7 @@ export class GroupsService {
       return {
         from: fromMember?.userId || fromMember?.id || suggestion.fromParticipantId,
         fromId: fromMember?.id || suggestion.fromParticipantId,
-        fromName: fromMember
-          ? fromMember.displayLabel
-          : suggestion.fromParticipantId,
+        fromName: fromMember ? fromMember.displayLabel : suggestion.fromParticipantId,
         to: toMember?.userId || toMember?.id || suggestion.toParticipantId,
         toId: toMember?.id || suggestion.toParticipantId,
         toName: toMember ? toMember.displayLabel : suggestion.toParticipantId,
@@ -675,7 +688,12 @@ export class GroupsService {
     let allocationRows: { memberId: string; lineItemId: string; shareAmount: number }[] = [];
 
     if (dto.splitType === LedgerSplitType.ITEMIZED) {
-      const result = this.computeItemizedSplit(transaction.lineItems, dto.allocations, memberById, memberByUserId);
+      const result = this.computeItemizedSplit(
+        transaction.lineItems,
+        dto.allocations,
+        memberById,
+        memberByUserId,
+      );
       splits = result.splits;
       allocationRows = result.allocationRows;
     } else {
@@ -776,9 +794,14 @@ export class GroupsService {
     return { group, memberById, memberByUserId };
   }
 
-  private async createGroupForSplit(userId: string, newGroup: { name: string; type?: LedgerGroupType; participants: SplitParticipantDto[] }) {
+  private async createGroupForSplit(
+    userId: string,
+    newGroup: { name: string; type?: LedgerGroupType; participants: SplitParticipantDto[] },
+  ) {
     const otherParticipants = newGroup.participants.filter((p) => p.userId !== userId);
-    const type = newGroup.type || (otherParticipants.length === 1 ? LedgerGroupType.ONE_TO_ONE : LedgerGroupType.GROUP);
+    const type =
+      newGroup.type ||
+      (otherParticipants.length === 1 ? LedgerGroupType.ONE_TO_ONE : LedgerGroupType.GROUP);
 
     const group = this.groupRepository.create({
       name: newGroup.name,
@@ -851,7 +874,12 @@ export class GroupsService {
       );
 
       const perMember = allocation.amounts
-        ? this.resolveAmountOverrides(allocation.amounts, memberById, memberByUserId, Number(lineItem.amount))
+        ? this.resolveAmountOverrides(
+            allocation.amounts,
+            memberById,
+            memberByUserId,
+            Number(lineItem.amount),
+          )
         : this.splitEqually(Number(lineItem.amount), memberIds);
 
       for (const [memberId, shareAmount] of Object.entries(perMember)) {
@@ -1069,5 +1097,4 @@ export class GroupsService {
       )?.outstandingBalance || 0
     );
   }
-
 }
