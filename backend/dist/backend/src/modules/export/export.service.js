@@ -646,7 +646,7 @@ let ExportService = class ExportService {
         let query = this.transactionRepository
             .createQueryBuilder('t')
             .where('t.userId = :userId', { userId })
-            .andWhere('t.isDeleted = :isDeleted', {});
+            .andWhere('t.deletedAt IS NULL');
         if (filters.startDate && filters.endDate) {
             query = query.andWhere('t.date BETWEEN :startDate AND :endDate', {
                 startDate: filters.startDate,

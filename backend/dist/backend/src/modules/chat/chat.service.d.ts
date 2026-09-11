@@ -168,12 +168,12 @@ export declare class ChatService {
                 userId?: undefined;
                 participants?: undefined;
             };
-            documentSummary: import("@database/entities").DocumentProcessingResponse | Record<string, any>;
+            documentSummary: Record<string, any> | import("@database/entities").DocumentProcessingResponse;
             collaboration: {
-                contextType: "group" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "family";
+                contextType: "family" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
                 contextId: string;
                 payerParticipantId: string;
-                splitMethod: "equal" | "exact" | "percentage" | "shares";
+                splitMethod: "equal" | "percentage" | "exact" | "shares";
                 participants: {
                     isPayer: boolean;
                     paidAmount: number;

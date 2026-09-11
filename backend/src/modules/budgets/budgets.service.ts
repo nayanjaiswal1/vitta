@@ -604,7 +604,7 @@ export class BudgetsService {
         .andWhere('t.categoryId = :categoryId', { categoryId: budget.categoryId })
         .andWhere('t.date >= :startDate', { startDate: budget.startDate })
         .andWhere('t.date <= :endDate', { endDate: budget.endDate })
-        .andWhere('t.isDeleted = :isDeleted', {})
+        .andWhere('t.deletedAt IS NULL')
         .getRawOne();
 
       return { budgetId: budget.id, spent: result?.total ? Number(result.total) : 0 };
@@ -614,14 +614,14 @@ export class BudgetsService {
     const tagPromises = tagBudgets.map(async (budget) => {
       const result = await this.transactionRepository
         .createQueryBuilder('t')
-        .innerJoin('t.tags', 'tag')
+        .innerJoin('t.tagLinks', 'tagLink')
         .select('SUM(CAST(t.amount AS DECIMAL))', 'total')
         .where('t.userId = :userId', { userId })
         .andWhere('t.type = :type', { type: TransactionType.EXPENSE })
-        .andWhere('tag.id = :tagId', { tagId: budget.tagId })
+        .andWhere('tagLink.tagId = :tagId', { tagId: budget.tagId })
         .andWhere('t.date >= :startDate', { startDate: budget.startDate })
         .andWhere('t.date <= :endDate', { endDate: budget.endDate })
-        .andWhere('t.isDeleted = :isDeleted', {})
+        .andWhere('t.deletedAt IS NULL')
         .getRawOne();
 
       return { budgetId: budget.id, spent: result?.total ? Number(result.total) : 0 };
@@ -662,16 +662,15 @@ export class BudgetsService {
       // Tag-based budget - need to join with tags
       transactions = await this.transactionRepository
         .createQueryBuilder('transaction')
-        .innerJoin('[] /* TODO: load via TransactionTag join */', 'tag', 'tag.id = :tagId', {
-          tagId: budget.tagId,
-        })
-        .where('transaction.userId = :userId', { userIdLow: budget.userId })
+        .innerJoin('transaction.tagLinks', 'tagLink')
+        .where('transaction.userId = :userId', { userId: budget.userId })
+        .andWhere('tagLink.tagId = :tagId', { tagId: budget.tagId })
         .andWhere('transaction.type = :type', { type: TransactionType.EXPENSE })
         .andWhere('transaction.date BETWEEN :startDate AND :endDate', {
           startDate: budget.startDate,
           endDate: budget.endDate,
         })
-        .andWhere('transaction.isDeleted = :isDeleted', {})
+        .andWhere('transaction.deletedAt IS NULL')
         .getMany();
     } else {
       // Overall budget - all expenses

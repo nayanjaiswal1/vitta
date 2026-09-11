@@ -763,7 +763,8 @@ export class DocumentProcessingService {
     if (accountId) {
       where.accountId = accountId;
     }
-    where.isDeleted = false;
+    // DocumentProcessingRequest is a SoftDeletableEntity (deletedAt via @DeleteDateColumn, not
+    // an isDeleted flag) — TypeORM already excludes soft-deleted rows by default for these.
 
     const requests = await this.requestRepository.find({
       where: where as FindOptionsWhere<DocumentProcessingRequest>,
@@ -1382,8 +1383,7 @@ export class DocumentProcessingService {
       }
     }
 
-    (statement as any).isDeleted = true;
-    (statement as any).deletedAt = new Date();
+    statement.deletedAt = new Date();
     await this.requestRepository.save(statement);
 
     this.logger.log(

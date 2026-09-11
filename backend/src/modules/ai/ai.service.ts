@@ -268,15 +268,15 @@ Return ONLY the JSON object.`;
       .leftJoinAndSelect('t1.account', 'account')
       .leftJoinAndSelect('t1.category', 'category')
       .where('t1.userId = :userId', { userId })
-      .andWhere('t1.isDeleted = :isDeleted', {})
+      .andWhere('t1.deletedAt IS NULL')
       .andWhere(
         `
         EXISTS (
           SELECT 1 FROM transactions t2
-          WHERE t2."userId" = t1."userId"
+          WHERE t2.user_id = t1.user_id
           AND t2.id != t1.id
-          AND t2."isDeleted" = false
-          AND t2."isMerged" = false
+          AND t2.deleted_at IS NULL
+          AND t2.merged_into_id IS NULL
           AND ABS(t1.amount - t2.amount) < t1.amount * 0.01
           AND ABS(EXTRACT(DAY FROM t1.date - t2.date)) <= :timeWindow
         )

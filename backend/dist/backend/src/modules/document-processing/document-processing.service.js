@@ -497,7 +497,6 @@ let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProc
         if (accountId) {
             where.accountId = accountId;
         }
-        where.isDeleted = false;
         const requests = await this.requestRepository.find({
             where: where,
             relations: ['responses'],
@@ -916,7 +915,6 @@ let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProc
                 this.logger.warn(`Failed to delete file ${statement.filePath}: ${error.message}`);
             }
         }
-        statement.isDeleted = true;
         statement.deletedAt = new Date();
         await this.requestRepository.save(statement);
         this.logger.log(`Deleted statement ${statementId} and ${deletedTransactionsCount} transactions`);
