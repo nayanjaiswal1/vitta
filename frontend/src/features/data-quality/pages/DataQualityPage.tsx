@@ -25,10 +25,7 @@ export default function DataQualityPage() {
     error,
   } = useQuery<CategorizationMetrics>({
     queryKey: ['data-quality-metrics'],
-    queryFn: async () => {
-      const response = await api.get<CategorizationMetrics>('/data-quality/metrics');
-      return response.data;
-    },
+    queryFn: () => api.get<CategorizationMetrics>('/data-quality/metrics') as unknown as Promise<CategorizationMetrics>,
   });
 
   if (error) {

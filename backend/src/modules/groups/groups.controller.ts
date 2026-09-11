@@ -55,8 +55,14 @@ export class GroupsController {
     @Query('search') search?: string,
     @Query('limit') limit?: number,
     @Query('offset') offset?: number,
+    @Query('sortByRecent') sortByRecent?: string,
   ) {
-    return this.groupsService.findAll(userId, { search, limit, offset });
+    return this.groupsService.findAll(userId, {
+      search,
+      limit,
+      offset,
+      sortByRecent: sortByRecent === 'true',
+    });
   }
 
   @Get('unified-balances')

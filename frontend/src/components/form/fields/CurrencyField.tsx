@@ -1,7 +1,7 @@
 import { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { FieldConfig } from '@/types/form.types';
 import { FieldWrapper } from './FieldWrapper';
-import { Percent, Plus, Minus } from 'lucide-react';
+import { Percent, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import { SUPPORTED_CURRENCIES, usePreferencesStore } from '../../../stores/preferencesStore';
 
 interface CurrencyFieldProps<TFieldValues extends FieldValues> {
@@ -20,6 +20,11 @@ interface SignConfig {
   negativeValue: string;
 }
 
+interface CurrencySelectConfig {
+  field: string;
+  options: { value: string; label: string }[];
+}
+
 export function CurrencyField<TFieldValues extends FieldValues>({
   field,
   form,
@@ -34,6 +39,7 @@ export function CurrencyField<TFieldValues extends FieldValues>({
   const currencyInfo = (selectedCurrencyCode && SUPPORTED_CURRENCIES[selectedCurrencyCode]) || preferenceCurrencyInfo;
   const currencySymbol = isCurrency ? currencyInfo.symbol : '%';
 
+  const currencySelect = field.props?.currencySelect as CurrencySelectConfig | undefined;
   const sign = field.props?.sign as SignConfig | undefined;
   const signValue = sign ? watch(sign.field as Path<TFieldValues>) : undefined;
   const isNegative = sign ? signValue === sign.negativeValue : false;
@@ -70,29 +76,45 @@ export function CurrencyField<TFieldValues extends FieldValues>({
       required={field.required}
       description={field.description}
     >
-      <div className="flex">
+      <div className="relative">
+        {isCurrency && currencySelect ? (
+          <div className="absolute inset-y-0 left-0 flex w-10 items-center justify-center">
+            <span className="pointer-events-none text-sm font-medium text-muted-foreground">
+              {currencySymbol}
+            </span>
+            <select
+              {...register(currencySelect.field as Path<TFieldValues>)}
+              aria-label="Currency"
+              className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
+            >
+              {currencySelect.options.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {SUPPORTED_CURRENCIES[o.value]?.symbol || o.value} {o.value}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+            {isCurrency ? (
+              <span className="text-sm font-medium text-muted-foreground">{currencySymbol}</span>
+            ) : (
+              <Percent className="h-4 w-4 text-muted-foreground" />
+            )}
+          </div>
+        )}
         {sign && (
           <button
             type="button"
             onClick={toggleSign}
             aria-label={isNegative ? 'Expense — click to switch to income' : 'Income — click to switch to expense'}
-            className={`flex w-11 flex-shrink-0 items-center justify-center rounded-l-lg border border-r-0 transition-colors ${
-              isNegative
-                ? 'border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20'
-                : 'border-success/30 bg-success/10 text-success hover:bg-success/20'
+            className={`absolute inset-y-0 right-0 z-10 flex w-7 items-center justify-center transition-colors ${
+              isNegative ? 'text-destructive hover:text-destructive/80' : 'text-success hover:text-success/80'
             }`}
           >
-            {isNegative ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+            {isNegative ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownLeft className="h-4 w-4" />}
           </button>
         )}
-        <div className="relative flex-1">
-        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-          {isCurrency ? (
-            <span className="text-sm font-medium text-muted-foreground">{currencySymbol}</span>
-          ) : (
-            <Percent className="h-4 w-4 text-muted-foreground" />
-          )}
-        </div>
         <input
           {...register(field.name, {
             required: field.required ? `${field.label} is required` : false,
@@ -132,8 +154,9 @@ export function CurrencyField<TFieldValues extends FieldValues>({
           readOnly={field.readonly}
           onKeyDown={handleKeyDown}
           className={`
-            w-full border py-2.5 pl-10 pr-4 text-sm transition-all
-            ${sign ? 'rounded-r-lg' : 'rounded-lg'}
+            w-full rounded-lg border py-2.5 pl-10 text-sm transition-all
+            [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none
+            ${sign ? 'pr-8' : 'pr-4'}
             ${
               error
                 ? 'border-destructive/30 bg-destructive/10 focus:border-destructive focus:ring-destructive'
@@ -144,7 +167,6 @@ export function CurrencyField<TFieldValues extends FieldValues>({
             ${field.className || ''}
           `}
         />
-        </div>
       </div>
     </FieldWrapper>
   );

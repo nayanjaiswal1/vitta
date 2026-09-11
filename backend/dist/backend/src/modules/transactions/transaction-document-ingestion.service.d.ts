@@ -36,7 +36,6 @@ export declare class TransactionDocumentIngestionService {
             direction: TransactionType;
             scope: TransactionScope;
             status: TransactionStatus;
-            paymentMode: string;
             reviewRequired: boolean;
             reviewNotes: string;
             ownerUserId: string;
@@ -188,7 +187,6 @@ export declare class TransactionDocumentIngestionService {
     private createLineItemsInManager;
     private getDocumentResponse;
     private buildDocumentNotes;
-    private normalizePaymentMode;
     private normalizeDateValue;
     private normalizeExpenseAmount;
 }

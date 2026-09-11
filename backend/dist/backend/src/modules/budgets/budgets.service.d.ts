@@ -1,5 +1,5 @@
 import { Repository } from 'typeorm';
-import { Budget, Transaction, Category } from '@database/entities';
+import { Budget, Transaction, Category, BudgetScope } from '@database/entities';
 import { CreateBudgetDto, UpdateBudgetDto } from './dto/budget.dto';
 import { NotificationsGateway } from '@modules/notifications/notifications.gateway';
 import { SubscriptionsService } from '@modules/subscriptions/subscriptions.service';
@@ -22,7 +22,7 @@ export declare class BudgetsService {
         amount: number;
         currency: string;
         period: import("@database/entities").RecurrencePeriod;
-        scope: import("@database/entities").BudgetScope;
+        scope: BudgetScope;
         startDate: Date;
         endDate: Date | null;
         categoryId: string | null;
@@ -59,7 +59,7 @@ export declare class BudgetsService {
         amount: number;
         currency: string;
         period: import("@database/entities").RecurrencePeriod;
-        scope: import("@database/entities").BudgetScope;
+        scope: BudgetScope;
         startDate: Date;
         endDate: Date | null;
         categoryId: string | null;
@@ -90,7 +90,7 @@ export declare class BudgetsService {
         amount: number;
         currency: string;
         period: import("@database/entities").RecurrencePeriod;
-        scope: import("@database/entities").BudgetScope;
+        scope: BudgetScope;
         startDate: Date;
         endDate: Date | null;
         categoryId: string | null;
@@ -121,7 +121,7 @@ export declare class BudgetsService {
         amount: number;
         currency: string;
         period: import("@database/entities").RecurrencePeriod;
-        scope: import("@database/entities").BudgetScope;
+        scope: BudgetScope;
         startDate: Date;
         endDate: Date | null;
         categoryId: string | null;
@@ -152,7 +152,7 @@ export declare class BudgetsService {
         amount: number;
         currency: string;
         period: import("@database/entities").RecurrencePeriod;
-        scope: import("@database/entities").BudgetScope;
+        scope: BudgetScope;
         startDate: Date;
         endDate: Date | null;
         categoryId: string | null;
@@ -183,7 +183,7 @@ export declare class BudgetsService {
         amount: number;
         currency: string;
         period: import("@database/entities").RecurrencePeriod;
-        scope: import("@database/entities").BudgetScope;
+        scope: BudgetScope;
         startDate: Date;
         endDate: Date | null;
         categoryId: string | null;
@@ -214,7 +214,7 @@ export declare class BudgetsService {
         amount: number;
         currency: string;
         period: import("@database/entities").RecurrencePeriod;
-        scope: import("@database/entities").BudgetScope;
+        scope: BudgetScope;
         startDate: Date;
         endDate: Date | null;
         categoryId: string | null;
@@ -279,7 +279,7 @@ export declare class BudgetsService {
         amount: number;
         currency: string;
         period: import("@database/entities").RecurrencePeriod;
-        scope: import("@database/entities").BudgetScope;
+        scope: BudgetScope;
         startDate: Date;
         endDate: Date | null;
         categoryId: string | null;
@@ -312,7 +312,7 @@ export declare class BudgetsService {
         amount: number;
         currency: string;
         period: import("@database/entities").RecurrencePeriod;
-        scope: import("@database/entities").BudgetScope;
+        scope: BudgetScope;
         startDate: Date;
         endDate: Date | null;
         categoryId: string | null;

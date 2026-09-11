@@ -61,14 +61,6 @@ export declare enum TransactionSource {
     RECURRING = "recurring",
     LEDGER_SETTLEMENT = "ledger_settlement"
 }
-export declare enum PaymentMode {
-    CASH = "cash",
-    CARD = "card",
-    BANK_TRANSFER = "bank_transfer",
-    CHECK = "check",
-    DIGITAL_WALLET = "digital_wallet",
-    OTHER = "other"
-}
 export declare enum RecurrencePeriod {
     DAILY = "daily",
     WEEKLY = "weekly",

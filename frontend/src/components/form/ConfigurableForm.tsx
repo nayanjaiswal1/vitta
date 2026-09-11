@@ -37,6 +37,14 @@ interface ConfigurableFormProps<TFieldValues extends FieldValues> {
    * Function to render extra content for a specific field
    */
   renderFieldExtra?: (name: string) => React.ReactNode;
+  /**
+   * Fires with (fieldName, value) whenever a field's value changes.
+   */
+  onFieldChange?: (fieldName: string, value: unknown) => void;
+  /**
+   * Extra content rendered on the same row as the Cancel/Submit buttons, left-aligned.
+   */
+  footerLeft?: React.ReactNode;
   children?: React.ReactNode;
 }
 
@@ -53,6 +61,8 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
   showCancel = true,
   hideButtons = false,
   renderFieldExtra,
+  onFieldChange,
+  footerLeft,
   children,
 }: ConfigurableFormProps<TFieldValues>) {
   const form = useForm<TFieldValues>({
@@ -76,6 +86,14 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
       onFormChange();
     }
   }, [isDirty, onDirtyChange, onFormChange]);
+
+  useEffect(() => {
+    if (!onFieldChange) return;
+    const subscription = watch((values, { name }) => {
+      if (name) onFieldChange(name, (values as Record<string, unknown>)[name]);
+    });
+    return () => subscription.unsubscribe();
+  }, [watch, onFieldChange]);
 
   const onFormSubmit = handleSubmit(async (data: any) => {
     try {
@@ -151,16 +169,19 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
 
         {/* Form Actions - only render if not hidden */}
         {!hideButtons && (
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-border mt-4">
-            {showCancel && onCancel && (
-              <Button type="button" onClick={onCancel} disabled={isLoading} variant="outline">
-                {cancelLabel}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border mt-4">
+            <div className="flex flex-wrap items-center gap-3">{footerLeft}</div>
+            <div className="flex items-center gap-3">
+              {showCancel && onCancel && (
+                <Button type="button" onClick={onCancel} disabled={isLoading} variant="outline">
+                  {cancelLabel}
+                </Button>
+              )}
+              <Button type="submit" disabled={isLoading || !isDirty} variant="default">
+                {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+                {isLoading ? 'Saving...' : submitLabel}
               </Button>
-            )}
-            <Button type="submit" disabled={isLoading || !isDirty} variant="default">
-              {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {isLoading ? 'Saving...' : submitLabel}
-            </Button>
+            </div>
           </div>
         )}
       </form>

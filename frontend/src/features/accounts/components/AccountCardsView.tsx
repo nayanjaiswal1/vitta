@@ -221,7 +221,11 @@ export function AccountCardsView({
                       <p className="text-muted-foreground font-medium">No transactions yet</p>
                       <Button
                         variant="default"
-                        onClick={() => navigate(`/transactions?accountId=${selectedAccount.id}`)}
+                        onClick={() =>
+                          navigate('/transactions/new', {
+                            state: { defaultAccountId: selectedAccount.id },
+                          })
+                        }
                         className="mt-4 rounded-full"
                       >
                         Add Transaction

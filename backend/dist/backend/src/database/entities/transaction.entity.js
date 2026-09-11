@@ -196,16 +196,6 @@ __decorate([
     __metadata("design:type", String)
 ], Transaction.prototype, "status", void 0);
 __decorate([
-    (0, typeorm_1.Column)({
-        type: 'enum',
-        enum: enums_1.PaymentMode,
-        default: enums_1.PaymentMode.OTHER,
-        enumName: 'payment_mode',
-        name: 'payment_mode',
-    }),
-    __metadata("design:type", String)
-], Transaction.prototype, "paymentMode", void 0);
-__decorate([
     (0, typeorm_1.Column)({ type: 'jsonb', nullable: true }),
     __metadata("design:type", Object)
 ], Transaction.prototype, "metadata", void 0);

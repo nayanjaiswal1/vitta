@@ -59,6 +59,14 @@ const isoDate = { type: 'string', description: 'ISO 8601 date' };
  */
 export const MCP_TOOLS: McpToolDef[] = [
   {
+    name: 'context_list',
+    category: 'context',
+    description:
+      'One call for everything needed to fill in a transaction: your categories (tree) and your groups with full member lists (most recently used group first). Call this before transaction_create whenever you need to resolve a category, group, or "who paid" to an id — avoids separate categories_list/groups_list round trips.',
+    scopes: [ApiTokenScope.READ],
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
     name: 'account_resolve',
     category: 'accounts',
     description:
@@ -159,6 +167,43 @@ export const MCP_TOOLS: McpToolDef[] = [
           description:
             'Provide this instead of the fields above to create many transactions at once',
           items: { type: 'object' },
+        },
+        split: {
+          type: 'object',
+          description:
+            'Optional — attach this transaction to a group/person split at creation time instead of a separate call. Use context_list first to get groupId and member ids. Provide exactly one of groupId or newGroup.',
+          properties: {
+            groupId: { type: 'string', description: 'Existing group id, from context_list' },
+            newGroup: {
+              type: 'object',
+              description: 'Create a new group/person for this split instead of using groupId',
+              required: ['name', 'participants'],
+              properties: {
+                name: { type: 'string' },
+                participants: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      userId: { type: 'string' },
+                      displayName: { type: 'string' },
+                      email: { type: 'string' },
+                      phone: { type: 'string' },
+                    },
+                  },
+                },
+              },
+            },
+            paidByMemberId: {
+              type: 'string',
+              description: 'Who paid: a memberId, userId, or "new:<index>" into newGroup.participants. Defaults to the caller.',
+            },
+            splitType: { type: 'string', enum: ['equal', 'exact', 'percentage', 'shares', 'itemized'] },
+            splits: {
+              type: 'object',
+              description: 'Required for non-itemized splitType: participant reference -> amount owed',
+            },
+          },
         },
       },
     },
@@ -694,7 +739,11 @@ export class McpService {
       const results = [];
       for (const tx of data.transactions) {
         await this.resolveTransactionCategories(userId, tx);
-        results.push(await this.transactionsService.create(userId, tx as any));
+        const created = await this.transactionsService.create(userId, tx as any);
+        if (tx.split) {
+          await this.groupsService.splitTransaction(userId, created.id, tx.split as any);
+        }
+        results.push(created);
       }
       await this.auditAction(userId, { count: results.length });
       return { created: results.length, transactions: results };
@@ -702,12 +751,28 @@ export class McpService {
 
     await this.resolveTransactionCategories(userId, data);
     const transaction = await this.transactionsService.create(userId, data as any);
+    if (data.split) {
+      await this.groupsService.splitTransaction(userId, transaction.id, data.split as any);
+    }
     await this.auditAction(userId, {
       transactionId: transaction.id,
       amount: data.amount,
       description: data.description,
     });
     return transaction;
+  }
+
+  /**
+   * Single call for everything an agent needs to fill in a transaction without follow-up
+   * lookups: categories plus groups (with member ids), the latter ordered most-recently-used
+   * first so "who paid" resolves to a sensible default without asking the user.
+   */
+  async contextList(userId: string) {
+    const [categories, groups] = await Promise.all([
+      this.categoriesService.findTree(userId),
+      this.groupsService.findAllWithMembers(userId, { sortByRecent: true }),
+    ]);
+    return { categories, groups };
   }
 
   async transactionGetStats(userId: string, data: { startDate: string; endDate: string }) {
@@ -871,6 +936,9 @@ export class McpService {
     let result: any;
 
     switch (tool) {
+      case 'context_list':
+        result = await this.contextList(userId);
+        break;
       case 'account_resolve':
         result = await this.accountResolve(userId, args || {});
         break;

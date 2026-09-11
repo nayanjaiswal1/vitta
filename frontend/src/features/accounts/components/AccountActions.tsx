@@ -72,6 +72,7 @@ export const AccountActions = memo<AccountActionsProps>(
           actions={menuActions}
           triggerAriaLabel={`Actions for ${account.name}`}
           className={className}
+          size="sm"
         />
       );
     }

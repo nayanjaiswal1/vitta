@@ -128,7 +128,6 @@ export declare class ChatController {
             accountId: string;
             type: import("../../database/entities").TransactionType;
             scope: import("../transactions/dto/transaction.dto").TransactionScope;
-            paymentMode: import("../transactions/dto/transaction.dto").PaymentMode;
             documentSummary: {
                 merchantName: any;
                 invoiceNumber: any;
@@ -139,7 +138,6 @@ export declare class ChatController {
                 discount: any;
                 total: any;
                 currency: any;
-                paymentMode: any;
                 lineItems: any;
                 provider: any;
                 confidence: any;
@@ -167,7 +165,6 @@ export declare class ChatController {
             direction: import("../../database/entities").TransactionType;
             scope: import("../transactions/dto/transaction.dto").TransactionScope;
             status: import("../transactions/dto/transaction.dto").TransactionStatus;
-            paymentMode: string;
             reviewRequired: boolean;
             reviewNotes: string;
             ownerUserId: string;

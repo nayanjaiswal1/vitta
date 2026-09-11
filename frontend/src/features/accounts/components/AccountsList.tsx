@@ -15,30 +15,27 @@ interface AccountsListProps {
 function AccountSkeleton() {
   return (
     <tr className="border-b border-border">
-      <td className="px-6 py-4">
-        <div className="flex items-center gap-4">
-          <div className="w-10 h-10 rounded-lg bg-muted/10 animate-pulse" />
+      <td className="px-4 py-2.5">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-muted/10 animate-pulse" />
           <div className="space-y-2">
             <div className="h-4 w-32 bg-muted/10 rounded animate-pulse" />
             <div className="h-3 w-16 bg-muted/10 rounded animate-pulse" />
           </div>
         </div>
       </td>
-      <td className="px-6 py-4">
-        <div className="h-6 w-20 bg-muted/10 rounded animate-pulse" />
-      </td>
-      <td className="px-6 py-4">
+      <td className="px-4 py-2.5">
         <div className="space-y-2">
           <div className="h-4 w-24 bg-muted/10 rounded animate-pulse" />
           <div className="h-3 w-12 bg-muted/10 rounded animate-pulse" />
         </div>
       </td>
-      <td className="px-6 py-4" />
+      <td className="pl-4 pr-6 py-2.5" />
     </tr>
   );
 }
 
-const TABLE_HEADERS = ['Account', 'Type', 'Balance', 'Actions'];
+const TABLE_HEADERS = ['Account', 'Balance', 'Actions'];
 
 export function AccountsList({
   accounts,
@@ -74,7 +71,7 @@ export function AccountsList({
         {TABLE_HEADERS.map((h) => (
           <th
             key={h}
-            className={`px-6 py-4 text-[11px] font-bold tracking-wider text-muted-foreground uppercase${h === 'Actions' ? ' text-right' : ''}`}
+            className={`py-2.5 text-[11px] font-bold tracking-wider text-muted-foreground uppercase ${h === 'Actions' ? 'pl-4 pr-6 text-right' : 'px-4'}`}
           >
             {h}
           </th>
@@ -109,7 +106,7 @@ export function AccountsList({
 
           {safeAccounts.length === 0 && (
             <tr>
-              <td colSpan={4} className="px-6 py-12 text-center text-sm text-muted-foreground">
+              <td colSpan={3} className="px-4 py-10 text-center text-sm text-muted-foreground">
                 No accounts found. Create one to get started.
               </td>
             </tr>
@@ -118,7 +115,7 @@ export function AccountsList({
           {/* Infinite scroll sentinel */}
           {hasNextPage && (
             <tr ref={sentinelRef}>
-              <td colSpan={4} className="px-6 py-3">
+              <td colSpan={3} className="px-4 py-3">
                 {isFetchingNextPage && (
                   <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
                     <div className="w-4 h-4 border-2 border-border border-t-primary rounded-full animate-spin" />

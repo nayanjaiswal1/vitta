@@ -37,6 +37,7 @@ let GroupsService = class GroupsService {
     async create(userId, createDto) {
         const group = this.groupRepository.create({
             ...createDto,
+            type: entities_1.LedgerGroupType.GROUP,
             ownerUserId: userId,
         });
         const savedGroup = await this.groupRepository.save(group);
@@ -63,7 +64,39 @@ let GroupsService = class GroupsService {
             .take(Math.min(filters?.limit || DEFAULT_LIMIT, MAX_LIMIT))
             .skip(filters?.offset || 0);
         const memberships = await queryBuilder.getMany();
-        return memberships.map((m) => m.group);
+        const groups = memberships.map((m) => m.group);
+        if (filters?.sortByRecent && groups.length > 0) {
+            await this.sortGroupsByRecentUse(groups);
+        }
+        return groups;
+    }
+    async sortGroupsByRecentUse(groups) {
+        const lastUsedRows = await this.transactionRepository
+            .createQueryBuilder('entry')
+            .select('entry.groupId', 'groupId')
+            .addSelect('MAX(entry.date)', 'lastUsed')
+            .where('entry.groupId IN (:...ids)', { ids: groups.map((g) => g.id) })
+            .groupBy('entry.groupId')
+            .getRawMany();
+        const lastUsedByGroup = new Map(lastUsedRows.map((r) => [r.groupId, r.lastUsed]));
+        groups.sort((a, b) => {
+            const aDate = lastUsedByGroup.get(a.id);
+            const bDate = lastUsedByGroup.get(b.id);
+            if (!aDate && !bDate)
+                return 0;
+            if (!aDate)
+                return 1;
+            if (!bDate)
+                return -1;
+            return new Date(bDate).getTime() - new Date(aDate).getTime();
+        });
+    }
+    async findAllWithMembers(userId, filters) {
+        const groups = await this.findAll(userId, filters);
+        if (groups.length === 0)
+            return [];
+        const withMembers = await Promise.all(groups.map((g) => this.groupRepository.findOne({ where: { id: g.id }, relations: ['members', 'members.user'] })));
+        return withMembers.filter((g) => !!g);
     }
     async findOne(id, userId) {
         const member = await this.memberRepository.findOne({

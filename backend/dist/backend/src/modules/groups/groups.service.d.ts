@@ -20,6 +20,13 @@ export declare class GroupsService {
         search?: string;
         limit?: number;
         offset?: number;
+        sortByRecent?: boolean;
+    }): Promise<LedgerGroup[]>;
+    private sortGroupsByRecentUse;
+    findAllWithMembers(userId: string, filters?: {
+        search?: string;
+        limit?: number;
+        sortByRecent?: boolean;
     }): Promise<LedgerGroup[]>;
     findOne(id: string, userId: string): Promise<LedgerGroup>;
     update(id: string, userId: string, updateDto: UpdateGroupDto): Promise<LedgerGroup>;

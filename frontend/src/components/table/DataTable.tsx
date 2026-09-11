@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { VirtualTable } from '@/components/virtual';
+import { Button } from '@/components/ui/button';
 import type { DataTableProps } from '@/types/common.types';
 
 // Re-export for backwards compatibility
@@ -11,6 +12,7 @@ export function DataTable<T = any>({
   keyExtractor,
   loading = false,
   emptyMessage = 'No data available',
+  emptyAction,
   selectable = false,
   selectedIds = [],
   onSelectAll,
@@ -138,7 +140,12 @@ export function DataTable<T = any>({
                 className="px-6 py-12 text-center text-muted-foreground"
                 role="cell"
               >
-                {emptyMessage}
+                <p>{emptyMessage}</p>
+                {emptyAction && (
+                  <Button onClick={emptyAction.onClick} variant="default" className="mt-4">
+                    {emptyAction.label}
+                  </Button>
+                )}
               </td>
             </tr>
           ) : (

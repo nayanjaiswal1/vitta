@@ -614,7 +614,6 @@ ${text.substring(0, 5000)}
             categoryId: enriched.categoryId || baseDraft.categoryId,
             mentions: enriched.mentions || baseDraft.mentions || [],
             participantIds: enriched.participantIds || baseDraft.participantIds || [],
-            paymentMode: baseDraft.paymentMode || null,
             scope: baseDraft.scope || this.deriveScopeFromIntent(enriched),
             notes: baseDraft.notes || null,
         });
@@ -640,7 +639,6 @@ ${text.substring(0, 5000)}
                 notes: draftTransaction.notes || undefined,
                 source: entities_1.TransactionSource.MANUAL,
                 scope: draftTransaction.scope,
-                paymentMode: draftTransaction.paymentMode || undefined,
                 status: shouldSavePending ? transaction_dto_1.TransactionStatus.PENDING_REVIEW : transaction_dto_1.TransactionStatus.CONFIRMED,
                 reviewRequired: shouldSavePending,
                 reviewNotes: shouldSavePending ? `Missing fields: ${missingFields.join(', ')}` : undefined,
@@ -778,7 +776,6 @@ Use @mentions for people/groups and #hashtags for tags!`;
             ...draft,
             accountId,
             scope: draft.scope || transaction_dto_1.TransactionScope.PERSONAL,
-            paymentMode: draft.paymentMode || null,
         };
     }
     getMissingFields(draftTransaction) {
@@ -879,7 +876,6 @@ Use @mentions for people/groups and #hashtags for tags!`;
             accountId: resolvedAccountId || null,
             type: extractedData.type === 'income' ? entities_1.TransactionType.INCOME : entities_1.TransactionType.EXPENSE,
             scope: transaction_dto_1.TransactionScope.PERSONAL,
-            paymentMode: extractedData.paymentMethod || null,
             documentSummary: {
                 merchantName: extractedData.merchantName || extractedData.vendorName || null,
                 invoiceNumber: extractedData.invoiceNumber || extractedData.receiptNumber || null,
@@ -890,7 +886,6 @@ Use @mentions for people/groups and #hashtags for tags!`;
                 discount: extractedData.discount || null,
                 total: extractedData.total || extractedData.amount || null,
                 currency: extractedData.currency || null,
-                paymentMode: extractedData.paymentMethod || null,
                 lineItems: extractedData.items || [],
                 provider: extractedData.provider || null,
                 confidence: extractedData.confidence || null,

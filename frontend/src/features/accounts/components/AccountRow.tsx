@@ -1,6 +1,4 @@
 import { AccountWithStatus, AccountActions as AccountActionsType } from '@/types/account.types';
-import type { AccountType } from '@/types/entities';
-import { AccountBadge } from './AccountBadge';
 import { AccountActions } from './AccountActions';
 import {
   AlertCircle,
@@ -47,10 +45,12 @@ export function AccountRow({ account, onClick, actions }: AccountRowProps) {
       className="border-b border-border hover:bg-muted/10/50 transition-colors group cursor-pointer"
       onClick={() => onClick?.(account.id)}
     >
-      <td className="px-6 py-4">
-        <div className="flex items-center gap-4">
-          <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${bg} ${color}`}>
-            <Icon className="w-5 h-5" />
+      <td className="px-4 py-2.5">
+        <div className="flex items-center gap-3">
+          <div
+            className={`w-8 h-8 shrink-0 rounded-lg flex items-center justify-center ${bg} ${color}`}
+          >
+            <Icon className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -69,17 +69,14 @@ export function AccountRow({ account, onClick, actions }: AccountRowProps) {
           </div>
         </div>
       </td>
-      <td className="px-6 py-4">
-        <AccountBadge type={account.type as AccountType} />
-      </td>
-      <td className="px-6 py-4">
+      <td className="px-4 py-2.5">
         <span
           className={`text-[14px] font-bold ${Number(account.balance) < 0 ? 'text-destructive' : 'text-muted-foreground'}`}
         >
           {formatLocale(Number(account.balance))}
         </span>
       </td>
-      <td className="px-6 py-4 text-right">
+      <td className="pl-4 pr-6 py-2.5 text-right">
         <AccountActions account={account} actions={actions} variant="dropdown" />
       </td>
     </tr>

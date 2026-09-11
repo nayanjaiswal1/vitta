@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useFormContext } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { accountsApi, categoriesApi } from '@services/api';
+import { accountsApi, categoriesApi, transactionsApi } from '@services/api';
 import { useTags } from '@/features/tags/hooks/useTags';
 import { useInvestments } from '@/features/investments/hooks/useInvestments';
 import { useLendBorrow } from '@/features/lend-borrow/hooks/useLendBorrow';
@@ -14,6 +15,7 @@ import { useFormProtection } from '@hooks/useFormProtection';
 import { getTransactionFormConfig, TransactionFormData } from '../config/transactionFormConfig';
 import { MultiItemTransactionForm } from './MultiItemTransactionForm';
 import { SourceLinkSelector } from './SourceLinkSelector';
+import { TransactionPaidBySection, TransactionPaidByValue } from './TransactionPaidBySection';
 import { extractArrayData } from '@/utils/response';
 import { TransactionSuggestions } from './TransactionSuggestions';
 import { Checkbox } from '@components/ui/checkbox';
@@ -30,6 +32,7 @@ interface TransactionModalProps {
   isOpen: boolean;
   onClose: () => void;
   onImportClick?: () => void;
+  defaultAccountId?: string;
 }
 
 interface LineItem {
@@ -38,11 +41,39 @@ interface LineItem {
   amount: number;
 }
 
+/** Date input + Import button, rendered together in the footer row next to Cancel/Add
+ * instead of in the main grid. A plain native date input (no label block) so the whole
+ * row stays on one line. Reads the same react-hook-form instance via context —
+ * ConfigurableForm wraps everything in a FormProvider. */
+function TransactionModalFooterExtras({ onImportClick }: { onImportClick?: () => void }) {
+  const { register, formState } = useFormContext<TransactionFormData>();
+  const dateError = formState.errors.date;
+  return (
+    <>
+      <input
+        {...register('date')}
+        type="date"
+        aria-label="Date"
+        className={`rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 ${
+          dateError ? 'border-destructive' : 'border-border'
+        } bg-background`}
+      />
+      {onImportClick && (
+        <Button variant="outline" type="button" size="sm" onClick={onImportClick}>
+          <Upload className="h-4 w-4" />
+          Import
+        </Button>
+      )}
+    </>
+  );
+}
+
 export default function TransactionModal({
   transaction,
   isOpen,
   onClose,
   onImportClick,
+  defaultAccountId,
 }: TransactionModalProps) {
   const navigate = useNavigate();
   const [isMultiItem, setIsMultiItem] = useState(false);
@@ -50,6 +81,8 @@ export default function TransactionModal({
   const [descriptionInput, setDescriptionInput] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [formValues, setFormValues] = useState<Partial<TransactionFormData>>({});
+  const [amountValue, setAmountValue] = useState(0);
+  const [paidBy, setPaidBy] = useState<TransactionPaidByValue>({ mode: 'me' });
   // Advanced fields (tags, notes, source linking) start expanded only if the transaction already uses them
   const [showAdvanced, setShowAdvanced] = useState(
     !!(
@@ -84,7 +117,9 @@ export default function TransactionModal({
       setIsMultiItem(false);
       setLineItems([]);
     }
-  }, [transaction]);
+    setPaidBy({ mode: 'me' });
+    setAmountValue(Number(transaction?.amount) || 0);
+  }, [transaction, isOpen]);
 
   // Fetch dropdown data using hooks
   const { data: accounts } = useQuery({
@@ -147,6 +182,7 @@ export default function TransactionModal({
     handleCreateTag,
     isMultiItem, // Pass multi-item mode to config
     showAdvanced,
+    defaultAccountId,
   );
 
   // Handle suggestion selection
@@ -192,6 +228,10 @@ export default function TransactionModal({
     return true;
   };
 
+  const splitAmount = isMultiItem
+    ? lineItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+    : amountValue;
+
   // Use entity form hook with custom submission handler
   const { handleSubmit, isLoading } = useEntityForm<TransactionFormData>({
     api: {
@@ -202,7 +242,17 @@ export default function TransactionModal({
         const payload = isMultiItem
           ? { ...data, lineItems, categoryId: undefined, amount: undefined }
           : data;
-        return createTransaction.mutateAsync(payload);
+        const created = await createTransaction.mutateAsync(payload);
+        if (paidBy.mode === 'split' && Object.keys(paidBy.splits || {}).length >= 2) {
+          await transactionsApi.splitTransaction(created.id, {
+            groupId: paidBy.groupId,
+            newGroup: paidBy.newGroup,
+            paidByMemberId: paidBy.paidByMemberId,
+            splitType: 'equal',
+            splits: paidBy.splits,
+          });
+        }
+        return created;
       },
       update: async (id, data) => {
         if (isMultiItem && !validateLineItems()) {
@@ -286,51 +336,14 @@ export default function TransactionModal({
           </div>
         )}
 
-        {/* Import from File button - Only show when creating new transaction */}
-        {!transaction && onImportClick && (
-          <div className="flex justify-end">
-            <Button
-              variant="outline"
-              type="button"
-              onClick={() => {
-                onClose();
-                onImportClick();
-              }}
-            >
-              <Upload className="h-4 w-4" />
-              Import from File
-            </Button>
-          </div>
-        )}
-
-        {/* Multi-item toggle */}
-        <div className="flex items-center gap-2 p-3 bg-muted rounded-lg border">
-          <Checkbox
-            id="multi-item-toggle"
-            checked={isMultiItem}
-            onCheckedChange={(checked) => {
-              setIsMultiItem(!!checked);
-              if (checked && lineItems.length === 0) {
-                // Initialize with one empty item
-                setLineItems([{ categoryId: '', description: '', amount: 0 }]);
-              }
-            }}
+        {/* Paid by / split - only offered when creating a new transaction */}
+        {!transaction && (
+          <TransactionPaidBySection
+            amount={splitAmount}
+            description={descriptionInput}
+            onChange={setPaidBy}
           />
-          <Label htmlFor="multi-item-toggle" className="cursor-pointer">
-            Multiple items with different categories
-          </Label>
-        </div>
-
-        {/* Multi-item form or standard form */}
-        {isMultiItem ? (
-          <div className="space-y-4">
-            <MultiItemTransactionForm
-              categories={categories || []}
-              value={lineItems}
-              onChange={setLineItems}
-            />
-          </div>
-        ) : null}
+        )}
 
         {/* Advanced options toggle - tags, notes, source linking */}
         {!showAdvanced && (
@@ -360,8 +373,23 @@ export default function TransactionModal({
                 if (fieldName === 'description') {
                   handleDescriptionChange(value as string);
                 }
+                if (fieldName === 'amount') {
+                  setAmountValue(Number(value) || 0);
+                }
               },
             } as any)}
+            footerLeft={
+              <TransactionModalFooterExtras
+                onImportClick={
+                  !transaction && onImportClick
+                    ? () => {
+                        onClose();
+                        onImportClick();
+                      }
+                    : undefined
+                }
+              />
+            }
             renderFieldExtra={(fieldName) => {
               if (fieldName === 'description' && showSuggestions && !transaction) {
                 return (
@@ -386,7 +414,36 @@ export default function TransactionModal({
               }
               return null;
             }}
-          />
+          >
+            {/* Multi-item toggle */}
+            <div className="flex items-center gap-2 p-3 bg-muted rounded-lg border">
+              <Checkbox
+                id="multi-item-toggle"
+                checked={isMultiItem}
+                onCheckedChange={(checked) => {
+                  setIsMultiItem(!!checked);
+                  if (checked && lineItems.length === 0) {
+                    // Initialize with one empty item
+                    setLineItems([{ categoryId: '', description: '', amount: 0 }]);
+                  }
+                }}
+              />
+              <Label htmlFor="multi-item-toggle" className="cursor-pointer">
+                Multiple items with different categories
+              </Label>
+            </div>
+
+            {/* Multi-item form */}
+            {isMultiItem && (
+              <div className="space-y-4">
+                <MultiItemTransactionForm
+                  categories={categories || []}
+                  value={lineItems}
+                  onChange={setLineItems}
+                />
+              </div>
+            )}
+          </ConfigurableForm>
         </div>
       </div>
     </Modal>

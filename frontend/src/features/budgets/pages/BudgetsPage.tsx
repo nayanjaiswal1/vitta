@@ -16,6 +16,7 @@ import { useSubscriptionStatus } from '@/hooks/useFeatureAccess';
 import { UsageLimitBanner } from '@/components/feature-gate';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 import { Button, QueryBoundary } from '@/design-system';
+import { hasNoDataYet } from '@/lib/utils';
 
 export default function BudgetsPage() {
   useSetPageTitle('Budgets');
@@ -33,6 +34,11 @@ export default function BudgetsPage() {
   } = useBudgetByPeriod(selectedYear);
 
   const isLimitReached = hasReachedLimit('maxBudgets');
+  const hasNoBudgetsThisYear = hasNoDataYet(
+    isLoading,
+    false,
+    Array.isArray(monthlySummaries) ? monthlySummaries.length : 0,
+  );
 
   const handleCreateClick = () => {
     if (isLimitReached) {
@@ -100,11 +106,14 @@ export default function BudgetsPage() {
             <span>Payday Planner</span>
           </Button>
 
-          {/* Create Button */}
-          <Button onClick={handleCreateClick} disabled={isLimitReached}>
-            <Plus className="w-4 h-4" />
-            <span>New Budget</span>
-          </Button>
+          {/* Create Button - hidden when this year has no budgets yet, so the empty
+              state below is the only place offering to create the first one */}
+          {!hasNoBudgetsThisYear && (
+            <Button onClick={handleCreateClick} disabled={isLimitReached}>
+              <Plus className="w-4 h-4" />
+              <span>New Budget</span>
+            </Button>
+          )}
         </div>
       </div>
 

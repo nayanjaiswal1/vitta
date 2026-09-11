@@ -16,6 +16,7 @@ import { getLendBorrowFilters } from '../config/lendBorrowFilters.config';
 import { queryKeys } from '@/lib/queryKeys';
 import { useEntityModal } from '@/hooks/useEntityModal';
 import { lendBorrowApi } from '@services/api';
+import { hasNoDataYet } from '@/lib/utils';
 
 export default function LendBorrowPage() {
   const navigate = useNavigate();
@@ -187,35 +188,46 @@ export default function LendBorrowPage() {
   };
 
   const activeFiltersCount = Object.values(filters).filter(Boolean).length;
+  const recordsData = Array.isArray(records) ? records : [];
+  const hasNoRecords = hasNoDataYet(
+    isLoading,
+    Boolean(searchTerm) || activeFiltersCount > 0,
+    recordsData.length,
+  );
+
+  const goToNewRecord = () => {
+    const basePath = location.pathname.includes('/shared-finance')
+      ? '/shared-finance/lend-borrow'
+      : '/lend-borrow';
+    navigate(`${basePath}/new`);
+  };
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <PageHeader
-        showSearch={true}
-        searchValue={searchTerm}
-        onSearchChange={setSearchTerm}
-        searchPlaceholder="Search records..."
-        showFilter={true}
-        onFilterClick={() => setShowFilters(!showFilters)}
-        activeFiltersCount={activeFiltersCount}
-        buttons={[
-          {
-            label: 'Add Record',
-            icon: Plus,
-            onClick: () => {
-              const basePath = location.pathname.includes('/shared-finance')
-                ? '/shared-finance/lend-borrow'
-                : '/lend-borrow';
-              navigate(`${basePath}/new`);
+      {/* Page Header - hidden when there's nothing to search/filter yet, so the empty
+          state below is the only place offering to add the first record */}
+      {!hasNoRecords && (
+        <PageHeader
+          showSearch={true}
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+          searchPlaceholder="Search records..."
+          showFilter={true}
+          onFilterClick={() => setShowFilters(!showFilters)}
+          activeFiltersCount={activeFiltersCount}
+          buttons={[
+            {
+              label: 'Add Record',
+              icon: Plus,
+              onClick: goToNewRecord,
+              variant: 'primary' as const,
             },
-            variant: 'primary' as const,
-          },
-        ]}
-      />
+          ]}
+        />
+      )}
 
       {/* Filters Panel */}
-      {showFilters && (
+      {!hasNoRecords && showFilters && (
         <div className="rounded-lg border border-border bg-card p-4 shadow-card">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <Filters
@@ -231,10 +243,11 @@ export default function LendBorrowPage() {
       {/* Records Table */}
       <DataTable
         columns={columns}
-        data={Array.isArray(records) ? records : []}
+        data={recordsData}
         keyExtractor={(row) => row.id}
         loading={isLoading}
         emptyMessage="No records yet"
+        emptyAction={{ label: 'Add Your First Record', onClick: goToNewRecord }}
       />
 
       {/* Modals */}

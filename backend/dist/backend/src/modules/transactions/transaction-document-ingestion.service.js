@@ -200,7 +200,6 @@ let TransactionDocumentIngestionService = class TransactionDocumentIngestionServ
             statementId: request.id,
             status: transaction_dto_1.TransactionStatus.CONFIRMED,
             scope: transaction_dto_1.TransactionScope.PERSONAL,
-            paymentMode: this.normalizePaymentMode(extractedData.paymentMethod),
             metadata: {
                 documentKind: 'invoice',
                 documentRequestId: request.id,
@@ -216,7 +215,6 @@ let TransactionDocumentIngestionService = class TransactionDocumentIngestionServ
                     discount: extractedData.discount || null,
                     total: amount,
                     currency: extractedData.currency || null,
-                    paymentMode: this.normalizePaymentMode(extractedData.paymentMethod),
                     lineItems: Array.isArray(extractedData.items) ? extractedData.items : [],
                     provider: response.provider,
                     confidence: response.confidence,
@@ -262,27 +260,6 @@ let TransactionDocumentIngestionService = class TransactionDocumentIngestionServ
         return extractedData.notes
             ? `${extractedData.notes}\nItems: ${itemNotes}`
             : `Items: ${itemNotes}`;
-    }
-    normalizePaymentMode(value) {
-        if (!value) {
-            return null;
-        }
-        const normalized = String(value).trim().toLowerCase().replace(/\s+/g, '_');
-        const supportedModes = new Set([
-            transaction_dto_1.PaymentMode.AUTO_DEBIT,
-            transaction_dto_1.PaymentMode.BANK_TRANSFER,
-            transaction_dto_1.PaymentMode.BNPL,
-            transaction_dto_1.PaymentMode.CASH,
-            transaction_dto_1.PaymentMode.CHEQUE,
-            transaction_dto_1.PaymentMode.CRYPTO,
-            transaction_dto_1.PaymentMode.CREDIT_CARD,
-            transaction_dto_1.PaymentMode.DEBIT_CARD,
-            transaction_dto_1.PaymentMode.NET_BANKING,
-            transaction_dto_1.PaymentMode.OTHER,
-            transaction_dto_1.PaymentMode.UPI,
-            transaction_dto_1.PaymentMode.WALLET,
-        ]);
-        return supportedModes.has(normalized) ? normalized : null;
     }
     normalizeDateValue(value, context) {
         const parsed = value instanceof Date ? value : new Date(value);

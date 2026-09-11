@@ -14,7 +14,7 @@ export declare class GroupsController {
     private readonly groupBudgetsService;
     constructor(groupsService: GroupsService, groupCommentsService: GroupCommentsService, recurringTransactionsService: RecurringGroupTransactionsService, groupBudgetsService: GroupBudgetsService);
     create(userId: string, createDto: CreateGroupDto): Promise<import("../../database/entities").LedgerGroup>;
-    findAll(userId: string, search?: string, limit?: number, offset?: number): Promise<import("../../database/entities").LedgerGroup[]>;
+    findAll(userId: string, search?: string, limit?: number, offset?: number, sortByRecent?: string): Promise<import("../../database/entities").LedgerGroup[]>;
     getUnifiedBalances(userId: string): Promise<{
         groups: {
             groupId: string;

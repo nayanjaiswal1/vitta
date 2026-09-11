@@ -3,7 +3,7 @@ import { Account } from './account.entity';
 import { Category } from './category.entity';
 import { DocumentProcessingRequest } from './document-processing-request.entity';
 import { LedgerEntry } from './ledger-entry.entity';
-import { PaymentMode, TransactionSource, TransactionStatus, TransactionType } from './enums';
+import { TransactionSource, TransactionStatus, TransactionType } from './enums';
 import { RecurrenceRule } from './recurrence-rule.entity';
 import { TransactionAttachment } from './transaction-attachment.entity';
 import { TransactionLineItem } from './transaction-line-item.entity';
@@ -46,7 +46,6 @@ export declare class Transaction extends VersionedSoftDeletableEntity {
     reviewRequired: boolean;
     reviewNotes: string | null;
     status: TransactionStatus;
-    paymentMode: PaymentMode;
     metadata: Record<string, unknown> | null;
     createdByUserId: string;
     createdByUser: User;

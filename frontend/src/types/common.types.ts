@@ -141,6 +141,7 @@ export interface DataTableProps<T = any> {
   keyExtractor: (row: T) => string;
   loading?: boolean;
   emptyMessage?: string;
+  emptyAction?: { label: string; onClick: () => void };
   selectable?: boolean;
   selectedIds?: string[];
   onSelectAll?: () => void;

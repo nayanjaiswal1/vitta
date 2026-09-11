@@ -145,7 +145,6 @@ export declare class McpService {
         direction: import("@database/entities").TransactionType;
         scope: import("../transactions/dto/transaction.dto").TransactionScope;
         status: import("../transactions/dto/transaction.dto").TransactionStatus;
-        paymentMode: string;
         reviewRequired: boolean;
         reviewNotes: string;
         ownerUserId: string;
@@ -295,6 +294,32 @@ export declare class McpService {
     }): Promise<import("@database/entities").Transaction | {
         created: number;
         transactions: any[];
+    }>;
+    contextList(userId: string): Promise<{
+        categories: {
+            type: import("@database/entities").CategoryKind;
+            isReadOnly: boolean;
+            name: string;
+            kind: import("@database/entities").CategoryKind;
+            icon: string | null;
+            color: string | null;
+            isDefault: boolean;
+            isActive: boolean;
+            isArchived: boolean;
+            description: string | null;
+            usageCount: number;
+            userId: string | null;
+            user: User | null;
+            parentId: string | null;
+            parent: import("@database/entities").Category | null;
+            path: string | null;
+            version: number;
+            deletedAt: Date | null;
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+        }[];
+        groups: import("@database/entities").LedgerGroup[];
     }>;
     transactionGetStats(userId: string, data: {
         startDate: string;

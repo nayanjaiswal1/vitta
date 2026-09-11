@@ -36,8 +36,13 @@ let GroupsController = class GroupsController {
     create(userId, createDto) {
         return this.groupsService.create(userId, createDto);
     }
-    findAll(userId, search, limit, offset) {
-        return this.groupsService.findAll(userId, { search, limit, offset });
+    findAll(userId, search, limit, offset, sortByRecent) {
+        return this.groupsService.findAll(userId, {
+            search,
+            limit,
+            offset,
+            sortByRecent: sortByRecent === 'true',
+        });
     }
     getUnifiedBalances(userId) {
         return this.groupsService.getUnifiedBalances(userId);
@@ -148,8 +153,9 @@ __decorate([
     __param(1, (0, common_1.Query)('search')),
     __param(2, (0, common_1.Query)('limit')),
     __param(3, (0, common_1.Query)('offset')),
+    __param(4, (0, common_1.Query)('sortByRecent')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, Number, Number]),
+    __metadata("design:paramtypes", [String, String, Number, Number, String]),
     __metadata("design:returntype", void 0)
 ], GroupsController.prototype, "findAll", null);
 __decorate([

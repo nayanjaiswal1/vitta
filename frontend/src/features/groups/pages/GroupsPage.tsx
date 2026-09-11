@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useGroups } from '../hooks/useGroups';
 import { QueryBoundary } from '@/design-system';
+import { hasNoDataYet } from '@/lib/utils';
 
 const createGroupPath = (pathname: string) =>
   pathname.includes('/shared-finance') ? '/shared-finance/groups' : '/groups';
@@ -38,23 +39,29 @@ export default function GroupsPage() {
 
   const handleCloseModal = () => goToGroups();
 
+  const groupsData = Array.isArray(allGroups) ? allGroups : [];
+  const hasNoGroups = hasNoDataYet(isLoading, Boolean(searchTerm), groupsData.length);
+
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <PageHeader
-        showSearch={true}
-        searchValue={searchTerm}
-        onSearchChange={setSearchTerm}
-        searchPlaceholder="Search groups..."
-        buttons={[
-          {
-            label: 'Create Group',
-            icon: Plus,
-            onClick: goToNewGroup,
-            variant: 'primary' as const,
-          },
-        ]}
-      />
+      {/* Page Header - hidden when there's nothing to search yet, so the empty state
+          below is the only place offering to create the first group */}
+      {!hasNoGroups && (
+        <PageHeader
+          showSearch={true}
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+          searchPlaceholder="Search groups..."
+          buttons={[
+            {
+              label: 'Create Group',
+              icon: Plus,
+              onClick: goToNewGroup,
+              variant: 'primary' as const,
+            },
+          ]}
+        />
+      )}
 
       {/* Loading/Empty States */}
       <QueryBoundary

@@ -89,6 +89,8 @@ export interface GroupsFilters {
   search?: string;
   limit?: number;
   offset?: number;
+  /** Order most-recently-used-in-an-expense first, instead of default order. */
+  sortByRecent?: boolean;
 }
 
 // ==================== Household Types ====================

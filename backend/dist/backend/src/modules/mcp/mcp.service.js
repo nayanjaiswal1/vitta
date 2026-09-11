@@ -41,6 +41,13 @@ const MAX_PAGE_SIZE = 1000;
 const isoDate = { type: 'string', description: 'ISO 8601 date' };
 exports.MCP_TOOLS = [
     {
+        name: 'context_list',
+        category: 'context',
+        description: 'One call for everything needed to fill in a transaction: your categories (tree) and your groups with full member lists (most recently used group first). Call this before transaction_create whenever you need to resolve a category, group, or "who paid" to an id — avoids separate categories_list/groups_list round trips.',
+        scopes: [entities_1.ApiTokenScope.READ],
+        inputSchema: { type: 'object', properties: {} },
+    },
+    {
         name: 'account_resolve',
         category: 'accounts',
         description: 'One tool for every account lookup: pass `id` to get one account; pass statement/email fields (bankName, accountNumberLast4, ifscCode, accountHolderName, branchName, keywords) to match against existing accounts and auto-create one if nothing matches closely enough; pass nothing to list all accounts.',
@@ -136,6 +143,42 @@ exports.MCP_TOOLS = [
                     description: 'Provide this instead of the fields above to create many transactions at once',
                     items: { type: 'object' },
                 },
+                split: {
+                    type: 'object',
+                    description: 'Optional — attach this transaction to a group/person split at creation time instead of a separate call. Use context_list first to get groupId and member ids. Provide exactly one of groupId or newGroup.',
+                    properties: {
+                        groupId: { type: 'string', description: 'Existing group id, from context_list' },
+                        newGroup: {
+                            type: 'object',
+                            description: 'Create a new group/person for this split instead of using groupId',
+                            required: ['name', 'participants'],
+                            properties: {
+                                name: { type: 'string' },
+                                participants: {
+                                    type: 'array',
+                                    items: {
+                                        type: 'object',
+                                        properties: {
+                                            userId: { type: 'string' },
+                                            displayName: { type: 'string' },
+                                            email: { type: 'string' },
+                                            phone: { type: 'string' },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                        paidByMemberId: {
+                            type: 'string',
+                            description: 'Who paid: a memberId, userId, or "new:<index>" into newGroup.participants. Defaults to the caller.',
+                        },
+                        splitType: { type: 'string', enum: ['equal', 'exact', 'percentage', 'shares', 'itemized'] },
+                        splits: {
+                            type: 'object',
+                            description: 'Required for non-itemized splitType: participant reference -> amount owed',
+                        },
+                    },
+                },
             },
         },
     },
@@ -205,6 +248,7 @@ exports.MCP_TOOLS = [
         scopes: [entities_1.ApiTokenScope.WRITE],
         inputSchema: {
             type: 'object',
+            required: ['name', 'amount', 'period', 'startDate'],
             properties: {
                 name: { type: 'string' },
                 amount: money,
@@ -215,7 +259,7 @@ exports.MCP_TOOLS = [
                 type: {
                     type: 'string',
                     enum: ['overall', 'category', 'tag', 'account', 'group'],
-                    description: 'Budget scope. "category"/"tag"/"account"/"group" require the matching *Id field.',
+                    description: 'Optional — auto-inferred from whichever *Id field you pass (categoryId→category, tagId→tag, accountId→account, groupId→group), or "overall" if none. Only set this to force "overall" explicitly.',
                 },
                 categoryId: { type: 'string' },
                 tagId: { type: 'string' },
@@ -546,19 +590,33 @@ let McpService = McpService_1 = class McpService {
             const results = [];
             for (const tx of data.transactions) {
                 await this.resolveTransactionCategories(userId, tx);
-                results.push(await this.transactionsService.create(userId, tx));
+                const created = await this.transactionsService.create(userId, tx);
+                if (tx.split) {
+                    await this.groupsService.splitTransaction(userId, created.id, tx.split);
+                }
+                results.push(created);
             }
             await this.auditAction(userId, { count: results.length });
             return { created: results.length, transactions: results };
         }
         await this.resolveTransactionCategories(userId, data);
         const transaction = await this.transactionsService.create(userId, data);
+        if (data.split) {
+            await this.groupsService.splitTransaction(userId, transaction.id, data.split);
+        }
         await this.auditAction(userId, {
             transactionId: transaction.id,
             amount: data.amount,
             description: data.description,
         });
         return transaction;
+    }
+    async contextList(userId) {
+        const [categories, groups] = await Promise.all([
+            this.categoriesService.findTree(userId),
+            this.groupsService.findAllWithMembers(userId, { sortByRecent: true }),
+        ]);
+        return { categories, groups };
     }
     async transactionGetStats(userId, data) {
         return this.transactionsService.getStats(userId, new Date(data.startDate), new Date(data.endDate));
@@ -673,6 +731,9 @@ let McpService = McpService_1 = class McpService {
         const userId = session.user.userId;
         let result;
         switch (tool) {
+            case 'context_list':
+                result = await this.contextList(userId);
+                break;
             case 'account_resolve':
                 result = await this.accountResolve(userId, args || {});
                 break;

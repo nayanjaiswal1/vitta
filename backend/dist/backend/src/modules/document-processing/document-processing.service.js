@@ -498,15 +498,41 @@ let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProc
             where.accountId = accountId;
         }
         where.isDeleted = false;
-        return this.requestRepository
-            .find({
+        const requests = await this.requestRepository.find({
             where: where,
             relations: ['responses'],
+            select: {
+                id: true,
+                fileName: true,
+                originalFileName: true,
+                fileSizeBytes: true,
+                provider: true,
+                status: true,
+                createdAt: true,
+                responses: {
+                    id: true,
+                    provider: true,
+                    extractedData: true,
+                    responsePayload: true,
+                    confidence: true,
+                    processingTimeMs: true,
+                    reviewRequired: true,
+                    errorMessage: true,
+                },
+            },
             order: { createdAt: 'DESC' },
             take: limit,
             skip: offset,
-        })
-            .then((requests) => requests.map((request) => this.sortResponsesNewestFirst(request)));
+        });
+        for (const request of requests) {
+            for (const response of request.responses || []) {
+                if (response.extractedData) {
+                    const { transactions, importedTransactionIds, ...summary } = response.extractedData;
+                    response.extractedData = summary;
+                }
+            }
+        }
+        return requests.map((request) => this.sortResponsesNewestFirst(request));
     }
     async getRequest(userId, requestId) {
         const request = await this.requestRepository.findOne({

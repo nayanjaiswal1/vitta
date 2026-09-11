@@ -1,5 +1,6 @@
 import { SoftDeletableEntity } from '../common/base.entity';
 import { Account } from './account.entity';
+import { DocumentProcessingResponse } from './document-processing-response.entity';
 import { DocumentProcessingProvider, DocumentProcessingStatus } from './enums';
 import { User } from './user.entity';
 export declare class DocumentProcessingRequest extends SoftDeletableEntity {
@@ -19,6 +20,7 @@ export declare class DocumentProcessingRequest extends SoftDeletableEntity {
     originalRequestId: string | null;
     originalRequest: DocumentProcessingRequest | null;
     retryAttempts: DocumentProcessingRequest[];
+    responses: DocumentProcessingResponse[];
     retryCount: number;
     providerHistory: string[];
     errorMessage: string | null;

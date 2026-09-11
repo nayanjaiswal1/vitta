@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ChatMessageRole = exports.GeneratedReportStatus = exports.ReportFormat = exports.ReportKind = exports.ConnectionStatus = exports.InvitationStatus = exports.InvitationKind = exports.ImportStatus = exports.ImportSourceKind = exports.DocumentReviewStatus = exports.DocumentProcessingProvider = exports.DocumentProcessingStatus = exports.EmailParsingStatus = exports.EmailConnectionStatus = exports.EmailProvider = exports.OAuthProvider = exports.JobLogLevel = exports.JobKind = exports.JobPriority = exports.JobStatus = exports.AuditAction = exports.AuditEntityKind = exports.NotificationStatus = exports.NotificationKind = exports.PrivacyRuleKind = exports.AllowanceFrequency = exports.SpendingLimitKind = exports.SpendingLimitPeriod = exports.HouseholdInvitationStatus = exports.HouseholdMemberStatus = exports.HouseholdRole = exports.LedgerEntryKind = exports.LedgerSplitType = exports.LedgerMemberRole = exports.LedgerGroupType = exports.InvestmentInstrument = exports.BudgetScope = exports.RecurrenceStatus = exports.RecurrencePeriod = exports.PaymentMode = exports.TransactionSource = exports.TransactionStatus = exports.TransactionType = exports.CategoryKind = exports.AccountReconciliationStatus = exports.AccountType = exports.BillingCycle = exports.SubscriptionStatus = exports.SubscriptionTier = exports.UserRole = void 0;
-exports.ReminderStatus = exports.ReminderKind = exports.ReconciliationMatchConfidence = exports.ReconciliationStatus = exports.InvoiceStatus = exports.AddonStatus = exports.AddonKind = exports.PromoCodeStatus = exports.PromoCodeKind = exports.PhoneVerificationKind = exports.ApiTokenScope = exports.AICategorizationFeedbackKind = exports.AIProvider = void 0;
+exports.AIProvider = exports.ChatMessageRole = exports.GeneratedReportStatus = exports.ReportFormat = exports.ReportKind = exports.ConnectionStatus = exports.InvitationStatus = exports.InvitationKind = exports.ImportStatus = exports.ImportSourceKind = exports.DocumentReviewStatus = exports.DocumentProcessingProvider = exports.DocumentProcessingStatus = exports.EmailParsingStatus = exports.EmailConnectionStatus = exports.EmailProvider = exports.OAuthProvider = exports.JobLogLevel = exports.JobKind = exports.JobPriority = exports.JobStatus = exports.AuditAction = exports.AuditEntityKind = exports.NotificationStatus = exports.NotificationKind = exports.PrivacyRuleKind = exports.AllowanceFrequency = exports.SpendingLimitKind = exports.SpendingLimitPeriod = exports.HouseholdInvitationStatus = exports.HouseholdMemberStatus = exports.HouseholdRole = exports.LedgerEntryKind = exports.LedgerSplitType = exports.LedgerMemberRole = exports.LedgerGroupType = exports.InvestmentInstrument = exports.BudgetScope = exports.RecurrenceStatus = exports.RecurrencePeriod = exports.TransactionSource = exports.TransactionStatus = exports.TransactionType = exports.CategoryKind = exports.AccountReconciliationStatus = exports.AccountType = exports.BillingCycle = exports.SubscriptionStatus = exports.SubscriptionTier = exports.UserRole = void 0;
+exports.ReminderStatus = exports.ReminderKind = exports.ReconciliationMatchConfidence = exports.ReconciliationStatus = exports.InvoiceStatus = exports.AddonStatus = exports.AddonKind = exports.PromoCodeStatus = exports.PromoCodeKind = exports.PhoneVerificationKind = exports.ApiTokenScope = exports.AICategorizationFeedbackKind = void 0;
 var UserRole;
 (function (UserRole) {
     UserRole["USER"] = "user";
@@ -75,15 +75,6 @@ var TransactionSource;
     TransactionSource["RECURRING"] = "recurring";
     TransactionSource["LEDGER_SETTLEMENT"] = "ledger_settlement";
 })(TransactionSource || (exports.TransactionSource = TransactionSource = {}));
-var PaymentMode;
-(function (PaymentMode) {
-    PaymentMode["CASH"] = "cash";
-    PaymentMode["CARD"] = "card";
-    PaymentMode["BANK_TRANSFER"] = "bank_transfer";
-    PaymentMode["CHECK"] = "check";
-    PaymentMode["DIGITAL_WALLET"] = "digital_wallet";
-    PaymentMode["OTHER"] = "other";
-})(PaymentMode || (exports.PaymentMode = PaymentMode = {}));
 var RecurrencePeriod;
 (function (RecurrencePeriod) {
     RecurrencePeriod["DAILY"] = "daily";

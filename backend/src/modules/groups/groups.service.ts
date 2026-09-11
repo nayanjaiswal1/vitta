@@ -72,7 +72,10 @@ export class GroupsService {
     return this.findOne(savedGroup.id, userId);
   }
 
-  async findAll(userId: string, filters?: { search?: string; limit?: number; offset?: number }) {
+  async findAll(
+    userId: string,
+    filters?: { search?: string; limit?: number; offset?: number; sortByRecent?: boolean },
+  ) {
     const queryBuilder = this.memberRepository
       .createQueryBuilder('member')
       .leftJoinAndSelect('member.group', 'group')
@@ -93,8 +96,57 @@ export class GroupsService {
       .skip(filters?.offset || 0);
 
     const memberships = await queryBuilder.getMany();
+    const groups = memberships.map((m) => m.group);
 
-    return memberships.map((m) => m.group);
+    if (filters?.sortByRecent && groups.length > 0) {
+      await this.sortGroupsByRecentUse(groups);
+    }
+
+    return groups;
+  }
+
+  /** Mutates `groups` in place: most-recently-used-in-an-expense first, unused groups last. */
+  private async sortGroupsByRecentUse(groups: LedgerGroup[]) {
+    const lastUsedRows = await this.transactionRepository
+      .createQueryBuilder('entry')
+      .select('entry.groupId', 'groupId')
+      .addSelect('MAX(entry.date)', 'lastUsed')
+      .where('entry.groupId IN (:...ids)', { ids: groups.map((g) => g.id) })
+      .groupBy('entry.groupId')
+      .getRawMany<{ groupId: string; lastUsed: string }>();
+    const lastUsedByGroup = new Map(lastUsedRows.map((r) => [r.groupId, r.lastUsed]));
+
+    groups.sort((a, b) => {
+      const aDate = lastUsedByGroup.get(a.id);
+      const bDate = lastUsedByGroup.get(b.id);
+      if (!aDate && !bDate) return 0;
+      if (!aDate) return 1;
+      if (!bDate) return -1;
+      return new Date(bDate).getTime() - new Date(aDate).getTime();
+    });
+  }
+
+  /**
+   * Same as findAll but with each group's members loaded — used by the MCP context_list
+   * tool, which needs member ids in the same call so an agent can resolve a paidBy/split
+   * target without a follow-up round trip. Not used by the plain REST listing, which stays
+   * lightweight since most callers only need member details for one selected group.
+   */
+  async findAllWithMembers(
+    userId: string,
+    filters?: { search?: string; limit?: number; sortByRecent?: boolean },
+  ) {
+    const groups = await this.findAll(userId, filters);
+    if (groups.length === 0) return [];
+
+    // ponytail: N+1 (one findOne per group) — fine at personal-finance group counts;
+    // switch to a single query with relations if this ever needs to scale past a few dozen.
+    const withMembers = await Promise.all(
+      groups.map((g) =>
+        this.groupRepository.findOne({ where: { id: g.id }, relations: ['members', 'members.user'] }),
+      ),
+    );
+    return withMembers.filter((g): g is LedgerGroup => !!g);
   }
 
   async findOne(id: string, userId: string) {

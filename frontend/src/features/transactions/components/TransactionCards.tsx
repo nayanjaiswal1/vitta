@@ -20,6 +20,8 @@ interface TransactionCardsProps {
   selectable?: boolean;
   selectedIds?: string[];
   onSelectOne?: (id: string) => void;
+  onAddFirst?: () => void;
+  fullPageEmptyState?: boolean;
 }
 
 export default function TransactionCards({
@@ -34,6 +36,8 @@ export default function TransactionCards({
   selectable,
   selectedIds = [],
   onSelectOne,
+  onAddFirst,
+  fullPageEmptyState,
 }: TransactionCardsProps) {
   const { symbol } = useCurrency();
 
@@ -43,6 +47,8 @@ export default function TransactionCards({
         size="sm"
         title="No transactions found"
         description="Add your first transaction to get started."
+        action={onAddFirst ? { label: 'Add Your First Transaction', onClick: onAddFirst } : undefined}
+        fullPage={fullPageEmptyState}
       />
     );
   }

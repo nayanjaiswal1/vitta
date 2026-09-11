@@ -51,6 +51,8 @@ interface ElegantTransactionTableProps {
   onLink?: (transaction: Transaction) => void;
   loading?: boolean;
   hiddenColumns?: string[];
+  fullPageEmptyState?: boolean;
+  accountId?: string;
 }
 
 const EDITABLE_FIELDS = ['date', 'description', 'categoryId', 'accountId', 'amount'];
@@ -78,6 +80,8 @@ export function ElegantTransactionTable({
   onLink,
   loading,
   hiddenColumns = [],
+  fullPageEmptyState,
+  accountId,
 }: ElegantTransactionTableProps) {
   const { formatLocale } = useCurrency();
   const navigate = useNavigate();
@@ -801,6 +805,14 @@ export function ElegantTransactionTable({
         onRowAction={handleRowAction}
         onRowClick={handleRowClickInternal}
         emptyMessage="No transactions found."
+        emptyAction={{
+          label: 'Add Your First Transaction',
+          onClick: () =>
+            navigate('/transactions/new', {
+              state: accountId ? { defaultAccountId: accountId } : undefined,
+            }),
+        }}
+        emptyFullPage={fullPageEmptyState}
         isLoading={loading}
         virtualize={sortedTransactions.length > 50}
         estimatedRowHeight={36}

@@ -99,7 +99,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             type: input.type,
             date: input.date,
             accountId: input.accountId,
-            currency: account.currency || 'USD',
+            currency: input.currency || account.currency || 'USD',
             categoryId: input.categoryId || null,
             notes: input.notes,
             location: input.location,
@@ -111,7 +111,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             transferToAccountId: input.transferToAccountId || null,
             aiDisplayName: input.aiDisplayName || null,
             aiIconKey: input.aiIconKey || null,
-            metadata: this.buildMetadataPatch(input, undefined, totalAmount, userId, input.type, account.currency),
+            metadata: this.buildMetadataPatch(input, undefined, totalAmount, userId, input.type, input.currency || account.currency),
         });
         const saved = await manager.save(transaction);
         if (input.tagIds?.length) {
@@ -357,11 +357,13 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
                     await accountRepo.increment({ id: transaction.accountId }, 'balance', balanceDelta);
                 }
             }
-            const { version: _unusedVersion, ...transactionPatch } = updateDto;
+            const { version: _unusedVersion, sourceType, sourceId, ...transactionPatch } = updateDto;
             Object.assign(transaction, {
                 ...transactionPatch,
+                ...(sourceType !== undefined && { sourceKind: sourceType }),
+                ...(sourceId !== undefined && { sourceRef: sourceId }),
                 updatedByUserId: userId,
-                metadata: this.buildMetadataPatch(updateDto, transaction.metadata || {}, newAmount, userId, newType, transaction.currency),
+                metadata: this.buildMetadataPatch(updateDto, transaction.metadata || {}, newAmount, userId, newType, updateDto.currency ?? transaction.currency),
             });
             const updated = await transactionRepo.save(transaction);
             const newValues = this.serializeTransaction(updated);
@@ -717,7 +719,6 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             'sourceType',
             'status',
             'userId',
-            'paymentMode',
             'version',
         ];
         reservedKeys.forEach((key) => {
@@ -733,8 +734,6 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             nextMetadata.scope = dto.scope;
         if (dto.status !== undefined)
             nextMetadata.status = dto.status;
-        if (dto.paymentMode !== undefined)
-            nextMetadata.paymentMode = dto.paymentMode;
         if (dto.reviewRequired !== undefined)
             nextMetadata.reviewRequired = dto.reviewRequired;
         if (dto.reviewNotes !== undefined)
@@ -819,7 +818,6 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             direction: transaction.type,
             scope,
             status: metadata.status || transaction_dto_1.TransactionStatus.CONFIRMED,
-            paymentMode: metadata.paymentMode || null,
             reviewRequired: metadata.reviewRequired ??
                 metadata.status === transaction_dto_1.TransactionStatus.PENDING_REVIEW,
             reviewNotes: metadata.reviewNotes || null,
@@ -905,9 +903,6 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             discount: extracted.discount || null,
             total: extracted.total || extracted.amount || transaction.amount,
             currency: extracted.currency || transaction.currency,
-            paymentMode: extracted.paymentMethod ||
-                transaction.metadata?.paymentMode ||
-                null,
             lineItems: extracted.items || [],
             provider: response?.provider || null,
             confidence: response?.confidence || null,
@@ -934,7 +929,6 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             direction: transaction.type,
             scope,
             status: metadata.status || transaction_dto_1.TransactionStatus.CONFIRMED,
-            paymentMode: metadata.paymentMode || null,
             reviewRequired: metadata.reviewRequired ??
                 metadata.status === transaction_dto_1.TransactionStatus.PENDING_REVIEW,
             reviewNotes: metadata.reviewNotes || null,
@@ -975,7 +969,6 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             discount: extractedData.discount || null,
             total: extractedData.total || extractedData.amount || transaction.amount,
             currency: extractedData.currency || transaction.currency,
-            paymentMode: extractedData.paymentMethod || transaction.metadata?.paymentMode || null,
             lineItems: extractedData.items || [],
             provider: response.provider || null,
             confidence: response.confidence || null,

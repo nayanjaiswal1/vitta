@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.GetStatsDto = exports.UpdateTransactionDto = exports.CreateTransactionDto = exports.PaymentMode = exports.TransactionScope = exports.TransactionStatus = exports.TransactionType = void 0;
+exports.GetStatsDto = exports.UpdateTransactionDto = exports.CreateTransactionDto = exports.TransactionScope = exports.TransactionStatus = exports.TransactionType = void 0;
 const class_validator_1 = require("class-validator");
 const class_transformer_1 = require("class-transformer");
 const swagger_1 = require("@nestjs/swagger");
@@ -38,21 +38,6 @@ var TransactionScope;
     TransactionScope["LEND"] = "lend";
     TransactionScope["BORROW"] = "borrow";
 })(TransactionScope || (exports.TransactionScope = TransactionScope = {}));
-var PaymentMode;
-(function (PaymentMode) {
-    PaymentMode["CASH"] = "cash";
-    PaymentMode["CREDIT_CARD"] = "credit_card";
-    PaymentMode["DEBIT_CARD"] = "debit_card";
-    PaymentMode["BANK_TRANSFER"] = "bank_transfer";
-    PaymentMode["UPI"] = "upi";
-    PaymentMode["WALLET"] = "wallet";
-    PaymentMode["NET_BANKING"] = "net_banking";
-    PaymentMode["AUTO_DEBIT"] = "auto_debit";
-    PaymentMode["CHEQUE"] = "cheque";
-    PaymentMode["BNPL"] = "bnpl";
-    PaymentMode["CRYPTO"] = "crypto";
-    PaymentMode["OTHER"] = "other";
-})(PaymentMode || (exports.PaymentMode = PaymentMode = {}));
 class CreateTransactionDto {
 }
 exports.CreateTransactionDto = CreateTransactionDto;
@@ -87,9 +72,20 @@ __decorate([
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({ description: 'Category ID', format: 'uuid' }),
     (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateIf)((o) => o.categoryId !== null && o.categoryId !== undefined && o.categoryId !== ''),
     (0, class_validator_1.IsUUID)('4', { message: 'Category ID must be a valid UUID' }),
     __metadata("design:type", String)
 ], CreateTransactionDto.prototype, "categoryId", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Transaction currency code (defaults to the account currency)',
+        maxLength: 3,
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(3, { message: 'Currency code must be 3 characters' }),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "currency", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({ description: 'Transaction notes' }),
     (0, class_validator_1.IsOptional)(),
@@ -128,12 +124,6 @@ __decorate([
     __metadata("design:type", String)
 ], CreateTransactionDto.prototype, "scope", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ enum: PaymentMode }),
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsEnum)(PaymentMode),
-    __metadata("design:type", String)
-], CreateTransactionDto.prototype, "paymentMode", void 0);
-__decorate([
     (0, swagger_1.ApiPropertyOptional)({ description: 'Save item for manual review' }),
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Boolean)
@@ -159,6 +149,7 @@ __decorate([
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({ description: 'Source ID' }),
     (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateIf)((o) => o.sourceId !== null && o.sourceId !== undefined && o.sourceId !== ''),
     (0, class_validator_1.IsUUID)('4'),
     __metadata("design:type", String)
 ], CreateTransactionDto.prototype, "sourceId", void 0);
@@ -237,6 +228,16 @@ __decorate([
     __metadata("design:type", String)
 ], UpdateTransactionDto.prototype, "categoryId", void 0);
 __decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Transaction currency code (defaults to the account currency)',
+        maxLength: 3,
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(3, { message: 'Currency code must be 3 characters' }),
+    __metadata("design:type", String)
+], UpdateTransactionDto.prototype, "currency", void 0);
+__decorate([
     (0, swagger_1.ApiPropertyOptional)({ description: 'Transaction notes' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
@@ -274,12 +275,6 @@ __decorate([
     __metadata("design:type", String)
 ], UpdateTransactionDto.prototype, "scope", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ enum: PaymentMode }),
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsEnum)(PaymentMode),
-    __metadata("design:type", String)
-], UpdateTransactionDto.prototype, "paymentMode", void 0);
-__decorate([
     (0, swagger_1.ApiPropertyOptional)({ description: 'Save item for manual review' }),
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Boolean)
@@ -290,6 +285,19 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], UpdateTransactionDto.prototype, "reviewNotes", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Source type', enum: entities_1.TransactionSource }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsEnum)(entities_1.TransactionSource),
+    __metadata("design:type", String)
+], UpdateTransactionDto.prototype, "sourceType", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Source ID' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateIf)((o) => o.sourceId !== null && o.sourceId !== undefined && o.sourceId !== ''),
+    (0, class_validator_1.IsUUID)('4'),
+    __metadata("design:type", String)
+], UpdateTransactionDto.prototype, "sourceId", void 0);
 class GetStatsDto {
 }
 exports.GetStatsDto = GetStatsDto;

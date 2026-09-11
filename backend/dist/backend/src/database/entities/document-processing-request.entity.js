@@ -13,6 +13,7 @@ exports.DocumentProcessingRequest = void 0;
 const typeorm_1 = require("typeorm");
 const base_entity_1 = require("../common/base.entity");
 const account_entity_1 = require("./account.entity");
+const document_processing_response_entity_1 = require("./document-processing-response.entity");
 const enums_1 = require("./enums");
 const user_entity_1 = require("./user.entity");
 let DocumentProcessingRequest = class DocumentProcessingRequest extends base_entity_1.SoftDeletableEntity {
@@ -94,6 +95,10 @@ __decorate([
     (0, typeorm_1.OneToMany)(() => DocumentProcessingRequest, (r) => r.originalRequest),
     __metadata("design:type", Array)
 ], DocumentProcessingRequest.prototype, "retryAttempts", void 0);
+__decorate([
+    (0, typeorm_1.OneToMany)(() => document_processing_response_entity_1.DocumentProcessingResponse, (response) => response.request),
+    __metadata("design:type", Array)
+], DocumentProcessingRequest.prototype, "responses", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'smallint', default: 0, name: 'retry_count' }),
     __metadata("design:type", Number)

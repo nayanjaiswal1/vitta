@@ -49,18 +49,35 @@ let BudgetsService = class BudgetsService {
             }
         }
         const { type, groupId, alertThreshold, ...rest } = createDto;
+        for (const field of ['name', 'amount', 'period', 'startDate']) {
+            if (rest[field] == null) {
+                throw new common_1.BadRequestException(`${field} is required`);
+            }
+        }
         const scopeIdField = {
-            category: rest.categoryId,
-            tag: rest.tagId,
-            account: rest.accountId,
-            group: groupId,
+            [entities_1.BudgetScope.CATEGORY]: rest.categoryId,
+            [entities_1.BudgetScope.TAG]: rest.tagId,
+            [entities_1.BudgetScope.ACCOUNT]: rest.accountId,
+            [entities_1.BudgetScope.GROUP]: groupId,
         };
-        if (type !== 'overall' && !scopeIdField[type]) {
-            throw new common_1.BadRequestException(`type "${type}" requires a matching ${type}Id`);
+        let scope;
+        if (type !== undefined) {
+            if (!Object.values(entities_1.BudgetScope).includes(type)) {
+                throw new common_1.BadRequestException(`type "${type}" is invalid — must be one of: ${Object.values(entities_1.BudgetScope).join(', ')}`);
+            }
+            scope = type;
+        }
+        else {
+            scope =
+                Object.keys(scopeIdField).find((s) => scopeIdField[s]) ??
+                    entities_1.BudgetScope.OVERALL;
+        }
+        if (scope !== entities_1.BudgetScope.OVERALL && !scopeIdField[scope]) {
+            throw new common_1.BadRequestException(`type "${scope}" requires ${scope}Id`);
         }
         const budget = this.budgetRepository.create({
             ...rest,
-            scope: type,
+            scope,
             ledgerGroupId: groupId,
             alertThresholdPercent: alertThreshold,
             userId,

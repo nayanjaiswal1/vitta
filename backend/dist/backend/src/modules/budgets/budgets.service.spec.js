@@ -64,5 +64,36 @@ describe('BudgetsService.create', () => {
         expect(created.alertThresholdPercent).toBe(90);
         expect(created.alertThreshold).toBeUndefined();
     });
+    it('creates a budget from the minimal payload (name, amount, period, categoryId) with no type field', async () => {
+        await service.create('user-1', {
+            name: 'Groceries',
+            amount: 500,
+            period: entities_1.RecurrencePeriod.MONTHLY,
+            categoryId: 'cat-1',
+            startDate: '2026-01-01',
+        });
+        const created = budgetRepository.create.mock.calls[0][0];
+        expect(created.scope).toBe(entities_1.BudgetScope.CATEGORY);
+        expect(budgetRepository.save).toHaveBeenCalled();
+    });
+    it('rejects a type that is not a real BudgetScope with a clean message instead of "{type}Id"', async () => {
+        await expect(service.create('user-1', {
+            name: 'Groceries',
+            amount: 500,
+            period: entities_1.RecurrencePeriod.MONTHLY,
+            type: 'expense',
+            categoryId: 'cat-1',
+            startDate: '2026-01-01',
+        })).rejects.toThrow('type "expense" is invalid — must be one of: overall, category, tag, account, group');
+        expect(budgetRepository.save).not.toHaveBeenCalled();
+    });
+    it('rejects a missing required field by name instead of hitting the DB', async () => {
+        await expect(service.create('user-1', {
+            amount: 500,
+            period: entities_1.RecurrencePeriod.MONTHLY,
+            startDate: '2026-01-01',
+        })).rejects.toThrow('name is required');
+        expect(budgetRepository.save).not.toHaveBeenCalled();
+    });
 });
 //# sourceMappingURL=budgets.service.spec.js.map

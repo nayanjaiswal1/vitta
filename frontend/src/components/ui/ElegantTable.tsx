@@ -9,6 +9,7 @@ import {
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Checkbox } from '@/design-system';
 import { ConfigDrivenMenu, MenuActionItem } from '@/components/shared/ConfigDrivenMenu';
+import { EmptyState, LoadingState } from '@/components/ui/EmptyState';
 
 interface ElegantTableProps<T> {
   data: T[];
@@ -23,6 +24,8 @@ interface ElegantTableProps<T> {
   onRowAction?: (action: string, row: T) => void;
   onRowClick?: (row: T) => void;
   emptyMessage?: string;
+  emptyAction?: { label: string; onClick: () => void };
+  emptyFullPage?: boolean;
   isLoading?: boolean;
   virtualize?: boolean;
   estimatedRowHeight?: number;
@@ -42,6 +45,8 @@ export function ElegantTable<T>({
   onRowAction,
   onRowClick,
   emptyMessage = 'No data',
+  emptyAction,
+  emptyFullPage = false,
   isLoading = false,
   virtualize = false,
   estimatedRowHeight = 40,
@@ -145,19 +150,11 @@ export function ElegantTable<T>({
   });
 
   if (isLoading) {
-    return (
-      <div className="flex h-full items-center justify-center p-8">
-        <p className="text-muted-foreground">Loading...</p>
-      </div>
-    );
+    return <LoadingState />;
   }
 
   if (data.length === 0) {
-    return (
-      <div className="flex h-full items-center justify-center p-8">
-        <p className="text-muted-foreground">{emptyMessage}</p>
-      </div>
-    );
+    return <EmptyState title={emptyMessage} action={emptyAction} fullPage={emptyFullPage} />;
   }
 
   return (

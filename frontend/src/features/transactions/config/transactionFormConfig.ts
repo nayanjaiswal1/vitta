@@ -52,6 +52,7 @@ export function getTransactionFormConfig(
   onCreateTag?: (name: string) => Promise<string>,
   isMultiItem?: boolean,
   showAdvanced?: boolean,
+  defaultAccountId?: string,
 ): FormConfig<TransactionFormData> {
   return {
     title: transaction ? 'Edit Transaction' : 'Add Transaction',
@@ -67,27 +68,25 @@ export function getTransactionFormConfig(
                   type: 'currency',
                   required: true,
                   step: 0.01,
+                  min: 0.01,
                   placeholder: '0.00',
                   props: {
                     sign: { field: 'type', positiveValue: 'income', negativeValue: 'expense' },
+                    currencySelect: { field: 'currency', options: CURRENCY_OPTIONS },
                   },
                 },
               ] as FieldConfig<TransactionFormData>[])
-            : []),
-          {
-            name: 'currency' as const,
-            label: 'Currency',
-            type: 'select' as const,
-            options: CURRENCY_OPTIONS,
-          },
-          {
-            name: 'date' as const,
-            label: 'Date',
-            type: 'date' as const,
-            required: true,
-          },
+            : ([
+                {
+                  name: 'currency' as const,
+                  label: 'Currency',
+                  type: 'select' as const,
+                  options: CURRENCY_OPTIONS,
+                },
+              ] as FieldConfig<TransactionFormData>[])),
         ],
-        columns: isMultiItem ? 2 : 3,
+        // Date moves to the footer row (next to Cancel/Add) — see TransactionModal.tsx.
+        columns: 1,
       },
       {
         fields: [
@@ -196,11 +195,11 @@ export function getTransactionFormConfig(
       date: transaction?.date
         ? format(new Date(transaction.date), 'yyyy-MM-dd')
         : format(new Date(), 'yyyy-MM-dd'),
-      accountId: transaction?.accountId || '',
+      accountId: transaction?.accountId || defaultAccountId || '',
       categoryId: transaction?.categoryId || '',
       currency:
         transaction?.currency ||
-        accounts?.find((a) => a.id === transaction?.accountId)?.currency ||
+        accounts?.find((a) => a.id === (transaction?.accountId || defaultAccountId))?.currency ||
         usePreferencesStore.getState().preferences.currency,
       tagIds: Array.isArray(transaction?.tags) ? transaction.tags.map((t: any) => t.id) : [],
       notes: transaction?.notes || '',

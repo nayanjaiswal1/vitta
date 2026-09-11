@@ -282,7 +282,7 @@ export function ConfigDrivenMenu({
             <button
               className={cn(
                 triggerSizeClasses[size],
-                'rounded-lg hover:bg-muted/10 transition-colors duration-150 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+                'rounded-lg hover:bg-muted/10 transition-colors duration-150 inline-flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
                 triggerClassName,
               )}
               aria-label={triggerAriaLabel || 'Actions menu'}
@@ -367,7 +367,7 @@ function LegacyConfigDrivenMenu({
           <button
             className={cn(
               triggerSizeClasses[size],
-              'rounded-lg hover:bg-muted/10 transition-colors duration-150 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+              'rounded-lg hover:bg-muted/10 transition-colors duration-150 inline-flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
               triggerClassName,
             )}
             aria-label={triggerAriaLabel || `${label} menu`}

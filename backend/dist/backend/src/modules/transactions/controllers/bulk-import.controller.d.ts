@@ -52,7 +52,6 @@ export declare class BulkImportController {
         reviewRequired: boolean;
         reviewNotes: string | null;
         status: import("@database/entities").TransactionStatus;
-        paymentMode: import("@database/entities").PaymentMode;
         metadata: Record<string, unknown> | null;
         createdByUserId: string;
         createdByUser: import("@database/entities").User;
@@ -76,7 +75,6 @@ export declare class BulkImportController {
         direction: import("@database/entities").TransactionType;
         scope: import("../dto/transaction.dto").TransactionScope;
         status: import("../dto/transaction.dto").TransactionStatus;
-        paymentMode: string;
         reviewRequired: boolean;
         reviewNotes: string;
         ownerUserId: string;

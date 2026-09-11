@@ -19,20 +19,6 @@ export declare enum TransactionScope {
     LEND = "lend",
     BORROW = "borrow"
 }
-export declare enum PaymentMode {
-    CASH = "cash",
-    CREDIT_CARD = "credit_card",
-    DEBIT_CARD = "debit_card",
-    BANK_TRANSFER = "bank_transfer",
-    UPI = "upi",
-    WALLET = "wallet",
-    NET_BANKING = "net_banking",
-    AUTO_DEBIT = "auto_debit",
-    CHEQUE = "cheque",
-    BNPL = "bnpl",
-    CRYPTO = "crypto",
-    OTHER = "other"
-}
 export declare class CreateTransactionDto {
     type: TransactionType;
     amount: number;
@@ -40,13 +26,13 @@ export declare class CreateTransactionDto {
     date: Date;
     accountId: string;
     categoryId?: string;
+    currency?: string;
     notes?: string;
     location?: string;
     tagIds?: string[];
     metadata?: Record<string, any>;
     status?: TransactionStatus;
     scope?: TransactionScope;
-    paymentMode?: PaymentMode;
     reviewRequired?: boolean;
     reviewNotes?: string;
     lineItems?: {
@@ -55,7 +41,7 @@ export declare class CreateTransactionDto {
         description?: string;
     }[];
     sourceType?: TransactionSource;
-    sourceId?: string;
+    sourceId?: string | null;
     idempotencyKey?: string;
     aiDisplayName?: string;
     aiIconKey?: string;
@@ -68,15 +54,17 @@ export declare class UpdateTransactionDto {
     date?: Date;
     accountId?: string;
     categoryId?: string | null;
+    currency?: string;
     notes?: string;
     location?: string;
     tagIds?: string[];
     metadata?: Record<string, any>;
     status?: TransactionStatus;
     scope?: TransactionScope;
-    paymentMode?: PaymentMode | null;
     reviewRequired?: boolean;
     reviewNotes?: string | null;
+    sourceType?: TransactionSource;
+    sourceId?: string | null;
 }
 export declare class GetStatsDto {
     startDate: string;

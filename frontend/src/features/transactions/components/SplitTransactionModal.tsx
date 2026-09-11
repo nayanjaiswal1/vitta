@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Equal, Plus, Receipt, UserPlus, X } from 'lucide-react';
+import { Check, Equal, Receipt, X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { groupsApi, transactionsApi } from '@services/api';
 import { useAuthStore } from '@/stores/authStore';
 import { useCurrency } from '@/hooks/useCurrency';
 import Modal from '@/components/ui/Modal';
 import { Button } from '@/components/ui/button';
+import { AddParticipantForm } from './AddParticipantForm';
+import { round2, splitEqually } from '../utils/splitMath';
 
 interface LineItem {
   id: string;
@@ -36,18 +38,6 @@ interface Participant {
 
 type SplitMode = 'existing' | 'new';
 
-function round2(n: number) {
-  return Math.round(n * 100) / 100;
-}
-
-/** Even split with the rounding remainder on the first key, so shares always sum exactly. */
-function splitEqually(amount: number, keys: string[]): Record<string, number> {
-  if (keys.length === 0) return {};
-  const base = Math.floor((amount / keys.length) * 100) / 100;
-  const remainder = round2(amount - base * keys.length);
-  return Object.fromEntries(keys.map((key, i) => [key, i === 0 ? round2(base + remainder) : base]));
-}
-
 export function SplitTransactionModal({ isOpen, onClose, transaction }: SplitTransactionModalProps) {
   const queryClient = useQueryClient();
   const currentUser = useAuthStore((state) => state.user);
@@ -56,10 +46,6 @@ export function SplitTransactionModal({ isOpen, onClose, transaction }: SplitTra
   const [mode, setMode] = useState<SplitMode>('new');
   const [selectedGroupId, setSelectedGroupId] = useState<string>('');
   const [newParticipants, setNewParticipants] = useState<Participant[]>([]);
-  const [addPersonOpen, setAddPersonOpen] = useState(false);
-  const [personName, setPersonName] = useState('');
-  const [personEmail, setPersonEmail] = useState('');
-  const [personPhone, setPersonPhone] = useState('');
   const [splitType, setSplitType] = useState<'equal' | 'itemized'>('equal');
   const [paidBy, setPaidBy] = useState<string>('');
   // itemized: lineItemId -> Set of participant keys
@@ -82,10 +68,6 @@ export function SplitTransactionModal({ isOpen, onClose, transaction }: SplitTra
       setMode('new');
       setSelectedGroupId('');
       setNewParticipants([]);
-      setAddPersonOpen(false);
-      setPersonName('');
-      setPersonEmail('');
-      setPersonPhone('');
       setSplitType('equal');
       setPaidBy('');
       setAllocations({});
@@ -116,24 +98,8 @@ export function SplitTransactionModal({ isOpen, onClose, transaction }: SplitTra
     return [you, ...newParticipants];
   }, [mode, selectedGroup, newParticipants, currentUser?.id]);
 
-  const handleAddPerson = () => {
-    if (!personName.trim()) {
-      toast.error('Enter a name');
-      return;
-    }
-    setNewParticipants((prev) => [
-      ...prev,
-      {
-        key: `new:${prev.length}`,
-        name: personName.trim(),
-        email: personEmail.trim() || undefined,
-        phone: personPhone.trim() || undefined,
-      },
-    ]);
-    setPersonName('');
-    setPersonEmail('');
-    setPersonPhone('');
-    setAddPersonOpen(false);
+  const handleAddPerson = (person: { name: string; email?: string; phone?: string }) => {
+    setNewParticipants((prev) => [...prev, { key: `new:${prev.length}`, ...person }]);
   };
 
   const removeNewParticipant = (key: string) => {
@@ -300,45 +266,8 @@ export function SplitTransactionModal({ isOpen, onClose, transaction }: SplitTra
                     </button>
                   </span>
                 ))}
-                <Button
-                  type="button"
-                  onClick={() => setAddPersonOpen((v) => !v)}
-                  variant="outline"
-                  size="sm"
-                  className="gap-1"
-                >
-                  <UserPlus className="h-3.5 w-3.5" />
-                  Add person
-                </Button>
+                <AddParticipantForm onAdd={handleAddPerson} />
               </div>
-
-              {addPersonOpen && (
-                <div className="flex flex-wrap items-end gap-2 rounded-lg border border-border p-3">
-                  <input
-                    value={personName}
-                    onChange={(e) => setPersonName(e.target.value)}
-                    placeholder="Name"
-                    autoFocus
-                    className="min-w-[120px] flex-1 rounded-md border border-border px-2 py-1.5 text-sm"
-                  />
-                  <input
-                    value={personEmail}
-                    onChange={(e) => setPersonEmail(e.target.value)}
-                    placeholder="Email (optional)"
-                    className="min-w-[140px] flex-1 rounded-md border border-border px-2 py-1.5 text-sm"
-                  />
-                  <input
-                    value={personPhone}
-                    onChange={(e) => setPersonPhone(e.target.value)}
-                    placeholder="Phone (optional)"
-                    className="min-w-[120px] flex-1 rounded-md border border-border px-2 py-1.5 text-sm"
-                  />
-                  <Button type="button" onClick={handleAddPerson} size="sm" className="gap-1">
-                    <Plus className="h-3.5 w-3.5" />
-                    Add
-                  </Button>
-                </div>
-              )}
             </div>
           )}
         </div>

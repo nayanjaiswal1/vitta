@@ -5,7 +5,7 @@ import { AccountsService } from '../accounts/accounts.service';
 import { AuditService } from '../audit/audit.service';
 import { AuditAction } from '@database/entities';
 import { TransactionPatternService } from './transaction-pattern.service';
-import { CreateTransactionDto, UpdateTransactionDto, TransactionFilters, TransactionScope, TransactionStatus, PaymentMode } from './dto/transaction.dto';
+import { CreateTransactionDto, UpdateTransactionDto, TransactionFilters, TransactionScope, TransactionStatus } from './dto/transaction.dto';
 import { StorageService } from '@common/storage/storage.service';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
 import { RecordTransactionSettlementDto } from './dto/record-transaction-settlement.dto';
@@ -17,13 +17,13 @@ export interface CanonicalTransactionCreateInput {
     date: Date;
     accountId: string;
     categoryId?: string | null;
+    currency?: string;
     notes?: string;
     location?: string;
     tagIds?: string[];
     metadata?: Record<string, any>;
     status?: TransactionStatus;
     scope?: TransactionScope;
-    paymentMode?: PaymentMode | null;
     reviewRequired?: boolean;
     reviewNotes?: string | null;
     lineItems?: {
@@ -67,7 +67,6 @@ export declare class TransactionsService {
         direction: TransactionType;
         scope: TransactionScope;
         status: TransactionStatus;
-        paymentMode: string;
         reviewRequired: boolean;
         reviewNotes: string;
         ownerUserId: string;
@@ -215,7 +214,6 @@ export declare class TransactionsService {
         direction: TransactionType;
         scope: TransactionScope;
         status: TransactionStatus;
-        paymentMode: string;
         reviewRequired: boolean;
         reviewNotes: string;
         ownerUserId: string;
@@ -371,7 +369,6 @@ export declare class TransactionsService {
         direction: TransactionType;
         scope: TransactionScope;
         status: TransactionStatus;
-        paymentMode: string;
         reviewRequired: boolean;
         reviewNotes: string;
         ownerUserId: string;
@@ -522,7 +519,6 @@ export declare class TransactionsService {
         direction: TransactionType;
         scope: TransactionScope;
         status: TransactionStatus;
-        paymentMode: string;
         reviewRequired: boolean;
         reviewNotes: string;
         ownerUserId: string;
@@ -682,7 +678,6 @@ export declare class TransactionsService {
         direction: TransactionType;
         scope: TransactionScope;
         status: TransactionStatus;
-        paymentMode: string;
         reviewRequired: boolean;
         reviewNotes: string;
         ownerUserId: string;
@@ -863,7 +858,6 @@ export declare class TransactionsService {
         reviewRequired: boolean;
         reviewNotes: string | null;
         status: import("@database/entities").TransactionStatus;
-        paymentMode: import("@database/entities").PaymentMode;
         metadata: Record<string, unknown> | null;
         createdByUserId: string;
         createdByUser: import("@database/entities").User;
@@ -887,7 +881,6 @@ export declare class TransactionsService {
         direction: TransactionType;
         scope: TransactionScope;
         status: TransactionStatus;
-        paymentMode: string;
         reviewRequired: boolean;
         reviewNotes: string;
         ownerUserId: string;

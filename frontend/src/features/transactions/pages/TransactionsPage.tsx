@@ -45,6 +45,7 @@ import { useTransactionNavigation } from '../hooks/useTransactionNavigation';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/button';
 import { extractArrayData } from '@/utils/response';
+import { hasNoDataYet } from '@/lib/utils';
 import type { Transaction } from '@/types/entities';
 import { useDeleteTransaction } from '../hooks/useTransactionMutations';
 
@@ -77,6 +78,10 @@ export default function TransactionsPage() {
   const isEditModal = location.pathname.startsWith('/transactions/edit/');
   const modalMode = isNewModal ? 'new' : isEditModal ? 'edit' : null;
   const transactionId = id;
+  // Account to preselect when opening the "new transaction" form, passed via router state
+  // (not a URL query param) so it never becomes part of the persisted list filters.
+  const newTransactionDefaultAccountId = (location.state as { defaultAccountId?: string } | null)
+    ?.defaultAccountId;
 
   const filterMode = getParam('filter'); // 'open' to show filters
   const searchTerm = getParam('search');
@@ -355,6 +360,12 @@ export default function TransactionsPage() {
 
   // Calculate metrics for status bar
   const transactionData = extractArrayData(transactions);
+
+  const hasNoTransactions = hasNoDataYet(
+    isLoading,
+    Boolean(searchTerm) || activeFiltersCount > 0,
+    transactionData.length,
+  );
   const totalIncome = transactionData
     .filter((t) => t.type === 'income')
     .reduce((sum, t) => sum + Number(t.amount), 0);
@@ -443,9 +454,11 @@ export default function TransactionsPage() {
       {/* Usage Limit Warning */}
       <UsageLimitBanner resource="maxTransactionsPerMonth" />
 
-      {/* Page Header - Single Row */}
-      <PageHeader
-        showSearch={true}
+      {/* Page Header - Single Row - hidden when there's nothing to search/filter yet, so
+          the empty state below is the only place offering to add the first transaction */}
+      {!hasNoTransactions && (
+        <PageHeader
+          showSearch={true}
         searchValue={searchTerm || ''}
         onSearchChange={handleSearchChange}
         searchPlaceholder="Search transactions..."
@@ -476,7 +489,11 @@ export default function TransactionsPage() {
 
             <div className="inline-flex">
               <Button
-                onClick={() => navigate('/transactions/new')}
+                onClick={() =>
+                  navigate('/transactions/new', {
+                    state: filters.accountId ? { defaultAccountId: filters.accountId } : undefined,
+                  })
+                }
                 variant="default"
                 size="sm"
                 className="rounded-r-none"
@@ -501,8 +518,9 @@ export default function TransactionsPage() {
               </DropdownMenu>
             </div>
           </div>
-        }
-      />
+          }
+        />
+      )}
 
       {/* Active Filters - Responsive */}
       {activeFiltersCount > 0 && (
@@ -581,9 +599,16 @@ export default function TransactionsPage() {
           selectable
           selectedIds={selectedIds}
           onSelectOne={handleSelectOne}
+          onAddFirst={() =>
+            navigate('/transactions/new', {
+              state: filters.accountId ? { defaultAccountId: filters.accountId } : undefined,
+            })
+          }
+          fullPageEmptyState={hasNoTransactions}
         />
       ) : (
         <ElegantTransactionTable
+          accountId={filters.accountId}
           transactions={transactions || []}
           accounts={extractArrayData(accounts)}
           categories={categories || []}
@@ -592,6 +617,7 @@ export default function TransactionsPage() {
           onDelete={handleDelete}
           onHistory={handleHistory}
           onUnmerge={handleUnmerge}
+          fullPageEmptyState={hasNoTransactions}
           onBulkUpdate={handleBulkUpdate}
           onAddAttachment={handleAddAttachment}
           onRowClick={handleRowClick}
@@ -604,6 +630,7 @@ export default function TransactionsPage() {
         isOpen={!!modalMode}
         onClose={handleCloseModal}
         onImportClick={() => setModals((prev) => ({ ...prev, isFileUploadOpen: true }))}
+        defaultAccountId={isNewModal ? newTransactionDefaultAccountId : undefined}
       />
 
       <FilterModal

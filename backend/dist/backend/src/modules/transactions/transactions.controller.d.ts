@@ -15,7 +15,6 @@ export declare class TransactionsController {
         direction: import("@database/entities").TransactionType;
         scope: import("./dto/transaction.dto").TransactionScope;
         status: import("./dto/transaction.dto").TransactionStatus;
-        paymentMode: string;
         reviewRequired: boolean;
         reviewNotes: string;
         ownerUserId: string;
@@ -167,7 +166,6 @@ export declare class TransactionsController {
         direction: import("@database/entities").TransactionType;
         scope: import("./dto/transaction.dto").TransactionScope;
         status: import("./dto/transaction.dto").TransactionStatus;
-        paymentMode: string;
         reviewRequired: boolean;
         reviewNotes: string;
         ownerUserId: string;
@@ -323,7 +321,6 @@ export declare class TransactionsController {
         direction: import("@database/entities").TransactionType;
         scope: import("./dto/transaction.dto").TransactionScope;
         status: import("./dto/transaction.dto").TransactionStatus;
-        paymentMode: string;
         reviewRequired: boolean;
         reviewNotes: string;
         ownerUserId: string;
@@ -469,7 +466,6 @@ export declare class TransactionsController {
         direction: import("@database/entities").TransactionType;
         scope: import("./dto/transaction.dto").TransactionScope;
         status: import("./dto/transaction.dto").TransactionStatus;
-        paymentMode: string;
         reviewRequired: boolean;
         reviewNotes: string;
         ownerUserId: string;

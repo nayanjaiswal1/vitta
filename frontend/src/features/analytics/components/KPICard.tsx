@@ -55,42 +55,35 @@ export function KPICard({
 
   return (
     <Card variant="default" className={className}>
-      <div className="p-6">
-        <div className="flex items-start justify-between">
-          <div className="flex-1">
-            <div className="flex items-center gap-3 mb-2">
-              <div
-                className={`flex h-10 w-10 items-center justify-center rounded-lg ${variantIconColors[variant]}`}
-              >
-                {icon}
-              </div>
-              <p className="text-sm font-medium text-muted-foreground">{label}</p>
-            </div>
-
-            <div className="mt-3">
-              <p className="text-3xl font-bold text-foreground">{formatter(data.current)}</p>
-            </div>
-
-            {!isZeroState && (
-              <div className="mt-3 flex items-center gap-2">
-                <Badge variant={getTrendVariant(data.trend)} className="flex items-center gap-1">
-                  {getTrendIcon(data.trend)}
-                  <span>
-                    {data.changePercentage > 0 ? '+' : ''}
-                    {data.changePercentage.toFixed(1)}%
-                  </span>
-                </Badge>
-                <span className="text-xs text-muted-foreground">vs previous period</span>
-              </div>
-            )}
-
-            {isZeroState && (
-              <div className="mt-3">
-                <p className="text-xs text-muted-foreground italic">No data for selected period</p>
-              </div>
-            )}
+      <div className="p-4">
+        <div className="flex items-center gap-2">
+          <div
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${variantIconColors[variant]}`}
+          >
+            {icon}
           </div>
+          <p className="text-sm font-medium text-muted-foreground">{label}</p>
         </div>
+
+        <p className="mt-2 text-2xl font-bold text-foreground">{formatter(data.current)}</p>
+
+        {!isZeroState ? (
+          <div className="mt-1.5 flex items-center gap-1.5">
+            <Badge
+              variant={getTrendVariant(data.trend)}
+              className="flex items-center gap-1 text-xs"
+            >
+              {getTrendIcon(data.trend)}
+              <span>
+                {data.changePercentage > 0 ? '+' : ''}
+                {data.changePercentage.toFixed(1)}%
+              </span>
+            </Badge>
+            <span className="text-xs text-muted-foreground">vs previous</span>
+          </div>
+        ) : (
+          <p className="mt-1.5 text-xs text-muted-foreground italic">No data for period</p>
+        )}
       </div>
     </Card>
   );
@@ -111,7 +104,7 @@ export function KPICardsGrid({ kpis, currencySymbol }: KPICardsGridProps) {
   const percentageFormatter = (value: number) => `${value.toFixed(1)}%`;
 
   return (
-    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       <KPICard
         label="Total Income"
         data={kpis.income}

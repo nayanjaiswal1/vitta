@@ -10,7 +10,7 @@ import { IntentClassifierService } from '../nlp/intent-classifier.service';
 import { EntityLinkerService } from '../nlp/entity-linker.service';
 import { MessageIntent } from '../nlp/dto/parsed-message.dto';
 import { TransactionsService } from '../transactions/transactions.service';
-import { PaymentMode, TransactionScope, TransactionStatus } from '../transactions/dto/transaction.dto';
+import { TransactionScope, TransactionStatus } from '../transactions/dto/transaction.dto';
 import { StorageService } from '@common/storage/storage.service';
 import { TransactionDocumentIngestionService } from '../transactions/transaction-document-ingestion.service';
 import { Citation } from './utils/citation-builder';
@@ -104,7 +104,6 @@ export declare class ChatService {
             accountId: string;
             type: TransactionType;
             scope: TransactionScope;
-            paymentMode: PaymentMode;
             documentSummary: {
                 merchantName: any;
                 invoiceNumber: any;
@@ -115,7 +114,6 @@ export declare class ChatService {
                 discount: any;
                 total: any;
                 currency: any;
-                paymentMode: any;
                 lineItems: any;
                 provider: any;
                 confidence: any;
@@ -146,7 +144,6 @@ export declare class ChatService {
             direction: TransactionType;
             scope: TransactionScope;
             status: TransactionStatus;
-            paymentMode: string;
             reviewRequired: boolean;
             reviewNotes: string;
             ownerUserId: string;
