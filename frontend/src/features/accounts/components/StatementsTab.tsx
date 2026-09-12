@@ -15,7 +15,6 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { StatementUploadFlow, type StatementUploadFlowHandle } from './StatementUploadFlow';
-import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 
 interface StatementsTabProps {
@@ -27,9 +26,10 @@ interface StatementItem {
   id: string;
   fileName: string;
   originalFileName: string;
-  fileSize: number;
+  fileSizeBytes: string | number;
   provider: string;
   status: string;
+  errorMessage?: string | null;
   createdAt: string;
   responses?: Array<{
     id: string;
@@ -59,10 +59,24 @@ interface StatementItem {
 type StatusFilter = 'all' | 'completed' | 'processing' | 'failed';
 
 export const StatementsTab = ({ accountId, accountName = 'Account' }: StatementsTabProps) => {
-  const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [showUpload, setShowUpload] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const uploadFlowRef = useRef<StatementUploadFlowHandle>(null);
+
+  // Full transaction list is stripped from the list endpoint for payload size;
+  // fetch it lazily only for the statement the user expands.
+  const { data: expandedDetail, isLoading: isLoadingDetail } = useQuery({
+    queryKey: ['statement-detail', expandedId],
+    queryFn: async () => apiClient.get(`/document-processing/${expandedId}`),
+    enabled: !!expandedId,
+  });
+  const expandedTransactions: Array<{
+    date: string;
+    description: string;
+    amount: number;
+    type: 'income' | 'expense';
+  }> = (expandedDetail?.data ?? expandedDetail)?.responses?.[0]?.extractedData?.transactions ?? [];
 
   // Fetch all statements
   const {
@@ -375,7 +389,7 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                               <span>{formatDate(statement.createdAt)}</span>
                             </div>
                             <span>•</span>
-                            <span>{(statement.fileSize / 1024).toFixed(1)} KB</span>
+                            <span>{(Number(statement.fileSizeBytes) / 1024).toFixed(1)} KB</span>
                             {extractedData?.statementPeriod && (
                               <>
                                 <span>•</span>
@@ -462,6 +476,19 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                       </div>
                     )}
 
+                    {isFailed && (
+                      <div className="mt-3 pt-3 border-t border-border">
+                        <div className="flex items-start gap-2 text-sm text-destructive">
+                          <XCircle className="h-4 w-4 mt-0.5" />
+                          <span>
+                            {statement.errorMessage ||
+                              response?.errorMessage ||
+                              'Processing failed for an unknown reason.'}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
                     {/* Actions */}
                     <div className="mt-3 pt-3 border-t border-border flex items-center justify-between flex-wrap gap-2">
                       <div className="flex items-center gap-2">
@@ -469,10 +496,12 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => navigate(`/statements/${statement.id}`)}
+                            onClick={() =>
+                              setExpandedId(expandedId === statement.id ? null : statement.id)
+                            }
                           >
                             <Eye className="w-4 h-4" />
-                            View Details
+                            {expandedId === statement.id ? 'Hide Details' : 'View Details'}
                           </Button>
                         )}
                         {isFailed && (
@@ -499,6 +528,42 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                         </span>
                       )}
                     </div>
+
+                    {expandedId === statement.id && (
+                      <div className="mt-3 pt-3 border-t border-border">
+                        {isLoadingDetail ? (
+                          <p className="text-sm text-muted-foreground">Loading transactions...</p>
+                        ) : expandedTransactions.length === 0 ? (
+                          <p className="text-sm text-muted-foreground">No transactions found.</p>
+                        ) : (
+                          <div className="max-h-64 overflow-y-auto space-y-1">
+                            {expandedTransactions.map((tx, i) => (
+                              <div
+                                key={i}
+                                className="flex items-center justify-between gap-3 text-sm py-1"
+                              >
+                                <span className="text-muted-foreground w-24 flex-shrink-0">
+                                  {new Date(tx.date).toLocaleDateString()}
+                                </span>
+                                <span className="text-foreground truncate flex-1">
+                                  {tx.description}
+                                </span>
+                                <span
+                                  className={
+                                    tx.type === 'income'
+                                      ? 'text-success flex-shrink-0'
+                                      : 'text-destructive flex-shrink-0'
+                                  }
+                                >
+                                  {tx.type === 'income' ? '+' : '-'}
+                                  {tx.amount}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })}

@@ -507,6 +507,7 @@ let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProc
                 fileSizeBytes: true,
                 provider: true,
                 status: true,
+                errorMessage: true,
                 createdAt: true,
                 responses: {
                     id: true,

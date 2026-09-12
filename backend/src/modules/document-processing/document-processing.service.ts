@@ -776,6 +776,7 @@ export class DocumentProcessingService {
         fileSizeBytes: true,
         provider: true,
         status: true,
+        errorMessage: true,
         createdAt: true,
         responses: {
           id: true,
