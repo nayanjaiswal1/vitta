@@ -157,10 +157,10 @@ export declare class McpService {
         };
         documentSummary: Record<string, any> | import("@database/entities").DocumentProcessingResponse;
         collaboration: {
-            contextType: "family" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
+            contextType: import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "exact" | "equal" | "percentage" | "shares";
+            splitMethod: "equal" | "exact" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -323,10 +323,10 @@ export declare class McpService {
             };
             documentSummary: Record<string, unknown>;
             collaboration: {
-                contextType: "family" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
+                contextType: import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
                 contextId: string;
                 payerParticipantId: string;
-                splitMethod: "exact" | "equal" | "percentage" | "shares";
+                splitMethod: "equal" | "exact" | "percentage" | "shares";
                 participants: {
                     isPayer: boolean;
                     paidAmount: number;

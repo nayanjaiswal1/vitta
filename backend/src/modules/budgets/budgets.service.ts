@@ -594,20 +594,42 @@ export class BudgetsService {
     const tagBudgets = budgets.filter((b) => b.scope === 'tag' && b.tagId);
     const overallBudgets = budgets.filter((b) => b.scope !== 'category' && b.scope !== 'tag');
 
-    // Process category budgets in parallel with proper date filtering
+    // Process category budgets in parallel with proper date filtering. A transaction with line
+    // items attributes spend per line item's own category rather than the transaction's single
+    // categoryId (a split receipt shouldn't be invisible to, or wrongly lump its whole total
+    // into, one category's budget) — transactions with no line items still match by categoryId.
     const categoryPromises = categoryBudgets.map(async (budget) => {
-      const result = await this.transactionRepository
-        .createQueryBuilder('t')
-        .select('SUM(CAST(t.amount AS DECIMAL))', 'total')
-        .where('t.userId = :userId', { userId })
-        .andWhere('t.type = :type', { type: TransactionType.EXPENSE })
-        .andWhere('t.categoryId = :categoryId', { categoryId: budget.categoryId })
-        .andWhere('t.date >= :startDate', { startDate: budget.startDate })
-        .andWhere('t.date <= :endDate', { endDate: budget.endDate })
-        .andWhere('t.deletedAt IS NULL')
-        .getRawOne();
+      const result = await this.transactionRepository.query(
+        `
+        SELECT COALESCE(SUM(amt), 0) AS total FROM (
+          SELECT t.amount AS amt
+          FROM transactions t
+          WHERE t.user_id = $1
+            AND t.type = 'expense'
+            AND t.category_id = $2
+            AND t.date >= $3
+            AND t.date <= $4
+            AND t.deleted_at IS NULL
+            AND NOT EXISTS (
+              SELECT 1 FROM transaction_line_items li WHERE li.transaction_id = t.id
+            )
+          UNION ALL
+          SELECT li.amount AS amt
+          FROM transaction_line_items li
+          INNER JOIN transactions t ON t.id = li.transaction_id
+          WHERE t.user_id = $1
+            AND t.type = 'expense'
+            AND li.category_id = $2
+            AND t.date >= $3
+            AND t.date <= $4
+            AND t.deleted_at IS NULL
+        ) sub
+        `,
+        [userId, budget.categoryId, budget.startDate, budget.endDate],
+      );
 
-      return { budgetId: budget.id, spent: result?.total ? Number(result.total) : 0 };
+      const total = result?.[0]?.total;
+      return { budgetId: budget.id, spent: total ? Number(total) : 0 };
     });
 
     // Process tag budgets in parallel with proper date filtering
@@ -644,6 +666,18 @@ export class BudgetsService {
     return spentMap;
   }
 
+  /** Amount of `transaction` attributable to `categoryId` — sums matching line items when
+   * present (a split transaction's per-item portion), otherwise the whole amount if the
+   * transaction's own categoryId matches. */
+  private categoryAmountForTransaction(transaction: Transaction, categoryId: string): number {
+    if (transaction.lineItems?.length) {
+      return transaction.lineItems
+        .filter((item) => item.categoryId === categoryId)
+        .reduce((sum, item) => sum + Number(item.amount), 0);
+    }
+    return transaction.categoryId === categoryId ? Number(transaction.amount) : 0;
+  }
+
   private async calculateBudgetSpent(budget: Budget): Promise<number> {
     const baseWhere = {
       userId: budget.userId,
@@ -654,10 +688,17 @@ export class BudgetsService {
     let transactions: Transaction[] = [];
 
     if (budget.scope === 'category' && budget.categoryId) {
-      // Category-based budget
+      // Category-based budget — fetch every expense in range (not filtered by categoryId, since
+      // a matching line item's parent transaction may carry a different or no categoryId) and
+      // attribute per-transaction via categoryAmountForTransaction below.
       transactions = await this.transactionRepository.find({
-        where: { ...baseWhere, categoryId: budget.categoryId },
+        where: baseWhere,
+        relations: ['lineItems'],
       });
+      return transactions.reduce(
+        (sum, t) => sum + this.categoryAmountForTransaction(t, budget.categoryId as string),
+        0,
+      );
     } else if (budget.scope === 'tag' && budget.tagId) {
       // Tag-based budget - need to join with tags
       transactions = await this.transactionRepository

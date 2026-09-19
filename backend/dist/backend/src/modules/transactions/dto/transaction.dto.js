@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.GetStatsDto = exports.UpdateTransactionDto = exports.CreateTransactionDto = exports.TransactionScope = exports.TransactionStatus = exports.TransactionType = void 0;
+exports.GetStatsDto = exports.UpdateTransactionDto = exports.CreateTransactionDto = exports.TransactionLineItemDto = exports.TransactionScope = exports.TransactionStatus = exports.TransactionType = void 0;
 const class_validator_1 = require("class-validator");
 const class_transformer_1 = require("class-transformer");
 const swagger_1 = require("@nestjs/swagger");
@@ -38,6 +38,28 @@ var TransactionScope;
     TransactionScope["LEND"] = "lend";
     TransactionScope["BORROW"] = "borrow";
 })(TransactionScope || (exports.TransactionScope = TransactionScope = {}));
+class TransactionLineItemDto {
+}
+exports.TransactionLineItemDto = TransactionLineItemDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Line item amount', minimum: 0.01 }),
+    (0, class_validator_1.IsNumber)({}, { message: 'Line item amount must be a number' }),
+    (0, class_validator_1.Min)(0.01, { message: 'Line item amount must be greater than 0' }),
+    __metadata("design:type", Number)
+], TransactionLineItemDto.prototype, "amount", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Category ID for this line item', format: 'uuid' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateIf)((o) => o.categoryId !== null && o.categoryId !== undefined && o.categoryId !== ''),
+    (0, class_validator_1.IsUUID)('4', { message: 'Line item category ID must be a valid UUID' }),
+    __metadata("design:type", String)
+], TransactionLineItemDto.prototype, "categoryId", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Line item description', maxLength: 500 }),
+    (0, class_validator_1.IsString)({ message: 'Line item description must be a string' }),
+    (0, class_validator_1.MaxLength)(500, { message: 'Line item description must not exceed 500 characters' }),
+    __metadata("design:type", String)
+], TransactionLineItemDto.prototype, "description", void 0);
 class CreateTransactionDto {
 }
 exports.CreateTransactionDto = CreateTransactionDto;
@@ -47,7 +69,12 @@ __decorate([
     __metadata("design:type", String)
 ], CreateTransactionDto.prototype, "type", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'Transaction amount', minimum: 0.01 }),
+    (0, swagger_1.ApiProperty)({
+        description: 'Transaction amount. Required unless lineItems is provided (amount is then ' +
+            'derived as their sum).',
+        minimum: 0.01,
+    }),
+    (0, class_validator_1.ValidateIf)((o) => !o.lineItems?.length),
     (0, class_validator_1.IsNumber)({}, { message: 'Amount must be a number' }),
     (0, class_validator_1.Min)(0.01, { message: 'Amount must be greater than 0' }),
     __metadata("design:type", Number)
@@ -135,9 +162,14 @@ __decorate([
     __metadata("design:type", String)
 ], CreateTransactionDto.prototype, "reviewNotes", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Line items for split transactions', type: [Object] }),
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Line items for split transactions',
+        type: [TransactionLineItemDto],
+    }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ValidateNested)({ each: true }),
+    (0, class_transformer_1.Type)(() => TransactionLineItemDto),
     __metadata("design:type", Array)
 ], CreateTransactionDto.prototype, "lineItems", void 0);
 __decorate([
@@ -227,6 +259,19 @@ __decorate([
     (0, class_validator_1.IsUUID)('4', { message: 'Category ID must be a valid UUID' }),
     __metadata("design:type", String)
 ], UpdateTransactionDto.prototype, "categoryId", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Line items for split transactions. When provided, this REPLACES the full set of ' +
+            'existing line items (not a merge/patch), and the transaction amount is recomputed as ' +
+            'their sum. Pass an empty array to remove all line items and fall back to a plain amount.',
+        type: [TransactionLineItemDto],
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ValidateNested)({ each: true }),
+    (0, class_transformer_1.Type)(() => TransactionLineItemDto),
+    __metadata("design:type", Array)
+], UpdateTransactionDto.prototype, "lineItems", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({
         description: 'Transaction currency code (defaults to the account currency)',

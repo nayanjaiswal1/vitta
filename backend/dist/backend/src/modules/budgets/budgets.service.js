@@ -442,17 +442,33 @@ let BudgetsService = class BudgetsService {
         const tagBudgets = budgets.filter((b) => b.scope === 'tag' && b.tagId);
         const overallBudgets = budgets.filter((b) => b.scope !== 'category' && b.scope !== 'tag');
         const categoryPromises = categoryBudgets.map(async (budget) => {
-            const result = await this.transactionRepository
-                .createQueryBuilder('t')
-                .select('SUM(CAST(t.amount AS DECIMAL))', 'total')
-                .where('t.userId = :userId', { userId })
-                .andWhere('t.type = :type', { type: entities_1.TransactionType.EXPENSE })
-                .andWhere('t.categoryId = :categoryId', { categoryId: budget.categoryId })
-                .andWhere('t.date >= :startDate', { startDate: budget.startDate })
-                .andWhere('t.date <= :endDate', { endDate: budget.endDate })
-                .andWhere('t.deletedAt IS NULL')
-                .getRawOne();
-            return { budgetId: budget.id, spent: result?.total ? Number(result.total) : 0 };
+            const result = await this.transactionRepository.query(`
+        SELECT COALESCE(SUM(amt), 0) AS total FROM (
+          SELECT t.amount AS amt
+          FROM transactions t
+          WHERE t.user_id = $1
+            AND t.type = 'expense'
+            AND t.category_id = $2
+            AND t.date >= $3
+            AND t.date <= $4
+            AND t.deleted_at IS NULL
+            AND NOT EXISTS (
+              SELECT 1 FROM transaction_line_items li WHERE li.transaction_id = t.id
+            )
+          UNION ALL
+          SELECT li.amount AS amt
+          FROM transaction_line_items li
+          INNER JOIN transactions t ON t.id = li.transaction_id
+          WHERE t.user_id = $1
+            AND t.type = 'expense'
+            AND li.category_id = $2
+            AND t.date >= $3
+            AND t.date <= $4
+            AND t.deleted_at IS NULL
+        ) sub
+        `, [userId, budget.categoryId, budget.startDate, budget.endDate]);
+            const total = result?.[0]?.total;
+            return { budgetId: budget.id, spent: total ? Number(total) : 0 };
         });
         const tagPromises = tagBudgets.map(async (budget) => {
             const result = await this.transactionRepository
@@ -478,6 +494,14 @@ let BudgetsService = class BudgetsService {
         });
         return spentMap;
     }
+    categoryAmountForTransaction(transaction, categoryId) {
+        if (transaction.lineItems?.length) {
+            return transaction.lineItems
+                .filter((item) => item.categoryId === categoryId)
+                .reduce((sum, item) => sum + Number(item.amount), 0);
+        }
+        return transaction.categoryId === categoryId ? Number(transaction.amount) : 0;
+    }
     async calculateBudgetSpent(budget) {
         const baseWhere = {
             userId: budget.userId,
@@ -487,8 +511,10 @@ let BudgetsService = class BudgetsService {
         let transactions = [];
         if (budget.scope === 'category' && budget.categoryId) {
             transactions = await this.transactionRepository.find({
-                where: { ...baseWhere, categoryId: budget.categoryId },
+                where: baseWhere,
+                relations: ['lineItems'],
             });
+            return transactions.reduce((sum, t) => sum + this.categoryAmountForTransaction(t, budget.categoryId), 0);
         }
         else if (budget.scope === 'tag' && budget.tagId) {
             transactions = await this.transactionRepository

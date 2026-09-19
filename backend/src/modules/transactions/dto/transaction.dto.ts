@@ -10,6 +10,7 @@ import {
   IsUUID,
   IsObject,
   ValidateIf,
+  ValidateNested,
   IsArray,
   IsIn,
 } from 'class-validator';
@@ -41,12 +42,36 @@ export enum TransactionScope {
   BORROW = 'borrow',
 }
 
+export class TransactionLineItemDto {
+  @ApiProperty({ description: 'Line item amount', minimum: 0.01 })
+  @IsNumber({}, { message: 'Line item amount must be a number' })
+  @Min(0.01, { message: 'Line item amount must be greater than 0' })
+  amount: number;
+
+  @ApiPropertyOptional({ description: 'Category ID for this line item', format: 'uuid' })
+  @IsOptional()
+  @ValidateIf((o) => o.categoryId !== null && o.categoryId !== undefined && o.categoryId !== '')
+  @IsUUID('4', { message: 'Line item category ID must be a valid UUID' })
+  categoryId?: string;
+
+  @ApiProperty({ description: 'Line item description', maxLength: 500 })
+  @IsString({ message: 'Line item description must be a string' })
+  @MaxLength(500, { message: 'Line item description must not exceed 500 characters' })
+  description: string;
+}
+
 export class CreateTransactionDto {
   @ApiProperty({ enum: TransactionType, description: 'Type of transaction' })
   @IsEnum(TransactionType, { message: 'Type must be one of: income, expense, transfer' })
   type: TransactionType;
 
-  @ApiProperty({ description: 'Transaction amount', minimum: 0.01 })
+  @ApiProperty({
+    description:
+      'Transaction amount. Required unless lineItems is provided (amount is then ' +
+      'derived as their sum).',
+    minimum: 0.01,
+  })
+  @ValidateIf((o) => !o.lineItems?.length)
   @IsNumber({}, { message: 'Amount must be a number' })
   @Min(0.01, { message: 'Amount must be greater than 0' })
   amount: number;
@@ -120,10 +145,15 @@ export class CreateTransactionDto {
   @IsString()
   reviewNotes?: string;
 
-  @ApiPropertyOptional({ description: 'Line items for split transactions', type: [Object] })
+  @ApiPropertyOptional({
+    description: 'Line items for split transactions',
+    type: [TransactionLineItemDto],
+  })
   @IsOptional()
   @IsArray()
-  lineItems?: { amount: number; categoryId?: string; description?: string }[];
+  @ValidateNested({ each: true })
+  @Type(() => TransactionLineItemDto)
+  lineItems?: TransactionLineItemDto[];
 
   @ApiPropertyOptional({ description: 'Source type', enum: TransactionSource })
   @IsOptional()
@@ -199,6 +229,19 @@ export class UpdateTransactionDto {
   @ValidateIf((o) => o.categoryId !== null && o.categoryId !== undefined)
   @IsUUID('4', { message: 'Category ID must be a valid UUID' })
   categoryId?: string | null;
+
+  @ApiPropertyOptional({
+    description:
+      'Line items for split transactions. When provided, this REPLACES the full set of ' +
+      'existing line items (not a merge/patch), and the transaction amount is recomputed as ' +
+      'their sum. Pass an empty array to remove all line items and fall back to a plain amount.',
+    type: [TransactionLineItemDto],
+  })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => TransactionLineItemDto)
+  lineItems?: TransactionLineItemDto[];
 
   @ApiPropertyOptional({
     description: 'Transaction currency code (defaults to the account currency)',

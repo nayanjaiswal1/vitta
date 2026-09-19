@@ -15,6 +15,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import {
   Transaction,
   Account,
+  Category,
   TransactionLineItem,
   TransactionSource,
   TransactionType,
@@ -105,12 +106,17 @@ export class TransactionsService {
     createDto: CreateTransactionDto | CanonicalTransactionCreateInput,
   ): Promise<Transaction> {
     if (createDto.idempotencyKey) {
-      const existing = await this.transactionRepository.findOne({
-        where: {
-          userId,
-          metadata: { idempotencyKey: createDto.idempotencyKey } as any,
-        },
-      });
+      // Metadata is jsonb and typically carries other keys (scope, status, contextSnapshot, ...),
+      // so this must be a containment match (`@>`), not an equality match on the whole column —
+      // an equality match would only ever hit a row whose metadata is *exactly*
+      // `{"idempotencyKey": "..."}`, which never happens in practice.
+      const existing = await this.transactionRepository
+        .createQueryBuilder('transaction')
+        .where('transaction.userId = :userId', { userId })
+        .andWhere('transaction.metadata @> :idempotencyFilter::jsonb', {
+          idempotencyFilter: JSON.stringify({ idempotencyKey: createDto.idempotencyKey }),
+        })
+        .getOne();
       if (existing) {
         return this.serializeTransactionView(existing) as unknown as Transaction;
       }
@@ -120,11 +126,13 @@ export class TransactionsService {
       const saved = await this.createCanonicalInManager(manager, userId, {
         ...createDto,
         source: TransactionSource.MANUAL,
-        metadata: {
+        // Routed through contextSnapshot (not metadata directly) because buildMetadataPatch
+        // only reads dto.contextSnapshot when assembling the transaction's metadata column.
+        contextSnapshot: {
           ...((createDto as any).contextSnapshot || {}),
-          idempotencyKey: createDto.idempotencyKey,
+          ...(createDto.idempotencyKey && { idempotencyKey: createDto.idempotencyKey }),
         },
-      });
+      } as CanonicalTransactionCreateInput & { contextSnapshot: Record<string, unknown> });
       return [saved.id];
     });
 
@@ -178,6 +186,15 @@ export class TransactionsService {
         `Account "${account.name}" is archived and cannot receive new transactions. Restore it first.`,
       );
     }
+
+    if (input.type === TransactionType.TRANSFER && input.lineItems?.length) {
+      throw new BadRequestException('Transfer transactions cannot have line items');
+    }
+
+    await this.assertCategoriesExist(manager, userId, [
+      input.categoryId,
+      ...(input.lineItems?.map((item) => item.categoryId) || []),
+    ]);
 
     const totalAmount = input.lineItems?.length
       ? input.lineItems.reduce((sum: number, item) => sum + Number(item.amount), 0)
@@ -558,14 +575,31 @@ export class TransactionsService {
         throw new BadRequestException(`Invalid transaction type: ${updateDto.type}`);
       }
 
+      const newType = updateDto.type !== undefined ? updateDto.type : transaction.type;
+
+      if (newType === TransactionType.TRANSFER && updateDto.lineItems?.length) {
+        throw new BadRequestException('Transfer transactions cannot have line items');
+      }
+
+      await this.assertCategoriesExist(manager, userId, [
+        updateDto.categoryId,
+        ...(updateDto.lineItems?.map((item) => item.categoryId) || []),
+      ]);
+
       // Store old values for audit log
       const oldValues = this.serializeTransaction(transaction);
 
-      // Calculate balance changes atomically
+      // Calculate balance changes atomically. When lineItems are provided, the transaction
+      // amount is derived from their sum (same rule as create) rather than taken from the
+      // caller's `amount` field — an explicit empty array clears line items and falls back
+      // to `amount`/the existing amount.
       const oldBalanceChange =
         transaction.type === TransactionType.EXPENSE ? -transaction.amount : transaction.amount;
-      const newAmount = updateDto.amount !== undefined ? updateDto.amount : transaction.amount;
-      const newType = updateDto.type !== undefined ? updateDto.type : transaction.type;
+      const newAmount = updateDto.lineItems?.length
+        ? updateDto.lineItems.reduce((sum, item) => sum + Number(item.amount), 0)
+        : updateDto.amount !== undefined
+          ? updateDto.amount
+          : transaction.amount;
       const newBalanceChange = newType === TransactionType.EXPENSE ? -newAmount : newAmount;
       const balanceDelta = newBalanceChange - oldBalanceChange;
 
@@ -594,19 +628,22 @@ export class TransactionsService {
       }
 
       // Update transaction (exclude version field - it's used for concurrency check but not stored;
-      // sourceType/sourceId map onto the entity's sourceKind/sourceRef columns below; tagIds is
-      // a join-table relation, handled separately below)
+      // sourceType/sourceId map onto the entity's sourceKind/sourceRef columns below; tagIds and
+      // lineItems are relations, handled separately below; amount is derived above as newAmount)
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const {
         version: _unusedVersion,
         sourceType,
         sourceId,
         tagIds,
+        lineItems: lineItemsPatch,
+        amount: _amountFromDto,
         ...transactionPatch
       } = updateDto;
 
       Object.assign(transaction, {
         ...transactionPatch,
+        amount: newAmount,
         ...(sourceType !== undefined && { sourceKind: sourceType }),
         ...(sourceId !== undefined && { sourceRef: sourceId }),
         updatedByUserId: userId,
@@ -620,6 +657,23 @@ export class TransactionsService {
         ),
       });
       const updated = await transactionRepo.save(transaction);
+
+      if (lineItemsPatch !== undefined) {
+        const lineItemRepo = manager.getRepository(TransactionLineItem);
+        await lineItemRepo.delete({ transactionId: id });
+        if (lineItemsPatch.length) {
+          const newLineItems = lineItemsPatch.map((item, index) =>
+            lineItemRepo.create({
+              transactionId: id,
+              categoryId: item.categoryId || null,
+              description: item.description,
+              amount: item.amount,
+              sortOrder: index,
+            }),
+          );
+          await lineItemRepo.save(newLineItems);
+        }
+      }
 
       if (tagIds !== undefined) {
         const tagLinkRepo = manager.getRepository(TransactionTag);
@@ -1197,6 +1251,36 @@ export class TransactionsService {
     return Promise.all(
       mergedTransactions.map((transaction) => this.serializeTransactionView(transaction)),
     );
+  }
+
+  /** Rejects category IDs that don't exist or belong to a different user (categories with a
+   * null userId are global/shared and always valid). Used for both the transaction's own
+   * categoryId and each line item's categoryId, on create and update. */
+  private async assertCategoriesExist(
+    manager: EntityManager,
+    userId: string,
+    categoryIds: (string | null | undefined)[],
+  ): Promise<void> {
+    const uniqueIds = [...new Set(categoryIds.filter((id): id is string => !!id))];
+    if (!uniqueIds.length) {
+      return;
+    }
+
+    const categoryRepo = manager.getRepository(Category);
+    const found = await categoryRepo.find({
+      where: [
+        { id: In(uniqueIds), userId },
+        { id: In(uniqueIds), userId: IsNull() },
+      ],
+    });
+
+    if (found.length !== uniqueIds.length) {
+      const foundIds = new Set(found.map((c) => c.id));
+      const missing = uniqueIds.filter((id) => !foundIds.has(id));
+      throw new BadRequestException(
+        `Invalid or inaccessible category ID(s): ${missing.join(', ')}`,
+      );
+    }
   }
 
   private buildMetadataPatch(

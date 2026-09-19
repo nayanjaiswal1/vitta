@@ -47,12 +47,13 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
     }
     async create(userId, createDto) {
         if (createDto.idempotencyKey) {
-            const existing = await this.transactionRepository.findOne({
-                where: {
-                    userId,
-                    metadata: { idempotencyKey: createDto.idempotencyKey },
-                },
-            });
+            const existing = await this.transactionRepository
+                .createQueryBuilder('transaction')
+                .where('transaction.userId = :userId', { userId })
+                .andWhere('transaction.metadata @> :idempotencyFilter::jsonb', {
+                idempotencyFilter: JSON.stringify({ idempotencyKey: createDto.idempotencyKey }),
+            })
+                .getOne();
             if (existing) {
                 return this.serializeTransactionView(existing);
             }
@@ -61,9 +62,9 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             const saved = await this.createCanonicalInManager(manager, userId, {
                 ...createDto,
                 source: entities_1.TransactionSource.MANUAL,
-                metadata: {
+                contextSnapshot: {
                     ...(createDto.contextSnapshot || {}),
-                    idempotencyKey: createDto.idempotencyKey,
+                    ...(createDto.idempotencyKey && { idempotencyKey: createDto.idempotencyKey }),
                 },
             });
             return [saved.id];
@@ -105,6 +106,13 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
         if (!account.isActive) {
             throw new common_1.BadRequestException(`Account "${account.name}" is archived and cannot receive new transactions. Restore it first.`);
         }
+        if (input.type === entities_1.TransactionType.TRANSFER && input.lineItems?.length) {
+            throw new common_1.BadRequestException('Transfer transactions cannot have line items');
+        }
+        await this.assertCategoriesExist(manager, userId, [
+            input.categoryId,
+            ...(input.lineItems?.map((item) => item.categoryId) || []),
+        ]);
         const totalAmount = input.lineItems?.length
             ? input.lineItems.reduce((sum, item) => sum + Number(item.amount), 0)
             : input.amount;
@@ -362,10 +370,21 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
                 !Object.values(entities_1.TransactionType).includes(updateDto.type)) {
                 throw new common_1.BadRequestException(`Invalid transaction type: ${updateDto.type}`);
             }
+            const newType = updateDto.type !== undefined ? updateDto.type : transaction.type;
+            if (newType === entities_1.TransactionType.TRANSFER && updateDto.lineItems?.length) {
+                throw new common_1.BadRequestException('Transfer transactions cannot have line items');
+            }
+            await this.assertCategoriesExist(manager, userId, [
+                updateDto.categoryId,
+                ...(updateDto.lineItems?.map((item) => item.categoryId) || []),
+            ]);
             const oldValues = this.serializeTransaction(transaction);
             const oldBalanceChange = transaction.type === entities_1.TransactionType.EXPENSE ? -transaction.amount : transaction.amount;
-            const newAmount = updateDto.amount !== undefined ? updateDto.amount : transaction.amount;
-            const newType = updateDto.type !== undefined ? updateDto.type : transaction.type;
+            const newAmount = updateDto.lineItems?.length
+                ? updateDto.lineItems.reduce((sum, item) => sum + Number(item.amount), 0)
+                : updateDto.amount !== undefined
+                    ? updateDto.amount
+                    : transaction.amount;
             const newBalanceChange = newType === entities_1.TransactionType.EXPENSE ? -newAmount : newAmount;
             const balanceDelta = newBalanceChange - oldBalanceChange;
             const newAccountId = updateDto.accountId !== undefined ? updateDto.accountId : transaction.accountId;
@@ -385,15 +404,30 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
                     await accountRepo.increment({ id: transaction.accountId }, 'balance', balanceDelta);
                 }
             }
-            const { version: _unusedVersion, sourceType, sourceId, tagIds, ...transactionPatch } = updateDto;
+            const { version: _unusedVersion, sourceType, sourceId, tagIds, lineItems: lineItemsPatch, amount: _amountFromDto, ...transactionPatch } = updateDto;
             Object.assign(transaction, {
                 ...transactionPatch,
+                amount: newAmount,
                 ...(sourceType !== undefined && { sourceKind: sourceType }),
                 ...(sourceId !== undefined && { sourceRef: sourceId }),
                 updatedByUserId: userId,
                 metadata: this.buildMetadataPatch(updateDto, transaction.metadata || {}, newAmount, userId, newType, updateDto.currency ?? transaction.currency),
             });
             const updated = await transactionRepo.save(transaction);
+            if (lineItemsPatch !== undefined) {
+                const lineItemRepo = manager.getRepository(entities_1.TransactionLineItem);
+                await lineItemRepo.delete({ transactionId: id });
+                if (lineItemsPatch.length) {
+                    const newLineItems = lineItemsPatch.map((item, index) => lineItemRepo.create({
+                        transactionId: id,
+                        categoryId: item.categoryId || null,
+                        description: item.description,
+                        amount: item.amount,
+                        sortOrder: index,
+                    }));
+                    await lineItemRepo.save(newLineItems);
+                }
+            }
             if (tagIds !== undefined) {
                 const tagLinkRepo = manager.getRepository(entities_1.TransactionTag);
                 const currentTagIds = new Set((transaction.tagLinks || []).map((link) => link.tagId));
@@ -768,6 +802,24 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             relations: ['account', 'category'],
         });
         return Promise.all(mergedTransactions.map((transaction) => this.serializeTransactionView(transaction)));
+    }
+    async assertCategoriesExist(manager, userId, categoryIds) {
+        const uniqueIds = [...new Set(categoryIds.filter((id) => !!id))];
+        if (!uniqueIds.length) {
+            return;
+        }
+        const categoryRepo = manager.getRepository(entities_1.Category);
+        const found = await categoryRepo.find({
+            where: [
+                { id: (0, typeorm_2.In)(uniqueIds), userId },
+                { id: (0, typeorm_2.In)(uniqueIds), userId: (0, typeorm_2.IsNull)() },
+            ],
+        });
+        if (found.length !== uniqueIds.length) {
+            const foundIds = new Set(found.map((c) => c.id));
+            const missing = uniqueIds.filter((id) => !foundIds.has(id));
+            throw new common_1.BadRequestException(`Invalid or inaccessible category ID(s): ${missing.join(', ')}`);
+        }
     }
     buildMetadataPatch(dto, current = {}, amount, ownerUserId, transactionType, currency) {
         const metadataPatch = { ...(dto.contextSnapshot || {}) };

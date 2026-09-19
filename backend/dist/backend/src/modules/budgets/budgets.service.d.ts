@@ -339,5 +339,6 @@ export declare class BudgetsService {
     }[]>;
     private checkAndSendBudgetAlert;
     private calculateBudgetsSpentBatch;
+    private categoryAmountForTransaction;
     private calculateBudgetSpent;
 }

@@ -26,6 +26,39 @@ let AnalyticsService = class AnalyticsService {
         this.investmentRepository = investmentRepository;
         this.lendBorrowRepository = lendBorrowRepository;
     }
+    accumulateCategorySpend(map, transaction) {
+        const entries = transaction.lineItems?.length
+            ? transaction.lineItems.map((item) => ({
+                categoryId: item.categoryId,
+                categoryName: item.category?.name,
+                amount: Number(item.amount),
+            }))
+            : [
+                {
+                    categoryId: transaction.categoryId,
+                    categoryName: transaction.category?.name,
+                    amount: Number(transaction.amount),
+                },
+            ];
+        for (const entry of entries) {
+            const key = entry.categoryId || 'uncategorized';
+            const name = entry.categoryName || 'Uncategorized';
+            if (!map.has(key)) {
+                map.set(key, { name, amount: 0, count: 0 });
+            }
+            const bucket = map.get(key);
+            bucket.amount += entry.amount;
+            bucket.count += 1;
+        }
+    }
+    categoryAmountForTransaction(transaction, categoryId) {
+        if (transaction.lineItems?.length) {
+            return transaction.lineItems
+                .filter((item) => item.categoryId === categoryId)
+                .reduce((sum, item) => sum + Number(item.amount), 0);
+        }
+        return transaction.categoryId === categoryId ? Number(transaction.amount) : 0;
+    }
     async getAnalyticsSummary(userId, queryDto) {
         const { startDate: currentStart, endDate: currentEnd } = this.getDateRange(queryDto);
         const durationDays = Math.ceil((currentEnd.getTime() - currentStart.getTime()) / (1000 * 60 * 60 * 24));
@@ -36,7 +69,7 @@ let AnalyticsService = class AnalyticsService {
         const [currentTransactions, previousTransactions] = await Promise.all([
             this.transactionRepository.find({
                 where: { userId, date: (0, typeorm_2.Between)(currentStart, currentEnd) },
-                relations: ['category'],
+                relations: ['category', 'lineItems', 'lineItems.category'],
             }),
             this.transactionRepository.find({
                 where: { userId, date: (0, typeorm_2.Between)(previousStart, previousEnd) },
@@ -100,14 +133,7 @@ let AnalyticsService = class AnalyticsService {
         };
         const categoryMap = new Map();
         for (const transaction of currentTransactions.filter((t) => t.type === entities_1.TransactionType.EXPENSE)) {
-            const categoryId = transaction.categoryId || 'uncategorized';
-            const categoryName = transaction.category?.name || 'Uncategorized';
-            if (!categoryMap.has(categoryId)) {
-                categoryMap.set(categoryId, { name: categoryName, amount: 0, count: 0 });
-            }
-            const category = categoryMap.get(categoryId);
-            category.amount += Number(transaction.amount);
-            category.count += 1;
+            this.accumulateCategorySpend(categoryMap, transaction);
         }
         const totalCategorySpent = Array.from(categoryMap.values()).reduce((sum, cat) => sum + cat.amount, 0);
         const categoryBreakdown = Array.from(categoryMap.entries())
@@ -154,6 +180,7 @@ let AnalyticsService = class AnalyticsService {
                     userId,
                     date: (0, typeorm_2.Between)(startDate, endDate),
                 },
+                relations: ['lineItems'],
             }),
             this.budgetRepository.find({ where: { userId } }),
             this.accountRepository.find({ where: { userId } }),
@@ -175,15 +202,15 @@ let AnalyticsService = class AnalyticsService {
                     return false;
                 if (t.date < b.startDate || t.date > b.endDate)
                     return false;
-                if (b.scope === 'category' && b.categoryId) {
-                    return t.categoryId === b.categoryId;
-                }
-                else if (b.scope === 'overall') {
-                    return true;
-                }
-                return false;
+                return true;
             });
-            const spent = budgetTransactions.reduce((s, t) => s + Number(t.amount), 0);
+            let spent = 0;
+            if (b.scope === 'category' && b.categoryId) {
+                spent = budgetTransactions.reduce((s, t) => s + this.categoryAmountForTransaction(t, b.categoryId), 0);
+            }
+            else if (b.scope === 'overall') {
+                spent = budgetTransactions.reduce((s, t) => s + Number(t.amount), 0);
+            }
             return sum + spent;
         }, 0);
         const totalInvested = investments.reduce((sum, i) => sum + Number(i.currentValue), 0);
@@ -230,6 +257,8 @@ let AnalyticsService = class AnalyticsService {
         const transactions = await this.transactionRepository
             .createQueryBuilder('transaction')
             .leftJoinAndSelect('transaction.category', 'category')
+            .leftJoinAndSelect('transaction.lineItems', 'lineItems')
+            .leftJoinAndSelect('lineItems.category', 'lineItemCategory')
             .where('transaction.userId = :userId', { userId })
             .andWhere('transaction.type = :type', { type: 'expense' })
             .andWhere('transaction.date BETWEEN :startDate AND :endDate', {
@@ -240,18 +269,7 @@ let AnalyticsService = class AnalyticsService {
             .getMany();
         const categoryMap = new Map();
         for (const transaction of transactions) {
-            const categoryId = transaction.categoryId || 'uncategorized';
-            const categoryName = transaction.category?.name || 'Uncategorized';
-            if (!categoryMap.has(categoryId)) {
-                categoryMap.set(categoryId, {
-                    name: categoryName,
-                    amount: 0,
-                    count: 0,
-                });
-            }
-            const category = categoryMap.get(categoryId);
-            category.amount += Number(transaction.amount);
-            category.count += 1;
+            this.accumulateCategorySpend(categoryMap, transaction);
         }
         const totalSpent = Array.from(categoryMap.values()).reduce((sum, cat) => sum + cat.amount, 0);
         const categories = Array.from(categoryMap.entries())
@@ -277,6 +295,8 @@ let AnalyticsService = class AnalyticsService {
         const transactions = await this.transactionRepository
             .createQueryBuilder('transaction')
             .leftJoinAndSelect('transaction.category', 'category')
+            .leftJoinAndSelect('transaction.lineItems', 'lineItems')
+            .leftJoinAndSelect('lineItems.category', 'lineItemCategory')
             .where('transaction.userId = :userId', { userId })
             .andWhere('transaction.type = :type', { type: 'income' })
             .andWhere('transaction.date BETWEEN :startDate AND :endDate', {
@@ -287,18 +307,7 @@ let AnalyticsService = class AnalyticsService {
             .getMany();
         const categoryMap = new Map();
         for (const transaction of transactions) {
-            const categoryId = transaction.categoryId || 'uncategorized';
-            const categoryName = transaction.category?.name || 'Uncategorized';
-            if (!categoryMap.has(categoryId)) {
-                categoryMap.set(categoryId, {
-                    name: categoryName,
-                    amount: 0,
-                    count: 0,
-                });
-            }
-            const category = categoryMap.get(categoryId);
-            category.amount += Number(transaction.amount);
-            category.count += 1;
+            this.accumulateCategorySpend(categoryMap, transaction);
         }
         const totalIncome = Array.from(categoryMap.values()).reduce((sum, cat) => sum + cat.amount, 0);
         const categories = Array.from(categoryMap.entries())
@@ -372,21 +381,24 @@ let AnalyticsService = class AnalyticsService {
         const transactions = await this.transactionRepository.find({
             where: {
                 userId,
-                categoryId,
                 date: (0, typeorm_2.Between)(startDate, endDate),
                 type: entities_1.TransactionType.EXPENSE,
             },
+            relations: ['lineItems'],
             order: { date: 'ASC' },
         });
         const monthlyData = new Map();
         for (const transaction of transactions) {
+            const amount = this.categoryAmountForTransaction(transaction, categoryId);
+            if (amount <= 0)
+                continue;
             const date = new Date(transaction.date);
             const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
             if (!monthlyData.has(monthKey)) {
                 monthlyData.set(monthKey, { amount: 0, count: 0 });
             }
             const month = monthlyData.get(monthKey);
-            month.amount += Number(transaction.amount);
+            month.amount += amount;
             month.count += 1;
         }
         const trends = Array.from(monthlyData.entries())

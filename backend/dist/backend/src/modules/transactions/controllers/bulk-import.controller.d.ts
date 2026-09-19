@@ -101,10 +101,10 @@ export declare class BulkImportController {
         };
         documentSummary: Record<string, unknown>;
         collaboration: {
-            contextType: "family" | import("../dto/transaction.dto").TransactionScope.SHARED | import("../dto/transaction.dto").TransactionScope.GROUP | import("../dto/transaction.dto").TransactionScope.FAMILY | import("../dto/transaction.dto").TransactionScope.LEND | import("../dto/transaction.dto").TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
+            contextType: import("../dto/transaction.dto").TransactionScope.SHARED | import("../dto/transaction.dto").TransactionScope.GROUP | import("../dto/transaction.dto").TransactionScope.FAMILY | import("../dto/transaction.dto").TransactionScope.LEND | import("../dto/transaction.dto").TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "exact" | "equal" | "percentage" | "shares";
+            splitMethod: "equal" | "exact" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;

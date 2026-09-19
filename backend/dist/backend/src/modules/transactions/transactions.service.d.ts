@@ -1,6 +1,6 @@
 import { Queue } from 'bull';
 import { Repository, DataSource, EntityManager } from 'typeorm';
-import { Transaction, Account, TransactionLineItem, TransactionSource, TransactionType, AuditLog, TransactionTag } from '@database/entities';
+import { Transaction, Account, Category, TransactionLineItem, TransactionSource, TransactionType, AuditLog, TransactionTag } from '@database/entities';
 import { AccountsService } from '../accounts/accounts.service';
 import { AuditService } from '../audit/audit.service';
 import { AuditAction } from '@database/entities';
@@ -93,10 +93,10 @@ export declare class TransactionsService {
         };
         documentSummary: Record<string, any> | DocumentProcessingResponse;
         collaboration: {
-            contextType: "family" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
+            contextType: TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "exact" | "equal" | "percentage" | "shares";
+            splitMethod: "equal" | "exact" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -172,7 +172,7 @@ export declare class TransactionsService {
         accountId: string;
         account: Account;
         categoryId: string | null;
-        category: import("@database/entities").Category | null;
+        category: Category | null;
         description: string;
         amount: number;
         type: TransactionType;
@@ -244,10 +244,10 @@ export declare class TransactionsService {
         };
         documentSummary: Record<string, any> | DocumentProcessingResponse;
         collaboration: {
-            contextType: "family" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
+            contextType: TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "exact" | "equal" | "percentage" | "shares";
+            splitMethod: "equal" | "exact" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -323,7 +323,7 @@ export declare class TransactionsService {
         accountId: string;
         account: Account;
         categoryId: string | null;
-        category: import("@database/entities").Category | null;
+        category: Category | null;
         description: string;
         amount: number;
         type: TransactionType;
@@ -403,10 +403,10 @@ export declare class TransactionsService {
         };
         documentSummary: Record<string, unknown>;
         collaboration: {
-            contextType: "family" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
+            contextType: TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "exact" | "equal" | "percentage" | "shares";
+            splitMethod: "equal" | "exact" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -482,7 +482,7 @@ export declare class TransactionsService {
         accountId: string;
         account: Account;
         categoryId: string | null;
-        category: import("@database/entities").Category | null;
+        category: Category | null;
         description: string;
         amount: number;
         type: TransactionType;
@@ -557,10 +557,10 @@ export declare class TransactionsService {
         };
         documentSummary: Record<string, any> | DocumentProcessingResponse;
         collaboration: {
-            contextType: "family" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
+            contextType: TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "exact" | "equal" | "percentage" | "shares";
+            splitMethod: "equal" | "exact" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -636,7 +636,7 @@ export declare class TransactionsService {
         accountId: string;
         account: Account;
         categoryId: string | null;
-        category: import("@database/entities").Category | null;
+        category: Category | null;
         description: string;
         amount: number;
         type: TransactionType;
@@ -720,10 +720,10 @@ export declare class TransactionsService {
         };
         documentSummary: Record<string, any> | DocumentProcessingResponse;
         collaboration: {
-            contextType: "family" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
+            contextType: TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "exact" | "equal" | "percentage" | "shares";
+            splitMethod: "equal" | "exact" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -799,7 +799,7 @@ export declare class TransactionsService {
         accountId: string;
         account: Account;
         categoryId: string | null;
-        category: import("@database/entities").Category | null;
+        category: Category | null;
         description: string;
         amount: number;
         type: TransactionType;
@@ -847,7 +847,7 @@ export declare class TransactionsService {
         accountId: string;
         account: Account;
         categoryId: string | null;
-        category: import("@database/entities").Category | null;
+        category: Category | null;
         description: string;
         amount: number;
         type: TransactionType;
@@ -927,10 +927,10 @@ export declare class TransactionsService {
         };
         documentSummary: Record<string, unknown>;
         collaboration: {
-            contextType: "family" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
+            contextType: TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "exact" | "equal" | "percentage" | "shares";
+            splitMethod: "equal" | "exact" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -1006,7 +1006,7 @@ export declare class TransactionsService {
         accountId: string;
         account: Account;
         categoryId: string | null;
-        category: import("@database/entities").Category | null;
+        category: Category | null;
         description: string;
         amount: number;
         type: TransactionType;
@@ -1046,6 +1046,7 @@ export declare class TransactionsService {
         createdAt: Date;
         updatedAt: Date;
     }[]>;
+    private assertCategoriesExist;
     private buildMetadataPatch;
     private assertVersionCompatibility;
     private loadTransactionsForSideEffects;

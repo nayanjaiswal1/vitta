@@ -19,6 +19,11 @@ export declare enum TransactionScope {
     LEND = "lend",
     BORROW = "borrow"
 }
+export declare class TransactionLineItemDto {
+    amount: number;
+    categoryId?: string;
+    description: string;
+}
 export declare class CreateTransactionDto {
     type: TransactionType;
     amount: number;
@@ -35,11 +40,7 @@ export declare class CreateTransactionDto {
     scope?: TransactionScope;
     reviewRequired?: boolean;
     reviewNotes?: string;
-    lineItems?: {
-        amount: number;
-        categoryId?: string;
-        description?: string;
-    }[];
+    lineItems?: TransactionLineItemDto[];
     sourceType?: TransactionSource;
     sourceId?: string | null;
     idempotencyKey?: string;
@@ -54,6 +55,7 @@ export declare class UpdateTransactionDto {
     date?: Date;
     accountId?: string;
     categoryId?: string | null;
+    lineItems?: TransactionLineItemDto[];
     currency?: string;
     notes?: string;
     location?: string;

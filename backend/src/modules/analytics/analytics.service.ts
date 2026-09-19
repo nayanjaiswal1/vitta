@@ -26,6 +26,52 @@ export class AnalyticsService {
     private lendBorrowRepository: Repository<LedgerEntry>,
   ) {}
 
+  /** A transaction with line items attributes its amount to each line item's own category
+   * instead of the transaction's single categoryId — used everywhere category totals are
+   * built so split/multi-item transactions aren't lumped under one category (or ignored). */
+  private accumulateCategorySpend(
+    map: Map<string, { name: string; amount: number; count: number }>,
+    transaction: Transaction,
+  ): void {
+    const entries = transaction.lineItems?.length
+      ? transaction.lineItems.map((item) => ({
+          categoryId: item.categoryId,
+          categoryName: item.category?.name,
+          amount: Number(item.amount),
+        }))
+      : [
+          {
+            categoryId: transaction.categoryId,
+            categoryName: transaction.category?.name,
+            amount: Number(transaction.amount),
+          },
+        ];
+
+    for (const entry of entries) {
+      const key = entry.categoryId || 'uncategorized';
+      const name = entry.categoryName || 'Uncategorized';
+
+      if (!map.has(key)) {
+        map.set(key, { name, amount: 0, count: 0 });
+      }
+
+      const bucket = map.get(key)!;
+      bucket.amount += entry.amount;
+      bucket.count += 1;
+    }
+  }
+
+  /** Amount of `transaction` attributable to `categoryId` — sums matching line items when
+   * present, otherwise the whole amount if the transaction's own categoryId matches. */
+  private categoryAmountForTransaction(transaction: Transaction, categoryId: string): number {
+    if (transaction.lineItems?.length) {
+      return transaction.lineItems
+        .filter((item) => item.categoryId === categoryId)
+        .reduce((sum, item) => sum + Number(item.amount), 0);
+    }
+    return transaction.categoryId === categoryId ? Number(transaction.amount) : 0;
+  }
+
   /**
    * Get unified analytics summary with KPIs, trends, and category breakdown
    */
@@ -45,7 +91,7 @@ export class AnalyticsService {
     const [currentTransactions, previousTransactions] = await Promise.all([
       this.transactionRepository.find({
         where: { userId, date: Between(currentStart, currentEnd) },
-        relations: ['category'],
+        relations: ['category', 'lineItems', 'lineItems.category'],
       }),
       this.transactionRepository.find({
         where: { userId, date: Between(previousStart, previousEnd) },
@@ -122,16 +168,7 @@ export class AnalyticsService {
     for (const transaction of currentTransactions.filter(
       (t) => t.type === TransactionType.EXPENSE,
     )) {
-      const categoryId = transaction.categoryId || 'uncategorized';
-      const categoryName = transaction.category?.name || 'Uncategorized';
-
-      if (!categoryMap.has(categoryId)) {
-        categoryMap.set(categoryId, { name: categoryName, amount: 0, count: 0 });
-      }
-
-      const category = categoryMap.get(categoryId)!;
-      category.amount += Number(transaction.amount);
-      category.count += 1;
+      this.accumulateCategorySpend(categoryMap, transaction);
     }
 
     const totalCategorySpent = Array.from(categoryMap.values()).reduce(
@@ -191,6 +228,7 @@ export class AnalyticsService {
           userId,
           date: Between(startDate, endDate),
         },
+        relations: ['lineItems'],
       }),
       this.budgetRepository.find({ where: { userId } }),
       this.accountRepository.find({ where: { userId } }),
@@ -217,17 +255,19 @@ export class AnalyticsService {
       const budgetTransactions = transactions.filter((t) => {
         if (t.type !== TransactionType.EXPENSE) return false;
         if (t.date < b.startDate || t.date > (b as any).endDate) return false; // TODO: Budget.endDate optional
-
-        if (b.scope === 'category' && b.categoryId) {
-          // TODO: Budget.type → scope
-          return t.categoryId === b.categoryId;
-        } else if (b.scope === 'overall') {
-          return true;
-        }
-        return false;
+        return true;
       });
 
-      const spent = budgetTransactions.reduce((s, t) => s + Number(t.amount), 0);
+      let spent = 0;
+      if (b.scope === 'category' && b.categoryId) {
+        // TODO: Budget.type → scope
+        spent = budgetTransactions.reduce(
+          (s, t) => s + this.categoryAmountForTransaction(t, b.categoryId as string),
+          0,
+        );
+      } else if (b.scope === 'overall') {
+        spent = budgetTransactions.reduce((s, t) => s + Number(t.amount), 0);
+      }
       return sum + spent;
     }, 0);
 
@@ -284,6 +324,8 @@ export class AnalyticsService {
     const transactions = await this.transactionRepository
       .createQueryBuilder('transaction')
       .leftJoinAndSelect('transaction.category', 'category')
+      .leftJoinAndSelect('transaction.lineItems', 'lineItems')
+      .leftJoinAndSelect('lineItems.category', 'lineItemCategory')
       .where('transaction.userId = :userId', { userId })
       .andWhere('transaction.type = :type', { type: 'expense' })
       .andWhere('transaction.date BETWEEN :startDate AND :endDate', {
@@ -297,20 +339,7 @@ export class AnalyticsService {
     const categoryMap = new Map<string, { name: string; amount: number; count: number }>();
 
     for (const transaction of transactions) {
-      const categoryId = transaction.categoryId || 'uncategorized';
-      const categoryName = transaction.category?.name || 'Uncategorized';
-
-      if (!categoryMap.has(categoryId)) {
-        categoryMap.set(categoryId, {
-          name: categoryName,
-          amount: 0,
-          count: 0,
-        });
-      }
-
-      const category = categoryMap.get(categoryId)!;
-      category.amount += Number(transaction.amount);
-      category.count += 1;
+      this.accumulateCategorySpend(categoryMap, transaction);
     }
 
     const totalSpent = Array.from(categoryMap.values()).reduce((sum, cat) => sum + cat.amount, 0);
@@ -344,6 +373,8 @@ export class AnalyticsService {
     const transactions = await this.transactionRepository
       .createQueryBuilder('transaction')
       .leftJoinAndSelect('transaction.category', 'category')
+      .leftJoinAndSelect('transaction.lineItems', 'lineItems')
+      .leftJoinAndSelect('lineItems.category', 'lineItemCategory')
       .where('transaction.userId = :userId', { userId })
       .andWhere('transaction.type = :type', { type: 'income' })
       .andWhere('transaction.date BETWEEN :startDate AND :endDate', {
@@ -356,20 +387,7 @@ export class AnalyticsService {
     const categoryMap = new Map<string, { name: string; amount: number; count: number }>();
 
     for (const transaction of transactions) {
-      const categoryId = transaction.categoryId || 'uncategorized';
-      const categoryName = transaction.category?.name || 'Uncategorized';
-
-      if (!categoryMap.has(categoryId)) {
-        categoryMap.set(categoryId, {
-          name: categoryName,
-          amount: 0,
-          count: 0,
-        });
-      }
-
-      const category = categoryMap.get(categoryId)!;
-      category.amount += Number(transaction.amount);
-      category.count += 1;
+      this.accumulateCategorySpend(categoryMap, transaction);
     }
 
     const totalIncome = Array.from(categoryMap.values()).reduce((sum, cat) => sum + cat.amount, 0);
@@ -460,19 +478,24 @@ export class AnalyticsService {
     const startDate = new Date();
     startDate.setMonth(startDate.getMonth() - months);
 
+    // Filtered in-memory (not via a `categoryId` WHERE) so a transaction whose own categoryId
+    // differs but that has a matching line item still counts — for its matching portion only.
     const transactions = await this.transactionRepository.find({
       where: {
         userId,
-        categoryId,
         date: Between(startDate, endDate),
         type: TransactionType.EXPENSE,
       },
+      relations: ['lineItems'],
       order: { date: 'ASC' },
     });
 
     const monthlyData = new Map<string, { amount: number; count: number }>();
 
     for (const transaction of transactions) {
+      const amount = this.categoryAmountForTransaction(transaction, categoryId);
+      if (amount <= 0) continue;
+
       const date = new Date(transaction.date);
       const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 
@@ -480,8 +503,8 @@ export class AnalyticsService {
         monthlyData.set(monthKey, { amount: 0, count: 0 });
       }
 
-      const month = monthlyData.get(monthKey);
-      month.amount += Number(transaction.amount);
+      const month = monthlyData.get(monthKey)!;
+      month.amount += amount;
       month.count += 1;
     }
 

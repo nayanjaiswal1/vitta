@@ -8,6 +8,8 @@ export declare class AnalyticsService {
     private investmentRepository;
     private lendBorrowRepository;
     constructor(transactionRepository: Repository<Transaction>, budgetRepository: Repository<Budget>, accountRepository: Repository<Account>, investmentRepository: Repository<InvestmentLot>, lendBorrowRepository: Repository<LedgerEntry>);
+    private accumulateCategorySpend;
+    private categoryAmountForTransaction;
     getAnalyticsSummary(userId: string, queryDto: DateRangeQueryDto): Promise<{
         period: {
             current: {

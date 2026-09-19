@@ -62,10 +62,10 @@ export declare class TransactionDocumentIngestionService {
             };
             documentSummary: Record<string, any> | DocumentProcessingResponse;
             collaboration: {
-                contextType: "family" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
+                contextType: TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
                 contextId: string;
                 payerParticipantId: string;
-                splitMethod: "exact" | "equal" | "percentage" | "shares";
+                splitMethod: "equal" | "exact" | "percentage" | "shares";
                 participants: {
                     isPayer: boolean;
                     paidAmount: number;
