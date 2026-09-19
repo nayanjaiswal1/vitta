@@ -5,6 +5,7 @@ import { TransactionImportService } from '@modules/transactions/transaction-impo
 import { AccountsService } from '@modules/accounts/accounts.service';
 import { AccountMatchingService } from '@modules/accounts/account-matching.service';
 import { CategoriesService } from '@modules/categories/categories.service';
+import { TagsService } from '@modules/tags/tags.service';
 import { BudgetsService } from '@modules/budgets/budgets.service';
 import { GroupsService } from '@modules/groups/groups.service';
 import { AnalyticsService } from '@modules/analytics/analytics.service';
@@ -141,7 +142,11 @@ export const MCP_TOOLS: McpToolDef[] = [
         date: isoDate,
         type: { type: 'string', enum: ['income', 'expense'] },
         notes: { type: 'string' },
-        tags: { type: 'array', items: { type: 'string' } },
+        tags: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Tag names (or ids) — each is resolved against the user\'s tags or created if it doesn\'t exist yet, so you don\'t need a separate tag lookup first.',
+        },
         aiDisplayName: {
           type: 'string',
           description:
@@ -464,6 +469,7 @@ export class McpService {
     private readonly accountsService: AccountsService,
     private readonly accountMatchingService: AccountMatchingService,
     private readonly categoriesService: CategoriesService,
+    private readonly tagsService: TagsService,
     private readonly budgetsService: BudgetsService,
     private readonly groupsService: GroupsService,
     private readonly analyticsService: AnalyticsService,
@@ -670,6 +676,7 @@ export class McpService {
     let merged = 0;
     for (const tx of data.transactions || []) {
       await this.resolveTransactionCategories(userId, tx);
+      await this.resolveTransactionTags(userId, tx);
       const accountId = tx.accountId || accountResult.account.id;
       const duplicateId = await this.findDuplicateTransactionId(userId, accountId, tx);
       if (duplicateId) {
@@ -766,6 +773,33 @@ export class McpService {
     }
   }
 
+  /** Same resolve-or-create pattern as `resolveCategoryId`, but tags have no `type`. */
+  private async resolveTagId(userId: string, value: string): Promise<string | undefined> {
+    if (!value) return undefined;
+    if (McpService.UUID_RE.test(value)) return value;
+
+    const matches = await this.tagsService.search(userId, value);
+    const exact = matches.find((t: any) => t.name.toLowerCase() === value.toLowerCase());
+    if (exact) return exact.id;
+
+    const created = await this.tagsService.create(userId, { name: value } as any);
+    return created.id;
+  }
+
+  /**
+   * The tool schema exposes `tags` as plain names (or ids) for the AI to fill in without a
+   * separate lookup call; the entity/service layer only understands `tagIds`. Resolves and
+   * renames the field here so every write path gets tag support for free.
+   */
+  private async resolveTransactionTags(userId: string, tx: Record<string, any>) {
+    if (!Array.isArray(tx.tags) || tx.tags.length === 0) return;
+
+    const resolved = await Promise.all(tx.tags.map((name: string) => this.resolveTagId(userId, name)));
+    const existingIds = Array.isArray(tx.tagIds) ? tx.tagIds : [];
+    tx.tagIds = [...new Set([...existingIds, ...resolved.filter(Boolean)])];
+    delete tx.tags;
+  }
+
   /**
    * Finds an existing transaction that looks like the same real-world purchase (same
    * account, ~same date/amount/description) so a retried or re-described AI call updates
@@ -805,6 +839,11 @@ export class McpService {
     if (!existing.location && tx.location) patch.location = tx.location;
     if (!existing.aiDisplayName && tx.aiDisplayName) patch.aiDisplayName = tx.aiDisplayName;
     if (!existing.aiIconKey && tx.aiIconKey) patch.aiIconKey = tx.aiIconKey;
+    if (Array.isArray(tx.tagIds) && tx.tagIds.length > 0) {
+      const existingTagIds = (existing.tags || []).map((t: any) => t.id);
+      const mergedTagIds = [...new Set([...existingTagIds, ...tx.tagIds])];
+      if (mergedTagIds.length !== existingTagIds.length) patch.tagIds = mergedTagIds;
+    }
 
     let updated: any = existing;
     if (Object.keys(patch).length > 0) {
@@ -839,6 +878,7 @@ export class McpService {
       for (const tx of data.transactions) {
         const { attachment, ...txRest } = tx;
         await this.resolveTransactionCategories(userId, txRest);
+        await this.resolveTransactionTags(userId, txRest);
         const duplicateId = await this.findDuplicateTransactionId(
           userId,
           txRest.accountId,
@@ -869,6 +909,7 @@ export class McpService {
 
     const { attachment, ...rest } = data;
     await this.resolveTransactionCategories(userId, rest);
+    await this.resolveTransactionTags(userId, rest);
     const duplicateId = await this.findDuplicateTransactionId(userId, rest.accountId, rest);
     let transaction: any;
     if (duplicateId) {

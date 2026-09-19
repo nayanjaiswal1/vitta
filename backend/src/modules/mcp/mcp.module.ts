@@ -10,6 +10,7 @@ import { McpOAuthClient, McpAuthCode, User } from '@database/entities';
 import { TransactionsModule } from '@modules/transactions/transactions.module';
 import { AccountsModule } from '@modules/accounts/accounts.module';
 import { CategoriesModule } from '@modules/categories/categories.module';
+import { TagsModule } from '@modules/tags/tags.module';
 import { BudgetsModule } from '@modules/budgets/budgets.module';
 import { GroupsModule } from '@modules/groups/groups.module';
 import { AnalyticsModule } from '@modules/analytics/analytics.module';
@@ -33,6 +34,7 @@ import { ApiTokensModule } from '@modules/api-tokens/api-tokens.module';
     TransactionsModule,
     AccountsModule,
     CategoriesModule,
+    TagsModule,
     BudgetsModule,
     GroupsModule,
     AnalyticsModule,

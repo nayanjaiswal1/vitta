@@ -10,7 +10,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
-import { Repository, In, DataSource, EntityManager } from 'typeorm';
+import { Repository, In, IsNull, DataSource, EntityManager } from 'typeorm';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import {
   Transaction,
@@ -20,6 +20,7 @@ import {
   TransactionType,
   AuditLog,
   Tag,
+  TransactionTag,
 } from '@database/entities';
 import { TRANSACTION_CONSTANTS } from '../../shared/constants/auth.constants';
 import { AccountsService } from '../accounts/accounts.service';
@@ -209,16 +210,17 @@ export class TransactionsService {
 
     if (input.tagIds?.length) {
       const tags = await tagRepository.find({
-        where: {
-          id: In(input.tagIds),
-          userId,
-        },
+        where: [
+          { id: In(input.tagIds), userId },
+          { id: In(input.tagIds), userId: IsNull() },
+        ],
       });
 
       if (tags.length > 0) {
-        // TODO: create TransactionTag join rows for each tag
-        // saved.tagLinks = tags; // tagLinks is a join table relation
-        await manager.save(saved);
+        const tagTagRepository = manager.getRepository(TransactionTag);
+        await tagTagRepository.save(
+          tags.map((tag) => tagTagRepository.create({ transactionId: saved.id, tagId: tag.id })),
+        );
       }
     }
 
@@ -317,6 +319,7 @@ export class TransactionsService {
       .leftJoinAndSelect('transaction.account', 'account')
       .leftJoinAndSelect('transaction.category', 'category')
       .leftJoinAndSelect('transaction.tagLinks', 'tagLinks')
+      .leftJoinAndSelect('tagLinks.tag', 'tagLinkTag')
       .leftJoinAndSelect('transaction.lineItems', 'lineItems')
       .leftJoinAndSelect('lineItems.category', 'lineItemCategory')
       .leftJoinAndSelect('transaction.ledgerEntry', 'ledgerEntry')
@@ -470,6 +473,7 @@ export class TransactionsService {
         'account',
         'category',
         'tagLinks',
+        'tagLinks.tag',
         'lineItems',
         'lineItems.category',
         'ledgerEntry',
@@ -524,7 +528,7 @@ export class TransactionsService {
       // Find transaction with pessimistic lock
       const transaction = await transactionRepo.findOne({
         where: { id, userId },
-        relations: ['account', 'category', 'tagLinks'],
+        relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
         lock: { mode: 'pessimistic_write' },
       });
 
@@ -568,9 +572,11 @@ export class TransactionsService {
       }
 
       // Update transaction (exclude version field - it's used for concurrency check but not stored;
-      // sourceType/sourceId map onto the entity's sourceKind/sourceRef columns below)
+      // sourceType/sourceId map onto the entity's sourceKind/sourceRef columns below; tagIds is
+      // a join-table relation, handled separately below)
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { version: _unusedVersion, sourceType, sourceId, ...transactionPatch } = updateDto;
+      const { version: _unusedVersion, sourceType, sourceId, tagIds, ...transactionPatch } =
+        updateDto;
 
       Object.assign(transaction, {
         ...transactionPatch,
@@ -587,6 +593,30 @@ export class TransactionsService {
         ),
       });
       const updated = await transactionRepo.save(transaction);
+
+      if (tagIds !== undefined) {
+        const tagLinkRepo = manager.getRepository(TransactionTag);
+        const currentTagIds = new Set((transaction.tagLinks || []).map((link) => link.tagId));
+        const nextTagIds = new Set(tagIds);
+
+        const toRemove = [...currentTagIds].filter((tagId) => !nextTagIds.has(tagId));
+        const toAdd = [...nextTagIds].filter((tagId) => !currentTagIds.has(tagId));
+
+        if (toRemove.length > 0) {
+          await tagLinkRepo.delete({ transactionId: id, tagId: In(toRemove) });
+        }
+        if (toAdd.length > 0) {
+          const validTags = await manager.getRepository(Tag).find({
+            where: [
+              { id: In(toAdd), userId },
+              { id: In(toAdd), userId: IsNull() },
+            ],
+          });
+          await tagLinkRepo.save(
+            validTags.map((tag) => tagLinkRepo.create({ transactionId: id, tagId: tag.id })),
+          );
+        }
+      }
 
       // Best-effort audit log job — a queue/Redis failure here must not roll back an
       // otherwise-valid update, so it's caught and logged rather than left to throw.
@@ -624,7 +654,7 @@ export class TransactionsService {
   async remove(id: string, userId: string) {
     const transaction = await this.transactionRepository.findOne({
       where: { id, userId },
-      relations: ['account', 'category', 'tagLinks'],
+      relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
       lock: { mode: 'pessimistic_write' },
     });
 
@@ -1201,7 +1231,7 @@ export class TransactionsService {
         id: In(uniqueIds),
         userId,
       },
-      relations: ['account', 'category', 'tagLinks', 'lineItems', 'lineItems.category'],
+      relations: ['account', 'category', 'tagLinks', 'tagLinks.tag', 'lineItems', 'lineItems.category'],
     });
 
     const byId = new Map(transactions.map((transaction) => [transaction.id, transaction]));
@@ -1299,6 +1329,7 @@ export class TransactionsService {
       paidBy: this.buildPaidBy(transaction),
       documentSummary,
       collaboration,
+      tags: this.mapTagLinks(transaction),
       attachments: this.extractAttachments(metadata),
       attachmentCount: this.extractAttachments(metadata).length,
       activity: activity.map((entry) => ({
@@ -1454,6 +1485,7 @@ export class TransactionsService {
       paidBy: this.buildPaidBy(transaction),
       documentSummary: resolvedDocumentSummary,
       collaboration,
+      tags: this.mapTagLinks(transaction),
       attachments: this.extractAttachments(metadata),
       attachmentCount: this.extractAttachments(metadata).length,
       activity: activity.map((entry) => ({
@@ -1500,6 +1532,13 @@ export class TransactionsService {
     };
   }
 
+  private mapTagLinks(transaction: Transaction): { id: string; name?: string }[] {
+    return (transaction.tagLinks || []).map((link) => ({
+      id: link.tagId,
+      name: link.tag?.name,
+    }));
+  }
+
   /**
    * Serialize transaction for audit logging
    * Extracts relevant fields and formats relations
@@ -1523,7 +1562,7 @@ export class TransactionsService {
             name: transaction.account.name,
           }
         : { id: transaction.accountId },
-      tags: [], // TODO: load tags via TransactionTag join
+      tags: this.mapTagLinks(transaction),
       notes: transaction.notes,
       location: transaction.location,
       status: transaction.metadata?.status || TransactionStatus.CONFIRMED,
