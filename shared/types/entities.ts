@@ -11,6 +11,7 @@ export interface Transaction {
   date: string;
   description: string;
   amount: number;
+  currency?: string;
   type: 'income' | 'expense' | 'transfer' | 'lend' | 'borrow' | 'group';
   direction?: TransactionDirection;
   scope?: TransactionScope;

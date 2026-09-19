@@ -49,7 +49,7 @@ export default function TransactionDetailDrawer({
 
   const updateTransaction = useUpdateTransaction();
   const { formatLocale } = useCurrency();
-  const txnCurrency = transaction?.account?.currency;
+  const txnCurrency = transaction?.currency || transaction?.account?.currency;
 
   useEffect(() => {
     if (!transaction) {

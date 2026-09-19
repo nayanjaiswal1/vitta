@@ -648,9 +648,8 @@ export function ElegantTransactionTable({
           const hasChange = pendingChanges.has(`${row.original.id}-amount`);
           const isIncome = row.original.type === 'income';
           const hasAttachments = row.original.attachments && row.original.attachments.length > 0;
-          const txnCurrency = getAccountData(row.original.accountId)?.currency as
-            | CurrencyCode
-            | undefined;
+          const txnCurrency = (row.original.currency ||
+            getAccountData(row.original.accountId)?.currency) as CurrencyCode | undefined;
 
           return (
             <div
