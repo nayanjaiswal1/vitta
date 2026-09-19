@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { transactionsApi, accountsApi, categoriesApi } from '@services/api';
+import { transactionsApi, accountsApi, categoriesApi, budgetsApi } from '@services/api';
 import { useTags } from '@/features/tags/hooks/useTags';
 import { useTransactionById } from '../hooks/useTransactionById';
 import { useEmailConnectionsManagement } from '@/features/email/hooks/useEmailConnections';
@@ -10,9 +10,10 @@ import {
   Upload,
   Trash2,
   X,
-  TrendingUp,
   TrendingDown,
   DollarSign,
+  AlertCircle,
+  Target,
   Mail,
   RefreshCw,
   ChevronDown,
@@ -39,7 +40,7 @@ import { useUrlParams } from '@/hooks/useUrlParams';
 import { toast } from 'react-hot-toast';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { UsageLimitBanner } from '@/components/feature-gate';
-import { StatusBar } from '@/components/ui/StatusBar';
+import { StatusBar, StatusBarItem } from '@/components/ui/StatusBar';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useTransactionNavigation } from '../hooks/useTransactionNavigation';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -124,6 +125,14 @@ export default function TransactionsPage() {
   });
 
   const { data: tags } = useTags();
+
+  // Budget context for the status bar — only fetched (and only shown) when the list is
+  // filtered down to a single category, since a budget comparison is only meaningful then.
+  const { data: categoryBudgets } = useQuery({
+    queryKey: ['budgets', 'byCategory', filters.categoryId],
+    queryFn: () => budgetsApi.getAll({ categoryId: filters.categoryId }),
+    enabled: !!filters.categoryId,
+  });
 
   // Check if user has email connections
   const { connections: emailConnections, syncAll, isSyncing } = useEmailConnectionsManagement();
@@ -365,17 +374,29 @@ export default function TransactionsPage() {
     Boolean(searchTerm) || activeFiltersCount > 0,
     transactionData.length,
   );
-  const totalIncome = transactionData
-    .filter((t) => t.type === 'income')
-    .reduce((sum, t) => sum + Number(t.amount), 0);
-  const totalExpense = transactionData
-    .filter((t) => t.type === 'expense')
-    .reduce((sum, t) => sum + Number(t.amount), 0);
-  const netAmount = totalIncome - totalExpense;
   const unverifiedCount = transactionData.filter((t) => !t.isVerified).length;
 
-  const statusBarItems = useMemo(
-    () => [
+  // The one budget (if any) covering the filtered category *right now* — a budget list can
+  // hold past/future periods for the same category, so this isn't just "the first result".
+  const activeCategoryBudget = useMemo(() => {
+    if (!filters.categoryId) return null;
+    const list = extractArrayData(categoryBudgets) as any[];
+    const now = new Date();
+    return (
+      list.find((b) => {
+        const isCategoryScoped = b.scope === 'category' || b.type === 'category';
+        if (!isCategoryScoped) return false;
+        const start = b.startDate ? new Date(b.startDate) : null;
+        const end = b.endDate ? new Date(b.endDate) : null;
+        if (start && now < start) return false;
+        if (end && now > end) return false;
+        return true;
+      }) || null
+    );
+  }, [categoryBudgets, filters.categoryId]);
+
+  const statusBarItems = useMemo(() => {
+    const items: StatusBarItem[] = [
       {
         id: 'count',
         label: 'Transactions',
@@ -392,61 +413,48 @@ export default function TransactionsPage() {
             label: 'Expense Count',
             value: transactionData.filter((t: any) => t.type === 'expense').length,
           },
-          { label: 'Unverified', value: unverifiedCount },
         ],
       },
-      {
-        id: 'income',
-        label: 'Income',
-        value: formatLocale(totalIncome),
-        icon: TrendingUp,
-        color: 'hsl(var(--success))',
+    ];
+
+    // Only worth a line when there's something to review — "Unverified: 0" is noise.
+    if (unverifiedCount > 0) {
+      items.push({
+        id: 'unverified',
+        label: 'Unverified',
+        value: unverifiedCount,
+        icon: AlertCircle,
+        color: 'hsl(var(--warning))',
+        details: [{ label: 'Needs review', value: unverifiedCount }],
+      });
+    }
+
+    // Category spend vs. budget — only shown when the list is filtered to one category AND
+    // that category has a budget covering the current period, so it's always a real comparison.
+    if (activeCategoryBudget) {
+      const spent = Number(activeCategoryBudget.spent || 0);
+      const amount = Number(activeCategoryBudget.amount || 0);
+      const pct = amount > 0 ? Math.round((spent / amount) * 100) : 0;
+      const categoryName = getCategoryName(filters.categoryId as string);
+      const overBudget = amount > 0 && spent > amount;
+
+      items.push({
+        id: 'category-budget',
+        label: `${categoryName} budget`,
+        value: `${formatLocale(spent)} / ${formatLocale(amount)} (${pct}%)`,
+        icon: overBudget ? TrendingDown : Target,
+        color: overBudget ? 'hsl(var(--destructive))' : 'hsl(var(--success))',
         details: [
-          { label: 'Total Income', value: formatLocale(totalIncome) },
-          {
-            label: 'Average',
-            value:
-              transactionData.filter((t: any) => t.type === 'income').length > 0
-                ? formatLocale(
-                    totalIncome / transactionData.filter((t: any) => t.type === 'income').length,
-                  )
-                : formatLocale(0),
-          },
+          { label: 'Spent', value: formatLocale(spent) },
+          { label: 'Budget', value: formatLocale(amount) },
+          { label: 'Remaining', value: formatLocale(Math.max(amount - spent, 0)) },
+          { label: 'Status', value: overBudget ? 'Over budget' : 'On track' },
         ],
-      },
-      {
-        id: 'expense',
-        label: 'Expense',
-        value: formatLocale(totalExpense),
-        icon: TrendingDown,
-        color: 'hsl(var(--destructive))',
-        details: [
-          { label: 'Total Expense', value: formatLocale(totalExpense) },
-          {
-            label: 'Average',
-            value:
-              transactionData.filter((t: any) => t.type === 'expense').length > 0
-                ? formatLocale(
-                    totalExpense / transactionData.filter((t: any) => t.type === 'expense').length,
-                  )
-                : formatLocale(0),
-          },
-        ],
-      },
-      {
-        id: 'net',
-        label: 'Net',
-        value: formatLocale(Math.abs(netAmount)),
-        icon: netAmount >= 0 ? TrendingUp : TrendingDown,
-        color: netAmount >= 0 ? 'hsl(var(--success))' : 'hsl(var(--destructive))',
-        details: [
-          { label: 'Net Amount', value: formatLocale(netAmount) },
-          { label: 'Status', value: netAmount >= 0 ? 'Surplus' : 'Deficit' },
-        ],
-      },
-    ],
-    [transactionData, totalIncome, totalExpense, netAmount, unverifiedCount, formatLocale],
-  );
+      });
+    }
+
+    return items;
+  }, [transactionData, unverifiedCount, activeCategoryBudget, filters.categoryId, formatLocale]);
 
   return (
     <div className="space-y-4 sm:space-y-6">
