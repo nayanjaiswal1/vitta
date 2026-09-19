@@ -343,14 +343,17 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
         return await this.dataSource.transaction(async (manager) => {
             const transactionRepo = manager.getRepository(entities_1.Transaction);
             const accountRepo = manager.getRepository(entities_1.Account);
-            const transaction = await transactionRepo.findOne({
+            const lockedRow = await transactionRepo.findOne({
                 where: { id, userId },
-                relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
                 lock: { mode: 'pessimistic_write' },
             });
-            if (!transaction) {
+            if (!lockedRow) {
                 throw new common_1.NotFoundException('Transaction not found');
             }
+            const transaction = (await transactionRepo.findOne({
+                where: { id: lockedRow.id },
+                relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
+            }));
             this.assertVersionCompatibility(transaction, updateDto.version);
             if (updateDto.type !== undefined &&
                 !Object.values(entities_1.TransactionType).includes(updateDto.type)) {
@@ -427,14 +430,17 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
         return this.dataSource.transaction(async (manager) => {
             const transactionRepo = manager.getRepository(entities_1.Transaction);
             const accountRepo = manager.getRepository(entities_1.Account);
-            const transaction = await transactionRepo.findOne({
+            const lockedRow = await transactionRepo.findOne({
                 where: { id, userId },
-                relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
                 lock: { mode: 'pessimistic_write' },
             });
-            if (!transaction) {
+            if (!lockedRow) {
                 throw new common_1.NotFoundException('Transaction not found');
             }
+            const transaction = (await transactionRepo.findOne({
+                where: { id: lockedRow.id },
+                relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
+            }));
             const oldValues = this.serializeTransaction(transaction);
             const balanceChange = transaction.type === entities_1.TransactionType.EXPENSE ? -transaction.amount : transaction.amount;
             await accountRepo.increment({ id: transaction.accountId }, 'balance', -balanceChange);
@@ -595,14 +601,17 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
     async recordSettlement(id, userId, settlementDto) {
         return this.dataSource.transaction(async (manager) => {
             const transactionRepo = manager.getRepository(entities_1.Transaction);
-            const transaction = await transactionRepo.findOne({
+            const lockedRow = await transactionRepo.findOne({
                 where: { id, userId },
-                relations: ['account', 'category', 'tagLinks'],
                 lock: { mode: 'pessimistic_write' },
             });
-            if (!transaction) {
+            if (!lockedRow) {
                 throw new common_1.NotFoundException('Transaction not found');
             }
+            const transaction = (await transactionRepo.findOne({
+                where: { id: lockedRow.id },
+                relations: ['account', 'category', 'tagLinks'],
+            }));
             const oldValues = this.serializeTransaction(transaction);
             const metadata = transaction.metadata || {};
             const scope = metadata.scope || this.deriveScope(transaction);

@@ -525,16 +525,24 @@ export class TransactionsService {
       const transactionRepo = manager.getRepository(Transaction);
       const accountRepo = manager.getRepository(Account);
 
-      // Find transaction with pessimistic lock
-      const transaction = await transactionRepo.findOne({
+      // Postgres refuses `FOR UPDATE` combined with the outer joins `relations` produces for
+      // nullable-side relations (category, tagLinks) — "FOR UPDATE cannot be applied to the
+      // nullable side of an outer join". Lock the bare row first, then load relations in a
+      // second query; the row lock from the first query already holds for the rest of this
+      // DB transaction, so the second read doesn't need (and can't use) its own lock hint.
+      const lockedRow = await transactionRepo.findOne({
         where: { id, userId },
-        relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
         lock: { mode: 'pessimistic_write' },
       });
 
-      if (!transaction) {
+      if (!lockedRow) {
         throw new NotFoundException('Transaction not found');
       }
+
+      const transaction = (await transactionRepo.findOne({
+        where: { id: lockedRow.id },
+        relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
+      })) as Transaction;
 
       this.assertVersionCompatibility(transaction, updateDto.version);
 
@@ -659,15 +667,24 @@ export class TransactionsService {
       const transactionRepo = manager.getRepository(Transaction);
       const accountRepo = manager.getRepository(Account);
 
-      const transaction = await transactionRepo.findOne({
+      // Postgres refuses `FOR UPDATE` combined with the outer joins `relations` produces for
+      // nullable-side relations (category, tagLinks) — "FOR UPDATE cannot be applied to the
+      // nullable side of an outer join". Lock the bare row first, then load relations in a
+      // second query; the row lock from the first query already holds for the rest of this
+      // DB transaction, so the second read doesn't need (and can't use) its own lock hint.
+      const lockedRow = await transactionRepo.findOne({
         where: { id, userId },
-        relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
         lock: { mode: 'pessimistic_write' },
       });
 
-      if (!transaction) {
+      if (!lockedRow) {
         throw new NotFoundException('Transaction not found');
       }
+
+      const transaction = (await transactionRepo.findOne({
+        where: { id: lockedRow.id },
+        relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
+      })) as Transaction;
 
       // Store old values for audit log
       const oldValues = this.serializeTransaction(transaction);
@@ -908,15 +925,22 @@ export class TransactionsService {
   ) {
     return this.dataSource.transaction(async (manager) => {
       const transactionRepo = manager.getRepository(Transaction);
-      const transaction = await transactionRepo.findOne({
+      // Postgres refuses `FOR UPDATE` combined with the outer joins `relations` produces for
+      // nullable-side relations (category, tagLinks) — lock the bare row first, then load
+      // relations separately; see remove()/update() for the full explanation.
+      const lockedRow = await transactionRepo.findOne({
         where: { id, userId },
-        relations: ['account', 'category', 'tagLinks'],
         lock: { mode: 'pessimistic_write' },
       });
 
-      if (!transaction) {
+      if (!lockedRow) {
         throw new NotFoundException('Transaction not found');
       }
+
+      const transaction = (await transactionRepo.findOne({
+        where: { id: lockedRow.id },
+        relations: ['account', 'category', 'tagLinks'],
+      })) as Transaction;
 
       const oldValues = this.serializeTransaction(transaction);
       const metadata = (transaction.metadata as Record<string, unknown>) || {};

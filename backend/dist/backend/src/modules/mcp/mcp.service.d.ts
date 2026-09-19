@@ -176,9 +176,9 @@ export declare class McpService {
             userId?: undefined;
             participants?: undefined;
         };
-        documentSummary: import("@database/entities").DocumentProcessingResponse | Record<string, any>;
+        documentSummary: Record<string, any> | import("@database/entities").DocumentProcessingResponse;
         collaboration: {
-            contextType: "family" | "group" | "shared" | "lend" | "borrow" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW;
+            contextType: "family" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
             splitMethod: "equal" | "exact" | "percentage" | "shares";
