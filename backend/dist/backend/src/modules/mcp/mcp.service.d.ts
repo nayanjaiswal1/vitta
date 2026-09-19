@@ -65,22 +65,9 @@ export declare class McpService {
             }[];
         }[];
     };
-    accountsList(userId: string, _args: Record<string, any>): Promise<{
-        accounts: (import("@database/entities").Account & {
-            statementPassword: string | null;
-        })[];
-        summary: {
-            totalAccounts: number;
-            totalBalance: number;
-        };
-        pagination: {
-            page: number;
-            limit: number;
-            total: number;
-            totalPages: number;
-            hasNextPage: boolean;
-        };
-    }>;
+    private toSlimAccount;
+    private toSlimCategory;
+    accountsList(userId: string, session: McpSession): Promise<string>;
     accountGet(userId: string, id: string): Promise<import("@database/entities").Account & {
         statementPassword: string | null;
     }>;
@@ -103,24 +90,9 @@ export declare class McpService {
         matchReason: string;
     }>;
     private static readonly ACCOUNT_MATCH_FIELDS;
-    accountResolve(userId: string, args: Record<string, any>): Promise<(import("@database/entities").Account & {
+    accountResolve(userId: string, args: Record<string, any>, session: McpSession): Promise<string | (import("@database/entities").Account & {
         statementPassword: string | null;
     }) | {
-        accounts: (import("@database/entities").Account & {
-            statementPassword: string | null;
-        })[];
-        summary: {
-            totalAccounts: number;
-            totalBalance: number;
-        };
-        pagination: {
-            page: number;
-            limit: number;
-            total: number;
-            totalPages: number;
-            hasNextPage: boolean;
-        };
-    } | {
         created: boolean;
         account: import("@database/entities").Account & {
             statementPassword: string | null;
@@ -178,7 +150,7 @@ export declare class McpService {
         };
         documentSummary: Record<string, any> | import("@database/entities").DocumentProcessingResponse;
         collaboration: {
-            contextType: "family" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
+            contextType: "family" | "group" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
             splitMethod: "equal" | "exact" | "percentage" | "shares";
@@ -299,6 +271,9 @@ export declare class McpService {
     }[]>;
     private static readonly UUID_RE;
     private resolveCategoryId;
+    private resolveAccountId;
+    private resolveTransactionAccount;
+    private resolveGroupId;
     private resolveTransactionCategories;
     private resolveTagId;
     private resolveTransactionTags;
@@ -307,33 +282,12 @@ export declare class McpService {
     transactionCreate(userId: string, data: Record<string, any> & {
         transactions?: Record<string, any>[];
     }): Promise<any>;
+    private resolveSplitGroupId;
     private attachInlineImage;
-    contextList(userId: string): Promise<{
-        categories: {
-            type: import("@database/entities").CategoryKind;
-            isReadOnly: boolean;
-            name: string;
-            kind: import("@database/entities").CategoryKind;
-            icon: string | null;
-            iconUrl: string | null;
-            color: string | null;
-            isDefault: boolean;
-            isActive: boolean;
-            isArchived: boolean;
-            description: string | null;
-            usageCount: number;
-            userId: string | null;
-            user: User | null;
-            parentId: string | null;
-            parent: import("@database/entities").Category | null;
-            path: string | null;
-            version: number;
-            deletedAt: Date | null;
-            id: string;
-            createdAt: Date;
-            updatedAt: Date;
-        }[];
-        groups: import("@database/entities").LedgerGroup[];
+    contextList(userId: string, session: McpSession): Promise<{
+        categories: string;
+        accounts: string;
+        groups: any[];
     }>;
     transactionGetStats(userId: string, data: {
         startDate: string;
@@ -347,30 +301,7 @@ export declare class McpService {
     categoriesList(userId: string, args: {
         type?: string;
         tree?: boolean;
-    }): Promise<{
-        type: import("@database/entities").CategoryKind;
-        isReadOnly: boolean;
-        name: string;
-        kind: import("@database/entities").CategoryKind;
-        icon: string | null;
-        iconUrl: string | null;
-        color: string | null;
-        isDefault: boolean;
-        isActive: boolean;
-        isArchived: boolean;
-        description: string | null;
-        usageCount: number;
-        userId: string | null;
-        user: User | null;
-        parentId: string | null;
-        parent: import("@database/entities").Category | null;
-        path: string | null;
-        version: number;
-        deletedAt: Date | null;
-        id: string;
-        createdAt: Date;
-        updatedAt: Date;
-    }[]>;
+    }): Promise<any[]>;
     categoryCreate(userId: string, data: Record<string, any>): Promise<import("@database/entities").Category>;
     private decodeInlineImage;
     private uploadCategoryIcon;
@@ -474,7 +405,8 @@ export declare class McpService {
         createdAt: Date;
         updatedAt: Date;
     }>;
-    groupsList(userId: string): Promise<import("@database/entities").LedgerGroup[]>;
+    private resolveBudgetRefs;
+    groupsList(userId: string): Promise<any[]>;
     groupCreate(userId: string, data: Record<string, any>): Promise<import("@database/entities").LedgerGroup>;
     groupAddMember(userId: string, data: {
         groupId: string;

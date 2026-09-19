@@ -54,6 +54,37 @@ const MAX_BULK_BUDGETS = 50;
 const MAX_PAGE_SIZE = 1000;
 const isoDate = { type: 'string', description: 'ISO 8601 date' };
 
+/** Human-readable, stable-enough key derived from a name — e.g. "Weekly Groceries" -> "weekly-groceries". */
+function slugify(value: string): string {
+  return (
+    value
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'item'
+  );
+}
+
+function toonEscape(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  const s = String(value);
+  return /[,"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+/**
+ * Renders a uniform array of flat objects as a compact TOON-style block (one header line
+ * declaring row count + field names, then one comma-separated line per row) instead of a
+ * JSON array that repeats every field name once per row. Used for MCP tool output an agent
+ * only needs to skim/resolve from — categories, accounts — not full JSON records.
+ */
+function toToon(name: string, rows: Record<string, any>[]): string {
+  if (!rows || rows.length === 0) return `${name}[0]:`;
+  const fields = Object.keys(rows[0]);
+  const header = `${name}[${rows.length}]{${fields.join(',')}}:`;
+  const body = rows.map((r) => '  ' + fields.map((f) => toonEscape(r[f])).join(','));
+  return [header, ...body].join('\n');
+}
+
 /**
  * Single source of truth for every MCP tool: name, description, required scope, and
  * JSON Schema for its arguments. Both the legacy REST `/mcp/v1/tools` listing and the
@@ -65,7 +96,7 @@ export const MCP_TOOLS: McpToolDef[] = [
     name: 'context_list',
     category: 'context',
     description:
-      'One call for everything needed to fill in a transaction: your categories (tree) and your groups with full member lists (most recently used group first). Call this before transaction_create whenever you need to resolve a category, group, or "who paid" to an id — avoids separate categories_list/groups_list round trips.',
+      "One call for everything needed to fill in a transaction: your categories, your accounts, and your groups with full member lists (most recently used group first). Categories and accounts come back as compact TOON blocks (one header line + one line per row, e.g. `categories[3]{slug,type}:` then one `slug,type` row each) keyed by `slug`, not the internal id — pass that slug straight into transaction_create's categoryId/accountId, no id lookup needed. Call this before transaction_create instead of categories_list/account_resolve/groups_list.",
     scopes: [ApiTokenScope.READ],
     inputSchema: { type: 'object', properties: {} },
   },
@@ -73,7 +104,7 @@ export const MCP_TOOLS: McpToolDef[] = [
     name: 'account_resolve',
     category: 'accounts',
     description:
-      'One tool for every account lookup: pass `id` to get one account; pass statement/email fields (bankName, accountNumberLast4, ifscCode, accountHolderName, branchName, keywords) to match against existing accounts and auto-create one if nothing matches closely enough; pass nothing to list all accounts.',
+      "For a single full account record (pass `id`), or to match/auto-create an account from parsed statement/email fields (bankName, accountNumberLast4, ifscCode, accountHolderName, branchName, keywords). Passing nothing lists all accounts as a compact TOON block (slug + last4), same shape as context_list's `accounts` — prefer context_list instead when you also need categories/groups in the same call.",
     scopes: [ApiTokenScope.WRITE],
     inputSchema: {
       type: 'object',
@@ -98,7 +129,11 @@ export const MCP_TOOLS: McpToolDef[] = [
     inputSchema: {
       type: 'object',
       required: ['id', 'amount'],
-      properties: { id: { type: 'string' }, amount: money, reason: { type: 'string' } },
+      properties: {
+        id: { type: 'string', description: 'Account id or slug (from context_list)' },
+        amount: money,
+        reason: { type: 'string' },
+      },
     },
   },
   {
@@ -109,8 +144,12 @@ export const MCP_TOOLS: McpToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        accountId: { type: 'string' },
-        categoryId: { type: 'string' },
+        accountId: { type: 'string', description: 'Account id or slug (from context_list)' },
+        categoryId: {
+          type: 'string',
+          description:
+            'Category id or slug (from context_list). Must already exist — unlike transaction_create, an unmatched filter value is an error, not a new category.',
+        },
         type: { type: 'string', enum: ['income', 'expense'] },
         startDate: isoDate,
         endDate: isoDate,
@@ -131,11 +170,12 @@ export const MCP_TOOLS: McpToolDef[] = [
         accountId: {
           type: 'string',
           description:
-            'Required for a single transaction — resolve it first with account_resolve or context_list. Omit only when using `transactions` for a bulk create, where each item must carry its own accountId.',
+            'Required for a single transaction. Accepts an account id, or the `slug` shown by context_list — resolved automatically, no separate account_resolve lookup needed. Omit only when using `transactions` for a bulk create, where each item must carry its own accountId (also slug-or-id).',
         },
         categoryId: {
           type: 'string',
-          description: 'Category id, or a plain name to resolve/create',
+          description:
+            'Category id, or the `slug` shown by context_list, or a plain new name to create — resolved/created automatically.',
         },
         amount: money,
         description: { type: 'string' },
@@ -145,7 +185,8 @@ export const MCP_TOOLS: McpToolDef[] = [
         tags: {
           type: 'array',
           items: { type: 'string' },
-          description: 'Tag names (or ids) — each is resolved against the user\'s tags or created if it doesn\'t exist yet, so you don\'t need a separate tag lookup first.',
+          description:
+            "Tag names (or ids) — each is resolved against the user's tags or created if it doesn't exist yet, so you don't need a separate tag lookup first.",
         },
         aiDisplayName: {
           type: 'string',
@@ -179,7 +220,7 @@ export const MCP_TOOLS: McpToolDef[] = [
               description: { type: 'string' },
               categoryId: {
                 type: 'string',
-                description: 'Category id, or a plain name to resolve/create',
+                description: 'Category id, slug, or a plain new name to resolve/create',
               },
             },
           },
@@ -193,9 +234,12 @@ export const MCP_TOOLS: McpToolDef[] = [
         split: {
           type: 'object',
           description:
-            'Optional — attach this transaction to a group/person split at creation time instead of a separate call. Use context_list first to get groupId and member ids. Provide exactly one of groupId or newGroup.',
+            'Optional — attach this transaction to a group/person split at creation time instead of a separate call. Use context_list first to get groupId/slug and member ids. Provide exactly one of groupId or newGroup.',
           properties: {
-            groupId: { type: 'string', description: 'Existing group id, from context_list' },
+            groupId: {
+              type: 'string',
+              description: 'Existing group id or slug, from context_list/groups_list',
+            },
             newGroup: {
               type: 'object',
               description: 'Create a new group/person for this split instead of using groupId',
@@ -325,10 +369,19 @@ export const MCP_TOOLS: McpToolDef[] = [
           description:
             'Optional — auto-inferred from whichever *Id field you pass (categoryId→category, tagId→tag, accountId→account, groupId→group), or "overall" if none. Only set this to force "overall" explicitly.',
         },
-        categoryId: { type: 'string' },
-        tagId: { type: 'string' },
-        accountId: { type: 'string' },
-        groupId: { type: 'string' },
+        categoryId: {
+          type: 'string',
+          description: 'Category id, slug, or a plain new name to resolve/create',
+        },
+        tagId: {
+          type: 'string',
+          description: 'Tag id, slug, or a plain new name to resolve/create',
+        },
+        accountId: { type: 'string', description: 'Account id or slug (from context_list)' },
+        groupId: {
+          type: 'string',
+          description: 'Group id or slug (from context_list/groups_list)',
+        },
         currency: {
           type: 'string',
           description:
@@ -360,7 +413,8 @@ export const MCP_TOOLS: McpToolDef[] = [
   {
     name: 'groups_list',
     category: 'groups',
-    description: 'List all groups.',
+    description:
+      "List all groups. Each includes a `slug` other tools' groupId param accepts in place of the id.",
     scopes: [ApiTokenScope.READ],
     inputSchema: { type: 'object', properties: {} },
   },
@@ -388,7 +442,10 @@ export const MCP_TOOLS: McpToolDef[] = [
       type: 'object',
       required: ['groupId', 'email'],
       properties: {
-        groupId: { type: 'string' },
+        groupId: {
+          type: 'string',
+          description: 'Group id or slug (from context_list/groups_list)',
+        },
         email: { type: 'string' },
         role: { type: 'string' },
       },
@@ -403,7 +460,10 @@ export const MCP_TOOLS: McpToolDef[] = [
       type: 'object',
       required: ['groupId', 'amount', 'description', 'paidById'],
       properties: {
-        groupId: { type: 'string' },
+        groupId: {
+          type: 'string',
+          description: 'Group id or slug (from context_list/groups_list)',
+        },
         description: { type: 'string' },
         amount: money,
         paidById: { type: 'string' },
@@ -421,7 +481,10 @@ export const MCP_TOOLS: McpToolDef[] = [
       type: 'object',
       required: ['groupId', 'fromUserId', 'toUserId', 'amount'],
       properties: {
-        groupId: { type: 'string' },
+        groupId: {
+          type: 'string',
+          description: 'Group id or slug (from context_list/groups_list)',
+        },
         fromUserId: { type: 'string' },
         toUserId: { type: 'string' },
         amount: money,
@@ -543,8 +606,34 @@ export class McpService {
     };
   }
 
-  async accountsList(userId: string, _args: Record<string, any>) {
-    return this.accountsService.findAll(userId, {});
+  /**
+   * Trims an Account entity down to what an agent needs to pick/reference one: a slug
+   * (derived from the name, not the internal uuid — see `resolveAccountId`, which accepts
+   * this same slug back) plus last4, not the full row (icon, color, timestamps, matching
+   * metadata, ...). last4 gets the same admin-only unmasking as everywhere else account
+   * data is exposed via MCP (see redact.ts's MASK_UNLESS_ADMIN) since this bypasses that
+   * generic redactor by flattening straight to a TOON row.
+   */
+  private toSlimAccount(a: Record<string, any>, isAdmin: boolean) {
+    const raw = a.accountNumberLast4 as string | null;
+    return {
+      slug: slugify(a.name),
+      last4: raw ? (isAdmin ? raw : `••••${raw.slice(-4)}`) : '',
+    };
+  }
+
+  /** Same trimming as `toSlimAccount`, for categories: a slug + type is all a caller needs to resolve one. */
+  private toSlimCategory(c: Record<string, any>) {
+    return { slug: slugify(c.name), type: c.type ?? c.kind };
+  }
+
+  async accountsList(userId: string, session: McpSession) {
+    const isAdmin = session.permissions.includes(ApiTokenScope.ADMIN);
+    const { accounts } = await this.accountsService.findAll(userId, { limit: MAX_PAGE_SIZE });
+    return toToon(
+      'accounts',
+      accounts.map((a) => this.toSlimAccount(a, isAdmin)),
+    );
   }
 
   async accountGet(userId: string, id: string) {
@@ -640,7 +729,7 @@ export class McpService {
    * matching fields -> match-or-create, nothing -> list all. Replaces the former
    * separate accounts_list/account_get/account_create/account_match_or_create tools.
    */
-  async accountResolve(userId: string, args: Record<string, any>) {
+  async accountResolve(userId: string, args: Record<string, any>, session: McpSession) {
     if (args?.id) {
       return this.accountGet(userId, args.id);
     }
@@ -648,7 +737,7 @@ export class McpService {
     if (hasMatchFields) {
       return this.accountMatchOrCreate(userId, args as any);
     }
-    return this.accountsList(userId, {});
+    return this.accountsList(userId, session);
   }
 
   /**
@@ -675,6 +764,7 @@ export class McpService {
     const results = [];
     let merged = 0;
     for (const tx of data.transactions || []) {
+      await this.resolveTransactionAccount(userId, tx);
       await this.resolveTransactionCategories(userId, tx);
       await this.resolveTransactionTags(userId, tx);
       const accountId = tx.accountId || accountResult.account.id;
@@ -715,22 +805,31 @@ export class McpService {
     // change semantics under those callers.
     // ponytail: read-then-delta, not atomic. A concurrent transaction between these two
     // calls skews the result; use a single UPDATE ... SET balance = :amount if that shows up.
-    const current = await this.accountsService.findOne(data.id, userId);
+    const id = (await this.resolveAccountId(userId, data.id)) as string;
+    const current = await this.accountsService.findOne(id, userId);
     const delta = data.amount - Number(current.balance ?? 0);
-    await this.accountsService.updateBalance(data.id, delta, userId);
+    await this.accountsService.updateBalance(id, delta, userId);
     await this.auditAction(userId, {
-      accountId: data.id,
+      accountId: id,
       previousBalance: Number(current.balance ?? 0),
       newBalance: data.amount,
       reason: data.reason,
     });
-    return this.accountsService.findOne(data.id, userId);
+    return this.accountsService.findOne(id, userId);
   }
 
   async transactionsList(userId: string, args: Record<string, any>) {
+    const accountId = args.accountId
+      ? await this.resolveAccountId(userId, args.accountId)
+      : undefined;
+    const categoryId = args.categoryId
+      ? await this.resolveCategoryId(userId, args.categoryId, args.type || 'expense', {
+          createIfMissing: false,
+        })
+      : undefined;
     return this.transactionsService.findAll(userId, {
-      accountId: args.accountId,
-      categoryId: args.categoryId,
+      accountId,
+      categoryId,
       type: args.type,
       startDate: args.startDate,
       endDate: args.endDate,
@@ -751,16 +850,86 @@ export class McpService {
     userId: string,
     value: string | undefined,
     type: string,
+    options: { createIfMissing?: boolean } = {},
   ): Promise<string | undefined> {
     if (!value) return undefined;
     if (McpService.UUID_RE.test(value)) return value;
 
+    const targetSlug = slugify(value);
     const matches = await this.categoriesService.findAll(userId, { search: value });
-    const exact = matches.find((c: any) => c.name.toLowerCase() === value.toLowerCase());
+    const exact = matches.find((c: any) => slugify(c.name) === targetSlug);
     if (exact) return exact.id;
+
+    // Filters (transactions_list) must not silently create a category just because the
+    // caller typo'd or referenced one that doesn't exist yet.
+    if (options.createIfMissing === false) {
+      throw new HttpException(
+        `No category matching "${value}". Check context_list for existing category slugs.`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
 
     const created = await this.categoriesService.create(userId, { name: value, type } as any);
     return created.id;
+  }
+
+  /**
+   * `accountId` takes a plain unique account name too, same pattern as `resolveCategoryId` —
+   * context_list already returns every account's name in the same call, so a caller with
+   * that context shouldn't need a separate account_resolve round trip just to turn a name
+   * into an id. Unlike categories, a missing name is NOT auto-created here: an account is
+   * financial identity, not a label, so an unmatched name fails with a clear message
+   * instead of silently creating a new bank account.
+   */
+  private async resolveAccountId(
+    userId: string,
+    value: string | undefined,
+  ): Promise<string | undefined> {
+    if (!value) return undefined;
+    if (McpService.UUID_RE.test(value)) return value;
+
+    const targetSlug = slugify(value);
+    const { accounts } = await this.accountsService.findAll(userId, {
+      searchTerm: value,
+      limit: MAX_PAGE_SIZE,
+    });
+    const exact = accounts.find((a) => slugify(a.name) === targetSlug);
+    if (exact) return exact.id;
+    if (accounts.length === 1) return accounts[0].id;
+
+    throw new HttpException(
+      `No account matching "${value}". Check context_list for existing account slugs, or use account_resolve with bank/statement fields to create one.`,
+      HttpStatus.BAD_REQUEST,
+    );
+  }
+
+  private async resolveTransactionAccount(userId: string, tx: Record<string, any>) {
+    if (tx.accountId) {
+      tx.accountId = await this.resolveAccountId(userId, tx.accountId);
+    }
+  }
+
+  /**
+   * `groupId` takes a plain group name/slug too, same pattern as `resolveAccountId` — no
+   * auto-create (a group needs participants to mean anything), so an unmatched name fails
+   * with a clear message rather than guessing which group was meant.
+   */
+  private async resolveGroupId(
+    userId: string,
+    value: string | undefined,
+  ): Promise<string | undefined> {
+    if (!value) return undefined;
+    if (McpService.UUID_RE.test(value)) return value;
+
+    const targetSlug = slugify(value);
+    const groups = await this.groupsService.findAll(userId);
+    const exact = groups.find((g: any) => slugify(g.name) === targetSlug);
+    if (exact) return exact.id;
+
+    throw new HttpException(
+      `No group matching "${value}". Check context_list/groups_list for existing group slugs.`,
+      HttpStatus.BAD_REQUEST,
+    );
   }
 
   private async resolveTransactionCategories(userId: string, tx: Record<string, any>) {
@@ -778,8 +947,9 @@ export class McpService {
     if (!value) return undefined;
     if (McpService.UUID_RE.test(value)) return value;
 
+    const targetSlug = slugify(value);
     const matches = await this.tagsService.search(userId, value);
-    const exact = matches.find((t: any) => t.name.toLowerCase() === value.toLowerCase());
+    const exact = matches.find((t: any) => slugify(t.name) === targetSlug);
     if (exact) return exact.id;
 
     const created = await this.tagsService.create(userId, { name: value } as any);
@@ -794,7 +964,9 @@ export class McpService {
   private async resolveTransactionTags(userId: string, tx: Record<string, any>) {
     if (!Array.isArray(tx.tags) || tx.tags.length === 0) return;
 
-    const resolved = await Promise.all(tx.tags.map((name: string) => this.resolveTagId(userId, name)));
+    const resolved = await Promise.all(
+      tx.tags.map((name: string) => this.resolveTagId(userId, name)),
+    );
     const existingIds = Array.isArray(tx.tagIds) ? tx.tagIds : [];
     tx.tagIds = [...new Set([...existingIds, ...resolved.filter(Boolean)])];
     delete tx.tags;
@@ -877,13 +1049,10 @@ export class McpService {
       const results = [];
       for (const tx of data.transactions) {
         const { attachment, ...txRest } = tx;
+        await this.resolveTransactionAccount(userId, txRest);
         await this.resolveTransactionCategories(userId, txRest);
         await this.resolveTransactionTags(userId, txRest);
-        const duplicateId = await this.findDuplicateTransactionId(
-          userId,
-          txRest.accountId,
-          txRest,
-        );
+        const duplicateId = await this.findDuplicateTransactionId(userId, txRest.accountId, txRest);
         let created: any;
         if (duplicateId) {
           created = await this.mergeIntoExistingTransaction(
@@ -895,6 +1064,7 @@ export class McpService {
         } else {
           created = await this.transactionsService.create(userId, txRest as any);
           if (txRest.split) {
+            await this.resolveSplitGroupId(userId, txRest.split);
             await this.groupsService.splitTransaction(userId, created.id, txRest.split as any);
           }
           if (attachment) {
@@ -908,6 +1078,7 @@ export class McpService {
     }
 
     const { attachment, ...rest } = data;
+    await this.resolveTransactionAccount(userId, rest);
     await this.resolveTransactionCategories(userId, rest);
     await this.resolveTransactionTags(userId, rest);
     const duplicateId = await this.findDuplicateTransactionId(userId, rest.accountId, rest);
@@ -917,6 +1088,7 @@ export class McpService {
     } else {
       transaction = await this.transactionsService.create(userId, rest as any);
       if (rest.split) {
+        await this.resolveSplitGroupId(userId, rest.split);
         await this.groupsService.splitTransaction(userId, transaction.id, rest.split as any);
       }
       if (attachment) {
@@ -929,6 +1101,13 @@ export class McpService {
       description: data.description,
     });
     return transaction;
+  }
+
+  /** `split.groupId` accepts a slug too, same as everywhere else a groupId appears — `newGroup` is untouched, it's a creation payload, not a reference. */
+  private async resolveSplitGroupId(userId: string, split: Record<string, any>) {
+    if (split.groupId) {
+      split.groupId = await this.resolveGroupId(userId, split.groupId);
+    }
   }
 
   /** Decodes an inline invoice/receipt image and attaches it via the normal attachment pipeline. */
@@ -944,15 +1123,37 @@ export class McpService {
 
   /**
    * Single call for everything an agent needs to fill in a transaction without follow-up
-   * lookups: categories plus groups (with member ids), the latter ordered most-recently-used
-   * first so "who paid" resolves to a sensible default without asking the user.
+   * lookups: categories, accounts, and groups (with member ids) — the latter ordered
+   * most-recently-used first so "who paid" resolves to a sensible default without asking
+   * the user. Categories and accounts come back as a compact TOON block (one header line +
+   * one line per row, no repeated field names) keyed by a `slug` derived from the name, not
+   * the internal uuid — categoryId/accountId on transaction_create both accept that same
+   * slug directly (see resolveCategoryId/resolveAccountId), so the id is never needed at
+   * all for this flow. Accounts being in this same call means account_resolve is only
+   * needed for an id-lookup or a statement/bank-field match-or-create, never just to list
+   * what accounts exist.
    */
-  async contextList(userId: string) {
-    const [categories, groups] = await Promise.all([
+  async contextList(userId: string, session: McpSession) {
+    const isAdmin = session.permissions.includes(ApiTokenScope.ADMIN);
+    const [categories, accountsResult, groups] = await Promise.all([
       this.categoriesService.findTree(userId),
+      this.accountsService.findAll(userId, { limit: MAX_PAGE_SIZE }),
       this.groupsService.findAllWithMembers(userId, { sortByRecent: true }),
     ]);
-    return { categories, groups };
+    return {
+      categories: toToon(
+        'categories',
+        categories.map((c: any) => this.toSlimCategory(c)),
+      ),
+      accounts: toToon(
+        'accounts',
+        accountsResult.accounts.map((a) => this.toSlimAccount(a, isAdmin)),
+      ),
+      // Kept as full records (unlike categories/accounts): a split/settle-up needs each
+      // member's real id, which a name-derived slug can't safely stand in for. Each group
+      // still gets a `slug` alongside its id so groupId can be passed either way.
+      groups: groups.map((g: any) => ({ ...g, slug: slugify(g.name) })),
+    };
   }
 
   async transactionGetStats(userId: string, data: { startDate: string; endDate: string }) {
@@ -965,10 +1166,14 @@ export class McpService {
 
   async categoriesList(userId: string, args: { type?: string; tree?: boolean }) {
     const { type, tree = true } = args;
-    if (tree) {
-      return this.categoriesService.findTree(userId);
-    }
-    return this.categoriesService.findAll(userId, type ? { type } : {});
+    const categories = tree
+      ? await this.categoriesService.findTree(userId)
+      : await this.categoriesService.findAll(userId, type ? { type } : {});
+    // `slug` is additive here (id/icon/color/etc. stay, unlike context_list's stripped-down
+    // view) so this tool still works for category management (e.g. picking an icon), while
+    // giving every other tool's categoryId param a short, guessable value to pass instead of
+    // the uuid.
+    return categories.map((c: any) => ({ ...c, slug: slugify(c.name) }));
   }
 
   async categoryCreate(userId: string, data: Record<string, any>) {
@@ -986,7 +1191,11 @@ export class McpService {
    * Multer-shaped file, so callers that only receive a JSON string over MCP can still reuse
    * the normal multipart-upload plumbing (StorageService, addAttachments, ...).
    */
-  private decodeInlineImage(input: string, fieldName: string, baseName: string): Express.Multer.File {
+  private decodeInlineImage(
+    input: string,
+    fieldName: string,
+    baseName: string,
+  ): Express.Multer.File {
     const trimmed = input.trim();
     let buffer: Buffer;
     let mimetype: string;
@@ -1053,12 +1262,14 @@ export class McpService {
       }
       const results = [];
       for (const b of data.budgets) {
+        await this.resolveBudgetRefs(userId, b);
         results.push(await this.budgetsService.create(userId, b as any));
       }
       await this.auditAction(userId, { count: results.length });
       return { created: results.length, budgets: results };
     }
 
+    await this.resolveBudgetRefs(userId, data);
     const budget = await this.budgetsService.create(userId, data as any);
     await this.auditAction(userId, { budgetId: budget.id, name: data.name, amount: data.amount });
     return budget;
@@ -1068,8 +1279,20 @@ export class McpService {
     return this.budgetsService.findOne(id, userId);
   }
 
+  /** categoryId/accountId/groupId/tagId on a budget all accept a slug too, same as transaction_create. */
+  private async resolveBudgetRefs(userId: string, b: Record<string, any>) {
+    if (b.categoryId) b.categoryId = await this.resolveCategoryId(userId, b.categoryId, 'expense');
+    if (b.accountId) b.accountId = await this.resolveAccountId(userId, b.accountId);
+    if (b.groupId) b.groupId = await this.resolveGroupId(userId, b.groupId);
+    if (b.tagId) b.tagId = await this.resolveTagId(userId, b.tagId);
+  }
+
   async groupsList(userId: string) {
-    return this.groupsService.findAll(userId);
+    const groups = await this.groupsService.findAll(userId);
+    // Additive, like categoriesList's slug — member ids stay untouched (a split/settle-up
+    // needs the real member id, not a name-derived guess), only the group's own identifier
+    // gets a short form other tools can accept instead of its uuid.
+    return groups.map((g: any) => ({ ...g, slug: slugify(g.name) }));
   }
 
   async groupCreate(userId: string, data: Record<string, any>) {
@@ -1079,6 +1302,7 @@ export class McpService {
   }
 
   async groupAddMember(userId: string, data: { groupId: string; email: string; role?: string }) {
+    const groupId = (await this.resolveGroupId(userId, data.groupId)) as string;
     // ledger_group_members.user_id is a uuid column — an email goes in as a cast error and
     // surfaces as a raw Postgres message, so resolve it to a real user first.
     const invitee = await this.userRepository.findOne({ where: { email: data.email } });
@@ -1089,18 +1313,22 @@ export class McpService {
       );
     }
 
-    const member = await this.groupsService.addMember(data.groupId, userId, {
+    const member = await this.groupsService.addMember(groupId, userId, {
       userId: invitee.id,
       role: data.role as any,
     });
-    await this.auditAction(userId, { groupId: data.groupId, email: data.email, role: data.role });
+    await this.auditAction(userId, { groupId, email: data.email, role: data.role });
     return member;
   }
 
   async groupCreateExpense(userId: string, data: Record<string, any>) {
-    const expense = await this.groupsService.addTransaction(data.groupId, userId, data as any);
+    const groupId = (await this.resolveGroupId(userId, data.groupId)) as string;
+    const expense = await this.groupsService.addTransaction(groupId, userId, {
+      ...data,
+      groupId,
+    } as any);
     await this.auditAction(userId, {
-      groupId: data.groupId,
+      groupId,
       amount: data.amount,
       description: data.description,
     });
@@ -1111,13 +1339,14 @@ export class McpService {
     userId: string,
     data: { groupId: string; fromUserId: string; toUserId: string; amount: number },
   ) {
-    const settlement = await this.groupsService.settleUp(data.groupId, userId, {
+    const groupId = (await this.resolveGroupId(userId, data.groupId)) as string;
+    const settlement = await this.groupsService.settleUp(groupId, userId, {
       fromUserId: data.fromUserId,
       toUserId: data.toUserId,
       amount: data.amount,
     } as any);
     await this.auditAction(userId, {
-      groupId: data.groupId,
+      groupId,
       fromUserId: data.fromUserId,
       toUserId: data.toUserId,
       amount: data.amount,
@@ -1172,10 +1401,10 @@ export class McpService {
 
     switch (tool) {
       case 'context_list':
-        result = await this.contextList(userId);
+        result = await this.contextList(userId, session);
         break;
       case 'account_resolve':
-        result = await this.accountResolve(userId, args || {});
+        result = await this.accountResolve(userId, args || {}, session);
         break;
       case 'account_update_balance':
         result = await this.accountUpdateBalance(userId, args as any);
