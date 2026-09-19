@@ -120,6 +120,12 @@ export declare class McpService {
     }): Promise<import("@database/entities").Account & {
         statementPassword: string | null;
     }>;
+    accountUpdate(userId: string, data: Record<string, any>): Promise<import("@database/entities").Account>;
+    accountDelete(userId: string, id: string): Promise<{
+        deleted: boolean;
+        id: string;
+        account: import("@database/entities").Account;
+    }>;
     transactionsList(userId: string, args: Record<string, any>): Promise<{
         direction: import("@database/entities").TransactionType;
         scope: import("../transactions/dto/transaction.dto").TransactionScope;
@@ -282,6 +288,160 @@ export declare class McpService {
     transactionCreate(userId: string, data: Record<string, any> & {
         transactions?: Record<string, any>[];
     }): Promise<any>;
+    transactionUpdate(userId: string, data: Record<string, any>): Promise<import("@database/entities").Transaction>;
+    transactionDelete(userId: string, id: string): Promise<{
+        deleted: boolean;
+        id: string;
+        transaction: {
+            direction: import("@database/entities").TransactionType;
+            scope: import("../transactions/dto/transaction.dto").TransactionScope;
+            status: import("../transactions/dto/transaction.dto").TransactionStatus;
+            reviewRequired: boolean;
+            reviewNotes: string;
+            ownerUserId: string;
+            merchantName: unknown;
+            paidBy: {
+                kind: "participant";
+                id: string;
+                name: string;
+                userId: string;
+                participants: {
+                    memberId: string;
+                    name: string;
+                    userId: string;
+                    shareAmount: number;
+                }[];
+                iconKey?: undefined;
+            } | {
+                kind: "account";
+                id: string;
+                name: string;
+                iconKey: string;
+                userId?: undefined;
+                participants?: undefined;
+            };
+            documentSummary: Record<string, unknown>;
+            collaboration: {
+                contextType: "family" | "group" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared" | "lend" | "borrow";
+                contextId: string;
+                payerParticipantId: string;
+                splitMethod: "equal" | "exact" | "percentage" | "shares";
+                participants: {
+                    isPayer: boolean;
+                    paidAmount: number;
+                    owedAmount: number;
+                    netBalance: number;
+                    id: string;
+                    kind: "user" | "contact" | "ad_hoc";
+                    userId: string;
+                    contactId: string;
+                    displayName: string;
+                    isOwner: boolean;
+                    shareValue: number;
+                    protectedFields: string[];
+                }[];
+                totals: {
+                    paid: number;
+                    owed: number;
+                    outstanding: number;
+                };
+                balanceSummary: {
+                    participants: {
+                        participantId: string;
+                        displayName: string;
+                        paidAmount: number;
+                        owedAmount: number;
+                        netBalance: number;
+                        outstandingBalance: number;
+                        payable: number;
+                        receivable: number;
+                    }[];
+                    totalOutstanding: number;
+                    totalReceivable: number;
+                    totalPayable: number;
+                    settlementCount: number;
+                    isSettled: boolean;
+                };
+                settlementRecords: {
+                    id: string;
+                    fromParticipantId: string;
+                    toParticipantId: string;
+                    amount: number;
+                    currency: string;
+                    note: string;
+                    recordedByUserId: string;
+                    recordedAt: string;
+                }[];
+                settlementSuggestions: {
+                    fromParticipantId: string;
+                    toParticipantId: string;
+                    amount: number;
+                    currency?: string | null;
+                }[];
+            };
+            tags: {
+                id: string;
+                name?: string;
+            }[];
+            attachments: any[];
+            attachmentCount: number;
+            activity: {
+                id: string;
+                action: AuditAction;
+                actorUserId: string;
+                description: any;
+                createdAt: string;
+                changes: {
+                    oldValues: Record<string, unknown>;
+                    newValues: Record<string, unknown>;
+                };
+            }[];
+            userId: string;
+            user: User;
+            accountId: string;
+            account: import("@database/entities").Account;
+            categoryId: string | null;
+            category: import("@database/entities").Category | null;
+            description: string;
+            amount: number;
+            type: import("@database/entities").TransactionType;
+            date: Date;
+            currency: string;
+            sourceKind: import("@database/entities").TransactionSource;
+            sourceRef: string | null;
+            notes: string | null;
+            location: string | null;
+            referenceNumber: string | null;
+            aiDisplayName: string | null;
+            aiIconKey: string | null;
+            transferToAccountId: string | null;
+            transferToAccount: import("@database/entities").Account | null;
+            transferPairId: string | null;
+            transferPair: import("@database/entities").Transaction | null;
+            mergedIntoId: string | null;
+            mergedInto: import("@database/entities").Transaction | null;
+            mergedAt: Date | null;
+            duplicateExclusionIds: string[];
+            documentRequestId: string | null;
+            documentRequest: import("@database/entities").DocumentProcessingRequest | null;
+            recurrenceRuleId: string | null;
+            recurrenceRule: import("@database/entities").RecurrenceRule | null;
+            ledgerEntryId: string | null;
+            ledgerEntry: import("@database/entities").LedgerEntry | null;
+            metadata: Record<string, unknown> | null;
+            createdByUserId: string;
+            createdByUser: User;
+            updatedByUserId: string | null;
+            updatedByUser: User | null;
+            lineItems: import("@database/entities").TransactionLineItem[];
+            tagLinks: import("@database/entities").TransactionTag[];
+            version: number;
+            deletedAt: Date | null;
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+        };
+    }>;
     private resolveSplitGroupId;
     private attachInlineImage;
     contextList(userId: string, session: McpSession): Promise<{
@@ -303,6 +463,12 @@ export declare class McpService {
         tree?: boolean;
     }): Promise<any[]>;
     categoryCreate(userId: string, data: Record<string, any>): Promise<import("@database/entities").Category>;
+    categoryUpdate(userId: string, data: Record<string, any>): Promise<import("@database/entities").Category>;
+    categoryDelete(userId: string, id: string): Promise<{
+        deleted: boolean;
+        id: string;
+        category: import("@database/entities").Category;
+    }>;
     private decodeInlineImage;
     private uploadCategoryIcon;
     budgetsList(userId: string, args: {
@@ -405,9 +571,81 @@ export declare class McpService {
         createdAt: Date;
         updatedAt: Date;
     }>;
+    budgetUpdate(userId: string, data: Record<string, any>): Promise<{
+        spent: number;
+        userId: string;
+        user: User;
+        name: string;
+        amount: number;
+        currency: string;
+        period: import("@database/entities").RecurrencePeriod;
+        scope: import("@database/entities").BudgetScope;
+        startDate: Date;
+        endDate: Date | null;
+        categoryId: string | null;
+        category: import("@database/entities").Category | null;
+        tagId: string | null;
+        tag: import("@database/entities").Tag | null;
+        accountId: string | null;
+        account: import("@database/entities").Account | null;
+        ledgerGroupId: string | null;
+        ledgerGroup: import("@database/entities").LedgerGroup | null;
+        isActive: boolean;
+        alertEnabled: boolean;
+        alertThresholdPercent: number;
+        aiGenerated: boolean;
+        autoRollover: boolean;
+        notes: string | null;
+        idempotencyKey: string | null;
+        deletedAt: Date | null;
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+    } & import("@database/entities").Budget>;
+    budgetDelete(userId: string, id: string): Promise<{
+        deleted: boolean;
+        id: string;
+        budget: {
+            spent: number;
+            userId: string;
+            user: User;
+            name: string;
+            amount: number;
+            currency: string;
+            period: import("@database/entities").RecurrencePeriod;
+            scope: import("@database/entities").BudgetScope;
+            startDate: Date;
+            endDate: Date | null;
+            categoryId: string | null;
+            category: import("@database/entities").Category | null;
+            tagId: string | null;
+            tag: import("@database/entities").Tag | null;
+            accountId: string | null;
+            account: import("@database/entities").Account | null;
+            ledgerGroupId: string | null;
+            ledgerGroup: import("@database/entities").LedgerGroup | null;
+            isActive: boolean;
+            alertEnabled: boolean;
+            alertThresholdPercent: number;
+            aiGenerated: boolean;
+            autoRollover: boolean;
+            notes: string | null;
+            idempotencyKey: string | null;
+            deletedAt: Date | null;
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+        } & import("@database/entities").Budget;
+    }>;
     private resolveBudgetRefs;
     groupsList(userId: string): Promise<any[]>;
     groupCreate(userId: string, data: Record<string, any>): Promise<import("@database/entities").LedgerGroup>;
+    groupUpdate(userId: string, data: Record<string, any>): Promise<import("@database/entities").LedgerGroup>;
+    groupDelete(userId: string, id: string): Promise<{
+        deleted: boolean;
+        id: string;
+        group: import("@database/entities").LedgerGroup;
+    }>;
     groupAddMember(userId: string, data: {
         groupId: string;
         email: string;

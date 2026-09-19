@@ -137,6 +137,38 @@ export const MCP_TOOLS: McpToolDef[] = [
     },
   },
   {
+    name: 'account_update',
+    category: 'accounts',
+    description:
+      "Update an account's own fields (name, type, currency, institution, ...). For the cached balance, use account_update_balance instead.",
+    scopes: [ApiTokenScope.WRITE],
+    inputSchema: {
+      type: 'object',
+      required: ['id'],
+      properties: {
+        id: { type: 'string', description: 'Account id or slug (from context_list)' },
+        name: { type: 'string' },
+        type: { type: 'string' },
+        currency: { type: 'string' },
+        institution: { type: 'string' },
+        accountNumber: { type: 'string', description: 'Last 4 digits' },
+        description: { type: 'string' },
+      },
+    },
+  },
+  {
+    name: 'account_delete',
+    category: 'accounts',
+    description:
+      'Deactivate an account (soft delete — its transactions are kept, but it drops out of normal listings). Irreversible via this API.',
+    scopes: [ApiTokenScope.ADMIN],
+    inputSchema: {
+      type: 'object',
+      required: ['id'],
+      properties: { id: { type: 'string', description: 'Account id or slug (from context_list)' } },
+    },
+  },
+  {
     name: 'transactions_list',
     category: 'transactions',
     description: 'List transactions with optional filters.',
@@ -280,6 +312,53 @@ export const MCP_TOOLS: McpToolDef[] = [
     },
   },
   {
+    name: 'transaction_update',
+    category: 'transactions',
+    description:
+      'Patch an existing transaction — only the fields you pass are changed, everything else is left alone. accountId/categoryId accept a slug or id (same as transaction_create); pass categoryId: null to clear the category, or tags: [] to clear all tags. version (if you have it from a prior read) is checked for optimistic concurrency — omit it to skip that check.',
+    scopes: [ApiTokenScope.WRITE],
+    inputSchema: {
+      type: 'object',
+      required: ['id'],
+      properties: {
+        id: { type: 'string', description: 'Transaction id to update' },
+        version: { type: 'number', description: 'Optional optimistic-concurrency check' },
+        accountId: { type: 'string', description: 'Account id or slug (from context_list)' },
+        categoryId: {
+          type: 'string',
+          description: 'Category id, slug, or a plain new name to resolve/create; null clears it',
+        },
+        amount: money,
+        description: { type: 'string' },
+        date: isoDate,
+        type: { type: 'string', enum: ['income', 'expense'] },
+        notes: { type: 'string' },
+        location: { type: 'string' },
+        currency: { type: 'string' },
+        tags: {
+          type: 'array',
+          items: { type: 'string' },
+          description:
+            'Replaces the full tag set with these (names or ids, resolved/created as needed). Pass [] to clear all tags. Omit to leave tags untouched.',
+        },
+        aiDisplayName: { type: 'string' },
+        aiIconKey: { type: 'string', enum: AI_ICON_KEYS as unknown as string[] },
+      },
+    },
+  },
+  {
+    name: 'transaction_delete',
+    category: 'transactions',
+    description:
+      'Delete a transaction and reverse its effect on the account balance (soft delete). Irreversible via this API.',
+    scopes: [ApiTokenScope.ADMIN],
+    inputSchema: {
+      type: 'object',
+      required: ['id'],
+      properties: { id: { type: 'string', description: 'Transaction id to delete' } },
+    },
+  },
+  {
     name: 'transaction_get_stats',
     category: 'transactions',
     description: 'Get income/expense statistics for a date range.',
@@ -337,6 +416,48 @@ export const MCP_TOOLS: McpToolDef[] = [
         },
         color: { type: 'string' },
         parentId: { type: 'string' },
+      },
+    },
+  },
+  {
+    name: 'category_update',
+    category: 'categories',
+    description: 'Patch an existing category — only the fields you pass are changed.',
+    scopes: [ApiTokenScope.WRITE],
+    inputSchema: {
+      type: 'object',
+      required: ['id'],
+      properties: {
+        id: {
+          type: 'string',
+          description: 'Category id or slug (from context_list/categories_list)',
+        },
+        name: { type: 'string' },
+        icon: { type: 'string' },
+        iconImage: {
+          type: 'string',
+          description:
+            'Raw SVG markup or a base64 data URI — replaces the icon, stored and served back as iconUrl.',
+        },
+        color: { type: 'string' },
+        parentId: { type: 'string', description: 'Category id or slug' },
+      },
+    },
+  },
+  {
+    name: 'category_delete',
+    category: 'categories',
+    description:
+      'Deactivate a category (soft delete). Default (built-in) categories cannot be deleted. Irreversible via this API.',
+    scopes: [ApiTokenScope.ADMIN],
+    inputSchema: {
+      type: 'object',
+      required: ['id'],
+      properties: {
+        id: {
+          type: 'string',
+          description: 'Category id or slug (from context_list/categories_list)',
+        },
       },
     },
   },
@@ -411,6 +532,39 @@ export const MCP_TOOLS: McpToolDef[] = [
     inputSchema: { type: 'object', required: ['id'], properties: { id: { type: 'string' } } },
   },
   {
+    name: 'budget_update',
+    category: 'budgets',
+    description:
+      "Patch an existing budget — only the fields you pass are changed. What it's scoped to (category/account/etc.) is fixed at creation and can't be changed here.",
+    scopes: [ApiTokenScope.WRITE],
+    inputSchema: {
+      type: 'object',
+      required: ['id'],
+      properties: {
+        id: { type: 'string', description: 'Budget id (from budget_create/budgets_list)' },
+        name: { type: 'string' },
+        amount: money,
+        isActive: { type: 'boolean' },
+        alertEnabled: { type: 'boolean' },
+        alertThreshold: { type: 'number' },
+        notes: { type: 'string' },
+      },
+    },
+  },
+  {
+    name: 'budget_delete',
+    category: 'budgets',
+    description: 'Deactivate a budget (soft delete). Irreversible via this API.',
+    scopes: [ApiTokenScope.WRITE],
+    inputSchema: {
+      type: 'object',
+      required: ['id'],
+      properties: {
+        id: { type: 'string', description: 'Budget id (from budget_create/budgets_list)' },
+      },
+    },
+  },
+  {
     name: 'groups_list',
     category: 'groups',
     description:
@@ -430,6 +584,38 @@ export const MCP_TOOLS: McpToolDef[] = [
         name: { type: 'string' },
         description: { type: 'string' },
         currency: { type: 'string' },
+      },
+    },
+  },
+  {
+    name: 'group_update',
+    category: 'groups',
+    description:
+      "Patch an existing group's own fields (name, description, icon, color) — only the fields you pass are changed.",
+    scopes: [ApiTokenScope.WRITE],
+    inputSchema: {
+      type: 'object',
+      required: ['id'],
+      properties: {
+        id: { type: 'string', description: 'Group id or slug (from context_list/groups_list)' },
+        name: { type: 'string' },
+        description: { type: 'string' },
+        icon: { type: 'string' },
+        color: { type: 'string' },
+      },
+    },
+  },
+  {
+    name: 'group_delete',
+    category: 'groups',
+    description:
+      'Deactivate a group (soft delete) — requires admin access to the group. Irreversible via this API.',
+    scopes: [ApiTokenScope.ADMIN],
+    inputSchema: {
+      type: 'object',
+      required: ['id'],
+      properties: {
+        id: { type: 'string', description: 'Group id or slug (from context_list/groups_list)' },
       },
     },
   },
@@ -818,6 +1004,21 @@ export class McpService {
     return this.accountsService.findOne(id, userId);
   }
 
+  async accountUpdate(userId: string, data: Record<string, any>) {
+    const { id, ...rest } = data;
+    const accountId = (await this.resolveAccountId(userId, id)) as string;
+    const updated = await this.accountsService.update(accountId, userId, rest as any);
+    await this.auditAction(userId, { accountId, name: rest.name });
+    return updated;
+  }
+
+  async accountDelete(userId: string, id: string) {
+    const accountId = (await this.resolveAccountId(userId, id)) as string;
+    const deleted = await this.accountsService.remove(accountId, userId);
+    await this.auditAction(userId, { accountId, deleted: true });
+    return { deleted: true, id: accountId, account: deleted };
+  }
+
   async transactionsList(userId: string, args: Record<string, any>) {
     const accountId = args.accountId
       ? await this.resolveAccountId(userId, args.accountId)
@@ -1103,6 +1304,45 @@ export class McpService {
     return transaction;
   }
 
+  /**
+   * Patches an existing transaction. Only fields actually present in `data` are touched —
+   * `accountId`/`categoryId` are resolved (slug-or-id, same as transaction_create) only when
+   * given, since the underlying update does a plain `Object.assign` and an explicit
+   * `undefined` there would wipe the existing value instead of leaving it alone. Pass
+   * `categoryId: null` to clear the category. `tags: []` clears all tags; omit `tags`
+   * entirely to leave them untouched.
+   */
+  async transactionUpdate(userId: string, data: Record<string, any>) {
+    const { id, tags, ...rest } = data;
+    if (rest.accountId !== undefined) {
+      rest.accountId = await this.resolveAccountId(userId, rest.accountId);
+    }
+    if (rest.categoryId !== undefined && rest.categoryId !== null) {
+      rest.categoryId = await this.resolveCategoryId(
+        userId,
+        rest.categoryId,
+        rest.type || 'expense',
+      );
+    }
+    if (tags !== undefined) {
+      if (Array.isArray(tags) && tags.length > 0) {
+        rest.tags = tags;
+        await this.resolveTransactionTags(userId, rest);
+      } else {
+        rest.tagIds = [];
+      }
+    }
+    const updated = await this.transactionsService.update(id, userId, rest as any);
+    await this.auditAction(userId, { transactionId: id, ...rest });
+    return updated;
+  }
+
+  async transactionDelete(userId: string, id: string) {
+    const deleted = await this.transactionsService.remove(id, userId);
+    await this.auditAction(userId, { transactionId: id, deleted: true });
+    return { deleted: true, id, transaction: deleted };
+  }
+
   /** `split.groupId` accepts a slug too, same as everywhere else a groupId appears — `newGroup` is untouched, it's a creation payload, not a reference. */
   private async resolveSplitGroupId(userId: string, split: Record<string, any>) {
     if (split.groupId) {
@@ -1184,6 +1424,33 @@ export class McpService {
     const category = await this.categoriesService.create(userId, rest as any);
     await this.auditAction(userId, { categoryId: category.id, name: data.name, type: data.type });
     return category;
+  }
+
+  async categoryUpdate(userId: string, data: Record<string, any>) {
+    const { id, iconImage, ...rest } = data;
+    const categoryId = (await this.resolveCategoryId(userId, id, rest.type || 'expense', {
+      createIfMissing: false,
+    })) as string;
+    if (iconImage) {
+      rest.iconUrl = await this.uploadCategoryIcon(iconImage);
+    }
+    if (rest.parentId) {
+      rest.parentId = await this.resolveCategoryId(userId, rest.parentId, rest.type || 'expense', {
+        createIfMissing: false,
+      });
+    }
+    const updated = await this.categoriesService.update(categoryId, userId, rest as any);
+    await this.auditAction(userId, { categoryId, name: rest.name });
+    return updated;
+  }
+
+  async categoryDelete(userId: string, id: string) {
+    const categoryId = (await this.resolveCategoryId(userId, id, 'expense', {
+      createIfMissing: false,
+    })) as string;
+    const deleted = await this.categoriesService.remove(categoryId, userId);
+    await this.auditAction(userId, { categoryId, deleted: true });
+    return { deleted: true, id: categoryId, category: deleted };
   }
 
   /**
@@ -1279,6 +1546,19 @@ export class McpService {
     return this.budgetsService.findOne(id, userId);
   }
 
+  async budgetUpdate(userId: string, data: Record<string, any>) {
+    const { id, ...rest } = data;
+    const updated = await this.budgetsService.update(id, userId, rest as any);
+    await this.auditAction(userId, { budgetId: id, name: rest.name });
+    return updated;
+  }
+
+  async budgetDelete(userId: string, id: string) {
+    const deleted = await this.budgetsService.remove(id, userId);
+    await this.auditAction(userId, { budgetId: id, deleted: true });
+    return { deleted: true, id, budget: deleted };
+  }
+
   /** categoryId/accountId/groupId/tagId on a budget all accept a slug too, same as transaction_create. */
   private async resolveBudgetRefs(userId: string, b: Record<string, any>) {
     if (b.categoryId) b.categoryId = await this.resolveCategoryId(userId, b.categoryId, 'expense');
@@ -1299,6 +1579,21 @@ export class McpService {
     const group = await this.groupsService.create(userId, data as any);
     await this.auditAction(userId, { groupId: group.id, name: data.name });
     return group;
+  }
+
+  async groupUpdate(userId: string, data: Record<string, any>) {
+    const { id, ...rest } = data;
+    const groupId = (await this.resolveGroupId(userId, id)) as string;
+    const updated = await this.groupsService.update(groupId, userId, rest as any);
+    await this.auditAction(userId, { groupId, name: rest.name });
+    return updated;
+  }
+
+  async groupDelete(userId: string, id: string) {
+    const groupId = (await this.resolveGroupId(userId, id)) as string;
+    const deleted = await this.groupsService.remove(groupId, userId);
+    await this.auditAction(userId, { groupId, deleted: true });
+    return { deleted: true, id: groupId, group: deleted };
   }
 
   async groupAddMember(userId: string, data: { groupId: string; email: string; role?: string }) {
@@ -1409,11 +1704,23 @@ export class McpService {
       case 'account_update_balance':
         result = await this.accountUpdateBalance(userId, args as any);
         break;
+      case 'account_update':
+        result = await this.accountUpdate(userId, args as any);
+        break;
+      case 'account_delete':
+        result = await this.accountDelete(userId, args.id);
+        break;
       case 'transactions_list':
         result = await this.transactionsList(userId, args || {});
         break;
       case 'transaction_create':
         result = await this.transactionCreate(userId, args as any);
+        break;
+      case 'transaction_update':
+        result = await this.transactionUpdate(userId, args as any);
+        break;
+      case 'transaction_delete':
+        result = await this.transactionDelete(userId, args.id);
         break;
       case 'transaction_get_stats':
         result = await this.transactionGetStats(userId, args as any);
@@ -1427,11 +1734,23 @@ export class McpService {
       case 'category_create':
         result = await this.categoryCreate(userId, args as any);
         break;
+      case 'category_update':
+        result = await this.categoryUpdate(userId, args as any);
+        break;
+      case 'category_delete':
+        result = await this.categoryDelete(userId, args.id);
+        break;
       case 'budgets_list':
         result = await this.budgetsList(userId, args || {});
         break;
       case 'budget_create':
         result = await this.budgetCreate(userId, args as any);
+        break;
+      case 'budget_update':
+        result = await this.budgetUpdate(userId, args as any);
+        break;
+      case 'budget_delete':
+        result = await this.budgetDelete(userId, args.id);
         break;
       case 'budget_get_spent':
         result = await this.budgetGetSpent(userId, args.id);
@@ -1441,6 +1760,12 @@ export class McpService {
         break;
       case 'group_create':
         result = await this.groupCreate(userId, args as any);
+        break;
+      case 'group_update':
+        result = await this.groupUpdate(userId, args as any);
+        break;
+      case 'group_delete':
+        result = await this.groupDelete(userId, args.id);
         break;
       case 'group_add_member':
         result = await this.groupAddMember(userId, args as any);
