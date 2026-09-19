@@ -126,7 +126,11 @@ export const MCP_TOOLS: McpToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        accountId: { type: 'string' },
+        accountId: {
+          type: 'string',
+          description:
+            'Required for a single transaction — resolve it first with account_resolve or context_list. Omit only when using `transactions` for a bulk create, where each item must carry its own accountId.',
+        },
         categoryId: {
           type: 'string',
           description: 'Category id, or a plain name to resolve/create',

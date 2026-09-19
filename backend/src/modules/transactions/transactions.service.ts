@@ -145,6 +145,19 @@ export class TransactionsService {
       throw new BadRequestException(`Invalid transaction type: ${input.type}`);
     }
 
+    if (!input.accountId) {
+      throw new BadRequestException('accountId is required');
+    }
+    if (!input.description) {
+      throw new BadRequestException('description is required');
+    }
+    if (!input.date) {
+      throw new BadRequestException('date is required');
+    }
+    if (!input.lineItems?.length && (input.amount === undefined || input.amount === null)) {
+      throw new BadRequestException('amount is required');
+    }
+
     let account = accountCache?.get(input.accountId);
 
     if (!account) {
@@ -1193,31 +1206,51 @@ export class TransactionsService {
     });
   }
 
+  /**
+   * Runs after the DB transaction that creates `transactions` has already committed, so a
+   * failure here (e.g. Redis being unreachable for the job queue) must never surface as a
+   * failed create — the caller would retry a transaction that already exists. Each side
+   * effect is isolated and logged instead of thrown.
+   */
   private async runPostCreateSideEffects(
     userId: string,
     transactions: Transaction[],
     queuePatterns: boolean = true,
   ) {
     for (const transaction of transactions) {
-      await this.auditService.logTransactionChange(
-        userId,
-        AuditAction.CREATE,
-        transaction.id,
-        null,
-        this.serializeTransaction(transaction),
-        `Created transaction: ${transaction.description || 'Untitled'}`,
-      );
+      try {
+        await this.auditService.logTransactionChange(
+          userId,
+          AuditAction.CREATE,
+          transaction.id,
+          null,
+          this.serializeTransaction(transaction),
+          `Created transaction: ${transaction.description || 'Untitled'}`,
+        );
+      } catch (error) {
+        this.logger.error(
+          `Audit log write failed for transaction ${transaction.id}`,
+          error instanceof Error ? error.stack : String(error),
+        );
+      }
 
       if (queuePatterns) {
-        await this.transactionJobsQueue.add(
-          'pattern-learning',
-          { transactionId: transaction.id } as PatternLearningJob,
-          {
-            attempts: 1,
-            removeOnComplete: true,
-            removeOnFail: true,
-          },
-        );
+        try {
+          await this.transactionJobsQueue.add(
+            'pattern-learning',
+            { transactionId: transaction.id } as PatternLearningJob,
+            {
+              attempts: 1,
+              removeOnComplete: true,
+              removeOnFail: true,
+            },
+          );
+        } catch (error) {
+          this.logger.error(
+            `Failed to queue pattern-learning job for transaction ${transaction.id}`,
+            error instanceof Error ? error.stack : String(error),
+          );
+        }
       }
     }
   }
