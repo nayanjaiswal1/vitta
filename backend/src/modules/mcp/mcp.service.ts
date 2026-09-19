@@ -1,6 +1,7 @@
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TransactionsService } from '@modules/transactions/transactions.service';
+import { TransactionImportService } from '@modules/transactions/transaction-import.service';
 import { AccountsService } from '@modules/accounts/accounts.service';
 import { AccountMatchingService } from '@modules/accounts/account-matching.service';
 import { CategoriesService } from '@modules/categories/categories.service';
@@ -121,7 +122,7 @@ export const MCP_TOOLS: McpToolDef[] = [
     name: 'transaction_create',
     category: 'transactions',
     description:
-      "Create a transaction. Pass fields directly for a single transaction — use `lineItems` (each with amount, description, optional categoryId) to record one invoice as ONE transaction with categorized line items, not several transactions. Or pass { transactions: [...] } to create many independent transactions in one call. Every `categoryId` (top-level and per line item) also accepts a plain category name — it is resolved against the user's categories or created if it doesn't exist yet, so you don't need categories_list/category_create first.",
+      "Create a transaction. Pass fields directly for a single transaction — use `lineItems` (each with amount, description, optional categoryId) to record one invoice as ONE transaction with categorized line items, not several transactions. Or pass { transactions: [...] } to create many independent transactions in one call. Every `categoryId` (top-level and per line item) also accepts a plain category name — it is resolved against the user's categories or created if it doesn't exist yet, so you don't need categories_list/category_create first. Before inserting, each transaction is matched against existing ones on the same account (same date, amount, and a similar description) — a match is treated as the same real-world purchase: any fields it's missing (category, notes, aiDisplayName/aiIconKey) get filled in and any `attachment` gets attached, instead of creating a second row. The response for a matched one carries `duplicate: true` and `matchedTransactionId` — check for that rather than assuming a fresh id means a new row was made. Safe to retry with the same details after a failed call.",
     scopes: [ApiTokenScope.WRITE],
     inputSchema: {
       type: 'object',
@@ -244,7 +245,7 @@ export const MCP_TOOLS: McpToolDef[] = [
     name: 'statement_import',
     category: 'transactions',
     description:
-      'The one-call path for "add this expense/receipt/statement": pass { account: {...match fields, same shape as account_resolve}, transactions: [...] } and it resolves or creates the account, then inserts every transaction against it (each transaction can use `lineItems` with a category name, same as transaction_create). Works for a single transaction too — prefer this over account_resolve + transaction_create.',
+      'The one-call path for "add this expense/receipt/statement": pass { account: {...match fields, same shape as account_resolve}, transactions: [...] } and it resolves or creates the account, then inserts every transaction against it (each transaction can use `lineItems` with a category name, same as transaction_create). Works for a single transaction too — prefer this over account_resolve + transaction_create. Each transaction is matched against existing ones first (same account, date, amount, similar description); a match is updated in place — filled-in fields and attachment — instead of duplicated, and the response reports `created` vs `merged` counts.',
     scopes: [ApiTokenScope.WRITE],
     inputSchema: {
       type: 'object',
@@ -459,6 +460,7 @@ export class McpService {
   constructor(
     private readonly configService: ConfigService,
     private readonly transactionsService: TransactionsService,
+    private readonly transactionImportService: TransactionImportService,
     private readonly accountsService: AccountsService,
     private readonly accountMatchingService: AccountMatchingService,
     private readonly categoriesService: CategoriesService,
@@ -665,14 +667,22 @@ export class McpService {
 
     const accountResult = await this.accountMatchOrCreate(userId, data.account || {});
     const results = [];
+    let merged = 0;
     for (const tx of data.transactions || []) {
       await this.resolveTransactionCategories(userId, tx);
-      results.push(
-        await this.transactionsService.create(userId, {
-          ...tx,
-          accountId: tx.accountId || accountResult.account.id,
-        } as any),
-      );
+      const accountId = tx.accountId || accountResult.account.id;
+      const duplicateId = await this.findDuplicateTransactionId(userId, accountId, tx);
+      if (duplicateId) {
+        results.push(await this.mergeIntoExistingTransaction(userId, duplicateId, tx));
+        merged += 1;
+      } else {
+        results.push(
+          await this.transactionsService.create(userId, {
+            ...tx,
+            accountId,
+          } as any),
+        );
+      }
     }
     await this.auditAction(userId, {
       accountId: accountResult.account.id,
@@ -683,7 +693,8 @@ export class McpService {
       account: accountResult.account,
       accountCreated: accountResult.created,
       accountConfidence: accountResult.confidence,
-      created: results.length,
+      created: results.length - merged,
+      merged,
       transactions: results,
     };
   }
@@ -756,9 +767,62 @@ export class McpService {
   }
 
   /**
+   * Finds an existing transaction that looks like the same real-world purchase (same
+   * account, ~same date/amount/description) so a retried or re-described AI call updates
+   * that record instead of creating a second one. Mirrors the check the statement-review
+   * UI already runs, reused here for the MCP write path.
+   */
+  private async findDuplicateTransactionId(
+    userId: string,
+    accountId: string | undefined,
+    tx: Record<string, any>,
+  ): Promise<string | null> {
+    if (!accountId || !tx.date || tx.amount === undefined || tx.amount === null) return null;
+    const check = await this.transactionImportService.checkDuplicate(userId, accountId, {
+      date: tx.date,
+      description: tx.description || '',
+      amount: Number(tx.amount),
+      type: tx.type === 'income' ? 'credit' : 'debit',
+    } as any);
+    return check.isDuplicate ? (check.duplicateId ?? null) : null;
+  }
+
+  /**
+   * Backfills an already-existing transaction instead of inserting a duplicate row: fills
+   * in fields the existing record is still missing and attaches any new invoice image.
+   */
+  private async mergeIntoExistingTransaction(
+    userId: string,
+    duplicateId: string,
+    tx: Record<string, any>,
+    attachment?: string,
+  ) {
+    const existing: any = await this.transactionsService.findOne(duplicateId, userId);
+    const patch: Record<string, any> = {};
+
+    if (!existing.categoryId && tx.categoryId) patch.categoryId = tx.categoryId;
+    if (!existing.notes && tx.notes) patch.notes = tx.notes;
+    if (!existing.location && tx.location) patch.location = tx.location;
+    if (!existing.aiDisplayName && tx.aiDisplayName) patch.aiDisplayName = tx.aiDisplayName;
+    if (!existing.aiIconKey && tx.aiIconKey) patch.aiIconKey = tx.aiIconKey;
+
+    let updated: any = existing;
+    if (Object.keys(patch).length > 0) {
+      updated = await this.transactionsService.update(duplicateId, userId, patch as any);
+    }
+    if (attachment) {
+      updated = await this.attachInlineImage(userId, duplicateId, attachment, 'invoice');
+    }
+
+    return { ...updated, duplicate: true, matchedTransactionId: duplicateId };
+  }
+
+  /**
    * Creates one transaction, or many in a single call when `transactions` is an array
    * (e.g. an AI dumping everything it found across a mailbox in one shot). Merged from
-   * the former separate transaction_create/transactions_bulk_create tools.
+   * the former separate transaction_create/transactions_bulk_create tools. Each one is
+   * checked against existing transactions first — a match updates that record instead of
+   * inserting a duplicate.
    */
   async transactionCreate(
     userId: string,
@@ -775,12 +839,27 @@ export class McpService {
       for (const tx of data.transactions) {
         const { attachment, ...txRest } = tx;
         await this.resolveTransactionCategories(userId, txRest);
-        let created: any = await this.transactionsService.create(userId, txRest as any);
-        if (txRest.split) {
-          await this.groupsService.splitTransaction(userId, created.id, txRest.split as any);
-        }
-        if (attachment) {
-          created = await this.attachInlineImage(userId, created.id, attachment, 'invoice');
+        const duplicateId = await this.findDuplicateTransactionId(
+          userId,
+          txRest.accountId,
+          txRest,
+        );
+        let created: any;
+        if (duplicateId) {
+          created = await this.mergeIntoExistingTransaction(
+            userId,
+            duplicateId,
+            txRest,
+            attachment,
+          );
+        } else {
+          created = await this.transactionsService.create(userId, txRest as any);
+          if (txRest.split) {
+            await this.groupsService.splitTransaction(userId, created.id, txRest.split as any);
+          }
+          if (attachment) {
+            created = await this.attachInlineImage(userId, created.id, attachment, 'invoice');
+          }
         }
         results.push(created);
       }
@@ -790,12 +869,18 @@ export class McpService {
 
     const { attachment, ...rest } = data;
     await this.resolveTransactionCategories(userId, rest);
-    let transaction: any = await this.transactionsService.create(userId, rest as any);
-    if (rest.split) {
-      await this.groupsService.splitTransaction(userId, transaction.id, rest.split as any);
-    }
-    if (attachment) {
-      transaction = await this.attachInlineImage(userId, transaction.id, attachment, 'invoice');
+    const duplicateId = await this.findDuplicateTransactionId(userId, rest.accountId, rest);
+    let transaction: any;
+    if (duplicateId) {
+      transaction = await this.mergeIntoExistingTransaction(userId, duplicateId, rest, attachment);
+    } else {
+      transaction = await this.transactionsService.create(userId, rest as any);
+      if (rest.split) {
+        await this.groupsService.splitTransaction(userId, transaction.id, rest.split as any);
+      }
+      if (attachment) {
+        transaction = await this.attachInlineImage(userId, transaction.id, attachment, 'invoice');
+      }
     }
     await this.auditAction(userId, {
       transactionId: transaction.id,

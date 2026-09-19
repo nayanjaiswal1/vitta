@@ -25,6 +25,7 @@ describe('McpService category resolution', () => {
       {} as any,
       {} as any,
       {} as any,
+      {} as any,
       categoriesService as any,
       {} as any,
       {} as any,

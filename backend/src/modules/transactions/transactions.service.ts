@@ -588,26 +588,34 @@ export class TransactionsService {
       });
       const updated = await transactionRepo.save(transaction);
 
-      // Queue audit log job (outside transaction to avoid deadlocks)
+      // Best-effort audit log job — a queue/Redis failure here must not roll back an
+      // otherwise-valid update, so it's caught and logged rather than left to throw.
       const newValues = this.serializeTransaction(updated);
-      await this.transactionJobsQueue.add(
-        'audit-log',
-        {
-          userId,
-          action: AuditAction.UPDATE,
-          transactionId: updated.id,
-          oldValues,
-          newValues,
-          description: `Updated transaction: ${updated.description || 'Untitled'}`,
-        } as AuditLogJob,
-        {
-          attempts: 3, // Audit logs are important, retry on failure
-          backoff: {
-            type: 'exponential',
-            delay: 2000,
+      try {
+        await this.transactionJobsQueue.add(
+          'audit-log',
+          {
+            userId,
+            action: AuditAction.UPDATE,
+            transactionId: updated.id,
+            oldValues,
+            newValues,
+            description: `Updated transaction: ${updated.description || 'Untitled'}`,
+          } as AuditLogJob,
+          {
+            attempts: 3, // Audit logs are important, retry on failure
+            backoff: {
+              type: 'exponential',
+              delay: 2000,
+            },
           },
-        },
-      );
+        );
+      } catch (error) {
+        this.logger.error(
+          `Failed to queue audit-log job for transaction ${updated.id}`,
+          error instanceof Error ? error.stack : String(error),
+        );
+      }
 
       return this.findOne(updated.id, userId) as unknown as Transaction;
     });
