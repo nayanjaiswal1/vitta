@@ -433,74 +433,6 @@ export function ElegantTransactionTable({
               className={`${cellStyle} gap-1.5 cursor-text ${hasChange ? 'bg-warning/10' : ''} ${isEditing ? editingStyle : ''}`}
               onClick={(e) => startEditing(row.original.id, 'description', e)}
             >
-              {isEditingCategory ? (
-                <select
-                  defaultValue={categoryValue}
-                  autoFocus
-                  onClick={(e) => e.stopPropagation()}
-                  onChange={(e) => {
-                    handleBlur(
-                      row.original.id,
-                      'categoryId',
-                      e.target.value,
-                      row.original.categoryId,
-                    );
-                    setEditingCell(null);
-                  }}
-                  onBlur={(e) =>
-                    handleBlur(
-                      row.original.id,
-                      'categoryId',
-                      e.target.value,
-                      row.original.categoryId,
-                    )
-                  }
-                  onKeyDown={(e) =>
-                    handleKeyDown(
-                      e,
-                      row.original.id,
-                      'categoryId',
-                      () => e.currentTarget.value,
-                      row.original.categoryId,
-                    )
-                  }
-                  className={`${inputStyle} flex-shrink-0 w-auto cursor-pointer`}
-                >
-                  <option value="">Uncategorized</option>
-                  {Array.isArray(categories) &&
-                    categories.map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </option>
-                    ))}
-                </select>
-              ) : (
-                TxnIcon && (
-                  <div
-                    className={`flex-shrink-0 cursor-pointer rounded ${categoryHasChange ? 'bg-warning/10' : ''}`}
-                    title={category.name}
-                    onClick={(e) => startEditing(row.original.id, 'categoryId', e)}
-                  >
-                    <TxnIcon className="h-3.5 w-3.5 text-muted-foreground" />
-                  </div>
-                )
-              )}
-              {hasSourceIndicator && SourceIcon && !isEditing && (
-                <div className="flex-shrink-0" title={sourceLabel}>
-                  <SourceIcon
-                    className={`h-3.5 w-3.5 ${source === 'email' ? 'text-primary' : 'text-muted-foreground'}`}
-                  />
-                </div>
-              )}
-              {hasLinkedSource && LinkedSourceIcon && !isEditing && (
-                <div
-                  className="flex-shrink-0 cursor-pointer"
-                  title={`View ${linkedSourceLabel} - Click to open`}
-                  onClick={handleLinkedSourceClick}
-                >
-                  <LinkedSourceIcon className="h-3.5 w-3.5 text-primary" />
-                </div>
-              )}
               {isEditing ? (
                 <input
                   type="text"
@@ -526,9 +458,80 @@ export function ElegantTransactionTable({
                   className={inputStyle}
                 />
               ) : (
+                // Icons live inline with the title line (not as siblings of the whole
+                // title+subtitle block) so they align with the title text itself instead of
+                // floating vertically centered between the two lines.
                 <span className="min-w-0 flex flex-col justify-center">
-                  <span className="text-sm text-foreground truncate flex items-center gap-1">
-                    {primaryText}
+                  <span className="flex min-w-0 items-center gap-1">
+                    {isEditingCategory ? (
+                      <select
+                        defaultValue={categoryValue}
+                        autoFocus
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => {
+                          handleBlur(
+                            row.original.id,
+                            'categoryId',
+                            e.target.value,
+                            row.original.categoryId,
+                          );
+                          setEditingCell(null);
+                        }}
+                        onBlur={(e) =>
+                          handleBlur(
+                            row.original.id,
+                            'categoryId',
+                            e.target.value,
+                            row.original.categoryId,
+                          )
+                        }
+                        onKeyDown={(e) =>
+                          handleKeyDown(
+                            e,
+                            row.original.id,
+                            'categoryId',
+                            () => e.currentTarget.value,
+                            row.original.categoryId,
+                          )
+                        }
+                        className={`${inputStyle} flex-shrink-0 w-auto cursor-pointer`}
+                      >
+                        <option value="">Uncategorized</option>
+                        {Array.isArray(categories) &&
+                          categories.map((cat) => (
+                            <option key={cat.id} value={cat.id}>
+                              {cat.name}
+                            </option>
+                          ))}
+                      </select>
+                    ) : (
+                      TxnIcon && (
+                        <span
+                          className={`flex-shrink-0 cursor-pointer rounded ${categoryHasChange ? 'bg-warning/10' : ''}`}
+                          title={category.name}
+                          onClick={(e) => startEditing(row.original.id, 'categoryId', e)}
+                        >
+                          <TxnIcon className="h-3.5 w-3.5 text-muted-foreground" />
+                        </span>
+                      )
+                    )}
+                    {hasSourceIndicator && SourceIcon && (
+                      <span className="flex-shrink-0" title={sourceLabel}>
+                        <SourceIcon
+                          className={`h-3.5 w-3.5 ${source === 'email' ? 'text-primary' : 'text-muted-foreground'}`}
+                        />
+                      </span>
+                    )}
+                    {hasLinkedSource && LinkedSourceIcon && (
+                      <span
+                        className="flex-shrink-0 cursor-pointer"
+                        title={`View ${linkedSourceLabel} - Click to open`}
+                        onClick={handleLinkedSourceClick}
+                      >
+                        <LinkedSourceIcon className="h-3.5 w-3.5 text-primary" />
+                      </span>
+                    )}
+                    <span className="truncate text-sm text-foreground">{primaryText}</span>
                   </span>
                   {showSubtitle && (
                     <span className="text-xs text-muted-foreground truncate">{displayValue}</span>
