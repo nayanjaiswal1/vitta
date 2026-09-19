@@ -414,6 +414,8 @@ export function ElegantTransactionTable({
             }
           };
           const aiDisplayName = (row.original as any).aiDisplayName;
+          const attachmentCount = row.original.attachments?.length || 0;
+          const hasAttachments = attachmentCount > 0;
           const TxnIcon = !isEditing ? getTransactionIcon(row.original as any) : null;
           const primaryText = aiDisplayName || displayValue;
           const showSubtitle = aiDisplayName && aiDisplayName !== displayValue;
@@ -529,6 +531,14 @@ export function ElegantTransactionTable({
                         onClick={handleLinkedSourceClick}
                       >
                         <LinkedSourceIcon className="h-3.5 w-3.5 text-primary" />
+                      </span>
+                    )}
+                    {hasAttachments && (
+                      <span
+                        className="flex-shrink-0"
+                        title={`${attachmentCount} attachment${attachmentCount > 1 ? 's' : ''}`}
+                      >
+                        <Paperclip className="h-3 w-3 text-muted-foreground" />
                       </span>
                     )}
                     <span className="truncate text-sm text-foreground">{primaryText}</span>
@@ -650,7 +660,6 @@ export function ElegantTransactionTable({
           const displayValue = getFieldValue(row.original.id, 'amount', row.original.amount);
           const hasChange = pendingChanges.has(`${row.original.id}-amount`);
           const isIncome = row.original.type === 'income';
-          const hasAttachments = row.original.attachments && row.original.attachments.length > 0;
           const txnCurrency = (row.original.currency ||
             getAccountData(row.original.accountId)?.currency) as CurrencyCode | undefined;
 
@@ -685,14 +694,11 @@ export function ElegantTransactionTable({
                   className={`${inputStyle} text-center`}
                 />
               ) : (
-                <>
-                  <span
-                    className={`whitespace-nowrap text-sm font-medium ${isIncome ? 'text-success' : 'text-foreground'}`}
-                  >
-                    {formatLocale(Number(displayValue), txnCurrency)}
-                  </span>
-                  {hasAttachments && <Paperclip className="h-3 w-3 text-muted-foreground" />}
-                </>
+                <span
+                  className={`whitespace-nowrap text-sm font-medium ${isIncome ? 'text-success' : 'text-foreground'}`}
+                >
+                  {formatLocale(Number(displayValue), txnCurrency)}
+                </span>
               )}
             </div>
           );
