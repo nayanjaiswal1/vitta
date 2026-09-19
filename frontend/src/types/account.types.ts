@@ -71,6 +71,8 @@ export interface AccountFilters {
   reconciliationStatus: string; // Allow any string for flexibility
   minBalance?: number;
   maxBalance?: number;
+  /** Include archived accounts in the list. Default: false (active only). */
+  includeArchived?: boolean;
 }
 
 /**
@@ -102,7 +104,10 @@ export interface AccountStatistics {
 export interface AccountActions {
   onView: (accountId: string) => void;
   onEdit: (account: AccountWithStatus) => void;
+  /** Archives the account (soft delete) — see AccountsService.archive on the backend. */
   onDelete: (accountId: string, accountName: string) => void;
+  /** Restores a previously archived account. */
+  onRestore: (accountId: string, accountName: string) => void;
   onReconcile: (account: AccountWithStatus) => void;
 }
 

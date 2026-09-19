@@ -68,11 +68,14 @@ let AccountsService = AccountsService_1 = class AccountsService {
         return saved;
     }
     async findAll(userId, filters = {}) {
-        const { searchTerm, accountType, reconciliationStatus, minBalance, maxBalance, page = 1, limit = 50, sortBy = 'createdAt', sortOrder = 'DESC', } = filters;
+        const { searchTerm, accountType, reconciliationStatus, minBalance, maxBalance, page = 1, limit = 50, sortBy = 'createdAt', sortOrder = 'DESC', includeArchived = false, } = filters;
         const safeSort = this.SORTABLE_COLUMNS.has(sortBy) ? sortBy : 'createdAt';
         const qb = this.accountRepository
             .createQueryBuilder('account')
             .where('account.userId = :userId', { userId });
+        if (!includeArchived) {
+            qb.andWhere('account.isActive = true');
+        }
         if (searchTerm) {
             qb.andWhere('(LOWER(account.name) LIKE :term OR LOWER(account.bankName) LIKE :term)', {
                 term: `%${searchTerm.toLowerCase()}%`,
@@ -118,10 +121,11 @@ let AccountsService = AccountsService_1 = class AccountsService {
             },
         };
     }
-    async findOne(id, userId) {
+    async findOne(id, userId, opts = {}) {
         const account = await this.accountRepository.findOne({ where: { id, userId } });
-        if (!account || !account.isActive)
+        if (!account || (!account.isActive && !opts.includeInactive)) {
             throw new common_1.NotFoundException('Account not found');
+        }
         return this.decryptAccountPassword(account);
     }
     async update(id, userId, updateDto) {
@@ -169,7 +173,7 @@ let AccountsService = AccountsService_1 = class AccountsService {
         });
         return saved;
     }
-    async remove(id, userId) {
+    async archive(id, userId) {
         const account = await this.accountRepository.findOne({ where: { id, userId } });
         if (!account)
             throw new common_1.NotFoundException('Account not found');
@@ -182,9 +186,46 @@ let AccountsService = AccountsService_1 = class AccountsService {
             entityType: 'Account',
             entityId: saved.id,
             newValues: { name: accountName, isActive: false },
-            description: `Deleted account: ${accountName}`,
+            description: `Archived account: ${accountName}`,
         });
         return saved;
+    }
+    async restore(id, userId) {
+        const account = await this.accountRepository.findOne({ where: { id, userId } });
+        if (!account)
+            throw new common_1.NotFoundException('Account not found');
+        account.isActive = true;
+        const saved = await this.accountRepository.save(account);
+        await this.auditService.createAuditLog({
+            userId,
+            action: entities_2.AuditAction.UPDATE,
+            entityType: 'Account',
+            entityId: saved.id,
+            newValues: { isActive: true },
+            description: `Restored account: ${saved.name}`,
+        });
+        return saved;
+    }
+    async hardDelete(id, userId) {
+        const account = await this.accountRepository.findOne({ where: { id, userId } });
+        if (!account)
+            throw new common_1.NotFoundException('Account not found');
+        const transactionCount = await this.dataSource
+            .getRepository(entities_1.Transaction)
+            .count({ where: { accountId: id, userId } });
+        if (transactionCount > 0) {
+            throw new common_1.BadRequestException(`Cannot permanently delete "${account.name}" — it has ${transactionCount} transaction${transactionCount === 1 ? '' : 's'}. Archive it instead, or delete those transactions first.`);
+        }
+        await this.accountRepository.remove(account);
+        await this.auditService.createAuditLog({
+            userId,
+            action: entities_2.AuditAction.DELETE,
+            entityType: 'Account',
+            entityId: id,
+            newValues: { name: account.name, permanentlyDeleted: true },
+            description: `Permanently deleted account: ${account.name}`,
+        });
+        return { deleted: true };
     }
     async getSummary(userId) {
         const result = await this.accountRepository

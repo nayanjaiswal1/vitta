@@ -26,7 +26,7 @@ let AccountsController = class AccountsController {
     create(userId, createDto) {
         return this.accountsService.create(userId, createDto);
     }
-    findAll(userId, searchTerm, accountType, reconciliationStatus, minBalance, maxBalance, page, limit, sortBy, sortOrder) {
+    findAll(userId, searchTerm, accountType, reconciliationStatus, minBalance, maxBalance, page, limit, sortBy, sortOrder, includeArchived) {
         return this.accountsService.findAll(userId, {
             searchTerm: searchTerm?.trim() || undefined,
             accountType: accountType?.trim() || undefined,
@@ -37,16 +37,23 @@ let AccountsController = class AccountsController {
             limit: limit ? Math.min(100, Math.max(1, Number(limit))) : 50,
             sortBy: sortBy?.trim() || 'createdAt',
             sortOrder: sortOrder === 'asc' ? 'ASC' : 'DESC',
+            includeArchived: includeArchived === 'true',
         });
     }
     findOne(id, userId) {
-        return this.accountsService.findOne(id, userId);
+        return this.accountsService.findOne(id, userId, { includeInactive: true });
     }
     update(id, userId, updateDto) {
         return this.accountsService.update(id, userId, updateDto);
     }
-    remove(id, userId) {
-        return this.accountsService.remove(id, userId);
+    archive(id, userId) {
+        return this.accountsService.archive(id, userId);
+    }
+    restore(id, userId) {
+        return this.accountsService.restore(id, userId);
+    }
+    hardDelete(id, userId) {
+        return this.accountsService.hardDelete(id, userId);
     }
 };
 exports.AccountsController = AccountsController;
@@ -71,6 +78,12 @@ __decorate([
     (0, swagger_1.ApiQuery)({ name: 'limit', required: false, type: Number }),
     (0, swagger_1.ApiQuery)({ name: 'sortBy', required: false, type: String }),
     (0, swagger_1.ApiQuery)({ name: 'sortOrder', required: false, enum: ['asc', 'desc'] }),
+    (0, swagger_1.ApiQuery)({
+        name: 'includeArchived',
+        required: false,
+        type: Boolean,
+        description: 'Include archived (soft-deleted) accounts. Default: false.',
+    }),
     __param(0, (0, current_user_decorator_1.CurrentUser)('id')),
     __param(1, (0, common_1.Query)('searchTerm')),
     __param(2, (0, common_1.Query)('accountType')),
@@ -81,13 +94,14 @@ __decorate([
     __param(7, (0, common_1.Query)('limit')),
     __param(8, (0, common_1.Query)('sortBy')),
     __param(9, (0, common_1.Query)('sortOrder')),
+    __param(10, (0, common_1.Query)('includeArchived')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, String, String, String, String, String, String, String, String]),
+    __metadata("design:paramtypes", [String, String, String, String, String, String, String, String, String, String, String]),
     __metadata("design:returntype", void 0)
 ], AccountsController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Get)(':id'),
-    (0, swagger_1.ApiOperation)({ summary: 'Get a specific account' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Get a specific account (including archived ones)' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, current_user_decorator_1.CurrentUser)('id')),
     __metadata("design:type", Function),
@@ -106,13 +120,35 @@ __decorate([
 ], AccountsController.prototype, "update", null);
 __decorate([
     (0, common_1.Delete)(':id'),
-    (0, swagger_1.ApiOperation)({ summary: 'Delete an account (soft delete)' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Archive an account (soft delete) — its transactions are kept, use restore to undo',
+    }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, current_user_decorator_1.CurrentUser)('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", void 0)
-], AccountsController.prototype, "remove", null);
+], AccountsController.prototype, "archive", null);
+__decorate([
+    (0, common_1.Patch)(':id/restore'),
+    (0, swagger_1.ApiOperation)({ summary: 'Restore a previously archived account' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, current_user_decorator_1.CurrentUser)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:returntype", void 0)
+], AccountsController.prototype, "restore", null);
+__decorate([
+    (0, common_1.Delete)(':id/permanent'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Permanently delete an account — only allowed when it has zero transactions',
+    }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, current_user_decorator_1.CurrentUser)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:returntype", void 0)
+], AccountsController.prototype, "hardDelete", null);
 exports.AccountsController = AccountsController = __decorate([
     (0, swagger_1.ApiTags)('Accounts'),
     (0, swagger_1.ApiBearerAuth)(),

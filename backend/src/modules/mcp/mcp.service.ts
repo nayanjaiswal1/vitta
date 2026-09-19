@@ -160,12 +160,26 @@ export const MCP_TOOLS: McpToolDef[] = [
     name: 'account_delete',
     category: 'accounts',
     description:
-      'Deactivate an account (soft delete — its transactions are kept, but it drops out of normal listings). Irreversible via this API.',
+      "Archive an account (soft delete): it drops out of context_list/pickers and can no longer receive new transactions, but every transaction it already has stays fully intact for historical reports. Use account_restore to undo. This is what you want for essentially every 'delete this account' request — there is no hard-delete tool here on purpose, since permanently removing an account with transaction history would corrupt past reports.",
     scopes: [ApiTokenScope.ADMIN],
     inputSchema: {
       type: 'object',
       required: ['id'],
       properties: { id: { type: 'string', description: 'Account id or slug (from context_list)' } },
+    },
+  },
+  {
+    name: 'account_restore',
+    category: 'accounts',
+    description:
+      "Undo account_delete — the account becomes usable for new transactions again and reappears in context_list/pickers. Accepts the same id or slug (an archived account's slug isn't in context_list, since that only lists active ones — use the id from when it was archived, or ask the user).",
+    scopes: [ApiTokenScope.ADMIN],
+    inputSchema: {
+      type: 'object',
+      required: ['id'],
+      properties: {
+        id: { type: 'string', description: 'Account id or slug of the archived account' },
+      },
     },
   },
   {
@@ -823,7 +837,10 @@ export class McpService {
   }
 
   async accountGet(userId: string, id: string) {
-    return this.accountsService.findOne(id, userId);
+    // A caller resolving a known account id (e.g. to check on or restore an archived one)
+    // should still get it back, not a 404 — findAll/resolveAccountId are what stay
+    // active-only, since those are the "what's available for new activity" paths.
+    return this.accountsService.findOne(id, userId, { includeInactive: true });
   }
 
   /**
@@ -1012,11 +1029,26 @@ export class McpService {
     return updated;
   }
 
+  /** Archives (soft-deletes) the account — see AccountsService.archive for why this, not a hard delete. */
   async accountDelete(userId: string, id: string) {
     const accountId = (await this.resolveAccountId(userId, id)) as string;
-    const deleted = await this.accountsService.remove(accountId, userId);
-    await this.auditAction(userId, { accountId, deleted: true });
-    return { deleted: true, id: accountId, account: deleted };
+    const archived = await this.accountsService.archive(accountId, userId);
+    await this.auditAction(userId, { accountId, archived: true });
+    return { deleted: true, id: accountId, account: archived };
+  }
+
+  /**
+   * `id` needs `includeArchived` here (unlike every other resolveAccountId call) since the
+   * whole point is finding an already-archived account by its slug to bring back — the
+   * default active-only lookup would never see it.
+   */
+  async accountRestore(userId: string, id: string) {
+    const accountId = (await this.resolveAccountId(userId, id, {
+      includeArchived: true,
+    })) as string;
+    const restored = await this.accountsService.restore(accountId, userId);
+    await this.auditAction(userId, { accountId, restored: true });
+    return restored;
   }
 
   async transactionsList(userId: string, args: Record<string, any>) {
@@ -1085,6 +1117,7 @@ export class McpService {
   private async resolveAccountId(
     userId: string,
     value: string | undefined,
+    opts: { includeArchived?: boolean } = {},
   ): Promise<string | undefined> {
     if (!value) return undefined;
     if (McpService.UUID_RE.test(value)) return value;
@@ -1093,6 +1126,7 @@ export class McpService {
     const { accounts } = await this.accountsService.findAll(userId, {
       searchTerm: value,
       limit: MAX_PAGE_SIZE,
+      includeArchived: opts.includeArchived,
     });
     const exact = accounts.find((a) => slugify(a.name) === targetSlug);
     if (exact) return exact.id;
@@ -1709,6 +1743,9 @@ export class McpService {
         break;
       case 'account_delete':
         result = await this.accountDelete(userId, args.id);
+        break;
+      case 'account_restore':
+        result = await this.accountRestore(userId, args.id);
         break;
       case 'transactions_list':
         result = await this.transactionsList(userId, args || {});

@@ -194,7 +194,7 @@ export declare class ChatController {
                 contextType: "family" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
                 contextId: string;
                 payerParticipantId: string;
-                splitMethod: "equal" | "exact" | "percentage" | "shares";
+                splitMethod: "exact" | "equal" | "percentage" | "shares";
                 participants: {
                     isPayer: boolean;
                     paidAmount: number;

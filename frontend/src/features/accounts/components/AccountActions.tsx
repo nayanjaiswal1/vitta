@@ -4,7 +4,7 @@
  */
 
 import { memo } from 'react';
-import { Edit2, Trash2, RefreshCcw } from 'lucide-react';
+import { Edit2, RefreshCcw, Archive, ArchiveRestore } from 'lucide-react';
 import { AccountWithStatus, AccountActions as AccountActionsType } from '@/types/account.types';
 import { Button } from '@/components/ui/button';
 import { ConfigDrivenMenu, MenuActionItem } from '@/components/shared/ConfigDrivenMenu';
@@ -36,6 +36,8 @@ interface AccountActionsProps {
  */
 export const AccountActions = memo<AccountActionsProps>(
   ({ account, actions, variant = 'dropdown', className = '' }) => {
+    const isArchived = account.isActive === false;
+
     const menuActions: MenuActionItem[] = [
       {
         id: 'reconcile',
@@ -53,16 +55,26 @@ export const AccountActions = memo<AccountActionsProps>(
           actions.onEdit(account);
         },
       },
-      {
-        id: 'delete',
-        icon: Trash2,
-        label: 'Delete Account',
-        onClick: () => {
-          actions.onDelete(account.id, account.name);
-        },
-        className: 'text-destructive focus:text-destructive focus:bg-destructive/10',
-        separator: 'before',
-      },
+      isArchived
+        ? {
+            id: 'restore',
+            icon: ArchiveRestore,
+            label: 'Restore Account',
+            onClick: () => {
+              actions.onRestore(account.id, account.name);
+            },
+            separator: 'before',
+          }
+        : {
+            id: 'delete',
+            icon: Archive,
+            label: 'Archive Account',
+            onClick: () => {
+              actions.onDelete(account.id, account.name);
+            },
+            className: 'text-destructive focus:text-destructive focus:bg-destructive/10',
+            separator: 'before',
+          },
     ];
 
     if (variant === 'dropdown') {
@@ -103,16 +115,29 @@ export const AccountActions = memo<AccountActionsProps>(
         >
           <Edit2 className="h-4 w-4" strokeWidth={2} />
         </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => actions.onDelete(account.id, account.name)}
-          className="text-destructive hover:bg-destructive/10"
-          aria-label={`Delete ${account.name}`}
-          title="Delete"
-        >
-          <Trash2 className="h-4 w-4" strokeWidth={2} />
-        </Button>
+        {isArchived ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => actions.onRestore(account.id, account.name)}
+            className="text-primary hover:bg-primary/10"
+            aria-label={`Restore ${account.name}`}
+            title="Restore"
+          >
+            <ArchiveRestore className="h-4 w-4" strokeWidth={2} />
+          </Button>
+        ) : (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => actions.onDelete(account.id, account.name)}
+            className="text-destructive hover:bg-destructive/10"
+            aria-label={`Archive ${account.name}`}
+            title="Archive"
+          >
+            <Archive className="h-4 w-4" strokeWidth={2} />
+          </Button>
+        )}
       </div>
     );
   },

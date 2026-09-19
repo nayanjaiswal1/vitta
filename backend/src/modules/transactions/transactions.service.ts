@@ -173,6 +173,11 @@ export class TransactionsService {
     if (!account) {
       throw new BadRequestException('Account not found or access denied');
     }
+    if (!account.isActive) {
+      throw new BadRequestException(
+        `Account "${account.name}" is archived and cannot receive new transactions. Restore it first.`,
+      );
+    }
 
     const totalAmount = input.lineItems?.length
       ? input.lineItems.reduce((sum: number, item) => sum + Number(item.amount), 0)
@@ -569,6 +574,15 @@ export class TransactionsService {
         updateDto.accountId !== undefined ? updateDto.accountId : transaction.accountId;
 
       if (newAccountId !== transaction.accountId) {
+        const newAccount = await accountRepo.findOne({ where: { id: newAccountId, userId } });
+        if (!newAccount) {
+          throw new BadRequestException('Account not found or access denied');
+        }
+        if (!newAccount.isActive) {
+          throw new BadRequestException(
+            `Account "${newAccount.name}" is archived and cannot receive transactions. Restore it first.`,
+          );
+        }
         // Moving to different account: reverse from old, apply to new
         await accountRepo.increment({ id: transaction.accountId }, 'balance', -oldBalanceChange);
         await accountRepo.increment({ id: newAccountId }, 'balance', newBalanceChange);
@@ -583,8 +597,13 @@ export class TransactionsService {
       // sourceType/sourceId map onto the entity's sourceKind/sourceRef columns below; tagIds is
       // a join-table relation, handled separately below)
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { version: _unusedVersion, sourceType, sourceId, tagIds, ...transactionPatch } =
-        updateDto;
+      const {
+        version: _unusedVersion,
+        sourceType,
+        sourceId,
+        tagIds,
+        ...transactionPatch
+      } = updateDto;
 
       Object.assign(transaction, {
         ...transactionPatch,
@@ -1220,8 +1239,7 @@ export class TransactionsService {
 
     if (metadataPatch.collaboration !== undefined || current?.collaboration) {
       const scope = (dto.scope || current?.scope || this.mapTypeToScope(transactionType)) as
-        | TransactionScope
-        | undefined;
+        TransactionScope | undefined;
 
       delete nextMetadata.collaboration;
 
@@ -1263,7 +1281,14 @@ export class TransactionsService {
         id: In(uniqueIds),
         userId,
       },
-      relations: ['account', 'category', 'tagLinks', 'tagLinks.tag', 'lineItems', 'lineItems.category'],
+      relations: [
+        'account',
+        'category',
+        'tagLinks',
+        'tagLinks.tag',
+        'lineItems',
+        'lineItems.category',
+      ],
     });
 
     const byId = new Map(transactions.map((transaction) => [transaction.id, transaction]));

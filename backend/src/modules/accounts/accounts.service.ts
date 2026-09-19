@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   ForbiddenException,
+  BadRequestException,
   InternalServerErrorException,
   Logger,
 } from '@nestjs/common';
@@ -23,6 +24,8 @@ export interface AccountFilters {
   limit?: number;
   sortBy?: string;
   sortOrder?: 'ASC' | 'DESC';
+  /** Archived accounts (isActive: false) are excluded unless this is true. */
+  includeArchived?: boolean;
 }
 
 @Injectable()
@@ -93,6 +96,7 @@ export class AccountsService {
       limit = 50,
       sortBy = 'createdAt',
       sortOrder = 'DESC',
+      includeArchived = false,
     } = filters;
 
     const safeSort = this.SORTABLE_COLUMNS.has(sortBy) ? sortBy : 'createdAt';
@@ -100,6 +104,10 @@ export class AccountsService {
     const qb = this.accountRepository
       .createQueryBuilder('account')
       .where('account.userId = :userId', { userId });
+
+    if (!includeArchived) {
+      qb.andWhere('account.isActive = true');
+    }
 
     // Full-text search on name and bankName
     if (searchTerm) {
@@ -159,9 +167,17 @@ export class AccountsService {
     };
   }
 
-  async findOne(id: string, userId: string) {
+  /**
+   * `includeInactive` is for genuine historical reads (viewing an archived account's detail
+   * page, an MCP id-lookup) — everywhere an account is resolved to receive new activity
+   * (create/update a transaction, budget refs, balance writes) should leave this false so an
+   * archived account can't quietly re-enter use just because its id is still known.
+   */
+  async findOne(id: string, userId: string, opts: { includeInactive?: boolean } = {}) {
     const account = await this.accountRepository.findOne({ where: { id, userId } });
-    if (!account || !account.isActive) throw new NotFoundException('Account not found');
+    if (!account || (!account.isActive && !opts.includeInactive)) {
+      throw new NotFoundException('Account not found');
+    }
     return this.decryptAccountPassword(account);
   }
 
@@ -216,7 +232,13 @@ export class AccountsService {
     return saved;
   }
 
-  async remove(id: string, userId: string) {
+  /**
+   * Archive (soft delete): hides the account from normal listings/pickers and blocks new
+   * transactions against it, but keeps it and every transaction that already references it
+   * fully intact for historical reports. This is the safe default action — most "delete this
+   * account" requests actually mean this, not hardDelete.
+   */
+  async archive(id: string, userId: string) {
     const account = await this.accountRepository.findOne({ where: { id, userId } });
     if (!account) throw new NotFoundException('Account not found');
 
@@ -230,10 +252,63 @@ export class AccountsService {
       entityType: 'Account',
       entityId: saved.id,
       newValues: { name: accountName, isActive: false },
-      description: `Deleted account: ${accountName}`,
+      description: `Archived account: ${accountName}`,
     });
 
     return saved;
+  }
+
+  /** Reverses `archive` — the account becomes usable for new transactions again. */
+  async restore(id: string, userId: string) {
+    const account = await this.accountRepository.findOne({ where: { id, userId } });
+    if (!account) throw new NotFoundException('Account not found');
+
+    account.isActive = true;
+    const saved = await this.accountRepository.save(account);
+
+    await this.auditService.createAuditLog({
+      userId,
+      action: AuditAction.UPDATE,
+      entityType: 'Account',
+      entityId: saved.id,
+      newValues: { isActive: true },
+      description: `Restored account: ${saved.name}`,
+    });
+
+    return saved;
+  }
+
+  /**
+   * True, permanent delete — only allowed when the account has never had a transaction, so
+   * there's nothing to lose. Anything with history must be archived instead: deleting it
+   * would silently corrupt past reports/analytics that reference it.
+   */
+  async hardDelete(id: string, userId: string) {
+    const account = await this.accountRepository.findOne({ where: { id, userId } });
+    if (!account) throw new NotFoundException('Account not found');
+
+    const transactionCount = await this.dataSource
+      .getRepository(Transaction)
+      .count({ where: { accountId: id, userId } });
+
+    if (transactionCount > 0) {
+      throw new BadRequestException(
+        `Cannot permanently delete "${account.name}" — it has ${transactionCount} transaction${transactionCount === 1 ? '' : 's'}. Archive it instead, or delete those transactions first.`,
+      );
+    }
+
+    await this.accountRepository.remove(account);
+
+    await this.auditService.createAuditLog({
+      userId,
+      action: AuditAction.DELETE,
+      entityType: 'Account',
+      entityId: id,
+      newValues: { name: account.name, permanentlyDeleted: true },
+      description: `Permanently deleted account: ${account.name}`,
+    });
+
+    return { deleted: true };
   }
 
   async getSummary(userId: string) {

@@ -1,7 +1,8 @@
 import { useState, useCallback, useMemo } from 'react';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'react-hot-toast';
 import { accountsApi } from '@services/api';
 import { AccountWithStatus, AccountFilters } from '@/types/account.types';
@@ -14,6 +15,11 @@ import { useAccountModal } from '../hooks/useAccountModal';
 import { AccountStackedView } from '../components/AccountStackedView';
 import { useDebounce } from '@/hooks/useDebounce';
 
+function getErrorMessage(error: unknown, fallback: string): string {
+  const message = (error as any)?.response?.data?.message;
+  return typeof message === 'string' ? message : fallback;
+}
+
 const PAGE_SIZE = 50;
 
 interface UIState {
@@ -23,12 +29,15 @@ interface UIState {
 
 export default function AccountsPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [ui, setUI] = useState<UIState>({ viewMode: 'list', showFilters: false });
   const [filters, setFilters] = useState<AccountFilters>({
     searchTerm: '',
     accountType: '',
     reconciliationStatus: '',
+    includeArchived: false,
   });
+  const [archiveTarget, setArchiveTarget] = useState<{ id: string; name: string } | null>(null);
 
   const debouncedFilters = useDebounce(filters, 300);
 
@@ -64,17 +73,37 @@ export default function AccountsPage() {
     [apiSummary, accounts],
   );
 
+  const archiveMutation = useMutation({
+    mutationFn: (id: string) => accountsApi.delete(id),
+    onSuccess: () => {
+      toast.success('Account archived — its transactions are kept, restore it anytime.');
+      queryClient.invalidateQueries({ queryKey: ['accounts'] });
+    },
+    onError: (error) => toast.error(getErrorMessage(error, 'Failed to archive account')),
+  });
+
+  const restoreMutation = useMutation({
+    mutationFn: (id: string) => accountsApi.restore(id),
+    onSuccess: () => {
+      toast.success('Account restored');
+      queryClient.invalidateQueries({ queryKey: ['accounts'] });
+    },
+    onError: (error) => toast.error(getErrorMessage(error, 'Failed to restore account')),
+  });
+
   const handleRowClick = (id: string) => navigate(`/accounts/${id}`);
   const handleExport = () => toast.success('Exporting accounts data...');
   const handleActionView = (id: string) => navigate(`/accounts/${id}`);
   const handleActionEdit = (acc: AccountWithStatus) => openEditModal(acc);
-  const handleActionDelete = () => toast('Delete coming soon, view item detail to delete');
+  const handleActionDelete = (id: string, name: string) => setArchiveTarget({ id, name });
+  const handleActionRestore = (id: string) => restoreMutation.mutate(id);
   const handleActionReconcile = () => toast('Reconcile coming soon');
 
   const actions = {
     onView: handleActionView,
     onEdit: handleActionEdit,
     onDelete: handleActionDelete,
+    onRestore: handleActionRestore,
     onReconcile: handleActionReconcile,
   };
 
@@ -107,6 +136,7 @@ export default function AccountsPage() {
                   searchTerm: filters.searchTerm,
                   accountType: '',
                   reconciliationStatus: '',
+                  includeArchived: false,
                 })
               }
             />
@@ -154,6 +184,17 @@ export default function AccountsPage() {
         account={modalState.mode === 'edit' ? accountData : null}
         isOpen={modalState.mode !== 'closed'}
         onClose={closeModal}
+      />
+
+      <ConfirmDialog
+        isOpen={!!archiveTarget}
+        onClose={() => setArchiveTarget(null)}
+        onConfirm={() => archiveTarget && archiveMutation.mutateAsync(archiveTarget.id)}
+        title="Archive this account?"
+        message={`"${archiveTarget?.name}" will be hidden from pickers and can no longer receive new transactions. Its existing transactions and history stay fully intact, and you can restore it anytime.`}
+        confirmLabel="Archive"
+        variant="warning"
+        isLoading={archiveMutation.isPending}
       />
     </div>
   );

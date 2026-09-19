@@ -37,7 +37,7 @@ export declare class FileUploadController {
             contextType: "family" | import("../dto/transaction.dto").TransactionScope.SHARED | import("../dto/transaction.dto").TransactionScope.GROUP | import("../dto/transaction.dto").TransactionScope.FAMILY | import("../dto/transaction.dto").TransactionScope.LEND | import("../dto/transaction.dto").TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "exact" | "percentage" | "shares";
+            splitMethod: "exact" | "equal" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -186,7 +186,7 @@ export declare class FileUploadController {
             contextType: "family" | import("../dto/transaction.dto").TransactionScope.SHARED | import("../dto/transaction.dto").TransactionScope.GROUP | import("../dto/transaction.dto").TransactionScope.FAMILY | import("../dto/transaction.dto").TransactionScope.LEND | import("../dto/transaction.dto").TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "exact" | "percentage" | "shares";
+            splitMethod: "exact" | "equal" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;

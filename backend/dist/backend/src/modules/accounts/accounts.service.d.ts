@@ -12,6 +12,7 @@ export interface AccountFilters {
     limit?: number;
     sortBy?: string;
     sortOrder?: 'ASC' | 'DESC';
+    includeArchived?: boolean;
 }
 export declare class AccountsService {
     private accountRepository;
@@ -37,11 +38,17 @@ export declare class AccountsService {
             hasNextPage: boolean;
         };
     }>;
-    findOne(id: string, userId: string): Promise<Account & {
+    findOne(id: string, userId: string, opts?: {
+        includeInactive?: boolean;
+    }): Promise<Account & {
         statementPassword: string | null;
     }>;
     update(id: string, userId: string, updateDto: UpdateAccountDto): Promise<Account>;
-    remove(id: string, userId: string): Promise<Account>;
+    archive(id: string, userId: string): Promise<Account>;
+    restore(id: string, userId: string): Promise<Account>;
+    hardDelete(id: string, userId: string): Promise<{
+        deleted: boolean;
+    }>;
     getSummary(userId: string): Promise<{
         totalAccounts: number;
         totalBalance: number;

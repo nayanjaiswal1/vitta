@@ -79,7 +79,7 @@ let AccountMatchingService = AccountMatchingService_1 = class AccountMatchingSer
         };
     }
     async findBestMatchingAccount(userId, data) {
-        const userAccounts = await this.accountRepository.find({ where: { userId } });
+        const userAccounts = await this.accountRepository.find({ where: { userId, isActive: true } });
         if (userAccounts.length === 0) {
             return null;
         }

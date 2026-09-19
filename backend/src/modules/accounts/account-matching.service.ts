@@ -128,7 +128,9 @@ export class AccountMatchingService {
       keywords?: string[]; // Keywords from email/statement
     },
   ): Promise<AccountMatchResult | null> {
-    const userAccounts = await this.accountRepository.find({ where: { userId } });
+    // Archived accounts shouldn't silently absorb new statement/email activity — matching
+    // against one would resurrect it without the user ever choosing to restore it.
+    const userAccounts = await this.accountRepository.find({ where: { userId, isActive: true } });
 
     if (userAccounts.length === 0) {
       return null;

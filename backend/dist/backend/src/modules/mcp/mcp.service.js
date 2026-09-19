@@ -128,12 +128,25 @@ exports.MCP_TOOLS = [
     {
         name: 'account_delete',
         category: 'accounts',
-        description: 'Deactivate an account (soft delete — its transactions are kept, but it drops out of normal listings). Irreversible via this API.',
+        description: "Archive an account (soft delete): it drops out of context_list/pickers and can no longer receive new transactions, but every transaction it already has stays fully intact for historical reports. Use account_restore to undo. This is what you want for essentially every 'delete this account' request — there is no hard-delete tool here on purpose, since permanently removing an account with transaction history would corrupt past reports.",
         scopes: [entities_1.ApiTokenScope.ADMIN],
         inputSchema: {
             type: 'object',
             required: ['id'],
             properties: { id: { type: 'string', description: 'Account id or slug (from context_list)' } },
+        },
+    },
+    {
+        name: 'account_restore',
+        category: 'accounts',
+        description: "Undo account_delete — the account becomes usable for new transactions again and reappears in context_list/pickers. Accepts the same id or slug (an archived account's slug isn't in context_list, since that only lists active ones — use the id from when it was archived, or ask the user).",
+        scopes: [entities_1.ApiTokenScope.ADMIN],
+        inputSchema: {
+            type: 'object',
+            required: ['id'],
+            properties: {
+                id: { type: 'string', description: 'Account id or slug of the archived account' },
+            },
         },
     },
     {
@@ -726,7 +739,7 @@ let McpService = McpService_1 = class McpService {
         return toToon('accounts', accounts.map((a) => this.toSlimAccount(a, isAdmin)));
     }
     async accountGet(userId, id) {
-        return this.accountsService.findOne(id, userId);
+        return this.accountsService.findOne(id, userId, { includeInactive: true });
     }
     async inferUserCurrency(userId) {
         const { accounts } = await this.accountsService.findAll(userId, { limit: 1000 });
@@ -846,9 +859,17 @@ let McpService = McpService_1 = class McpService {
     }
     async accountDelete(userId, id) {
         const accountId = (await this.resolveAccountId(userId, id));
-        const deleted = await this.accountsService.remove(accountId, userId);
-        await this.auditAction(userId, { accountId, deleted: true });
-        return { deleted: true, id: accountId, account: deleted };
+        const archived = await this.accountsService.archive(accountId, userId);
+        await this.auditAction(userId, { accountId, archived: true });
+        return { deleted: true, id: accountId, account: archived };
+    }
+    async accountRestore(userId, id) {
+        const accountId = (await this.resolveAccountId(userId, id, {
+            includeArchived: true,
+        }));
+        const restored = await this.accountsService.restore(accountId, userId);
+        await this.auditAction(userId, { accountId, restored: true });
+        return restored;
     }
     async transactionsList(userId, args) {
         const accountId = args.accountId
@@ -885,7 +906,7 @@ let McpService = McpService_1 = class McpService {
         const created = await this.categoriesService.create(userId, { name: value, type });
         return created.id;
     }
-    async resolveAccountId(userId, value) {
+    async resolveAccountId(userId, value, opts = {}) {
         if (!value)
             return undefined;
         if (McpService_1.UUID_RE.test(value))
@@ -894,6 +915,7 @@ let McpService = McpService_1 = class McpService {
         const { accounts } = await this.accountsService.findAll(userId, {
             searchTerm: value,
             limit: MAX_PAGE_SIZE,
+            includeArchived: opts.includeArchived,
         });
         const exact = accounts.find((a) => slugify(a.name) === targetSlug);
         if (exact)
@@ -1326,6 +1348,9 @@ let McpService = McpService_1 = class McpService {
                 break;
             case 'account_delete':
                 result = await this.accountDelete(userId, args.id);
+                break;
+            case 'account_restore':
+                result = await this.accountRestore(userId, args.id);
                 break;
             case 'transactions_list':
                 result = await this.transactionsList(userId, args || {});

@@ -102,6 +102,9 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
         if (!account) {
             throw new common_1.BadRequestException('Account not found or access denied');
         }
+        if (!account.isActive) {
+            throw new common_1.BadRequestException(`Account "${account.name}" is archived and cannot receive new transactions. Restore it first.`);
+        }
         const totalAmount = input.lineItems?.length
             ? input.lineItems.reduce((sum, item) => sum + Number(item.amount), 0)
             : input.amount;
@@ -367,6 +370,13 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             const balanceDelta = newBalanceChange - oldBalanceChange;
             const newAccountId = updateDto.accountId !== undefined ? updateDto.accountId : transaction.accountId;
             if (newAccountId !== transaction.accountId) {
+                const newAccount = await accountRepo.findOne({ where: { id: newAccountId, userId } });
+                if (!newAccount) {
+                    throw new common_1.BadRequestException('Account not found or access denied');
+                }
+                if (!newAccount.isActive) {
+                    throw new common_1.BadRequestException(`Account "${newAccount.name}" is archived and cannot receive transactions. Restore it first.`);
+                }
                 await accountRepo.increment({ id: transaction.accountId }, 'balance', -oldBalanceChange);
                 await accountRepo.increment({ id: newAccountId }, 'balance', newBalanceChange);
             }
@@ -824,7 +834,14 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
                 id: (0, typeorm_2.In)(uniqueIds),
                 userId,
             },
-            relations: ['account', 'category', 'tagLinks', 'tagLinks.tag', 'lineItems', 'lineItems.category'],
+            relations: [
+                'account',
+                'category',
+                'tagLinks',
+                'tagLinks.tag',
+                'lineItems',
+                'lineItems.category',
+            ],
         });
         const byId = new Map(transactions.map((transaction) => [transaction.id, transaction]));
         return uniqueIds.map((id) => {

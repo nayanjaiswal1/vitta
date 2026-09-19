@@ -30,7 +30,8 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
       filters.accountType ||
       filters.reconciliationStatus ||
       filters.minBalance !== undefined ||
-      filters.maxBalance !== undefined
+      filters.maxBalance !== undefined ||
+      filters.includeArchived
     );
 
     return (
@@ -39,6 +40,17 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
           <h3 className="text-[14px] leading-[20px] font-semibold text-foreground">
             Filter Accounts
           </h3>
+          <div className="flex items-center gap-4">
+            <label className="flex items-center gap-2 text-[13px] text-muted-foreground cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={!!filters.includeArchived}
+                onChange={(e) => onFiltersChange({ ...filters, includeArchived: e.target.checked })}
+                className="h-4 w-4 rounded border-border accent-primary"
+              />
+              Show archived accounts
+            </label>
+          </div>
           {hasActiveFilters && (
             <Button
               type="button"

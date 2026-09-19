@@ -96,7 +96,7 @@ export declare class TransactionsService {
             contextType: "family" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "exact" | "percentage" | "shares";
+            splitMethod: "exact" | "equal" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -247,7 +247,7 @@ export declare class TransactionsService {
             contextType: "family" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "exact" | "percentage" | "shares";
+            splitMethod: "exact" | "equal" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -406,7 +406,7 @@ export declare class TransactionsService {
             contextType: "family" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "exact" | "percentage" | "shares";
+            splitMethod: "exact" | "equal" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -560,7 +560,7 @@ export declare class TransactionsService {
             contextType: "family" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "exact" | "percentage" | "shares";
+            splitMethod: "exact" | "equal" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -723,7 +723,7 @@ export declare class TransactionsService {
             contextType: "family" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "exact" | "percentage" | "shares";
+            splitMethod: "exact" | "equal" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -930,7 +930,7 @@ export declare class TransactionsService {
             contextType: "family" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "exact" | "percentage" | "shares";
+            splitMethod: "exact" | "equal" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;

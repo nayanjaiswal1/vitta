@@ -39,10 +39,11 @@ interface AccountRowProps {
 export function AccountRow({ account, onClick, actions }: AccountRowProps) {
   const { formatLocale } = useCurrency();
   const { Icon, color, bg } = getAccountIconDetails(account.type);
+  const isArchived = account.isActive === false;
 
   return (
     <tr
-      className="border-b border-border hover:bg-muted/10/50 transition-colors group cursor-pointer"
+      className={`border-b border-border hover:bg-muted/10/50 transition-colors group cursor-pointer ${isArchived ? 'opacity-60' : ''}`}
       onClick={() => onClick?.(account.id)}
     >
       <td className="px-4 py-2.5">
@@ -57,7 +58,11 @@ export function AccountRow({ account, onClick, actions }: AccountRowProps) {
               <span className="text-[14px] font-semibold text-muted-foreground group-hover:text-primary transition-colors">
                 {account.name}
               </span>
-              {account.reconciliationStatus === 'reconciled' ? (
+              {isArchived ? (
+                <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide rounded border border-border bg-muted/30 text-muted-foreground">
+                  Archived
+                </span>
+              ) : account.reconciliationStatus === 'reconciled' ? (
                 <CheckCircle2 className="w-4 h-4 text-success" />
               ) : (
                 <AlertCircle className="w-4 h-4 text-warning" />
