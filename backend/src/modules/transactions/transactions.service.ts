@@ -652,38 +652,46 @@ export class TransactionsService {
   }
 
   async remove(id: string, userId: string) {
-    const transaction = await this.transactionRepository.findOne({
-      where: { id, userId },
-      relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
-      lock: { mode: 'pessimistic_write' },
+    return this.dataSource.transaction(async (manager) => {
+      // Pessimistic locking requires an active transaction — this used to run against the
+      // plain repository outside of one, which made every delete throw a raw (unwrapped)
+      // TypeORM error and surface to the client as a bare 500.
+      const transactionRepo = manager.getRepository(Transaction);
+      const accountRepo = manager.getRepository(Account);
+
+      const transaction = await transactionRepo.findOne({
+        where: { id, userId },
+        relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!transaction) {
+        throw new NotFoundException('Transaction not found');
+      }
+
+      // Store old values for audit log
+      const oldValues = this.serializeTransaction(transaction);
+
+      // Reverse balance change
+      const balanceChange =
+        transaction.type === TransactionType.EXPENSE ? -transaction.amount : transaction.amount;
+      await accountRepo.increment({ id: transaction.accountId }, 'balance', -balanceChange);
+
+      await transactionRepo.softDelete(id);
+      const deleted = transaction;
+
+      // Create audit log
+      await this.auditService.logTransactionChange(
+        userId,
+        AuditAction.DELETE,
+        deleted.id,
+        oldValues,
+        null,
+        `Deleted transaction: ${transaction.description || 'Untitled'}`,
+      );
+
+      return this.serializeTransactionView(deleted);
     });
-
-    if (!transaction) {
-      throw new NotFoundException('Transaction not found');
-    }
-
-    // Store old values for audit log
-    const oldValues = this.serializeTransaction(transaction);
-
-    // Reverse balance change
-    const balanceChange =
-      transaction.type === TransactionType.EXPENSE ? -transaction.amount : transaction.amount;
-    await this.accountsService.updateBalance(transaction.accountId, -balanceChange, userId);
-
-    await this.transactionRepository.softDelete(id);
-    const deleted = transaction;
-
-    // Create audit log
-    await this.auditService.logTransactionChange(
-      userId,
-      AuditAction.DELETE,
-      deleted.id,
-      oldValues,
-      null,
-      `Deleted transaction: ${transaction.description || 'Untitled'}`,
-    );
-
-    return this.serializeTransactionView(deleted);
   }
 
   async bulkRemove(userId: string, ids: string[]) {
