@@ -39,7 +39,7 @@ export default function TransactionCards({
   onAddFirst,
   fullPageEmptyState,
 }: TransactionCardsProps) {
-  const { symbol } = useCurrency();
+  const { formatLocale } = useCurrency();
 
   if (transactions.length === 0) {
     return (
@@ -121,8 +121,7 @@ export default function TransactionCards({
                     }`}
                   >
                     {isIncome ? '+' : '-'}
-                    {symbol()}
-                    {Math.abs(transaction.amount).toFixed(2)}
+                    {formatLocale(Math.abs(transaction.amount), transaction.currency as any)}
                   </p>
                 </div>
               </div>

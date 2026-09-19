@@ -9,11 +9,13 @@ export interface CurrencyConfig {
   symbol: string;
   name: string;
   locale: string;
+  /** Decimal places to display. Defaults to 2 when unset — INR is rounded to whole rupees. */
+  decimals?: number;
 }
 
 export const CURRENCY_CONFIGS: Record<CurrencyCode, CurrencyConfig> = {
   USD: { code: 'USD', symbol: '$', name: 'US Dollar', locale: 'en-US' },
-  INR: { code: 'INR', symbol: '₹', name: 'Indian Rupee', locale: 'en-IN' },
+  INR: { code: 'INR', symbol: '₹', name: 'Indian Rupee', locale: 'en-IN', decimals: 0 },
   EUR: { code: 'EUR', symbol: '€', name: 'Euro', locale: 'de-DE' },
   GBP: { code: 'GBP', symbol: '£', name: 'British Pound', locale: 'en-GB' },
   JPY: { code: 'JPY', symbol: '¥', name: 'Japanese Yen', locale: 'ja-JP' },
@@ -61,9 +63,10 @@ export function formatCurrency(
     decimals?: number;
   } = {},
 ): string {
-  const { showSymbol = true, showCode = false, decimals = 2 } = options;
+  const { showSymbol = true, showCode = false } = options;
 
   const config = getCurrencyConfig(currency);
+  const decimals = options.decimals ?? config.decimals ?? 2;
   const formattedAmount = amount.toFixed(decimals);
 
   if (showSymbol && showCode) {
@@ -86,12 +89,20 @@ export function formatCurrencyLocale(
   options: Intl.NumberFormatOptions = {},
 ): string {
   const config = getCurrencyConfig(currency);
+  const defaultDecimals = config.decimals ?? 2;
+  // Only inject the currency's own min/max default when the caller set neither — filling in
+  // just one side independently can produce an invalid min > max pair (e.g. caller passes
+  // minimumFractionDigits: 2 with no max, and the currency's own default max is 0 for INR).
+  const hasExplicitFractionDigits =
+    options.minimumFractionDigits !== undefined || options.maximumFractionDigits !== undefined;
 
   return new Intl.NumberFormat(config.locale, {
     style: 'currency',
     currency: config.code,
-    minimumFractionDigits: options.minimumFractionDigits ?? 2,
-    maximumFractionDigits: options.maximumFractionDigits ?? 2,
+    ...(!hasExplicitFractionDigits && {
+      minimumFractionDigits: defaultDecimals,
+      maximumFractionDigits: defaultDecimals,
+    }),
     ...options,
   }).format(amount);
 }
