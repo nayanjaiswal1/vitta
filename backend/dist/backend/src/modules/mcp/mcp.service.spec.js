@@ -12,7 +12,7 @@ describe('McpService category resolution', () => {
                 .fn()
                 .mockImplementation((_userId, dto) => Promise.resolve({ id: 'created-id', name: dto.name })),
         };
-        const service = new mcp_service_1.McpService({}, {}, {}, {}, categoriesService, {}, {}, {}, { logAction: jest.fn() }, {}, {}, {});
+        const service = new mcp_service_1.McpService({}, {}, {}, {}, {}, categoriesService, {}, {}, {}, {}, { logAction: jest.fn() }, {}, {}, {});
         return { service, categoriesService };
     }
     it('passes an already-resolved UUID straight through without touching categoriesService', async () => {

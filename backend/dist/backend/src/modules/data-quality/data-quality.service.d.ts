@@ -7,15 +7,15 @@ export declare const TransactionValidationSchema: z.ZodObject<{
     description: z.ZodString;
     category: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    amount?: number;
-    description?: string;
-    date?: string;
     category?: string;
+    date?: string;
+    description?: string;
+    amount?: number;
 }, {
-    amount?: number;
-    description?: string;
-    date?: string;
     category?: string;
+    date?: string;
+    description?: string;
+    amount?: number;
 }>;
 export type TransactionValidation = z.infer<typeof TransactionValidationSchema>;
 export interface CategorizationMetrics {

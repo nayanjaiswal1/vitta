@@ -1,6 +1,6 @@
 import { Queue } from 'bull';
 import { Repository, DataSource, EntityManager } from 'typeorm';
-import { Transaction, Account, TransactionLineItem, TransactionSource, TransactionType, AuditLog } from '@database/entities';
+import { Transaction, Account, TransactionLineItem, TransactionSource, TransactionType, AuditLog, TransactionTag } from '@database/entities';
 import { AccountsService } from '../accounts/accounts.service';
 import { AuditService } from '../audit/audit.service';
 import { AuditAction } from '@database/entities';
@@ -91,9 +91,9 @@ export declare class TransactionsService {
             userId?: undefined;
             participants?: undefined;
         };
-        documentSummary: Record<string, any> | DocumentProcessingResponse;
+        documentSummary: DocumentProcessingResponse | Record<string, any>;
         collaboration: {
-            contextType: TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
+            contextType: "family" | "group" | "shared" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW;
             contextId: string;
             payerParticipantId: string;
             splitMethod: "equal" | "exact" | "percentage" | "shares";
@@ -150,6 +150,10 @@ export declare class TransactionsService {
                 currency?: string | null;
             }[];
         };
+        tags: {
+            id: string;
+            name?: string;
+        }[];
         attachments: any[];
         attachmentCount: number;
         activity: {
@@ -201,7 +205,7 @@ export declare class TransactionsService {
         updatedByUserId: string | null;
         updatedByUser: import("@database/entities").User | null;
         lineItems: TransactionLineItem[];
-        tagLinks: import("@database/entities").TransactionTag[];
+        tagLinks: TransactionTag[];
         version: number;
         deletedAt: Date | null;
         id: string;
@@ -238,9 +242,9 @@ export declare class TransactionsService {
             userId?: undefined;
             participants?: undefined;
         };
-        documentSummary: Record<string, any> | DocumentProcessingResponse;
+        documentSummary: DocumentProcessingResponse | Record<string, any>;
         collaboration: {
-            contextType: TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
+            contextType: "family" | "group" | "shared" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW;
             contextId: string;
             payerParticipantId: string;
             splitMethod: "equal" | "exact" | "percentage" | "shares";
@@ -297,6 +301,10 @@ export declare class TransactionsService {
                 currency?: string | null;
             }[];
         };
+        tags: {
+            id: string;
+            name?: string;
+        }[];
         attachments: any[];
         attachmentCount: number;
         activity: {
@@ -348,7 +356,7 @@ export declare class TransactionsService {
         updatedByUserId: string | null;
         updatedByUser: import("@database/entities").User | null;
         lineItems: TransactionLineItem[];
-        tagLinks: import("@database/entities").TransactionTag[];
+        tagLinks: TransactionTag[];
         version: number;
         deletedAt: Date | null;
         id: string;
@@ -395,7 +403,7 @@ export declare class TransactionsService {
         };
         documentSummary: Record<string, unknown>;
         collaboration: {
-            contextType: TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
+            contextType: "family" | "group" | "shared" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW;
             contextId: string;
             payerParticipantId: string;
             splitMethod: "equal" | "exact" | "percentage" | "shares";
@@ -452,6 +460,10 @@ export declare class TransactionsService {
                 currency?: string | null;
             }[];
         };
+        tags: {
+            id: string;
+            name?: string;
+        }[];
         attachments: any[];
         attachmentCount: number;
         activity: {
@@ -503,7 +515,7 @@ export declare class TransactionsService {
         updatedByUserId: string | null;
         updatedByUser: import("@database/entities").User | null;
         lineItems: TransactionLineItem[];
-        tagLinks: import("@database/entities").TransactionTag[];
+        tagLinks: TransactionTag[];
         version: number;
         deletedAt: Date | null;
         id: string;
@@ -543,9 +555,9 @@ export declare class TransactionsService {
             userId?: undefined;
             participants?: undefined;
         };
-        documentSummary: Record<string, any> | DocumentProcessingResponse;
+        documentSummary: DocumentProcessingResponse | Record<string, any>;
         collaboration: {
-            contextType: TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
+            contextType: "family" | "group" | "shared" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW;
             contextId: string;
             payerParticipantId: string;
             splitMethod: "equal" | "exact" | "percentage" | "shares";
@@ -602,6 +614,10 @@ export declare class TransactionsService {
                 currency?: string | null;
             }[];
         };
+        tags: {
+            id: string;
+            name?: string;
+        }[];
         attachments: any[];
         attachmentCount: number;
         activity: {
@@ -653,7 +669,7 @@ export declare class TransactionsService {
         updatedByUserId: string | null;
         updatedByUser: import("@database/entities").User | null;
         lineItems: TransactionLineItem[];
-        tagLinks: import("@database/entities").TransactionTag[];
+        tagLinks: TransactionTag[];
         version: number;
         deletedAt: Date | null;
         id: string;
@@ -702,9 +718,9 @@ export declare class TransactionsService {
             userId?: undefined;
             participants?: undefined;
         };
-        documentSummary: Record<string, any> | DocumentProcessingResponse;
+        documentSummary: DocumentProcessingResponse | Record<string, any>;
         collaboration: {
-            contextType: TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
+            contextType: "family" | "group" | "shared" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW;
             contextId: string;
             payerParticipantId: string;
             splitMethod: "equal" | "exact" | "percentage" | "shares";
@@ -761,6 +777,10 @@ export declare class TransactionsService {
                 currency?: string | null;
             }[];
         };
+        tags: {
+            id: string;
+            name?: string;
+        }[];
         attachments: any[];
         attachmentCount: number;
         activity: {
@@ -812,7 +832,7 @@ export declare class TransactionsService {
         updatedByUserId: string | null;
         updatedByUser: import("@database/entities").User | null;
         lineItems: TransactionLineItem[];
-        tagLinks: import("@database/entities").TransactionTag[];
+        tagLinks: TransactionTag[];
         version: number;
         deletedAt: Date | null;
         id: string;
@@ -864,7 +884,7 @@ export declare class TransactionsService {
         updatedByUserId: string | null;
         updatedByUser: import("@database/entities").User | null;
         lineItems: TransactionLineItem[];
-        tagLinks: import("@database/entities").TransactionTag[];
+        tagLinks: TransactionTag[];
         attachments: import("@database/entities").TransactionAttachment[];
         version: number;
         deletedAt: Date | null;
@@ -907,7 +927,7 @@ export declare class TransactionsService {
         };
         documentSummary: Record<string, unknown>;
         collaboration: {
-            contextType: TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
+            contextType: "family" | "group" | "shared" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW;
             contextId: string;
             payerParticipantId: string;
             splitMethod: "equal" | "exact" | "percentage" | "shares";
@@ -964,6 +984,10 @@ export declare class TransactionsService {
                 currency?: string | null;
             }[];
         };
+        tags: {
+            id: string;
+            name?: string;
+        }[];
         attachments: any[];
         attachmentCount: number;
         activity: {
@@ -1015,7 +1039,7 @@ export declare class TransactionsService {
         updatedByUserId: string | null;
         updatedByUser: import("@database/entities").User | null;
         lineItems: TransactionLineItem[];
-        tagLinks: import("@database/entities").TransactionTag[];
+        tagLinks: TransactionTag[];
         version: number;
         deletedAt: Date | null;
         id: string;
@@ -1033,6 +1057,7 @@ export declare class TransactionsService {
     private getDocumentSummary;
     private serializeTransactionViewWithData;
     private buildDocumentSummaryFromResponse;
+    private mapTagLinks;
     private serializeTransaction;
     cleanupOrphanedStorageFiles(): Promise<void>;
     private getAllReferencedStorageKeys;

@@ -17,9 +17,11 @@ exports.McpService = exports.TOOL_PERMISSIONS = exports.MCP_TOOLS = void 0;
 const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const transactions_service_1 = require("../transactions/transactions.service");
+const transaction_import_service_1 = require("../transactions/transaction-import.service");
 const accounts_service_1 = require("../accounts/accounts.service");
 const account_matching_service_1 = require("../accounts/account-matching.service");
 const categories_service_1 = require("../categories/categories.service");
+const tags_service_1 = require("../tags/tags.service");
 const budgets_service_1 = require("../budgets/budgets.service");
 const groups_service_1 = require("../groups/groups.service");
 const analytics_service_1 = require("../analytics/analytics.service");
@@ -100,12 +102,15 @@ exports.MCP_TOOLS = [
     {
         name: 'transaction_create',
         category: 'transactions',
-        description: "Create a transaction. Pass fields directly for a single transaction — use `lineItems` (each with amount, description, optional categoryId) to record one invoice as ONE transaction with categorized line items, not several transactions. Or pass { transactions: [...] } to create many independent transactions in one call. Every `categoryId` (top-level and per line item) also accepts a plain category name — it is resolved against the user's categories or created if it doesn't exist yet, so you don't need categories_list/category_create first.",
+        description: "Create a transaction. Pass fields directly for a single transaction — use `lineItems` (each with amount, description, optional categoryId) to record one invoice as ONE transaction with categorized line items, not several transactions. Or pass { transactions: [...] } to create many independent transactions in one call. Every `categoryId` (top-level and per line item) also accepts a plain category name — it is resolved against the user's categories or created if it doesn't exist yet, so you don't need categories_list/category_create first. Before inserting, each transaction is matched against existing ones on the same account (same date, amount, and a similar description) — a match is treated as the same real-world purchase: any fields it's missing (category, notes, aiDisplayName/aiIconKey) get filled in and any `attachment` gets attached, instead of creating a second row. The response for a matched one carries `duplicate: true` and `matchedTransactionId` — check for that rather than assuming a fresh id means a new row was made. Safe to retry with the same details after a failed call.",
         scopes: [entities_1.ApiTokenScope.WRITE],
         inputSchema: {
             type: 'object',
             properties: {
-                accountId: { type: 'string' },
+                accountId: {
+                    type: 'string',
+                    description: 'Required for a single transaction — resolve it first with account_resolve or context_list. Omit only when using `transactions` for a bulk create, where each item must carry its own accountId.',
+                },
                 categoryId: {
                     type: 'string',
                     description: 'Category id, or a plain name to resolve/create',
@@ -115,7 +120,11 @@ exports.MCP_TOOLS = [
                 date: isoDate,
                 type: { type: 'string', enum: ['income', 'expense'] },
                 notes: { type: 'string' },
-                tags: { type: 'array', items: { type: 'string' } },
+                tags: {
+                    type: 'array',
+                    items: { type: 'string' },
+                    description: 'Tag names (or ids) — each is resolved against the user\'s tags or created if it doesn\'t exist yet, so you don\'t need a separate tag lookup first.',
+                },
                 aiDisplayName: {
                     type: 'string',
                     description: 'A clean, human-friendly name for this transaction (max 120 chars), distinct from the raw description — e.g. "Weekly groceries" instead of "DMART AUNDH PUNE#4471". Set this yourself when you have enough context; the app will not auto-generate one for transactions created via this tool.',
@@ -210,7 +219,7 @@ exports.MCP_TOOLS = [
     {
         name: 'statement_import',
         category: 'transactions',
-        description: 'The one-call path for "add this expense/receipt/statement": pass { account: {...match fields, same shape as account_resolve}, transactions: [...] } and it resolves or creates the account, then inserts every transaction against it (each transaction can use `lineItems` with a category name, same as transaction_create). Works for a single transaction too — prefer this over account_resolve + transaction_create.',
+        description: 'The one-call path for "add this expense/receipt/statement": pass { account: {...match fields, same shape as account_resolve}, transactions: [...] } and it resolves or creates the account, then inserts every transaction against it (each transaction can use `lineItems` with a category name, same as transaction_create). Works for a single transaction too — prefer this over account_resolve + transaction_create. Each transaction is matched against existing ones first (same account, date, amount, similar description); a match is updated in place — filled-in fields and attachment — instead of duplicated, and the response reports `created` vs `merged` counts.',
         scopes: [entities_1.ApiTokenScope.WRITE],
         inputSchema: {
             type: 'object',
@@ -410,12 +419,14 @@ exports.MCP_TOOLS = [
 ];
 exports.TOOL_PERMISSIONS = Object.fromEntries(exports.MCP_TOOLS.map((t) => [t.name, t.scopes]));
 let McpService = McpService_1 = class McpService {
-    constructor(configService, transactionsService, accountsService, accountMatchingService, categoriesService, budgetsService, groupsService, analyticsService, auditService, apiTokensService, storageService, userRepository) {
+    constructor(configService, transactionsService, transactionImportService, accountsService, accountMatchingService, categoriesService, tagsService, budgetsService, groupsService, analyticsService, auditService, apiTokensService, storageService, userRepository) {
         this.configService = configService;
         this.transactionsService = transactionsService;
+        this.transactionImportService = transactionImportService;
         this.accountsService = accountsService;
         this.accountMatchingService = accountMatchingService;
         this.categoriesService = categoriesService;
+        this.tagsService = tagsService;
         this.budgetsService = budgetsService;
         this.groupsService = groupsService;
         this.analyticsService = analyticsService;
@@ -544,12 +555,22 @@ let McpService = McpService_1 = class McpService {
         }
         const accountResult = await this.accountMatchOrCreate(userId, data.account || {});
         const results = [];
+        let merged = 0;
         for (const tx of data.transactions || []) {
             await this.resolveTransactionCategories(userId, tx);
-            results.push(await this.transactionsService.create(userId, {
-                ...tx,
-                accountId: tx.accountId || accountResult.account.id,
-            }));
+            await this.resolveTransactionTags(userId, tx);
+            const accountId = tx.accountId || accountResult.account.id;
+            const duplicateId = await this.findDuplicateTransactionId(userId, accountId, tx);
+            if (duplicateId) {
+                results.push(await this.mergeIntoExistingTransaction(userId, duplicateId, tx));
+                merged += 1;
+            }
+            else {
+                results.push(await this.transactionsService.create(userId, {
+                    ...tx,
+                    accountId,
+                }));
+            }
         }
         await this.auditAction(userId, {
             accountId: accountResult.account.id,
@@ -560,7 +581,8 @@ let McpService = McpService_1 = class McpService {
             account: accountResult.account,
             accountCreated: accountResult.created,
             accountConfidence: accountResult.confidence,
-            created: results.length,
+            created: results.length - merged,
+            merged,
             transactions: results,
         };
     }
@@ -608,6 +630,65 @@ let McpService = McpService_1 = class McpService {
             }
         }
     }
+    async resolveTagId(userId, value) {
+        if (!value)
+            return undefined;
+        if (McpService_1.UUID_RE.test(value))
+            return value;
+        const matches = await this.tagsService.search(userId, value);
+        const exact = matches.find((t) => t.name.toLowerCase() === value.toLowerCase());
+        if (exact)
+            return exact.id;
+        const created = await this.tagsService.create(userId, { name: value });
+        return created.id;
+    }
+    async resolveTransactionTags(userId, tx) {
+        if (!Array.isArray(tx.tags) || tx.tags.length === 0)
+            return;
+        const resolved = await Promise.all(tx.tags.map((name) => this.resolveTagId(userId, name)));
+        const existingIds = Array.isArray(tx.tagIds) ? tx.tagIds : [];
+        tx.tagIds = [...new Set([...existingIds, ...resolved.filter(Boolean)])];
+        delete tx.tags;
+    }
+    async findDuplicateTransactionId(userId, accountId, tx) {
+        if (!accountId || !tx.date || tx.amount === undefined || tx.amount === null)
+            return null;
+        const check = await this.transactionImportService.checkDuplicate(userId, accountId, {
+            date: tx.date,
+            description: tx.description || '',
+            amount: Number(tx.amount),
+            type: tx.type === 'income' ? 'credit' : 'debit',
+        });
+        return check.isDuplicate ? (check.duplicateId ?? null) : null;
+    }
+    async mergeIntoExistingTransaction(userId, duplicateId, tx, attachment) {
+        const existing = await this.transactionsService.findOne(duplicateId, userId);
+        const patch = {};
+        if (!existing.categoryId && tx.categoryId)
+            patch.categoryId = tx.categoryId;
+        if (!existing.notes && tx.notes)
+            patch.notes = tx.notes;
+        if (!existing.location && tx.location)
+            patch.location = tx.location;
+        if (!existing.aiDisplayName && tx.aiDisplayName)
+            patch.aiDisplayName = tx.aiDisplayName;
+        if (!existing.aiIconKey && tx.aiIconKey)
+            patch.aiIconKey = tx.aiIconKey;
+        if (Array.isArray(tx.tagIds) && tx.tagIds.length > 0) {
+            const existingTagIds = (existing.tags || []).map((t) => t.id);
+            const mergedTagIds = [...new Set([...existingTagIds, ...tx.tagIds])];
+            if (mergedTagIds.length !== existingTagIds.length)
+                patch.tagIds = mergedTagIds;
+        }
+        let updated = existing;
+        if (Object.keys(patch).length > 0) {
+            updated = await this.transactionsService.update(duplicateId, userId, patch);
+        }
+        if (attachment) {
+            updated = await this.attachInlineImage(userId, duplicateId, attachment, 'invoice');
+        }
+        return { ...updated, duplicate: true, matchedTransactionId: duplicateId };
+    }
     async transactionCreate(userId, data) {
         if (Array.isArray(data.transactions)) {
             if (data.transactions.length > MAX_BULK_TRANSACTIONS) {
@@ -617,12 +698,20 @@ let McpService = McpService_1 = class McpService {
             for (const tx of data.transactions) {
                 const { attachment, ...txRest } = tx;
                 await this.resolveTransactionCategories(userId, txRest);
-                let created = await this.transactionsService.create(userId, txRest);
-                if (txRest.split) {
-                    await this.groupsService.splitTransaction(userId, created.id, txRest.split);
+                await this.resolveTransactionTags(userId, txRest);
+                const duplicateId = await this.findDuplicateTransactionId(userId, txRest.accountId, txRest);
+                let created;
+                if (duplicateId) {
+                    created = await this.mergeIntoExistingTransaction(userId, duplicateId, txRest, attachment);
                 }
-                if (attachment) {
-                    created = await this.attachInlineImage(userId, created.id, attachment, 'invoice');
+                else {
+                    created = await this.transactionsService.create(userId, txRest);
+                    if (txRest.split) {
+                        await this.groupsService.splitTransaction(userId, created.id, txRest.split);
+                    }
+                    if (attachment) {
+                        created = await this.attachInlineImage(userId, created.id, attachment, 'invoice');
+                    }
                 }
                 results.push(created);
             }
@@ -631,12 +720,20 @@ let McpService = McpService_1 = class McpService {
         }
         const { attachment, ...rest } = data;
         await this.resolveTransactionCategories(userId, rest);
-        let transaction = await this.transactionsService.create(userId, rest);
-        if (rest.split) {
-            await this.groupsService.splitTransaction(userId, transaction.id, rest.split);
+        await this.resolveTransactionTags(userId, rest);
+        const duplicateId = await this.findDuplicateTransactionId(userId, rest.accountId, rest);
+        let transaction;
+        if (duplicateId) {
+            transaction = await this.mergeIntoExistingTransaction(userId, duplicateId, rest, attachment);
         }
-        if (attachment) {
-            transaction = await this.attachInlineImage(userId, transaction.id, attachment, 'invoice');
+        else {
+            transaction = await this.transactionsService.create(userId, rest);
+            if (rest.split) {
+                await this.groupsService.splitTransaction(userId, transaction.id, rest.split);
+            }
+            if (attachment) {
+                transaction = await this.attachInlineImage(userId, transaction.id, attachment, 'invoice');
+            }
         }
         await this.auditAction(userId, {
             transactionId: transaction.id,
@@ -899,12 +996,14 @@ McpService.ACCOUNT_MATCH_FIELDS = [
 McpService.UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 exports.McpService = McpService = McpService_1 = __decorate([
     (0, common_1.Injectable)(),
-    __param(11, (0, typeorm_1.InjectRepository)(entities_1.User)),
+    __param(13, (0, typeorm_1.InjectRepository)(entities_1.User)),
     __metadata("design:paramtypes", [config_1.ConfigService,
         transactions_service_1.TransactionsService,
+        transaction_import_service_1.TransactionImportService,
         accounts_service_1.AccountsService,
         account_matching_service_1.AccountMatchingService,
         categories_service_1.CategoriesService,
+        tags_service_1.TagsService,
         budgets_service_1.BudgetsService,
         groups_service_1.GroupsService,
         analytics_service_1.AnalyticsService,

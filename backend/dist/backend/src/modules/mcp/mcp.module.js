@@ -19,6 +19,7 @@ const entities_1 = require("../../database/entities");
 const transactions_module_1 = require("../transactions/transactions.module");
 const accounts_module_1 = require("../accounts/accounts.module");
 const categories_module_1 = require("../categories/categories.module");
+const tags_module_1 = require("../tags/tags.module");
 const budgets_module_1 = require("../budgets/budgets.module");
 const groups_module_1 = require("../groups/groups.module");
 const analytics_module_1 = require("../analytics/analytics.module");
@@ -45,6 +46,7 @@ exports.McpModule = McpModule = __decorate([
             transactions_module_1.TransactionsModule,
             accounts_module_1.AccountsModule,
             categories_module_1.CategoriesModule,
+            tags_module_1.TagsModule,
             budgets_module_1.BudgetsModule,
             groups_module_1.GroupsModule,
             analytics_module_1.AnalyticsModule,

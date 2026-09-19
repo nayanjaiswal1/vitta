@@ -62,7 +62,7 @@ export declare class TransactionDocumentIngestionService {
             };
             documentSummary: DocumentProcessingResponse | Record<string, any>;
             collaboration: {
-                contextType: TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared" | "group" | "family" | "lend" | "borrow";
+                contextType: "family" | "group" | "shared" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW;
                 contextId: string;
                 payerParticipantId: string;
                 splitMethod: "equal" | "exact" | "percentage" | "shares";
@@ -119,6 +119,10 @@ export declare class TransactionDocumentIngestionService {
                     currency?: string | null;
                 }[];
             };
+            tags: {
+                id: string;
+                name?: string;
+            }[];
             attachments: any[];
             attachmentCount: number;
             activity: {

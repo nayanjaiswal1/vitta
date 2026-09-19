@@ -78,6 +78,18 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
         if (!Object.values(entities_1.TransactionType).includes(input.type)) {
             throw new common_1.BadRequestException(`Invalid transaction type: ${input.type}`);
         }
+        if (!input.accountId) {
+            throw new common_1.BadRequestException('accountId is required');
+        }
+        if (!input.description) {
+            throw new common_1.BadRequestException('description is required');
+        }
+        if (!input.date) {
+            throw new common_1.BadRequestException('date is required');
+        }
+        if (!input.lineItems?.length && (input.amount === undefined || input.amount === null)) {
+            throw new common_1.BadRequestException('amount is required');
+        }
         let account = accountCache?.get(input.accountId);
         if (!account) {
             account = await accountRepository.findOne({
@@ -116,13 +128,14 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
         const saved = await manager.save(transaction);
         if (input.tagIds?.length) {
             const tags = await tagRepository.find({
-                where: {
-                    id: (0, typeorm_2.In)(input.tagIds),
-                    userId,
-                },
+                where: [
+                    { id: (0, typeorm_2.In)(input.tagIds), userId },
+                    { id: (0, typeorm_2.In)(input.tagIds), userId: (0, typeorm_2.IsNull)() },
+                ],
             });
             if (tags.length > 0) {
-                await manager.save(saved);
+                const tagTagRepository = manager.getRepository(entities_1.TransactionTag);
+                await tagTagRepository.save(tags.map((tag) => tagTagRepository.create({ transactionId: saved.id, tagId: tag.id })));
             }
         }
         if (input.lineItems?.length) {
@@ -185,6 +198,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             .leftJoinAndSelect('transaction.account', 'account')
             .leftJoinAndSelect('transaction.category', 'category')
             .leftJoinAndSelect('transaction.tagLinks', 'tagLinks')
+            .leftJoinAndSelect('tagLinks.tag', 'tagLinkTag')
             .leftJoinAndSelect('transaction.lineItems', 'lineItems')
             .leftJoinAndSelect('lineItems.category', 'lineItemCategory')
             .leftJoinAndSelect('transaction.ledgerEntry', 'ledgerEntry')
@@ -287,6 +301,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
                 'account',
                 'category',
                 'tagLinks',
+                'tagLinks.tag',
                 'lineItems',
                 'lineItems.category',
                 'ledgerEntry',
@@ -330,7 +345,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             const accountRepo = manager.getRepository(entities_1.Account);
             const transaction = await transactionRepo.findOne({
                 where: { id, userId },
-                relations: ['account', 'category', 'tagLinks'],
+                relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
                 lock: { mode: 'pessimistic_write' },
             });
             if (!transaction) {
@@ -357,7 +372,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
                     await accountRepo.increment({ id: transaction.accountId }, 'balance', balanceDelta);
                 }
             }
-            const { version: _unusedVersion, sourceType, sourceId, ...transactionPatch } = updateDto;
+            const { version: _unusedVersion, sourceType, sourceId, tagIds, ...transactionPatch } = updateDto;
             Object.assign(transaction, {
                 ...transactionPatch,
                 ...(sourceType !== undefined && { sourceKind: sourceType }),
@@ -366,40 +381,68 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
                 metadata: this.buildMetadataPatch(updateDto, transaction.metadata || {}, newAmount, userId, newType, updateDto.currency ?? transaction.currency),
             });
             const updated = await transactionRepo.save(transaction);
+            if (tagIds !== undefined) {
+                const tagLinkRepo = manager.getRepository(entities_1.TransactionTag);
+                const currentTagIds = new Set((transaction.tagLinks || []).map((link) => link.tagId));
+                const nextTagIds = new Set(tagIds);
+                const toRemove = [...currentTagIds].filter((tagId) => !nextTagIds.has(tagId));
+                const toAdd = [...nextTagIds].filter((tagId) => !currentTagIds.has(tagId));
+                if (toRemove.length > 0) {
+                    await tagLinkRepo.delete({ transactionId: id, tagId: (0, typeorm_2.In)(toRemove) });
+                }
+                if (toAdd.length > 0) {
+                    const validTags = await manager.getRepository(entities_1.Tag).find({
+                        where: [
+                            { id: (0, typeorm_2.In)(toAdd), userId },
+                            { id: (0, typeorm_2.In)(toAdd), userId: (0, typeorm_2.IsNull)() },
+                        ],
+                    });
+                    await tagLinkRepo.save(validTags.map((tag) => tagLinkRepo.create({ transactionId: id, tagId: tag.id })));
+                }
+            }
             const newValues = this.serializeTransaction(updated);
-            await this.transactionJobsQueue.add('audit-log', {
-                userId,
-                action: entities_2.AuditAction.UPDATE,
-                transactionId: updated.id,
-                oldValues,
-                newValues,
-                description: `Updated transaction: ${updated.description || 'Untitled'}`,
-            }, {
-                attempts: 3,
-                backoff: {
-                    type: 'exponential',
-                    delay: 2000,
-                },
-            });
+            try {
+                await this.transactionJobsQueue.add('audit-log', {
+                    userId,
+                    action: entities_2.AuditAction.UPDATE,
+                    transactionId: updated.id,
+                    oldValues,
+                    newValues,
+                    description: `Updated transaction: ${updated.description || 'Untitled'}`,
+                }, {
+                    attempts: 3,
+                    backoff: {
+                        type: 'exponential',
+                        delay: 2000,
+                    },
+                });
+            }
+            catch (error) {
+                this.logger.error(`Failed to queue audit-log job for transaction ${updated.id}`, error instanceof Error ? error.stack : String(error));
+            }
             return this.findOne(updated.id, userId);
         });
     }
     async remove(id, userId) {
-        const transaction = await this.transactionRepository.findOne({
-            where: { id, userId },
-            relations: ['account', 'category', 'tagLinks'],
-            lock: { mode: 'pessimistic_write' },
+        return this.dataSource.transaction(async (manager) => {
+            const transactionRepo = manager.getRepository(entities_1.Transaction);
+            const accountRepo = manager.getRepository(entities_1.Account);
+            const transaction = await transactionRepo.findOne({
+                where: { id, userId },
+                relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
+                lock: { mode: 'pessimistic_write' },
+            });
+            if (!transaction) {
+                throw new common_1.NotFoundException('Transaction not found');
+            }
+            const oldValues = this.serializeTransaction(transaction);
+            const balanceChange = transaction.type === entities_1.TransactionType.EXPENSE ? -transaction.amount : transaction.amount;
+            await accountRepo.increment({ id: transaction.accountId }, 'balance', -balanceChange);
+            await transactionRepo.softDelete(id);
+            const deleted = transaction;
+            await this.auditService.logTransactionChange(userId, entities_2.AuditAction.DELETE, deleted.id, oldValues, null, `Deleted transaction: ${transaction.description || 'Untitled'}`);
+            return this.serializeTransactionView(deleted);
         });
-        if (!transaction) {
-            throw new common_1.NotFoundException('Transaction not found');
-        }
-        const oldValues = this.serializeTransaction(transaction);
-        const balanceChange = transaction.type === entities_1.TransactionType.EXPENSE ? -transaction.amount : transaction.amount;
-        await this.accountsService.updateBalance(transaction.accountId, -balanceChange, userId);
-        await this.transactionRepository.softDelete(id);
-        const deleted = transaction;
-        await this.auditService.logTransactionChange(userId, entities_2.AuditAction.DELETE, deleted.id, oldValues, null, `Deleted transaction: ${transaction.description || 'Untitled'}`);
-        return this.serializeTransactionView(deleted);
     }
     async bulkRemove(userId, ids) {
         const uniqueIds = [...new Set(ids)];
@@ -772,7 +815,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
                 id: (0, typeorm_2.In)(uniqueIds),
                 userId,
             },
-            relations: ['account', 'category', 'tagLinks', 'lineItems', 'lineItems.category'],
+            relations: ['account', 'category', 'tagLinks', 'tagLinks.tag', 'lineItems', 'lineItems.category'],
         });
         const byId = new Map(transactions.map((transaction) => [transaction.id, transaction]));
         return uniqueIds.map((id) => {
@@ -785,13 +828,23 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
     }
     async runPostCreateSideEffects(userId, transactions, queuePatterns = true) {
         for (const transaction of transactions) {
-            await this.auditService.logTransactionChange(userId, entities_2.AuditAction.CREATE, transaction.id, null, this.serializeTransaction(transaction), `Created transaction: ${transaction.description || 'Untitled'}`);
+            try {
+                await this.auditService.logTransactionChange(userId, entities_2.AuditAction.CREATE, transaction.id, null, this.serializeTransaction(transaction), `Created transaction: ${transaction.description || 'Untitled'}`);
+            }
+            catch (error) {
+                this.logger.error(`Audit log write failed for transaction ${transaction.id}`, error instanceof Error ? error.stack : String(error));
+            }
             if (queuePatterns) {
-                await this.transactionJobsQueue.add('pattern-learning', { transactionId: transaction.id }, {
-                    attempts: 1,
-                    removeOnComplete: true,
-                    removeOnFail: true,
-                });
+                try {
+                    await this.transactionJobsQueue.add('pattern-learning', { transactionId: transaction.id }, {
+                        attempts: 1,
+                        removeOnComplete: true,
+                        removeOnFail: true,
+                    });
+                }
+                catch (error) {
+                    this.logger.error(`Failed to queue pattern-learning job for transaction ${transaction.id}`, error instanceof Error ? error.stack : String(error));
+                }
             }
         }
     }
@@ -826,6 +879,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             paidBy: this.buildPaidBy(transaction),
             documentSummary,
             collaboration,
+            tags: this.mapTagLinks(transaction),
             attachments: this.extractAttachments(metadata),
             attachmentCount: this.extractAttachments(metadata).length,
             activity: activity.map((entry) => ({
@@ -939,6 +993,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             paidBy: this.buildPaidBy(transaction),
             documentSummary: resolvedDocumentSummary,
             collaboration,
+            tags: this.mapTagLinks(transaction),
             attachments: this.extractAttachments(metadata),
             attachmentCount: this.extractAttachments(metadata).length,
             activity: activity.map((entry) => ({
@@ -976,6 +1031,12 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             responseId: response.id || null,
         };
     }
+    mapTagLinks(transaction) {
+        return (transaction.tagLinks || []).map((link) => ({
+            id: link.tagId,
+            name: link.tag?.name,
+        }));
+    }
     serializeTransaction(transaction) {
         return {
             id: transaction.id,
@@ -995,7 +1056,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
                     name: transaction.account.name,
                 }
                 : { id: transaction.accountId },
-            tags: [],
+            tags: this.mapTagLinks(transaction),
             notes: transaction.notes,
             location: transaction.location,
             status: transaction.metadata?.status || transaction_dto_1.TransactionStatus.CONFIRMED,

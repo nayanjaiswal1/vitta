@@ -1,8 +1,10 @@
 import { ConfigService } from '@nestjs/config';
 import { TransactionsService } from '@modules/transactions/transactions.service';
+import { TransactionImportService } from '@modules/transactions/transaction-import.service';
 import { AccountsService } from '@modules/accounts/accounts.service';
 import { AccountMatchingService } from '@modules/accounts/account-matching.service';
 import { CategoriesService } from '@modules/categories/categories.service';
+import { TagsService } from '@modules/tags/tags.service';
 import { BudgetsService } from '@modules/budgets/budgets.service';
 import { GroupsService } from '@modules/groups/groups.service';
 import { AnalyticsService } from '@modules/analytics/analytics.service';
@@ -35,9 +37,11 @@ export declare const TOOL_PERMISSIONS: Record<string, ApiTokenScope[]>;
 export declare class McpService {
     private readonly configService;
     private readonly transactionsService;
+    private readonly transactionImportService;
     private readonly accountsService;
     private readonly accountMatchingService;
     private readonly categoriesService;
+    private readonly tagsService;
     private readonly budgetsService;
     private readonly groupsService;
     private readonly analyticsService;
@@ -46,7 +50,7 @@ export declare class McpService {
     private readonly storageService;
     private readonly userRepository;
     private readonly logger;
-    constructor(configService: ConfigService, transactionsService: TransactionsService, accountsService: AccountsService, accountMatchingService: AccountMatchingService, categoriesService: CategoriesService, budgetsService: BudgetsService, groupsService: GroupsService, analyticsService: AnalyticsService, auditService: AuditService, apiTokensService: ApiTokensService, storageService: StorageService, userRepository: Repository<User>);
+    constructor(configService: ConfigService, transactionsService: TransactionsService, transactionImportService: TransactionImportService, accountsService: AccountsService, accountMatchingService: AccountMatchingService, categoriesService: CategoriesService, tagsService: TagsService, budgetsService: BudgetsService, groupsService: GroupsService, analyticsService: AnalyticsService, auditService: AuditService, apiTokensService: ApiTokensService, storageService: StorageService, userRepository: Repository<User>);
     validateApiKey(apiKey: string): Promise<ApiToken | null>;
     authenticate(authHeader?: string, apiKeyHeader?: string): Promise<McpSession | null>;
     hasPermission(token: ApiToken, requiredScopes: ApiTokenScope[]): boolean;
@@ -134,6 +138,7 @@ export declare class McpService {
         accountCreated: boolean;
         accountConfidence: number;
         created: number;
+        merged: number;
         transactions: any[];
     }>;
     accountUpdateBalance(userId: string, data: {
@@ -171,12 +176,12 @@ export declare class McpService {
             userId?: undefined;
             participants?: undefined;
         };
-        documentSummary: Record<string, any> | import("@database/entities").DocumentProcessingResponse;
+        documentSummary: import("@database/entities").DocumentProcessingResponse | Record<string, any>;
         collaboration: {
-            contextType: "family" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared" | "group" | "lend" | "borrow";
+            contextType: "family" | "group" | "shared" | "lend" | "borrow" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW;
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "percentage" | "exact" | "shares";
+            splitMethod: "equal" | "exact" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -230,6 +235,10 @@ export declare class McpService {
                 currency?: string | null;
             }[];
         };
+        tags: {
+            id: string;
+            name?: string;
+        }[];
         attachments: any[];
         attachmentCount: number;
         activity: {
@@ -291,6 +300,10 @@ export declare class McpService {
     private static readonly UUID_RE;
     private resolveCategoryId;
     private resolveTransactionCategories;
+    private resolveTagId;
+    private resolveTransactionTags;
+    private findDuplicateTransactionId;
+    private mergeIntoExistingTransaction;
     transactionCreate(userId: string, data: Record<string, any> & {
         transactions?: Record<string, any>[];
     }): Promise<any>;

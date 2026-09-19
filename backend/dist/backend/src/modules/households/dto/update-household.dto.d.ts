@@ -1,5 +1,4 @@
-import { CreateHouseholdDto } from './create-household.dto';
-declare const UpdateHouseholdDto_base: import("@nestjs/mapped-types").MappedType<Partial<CreateHouseholdDto>>;
+declare const UpdateHouseholdDto_base: any;
 export declare class UpdateHouseholdDto extends UpdateHouseholdDto_base {
     version?: number;
 }
