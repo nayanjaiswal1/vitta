@@ -16,7 +16,12 @@ export class StripeService {
     }
 
     this.stripe = new Stripe(apiKey, {
-      apiVersion: '2025-12-15.clover', // Latest API version
+      // Pinned intentionally: the installed `stripe` SDK's types only allow
+      // its own newest API version literal, but this account is provisioned
+      // against 2025-12-15.clover and bumping the pin is a real behavioral
+      // change (Stripe API versions can alter payload shapes) that needs its
+      // own review, not a silent type-error fix.
+      apiVersion: '2025-12-15.clover' as Stripe.LatestApiVersion,
       typescript: true,
     });
 

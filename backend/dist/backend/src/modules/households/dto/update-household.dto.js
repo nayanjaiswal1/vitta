@@ -10,10 +10,10 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateHouseholdDto = void 0;
-const mapped_types_1 = require("@nestjs/mapped-types");
+const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 const create_household_dto_1 = require("./create-household.dto");
-class UpdateHouseholdDto extends (0, mapped_types_1.PartialType)(create_household_dto_1.CreateHouseholdDto) {
+class UpdateHouseholdDto extends (0, swagger_1.PartialType)(create_household_dto_1.CreateHouseholdDto) {
 }
 exports.UpdateHouseholdDto = UpdateHouseholdDto;
 __decorate([
