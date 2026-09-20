@@ -3,11 +3,11 @@ export declare const appConfig: (() => {
     port: number;
     apiPrefix: string;
     frontendUrl: string;
-    corsOrigin: string;
+    corsOrigin: string[];
 }) & import("@nestjs/config").ConfigFactoryKeyHost<{
     nodeEnv: string;
     port: number;
     apiPrefix: string;
     frontendUrl: string;
-    corsOrigin: string;
+    corsOrigin: string[];
 }>;
