@@ -2,6 +2,7 @@ import { Edit, Trash2, TrendingUp } from 'lucide-react';
 import { format } from 'date-fns';
 import { useCurrency } from '@/hooks/useCurrency';
 import { EmptyState, LoadingState } from '@/components/ui/EmptyState';
+import { Button } from '@/components/ui/button';
 import type { Investment } from '@/types';
 
 interface InvestmentsTableProps {

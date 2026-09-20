@@ -17,7 +17,7 @@ interface ElegantTableProps<T> {
   rowActions?: {
     label: string;
     action: string;
-    icon?: React.ReactNode;
+    icon?: React.ElementType;
     className?: string;
     separator?: 'before' | 'after';
   }[];
@@ -89,22 +89,14 @@ export function ElegantTable<T>({
         id: 'actions',
         header: 'Actions',
         cell: ({ row }) => {
-          const menuActions: MenuActionItem[] = rowActions.map((action) => {
-            // Handle both LucideIcon and ReactNode icon types
-            const iconComponent =
-              action.icon && typeof action.icon === 'object' && 'render' in action.icon
-                ? action.icon
-                : action.icon;
-
-            return {
-              id: action.action,
-              icon: iconComponent || (() => null),
-              label: action.label,
-              onClick: () => onRowAction?.(action.action, row.original),
-              className: action.className,
-              separator: action.separator,
-            };
-          });
+          const menuActions: MenuActionItem[] = rowActions.map((action) => ({
+            id: action.action,
+            icon: action.icon || (() => null),
+            label: action.label,
+            onClick: () => onRowAction?.(action.action, row.original),
+            className: action.className,
+            separator: action.separator,
+          }));
 
           return (
             <ConfigDrivenMenu

@@ -142,14 +142,17 @@ export default function TransactionCards({
                     </span>
                   </>
                 )}
-                {transaction.reviewRequired && (
-                  <>
-                    <span>•</span>
-                    <span className="flex items-center gap-1 text-warning">
-                      <AlertCircle className="h-3 w-3" />
-                      Needs verification
-                    </span>
-                  </>
+                <span>•</span>
+                {transaction.reviewRequired ? (
+                  <span className="flex items-center gap-1 text-warning">
+                    <AlertCircle className="h-3 w-3" />
+                    Needs verification
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-1 text-success">
+                    <CheckCircle className="h-3 w-3" />
+                    Verified
+                  </span>
                 )}
               </div>
             </div>

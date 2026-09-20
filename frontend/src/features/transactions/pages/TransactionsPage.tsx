@@ -288,17 +288,16 @@ export default function TransactionsPage() {
   };
 
   const handleBulkVerify = async () => {
-    const idsToVerify = selectedTransactionsNeedingReview.map((t) => t.id);
-    if (idsToVerify.length === 0) return;
+    if (selectedIds.length === 0) return;
     try {
       await Promise.all(
-        idsToVerify.map((id) =>
+        selectedIds.map((id) =>
           transactionsApi.update(id, { reviewRequired: false, status: 'confirmed' }),
         ),
       );
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       toast.success(
-        `${idsToVerify.length} transaction${idsToVerify.length > 1 ? 's' : ''} verified`,
+        `${selectedIds.length} transaction${selectedIds.length > 1 ? 's' : ''} verified`,
       );
       setSelectedIds([]);
     } catch (error: any) {
@@ -397,11 +396,6 @@ export default function TransactionsPage() {
     transactionData.length,
   );
   const unverifiedCount = transactionData.filter((t) => t.reviewRequired).length;
-
-  const selectedTransactionsNeedingReview = useMemo(
-    () => transactionData.filter((t) => selectedIds.includes(t.id) && t.reviewRequired),
-    [transactionData, selectedIds],
-  );
 
   // The one budget (if any) covering the filtered category *right now* — a budget list can
   // hold past/future periods for the same category, so this isn't just "the first result".
@@ -606,12 +600,10 @@ export default function TransactionsPage() {
             {selectedIds.length} transaction(s) selected
           </span>
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            {selectedTransactionsNeedingReview.length > 0 && (
-              <Button onClick={handleBulkVerify} variant="default" className="flex-1 sm:flex-none">
-                <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span>Verify Selected ({selectedTransactionsNeedingReview.length})</span>
-              </Button>
-            )}
+            <Button onClick={handleBulkVerify} variant="default" className="flex-1 sm:flex-none">
+              <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span>Verify Selected</span>
+            </Button>
             <Button
               onClick={handleBulkDelete}
               variant="destructive"
