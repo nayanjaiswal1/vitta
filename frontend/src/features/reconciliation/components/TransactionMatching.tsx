@@ -6,12 +6,14 @@ interface TransactionMatchingProps {
   reconciliation: any;
   onMatch: (reconciliationTransactionId: string, transactionId: string) => void;
   onUnmatch: (reconciliationTransactionId: string) => void;
+  isLoading?: boolean;
 }
 
 export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
   reconciliation,
   onMatch,
   onUnmatch,
+  isLoading,
 }) => {
   const matchedTransactions = useMemo(() => {
     return reconciliation?.reconciliationTransactions?.filter((rt: any) => rt.matched) || [];
@@ -97,6 +99,7 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
                 statementTransaction={rt}
                 onMatch={onMatch}
                 availableTransactions={availableTransactions}
+                disabled={isLoading}
               />
             ))}
           </div>
@@ -112,7 +115,12 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
           </h3>
           <div className="space-y-3">
             {matchedTransactions.map((rt: any) => (
-              <MatchCard key={rt.id} statementTransaction={rt} onUnmatch={onUnmatch} />
+              <MatchCard
+                key={rt.id}
+                statementTransaction={rt}
+                onUnmatch={onUnmatch}
+                disabled={isLoading}
+              />
             ))}
           </div>
         </div>

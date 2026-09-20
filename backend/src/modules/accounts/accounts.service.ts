@@ -205,6 +205,7 @@ export class AccountsService {
       ...(updateDto.statementPassword !== undefined && {
         statementPassword: updateDto.statementPassword,
       }),
+      ...(updateDto.ifscCode !== undefined && { ifscCode: updateDto.ifscCode }),
     };
 
     if (updateData.statementPassword) {

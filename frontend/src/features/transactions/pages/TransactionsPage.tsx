@@ -18,6 +18,7 @@ import {
   RefreshCw,
   ChevronDown,
   Filter,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -48,7 +49,7 @@ import { Button } from '@/components/ui/button';
 import { extractArrayData } from '@/utils/response';
 import { hasNoDataYet } from '@/lib/utils';
 import type { Transaction } from '@/types/entities';
-import { useDeleteTransaction } from '../hooks/useTransactionMutations';
+import { useDeleteTransaction, useVerifyTransaction } from '../hooks/useTransactionMutations';
 
 interface ModalState {
   historyTransaction: Transaction | null;
@@ -100,7 +101,6 @@ export default function TransactionsPage() {
       'endDate',
       'minAmount',
       'maxAmount',
-      'isVerified',
     ];
     return getParams(filterKeys);
   }, [getParams]);
@@ -147,6 +147,7 @@ export default function TransactionsPage() {
   const { data: splitTransactionData } = useTransactionById(splitTransactionId!);
 
   const deleteTransaction = useDeleteTransaction();
+  const verifyTransaction = useVerifyTransaction();
 
   const bulkDeleteMutation = useMutation({
     mutationFn: transactionsApi.bulkDelete,
@@ -224,7 +225,6 @@ export default function TransactionsPage() {
       'endDate',
       'minAmount',
       'maxAmount',
-      'isVerified',
     ];
 
     // Convert filters to the right format
@@ -255,7 +255,6 @@ export default function TransactionsPage() {
       'endDate',
       'minAmount',
       'maxAmount',
-      'isVerified',
     ];
     removeParams(filterKeys);
   };
@@ -282,6 +281,29 @@ export default function TransactionsPage() {
         await bulkDeleteMutation.mutateAsync(selectedIds);
       },
     });
+  };
+
+  const handleVerify = (transaction: Transaction) => {
+    verifyTransaction.mutate({ id: transaction.id, version: transaction.version });
+  };
+
+  const handleBulkVerify = async () => {
+    const idsToVerify = selectedTransactionsNeedingReview.map((t) => t.id);
+    if (idsToVerify.length === 0) return;
+    try {
+      await Promise.all(
+        idsToVerify.map((id) =>
+          transactionsApi.update(id, { reviewRequired: false, status: 'confirmed' }),
+        ),
+      );
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      toast.success(
+        `${idsToVerify.length} transaction${idsToVerify.length > 1 ? 's' : ''} verified`,
+      );
+      setSelectedIds([]);
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || 'Failed to verify transactions');
+    }
   };
 
   const handleUnmerge = async (id: string) => {
@@ -374,7 +396,12 @@ export default function TransactionsPage() {
     Boolean(searchTerm) || activeFiltersCount > 0,
     transactionData.length,
   );
-  const unverifiedCount = transactionData.filter((t) => !t.isVerified).length;
+  const unverifiedCount = transactionData.filter((t) => t.reviewRequired).length;
+
+  const selectedTransactionsNeedingReview = useMemo(
+    () => transactionData.filter((t) => selectedIds.includes(t.id) && t.reviewRequired),
+    [transactionData, selectedIds],
+  );
 
   // The one budget (if any) covering the filtered category *right now* — a budget list can
   // hold past/future periods for the same category, so this isn't just "the first result".
@@ -579,6 +606,12 @@ export default function TransactionsPage() {
             {selectedIds.length} transaction(s) selected
           </span>
           <div className="flex items-center gap-2 w-full sm:w-auto">
+            {selectedTransactionsNeedingReview.length > 0 && (
+              <Button onClick={handleBulkVerify} variant="default" className="flex-1 sm:flex-none">
+                <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                <span>Verify Selected ({selectedTransactionsNeedingReview.length})</span>
+              </Button>
+            )}
             <Button
               onClick={handleBulkDelete}
               variant="destructive"
@@ -608,6 +641,7 @@ export default function TransactionsPage() {
           onDelete={handleDelete}
           onHistory={handleHistory}
           onUnmerge={handleUnmerge}
+          onVerify={handleVerify}
           onRowClick={handleRowClick}
           selectable
           selectedIds={selectedIds}
@@ -630,6 +664,7 @@ export default function TransactionsPage() {
           onDelete={handleDelete}
           onHistory={handleHistory}
           onUnmerge={handleUnmerge}
+          onVerify={handleVerify}
           fullPageEmptyState={hasNoTransactions}
           onBulkUpdate={handleBulkUpdate}
           onAddAttachment={handleAddAttachment}

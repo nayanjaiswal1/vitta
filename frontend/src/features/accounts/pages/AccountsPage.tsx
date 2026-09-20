@@ -1,10 +1,10 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'react-hot-toast';
-import { accountsApi } from '@services/api';
+import { accountsApi, exportApi } from '@services/api';
 import { AccountWithStatus, AccountFilters } from '@/types/account.types';
 import { AccountsHeader } from '../components/AccountsHeader';
 import { AccountsList } from '../components/AccountsList';
@@ -29,6 +29,8 @@ interface UIState {
 
 export default function AccountsPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const params = useParams<{ id?: string }>();
   const queryClient = useQueryClient();
   const [ui, setUI] = useState<UIState>({ viewMode: 'list', showFilters: false });
   const [filters, setFilters] = useState<AccountFilters>({
@@ -54,7 +56,25 @@ export default function AccountsPage() {
       },
     });
 
-  const { modalState, accountData, openCreateModal, openEditModal, closeModal } = useAccountModal();
+  const { modalState, accountData, openCreateModal, openEditModalById, closeModal } =
+    useAccountModal();
+
+  // URL is the source of truth for the modal: /accounts/new and /accounts/edit/:id open it
+  // pre-filled, any other /accounts* path keeps it closed. Actions below navigate; this effect
+  // reacts to the resulting URL so deep links and the browser back/forward button behave too.
+  useEffect(() => {
+    if (location.pathname === '/accounts/new') {
+      openCreateModal();
+    } else if (location.pathname.startsWith('/accounts/edit/') && params.id) {
+      openEditModalById(params.id);
+    } else {
+      closeModal();
+    }
+  }, [location.pathname, params.id, openCreateModal, openEditModalById, closeModal]);
+
+  const handleModalClose = useCallback(() => {
+    navigate('/accounts');
+  }, [navigate]);
 
   // Flatten all pages into a single accounts array
   const accounts: AccountWithStatus[] = (data?.pages ?? []).flatMap((page: any) => {
@@ -92,12 +112,29 @@ export default function AccountsPage() {
   });
 
   const handleRowClick = (id: string) => navigate(`/accounts/${id}`);
-  const handleExport = () => toast.success('Exporting accounts data...');
+  const handleExport = async () => {
+    try {
+      const response = await exportApi.exportAccountsCSV();
+      const blob = new Blob([response as any], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `accounts_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      toast.success('Accounts exported successfully!');
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Failed to export accounts'));
+    }
+  };
   const handleActionView = (id: string) => navigate(`/accounts/${id}`);
-  const handleActionEdit = (acc: AccountWithStatus) => openEditModal(acc);
+  const handleActionEdit = (acc: AccountWithStatus) => navigate(`/accounts/edit/${acc.id}`);
   const handleActionDelete = (id: string, name: string) => setArchiveTarget({ id, name });
   const handleActionRestore = (id: string) => restoreMutation.mutate(id);
-  const handleActionReconcile = () => toast('Reconcile coming soon');
+  const handleActionReconcile = (account: AccountWithStatus) =>
+    navigate(`/accounts/${account.id}/reconcile`);
 
   const actions = {
     onView: handleActionView,
@@ -122,7 +159,7 @@ export default function AccountsPage() {
           onToggleFilters={() => setUI((prev) => ({ ...prev, showFilters: !prev.showFilters }))}
           viewMode={ui.viewMode}
           onViewModeChange={(mode) => setUI((prev) => ({ ...prev, viewMode: mode }))}
-          onAddAccount={openCreateModal}
+          onAddAccount={() => navigate('/accounts/new')}
           isFetching={isFetching}
         />
 
@@ -181,9 +218,15 @@ export default function AccountsPage() {
       </div>
 
       <AccountModal
+        // Remounts the form once the fetched account data actually arrives, so the fields
+        // aren't stuck with react-hook-form's initial (blank) defaultValues from before the
+        // fetch resolved — matters most for a direct/deep link into /accounts/edit/:id.
+        key={
+          modalState.mode === 'edit' ? `edit-${accountData?.id ?? 'loading'}` : modalState.mode
+        }
         account={modalState.mode === 'edit' ? accountData : null}
         isOpen={modalState.mode !== 'closed'}
-        onClose={closeModal}
+        onClose={handleModalClose}
       />
 
       <ConfirmDialog

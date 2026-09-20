@@ -4,6 +4,7 @@
 
 import { memo } from 'react';
 import { useCurrency } from '@/hooks/useCurrency';
+import type { CurrencyCode } from '@/utils/currency';
 
 interface AccountBalanceProps {
   /** Account balance in base currency */
@@ -61,7 +62,7 @@ export const AccountBalance = memo<AccountBalanceProps>(
           ? 'text-muted-foreground'
           : 'text-foreground';
 
-    const formattedAmount = formatLocale(amount);
+    const formattedAmount = formatLocale(amount, currency as CurrencyCode | undefined);
     const ariaLabel = `Balance: ${formattedAmount}${currency ? ` ${currency}` : ''}`;
 
     return (

@@ -20,6 +20,7 @@ interface MatchCardProps {
   onMatch?: (reconciliationTransactionId: string, transactionId: string) => void;
   onUnmatch?: (reconciliationTransactionId: string) => void;
   availableTransactions?: any[];
+  disabled?: boolean;
 }
 
 export const MatchCard: React.FC<MatchCardProps> = ({
@@ -27,6 +28,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({
   onMatch,
   onUnmatch,
   availableTransactions = [],
+  disabled = false,
 }) => {
   const { symbol } = useCurrency();
 
@@ -109,13 +111,14 @@ export const MatchCard: React.FC<MatchCardProps> = ({
                 Select Transaction to Match:
               </label>
               <select
-                className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-primary"
+                className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
                 onChange={(e) => {
                   if (e.target.value && onMatch) {
                     onMatch(statementTransaction.id, e.target.value);
                   }
                 }}
                 defaultValue=""
+                disabled={disabled}
               >
                 <option value="">Select a transaction...</option>
                 {availableTransactions.map((tx) => (
@@ -135,6 +138,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({
               variant="ghost"
               size="sm"
               onClick={() => onUnmatch(statementTransaction.id)}
+              disabled={disabled}
               className="text-destructive hover:text-destructive hover:bg-destructive/10"
             >
               Unmatch

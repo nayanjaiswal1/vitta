@@ -16,6 +16,7 @@ import { useQuery } from '@tanstack/react-query';
 import { transactionsApi } from '@services/api';
 import { useReconciliationHistory } from '../hooks/useReconciliation';
 import { useCurrency } from '@/hooks/useCurrency';
+import type { CurrencyCode } from '@/utils/currency';
 
 interface AccountCardsViewProps {
   accounts: any[];
@@ -142,7 +143,7 @@ export function AccountCardsView({
                         {account.name}
                       </h3>
                       <p className="text-3xl font-bold drop-shadow-card tracking-tight">
-                        {formatLocale(account.balance)}
+                        {formatLocale(account.balance, account.currency as CurrencyCode | undefined)}
                       </p>
                     </div>
 
@@ -268,7 +269,10 @@ export function AccountCardsView({
                             }`}
                           >
                             {transaction.type === 'income' ? '+' : '-'}
-                            {formatLocale(transaction.amount)}
+                            {formatLocale(
+                              transaction.amount,
+                              selectedAccount?.currency as CurrencyCode | undefined,
+                            )}
                           </p>
                         </div>
                       ))}
@@ -368,7 +372,10 @@ export function AccountCardsView({
                               <div>
                                 <p className="text-xs text-muted-foreground">Statement Balance</p>
                                 <p className="font-semibold text-foreground">
-                                  {formatLocale(reconciliation.statementBalance)}
+                                  {formatLocale(
+                                    reconciliation.statementBalance,
+                                    selectedAccount?.currency as CurrencyCode | undefined,
+                                  )}
                                 </p>
                               </div>
                               <div>

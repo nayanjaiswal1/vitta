@@ -1,9 +1,9 @@
 import { useForm, FieldValues, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { FormConfig } from '@/types/form.types';
 import { FormField } from './FormField';
-import { Loader2 } from 'lucide-react';
+import { Loader2, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 import { cn } from '../../lib/utils';
@@ -83,6 +83,14 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
     watch,
   } = form;
 
+  const [expandedSections, setExpandedSections] = useState<Record<number, boolean>>(() => {
+    const initial: Record<number, boolean> = {};
+    config.sections.forEach((section, index) => {
+      if (section.collapsible) initial[index] = !!section.defaultExpanded;
+    });
+    return initial;
+  });
+
   // Notify parent of dirty state changes for form protection
   useEffect(() => {
     if (onDirtyChange) {
@@ -122,6 +130,8 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
             }
           }
 
+          const isExpanded = !section.collapsible || !!expandedSections[sectionIndex];
+
           return (
             <div key={sectionIndex} className="space-y-4">
               {section.title && (
@@ -133,41 +143,65 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
                 </div>
               )}
 
-              <div
-                className={`
-                  grid gap-4
-                  ${section.columns ? `grid-cols-${section.columns}` : 'grid-cols-1'}
-                `}
-                style={{
-                  gridTemplateColumns: section.columns
-                    ? `repeat(${section.columns}, minmax(0, 1fr))`
-                    : undefined,
-                }}
-              >
-                {section.fields.map((field, fieldIndex) => {
-                  const shouldShowField =
-                    !field.condition ||
-                    (typeof field.condition === 'function' ? field.condition(values) : true);
+              {section.collapsible && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setExpandedSections((prev) => ({ ...prev, [sectionIndex]: !isExpanded }))
+                  }
+                  className="flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+                  aria-expanded={isExpanded}
+                >
+                  {isExpanded
+                    ? section.collapseLabel || 'Show less'
+                    : section.expandLabel || 'Show more'}
+                  {isExpanded ? (
+                    <ChevronUp className="h-4 w-4" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4" />
+                  )}
+                </button>
+              )}
 
-                  if (!shouldShowField) return null;
+              {isExpanded && (
+                <div
+                  className={`
+                    grid gap-4
+                    ${section.columns ? `grid-cols-${section.columns}` : 'grid-cols-1'}
+                  `}
+                  style={{
+                    gridTemplateColumns: section.columns
+                      ? `repeat(${section.columns}, minmax(0, 1fr))`
+                      : undefined,
+                  }}
+                >
+                  {section.fields.map((field, fieldIndex) => {
+                    const shouldShowField =
+                      !field.condition ||
+                      (typeof field.condition === 'function' ? field.condition(values) : true);
 
-                  return (
-                    <div
-                      key={`${sectionIndex}-${fieldIndex}`}
-                      style={{
-                        gridColumn: field.grid?.colSpan ? `span ${field.grid.colSpan}` : undefined,
-                        gridRow: field.grid?.rowSpan ? `span ${field.grid.rowSpan}` : undefined,
-                      }}
-                    >
-                      <FormField
-                        field={field as any}
-                        form={form as any}
-                        renderFieldExtra={renderFieldExtra}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
+                    if (!shouldShowField) return null;
+
+                    return (
+                      <div
+                        key={`${sectionIndex}-${fieldIndex}`}
+                        style={{
+                          gridColumn: field.grid?.colSpan
+                            ? `span ${field.grid.colSpan}`
+                            : undefined,
+                          gridRow: field.grid?.rowSpan ? `span ${field.grid.rowSpan}` : undefined,
+                        }}
+                      >
+                        <FormField
+                          field={field as any}
+                          form={form as any}
+                          renderFieldExtra={renderFieldExtra}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           );
         })}

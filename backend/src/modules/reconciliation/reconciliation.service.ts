@@ -9,6 +9,7 @@ import {
   Transaction,
   Account,
   AccountReconciliationStatus,
+  AccountType,
 } from '@database/entities';
 import {
   StartReconciliationDto,
@@ -33,6 +34,11 @@ export class ReconciliationService {
   async startReconciliation(userId: string, dto: StartReconciliationDto): Promise<Reconciliation> {
     const account = await this.accountRepository.findOne({ where: { id: dto.accountId, userId } });
     if (!account) throw new NotFoundException('Account not found');
+    if (account.type === AccountType.CASH) {
+      throw new BadRequestException(
+        'Cash accounts have no external statement to reconcile against',
+      );
+    }
 
     const existing = await this.reconciliationRepository.findOne({
       where: { accountId: dto.accountId, userId, status: ReconciliationStatus.IN_PROGRESS },

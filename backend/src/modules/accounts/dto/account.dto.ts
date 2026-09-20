@@ -114,4 +114,10 @@ export class UpdateAccountDto {
   @IsString()
   @MaxLength(200)
   statementPassword?: string;
+
+  @ApiPropertyOptional({ description: 'IFSC code, used for statement/email account matching' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  ifscCode?: string;
 }

@@ -35,6 +35,22 @@ export function useUpdateTransaction() {
   });
 }
 
+export function useVerifyTransaction() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, version }: { id: string; version?: number }) =>
+      transactionsApi.update(id, { reviewRequired: false, status: 'confirmed', version }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      toast.success('Transaction verified');
+    },
+    onError: (error) => {
+      handleMutationError(error, 'Failed to verify transaction');
+    },
+  });
+}
+
 export function useDeleteTransaction() {
   const queryClient = useQueryClient();
 

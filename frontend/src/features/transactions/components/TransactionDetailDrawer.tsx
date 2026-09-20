@@ -505,6 +505,16 @@ export default function TransactionDetailDrawer({
                 transaction={transaction}
                 onAction={(actionId: string) => {
                   switch (actionId) {
+                    case 'verify':
+                      updateTransaction.mutate({
+                        id: transaction.id,
+                        data: {
+                          reviewRequired: false,
+                          status: 'confirmed',
+                          version: transaction.version,
+                        },
+                      });
+                      break;
                     case 'edit':
                       onEdit(transaction);
                       break;

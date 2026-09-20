@@ -10,7 +10,7 @@
  * - Extends with conditional actions based on transaction state
  */
 
-import { Edit, History, Trash2, Users, Link2, Upload, Repeat } from 'lucide-react';
+import { Edit, History, Trash2, Users, Link2, Upload, Repeat, ShieldCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 /**
@@ -26,6 +26,7 @@ export enum TransactionActionId {
   UNMERGE = 'unmerge',
   MARK = 'mark',
   DUPLICATE = 'duplicate',
+  VERIFY = 'verify',
 }
 
 /**
@@ -118,6 +119,13 @@ export const TRANSACTION_TABLE_ACTIONS: TransactionAction[] = [
  */
 export const TRANSACTION_CARD_ACTIONS: TransactionAction[] = [
   {
+    id: TransactionActionId.VERIFY,
+    label: 'Verify',
+    icon: ShieldCheck,
+    variant: 'default',
+    showLabel: true,
+  },
+  {
     id: TransactionActionId.EDIT,
     label: 'Edit',
     icon: Edit,
@@ -153,6 +161,13 @@ export const TRANSACTION_CARD_ACTIONS: TransactionAction[] = [
  * Detail drawer context actions
  */
 export const TRANSACTION_DETAIL_ACTIONS: TransactionAction[] = [
+  {
+    id: TransactionActionId.VERIFY,
+    label: 'Verify',
+    icon: ShieldCheck,
+    variant: 'default',
+    showLabel: true,
+  },
   {
     id: TransactionActionId.EDIT,
     label: 'Edit',

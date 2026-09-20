@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { Settings, Plus, RotateCcw, Save, X, GripVertical, Eye } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useWidgetPreferences } from '../hooks/useWidgetPreferences';
@@ -14,6 +14,12 @@ export function DashboardCustomizer({ isCustomizing, onToggleCustomizing }: Prop
   const { resetToDefault, isResetting } = useWidgetPreferences();
   const [showGallery, setShowGallery] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [showHelpTooltip, setShowHelpTooltip] = useState(true);
+
+  // Reshow the tip each time customization mode is (re-)entered, rather than only once ever.
+  useEffect(() => {
+    if (isCustomizing) setShowHelpTooltip(true);
+  }, [isCustomizing]);
 
   const handleReset = () => {
     resetToDefault();
@@ -135,14 +141,14 @@ export function DashboardCustomizer({ isCustomizing, onToggleCustomizing }: Prop
       )}
 
       {/* Help Tooltip */}
-      {isCustomizing && (
+      {isCustomizing && showHelpTooltip && (
         <div className="fixed top-20 right-6 z-40 bg-primary/10 border border-primary/20 rounded-lg p-4 max-w-sm shadow-card-hover animate-fade-in-left">
           <div className="flex items-start justify-between mb-2">
             <h4 className="font-semibold text-primary">Customization Mode</h4>
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => {}}
+              onClick={() => setShowHelpTooltip(false)}
               aria-label="Close help"
               className="text-primary hover:text-primary"
             >

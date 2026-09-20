@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { ArrowUpRight, ArrowDownRight, CheckCircle } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight, CheckCircle, AlertCircle } from 'lucide-react';
 import { VirtualCardList } from '@/components/virtual';
 import { useCurrency } from '@/hooks/useCurrency';
 import { QuickMarkDropdown } from './QuickMarkDropdown';
@@ -16,6 +16,7 @@ interface TransactionCardsProps {
   onDelete: (id: string) => void;
   onHistory: (transaction: Transaction) => void;
   onUnmerge?: (id: string) => void;
+  onVerify?: (transaction: Transaction) => void;
   onRowClick?: (transaction: Transaction) => void;
   selectable?: boolean;
   selectedIds?: string[];
@@ -32,6 +33,7 @@ export default function TransactionCards({
   onDelete,
   onHistory,
   onUnmerge,
+  onVerify,
   onRowClick,
   selectable,
   selectedIds = [],
@@ -140,6 +142,15 @@ export default function TransactionCards({
                     </span>
                   </>
                 )}
+                {transaction.reviewRequired && (
+                  <>
+                    <span>•</span>
+                    <span className="flex items-center gap-1 text-warning">
+                      <AlertCircle className="h-3 w-3" />
+                      Needs verification
+                    </span>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -159,6 +170,9 @@ export default function TransactionCards({
             transaction={transaction}
             onAction={(actionId: string) => {
               switch (actionId) {
+                case 'verify':
+                  onVerify?.(transaction);
+                  break;
                 case 'edit':
                   onEdit(transaction);
                   break;

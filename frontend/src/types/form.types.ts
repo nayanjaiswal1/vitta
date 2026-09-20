@@ -112,6 +112,17 @@ export interface FormSection<TFieldValues extends Record<string, any> = any> {
   fields: FieldConfig<TFieldValues>[];
   columns?: number;
   condition?: FieldCondition | ((values: Partial<TFieldValues>) => boolean);
+  /**
+   * When true, this section's fields are hidden behind a "Show more" toggle button
+   * instead of a form field — independent of react-hook-form state.
+   */
+  collapsible?: boolean;
+  /** Whether a collapsible section starts expanded. Default: false. */
+  defaultExpanded?: boolean;
+  /** Label for the toggle button when collapsed. Default: "Show more". */
+  expandLabel?: string;
+  /** Label for the toggle button when expanded. Default: "Show less". */
+  collapseLabel?: string;
 }
 
 /**

@@ -26,15 +26,28 @@ export function useAccountModal() {
   });
 
   const openCreateModal = useCallback(() => {
-    setModalState({ mode: 'create' });
+    setModalState((prev) => (prev.mode === 'create' ? prev : { mode: 'create' }));
   }, []);
 
   const openEditModal = useCallback((account: AccountWithStatus) => {
-    setModalState({ mode: 'edit', accountId: account.id, account });
+    setModalState((prev) =>
+      prev.mode === 'edit' && prev.accountId === account.id
+        ? prev
+        : { mode: 'edit', accountId: account.id, account },
+    );
+  }, []);
+
+  /** Opens edit mode from just an id (e.g. a deep-linked URL) — the account query fetches the rest. */
+  const openEditModalById = useCallback((accountId: string) => {
+    setModalState((prev) =>
+      prev.mode === 'edit' && prev.accountId === accountId
+        ? prev
+        : { mode: 'edit', accountId, account: { id: accountId } as AccountWithStatus },
+    );
   }, []);
 
   const closeModal = useCallback(() => {
-    setModalState({ mode: 'closed' });
+    setModalState((prev) => (prev.mode === 'closed' ? prev : { mode: 'closed' }));
   }, []);
 
   return {
@@ -43,6 +56,7 @@ export function useAccountModal() {
     isLoadingAccount,
     openCreateModal,
     openEditModal,
+    openEditModalById,
     closeModal,
   };
 }

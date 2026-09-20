@@ -14,7 +14,7 @@ import {
 } from '@database/entities';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
 import { DocumentProcessingReview } from '@database/entities/document-processing-review.entity';
-import { DocumentReviewStatus, SubscriptionTier } from '@database/entities/enums';
+import { AccountType, DocumentReviewStatus, SubscriptionTier } from '@database/entities/enums';
 import { User } from '@database/entities';
 import { AiService } from '../ai/ai.service';
 import { GeminiService } from '../ai/gemini.service';
@@ -1566,12 +1566,16 @@ export class DocumentProcessingService {
       throw new NotFoundException('User not found');
     }
 
-    if (
-      !(await this.accountRepository.findOne({
-        where: { id: dto.accountId, userId },
-      }))
-    ) {
+    const account = await this.accountRepository.findOne({
+      where: { id: dto.accountId, userId },
+    });
+    if (!account) {
       throw new NotFoundException('Account not found');
+    }
+    if (account.type === AccountType.CASH) {
+      throw new BadRequestException(
+        'Cash accounts have no bank statement to upload — statement processing is not available for this account type',
+      );
     }
 
     const fileHash = await this.computeFileHash(file);

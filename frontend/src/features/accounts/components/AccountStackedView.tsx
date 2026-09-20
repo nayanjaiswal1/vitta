@@ -16,6 +16,7 @@ import { AccountActions } from './AccountActions';
 import { AccountBadge } from './AccountBadge';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { isCashAccount, getAccountSubtitle } from '../config/account-type-config';
 
 interface AccountStackedViewProps {
   accounts: AccountWithStatus[];
@@ -36,6 +37,8 @@ export const AccountStackedView = memo<AccountStackedViewProps>(({ accounts, act
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
       {accounts.map((account) => {
         const isArchived = account.isActive === false;
+        const isCash = isCashAccount(account.type);
+        const subtitle = getAccountSubtitle(account);
         return (
           <div
             key={account.id}
@@ -61,11 +64,7 @@ export const AccountStackedView = memo<AccountStackedViewProps>(({ accounts, act
                     </span>
                   )}
                 </div>
-                {(account.institutionName || account.bankName) && (
-                  <p className="text-sm text-muted-foreground mb-2">
-                    {account.institutionName || account.bankName}
-                  </p>
-                )}
+                {subtitle && <p className="text-sm text-muted-foreground mb-2">{subtitle}</p>}
                 <p className="text-xs text-muted-foreground font-mono">
                   •••• {account.id.slice(-4)}
                 </p>
@@ -85,9 +84,11 @@ export const AccountStackedView = memo<AccountStackedViewProps>(({ accounts, act
               {/* Type & Status */}
               <div className="flex items-center gap-3 pt-2">
                 <AccountBadge type={account.type as AccountType} />
-                <ReconciliationStatusBadge
-                  status={account.reconciliationStatus as ReconciliationStatus}
-                />
+                {!isCash && (
+                  <ReconciliationStatusBadge
+                    status={account.reconciliationStatus as ReconciliationStatus}
+                  />
+                )}
               </div>
 
               {/* View Details Link */}

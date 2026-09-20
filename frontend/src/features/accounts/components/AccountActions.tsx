@@ -8,6 +8,7 @@ import { Edit2, RefreshCcw, Archive, ArchiveRestore } from 'lucide-react';
 import { AccountWithStatus, AccountActions as AccountActionsType } from '@/types/account.types';
 import { Button } from '@/components/ui/button';
 import { ConfigDrivenMenu, MenuActionItem } from '@/components/shared/ConfigDrivenMenu';
+import { isCashAccount } from '../config/account-type-config';
 
 interface AccountActionsProps {
   account: AccountWithStatus;
@@ -37,16 +38,21 @@ interface AccountActionsProps {
 export const AccountActions = memo<AccountActionsProps>(
   ({ account, actions, variant = 'dropdown', className = '' }) => {
     const isArchived = account.isActive === false;
+    const isCash = isCashAccount(account.type);
 
     const menuActions: MenuActionItem[] = [
-      {
-        id: 'reconcile',
-        icon: RefreshCcw,
-        label: 'Reconcile Account',
-        onClick: () => {
-          actions.onReconcile(account);
-        },
-      },
+      ...(isCash
+        ? []
+        : [
+            {
+              id: 'reconcile',
+              icon: RefreshCcw,
+              label: 'Reconcile Account',
+              onClick: () => {
+                actions.onReconcile(account);
+              },
+            },
+          ]),
       {
         id: 'edit',
         icon: Edit2,
@@ -95,16 +101,18 @@ export const AccountActions = memo<AccountActionsProps>(
         className={`flex items-center justify-end gap-2 ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => actions.onReconcile(account)}
-          className="text-primary hover:bg-primary/10"
-          aria-label={`Reconcile ${account.name}`}
-          title="Reconcile"
-        >
-          <RefreshCcw className="h-4 w-4" strokeWidth={2} />
-        </Button>
+        {!isCash && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => actions.onReconcile(account)}
+            className="text-primary hover:bg-primary/10"
+            aria-label={`Reconcile ${account.name}`}
+            title="Reconcile"
+          >
+            <RefreshCcw className="h-4 w-4" strokeWidth={2} />
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="icon"

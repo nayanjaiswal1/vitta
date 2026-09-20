@@ -12,6 +12,7 @@ import {
   Link2,
   PenLine,
   SlidersHorizontal,
+  ShieldCheck,
 } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { CurrencyCode } from '@/utils/currency';
@@ -58,6 +59,7 @@ interface ElegantTransactionTableProps {
   onSplit?: (transaction: Transaction) => void;
   onNavigateToSource?: (sourceType: string, sourceId: string) => void;
   onLink?: (transaction: Transaction) => void;
+  onVerify?: (transaction: Transaction) => void;
   loading?: boolean;
   hiddenColumns?: string[];
   fullPageEmptyState?: boolean;
@@ -87,6 +89,7 @@ export function ElegantTransactionTable({
   onSplit,
   onNavigateToSource,
   onLink,
+  onVerify,
   loading,
   hiddenColumns = [],
   fullPageEmptyState,
@@ -416,6 +419,11 @@ export function ElegantTransactionTable({
           const aiDisplayName = (row.original as any).aiDisplayName;
           const attachmentCount = row.original.attachments?.length || 0;
           const hasAttachments = attachmentCount > 0;
+          const needsVerification = !!row.original.reviewRequired;
+          const handleVerifyClick = (e: React.MouseEvent) => {
+            e.stopPropagation();
+            onVerify?.(row.original);
+          };
           const TxnIcon = !isEditing ? getTransactionIcon(row.original as any) : null;
           const primaryText = aiDisplayName || displayValue;
           const showSubtitle = aiDisplayName && aiDisplayName !== displayValue;
@@ -539,6 +547,24 @@ export function ElegantTransactionTable({
                         title={`${attachmentCount} attachment${attachmentCount > 1 ? 's' : ''}`}
                       >
                         <Paperclip className="h-3 w-3 text-muted-foreground" />
+                      </span>
+                    )}
+                    {needsVerification ? (
+                      <button
+                        type="button"
+                        className="flex flex-shrink-0 items-center gap-0.5 rounded-full bg-warning/10 px-1.5 py-0.5 text-warning hover:bg-warning/20"
+                        title="Needs verification — click to verify"
+                        onClick={handleVerifyClick}
+                      >
+                        <ShieldCheck className="h-3 w-3" />
+                        <span className="text-[10px] font-medium leading-none">Verify</span>
+                      </button>
+                    ) : (
+                      <span
+                        className="flex flex-shrink-0 items-center text-success"
+                        title="Verified"
+                      >
+                        <ShieldCheck className="h-3 w-3" />
                       </span>
                     )}
                     <span className="truncate text-sm text-foreground">{primaryText}</span>

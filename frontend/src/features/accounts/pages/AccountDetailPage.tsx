@@ -25,9 +25,11 @@ import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ConfigDrivenMenu, MenuActionItem } from '@/components/shared/ConfigDrivenMenu';
 import { useCurrency } from '@/hooks/useCurrency';
+import type { CurrencyCode } from '@/utils/currency';
 import { Helmet } from 'react-helmet-async';
 import { toast } from 'react-hot-toast';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
+import { AccountTypeCode, isCashAccount } from '../config/account-type-config';
 
 type TabValue = 'transactions' | 'statements';
 
@@ -78,6 +80,15 @@ export default function AccountDetailPage() {
       return () => clearLabel(path);
     }
   }, [account?.name, id, setLabel, clearLabel]);
+
+  // Cash accounts have no bank statement to upload/reconcile — bounce off the
+  // Statements tab (including direct URL navigation) once we know the account type.
+  useEffect(() => {
+    if (isCashAccount(account?.type) && activeTab === 'statements') {
+      setActiveTab('transactions');
+      navigate(`/accounts/${id}`, { replace: true });
+    }
+  }, [account?.type, activeTab, id, navigate]);
 
   // Update balance mutation
   const updateBalanceMutation = useMutation({
@@ -148,14 +159,14 @@ export default function AccountDetailPage() {
   };
 
   const getAccountIcon = (type: string) => {
-    switch (type) {
-      case 'bank':
+    switch (type as AccountTypeCode) {
+      case AccountTypeCode.BANK:
         return Banknote;
-      case 'card':
+      case AccountTypeCode.CARD:
         return CreditCard;
-      case 'wallet':
+      case AccountTypeCode.WALLET:
         return Wallet;
-      case 'cash':
+      case AccountTypeCode.CASH:
         return DollarSign;
       default:
         return Wallet;
@@ -294,7 +305,10 @@ export default function AccountDetailPage() {
                 ) : (
                   <div className="group flex items-center gap-2">
                     <span className="text-2xl font-bold text-primary-foreground tracking-tight">
-                      {formatLocale(Number(account.balance ?? 0))}
+                      {formatLocale(
+                        Number(account.balance ?? 0),
+                        account.currency as CurrencyCode | undefined,
+                      )}
                     </span>
                     <Button
                       variant="ghost"
@@ -358,29 +372,31 @@ export default function AccountDetailPage() {
                   />
                   Transactions
                 </Button>
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    setActiveTab('statements');
-                    navigate(`/accounts/${id}/statements`);
-                  }}
-                  className={`group flex items-center gap-2 rounded-none border-b-2 h-auto py-4 px-1 text-sm font-medium transition-all ${
-                    activeTab === 'statements'
-                      ? 'border-primary text-primary'
-                      : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
-                  }`}
-                >
-                  <FileText
-                    className={`w-4 h-4 ${activeTab === 'statements' ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`}
-                  />
-                  Statements
-                </Button>
+                {!isCashAccount(account.type) && (
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setActiveTab('statements');
+                      navigate(`/accounts/${id}/statements`);
+                    }}
+                    className={`group flex items-center gap-2 rounded-none border-b-2 h-auto py-4 px-1 text-sm font-medium transition-all ${
+                      activeTab === 'statements'
+                        ? 'border-primary text-primary'
+                        : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                    }`}
+                  >
+                    <FileText
+                      className={`w-4 h-4 ${activeTab === 'statements' ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`}
+                    />
+                    Statements
+                  </Button>
+                )}
               </div>
             </div>
 
             <div className="p-6 bg-muted/30 min-h-[500px]">
               {activeTab === 'transactions' && <TransactionsTab accountId={account.id ?? id!} />}
-              {activeTab === 'statements' && (
+              {activeTab === 'statements' && !isCashAccount(account.type) && (
                 <StatementsTab accountId={account.id ?? id!} accountName={account.name} />
               )}
             </div>

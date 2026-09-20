@@ -1,5 +1,6 @@
 import { Edit, Trash2, Clock, CheckCircle } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
+import type { CurrencyCode } from '@/utils/currency';
 import { Card, Badge, Button } from '@/design-system';
 
 interface AccountGridCardProps {
@@ -101,7 +102,7 @@ export function AccountGridCard({
           {/* Balance (Prominent) */}
           <div>
             <p className="text-3xl font-bold tracking-tight text-foreground">
-              {formatLocale(account.balance)}
+              {formatLocale(account.balance, account.currency as CurrencyCode | undefined)}
             </p>
           </div>
         </div>

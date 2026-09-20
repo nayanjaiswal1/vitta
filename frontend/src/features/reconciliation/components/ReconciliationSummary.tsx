@@ -1,5 +1,5 @@
 ﻿import React from 'react';
-import { CheckCircle, AlertCircle, DollarSign, Calendar } from 'lucide-react';
+import { CheckCircle, AlertCircle, DollarSign, Calendar, Loader2 } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Button } from '@/components/ui/button';
 
@@ -7,12 +7,14 @@ interface ReconciliationSummaryProps {
   reconciliation: any;
   onComplete?: () => void;
   onCancel?: () => void;
+  isCompleting?: boolean;
 }
 
 export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
   reconciliation,
   onComplete,
   onCancel,
+  isCompleting = false,
 }) => {
   const { symbol } = useCurrency();
 
@@ -163,16 +165,23 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
       {/* Action Buttons */}
       {reconciliation.status === 'in_progress' && (
         <div className="flex gap-4 justify-end">
-          <Button onClick={onCancel} variant="outline">
+          <Button onClick={onCancel} variant="outline" disabled={isCompleting}>
             Cancel
           </Button>
-          <button
+          <Button
             onClick={onComplete}
-            disabled={reconciliation.unmatchedCount > 0 && !isBalanced}
-            className="px-6 py-2 bg-success text-white rounded-lg hover:bg-success/90 transition-colors disabled:bg-muted/10 disabled:cursor-not-allowed"
+            disabled={isCompleting || (reconciliation.unmatchedCount > 0 && !isBalanced)}
+            className="bg-success text-white hover:bg-success/90 flex items-center gap-2"
           >
-            Complete Reconciliation
-          </button>
+            {isCompleting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Completing...
+              </>
+            ) : (
+              'Complete Reconciliation'
+            )}
+          </Button>
         </div>
       )}
 

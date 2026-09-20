@@ -101,11 +101,11 @@ export const protectedRoutes: RouteObject[] = [
     path: '/accounts/:id/statements',
     element: <AccountDetailPage />,
   },
-
   {
-    path: '/reconciliation',
+    path: '/accounts/:accountId/reconcile',
     element: <ReconciliationPage />,
   },
+
   {
     path: '/reconciliation/:reconciliationId',
     element: <ReconciliationPage />,
