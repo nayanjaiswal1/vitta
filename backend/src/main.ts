@@ -124,9 +124,10 @@ async function bootstrap() {
   // grant alongside the app's own frontend origin (independent of and in addition to
   // the MCP endpoints' bearer-token auth, which CORS doesn't affect either way).
   app.enableCors({
-    origin: [configService.get<string>('app.corsOrigin'), 'https://claude.ai'].filter(
-      Boolean,
-    ) as string[],
+    origin: [
+      ...(configService.get<string[]>('app.corsOrigin') || []),
+      'https://claude.ai',
+    ].filter(Boolean),
     credentials: true,
   });
 
