@@ -1,11 +1,13 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { MatchCard } from './MatchCard';
-import { AlertCircle, CheckCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle, CheckCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface TransactionMatchingProps {
   reconciliation: any;
-  onMatch: (reconciliationTransactionId: string, transactionId: string) => void;
-  onUnmatch: (reconciliationTransactionId: string) => void;
+  onMatch: (transactionId: string) => void;
+  onUnmatch: (reconciliationLineId: string) => void;
+  onMatchAll?: () => void;
   isLoading?: boolean;
 }
 
@@ -13,26 +15,16 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
   reconciliation,
   onMatch,
   onUnmatch,
+  onMatchAll,
   isLoading,
 }) => {
-  const matchedTransactions = useMemo(() => {
-    return reconciliation?.reconciliationTransactions?.filter((rt: any) => rt.matched) || [];
-  }, [reconciliation]);
+  const availableTransactions = reconciliation?.availableTransactions || [];
+  const reconciliationLines = reconciliation?.reconciliationLines || [];
+  const matchedCount = reconciliation?.matchedCount ?? reconciliationLines.length;
+  const unmatchedCount = reconciliation?.unmatchedCount ?? availableTransactions.length;
+  const totalCount = reconciliation?.statementTransactionCount ?? matchedCount + unmatchedCount;
 
-  const unmatchedTransactions = useMemo(() => {
-    return reconciliation?.reconciliationTransactions?.filter((rt: any) => !rt.matched) || [];
-  }, [reconciliation]);
-
-  // Available transactions are those in the account that are not yet matched
-  const availableTransactions = useMemo(() => {
-    // This would ideally come from the reconciliation data
-    // For now, we'll return an empty array as the backend would need to provide this
-    return [];
-  }, []);
-
-  const matchRate = reconciliation?.statementTransactionCount
-    ? Math.round((matchedTransactions.length / reconciliation.statementTransactionCount) * 100)
-    : 0;
+  const matchRate = totalCount ? Math.round((matchedCount / totalCount) * 100) : 0;
 
   return (
     <div className="space-y-6">
@@ -42,9 +34,7 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">Total Transactions</p>
-              <p className="text-2xl font-bold text-foreground">
-                {reconciliation?.statementTransactionCount || 0}
-              </p>
+              <p className="text-2xl font-bold text-foreground">{totalCount}</p>
             </div>
             <AlertCircle className="w-8 h-8 text-muted-foreground" />
           </div>
@@ -53,8 +43,8 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
         <div className="bg-card p-4 rounded-lg shadow border border-success/30">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Matched</p>
-              <p className="text-2xl font-bold text-success">{matchedTransactions.length}</p>
+              <p className="text-sm text-muted-foreground">Cleared</p>
+              <p className="text-2xl font-bold text-success">{matchedCount}</p>
             </div>
             <CheckCircle className="w-8 h-8 text-success" />
           </div>
@@ -63,8 +53,8 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
         <div className="bg-card p-4 rounded-lg shadow border border-warning/30">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Unmatched</p>
-              <p className="text-2xl font-bold text-warning">{unmatchedTransactions.length}</p>
+              <p className="text-sm text-muted-foreground">Not Yet Cleared</p>
+              <p className="text-2xl font-bold text-warning">{unmatchedCount}</p>
             </div>
             <AlertCircle className="w-8 h-8 text-warning" />
           </div>
@@ -86,19 +76,33 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
       </div>
 
       {/* Unmatched Transactions */}
-      {unmatchedTransactions.length > 0 && (
+      {availableTransactions.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-            <AlertCircle className="w-5 h-5 text-warning" />
-            Unmatched Transactions ({unmatchedTransactions.length})
-          </h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+              <AlertCircle className="w-5 h-5 text-warning" />
+              Not Yet Cleared ({availableTransactions.length})
+            </h3>
+            {onMatchAll && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onMatchAll}
+                disabled={isLoading}
+                className="flex items-center gap-2"
+              >
+                <CheckCheck className="w-4 h-4" />
+                Mark All Cleared
+              </Button>
+            )}
+          </div>
           <div className="space-y-3">
-            {unmatchedTransactions.map((rt: any) => (
+            {availableTransactions.map((tx: any) => (
               <MatchCard
-                key={rt.id}
-                statementTransaction={rt}
+                key={tx.id}
+                transaction={tx}
+                matched={false}
                 onMatch={onMatch}
-                availableTransactions={availableTransactions}
                 disabled={isLoading}
               />
             ))}
@@ -107,17 +111,20 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
       )}
 
       {/* Matched Transactions */}
-      {matchedTransactions.length > 0 && (
+      {reconciliationLines.length > 0 && (
         <div>
           <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
             <CheckCircle className="w-5 h-5 text-success" />
-            Matched Transactions ({matchedTransactions.length})
+            Cleared ({reconciliationLines.length})
           </h3>
           <div className="space-y-3">
-            {matchedTransactions.map((rt: any) => (
+            {reconciliationLines.map((line: any) => (
               <MatchCard
-                key={rt.id}
-                statementTransaction={rt}
+                key={line.id}
+                transaction={line.transaction}
+                matched
+                matchConfidence={line.matchConfidence}
+                reconciliationLineId={line.id}
                 onUnmatch={onUnmatch}
                 disabled={isLoading}
               />
@@ -126,10 +133,12 @@ export const TransactionMatching: React.FC<TransactionMatchingProps> = ({
         </div>
       )}
 
-      {reconciliation?.reconciliationTransactions?.length === 0 && (
+      {totalCount === 0 && (
         <div className="text-center py-12 bg-muted rounded-lg">
           <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-          <p className="text-muted-foreground">No statement transactions uploaded yet.</p>
+          <p className="text-muted-foreground">
+            No transactions found on this account for the reconciliation period yet.
+          </p>
         </div>
       )}
     </div>

@@ -13,6 +13,7 @@ export declare class ReconciliationService {
     completeReconciliation(userId: string, reconciliationId: string, dto: CompleteReconciliationDto): Promise<Reconciliation>;
     cancelReconciliation(userId: string, reconciliationId: string): Promise<void>;
     getReconciliation(userId: string, reconciliationId: string): Promise<Reconciliation>;
+    private withSummary;
     getReconciliationHistory(userId: string, accountId: string): Promise<Reconciliation[]>;
     getReconciliationLines(userId: string, reconciliationId: string): Promise<ReconciliationLine[]>;
     autoMatchTransactions(userId: string, reconciliationId: string): Promise<{

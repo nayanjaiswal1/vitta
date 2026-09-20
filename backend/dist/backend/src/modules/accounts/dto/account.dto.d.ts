@@ -20,4 +20,5 @@ export declare class UpdateAccountDto {
     accountNumber?: string;
     description?: string;
     statementPassword?: string;
+    ifscCode?: string;
 }

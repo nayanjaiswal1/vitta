@@ -1043,10 +1043,14 @@ let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProc
         if (!user) {
             throw new common_1.NotFoundException('User not found');
         }
-        if (!(await this.accountRepository.findOne({
+        const account = await this.accountRepository.findOne({
             where: { id: dto.accountId, userId },
-        }))) {
+        });
+        if (!account) {
             throw new common_1.NotFoundException('Account not found');
+        }
+        if (account.type === enums_1.AccountType.CASH) {
+            throw new common_1.BadRequestException('Cash accounts have no bank statement to upload — statement processing is not available for this account type');
         }
         const fileHash = await this.computeFileHash(file);
         await this.ensureUniqueDocument(userId, fileHash, false);

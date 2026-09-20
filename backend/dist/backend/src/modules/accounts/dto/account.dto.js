@@ -147,4 +147,11 @@ __decorate([
     (0, class_validator_1.MaxLength)(200),
     __metadata("design:type", String)
 ], UpdateAccountDto.prototype, "statementPassword", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'IFSC code, used for statement/email account matching' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(64),
+    __metadata("design:type", String)
+], UpdateAccountDto.prototype, "ifscCode", void 0);
 //# sourceMappingURL=account.dto.js.map

@@ -40,7 +40,10 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
   const [startData, setStartData] = useState({
     startDate: firstOfMonthIso(),
     endDate: todayIso(),
-    statementBalance: accountBalance !== undefined ? String(accountBalance) : '',
+    // Statement balance is a non-negative magnitude (how it reads on the paper
+    // statement), but the account's own balance can be negative for
+    // liabilities like credit cards, so normalize the sign on prefill.
+    statementBalance: accountBalance !== undefined ? String(Math.abs(accountBalance)) : '',
   });
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -71,6 +74,8 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
       errors.statementBalance = 'Statement balance is required';
     } else if (Number.isNaN(parseFloat(startData.statementBalance))) {
       errors.statementBalance = 'Enter a valid number';
+    } else if (parseFloat(startData.statementBalance) < 0) {
+      errors.statementBalance = 'Enter the balance as shown on your statement (a positive number)';
     }
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
@@ -102,14 +107,18 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
     }
   };
 
-  const handleMatch = async (reconciliationTransactionId: string, transactionId: string) => {
+  // The backend has no separate "statement transaction" record to match
+  // against — a match just marks one of the account's own transactions as
+  // cleared, so `transactionId` doubles as the (unused-server-side but
+  // required) reconciliationTransactionId.
+  const handleMatch = async (transactionId: string) => {
     if (!reconciliationId) return;
 
     try {
       await matchTransaction({
         reconciliationId,
         data: {
-          reconciliationTransactionId,
+          reconciliationTransactionId: transactionId,
           transactionId,
           isManual: true,
         },
@@ -119,13 +128,33 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
     }
   };
 
-  const handleUnmatch = async (reconciliationTransactionId: string) => {
+  const handleMatchAll = async () => {
+    if (!reconciliationId || !reconciliation?.availableTransactions?.length) return;
+
+    for (const tx of reconciliation.availableTransactions) {
+      try {
+        await matchTransaction({
+          reconciliationId,
+          data: {
+            reconciliationTransactionId: tx.id,
+            transactionId: tx.id,
+            isManual: true,
+          },
+        });
+      } catch (error) {
+        console.error('Failed to mark transaction cleared:', error);
+        break;
+      }
+    }
+  };
+
+  const handleUnmatch = async (reconciliationLineId: string) => {
     if (!reconciliationId) return;
 
     try {
       await unmatchTransaction({
         reconciliationId,
-        data: { reconciliationTransactionId },
+        data: { reconciliationTransactionId: reconciliationLineId },
       });
     } catch (error) {
       console.error('Failed to unmatch transaction:', error);
@@ -266,11 +295,12 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
               label="Statement Balance"
               helperText={
                 accountBalance !== undefined
-                  ? "Pre-filled with the account's current balance — adjust to match your statement."
+                  ? "Pre-filled from the account's current balance — adjust to match your statement."
                   : undefined
               }
               type="number"
               step="0.01"
+              min="0"
               value={startData.statementBalance}
               onChange={(e) => {
                 setStartData({ ...startData, statementBalance: e.target.value });
@@ -337,6 +367,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
               reconciliation={reconciliation}
               onMatch={handleMatch}
               onUnmatch={handleUnmatch}
+              onMatchAll={handleMatchAll}
               isLoading={isLoading}
             />
             <div className="flex justify-between pt-4">

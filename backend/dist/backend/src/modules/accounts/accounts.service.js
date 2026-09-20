@@ -151,6 +151,7 @@ let AccountsService = AccountsService_1 = class AccountsService {
             ...(updateDto.statementPassword !== undefined && {
                 statementPassword: updateDto.statementPassword,
             }),
+            ...(updateDto.ifscCode !== undefined && { ifscCode: updateDto.ifscCode }),
         };
         if (updateData.statementPassword) {
             updateData.statementPassword = (0, encryption_util_1.encrypt)(updateData.statementPassword);
