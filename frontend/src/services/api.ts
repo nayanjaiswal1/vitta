@@ -9,6 +9,7 @@ export { sessionsApi } from './api/sessions.api';
 export { accountsApi } from './api/accounts.api';
 export { transactionsApi } from './api/transactions.api';
 export { categoriesApi, tagsApi } from './api/categories.api';
+export type { CategoryUsage } from './api/categories.api';
 export { budgetsApi } from './api/budgets.api';
 export { settingsApi } from './api/settings.api';
 export { groupsApi } from './api/groups.api';

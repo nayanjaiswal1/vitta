@@ -12,6 +12,7 @@ export { transactionsApi } from './transactions.api';
 
 // Organization
 export { categoriesApi, tagsApi } from './categories.api';
+export type { CategoryUsage } from './categories.api';
 export { budgetsApi } from './budgets.api';
 export { settingsApi } from './settings.api';
 

@@ -3,6 +3,7 @@ import { useAuditLogs, useAuditStatistics, useRefreshAuditLogs } from '../hooks/
 import { FieldDiff } from '@components/audit/FieldDiff';
 import { Activity, Search, Download, AlertCircle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Tabs } from '@components/tabs';
 import { selectClassName } from '@/components/ui/select';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -264,30 +265,16 @@ export const ActivityLogPage: React.FC = () => {
       <div className="border-b border-border bg-card px-6 pt-4">
         <div className="flex items-end justify-between">
           {/* Tabs */}
-          <div className="flex gap-4">
-            <Button
-              variant="ghost"
-              onClick={() => setActiveTab('overview')}
-              className={`rounded-none border-b-2 h-auto pb-2 px-1 text-sm font-medium transition-colors ${
-                activeTab === 'overview'
-                  ? 'border-border text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Overview
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={() => setActiveTab('logs')}
-              className={`rounded-none border-b-2 h-auto pb-2 px-1 text-sm font-medium transition-colors ${
-                activeTab === 'logs'
-                  ? 'border-border text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Activity Logs
-            </Button>
-          </div>
+          <Tabs
+            tabs={[
+              { id: 'overview', label: 'Overview' },
+              { id: 'logs', label: 'Activity Logs' },
+            ]}
+            activeTab={activeTab}
+            onTabChange={(id) => setActiveTab(id as TabType)}
+            variant="underline"
+            className="!border-b-0"
+          />
 
           {/* Actions */}
           <div className="flex items-center gap-2 pb-2">

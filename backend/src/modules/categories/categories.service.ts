@@ -218,9 +218,33 @@ export class CategoriesService {
       throw new ForbiddenException('Cannot delete default categories');
     }
 
+    // Block deletion while the category is still in use, rather than silently
+    // orphaning linked records (see getCategoryUsage for what counts as "in use").
+    const blockers = await this.getCategoryUsage(id);
+    if (Object.values(blockers).some((count) => count > 0)) {
+      throw new ConflictException({
+        statusCode: 409,
+        message: `"${category.name}" is still in use and can't be deleted`,
+        blockers,
+      });
+    }
+
     // Soft delete
     category.isActive = false;
     return this.categoryRepository.save(category);
+  }
+
+  // What's currently attached to a category — used to block deletion and to explain why.
+  async getCategoryUsage(id: string) {
+    const [transactions, budgets, reminders, spendingLimits, children] = await Promise.all([
+      this.dataSource.getRepository(Transaction).count({ where: { categoryId: id } }),
+      this.dataSource.getRepository(Budget).count({ where: { categoryId: id } }),
+      this.dataSource.getRepository(Reminder).count({ where: { categoryId: id } }),
+      this.dataSource.getRepository(SpendingLimit).count({ where: { categoryId: id } }),
+      this.categoryRepository.count({ where: { parentId: id, isActive: true } }),
+    ]);
+
+    return { transactions, budgets, reminders, spendingLimits, children };
   }
 
   async getDescendants(id: string, userId: string) {

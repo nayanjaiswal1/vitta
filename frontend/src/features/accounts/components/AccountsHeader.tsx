@@ -1,5 +1,6 @@
 import { Search, Filter, LayoutGrid, List, Plus, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Tabs } from '@components/tabs';
 
 interface AccountsHeaderProps {
   searchQuery: string;
@@ -50,26 +51,16 @@ export function AccountsHeader({
           Filter
         </Button>
 
-        <div className="flex items-center p-1 bg-muted/10 rounded-lg border border-border">
-          <Button
-            type="button"
-            variant={viewMode === 'list' ? 'secondary' : 'ghost'}
-            size="icon"
-            onClick={() => onViewModeChange('list')}
-            className="h-7 w-7"
-          >
-            <List className="w-4 h-4" />
-          </Button>
-          <Button
-            type="button"
-            variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
-            size="icon"
-            onClick={() => onViewModeChange('grid')}
-            className="h-7 w-7"
-          >
-            <LayoutGrid className="w-4 h-4" />
-          </Button>
-        </div>
+        <Tabs
+          tabs={[
+            { id: 'list', label: 'List view', icon: <List className="w-4 h-4" /> },
+            { id: 'grid', label: 'Grid view', icon: <LayoutGrid className="w-4 h-4" /> },
+          ]}
+          activeTab={viewMode}
+          onTabChange={(id) => onViewModeChange(id as 'list' | 'grid')}
+          variant="pills"
+          iconOnly
+        />
 
         <Button type="button" variant="default" size="sm" onClick={onAddAccount}>
           <Plus className="w-4 h-4" />

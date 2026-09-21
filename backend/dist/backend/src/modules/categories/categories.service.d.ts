@@ -68,6 +68,13 @@ export declare class CategoriesService {
     findOne(id: string, userId: string): Promise<Category>;
     update(id: string, userId: string, updateDto: UpdateCategoryDto): Promise<Category>;
     remove(id: string, userId: string): Promise<Category>;
+    getCategoryUsage(id: string): Promise<{
+        transactions: number;
+        budgets: number;
+        reminders: number;
+        spendingLimits: number;
+        children: number;
+    }>;
     getDescendants(id: string, userId: string): Promise<Category[]>;
     getAncestors(id: string, userId: string): Promise<Category[]>;
     private wouldCreateCycle;

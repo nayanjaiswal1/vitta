@@ -22,6 +22,7 @@ import { StatementsTab } from '../components/StatementsTab';
 import { TransactionsTab } from '../components/TransactionsTab';
 import { QueryBoundary } from '@/design-system';
 import { Button } from '@/components/ui/button';
+import { Tabs } from '@components/tabs';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ConfigDrivenMenu, MenuActionItem } from '@/components/shared/ConfigDrivenMenu';
 import { useCurrency } from '@/hooks/useCurrency';
@@ -353,45 +354,32 @@ export default function AccountDetailPage() {
 
           {/* Tabs & Content */}
           <div className="bg-card rounded-card border border-border overflow-hidden">
-            <div className="border-b border-border px-6">
-              <div className="flex gap-8">
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    setActiveTab('transactions');
-                    navigate(`/accounts/${id}`);
-                  }}
-                  className={`group flex items-center gap-2 rounded-none border-b-2 h-auto py-4 px-1 text-sm font-medium transition-all ${
-                    activeTab === 'transactions'
-                      ? 'border-primary text-primary'
-                      : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
-                  }`}
-                >
-                  <ArrowLeftRight
-                    className={`w-4 h-4 ${activeTab === 'transactions' ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`}
-                  />
-                  Transactions
-                </Button>
-                {!isCashAccount(account.type) && (
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      setActiveTab('statements');
-                      navigate(`/accounts/${id}/statements`);
-                    }}
-                    className={`group flex items-center gap-2 rounded-none border-b-2 h-auto py-4 px-1 text-sm font-medium transition-all ${
-                      activeTab === 'statements'
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
-                    }`}
-                  >
-                    <FileText
-                      className={`w-4 h-4 ${activeTab === 'statements' ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`}
-                    />
-                    Statements
-                  </Button>
-                )}
-              </div>
+            <div className="px-6 pt-2">
+              <Tabs
+                tabs={[
+                  {
+                    id: 'transactions',
+                    label: 'Transactions',
+                    icon: <ArrowLeftRight className="w-4 h-4" />,
+                  },
+                  ...(!isCashAccount(account.type)
+                    ? [
+                        {
+                          id: 'statements',
+                          label: 'Statements',
+                          icon: <FileText className="w-4 h-4" />,
+                        },
+                      ]
+                    : []),
+                ]}
+                activeTab={activeTab}
+                onTabChange={(tabId) => {
+                  const tab = tabId as TabValue;
+                  setActiveTab(tab);
+                  navigate(tab === 'transactions' ? `/accounts/${id}` : `/accounts/${id}/statements`);
+                }}
+                variant="underline"
+              />
             </div>
 
             <div className="p-6 bg-muted/30 min-h-[500px]">

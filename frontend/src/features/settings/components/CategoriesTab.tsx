@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import { categoriesApi, api } from '@services/api';
+import { categoriesApi, api, type CategoryUsage } from '@services/api';
+import { handleMutationError } from '@/utils/error-handler';
 import { Plus, Sparkles } from 'lucide-react';
 import CategoryModal from './CategoryModal';
 import CategoryList from '@/features/categories/components/CategoryList';
@@ -16,6 +17,25 @@ import { useEntityModal } from '@/hooks/useEntityModal';
 import { Button } from '@/components/ui/button';
 import { QueryBoundary } from '@/design-system';
 import { useQueryArray } from '@/hooks/useQueryArray';
+
+// Turns a usage/blockers count object into readable phrases, e.g. ["19 transactions", "2 sub-categories"].
+function describeUsage(usage: CategoryUsage): string[] {
+  const labels: Array<[number, string, string]> = [
+    [usage.transactions, 'transaction', 'transactions'],
+    [usage.budgets, 'budget', 'budgets'],
+    [usage.reminders, 'reminder', 'reminders'],
+    [usage.spendingLimits, 'spending limit', 'spending limits'],
+    [usage.children, 'sub-category', 'sub-categories'],
+  ];
+  return labels
+    .filter(([count]) => count > 0)
+    .map(([count, singular, plural]) => `${count} ${count === 1 ? singular : plural}`);
+}
+
+function joinReadable(parts: string[]): string {
+  if (parts.length <= 1) return parts.join('');
+  return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+}
 
 export default function CategoriesTab() {
   const queryClient = useQueryClient();
@@ -66,13 +86,48 @@ export default function CategoriesTab() {
   });
 
   const handleDelete = async (id: string, name: string) => {
+    // Check what's attached before showing a destructive confirm — if the category is
+    // still in use, guide the user to fix that first instead of firing the delete and
+    // reacting to a 409.
+    let usage: CategoryUsage | null = null;
+    try {
+      usage = await categoriesApi.getUsage(id);
+    } catch {
+      usage = null; // usage check failed — fall through to the normal delete flow
+    }
+
+    const blockingParts = usage ? describeUsage(usage) : [];
+    if (blockingParts.length > 0) {
+      confirm({
+        title: "Can't delete this category yet",
+        message: `"${name}" still has ${joinReadable(blockingParts)}. Merge it into another category or reassign/remove those first, then delete it again.`,
+        variant: 'info',
+        confirmLabel: 'Open Category Tools',
+        cancelLabel: 'Close',
+        onConfirm: () => {
+          setIsToolsOpen(true);
+        },
+      });
+      return;
+    }
+
     confirm({
       title: 'Delete Category',
       message: `Are you sure you want to delete the category "${name}"? This action cannot be undone.`,
       variant: 'danger',
       confirmLabel: 'Delete',
       onConfirm: async () => {
-        await deleteMutation.mutateAsync(id);
+        try {
+          await deleteMutation.mutateAsync(id);
+        } catch (error: any) {
+          const blockers = error?.response?.data?.error?.blockers as CategoryUsage | undefined;
+          const parts = blockers ? describeUsage(blockers) : [];
+          if (parts.length > 0) {
+            toast.error(`Can't delete "${name}" — it still has ${joinReadable(parts)}.`);
+          } else {
+            handleMutationError(error, 'Failed to delete category');
+          }
+        }
       },
     });
   };

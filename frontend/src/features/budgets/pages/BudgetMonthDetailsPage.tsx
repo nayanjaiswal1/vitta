@@ -24,7 +24,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DynamicIcon } from '@/components/ui/DynamicIcon';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 import { PageTitle } from '@/components/ui/PageTitle';
-import { Button } from '@/components/ui/button';
+import { Tabs } from '@components/tabs';
 import { QueryBoundary } from '@/design-system';
 import { useDeleteBudget } from '../hooks/useBudgetMutations';
 import { useEntityModal } from '@/hooks/useEntityModal';
@@ -210,26 +210,15 @@ export default function BudgetMonthDetailsPage() {
       <div className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <h2 className="text-base font-semibold text-foreground">Budget Categories</h2>
-          <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
-            <Button
-              variant={viewMode === 'card' ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => setViewMode('card')}
-              className="flex items-center gap-2"
-            >
-              <LayoutGrid className="h-3.5 w-3.5" />
-              Grid
-            </Button>
-            <Button
-              variant={viewMode === 'table' ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => setViewMode('table')}
-              className="flex items-center gap-2"
-            >
-              <Table className="h-3.5 w-3.5" />
-              Table
-            </Button>
-          </div>
+          <Tabs
+            tabs={[
+              { id: 'card', label: 'Grid', icon: <LayoutGrid className="h-3.5 w-3.5" /> },
+              { id: 'table', label: 'Table', icon: <Table className="h-3.5 w-3.5" /> },
+            ]}
+            activeTab={viewMode}
+            onTabChange={(id) => setViewMode(id as 'card' | 'table')}
+            variant="pills"
+          />
         </div>
 
         <QueryBoundary
@@ -249,7 +238,10 @@ export default function BudgetMonthDetailsPage() {
         >
           {(list) =>
             viewMode === 'card' ? (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div
+                key="card"
+                className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 animate-in fade-in slide-in-from-bottom-1 duration-300"
+              >
                 {list.map((budget: any) => {
                   const amount = Number(budget.amount) || 0;
                   const spent = Number(budget.spent) || 0;
@@ -367,7 +359,10 @@ export default function BudgetMonthDetailsPage() {
               </div>
             ) : (
               /* Table View */
-              <div className="bg-card rounded-xl border border-border shadow-card overflow-hidden">
+              <div
+                key="table"
+                className="bg-card rounded-xl border border-border shadow-card overflow-hidden animate-in fade-in slide-in-from-bottom-1 duration-300"
+              >
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead className="bg-muted border-b border-border">

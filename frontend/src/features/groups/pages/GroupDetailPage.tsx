@@ -24,6 +24,7 @@ import { AddMemberModal } from '../components/AddMemberModal';
 import { useAuthStore } from '@stores/authStore';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 import { Button } from '@/components/ui/button';
+import { Tabs } from '@components/tabs';
 
 export default function GroupDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -177,43 +178,16 @@ export default function GroupDetailPage() {
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-border">
-        <div className="flex gap-6">
-          <Button
-            onClick={() => setActiveTab('expenses')}
-            variant="ghost"
-            className={`rounded-none border-b-2 h-auto pb-4 px-1 ${
-              activeTab === 'expenses'
-                ? 'border-primary text-primary font-medium'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Expenses
-          </Button>
-          <Button
-            onClick={() => setActiveTab('balances')}
-            variant="ghost"
-            className={`rounded-none border-b-2 h-auto pb-4 px-1 ${
-              activeTab === 'balances'
-                ? 'border-primary text-primary font-medium'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Balances
-          </Button>
-          <Button
-            onClick={() => setActiveTab('members')}
-            variant="ghost"
-            className={`rounded-none border-b-2 h-auto pb-4 px-1 ${
-              activeTab === 'members'
-                ? 'border-primary text-primary font-medium'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Members
-          </Button>
-        </div>
-      </div>
+      <Tabs
+        tabs={[
+          { id: 'expenses', label: 'Expenses' },
+          { id: 'balances', label: 'Balances' },
+          { id: 'members', label: 'Members' },
+        ]}
+        activeTab={activeTab}
+        onTabChange={(id) => setActiveTab(id as 'expenses' | 'balances' | 'members')}
+        variant="underline"
+      />
 
       {/* Tab Content */}
       <div className="min-h-[400px]">

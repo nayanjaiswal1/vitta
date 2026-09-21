@@ -11,6 +11,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Tabs } from '@components/tabs';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { transactionsApi } from '@services/api';
@@ -179,33 +180,22 @@ export function AccountCardsView({
             {/* Glass Panel */}
             <div className="overflow-hidden rounded-card border border-border bg-card shadow-lg">
               {/* Tabs */}
-              <div className="flex border-b border-border bg-muted/40">
-                <Button
-                  variant="ghost"
-                  onClick={() => setActiveTab('transactions')}
-                  className={`flex-1 rounded-none border-b-2 h-auto py-4 px-6 text-sm font-semibold transition-colors ${
-                    activeTab === 'transactions'
-                      ? 'border-primary/40 text-foreground bg-white/50'
-                      : 'border-transparent text-foreground/60 hover:bg-white/30 hover:text-foreground'
-                  }`}
-                >
-                  Transactions
-                </Button>
-                <Button
-                  variant="ghost"
-                  onClick={() => setActiveTab('statements')}
-                  className={`flex-1 rounded-none border-b-2 h-auto py-4 px-6 text-sm font-semibold transition-colors ${
-                    activeTab === 'statements'
-                      ? 'border-primary/40 text-foreground bg-white/50'
-                      : 'border-transparent text-foreground/60 hover:bg-white/30 hover:text-foreground'
-                  }`}
-                >
-                  Statements
-                </Button>
+              <div className="flex items-stretch border-b border-border bg-muted/40">
+                <Tabs
+                  tabs={[
+                    { id: 'transactions', label: 'Transactions' },
+                    { id: 'statements', label: 'Statements' },
+                  ]}
+                  activeTab={activeTab}
+                  onTabChange={(id) => setActiveTab(id as 'transactions' | 'statements')}
+                  variant="underline"
+                  fullWidth
+                  className="flex-1 !border-b-0 [&>button]:py-4 [&>button]:font-semibold"
+                />
                 <Button
                   variant="ghost"
                   onClick={() => onReconcile(selectedAccount)}
-                  className="flex-1 rounded-none border-b-2 border-transparent h-auto py-4 px-6 text-sm font-semibold text-foreground/60 hover:bg-white/30 hover:text-foreground transition-colors"
+                  className="flex-1 rounded-none h-auto py-4 px-6 text-sm font-semibold text-foreground/60 hover:bg-white/30 hover:text-foreground transition-colors"
                 >
                   Upload Statement
                 </Button>

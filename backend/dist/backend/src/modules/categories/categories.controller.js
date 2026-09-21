@@ -45,6 +45,10 @@ let CategoriesController = class CategoriesController {
     findOne(id, userId) {
         return this.categoriesService.findOne(id, userId);
     }
+    async getUsage(id, userId) {
+        await this.categoriesService.findOne(id, userId);
+        return this.categoriesService.getCategoryUsage(id);
+    }
     getDescendants(id, userId) {
         return this.categoriesService.getDescendants(id, userId);
     }
@@ -163,6 +167,15 @@ __decorate([
     __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", void 0)
 ], CategoriesController.prototype, "findOne", null);
+__decorate([
+    (0, common_1.Get)(':id/usage'),
+    (0, swagger_1.ApiOperation)({ summary: "What's currently attached to a category (blocks deletion if non-zero)" }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, current_user_decorator_1.CurrentUser)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:returntype", Promise)
+], CategoriesController.prototype, "getUsage", null);
 __decorate([
     (0, common_1.Get)(':id/descendants'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all descendant categories' }),

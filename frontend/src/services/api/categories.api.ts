@@ -42,10 +42,19 @@ export interface RecalibrationJobResult {
   failedReason?: string;
 }
 
+export interface CategoryUsage {
+  transactions: number;
+  budgets: number;
+  reminders: number;
+  spendingLimits: number;
+  children: number;
+}
+
 export const categoriesApi = {
   getAll: (): ApiResponse<any[]> => api.get('/categories'),
   getTree: (): ApiResponse<any[]> => api.get('/categories/tree'),
   getOne: (id: string): ApiResponse<any> => api.get(`/categories/${id}`),
+  getUsage: (id: string): ApiResponse<CategoryUsage> => api.get(`/categories/${id}/usage`),
   create: (data: any): ApiResponse<any> => api.post('/categories', data),
   update: (id: string, data: any): ApiResponse<any> => api.patch(`/categories/${id}`, data),
   delete: (id: string): ApiResponse<void> => api.delete(`/categories/${id}`),

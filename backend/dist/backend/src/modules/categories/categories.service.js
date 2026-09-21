@@ -159,8 +159,26 @@ let CategoriesService = class CategoriesService {
         if (category.isDefault) {
             throw new common_1.ForbiddenException('Cannot delete default categories');
         }
+        const blockers = await this.getCategoryUsage(id);
+        if (Object.values(blockers).some((count) => count > 0)) {
+            throw new common_1.ConflictException({
+                statusCode: 409,
+                message: `"${category.name}" is still in use and can't be deleted`,
+                blockers,
+            });
+        }
         category.isActive = false;
         return this.categoryRepository.save(category);
+    }
+    async getCategoryUsage(id) {
+        const [transactions, budgets, reminders, spendingLimits, children] = await Promise.all([
+            this.dataSource.getRepository(entities_1.Transaction).count({ where: { categoryId: id } }),
+            this.dataSource.getRepository(entities_1.Budget).count({ where: { categoryId: id } }),
+            this.dataSource.getRepository(entities_1.Reminder).count({ where: { categoryId: id } }),
+            this.dataSource.getRepository(entities_1.SpendingLimit).count({ where: { categoryId: id } }),
+            this.categoryRepository.count({ where: { parentId: id, isActive: true } }),
+        ]);
+        return { transactions, budgets, reminders, spendingLimits, children };
     }
     async getDescendants(id, userId) {
         const category = await this.findOne(id, userId);

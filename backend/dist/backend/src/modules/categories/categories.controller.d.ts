@@ -65,6 +65,13 @@ export declare class CategoriesController {
     }[]>;
     findByType(userId: string, type: CategoryKind): Promise<import("@database/entities").Category[]>;
     findOne(id: string, userId: string): Promise<import("@database/entities").Category>;
+    getUsage(id: string, userId: string): Promise<{
+        transactions: number;
+        budgets: number;
+        reminders: number;
+        spendingLimits: number;
+        children: number;
+    }>;
     getDescendants(id: string, userId: string): Promise<import("@database/entities").Category[]>;
     getAncestors(id: string, userId: string): Promise<import("@database/entities").Category[]>;
     update(id: string, userId: string, updateDto: UpdateCategoryDto): Promise<import("@database/entities").Category>;
