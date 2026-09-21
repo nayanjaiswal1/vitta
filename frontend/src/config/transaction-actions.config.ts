@@ -124,6 +124,7 @@ export const TRANSACTION_CARD_ACTIONS: TransactionAction[] = [
     icon: ShieldCheck,
     variant: 'default',
     showLabel: true,
+    condition: (tx: any) => !!tx.reviewRequired,
   },
   {
     id: TransactionActionId.EDIT,
@@ -167,6 +168,7 @@ export const TRANSACTION_DETAIL_ACTIONS: TransactionAction[] = [
     icon: ShieldCheck,
     variant: 'default',
     showLabel: true,
+    condition: (tx: any) => !!tx.reviewRequired,
   },
   {
     id: TransactionActionId.EDIT,

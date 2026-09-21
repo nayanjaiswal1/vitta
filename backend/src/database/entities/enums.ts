@@ -320,6 +320,7 @@ export enum JobKind {
   DATA_EXPORT = 'data_export',
   RECURRING_RUN = 'recurring_run',
   ALLOWANCE_PAYOUT = 'allowance_payout',
+  CATEGORY_RECALIBRATION = 'category_recalibration',
 }
 
 export enum JobLogLevel {

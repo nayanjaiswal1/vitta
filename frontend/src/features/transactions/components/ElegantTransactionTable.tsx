@@ -549,7 +549,7 @@ export function ElegantTransactionTable({
                         <Paperclip className="h-3 w-3 text-muted-foreground" />
                       </span>
                     )}
-                    {needsVerification ? (
+                    {needsVerification && (
                       <button
                         type="button"
                         className="flex flex-shrink-0 items-center gap-0.5 rounded-full bg-warning/10 px-1.5 py-0.5 text-warning hover:bg-warning/20"
@@ -559,13 +559,6 @@ export function ElegantTransactionTable({
                         <ShieldCheck className="h-3 w-3" />
                         <span className="text-[10px] font-medium leading-none">Verify</span>
                       </button>
-                    ) : (
-                      <span
-                        className="flex flex-shrink-0 items-center text-success"
-                        title="Verified"
-                      >
-                        <ShieldCheck className="h-3 w-3" />
-                      </span>
                     )}
                     <span className="truncate text-sm text-foreground">{primaryText}</span>
                   </span>

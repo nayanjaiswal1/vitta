@@ -319,6 +319,7 @@ var JobKind;
     JobKind["DATA_EXPORT"] = "data_export";
     JobKind["RECURRING_RUN"] = "recurring_run";
     JobKind["ALLOWANCE_PAYOUT"] = "allowance_payout";
+    JobKind["CATEGORY_RECALIBRATION"] = "category_recalibration";
 })(JobKind || (exports.JobKind = JobKind = {}));
 var JobLogLevel;
 (function (JobLogLevel) {

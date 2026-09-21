@@ -16,5 +16,6 @@ export declare class Category extends VersionedSoftDeletableEntity {
     user: User | null;
     parentId: string | null;
     parent: Category | null;
+    children: Category[];
     path: string | null;
 }

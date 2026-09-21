@@ -24,6 +24,7 @@ const QUEUE_NAME_BY_KIND = {
     [entities_1.JobKind.TRANSACTION_IMPORT]: 'transaction-jobs',
     [entities_1.JobKind.REPORT_GENERATION]: 'reports',
     [entities_1.JobKind.INSIGHTS_GENERATION]: 'insights',
+    [entities_1.JobKind.CATEGORY_RECALIBRATION]: 'category-recalibration',
 };
 function toApiJob(job) {
     const duration = job.startedAt && job.completedAt

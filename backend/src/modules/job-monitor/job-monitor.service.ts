@@ -13,6 +13,7 @@ const QUEUE_NAME_BY_KIND: Partial<Record<JobKind, string>> = {
   [JobKind.TRANSACTION_IMPORT]: 'transaction-jobs',
   [JobKind.REPORT_GENERATION]: 'reports',
   [JobKind.INSIGHTS_GENERATION]: 'insights',
+  [JobKind.CATEGORY_RECALIBRATION]: 'category-recalibration',
 };
 
 /**

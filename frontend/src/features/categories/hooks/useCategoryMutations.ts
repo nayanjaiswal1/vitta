@@ -33,6 +33,22 @@ export function useUpdateCategory() {
   });
 }
 
+export function useMergeCategories() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ primaryId, secondaryIds }: { primaryId: string; secondaryIds: string[] }) =>
+      categoriesApi.merge(primaryId, secondaryIds),
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ['categories'] });
+      toast.success(data?.message || 'Categories merged successfully');
+    },
+    onError: (error) => {
+      handleMutationError(error, 'Failed to merge categories');
+    },
+  });
+}
+
 export function useDeleteCategory() {
   const queryClient = useQueryClient();
 

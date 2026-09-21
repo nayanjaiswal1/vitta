@@ -282,7 +282,8 @@ export declare enum JobKind {
     ACCOUNT_RECONCILIATION = "account_reconciliation",
     DATA_EXPORT = "data_export",
     RECURRING_RUN = "recurring_run",
-    ALLOWANCE_PAYOUT = "allowance_payout"
+    ALLOWANCE_PAYOUT = "allowance_payout",
+    CATEGORY_RECALIBRATION = "category_recalibration"
 }
 export declare enum JobLogLevel {
     DEBUG = "debug",

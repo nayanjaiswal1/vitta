@@ -32,6 +32,73 @@ export const AI_ICON_KEYS = [
 
 export type AiIconKey = (typeof AI_ICON_KEYS)[number];
 
+/**
+ * The lucide-react icon component names actually used for `Category.icon` (see
+ * `backend/src/database/seeds/default-categories.seed.ts`). Distinct from AI_ICON_KEYS above,
+ * which is a smaller semantic vocabulary for transaction display icons. Used to constrain the
+ * AI category-recalibration icon suggestions to real, renderable icon names.
+ */
+export const CATEGORY_ICON_VOCABULARY = [
+  'Wallet',
+  'Briefcase',
+  'Building2',
+  'TrendingUp',
+  'Gift',
+  'Banknote',
+  'Utensils',
+  'ShoppingCart',
+  'UtensilsCrossed',
+  'Coffee',
+  'Pizza',
+  'Car',
+  'Fuel',
+  'Bus',
+  'CarTaxiFront',
+  'Wrench',
+  'ShoppingBag',
+  'Shirt',
+  'Laptop',
+  'Home',
+  'Film',
+  'Clapperboard',
+  'Gamepad2',
+  'Trophy',
+  'Palette',
+  'HeartPulse',
+  'Stethoscope',
+  'Pill',
+  'ShieldPlus',
+  'Dumbbell',
+  'Receipt',
+  'Zap',
+  'Droplets',
+  'Wifi',
+  'Smartphone',
+  'Key',
+  'Landmark',
+  'Hammer',
+  'FileText',
+  'GraduationCap',
+  'School',
+  'BookOpen',
+  'MonitorPlay',
+  'Pencil',
+  'Sparkles',
+  'Scissors',
+  'Flower2',
+  'SprayCan',
+  'Plane',
+  'PlaneTakeoff',
+  'Hotel',
+  'Ticket',
+  'Shield',
+  'Percent',
+  'PiggyBank',
+  'CreditCard',
+  'Heart',
+  'MoreHorizontal',
+] as const;
+
 export class AutoCategorizeDto {
   @ApiProperty({ example: 'Starbucks Coffee Purchase' })
   @IsString()

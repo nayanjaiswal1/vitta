@@ -7,8 +7,21 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, TreeRepository, DataSource } from 'typeorm';
-import { Category, CategoryKind, Transaction, UserCategoryPreference } from '@database/entities';
+import {
+  Category,
+  CategoryKind,
+  Transaction,
+  UserCategoryPreference,
+  SpendingLimit,
+  TransactionPattern,
+  AiCategorizationFeedback,
+  Budget,
+  Reminder,
+  TransactionLineItem,
+  LedgerEntry,
+} from '@database/entities';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto';
+import { RecalibrationAction } from './dto/recalibration.dto';
 
 @Injectable()
 export class CategoriesService {
@@ -218,12 +231,35 @@ export class CategoriesService {
     return this.categoryRepository.findAncestors(category);
   }
 
+  // Walks the parent chain starting at newParentId; true if categoryId is found along the
+  // way, meaning making newParentId the parent of categoryId would create a cycle (either
+  // directly, or because newParentId is already a descendant of categoryId).
+  private async wouldCreateCycle(categoryId: string, newParentId: string): Promise<boolean> {
+    if (categoryId === newParentId) return true;
+
+    let currentId: string | null = newParentId;
+    let hops = 0;
+    while (currentId && hops < 50) {
+      if (currentId === categoryId) return true;
+      const current = await this.categoryRepository.findOne({
+        where: { id: currentId },
+        select: ['id', 'parentId'],
+      });
+      currentId = current?.parentId ?? null;
+      hops++;
+    }
+    return false;
+  }
+
   // NEW: Merge categories
   async merge(primaryId: string, secondaryIds: string[], userId: string) {
     const primary = await this.findOne(primaryId, userId);
 
     if (primary.isDefault) {
       throw new ForbiddenException('Cannot merge into default categories');
+    }
+    if (!primary.isActive) {
+      throw new BadRequestException('Cannot merge into an inactive category');
     }
 
     // Validate all secondary categories
@@ -236,8 +272,16 @@ export class CategoriesService {
       if (category.isDefault) {
         throw new ForbiddenException('Cannot merge default categories');
       }
+      if (!category.isActive) {
+        throw new BadRequestException(`Category "${category.name}" is already inactive`);
+      }
       if (category.id === primaryId) {
         throw new BadRequestException('Cannot merge a category with itself');
+      }
+      if (await this.wouldCreateCycle(category.id, primaryId)) {
+        throw new BadRequestException(
+          `Cannot merge "${category.name}" — it is an ancestor of the target category`,
+        );
       }
     }
 
@@ -246,17 +290,128 @@ export class CategoriesService {
     await queryRunner.connect();
     await queryRunner.startTransaction();
 
+    const changes: Record<string, number> = {};
+    const track = (table: string, affected: number | null | undefined) => {
+      changes[table] = (changes[table] || 0) + (affected || 0);
+    };
+
     try {
-      // Update all transactions pointing to secondary categories
       for (const secondary of secondaryCategories) {
-        await queryRunner.manager
+        const secondaryId = secondary.id;
+
+        const tx = await queryRunner.manager
           .createQueryBuilder()
           .update(Transaction)
           .set({ categoryId: primaryId })
-          .where('categoryId = :categoryId', { categoryId: secondary.id })
+          .where('categoryId = :categoryId', { categoryId: secondaryId })
           .execute();
+        track('transactions', tx.affected);
 
-        // Increment usage count
+        const spendingLimits = await queryRunner.manager
+          .createQueryBuilder()
+          .update(SpendingLimit)
+          .set({ categoryId: primaryId })
+          .where('categoryId = :categoryId', { categoryId: secondaryId })
+          .execute();
+        track('spendingLimits', spendingLimits.affected);
+
+        const patterns = await queryRunner.manager
+          .createQueryBuilder()
+          .update(TransactionPattern)
+          .set({ suggestedCategoryId: primaryId })
+          .where('suggestedCategoryId = :categoryId', { categoryId: secondaryId })
+          .execute();
+        track('transactionPatterns', patterns.affected);
+
+        const suggestedFeedback = await queryRunner.manager
+          .createQueryBuilder()
+          .update(AiCategorizationFeedback)
+          .set({ suggestedCategoryId: primaryId })
+          .where('suggestedCategoryId = :categoryId', { categoryId: secondaryId })
+          .execute();
+        const acceptedFeedback = await queryRunner.manager
+          .createQueryBuilder()
+          .update(AiCategorizationFeedback)
+          .set({ acceptedCategoryId: primaryId })
+          .where('acceptedCategoryId = :categoryId', { categoryId: secondaryId })
+          .execute();
+        track(
+          'aiCategorizationFeedback',
+          (suggestedFeedback.affected || 0) + (acceptedFeedback.affected || 0),
+        );
+
+        const budgets = await queryRunner.manager
+          .createQueryBuilder()
+          .update(Budget)
+          .set({ categoryId: primaryId })
+          .where('categoryId = :categoryId', { categoryId: secondaryId })
+          .execute();
+        track('budgets', budgets.affected);
+
+        const reminders = await queryRunner.manager
+          .createQueryBuilder()
+          .update(Reminder)
+          .set({ categoryId: primaryId })
+          .where('categoryId = :categoryId', { categoryId: secondaryId })
+          .execute();
+        track('reminders', reminders.affected);
+
+        const lineItems = await queryRunner.manager
+          .createQueryBuilder()
+          .update(TransactionLineItem)
+          .set({ categoryId: primaryId })
+          .where('categoryId = :categoryId', { categoryId: secondaryId })
+          .execute();
+        track('transactionLineItems', lineItems.affected);
+
+        const ledgerEntries = await queryRunner.manager
+          .createQueryBuilder()
+          .update(LedgerEntry)
+          .set({ categoryId: primaryId })
+          .where('categoryId = :categoryId', { categoryId: secondaryId })
+          .execute();
+        track('ledgerEntries', ledgerEntries.affected);
+
+        // UserCategoryPreference is NOT NULL and unique on (userId, categoryId) — reassigning
+        // could collide with a preference row the user already has for `primary`. Delete the
+        // secondary's row in that case instead of reassigning into a duplicate.
+        const existingPrimaryPreference = await queryRunner.manager.findOne(
+          UserCategoryPreference,
+          { where: { userId, categoryId: primaryId } },
+        );
+        if (existingPrimaryPreference) {
+          const deleted = await queryRunner.manager.delete(UserCategoryPreference, {
+            userId,
+            categoryId: secondaryId,
+          });
+          track('userCategoryPreferences', deleted.affected);
+        } else {
+          const preferences = await queryRunner.manager
+            .createQueryBuilder()
+            .update(UserCategoryPreference)
+            .set({ categoryId: primaryId })
+            .where('categoryId = :categoryId AND userId = :userId', {
+              categoryId: secondaryId,
+              userId,
+            })
+            .execute();
+          track('userCategoryPreferences', preferences.affected);
+        }
+
+        // Reparent secondary's children onto primary. `id != primaryId` is a belt-and-suspenders
+        // guard against a self-loop — the ancestor check above already rejects the case where
+        // primary is a descendant of secondary, which is the only way that could happen.
+        const reparented = await queryRunner.manager
+          .createQueryBuilder()
+          .update(Category)
+          .set({ parentId: primaryId })
+          .where('parentId = :categoryId AND id != :primaryId', {
+            categoryId: secondaryId,
+            primaryId,
+          })
+          .execute();
+        track('reparentedChildren', reparented.affected);
+
         primary.usageCount += secondary.usageCount; // TODO: matchCount → usageCount
 
         // Soft delete secondary category
@@ -271,6 +426,7 @@ export class CategoriesService {
         success: true,
         message: `Successfully merged ${secondaryIds.length} categories into ${primary.name}`,
         primaryCategory: primary,
+        changes,
       };
     } catch (error) {
       await queryRunner.rollbackTransaction();
@@ -278,6 +434,69 @@ export class CategoriesService {
     } finally {
       await queryRunner.release();
     }
+  }
+
+  // NEW: Apply a set of AI-suggested recalibration actions (merge / reparent / iconFix).
+  // Each action is re-validated against current DB state — a suggestion that's gone stale
+  // (e.g. the category was already merged away since analysis ran) is skipped, not fatal to
+  // the rest of the batch.
+  async applyRecalibration(userId: string, actions: RecalibrationAction[]) {
+    const applied: Array<{ type: RecalibrationAction['type']; summary: string }> = [];
+    const skipped: Array<{ type: RecalibrationAction['type']; reason: string }> = [];
+
+    for (const action of actions) {
+      try {
+        switch (action.type) {
+          case 'merge': {
+            const result = await this.merge(action.primaryId, action.secondaryIds, userId);
+            applied.push({ type: 'merge', summary: result.message });
+            break;
+          }
+          case 'reparent': {
+            const category = await this.findOne(action.categoryId, userId);
+            if (category.isDefault) {
+              throw new ForbiddenException('Cannot reparent a default category');
+            }
+            if (!category.isActive) {
+              throw new BadRequestException('Category is no longer active');
+            }
+            if (action.suggestedParentId) {
+              if (await this.wouldCreateCycle(category.id, action.suggestedParentId)) {
+                throw new BadRequestException('Reparenting would create a cycle');
+              }
+              category.parent = await this.findOne(action.suggestedParentId, userId);
+            } else {
+              category.parent = null;
+            }
+            await this.categoryRepository.save(category);
+            applied.push({ type: 'reparent', summary: `Reparented "${category.name}"` });
+            break;
+          }
+          case 'iconFix': {
+            const category = await this.findOne(action.categoryId, userId);
+            if (category.isDefault) {
+              throw new ForbiddenException('Cannot change the icon of a default category');
+            }
+            if (!category.isActive) {
+              throw new BadRequestException('Category is no longer active');
+            }
+            category.icon = action.suggestedIcon;
+            await this.categoryRepository.save(category);
+            applied.push({ type: 'iconFix', summary: `Updated icon for "${category.name}"` });
+            break;
+          }
+          default:
+            throw new BadRequestException('Unrecognized recalibration action type');
+        }
+      } catch (error) {
+        skipped.push({
+          type: action.type,
+          reason: error instanceof Error ? error.message : 'Failed to apply suggestion',
+        });
+      }
+    }
+
+    return { applied, skipped };
   }
 
   // NEW: Archive category

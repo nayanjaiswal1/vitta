@@ -13,9 +13,15 @@ import { AuditService } from '@modules/audit/audit.service';
 import { ApiTokensService } from '@modules/api-tokens/api-tokens.service';
 import { StorageService } from '@common/storage/storage.service';
 import { AI_ICON_KEYS } from '@modules/ai/dto/ai.dto';
+import { AiService } from '@modules/ai/ai.service';
+import { JobMonitorService } from '@modules/job-monitor/job-monitor.service';
+import { RecalibrationAction } from '@modules/categories/dto/recalibration.dto';
+import { CategoryRecalibrationJobData } from '@modules/categories/category-recalibration.processor';
 import { InjectRepository } from '@nestjs/typeorm';
+import { InjectQueue } from '@nestjs/bull';
 import { Repository } from 'typeorm';
-import { AccountType, ApiToken, ApiTokenScope, User } from '@database/entities';
+import { Queue } from 'bull';
+import { AccountType, ApiToken, ApiTokenScope, JobKind, User } from '@database/entities';
 import { AuditAction } from '@database/entities';
 import { redactMcpResult } from '@common/utils/redact';
 
@@ -476,6 +482,33 @@ export const MCP_TOOLS: McpToolDef[] = [
     },
   },
   {
+    name: 'category_recalibrate',
+    category: 'categories',
+    description:
+      "Analyze the caller's own categories (default/shared categories are never touched) for duplicate merges, parent/child tree fixes, and icon fixes, in one call. Pass apply:true to also execute the suggestions at/above minConfidence — this call blocks until that apply finishes, so no separate round trip or polling is needed.",
+    scopes: [ApiTokenScope.WRITE],
+    inputSchema: {
+      type: 'object',
+      properties: {
+        apply: {
+          type: 'boolean',
+          description:
+            'If true, also apply suggestions at/above minConfidence. Default false (analyze only).',
+        },
+        minConfidence: {
+          type: 'number',
+          description:
+            'Only used when apply:true. Suggestions below this confidence (0-1) are left unapplied. Default 0.85.',
+        },
+        types: {
+          type: 'array',
+          items: { type: 'string', enum: ['merge', 'reparent', 'iconFix'] },
+          description: 'Which suggestion types to consider. Default all three.',
+        },
+      },
+    },
+  },
+  {
     name: 'budgets_list',
     category: 'budgets',
     description: 'List all budgets.',
@@ -739,6 +772,10 @@ export class McpService {
     private readonly auditService: AuditService,
     private readonly apiTokensService: ApiTokensService,
     private readonly storageService: StorageService,
+    private readonly aiService: AiService,
+    private readonly jobMonitorService: JobMonitorService,
+    @InjectQueue('category-recalibration')
+    private readonly recalibrationQueue: Queue<CategoryRecalibrationJobData>,
     @InjectRepository(User) private readonly userRepository: Repository<User>,
   ) {}
 
@@ -1487,6 +1524,67 @@ export class McpService {
     return { deleted: true, id: categoryId, category: deleted };
   }
 
+  async categoryRecalibrate(
+    userId: string,
+    args: {
+      apply?: boolean;
+      minConfidence?: number;
+      types?: Array<'merge' | 'reparent' | 'iconFix'>;
+    },
+  ) {
+    const { apply = false, minConfidence = 0.85, types } = args;
+
+    const analysis = await this.aiService.analyzeCategories(userId);
+    const filtered = {
+      merges: !types || types.includes('merge') ? analysis.merges : [],
+      reparents: !types || types.includes('reparent') ? analysis.reparents : [],
+      iconFixes: !types || types.includes('iconFix') ? analysis.iconFixes : [],
+    };
+
+    if (!apply) {
+      return { analysis: filtered, applied: null };
+    }
+
+    const actions: RecalibrationAction[] = [
+      ...filtered.merges
+        .filter((m) => m.confidence >= minConfidence)
+        .map((m) => ({ type: 'merge' as const, ...m })),
+      ...filtered.reparents
+        .filter((r) => r.confidence >= minConfidence)
+        .map((r) => ({ type: 'reparent' as const, ...r })),
+      ...filtered.iconFixes
+        .filter((f) => f.confidence >= minConfidence)
+        .map((f) => ({ type: 'iconFix' as const, ...f })),
+    ];
+
+    if (actions.length === 0) {
+      return { analysis: filtered, applied: { applied: [], skipped: [] } };
+    }
+
+    // Route through the same background job (and its audit trail) as the REST apply
+    // endpoint, but wait for it to finish server-side so this single MCP call returns the
+    // final applied/skipped result — no separate poll round trip for the caller.
+    const monitorJob = await this.jobMonitorService.createJob(
+      JobKind.CATEGORY_RECALIBRATION,
+      userId,
+      { actionCount: actions.length, source: 'mcp' },
+    );
+    const job = await this.recalibrationQueue.add(
+      'apply-recalibration',
+      { userId, actions },
+      { jobId: monitorJob.id },
+    );
+    const result = await job.finished();
+
+    await this.auditAction(userId, {
+      tool: 'category_recalibrate',
+      appliedCount: result.applied.length,
+      skippedCount: result.skipped.length,
+    });
+
+    return { analysis: filtered, applied: result };
+  }
+
   /**
    * Decodes raw SVG markup or a base64 data URI (e.g. "data:image/jpeg;base64,...") into a
    * Multer-shaped file, so callers that only receive a JSON string over MCP can still reuse
@@ -1776,6 +1874,9 @@ export class McpService {
         break;
       case 'category_delete':
         result = await this.categoryDelete(userId, args.id);
+        break;
+      case 'category_recalibrate':
+        result = await this.categoryRecalibrate(userId, args || {});
         break;
       case 'budgets_list':
         result = await this.budgetsList(userId, args || {});

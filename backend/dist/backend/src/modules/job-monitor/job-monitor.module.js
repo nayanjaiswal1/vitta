@@ -22,7 +22,7 @@ exports.JobMonitorModule = JobMonitorModule = __decorate([
     (0, common_1.Module)({
         imports: [
             typeorm_1.TypeOrmModule.forFeature([entities_1.Job, entities_1.JobLog, entities_1.User, entities_1.EmailConnection]),
-            bull_1.BullModule.registerQueue({ name: 'reports' }, { name: 'insights' }, { name: 'email' }, { name: 'transaction-jobs' }, { name: 'statement-processing' }),
+            bull_1.BullModule.registerQueue({ name: 'reports' }, { name: 'insights' }, { name: 'email' }, { name: 'transaction-jobs' }, { name: 'statement-processing' }, { name: 'category-recalibration' }),
             schedule_1.ScheduleModule.forRoot(),
         ],
         controllers: [job_monitor_controller_1.JobMonitorController],

@@ -2,6 +2,7 @@ import { Repository } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import { Transaction, Category, Budget, Tag } from '@database/entities';
 import { AutoCategorizeDto, ParseReceiptDto, DetectDuplicatesDto, GenerateInsightsDto, NaturalLanguageQueryDto, GenerateBudgetDto } from './dto/ai.dto';
+import { CategoryRecalibrationSuggestions } from '../categories/dto/recalibration.dto';
 export declare class AiService {
     private transactionRepository;
     private categoryRepository;
@@ -94,6 +95,7 @@ export declare class AiService {
         aiDisplayName: string;
         aiIconKey: string;
     }>;
+    analyzeCategories(userId: string): Promise<CategoryRecalibrationSuggestions>;
     private checkOpenAIAvailability;
     private calculateStringSimilarity;
     private levenshteinDistance;

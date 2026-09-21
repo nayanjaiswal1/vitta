@@ -1,8 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 import { categoriesApi, api } from '@services/api';
-import { Plus, Edit, Trash2, ChevronRight, Sparkles } from 'lucide-react';
+import { Plus, Sparkles } from 'lucide-react';
 import CategoryModal from './CategoryModal';
+import CategoryList from '@/features/categories/components/CategoryList';
+import CategoryToolsModal from '@/features/categories/components/CategoryToolsModal';
+import { useCategoryStats } from '@/features/analytics/hooks/useCategoryStats';
+import type { CategorySpendStat } from '@/features/categories/components/CategoryList';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'react-hot-toast';
@@ -18,6 +23,7 @@ export default function CategoriesTab() {
   const { user } = useAuthStore();
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const categoryModal = useEntityModal<any>();
+  const [isToolsOpen, setIsToolsOpen] = useState(false);
 
   const isAdmin = user?.role === 'admin' || user?.role === 'super_admin';
 
@@ -31,6 +37,12 @@ export default function CategoriesTab() {
     queryKey: ['categories'],
     queryFn: categoriesApi.getAll,
   });
+
+  // This month's spend-by-category, for the real numbers shown alongside each category.
+  const { data: categoryStatsRaw } = useCategoryStats();
+  const spendStats: CategorySpendStat[] = Array.isArray(categoryStatsRaw)
+    ? categoryStatsRaw
+    : (categoryStatsRaw as any)?.categories || [];
 
   const deleteMutation = useMutation({
     mutationFn: categoriesApi.delete,
@@ -65,77 +77,6 @@ export default function CategoriesTab() {
     });
   };
 
-  const renderCategories = (parentId: string | null = null, level: number = 0) => {
-    const filtered = categories.filter((c: any) => {
-      // Handle null, undefined, and empty string as "no parent"
-      const categoryParentId = c.parentId || null;
-      const searchParentId = parentId || null;
-      return categoryParentId === searchParentId;
-    });
-
-    return filtered.map((category: any) => (
-      <div key={category.id}>
-        <div
-          className="flex items-center justify-between py-4 px-4 hover:bg-accent/50 transition-colors cursor-pointer group"
-          style={{ paddingLeft: `${16 + level * 24}px` }}
-          onClick={() => navigate(`/categories/${category.id}`)}
-        >
-          <div className="flex items-center gap-3 flex-1">
-            {level > 0 && <ChevronRight className="h-4 w-4 text-muted-foreground" />}
-            <div
-              className="h-5 w-5 rounded-full flex-shrink-0 ring-2 ring-offset-2 ring-offset-background ring-transparent"
-              style={{ backgroundColor: category.color || 'hsl(var(--primary))' }}
-            />
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <p className="font-medium text-foreground truncate">{category.name}</p>
-                {category.isReadOnly && (
-                  <span className="px-2 py-0.5 text-xs bg-primary/10 text-primary rounded-md">
-                    Default
-                  </span>
-                )}
-              </div>
-              <div className="flex gap-2 text-xs text-muted-foreground">
-                <span className="capitalize">{category.type}</span>
-                {category.icon && <span>• {category.icon}</span>}
-              </div>
-            </div>
-          </div>
-          <div className="flex gap-1 flex-shrink-0 ml-2 group-reveal">
-            {!category.isReadOnly && (
-              <>
-                <Button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    categoryModal.openEdit(category);
-                  }}
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Edit category"
-                >
-                  <Edit className="h-4 w-4" />
-                </Button>
-                <Button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDelete(category.id, category.name);
-                  }}
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Delete category"
-                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
-        {renderCategories(category.id, level + 1)}
-      </div>
-    ));
-  };
-
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -165,6 +106,14 @@ export default function CategoriesTab() {
             <Plus className="h-4 w-4" />
             Add Category
           </Button>
+          <Button
+            onClick={() => setIsToolsOpen(true)}
+            variant="outline"
+            title="Merge duplicates, change icons, and review optional AI suggestions"
+          >
+            <Sparkles className="h-4 w-4" />
+            Category Tools
+          </Button>
         </div>
       </div>
 
@@ -178,8 +127,14 @@ export default function CategoriesTab() {
         errorTitle="Failed to load categories"
         empty={{ title: 'No categories yet. Add your first category!' }}
       >
-        <div className="mt-4 rounded-lg border border-border bg-card divide-y divide-border">
-          {renderCategories()}
+        <div className="mt-4">
+          <CategoryList
+            categories={categories}
+            onEdit={(category) => categoryModal.openEdit(category)}
+            onDelete={handleDelete}
+            onOpen={(id) => navigate(`/categories/${id}`)}
+            spendStats={spendStats}
+          />
         </div>
       </QueryBoundary>
 
@@ -187,6 +142,12 @@ export default function CategoriesTab() {
         isOpen={categoryModal.open}
         category={categoryModal.entity}
         onClose={categoryModal.close}
+      />
+
+      <CategoryToolsModal
+        isOpen={isToolsOpen}
+        onClose={() => setIsToolsOpen(false)}
+        categories={categories || []}
       />
 
       <ConfirmDialog {...confirmState} onClose={closeConfirm} />

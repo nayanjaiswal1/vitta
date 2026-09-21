@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.GenerateBudgetDto = exports.SmartSuggestionsDto = exports.NaturalLanguageQueryDto = exports.GenerateInsightsDto = exports.DetectDuplicatesDto = exports.ParseReceiptDto = exports.AutoCategorizeDto = exports.AI_ICON_KEYS = void 0;
+exports.GenerateBudgetDto = exports.SmartSuggestionsDto = exports.NaturalLanguageQueryDto = exports.GenerateInsightsDto = exports.DetectDuplicatesDto = exports.ParseReceiptDto = exports.AutoCategorizeDto = exports.CATEGORY_ICON_VOCABULARY = exports.AI_ICON_KEYS = void 0;
 const class_validator_1 = require("class-validator");
 const swagger_1 = require("@nestjs/swagger");
 exports.AI_ICON_KEYS = [
@@ -34,6 +34,66 @@ exports.AI_ICON_KEYS = [
     'rent',
     'insurance',
     'misc',
+];
+exports.CATEGORY_ICON_VOCABULARY = [
+    'Wallet',
+    'Briefcase',
+    'Building2',
+    'TrendingUp',
+    'Gift',
+    'Banknote',
+    'Utensils',
+    'ShoppingCart',
+    'UtensilsCrossed',
+    'Coffee',
+    'Pizza',
+    'Car',
+    'Fuel',
+    'Bus',
+    'CarTaxiFront',
+    'Wrench',
+    'ShoppingBag',
+    'Shirt',
+    'Laptop',
+    'Home',
+    'Film',
+    'Clapperboard',
+    'Gamepad2',
+    'Trophy',
+    'Palette',
+    'HeartPulse',
+    'Stethoscope',
+    'Pill',
+    'ShieldPlus',
+    'Dumbbell',
+    'Receipt',
+    'Zap',
+    'Droplets',
+    'Wifi',
+    'Smartphone',
+    'Key',
+    'Landmark',
+    'Hammer',
+    'FileText',
+    'GraduationCap',
+    'School',
+    'BookOpen',
+    'MonitorPlay',
+    'Pencil',
+    'Sparkles',
+    'Scissors',
+    'Flower2',
+    'SprayCan',
+    'Plane',
+    'PlaneTakeoff',
+    'Hotel',
+    'Ticket',
+    'Shield',
+    'Percent',
+    'PiggyBank',
+    'CreditCard',
+    'Heart',
+    'MoreHorizontal',
 ];
 class AutoCategorizeDto {
 }

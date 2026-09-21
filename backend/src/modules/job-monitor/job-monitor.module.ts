@@ -16,6 +16,7 @@ import { Job, JobLog, User, EmailConnection } from '@database/entities';
       { name: 'email' },
       { name: 'transaction-jobs' },
       { name: 'statement-processing' },
+      { name: 'category-recalibration' },
     ),
     ScheduleModule.forRoot(),
   ],

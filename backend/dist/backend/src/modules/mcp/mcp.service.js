@@ -29,7 +29,10 @@ const audit_service_1 = require("../audit/audit.service");
 const api_tokens_service_1 = require("../api-tokens/api-tokens.service");
 const storage_service_1 = require("../../common/storage/storage.service");
 const ai_dto_1 = require("../ai/dto/ai.dto");
+const ai_service_1 = require("../ai/ai.service");
+const job_monitor_service_1 = require("../job-monitor/job-monitor.service");
 const typeorm_1 = require("@nestjs/typeorm");
+const bull_1 = require("@nestjs/bull");
 const typeorm_2 = require("typeorm");
 const entities_1 = require("../../database/entities");
 const entities_2 = require("../../database/entities");
@@ -423,6 +426,30 @@ exports.MCP_TOOLS = [
         },
     },
     {
+        name: 'category_recalibrate',
+        category: 'categories',
+        description: "Analyze the caller's own categories (default/shared categories are never touched) for duplicate merges, parent/child tree fixes, and icon fixes, in one call. Pass apply:true to also execute the suggestions at/above minConfidence — this call blocks until that apply finishes, so no separate round trip or polling is needed.",
+        scopes: [entities_1.ApiTokenScope.WRITE],
+        inputSchema: {
+            type: 'object',
+            properties: {
+                apply: {
+                    type: 'boolean',
+                    description: 'If true, also apply suggestions at/above minConfidence. Default false (analyze only).',
+                },
+                minConfidence: {
+                    type: 'number',
+                    description: 'Only used when apply:true. Suggestions below this confidence (0-1) are left unapplied. Default 0.85.',
+                },
+                types: {
+                    type: 'array',
+                    items: { type: 'string', enum: ['merge', 'reparent', 'iconFix'] },
+                    description: 'Which suggestion types to consider. Default all three.',
+                },
+            },
+        },
+    },
+    {
         name: 'budgets_list',
         category: 'budgets',
         description: 'List all budgets.',
@@ -657,7 +684,7 @@ exports.MCP_TOOLS = [
 ];
 exports.TOOL_PERMISSIONS = Object.fromEntries(exports.MCP_TOOLS.map((t) => [t.name, t.scopes]));
 let McpService = McpService_1 = class McpService {
-    constructor(configService, transactionsService, transactionImportService, accountsService, accountMatchingService, categoriesService, tagsService, budgetsService, groupsService, analyticsService, auditService, apiTokensService, storageService, userRepository) {
+    constructor(configService, transactionsService, transactionImportService, accountsService, accountMatchingService, categoriesService, tagsService, budgetsService, groupsService, analyticsService, auditService, apiTokensService, storageService, aiService, jobMonitorService, recalibrationQueue, userRepository) {
         this.configService = configService;
         this.transactionsService = transactionsService;
         this.transactionImportService = transactionImportService;
@@ -671,6 +698,9 @@ let McpService = McpService_1 = class McpService {
         this.auditService = auditService;
         this.apiTokensService = apiTokensService;
         this.storageService = storageService;
+        this.aiService = aiService;
+        this.jobMonitorService = jobMonitorService;
+        this.recalibrationQueue = recalibrationQueue;
         this.userRepository = userRepository;
         this.logger = new common_1.Logger(McpService_1.name);
     }
@@ -1159,6 +1189,41 @@ let McpService = McpService_1 = class McpService {
         await this.auditAction(userId, { categoryId, deleted: true });
         return { deleted: true, id: categoryId, category: deleted };
     }
+    async categoryRecalibrate(userId, args) {
+        const { apply = false, minConfidence = 0.85, types } = args;
+        const analysis = await this.aiService.analyzeCategories(userId);
+        const filtered = {
+            merges: !types || types.includes('merge') ? analysis.merges : [],
+            reparents: !types || types.includes('reparent') ? analysis.reparents : [],
+            iconFixes: !types || types.includes('iconFix') ? analysis.iconFixes : [],
+        };
+        if (!apply) {
+            return { analysis: filtered, applied: null };
+        }
+        const actions = [
+            ...filtered.merges
+                .filter((m) => m.confidence >= minConfidence)
+                .map((m) => ({ type: 'merge', ...m })),
+            ...filtered.reparents
+                .filter((r) => r.confidence >= minConfidence)
+                .map((r) => ({ type: 'reparent', ...r })),
+            ...filtered.iconFixes
+                .filter((f) => f.confidence >= minConfidence)
+                .map((f) => ({ type: 'iconFix', ...f })),
+        ];
+        if (actions.length === 0) {
+            return { analysis: filtered, applied: { applied: [], skipped: [] } };
+        }
+        const monitorJob = await this.jobMonitorService.createJob(entities_1.JobKind.CATEGORY_RECALIBRATION, userId, { actionCount: actions.length, source: 'mcp' });
+        const job = await this.recalibrationQueue.add('apply-recalibration', { userId, actions }, { jobId: monitorJob.id });
+        const result = await job.finished();
+        await this.auditAction(userId, {
+            tool: 'category_recalibrate',
+            appliedCount: result.applied.length,
+            skippedCount: result.skipped.length,
+        });
+        return { analysis: filtered, applied: result };
+    }
     decodeInlineImage(input, fieldName, baseName) {
         const trimmed = input.trim();
         let buffer;
@@ -1382,6 +1447,9 @@ let McpService = McpService_1 = class McpService {
             case 'category_delete':
                 result = await this.categoryDelete(userId, args.id);
                 break;
+            case 'category_recalibrate':
+                result = await this.categoryRecalibrate(userId, args || {});
+                break;
             case 'budgets_list':
                 result = await this.budgetsList(userId, args || {});
                 break;
@@ -1459,7 +1527,8 @@ McpService.ACCOUNT_MATCH_FIELDS = [
 McpService.UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 exports.McpService = McpService = McpService_1 = __decorate([
     (0, common_1.Injectable)(),
-    __param(13, (0, typeorm_1.InjectRepository)(entities_1.User)),
+    __param(15, (0, bull_1.InjectQueue)('category-recalibration')),
+    __param(16, (0, typeorm_1.InjectRepository)(entities_1.User)),
     __metadata("design:paramtypes", [config_1.ConfigService,
         transactions_service_1.TransactionsService,
         transaction_import_service_1.TransactionImportService,
@@ -1473,6 +1542,7 @@ exports.McpService = McpService = McpService_1 = __decorate([
         audit_service_1.AuditService,
         api_tokens_service_1.ApiTokensService,
         storage_service_1.StorageService,
-        typeorm_2.Repository])
+        ai_service_1.AiService,
+        job_monitor_service_1.JobMonitorService, Object, typeorm_2.Repository])
 ], McpService);
 //# sourceMappingURL=mcp.service.js.map

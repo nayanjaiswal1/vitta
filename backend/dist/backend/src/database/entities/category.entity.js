@@ -80,6 +80,10 @@ __decorate([
     __metadata("design:type", Category)
 ], Category.prototype, "parent", void 0);
 __decorate([
+    (0, typeorm_1.OneToMany)(() => Category, (category) => category.parent),
+    __metadata("design:type", Array)
+], Category.prototype, "children", void 0);
+__decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 2048, nullable: true, name: 'path' }),
     __metadata("design:type", String)
 ], Category.prototype, "path", void 0);

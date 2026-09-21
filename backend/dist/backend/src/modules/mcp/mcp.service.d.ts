@@ -11,7 +11,11 @@ import { AnalyticsService } from '@modules/analytics/analytics.service';
 import { AuditService } from '@modules/audit/audit.service';
 import { ApiTokensService } from '@modules/api-tokens/api-tokens.service';
 import { StorageService } from '@common/storage/storage.service';
+import { AiService } from '@modules/ai/ai.service';
+import { JobMonitorService } from '@modules/job-monitor/job-monitor.service';
+import { CategoryRecalibrationJobData } from '@modules/categories/category-recalibration.processor';
 import { Repository } from 'typeorm';
+import { Queue } from 'bull';
 import { ApiToken, ApiTokenScope, User } from '@database/entities';
 import { AuditAction } from '@database/entities';
 export interface McpUser {
@@ -48,9 +52,12 @@ export declare class McpService {
     private readonly auditService;
     private readonly apiTokensService;
     private readonly storageService;
+    private readonly aiService;
+    private readonly jobMonitorService;
+    private readonly recalibrationQueue;
     private readonly userRepository;
     private readonly logger;
-    constructor(configService: ConfigService, transactionsService: TransactionsService, transactionImportService: TransactionImportService, accountsService: AccountsService, accountMatchingService: AccountMatchingService, categoriesService: CategoriesService, tagsService: TagsService, budgetsService: BudgetsService, groupsService: GroupsService, analyticsService: AnalyticsService, auditService: AuditService, apiTokensService: ApiTokensService, storageService: StorageService, userRepository: Repository<User>);
+    constructor(configService: ConfigService, transactionsService: TransactionsService, transactionImportService: TransactionImportService, accountsService: AccountsService, accountMatchingService: AccountMatchingService, categoriesService: CategoriesService, tagsService: TagsService, budgetsService: BudgetsService, groupsService: GroupsService, analyticsService: AnalyticsService, auditService: AuditService, apiTokensService: ApiTokensService, storageService: StorageService, aiService: AiService, jobMonitorService: JobMonitorService, recalibrationQueue: Queue<CategoryRecalibrationJobData>, userRepository: Repository<User>);
     validateApiKey(apiKey: string): Promise<ApiToken | null>;
     authenticate(authHeader?: string, apiKeyHeader?: string): Promise<McpSession | null>;
     hasPermission(token: ApiToken, requiredScopes: ApiTokenScope[]): boolean;
@@ -160,7 +167,7 @@ export declare class McpService {
             contextType: "family" | "group" | "lend" | "borrow" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "exact" | "percentage" | "shares";
+            splitMethod: "equal" | "percentage" | "exact" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -326,7 +333,7 @@ export declare class McpService {
                 contextType: "family" | "group" | "lend" | "borrow" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared";
                 contextId: string;
                 payerParticipantId: string;
-                splitMethod: "equal" | "exact" | "percentage" | "shares";
+                splitMethod: "equal" | "percentage" | "exact" | "shares";
                 participants: {
                     isPayer: boolean;
                     paidAmount: number;
@@ -469,6 +476,18 @@ export declare class McpService {
         deleted: boolean;
         id: string;
         category: import("@database/entities").Category;
+    }>;
+    categoryRecalibrate(userId: string, args: {
+        apply?: boolean;
+        minConfidence?: number;
+        types?: Array<'merge' | 'reparent' | 'iconFix'>;
+    }): Promise<{
+        analysis: {
+            merges: import("@modules/categories/dto/recalibration.dto").MergeSuggestion[];
+            reparents: import("@modules/categories/dto/recalibration.dto").ReparentSuggestion[];
+            iconFixes: import("@modules/categories/dto/recalibration.dto").IconFixSuggestion[];
+        };
+        applied: any;
     }>;
     private decodeInlineImage;
     private uploadCategoryIcon;

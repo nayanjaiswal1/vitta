@@ -14,15 +14,21 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CategoriesController = void 0;
 const common_1 = require("@nestjs/common");
+const bull_1 = require("@nestjs/bull");
 const swagger_1 = require("@nestjs/swagger");
 const categories_service_1 = require("./categories.service");
 const category_dto_1 = require("./dto/category.dto");
 const jwt_auth_guard_1 = require("../../common/guards/jwt-auth.guard");
 const current_user_decorator_1 = require("../../common/decorators/current-user.decorator");
 const entities_1 = require("../../database/entities");
+const ai_service_1 = require("../ai/ai.service");
+const job_monitor_service_1 = require("../job-monitor/job-monitor.service");
 let CategoriesController = class CategoriesController {
-    constructor(categoriesService) {
+    constructor(categoriesService, aiService, jobMonitorService, recalibrationQueue) {
         this.categoriesService = categoriesService;
+        this.aiService = aiService;
+        this.jobMonitorService = jobMonitorService;
+        this.recalibrationQueue = recalibrationQueue;
     }
     create(userId, createDto) {
         return this.categoriesService.create(userId, createDto);
@@ -53,6 +59,36 @@ let CategoriesController = class CategoriesController {
     }
     merge(userId, mergeDto) {
         return this.categoriesService.merge(mergeDto.primaryId, mergeDto.secondaryIds, userId);
+    }
+    analyzeRecalibration(userId) {
+        return this.aiService.analyzeCategories(userId);
+    }
+    async applyRecalibration(userId, body) {
+        if (!body?.actions?.length) {
+            throw new common_1.BadRequestException('No actions provided');
+        }
+        const monitorJob = await this.jobMonitorService.createJob(entities_1.JobKind.CATEGORY_RECALIBRATION, userId, { actionCount: body.actions.length });
+        const job = await this.recalibrationQueue.add('apply-recalibration', { userId, actions: body.actions }, { jobId: monitorJob.id });
+        return {
+            success: true,
+            message: 'Recalibration queued',
+            jobId: job.id,
+            status: 'queued',
+        };
+    }
+    async getRecalibrationJobStatus(userId, jobId) {
+        const job = await this.recalibrationQueue.getJob(jobId);
+        if (!job) {
+            throw new common_1.NotFoundException('Job not found');
+        }
+        if (job.data?.userId !== userId) {
+            throw new common_1.NotFoundException('Job not found');
+        }
+        const state = await job.getState();
+        const progress = job.progress();
+        const result = job.returnvalue;
+        const failedReason = job.failedReason;
+        return { id: job.id, status: state, progress, result, failedReason };
     }
     archive(id, userId) {
         return this.categoriesService.archive(id, userId);
@@ -175,6 +211,37 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], CategoriesController.prototype, "merge", null);
 __decorate([
+    (0, common_1.Post)('recalibrate/analyze'),
+    (0, swagger_1.ApiOperation)({
+        summary: "AI pass over the user's categories: suggest merges, tree fixes, and icon fixes",
+    }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Suggestions generated' }),
+    __param(0, (0, current_user_decorator_1.CurrentUser)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], CategoriesController.prototype, "analyzeRecalibration", null);
+__decorate([
+    (0, common_1.Post)('recalibrate/apply'),
+    (0, swagger_1.ApiOperation)({ summary: 'Apply approved recalibration suggestions (runs as a background job)' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Job queued' }),
+    __param(0, (0, current_user_decorator_1.CurrentUser)('id')),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], CategoriesController.prototype, "applyRecalibration", null);
+__decorate([
+    (0, common_1.Get)('recalibrate/job/:jobId'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get recalibration job status/result' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Job status retrieved' }),
+    __param(0, (0, current_user_decorator_1.CurrentUser)('id')),
+    __param(1, (0, common_1.Param)('jobId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:returntype", Promise)
+], CategoriesController.prototype, "getRecalibrationJobStatus", null);
+__decorate([
     (0, common_1.Post)(':id/archive'),
     (0, swagger_1.ApiOperation)({ summary: 'Archive a category' }),
     __param(0, (0, common_1.Param)('id')),
@@ -239,6 +306,9 @@ exports.CategoriesController = CategoriesController = __decorate([
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     (0, common_1.Controller)('categories'),
-    __metadata("design:paramtypes", [categories_service_1.CategoriesService])
+    __param(3, (0, bull_1.InjectQueue)('category-recalibration')),
+    __metadata("design:paramtypes", [categories_service_1.CategoriesService,
+        ai_service_1.AiService,
+        job_monitor_service_1.JobMonitorService, Object])
 ], CategoriesController);
 //# sourceMappingURL=categories.controller.js.map

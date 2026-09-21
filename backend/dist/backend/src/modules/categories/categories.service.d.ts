@@ -1,6 +1,7 @@
 import { Repository, TreeRepository, DataSource } from 'typeorm';
 import { Category, CategoryKind, UserCategoryPreference } from '@database/entities';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto';
+import { RecalibrationAction } from './dto/recalibration.dto';
 export declare class CategoriesService {
     private categoryRepository;
     private userCategoryPreferenceRepository;
@@ -30,6 +31,7 @@ export declare class CategoriesService {
         user: import("@database/entities").User | null;
         parentId: string | null;
         parent: Category | null;
+        children: Category[];
         path: string | null;
         version: number;
         deletedAt: Date | null;
@@ -54,6 +56,7 @@ export declare class CategoriesService {
         user: import("@database/entities").User | null;
         parentId: string | null;
         parent: Category | null;
+        children: Category[];
         path: string | null;
         version: number;
         deletedAt: Date | null;
@@ -67,10 +70,22 @@ export declare class CategoriesService {
     remove(id: string, userId: string): Promise<Category>;
     getDescendants(id: string, userId: string): Promise<Category[]>;
     getAncestors(id: string, userId: string): Promise<Category[]>;
+    private wouldCreateCycle;
     merge(primaryId: string, secondaryIds: string[], userId: string): Promise<{
         success: boolean;
         message: string;
         primaryCategory: Category;
+        changes: Record<string, number>;
+    }>;
+    applyRecalibration(userId: string, actions: RecalibrationAction[]): Promise<{
+        applied: {
+            type: RecalibrationAction["type"];
+            summary: string;
+        }[];
+        skipped: {
+            type: RecalibrationAction["type"];
+            reason: string;
+        }[];
     }>;
     archive(id: string, userId: string): Promise<Category>;
     unarchive(id: string, userId: string): Promise<Category>;

@@ -74,7 +74,7 @@ export declare class DocumentProcessingController {
     }>;
     getJobStatus(userId: string, jobId: string): Promise<{
         id: import("bull").JobId;
-        status: "stuck" | import("bull").JobStatus;
+        status: import("bull").JobStatus | "stuck";
         progress: any;
         result: any;
         failedReason: string;

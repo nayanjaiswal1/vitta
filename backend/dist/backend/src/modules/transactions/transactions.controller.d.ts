@@ -44,7 +44,7 @@ export declare class TransactionsController {
             contextType: "family" | "group" | "lend" | "borrow" | import("./dto/transaction.dto").TransactionScope.SHARED | import("./dto/transaction.dto").TransactionScope.GROUP | import("./dto/transaction.dto").TransactionScope.FAMILY | import("./dto/transaction.dto").TransactionScope.LEND | import("./dto/transaction.dto").TransactionScope.BORROW | "shared";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "exact" | "percentage" | "shares";
+            splitMethod: "equal" | "percentage" | "exact" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -199,7 +199,7 @@ export declare class TransactionsController {
             contextType: "family" | "group" | "lend" | "borrow" | import("./dto/transaction.dto").TransactionScope.SHARED | import("./dto/transaction.dto").TransactionScope.GROUP | import("./dto/transaction.dto").TransactionScope.FAMILY | import("./dto/transaction.dto").TransactionScope.LEND | import("./dto/transaction.dto").TransactionScope.BORROW | "shared";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "exact" | "percentage" | "shares";
+            splitMethod: "equal" | "percentage" | "exact" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -358,7 +358,7 @@ export declare class TransactionsController {
             contextType: "family" | "group" | "lend" | "borrow" | import("./dto/transaction.dto").TransactionScope.SHARED | import("./dto/transaction.dto").TransactionScope.GROUP | import("./dto/transaction.dto").TransactionScope.FAMILY | import("./dto/transaction.dto").TransactionScope.LEND | import("./dto/transaction.dto").TransactionScope.BORROW | "shared";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "exact" | "percentage" | "shares";
+            splitMethod: "equal" | "percentage" | "exact" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -507,7 +507,7 @@ export declare class TransactionsController {
             contextType: "family" | "group" | "lend" | "borrow" | import("./dto/transaction.dto").TransactionScope.SHARED | import("./dto/transaction.dto").TransactionScope.GROUP | import("./dto/transaction.dto").TransactionScope.FAMILY | import("./dto/transaction.dto").TransactionScope.LEND | import("./dto/transaction.dto").TransactionScope.BORROW | "shared";
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "exact" | "percentage" | "shares";
+            splitMethod: "equal" | "percentage" | "exact" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;

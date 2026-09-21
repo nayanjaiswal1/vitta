@@ -1,4 +1,4 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany, Unique } from 'typeorm';
 import { VersionedSoftDeletableEntity } from '../common/base.entity';
 import { CategoryKind } from './enums';
 import { User } from './user.entity';
@@ -57,6 +57,9 @@ export class Category extends VersionedSoftDeletableEntity {
   @ManyToOne(() => Category, { onDelete: 'CASCADE', nullable: true })
   @JoinColumn({ name: 'parent_id' })
   parent!: Category | null;
+
+  @OneToMany(() => Category, (category) => category.parent)
+  children!: Category[];
 
   // Maintained by a trigger; ltree type allows fast ancestor/descendant queries
   @Column({ type: 'varchar', length: 2048, nullable: true, name: 'path' })

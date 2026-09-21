@@ -11,6 +11,7 @@ const common_1 = require("@nestjs/common");
 const jwt_1 = require("@nestjs/jwt");
 const config_1 = require("@nestjs/config");
 const typeorm_1 = require("@nestjs/typeorm");
+const bull_1 = require("@nestjs/bull");
 const mcp_service_1 = require("./mcp.service");
 const mcp_controller_1 = require("./mcp.controller");
 const mcp_jsonrpc_controller_1 = require("./mcp-jsonrpc.controller");
@@ -26,6 +27,8 @@ const analytics_module_1 = require("../analytics/analytics.module");
 const auth_module_1 = require("../auth/auth.module");
 const audit_module_1 = require("../audit/audit.module");
 const api_tokens_module_1 = require("../api-tokens/api-tokens.module");
+const ai_module_1 = require("../ai/ai.module");
+const job_monitor_module_1 = require("../job-monitor/job-monitor.module");
 let McpModule = class McpModule {
 };
 exports.McpModule = McpModule;
@@ -43,6 +46,7 @@ exports.McpModule = McpModule = __decorate([
                 }),
                 inject: [config_1.ConfigService],
             }),
+            bull_1.BullModule.registerQueue({ name: 'category-recalibration' }),
             transactions_module_1.TransactionsModule,
             accounts_module_1.AccountsModule,
             categories_module_1.CategoriesModule,
@@ -53,6 +57,8 @@ exports.McpModule = McpModule = __decorate([
             auth_module_1.AuthModule,
             audit_module_1.AuditModule,
             api_tokens_module_1.ApiTokensModule,
+            ai_module_1.AiModule,
+            job_monitor_module_1.JobMonitorModule,
         ],
         controllers: [mcp_controller_1.McpController, mcp_jsonrpc_controller_1.McpJsonRpcController, mcp_oauth_controller_1.McpOAuthController],
         providers: [mcp_service_1.McpService],

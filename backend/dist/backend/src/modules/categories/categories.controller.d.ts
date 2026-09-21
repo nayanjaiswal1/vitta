@@ -1,9 +1,17 @@
+import { Queue } from 'bull';
 import { CategoriesService } from './categories.service';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto';
 import { CategoryKind } from '@database/entities';
+import { AiService } from '../ai/ai.service';
+import { JobMonitorService } from '../job-monitor/job-monitor.service';
+import { RecalibrationAction } from './dto/recalibration.dto';
+import { CategoryRecalibrationJobData } from './category-recalibration.processor';
 export declare class CategoriesController {
     private readonly categoriesService;
-    constructor(categoriesService: CategoriesService);
+    private readonly aiService;
+    private readonly jobMonitorService;
+    private readonly recalibrationQueue;
+    constructor(categoriesService: CategoriesService, aiService: AiService, jobMonitorService: JobMonitorService, recalibrationQueue: Queue<CategoryRecalibrationJobData>);
     create(userId: string, createDto: CreateCategoryDto): Promise<import("@database/entities").Category>;
     findAll(userId: string, includeDefault?: boolean, search?: string, type?: string, limit?: number, offset?: number): Promise<{
         type: CategoryKind;
@@ -22,6 +30,7 @@ export declare class CategoriesController {
         user: import("@database/entities").User | null;
         parentId: string | null;
         parent: import("@database/entities").Category | null;
+        children: import("@database/entities").Category[];
         path: string | null;
         version: number;
         deletedAt: Date | null;
@@ -46,6 +55,7 @@ export declare class CategoriesController {
         user: import("@database/entities").User | null;
         parentId: string | null;
         parent: import("@database/entities").Category | null;
+        children: import("@database/entities").Category[];
         path: string | null;
         version: number;
         deletedAt: Date | null;
@@ -66,6 +76,23 @@ export declare class CategoriesController {
         success: boolean;
         message: string;
         primaryCategory: import("@database/entities").Category;
+        changes: Record<string, number>;
+    }>;
+    analyzeRecalibration(userId: string): Promise<import("./dto/recalibration.dto").CategoryRecalibrationSuggestions>;
+    applyRecalibration(userId: string, body: {
+        actions: RecalibrationAction[];
+    }): Promise<{
+        success: boolean;
+        message: string;
+        jobId: import("bull").JobId;
+        status: string;
+    }>;
+    getRecalibrationJobStatus(userId: string, jobId: string): Promise<{
+        id: import("bull").JobId;
+        status: import("bull").JobStatus | "stuck";
+        progress: any;
+        result: any;
+        failedReason: string;
     }>;
     archive(id: string, userId: string): Promise<import("@database/entities").Category>;
     unarchive(id: string, userId: string): Promise<import("@database/entities").Category>;

@@ -173,7 +173,7 @@ export declare class ChatService {
                 contextType: "family" | "group" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared";
                 contextId: string;
                 payerParticipantId: string;
-                splitMethod: "equal" | "exact" | "percentage" | "shares";
+                splitMethod: "equal" | "percentage" | "exact" | "shares";
                 participants: {
                     isPayer: boolean;
                     paidAmount: number;

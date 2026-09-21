@@ -12,7 +12,9 @@ import {
   NaturalLanguageQueryDto,
   GenerateBudgetDto,
   AI_ICON_KEYS,
+  CATEGORY_ICON_VOCABULARY,
 } from './dto/ai.dto';
+import { CategoryRecalibrationSuggestions } from '../categories/dto/recalibration.dto';
 import { AI_CONSTANTS } from '../../shared/constants/auth.constants';
 
 /**
@@ -992,6 +994,129 @@ Return ONLY a JSON object: { "displayName": string, "iconKey": string }`;
         transactionId,
       });
       throw new BadRequestException('Failed to generate a display name. Please try again.');
+    }
+  }
+
+  /**
+   * AI pass over the user's own categories: suggests duplicate merges, parent/child tree
+   * fixes, and icon fixes. Read-only — never touches the DB. Scoped to the user's own custom
+   * categories only; default/shared categories (isDefault: true, userId: null) are excluded,
+   * since a suggestion there would affect every account.
+   */
+  async analyzeCategories(userId: string): Promise<CategoryRecalibrationSuggestions> {
+    this.checkOpenAIAvailability();
+
+    const categories = await this.categoryRepository.find({
+      where: { userId, isActive: true },
+      order: { name: 'ASC' },
+    });
+
+    if (categories.length < 2) {
+      return { merges: [], reparents: [], iconFixes: [] };
+    }
+
+    const categoryList = categories
+      .map(
+        (c) =>
+          `- id: ${c.id}, name: "${this.sanitizeForPrompt(c.name)}", kind: ${c.kind}, parentId: ${c.parentId || 'none'}, icon: ${c.icon || 'none'}, usageCount: ${c.usageCount}`,
+      )
+      .join('\n');
+
+    const prompt = `You are reviewing a personal finance app user's expense/income categories for cleanup. Look for three kinds of issues:
+
+1. Duplicate or near-duplicate categories that should be merged (e.g. "Grocery" and "Groceries").
+2. Categories whose parent assignment looks wrong given their name and siblings (e.g. "Coffee" sitting at the top level when a "Food & Dining" parent already exists among these categories).
+3. Categories with a missing or clearly mismatched icon. An icon suggestion must be one of these exact lucide-react icon names: ${CATEGORY_ICON_VOCABULARY.join(', ')}
+
+Categories:
+${categoryList}
+
+Return ONLY a valid JSON object in this exact format (no additional text):
+{
+  "merges": [ { "primaryId": "uuid", "secondaryIds": ["uuid"], "reason": "string", "confidence": 0.0-1.0 } ],
+  "reparents": [ { "categoryId": "uuid", "suggestedParentId": "uuid or null", "reason": "string", "confidence": 0.0-1.0 } ],
+  "iconFixes": [ { "categoryId": "uuid", "suggestedIcon": "IconName", "reason": "string", "confidence": 0.0-1.0 } ]
+}
+
+Only reference category ids from the list above — never invent one. Omit an array entirely (return []) if there is nothing to suggest for it. Be conservative: only suggest a merge/reparent/icon fix you're confident about.`;
+
+    try {
+      const completion = await this.openai.chat.completions.create({
+        model: this.model,
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.3,
+        max_tokens: 2000,
+      });
+
+      const responseText = completion.choices[0]?.message?.content?.trim();
+      const jsonMatch = responseText?.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        throw new Error('No response from AI');
+      }
+
+      const parsed = JSON.parse(jsonMatch[0]) as {
+        merges?: Array<{
+          primaryId: string;
+          secondaryIds: string[];
+          reason: string;
+          confidence: number;
+        }>;
+        reparents?: Array<{
+          categoryId: string;
+          suggestedParentId: string | null;
+          reason: string;
+          confidence: number;
+        }>;
+        iconFixes?: Array<{
+          categoryId: string;
+          suggestedIcon: string;
+          reason: string;
+          confidence: number;
+        }>;
+      };
+
+      const byId = new Map(categories.map((c) => [c.id, c]));
+      const isValidId = (id: unknown): id is string => typeof id === 'string' && byId.has(id);
+      const isValidConfidence = (n: unknown): n is number =>
+        typeof n === 'number' && n >= 0 && n <= 1;
+
+      const merges = (parsed.merges || []).filter(
+        (m) =>
+          m &&
+          isValidId(m.primaryId) &&
+          Array.isArray(m.secondaryIds) &&
+          m.secondaryIds.length > 0 &&
+          m.secondaryIds.every((id) => isValidId(id) && id !== m.primaryId) &&
+          typeof m.reason === 'string' &&
+          isValidConfidence(m.confidence),
+      );
+
+      const reparents = (parsed.reparents || []).filter(
+        (r) =>
+          r &&
+          isValidId(r.categoryId) &&
+          (r.suggestedParentId === null || isValidId(r.suggestedParentId)) &&
+          r.suggestedParentId !== r.categoryId &&
+          byId.get(r.categoryId)?.parentId !== r.suggestedParentId &&
+          typeof r.reason === 'string' &&
+          isValidConfidence(r.confidence),
+      );
+
+      const iconFixes = (parsed.iconFixes || []).filter(
+        (f) =>
+          f &&
+          isValidId(f.categoryId) &&
+          typeof f.suggestedIcon === 'string' &&
+          (CATEGORY_ICON_VOCABULARY as readonly string[]).includes(f.suggestedIcon) &&
+          f.suggestedIcon !== byId.get(f.categoryId)?.icon &&
+          typeof f.reason === 'string' &&
+          isValidConfidence(f.confidence),
+      );
+
+      return { merges, reparents, iconFixes };
+    } catch (error) {
+      this.logger.error('Failed to analyze categories', { error: error.message, userId });
+      throw new BadRequestException('Failed to analyze categories. Please try again.');
     }
   }
 

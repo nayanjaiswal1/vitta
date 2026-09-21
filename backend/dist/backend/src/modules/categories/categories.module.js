@@ -9,18 +9,34 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.CategoriesModule = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
+const bull_1 = require("@nestjs/bull");
 const categories_service_1 = require("./categories.service");
 const categories_controller_1 = require("./categories.controller");
 const seed_categories_controller_1 = require("./seed-categories.controller");
+const category_recalibration_processor_1 = require("./category-recalibration.processor");
 const entities_1 = require("../../database/entities");
+const ai_module_1 = require("../ai/ai.module");
+const job_monitor_module_1 = require("../job-monitor/job-monitor.module");
 let CategoriesModule = class CategoriesModule {
 };
 exports.CategoriesModule = CategoriesModule;
 exports.CategoriesModule = CategoriesModule = __decorate([
     (0, common_1.Module)({
-        imports: [typeorm_1.TypeOrmModule.forFeature([entities_1.Category, entities_1.UserCategoryPreference])],
+        imports: [
+            typeorm_1.TypeOrmModule.forFeature([entities_1.Category, entities_1.UserCategoryPreference]),
+            bull_1.BullModule.registerQueue({
+                name: 'category-recalibration',
+                defaultJobOptions: {
+                    attempts: 2,
+                    removeOnComplete: 100,
+                    removeOnFail: 200,
+                },
+            }),
+            ai_module_1.AiModule,
+            job_monitor_module_1.JobMonitorModule,
+        ],
         controllers: [categories_controller_1.CategoriesController, seed_categories_controller_1.SeedCategoriesController],
-        providers: [categories_service_1.CategoriesService],
+        providers: [categories_service_1.CategoriesService, category_recalibration_processor_1.CategoryRecalibrationProcessor],
         exports: [categories_service_1.CategoriesService],
     })
 ], CategoriesModule);

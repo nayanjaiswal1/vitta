@@ -20,7 +20,7 @@ export declare class StatementProcessingController {
     }>;
     getParseJobStatus(jobId: string): Promise<{
         id: import("bull").JobId;
-        status: "stuck" | import("bull").JobStatus;
+        status: import("bull").JobStatus | "stuck";
         progress: any;
         result: any;
         failedReason: string;

@@ -2,6 +2,7 @@ import { Module, Global } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { BullModule } from '@nestjs/bull';
 import { McpService } from './mcp.service';
 import { McpController } from './mcp.controller';
 import { McpJsonRpcController } from './mcp-jsonrpc.controller';
@@ -17,6 +18,8 @@ import { AnalyticsModule } from '@modules/analytics/analytics.module';
 import { AuthModule } from '@modules/auth/auth.module';
 import { AuditModule } from '@modules/audit/audit.module';
 import { ApiTokensModule } from '@modules/api-tokens/api-tokens.module';
+import { AiModule } from '@modules/ai/ai.module';
+import { JobMonitorModule } from '@modules/job-monitor/job-monitor.module';
 
 @Global()
 @Module({
@@ -31,6 +34,7 @@ import { ApiTokensModule } from '@modules/api-tokens/api-tokens.module';
       }),
       inject: [ConfigService],
     }),
+    BullModule.registerQueue({ name: 'category-recalibration' }),
     TransactionsModule,
     AccountsModule,
     CategoriesModule,
@@ -41,6 +45,8 @@ import { ApiTokensModule } from '@modules/api-tokens/api-tokens.module';
     AuthModule,
     AuditModule,
     ApiTokensModule,
+    AiModule,
+    JobMonitorModule,
   ],
   controllers: [McpController, McpJsonRpcController, McpOAuthController],
   providers: [McpService],
