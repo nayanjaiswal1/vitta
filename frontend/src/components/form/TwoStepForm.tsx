@@ -29,9 +29,9 @@ export function TwoStepForm({ steps, currentStep, children }: TwoStepFormProps) 
                 className={cn(
                   'flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium transition-colors',
                   isCompleted
-                    ? 'bg-success text-white'
+                    ? 'bg-success text-success-foreground'
                     : isCurrent
-                      ? 'bg-primary text-white'
+                      ? 'bg-primary text-primary-foreground'
                       : 'bg-muted text-muted-foreground',
                 )}
               >

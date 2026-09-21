@@ -13,7 +13,7 @@ export default function ChatHeader({ isMinimized, onMinimize, onClose }: ChatHea
     <HStack
       justify="between"
       align="center"
-      className="rounded-t-lg bg-primary px-4 py-3 text-white"
+      className="rounded-t-lg bg-primary px-4 py-3 text-primary-foreground"
     >
       <HStack gap="sm" align="center">
         <Bot className="h-5 w-5" />

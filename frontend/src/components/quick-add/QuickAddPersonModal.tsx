@@ -168,7 +168,9 @@ export function QuickAddPersonModal({ isOpen, onClose, mode }: QuickAddPersonMod
           <div className="mb-6 flex items-center justify-center gap-2">
             <div
               className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
-                step === 'person' ? 'bg-primary text-primary-foreground' : 'bg-success text-white'
+                step === 'person'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-success text-success-foreground'
               }`}
             >
               1

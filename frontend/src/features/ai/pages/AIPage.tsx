@@ -79,7 +79,9 @@ export default function AIPage() {
               )}
               <div
                 className={`max-w-[70%] rounded-lg px-4 py-3 ${
-                  msg.role === 'user' ? 'bg-primary text-white' : 'bg-muted text-foreground'
+                  msg.role === 'user'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted text-foreground'
                 }`}
               >
                 <p className="whitespace-pre-wrap text-sm">{msg.content}</p>

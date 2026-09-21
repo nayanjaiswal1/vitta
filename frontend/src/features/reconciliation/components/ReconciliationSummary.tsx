@@ -171,7 +171,7 @@ export const ReconciliationSummary: React.FC<ReconciliationSummaryProps> = ({
           <Button
             onClick={onComplete}
             disabled={isCompleting || (reconciliation.unmatchedCount > 0 && !isBalanced)}
-            className="bg-success text-white hover:bg-success/90 flex items-center gap-2"
+            className="bg-success text-success-foreground hover:bg-success/90 flex items-center gap-2"
           >
             {isCompleting ? (
               <>

@@ -69,7 +69,7 @@ export function DashboardCustomizer({ isCustomizing, onToggleCustomizing }: Prop
 
             <button
               onClick={handleDone}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-success rounded-lg hover:bg-success/90 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-success-foreground bg-success rounded-lg hover:bg-success/90 transition-colors"
             >
               <Save className="h-4 w-4" />
               Done

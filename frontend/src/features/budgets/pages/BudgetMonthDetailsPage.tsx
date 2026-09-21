@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { categoriesApi } from '@services/api';
@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { QueryBoundary } from '@/design-system';
 import { useDeleteBudget } from '../hooks/useBudgetMutations';
 import { useEntityModal } from '@/hooks/useEntityModal';
+import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 
 export default function BudgetMonthDetailsPage() {
   const { year, month } = useParams<{ year: string; month: string }>();
@@ -41,6 +42,21 @@ export default function BudgetMonthDetailsPage() {
   const monthDate = new Date(Number(year), Number(month));
   const monthName = format(monthDate, 'MMMM yyyy');
   useSetPageTitle(`Budgets / ${monthName}`);
+
+  // Collapse the raw "/budgets/2026/8" URL segments into a single readable
+  // "Budgets > August 2026" breadcrumb instead of "Budgets > 2026 > 8".
+  const { setLabel, clearLabel } = useBreadcrumbContext();
+  useEffect(() => {
+    if (!year || !month) return;
+    const yearPath = `/budgets/${year}`;
+    const monthPath = `/budgets/${year}/${month}`;
+    setLabel(yearPath, ''); // hide the intermediate "2026" crumb
+    setLabel(monthPath, monthName);
+    return () => {
+      clearLabel(yearPath);
+      clearLabel(monthPath);
+    };
+  }, [year, month, monthName, setLabel, clearLabel]);
 
   const {
     data: budgets,
@@ -101,26 +117,26 @@ export default function BudgetMonthDetailsPage() {
       {/* Overview Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Total Budget Card */}
-        <div className="rounded-card bg-primary p-5 text-primary-foreground shadow-card">
-          <div className="absolute top-0 right-0 -mt-4 -mr-4 h-24 w-24 rounded-full bg-white/5 blur-2xl"></div>
+        <div className="relative overflow-hidden rounded-card bg-primary p-5 text-primary-foreground shadow-card">
+          <div className="absolute top-0 right-0 -mt-4 -mr-4 h-24 w-24 rounded-full bg-primary-foreground/10 blur-2xl"></div>
           <div className="relative z-10">
             <div className="flex items-center gap-2 mb-3">
-              <div className="p-1.5 bg-white/10 rounded-lg backdrop-blur-md">
+              <div className="p-1.5 bg-primary-foreground/10 rounded-lg backdrop-blur-md">
                 <Wallet className="h-4 w-4 text-primary-foreground/80" />
               </div>
-              <span className="text-muted-foreground font-medium text-xs uppercase tracking-wide">
+              <span className="text-primary-foreground/70 font-medium text-xs uppercase tracking-wide">
                 Total Budgeted
               </span>
             </div>
             <div className="space-y-0.5">
-              <h3 className="text-2xl font-bold tracking-tight text-white">
+              <h3 className="text-2xl font-bold tracking-tight text-primary-foreground">
                 {symbol()}
                 {totalBudget.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2,
                 })}
               </h3>
-              <p className="text-muted-foreground text-xs">Allocated for this month</p>
+              <p className="text-primary-foreground/70 text-xs">Allocated for this month</p>
             </div>
           </div>
         </div>

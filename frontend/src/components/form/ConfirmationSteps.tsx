@@ -83,7 +83,7 @@ export function StepIndicator({ currentStep, totalSteps }: StepIndicatorProps) {
               className={cn(
                 'flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium transition-colors',
                 isCompleted
-                  ? 'bg-success text-white'
+                  ? 'bg-success text-success-foreground'
                   : isCurrent
                     ? 'bg-destructive/20 text-destructive'
                     : 'bg-muted text-muted-foreground',

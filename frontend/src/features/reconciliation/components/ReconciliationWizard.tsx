@@ -228,7 +228,7 @@ export const ReconciliationWizard: React.FC<ReconciliationWizardProps> = ({
                 <div
                   className={`w-12 h-12 rounded-full flex items-center justify-center font-bold ${
                     currentStep > step.number
-                      ? 'bg-success text-white'
+                      ? 'bg-success text-success-foreground'
                       : currentStep === step.number
                         ? 'bg-primary text-primary-foreground'
                         : 'bg-muted/10 text-muted-foreground'

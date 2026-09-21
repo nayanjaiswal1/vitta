@@ -165,7 +165,7 @@ export default function JobListImproved({ onViewDetails, onRetryJob, onCancelJob
                     <TableRow key={job.id} className="hover:bg-muted/50">
                       <TableCell className="font-medium">{formatJobType(job.type)}</TableCell>
                       <TableCell>
-                        <Badge className={`${getStatusColor(job.status)} text-white border-0`}>
+                        <Badge className={`${getStatusColor(job.status)} border-0`}>
                           {job.status.toUpperCase()}
                         </Badge>
                       </TableCell>

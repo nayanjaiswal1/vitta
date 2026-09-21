@@ -89,7 +89,7 @@ export function ChatMessage({
             <button
               type="button"
               onClick={() => onConfirmAction?.(action)}
-              className="px-3 py-1.5 text-sm bg-success text-white rounded-md hover:bg-success/10 transition-colors"
+              className="px-3 py-1.5 text-sm bg-success text-success-foreground rounded-md hover:bg-success/10 transition-colors"
             >
               Confirm
             </button>

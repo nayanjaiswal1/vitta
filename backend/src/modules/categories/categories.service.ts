@@ -94,7 +94,8 @@ export class CategoriesService {
         'category.updatedAt',
       ])
       .andWhere('category.isDefault = :isDefault', { isDefault: true })
-      .andWhere('category.userId IS NULL');
+      .andWhere('category.userId IS NULL')
+      .andWhere('category.isActive = :isActive', { isActive: true });
 
     if (filters?.search) {
       defaultCategoriesQuery = defaultCategoriesQuery.andWhere('category.name ILIKE :search', {
@@ -124,7 +125,8 @@ export class CategoriesService {
         'category.createdAt',
         'category.updatedAt',
       ])
-      .andWhere('category.userId = :userId', { userId });
+      .andWhere('category.userId = :userId', { userId })
+      .andWhere('category.isActive = :isActive', { isActive: true });
 
     if (filters?.search) {
       customCategoriesQuery = customCategoriesQuery.andWhere('category.name ILIKE :search', {

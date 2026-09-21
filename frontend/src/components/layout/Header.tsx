@@ -30,7 +30,10 @@ function Breadcrumb() {
     // Check if there's a context-provided label for this path (e.g. account name for UUID segments)
     const contextLabel = labels.find((l) => l.path === pathSoFar);
     if (contextLabel) {
-      crumbs.push({ label: contextLabel.label, path: pathSoFar });
+      // Empty label is a signal to hide this segment entirely (e.g. merge it into the next crumb)
+      if (contextLabel.label) {
+        crumbs.push({ label: contextLabel.label, path: pathSoFar });
+      }
     } else if (!isUUID(segment)) {
       crumbs.push({
         label: segment
