@@ -4,7 +4,7 @@
 
 @layer base {
   /* ============================================================
-     FMS palette — deep navy ink, amber accent, money-green success.
+     FMS palette — warm paper canvas, deep-teal primary, amber accent.
      One identity, light + dark. Dark mode via `.dark` on <html>.
      Every surface/text pair here is >= 4.5:1 (>= 3:1 for borders).
      ============================================================ */
@@ -12,7 +12,7 @@
     color-scheme: light;
 
     /* Single radius source. Tailwind's whole ramp derives from this. */
-    --radius: 0.375rem;
+    --radius: 0.625rem;
 
     --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -32,33 +32,33 @@
     --shadow-button: 0 1px 2px 0 hsl(214 30% 12% / 0.05);
     --shadow-inner: inset 0 1px 2px 0 hsl(214 30% 12% / 0.06);
 
-    --background: 220 16% 95%;
-    --foreground: 213 55% 12%;
+    --background: 48 12% 96%;
+    --foreground: 210 18% 13%;
     --card: 0 0% 100%;
-    --card-foreground: 213 55% 12%;
-    --card-hover: 220 16% 97%;
+    --card-foreground: 210 18% 13%;
+    --card-hover: 48 10% 98%;
     --popover: 0 0% 100%;
-    --popover-foreground: 213 55% 12%;
+    --popover-foreground: 210 18% 13%;
 
-    --primary: 213 60% 17%;
+    --primary: 173 58% 22%;
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 213 60% 23%;
-    --primary-active: 213 60% 29%;
+    --primary-hover: 173 58% 27%;
+    --primary-active: 173 55% 32%;
 
-    --secondary: 220 14% 94%;
-    --secondary-foreground: 213 55% 15%;
-    --secondary-hover: 220 14% 90%;
-    --secondary-active: 220 14% 87%;
+    --secondary: 48 10% 92%;
+    --secondary-foreground: 210 18% 15%;
+    --secondary-hover: 48 10% 88%;
+    --secondary-active: 48 10% 85%;
 
-    --muted: 220 14% 94%;
-    --muted-foreground: 218 10% 38%;
+    --muted: 48 8% 93%;
+    --muted-foreground: 30 6% 42%;
 
     /* `accent` is the neutral hover/active surface (menu items, rows, nav).
        It is deliberately NOT the brand colour — `hover:bg-accent` fires on
        almost every interactive row in the app and must stay quiet. */
-    --accent: 220 14% 92%;
-    --accent-foreground: 213 55% 12%;
-    --accent-hover: 220 14% 88%;
+    --accent: 48 10% 90%;
+    --accent-foreground: 210 18% 13%;
+    --accent-hover: 48 10% 86%;
 
     /* `brand` is the amber highlight, for tinted chips and emphasis only. */
     --brand: 30 92% 33%;
@@ -84,37 +84,37 @@
     --error-hover: 0 72% 37%;
     --error-active: 0 72% 32%;
 
-    --info: 213 60% 40%;
+    --info: 173 58% 32%;
     --info-foreground: 0 0% 100%;
-    --info-hover: 213 60% 35%;
-    --info-active: 213 60% 30%;
+    --info-hover: 173 58% 27%;
+    --info-active: 173 55% 23%;
 
-    --border: 218 13% 82%;
-    --border-strong: 218 11% 52%;
-    --border-subtle: 218 14% 90%;
-    --divider: 218 13% 82%;
+    --border: 36 10% 86%;
+    --border-strong: 30 8% 60%;
+    --border-subtle: 48 10% 92%;
+    --divider: 36 10% 86%;
 
-    --input: 218 11% 57%;
+    --input: 36 8% 72%;
     --input-background: 0 0% 100%;
-    --input-foreground: 213 55% 12%;
-    --input-border: 218 11% 57%;
-    --input-focus: 213 60% 17%;
-    --input-disabled: 213 20% 93%;
+    --input-foreground: 210 18% 13%;
+    --input-border: 36 8% 72%;
+    --input-focus: 173 58% 22%;
+    --input-disabled: 48 10% 93%;
     --input-error: 0 72% 42%;
 
-    --ring: 213 60% 17%;
+    --ring: 173 58% 22%;
     --modal: 0 0% 100%;
-    --modal-foreground: 213 55% 12%;
-    --modal-overlay: 213 55% 12%;
-    --overlay: 213 55% 12%;
+    --modal-foreground: 210 18% 13%;
+    --modal-overlay: 210 18% 13%;
+    --overlay: 210 18% 13%;
 
     --scrollbar-thumb: 213 12% 75%;
     --scrollbar-thumb-hover: 213 12% 62%;
 
     /* Categorical series, for account colours and charts. Anchored on the
-       navy/amber brand and spaced far enough apart to stay tellable at small
+       teal/amber brand and spaced far enough apart to stay tellable at small
        sizes. Use these instead of picking a Tailwind hue per component. */
-    --series-1: 213 60% 40%;
+    --series-1: 173 55% 34%;
     --series-2: 30 92% 36%;
     --series-3: 168 55% 32%;
     --series-4: 262 42% 52%;
@@ -128,7 +128,7 @@
     /* The auth marketing panel is deliberately dark in both modes, so it does
        not follow the theme. Declared once here rather than hardcoded inline. */
     --sidebar: 0 0% 100%;
-    --sidebar-border: 218 13% 82%;
+    --sidebar-border: 36 10% 89%;
 
     --panel: 213 55% 11%;
     --panel-foreground: 210 30% 96%;
@@ -153,10 +153,10 @@
 
     /* Accents are desaturated relative to light mode; full-chroma hues
        vibrate against a dark ground. */
-    --primary: 213 62% 62%;
-    --primary-foreground: 222 45% 9%;
-    --primary-hover: 213 62% 68%;
-    --primary-active: 213 62% 74%;
+    --primary: 172 45% 58%;
+    --primary-foreground: 172 60% 8%;
+    --primary-hover: 172 45% 64%;
+    --primary-active: 172 45% 70%;
 
     --secondary: 220 14% 18%;
     --secondary-foreground: 213 20% 94%;
@@ -193,10 +193,10 @@
     --error-hover: 0 62% 70%;
     --error-active: 0 62% 76%;
 
-    --info: 213 62% 62%;
-    --info-foreground: 222 45% 9%;
-    --info-hover: 213 62% 68%;
-    --info-active: 213 62% 74%;
+    --info: 172 45% 58%;
+    --info-foreground: 172 60% 8%;
+    --info-hover: 172 45% 64%;
+    --info-active: 172 45% 70%;
 
     /* A dark card's edge is what separates it from the page, so borders are
        lighter here than the light-theme equivalents, not darker. */
@@ -209,11 +209,11 @@
     --input-background: 220 16% 10%;
     --input-foreground: 213 20% 94%;
     --input-border: 216 12% 42%;
-    --input-focus: 213 62% 62%;
+    --input-focus: 172 45% 58%;
     --input-disabled: 220 14% 14%;
     --input-error: 0 62% 64%;
 
-    --ring: 213 70% 66%;
+    --ring: 172 55% 60%;
     --modal: 220 15% 15%;
     --modal-foreground: 213 20% 94%;
     --modal-overlay: 220 30% 3%;
@@ -222,7 +222,7 @@
     --scrollbar-thumb: 218 12% 30%;
     --scrollbar-thumb-hover: 218 12% 42%;
 
-    --series-1: 213 62% 64%;
+    --series-1: 172 45% 60%;
     --series-2: 32 78% 60%;
     --series-3: 168 46% 52%;
     --series-4: 262 50% 70%;

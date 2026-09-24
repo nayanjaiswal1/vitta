@@ -112,7 +112,8 @@ export const menuGroups: SidebarMenuGroup[] = [
 ];
 
 /**
- * System navigation items (pinned at bottom)
+ * System navigation items (pinned at bottom).
+ * Settings lives inside the profile menu on the user card, not here.
  */
 export const systemMenuItems: SidebarMenuItem[] = [
   {
@@ -121,13 +122,6 @@ export const systemMenuItems: SidebarMenuItem[] = [
     href: '/activity-log',
     icon: Activity,
     feature: FeatureFlag.ACTIVITY_TRACKING,
-  },
-  {
-    id: 'settings',
-    label: 'Settings',
-    href: '/settings/appearance',
-    icon: Settings,
-    // Settings should be available to everyone, so no feature flag required
   },
 ];
 

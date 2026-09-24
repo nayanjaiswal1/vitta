@@ -56,7 +56,9 @@ function Breadcrumb() {
         <span key={crumb.path} className="flex items-center gap-1.5 min-w-0">
           {idx > 0 && <ChevronRight className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />}
           {idx === crumbs.length - 1 ? (
-            <span className="font-semibold text-foreground truncate">{crumb.label}</span>
+            <span className="font-semibold text-foreground truncate text-[15px]">
+              {crumb.label}
+            </span>
           ) : (
             <Link
               to={crumb.path}
@@ -114,7 +116,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
 
   return (
     <div
-      className="z-40 flex h-16 items-center justify-between gap-3 border-b border-sidebar-border bg-sidebar px-4 sm:px-6"
+      className="z-40 flex h-16 items-center justify-between gap-3 border-b border-border-subtle bg-background/85 px-4 backdrop-blur sm:px-6"
       role="toolbar"
       aria-label="User actions"
     >
@@ -144,7 +146,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
         <div className="relative" ref={dropdownRef}>
           <button
             onClick={() => setIsProfileOpen(!isProfileOpen)}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-primary transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-primary shadow-button transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             aria-label={`${user?.firstName} ${user?.lastName} - Profile menu`}
             aria-expanded={isProfileOpen}
             type="button"

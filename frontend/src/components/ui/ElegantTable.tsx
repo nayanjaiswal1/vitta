@@ -159,7 +159,7 @@ export function ElegantTable<T>({
         className="w-full border-collapse"
         style={{ tableLayout: tableLayout === 'fixed' ? 'fixed' : 'auto' }}
       >
-        <thead className="sticky top-0 z-10 bg-muted">
+        <thead className="sticky top-0 z-10 bg-card">
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
               {headerGroup.headers.map((header) => {
@@ -173,7 +173,7 @@ export function ElegantTable<T>({
                 return (
                   <th
                     key={header.id}
-                    className={`border-b px-4 py-3 text-sm font-medium text-muted-foreground ${alignClass}`}
+                    className={`border-b border-border-subtle px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground ${alignClass}`}
                     style={{
                       width: header.column.columnDef.size
                         ? `${header.column.columnDef.size}px`

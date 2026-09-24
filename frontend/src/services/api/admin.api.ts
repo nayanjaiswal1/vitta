@@ -6,12 +6,12 @@ export const adminApi = {
   getUser: (id: string): ApiResponse<any> => api.get(`/admin/users/${id}`),
   updateUser: (id: string, data: any): ApiResponse<any> => api.patch(`/admin/users/${id}`, data),
   updateUserRole: (id: string, role: string): ApiResponse<any> =>
-    api.patch('/admin/users/${id}/role', { role }),
+    api.patch(`/admin/users/${id}/role`, { role }),
   updateUserSubscription: (
     id: string,
     tier: string,
     featureOverrides?: Record<string, boolean>,
-  ): ApiResponse<any> => api.patch('/admin/users/${id}/subscription', { tier, featureOverrides }),
+  ): ApiResponse<any> => api.patch(`/admin/users/${id}/subscription`, { tier, featureOverrides }),
   suspendUser: (id: string, suspended: boolean): ApiResponse<any> =>
     api.post(`/admin/users/${id}/suspend`, { suspended }),
   getSystemStats: (days?: number): ApiResponse<any> =>

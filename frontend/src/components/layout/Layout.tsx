@@ -58,7 +58,7 @@ export default function Layout() {
         <SkipNav />
 
         {/* Desktop Sidebar - Hidden on mobile */}
-        <aside className="hidden lg:flex h-screen" aria-label="Main navigation">
+        <aside className="hidden h-screen shrink-0 lg:flex" aria-label="Main navigation">
           <Sidebar />
         </aside>
 
