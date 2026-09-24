@@ -15,6 +15,12 @@ export interface ParsedTransaction {
   subType?: string;
   upiReferenceId?: string;
   vpa?: string;
+  /** POS transaction location (city), when the statement prints one per row. */
+  location?: string;
+  /** Reward/cashback points the statement attributes to this transaction. */
+  rewardPoints?: number;
+  /** Card-network channel the statement prints per row (POS, ECOM, TOKEN_ECOM, CONTACTLESS, ...). */
+  channel?: string;
 }
 
 type ColumnRole = 'date' | 'description' | 'debit' | 'credit' | 'balance' | 'amount';

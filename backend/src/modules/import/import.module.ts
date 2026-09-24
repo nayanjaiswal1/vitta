@@ -19,6 +19,8 @@ import { RegexStatementParserPlugin } from './statement-parsing/regex-statement-
 import { TableStatementParserPlugin } from './statement-parsing/table-statement-parser.plugin';
 import { CreditCardStatementParserService } from './credit-card-statement-parser.service';
 import { CreditCardStatementParserPlugin } from './statement-parsing/credit-card-statement-parser.plugin';
+import { OneCardStatementParserService } from './onecard-statement-parser.service';
+import { OneCardStatementParserPlugin } from './statement-parsing/onecard-statement-parser.plugin';
 import { StatementAiGatewayService } from './statement-parsing/statement-ai-gateway.service';
 import { GeminiStatementAiProvider } from './statement-parsing/gemini-statement-ai.provider';
 import { OpenAiStatementAiProvider } from './statement-parsing/openai-statement-ai.provider';
@@ -52,6 +54,8 @@ import { AccountsModule } from '../accounts/accounts.module';
     TableStatementParserPlugin,
     CreditCardStatementParserService,
     CreditCardStatementParserPlugin,
+    OneCardStatementParserService,
+    OneCardStatementParserPlugin,
     StatementAiGatewayService,
     GeminiStatementAiProvider,
     OpenAiStatementAiProvider,

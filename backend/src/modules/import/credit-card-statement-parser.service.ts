@@ -3,6 +3,14 @@ import { StatementTable } from './pdf-table-extractor.util';
 import { DayMonth, inferYears, parseYearlessDate } from './statement-date-utils';
 import { detectTransactionSubType } from './statement-subtype-utils';
 import { ParsedTransaction } from './bank-statement-regex-parser.service';
+import {
+  detectIssuer,
+  extractCardNumber,
+  extractLabeledAmount,
+  extractPaymentDueDate,
+  extractStatementPeriod,
+  parseAmount,
+} from './credit-card-statement-fields.util';
 
 export interface CreditCardParseResult {
   transactions: ParsedTransaction[];
@@ -32,12 +40,12 @@ export class CreditCardStatementParserService {
 
   parseStatement(text: string, tables?: StatementTable[]): CreditCardParseResult {
     const notes: string[] = [];
-    const cardNumber = this.extractCardNumber(text);
-    const issuer = this.detectIssuer(text);
-    const statementPeriod = this.extractStatementPeriod(text);
-    const totalAmountDue = this.extractLabeledAmount(text, /Total Amount Due/i);
-    const minimumAmountDue = this.extractLabeledAmount(text, /Minimum Amount Due/i);
-    const paymentDueDate = this.extractPaymentDueDate(text);
+    const cardNumber = extractCardNumber(text);
+    const issuer = detectIssuer(text);
+    const statementPeriod = extractStatementPeriod(text);
+    const totalAmountDue = extractLabeledAmount(text, /Total Amount Due/i);
+    const minimumAmountDue = extractLabeledAmount(text, /Minimum Amount Due/i);
+    const paymentDueDate = extractPaymentDueDate(text);
 
     const seedYear = statementPeriod
       ? parseInt(statementPeriod.from.slice(0, 4), 10)
@@ -104,7 +112,7 @@ export class CreditCardStatementParserService {
     return rawRows.map((row, index) => {
       const year = inferredYears[index];
       const date = `${year}-${String(row.dayMonth.month).padStart(2, '0')}-${String(row.dayMonth.day).padStart(2, '0')}`;
-      const amount = Math.abs(this.parseAmount(row.amountStr));
+      const amount = Math.abs(parseAmount(row.amountStr));
       const type: 'debit' | 'credit' = REPAYMENT_PATTERN.test(row.description) ? 'credit' : 'debit';
 
       return {
@@ -115,54 +123,6 @@ export class CreditCardStatementParserService {
         ...detectTransactionSubType(row.description),
       };
     });
-  }
-
-  private extractCardNumber(text: string): string | undefined {
-    const match = text.match(/Card\s*Number\s*[\r\n]*\s*([\dX]{4}[\dX\-]{6,20}[\dX]{4})/i);
-    return match ? match[1] : undefined;
-  }
-
-  private detectIssuer(text: string): string | undefined {
-    const match = text.match(
-      /(?:BOBCARD|OneCard|HDFC Bank|ICICI Bank|SBI Card|Axis Bank|Kotak Mahindra Bank|American Express|Amex)/i,
-    );
-    return match ? match[0] : undefined;
-  }
-
-  private extractStatementPeriod(text: string): { from: string; to: string } | undefined {
-    const match = text.match(
-      /\((\d{1,2}\s+\w+\s+\d{4})\s*-\s*(\d{1,2}\s+\w+\s+\d{4})\)/,
-    );
-    if (!match) return undefined;
-
-    const parse = (s: string) => {
-      const d = new Date(s);
-      return isNaN(d.getTime()) ? undefined : d.toISOString().slice(0, 10);
-    };
-    const from = parse(match[1]);
-    const to = parse(match[2]);
-    return from && to ? { from, to } : undefined;
-  }
-
-  private extractLabeledAmount(text: string, label: RegExp): number | undefined {
-    const labelMatch = text.match(label);
-    if (!labelMatch) return undefined;
-
-    const after = text.slice(labelMatch.index! + labelMatch[0].length, labelMatch.index! + labelMatch[0].length + 60);
-    const amountMatch = after.match(/([\d,]+\.\d{2})/);
-    return amountMatch ? this.parseAmount(amountMatch[1]) : undefined;
-  }
-
-  private extractPaymentDueDate(text: string): string | undefined {
-    const match = text.match(/Payment\s*Due\s*Date\s*[\r\n]*\s*(\d{1,2}\s+\w+\s+\d{4})/i);
-    if (!match) return undefined;
-    const d = new Date(match[1]);
-    return isNaN(d.getTime()) ? undefined : d.toISOString().slice(0, 10);
-  }
-
-  private parseAmount(amountStr: string): number {
-    const cleaned = amountStr.replace(/[$,£€₹]/g, '').trim();
-    return parseFloat(cleaned) || 0;
   }
 
   private calculateConfidence(

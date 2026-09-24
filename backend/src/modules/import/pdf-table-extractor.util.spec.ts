@@ -28,6 +28,26 @@ describe('extractTableFromPositionedItems', () => {
     ]);
   });
 
+  it('drops a "null 2,399.00"-shaped template artifact even when it lands in its own cell slot', () => {
+    // Same layout as above, but the artifact's x-position doesn't collide with the amount cell
+    // this time - it must be dropped outright, not merged in as a stray extra column.
+    const items = [
+      item('30 Jul', 42, 163.0),
+      item('Claude.AI', 83, 176.5),
+      item('Electronics', 253, 164.1),
+      item('ECOM', 394, 163.0),
+      item('47.98', 489, 163.0),
+      item('2,427.31', 598, 163.0),
+      item('null 2,399.00', 540, 168.2),
+    ];
+
+    const table = extractTableFromPositionedItems(items);
+
+    expect(table.data).toEqual([
+      { cells: ['30 Jul', 'Claude.AI', 'Electronics', 'ECOM', '47.98', '2,427.31'] },
+    ]);
+  });
+
   it('keeps unrelated rows independent when nothing is within merge tolerance', () => {
     const items = [
       item('24 May', 42, 246.3),

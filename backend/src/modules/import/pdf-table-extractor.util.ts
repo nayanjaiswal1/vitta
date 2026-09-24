@@ -22,9 +22,15 @@ interface PositionedTextItem {
  * indented sub-lines under the transaction row. They carry no column data of their own and, at
  * this stage, would otherwise land in whatever column x-bucket they happen to be closest to —
  * corrupting a real cell. Drop them before clustering starts.
+ *
+ * BOBCARD/OneCard statements also occasionally render a literal `null 2,399.00`-shaped string
+ * next to a foreign transaction - a template bug on the issuer's side (the value doesn't match
+ * that transaction's amount, its reward points, or anything else on the statement). Drop it the
+ * same way rather than let it get mistaken for a real column value.
  */
 const ANNOTATION_LINE_PATTERN =
   /^(?:forex\s*fee|(?:dcc|foreign\s*currency)\s*markup|markup\s*fee|(?:i|c|s)?gst\s*@)/i;
+const NULL_ARTIFACT_PATTERN = /^null\s+[\d,]+(?:\.\d+)?$/i;
 
 /**
  * How far (in the same 10-unit grid used below) a wrapped fragment may drift from the dated row
@@ -45,7 +51,7 @@ export function extractTableFromPositionedItems(items: PositionedTextItem[]): St
 
   for (const item of items) {
     const text = item.str.trim();
-    if (!text || ANNOTATION_LINE_PATTERN.test(text)) continue;
+    if (!text || ANNOTATION_LINE_PATTERN.test(text) || NULL_ARTIFACT_PATTERN.test(text)) continue;
 
     const x = Math.round(item.transform[4] / 10) * 10;
     const y = Math.round(item.transform[5] / 10) * 10;
