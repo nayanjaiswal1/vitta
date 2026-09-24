@@ -1,3 +1,5 @@
+import { parseYearlessDate } from './statement-date-utils';
+
 /**
  * Shared PDF table reconstruction. pdfjs-dist only gives us positioned text items (no real
  * table model), so every statement parser needs the same two techniques to recover rows/cells:
@@ -16,6 +18,23 @@ interface PositionedTextItem {
 }
 
 /**
+ * Some issuers (e.g. BOBCARD/OneCard) print a forex-transaction's fee/GST breakdown as extra
+ * indented sub-lines under the transaction row. They carry no column data of their own and, at
+ * this stage, would otherwise land in whatever column x-bucket they happen to be closest to —
+ * corrupting a real cell. Drop them before clustering starts.
+ */
+const ANNOTATION_LINE_PATTERN =
+  /^(?:forex\s*fee|(?:dcc|foreign\s*currency)\s*markup|markup\s*fee|(?:i|c|s)?gst\s*@)/i;
+
+/**
+ * How far (in the same 10-unit grid used below) a wrapped fragment may drift from the dated row
+ * it belongs to. The largest observed raw drift is ~14pt, but rounding both the fragment's and
+ * the anchor's Y to the nearest 10 can widen that gap by up to another 10pt, so this stays well
+ * clear of that (and still far short of the ~35-45pt gap between two distinct real rows).
+ */
+const ROW_MERGE_TOLERANCE = 25;
+
+/**
  * Groups text items into rows by Y position and columns by X position, snapping both to a
  * 10-unit grid so items that are visually aligned but off by a point or two still cluster
  * together. Rows with fewer than 2 columns are dropped — a single free-floating word isn't a
@@ -26,7 +45,7 @@ export function extractTableFromPositionedItems(items: PositionedTextItem[]): St
 
   for (const item of items) {
     const text = item.str.trim();
-    if (!text) continue;
+    if (!text || ANNOTATION_LINE_PATTERN.test(text)) continue;
 
     const x = Math.round(item.transform[4] / 10) * 10;
     const y = Math.round(item.transform[5] / 10) * 10;
@@ -38,6 +57,8 @@ export function extractTableFromPositionedItems(items: PositionedTextItem[]): St
     row.set(x, row.has(x) ? `${row.get(x)} ${text}` : text);
   }
 
+  mergeWrappedRowsIntoAnchors(rows);
+
   const sortedRows = Array.from(rows.entries()).sort((a, b) => b[0] - a[0]);
 
   const data = sortedRows
@@ -48,6 +69,57 @@ export function extractTableFromPositionedItems(items: PositionedTextItem[]): St
     .filter((row) => row.cells.length >= 2);
 
   return { data };
+}
+
+/**
+ * A transaction's merchant name or amount can render a few points above/below its date (e.g. a
+ * two-line cell where the renderer vertically centers content differently per column), landing
+ * in its own y-bucket instead of the row it belongs to. Reattach every such fragment to the
+ * nearest row that has a real date in it, closest fragments first, so two fragments competing
+ * for the same cell can't let a farther one win just because it was scanned first.
+ */
+function mergeWrappedRowsIntoAnchors(rows: Map<number, Map<number, string>>): void {
+  const anchorYs = Array.from(rows.entries())
+    .filter(([, cells]) =>
+      Array.from(cells.values()).some((value) => parseYearlessDate(value) !== null),
+    )
+    .map(([y]) => y);
+  if (anchorYs.length === 0) return;
+
+  const anchorSet = new Set(anchorYs);
+  const candidates: Array<{ orphanY: number; anchorY: number; distance: number }> = [];
+
+  for (const orphanY of rows.keys()) {
+    if (anchorSet.has(orphanY)) continue;
+
+    let nearestAnchorY = anchorYs[0];
+    let nearestDistance = Math.abs(orphanY - nearestAnchorY);
+    for (const anchorY of anchorYs) {
+      const distance = Math.abs(orphanY - anchorY);
+      if (distance < nearestDistance) {
+        nearestAnchorY = anchorY;
+        nearestDistance = distance;
+      }
+    }
+    if (nearestDistance <= ROW_MERGE_TOLERANCE) {
+      candidates.push({ orphanY, anchorY: nearestAnchorY, distance: nearestDistance });
+    }
+  }
+
+  candidates.sort((a, b) => a.distance - b.distance);
+
+  for (const { orphanY, anchorY } of candidates) {
+    const orphanRow = rows.get(orphanY);
+    const anchorRow = rows.get(anchorY);
+    if (!orphanRow || !anchorRow) continue;
+
+    for (const [x, text] of orphanRow) {
+      if (!anchorRow.has(x)) {
+        anchorRow.set(x, text);
+      }
+    }
+    rows.delete(orphanY);
+  }
 }
 
 /**

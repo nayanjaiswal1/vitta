@@ -1075,7 +1075,7 @@ export class DocumentProcessingService {
             statementPeriod: parseResult.statementPeriod,
             metadata: metadata,
           },
-          confidence: parseResult.confidence,
+          confidence: ((parseResult.confidence as number) || 0) / 100,
           processingTimeMs: parseResult.processingTimeMs,
           tokensUsed: parseResult.tokensUsed,
           cost: parseResult.cost,
@@ -1218,7 +1218,7 @@ export class DocumentProcessingService {
       entity.extractionMethod = (parseResult.method as string) || 'unknown';
       (entity as any).aiExtractedData =
         parseResult.method === 'ai' ? JSON.stringify(parseResult.transactions) : null;
-      (entity as any).aiConfidence = String((parseResult.confidence as number) || 0);
+      (entity as any).aiConfidence = String(((parseResult.confidence as number) || 0) / 100);
       entity.bankName = (parseResult.bankName as string) || null;
       entity.accountNumber = (parseResult.accountNumberLast4 as string) || null;
       entity.statementFormat =
@@ -1232,7 +1232,7 @@ export class DocumentProcessingService {
 
       (entity as any).extendedMetadata = JSON.stringify(metadata);
 
-      (entity as any).overallConfidence = String((parseResult.confidence as number) || 0);
+      (entity as any).overallConfidence = String(((parseResult.confidence as number) || 0) / 100);
       entity.isValidForTraining = ((parseResult.confidence as number) || 0) >= 80;
       (entity as any).trainingWeight = String(((parseResult.confidence as number) || 0) / 100);
       entity.qualityLevel =
