@@ -31,8 +31,10 @@ import {
   StatementProcessingMethod,
 } from './dto/process-statement-with-password.dto';
 import { encrypt, decrypt } from '@/common/utils/encryption.util';
-import { createHash } from 'crypto';
+import { StorageService } from '@common/storage/storage.service';
+import { createHash, randomUUID } from 'crypto';
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 
 export interface ProcessDocumentDto {
@@ -110,6 +112,7 @@ export class DocumentProcessingService {
     private readonly accountMatchingService: AccountMatchingService,
     private readonly transactionDocumentIngestionService: TransactionDocumentIngestionService,
     private readonly transactionsService: TransactionsService,
+    private readonly storageService: StorageService,
   ) {}
 
   /**
@@ -136,12 +139,17 @@ export class DocumentProcessingService {
     // Determine provider based on tier and request
     const provider = await this.determineProvider(user, requestedProvider);
 
+    // Persist the upload through the storage abstraction (S3 when configured) rather than
+    // relying on multer's temp path, which the app's own disk won't guarantee past this
+    // request - a later reprocess needs to be able to read this file back.
+    const storedFile = await this.storageService.storeUploadedFile(file, { folder: 'documents' });
+
     // Create processing request
     const request = this.requestRepository.create({
       userId,
       fileName: `${Date.now()}-${path.basename(file.originalname)}`,
       originalFileName: file.originalname,
-      filePath: file.path,
+      filePath: storedFile.storageKey,
       fileSizeBytes: String(file.size),
       mimeType: file.mimetype,
       provider,
@@ -243,8 +251,15 @@ export class DocumentProcessingService {
       throw new ForbiddenException('You do not have access to this request');
     }
 
-    // Check if file still exists
-    if (!fs.existsSync(originalRequest.filePath)) {
+    // Fetch the original upload back from durable storage (S3 when configured, local disk
+    // otherwise) - originalRequest.filePath is a storage key, not a filesystem path.
+    let fileBuffer: Buffer;
+    try {
+      fileBuffer = await this.storageService.readFile(originalRequest.filePath);
+    } catch (error) {
+      this.logger.warn(
+        `Reprocess failed to read stored file for request ${originalRequest.id}: ${error.message}`,
+      );
       throw new BadRequestException('Original file no longer exists');
     }
 
@@ -258,7 +273,12 @@ export class DocumentProcessingService {
       await this.validateProviderPermissions(user, newProvider);
     }
 
-    const fileBuffer = fs.readFileSync(originalRequest.filePath);
+    // The parsing pipeline (e.g. PdfParserService) reads from a real filesystem path, so
+    // re-materialize the fetched bytes as a fresh temp file regardless of storage backend.
+    const tempFileName = `reprocess-${randomUUID()}-${originalRequest.originalFileName}`;
+    const tempFilePath = path.join(os.tmpdir(), tempFileName);
+    await fs.promises.writeFile(tempFilePath, fileBuffer);
+
     const file: Express.Multer.File = {
       fieldname: 'file',
       originalname: originalRequest.originalFileName,
@@ -266,9 +286,9 @@ export class DocumentProcessingService {
       mimetype: originalRequest.mimeType,
       size: originalRequest.fileSize,
       buffer: fileBuffer,
-      path: originalRequest.filePath,
-      destination: path.dirname(originalRequest.filePath),
-      filename: path.basename(originalRequest.filePath),
+      path: tempFilePath,
+      destination: os.tmpdir(),
+      filename: tempFileName,
       stream: null,
     } as Express.Multer.File;
 
@@ -397,6 +417,8 @@ export class DocumentProcessingService {
     } catch (error) {
       this.logger.error(`Reprocessing failed for request ${originalRequestId}`, error);
       throw error;
+    } finally {
+      await fs.promises.unlink(tempFilePath).catch(() => undefined);
     }
   }
 
@@ -1372,11 +1394,11 @@ export class DocumentProcessingService {
       );
     }
 
-    // Delete the file from disk if it exists
+    // Delete the stored file (S3 or local disk, depending on configuration)
     let deletedFile = false;
-    if (statement.filePath && fs.existsSync(statement.filePath)) {
+    if (statement.filePath) {
       try {
-        fs.unlinkSync(statement.filePath);
+        await this.storageService.deleteFile(statement.filePath);
         deletedFile = true;
         this.logger.log(`Deleted file: ${statement.filePath}`);
       } catch (error) {
@@ -1581,13 +1603,19 @@ export class DocumentProcessingService {
     const fileHash = await this.computeFileHash(file);
     await this.ensureUniqueDocument(userId, fileHash, false);
 
+    // The queued job below reads the file from its multer temp path (fine - it runs within
+    // moments of this call), but the DB row needs a reference that still resolves once someone
+    // reprocesses this statement later, possibly after the app has restarted or redeployed and
+    // that temp path is long gone.
+    const storedFile = await this.storageService.storeUploadedFile(file, { folder: 'documents' });
+
     const provider = this.resolveStatementProvider(dto.processingMethod, dto.aiProvider);
     const request = this.requestRepository.create({
       userId,
       accountId: dto.accountId,
       fileName: `${Date.now()}-${path.basename(file.originalname)}`,
       originalFileName: file.originalname,
-      filePath: file.path,
+      filePath: storedFile.storageKey,
       fileSizeBytes: String(file.size),
       mimeType: file.mimetype,
       fileHash,

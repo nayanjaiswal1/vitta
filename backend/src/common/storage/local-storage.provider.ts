@@ -50,6 +50,12 @@ export class LocalStorageProvider implements StorageProvider {
     }
   }
 
+  async readFile(storageKey: string): Promise<Buffer> {
+    const uploadRoot = this.configService.get<string>('upload.uploadPath') || './uploads';
+    const filePath = path.resolve(uploadRoot, storageKey);
+    return fs.promises.readFile(filePath);
+  }
+
   async getFileUrl(storageKey: string): Promise<string> {
     return `/uploads/${storageKey}`.replace(/\\/g, '/');
   }

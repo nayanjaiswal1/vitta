@@ -34,6 +34,10 @@ describe('DocumentProcessingService', () => {
   const transactionsService = {
     removeStatementTransactions: jest.fn(),
   };
+  const storageService = {
+    readFile: jest.fn(),
+    deleteFile: jest.fn(),
+  };
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -54,6 +58,7 @@ describe('DocumentProcessingService', () => {
       {} as any,
       transactionDocumentIngestionService as any,
       transactionsService as any,
+      storageService as any,
     );
   });
 
@@ -88,6 +93,29 @@ describe('DocumentProcessingService', () => {
     await expect(
       (service as any).ensureUniqueDocument('user-1', 'hash-123', false),
     ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('reprocess surfaces a clear error when the stored file is gone, instead of crashing', async () => {
+    // Regression: originalRequest.filePath is a storage key (S3 or local), not a raw
+    // filesystem path - reprocessDocument must read it back through StorageService rather
+    // than fs.existsSync, and turn a missing/unreadable object into a BadRequestException.
+    requestRepository.findOne.mockResolvedValue({
+      id: 'req-1',
+      userId: 'user-1',
+      filePath: 'documents/1234-abcd.pdf',
+      accountId: null,
+      providerHistory: [],
+    });
+    storageService.readFile.mockRejectedValue(new Error('NoSuchKey'));
+
+    await expect(
+      service.reprocessDocument({
+        userId: 'user-1',
+        originalRequestId: 'req-1',
+      } as any),
+    ).rejects.toBeInstanceOf(BadRequestException);
+
+    expect(storageService.readFile).toHaveBeenCalledWith('documents/1234-abcd.pdf');
   });
 
   it('queues review when a statement extracts no transactions', async () => {

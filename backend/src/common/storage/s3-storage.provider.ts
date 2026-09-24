@@ -72,6 +72,22 @@ export class S3StorageProvider implements StorageProvider {
     );
   }
 
+  async readFile(storageKey: string): Promise<Buffer> {
+    const response = await this.client.send(
+      new GetObjectCommand({
+        Bucket: this.bucket,
+        Key: storageKey,
+      }),
+    );
+
+    const stream = response.Body as NodeJS.ReadableStream;
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    }
+    return Buffer.concat(chunks);
+  }
+
   async getFileUrl(storageKey: string, expiresIn: number = 3600): Promise<string> {
     if (this.baseUrl) {
       return `${this.baseUrl.replace(/\/$/, '')}/${storageKey}`;

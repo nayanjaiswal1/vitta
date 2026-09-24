@@ -18,6 +18,10 @@ export class StorageService {
     return this.provider.deleteFile(storageKey);
   }
 
+  async readFile(storageKey: string): Promise<Buffer> {
+    return this.provider.readFile(storageKey);
+  }
+
   async getFileUrl(storageKey: string, expiresIn?: number): Promise<string> {
     if (this.provider.getFileUrl) {
       return this.provider.getFileUrl(storageKey, expiresIn);
