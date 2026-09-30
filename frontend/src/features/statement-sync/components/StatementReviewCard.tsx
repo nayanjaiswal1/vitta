@@ -1,7 +1,16 @@
-import { AlertTriangle, Unlink } from 'lucide-react';
+import { AlertTriangle, ArrowLeftRight, CheckCircle2, Unlink } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Select, selectClassName } from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { formatCurrency } from '@/lib/utils';
 import type { AppTx, PreviewStatement, SyncPreview } from '../api';
 import {
@@ -71,21 +80,26 @@ export function StatementReviewCard({
     });
   const setLink = (row: number, appId: string | null) =>
     onChoicesChange({ ...choices, links: { ...choices.links, [row]: appId } });
+  const setTransfer = (row: number, accountId: string | null) =>
+    onChoicesChange({ ...choices, transfers: { ...choices.transfers, [row]: accountId } });
+  const accountName = (id?: string) => accounts.find((a) => a.id === id)?.name ?? 'another account';
+  const otherAccounts = accounts.filter((a) => a.id !== account?.id);
 
   return (
-    <section className="rounded-xl border border-border overflow-hidden">
-      <header className="flex flex-wrap items-center gap-3 p-4 bg-muted/10 border-b border-border">
-        <div className="min-w-0 flex-1">
-          <p className="text-xs text-muted-foreground truncate">From file: {sourceLabel}</p>
-          <div className="mt-1 flex items-center gap-2">
-            <select
+    <section className="overflow-hidden rounded-xl border border-border bg-card">
+      <header className="flex flex-wrap items-end gap-x-4 gap-y-3 border-b border-border px-4 py-3">
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <p className="truncate text-xs text-muted-foreground" title={sourceLabel}>
+            From file · <span className="font-medium text-foreground">{sourceLabel}</span>
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Select
               value={account?.id ?? ''}
-              onChange={(e) => e.target.value && onAccountChange(e.target.value)}
+              onValueChange={(id) => id && onAccountChange(id)}
               disabled={isBusy}
+              error={!account}
               aria-label={`Account for ${sourceLabel}`}
-              className={`h-9 rounded-lg border bg-background px-3 text-sm font-medium text-foreground ${
-                account ? 'border-border' : 'border-warning ring-2 ring-warning/30'
-              }`}
+              className="min-w-[12rem] font-medium"
             >
               {!account && <option value="">Choose account…</option>}
               {accounts.map((a) => (
@@ -93,10 +107,10 @@ export function StatementReviewCard({
                   {a.name}
                 </option>
               ))}
-            </select>
+            </Select>
             {statement.matchReason && (
               <span className="text-xs text-muted-foreground">
-                matched by {statement.matchReason.toLowerCase()}
+                Matched by {statement.matchReason.toLowerCase()}
               </span>
             )}
           </div>
@@ -106,7 +120,8 @@ export function StatementReviewCard({
           {(Object.keys(counts) as ReviewItem['kind'][]).map((kind) =>
             counts[kind] ? (
               <Badge key={kind} variant={KIND_UI[kind].variant}>
-                {counts[kind]} {KIND_UI[kind].label.toLowerCase()}
+                <span className="tabular-nums">{counts[kind]}</span>
+                {KIND_UI[kind].label.toLowerCase()}
               </Badge>
             ) : null,
           )}
@@ -115,24 +130,29 @@ export function StatementReviewCard({
         <Button
           type="button"
           size="sm"
-          variant="outline"
+          variant={pendingActions ? 'default' : 'outline'}
           disabled={!account || pendingActions === 0 || isBusy}
           onClick={onApply}
         >
-          Apply {pendingActions || ''} for this account
+          {pendingActions
+            ? `Apply ${pendingActions} change${pendingActions > 1 ? 's' : ''}`
+            : 'Nothing to apply'}
         </Button>
       </header>
 
       {!account && (
-        <p className="flex items-center gap-2 px-4 py-3 text-sm text-warning border-b border-border">
+        <p
+          role="alert"
+          className="flex items-center gap-2 border-b border-border bg-warning/10 px-4 py-3 text-sm text-warning"
+        >
           <AlertTriangle className="h-4 w-4 shrink-0" />
           Couldn’t tell which account this is. Choose one above to see the comparison.
         </p>
       )}
 
       {statement.errors.length > 0 && (
-        <details className="px-4 py-3 text-sm border-b border-border">
-          <summary className="cursor-pointer text-warning">
+        <details className="border-b border-border px-4 py-3 text-sm">
+          <summary className="cursor-pointer font-medium text-warning">
             {statement.errors.length} row{statement.errors.length > 1 ? 's' : ''} skipped — fix them
             in the file and upload again
           </summary>
@@ -147,85 +167,133 @@ export function StatementReviewCard({
       )}
 
       {account && visible.length > 0 && (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="text-xs text-muted-foreground">
-              <tr className="border-b border-border">
-                <th className="w-24 px-4 py-2 text-left font-medium">
-                  <label className="flex items-center gap-2">
-                    <Checkbox
-                      checked={allSelected}
-                      disabled={!actionable.length || isBusy}
-                      onCheckedChange={(v) =>
-                        setSelected(
-                          actionable.map((i) => i.key),
-                          v,
-                        )
-                      }
-                      aria-label="Select all changes for this account"
-                    />
-                    Apply
-                  </label>
-                </th>
-                <th className="px-2 py-2 text-left font-medium">Status</th>
-                <th className="px-2 py-2 text-left font-medium">Statement</th>
-                <th className="px-2 py-2 text-left font-medium">In app</th>
-                <th className="w-48 px-4 py-2" />
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((item) => (
-                <tr key={item.key} className="border-b border-border last:border-0 align-top">
-                  <td className="px-4 py-3">
+        <Table>
+          <TableHeader className="bg-muted/40">
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="w-28">
+                <label className="flex cursor-pointer items-center gap-2">
+                  <Checkbox
+                    checked={allSelected}
+                    disabled={!actionable.length || isBusy}
+                    onCheckedChange={(v) =>
+                      setSelected(
+                        actionable.map((i) => i.key),
+                        v,
+                      )
+                    }
+                    aria-label="Select all changes for this account"
+                  />
+                  Apply
+                </label>
+              </TableHead>
+              <TableHead className="w-40 px-2">Status</TableHead>
+              <TableHead className="px-2">Statement</TableHead>
+              <TableHead className="px-2">In app</TableHead>
+              <TableHead className="w-52">
+                <span className="sr-only">Pairing</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {visible.map((item) => {
+              const differs = item.kind === 'differs' ? item.diffs : [];
+              return (
+                <TableRow key={item.key}>
+                  <TableCell className="py-3">
                     {item.kind !== 'matched' && (
-                      <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <label
+                        className={`flex cursor-pointer items-center gap-2 text-xs font-medium ${
+                          item.kind === 'missing' ? 'text-error' : 'text-muted-foreground'
+                        }`}
+                      >
                         <Checkbox
                           checked={isSelected(item, choices)}
                           disabled={isBusy}
                           onCheckedChange={(v) => setSelected([item.key], v)}
                         />
-                        {KIND_UI[item.kind].action}
+                        {item.kind === 'new' && item.transfer?.existingTransactionId
+                          ? 'Convert'
+                          : KIND_UI[item.kind].action}
                       </label>
                     )}
-                  </td>
-                  <td className="px-2 py-3">
-                    <Badge variant={KIND_UI[item.kind].variant}>
-                      {item.kind === 'differs'
-                        ? `${item.diffs.join(', ')} differ${item.diffs.length > 1 ? '' : 's'}`
-                        : KIND_UI[item.kind].label}
-                    </Badge>
-                  </td>
-                  <td className="px-2 py-3">
-                    {'tx' in item ? (
-                      <TxSummary
-                        {...item.tx}
-                        currency={currency}
-                        highlight={item.kind === 'differs' ? item.diffs : []}
-                      />
+                  </TableCell>
+                  <TableCell className="px-2 py-3">
+                    {item.kind === 'new' && item.transfer ? (
+                      <Badge
+                        variant="info"
+                        className="whitespace-nowrap"
+                        title="Saved as one transfer between your accounts — not spending, not income"
+                      >
+                        <ArrowLeftRight className="h-3 w-3" />
+                        Transfer {item.tx.type === 'expense' ? 'to' : 'from'}{' '}
+                        {accountName(item.transfer.accountId)}
+                      </Badge>
                     ) : (
-                      <span className="text-muted-foreground">—</span>
+                      <Badge variant={KIND_UI[item.kind].variant} className="whitespace-nowrap">
+                        {item.kind === 'differs'
+                          ? `${item.diffs.join(', ')} differ${item.diffs.length > 1 ? '' : 's'}`
+                          : KIND_UI[item.kind].label}
+                      </Badge>
                     )}
-                  </td>
-                  <td className="px-2 py-3">
+                  </TableCell>
+                  <TableCell className="px-2 py-3">
+                    {'tx' in item ? (
+                      <TxSummary {...item.tx} currency={currency} highlight={differs} />
+                    ) : (
+                      <NoTx />
+                    )}
+                  </TableCell>
+                  <TableCell className="px-2 py-3">
                     {'app' in item ? (
                       <TxSummary
                         {...item.app}
                         currency={currency}
-                        highlight={item.kind === 'differs' ? item.diffs : []}
+                        highlight={differs}
                         muted={item.kind === 'differs'}
+                        note={
+                          item.app.kind === 'transfer'
+                            ? `transfer ${item.app.type === 'expense' ? 'to' : 'from'} ${accountName(item.app.counterAccountId)}`
+                            : item.app.kind
+                        }
                       />
+                    ) : item.kind === 'new' && item.transfer?.existingTransactionId ? (
+                      <p className="max-w-sm text-xs text-muted-foreground">
+                        Converts “{item.transfer.existingDescription}” in{' '}
+                        {accountName(item.transfer.accountId)} into this transfer
+                      </p>
+                    ) : item.kind === 'new' && item.transfer?.pair ? (
+                      <p className="max-w-sm text-xs text-muted-foreground">
+                        Same payment as a line in the {accountName(item.transfer.accountId)}{' '}
+                        statement — saved once
+                      </p>
                     ) : (
-                      <span className="text-muted-foreground">—</span>
+                      <NoTx />
                     )}
-                  </td>
-                  <td className="px-4 py-3 text-right">
+                  </TableCell>
+                  <TableCell className="space-y-1.5 py-3 text-right">
+                    {item.kind === 'new' && otherAccounts.length > 0 && (
+                      <select
+                        value={item.transfer?.accountId ?? ''}
+                        disabled={isBusy}
+                        onChange={(e) => setTransfer(item.tx.row, e.target.value || null)}
+                        aria-label="Transfer with another of your accounts"
+                        className={selectClassName({ size: 'sm', className: 'w-full text-xs' })}
+                      >
+                        <option value="">Not a transfer</option>
+                        {otherAccounts.map((a) => (
+                          <option key={a.id} value={a.id}>
+                            Transfer {item.tx.type === 'expense' ? 'to' : 'from'} {a.name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     {item.kind === 'new' && linkable.length > 0 && (
                       <select
                         value=""
                         disabled={isBusy}
                         onChange={(e) => e.target.value && setLink(item.tx.row, e.target.value)}
                         aria-label="Link to an existing transaction"
-                        className="h-8 w-full rounded-md border border-border bg-background px-2 text-xs text-foreground"
+                        className={selectClassName({ size: 'sm', className: 'w-full text-xs' })}
                       >
                         <option value="">Same as existing…</option>
                         {linkable.map((a) => (
@@ -240,6 +308,7 @@ export function StatementReviewCard({
                         type="button"
                         size="sm"
                         variant="ghost"
+                        className="text-muted-foreground hover:text-foreground"
                         disabled={isBusy}
                         onClick={() => setLink(item.tx.row, null)}
                         title="These aren't the same transaction"
@@ -248,18 +317,35 @@ export function StatementReviewCard({
                         Not a match
                       </Button>
                     )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
       )}
 
       {account && visible.length === 0 && (
-        <p className="px-4 py-6 text-center text-sm text-muted-foreground">Nothing in this view.</p>
+        <p className="flex items-center justify-center gap-2 px-4 py-8 text-sm text-muted-foreground">
+          {filter === 'action' ? (
+            <>
+              <CheckCircle2 className="h-4 w-4 text-success" />
+              Everything matches — nothing to review.
+            </>
+          ) : (
+            'Nothing in this view.'
+          )}
+        </p>
       )}
     </section>
+  );
+}
+
+function NoTx() {
+  return (
+    <span className="text-muted-foreground" aria-label="None">
+      —
+    </span>
   );
 }
 
@@ -271,10 +357,13 @@ function TxSummary({
   currency,
   highlight,
   muted = false,
+  note,
 }: Pick<AppTx, 'date' | 'description' | 'amount' | 'type'> & {
   currency: string;
   highlight: string[];
   muted?: boolean;
+  /** e.g. "transfer from HDFC" or "refund" — what the app row is beyond its direction. */
+  note?: string;
 }) {
   const mark = (field: string) =>
     highlight.includes(field)
@@ -282,21 +371,26 @@ function TxSummary({
         ? 'line-through text-muted-foreground'
         : 'font-semibold text-warning'
       : '';
-  const sign = type === 'income' ? '+' : type === 'expense' ? '−' : '';
+  const sign = type === 'income' ? '+' : '−';
   return (
-    <div className="min-w-0 max-w-xs">
-      <p className="truncate text-foreground" title={description}>
-        {description}
-      </p>
-      <p className="text-xs text-muted-foreground">
-        <span className={mark('date')}>{date}</span>
-        {' · '}
-        <span className={`${mark('amount')} ${mark('type')}`}>
-          {sign}
-          {formatCurrency(amount, currency)}
-        </span>
-        {type === 'transfer' && ' (transfer)'}
-      </p>
+    <div className="flex min-w-0 max-w-sm items-start justify-between gap-4">
+      <div className="min-w-0">
+        <p className="truncate text-foreground" title={description}>
+          {description}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          <span className={mark('date')}>{date}</span>
+          {note && ` · ${note}`}
+        </p>
+      </div>
+      <span
+        className={`shrink-0 whitespace-nowrap tabular-nums ${
+          type === 'income' && !highlight.length ? 'text-success' : 'text-foreground'
+        } ${mark('amount')} ${mark('type')}`}
+      >
+        {sign}
+        {formatCurrency(amount, currency)}
+      </span>
     </div>
   );
 }

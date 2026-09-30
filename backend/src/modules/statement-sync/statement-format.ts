@@ -6,13 +6,27 @@ import * as xlsx from 'xlsx';
  */
 
 export const MAX_STATEMENT_ROWS = 5000;
+export const MAX_STATEMENTS = 50;
+/** Largest amount accepted from a file; anything bigger is a parsing mistake, not a transaction. */
+export const MAX_AMOUNT = 1_000_000_000_000;
+const MIN_YEAR = 1900;
+/** Dates further ahead than this are treated as typos (e.g. a swapped day/year). */
+const MAX_DAYS_AHEAD = 366;
 
 export type StatementTxType = 'income' | 'expense';
+
+/** Account types a file may suggest for an account the app doesn't have yet. */
+export const NEW_ACCOUNT_TYPES = ['bank', 'card', 'wallet', 'loan', 'investment', 'other'] as const;
+export type NewAccountType = (typeof NEW_ACCOUNT_TYPES)[number];
 
 export interface StatementAccountRef {
   name?: string;
   accountNumberLast4?: string;
   bankName?: string;
+  /** Hints used only when the user creates this account from the file. */
+  type?: NewAccountType;
+  currency?: string;
+  openingBalance?: number;
 }
 
 export interface StatementTx {
@@ -23,6 +37,8 @@ export interface StatementTx {
   amount: number; // always positive
   type: StatementTxType;
   referenceNumber?: string;
+  /** Free text, e.g. an invoice's number and items. */
+  notes?: string;
 }
 
 export interface ParsedStatement {
@@ -48,12 +64,21 @@ export const SHEET_COLUMNS = [
   'amount',
   'type',
   'reference',
+  'notes',
+  'account_type',
+  'currency',
 ] as const;
 
 export const JSON_TEMPLATE = {
   statements: [
     {
-      account: { name: 'HDFC Savings', accountNumberLast4: '1234', bankName: 'HDFC Bank' },
+      account: {
+        name: 'HDFC Savings',
+        accountNumberLast4: '1234',
+        bankName: 'HDFC Bank',
+        type: 'bank',
+        currency: 'INR',
+      },
       transactions: [
         {
           date: '2026-09-01',
@@ -63,6 +88,14 @@ export const JSON_TEMPLATE = {
           referenceNumber: '412345678901',
         },
         { date: '2026-09-03', description: 'SALARY SEP', amount: 85000, type: 'income' },
+        {
+          date: '2026-09-05',
+          description: 'Croma - invoice',
+          amount: 12999,
+          type: 'expense',
+          referenceNumber: 'INV-20931',
+          notes: 'Invoice INV-20931: Headphones x1',
+        },
       ],
     },
   ],
@@ -79,6 +112,9 @@ export function buildTemplateWorkbook(): Buffer {
     tx.amount,
     tx.type,
     tx.referenceNumber ?? '',
+    tx.notes ?? '',
+    example.account.type,
+    example.account.currency,
   ]);
   const book = xlsx.utils.book_new();
   xlsx.utils.book_append_sheet(
@@ -101,21 +137,33 @@ export function buildPrompt(
         .join('\n')
     : '- (none yet)';
 
-  return `Convert the attached bank / credit card statement(s) into JSON for my finance app.
+  return `Convert the attached financial document(s) into JSON for my finance app. They can be any mix of:
+bank or credit card statements, invoices, bills, receipts, payment screenshots, UPI/wallet histories, salary slips.
 
-Return ONLY valid JSON (no markdown, no comments) with exactly this shape:
+Return ONLY valid JSON (no markdown fences, no comments, no text before or after) with exactly this shape:
 ${JSON.stringify(JSON_TEMPLATE, null, 2)}
 
-Rules:
-1. One entry in "statements" per account. Several statements for the same account go into one entry.
-2. account.name: use EXACTLY one of my account names below when the statement belongs to it; otherwise use the account name printed on the statement.
-3. account.accountNumberLast4: last 4 digits of the account/card number if printed.
-4. date: YYYY-MM-DD (the transaction date, not the posting date if both exist).
-5. amount: positive number only, no currency symbol or thousands separators.
-6. type: "expense" when money left the account (purchase, debit, fee, interest, EMI, withdrawal, transfer out).
-   "income" when money came in (credit, salary, refund, cashback, transfer in, payment received on a credit card).
-7. description: as printed on the statement. referenceNumber: UPI/UTR/cheque/reference number if printed, else omit.
-8. Include every transaction exactly once. Do NOT include opening/closing balance lines, totals or summary rows.
+Accounts:
+1. One entry in "statements" per account (bank account, card, wallet, loan...). Several documents for the same account go into one entry.
+2. account.name: use EXACTLY one of my account names below when the document belongs to it. If it is an account I don't have yet, use a clear new name (e.g. "ICICI Credit Card") — I can create it on import.
+3. account.accountNumberLast4: last 4 digits of the account/card number if printed. account.bankName: the bank/issuer if known.
+4. account.type (only matters for a new account): one of ${NEW_ACCOUNT_TYPES.map((t) => `"${t}"`).join(', ')} ("card" = credit card).
+   account.currency: 3-letter code (e.g. "INR", "USD"). account.openingBalance: the statement's opening balance as a number, if printed (negative if it is an amount owed on a card).
+
+Invoices, bills and receipts:
+5. Each invoice/bill/receipt is ONE transaction (its grand total), type "expense" (or "income" for an invoice I issued and got paid).
+6. Put it under the account that paid it (a card's last 4 digits, UPI app, bank shown on the receipt). If the payer isn't shown, use account.name "Unassigned" — I'll pick the account.
+7. description: the merchant/vendor name. referenceNumber: the invoice/bill/order number. notes: a short summary of the items (e.g. "Headphones x1, Cable x2"), max 300 characters.
+8. If the same purchase appears on both a receipt and a statement, include it once — on the statement's account, with the invoice number and notes.
+
+Transactions:
+9. date: YYYY-MM-DD (the transaction date, not the posting date if both exist).
+10. amount: positive number only, no currency symbol or thousands separators.
+11. type: "expense" when money left the account (purchase, debit, fee, interest, EMI, withdrawal, transfer out).
+    "income" when money came in (credit, salary, refund, cashback, transfer in, payment received on a credit card).
+12. description: as printed. referenceNumber: UPI/UTR/cheque/reference/invoice number if printed, else omit.
+13. Include every transaction exactly once. Do NOT include opening/closing balance lines, totals, subtotals, taxes as separate lines, or summary rows.
+14. Never invent data: if a value is unreadable, omit that field rather than guess.
 
 My accounts:
 ${accountList}`;

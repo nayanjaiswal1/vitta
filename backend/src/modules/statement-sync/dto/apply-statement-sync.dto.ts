@@ -38,6 +38,20 @@ export class SyncCreateDto {
   @IsString()
   @MaxLength(120)
   referenceNumber?: string;
+
+  /**
+   * The line is one side of a transfer with this account (e.g. a card bill paid from the bank):
+   * it is saved as one transfer row instead of an expense/income. `type` gives the direction
+   * for `accountId` — expense = money left it.
+   */
+  @IsOptional()
+  @IsUUID('4')
+  transferAccountId?: string;
+
+  /** The transfer's other side already exists (as a plain expense/income): convert that row. */
+  @IsOptional()
+  @IsUUID('4')
+  existingTransactionId?: string;
 }
 
 /** Only the fields a statement is authoritative for; description/category stay the user's. */

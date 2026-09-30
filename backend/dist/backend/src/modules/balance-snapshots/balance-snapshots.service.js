@@ -19,6 +19,7 @@ const typeorm_2 = require("typeorm");
 const account_balance_snapshot_entity_1 = require("../../database/entities/account-balance-snapshot.entity");
 const entities_1 = require("../../database/entities");
 const entities_2 = require("../../database/entities");
+const NET_CHANGE_SQL = 'SUM(CASE WHEN t.transferToAccountId = :accountId THEN t.amount WHEN t.type = :income THEN t.amount ELSE -t.amount END)';
 let BalanceSnapshotsService = class BalanceSnapshotsService {
     constructor(snapshotRepo, accountRepo, transactionRepo) {
         this.snapshotRepo = snapshotRepo;
@@ -122,7 +123,7 @@ let BalanceSnapshotsService = class BalanceSnapshotsService {
         return results;
     }
     async calculateFromTransactions(userId, year, month) {
-        const accounts = await this.accountRepo.find({});
+        const accounts = await this.accountRepo.find({ where: { userId } });
         const startDate = new Date(year, month - 1, 1);
         const endDate = new Date(year, month, 0);
         const daysInMonth = endDate.getDate();
@@ -131,9 +132,11 @@ let BalanceSnapshotsService = class BalanceSnapshotsService {
             const currentBalance = Number(account.balance);
             const transactionsAfterMonth = await this.transactionRepo
                 .createQueryBuilder('t')
-                .select('SUM(CASE WHEN t.type = :income THEN t.amount ELSE -t.amount END)', 'netAfter')
+                .select(NET_CHANGE_SQL, 'netAfter')
                 .where('t.userId = :userId', { userId })
-                .andWhere('t.accountId = :accountId', { accountId: account.id })
+                .andWhere('(t.accountId = :accountId OR t.transferToAccountId = :accountId)', {
+                accountId: account.id,
+            })
                 .andWhere('t.date > :endDate', { endDate: endDate.toISOString().split('T')[0] })
                 .setParameter('income', entities_2.TransactionType.INCOME)
                 .getRawOne();
@@ -142,9 +145,11 @@ let BalanceSnapshotsService = class BalanceSnapshotsService {
             const dailyTotals = await this.transactionRepo
                 .createQueryBuilder('t')
                 .select('DATE(t.date)', 'txDate')
-                .addSelect('SUM(CASE WHEN t.type = :income THEN t.amount ELSE -t.amount END)', 'netAmount')
+                .addSelect(NET_CHANGE_SQL, 'netAmount')
                 .where('t.userId = :userId', { userId })
-                .andWhere('t.accountId = :accountId', { accountId: account.id })
+                .andWhere('(t.accountId = :accountId OR t.transferToAccountId = :accountId)', {
+                accountId: account.id,
+            })
                 .andWhere('t.date >= :startDate', {
                 startDate: startDate.toISOString().split('T')[0],
             })

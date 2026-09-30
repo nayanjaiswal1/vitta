@@ -71,12 +71,12 @@ __decorate([
 __decorate([
     (0, swagger_1.ApiProperty)({
         description: 'Transaction amount. Required unless lineItems is provided (amount is then ' +
-            'derived as their sum).',
-        minimum: 0.01,
+            'derived as their sum). Positive, except an expense may be negative: a refund or ' +
+            'cashback credited back against a purchase.',
     }),
     (0, class_validator_1.ValidateIf)((o) => !o.lineItems?.length),
     (0, class_validator_1.IsNumber)({}, { message: 'Amount must be a number' }),
-    (0, class_validator_1.Min)(0.01, { message: 'Amount must be greater than 0' }),
+    (0, class_validator_1.NotEquals)(0, { message: 'Amount must not be zero' }),
     __metadata("design:type", Number)
 ], CreateTransactionDto.prototype, "amount", void 0);
 __decorate([
@@ -96,6 +96,26 @@ __decorate([
     (0, class_validator_1.IsUUID)('4', { message: 'Account ID must be a valid UUID' }),
     __metadata("design:type", String)
 ], CreateTransactionDto.prototype, "accountId", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Required for a transfer: the account the money goes to (accountId is where it leaves). ' +
+            'Paying a credit card bill is a transfer from the bank account to the card.',
+        format: 'uuid',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)('4', { message: 'Transfer account ID must be a valid UUID' }),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "transferToAccountId", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'For a refund/cashback (an expense with a negative amount): the purchase it came back ' +
+            'from, so that purchase shows its net price',
+        format: 'uuid',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)('4', { message: 'Refund purchase ID must be a valid UUID' }),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "refundOfTransactionId", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({ description: 'Category ID', format: 'uuid' }),
     (0, class_validator_1.IsOptional)(),
@@ -227,12 +247,34 @@ __decorate([
     __metadata("design:type", String)
 ], UpdateTransactionDto.prototype, "type", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Transaction amount', minimum: 0.01 }),
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Transaction amount; negative only on an expense (a refund or cashback)',
+    }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsNumber)({}, { message: 'Amount must be a number' }),
-    (0, class_validator_1.Min)(0.01, { message: 'Amount must be greater than 0' }),
+    (0, class_validator_1.NotEquals)(0, { message: 'Amount must not be zero' }),
     __metadata("design:type", Number)
 ], UpdateTransactionDto.prototype, "amount", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'For a transfer: the account the money goes to (accountId is where it leaves)',
+        format: 'uuid',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateIf)((o) => o.transferToAccountId !== null),
+    (0, class_validator_1.IsUUID)('4', { message: 'Transfer account ID must be a valid UUID' }),
+    __metadata("design:type", String)
+], UpdateTransactionDto.prototype, "transferToAccountId", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'For a refund/cashback: the purchase it came back from; null unlinks it',
+        format: 'uuid',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateIf)((o) => o.refundOfTransactionId !== null),
+    (0, class_validator_1.IsUUID)('4', { message: 'Refund purchase ID must be a valid UUID' }),
+    __metadata("design:type", String)
+], UpdateTransactionDto.prototype, "refundOfTransactionId", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({ description: 'Transaction description', maxLength: 200 }),
     (0, class_validator_1.IsOptional)(),

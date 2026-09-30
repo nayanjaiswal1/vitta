@@ -28,10 +28,12 @@ import { TransactionSuggestions } from './TransactionSuggestions';
 import { Checkbox } from '@components/ui/checkbox';
 import { Label } from '@components/ui/label';
 import { toast } from 'react-hot-toast';
-import { Upload, Mail, ExternalLink, Tag, Wallet, ArrowUpRight, ArrowDownLeft } from 'lucide-react';
+import { Upload, Mail, ExternalLink, Tag, Wallet, ArrowRight } from 'lucide-react';
+import { Tabs } from '@components/tabs';
 import { format } from 'date-fns';
 import { useCreateTransaction, useUpdateTransaction } from '../hooks/useTransactionMutations';
 import { getCategoryIcon } from '../utils/transactionIcons';
+import { kindToApi, TRANSACTION_KIND_LABELS, TransactionKind } from '../utils/transactionKind';
 import { useCreateCategory } from '../../categories/hooks/useCategoryMutations';
 import { useCreateTag } from '../../tags/hooks/useTagMutations';
 import { Button } from '@/components/ui/button';
@@ -42,6 +44,28 @@ interface TransactionModalProps {
   onClose: () => void;
   onImportClick?: () => void;
   defaultAccountId?: string;
+  /** Starting values for a new transaction, e.g. a refund against a purchase. */
+  prefill?: Partial<TransactionFormData>;
+}
+
+const KIND_HINTS: Partial<Record<TransactionKind, string>> = {
+  transfer:
+    'Money moving between your own accounts, like paying a credit card bill from your bank. Counts as neither spending nor income.',
+  refund:
+    "Cashback or a refund on a purchase. Pick the purchase's category so it lowers that spending instead of counting as income.",
+};
+
+/** Form values → API payload: a refund becomes a negative expense; only transfers keep a destination. */
+function toApiPayload(data: TransactionFormData, isMultiItem: boolean) {
+  const { type, transferToAccountId, refundOfTransactionId, ...rest } = data;
+  if (isMultiItem) return { ...rest, type: type === 'income' ? 'income' : 'expense' };
+  return {
+    ...rest,
+    ...kindToApi(type, Number(data.amount) || 0),
+    transferToAccountId: type === 'transfer' ? transferToAccountId : null,
+    // The purchase this cashback belongs to; the server drops the link if it's no longer a refund.
+    ...(type === 'refund' && refundOfTransactionId && { refundOfTransactionId }),
+  };
 }
 
 interface LineItem {
@@ -159,21 +183,21 @@ function TransactionQuickFields({
   onDescriptionChange?: (value: string) => void;
   descriptionSuggestions?: React.ReactNode;
 }) {
-  const { register, watch, setValue } = useFormContext<TransactionFormData>();
+  const {
+    register,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useFormContext<TransactionFormData>();
   const descriptionField = register('description');
   const categoryId = watch('categoryId');
   const accountId = watch('accountId');
+  const transferToAccountId = watch('transferToAccountId');
   const type = watch('type');
   const currency = watch('currency');
   const dateValue = watch('date');
-  const isExpense = type === 'expense';
+  const isTransfer = type === 'transfer';
   const currencySymbol = (currency && SUPPORTED_CURRENCIES[currency]?.symbol) || '';
-
-  const toggleSign = () =>
-    setValue('type', isExpense ? 'income' : 'expense', {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
 
   const handleAccountChange = (id: string) => {
     setValue('accountId', id, { shouldDirty: true, shouldValidate: true });
@@ -185,6 +209,21 @@ function TransactionQuickFields({
 
   return (
     <div className="space-y-5">
+      <div className="space-y-2">
+        <Tabs
+          tabs={(Object.keys(TRANSACTION_KIND_LABELS) as TransactionKind[]).map((kind) => ({
+            id: kind,
+            label: TRANSACTION_KIND_LABELS[kind],
+          }))}
+          activeTab={type}
+          onTabChange={(kind) =>
+            setValue('type', kind as TransactionKind, { shouldDirty: true, shouldValidate: true })
+          }
+          variant="pills"
+          fullWidth
+        />
+        {KIND_HINTS[type] && <p className="text-xs text-muted-foreground">{KIND_HINTS[type]}</p>}
+      </div>
       <div className="flex items-center gap-3">
         <IconSquarePicker
           icon={Tag}
@@ -209,7 +248,7 @@ function TransactionQuickFields({
       <div className="flex items-center gap-3">
         <IconSquarePicker
           icon={Wallet}
-          label="Account"
+          label={isTransfer ? 'From' : 'Account'}
           value={accountId || ''}
           onChange={handleAccountChange}
           options={accounts}
@@ -243,28 +282,8 @@ function TransactionQuickFields({
             type="number"
             step="0.01"
             placeholder="0.00"
-            className="w-full border-0 border-b border-border bg-transparent pb-2 pl-6 pr-9 text-2xl placeholder:text-muted-foreground focus:outline-none focus:border-primary [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            className="w-full border-0 border-b border-border bg-transparent pb-2 pl-6 text-2xl placeholder:text-muted-foreground focus:outline-none focus:border-primary [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
-          <button
-            type="button"
-            onClick={toggleSign}
-            aria-label={
-              isExpense
-                ? 'Expense — click to switch to income'
-                : 'Income — click to switch to expense'
-            }
-            className={`absolute bottom-1 right-0 flex h-7 w-7 items-center justify-center ${
-              isExpense
-                ? 'text-destructive hover:text-destructive/80'
-                : 'text-success hover:text-success/80'
-            }`}
-          >
-            {isExpense ? (
-              <ArrowUpRight className="h-4 w-4" />
-            ) : (
-              <ArrowDownLeft className="h-4 w-4" />
-            )}
-          </button>
         </div>
         <div
           className="relative"
@@ -279,6 +298,31 @@ function TransactionQuickFields({
           />
         </div>
       </div>
+      {isTransfer && (
+        <div className="flex items-center gap-3">
+          <IconSquarePicker
+            icon={Wallet}
+            label="To"
+            value={transferToAccountId || ''}
+            onChange={(id) =>
+              setValue('transferToAccountId', id, { shouldDirty: true, shouldValidate: true })
+            }
+            options={accounts.filter((a) => a.value !== accountId)}
+          />
+          <div className="min-w-0 flex-1 text-sm">
+            <p className="flex items-center gap-1.5 text-muted-foreground">
+              <ArrowRight className="h-4 w-4" />
+              {accounts.find((a) => a.value === transferToAccountId)?.label ??
+                'Choose the account the money goes to'}
+            </p>
+            {errors.transferToAccountId?.message && (
+              <p role="alert" className="mt-1 text-xs text-destructive">
+                {errors.transferToAccountId.message}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -289,6 +333,7 @@ export default function TransactionModal({
   onClose,
   onImportClick,
   defaultAccountId,
+  prefill,
 }: TransactionModalProps) {
   const navigate = useNavigate();
   const [isMultiItem, setIsMultiItem] = useState(false);
@@ -333,7 +378,9 @@ export default function TransactionModal({
       setLineItems([]);
     }
     setPaidBy({ mode: 'me' });
-    setAmountValue(Number(transaction?.amount) || 0);
+    setAmountValue(Math.abs(Number(transaction?.amount)) || 0);
+    if (isOpen && !transaction && prefill) setFormValues(prefill);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- prefill is read once per open
   }, [transaction, isOpen]);
 
   // Fetch dropdown data using hooks
@@ -455,10 +502,14 @@ export default function TransactionModal({
           throw new Error('Validation failed');
         }
         const payload = isMultiItem
-          ? { ...data, lineItems, categoryId: undefined, amount: undefined }
-          : data;
+          ? { ...toApiPayload(data, true), lineItems, categoryId: undefined, amount: undefined }
+          : toApiPayload(data, false);
         const created = await createTransaction.mutateAsync(payload);
-        if (paidBy.mode === 'split' && Object.keys(paidBy.splits || {}).length >= 2) {
+        if (
+          data.type === 'expense' &&
+          paidBy.mode === 'split' &&
+          Object.keys(paidBy.splits || {}).length >= 2
+        ) {
           await transactionsApi.splitTransaction(created.id, {
             groupId: paidBy.groupId,
             newGroup: paidBy.newGroup,
@@ -475,13 +526,13 @@ export default function TransactionModal({
         }
         const payload = isMultiItem
           ? {
-              ...data,
+              ...toApiPayload(data, true),
               version: transaction?.version,
               lineItems,
               categoryId: undefined,
               amount: undefined,
             }
-          : { ...data, version: transaction?.version };
+          : { ...toApiPayload(data, false), version: transaction?.version };
         return updateTransaction.mutateAsync({ id: String(id), data: payload });
       },
     },

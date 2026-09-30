@@ -13,13 +13,28 @@ export interface StatementTx {
   referenceNumber?: string;
 }
 
+/** An app transaction as this statement's account sees it: direction + positive amount. */
 export interface AppTx {
   id: string;
   date: string;
   description: string;
   amount: number;
-  type: StatementTxType | 'transfer';
+  type: StatementTxType;
+  kind?: 'transfer' | 'refund';
+  /** For a transfer: the account on the other side. */
+  counterAccountId?: string;
   referenceNumber: string | null;
+}
+
+/** The server's guess that a statement line is one side of a transfer with another account. */
+export interface TransferSuggestion {
+  accountId: string;
+  accountName: string;
+  /** The other side is already in the app as a plain expense/income; applying converts it. */
+  existingTransactionId?: string;
+  existingDescription?: string;
+  /** The other side is a line of another statement in this file. */
+  pair?: { statement: number; row: number };
 }
 
 export interface PreviewStatement {
@@ -27,7 +42,7 @@ export interface PreviewStatement {
   account: { id: string; name: string; type: string; currency: string } | null;
   matchReason: string | null;
   errors: { row: number; message: string }[];
-  lines: { tx: StatementTx; match: AppTx | null }[];
+  lines: { tx: StatementTx; match: AppTx | null; transfer?: TransferSuggestion }[];
   onlyInApp: AppTx[];
 }
 
@@ -45,6 +60,9 @@ export interface ApplyPayload {
     amount: number;
     type: StatementTxType;
     referenceNumber?: string;
+    /** Save as a transfer with this account instead of an expense/income. */
+    transferAccountId?: string;
+    existingTransactionId?: string;
   }[];
   updates: { transactionId: string; date?: string; amount?: number; type?: StatementTxType }[];
   deletes: string[];

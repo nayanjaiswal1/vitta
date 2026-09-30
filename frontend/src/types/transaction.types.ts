@@ -81,8 +81,13 @@ export interface TransactionSourceLink {
  * This is the type for all transaction form operations
  */
 export interface TransactionFormData {
-  type: 'expense' | 'income';
+  /** 'refund' is sent to the API as an expense with a negative amount. */
+  type: 'expense' | 'income' | 'transfer' | 'refund';
   amount?: number;
+  /** Transfers only: the account the money goes to. */
+  transferToAccountId?: string;
+  /** Refunds only: the purchase this cashback/refund came back from. */
+  refundOfTransactionId?: string;
   description: string;
   date: string;
   accountId: string;

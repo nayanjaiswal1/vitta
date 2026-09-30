@@ -1,5 +1,12 @@
 import { format } from 'date-fns';
-import { ArrowUpRight, ArrowDownRight, CheckCircle, AlertCircle } from 'lucide-react';
+import {
+  ArrowUpRight,
+  ArrowDownRight,
+  ArrowLeftRight,
+  CheckCircle,
+  AlertCircle,
+} from 'lucide-react';
+import { accountLabel, isInflow, netAmount, transactionKind } from '../utils/transactionKind';
 import { VirtualCardList } from '@/components/virtual';
 import { useCurrency } from '@/hooks/useCurrency';
 import { QuickMarkDropdown } from './QuickMarkDropdown';
@@ -62,7 +69,8 @@ export default function TransactionCards({
 
   // Render card content
   const renderCard = (transaction: Transaction) => {
-    const isIncome = transaction.type === 'income';
+    const kind = transactionKind(transaction);
+    const isIncome = isInflow(kind);
     const isSelected = selectedIds.includes(transaction.id);
     const isMerged = transaction.isMerged;
 
@@ -90,10 +98,16 @@ export default function TransactionCards({
             {/* Type Icon */}
             <div
               className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full ${
-                isIncome ? 'bg-success/10' : 'bg-destructive/10'
+                kind === 'transfer'
+                  ? 'bg-info/10'
+                  : isIncome
+                    ? 'bg-success/10'
+                    : 'bg-destructive/10'
               }`}
             >
-              {isIncome ? (
+              {kind === 'transfer' ? (
+                <ArrowLeftRight className="h-5 w-5 text-info" />
+              ) : isIncome ? (
                 <ArrowUpRight className="h-5 w-5 text-success" />
               ) : (
                 <ArrowDownRight className="h-5 w-5 text-destructive" />
@@ -119,18 +133,40 @@ export default function TransactionCards({
                 <div className="text-right flex-shrink-0">
                   <p
                     className={`text-lg font-semibold ${
-                      isIncome ? 'text-success' : 'text-destructive'
+                      kind === 'transfer'
+                        ? 'text-muted-foreground'
+                        : isIncome
+                          ? 'text-success'
+                          : 'text-destructive'
                     }`}
                   >
-                    {isIncome ? '+' : '-'}
-                    {formatLocale(Math.abs(transaction.amount), transaction.currency as any)}
+                    {kind === 'transfer' ? '' : isIncome ? '+' : '-'}
+                    {formatLocale(Math.abs(netAmount(transaction)), transaction.currency as any)}
                   </p>
+                  {!!transaction.refundedAmount && (
+                    <p className="text-xs text-muted-foreground">
+                      <span className="line-through">
+                        {formatLocale(Number(transaction.amount), transaction.currency as any)}
+                      </span>{' '}
+                      after cashback
+                    </p>
+                  )}
                 </div>
               </div>
 
               {/* Secondary Info */}
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                <span>{getAccountName(transaction.accountId || '')}</span>
+                <span>{accountLabel(transaction, getAccountName)}</span>
+                {kind === 'refund' && (
+                  <>
+                    <span>•</span>
+                    <span className="text-success">
+                      {transaction.refundOf
+                        ? `Cashback on ${transaction.refundOf.description}`
+                        : 'Refund'}
+                    </span>
+                  </>
+                )}
                 <span>•</span>
                 <span>{format(new Date(transaction.date), 'MMM dd, yyyy')}</span>
                 {isMerged && transaction.mergedTransactions && (

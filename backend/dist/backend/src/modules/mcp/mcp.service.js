@@ -39,7 +39,11 @@ const entities_2 = require("../../database/entities");
 const redact_1 = require("../../common/utils/redact");
 const money = {
     type: 'number',
-    description: 'Always >= 0; direction comes from `type` (income/expense), not the sign',
+    description: "Positive; direction comes from `type`, not the sign. One exception: a refund or cashback on a purchase is type 'expense' with a NEGATIVE amount (in the purchase's category), so it reduces spending instead of counting as income.",
+};
+const transferToAccountId = {
+    type: 'string',
+    description: "Required when type is 'transfer': the account the money goes to (accountId is where it leaves); id or slug. Moving money between the user's own accounts — e.g. paying a credit card bill from a bank account — is ONE transfer, never an expense plus an income.",
 };
 const MAX_BULK_TRANSACTIONS = 200;
 const MAX_BULK_BUDGETS = 50;
@@ -192,7 +196,12 @@ exports.MCP_TOOLS = [
                 amount: money,
                 description: { type: 'string' },
                 date: isoDate,
-                type: { type: 'string', enum: ['income', 'expense'] },
+                type: { type: 'string', enum: ['income', 'expense', 'transfer'] },
+                transferToAccountId,
+                refundOfTransactionId: {
+                    type: 'string',
+                    description: 'For a refund/cashback (type "expense", negative amount): id of the purchase it came back from, so that purchase shows its net price.',
+                },
                 notes: { type: 'string' },
                 tags: {
                     type: 'array',
@@ -301,7 +310,12 @@ exports.MCP_TOOLS = [
                 amount: money,
                 description: { type: 'string' },
                 date: isoDate,
-                type: { type: 'string', enum: ['income', 'expense'] },
+                type: { type: 'string', enum: ['income', 'expense', 'transfer'] },
+                transferToAccountId,
+                refundOfTransactionId: {
+                    type: 'string',
+                    description: 'For a refund/cashback (type "expense", negative amount): id of the purchase it came back from, so that purchase shows its net price.',
+                },
                 notes: { type: 'string' },
                 location: { type: 'string' },
                 currency: { type: 'string' },
@@ -971,7 +985,8 @@ let McpService = McpService_1 = class McpService {
         if (options.createIfMissing === false) {
             throw new common_1.HttpException(`No category matching "${value}". Check context_list for existing category slugs.`, common_1.HttpStatus.BAD_REQUEST);
         }
-        const created = await this.categoriesService.create(userId, { name: value, type });
+        const kind = type === 'income' ? 'income' : 'expense';
+        const created = await this.categoriesService.create(userId, { name: value, type: kind });
         return created.id;
     }
     async resolveAccountId(userId, value, opts = {}) {
@@ -995,6 +1010,9 @@ let McpService = McpService_1 = class McpService {
     async resolveTransactionAccount(userId, tx) {
         if (tx.accountId) {
             tx.accountId = await this.resolveAccountId(userId, tx.accountId);
+        }
+        if (tx.transferToAccountId) {
+            tx.transferToAccountId = await this.resolveAccountId(userId, tx.transferToAccountId);
         }
     }
     async resolveGroupId(userId, value) {
@@ -1148,6 +1166,9 @@ let McpService = McpService_1 = class McpService {
         const rest = Object.fromEntries(Object.entries(raw).filter(([key]) => TRANSACTION_PATCH_FIELDS.has(key)));
         if (rest.accountId !== undefined) {
             rest.accountId = await this.resolveAccountId(userId, rest.accountId);
+        }
+        if (rest.transferToAccountId) {
+            rest.transferToAccountId = await this.resolveAccountId(userId, rest.transferToAccountId);
         }
         if (rest.categoryId !== undefined && rest.categoryId !== null) {
             rest.categoryId = await this.resolveCategoryId(userId, rest.categoryId, rest.type || 'expense');

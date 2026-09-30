@@ -72,7 +72,7 @@ let ExportService = class ExportService {
                 .join(', ') || '',
             Account: t.account?.name || '',
             Type: t.type,
-            Amount: t.type === entities_1.TransactionType.EXPENSE ? -Math.abs(Number(t.amount)) : Number(t.amount),
+            Amount: t.type === entities_1.TransactionType.EXPENSE ? -Number(t.amount) : Number(t.amount),
             Currency: t.currency,
             Notes: t.notes || '',
         }));
@@ -115,7 +115,7 @@ let ExportService = class ExportService {
                     .join(', ') || '',
                 account: t.account?.name || '',
                 type: t.type,
-                amount: t.type === entities_1.TransactionType.EXPENSE ? -Math.abs(Number(t.amount)) : Number(t.amount),
+                amount: t.type === entities_1.TransactionType.EXPENSE ? -Number(t.amount) : Number(t.amount),
                 currency: t.currency,
                 notes: t.notes || '',
             });
@@ -203,7 +203,7 @@ let ExportService = class ExportService {
                 y = 50;
             }
             const amount = transaction.type === entities_1.TransactionType.EXPENSE
-                ? -Math.abs(Number(transaction.amount))
+                ? -Number(transaction.amount)
                 : Number(transaction.amount);
             doc.fontSize(8);
             doc.text((0, date_fns_1.format)(new Date(transaction.date), 'yyyy-MM-dd'), 50, y, { width: 70 });

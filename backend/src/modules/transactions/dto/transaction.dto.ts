@@ -6,6 +6,7 @@ import {
   IsDate,
   IsOptional,
   Min,
+  NotEquals,
   MaxLength,
   IsUUID,
   IsObject,
@@ -69,12 +70,12 @@ export class CreateTransactionDto {
   @ApiProperty({
     description:
       'Transaction amount. Required unless lineItems is provided (amount is then ' +
-      'derived as their sum).',
-    minimum: 0.01,
+      'derived as their sum). Positive, except an expense may be negative: a refund or ' +
+      'cashback credited back against a purchase.',
   })
   @ValidateIf((o) => !o.lineItems?.length)
   @IsNumber({}, { message: 'Amount must be a number' })
-  @Min(0.01, { message: 'Amount must be greater than 0' })
+  @NotEquals(0, { message: 'Amount must not be zero' })
   amount: number;
 
   @ApiProperty({ description: 'Transaction description', maxLength: 200 })
@@ -90,6 +91,26 @@ export class CreateTransactionDto {
   @ApiProperty({ description: 'Account ID', format: 'uuid' })
   @IsUUID('4', { message: 'Account ID must be a valid UUID' })
   accountId: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Required for a transfer: the account the money goes to (accountId is where it leaves). ' +
+      'Paying a credit card bill is a transfer from the bank account to the card.',
+    format: 'uuid',
+  })
+  @IsOptional()
+  @IsUUID('4', { message: 'Transfer account ID must be a valid UUID' })
+  transferToAccountId?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'For a refund/cashback (an expense with a negative amount): the purchase it came back ' +
+      'from, so that purchase shows its net price',
+    format: 'uuid',
+  })
+  @IsOptional()
+  @IsUUID('4', { message: 'Refund purchase ID must be a valid UUID' })
+  refundOfTransactionId?: string;
 
   @ApiPropertyOptional({ description: 'Category ID', format: 'uuid' })
   @IsOptional()
@@ -203,11 +224,31 @@ export class UpdateTransactionDto {
   @IsEnum(TransactionType, { message: 'Type must be one of: income, expense, transfer' })
   type?: TransactionType;
 
-  @ApiPropertyOptional({ description: 'Transaction amount', minimum: 0.01 })
+  @ApiPropertyOptional({
+    description: 'Transaction amount; negative only on an expense (a refund or cashback)',
+  })
   @IsOptional()
   @IsNumber({}, { message: 'Amount must be a number' })
-  @Min(0.01, { message: 'Amount must be greater than 0' })
+  @NotEquals(0, { message: 'Amount must not be zero' })
   amount?: number;
+
+  @ApiPropertyOptional({
+    description: 'For a transfer: the account the money goes to (accountId is where it leaves)',
+    format: 'uuid',
+  })
+  @IsOptional()
+  @ValidateIf((o) => o.transferToAccountId !== null)
+  @IsUUID('4', { message: 'Transfer account ID must be a valid UUID' })
+  transferToAccountId?: string | null;
+
+  @ApiPropertyOptional({
+    description: 'For a refund/cashback: the purchase it came back from; null unlinks it',
+    format: 'uuid',
+  })
+  @IsOptional()
+  @ValidateIf((o) => o.refundOfTransactionId !== null)
+  @IsUUID('4', { message: 'Refund purchase ID must be a valid UUID' })
+  refundOfTransactionId?: string | null;
 
   @ApiPropertyOptional({ description: 'Transaction description', maxLength: 200 })
   @IsOptional()

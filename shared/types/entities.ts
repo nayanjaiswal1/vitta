@@ -25,6 +25,12 @@ export interface Transaction {
   paidBy?: TransactionPaidBy | null;
   categoryId: string;
   accountId: string;
+  /** Transfers only: the account the money went to (`accountId` is where it left). */
+  transferToAccountId?: string | null;
+  /** On a purchase: cashback/refunds linked to it; its net price is amount - refundedAmount. */
+  refundedAmount?: number;
+  /** On a refund/cashback: the purchase it came back from. */
+  refundOf?: { id: string; description: string } | null;
   notes?: string;
   isVerified?: boolean;
   isMerged?: boolean;
@@ -504,11 +510,7 @@ export interface Notification {
 }
 
 export type NotificationType =
-  | 'budget_alert'
-  | 'bill_reminder'
-  | 'group_invite'
-  | 'payment_received'
-  | 'system';
+  'budget_alert' | 'bill_reminder' | 'group_invite' | 'payment_received' | 'system';
 
 // ==================== Investment Types ====================
 

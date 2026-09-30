@@ -107,6 +107,7 @@ export function StatementSyncModal({ isOpen, onClose, defaultAccountId }: Statem
   const payloadFor = (indexes: number[]) =>
     buildApplyPayload(
       indexes.map((i) => ({
+        index: i,
         statement: preview!.statements[i],
         choices: choices[i] ?? emptyChoices(),
       })),

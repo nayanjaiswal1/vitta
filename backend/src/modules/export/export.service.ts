@@ -41,7 +41,7 @@ export class ExportService {
           .join(', ') || '',
       Account: t.account?.name || '',
       Type: t.type,
-      Amount: t.type === TransactionType.EXPENSE ? -Math.abs(Number(t.amount)) : Number(t.amount),
+      Amount: t.type === TransactionType.EXPENSE ? -Number(t.amount) : Number(t.amount),
       Currency: t.currency,
       Notes: t.notes || '',
     }));
@@ -103,7 +103,7 @@ export class ExportService {
             .join(', ') || '',
         account: t.account?.name || '',
         type: t.type,
-        amount: t.type === TransactionType.EXPENSE ? -Math.abs(Number(t.amount)) : Number(t.amount),
+        amount: t.type === TransactionType.EXPENSE ? -Number(t.amount) : Number(t.amount),
         currency: t.currency,
         notes: t.notes || '',
       });
@@ -236,7 +236,7 @@ export class ExportService {
 
       const amount =
         transaction.type === TransactionType.EXPENSE
-          ? -Math.abs(Number(transaction.amount))
+          ? -Number(transaction.amount)
           : Number(transaction.amount);
 
       doc.fontSize(8);

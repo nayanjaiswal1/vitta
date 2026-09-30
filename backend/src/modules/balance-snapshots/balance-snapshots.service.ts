@@ -6,6 +6,10 @@ import { Account } from '@database/entities';
 import { Transaction, TransactionType } from '@database/entities';
 import { UpsertBalanceSnapshotDto, BulkUpsertSnapshotDto } from './dto/balance-snapshot.dto';
 
+/** Net balance change for `:accountId` — incoming transfers add, everything else by its own sign. */
+const NET_CHANGE_SQL =
+  'SUM(CASE WHEN t.transferToAccountId = :accountId THEN t.amount WHEN t.type = :income THEN t.amount ELSE -t.amount END)';
+
 @Injectable()
 export class BalanceSnapshotsService {
   constructor(
@@ -138,7 +142,7 @@ export class BalanceSnapshotsService {
   }
 
   async calculateFromTransactions(userId: string, year: number, month: number) {
-    const accounts = await this.accountRepo.find({});
+    const accounts = await this.accountRepo.find({ where: { userId } });
 
     const startDate = new Date(year, month - 1, 1);
     const endDate = new Date(year, month, 0);
@@ -154,9 +158,11 @@ export class BalanceSnapshotsService {
       // We need to work backwards from current balance
       const transactionsAfterMonth = await this.transactionRepo
         .createQueryBuilder('t')
-        .select('SUM(CASE WHEN t.type = :income THEN t.amount ELSE -t.amount END)', 'netAfter')
+        .select(NET_CHANGE_SQL, 'netAfter')
         .where('t.userId = :userId', { userId })
-        .andWhere('t.accountId = :accountId', { accountId: account.id })
+        .andWhere('(t.accountId = :accountId OR t.transferToAccountId = :accountId)', {
+          accountId: account.id,
+        })
         .andWhere('t.date > :endDate', { endDate: endDate.toISOString().split('T')[0] })
         .setParameter('income', TransactionType.INCOME)
         .getRawOne();
@@ -168,9 +174,11 @@ export class BalanceSnapshotsService {
       const dailyTotals = await this.transactionRepo
         .createQueryBuilder('t')
         .select('DATE(t.date)', 'txDate')
-        .addSelect('SUM(CASE WHEN t.type = :income THEN t.amount ELSE -t.amount END)', 'netAmount')
+        .addSelect(NET_CHANGE_SQL, 'netAmount')
         .where('t.userId = :userId', { userId })
-        .andWhere('t.accountId = :accountId', { accountId: account.id })
+        .andWhere('(t.accountId = :accountId OR t.transferToAccountId = :accountId)', {
+          accountId: account.id,
+        })
         .andWhere('t.date >= :startDate', {
           startDate: startDate.toISOString().split('T')[0],
         })

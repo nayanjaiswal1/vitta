@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { accountsApi } from '@services/api';
+import { extractArrayData } from '@/utils/response';
 import { formatDistanceToNow } from 'date-fns';
 import {
   Receipt,
@@ -13,9 +16,17 @@ import {
   ExternalLink,
   Link2,
   StickyNote,
+  BadgePercent,
 } from 'lucide-react';
 import { sourceTypeIconMap, sourceTypeLabels, sourceTypeColors } from '../utils/transactionIcons';
 import { useUpdateTransaction } from '../hooks/useTransactionMutations';
+import {
+  accountLabel,
+  isInflow,
+  netAmount,
+  TRANSACTION_KIND_LABELS,
+  transactionKind,
+} from '../utils/transactionKind';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Button } from '@/components/ui/button';
 import { selectClassName } from '@/components/ui/select';
@@ -33,7 +44,16 @@ interface TransactionDetailDrawerProps {
   onEdit: (transaction: any) => void;
   onLink?: (transaction: any) => void;
   onSplit?: (transaction: any) => void;
+  /** Record cashback/a refund against this purchase (offered on expenses). */
+  onAddRefund?: (transaction: any) => void;
 }
+
+const KIND_BADGE_CLASS = {
+  income: 'bg-success/10 text-success',
+  refund: 'bg-success/10 text-success',
+  expense: 'bg-destructive/10 text-destructive',
+  transfer: 'bg-info/10 text-info',
+} as const;
 
 export default function TransactionDetailDrawer({
   transaction,
@@ -42,6 +62,7 @@ export default function TransactionDetailDrawer({
   onEdit,
   onLink,
   onSplit,
+  onAddRefund,
 }: TransactionDetailDrawerProps) {
   const navigate = useNavigate();
   const [splitMethod, setSplitMethod] = useState('equal');
@@ -50,6 +71,14 @@ export default function TransactionDetailDrawer({
   const updateTransaction = useUpdateTransaction();
   const { formatLocale } = useCurrency();
   const txnCurrency = transaction?.currency || transaction?.account?.currency;
+  const { data: accounts } = useQuery({
+    queryKey: ['accounts'],
+    queryFn: () => accountsApi.getAll(),
+  });
+  const accountName = (id: string) =>
+    extractArrayData<{ id: string; name: string }>(accounts).find((a) => a.id === id)?.name ||
+    'Unknown';
+  const kind = transaction ? transactionKind(transaction) : 'expense';
 
   useEffect(() => {
     if (!transaction) {
@@ -141,13 +170,9 @@ export default function TransactionDetailDrawer({
                           )}
                         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                           <span
-                            className={`rounded-full px-2 py-0.5 text-xs font-medium uppercase tracking-wide ${
-                              transaction.type === 'income'
-                                ? 'bg-success/10 text-success'
-                                : 'bg-destructive/10 text-destructive'
-                            }`}
+                            className={`rounded-full px-2 py-0.5 text-xs font-medium uppercase tracking-wide ${KIND_BADGE_CLASS[kind]}`}
                           >
-                            {transaction.type}
+                            {TRANSACTION_KIND_LABELS[kind]}
                           </span>
                           <span className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">
                             <Tag className="h-3 w-3" />
@@ -156,12 +181,32 @@ export default function TransactionDetailDrawer({
                         </div>
                       </div>
 
-                      <SheetDescription
-                        id="transaction-detail-summary"
-                        className="shrink-0 text-xl font-semibold text-foreground"
-                      >
-                        {formatLocale(Number(transaction.amount || 0), txnCurrency)}
-                      </SheetDescription>
+                      <div className="shrink-0 text-right">
+                        <SheetDescription
+                          id="transaction-detail-summary"
+                          className={`text-xl font-semibold ${isInflow(kind) ? 'text-success' : 'text-foreground'}`}
+                        >
+                          {isInflow(kind) && '+'}
+                          {formatLocale(Math.abs(netAmount(transaction)), txnCurrency)}
+                        </SheetDescription>
+                        {!!transaction.refundedAmount && (
+                          <p className="text-xs text-muted-foreground">
+                            {formatLocale(Number(transaction.amount), txnCurrency)} −{' '}
+                            {formatLocale(transaction.refundedAmount, txnCurrency)} cashback
+                          </p>
+                        )}
+                        {transaction.refundOf && (
+                          <button
+                            type="button"
+                            className="text-xs text-primary hover:underline"
+                            onClick={() =>
+                              navigate(`/transactions?transactionId=${transaction.refundOf.id}`)
+                            }
+                          >
+                            on {transaction.refundOf.description}
+                          </button>
+                        )}
+                      </div>
                     </div>
 
                     {/* Badges */}
@@ -209,7 +254,9 @@ export default function TransactionDetailDrawer({
                         ) : (
                           <Building className="h-3.5 w-3.5" />
                         )}
-                        {transaction.paidBy?.name || transaction.account?.name || 'Unknown'}
+                        {kind === 'transfer'
+                          ? accountLabel(transaction, accountName)
+                          : transaction.paidBy?.name || transaction.account?.name || 'Unknown'}
                         {transaction.paidBy?.kind === 'participant' &&
                           transaction.paidBy.participants?.length > 0 && (
                             <span className="ml-0.5 flex -space-x-1.5">
@@ -226,6 +273,19 @@ export default function TransactionDetailDrawer({
                           )}
                       </span>
                     </div>
+
+                    {kind === 'expense' && onAddRefund && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="mt-3"
+                        onClick={() => onAddRefund(transaction)}
+                      >
+                        <BadgePercent className="h-4 w-4" />
+                        Add cashback / refund
+                      </Button>
+                    )}
                   </div>
                 );
               })()}

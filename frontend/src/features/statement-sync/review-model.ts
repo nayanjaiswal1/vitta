@@ -1,14 +1,20 @@
-import type { AppTx, ApplyPayload, PreviewStatement, StatementTx } from './api';
+import type { AppTx, ApplyPayload, PreviewStatement, StatementTx, TransferSuggestion } from './api';
 
 export type Diff = 'amount' | 'date' | 'type';
 
 export type ReviewItem =
   | { key: string; kind: 'matched'; tx: StatementTx; app: AppTx }
   | { key: string; kind: 'differs'; tx: StatementTx; app: AppTx; diffs: Diff[] }
-  | { key: string; kind: 'new'; tx: StatementTx }
+  | { key: string; kind: 'new'; tx: StatementTx; transfer?: Transfer }
   | { key: string; kind: 'missing'; app: AppTx };
 
 export type ActionableItem = Exclude<ReviewItem, { kind: 'matched' }>;
+
+/** A new line saved as a transfer with another account (e.g. a card bill paid from the bank). */
+export type Transfer = Pick<
+  TransferSuggestion,
+  'accountId' | 'existingTransactionId' | 'existingDescription' | 'pair'
+>;
 
 /** The user's edits to one statement's review; everything else is derived. */
 export interface ReviewChoices {
@@ -16,9 +22,23 @@ export interface ReviewChoices {
   links: Record<number, string | null>;
   /** Item key → whether its action is selected; absent means the default for its kind. */
   selected: Record<string, boolean>;
+  /** Statement row → account it's a transfer with, or null for "not a transfer"; absent means
+   * the server's suggestion. */
+  transfers: Record<number, string | null>;
 }
 
-export const emptyChoices = (): ReviewChoices => ({ links: {}, selected: {} });
+export const emptyChoices = (): ReviewChoices => ({ links: {}, selected: {}, transfers: {} });
+
+/** The user's transfer choice for a line, falling back to the server's suggestion. */
+function transferFor(
+  line: PreviewStatement['lines'][number],
+  choices: ReviewChoices,
+): Transfer | undefined {
+  const chosen = choices.transfers[line.tx.row];
+  if (chosen === null) return undefined;
+  if (chosen === undefined || chosen === line.transfer?.accountId) return line.transfer;
+  return { accountId: chosen };
+}
 
 /** Safe defaults: fix and add from the statement, but never delete unless the user opts in. */
 const SELECTED_BY_DEFAULT: Record<ActionableItem['kind'], boolean> = {
@@ -31,8 +51,8 @@ export function diffsBetween(tx: StatementTx, app: AppTx): Diff[] {
   const diffs: Diff[] = [];
   if (Math.abs(tx.amount - app.amount) >= 0.005) diffs.push('amount');
   if (tx.date !== app.date) diffs.push('date');
-  // A transfer's direction depends on which side you look from; don't "correct" it.
-  if (app.type !== 'transfer' && app.type !== tx.type) diffs.push('type');
+  // A transfer's direction is fixed by its two accounts; don't "correct" it.
+  if (app.kind !== 'transfer' && app.type !== tx.type) diffs.push('type');
   return diffs;
 }
 
@@ -59,10 +79,11 @@ export function buildItems(statement: PreviewStatement, choices: ReviewChoices):
     if (app) claimed.add(app.id);
   }
 
-  const items: ReviewItem[] = statement.lines.map(({ tx }) => {
+  const items: ReviewItem[] = statement.lines.map((line) => {
+    const { tx } = line;
     const key = `row:${tx.row}`;
     const app = matchOf.get(tx.row);
-    if (!app) return { key, kind: 'new', tx };
+    if (!app) return { key, kind: 'new', tx, transfer: transferFor(line, choices) };
     const diffs = diffsBetween(tx, app);
     return diffs.length
       ? { key, kind: 'differs', tx, app, diffs }
@@ -92,24 +113,44 @@ export function linkableApps(items: ReviewItem[]): AppTx[] {
 /**
  * Turns the selected actions of the given statements into one apply request. An account is
  * marked reconciled only when, after this apply, app and statement agree line for line.
+ *
+ * A transfer paired across two statements of the file is sent once, from its sending side;
+ * the receiving side is left out only when that sending side is in this same apply.
  */
 export function buildApplyPayload(
-  statements: { statement: PreviewStatement; choices: ReviewChoices }[],
+  statements: { index: number; statement: PreviewStatement; choices: ReviewChoices }[],
 ): ApplyPayload {
   const payload: ApplyPayload = { creates: [], updates: [], deletes: [], reconciledAccountIds: [] };
+  const itemsOf = new Map(statements.map((s) => [s.index, buildItems(s.statement, s.choices)]));
 
-  for (const { statement, choices } of statements) {
+  const sentBySender = (item: Extract<ReviewItem, { kind: 'new' }>, accountId: string) => {
+    const pair = item.transfer?.pair;
+    if (!pair || item.tx.type !== 'income') return false;
+    const sender = statements.find((s) => s.index === pair.statement);
+    const other = itemsOf
+      .get(pair.statement)
+      ?.find((i) => i.kind === 'new' && i.tx.row === pair.row);
+    return (
+      !!sender &&
+      other?.kind === 'new' &&
+      isSelected(other, sender.choices) &&
+      other.transfer?.accountId === accountId
+    );
+  };
+
+  for (const { index, statement, choices } of statements) {
     const account = statement.account;
     if (!account) continue;
 
     let leftovers = statement.errors.length;
-    for (const item of buildItems(statement, choices)) {
+    for (const item of itemsOf.get(index)!) {
       if (item.kind === 'matched') continue;
       if (!isSelected(item, choices)) {
         leftovers++;
         continue;
       }
       if (item.kind === 'new') {
+        if (sentBySender(item, account.id)) continue;
         const { date, description, amount, type, referenceNumber } = item.tx;
         payload.creates.push({
           accountId: account.id,
@@ -118,6 +159,10 @@ export function buildApplyPayload(
           amount,
           type,
           referenceNumber,
+          ...(item.transfer && {
+            transferAccountId: item.transfer.accountId,
+            existingTransactionId: item.transfer.existingTransactionId,
+          }),
         });
       } else if (item.kind === 'differs') {
         payload.updates.push({

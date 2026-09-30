@@ -425,11 +425,15 @@ export class TransactionImportService {
 
           batchSignatures.add(signature);
 
+          // A transfer row runs from → to: a debit leaves this account, a credit arrives in it.
+          const type = this.determineTransactionType(tx);
+          const isIncomingTransfer =
+            type === TransactionType.TRANSFER && (tx.editedType || tx.type) === 'credit';
           const savedTransaction = await this.transactionsService.createCanonicalInManager(
             manager,
             userId,
             {
-              accountId,
+              accountId: isIncomingTransfer ? tx.transferToAccountId : accountId,
               amount: tx.editedAmount || tx.amount,
               categoryId: tx.categoryId,
               date: new Date(tx.editedDate || tx.date),
@@ -446,8 +450,8 @@ export class TransactionImportService {
               source: TransactionSource.IMPORT_FILE,
               statementId,
               tagIds: [...(tx.tags || []), ...(statementTag ? [statementTag.id] : [])],
-              transferToAccountId: tx.transferToAccountId,
-              type: this.determineTransactionType(tx),
+              transferToAccountId: isIncomingTransfer ? accountId : tx.transferToAccountId,
+              type,
             },
           );
 
@@ -638,8 +642,9 @@ export class TransactionImportService {
       }
     }
 
-    // Self-transfer
-    if (tx.isSelfTransfer || tx.transferToAccountId) {
+    // A transfer needs the other account; a detected debit/credit pair within one statement
+    // has none, so it stays a plain income/expense.
+    if (tx.transferToAccountId) {
       return TransactionType.TRANSFER;
     }
 

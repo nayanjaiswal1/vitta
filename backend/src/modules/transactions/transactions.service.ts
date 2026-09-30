@@ -44,6 +44,7 @@ import { StorageService } from '@common/storage/storage.service';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
 import { RecordTransactionSettlementDto } from './dto/record-transaction-settlement.dto';
 import { TransactionCollaborationService } from './transaction-collaboration.service';
+import { amountError, applyBalanceEffects } from './balance-effects';
 
 export interface CanonicalTransactionCreateInput {
   type: string;
@@ -68,6 +69,8 @@ export interface CanonicalTransactionCreateInput {
   statementId?: string | null;
   referenceNumber?: string | null;
   transferToAccountId?: string | null;
+  /** For a refund/cashback (negative expense): the purchase it came back from. */
+  refundOfTransactionId?: string | null;
   isSelfTransfer?: boolean;
   linkedTransactionId?: string | null;
   lendBorrowId?: string | null;
@@ -199,6 +202,23 @@ export class TransactionsService {
     const totalAmount = input.lineItems?.length
       ? input.lineItems.reduce((sum: number, item) => sum + Number(item.amount), 0)
       : input.amount;
+    const invalidAmount = amountError(input.type as TransactionType, Number(totalAmount));
+    if (invalidAmount) throw new BadRequestException(invalidAmount);
+
+    const transferToAccountId = await this.resolveTransferTarget(
+      manager,
+      userId,
+      input.type,
+      account,
+      input.transferToAccountId,
+    );
+    const refundOf = await this.resolveRefundOf(
+      manager,
+      userId,
+      input.type,
+      Number(totalAmount),
+      input.refundOfTransactionId,
+    );
 
     const transaction = manager.create(Transaction, {
       description: input.description,
@@ -215,17 +235,20 @@ export class TransactionsService {
       sourceKind: input.source || TransactionSource.MANUAL,
       sourceRef: input.sourceId || input.statementId || null,
       referenceNumber: input.referenceNumber || null,
-      transferToAccountId: input.transferToAccountId || null,
+      transferToAccountId,
       aiDisplayName: input.aiDisplayName || null,
       aiIconKey: input.aiIconKey || null,
-      metadata: this.buildMetadataPatch(
-        input as Partial<CreateTransactionDto & UpdateTransactionDto>,
-        undefined,
-        totalAmount,
-        userId,
-        input.type,
-        input.currency || account.currency,
-      ),
+      metadata: {
+        ...this.buildMetadataPatch(
+          input as Partial<CreateTransactionDto & UpdateTransactionDto>,
+          undefined,
+          totalAmount,
+          userId,
+          input.type,
+          input.currency || account.currency,
+        ),
+        ...(refundOf && { refundOf }),
+      },
     });
 
     const saved = await manager.save(transaction);
@@ -259,8 +282,7 @@ export class TransactionsService {
       await manager.save(lineItems);
     }
 
-    const balanceChange = input.type === TransactionType.EXPENSE ? -totalAmount : totalAmount;
-    await accountRepository.increment({ id: input.accountId }, 'balance', balanceChange);
+    await applyBalanceEffects(manager, saved, 1);
 
     return saved;
   }
@@ -291,18 +313,13 @@ export class TransactionsService {
   async removeStatementTransactions(userId: string, importLogId: string): Promise<number> {
     const removedTransactions = await this.dataSource.transaction(async (manager) => {
       const transactionRepo = manager.getRepository(Transaction);
-      const accountRepo = manager.getRepository(Account);
 
       const transactions = await transactionRepo.find({
         where: { userId, sourceRef: importLogId },
       });
 
       for (const transaction of transactions) {
-        const balanceChange =
-          transaction.type === TransactionType.EXPENSE
-            ? -Number(transaction.amount)
-            : Number(transaction.amount);
-        await accountRepo.increment({ id: transaction.accountId }, 'balance', -balanceChange);
+        await applyBalanceEffects(manager, transaction, -1);
         // soft delete via deletedAt (TypeORM soft-delete)
         transaction.updatedByUserId = userId;
       }
@@ -371,7 +388,11 @@ export class TransactionsService {
     }
 
     if (filters?.accountId) {
-      queryBuilder.andWhere('transaction.accountId = :accountId', { accountId: filters.accountId });
+      // Incoming transfers belong to the destination account's history too.
+      queryBuilder.andWhere(
+        '(transaction.accountId = :accountId OR transaction.transferToAccountId = :accountId)',
+        { accountId: filters.accountId },
+      );
     }
 
     if (filters?.statementId) {
@@ -385,8 +406,8 @@ export class TransactionsService {
     }
 
     if (filters?.hideSelfTransfers === 'true' || filters?.hideSelfTransfers === true) {
-      queryBuilder.andWhere('transaction.isSelfTransfer = :isSelfTransfer', {
-        isSelfTransfer: false,
+      queryBuilder.andWhere('transaction.type != :transferType', {
+        transferType: TransactionType.TRANSFER,
       });
     }
 
@@ -418,7 +439,7 @@ export class TransactionsService {
     const documentSummariesMap = await this.batchFetchDocumentSummaries(statementIds);
 
     // Serialize with pre-fetched data
-    return Promise.all(
+    const views = await Promise.all(
       transactions.map((transaction) =>
         this.serializeTransactionViewWithData(
           transaction,
@@ -427,6 +448,60 @@ export class TransactionsService {
         ),
       ),
     );
+    return this.withRefundLinks(userId, views);
+  }
+
+  /**
+   * Adds the cashback/refund link to each view: a purchase gets `refundedAmount` (what came
+   * back on it, so its net price is amount - refundedAmount), a refund gets `refundOf` (the
+   * purchase it belongs to). Two queries for the whole page.
+   */
+  private async withRefundLinks<
+    T extends { id: string; metadata?: Record<string, unknown> | null },
+  >(
+    userId: string,
+    views: T[],
+  ): Promise<
+    (T & { refundedAmount: number; refundOf: { id: string; description: string } | null })[]
+  > {
+    const ids = views.map((v) => v.id);
+    const purchaseIds = [
+      ...new Set(views.map((v) => v.metadata?.refundOf as string | undefined).filter(Boolean)),
+    ] as string[];
+
+    const [totals, purchases]: [
+      { purchaseId: string; refunded: string }[],
+      Pick<Transaction, 'id' | 'description'>[],
+    ] = await Promise.all([
+      ids.length
+        ? this.transactionRepository
+            .createQueryBuilder('t')
+            .select("t.metadata->>'refundOf'", 'purchaseId')
+            .addSelect('SUM(-t.amount)', 'refunded')
+            .where('t.userId = :userId', { userId })
+            .andWhere('t.mergedIntoId IS NULL')
+            .andWhere("t.metadata->>'refundOf' IN (:...ids)", { ids })
+            .groupBy("t.metadata->>'refundOf'")
+            .getRawMany<{ purchaseId: string; refunded: string }>()
+        : [],
+      purchaseIds.length
+        ? this.transactionRepository.find({
+            where: { id: In(purchaseIds), userId },
+            select: ['id', 'description'],
+          })
+        : [],
+    ]);
+    const refundedOf = new Map(totals.map((r) => [r.purchaseId, Number(r.refunded)]));
+    const purchaseOf = new Map(purchases.map((p) => [p.id, p]));
+
+    return views.map((v) => {
+      const purchase = purchaseOf.get(v.metadata?.refundOf as string);
+      return {
+        ...v,
+        refundedAmount: refundedOf.get(v.id) ?? 0,
+        refundOf: purchase ? { id: purchase.id, description: purchase.description } : null,
+      };
+    });
   }
 
   /**
@@ -510,11 +585,13 @@ export class TransactionsService {
 
     const auditLogsMap = await this.batchFetchAuditLogs([id]);
 
-    return this.serializeTransactionViewWithData(
+    const view = await this.serializeTransactionViewWithData(
       transaction,
       auditLogsMap.get(transaction.id) || [],
       null,
     );
+    const [linked] = await this.withRefundLinks(userId, [view]);
+    return linked;
   }
 
   async getTransactionSource(id: string, userId: string) {
@@ -589,43 +666,70 @@ export class TransactionsService {
       // Store old values for audit log
       const oldValues = this.serializeTransaction(transaction);
 
-      // Calculate balance changes atomically. When lineItems are provided, the transaction
-      // amount is derived from their sum (same rule as create) rather than taken from the
-      // caller's `amount` field — an explicit empty array clears line items and falls back
-      // to `amount`/the existing amount.
-      const oldBalanceChange =
-        transaction.type === TransactionType.EXPENSE ? -transaction.amount : transaction.amount;
+      // When lineItems are provided, the transaction amount is derived from their sum (same
+      // rule as create) rather than taken from the caller's `amount` field — an explicit empty
+      // array clears line items and falls back to `amount`/the existing amount.
       const newAmount = updateDto.lineItems?.length
         ? updateDto.lineItems.reduce((sum, item) => sum + Number(item.amount), 0)
         : updateDto.amount !== undefined
           ? updateDto.amount
           : transaction.amount;
-      const newBalanceChange = newType === TransactionType.EXPENSE ? -newAmount : newAmount;
-      const balanceDelta = newBalanceChange - oldBalanceChange;
+      const invalidAmount = amountError(newType, Number(newAmount));
+      if (invalidAmount) throw new BadRequestException(invalidAmount);
 
-      // Handle account changes
       const newAccountId =
         updateDto.accountId !== undefined ? updateDto.accountId : transaction.accountId;
-
-      if (newAccountId !== transaction.accountId) {
-        const newAccount = await accountRepo.findOne({ where: { id: newAccountId, userId } });
-        if (!newAccount) {
-          throw new BadRequestException('Account not found or access denied');
-        }
-        if (!newAccount.isActive) {
-          throw new BadRequestException(
-            `Account "${newAccount.name}" is archived and cannot receive transactions. Restore it first.`,
-          );
-        }
-        // Moving to different account: reverse from old, apply to new
-        await accountRepo.increment({ id: transaction.accountId }, 'balance', -oldBalanceChange);
-        await accountRepo.increment({ id: newAccountId }, 'balance', newBalanceChange);
-      } else {
-        // Same account: apply delta
-        if (balanceDelta !== 0) {
-          await accountRepo.increment({ id: transaction.accountId }, 'balance', balanceDelta);
-        }
+      const newAccount =
+        newAccountId === transaction.accountId
+          ? transaction.account
+          : await accountRepo.findOne({ where: { id: newAccountId, userId } });
+      if (!newAccount) {
+        throw new BadRequestException('Account not found or access denied');
       }
+      if (newAccountId !== transaction.accountId && !newAccount.isActive) {
+        throw new BadRequestException(
+          `Account "${newAccount.name}" is archived and cannot receive transactions. Restore it first.`,
+        );
+      }
+      const newTransferToAccountId = await this.resolveTransferTarget(
+        manager,
+        userId,
+        newType,
+        newAccount,
+        updateDto.transferToAccountId !== undefined
+          ? updateDto.transferToAccountId
+          : transaction.transferToAccountId,
+      );
+
+      // A refund keeps its purchase link unless it's re-pointed/cleared or stops being a refund.
+      const currentRefundOf = (transaction.metadata?.refundOf as string | undefined) ?? null;
+      const refundOf =
+        updateDto.refundOfTransactionId !== undefined &&
+        updateDto.refundOfTransactionId !== currentRefundOf
+          ? await this.resolveRefundOf(
+              manager,
+              userId,
+              newType,
+              Number(newAmount),
+              updateDto.refundOfTransactionId,
+            )
+          : newType === TransactionType.EXPENSE && Number(newAmount) < 0
+            ? (updateDto.refundOfTransactionId ?? currentRefundOf)
+            : null;
+
+      // Balances: reverse everything the old version did, then apply the new version — covers
+      // amount/type/account changes and transfers (two accounts) with one rule.
+      await applyBalanceEffects(manager, transaction, -1);
+      await applyBalanceEffects(
+        manager,
+        {
+          type: newType,
+          amount: newAmount,
+          accountId: newAccountId,
+          transferToAccountId: newTransferToAccountId,
+        },
+        1,
+      );
 
       // Update transaction (exclude version field - it's used for concurrency check but not stored;
       // sourceType/sourceId map onto the entity's sourceKind/sourceRef columns below; tagIds and
@@ -644,17 +748,24 @@ export class TransactionsService {
       Object.assign(transaction, {
         ...transactionPatch,
         amount: newAmount,
+        transferToAccountId: newTransferToAccountId,
+        // A loaded relation would win over the changed FK column on save.
+        account: newAccount,
         ...(sourceType !== undefined && { sourceKind: sourceType }),
         ...(sourceId !== undefined && { sourceRef: sourceId }),
         updatedByUserId: userId,
-        metadata: this.buildMetadataPatch(
-          updateDto,
-          transaction.metadata || {},
-          newAmount,
-          userId,
-          newType,
-          updateDto.currency ?? transaction.currency,
-        ),
+        metadata: (() => {
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          const { refundOf: _previous, ...metadata } = this.buildMetadataPatch(
+            updateDto,
+            transaction.metadata || {},
+            newAmount,
+            userId,
+            newType,
+            updateDto.currency ?? transaction.currency,
+          );
+          return refundOf ? { ...metadata, refundOf } : metadata;
+        })(),
       });
       const updated = await transactionRepo.save(transaction);
 
@@ -738,7 +849,6 @@ export class TransactionsService {
       // plain repository outside of one, which made every delete throw a raw (unwrapped)
       // TypeORM error and surface to the client as a bare 500.
       const transactionRepo = manager.getRepository(Transaction);
-      const accountRepo = manager.getRepository(Account);
 
       // Postgres refuses `FOR UPDATE` combined with the outer joins `relations` produces for
       // nullable-side relations (category, tagLinks) — "FOR UPDATE cannot be applied to the
@@ -762,10 +872,7 @@ export class TransactionsService {
       // Store old values for audit log
       const oldValues = this.serializeTransaction(transaction);
 
-      // Reverse balance change
-      const balanceChange =
-        transaction.type === TransactionType.EXPENSE ? -transaction.amount : transaction.amount;
-      await accountRepo.increment({ id: transaction.accountId }, 'balance', -balanceChange);
+      await applyBalanceEffects(manager, transaction, -1);
 
       await transactionRepo.softDelete(id);
       const deleted = transaction;
@@ -781,6 +888,31 @@ export class TransactionsService {
       );
 
       return this.serializeTransactionView(deleted);
+    });
+  }
+
+  /** Undoes `remove`: brings a soft-deleted row back and re-applies it to balances. No-op if live. */
+  async restore(id: string, userId: string) {
+    return this.dataSource.transaction(async (manager) => {
+      const transactionRepo = manager.getRepository(Transaction);
+      const row = await transactionRepo.findOne({
+        where: { id, userId },
+        withDeleted: true,
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!row) throw new NotFoundException('Transaction not found');
+      if (!row.deletedAt) return;
+
+      await transactionRepo.restore(id);
+      await applyBalanceEffects(manager, row, 1);
+      await this.auditService.logTransactionChange(
+        userId,
+        AuditAction.CREATE,
+        id,
+        null,
+        null,
+        `Restored transaction: ${row.description || 'Untitled'}`,
+      );
     });
   }
 
@@ -1101,7 +1233,6 @@ export class TransactionsService {
   ) {
     return await this.dataSource.transaction(async (manager) => {
       const transactionRepo = manager.getRepository(Transaction);
-      const accountRepo = manager.getRepository(Account);
 
       // Validate primary transaction
       const primaryTransaction = await transactionRepo.findOne({
@@ -1144,9 +1275,7 @@ export class TransactionsService {
         duplicate.mergedAt = now;
 
         // Reverse balance change for merged transaction atomically
-        const balanceChange =
-          duplicate.type === TransactionType.EXPENSE ? -duplicate.amount : duplicate.amount;
-        await accountRepo.increment({ id: duplicate.accountId }, 'balance', -balanceChange);
+        await applyBalanceEffects(manager, duplicate, -1);
       }
 
       await transactionRepo.save(duplicateTransactions);
@@ -1216,9 +1345,7 @@ export class TransactionsService {
     transaction.mergedAt = undefined;
 
     // Restore balance
-    const balanceChange =
-      transaction.type === TransactionType.EXPENSE ? -transaction.amount : transaction.amount;
-    await this.accountsService.updateBalance(transaction.accountId, balanceChange, userId);
+    await applyBalanceEffects(this.dataSource.manager, transaction, 1);
 
     const restored = await this.transactionRepository.save(transaction);
 
@@ -1294,6 +1421,70 @@ export class TransactionsService {
   /** Rejects category IDs that don't exist or belong to a different user (categories with a
    * null userId are global/shared and always valid). Used for both the transaction's own
    * categoryId and each line item's categoryId, on create and update. */
+  /**
+   * The destination of a transfer, validated: required for a transfer, must be another active
+   * account of the user in the same currency. Non-transfers always get `null` (a DB check
+   * enforces that `transfer_to_account_id` is set exactly when the type is transfer).
+   */
+  private async resolveTransferTarget(
+    manager: EntityManager,
+    userId: string,
+    type: string,
+    from: Account,
+    transferToAccountId: string | null | undefined,
+  ): Promise<string | null> {
+    if (type !== TransactionType.TRANSFER) return null;
+    if (!transferToAccountId) {
+      throw new BadRequestException('A transfer needs the account the money goes to');
+    }
+    if (transferToAccountId === from.id) {
+      throw new BadRequestException('A transfer must go to a different account');
+    }
+    const to = await manager.getRepository(Account).findOne({
+      where: { id: transferToAccountId, userId },
+    });
+    if (!to) throw new BadRequestException('Transfer account not found or access denied');
+    if (!to.isActive) {
+      throw new BadRequestException(
+        `Account "${to.name}" is archived and cannot receive transfers. Restore it first.`,
+      );
+    }
+    // ponytail: same-currency only; cross-currency needs a second (received) amount column.
+    if (to.currency !== from.currency) {
+      throw new BadRequestException(
+        'Transfers between accounts in different currencies are not supported yet',
+      );
+    }
+    return to.id;
+  }
+
+  /**
+   * The purchase a refund/cashback belongs to, validated: only a refund (negative expense) can
+   * point at one, and it must be one of the user's positive expenses.
+   */
+  private async resolveRefundOf(
+    manager: EntityManager,
+    userId: string,
+    type: string,
+    amount: number,
+    purchaseId: string | null | undefined,
+  ): Promise<string | null> {
+    if (!purchaseId) return null;
+    if (type !== TransactionType.EXPENSE || amount >= 0) {
+      throw new BadRequestException(
+        'Only a refund (a negative expense) can be linked to a purchase',
+      );
+    }
+    const purchase = await manager.getRepository(Transaction).findOne({
+      where: { id: purchaseId, userId },
+      select: ['id', 'type', 'amount'],
+    });
+    if (!purchase || purchase.type !== TransactionType.EXPENSE || Number(purchase.amount) <= 0) {
+      throw new BadRequestException('The linked purchase must be one of your expenses');
+    }
+    return purchase.id;
+  }
+
   private async assertCategoriesExist(
     manager: EntityManager,
     userId: string,

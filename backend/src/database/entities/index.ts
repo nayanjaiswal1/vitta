@@ -12,6 +12,7 @@ export * from './audit-log.entity';
 export * from './bank-statement-training-data.entity';
 export * from './budget.entity';
 export * from './category.entity';
+export * from './change-set.entity';
 export * from './chat-conversation.entity';
 export * from './chat-message.entity';
 export * from './deleted-user.entity';

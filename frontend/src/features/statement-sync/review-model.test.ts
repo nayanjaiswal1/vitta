@@ -37,7 +37,7 @@ describe('statement sync review model', () => {
     const items = buildItems(s, emptyChoices());
     expect(countKinds(items)).toEqual({ matched: 1, differs: 1, new: 1, missing: 1 });
 
-    const payload = buildApplyPayload([{ statement: s, choices: emptyChoices() }]);
+    const payload = buildApplyPayload([{ index: 0, statement: s, choices: emptyChoices() }]);
     expect(payload.creates).toHaveLength(1);
     expect(payload.updates).toEqual([{ transactionId: 'typo', amount: 250 }]);
     expect(payload.deletes).toEqual([]); // never deleted unless chosen
@@ -45,33 +45,34 @@ describe('statement sync review model', () => {
   });
 
   it('marks the account reconciled when every difference is acted on', () => {
-    const choices = { links: {}, selected: { 'app:extra': true } };
-    const payload = buildApplyPayload([{ statement: statement(), choices }]);
+    const choices = { ...emptyChoices(), selected: { 'app:extra': true } };
+    const payload = buildApplyPayload([{ index: 0, statement: statement(), choices }]);
     expect(payload.deletes).toEqual(['extra']);
     expect(payload.reconciledAccountIds).toEqual(['acc']);
   });
 
   it('lets the user link a new line to a leftover app transaction, turning it into an update', () => {
     const s = statement();
-    const choices = { links: { 3: 'extra' }, selected: {} };
+    const choices = { ...emptyChoices(), links: { 3: 'extra' } };
     const items = buildItems(s, choices);
     expect(countKinds(items)).toEqual({ matched: 1, differs: 2, new: 0, missing: 0 });
     expect(linkableApps(items)).toEqual([]);
-    expect(buildApplyPayload([{ statement: s, choices }]).updates).toContainEqual({
+    expect(buildApplyPayload([{ index: 0, statement: s, choices }]).updates).toContainEqual({
       transactionId: 'extra',
       amount: 40,
     });
   });
 
   it('breaking a wrong automatic pair frees the app transaction', () => {
-    const items = buildItems(statement(), { links: { 2: null }, selected: {} });
+    const items = buildItems(statement(), { ...emptyChoices(), links: { 2: null } });
     expect(countKinds(items)).toEqual({ matched: 1, differs: 0, new: 2, missing: 2 });
   });
 
   it('skips statements without an account and blocks "reconciled" when rows had errors', () => {
     const payload = buildApplyPayload([
-      { statement: statement({ account: null }), choices: emptyChoices() },
+      { index: 0, statement: statement({ account: null }), choices: emptyChoices() },
       {
+        index: 1,
         statement: statement({ onlyInApp: [], errors: [{ row: 9, message: 'bad' }] }),
         choices: emptyChoices(),
       },
@@ -85,8 +86,77 @@ describe('statement sync review model', () => {
       lines: [{ tx: tx(1, 100, '2026-09-02', 'income'), match: app('a', 100) }],
       onlyInApp: [],
     });
-    expect(buildApplyPayload([{ statement: s, choices: emptyChoices() }]).updates).toEqual([
-      { transactionId: 'a', date: '2026-09-02', type: 'income' },
-    ]);
+    expect(
+      buildApplyPayload([{ index: 0, statement: s, choices: emptyChoices() }]).updates,
+    ).toEqual([{ transactionId: 'a', date: '2026-09-02', type: 'income' }]);
+  });
+
+  describe('transfers', () => {
+    const bank = statement({
+      account: { id: 'bank', name: 'Bank', type: 'bank', currency: 'INR' },
+      lines: [
+        {
+          tx: tx(1, 5000),
+          match: null,
+          transfer: { accountId: 'card', accountName: 'Card', pair: { statement: 1, row: 7 } },
+        },
+      ],
+      onlyInApp: [],
+    });
+    const card = statement({
+      account: { id: 'card', name: 'Card', type: 'credit_card', currency: 'INR' },
+      lines: [
+        {
+          tx: tx(7, 5000, '2026-09-02', 'income'),
+          match: null,
+          transfer: { accountId: 'bank', accountName: 'Bank', pair: { statement: 0, row: 1 } },
+        },
+      ],
+      onlyInApp: [],
+    });
+
+    it('sends a card payment seen on both statements as ONE transfer', () => {
+      const payload = buildApplyPayload([
+        { index: 0, statement: bank, choices: emptyChoices() },
+        { index: 1, statement: card, choices: emptyChoices() },
+      ]);
+      expect(payload.creates).toEqual([
+        expect.objectContaining({ accountId: 'bank', transferAccountId: 'card', amount: 5000 }),
+      ]);
+      expect(payload.reconciledAccountIds).toEqual(['bank', 'card']);
+    });
+
+    it('sends the receiving side itself when applied on its own', () => {
+      const payload = buildApplyPayload([{ index: 1, statement: card, choices: emptyChoices() }]);
+      expect(payload.creates).toEqual([
+        expect.objectContaining({ accountId: 'card', transferAccountId: 'bank', type: 'income' }),
+      ]);
+    });
+
+    it('lets the user turn a suggestion off or pick another account', () => {
+      const off = buildApplyPayload([
+        { index: 0, statement: bank, choices: { ...emptyChoices(), transfers: { 1: null } } },
+      ]);
+      expect(off.creates[0].transferAccountId).toBeUndefined();
+
+      const other = buildApplyPayload([
+        { index: 0, statement: bank, choices: { ...emptyChoices(), transfers: { 1: 'wallet' } } },
+      ]);
+      expect(other.creates[0]).toMatchObject({ transferAccountId: 'wallet' });
+      expect(other.creates[0].existingTransactionId).toBeUndefined();
+    });
+
+    it('never "fixes" the direction of an existing transfer', () => {
+      const s = statement({
+        lines: [
+          {
+            tx: tx(1, 100, '2026-09-01', 'income'),
+            match: { ...app('t', 100), kind: 'transfer' },
+          },
+        ],
+        onlyInApp: [],
+      });
+      expect(countKinds(buildItems(s, emptyChoices())).matched).toBe(1);
+    });
   });
 });

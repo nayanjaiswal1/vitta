@@ -44,6 +44,7 @@ let StatementSyncService = class StatementSyncService {
         }
         const accounts = await this.syncableAccounts(userId);
         const statements = await Promise.all(parsed.map((statement, index) => this.previewStatement(userId, statement, accounts, accountOverrides[index])));
+        await this.suggestTransfers(userId, statements, accounts);
         return {
             fileName: file.originalname,
             statements,
@@ -54,9 +55,12 @@ let StatementSyncService = class StatementSyncService {
         const failures = [];
         const createsByAccount = new Map();
         for (const c of dto.creates) {
+            if (c.transferAccountId)
+                continue;
             createsByAccount.set(c.accountId, [...(createsByAccount.get(c.accountId) ?? []), c]);
         }
         let created = 0;
+        let updated = 0;
         for (const [accountId, creates] of createsByAccount) {
             try {
                 const rows = await this.transactionsService.createBatchFromIngestion(userId, creates.map((c) => ({
@@ -74,13 +78,28 @@ let StatementSyncService = class StatementSyncService {
                 failures.push({ kind: 'create', id: accountId, message: messageOf(error) });
             }
         }
-        let updated = 0;
+        for (const c of dto.creates.filter((x) => x.transferAccountId)) {
+            try {
+                if (await this.applyTransfer(userId, c))
+                    updated++;
+                else
+                    created++;
+            }
+            catch (error) {
+                failures.push({ kind: 'create', id: c.accountId, message: messageOf(error) });
+            }
+        }
+        const rowsToUpdate = new Map((dto.updates.length
+            ? await this.transactionRepository.find({
+                where: { userId, id: (0, typeorm_2.In)(dto.updates.map((u) => u.transactionId)) },
+                select: ['id', 'type', 'amount'],
+            })
+            : []).map((t) => [t.id, t]));
         for (const u of dto.updates) {
             try {
                 await this.transactionsService.update(u.transactionId, userId, {
                     ...(u.date && { date: toLocalDate(u.date) }),
-                    ...(u.amount !== undefined && { amount: u.amount }),
-                    ...(u.type && { type: u.type }),
+                    ...statementFieldsToRow(u, rowsToUpdate.get(u.transactionId)),
                 });
                 updated++;
             }
@@ -133,25 +152,117 @@ let StatementSyncService = class StatementSyncService {
             };
         }
         const days = statement.transactions.map((tx) => tx.date).sort();
+        const date = (0, typeorm_2.Between)(shiftDay(days[0], -statement_matcher_1.MATCH_WINDOW_DAYS), shiftDay(days[days.length - 1], statement_matcher_1.MATCH_WINDOW_DAYS));
         const existing = await this.transactionRepository.find({
-            where: {
-                userId,
-                accountId: account.id,
-                mergedIntoId: (0, typeorm_2.IsNull)(),
-                date: (0, typeorm_2.Between)(shiftDay(days[0], -statement_matcher_1.MATCH_WINDOW_DAYS), shiftDay(days[days.length - 1], statement_matcher_1.MATCH_WINDOW_DAYS)),
-            },
-            select: ['id', 'date', 'description', 'amount', 'type', 'referenceNumber'],
+            where: [
+                { userId, accountId: account.id, mergedIntoId: (0, typeorm_2.IsNull)(), date },
+                { userId, transferToAccountId: account.id, mergedIntoId: (0, typeorm_2.IsNull)(), date },
+            ],
+            select: [
+                'id',
+                'date',
+                'description',
+                'amount',
+                'type',
+                'accountId',
+                'transferToAccountId',
+                'referenceNumber',
+            ],
             order: { date: 'ASC' },
         });
-        const appTxs = existing.map((t) => ({
-            id: t.id,
-            date: toIsoDay(t.date),
-            description: t.description,
-            amount: Number(t.amount),
-            type: t.type,
-            referenceNumber: t.referenceNumber,
-        }));
+        const appTxs = existing.map((t) => toAppTx(t, account.id));
         return { ...base, ...(0, statement_matcher_1.matchStatement)(statement.transactions, appTxs) };
+    }
+    async suggestTransfers(userId, statements, accounts) {
+        const nameOf = new Map(accounts.map((a) => [a.id, a.name]));
+        const open = statements.flatMap((st, statement) => st.account
+            ? st.lines
+                .filter((line) => !line.match)
+                .map((line) => ({ statement, line, side: { accountId: st.account.id, ...line.tx } }))
+            : []);
+        const paired = new Set();
+        for (const a of open) {
+            if (paired.has(a) || a.line.tx.type !== 'expense')
+                continue;
+            const b = open.find((o) => !paired.has(o) && isOtherSide(a.side, o.side));
+            if (!b)
+                continue;
+            paired.add(a).add(b);
+            a.line.transfer = {
+                accountId: b.side.accountId,
+                accountName: nameOf.get(b.side.accountId) ?? '',
+                pair: { statement: b.statement, row: b.line.tx.row },
+            };
+            b.line.transfer = {
+                accountId: a.side.accountId,
+                accountName: nameOf.get(a.side.accountId) ?? '',
+                pair: { statement: a.statement, row: a.line.tx.row },
+            };
+        }
+        const rest = open.filter((o) => !paired.has(o));
+        if (!rest.length)
+            return;
+        const days = rest.map((o) => o.line.tx.date).sort();
+        const candidates = await this.transactionRepository.find({
+            where: {
+                userId,
+                mergedIntoId: (0, typeorm_2.IsNull)(),
+                type: (0, typeorm_2.In)([entities_1.TransactionType.INCOME, entities_1.TransactionType.EXPENSE]),
+                accountId: (0, typeorm_2.In)(accounts.map((a) => a.id)),
+                amount: (0, typeorm_2.In)([...new Set(rest.map((o) => o.line.tx.amount))]),
+                date: (0, typeorm_2.Between)(shiftDay(days[0], -statement_matcher_1.MATCH_WINDOW_DAYS), shiftDay(days[days.length - 1], statement_matcher_1.MATCH_WINDOW_DAYS)),
+            },
+            select: ['id', 'date', 'description', 'amount', 'type', 'accountId'],
+        });
+        const used = new Set();
+        for (const o of rest) {
+            const c = candidates.find((t) => !used.has(t.id) &&
+                isOtherSide(o.side, {
+                    accountId: t.accountId,
+                    date: toIsoDay(t.date),
+                    amount: Number(t.amount),
+                    type: t.type,
+                }));
+            if (!c)
+                continue;
+            used.add(c.id);
+            o.line.transfer = {
+                accountId: c.accountId,
+                accountName: nameOf.get(c.accountId) ?? '',
+                existingTransactionId: c.id,
+                existingDescription: c.description,
+            };
+        }
+    }
+    async applyTransfer(userId, c) {
+        const other = c.transferAccountId;
+        const [from, to] = c.type === 'expense' ? [c.accountId, other] : [other, c.accountId];
+        const transfer = {
+            type: entities_1.TransactionType.TRANSFER,
+            accountId: from,
+            transferToAccountId: to,
+            amount: c.amount,
+        };
+        if (c.existingTransactionId) {
+            const existing = await this.transactionRepository.findOne({
+                where: { id: c.existingTransactionId, userId, accountId: other },
+                select: ['id'],
+            });
+            if (!existing)
+                throw new common_1.BadRequestException('The matching transaction no longer exists');
+            await this.transactionsService.update(existing.id, userId, transfer);
+            return true;
+        }
+        await this.transactionsService.createBatchFromIngestion(userId, [
+            {
+                ...transfer,
+                date: toLocalDate(c.date),
+                description: c.description,
+                referenceNumber: c.referenceNumber ?? null,
+                source: entities_1.TransactionSource.IMPORT_FILE,
+            },
+        ]);
+        return false;
     }
     async resolveAccount(userId, statement, accounts, overrideAccountId) {
         if (overrideAccountId) {
@@ -186,6 +297,51 @@ exports.StatementSyncService = StatementSyncService = __decorate([
         account_matching_service_1.AccountMatchingService,
         transactions_service_1.TransactionsService])
 ], StatementSyncService);
+function toAppTx(t, accountId) {
+    const amount = Number(t.amount);
+    const base = {
+        id: t.id,
+        date: toIsoDay(t.date),
+        description: t.description,
+        amount: Math.abs(amount),
+        referenceNumber: t.referenceNumber,
+    };
+    if (t.type === entities_1.TransactionType.TRANSFER) {
+        const incoming = t.transferToAccountId === accountId;
+        return {
+            ...base,
+            type: incoming ? 'income' : 'expense',
+            kind: 'transfer',
+            counterAccountId: (incoming ? t.accountId : t.transferToAccountId) ?? undefined,
+        };
+    }
+    if (t.type === entities_1.TransactionType.EXPENSE && amount < 0) {
+        return { ...base, type: 'income', kind: 'refund' };
+    }
+    return { ...base, type: t.type === entities_1.TransactionType.INCOME ? 'income' : 'expense' };
+}
+function statementFieldsToRow(u, row) {
+    if (row?.type === entities_1.TransactionType.TRANSFER) {
+        return u.amount !== undefined ? { amount: u.amount } : {};
+    }
+    if (row?.type === entities_1.TransactionType.EXPENSE && Number(row.amount) < 0) {
+        if (u.amount === undefined && !u.type)
+            return {};
+        const abs = u.amount ?? Math.abs(Number(row.amount));
+        return { amount: (u.type ?? 'income') === 'income' ? -abs : abs };
+    }
+    return {
+        ...(u.amount !== undefined && { amount: u.amount }),
+        ...(u.type && { type: u.type }),
+    };
+}
+function isOtherSide(a, b) {
+    return (a.accountId !== b.accountId &&
+        a.type !== b.type &&
+        Math.abs(a.amount - b.amount) < 0.005 &&
+        Math.abs(Date.parse(a.date.slice(0, 10)) - Date.parse(b.date.slice(0, 10))) <=
+            statement_matcher_1.MATCH_WINDOW_DAYS * 86_400_000);
+}
 function messageOf(error) {
     const response = error?.response?.message;
     if (typeof response === 'string')

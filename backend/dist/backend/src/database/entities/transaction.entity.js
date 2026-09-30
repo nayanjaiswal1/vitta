@@ -242,7 +242,7 @@ exports.Transaction = Transaction = __decorate([
     (0, typeorm_1.Index)('ix_transactions__account_active', ['accountId', 'date'], {
         where: '"deleted_at" IS NULL',
     }),
-    (0, typeorm_1.Check)(`"amount" >= 0`),
+    (0, typeorm_1.Check)(`"amount" >= 0 OR "type" = 'expense'`),
     (0, typeorm_1.Check)(`"currency" = upper("currency") AND length("currency") = 3`),
     (0, typeorm_1.Check)(`"transfer_to_account_id" IS NULL OR "type" = 'transfer'`),
     (0, typeorm_1.Check)(`("type" = 'transfer') = ("transfer_to_account_id" IS NOT NULL)`)

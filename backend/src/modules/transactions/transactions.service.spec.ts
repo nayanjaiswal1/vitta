@@ -23,6 +23,15 @@ describe('TransactionsService', () => {
       .mockImplementation((transaction) => Promise.resolve({ id: 'uuid', ...transaction })),
     findOne: jest.fn(),
     find: jest.fn(),
+    // Refund-link totals (withRefundLinks): no refunds in these tests.
+    createQueryBuilder: jest.fn(() => {
+      const qb: Record<string, jest.Mock> = {};
+      for (const m of ['select', 'addSelect', 'where', 'andWhere', 'groupBy']) {
+        qb[m] = jest.fn(() => qb);
+      }
+      qb.getRawMany = jest.fn().mockResolvedValue([]);
+      return qb;
+    }),
   };
 
   const mockLineItemRepository = {

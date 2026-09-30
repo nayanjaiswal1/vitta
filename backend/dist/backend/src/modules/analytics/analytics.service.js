@@ -18,6 +18,7 @@ const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const entities_1 = require("../../database/entities");
 const analytics_dto_1 = require("./dto/analytics.dto");
+const balance_effects_1 = require("../transactions/balance-effects");
 let AnalyticsService = class AnalyticsService {
     constructor(transactionRepository, budgetRepository, accountRepository, investmentRepository, lendBorrowRepository) {
         this.transactionRepository = transactionRepository;
@@ -424,13 +425,13 @@ let AnalyticsService = class AnalyticsService {
         const startDate = new Date();
         startDate.setMonth(startDate.getMonth() - months);
         const transactions = await this.transactionRepository.find({
-            where: {
-                userId,
-                accountId,
-                date: (0, typeorm_2.Between)(startDate, endDate),
-            },
+            where: [
+                { userId, accountId, date: (0, typeorm_2.Between)(startDate, endDate) },
+                { userId, transferToAccountId: accountId, date: (0, typeorm_2.Between)(startDate, endDate) },
+            ],
             order: { date: 'ASC' },
         });
+        const deltaFor = (t) => (0, balance_effects_1.balanceEffects)(t).reduce((sum, [id, delta]) => (id === accountId ? sum + delta : sum), 0);
         const account = await this.accountRepository.findOne({
             where: { id: accountId, userId },
         });
@@ -443,13 +444,7 @@ let AnalyticsService = class AnalyticsService {
         for (const transaction of sortedTransactions) {
             const date = new Date(transaction.date);
             const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-            if (transaction.type === entities_1.TransactionType.INCOME ||
-                transaction.type === entities_1.TransactionType.TRANSFER) {
-                runningBalance -= Number(transaction.amount);
-            }
-            else if (transaction.type === entities_1.TransactionType.EXPENSE) {
-                runningBalance += Number(transaction.amount);
-            }
+            runningBalance -= deltaFor(transaction);
             monthlyBalances.set(monthKey, runningBalance);
         }
         const trends = [];
@@ -461,12 +456,7 @@ let AnalyticsService = class AnalyticsService {
                 return tMonth === month;
             });
             for (const t of monthTransactions) {
-                if (t.type === entities_1.TransactionType.INCOME || t.type === entities_1.TransactionType.TRANSFER) {
-                    balance += Number(t.amount);
-                }
-                else if (t.type === entities_1.TransactionType.EXPENSE) {
-                    balance -= Number(t.amount);
-                }
+                balance += deltaFor(t);
             }
             trends.push({
                 month,
@@ -629,18 +619,11 @@ let AnalyticsService = class AnalyticsService {
                 netWorth: Math.round((runningAssets - runningLiabilities) * 100) / 100,
             });
             const monthTransactions = transactionsByMonth.get(monthKey) || [];
-            for (const t of monthTransactions) {
-                const accId = t.accountId;
+            for (const [accId, delta] of monthTransactions.flatMap((t) => (0, balance_effects_1.balanceEffects)(t))) {
                 if (!runningAccountBalances.has(accId))
                     continue;
                 const oldBalance = runningAccountBalances.get(accId) || 0;
-                let newBalance = oldBalance;
-                if (t.type === entities_1.TransactionType.INCOME) {
-                    newBalance -= Number(t.amount);
-                }
-                else if (t.type === entities_1.TransactionType.EXPENSE || t.type === entities_1.TransactionType.TRANSFER) {
-                    newBalance += Number(t.amount);
-                }
+                const newBalance = oldBalance - delta;
                 if (oldBalance >= 0) {
                     runningAssets -= oldBalance;
                 }

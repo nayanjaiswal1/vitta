@@ -100,6 +100,7 @@ export function Tabs({
       )}
       {tabs.map((tab) => (
         <button
+          type="button"
           key={tab.id}
           ref={(el) => {
             tabRefs.current[tab.id] = el;

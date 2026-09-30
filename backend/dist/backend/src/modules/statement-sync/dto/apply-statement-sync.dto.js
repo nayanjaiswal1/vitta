@@ -45,6 +45,16 @@ __decorate([
     (0, class_validator_1.MaxLength)(120),
     __metadata("design:type", String)
 ], SyncCreateDto.prototype, "referenceNumber", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)('4'),
+    __metadata("design:type", String)
+], SyncCreateDto.prototype, "transferAccountId", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)('4'),
+    __metadata("design:type", String)
+], SyncCreateDto.prototype, "existingTransactionId", void 0);
 class SyncUpdateDto {
 }
 exports.SyncUpdateDto = SyncUpdateDto;

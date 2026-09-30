@@ -4,40 +4,52 @@ import { format } from 'date-fns';
 import { TRANSACTION_SCOPE_OPTIONS } from '../../../config/select-options.config';
 import { SUPPORTED_CURRENCIES, usePreferencesStore } from '../../../stores/preferencesStore';
 import type { TransactionFormData } from '@/types/transaction.types';
+import { transactionKind } from '../utils/transactionKind';
 
 const CURRENCY_OPTIONS = Object.values(SUPPORTED_CURRENCIES).map((c) => ({
   value: c.code,
   label: `${c.symbol} ${c.code} — ${c.name}`,
 }));
 
-export const transactionSchema = z.object({
-  type: z.enum(['expense', 'income'], {
-    required_error: 'Transaction type is required',
-  }),
-  amount: z
-    .number({
-      required_error: 'Amount is required',
-      invalid_type_error: 'Amount must be a number',
-    })
-    .positive('Amount must be positive')
-    .optional(),
-  description: z.string().min(1, 'Description is required').max(200),
-  date: z.string().min(1, 'Date is required'),
-  accountId: z.string().min(1, 'Account is required'),
-  categoryId: z.string().optional(),
-  currency: z.string().length(3).optional(),
-  tagIds: z.array(z.string()).optional(),
-  notes: z.string().optional(),
-  sourceType: z
-    .enum(['manual', 'investment', 'shared_expense', 'lend_borrow', 'group', 'recurring'])
-    .optional(),
-  sourceId: z.string().optional().nullable(),
-  scope: z
-    .enum(['personal', 'shared', 'group', 'family', 'lend', 'borrow'])
-    .optional()
-    .default('personal'),
-  status: z.enum(['pending', 'confirmed', 'settled', 'cancelled']).optional(),
-});
+export const transactionSchema = z
+  .object({
+    type: z.enum(['expense', 'income', 'transfer', 'refund'], {
+      required_error: 'Transaction type is required',
+    }),
+    transferToAccountId: z.string().optional(),
+    refundOfTransactionId: z.string().optional(),
+    amount: z
+      .number({
+        required_error: 'Amount is required',
+        invalid_type_error: 'Amount must be a number',
+      })
+      .positive('Amount must be positive')
+      .optional(),
+    description: z.string().min(1, 'Description is required').max(200),
+    date: z.string().min(1, 'Date is required'),
+    accountId: z.string().min(1, 'Account is required'),
+    categoryId: z.string().optional(),
+    currency: z.string().length(3).optional(),
+    tagIds: z.array(z.string()).optional(),
+    notes: z.string().optional(),
+    sourceType: z
+      .enum(['manual', 'investment', 'shared_expense', 'lend_borrow', 'group', 'recurring'])
+      .optional(),
+    sourceId: z.string().optional().nullable(),
+    scope: z
+      .enum(['personal', 'shared', 'group', 'family', 'lend', 'borrow'])
+      .optional()
+      .default('personal'),
+    status: z.enum(['pending', 'confirmed', 'settled', 'cancelled']).optional(),
+  })
+  .refine((v) => v.type !== 'transfer' || !!v.transferToAccountId, {
+    message: 'Choose the account the money goes to',
+    path: ['transferToAccountId'],
+  })
+  .refine((v) => v.type !== 'transfer' || v.transferToAccountId !== v.accountId, {
+    message: 'A transfer must go to a different account',
+    path: ['transferToAccountId'],
+  });
 
 // Note: TransactionFormData is defined in @/types/transaction.types
 // and should match z.infer<typeof transactionSchema>
@@ -166,8 +178,11 @@ export function getTransactionFormConfig(
       TransactionFormData
     >,
     defaultValues: {
-      type: transaction?.type || 'expense',
-      amount: transaction?.amount || 0,
+      // The form edits a positive amount; a refund's sign lives in its type.
+      type: transaction ? transactionKind(transaction) : 'expense',
+      amount: Math.abs(Number(transaction?.amount)) || 0,
+      transferToAccountId: transaction?.transferToAccountId || '',
+      refundOfTransactionId: transaction?.refundOf?.id || '',
       description: transaction?.description || '',
       date: transaction?.date
         ? format(new Date(transaction.date), 'yyyy-MM-dd')

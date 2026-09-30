@@ -1,6 +1,7 @@
 import {
   LayoutDashboard,
   ArrowLeftRight,
+  BookOpen,
   Wallet,
   Target,
   Users,
@@ -40,6 +41,13 @@ export const coreMenuItems: SidebarMenuItem[] = [
     href: '/',
     icon: LayoutDashboard,
     feature: FeatureFlag.DASHBOARD,
+  },
+  {
+    id: 'ledger',
+    label: 'Ledger',
+    href: '/ledger',
+    icon: BookOpen,
+    feature: FeatureFlag.BASIC_TRANSACTIONS,
   },
   {
     id: 'transactions',

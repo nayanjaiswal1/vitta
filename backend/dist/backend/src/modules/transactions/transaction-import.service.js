@@ -247,8 +247,10 @@ let TransactionImportService = TransactionImportService_1 = class TransactionImp
                         continue;
                     }
                     batchSignatures.add(signature);
+                    const type = this.determineTransactionType(tx);
+                    const isIncomingTransfer = type === entities_1.TransactionType.TRANSFER && (tx.editedType || tx.type) === 'credit';
                     const savedTransaction = await this.transactionsService.createCanonicalInManager(manager, userId, {
-                        accountId,
+                        accountId: isIncomingTransfer ? tx.transferToAccountId : accountId,
                         amount: tx.editedAmount || tx.amount,
                         categoryId: tx.categoryId,
                         date: new Date(tx.editedDate || tx.date),
@@ -265,8 +267,8 @@ let TransactionImportService = TransactionImportService_1 = class TransactionImp
                         source: entities_1.TransactionSource.IMPORT_FILE,
                         statementId,
                         tagIds: [...(tx.tags || []), ...(statementTag ? [statementTag.id] : [])],
-                        transferToAccountId: tx.transferToAccountId,
-                        type: this.determineTransactionType(tx),
+                        transferToAccountId: isIncomingTransfer ? accountId : tx.transferToAccountId,
+                        type,
                     });
                     importedTransactions.set(i, savedTransaction);
                     result.transactionIds.push(savedTransaction.id);
@@ -404,7 +406,7 @@ let TransactionImportService = TransactionImportService_1 = class TransactionImp
                     return entities_1.TransactionType.EXPENSE;
             }
         }
-        if (tx.isSelfTransfer || tx.transferToAccountId) {
+        if (tx.transferToAccountId) {
             return entities_1.TransactionType.TRANSFER;
         }
         if (tx.editedType === 'credit' || tx.type === 'credit') {

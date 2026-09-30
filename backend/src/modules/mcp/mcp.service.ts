@@ -48,7 +48,14 @@ export interface McpToolDef {
 
 const money = {
   type: 'number',
-  description: 'Always >= 0; direction comes from `type` (income/expense), not the sign',
+  description:
+    "Positive; direction comes from `type`, not the sign. One exception: a refund or cashback on a purchase is type 'expense' with a NEGATIVE amount (in the purchase's category), so it reduces spending instead of counting as income.",
+};
+
+const transferToAccountId = {
+  type: 'string',
+  description:
+    "Required when type is 'transfer': the account the money goes to (accountId is where it leaves); id or slug. Moving money between the user's own accounts — e.g. paying a credit card bill from a bank account — is ONE transfer, never an expense plus an income.",
 };
 
 // Each transaction.create() runs its own DB transaction plus synchronous post-create
@@ -232,7 +239,13 @@ export const MCP_TOOLS: McpToolDef[] = [
         amount: money,
         description: { type: 'string' },
         date: isoDate,
-        type: { type: 'string', enum: ['income', 'expense'] },
+        type: { type: 'string', enum: ['income', 'expense', 'transfer'] },
+        transferToAccountId,
+        refundOfTransactionId: {
+          type: 'string',
+          description:
+            'For a refund/cashback (type "expense", negative amount): id of the purchase it came back from, so that purchase shows its net price.',
+        },
         notes: { type: 'string' },
         tags: {
           type: 'array',
@@ -351,7 +364,13 @@ export const MCP_TOOLS: McpToolDef[] = [
         amount: money,
         description: { type: 'string' },
         date: isoDate,
-        type: { type: 'string', enum: ['income', 'expense'] },
+        type: { type: 'string', enum: ['income', 'expense', 'transfer'] },
+        transferToAccountId,
+        refundOfTransactionId: {
+          type: 'string',
+          description:
+            'For a refund/cashback (type "expense", negative amount): id of the purchase it came back from, so that purchase shows its net price.',
+        },
         notes: { type: 'string' },
         location: { type: 'string' },
         currency: { type: 'string' },
@@ -1184,7 +1203,9 @@ export class McpService {
       );
     }
 
-    const created = await this.categoriesService.create(userId, { name: value, type } as any);
+    // Categories are income or expense kinds; a transfer's category is filed as expense.
+    const kind = type === 'income' ? 'income' : 'expense';
+    const created = await this.categoriesService.create(userId, { name: value, type: kind } as any);
     return created.id;
   }
 
@@ -1223,6 +1244,9 @@ export class McpService {
   private async resolveTransactionAccount(userId: string, tx: Record<string, any>) {
     if (tx.accountId) {
       tx.accountId = await this.resolveAccountId(userId, tx.accountId);
+    }
+    if (tx.transferToAccountId) {
+      tx.transferToAccountId = await this.resolveAccountId(userId, tx.transferToAccountId);
     }
   }
 
@@ -1448,6 +1472,9 @@ export class McpService {
     );
     if (rest.accountId !== undefined) {
       rest.accountId = await this.resolveAccountId(userId, rest.accountId);
+    }
+    if (rest.transferToAccountId) {
+      rest.transferToAccountId = await this.resolveAccountId(userId, rest.transferToAccountId);
     }
     if (rest.categoryId !== undefined && rest.categoryId !== null) {
       rest.categoryId = await this.resolveCategoryId(

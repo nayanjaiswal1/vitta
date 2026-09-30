@@ -58,6 +58,7 @@ import { AuditModule } from '@modules/audit/audit.module';
 import { InsightsModule } from '@modules/insights/insights.module';
 import { HouseholdsModule } from '@modules/households/households.module';
 import { StatementSyncModule } from '@modules/statement-sync/statement-sync.module';
+import { ChangeHistoryModule } from '@modules/change-history/change-history.module';
 import { DashboardPreferencesModule } from '@modules/dashboard-preferences/dashboard-preferences.module';
 import { ReportsModule } from '@modules/reports/reports.module';
 import { TrainingDataModule } from '@modules/training-data/training-data.module';
@@ -171,6 +172,7 @@ import { SplitwiseModule } from '@modules/splitwise/splitwise.module';
     ExportModule,
     AuditModule,
     StatementSyncModule,
+    ChangeHistoryModule,
     DashboardPreferencesModule,
     ReportsModule,
     TrainingDataModule,

@@ -1,18 +1,39 @@
 import { StatementTx } from './statement-format';
 
+/**
+ * An app transaction as the statement's account sees it: `type` is the direction of money for
+ * THIS account and `amount` is always positive, so it compares 1:1 with a statement line. A
+ * transfer is income on the receiving account and expense on the sending one; a refund (a
+ * negative expense) is income.
+ */
 export interface AppTx {
   id: string;
   date: string; // YYYY-MM-DD
   description: string;
   amount: number;
-  type: 'income' | 'expense' | 'transfer';
+  type: 'income' | 'expense';
+  kind?: 'transfer' | 'refund';
+  /** For a transfer: the account on the other side. */
+  counterAccountId?: string;
   referenceNumber: string | null;
+}
+
+/** A statement line whose other side is (or should become) a transfer with another account. */
+export interface TransferSuggestion {
+  accountId: string;
+  accountName: string;
+  /** The other side is already in the app as a plain income/expense: convert it, don't add. */
+  existingTransactionId?: string;
+  existingDescription?: string;
+  /** The other side is a line of another statement in the same file. */
+  pair?: { statement: number; row: number };
 }
 
 export interface StatementMatch {
   tx: StatementTx;
   /** The app transaction this statement line is the same real-world event as, if any. */
   match: AppTx | null;
+  transfer?: TransferSuggestion;
 }
 
 export interface MatchResult {
@@ -53,8 +74,7 @@ export function matchStatement(statement: StatementTx[], app: AppTx[]): MatchRes
         const dayGap = Math.abs(offset);
         if (!refMatch && !amountMatch && !(dayGap <= 2 && similarity >= 0.5)) continue;
 
-        // Transfers can go either way, so they neither earn nor lose the direction bonus.
-        const directionScore = a.type === 'transfer' ? 0 : a.type === tx.type ? 10 : -10;
+        const directionScore = a.type === tx.type ? 10 : -10;
         candidates.push({
           s,
           a,

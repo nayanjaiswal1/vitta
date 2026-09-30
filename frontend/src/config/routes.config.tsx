@@ -6,6 +6,7 @@ import { RedirectWithParams } from '@/components/RedirectWithParams';
 
 // Lazy load pages
 const DashboardPage = lazy(() => import('@features/dashboard/pages/DashboardPage'));
+const LedgerPage = lazy(() => import('@features/ledger/pages/LedgerPage'));
 const TransactionsPage = lazy(() => import('@features/transactions/pages/TransactionsPage'));
 const DuplicatesPage = lazy(() => import('@features/transactions/pages/DuplicatesPage'));
 const AccountsPage = lazy(() => import('@features/accounts/pages/AccountsPage'));
@@ -61,6 +62,10 @@ export const protectedRoutes: RouteObject[] = [
   {
     path: '/',
     element: <DashboardPage />,
+  },
+  {
+    path: '/ledger',
+    element: <LedgerPage />,
   },
   {
     path: '/transactions',

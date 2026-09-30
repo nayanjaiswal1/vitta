@@ -10,6 +10,7 @@ import {
   LedgerEntry,
 } from '@database/entities';
 import { DateRangeQueryDto, DateRangePreset } from './dto/analytics.dto';
+import { balanceEffects } from '../transactions/balance-effects';
 
 @Injectable()
 export class AnalyticsService {
@@ -536,14 +537,16 @@ export class AnalyticsService {
     const startDate = new Date();
     startDate.setMonth(startDate.getMonth() - months);
 
+    // Incoming transfers (this account as the destination) move its balance too.
     const transactions = await this.transactionRepository.find({
-      where: {
-        userId,
-        accountId,
-        date: Between(startDate, endDate),
-      },
+      where: [
+        { userId, accountId, date: Between(startDate, endDate) },
+        { userId, transferToAccountId: accountId, date: Between(startDate, endDate) },
+      ],
       order: { date: 'ASC' },
     });
+    const deltaFor = (t: Transaction) =>
+      balanceEffects(t).reduce((sum, [id, delta]) => (id === accountId ? sum + delta : sum), 0);
 
     // Get account's initial balance (we'll need to calculate balance at start date)
     const account = await this.accountRepository.findOne({
@@ -568,14 +571,7 @@ export class AnalyticsService {
       const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 
       // Reverse the transaction effect to get historical balance
-      if (
-        transaction.type === TransactionType.INCOME ||
-        transaction.type === TransactionType.TRANSFER
-      ) {
-        runningBalance -= Number(transaction.amount);
-      } else if (transaction.type === TransactionType.EXPENSE) {
-        runningBalance += Number(transaction.amount);
-      }
+      runningBalance -= deltaFor(transaction);
 
       monthlyBalances.set(monthKey, runningBalance);
     }
@@ -594,11 +590,7 @@ export class AnalyticsService {
       });
 
       for (const t of monthTransactions) {
-        if (t.type === TransactionType.INCOME || t.type === TransactionType.TRANSFER) {
-          balance += Number(t.amount);
-        } else if (t.type === TransactionType.EXPENSE) {
-          balance -= Number(t.amount);
-        }
+        balance += deltaFor(t);
       }
 
       trends.push({
@@ -821,23 +813,13 @@ export class AnalyticsService {
       // 2. Apply transactions of this month in reverse to get to the START of this month
       const monthTransactions = transactionsByMonth.get(monthKey) || [];
 
-      for (const t of monthTransactions) {
-        const accId = t.accountId;
+      // A transfer touches two accounts; walk each balance effect back.
+      for (const [accId, delta] of monthTransactions.flatMap((t) => balanceEffects(t))) {
         // If account doesn't exist in our map (maybe deleted?), skip
         if (!runningAccountBalances.has(accId)) continue;
 
         const oldBalance = runningAccountBalances.get(accId) || 0;
-        let newBalance = oldBalance;
-
-        // Reverse logic:
-        // INCOME -> increased balance -> subtract
-        // EXPENSE/TRANSFER -> decreased balance -> add
-        // TODO: TransactionType.BORROW/LEND removed from enum
-        if (t.type === TransactionType.INCOME) {
-          newBalance -= Number(t.amount);
-        } else if (t.type === TransactionType.EXPENSE || t.type === TransactionType.TRANSFER) {
-          newBalance += Number(t.amount);
-        }
+        const newBalance = oldBalance - delta;
 
         // Update running totals
         // Remove old balance contribution

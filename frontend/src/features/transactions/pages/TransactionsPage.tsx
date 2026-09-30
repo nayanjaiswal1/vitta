@@ -28,6 +28,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import TransactionModal from '../components/TransactionModal';
+import type { TransactionFormData } from '@/types/transaction.types';
 import TransactionHistoryModal from '../components/TransactionHistoryModal';
 import TransactionCards from '../components/TransactionCards';
 import FilterModal from '../components/FilterModal';
@@ -86,8 +87,11 @@ export default function TransactionsPage() {
   const transactionId = id;
   // Account to preselect when opening the "new transaction" form, passed via router state
   // (not a URL query param) so it never becomes part of the persisted list filters.
-  const newTransactionDefaultAccountId = (location.state as { defaultAccountId?: string } | null)
-    ?.defaultAccountId;
+  const newTransactionState = location.state as {
+    defaultAccountId?: string;
+    prefill?: Partial<TransactionFormData>;
+  } | null;
+  const newTransactionDefaultAccountId = newTransactionState?.defaultAccountId;
 
   const filterMode = getParam('filter'); // 'open' to show filters
   const searchTerm = getParam('search');
@@ -689,6 +693,7 @@ export default function TransactionsPage() {
         onClose={handleCloseModal}
         onImportClick={() => setModals((prev) => ({ ...prev, isFileUploadOpen: true }))}
         defaultAccountId={isNewModal ? newTransactionDefaultAccountId : undefined}
+        prefill={isNewModal ? newTransactionState?.prefill : undefined}
       />
 
       <FilterModal
@@ -718,6 +723,21 @@ export default function TransactionsPage() {
         open={!!selectedTransactionId}
         onClose={handleCloseDrawer}
         onEdit={(transaction) => navigate(`/transactions/edit/${transaction.id}`)}
+        onAddRefund={(purchase) =>
+          navigate('/transactions/new', {
+            state: {
+              defaultAccountId: purchase.accountId,
+              prefill: {
+                type: 'refund',
+                refundOfTransactionId: purchase.id,
+                description: `Cashback: ${purchase.description}`,
+                categoryId: purchase.categoryId || '',
+                accountId: purchase.accountId,
+                currency: purchase.currency,
+              },
+            },
+          })
+        }
         onLink={(transaction) => setModals((prev) => ({ ...prev, linkTransaction: transaction }))}
         onSplit={handleOpenSplit}
       />

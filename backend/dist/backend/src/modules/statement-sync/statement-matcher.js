@@ -22,7 +22,7 @@ function matchStatement(statement, app) {
                 const dayGap = Math.abs(offset);
                 if (!refMatch && !amountMatch && !(dayGap <= 2 && similarity >= 0.5))
                     continue;
-                const directionScore = a.type === 'transfer' ? 0 : a.type === tx.type ? 10 : -10;
+                const directionScore = a.type === tx.type ? 10 : -10;
                 candidates.push({
                     s,
                     a,

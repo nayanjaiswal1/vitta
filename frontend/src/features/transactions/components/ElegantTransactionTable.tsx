@@ -13,6 +13,7 @@ import {
   PenLine,
   SlidersHorizontal,
   ShieldCheck,
+  ArrowLeftRight,
 } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { CurrencyCode } from '@/utils/currency';
@@ -24,6 +25,12 @@ import {
   sourceLabels,
   sourceTypeLabels,
 } from '../utils/transactionIcons';
+import {
+  accountLabel,
+  isInflow,
+  TRANSACTION_KIND_LABELS,
+  transactionKind,
+} from '../utils/transactionKind';
 import type { Transaction, Category, Account } from '@/types/entities';
 import { Button } from '@/components/ui/button';
 import { LoadingState } from '@/components/ui/EmptyState';
@@ -605,8 +612,11 @@ export function ElegantTransactionTable({
           const account = getAccountData(displayValue);
           const AccountIcon = getAccountIcon(account);
 
+          const isTransfer = row.original.type === 'transfer';
           const showAccount =
+            isTransfer ||
             currentIndex === 0 ||
+            rows[currentIndex - 1].original.type === 'transfer' ||
             rows[currentIndex - 1].original.accountId !== row.original.accountId;
 
           if (!showAccount && !isEditing && !hasChange) {
@@ -659,10 +669,22 @@ export function ElegantTransactionTable({
                 </select>
               ) : (
                 <>
-                  <AccountIcon className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
-                  <span className="truncate text-sm text-foreground" title={account.name}>
-                    {account.name}
-                  </span>
+                  {isTransfer ? (
+                    <ArrowLeftRight className="h-3.5 w-3.5 text-info flex-shrink-0" />
+                  ) : (
+                    <AccountIcon className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                  )}
+                  {(() => {
+                    const label = accountLabel(
+                      { ...row.original, accountId: displayValue },
+                      (id) => getAccountData(id).name,
+                    );
+                    return (
+                      <span className="truncate text-sm text-foreground" title={label}>
+                        {label}
+                      </span>
+                    );
+                  })()}
                 </>
               )}
             </div>
@@ -678,7 +700,9 @@ export function ElegantTransactionTable({
           const isEditing = editingCell?.id === row.original.id && editingCell?.field === 'amount';
           const displayValue = getFieldValue(row.original.id, 'amount', row.original.amount);
           const hasChange = pendingChanges.has(`${row.original.id}-amount`);
-          const isIncome = row.original.type === 'income';
+          const kind = transactionKind(row.original);
+          // Cashback/refunds linked to this purchase: show what it really cost.
+          const refunded = row.original.refundedAmount || 0;
           const txnCurrency = (row.original.currency ||
             getAccountData(row.original.accountId)?.currency) as CurrencyCode | undefined;
 
@@ -714,9 +738,28 @@ export function ElegantTransactionTable({
                 />
               ) : (
                 <span
-                  className={`whitespace-nowrap text-sm font-medium ${isIncome ? 'text-success' : 'text-foreground'}`}
+                  className={`whitespace-nowrap text-sm font-medium ${
+                    isInflow(kind)
+                      ? 'text-success'
+                      : kind === 'transfer'
+                        ? 'text-muted-foreground'
+                        : 'text-foreground'
+                  }`}
+                  title={
+                    refunded
+                      ? `${formatLocale(Number(displayValue), txnCurrency)} − ${formatLocale(refunded, txnCurrency)} cashback/refund`
+                      : kind === 'refund' || kind === 'transfer'
+                        ? TRANSACTION_KIND_LABELS[kind]
+                        : undefined
+                  }
                 >
-                  {formatLocale(Number(displayValue), txnCurrency)}
+                  {refunded > 0 && (
+                    <span className="mr-1 text-xs font-normal text-muted-foreground line-through">
+                      {formatLocale(Number(displayValue), txnCurrency)}
+                    </span>
+                  )}
+                  {kind === 'refund' && '+'}
+                  {formatLocale(Math.abs(Number(displayValue) - refunded), txnCurrency)}
                 </span>
               )}
             </div>
