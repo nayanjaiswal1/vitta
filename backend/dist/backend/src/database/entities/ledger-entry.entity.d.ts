@@ -32,6 +32,7 @@ export declare class LedgerEntry extends SoftDeletableEntity {
     createdByUser: User;
     updatedByUserId: string | null;
     updatedByUser: User | null;
+    splitwiseId: string | null;
     splits: LedgerEntrySplit[];
     attachments: LedgerEntryAttachment[];
 }

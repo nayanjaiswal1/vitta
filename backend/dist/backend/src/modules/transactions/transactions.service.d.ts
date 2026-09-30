@@ -91,12 +91,12 @@ export declare class TransactionsService {
             userId?: undefined;
             participants?: undefined;
         };
-        documentSummary: Record<string, any> | DocumentProcessingResponse;
+        documentSummary: DocumentProcessingResponse | Record<string, any>;
         collaboration: {
-            contextType: "family" | "group" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared";
+            contextType: "family" | "group" | "shared" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW;
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "percentage" | "exact" | "shares";
+            splitMethod: "equal" | "exact" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -242,12 +242,12 @@ export declare class TransactionsService {
             userId?: undefined;
             participants?: undefined;
         };
-        documentSummary: Record<string, any> | DocumentProcessingResponse;
+        documentSummary: DocumentProcessingResponse | Record<string, any>;
         collaboration: {
-            contextType: "family" | "group" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared";
+            contextType: "family" | "group" | "shared" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW;
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "percentage" | "exact" | "shares";
+            splitMethod: "equal" | "exact" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -403,10 +403,10 @@ export declare class TransactionsService {
         };
         documentSummary: Record<string, unknown>;
         collaboration: {
-            contextType: "family" | "group" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared";
+            contextType: "family" | "group" | "shared" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW;
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "percentage" | "exact" | "shares";
+            splitMethod: "equal" | "exact" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -555,12 +555,12 @@ export declare class TransactionsService {
             userId?: undefined;
             participants?: undefined;
         };
-        documentSummary: Record<string, any> | DocumentProcessingResponse;
+        documentSummary: DocumentProcessingResponse | Record<string, any>;
         collaboration: {
-            contextType: "family" | "group" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared";
+            contextType: "family" | "group" | "shared" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW;
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "percentage" | "exact" | "shares";
+            splitMethod: "equal" | "exact" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -718,12 +718,12 @@ export declare class TransactionsService {
             userId?: undefined;
             participants?: undefined;
         };
-        documentSummary: Record<string, any> | DocumentProcessingResponse;
+        documentSummary: DocumentProcessingResponse | Record<string, any>;
         collaboration: {
-            contextType: "family" | "group" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared";
+            contextType: "family" | "group" | "shared" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW;
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "percentage" | "exact" | "shares";
+            splitMethod: "equal" | "exact" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;
@@ -927,10 +927,10 @@ export declare class TransactionsService {
         };
         documentSummary: Record<string, unknown>;
         collaboration: {
-            contextType: "family" | "group" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW | "shared";
+            contextType: "family" | "group" | "shared" | "lend" | "borrow" | TransactionScope.SHARED | TransactionScope.GROUP | TransactionScope.FAMILY | TransactionScope.LEND | TransactionScope.BORROW;
             contextId: string;
             payerParticipantId: string;
-            splitMethod: "equal" | "percentage" | "exact" | "shares";
+            splitMethod: "equal" | "exact" | "percentage" | "shares";
             participants: {
                 isPayer: boolean;
                 paidAmount: number;

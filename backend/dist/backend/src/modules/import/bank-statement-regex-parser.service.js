@@ -208,9 +208,13 @@ let BankStatementRegexParserService = BankStatementRegexParserService_1 = class 
                 const credit = get('credit');
                 const amount = get('amount');
                 const balance = get('balance');
-                const hasAmount = !!(this.hasValue(debit) || this.hasValue(credit) || this.hasValue(amount));
+                const hasAmount = !!(this.hasValue(debit) ||
+                    this.hasValue(credit) ||
+                    this.hasValue(amount));
                 if (!date && !hasAmount && description) {
-                    pendingDescription = pendingDescription ? `${pendingDescription} ${description}` : description;
+                    pendingDescription = pendingDescription
+                        ? `${pendingDescription} ${description}`
+                        : description;
                     continue;
                 }
                 if (!date || !hasAmount) {

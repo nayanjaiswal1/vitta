@@ -79,11 +79,19 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'timestamptz', nullable: true, name: 'left_at' }),
     __metadata("design:type", Date)
 ], LedgerGroupMember.prototype, "leftAt", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'bigint', nullable: true, name: 'splitwise_id' }),
+    __metadata("design:type", String)
+], LedgerGroupMember.prototype, "splitwiseId", void 0);
 exports.LedgerGroupMember = LedgerGroupMember = __decorate([
     (0, typeorm_1.Entity)({ name: 'ledger_group_members' }),
     (0, typeorm_1.Index)('uq_ledger_group_members__group_id_user_id', ['groupId', 'userId'], {
         unique: true,
         where: '"user_id" IS NOT NULL',
+    }),
+    (0, typeorm_1.Index)('uq_ledger_group_members__group_id_splitwise_id', ['groupId', 'splitwiseId'], {
+        unique: true,
+        where: '"splitwise_id" IS NOT NULL',
     }),
     (0, typeorm_1.Index)(['groupId', 'role'])
 ], LedgerGroupMember);

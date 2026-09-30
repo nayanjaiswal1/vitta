@@ -15,6 +15,7 @@ import { Account } from '@/database/entities/account.entity';
 import { TransactionDocumentIngestionService } from '../transactions/transaction-document-ingestion.service';
 import { TransactionsService } from '../transactions/transactions.service';
 import { ProcessStatementWithPasswordDto, StatementProcessingMethod } from './dto/process-statement-with-password.dto';
+import { StorageService } from '@common/storage/storage.service';
 export interface ProcessDocumentDto {
     userId: string;
     file: Express.Multer.File;
@@ -72,8 +73,9 @@ export declare class DocumentProcessingService {
     private readonly accountMatchingService;
     private readonly transactionDocumentIngestionService;
     private readonly transactionsService;
+    private readonly storageService;
     private readonly logger;
-    constructor(requestRepository: Repository<any>, reviewRepository: Repository<any>, responseRepository: Repository<any>, userRepository: Repository<User>, trainingDataRepository: Repository<BankStatementTrainingData>, accountRepository: Repository<Account>, dataSource: DataSource, aiService: AiService, geminiService: GeminiService, ocrSpaceService: OcrSpaceService, bankStatementParser: BankStatementParserService, statementMetadataExtractor: StatementMetadataExtractorService, accountMatchingService: AccountMatchingService, transactionDocumentIngestionService: TransactionDocumentIngestionService, transactionsService: TransactionsService);
+    constructor(requestRepository: Repository<any>, reviewRepository: Repository<any>, responseRepository: Repository<any>, userRepository: Repository<User>, trainingDataRepository: Repository<BankStatementTrainingData>, accountRepository: Repository<Account>, dataSource: DataSource, aiService: AiService, geminiService: GeminiService, ocrSpaceService: OcrSpaceService, bankStatementParser: BankStatementParserService, statementMetadataExtractor: StatementMetadataExtractorService, accountMatchingService: AccountMatchingService, transactionDocumentIngestionService: TransactionDocumentIngestionService, transactionsService: TransactionsService, storageService: StorageService);
     processDocument(dto: ProcessDocumentDto): Promise<{
         request: DocumentProcessingRequest;
         response: DocumentProcessingResponse;

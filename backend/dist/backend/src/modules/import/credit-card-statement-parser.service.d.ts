@@ -19,11 +19,5 @@ export declare class CreditCardStatementParserService {
     parseStatement(text: string, tables?: StatementTable[]): CreditCardParseResult;
     supportsScore(text: string): number;
     private extractTransactions;
-    private extractCardNumber;
-    private detectIssuer;
-    private extractStatementPeriod;
-    private extractLabeledAmount;
-    private extractPaymentDueDate;
-    private parseAmount;
     private calculateConfidence;
 }

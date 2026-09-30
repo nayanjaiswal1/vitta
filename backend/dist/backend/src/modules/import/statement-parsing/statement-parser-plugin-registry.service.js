@@ -14,9 +14,10 @@ const common_1 = require("@nestjs/common");
 const regex_statement_parser_plugin_1 = require("./regex-statement-parser.plugin");
 const table_statement_parser_plugin_1 = require("./table-statement-parser.plugin");
 const credit_card_statement_parser_plugin_1 = require("./credit-card-statement-parser.plugin");
+const onecard_statement_parser_plugin_1 = require("./onecard-statement-parser.plugin");
 let StatementParserPluginRegistryService = class StatementParserPluginRegistryService {
-    constructor(regexPlugin, tablePlugin, creditCardPlugin) {
-        this.plugins = [creditCardPlugin, tablePlugin, regexPlugin];
+    constructor(regexPlugin, tablePlugin, creditCardPlugin, oneCardPlugin) {
+        this.plugins = [oneCardPlugin, creditCardPlugin, tablePlugin, regexPlugin];
     }
     async rank(document) {
         const scored = await Promise.all(this.plugins.map(async (plugin) => ({
@@ -34,6 +35,7 @@ exports.StatementParserPluginRegistryService = StatementParserPluginRegistryServ
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [regex_statement_parser_plugin_1.RegexStatementParserPlugin,
         table_statement_parser_plugin_1.TableStatementParserPlugin,
-        credit_card_statement_parser_plugin_1.CreditCardStatementParserPlugin])
+        credit_card_statement_parser_plugin_1.CreditCardStatementParserPlugin,
+        onecard_statement_parser_plugin_1.OneCardStatementParserPlugin])
 ], StatementParserPluginRegistryService);
 //# sourceMappingURL=statement-parser-plugin-registry.service.js.map

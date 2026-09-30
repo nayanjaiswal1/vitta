@@ -32,9 +32,13 @@ describe('DocumentProcessingService', () => {
     const transactionsService = {
         removeStatementTransactions: jest.fn(),
     };
+    const storageService = {
+        readFile: jest.fn(),
+        deleteFile: jest.fn(),
+    };
     beforeEach(() => {
         jest.clearAllMocks();
-        service = new document_processing_service_1.DocumentProcessingService(requestRepository, reviewRepository, responseRepository, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, transactionDocumentIngestionService, transactionsService);
+        service = new document_processing_service_1.DocumentProcessingService(requestRepository, reviewRepository, responseRepository, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, transactionDocumentIngestionService, transactionsService, storageService);
     });
     it('queues review when confidence is below the threshold', async () => {
         reviewRepository.findOne.mockResolvedValue(null);
@@ -59,6 +63,21 @@ describe('DocumentProcessingService', () => {
     it('throws when a duplicate document hash exists', async () => {
         requestRepository.findOne.mockResolvedValue({ id: 'existing' });
         await expect(service.ensureUniqueDocument('user-1', 'hash-123', false)).rejects.toBeInstanceOf(common_1.BadRequestException);
+    });
+    it('reprocess surfaces a clear error when the stored file is gone, instead of crashing', async () => {
+        requestRepository.findOne.mockResolvedValue({
+            id: 'req-1',
+            userId: 'user-1',
+            filePath: 'documents/1234-abcd.pdf',
+            accountId: null,
+            providerHistory: [],
+        });
+        storageService.readFile.mockRejectedValue(new Error('NoSuchKey'));
+        await expect(service.reprocessDocument({
+            userId: 'user-1',
+            originalRequestId: 'req-1',
+        })).rejects.toBeInstanceOf(common_1.BadRequestException);
+        expect(storageService.readFile).toHaveBeenCalledWith('documents/1234-abcd.pdf');
     });
     it('queues review when a statement extracts no transactions', async () => {
         reviewRepository.findOne.mockResolvedValue(null);

@@ -20,6 +20,7 @@ const entities_1 = require("../../database/entities");
 const DebtDirection = { LEND: 'lend', BORROW: 'borrow' };
 const SharedExpenseSplitType = { FULL: 'full', EQUAL: 'equal', EXACT: 'exact' };
 const transaction_collaboration_service_1 = require("../transactions/transaction-collaboration.service");
+const assert_group_not_splitwise_synced_util_1 = require("../../common/utils/assert-group-not-splitwise-synced.util");
 let SharedExpensesService = class SharedExpensesService {
     constructor(groupRepository, participantRepository, transactionRepository, dataSource, transactionCollaborationService) {
         this.groupRepository = groupRepository;
@@ -145,7 +146,8 @@ let SharedExpensesService = class SharedExpensesService {
         return group;
     }
     async addTransaction(groupId, userId, dto) {
-        await this.findOne(groupId, userId);
+        const group = await this.findOne(groupId, userId);
+        (0, assert_group_not_splitwise_synced_util_1.assertGroupNotSplitwiseSynced)(group);
         return this.dataSource.transaction(async (manager) => {
             const entry = manager.create(entities_1.LedgerEntry, {
                 groupId,
@@ -203,6 +205,7 @@ let SharedExpensesService = class SharedExpensesService {
     }
     async update(groupId, userId, dto) {
         const group = await this.findOne(groupId, userId);
+        (0, assert_group_not_splitwise_synced_util_1.assertGroupNotSplitwiseSynced)(group);
         const member = await this.participantRepository.findOne({
             where: { groupId, userId },
         });

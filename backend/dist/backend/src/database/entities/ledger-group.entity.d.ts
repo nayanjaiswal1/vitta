@@ -17,6 +17,7 @@ export declare class LedgerGroup extends SoftDeletableEntity {
     ownerUser: User;
     householdId: string | null;
     household: Household | null;
+    splitwiseId: string | null;
     members: LedgerGroupMember[];
     entries: LedgerEntry[];
 }

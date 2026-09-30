@@ -67,13 +67,15 @@ const transaction_document_ingestion_service_1 = require("../transactions/transa
 const transactions_service_1 = require("../transactions/transactions.service");
 const process_statement_with_password_dto_1 = require("./dto/process-statement-with-password.dto");
 const encryption_util_1 = require("../../common/utils/encryption.util");
+const storage_service_1 = require("../../common/storage/storage.service");
 const crypto_1 = require("crypto");
 const fs = __importStar(require("fs"));
+const os = __importStar(require("os"));
 const path = __importStar(require("path"));
 const REVIEW_CONFIDENCE_THRESHOLD = 75;
 const ESSENTIAL_DOCUMENT_FIELDS = ['merchantName', 'amount', 'date'];
 let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProcessingService {
-    constructor(requestRepository, reviewRepository, responseRepository, userRepository, trainingDataRepository, accountRepository, dataSource, aiService, geminiService, ocrSpaceService, bankStatementParser, statementMetadataExtractor, accountMatchingService, transactionDocumentIngestionService, transactionsService) {
+    constructor(requestRepository, reviewRepository, responseRepository, userRepository, trainingDataRepository, accountRepository, dataSource, aiService, geminiService, ocrSpaceService, bankStatementParser, statementMetadataExtractor, accountMatchingService, transactionDocumentIngestionService, transactionsService, storageService) {
         this.requestRepository = requestRepository;
         this.reviewRepository = reviewRepository;
         this.responseRepository = responseRepository;
@@ -89,6 +91,7 @@ let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProc
         this.accountMatchingService = accountMatchingService;
         this.transactionDocumentIngestionService = transactionDocumentIngestionService;
         this.transactionsService = transactionsService;
+        this.storageService = storageService;
         this.logger = new common_1.Logger(DocumentProcessingService_1.name);
     }
     async processDocument(dto) {
@@ -100,11 +103,12 @@ let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProc
         const fileHash = await this.computeFileHash(file);
         await this.ensureUniqueDocument(userId, fileHash, allowDuplicate);
         const provider = await this.determineProvider(user, requestedProvider);
+        const storedFile = await this.storageService.storeUploadedFile(file, { folder: 'documents' });
         const request = this.requestRepository.create({
             userId,
             fileName: `${Date.now()}-${path.basename(file.originalname)}`,
             originalFileName: file.originalname,
-            filePath: file.path,
+            filePath: storedFile.storageKey,
             fileSizeBytes: String(file.size),
             mimeType: file.mimetype,
             provider,
@@ -164,7 +168,12 @@ let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProc
         if (originalRequest.userId !== userId) {
             throw new common_1.ForbiddenException('You do not have access to this request');
         }
-        if (!fs.existsSync(originalRequest.filePath)) {
+        let fileBuffer;
+        try {
+            fileBuffer = await this.storageService.readFile(originalRequest.filePath);
+        }
+        catch (error) {
+            this.logger.warn(`Reprocess failed to read stored file for request ${originalRequest.id}: ${error.message}`);
             throw new common_1.BadRequestException('Original file no longer exists');
         }
         const user = await this.userRepository.findOne({ where: { id: userId } });
@@ -174,7 +183,9 @@ let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProc
         if (newProvider) {
             await this.validateProviderPermissions(user, newProvider);
         }
-        const fileBuffer = fs.readFileSync(originalRequest.filePath);
+        const tempFileName = `reprocess-${(0, crypto_1.randomUUID)()}-${originalRequest.originalFileName}`;
+        const tempFilePath = path.join(os.tmpdir(), tempFileName);
+        await fs.promises.writeFile(tempFilePath, fileBuffer);
         const file = {
             fieldname: 'file',
             originalname: originalRequest.originalFileName,
@@ -182,9 +193,9 @@ let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProc
             mimetype: originalRequest.mimeType,
             size: originalRequest.fileSize,
             buffer: fileBuffer,
-            path: originalRequest.filePath,
-            destination: path.dirname(originalRequest.filePath),
-            filename: path.basename(originalRequest.filePath),
+            path: tempFilePath,
+            destination: os.tmpdir(),
+            filename: tempFileName,
             stream: null,
         };
         try {
@@ -285,6 +296,9 @@ let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProc
         catch (error) {
             this.logger.error(`Reprocessing failed for request ${originalRequestId}`, error);
             throw error;
+        }
+        finally {
+            await fs.promises.unlink(tempFilePath).catch(() => undefined);
         }
     }
     async saveEditedData(dto) {
@@ -719,7 +733,7 @@ let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProc
                         statementPeriod: parseResult.statementPeriod,
                         metadata: metadata,
                     },
-                    confidence: parseResult.confidence,
+                    confidence: (parseResult.confidence || 0) / 100,
                     processingTimeMs: parseResult.processingTimeMs,
                     tokensUsed: parseResult.tokensUsed,
                     cost: parseResult.cost,
@@ -812,7 +826,7 @@ let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProc
             entity.extractionMethod = parseResult.method || 'unknown';
             entity.aiExtractedData =
                 parseResult.method === 'ai' ? JSON.stringify(parseResult.transactions) : null;
-            entity.aiConfidence = String(parseResult.confidence || 0);
+            entity.aiConfidence = String((parseResult.confidence || 0) / 100);
             entity.bankName = parseResult.bankName || null;
             entity.accountNumber = parseResult.accountNumberLast4 || null;
             entity.statementFormat =
@@ -824,7 +838,7 @@ let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProc
                 ? new Date(parseResult.statementPeriod.to)
                 : null;
             entity.extendedMetadata = JSON.stringify(metadata);
-            entity.overallConfidence = String(parseResult.confidence || 0);
+            entity.overallConfidence = String((parseResult.confidence || 0) / 100);
             entity.isValidForTraining = (parseResult.confidence || 0) >= 80;
             entity.trainingWeight = String((parseResult.confidence || 0) / 100);
             entity.qualityLevel =
@@ -906,9 +920,9 @@ let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProc
             this.logger.log(`Deleted ${deletedTransactionsCount} transactions for statement ${statementId}`);
         }
         let deletedFile = false;
-        if (statement.filePath && fs.existsSync(statement.filePath)) {
+        if (statement.filePath) {
             try {
-                fs.unlinkSync(statement.filePath);
+                await this.storageService.deleteFile(statement.filePath);
                 deletedFile = true;
                 this.logger.log(`Deleted file: ${statement.filePath}`);
             }
@@ -1054,13 +1068,14 @@ let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProc
         }
         const fileHash = await this.computeFileHash(file);
         await this.ensureUniqueDocument(userId, fileHash, false);
+        const storedFile = await this.storageService.storeUploadedFile(file, { folder: 'documents' });
         const provider = this.resolveStatementProvider(dto.processingMethod, dto.aiProvider);
         const request = this.requestRepository.create({
             userId,
             accountId: dto.accountId,
             fileName: `${Date.now()}-${path.basename(file.originalname)}`,
             originalFileName: file.originalname,
-            filePath: file.path,
+            filePath: storedFile.storageKey,
             fileSizeBytes: String(file.size),
             mimeType: file.mimetype,
             fileHash,
@@ -1176,6 +1191,7 @@ exports.DocumentProcessingService = DocumentProcessingService = DocumentProcessi
         statement_metadata_extractor_service_1.StatementMetadataExtractorService,
         account_matching_service_1.AccountMatchingService,
         transaction_document_ingestion_service_1.TransactionDocumentIngestionService,
-        transactions_service_1.TransactionsService])
+        transactions_service_1.TransactionsService,
+        storage_service_1.StorageService])
 ], DocumentProcessingService);
 //# sourceMappingURL=document-processing.service.js.map

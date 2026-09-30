@@ -164,6 +164,13 @@ let TransactionDocumentIngestionService = class TransactionDocumentIngestionServ
                         rawIndex: index,
                         bankName: params.response.extractedData?.bankName || null,
                         accountNumber: params.response.extractedData?.accountNumberLast4 || null,
+                        category: transaction.category || null,
+                        location: transaction.location || null,
+                        rewardPoints: transaction.rewardPoints ?? null,
+                        channel: transaction.channel || null,
+                        subType: transaction.subType || null,
+                        upiReferenceId: transaction.upiReferenceId || null,
+                        vpa: transaction.vpa || null,
                     },
                 },
             });

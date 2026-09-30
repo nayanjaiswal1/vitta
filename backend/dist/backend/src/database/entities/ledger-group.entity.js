@@ -71,6 +71,10 @@ __decorate([
     __metadata("design:type", household_entity_1.Household)
 ], LedgerGroup.prototype, "household", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ type: 'bigint', nullable: true, name: 'splitwise_id' }),
+    __metadata("design:type", String)
+], LedgerGroup.prototype, "splitwiseId", void 0);
+__decorate([
     (0, typeorm_1.OneToMany)(() => ledger_group_member_entity_1.LedgerGroupMember, (m) => m.group),
     __metadata("design:type", Array)
 ], LedgerGroup.prototype, "members", void 0);
@@ -82,6 +86,10 @@ exports.LedgerGroup = LedgerGroup = __decorate([
     (0, typeorm_1.Entity)({ name: 'ledger_groups' }),
     (0, typeorm_1.Index)(['ownerUserId', 'type']),
     (0, typeorm_1.Index)(['type', 'isActive']),
+    (0, typeorm_1.Index)('uq_ledger_groups__splitwise_id', ['splitwiseId'], {
+        unique: true,
+        where: '"splitwise_id" IS NOT NULL',
+    }),
     (0, typeorm_1.Check)(`"currency" = upper("currency") AND length("currency") = 3`),
     (0, typeorm_1.Check)(`("type" = 'one_to_one' AND "participant_count" = 2) OR ("type" <> 'one_to_one' AND "participant_count" >= 2)`)
 ], LedgerGroup);

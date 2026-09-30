@@ -19,6 +19,7 @@ const typeorm_2 = require("typeorm");
 const entities_1 = require("../../database/entities");
 const notifications_gateway_1 = require("../notifications/notifications.gateway");
 const transaction_collaboration_service_1 = require("../transactions/transaction-collaboration.service");
+const assert_group_not_splitwise_synced_util_1 = require("../../common/utils/assert-group-not-splitwise-synced.util");
 let GroupsService = class GroupsService {
     constructor(groupRepository, memberRepository, transactionRepository, sourceTransactionRepository, dataSource, notificationsGateway, transactionCollaborationService) {
         this.groupRepository = groupRepository;
@@ -121,6 +122,7 @@ let GroupsService = class GroupsService {
         if (!group) {
             throw new common_1.NotFoundException('LedgerGroup not found');
         }
+        (0, assert_group_not_splitwise_synced_util_1.assertGroupNotSplitwiseSynced)(group);
         Object.assign(group, updateDto);
         return this.groupRepository.save(group);
     }
@@ -198,6 +200,7 @@ let GroupsService = class GroupsService {
     }
     async addTransaction(groupId, userId, createDto) {
         await this.checkMemberAccess(groupId, userId);
+        await this.assertGroupEditable(groupId);
         this.assertSplitsSumToAmount(createDto.splits, createDto.amount);
         const { memberById, memberByUserId } = await this.loadGroupMembers(groupId);
         const paidByMemberId = this.resolveGroupParticipantId(createDto.paidBy || userId, memberById, memberByUserId);
@@ -236,6 +239,7 @@ let GroupsService = class GroupsService {
     }
     async updateTransaction(groupId, transactionId, userId, updateDto) {
         await this.checkMemberAccess(groupId, userId);
+        await this.assertGroupEditable(groupId);
         const transaction = await this.transactionRepository.findOne({
             where: { id: transactionId, groupId },
         });
@@ -272,6 +276,7 @@ let GroupsService = class GroupsService {
     }
     async deleteTransaction(groupId, transactionId, userId) {
         await this.checkMemberAccess(groupId, userId);
+        await this.assertGroupEditable(groupId);
         const transaction = await this.transactionRepository.findOne({
             where: { id: transactionId, groupId },
         });
@@ -290,6 +295,7 @@ let GroupsService = class GroupsService {
     }
     async settleUp(groupId, userId, settleDto) {
         await this.checkMemberAccess(groupId, userId);
+        await this.assertGroupEditable(groupId);
         const [fromMember, toMember] = await Promise.all([
             this.memberRepository.findOne({ where: { groupId, userId: settleDto.fromUserId } }),
             this.memberRepository.findOne({ where: { groupId, userId: settleDto.toUserId } }),
@@ -379,6 +385,16 @@ let GroupsService = class GroupsService {
         }
         return member;
     }
+    async assertGroupEditable(groupId) {
+        const group = await this.groupRepository.findOne({
+            where: { id: groupId },
+            select: ['id', 'splitwiseId'],
+        });
+        if (!group) {
+            throw new common_1.NotFoundException('LedgerGroup not found');
+        }
+        (0, assert_group_not_splitwise_synced_util_1.assertGroupNotSplitwiseSynced)(group);
+    }
     async checkAdminAccess(groupId, userId) {
         const member = await this.checkMemberAccess(groupId, userId);
         if (member.role !== entities_1.LedgerMemberRole.ADMIN) {
@@ -462,6 +478,7 @@ let GroupsService = class GroupsService {
         const { group, memberById, memberByUserId } = dto.groupId
             ? await this.loadExistingGroupForSplit(dto.groupId, userId)
             : await this.createGroupForSplit(userId, dto.newGroup);
+        (0, assert_group_not_splitwise_synced_util_1.assertGroupNotSplitwiseSynced)(group);
         const paidByMemberId = this.resolveGroupParticipantId(dto.paidByMemberId || userId, memberById, memberByUserId);
         const amount = Number(transaction.amount);
         let splits;
@@ -525,6 +542,7 @@ let GroupsService = class GroupsService {
         if (!entry) {
             throw new common_1.NotFoundException('Split record not found');
         }
+        await this.assertGroupEditable(entry.groupId);
         await this.dataSource.transaction(async (manager) => {
             const existingSplits = await manager.find(entities_1.LedgerEntrySplit, { where: { entryId: entry.id } });
             if (existingSplits.length > 0) {

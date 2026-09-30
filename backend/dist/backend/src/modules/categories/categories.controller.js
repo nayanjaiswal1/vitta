@@ -169,7 +169,9 @@ __decorate([
 ], CategoriesController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Get)(':id/usage'),
-    (0, swagger_1.ApiOperation)({ summary: "What's currently attached to a category (blocks deletion if non-zero)" }),
+    (0, swagger_1.ApiOperation)({
+        summary: "What's currently attached to a category (blocks deletion if non-zero)",
+    }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, current_user_decorator_1.CurrentUser)('id')),
     __metadata("design:type", Function),

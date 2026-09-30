@@ -10,6 +10,9 @@ export interface ParsedTransaction {
     subType?: string;
     upiReferenceId?: string;
     vpa?: string;
+    location?: string;
+    rewardPoints?: number;
+    channel?: string;
 }
 export interface BankStatementParseResult {
     transactions: ParsedTransaction[];

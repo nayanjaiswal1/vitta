@@ -1,5 +1,5 @@
 import { ConfigService } from '@nestjs/config';
-import { gmail_v1 } from 'googleapis';
+import { gmail_v1 } from '@googleapis/gmail';
 export declare class GmailOAuthService {
     private configService;
     private readonly logger;

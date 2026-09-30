@@ -127,10 +127,7 @@ async function bootstrap() {
     app.use((0, helmet_1.default)());
     app.use((0, cookie_parser_1.default)());
     app.enableCors({
-        origin: [
-            ...(configService.get('app.corsOrigin') || []),
-            'https://claude.ai',
-        ].filter(Boolean),
+        origin: [...(configService.get('app.corsOrigin') || []), 'https://claude.ai'].filter(Boolean),
         credentials: true,
     });
     const uploadRoot = configService.get('upload.uploadPath') || './uploads';

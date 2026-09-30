@@ -88,6 +88,11 @@ let LocalStorageProvider = class LocalStorageProvider {
             await fs.promises.unlink(filePath);
         }
     }
+    async readFile(storageKey) {
+        const uploadRoot = this.configService.get('upload.uploadPath') || './uploads';
+        const filePath = path.resolve(uploadRoot, storageKey);
+        return fs.promises.readFile(filePath);
+    }
     async getFileUrl(storageKey) {
         return `/uploads/${storageKey}`.replace(/\\/g, '/');
     }

@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AIProvider = exports.ChatMessageRole = exports.GeneratedReportStatus = exports.ReportFormat = exports.ReportKind = exports.ConnectionStatus = exports.InvitationStatus = exports.InvitationKind = exports.ImportStatus = exports.ImportSourceKind = exports.DocumentReviewStatus = exports.DocumentProcessingProvider = exports.DocumentProcessingStatus = exports.EmailParsingStatus = exports.EmailConnectionStatus = exports.EmailProvider = exports.OAuthProvider = exports.JobLogLevel = exports.JobKind = exports.JobPriority = exports.JobStatus = exports.AuditAction = exports.AuditEntityKind = exports.NotificationStatus = exports.NotificationKind = exports.PrivacyRuleKind = exports.AllowanceFrequency = exports.SpendingLimitKind = exports.SpendingLimitPeriod = exports.HouseholdInvitationStatus = exports.HouseholdMemberStatus = exports.HouseholdRole = exports.LedgerEntryKind = exports.LedgerSplitType = exports.LedgerMemberRole = exports.LedgerGroupType = exports.InvestmentInstrument = exports.BudgetScope = exports.RecurrenceStatus = exports.RecurrencePeriod = exports.TransactionSource = exports.TransactionStatus = exports.TransactionType = exports.CategoryKind = exports.AccountReconciliationStatus = exports.AccountType = exports.BillingCycle = exports.SubscriptionStatus = exports.SubscriptionTier = exports.UserRole = void 0;
-exports.ReminderStatus = exports.ReminderKind = exports.ReconciliationMatchConfidence = exports.ReconciliationStatus = exports.InvoiceStatus = exports.AddonStatus = exports.AddonKind = exports.PromoCodeStatus = exports.PromoCodeKind = exports.PhoneVerificationKind = exports.ApiTokenScope = exports.AICategorizationFeedbackKind = void 0;
+exports.ReminderStatus = exports.ReminderKind = exports.InvoiceStatus = exports.AddonStatus = exports.AddonKind = exports.PromoCodeStatus = exports.PromoCodeKind = exports.PhoneVerificationKind = exports.ApiTokenScope = exports.AICategorizationFeedbackKind = void 0;
 var UserRole;
 (function (UserRole) {
     UserRole["USER"] = "user";
@@ -334,6 +334,7 @@ var OAuthProvider;
     OAuthProvider["MICROSOFT"] = "microsoft";
     OAuthProvider["GITHUB"] = "github";
     OAuthProvider["APPLE"] = "apple";
+    OAuthProvider["SPLITWISE"] = "splitwise";
 })(OAuthProvider || (exports.OAuthProvider = OAuthProvider = {}));
 var EmailProvider;
 (function (EmailProvider) {
@@ -516,20 +517,6 @@ var InvoiceStatus;
     InvoiceStatus["VOID"] = "void";
     InvoiceStatus["UNCOLLECTIBLE"] = "uncollectible";
 })(InvoiceStatus || (exports.InvoiceStatus = InvoiceStatus = {}));
-var ReconciliationStatus;
-(function (ReconciliationStatus) {
-    ReconciliationStatus["IN_PROGRESS"] = "in_progress";
-    ReconciliationStatus["COMPLETED"] = "completed";
-    ReconciliationStatus["CANCELLED"] = "cancelled";
-})(ReconciliationStatus || (exports.ReconciliationStatus = ReconciliationStatus = {}));
-var ReconciliationMatchConfidence;
-(function (ReconciliationMatchConfidence) {
-    ReconciliationMatchConfidence["EXACT"] = "exact";
-    ReconciliationMatchConfidence["HIGH"] = "high";
-    ReconciliationMatchConfidence["MEDIUM"] = "medium";
-    ReconciliationMatchConfidence["LOW"] = "low";
-    ReconciliationMatchConfidence["MANUAL"] = "manual";
-})(ReconciliationMatchConfidence || (exports.ReconciliationMatchConfidence = ReconciliationMatchConfidence = {}));
 var ReminderKind;
 (function (ReminderKind) {
     ReminderKind["BILL"] = "bill";

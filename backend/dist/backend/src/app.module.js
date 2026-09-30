@@ -58,7 +58,7 @@ const export_module_1 = require("./modules/export/export.module");
 const audit_module_1 = require("./modules/audit/audit.module");
 const insights_module_1 = require("./modules/insights/insights.module");
 const households_module_1 = require("./modules/households/households.module");
-const reconciliation_module_1 = require("./modules/reconciliation/reconciliation.module");
+const statement_sync_module_1 = require("./modules/statement-sync/statement-sync.module");
 const dashboard_preferences_module_1 = require("./modules/dashboard-preferences/dashboard-preferences.module");
 const reports_module_1 = require("./modules/reports/reports.module");
 const training_data_module_1 = require("./modules/training-data/training-data.module");
@@ -70,6 +70,7 @@ const balance_snapshots_module_1 = require("./modules/balance-snapshots/balance-
 const data_quality_module_1 = require("./modules/data-quality/data-quality.module");
 const mcp_module_1 = require("./modules/mcp/mcp.module");
 const api_tokens_module_1 = require("./modules/api-tokens/api-tokens.module");
+const splitwise_module_1 = require("./modules/splitwise/splitwise.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -148,7 +149,7 @@ exports.AppModule = AppModule = __decorate([
             gdpr_module_1.GdprModule,
             export_module_1.ExportModule,
             audit_module_1.AuditModule,
-            reconciliation_module_1.ReconciliationModule,
+            statement_sync_module_1.StatementSyncModule,
             dashboard_preferences_module_1.DashboardPreferencesModule,
             reports_module_1.ReportsModule,
             training_data_module_1.TrainingDataModule,
@@ -161,6 +162,7 @@ exports.AppModule = AppModule = __decorate([
             data_quality_module_1.DataQualityModule,
             mcp_module_1.McpModule,
             api_tokens_module_1.ApiTokensModule,
+            splitwise_module_1.SplitwiseModule,
         ],
         providers: [
             {

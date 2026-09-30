@@ -29,14 +29,14 @@ let OAuthService = OAuthService_1 = class OAuthService {
     }
     async getConnections(userId) {
         return this.oauthConnectionRepository.find({
-            where: { userId },
+            where: { userId, provider: (0, typeorm_2.Not)(entities_1.OAuthProvider.SPLITWISE) },
             order: { createdAt: 'DESC' },
             select: ['id', 'provider', 'email', 'isActive', 'lastSyncedAt', 'createdAt'],
         });
     }
     async getConnection(userId, connectionId) {
         const connection = await this.oauthConnectionRepository.findOne({
-            where: { id: connectionId, userId },
+            where: { id: connectionId, userId, provider: (0, typeorm_2.Not)(entities_1.OAuthProvider.SPLITWISE) },
         });
         if (!connection) {
             throw new common_1.NotFoundException('OAuth connection not found');
@@ -158,8 +158,7 @@ let OAuthService = OAuthService_1 = class OAuthService {
         return new Date() >= expiresAt;
     }
     validateProvider(provider) {
-        const validProviders = Object.values(entities_1.OAuthProvider);
-        if (!validProviders.includes(provider)) {
+        if (!OAuthService_1.SUPPORTED_PROVIDERS.includes(provider)) {
             throw new common_1.BadRequestException(`Invalid OAuth provider: ${provider}`);
         }
         return provider;
@@ -594,6 +593,12 @@ let OAuthService = OAuthService_1 = class OAuthService {
     }
 };
 exports.OAuthService = OAuthService;
+OAuthService.SUPPORTED_PROVIDERS = [
+    entities_1.OAuthProvider.GOOGLE,
+    entities_1.OAuthProvider.MICROSOFT,
+    entities_1.OAuthProvider.GITHUB,
+    entities_1.OAuthProvider.APPLE,
+];
 exports.OAuthService = OAuthService = OAuthService_1 = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, typeorm_1.InjectRepository)(entities_1.OAuthConnection)),

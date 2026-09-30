@@ -58,6 +58,7 @@ export declare class GroupsService {
         amount: number;
     }[]>;
     private checkMemberAccess;
+    private assertGroupEditable;
     private checkAdminAccess;
     createWithExternalContact(userId: string, data: {
         name: string;
@@ -101,7 +102,55 @@ export declare class GroupsService {
             netPosition: number;
         };
     }>;
-    private recalculateMemberBalances;
+    recalculateMemberBalances(groupId: string): Promise<{
+        participants: {
+            isPayer: boolean;
+            paidAmount: number;
+            owedAmount: number;
+            netBalance: number;
+            id: string;
+            kind: "user" | "contact" | "ad_hoc";
+            userId: string;
+            contactId: string;
+            displayName: string;
+            isOwner: boolean;
+            shareValue: number;
+            protectedFields: string[];
+        }[];
+        balanceSummary: {
+            participants: {
+                participantId: string;
+                displayName: string;
+                paidAmount: number;
+                owedAmount: number;
+                netBalance: number;
+                outstandingBalance: number;
+                payable: number;
+                receivable: number;
+            }[];
+            totalOutstanding: number;
+            totalReceivable: number;
+            totalPayable: number;
+            settlementCount: number;
+            isSettled: boolean;
+        };
+        settlementRecords: {
+            id: string;
+            fromParticipantId: string;
+            toParticipantId: string;
+            amount: number;
+            currency: string;
+            note: string;
+            recordedByUserId: string;
+            recordedAt: string;
+        }[];
+        settlementSuggestions: {
+            fromParticipantId: string;
+            toParticipantId: string;
+            amount: number;
+            currency?: string | null;
+        }[];
+    }>;
     private buildGroupLedger;
     private mapGroupSettlementRecords;
     private loadGroupMembers;

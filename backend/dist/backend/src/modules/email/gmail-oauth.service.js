@@ -13,7 +13,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.GmailOAuthService = void 0;
 const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
-const googleapis_1 = require("googleapis");
+const gmail_1 = require("@googleapis/gmail");
+const google_auth_library_1 = require("google-auth-library");
 let GmailOAuthService = GmailOAuthService_1 = class GmailOAuthService {
     constructor(configService) {
         this.configService = configService;
@@ -29,7 +30,7 @@ let GmailOAuthService = GmailOAuthService_1 = class GmailOAuthService {
             this.logger.warn('Gmail OAuth credentials not configured. Please set GMAIL_CLIENT_ID and GMAIL_CLIENT_SECRET in .env');
         }
         this.logger.log(`Gmail OAuth initialized with redirect URI: ${redirectUri}`);
-        this.oauth2Client = new googleapis_1.google.auth.OAuth2(clientId, clientSecret, redirectUri);
+        this.oauth2Client = new google_auth_library_1.OAuth2Client(clientId, clientSecret, redirectUri);
     }
     getAuthUrl() {
         const scopes = [
@@ -50,8 +51,9 @@ let GmailOAuthService = GmailOAuthService_1 = class GmailOAuthService {
                 throw new common_1.BadRequestException('Failed to obtain access token');
             }
             this.oauth2Client.setCredentials(tokens);
-            const oauth2 = googleapis_1.google.oauth2({ version: 'v2', auth: this.oauth2Client });
-            const userInfo = await oauth2.userinfo.get();
+            const userInfo = await this.oauth2Client.request({
+                url: 'https://www.googleapis.com/oauth2/v2/userinfo',
+            });
             return {
                 accessToken: tokens.access_token,
                 refreshToken: tokens.refresh_token || '',
@@ -81,9 +83,9 @@ let GmailOAuthService = GmailOAuthService_1 = class GmailOAuthService {
         }
     }
     getGmailClient(accessToken) {
-        const oauth = new googleapis_1.google.auth.OAuth2();
+        const oauth = new google_auth_library_1.OAuth2Client();
         oauth.setCredentials({ access_token: accessToken });
-        return googleapis_1.google.gmail({ version: 'v1', auth: oauth });
+        return (0, gmail_1.gmail)({ version: 'v1', auth: oauth });
     }
     sleep(ms) {
         return new Promise((resolve) => setTimeout(resolve, ms));

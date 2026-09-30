@@ -126,6 +126,10 @@ __decorate([
     __metadata("design:type", user_entity_1.User)
 ], LedgerEntry.prototype, "updatedByUser", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ type: 'bigint', nullable: true, name: 'splitwise_id' }),
+    __metadata("design:type", String)
+], LedgerEntry.prototype, "splitwiseId", void 0);
+__decorate([
     (0, typeorm_1.OneToMany)(() => ledger_entry_split_entity_1.LedgerEntrySplit, (s) => s.entry),
     __metadata("design:type", Array)
 ], LedgerEntry.prototype, "splits", void 0);
@@ -139,6 +143,10 @@ exports.LedgerEntry = LedgerEntry = __decorate([
     (0, typeorm_1.Index)(['paidByMemberId', 'date']),
     (0, typeorm_1.Index)('ix_ledger_entries__active', ['groupId', 'date'], {
         where: '"deleted_at" IS NULL',
+    }),
+    (0, typeorm_1.Index)('uq_ledger_entries__splitwise_id_paid_by', ['splitwiseId', 'paidByMemberId'], {
+        unique: true,
+        where: '"splitwise_id" IS NOT NULL',
     }),
     (0, typeorm_1.Check)(`"amount" > 0`),
     (0, typeorm_1.Check)(`"currency" = upper("currency") AND length("currency") = 3`)

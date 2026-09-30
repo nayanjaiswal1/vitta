@@ -25,6 +25,9 @@ let StorageService = class StorageService {
     async deleteFile(storageKey) {
         return this.provider.deleteFile(storageKey);
     }
+    async readFile(storageKey) {
+        return this.provider.readFile(storageKey);
+    }
     async getFileUrl(storageKey, expiresIn) {
         if (this.provider.getFileUrl) {
             return this.provider.getFileUrl(storageKey, expiresIn);

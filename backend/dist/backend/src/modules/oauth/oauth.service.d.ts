@@ -19,6 +19,7 @@ export declare class OAuthService {
     syncConnection(userId: string, connectionId: string): Promise<void>;
     private refreshAccessToken;
     private isTokenExpired;
+    private static readonly SUPPORTED_PROVIDERS;
     private validateProvider;
     private generateAuthUrl;
     private exchangeCodeForTokens;

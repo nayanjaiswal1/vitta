@@ -189,12 +189,12 @@ export declare class ChatController {
                 userId?: undefined;
                 participants?: undefined;
             };
-            documentSummary: Record<string, any> | import("../../database/entities").DocumentProcessingResponse;
+            documentSummary: import("../../database/entities").DocumentProcessingResponse | Record<string, any>;
             collaboration: {
-                contextType: "family" | "group" | "lend" | "borrow" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW | "shared";
+                contextType: "family" | "group" | "shared" | "lend" | "borrow" | import("../transactions/dto/transaction.dto").TransactionScope.SHARED | import("../transactions/dto/transaction.dto").TransactionScope.GROUP | import("../transactions/dto/transaction.dto").TransactionScope.FAMILY | import("../transactions/dto/transaction.dto").TransactionScope.LEND | import("../transactions/dto/transaction.dto").TransactionScope.BORROW;
                 contextId: string;
                 payerParticipantId: string;
-                splitMethod: "equal" | "percentage" | "exact" | "shares";
+                splitMethod: "equal" | "exact" | "percentage" | "shares";
                 participants: {
                     isPayer: boolean;
                     paidAmount: number;

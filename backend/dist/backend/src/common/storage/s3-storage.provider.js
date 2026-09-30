@@ -95,6 +95,18 @@ let S3StorageProvider = class S3StorageProvider {
             Key: storageKey,
         }));
     }
+    async readFile(storageKey) {
+        const response = await this.client.send(new client_s3_1.GetObjectCommand({
+            Bucket: this.bucket,
+            Key: storageKey,
+        }));
+        const stream = response.Body;
+        const chunks = [];
+        for await (const chunk of stream) {
+            chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        }
+        return Buffer.concat(chunks);
+    }
     async getFileUrl(storageKey, expiresIn = 3600) {
         if (this.baseUrl) {
             return `${this.baseUrl.replace(/\/$/, '')}/${storageKey}`;

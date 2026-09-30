@@ -63,8 +63,6 @@ __exportStar(require("./oauth-connection.entity"), exports);
 __exportStar(require("./phone-verification.entity"), exports);
 __exportStar(require("./promo-code-usage.entity"), exports);
 __exportStar(require("./promo-code.entity"), exports);
-__exportStar(require("./reconciliation-line.entity"), exports);
-__exportStar(require("./reconciliation.entity"), exports);
 __exportStar(require("./recurrence-rule.entity"), exports);
 __exportStar(require("./reminder.entity"), exports);
 __exportStar(require("./report-share.entity"), exports);

@@ -295,7 +295,8 @@ export declare enum OAuthProvider {
     GOOGLE = "google",
     MICROSOFT = "microsoft",
     GITHUB = "github",
-    APPLE = "apple"
+    APPLE = "apple",
+    SPLITWISE = "splitwise"
 }
 export declare enum EmailProvider {
     GMAIL = "gmail",
@@ -453,18 +454,6 @@ export declare enum InvoiceStatus {
     PAID = "paid",
     VOID = "void",
     UNCOLLECTIBLE = "uncollectible"
-}
-export declare enum ReconciliationStatus {
-    IN_PROGRESS = "in_progress",
-    COMPLETED = "completed",
-    CANCELLED = "cancelled"
-}
-export declare enum ReconciliationMatchConfidence {
-    EXACT = "exact",
-    HIGH = "high",
-    MEDIUM = "medium",
-    LOW = "low",
-    MANUAL = "manual"
 }
 export declare enum ReminderKind {
     BILL = "bill",

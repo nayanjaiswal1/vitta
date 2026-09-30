@@ -85,6 +85,7 @@ describe('GroupsService', () => {
     let service;
     beforeEach(() => {
         jest.clearAllMocks();
+        groupRepository.findOne.mockResolvedValue({ id: 'group-1', splitwiseId: null });
         memberRepository.findOne.mockImplementation(({ where }) => {
             return Promise.resolve(members.find((member) => member.groupId === where.groupId && member.userId === where.userId) || null);
         });
