@@ -36,6 +36,12 @@ describe('TransactionsService', () => {
 
   const mockAuditLogRepository = {
     find: jest.fn().mockResolvedValue([]),
+    createQueryBuilder: jest.fn(() => ({
+      where: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
+      orderBy: jest.fn().mockReturnThis(),
+      getMany: jest.fn().mockResolvedValue([]),
+    })),
   };
 
   const mockAccountsService = {
@@ -65,7 +71,9 @@ describe('TransactionsService', () => {
 
   const collaborationService = new TransactionCollaborationService();
   const mockManagerAccountRepository = {
-    findOne: jest.fn().mockResolvedValue({ id: 'acc-uuid', userId: 'user-uuid', currency: 'INR' }),
+    findOne: jest
+      .fn()
+      .mockResolvedValue({ id: 'acc-uuid', userId: 'user-uuid', currency: 'INR', isActive: true }),
     increment: jest.fn().mockResolvedValue({}),
   };
   const mockManagerTagRepository = {
@@ -88,6 +96,8 @@ describe('TransactionsService', () => {
       if (entity === Transaction) return mockManagerTransactionRepository;
       return {
         findOne: jest.fn().mockResolvedValue({ id: 'acc-uuid', userId: 'user-uuid' }),
+        // Category ownership check: every requested id (an In() operator) exists.
+        find: jest.fn(async ({ where }) => where[0].id.value.map((id: string) => ({ id }))),
       };
     }),
   };
@@ -105,6 +115,7 @@ describe('TransactionsService', () => {
       id: 'acc-uuid',
       userId: 'user-uuid',
       currency: 'INR',
+      isActive: true,
     });
     mockManagerAccountRepository.increment.mockResolvedValue({});
     mockManagerTagRepository.findBy.mockResolvedValue([]);
@@ -308,7 +319,7 @@ describe('TransactionsService', () => {
 
       await service.update('uuid', 'user-uuid', {
         version: 3,
-        metadata: {
+        contextSnapshot: {
           ownerUserId: 'malicious-user',
           status: 'cancelled',
           customFlag: true,

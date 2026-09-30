@@ -49,20 +49,20 @@ describe('SharedExpensesService', () => {
     });
     it('recalculates shared-expense balances through the canonical collaboration engine', async () => {
         manager.find.mockImplementation(async (entity, _options) => {
-            if (entity.name === 'SharedExpenseTransaction') {
+            if (entity.name === 'LedgerEntry') {
                 return [
                     {
                         id: 'tx-1',
                         groupId: 'group-1',
                         amount: 90,
                         currency: 'INR',
-                        paidBy: 'participant-owner',
+                        paidByMemberId: 'participant-owner',
                         splitType: SharedExpenseSplitType.EQUAL,
                         splits: {
                             'participant-owner': 45,
                             'participant-friend': 45,
                         },
-                        isSettlement: false,
+                        settlementForEntryId: null,
                         date: new Date('2026-03-07T00:00:00.000Z'),
                         createdAt: new Date('2026-03-07T00:00:00.000Z'),
                         createdBy: 'user-1',
@@ -72,12 +72,12 @@ describe('SharedExpensesService', () => {
                         groupId: 'group-1',
                         amount: 15,
                         currency: 'INR',
-                        paidBy: 'participant-owner',
+                        paidByMemberId: 'participant-owner',
                         splitType: SharedExpenseSplitType.FULL,
                         splits: {
                             'participant-friend': 15,
                         },
-                        isSettlement: true,
+                        settlementForEntryId: 'tx-1',
                         date: new Date('2026-03-08T00:00:00.000Z'),
                         createdAt: new Date('2026-03-08T00:00:00.000Z'),
                         createdBy: 'user-1',

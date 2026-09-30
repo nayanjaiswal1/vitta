@@ -41,6 +41,7 @@ describe('HouseholdService', () => {
       softDelete: jest.fn(),
       manager: {
         find: jest.fn(),
+        count: jest.fn(),
         findOne: jest.fn(),
         create: jest.fn(),
         save: jest.fn(),
@@ -224,6 +225,7 @@ describe('HouseholdService', () => {
       membershipRepo.findOne.mockResolvedValue(mockMembership);
       householdRepo.findOne.mockResolvedValue(mockHousehold);
       membershipRepo.count.mockResolvedValue(2);
+      householdRepo.manager.count.mockResolvedValue(0);
       householdRepo.manager.find.mockResolvedValue([]);
 
       const result = await service.getHouseholdSummary('household-1', 'user-1');
@@ -237,6 +239,7 @@ describe('HouseholdService', () => {
       membershipRepo.findOne.mockResolvedValue(mockMembership);
       householdRepo.findOne.mockResolvedValue(mockHousehold);
       membershipRepo.count.mockResolvedValue(2);
+      householdRepo.manager.count.mockResolvedValue(1);
       householdRepo.manager.find.mockResolvedValue([{ accountId: 'account-1' }]);
 
       transactionRepository.createQueryBuilder.mockReturnValue({

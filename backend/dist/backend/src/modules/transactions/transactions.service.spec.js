@@ -34,6 +34,12 @@ describe('TransactionsService', () => {
     };
     const mockAuditLogRepository = {
         find: jest.fn().mockResolvedValue([]),
+        createQueryBuilder: jest.fn(() => ({
+            where: jest.fn().mockReturnThis(),
+            andWhere: jest.fn().mockReturnThis(),
+            orderBy: jest.fn().mockReturnThis(),
+            getMany: jest.fn().mockResolvedValue([]),
+        })),
     };
     const mockAccountsService = {
         updateBalance: jest.fn().mockResolvedValue({}),
@@ -57,7 +63,9 @@ describe('TransactionsService', () => {
     };
     const collaborationService = new transaction_collaboration_service_1.TransactionCollaborationService();
     const mockManagerAccountRepository = {
-        findOne: jest.fn().mockResolvedValue({ id: 'acc-uuid', userId: 'user-uuid', currency: 'INR' }),
+        findOne: jest
+            .fn()
+            .mockResolvedValue({ id: 'acc-uuid', userId: 'user-uuid', currency: 'INR', isActive: true }),
         increment: jest.fn().mockResolvedValue({}),
     };
     const mockManagerTagRepository = {
@@ -82,6 +90,7 @@ describe('TransactionsService', () => {
                 return mockManagerTransactionRepository;
             return {
                 findOne: jest.fn().mockResolvedValue({ id: 'acc-uuid', userId: 'user-uuid' }),
+                find: jest.fn(async ({ where }) => where[0].id.value.map((id) => ({ id }))),
             };
         }),
     };
@@ -97,6 +106,7 @@ describe('TransactionsService', () => {
             id: 'acc-uuid',
             userId: 'user-uuid',
             currency: 'INR',
+            isActive: true,
         });
         mockManagerAccountRepository.increment.mockResolvedValue({});
         mockManagerTagRepository.findBy.mockResolvedValue([]);
@@ -278,7 +288,7 @@ describe('TransactionsService', () => {
             }));
             await service.update('uuid', 'user-uuid', {
                 version: 3,
-                metadata: {
+                contextSnapshot: {
                     ownerUserId: 'malicious-user',
                     status: 'cancelled',
                     customFlag: true,

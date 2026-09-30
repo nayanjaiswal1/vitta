@@ -61,7 +61,8 @@ jobs:
 
       - name: Run tests
         working-directory: ./backend
-        run: npm run test
+        # Throwaway per-run key: encryption.util requires a 32-char ENCRYPTION_KEY at import time.
+        run: ENCRYPTION_KEY=$(openssl rand -hex 16) npm run test
         env:
           DATABASE_HOST: localhost
           DATABASE_PORT: 5432

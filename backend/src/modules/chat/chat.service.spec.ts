@@ -16,6 +16,7 @@ import { NlpParserService } from '../nlp/nlp-parser.service';
 import { IntentClassifierService } from '../nlp/intent-classifier.service';
 import { EntityLinkerService } from '../nlp/entity-linker.service';
 import { StorageService } from '@common/storage/storage.service';
+import { TransactionDocumentIngestionService } from '../transactions/transaction-document-ingestion.service';
 import { MessageIntent } from '../nlp/dto/parsed-message.dto';
 
 jest.mock('../document-processing/document-processing.service', () => ({
@@ -78,6 +79,10 @@ describe('ChatService', () => {
         {
           provide: TransactionsService,
           useValue: mockTransactionsService,
+        },
+        {
+          provide: TransactionDocumentIngestionService,
+          useValue: {},
         },
         {
           provide: NlpParserService,
