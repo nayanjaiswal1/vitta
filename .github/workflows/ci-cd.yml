@@ -75,6 +75,17 @@ jobs:
         working-directory: ./backend
         run: npm run build
 
+      # Render runs the committed backend/dist (free tier can't build it), so a
+      # stale dist ships old code. Rebuild locally and commit if this fails.
+      - name: Committed dist matches source
+        run: |
+          changes=$(git status --porcelain -- backend/dist ':!backend/dist/tsconfig.tsbuildinfo')
+          if [ -n "$changes" ]; then
+            echo "::error::backend/dist is stale — run 'npm run build' in backend and commit dist"
+            echo "$changes"
+            exit 1
+          fi
+
   test-frontend:
     name: Test Frontend
     runs-on: ubuntu-latest
