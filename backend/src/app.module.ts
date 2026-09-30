@@ -57,7 +57,7 @@ import { ExportModule } from '@modules/export/export.module';
 import { AuditModule } from '@modules/audit/audit.module';
 import { InsightsModule } from '@modules/insights/insights.module';
 import { HouseholdsModule } from '@modules/households/households.module';
-import { ReconciliationModule } from '@modules/reconciliation/reconciliation.module';
+import { StatementSyncModule } from '@modules/statement-sync/statement-sync.module';
 import { DashboardPreferencesModule } from '@modules/dashboard-preferences/dashboard-preferences.module';
 import { ReportsModule } from '@modules/reports/reports.module';
 import { TrainingDataModule } from '@modules/training-data/training-data.module';
@@ -69,6 +69,7 @@ import { BalanceSnapshotsModule } from '@modules/balance-snapshots/balance-snaps
 import { DataQualityModule } from '@modules/data-quality/data-quality.module';
 import { McpModule } from '@modules/mcp/mcp.module';
 import { ApiTokensModule } from '@modules/api-tokens/api-tokens.module';
+import { SplitwiseModule } from '@modules/splitwise/splitwise.module';
 
 @Module({
   imports: [
@@ -169,7 +170,7 @@ import { ApiTokensModule } from '@modules/api-tokens/api-tokens.module';
     GdprModule,
     ExportModule,
     AuditModule,
-    ReconciliationModule,
+    StatementSyncModule,
     DashboardPreferencesModule,
     ReportsModule,
     TrainingDataModule,
@@ -182,6 +183,7 @@ import { ApiTokensModule } from '@modules/api-tokens/api-tokens.module';
     DataQualityModule,
     McpModule,
     ApiTokensModule,
+    SplitwiseModule,
   ],
   providers: [
     {

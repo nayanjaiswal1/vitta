@@ -10,6 +10,10 @@ import { User } from './user.entity';
   unique: true,
   where: '"user_id" IS NOT NULL',
 })
+@Index('uq_ledger_group_members__group_id_splitwise_id', ['groupId', 'splitwiseId'], {
+  unique: true,
+  where: '"splitwise_id" IS NOT NULL',
+})
 @Index(['groupId', 'role'])
 export class LedgerGroupMember extends SoftDeletableEntity {
   @Column({ type: 'uuid', name: 'group_id' })
@@ -51,6 +55,10 @@ export class LedgerGroupMember extends SoftDeletableEntity {
 
   @Column({ type: 'timestamptz', nullable: true, name: 'left_at' })
   leftAt!: Date | null;
+
+  /** Splitwise user id for this member, when pulled from a Splitwise group/friend sync. Unique per group. */
+  @Column({ type: 'bigint', nullable: true, name: 'splitwise_id' })
+  splitwiseId!: string | null;
 
   /** Best available human label: explicit displayName, then the linked user's name, then contact info. */
   get displayLabel(): string {

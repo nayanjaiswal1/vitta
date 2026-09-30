@@ -1,0 +1,107 @@
+import { StatementTx } from './statement-format';
+
+export interface AppTx {
+  id: string;
+  date: string; // YYYY-MM-DD
+  description: string;
+  amount: number;
+  type: 'income' | 'expense' | 'transfer';
+  referenceNumber: string | null;
+}
+
+export interface StatementMatch {
+  tx: StatementTx;
+  /** The app transaction this statement line is the same real-world event as, if any. */
+  match: AppTx | null;
+}
+
+export interface MatchResult {
+  lines: StatementMatch[];
+  /** App transactions inside the statement's date range that no statement line claimed. */
+  onlyInApp: AppTx[];
+}
+
+/** How far apart (in days) a statement line and an app transaction may be and still pair up. */
+export const MATCH_WINDOW_DAYS = 3;
+const DAY_MS = 86_400_000;
+
+/**
+ * Pairs statement lines with existing app transactions, one-to-one.
+ *
+ * A pair is a candidate when the reference numbers agree, or the amount agrees within the
+ * date window, or the description is clearly the same within 2 days (amount typo in the
+ * app). All candidates are scored and taken best-first, so the strongest evidence wins
+ * when several lines could claim the same transaction.
+ */
+export function matchStatement(statement: StatementTx[], app: AppTx[]): MatchResult {
+  const byDay = new Map<number, AppTx[]>();
+  for (const a of app) {
+    const day = dayNumber(a.date);
+    byDay.set(day, [...(byDay.get(day) ?? []), a]);
+  }
+
+  const candidates: { s: number; a: AppTx; score: number }[] = [];
+  statement.forEach((tx, s) => {
+    const day = dayNumber(tx.date);
+    const tokens = tokenize(tx.description);
+    for (let offset = -MATCH_WINDOW_DAYS; offset <= MATCH_WINDOW_DAYS; offset++) {
+      for (const a of byDay.get(day + offset) ?? []) {
+        const refMatch =
+          !!tx.referenceNumber && !!a.referenceNumber && tx.referenceNumber === a.referenceNumber;
+        const amountMatch = Math.abs(tx.amount - a.amount) < 0.005;
+        const similarity = overlap(tokens, tokenize(a.description));
+        const dayGap = Math.abs(offset);
+        if (!refMatch && !amountMatch && !(dayGap <= 2 && similarity >= 0.5)) continue;
+
+        // Transfers can go either way, so they neither earn nor lose the direction bonus.
+        const directionScore = a.type === 'transfer' ? 0 : a.type === tx.type ? 10 : -10;
+        candidates.push({
+          s,
+          a,
+          score:
+            (refMatch ? 100 : 0) +
+            (amountMatch ? 50 : 0) +
+            similarity * 20 +
+            directionScore -
+            dayGap * 5,
+        });
+      }
+    }
+  });
+
+  candidates.sort((x, y) => y.score - x.score);
+  const matchOf = new Map<number, AppTx>();
+  const claimed = new Set<string>();
+  for (const c of candidates) {
+    if (matchOf.has(c.s) || claimed.has(c.a.id)) continue;
+    matchOf.set(c.s, c.a);
+    claimed.add(c.a.id);
+  }
+
+  const days = statement.map((tx) => tx.date).sort();
+  const [first, last] = [days[0], days[days.length - 1]];
+  return {
+    lines: statement.map((tx, s) => ({ tx, match: matchOf.get(s) ?? null })),
+    onlyInApp: app.filter((a) => !claimed.has(a.id) && a.date >= first && a.date <= last),
+  };
+}
+
+function dayNumber(isoDay: string): number {
+  return Math.round(Date.parse(`${isoDay}T00:00:00Z`) / DAY_MS);
+}
+
+/** Words of 3+ letters; digits are dropped because bank descriptions are full of volatile ids. */
+function tokenize(text: string): Set<string> {
+  return new Set(text.toLowerCase().match(/[a-z]{3,}/g) ?? []);
+}
+
+/**
+ * Overlap coefficient rather than Jaccard: "Swiggy" vs "UPI/SWIGGY/4123@ybl" should score
+ * 1, because the user's short label is fully contained in the bank's noisy one.
+ */
+function overlap(a: Set<string>, b: Set<string>): number {
+  if (!a.size || !b.size) return 0;
+  let shared = 0;
+  for (const t of a) if (b.has(t)) shared++;
+  return shared / Math.min(a.size, b.size);
+}

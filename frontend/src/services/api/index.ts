@@ -19,6 +19,8 @@ export { settingsApi } from './settings.api';
 // Groups & Sharing
 export { groupsApi } from './groups.api';
 export { lendBorrowApi, sharedExpensesApi } from './lendBorrow.api';
+export { splitwiseApi } from './splitwise.api';
+export type { SplitwiseStatus } from './splitwise.api';
 
 // Investments
 export { investmentsApi } from './investments.api';
@@ -46,7 +48,7 @@ export { gdprApi } from './gdpr.api';
 
 // Reports & Reconciliation
 export { reportsApi } from './reports.api';
-export { balanceSnapshotsApi, reconciliationApi } from './balanceSnapshots.api';
+export { balanceSnapshotsApi } from './balanceSnapshots.api';
 
 // Alias for backward compatibility
 import { api as axiosClient } from './core';

@@ -380,6 +380,8 @@ export interface Group {
   members?: GroupMember[];
   createdAt?: string;
   updatedAt?: string;
+  /** Splitwise group id when pulled in via Splitwise sync; read-only in the FMS UI when set. */
+  splitwiseId?: string | null;
 }
 
 export interface GroupMember {

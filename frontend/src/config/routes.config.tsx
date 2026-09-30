@@ -10,11 +10,6 @@ const TransactionsPage = lazy(() => import('@features/transactions/pages/Transac
 const DuplicatesPage = lazy(() => import('@features/transactions/pages/DuplicatesPage'));
 const AccountsPage = lazy(() => import('@features/accounts/pages/AccountsPage'));
 const AccountDetailPage = lazy(() => import('@features/accounts/pages/AccountDetailPage'));
-const ReconciliationPage = lazy(() =>
-  import('@features/reconciliation/pages/ReconciliationPage').then((module) => ({
-    default: module.ReconciliationPage,
-  })),
-);
 const BudgetsPage = lazy(() => import('@features/budgets/pages/BudgetsPage'));
 const CreateBudgetPage = lazy(() => import('@features/budgets/pages/CreateBudgetPage'));
 const AIBudgetWizardPage = lazy(() => import('@features/budgets/pages/AIBudgetWizardPage'));
@@ -34,6 +29,7 @@ const EmailCallbackPage = lazy(() => import('@features/email/pages/EmailCallback
 const EmailMessagesPage = lazy(() => import('@features/email/pages/EmailMessagesPage'));
 const EmailDetailPage = lazy(() => import('@features/email/pages/EmailDetailPage'));
 const AIConfigPage = lazy(() => import('@features/settings/pages/AIConfigPage'));
+const SplitwiseCallbackPage = lazy(() => import('@features/settings/pages/SplitwiseCallbackPage'));
 // NotificationsPage removed - using floating notification bell instead
 const SettingsPage = lazy(() => import('@features/settings/pages/SettingsPage'));
 const CategoryDetailPage = lazy(() => import('@features/settings/pages/CategoryDetailPage'));
@@ -101,15 +97,6 @@ export const protectedRoutes: RouteObject[] = [
   {
     path: '/accounts/:id/statements',
     element: <AccountDetailPage />,
-  },
-  {
-    path: '/accounts/:accountId/reconcile',
-    element: <ReconciliationPage />,
-  },
-
-  {
-    path: '/reconciliation/:reconciliationId',
-    element: <ReconciliationPage />,
   },
   {
     path: '/budgets',
@@ -299,6 +286,10 @@ export const protectedRoutes: RouteObject[] = [
         <EmailCallbackPage />
       </FeatureGate>
     ),
+  },
+  {
+    path: '/splitwise/callback',
+    element: <SplitwiseCallbackPage />,
   },
   {
     path: '/email/messages',

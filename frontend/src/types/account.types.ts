@@ -108,7 +108,8 @@ export interface AccountActions {
   onDelete: (accountId: string, accountName: string) => void;
   /** Restores a previously archived account. */
   onRestore: (accountId: string, accountName: string) => void;
-  onReconcile: (account: AccountWithStatus) => void;
+  /** Opens Statement Sync with this account preselected for statements that don't name one. */
+  onSyncStatement: (account: AccountWithStatus) => void;
 }
 
 /**
@@ -121,78 +122,6 @@ export interface AccountTypeConfig {
   color: string;
   bgColor: string;
   borderColor: string;
-}
-
-// ==================== Reconciliation Types ====================
-
-/**
- * Statement transaction from bank CSV/PDF upload
- */
-export interface StatementTransaction {
-  amount: number;
-  date: string;
-  description: string;
-  referenceNumber?: string;
-}
-
-/**
- * DTO: Initiate reconciliation process
- */
-export interface StartReconciliationDto {
-  accountId: string;
-  startDate: string;
-  endDate: string;
-  statementBalance: number;
-  notes?: string;
-}
-
-/**
- * DTO: Upload statement transactions
- */
-export interface UploadStatementDto {
-  transactions: StatementTransaction[];
-}
-
-/**
- * DTO: Match a statement transaction to a ledger transaction
- */
-export interface MatchTransactionDto {
-  reconciliationTransactionId: string;
-  transactionId: string;
-  isManual?: boolean;
-  notes?: string;
-}
-
-/**
- * DTO: Unmatch a previously matched transaction
- */
-export interface UnmatchTransactionDto {
-  reconciliationTransactionId: string;
-}
-
-/**
- * DTO: Adjustment for discrepancies (e.g., bank fees, interest)
- */
-export interface AdjustmentDto {
-  type: string;
-  amount: number;
-  reason: string;
-}
-
-/**
- * DTO: Complete reconciliation with optional adjustments
- */
-export interface CompleteReconciliationDto {
-  notes?: string;
-  adjustments?: AdjustmentDto[];
-}
-
-/**
- * DTO: Adjust account balance directly
- */
-export interface AdjustBalanceDto {
-  amount: number;
-  reason: string;
 }
 
 // ==================== Account Form Data Types ====================

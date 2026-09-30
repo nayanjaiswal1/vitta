@@ -38,18 +38,19 @@ interface AccountActionsProps {
 export const AccountActions = memo<AccountActionsProps>(
   ({ account, actions, variant = 'dropdown', className = '' }) => {
     const isArchived = account.isActive === false;
-    const isCash = isCashAccount(account.type);
+    // Cash has no statement, and archived accounts can't receive transactions.
+    const canSync = !isCashAccount(account.type) && !isArchived;
 
     const menuActions: MenuActionItem[] = [
-      ...(isCash
+      ...(!canSync
         ? []
         : [
             {
-              id: 'reconcile',
+              id: 'sync-statement',
               icon: RefreshCcw,
-              label: 'Reconcile Account',
+              label: 'Sync Statement',
               onClick: () => {
-                actions.onReconcile(account);
+                actions.onSyncStatement(account);
               },
             },
           ]),
@@ -101,14 +102,14 @@ export const AccountActions = memo<AccountActionsProps>(
         className={`flex items-center justify-end gap-2 ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
-        {!isCash && (
+        {canSync && (
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => actions.onReconcile(account)}
+            onClick={() => actions.onSyncStatement(account)}
             className="text-primary hover:bg-primary/10"
-            aria-label={`Reconcile ${account.name}`}
-            title="Reconcile"
+            aria-label={`Sync statement for ${account.name}`}
+            title="Sync statement"
           >
             <RefreshCcw className="h-4 w-4" strokeWidth={2} />
           </Button>

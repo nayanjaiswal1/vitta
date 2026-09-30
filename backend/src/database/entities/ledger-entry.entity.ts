@@ -17,6 +17,10 @@ import { User } from './user.entity';
 @Index('ix_ledger_entries__active', ['groupId', 'date'], {
   where: '"deleted_at" IS NULL',
 })
+@Index('uq_ledger_entries__splitwise_id_paid_by', ['splitwiseId', 'paidByMemberId'], {
+  unique: true,
+  where: '"splitwise_id" IS NOT NULL',
+})
 @Check(`"amount" > 0`)
 @Check(`"currency" = upper("currency") AND length("currency") = 3`)
 export class LedgerEntry extends SoftDeletableEntity {
@@ -96,6 +100,16 @@ export class LedgerEntry extends SoftDeletableEntity {
   @ManyToOne(() => User, { onDelete: 'SET NULL', nullable: true })
   @JoinColumn({ name: 'updated_by_user_id' })
   updatedByUser!: User | null;
+
+  /**
+   * Splitwise expense id when pulled from Splitwise. Unique together with paidByMemberId
+   * (not on its own): a Splitwise expense with more than one payer is split into one
+   * LedgerEntry per payer, each carrying the same splitwiseId but a distinct
+   * paidByMemberId, so this stays a natural, idempotent key instead of needing a
+   * metadata marker on secondary rows. See splitwise-mapper.ts.
+   */
+  @Column({ type: 'bigint', nullable: true, name: 'splitwise_id' })
+  splitwiseId!: string | null;
 
   @OneToMany(() => LedgerEntrySplit, (s) => s.entry)
   splits!: LedgerEntrySplit[];

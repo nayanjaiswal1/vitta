@@ -13,6 +13,8 @@ export type { CategoryUsage } from './api/categories.api';
 export { budgetsApi } from './api/budgets.api';
 export { settingsApi } from './api/settings.api';
 export { groupsApi } from './api/groups.api';
+export { splitwiseApi } from './api/splitwise.api';
+export type { SplitwiseStatus } from './api/splitwise.api';
 export { investmentsApi } from './api/investments.api';
 export { lendBorrowApi, sharedExpensesApi } from './api/lendBorrow.api';
 export { notificationsApi, remindersApi } from './api/notifications.api';
@@ -26,7 +28,7 @@ export { gdprApi } from './api/gdpr.api';
 export { importApi, exportApi, emailApi } from './api/importExport.api';
 export { mcpOAuthApi } from './api/mcp.api';
 export { reportsApi } from './api/reports.api';
-export { balanceSnapshotsApi, reconciliationApi } from './api/balanceSnapshots.api';
+export { balanceSnapshotsApi } from './api/balanceSnapshots.api';
 
 // Alias for backward compatibility
 export { api as apiClient } from './api/core';

@@ -17,6 +17,7 @@ import { UsageLimitBanner } from '@/components/feature-gate';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 import { Button, QueryBoundary } from '@/design-system';
 import { hasNoDataYet } from '@/lib/utils';
+import { MONTH_NAMES, monthIndexToSlug } from '../config/budgets.config';
 
 export default function BudgetsPage() {
   useSetPageTitle('Budgets');
@@ -49,26 +50,13 @@ export default function BudgetsPage() {
   };
 
   const handleMonthClick = (month: number) => {
-    navigate(`/budgets/${selectedYear}/${month}`);
+    navigate(`/budgets/${selectedYear}/${monthIndexToSlug(month)}`);
   };
 
   const nextYear = () => setSelectedYear((prev) => prev + 1);
   const prevYear = () => setSelectedYear((prev) => prev - 1);
 
-  const months = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
+  const months = MONTH_NAMES.map((name) => name.charAt(0).toUpperCase() + name.slice(1));
 
   return (
     <div className="space-y-4">

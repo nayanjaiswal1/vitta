@@ -6,7 +6,7 @@ import {
   InternalServerErrorException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Not, Repository } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import {
   OAuthConnection,
@@ -33,10 +33,16 @@ export class OAuthService {
 
   /**
    * Get all OAuth connections for a user
+   *
+   * Excludes Splitwise: it shares this table for token storage but is a distinct financial
+   * sync integration with its own controller/service and disconnect semantics (deactivate,
+   * keep imported data, vs. this module's hard delete). Mixing it into this generic
+   * social/email-login list would let a Splitwise row be disconnected or "synced" through
+   * the wrong code path.
    */
   async getConnections(userId: string): Promise<OAuthConnection[]> {
     return this.oauthConnectionRepository.find({
-      where: { userId },
+      where: { userId, provider: Not(OAuthProvider.SPLITWISE) },
       order: { createdAt: 'DESC' },
       select: ['id', 'provider', 'email', 'isActive', 'lastSyncedAt', 'createdAt'],
     });
@@ -47,7 +53,7 @@ export class OAuthService {
    */
   async getConnection(userId: string, connectionId: string): Promise<OAuthConnection> {
     const connection = await this.oauthConnectionRepository.findOne({
-      where: { id: connectionId, userId },
+      where: { id: connectionId, userId, provider: Not(OAuthProvider.SPLITWISE) },
     });
 
     if (!connection) {
@@ -243,9 +249,18 @@ export class OAuthService {
   /**
    * Validate provider
    */
+  // Splitwise is deliberately excluded: it has its own connect/callback flow under
+  // /splitwise (see SplitwiseModule) since its auth URL, token exchange and scopes don't
+  // fit this generic per-provider-map shape.
+  private static readonly SUPPORTED_PROVIDERS = [
+    OAuthProvider.GOOGLE,
+    OAuthProvider.MICROSOFT,
+    OAuthProvider.GITHUB,
+    OAuthProvider.APPLE,
+  ];
+
   private validateProvider(provider: string): OAuthProvider {
-    const validProviders = Object.values(OAuthProvider);
-    if (!validProviders.includes(provider as OAuthProvider)) {
+    if (!OAuthService.SUPPORTED_PROVIDERS.includes(provider as OAuthProvider)) {
       throw new BadRequestException(`Invalid OAuth provider: ${provider}`);
     }
     return provider as OAuthProvider;
@@ -255,21 +270,23 @@ export class OAuthService {
    * Generate OAuth authorization URL
    */
   private generateAuthUrl(provider: OAuthProvider, userId: string): string {
-    const baseUrls: Record<OAuthProvider, string> = {
+    // Partial: Splitwise deliberately has no entry here (see SUPPORTED_PROVIDERS above) —
+    // it's routed through its own module instead of this per-provider-map shape.
+    const baseUrls: Partial<Record<OAuthProvider, string>> = {
       [OAuthProvider.GOOGLE]: 'https://accounts.google.com/o/oauth2/v2/auth',
       [OAuthProvider.MICROSOFT]: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
       [OAuthProvider.GITHUB]: 'https://github.com/login/oauth/authorize',
       [OAuthProvider.APPLE]: 'https://appleid.apple.com/auth/authorize',
     };
 
-    const clientIds: Record<OAuthProvider, string> = {
+    const clientIds: Partial<Record<OAuthProvider, string>> = {
       [OAuthProvider.GOOGLE]: this.configService.get('GOOGLE_CLIENT_ID', ''),
       [OAuthProvider.MICROSOFT]: this.configService.get('MICROSOFT_CLIENT_ID', ''),
       [OAuthProvider.GITHUB]: this.configService.get('GITHUB_CLIENT_ID', ''),
       [OAuthProvider.APPLE]: this.configService.get('APPLE_CLIENT_ID', ''),
     };
 
-    const scopes: Record<OAuthProvider, string> = {
+    const scopes: Partial<Record<OAuthProvider, string>> = {
       [OAuthProvider.GOOGLE]: 'openid email profile https://www.googleapis.com/auth/gmail.readonly',
       [OAuthProvider.MICROSOFT]: 'openid email profile Mail.Read',
       [OAuthProvider.GITHUB]: 'read:user user:email',

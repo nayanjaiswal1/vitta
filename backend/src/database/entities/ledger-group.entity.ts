@@ -9,6 +9,10 @@ import { User } from './user.entity';
 @Entity({ name: 'ledger_groups' })
 @Index(['ownerUserId', 'type'])
 @Index(['type', 'isActive'])
+@Index('uq_ledger_groups__splitwise_id', ['splitwiseId'], {
+  unique: true,
+  where: '"splitwise_id" IS NOT NULL',
+})
 @Check(`"currency" = upper("currency") AND length("currency") = 3`)
 @Check(
   `("type" = 'one_to_one' AND "participant_count" = 2) OR ("type" <> 'one_to_one' AND "participant_count" >= 2)`,
@@ -51,6 +55,10 @@ export class LedgerGroup extends SoftDeletableEntity {
   @ManyToOne(() => Household, { onDelete: 'SET NULL', nullable: true })
   @JoinColumn({ name: 'household_id' })
   household!: Household | null;
+
+  /** Splitwise group id when this group is pulled from Splitwise (Phase 1: read-only, pull-only sync). */
+  @Column({ type: 'bigint', nullable: true, name: 'splitwise_id' })
+  splitwiseId!: string | null;
 
   @OneToMany(() => LedgerGroupMember, (m) => m.group)
   members!: LedgerGroupMember[];

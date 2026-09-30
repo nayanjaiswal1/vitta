@@ -29,6 +29,7 @@ import {
 import { SplitTransactionDto, SplitParticipantDto } from './dto/split-transaction.dto';
 import { NotificationsGateway } from '../notifications/notifications.gateway';
 import { TransactionCollaborationService } from '../transactions/transaction-collaboration.service';
+import { assertGroupNotSplitwiseSynced } from '@common/utils/assert-group-not-splitwise-synced.util';
 
 @Injectable()
 export class GroupsService {
@@ -177,6 +178,7 @@ export class GroupsService {
     if (!group) {
       throw new NotFoundException('LedgerGroup not found');
     }
+    assertGroupNotSplitwiseSynced(group);
 
     Object.assign(group, updateDto);
     return this.groupRepository.save(group);
@@ -288,6 +290,7 @@ export class GroupsService {
 
   async addTransaction(groupId: string, userId: string, createDto: CreateGroupTransactionDto) {
     await this.checkMemberAccess(groupId, userId);
+    await this.assertGroupEditable(groupId);
 
     this.assertSplitsSumToAmount(createDto.splits, createDto.amount);
 
@@ -352,6 +355,7 @@ export class GroupsService {
     updateDto: UpdateGroupTransactionDto,
   ) {
     await this.checkMemberAccess(groupId, userId);
+    await this.assertGroupEditable(groupId);
 
     const transaction = await this.transactionRepository.findOne({
       where: { id: transactionId, groupId },
@@ -406,6 +410,7 @@ export class GroupsService {
 
   async deleteTransaction(groupId: string, transactionId: string, userId: string) {
     await this.checkMemberAccess(groupId, userId);
+    await this.assertGroupEditable(groupId);
 
     const transaction = await this.transactionRepository.findOne({
       where: { id: transactionId, groupId },
@@ -432,6 +437,7 @@ export class GroupsService {
 
   async settleUp(groupId: string, userId: string, settleDto: SettleUpDto) {
     await this.checkMemberAccess(groupId, userId);
+    await this.assertGroupEditable(groupId);
 
     // The caller being a member says nothing about the two parties they name, so both
     // have to be checked before we write a settlement between them.
@@ -546,6 +552,18 @@ export class GroupsService {
     }
 
     return member;
+  }
+
+  /** Loads just enough of the group to enforce the Splitwise-synced read-only rule before a write. */
+  private async assertGroupEditable(groupId: string): Promise<void> {
+    const group = await this.groupRepository.findOne({
+      where: { id: groupId },
+      select: ['id', 'splitwiseId'],
+    });
+    if (!group) {
+      throw new NotFoundException('LedgerGroup not found');
+    }
+    assertGroupNotSplitwiseSynced(group);
   }
 
   private async checkAdminAccess(groupId: string, userId: string) {
@@ -676,6 +694,7 @@ export class GroupsService {
     const { group, memberById, memberByUserId } = dto.groupId
       ? await this.loadExistingGroupForSplit(dto.groupId, userId)
       : await this.createGroupForSplit(userId, dto.newGroup!);
+    assertGroupNotSplitwiseSynced(group);
 
     const paidByMemberId = this.resolveGroupParticipantId(
       dto.paidByMemberId || userId,
@@ -766,6 +785,7 @@ export class GroupsService {
     if (!entry) {
       throw new NotFoundException('Split record not found');
     }
+    await this.assertGroupEditable(entry.groupId);
 
     await this.dataSource.transaction(async (manager) => {
       const existingSplits = await manager.find(LedgerEntrySplit, { where: { entryId: entry.id } });
@@ -969,7 +989,12 @@ export class GroupsService {
     };
   }
 
-  private async recalculateMemberBalances(groupId: string) {
+  /**
+   * Public so external sync integrations (e.g. SplitwiseSyncService) can reuse the same
+   * balance-recomputation logic after writing entries directly, instead of re-implementing
+   * the debt-simplification math.
+   */
+  async recalculateMemberBalances(groupId: string) {
     const members = await this.memberRepository.find({
       where: { groupId },
       relations: ['user'],

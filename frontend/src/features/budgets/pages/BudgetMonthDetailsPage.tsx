@@ -14,9 +14,8 @@ import {
   AlertCircle,
   LayoutGrid,
   Table,
-  Target,
 } from 'lucide-react';
-import { getBudgetProgressColor } from '../config/budgets.config';
+import { getBudgetProgressColor, monthSlugToIndex } from '../config/budgets.config';
 import BudgetModal from '../components/BudgetModal';
 import { BudgetActionsDropdown } from '../components/BudgetActionsDropdown';
 import { useConfirm } from '@/hooks/useConfirm';
@@ -38,13 +37,18 @@ export default function BudgetMonthDetailsPage() {
   const budgetModal = useEntityModal<any>();
   const [viewMode, setViewMode] = useState<'card' | 'table'>('card');
 
+  // URL uses a month name slug (e.g. "/budgets/2026/september") instead of a
+  // raw, ambiguous 0-indexed number; convert back to the index everything
+  // else (Date, API calls) expects.
+  const monthIndex = monthSlugToIndex(month);
+
   // Set page title dynamically
-  const monthDate = new Date(Number(year), Number(month));
+  const monthDate = new Date(Number(year), monthIndex);
   const monthName = format(monthDate, 'MMMM yyyy');
   useSetPageTitle(`Budgets / ${monthName}`);
 
-  // Collapse the raw "/budgets/2026/8" URL segments into a single readable
-  // "Budgets > August 2026" breadcrumb instead of "Budgets > 2026 > 8".
+  // Collapse the raw "/budgets/2026/september" URL segments into a single
+  // readable "Budgets > September 2026" breadcrumb.
   const { setLabel, clearLabel } = useBreadcrumbContext();
   useEffect(() => {
     if (!year || !month) return;
@@ -64,7 +68,7 @@ export default function BudgetMonthDetailsPage() {
     isFetching,
     isError,
     refetch,
-  } = useBudgetByPeriod(Number(year), Number(month));
+  } = useBudgetByPeriod(Number(year), monthIndex);
 
   const { data: categories } = useQuery({
     queryKey: ['categories'],
@@ -90,6 +94,14 @@ export default function BudgetMonthDetailsPage() {
     return category?.name || 'General';
   };
 
+  // Jump to this category's transactions for the month being viewed
+  const handleCategoryClick = (categoryId: string) => {
+    if (!categoryId) return;
+    const startDate = format(new Date(Number(year), monthIndex, 1), 'yyyy-MM-dd');
+    const endDate = format(new Date(Number(year), monthIndex + 1, 0), 'yyyy-MM-dd');
+    navigate(`/transactions?categoryId=${categoryId}&startDate=${startDate}&endDate=${endDate}`);
+  };
+
   // Calculate totals
   const totalBudget = budgets?.reduce((sum: number, b: any) => sum + Number(b.amount), 0) || 0;
   const totalSpent = budgets?.reduce((sum: number, b: any) => sum + b.spent, 0) || 0;
@@ -98,7 +110,7 @@ export default function BudgetMonthDetailsPage() {
 
   // Calculate days in month
   const today = new Date();
-  const currentMonth = Number(month);
+  const currentMonth = monthIndex;
   const currentYear = Number(year);
   const lastDayOfMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
   const currentDay =
@@ -248,7 +260,6 @@ export default function BudgetMonthDetailsPage() {
                   const percentage = amount > 0 ? (spent / amount) * 100 : 0;
                   const remaining = amount - spent;
                   const isOverBudget = percentage > 100;
-                  const needToSpend = daysRemaining > 0 ? remaining / daysRemaining : 0;
 
                   return (
                     <div
@@ -256,7 +267,11 @@ export default function BudgetMonthDetailsPage() {
                       className="group relative bg-card rounded-xl p-4 shadow-card border border-border hover:shadow-card hover:border-primary/30 transition-all duration-300"
                     >
                       <div className="flex justify-between items-start mb-3">
-                        <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => handleCategoryClick(budget.categoryId)}
+                          className="flex items-center gap-3 min-w-0 text-left"
+                        >
                           <div
                             className={`p-2 rounded-lg ${isOverBudget ? 'bg-destructive/10' : 'bg-primary/10'}`}
                           >
@@ -269,11 +284,11 @@ export default function BudgetMonthDetailsPage() {
                             <h3 className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors truncate">
                               {budget.name}
                             </h3>
-                            <p className="text-xs text-muted-foreground truncate">
+                            <p className="text-xs text-muted-foreground truncate hover:text-primary hover:underline">
                               {getCategoryName(budget.categoryId)}
                             </p>
                           </div>
-                        </div>
+                        </button>
 
                         <div className="group-reveal">
                           <BudgetActionsDropdown
@@ -330,19 +345,6 @@ export default function BudgetMonthDetailsPage() {
                             {percentage.toFixed(0)}%
                           </span>
                         </div>
-
-                        {/* Need to spend per day for this budget */}
-                        {needToSpend > 0 && (
-                          <div className="mt-2 pt-2 border-t border-border">
-                            <div className="flex items-center gap-1.5">
-                              <Target className="h-3 w-3 text-brand" />
-                              <span className="text-[10px] text-muted-foreground font-medium">
-                                Need: {symbol()}
-                                {needToSpend.toFixed(2)}/day
-                              </span>
-                            </div>
-                          </div>
-                        )}
                       </div>
 
                       {budget.alertThreshold && (
@@ -425,7 +427,11 @@ export default function BudgetMonthDetailsPage() {
                         return (
                           <tr key={budget.id} className="hover:bg-muted transition-colors">
                             <td className="px-4 py-4">
-                              <div className="flex items-center gap-3">
+                              <button
+                                type="button"
+                                onClick={() => handleCategoryClick(budget.categoryId)}
+                                className="flex items-center gap-3 text-left"
+                              >
                                 <div
                                   className={`p-2 rounded-lg ${isOverBudget ? 'bg-destructive/10' : 'bg-primary/10'}`}
                                 >
@@ -439,7 +445,7 @@ export default function BudgetMonthDetailsPage() {
                                     {budget.name}
                                   </p>
                                   <div className="flex items-center gap-2">
-                                    <p className="text-xs text-muted-foreground">
+                                    <p className="text-xs text-muted-foreground hover:text-primary hover:underline">
                                       {getCategoryName(budget.categoryId)}
                                     </p>
                                     <span
@@ -449,7 +455,7 @@ export default function BudgetMonthDetailsPage() {
                                     </span>
                                   </div>
                                 </div>
-                              </div>
+                              </button>
                             </td>
                             <td className="px-4 py-4">
                               <div className="text-sm font-semibold text-foreground">

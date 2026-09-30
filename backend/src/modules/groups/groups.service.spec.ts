@@ -94,6 +94,9 @@ describe('GroupsService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    // addTransaction/updateTransaction/deleteTransaction/settleUp now check the group isn't
+    // Splitwise-synced before writing (assertGroupEditable), which needs a LedgerGroup row.
+    groupRepository.findOne.mockResolvedValue({ id: 'group-1', splitwiseId: null });
     memberRepository.findOne.mockImplementation(({ where }) => {
       return Promise.resolve(
         members.find(

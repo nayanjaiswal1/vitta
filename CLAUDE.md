@@ -61,6 +61,7 @@ Token-first, theme-agnostic design system in `frontend/src/design-system/`. Use 
 ## Recent Features
 
 - **AI Agent Protocol (MCP)** - Spec-compliant MCP (JSON-RPC + OAuth 2.1/PKCE/DCR) at `POST /mcp`, so Claude Desktop/claude.ai can connect as a remote connector; legacy REST shape kept at `/mcp/v1/{tools,call,health}`. See `docs/mcp-protocol.md`.
+- **Statement Sync** - Accounts page → "Sync statements": copy an AI prompt (personalised with the user's accounts) or download a JSON/Excel template, upload one file covering any number of accounts, then review per account what matches, differs, or exists on only one side and apply add/fix/delete. Stateless: `backend/src/modules/statement-sync` (file format in `statement-format.ts`, pairing in `statement-matcher.ts`), UI in `frontend/src/features/statement-sync`. Replaced the old reconciliation module.
 - **API Tokens** - Users can create API tokens with scopes (read/write/admin) for AI tool integration
 
 ## Security Notes

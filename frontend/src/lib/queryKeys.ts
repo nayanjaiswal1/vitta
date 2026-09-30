@@ -260,16 +260,8 @@ export const queryKeys = {
   },
 
   // ============================================
-  // Reconciliation & Statements
+  // Statements
   // ============================================
-
-  reconciliation: {
-    all: ['reconciliation'] as const,
-    history: (accountId: string) =>
-      [...queryKeys.reconciliation.all, 'history', accountId] as const,
-    detail: (id: string) => [...queryKeys.reconciliation.all, 'detail', id] as const,
-    list: () => [...queryKeys.reconciliation.all, 'list'] as const,
-  },
 
   statements: {
     all: ['statements'] as const,

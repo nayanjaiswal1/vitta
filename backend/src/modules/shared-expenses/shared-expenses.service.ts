@@ -23,6 +23,7 @@ import {
   UpdateSharedExpenseGroupDto,
 } from './dto/shared-expense.dto';
 import { TransactionCollaborationService } from '../transactions/transaction-collaboration.service';
+import { assertGroupNotSplitwiseSynced } from '@common/utils/assert-group-not-splitwise-synced.util';
 
 @Injectable()
 export class SharedExpensesService {
@@ -209,7 +210,8 @@ export class SharedExpensesService {
     userId: string,
     dto: AddTransactionDto,
   ): Promise<LedgerEntry> {
-    await this.findOne(groupId, userId); // Check access
+    const group = await this.findOne(groupId, userId); // Check access
+    assertGroupNotSplitwiseSynced(group);
 
     return this.dataSource.transaction(async (manager) => {
       // 1. Create entry as LedgerEntry
@@ -292,6 +294,7 @@ export class SharedExpensesService {
     dto: UpdateSharedExpenseGroupDto,
   ): Promise<LedgerGroup> {
     const group = await this.findOne(groupId, userId);
+    assertGroupNotSplitwiseSynced(group);
 
     // Check if user is owner/admin
     const member = await this.participantRepository.findOne({

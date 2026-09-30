@@ -335,6 +335,7 @@ export enum OAuthProvider {
   MICROSOFT = 'microsoft',
   GITHUB = 'github',
   APPLE = 'apple',
+  SPLITWISE = 'splitwise',
 }
 
 export enum EmailProvider {
@@ -516,20 +517,6 @@ export enum InvoiceStatus {
   PAID = 'paid',
   VOID = 'void',
   UNCOLLECTIBLE = 'uncollectible',
-}
-
-export enum ReconciliationStatus {
-  IN_PROGRESS = 'in_progress',
-  COMPLETED = 'completed',
-  CANCELLED = 'cancelled',
-}
-
-export enum ReconciliationMatchConfidence {
-  EXACT = 'exact',
-  HIGH = 'high',
-  MEDIUM = 'medium',
-  LOW = 'low',
-  MANUAL = 'manual',
 }
 
 export enum ReminderKind {

@@ -376,7 +376,9 @@ export default function AccountDetailPage() {
                 onTabChange={(tabId) => {
                   const tab = tabId as TabValue;
                   setActiveTab(tab);
-                  navigate(tab === 'transactions' ? `/accounts/${id}` : `/accounts/${id}/statements`);
+                  navigate(
+                    tab === 'transactions' ? `/accounts/${id}` : `/accounts/${id}/statements`,
+                  );
                 }}
                 variant="underline"
               />

@@ -31,3 +31,33 @@ export function formatBudgetPeriod(period: string): string {
   const words = period.split('_');
   return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 }
+
+/**
+ * 0-indexed month names (Jan = 0), matching JS Date's convention used
+ * throughout the budgets feature and API.
+ */
+export const MONTH_NAMES = [
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
+] as const;
+
+/** 0-indexed month number -> lowercase slug for URLs, e.g. 8 -> "september" */
+export function monthIndexToSlug(month: number): string {
+  return MONTH_NAMES[month] ?? String(month);
+}
+
+/** Lowercase URL slug -> 0-indexed month number, e.g. "september" -> 8. Returns -1 if invalid. */
+export function monthSlugToIndex(slug: string | undefined): number {
+  if (!slug) return -1;
+  return MONTH_NAMES.indexOf(slug.toLowerCase() as (typeof MONTH_NAMES)[number]);
+}

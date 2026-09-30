@@ -72,15 +72,9 @@ export function AccountRow({ account, onClick, actions }: AccountRowProps) {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       {account.reconciliationStatus === 'reconciled' ? (
-                        <CheckCircle2
-                          className="w-4 h-4 text-success"
-                          aria-label="Reconciled"
-                        />
+                        <CheckCircle2 className="w-4 h-4 text-success" aria-label="Reconciled" />
                       ) : (
-                        <AlertCircle
-                          className="w-4 h-4 text-warning"
-                          aria-label="Not reconciled"
-                        />
+                        <AlertCircle className="w-4 h-4 text-warning" aria-label="Not reconciled" />
                       )}
                     </TooltipTrigger>
                     <TooltipContent>
@@ -94,9 +88,7 @@ export function AccountRow({ account, onClick, actions }: AccountRowProps) {
                 </TooltipProvider>
               )}
             </div>
-            {subtitle && (
-              <div className="text-[12px] text-muted-foreground mt-0.5">{subtitle}</div>
-            )}
+            {subtitle && <div className="text-[12px] text-muted-foreground mt-0.5">{subtitle}</div>}
           </div>
         </div>
       </td>

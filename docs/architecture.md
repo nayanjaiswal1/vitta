@@ -186,3 +186,31 @@ Business rules should not fork between clients.
 4. Implement web list/detail drawer and chat transaction cards.
 5. Align mobile list/detail and add chat transaction flow.
 6. Verify with lint, build, and targeted tests.
+
+## Splitwise Sync (Phase 1: Pull-Only)
+
+`backend/src/modules/splitwise/` pulls a user's Splitwise groups, friends and expenses into
+the existing `LedgerGroup`/`LedgerGroupMember`/`LedgerEntry` model — it does not write back to
+Splitwise.
+
+- **Token storage**: reuses `OAuthConnection` (provider `splitwise`) rather than a new table.
+  Two ways to obtain a token: the standard OAuth authorize/callback flow (`SplitwiseService`,
+  state signed with the existing `jwt.secret`), or `POST /splitwise/connect-key` with a
+  personal Splitwise API key for apps that have no redirect_uri configured — both land in the
+  same connection row, and sync doesn't care which one produced it.
+- **Identity**: a synced `LedgerGroup`/`LedgerGroupMember`/`LedgerEntry` carries a `splitwiseId`
+  (see the entities and the `InitialSchema` migration). Re-running a sync upserts by that id
+  instead of duplicating. A friend-only ("no group") Splitwise expense maps to a `one_to_one`
+  `LedgerGroup` keyed by the friend's Splitwise *user* id, reusing the same column. A
+  multi-payer Splitwise expense becomes one `LedgerEntry` per payer, all sharing one
+  `splitwiseId` — uniqueness is on `(splitwiseId, paidByMemberId)` together, not `splitwiseId`
+  alone (`splitwise-mapper.ts` does the proration and rounding).
+- **Read-only enforcement**: `assertGroupNotSplitwiseSynced` (in `common/utils/`) is called from
+  every group/entry mutation path in `GroupsService` and `SharedExpensesService` — editing a
+  Splitwise-synced group locally is rejected with a 403, since a local edit would just be
+  overwritten by the next pull.
+- **Scheduling**: a `splitwise` Bull queue (processor `SplitwiseSyncProcessor`) runs
+  `SplitwiseSyncService.syncUser`; `SplitwiseCronService` enqueues it for every active
+  connection every 30 minutes, and `POST /splitwise/sync` enqueues it on demand.
+- **Balances**: after writing entries, sync calls `GroupsService.recalculateMemberBalances`
+  (made public for this) instead of re-implementing debt math.

@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { oauthApi } from '@services/oauth.api';
 import { Plus, Mail, RefreshCw, Trash2, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import EmailModal from '../../email/components/EmailModal';
+import SplitwiseCard from './SplitwiseCard';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Button } from '@/components/ui/button';
@@ -196,6 +197,17 @@ export default function EmailTab() {
       <EmailModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
 
       <ConfirmDialog {...confirmState} onClose={closeConfirm} />
+
+      {/* Splitwise — a separate pull-only sync, not part of the OAuth email connections above */}
+      <div className="border-t pt-6">
+        <h3 className="text-lg font-semibold text-foreground">Splitwise</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Import your Splitwise groups and expenses as read-only ledger groups.
+        </p>
+        <div className="mt-4">
+          <SplitwiseCard />
+        </div>
+      </div>
     </div>
   );
 }

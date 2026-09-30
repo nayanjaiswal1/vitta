@@ -27,5 +27,8 @@
     "*.{json,css,md}": [
       "prettier --write"
     ]
+  },
+  "directories": {
+    "doc": "docs"
   }
 }

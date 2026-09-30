@@ -48,8 +48,6 @@ export * from './oauth-connection.entity';
 export * from './phone-verification.entity';
 export * from './promo-code-usage.entity';
 export * from './promo-code.entity';
-export * from './reconciliation-line.entity';
-export * from './reconciliation.entity';
 export * from './recurrence-rule.entity';
 export * from './reminder.entity';
 export * from './report-share.entity';

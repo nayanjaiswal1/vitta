@@ -14,6 +14,7 @@ import {
   Calendar,
 } from 'lucide-react';
 import { StatusBar } from '@/components/ui/StatusBar';
+import { Badge } from '@/components/ui/badge';
 import { LoadingSpinner } from '@/design-system';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useConfirm } from '@/hooks/useConfirm';
@@ -85,6 +86,7 @@ export default function GroupDetailPage() {
   });
 
   const groupData = group;
+  const isSplitwiseSynced = !!groupData?.splitwiseId;
   const totalMembers = groupData?.members?.length || 0;
   const totalExpenses = groupData?.totalExpenses || 0;
 
@@ -159,23 +161,43 @@ export default function GroupDetailPage() {
           <Button variant="ghost" size="icon" onClick={() => navigate(basePath)}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          {groupData.description && (
-            <div>
-              <p className="text-sm text-muted-foreground">{groupData.description}</p>
+          <div>
+            <div className="flex items-center gap-2">
+              {isSplitwiseSynced && <Badge variant="info">Splitwise</Badge>}
             </div>
-          )}
+            {groupData.description && (
+              <p className="text-sm text-muted-foreground">{groupData.description}</p>
+            )}
+          </div>
         </div>
         <div className="flex gap-2">
-          <Button onClick={() => navigate(`/groups/edit/${id}`)} variant="outline">
+          <Button
+            onClick={() => navigate(`/groups/edit/${id}`)}
+            variant="outline"
+            disabled={isSplitwiseSynced}
+            title={isSplitwiseSynced ? 'Synced from Splitwise — edit it there instead' : undefined}
+          >
             <Settings className="h-4 w-4" />
             Settings
           </Button>
-          <Button onClick={() => setIsAddExpenseModalOpen(true)} variant="default">
+          <Button
+            onClick={() => setIsAddExpenseModalOpen(true)}
+            variant="default"
+            disabled={isSplitwiseSynced}
+            title={isSplitwiseSynced ? 'Synced from Splitwise — edit it there instead' : undefined}
+          >
             <Plus className="h-4 w-4" />
             Add Expense
           </Button>
         </div>
       </div>
+
+      {isSplitwiseSynced && (
+        <div className="rounded-lg border border-info/20 bg-info/10 p-3 text-sm text-info">
+          This group is synced from Splitwise and is read-only here. Make changes in Splitwise —
+          they'll appear on the next sync.
+        </div>
+      )}
 
       {/* Tabs */}
       <Tabs
@@ -264,6 +286,7 @@ export default function GroupDetailPage() {
                         <Button
                           variant="link"
                           size="sm"
+                          disabled={isSplitwiseSynced}
                           onClick={() => {
                             confirm({
                               title: 'Settle Up',
@@ -295,7 +318,14 @@ export default function GroupDetailPage() {
         {activeTab === 'members' && (
           <div className="space-y-4">
             <div className="flex justify-end">
-              <Button onClick={() => setIsAddMemberModalOpen(true)} variant="default">
+              <Button
+                onClick={() => setIsAddMemberModalOpen(true)}
+                variant="default"
+                disabled={isSplitwiseSynced}
+                title={
+                  isSplitwiseSynced ? 'Synced from Splitwise — edit it there instead' : undefined
+                }
+              >
                 <Plus className="h-4 w-4" />
                 Add Member
               </Button>
