@@ -98,9 +98,15 @@ export class PdfParserService {
     password?: string,
   ): Promise<{ text: string; tables: StatementTable[]; numPages: number; metadata: any }> {
     const dataBuffer = await fs.promises.readFile(filePath);
-    const uint8Array = new Uint8Array(dataBuffer.buffer, dataBuffer.byteOffset, dataBuffer.byteLength);
+    const uint8Array = new Uint8Array(
+      dataBuffer.buffer,
+      dataBuffer.byteOffset,
+      dataBuffer.byteLength,
+    );
 
-    const loadingTask = getDocument(password !== undefined ? { data: uint8Array, password } : { data: uint8Array });
+    const loadingTask = getDocument(
+      password !== undefined ? { data: uint8Array, password } : { data: uint8Array },
+    );
     const pdfDocument = await loadingTask.promise;
 
     let fullText = '';

@@ -73,3 +73,7 @@ k8s/secrets.env
 
 # Local-only launcher with prod DB creds inline
 backend/run-with-neon.sh
+
+# Frontend uses npm (Render + CI run npm ci); a pnpm lockfile breaks the Render build
+frontend/pnpm-lock.yaml
+frontend/pnpm-workspace.yaml

@@ -77,7 +77,9 @@ export class CategoriesController {
   }
 
   @Get(':id/usage')
-  @ApiOperation({ summary: "What's currently attached to a category (blocks deletion if non-zero)" })
+  @ApiOperation({
+    summary: "What's currently attached to a category (blocks deletion if non-zero)",
+  })
   async getUsage(@Param('id') id: string, @CurrentUser('id') userId: string) {
     await this.categoriesService.findOne(id, userId); // ownership check
     return this.categoriesService.getCategoryUsage(id);

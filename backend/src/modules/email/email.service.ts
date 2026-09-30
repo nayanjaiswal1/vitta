@@ -517,8 +517,7 @@ export class EmailService {
         description: t.description,
         date: t.date,
         type: (t.transactionType === 'income' || t.type === 'credit' ? 'income' : 'expense') as
-          | 'income'
-          | 'expense',
+          'income' | 'expense',
         merchant: result.bankName,
         confidence: Math.min(result.confidence, 100) / 100,
         emailMessageId,

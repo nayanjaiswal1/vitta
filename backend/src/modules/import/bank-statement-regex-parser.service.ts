@@ -357,11 +357,17 @@ export class BankStatementRegexParserService {
         const credit = get('credit');
         const amount = get('amount');
         const balance = get('balance');
-        const hasAmount = !!(this.hasValue(debit) || this.hasValue(credit) || this.hasValue(amount));
+        const hasAmount = !!(
+          this.hasValue(debit) ||
+          this.hasValue(credit) ||
+          this.hasValue(amount)
+        );
 
         if (!date && !hasAmount && description) {
           // Continuation line: extra description text wrapped onto its own row.
-          pendingDescription = pendingDescription ? `${pendingDescription} ${description}` : description;
+          pendingDescription = pendingDescription
+            ? `${pendingDescription} ${description}`
+            : description;
           continue;
         }
 
@@ -405,9 +411,11 @@ export class BankStatementRegexParserService {
    * qualifies, falls back to the standard positional layout for the row's column count —
    * still requires that shape to be plausible (>=3 columns) rather than guessing blindly.
    */
-  private detectColumnRoles(
-    rows: Array<{ cells: string[] }>,
-  ): { roles: Partial<Record<ColumnRole, number>>; fromHeader: boolean; headerRowIndex: number } | null {
+  private detectColumnRoles(rows: Array<{ cells: string[] }>): {
+    roles: Partial<Record<ColumnRole, number>>;
+    fromHeader: boolean;
+    headerRowIndex: number;
+  } | null {
     const searchLimit = Math.min(5, rows.length);
 
     for (let i = 0; i < searchLimit; i++) {
