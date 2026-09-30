@@ -5,7 +5,9 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover
 import { CATEGORY_ICON_VOCABULARY } from '../constants/categoryIconVocabulary';
 
 function ResolvedIcon({ name, className }: { name?: string | null; className?: string }) {
-  const Icon = name ? ((LucideIcons as any)[name] as React.ComponentType<{ className?: string }>) : undefined;
+  const Icon = name
+    ? ((LucideIcons as any)[name] as React.ComponentType<{ className?: string }>)
+    : undefined;
   return Icon ? <Icon className={className} /> : <Tag className={className} />;
 }
 
@@ -57,7 +59,9 @@ export default function IconPickerPopover({
               }}
               title={name}
               className={`flex h-7 w-7 items-center justify-center rounded transition-colors hover:bg-accent ${
-                value === name ? 'bg-primary/10 text-primary ring-1 ring-primary' : 'text-foreground'
+                value === name
+                  ? 'bg-primary/10 text-primary ring-1 ring-primary'
+                  : 'text-foreground'
               }`}
             >
               <ResolvedIcon name={name} className="h-4 w-4" />

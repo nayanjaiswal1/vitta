@@ -46,7 +46,11 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           onChange={(e) => onValueChange?.(e.target.value)}
           className={selectClassName({
             error,
-            className: cn('flex items-center justify-between pr-10 appearance-none', fullWidth && 'w-full', className),
+            className: cn(
+              'flex items-center justify-between pr-10 appearance-none',
+              fullWidth && 'w-full',
+              className,
+            ),
           })}
           {...props}
         >

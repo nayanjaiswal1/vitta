@@ -28,16 +28,8 @@ function suggestionKey(prefix: string, index: number) {
 }
 
 export default function AiSuggestionsPanel({ categories }: AiSuggestionsPanelProps) {
-  const {
-    analyze,
-    analysis,
-    isAnalyzing,
-    isAnalyzeError,
-    apply,
-    isQueuing,
-    isApplyInFlight,
-    job,
-  } = useCategoryRecalibration();
+  const { analyze, analysis, isAnalyzing, isAnalyzeError, apply, isQueuing, isApplyInFlight, job } =
+    useCategoryRecalibration();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [hasStarted, setHasStarted] = useState(false);
 

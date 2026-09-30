@@ -28,15 +28,7 @@ import { TransactionSuggestions } from './TransactionSuggestions';
 import { Checkbox } from '@components/ui/checkbox';
 import { Label } from '@components/ui/label';
 import { toast } from 'react-hot-toast';
-import {
-  Upload,
-  Mail,
-  ExternalLink,
-  Tag,
-  Wallet,
-  ArrowUpRight,
-  ArrowDownLeft,
-} from 'lucide-react';
+import { Upload, Mail, ExternalLink, Tag, Wallet, ArrowUpRight, ArrowDownLeft } from 'lucide-react';
 import { format } from 'date-fns';
 import { useCreateTransaction, useUpdateTransaction } from '../hooks/useTransactionMutations';
 import { getCategoryIcon } from '../utils/transactionIcons';
@@ -119,7 +111,9 @@ function IconSquarePicker({
             aria-label={label}
             className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted"
             style={
-              selected?.color || color ? { backgroundColor: `${selected?.color || color}22` } : undefined
+              selected?.color || color
+                ? { backgroundColor: `${selected?.color || color}22` }
+                : undefined
             }
           >
             {selected?.iconUrl ? (
@@ -265,10 +259,17 @@ function TransactionQuickFields({
                 : 'text-success hover:text-success/80'
             }`}
           >
-            {isExpense ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownLeft className="h-4 w-4" />}
+            {isExpense ? (
+              <ArrowUpRight className="h-4 w-4" />
+            ) : (
+              <ArrowDownLeft className="h-4 w-4" />
+            )}
           </button>
         </div>
-        <div className="relative" title={dateValue ? format(new Date(dateValue), 'MMM d, yyyy') : undefined}>
+        <div
+          className="relative"
+          title={dateValue ? format(new Date(dateValue), 'MMM d, yyyy') : undefined}
+        >
           <CalendarDateIcon date={dateValue} />
           <input
             {...register('date')}
