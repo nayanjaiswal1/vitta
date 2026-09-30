@@ -1323,7 +1323,8 @@ export class TransactionsService {
 
     if (metadataPatch.collaboration !== undefined || current?.collaboration) {
       const scope = (dto.scope || current?.scope || this.mapTypeToScope(transactionType)) as
-        TransactionScope | undefined;
+        | TransactionScope
+        | undefined;
 
       delete nextMetadata.collaboration;
 

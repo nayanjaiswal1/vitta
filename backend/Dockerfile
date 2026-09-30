@@ -1,5 +1,5 @@
 # Development Dockerfile
-FROM node:20-alpine AS development
+FROM node:22-alpine AS development
 
 WORKDIR /app
 
@@ -15,7 +15,7 @@ EXPOSE 3000
 CMD ["npm", "run", "start:dev"]
 
 # Production Dockerfile
-FROM node:20-alpine AS production
+FROM node:22-alpine AS production
 
 WORKDIR /app
 

@@ -10,8 +10,9 @@ describe('BudgetsService.create', () => {
     // happy-path tests get a budget back; every other lookup (idempotencyKey check,
     // duplicate-period check) defaults to "nothing found" unless a test overrides it
     // with mockResolvedValueOnce.
-    findOne: jest.fn(async ({ where }: any = {}): Promise<any> =>
-      where?.id ? { id: where.id, scope: BudgetScope.CATEGORY, userId: where.userId } : null,
+    findOne: jest.fn(
+      async ({ where }: any = {}): Promise<any> =>
+        where?.id ? { id: where.id, scope: BudgetScope.CATEGORY, userId: where.userId } : null,
     ),
   };
   const transactionRepository = { find: jest.fn(async () => []) };

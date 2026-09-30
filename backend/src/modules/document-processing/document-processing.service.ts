@@ -1125,7 +1125,8 @@ export class DocumentProcessingService {
         };
         response.errorMessage = this.getStatementProcessingMessage(
           parseResult.validationIssues as
-            Array<{ severity?: string; message?: string }> | undefined,
+            | Array<{ severity?: string; message?: string }>
+            | undefined,
           importedTransactions.length,
           parseResult.transactions.length,
         );

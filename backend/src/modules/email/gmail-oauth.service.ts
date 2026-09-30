@@ -1,6 +1,6 @@
 import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { google, gmail_v1 } from 'googleapis';
+import { gmail, gmail_v1 } from '@googleapis/gmail';
 import { OAuth2Client } from 'google-auth-library';
 
 @Injectable()
@@ -29,7 +29,7 @@ export class GmailOAuthService {
 
     this.logger.log(`Gmail OAuth initialized with redirect URI: ${redirectUri}`);
 
-    this.oauth2Client = new google.auth.OAuth2(clientId, clientSecret, redirectUri);
+    this.oauth2Client = new OAuth2Client(clientId, clientSecret, redirectUri);
   }
 
   /**
@@ -68,8 +68,9 @@ export class GmailOAuthService {
       this.oauth2Client.setCredentials(tokens);
 
       // Get user email
-      const oauth2 = google.oauth2({ version: 'v2', auth: this.oauth2Client });
-      const userInfo = await oauth2.userinfo.get();
+      const userInfo = await this.oauth2Client.request<{ email?: string }>({
+        url: 'https://www.googleapis.com/oauth2/v2/userinfo',
+      });
 
       return {
         accessToken: tokens.access_token,
@@ -111,10 +112,10 @@ export class GmailOAuthService {
    * Get Gmail client with authentication
    */
   getGmailClient(accessToken: string): gmail_v1.Gmail {
-    const oauth = new google.auth.OAuth2();
+    const oauth = new OAuth2Client();
     oauth.setCredentials({ access_token: accessToken });
 
-    return google.gmail({ version: 'v1', auth: oauth });
+    return gmail({ version: 'v1', auth: oauth });
   }
 
   private sleep(ms: number): Promise<void> {
