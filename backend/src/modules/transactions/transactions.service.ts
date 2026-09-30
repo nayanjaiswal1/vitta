@@ -806,6 +806,44 @@ export class TransactionsService {
     };
   }
 
+  /**
+   * Applies many patches + deletes in one call (AI bulk edit / MCP). Each item runs through
+   * the normal `update`/`remove` path in its own DB transaction, so one bad row is reported
+   * in `errors` instead of rolling back the rest.
+   */
+  async bulkApply(
+    userId: string,
+    {
+      updates = [],
+      deleteIds = [],
+    }: { updates?: ({ id: string } & UpdateTransactionDto)[]; deleteIds?: string[] },
+  ) {
+    const updatedIds: string[] = [];
+    const errors: { id: string; error: string }[] = [];
+
+    for (const { id, ...patch } of updates) {
+      try {
+        await this.update(id, userId, patch);
+        updatedIds.push(id);
+      } catch (error) {
+        errors.push({ id, error: error.message });
+      }
+    }
+
+    const deleted = deleteIds.length
+      ? await this.bulkRemove(userId, deleteIds)
+      : { deletedCount: 0, ids: [], errors: undefined };
+
+    const allErrors = [...errors, ...(deleted.errors || [])];
+    return {
+      updatedCount: updatedIds.length,
+      updatedIds,
+      deletedCount: deleted.deletedCount,
+      deletedIds: deleted.ids,
+      errors: allErrors.length > 0 ? allErrors : undefined,
+    };
+  }
+
   async addAttachments(id: string, userId: string, files: Express.Multer.File[]) {
     const transaction = await this.transactionRepository.findOne({
       where: { id, userId },

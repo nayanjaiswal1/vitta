@@ -19,6 +19,7 @@ import {
   ChevronDown,
   Filter,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -35,6 +36,7 @@ import { ElegantTransactionTable } from '../components/ElegantTransactionTable';
 import TransactionDetailDrawer from '../components/TransactionDetailDrawer';
 import { LinkTransactionModal } from '../components/LinkTransactionModal';
 import { SplitTransactionModal } from '../components/SplitTransactionModal';
+import { AiBulkEditModal } from '../components/AiBulkEditModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useUrlParams } from '@/hooks/useUrlParams';
@@ -55,6 +57,7 @@ interface ModalState {
   historyTransaction: Transaction | null;
   linkTransaction: Transaction | null;
   isFileUploadOpen: boolean;
+  isAiBulkEditOpen: boolean;
 }
 
 export default function TransactionsPage() {
@@ -68,6 +71,7 @@ export default function TransactionsPage() {
     historyTransaction: null,
     linkTransaction: null,
     isFileUploadOpen: false,
+    isAiBulkEditOpen: false,
   });
   const isMobile = useIsMobile();
   const { handleTransactionClick } = useTransactionNavigation();
@@ -548,6 +552,12 @@ export default function TransactionsPage() {
                       <Upload className="mr-2 h-4 w-4" />
                       Import Invoice
                     </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => setModals((prev) => ({ ...prev, isAiBulkEditOpen: true }))}
+                    >
+                      <Sparkles className="mr-2 h-4 w-4" />
+                      AI bulk edit
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
@@ -600,6 +610,14 @@ export default function TransactionsPage() {
             {selectedIds.length} transaction(s) selected
           </span>
           <div className="flex items-center gap-2 w-full sm:w-auto">
+            <Button
+              onClick={() => setModals((prev) => ({ ...prev, isAiBulkEditOpen: true }))}
+              variant="outline"
+              className="flex-1 sm:flex-none"
+            >
+              <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span>AI edit</span>
+            </Button>
             <Button onClick={handleBulkVerify} variant="default" className="flex-1 sm:flex-none">
               <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span>Verify Selected</span>
@@ -709,6 +727,20 @@ export default function TransactionsPage() {
         isOpen={!!modals.linkTransaction}
         onClose={() => setModals((prev) => ({ ...prev, linkTransaction: null }))}
         transaction={modals.linkTransaction}
+      />
+
+      <AiBulkEditModal
+        isOpen={modals.isAiBulkEditOpen}
+        onClose={() => {
+          setModals((prev) => ({ ...prev, isAiBulkEditOpen: false }));
+          setSelectedIds([]);
+        }}
+        transactions={
+          selectedIds.length > 0
+            ? transactionData.filter((t: any) => selectedIds.includes(t.id))
+            : transactionData
+        }
+        categories={categories || []}
       />
 
       <SplitTransactionModal

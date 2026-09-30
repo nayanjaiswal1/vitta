@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.GetStatsDto = exports.UpdateTransactionDto = exports.CreateTransactionDto = exports.TransactionLineItemDto = exports.TransactionScope = exports.TransactionStatus = exports.TransactionType = void 0;
+exports.BulkApplyTransactionsDto = exports.BulkTransactionPatchDto = exports.MAX_BULK_APPLY = exports.GetStatsDto = exports.UpdateTransactionDto = exports.CreateTransactionDto = exports.TransactionLineItemDto = exports.TransactionScope = exports.TransactionStatus = exports.TransactionType = void 0;
 const class_validator_1 = require("class-validator");
 const class_transformer_1 = require("class-transformer");
 const swagger_1 = require("@nestjs/swagger");
@@ -356,3 +356,35 @@ __decorate([
     (0, class_validator_1.IsString)({ message: 'End date must be a string in ISO format' }),
     __metadata("design:type", String)
 ], GetStatsDto.prototype, "endDate", void 0);
+exports.MAX_BULK_APPLY = 500;
+class BulkTransactionPatchDto extends UpdateTransactionDto {
+}
+exports.BulkTransactionPatchDto = BulkTransactionPatchDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ format: 'uuid' }),
+    (0, class_validator_1.IsUUID)('4'),
+    __metadata("design:type", String)
+], BulkTransactionPatchDto.prototype, "id", void 0);
+class BulkApplyTransactionsDto {
+}
+exports.BulkApplyTransactionsDto = BulkApplyTransactionsDto;
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        type: [BulkTransactionPatchDto],
+        description: 'Per-transaction patches — only the fields present are changed',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMaxSize)(exports.MAX_BULK_APPLY),
+    (0, class_validator_1.ValidateNested)({ each: true }),
+    (0, class_transformer_1.Type)(() => BulkTransactionPatchDto),
+    __metadata("design:type", Array)
+], BulkApplyTransactionsDto.prototype, "updates", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ type: [String], description: 'Transaction ids to delete' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMaxSize)(exports.MAX_BULK_APPLY),
+    (0, class_validator_1.IsUUID)('4', { each: true }),
+    __metadata("design:type", Array)
+], BulkApplyTransactionsDto.prototype, "deleteIds", void 0);

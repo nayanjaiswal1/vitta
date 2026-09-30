@@ -14,6 +14,14 @@ export const transactionsApi = {
     api.get('/transactions/stats', { params: { startDate, endDate } }),
   bulkCreate: (data: any): ApiResponse<BulkImportResponse> => api.post('/transactions/bulk', data),
   bulkDelete: (ids: string[]): ApiResponse<void> => api.post('/transactions/bulk-delete', { ids }),
+  bulkApply: (data: {
+    updates?: Record<string, unknown>[];
+    deleteIds?: string[];
+  }): ApiResponse<{
+    updatedCount: number;
+    deletedCount: number;
+    errors?: { id: string; error: string }[];
+  }> => api.post('/transactions/bulk-apply', data),
   mergeTransactions: (primaryId: string, duplicateIds: string[]): ApiResponse<any> =>
     api.post(`/transactions/${primaryId}/merge`, { duplicateIds }),
   unmergeTransaction: (id: string): ApiResponse<any> => api.post(`/transactions/${id}/unmerge`),

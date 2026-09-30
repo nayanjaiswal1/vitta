@@ -214,7 +214,7 @@ export const MCP_TOOLS: McpToolDef[] = [
     name: 'transaction_create',
     category: 'transactions',
     description:
-      "Create a transaction. Pass fields directly for a single transaction — use `lineItems` (each with amount, description, optional categoryId) to record one invoice as ONE transaction with categorized line items, not several transactions. Or pass { transactions: [...] } to create many independent transactions in one call. Every `categoryId` (top-level and per line item) also accepts a plain category name — it is resolved against the user's categories or created if it doesn't exist yet, so you don't need categories_list/category_create first. Before inserting, each transaction is matched against existing ones on the same account (same date, amount, and a similar description) — a match is treated as the same real-world purchase: any fields it's missing (category, notes, aiDisplayName/aiIconKey) get filled in and any `attachment` gets attached, instead of creating a second row. The response for a matched one carries `duplicate: true` and `matchedTransactionId` — check for that rather than assuming a fresh id means a new row was made. Safe to retry with the same details after a failed call.",
+      "Create a transaction. Pass fields directly for a single transaction — use `lineItems` (each with amount, description, optional categoryId) to record one invoice as ONE transaction with categorized line items, not several transactions. Or pass { transactions: [...] } to create many independent transactions in one call. Every `categoryId` (top-level and per line item) also accepts a plain category name — it is resolved against the user's categories or created if it doesn't exist yet, so you don't need categories_list/category_create first. Before inserting, each transaction is matched against existing ones on the same account (same date, amount, and a similar description) — a match is treated as the same real-world purchase: any fields it's missing (category, notes, lineItems, aiDisplayName/aiIconKey) get filled in and any `attachment` gets attached, instead of creating a second row. The response for a matched one carries `duplicate: true` and `matchedTransactionId` — check for that rather than assuming a fresh id means a new row was made. Safe to retry with the same details after a failed call.",
     scopes: [ApiTokenScope.WRITE],
     inputSchema: {
       type: 'object',
@@ -363,6 +363,45 @@ export const MCP_TOOLS: McpToolDef[] = [
         },
         aiDisplayName: { type: 'string' },
         aiIconKey: { type: 'string', enum: AI_ICON_KEYS as unknown as string[] },
+        lineItems: {
+          type: 'array',
+          description:
+            'Replaces all line items (invoice items) — amount becomes their sum. Pass [] to clear. Use this, never notes, to itemize a transaction.',
+          items: {
+            type: 'object',
+            required: ['amount', 'description'],
+            properties: {
+              amount: money,
+              description: { type: 'string' },
+              categoryId: {
+                type: 'string',
+                description: 'Category id, slug, or a plain new name to resolve/create',
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+  {
+    name: 'transactions_bulk_apply',
+    category: 'transactions',
+    description:
+      'Update and/or delete many transactions in ONE call — use this instead of looping transaction_update/transaction_delete. Each entry in `updates` is { id, ...only the fields that change } with the same fields and slug/name resolution as transaction_update. `deleteIds` needs an admin-scoped token. Per-item failures are returned in `errors`; the other items still apply.',
+    scopes: [ApiTokenScope.WRITE],
+    inputSchema: {
+      type: 'object',
+      properties: {
+        updates: {
+          type: 'array',
+          description: 'Patches — id plus only the changed fields (see transaction_update)',
+          items: { type: 'object', required: ['id'] },
+        },
+        deleteIds: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Transaction ids to delete (soft delete, balances reversed)',
+        },
       },
     },
   },
@@ -749,6 +788,12 @@ export const MCP_TOOLS: McpToolDef[] = [
     inputSchema: { type: 'object', properties: { months: { type: 'number' } } },
   },
 ];
+
+const TRANSACTION_PATCH_FIELDS = new Set(
+  Object.keys(
+    MCP_TOOLS.find((t) => t.name === 'transaction_update')!.inputSchema.properties || {},
+  ).filter((key) => key !== 'id' && key !== 'tags'),
+);
 
 export const TOOL_PERMISSIONS: Record<string, ApiTokenScope[]> = Object.fromEntries(
   MCP_TOOLS.map((t) => [t.name, t.scopes]),
@@ -1283,6 +1328,7 @@ export class McpService {
     if (!existing.location && tx.location) patch.location = tx.location;
     if (!existing.aiDisplayName && tx.aiDisplayName) patch.aiDisplayName = tx.aiDisplayName;
     if (!existing.aiIconKey && tx.aiIconKey) patch.aiIconKey = tx.aiIconKey;
+    if (!existing.lineItems?.length && tx.lineItems?.length) patch.lineItems = tx.lineItems;
     if (Array.isArray(tx.tagIds) && tx.tagIds.length > 0) {
       const existingTagIds = (existing.tags || []).map((t: any) => t.id);
       const mergedTagIds = [...new Set([...existingTagIds, ...tx.tagIds])];
@@ -1384,7 +1430,22 @@ export class McpService {
    * entirely to leave them untouched.
    */
   async transactionUpdate(userId: string, data: Record<string, any>) {
-    const { id, tags, ...rest } = data;
+    const { id, patch } = await this.prepareTransactionPatch(userId, data);
+    const updated = await this.transactionsService.update(id, userId, patch as any);
+    await this.auditAction(userId, { transactionId: id, ...patch });
+    return updated;
+  }
+
+  /**
+   * Shared by transaction_update and transactions_bulk_apply. Keeps only the fields the
+   * transaction_update schema declares — the service does a plain `Object.assign`, so an
+   * undeclared key (userId, deletedAt, ...) must never reach it.
+   */
+  private async prepareTransactionPatch(userId: string, data: Record<string, any>) {
+    const { id, tags, ...raw } = data;
+    const rest: Record<string, any> = Object.fromEntries(
+      Object.entries(raw).filter(([key]) => TRANSACTION_PATCH_FIELDS.has(key)),
+    );
     if (rest.accountId !== undefined) {
       rest.accountId = await this.resolveAccountId(userId, rest.accountId);
     }
@@ -1395,6 +1456,15 @@ export class McpService {
         rest.type || 'expense',
       );
     }
+    if (Array.isArray(rest.lineItems)) {
+      for (const item of rest.lineItems) {
+        item.categoryId = await this.resolveCategoryId(
+          userId,
+          item.categoryId,
+          rest.type || 'expense',
+        );
+      }
+    }
     if (tags !== undefined) {
       if (Array.isArray(tags) && tags.length > 0) {
         rest.tags = tags;
@@ -1403,9 +1473,51 @@ export class McpService {
         rest.tagIds = [];
       }
     }
-    const updated = await this.transactionsService.update(id, userId, rest as any);
-    await this.auditAction(userId, { transactionId: id, ...rest });
-    return updated;
+    return { id: id as string, patch: rest };
+  }
+
+  /**
+   * Many patches and/or deletes in one call. Deletes need the same admin scope as
+   * transaction_delete. Per-item failures (bad category, missing id) come back in
+   * `errors` — the rest still apply.
+   */
+  async transactionsBulkApply(userId: string, args: Record<string, any>, session: McpSession) {
+    const updates: Record<string, any>[] = Array.isArray(args.updates) ? args.updates : [];
+    const deleteIds: string[] = Array.isArray(args.deleteIds) ? args.deleteIds : [];
+    if (updates.length + deleteIds.length === 0) {
+      throw new HttpException('Provide updates and/or deleteIds', HttpStatus.BAD_REQUEST);
+    }
+    if (updates.length > MAX_BULK_TRANSACTIONS || deleteIds.length > MAX_BULK_TRANSACTIONS) {
+      throw new HttpException(
+        `Too many items (max ${MAX_BULK_TRANSACTIONS} updates and ${MAX_BULK_TRANSACTIONS} deletes per call). Split into multiple calls.`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    if (deleteIds.length > 0 && !session.permissions.includes(ApiTokenScope.ADMIN)) {
+      throw new HttpException('deleteIds requires an admin-scoped token', HttpStatus.FORBIDDEN);
+    }
+
+    const prepared: { id: string }[] = [];
+    const resolveErrors: { id: string; error: string }[] = [];
+    for (const update of updates) {
+      try {
+        const { id, patch } = await this.prepareTransactionPatch(userId, update);
+        prepared.push({ id, ...patch });
+      } catch (error) {
+        resolveErrors.push({ id: update.id, error: (error as Error).message });
+      }
+    }
+
+    const result = await this.transactionsService.bulkApply(userId, {
+      updates: prepared as any,
+      deleteIds,
+    });
+    await this.auditAction(userId, {
+      updatedCount: result.updatedCount,
+      deletedCount: result.deletedCount,
+    });
+    const errors = [...resolveErrors, ...(result.errors || [])];
+    return { ...result, errors: errors.length > 0 ? errors : undefined };
   }
 
   async transactionDelete(userId: string, id: string) {
@@ -1856,6 +1968,9 @@ export class McpService {
         break;
       case 'transaction_delete':
         result = await this.transactionDelete(userId, args.id);
+        break;
+      case 'transactions_bulk_apply':
+        result = await this.transactionsBulkApply(userId, args || {}, session);
         break;
       case 'transaction_get_stats':
         result = await this.transactionGetStats(userId, args as any);

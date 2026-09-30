@@ -13,6 +13,7 @@ import {
   ValidateNested,
   IsArray,
   IsIn,
+  ArrayMaxSize,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -328,4 +329,32 @@ export interface TransactionFilters {
   search?: string;
   sortBy?: string;
   sortOrder?: 'ASC' | 'DESC';
+}
+
+export const MAX_BULK_APPLY = 500;
+
+export class BulkTransactionPatchDto extends UpdateTransactionDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID('4')
+  id: string;
+}
+
+export class BulkApplyTransactionsDto {
+  @ApiPropertyOptional({
+    type: [BulkTransactionPatchDto],
+    description: 'Per-transaction patches — only the fields present are changed',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_BULK_APPLY)
+  @ValidateNested({ each: true })
+  @Type(() => BulkTransactionPatchDto)
+  updates?: BulkTransactionPatchDto[];
+
+  @ApiPropertyOptional({ type: [String], description: 'Transaction ids to delete' })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_BULK_APPLY)
+  @IsUUID('4', { each: true })
+  deleteIds?: string[];
 }

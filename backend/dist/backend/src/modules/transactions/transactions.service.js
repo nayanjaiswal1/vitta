@@ -513,6 +513,30 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             errors: errors.length > 0 ? errors : undefined,
         };
     }
+    async bulkApply(userId, { updates = [], deleteIds = [], }) {
+        const updatedIds = [];
+        const errors = [];
+        for (const { id, ...patch } of updates) {
+            try {
+                await this.update(id, userId, patch);
+                updatedIds.push(id);
+            }
+            catch (error) {
+                errors.push({ id, error: error.message });
+            }
+        }
+        const deleted = deleteIds.length
+            ? await this.bulkRemove(userId, deleteIds)
+            : { deletedCount: 0, ids: [], errors: undefined };
+        const allErrors = [...errors, ...(deleted.errors || [])];
+        return {
+            updatedCount: updatedIds.length,
+            updatedIds,
+            deletedCount: deleted.deletedCount,
+            deletedIds: deleted.ids,
+            errors: allErrors.length > 0 ? allErrors : undefined,
+        };
+    }
     async addAttachments(id, userId, files) {
         const transaction = await this.transactionRepository.findOne({
             where: { id, userId },

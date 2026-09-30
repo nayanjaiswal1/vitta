@@ -23,6 +23,7 @@ const bulk_import_transactions_dto_1 = require("../dto/bulk-import-transactions.
 const ownership_decorator_1 = require("../../../common/decorators/ownership.decorator");
 const entities_1 = require("../../../database/entities");
 const merge_transactions_dto_1 = require("../dto/merge-transactions.dto");
+const transaction_dto_1 = require("../dto/transaction.dto");
 let BulkImportController = class BulkImportController {
     constructor(transactionsService, transactionImportService) {
         this.transactionsService = transactionsService;
@@ -33,6 +34,12 @@ let BulkImportController = class BulkImportController {
             throw new common_1.BadRequestException('ids must be a non-empty array');
         }
         return this.transactionsService.bulkRemove(userId, ids);
+    }
+    bulkApply(userId, dto) {
+        if (!dto.updates?.length && !dto.deleteIds?.length) {
+            throw new common_1.BadRequestException('Provide updates and/or deleteIds');
+        }
+        return this.transactionsService.bulkApply(userId, dto);
     }
     async bulkImport(userId, dto) {
         return this.transactionImportService.bulkImport({
@@ -67,6 +74,15 @@ __decorate([
     __metadata("design:paramtypes", [String, Array]),
     __metadata("design:returntype", void 0)
 ], BulkImportController.prototype, "bulkDelete", null);
+__decorate([
+    (0, common_1.Post)('bulk-apply'),
+    (0, swagger_1.ApiOperation)({ summary: 'Bulk update and/or delete transactions in one call' }),
+    __param(0, (0, current_user_decorator_1.CurrentUser)('id')),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, transaction_dto_1.BulkApplyTransactionsDto]),
+    __metadata("design:returntype", void 0)
+], BulkImportController.prototype, "bulkApply", null);
 __decorate([
     (0, common_1.Post)('bulk-import'),
     (0, swagger_1.ApiOperation)({ summary: 'Bulk import transactions from parsed statement' }),

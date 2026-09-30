@@ -8,6 +8,7 @@ import { BulkImportTransactionsDto } from '../dto/bulk-import-transactions.dto';
 import { Ownership } from '@common/decorators/ownership.decorator';
 import { Transaction } from '@database/entities';
 import { MergeTransactionsDto, MarkNotDuplicateDto } from '../dto/merge-transactions.dto';
+import { BulkApplyTransactionsDto } from '../dto/transaction.dto';
 
 @ApiTags('Bulk Operations')
 @ApiBearerAuth()
@@ -26,6 +27,15 @@ export class BulkImportController {
       throw new BadRequestException('ids must be a non-empty array');
     }
     return this.transactionsService.bulkRemove(userId, ids);
+  }
+
+  @Post('bulk-apply')
+  @ApiOperation({ summary: 'Bulk update and/or delete transactions in one call' })
+  bulkApply(@CurrentUser('id') userId: string, @Body() dto: BulkApplyTransactionsDto) {
+    if (!dto.updates?.length && !dto.deleteIds?.length) {
+      throw new BadRequestException('Provide updates and/or deleteIds');
+    }
+    return this.transactionsService.bulkApply(userId, dto);
   }
 
   @Post('bulk-import')
