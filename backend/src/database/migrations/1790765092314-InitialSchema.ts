@@ -4,6 +4,25 @@ export class InitialSchema1790765092314 implements MigrationInterface {
     name = 'InitialSchema1790765092314'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
+        // Databases created before the squash (e.g. production) already hold the legacy schema:
+        // apply only the difference instead of recreating every table.
+        const legacy = await queryRunner.query(
+            `SELECT "name" FROM "typeorm_migrations" WHERE "name" IN ('FinalSchema1781294816727', 'AddCategoryRecalibrationJobKind1789951128556')`,
+        );
+        if (legacy.length) {
+            if (legacy.length < 2) {
+                throw new Error('Legacy migrations are only partly applied — run them from commit 3c52138f before this one');
+            }
+            await queryRunner.query(`ALTER TABLE "ledger_groups" ADD "splitwise_id" bigint`);
+            await queryRunner.query(`ALTER TABLE "ledger_group_members" ADD "splitwise_id" bigint`);
+            await queryRunner.query(`ALTER TABLE "ledger_entries" ADD "splitwise_id" bigint`);
+            await queryRunner.query(`ALTER TYPE "public"."oauth_provider" ADD VALUE IF NOT EXISTS 'splitwise'`);
+            await queryRunner.query(`CREATE UNIQUE INDEX "uq_ledger_groups__splitwise_id" ON "ledger_groups" ("splitwise_id") WHERE "splitwise_id" IS NOT NULL`);
+            await queryRunner.query(`CREATE UNIQUE INDEX "uq_ledger_group_members__group_id_splitwise_id" ON "ledger_group_members" ("group_id", "splitwise_id") WHERE "splitwise_id" IS NOT NULL`);
+            await queryRunner.query(`CREATE UNIQUE INDEX "uq_ledger_entries__splitwise_id_paid_by" ON "ledger_entries" ("splitwise_id", "paid_by_member_id") WHERE "splitwise_id" IS NOT NULL`);
+            return;
+        }
+
         await queryRunner.query(`CREATE EXTENSION IF NOT EXISTS "uuid-ossp"`);
         await queryRunner.query(`CREATE EXTENSION IF NOT EXISTS "citext"`);
         await queryRunner.query(`CREATE TYPE "public"."user_role" AS ENUM('user', 'admin', 'super_admin')`);

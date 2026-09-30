@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react';
-import { Check, Copy, FileJson, FileSpreadsheet, Loader2, UploadCloud } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Copy, Download, Loader2, Upload } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
+import { downloadFile } from '@/utils/download.utils';
 import { statementSyncApi } from '../api';
 
 const ACCEPT = '.json,.xlsx,.xls,.csv';
@@ -13,13 +14,16 @@ interface PrepareStepProps {
 }
 
 export function PrepareStep({ onFile, isParsing }: PrepareStepProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
   const [copied, setCopied] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
 
   // Prefetched so the copy runs inside the click itself — Safari rejects clipboard writes
   // that happen after an await.
-  const { data: kit } = useQuery({
+  const {
+    data: kit,
+    isError: kitFailed,
+    refetch: refetchKit,
+  } = useQuery({
     queryKey: ['statement-sync', 'kit'],
     queryFn: statementSyncApi.getKit,
   });
@@ -31,22 +35,17 @@ export function PrepareStep({ onFile, isParsing }: PrepareStepProps) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error('Could not copy the prompt');
+      toast.error('Your browser blocked clipboard access');
     }
   };
 
   const download = async (kind: 'json' | 'xlsx') => {
     try {
-      const blob =
+      const content =
         kind === 'json'
-          ? new Blob([JSON.stringify(kit?.jsonTemplate, null, 2)], { type: 'application/json' })
+          ? JSON.stringify(kit?.jsonTemplate, null, 2)
           : await statementSyncApi.downloadExcelTemplate();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `statement-template.${kind}`;
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadFile(content, `statement-template.${kind}`, 'application/json');
     } catch {
       toast.error('Could not download the template');
     }
@@ -57,50 +56,11 @@ export function PrepareStep({ onFile, isParsing }: PrepareStepProps) {
   };
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <section className="rounded-xl border border-border p-5 space-y-4">
-        <div>
-          <h3 className="text-sm font-semibold text-foreground">1. Convert your statement</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Paste the prompt into ChatGPT, Claude or Gemini together with your statement PDFs. It
-            already knows your account names, so the result is ready to upload — one file can hold
-            several accounts.
-          </p>
-        </div>
-        <Button type="button" onClick={copyPrompt} disabled={!kit} className="w-full">
-          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-          {copied ? 'Prompt copied' : 'Copy AI prompt'}
-        </Button>
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            className="flex-1"
-            disabled={!kit}
-            onClick={() => download('json')}
-          >
-            <FileJson className="h-4 w-4" />
-            JSON template
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="flex-1"
-            onClick={() => download('xlsx')}
-          >
-            <FileSpreadsheet className="h-4 w-4" />
-            Excel template
-          </Button>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Filling it in by hand? Use a template — in Excel, repeat the account columns on every row.
-        </p>
-      </section>
-
-      <section
-        className={`rounded-xl border-2 border-dashed p-5 flex flex-col items-center justify-center text-center gap-3 transition-colors ${
-          isDragging ? 'border-primary bg-primary/5' : 'border-border'
-        }`}
+    <div className="mx-auto max-w-2xl space-y-6">
+      <label
+        className={`flex cursor-pointer flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-14 text-center transition-colors focus-within:ring-2 focus-within:ring-ring ${
+          isDragging ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/40'
+        } ${isParsing ? 'pointer-events-none opacity-70' : ''}`}
         onDragOver={(e) => {
           e.preventDefault();
           setIsDragging(true);
@@ -112,36 +72,74 @@ export function PrepareStep({ onFile, isParsing }: PrepareStepProps) {
           pick(e.dataTransfer.files);
         }}
       >
-        <h3 className="text-sm font-semibold text-foreground">2. Upload the file</h3>
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
+          {isParsing ? (
+            <Loader2 className="h-5 w-5 animate-spin text-primary" />
+          ) : (
+            <Upload className="h-5 w-5" />
+          )}
+        </span>
         {isParsing ? (
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <span className="text-sm font-medium text-foreground">
+            Comparing with your transactions…
+          </span>
         ) : (
-          <UploadCloud className="h-8 w-8 text-muted-foreground" />
+          <>
+            <span className="text-sm font-medium text-foreground">
+              Drop a statement file, or <span className="text-primary">browse</span>
+            </span>
+            <span className="text-xs text-muted-foreground">
+              JSON, Excel or CSV · one file can cover several accounts
+            </span>
+          </>
         )}
-        <p className="text-sm text-muted-foreground">
-          {isParsing
-            ? 'Matching against your transactions…'
-            : 'Drop a .json, .xlsx or .csv file here'}
-        </p>
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={isParsing}
-          onClick={() => inputRef.current?.click()}
-        >
-          Choose file
-        </Button>
         <input
-          ref={inputRef}
           type="file"
           accept={ACCEPT}
-          className="hidden"
+          className="sr-only"
+          disabled={isParsing}
           onChange={(e) => {
             pick(e.target.files);
             e.target.value = '';
           }}
         />
-      </section>
+      </label>
+
+      <div className="space-y-3 border-t border-border pt-5">
+        <p className="text-sm text-muted-foreground">
+          <span className="font-medium text-foreground">Only have a PDF?</span> Paste the prompt
+          into ChatGPT, Claude or Gemini along with it, then upload the file it gives back. To fill
+          one in by hand, start from a template.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" size="sm" onClick={copyPrompt} disabled={!kit}>
+            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            {copied ? 'Copied' : 'Copy AI prompt'}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={!kit}
+            onClick={() => download('json')}
+          >
+            <Download className="h-4 w-4" />
+            JSON template
+          </Button>
+          <Button type="button" size="sm" variant="outline" onClick={() => download('xlsx')}>
+            <Download className="h-4 w-4" />
+            Excel template
+          </Button>
+        </div>
+        {kitFailed && (
+          <p className="text-sm text-destructive">
+            Couldn’t load the prompt.{' '}
+            <button type="button" className="underline" onClick={() => refetchKit()}>
+              Try again
+            </button>
+          </p>
+        )}
+      </div>
     </div>
   );
 }
