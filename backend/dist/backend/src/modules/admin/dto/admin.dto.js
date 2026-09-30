@@ -57,4 +57,3 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Number)
 ], SystemStatsDto.prototype, "days", void 0);
-//# sourceMappingURL=admin.dto.js.map

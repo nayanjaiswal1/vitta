@@ -113,4 +113,3 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], UpdateInvestmentDto.prototype, "isActive", void 0);
-//# sourceMappingURL=investment.dto.js.map

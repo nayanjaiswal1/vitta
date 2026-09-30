@@ -66,4 +66,3 @@ async function promoteToAdmin() {
     }
 }
 promoteToAdmin();
-//# sourceMappingURL=promote-to-admin.js.map

@@ -45,4 +45,3 @@ exports.AuthJobsProcessor = AuthJobsProcessor = AuthJobsProcessor_1 = __decorate
     (0, bull_1.Processor)(exports.AUTH_JOBS_QUEUE),
     __metadata("design:paramtypes", [auth_service_1.AuthService])
 ], AuthJobsProcessor);
-//# sourceMappingURL=auth-jobs.processor.js.map

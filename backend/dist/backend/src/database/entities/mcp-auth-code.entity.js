@@ -58,4 +58,3 @@ exports.McpAuthCode = McpAuthCode = __decorate([
     (0, typeorm_1.Unique)(['codeHash']),
     (0, typeorm_1.Index)(['expiresAt'])
 ], McpAuthCode);
-//# sourceMappingURL=mcp-auth-code.entity.js.map

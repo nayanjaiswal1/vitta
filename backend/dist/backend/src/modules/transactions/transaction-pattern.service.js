@@ -249,4 +249,3 @@ exports.TransactionPatternService = TransactionPatternService = TransactionPatte
     __metadata("design:paramtypes", [typeorm_2.Repository,
         typeorm_2.Repository])
 ], TransactionPatternService);
-//# sourceMappingURL=transaction-pattern.service.js.map

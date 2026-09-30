@@ -66,4 +66,3 @@ exports.AuditLog = AuditLog = __decorate([
     (0, typeorm_1.Index)(['entityKind', 'entityId', 'createdAt']),
     (0, typeorm_1.Index)(['userId', 'createdAt'])
 ], AuditLog);
-//# sourceMappingURL=audit-log.entity.js.map

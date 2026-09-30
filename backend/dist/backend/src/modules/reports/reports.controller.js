@@ -266,4 +266,3 @@ exports.ReportsController = ReportsController = __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     __metadata("design:paramtypes", [reports_service_1.ReportsService])
 ], ReportsController);
-//# sourceMappingURL=reports.controller.js.map

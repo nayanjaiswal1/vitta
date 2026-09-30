@@ -1215,4 +1215,3 @@ exports.TransactionsService = TransactionsService = TransactionsService_1 = __de
         transaction_collaboration_service_1.TransactionCollaborationService,
         transaction_pattern_service_1.TransactionPatternService, Object])
 ], TransactionsService);
-//# sourceMappingURL=transactions.service.js.map

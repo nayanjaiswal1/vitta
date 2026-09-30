@@ -100,4 +100,3 @@ exports.McpController = McpController = __decorate([
     (0, swagger_1.ApiTags)('MCP (AI Agent Protocol) - legacy REST'),
     __metadata("design:paramtypes", [mcp_service_1.McpService])
 ], McpController);
-//# sourceMappingURL=mcp.controller.js.map

@@ -106,4 +106,3 @@ exports.UsageTracking = UsageTracking = __decorate([
     (0, typeorm_1.Check)(`"period_month" BETWEEN 1 AND 12`),
     (0, typeorm_1.Check)(`"period_year" BETWEEN 2000 AND 2200`)
 ], UsageTracking);
-//# sourceMappingURL=usage-tracking.entity.js.map

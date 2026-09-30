@@ -20,4 +20,3 @@ exports.COOKIE_EXPIRY = {
     REFRESH_TOKEN: 30 * 24 * 60 * 60 * 1000,
 };
 __exportStar(require("./auth.constants"), exports);
-//# sourceMappingURL=index.js.map

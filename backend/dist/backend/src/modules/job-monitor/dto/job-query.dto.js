@@ -67,4 +67,3 @@ __decorate([
     (0, class_validator_1.IsEnum)(['ASC', 'DESC']),
     __metadata("design:type", String)
 ], JobQueryDto.prototype, "sortOrder", void 0);
-//# sourceMappingURL=job-query.dto.js.map

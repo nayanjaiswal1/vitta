@@ -358,4 +358,3 @@ exports.HouseholdService = HouseholdService = __decorate([
         redis_lock_service_1.RedisLockService,
         audit_service_1.AuditService])
 ], HouseholdService);
-//# sourceMappingURL=household.service.js.map

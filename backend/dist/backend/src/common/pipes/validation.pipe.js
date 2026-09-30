@@ -10,4 +10,3 @@ exports.ValidationPipe = new common_1.ValidationPipe({
         enableImplicitConversion: true,
     },
 });
-//# sourceMappingURL=validation.pipe.js.map

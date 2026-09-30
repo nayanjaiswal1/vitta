@@ -41,4 +41,3 @@ __decorate([
 exports.TransactionTag = TransactionTag = __decorate([
     (0, typeorm_1.Entity)({ name: 'transaction_tags' })
 ], TransactionTag);
-//# sourceMappingURL=transaction-tag.entity.js.map

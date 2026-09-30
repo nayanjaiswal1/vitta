@@ -646,4 +646,3 @@ exports.ReportGeneratorService = ReportGeneratorService = ReportGeneratorService
         typeorm_2.Repository,
         typeorm_2.Repository])
 ], ReportGeneratorService);
-//# sourceMappingURL=report-generator.service.js.map

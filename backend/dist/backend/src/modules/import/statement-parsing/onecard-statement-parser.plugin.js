@@ -45,4 +45,3 @@ exports.OneCardStatementParserPlugin = OneCardStatementParserPlugin = __decorate
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [onecard_statement_parser_service_1.OneCardStatementParserService])
 ], OneCardStatementParserPlugin);
-//# sourceMappingURL=onecard-statement-parser.plugin.js.map

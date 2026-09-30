@@ -80,7 +80,7 @@ jobs:
       # stale dist ships old code. Rebuild locally and commit if this fails.
       - name: Committed dist matches source
         run: |
-          changes=$(git status --porcelain -- backend/dist ':!backend/dist/tsconfig.tsbuildinfo')
+          changes=$(git status --porcelain -- backend/dist)
           if [ -n "$changes" ]; then
             echo "::error::backend/dist is stale — run 'npm run build' in backend and commit dist"
             echo "$changes"

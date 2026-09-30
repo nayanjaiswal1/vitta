@@ -378,4 +378,3 @@ exports.MembershipService = MembershipService = __decorate([
         audit_service_1.AuditService,
         notification_service_1.NotificationService])
 ], MembershipService);
-//# sourceMappingURL=membership.service.js.map

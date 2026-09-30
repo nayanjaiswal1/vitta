@@ -117,4 +117,3 @@ exports.Invoice = Invoice = __decorate([
     (0, typeorm_1.Check)(`"total" >= 0 AND "subtotal" >= 0 AND "tax" >= 0 AND "discount" >= 0`),
     (0, typeorm_1.Check)(`"currency" = upper("currency") AND length("currency") = 3`)
 ], Invoice);
-//# sourceMappingURL=invoice.entity.js.map

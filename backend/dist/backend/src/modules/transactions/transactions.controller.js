@@ -196,4 +196,3 @@ exports.TransactionsController = TransactionsController = __decorate([
         ai_service_1.AiService,
         groups_service_1.GroupsService])
 ], TransactionsController);
-//# sourceMappingURL=transactions.controller.js.map

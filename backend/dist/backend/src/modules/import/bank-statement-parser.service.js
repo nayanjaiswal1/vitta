@@ -105,4 +105,3 @@ exports.BankStatementParserService = BankStatementParserService = BankStatementP
         statement_normalizer_service_1.StatementNormalizerService,
         statement_parsing_pipeline_service_1.StatementParsingPipelineService])
 ], BankStatementParserService);
-//# sourceMappingURL=bank-statement-parser.service.js.map

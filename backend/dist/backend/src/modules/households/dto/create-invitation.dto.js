@@ -29,4 +29,3 @@ __decorate([
     (0, class_validator_1.MaxLength)(500),
     __metadata("design:type", String)
 ], CreateInvitationDto.prototype, "message", void 0);
-//# sourceMappingURL=create-invitation.dto.js.map

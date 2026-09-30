@@ -35,4 +35,3 @@ exports.McpOAuthClient = McpOAuthClient = __decorate([
     (0, typeorm_1.Entity)({ name: 'mcp_oauth_clients' }),
     (0, typeorm_1.Unique)(['clientId'])
 ], McpOAuthClient);
-//# sourceMappingURL=mcp-oauth-client.entity.js.map

@@ -89,4 +89,3 @@ exports.AddonCatalog = AddonCatalog = __decorate([
     (0, typeorm_1.Check)(`"price" >= 0`),
     (0, typeorm_1.Check)(`"currency" = upper("currency") AND length("currency") = 3`)
 ], AddonCatalog);
-//# sourceMappingURL=addon-catalog.entity.js.map

@@ -23,4 +23,3 @@ exports.TrainingDataModule = TrainingDataModule = __decorate([
         exports: [training_data_service_1.TrainingDataService],
     })
 ], TrainingDataModule);
-//# sourceMappingURL=training-data.module.js.map

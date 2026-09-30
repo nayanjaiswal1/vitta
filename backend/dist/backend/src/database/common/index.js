@@ -18,4 +18,3 @@ __exportStar(require("./base.entity"), exports);
 __exportStar(require("./money"), exports);
 __exportStar(require("./naming-strategy"), exports);
 __exportStar(require("./transformers"), exports);
-//# sourceMappingURL=index.js.map

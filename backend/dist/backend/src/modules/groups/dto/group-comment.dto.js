@@ -39,4 +39,3 @@ __decorate([
     (0, class_validator_1.MaxLength)(5000),
     __metadata("design:type", String)
 ], UpdateGroupCommentDto.prototype, "content", void 0);
-//# sourceMappingURL=group-comment.dto.js.map

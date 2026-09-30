@@ -45,4 +45,3 @@ exports.CreditCardStatementParserPlugin = CreditCardStatementParserPlugin = __de
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [credit_card_statement_parser_service_1.CreditCardStatementParserService])
 ], CreditCardStatementParserPlugin);
-//# sourceMappingURL=credit-card-statement-parser.plugin.js.map

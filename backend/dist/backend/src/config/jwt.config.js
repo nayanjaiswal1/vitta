@@ -24,4 +24,3 @@ exports.jwtConfig = (0, config_1.registerAs)('jwt', () => ({
         : getSecret('JWT_REFRESH_SECRET', 'dev-refresh-secret-not-for-production', isProduction),
     refreshExpiresIn: process.env.JWT_REFRESH_EXPIRATION || '30d',
 }));
-//# sourceMappingURL=jwt.config.js.map

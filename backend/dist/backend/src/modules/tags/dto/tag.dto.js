@@ -53,4 +53,3 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], UpdateTagDto.prototype, "description", void 0);
-//# sourceMappingURL=tag.dto.js.map

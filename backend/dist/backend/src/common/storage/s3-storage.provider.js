@@ -157,4 +157,3 @@ exports.S3StorageProvider = S3StorageProvider = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [config_1.ConfigService])
 ], S3StorageProvider);
-//# sourceMappingURL=s3-storage.provider.js.map

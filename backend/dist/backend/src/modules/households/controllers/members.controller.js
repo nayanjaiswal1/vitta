@@ -150,4 +150,3 @@ exports.MembersController = MembersController = __decorate([
     (0, common_1.Controller)('households/:householdId/members'),
     __metadata("design:paramtypes", [membership_service_1.MembershipService])
 ], MembersController);
-//# sourceMappingURL=members.controller.js.map

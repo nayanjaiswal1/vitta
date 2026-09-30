@@ -356,4 +356,3 @@ __decorate([
     (0, class_validator_1.IsString)({ message: 'End date must be a string in ISO format' }),
     __metadata("design:type", String)
 ], GetStatsDto.prototype, "endDate", void 0);
-//# sourceMappingURL=transaction.dto.js.map

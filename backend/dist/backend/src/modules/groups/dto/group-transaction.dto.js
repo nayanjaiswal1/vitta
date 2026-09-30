@@ -144,4 +144,3 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], SettleUpDto.prototype, "notes", void 0);
-//# sourceMappingURL=group-transaction.dto.js.map

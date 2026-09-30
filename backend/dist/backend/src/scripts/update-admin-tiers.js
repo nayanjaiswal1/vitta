@@ -72,4 +72,3 @@ async function updateAdminTiers() {
     }
 }
 updateAdminTiers();
-//# sourceMappingURL=update-admin-tiers.js.map

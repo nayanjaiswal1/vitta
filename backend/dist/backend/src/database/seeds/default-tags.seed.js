@@ -38,4 +38,3 @@ async function seedDefaultTags(dataSource) {
     }
     console.log('Default tags seeded successfully');
 }
-//# sourceMappingURL=default-tags.seed.js.map

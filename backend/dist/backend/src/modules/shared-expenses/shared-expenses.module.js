@@ -27,4 +27,3 @@ exports.SharedExpensesModule = SharedExpensesModule = __decorate([
         exports: [shared_expenses_service_1.SharedExpensesService],
     })
 ], SharedExpensesModule);
-//# sourceMappingURL=shared-expenses.module.js.map

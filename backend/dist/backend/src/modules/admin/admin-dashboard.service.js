@@ -248,4 +248,3 @@ exports.AdminDashboardService = AdminDashboardService = __decorate([
         typeorm_2.Repository,
         typeorm_2.Repository])
 ], AdminDashboardService);
-//# sourceMappingURL=admin-dashboard.service.js.map

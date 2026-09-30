@@ -144,4 +144,3 @@ exports.TrainingDataService = TrainingDataService = TrainingDataService_1 = __de
     __param(0, (0, typeorm_1.InjectRepository)(bank_statement_training_data_entity_1.BankStatementTrainingData)),
     __metadata("design:paramtypes", [typeorm_2.Repository])
 ], TrainingDataService);
-//# sourceMappingURL=training-data.service.js.map

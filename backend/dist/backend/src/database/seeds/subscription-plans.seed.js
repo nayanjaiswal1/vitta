@@ -71,4 +71,3 @@ async function seedSubscriptionPlans(dataSource) {
     }
     console.log('✓ Subscription plans seeded successfully!');
 }
-//# sourceMappingURL=subscription-plans.seed.js.map

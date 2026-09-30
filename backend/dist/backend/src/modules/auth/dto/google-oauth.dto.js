@@ -42,4 +42,3 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], GoogleOAuthDto.prototype, "redirectUri", void 0);
-//# sourceMappingURL=google-oauth.dto.js.map

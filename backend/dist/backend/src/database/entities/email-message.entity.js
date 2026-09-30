@@ -125,4 +125,3 @@ exports.EmailMessage = EmailMessage = __decorate([
     (0, typeorm_1.Index)(['connectionId', 'parsingStatus']),
     (0, typeorm_1.Index)(['threadId'])
 ], EmailMessage);
-//# sourceMappingURL=email-message.entity.js.map

@@ -8,4 +8,3 @@ var InsightSeverity;
     InsightSeverity["SUCCESS"] = "success";
     InsightSeverity["ERROR"] = "error";
 })(InsightSeverity || (exports.InsightSeverity = InsightSeverity = {}));
-//# sourceMappingURL=insights-response.dto.js.map

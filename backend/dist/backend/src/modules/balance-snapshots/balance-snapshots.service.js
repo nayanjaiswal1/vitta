@@ -205,4 +205,3 @@ exports.BalanceSnapshotsService = BalanceSnapshotsService = __decorate([
         typeorm_2.Repository,
         typeorm_2.Repository])
 ], BalanceSnapshotsService);
-//# sourceMappingURL=balance-snapshots.service.js.map

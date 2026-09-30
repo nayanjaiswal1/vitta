@@ -24,4 +24,3 @@ exports.StatementSyncModule = StatementSyncModule = __decorate([
         providers: [statement_sync_service_1.StatementSyncService],
     })
 ], StatementSyncModule);
-//# sourceMappingURL=statement-sync.module.js.map

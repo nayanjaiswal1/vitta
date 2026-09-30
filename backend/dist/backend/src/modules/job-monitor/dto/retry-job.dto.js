@@ -22,4 +22,3 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], RetryJobDto.prototype, "resetAttempts", void 0);
-//# sourceMappingURL=retry-job.dto.js.map

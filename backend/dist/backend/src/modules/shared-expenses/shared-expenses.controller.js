@@ -137,4 +137,3 @@ exports.SharedExpensesController = SharedExpensesController = __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     __metadata("design:paramtypes", [shared_expenses_service_1.SharedExpensesService])
 ], SharedExpensesController);
-//# sourceMappingURL=shared-expenses.controller.js.map

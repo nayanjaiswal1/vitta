@@ -78,4 +78,3 @@ exports.SeedCategoriesController = SeedCategoriesController = __decorate([
     __param(0, (0, typeorm_1.InjectRepository)(entities_1.Category)),
     __metadata("design:paramtypes", [typeorm_2.Repository])
 ], SeedCategoriesController);
-//# sourceMappingURL=seed-categories.controller.js.map

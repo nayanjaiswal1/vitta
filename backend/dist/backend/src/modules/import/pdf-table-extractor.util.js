@@ -94,4 +94,3 @@ function extractTablesFromText(text) {
     flush();
     return tables;
 }
-//# sourceMappingURL=pdf-table-extractor.util.js.map

@@ -180,4 +180,3 @@ exports.BudgetsController = BudgetsController = __decorate([
     (0, common_1.Controller)('budgets'),
     __metadata("design:paramtypes", [budgets_service_1.BudgetsService])
 ], BudgetsController);
-//# sourceMappingURL=budgets.controller.js.map

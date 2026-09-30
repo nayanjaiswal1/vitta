@@ -49,4 +49,3 @@ exports.GeminiStatementAiProvider = GeminiStatementAiProvider = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [bank_statement_ai_parser_service_1.BankStatementAiParserService])
 ], GeminiStatementAiProvider);
-//# sourceMappingURL=gemini-statement-ai.provider.js.map

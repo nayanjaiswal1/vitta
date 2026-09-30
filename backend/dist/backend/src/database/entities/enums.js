@@ -530,4 +530,3 @@ var ReminderStatus;
     ReminderStatus["COMPLETED"] = "completed";
     ReminderStatus["CANCELLED"] = "cancelled";
 })(ReminderStatus || (exports.ReminderStatus = ReminderStatus = {}));
-//# sourceMappingURL=enums.js.map

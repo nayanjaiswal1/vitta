@@ -15,4 +15,3 @@ exports.uploadConfig = (0, config_1.registerAs)('upload', () => ({
         'image/jpg',
     ],
 }));
-//# sourceMappingURL=upload.config.js.map

@@ -219,4 +219,3 @@ exports.SplitwiseSyncService = SplitwiseSyncService = SplitwiseSyncService_1 = _
         splitwise_service_1.SplitwiseService,
         groups_service_1.GroupsService])
 ], SplitwiseSyncService);
-//# sourceMappingURL=splitwise-sync.service.js.map

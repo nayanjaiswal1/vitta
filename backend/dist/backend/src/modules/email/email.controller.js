@@ -230,4 +230,3 @@ exports.EmailController = EmailController = __decorate([
     __param(1, (0, bull_1.InjectQueue)('email')),
     __metadata("design:paramtypes", [email_service_1.EmailService, Object])
 ], EmailController);
-//# sourceMappingURL=email.controller.js.map

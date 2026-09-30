@@ -79,4 +79,3 @@ exports.SubscriptionPlan = SubscriptionPlan = __decorate([
     (0, typeorm_1.Check)(`"monthly_price" >= 0 AND "yearly_price" >= 0`),
     (0, typeorm_1.Check)(`"currency" = upper("currency") AND length("currency") = 3`)
 ], SubscriptionPlan);
-//# sourceMappingURL=subscription-plan.entity.js.map

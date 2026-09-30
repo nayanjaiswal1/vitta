@@ -222,4 +222,3 @@ __decorate([
     (0, class_validator_1.IsObject)(),
     __metadata("design:type", Object)
 ], EnrichedMessageDto.prototype, "context", void 0);
-//# sourceMappingURL=parsed-message.dto.js.map

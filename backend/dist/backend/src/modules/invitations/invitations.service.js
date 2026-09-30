@@ -169,4 +169,3 @@ exports.InvitationsService = InvitationsService = InvitationsService_1 = __decor
         config_1.ConfigService,
         mail_service_1.MailService])
 ], InvitationsService);
-//# sourceMappingURL=invitations.service.js.map

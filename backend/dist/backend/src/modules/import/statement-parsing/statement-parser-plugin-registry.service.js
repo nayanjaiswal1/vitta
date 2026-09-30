@@ -38,4 +38,3 @@ exports.StatementParserPluginRegistryService = StatementParserPluginRegistryServ
         credit_card_statement_parser_plugin_1.CreditCardStatementParserPlugin,
         onecard_statement_parser_plugin_1.OneCardStatementParserPlugin])
 ], StatementParserPluginRegistryService);
-//# sourceMappingURL=statement-parser-plugin-registry.service.js.map

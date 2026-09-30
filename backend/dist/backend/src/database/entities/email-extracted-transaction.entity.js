@@ -89,4 +89,3 @@ exports.EmailExtractedTransaction = EmailExtractedTransaction = __decorate([
     (0, typeorm_1.Check)(`"amount" >= 0`),
     (0, typeorm_1.Check)(`"confidence" BETWEEN 0 AND 1`)
 ], EmailExtractedTransaction);
-//# sourceMappingURL=email-extracted-transaction.entity.js.map

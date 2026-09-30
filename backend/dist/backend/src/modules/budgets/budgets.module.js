@@ -32,4 +32,3 @@ exports.BudgetsModule = BudgetsModule = __decorate([
         exports: [budgets_service_1.BudgetsService],
     })
 ], BudgetsModule);
-//# sourceMappingURL=budgets.module.js.map

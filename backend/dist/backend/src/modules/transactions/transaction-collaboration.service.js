@@ -381,4 +381,3 @@ exports.TransactionCollaborationService = TransactionCollaborationService;
 exports.TransactionCollaborationService = TransactionCollaborationService = __decorate([
     (0, common_1.Injectable)()
 ], TransactionCollaborationService);
-//# sourceMappingURL=transaction-collaboration.service.js.map

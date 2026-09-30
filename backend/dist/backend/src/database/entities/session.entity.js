@@ -76,4 +76,3 @@ exports.Session = Session = __decorate([
     (0, typeorm_1.Index)(['userId', 'revokedAt']),
     (0, typeorm_1.Index)(['refreshTokenHash'], { unique: true })
 ], Session);
-//# sourceMappingURL=session.entity.js.map

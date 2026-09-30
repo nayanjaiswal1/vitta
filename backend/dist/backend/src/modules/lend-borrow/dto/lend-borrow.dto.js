@@ -165,4 +165,3 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], RecordPaymentDto.prototype, "notes", void 0);
-//# sourceMappingURL=lend-borrow.dto.js.map

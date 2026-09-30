@@ -500,4 +500,3 @@ function getUpgradeFeatures(currentTier, targetTier) {
     const targetFeatures = getTierFeatures(targetTier);
     return targetFeatures.filter((feature) => !currentFeatures.has(feature));
 }
-//# sourceMappingURL=subscription-config.js.map

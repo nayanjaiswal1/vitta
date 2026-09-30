@@ -76,4 +76,3 @@ class CitationBuilder {
     }
 }
 exports.CitationBuilder = CitationBuilder;
-//# sourceMappingURL=citation-builder.js.map

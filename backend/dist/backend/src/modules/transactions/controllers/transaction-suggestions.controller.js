@@ -47,4 +47,3 @@ exports.TransactionSuggestionsController = TransactionSuggestionsController = __
     (0, common_1.Controller)('transactions/suggestions'),
     __metadata("design:paramtypes", [transaction_pattern_service_1.TransactionPatternService])
 ], TransactionSuggestionsController);
-//# sourceMappingURL=transaction-suggestions.controller.js.map

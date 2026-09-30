@@ -21,4 +21,3 @@ exports.HealthModule = HealthModule = __decorate([
         exports: [health_service_1.HealthService],
     })
 ], HealthModule);
-//# sourceMappingURL=health.module.js.map

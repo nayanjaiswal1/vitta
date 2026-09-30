@@ -114,4 +114,3 @@ exports.PromoCode = PromoCode = __decorate([
     (0, typeorm_1.Check)(`"discount_value" IS NULL OR "discount_value" >= 0`),
     (0, typeorm_1.Check)(`"minimum_purchase_amount" IS NULL OR "minimum_purchase_amount" >= 0`)
 ], PromoCode);
-//# sourceMappingURL=promo-code.entity.js.map

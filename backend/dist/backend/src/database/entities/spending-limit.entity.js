@@ -119,4 +119,3 @@ exports.SpendingLimit = SpendingLimit = __decorate([
     (0, typeorm_1.Check)(`"amount" > 0`),
     (0, typeorm_1.Check)(`("period" <> 'custom') OR ("period" = 'custom' AND "start_date" IS NOT NULL AND "end_date" IS NOT NULL)`)
 ], SpendingLimit);
-//# sourceMappingURL=spending-limit.entity.js.map

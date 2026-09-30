@@ -278,4 +278,3 @@ exports.AiProviderService = AiProviderService = AiProviderService_1 = __decorate
     __metadata("design:paramtypes", [typeorm_2.Repository,
         ollama_service_1.OllamaService])
 ], AiProviderService);
-//# sourceMappingURL=ai-provider.service.js.map

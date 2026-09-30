@@ -219,4 +219,3 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], GenerateBudgetDto.prototype, "additionalContext", void 0);
-//# sourceMappingURL=ai.dto.js.map

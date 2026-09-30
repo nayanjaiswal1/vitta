@@ -26,4 +26,3 @@ __decorate([
     (0, class_validator_1.IsNumber)(),
     __metadata("design:type", Number)
 ], UpdateSpendingLimitDto.prototype, "version", void 0);
-//# sourceMappingURL=update-spending-limit.dto.js.map

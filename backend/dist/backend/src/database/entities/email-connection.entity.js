@@ -121,4 +121,3 @@ exports.EmailConnection = EmailConnection = __decorate([
     (0, typeorm_1.Index)(['userId', 'status']),
     (0, typeorm_1.Check)(`("imap_port" IS NULL) OR ("imap_port" BETWEEN 1 AND 65535)`)
 ], EmailConnection);
-//# sourceMappingURL=email-connection.entity.js.map

@@ -156,4 +156,3 @@ exports.RemindersController = RemindersController = __decorate([
     (0, common_1.Controller)('reminders'),
     __metadata("design:paramtypes", [reminders_service_1.RemindersService])
 ], RemindersController);
-//# sourceMappingURL=reminders.controller.js.map

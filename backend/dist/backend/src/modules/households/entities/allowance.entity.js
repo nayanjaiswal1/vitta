@@ -110,4 +110,3 @@ exports.Allowance = Allowance = __decorate([
     (0, typeorm_1.Index)(['nextPaymentDate']),
     (0, typeorm_1.Check)(`"amount" > 0`)
 ], Allowance);
-//# sourceMappingURL=allowance.entity.js.map

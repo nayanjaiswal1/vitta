@@ -96,4 +96,3 @@ __decorate([
     (0, class_validator_1.IsUUID)('4', { each: true }),
     __metadata("design:type", Array)
 ], ApplyStatementSyncDto.prototype, "reconciledAccountIds", void 0);
-//# sourceMappingURL=apply-statement-sync.dto.js.map

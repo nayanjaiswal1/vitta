@@ -117,4 +117,3 @@ function mapSplitwiseExpense(expense, memberIdBySplitwiseUserId, categoryIdByLow
     });
     return { ...base, kind: entities_1.LedgerEntryKind.EXPENSE, entries };
 }
-//# sourceMappingURL=splitwise-mapper.js.map

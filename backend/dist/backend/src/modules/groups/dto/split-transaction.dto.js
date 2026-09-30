@@ -145,4 +145,3 @@ __decorate([
     (0, class_validator_1.IsObject)(),
     __metadata("design:type", Object)
 ], SplitTransactionDto.prototype, "splits", void 0);
-//# sourceMappingURL=split-transaction.dto.js.map

@@ -47,4 +47,3 @@ exports.ReportsModule = ReportsModule = __decorate([
         exports: [reports_service_1.ReportsService],
     })
 ], ReportsModule);
-//# sourceMappingURL=reports.module.js.map

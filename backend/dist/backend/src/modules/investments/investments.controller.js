@@ -148,4 +148,3 @@ exports.InvestmentsController = InvestmentsController = __decorate([
     (0, common_1.Controller)('investments'),
     __metadata("design:paramtypes", [investments_service_1.InvestmentsService])
 ], InvestmentsController);
-//# sourceMappingURL=investments.controller.js.map

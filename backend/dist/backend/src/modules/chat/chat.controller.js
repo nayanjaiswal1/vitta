@@ -244,4 +244,3 @@ exports.ChatController = ChatController = __decorate([
     (0, common_1.Controller)('chat'),
     __metadata("design:paramtypes", [chat_service_1.ChatService])
 ], ChatController);
-//# sourceMappingURL=chat.controller.js.map

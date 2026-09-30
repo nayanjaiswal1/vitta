@@ -49,4 +49,3 @@ exports.UserCategoryPreference = UserCategoryPreference = __decorate([
         unique: true,
     })
 ], UserCategoryPreference);
-//# sourceMappingURL=user-category-preference.entity.js.map

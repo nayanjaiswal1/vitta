@@ -24,4 +24,3 @@ exports.BalanceSnapshotsModule = BalanceSnapshotsModule = __decorate([
         exports: [balance_snapshots_service_1.BalanceSnapshotsService],
     })
 ], BalanceSnapshotsModule);
-//# sourceMappingURL=balance-snapshots.module.js.map

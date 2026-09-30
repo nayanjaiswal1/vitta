@@ -291,4 +291,3 @@ exports.OcrSpaceService = OcrSpaceService = OcrSpaceService_1 = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [config_1.ConfigService])
 ], OcrSpaceService);
-//# sourceMappingURL=ocr-space.service.js.map

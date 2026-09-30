@@ -25,4 +25,3 @@ exports.AccountsModule = AccountsModule = __decorate([
         exports: [accounts_service_1.AccountsService, account_matching_service_1.AccountMatchingService],
     })
 ], AccountsModule);
-//# sourceMappingURL=accounts.module.js.map

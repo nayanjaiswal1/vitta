@@ -92,4 +92,3 @@ exports.HealthController = HealthController = __decorate([
     (0, common_1.Controller)('health'),
     __metadata("design:paramtypes", [health_service_1.HealthService])
 ], HealthController);
-//# sourceMappingURL=health.controller.js.map

@@ -382,4 +382,3 @@ exports.InvitationService = InvitationService = __decorate([
         email_service_1.EmailService,
         notification_service_1.NotificationService])
 ], InvitationService);
-//# sourceMappingURL=invitation.service.js.map

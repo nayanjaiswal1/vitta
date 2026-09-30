@@ -44,4 +44,3 @@ __decorate([
     (0, class_validator_1.MaxLength)(50),
     __metadata("design:type", String)
 ], RegisterDto.prototype, "lastName", void 0);
-//# sourceMappingURL=register.dto.js.map

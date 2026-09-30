@@ -63,4 +63,3 @@ exports.ReportsProcessor = ReportsProcessor = ReportsProcessor_1 = __decorate([
     __metadata("design:paramtypes", [reports_service_1.ReportsService,
         report_scheduler_service_1.ReportSchedulerService])
 ], ReportsProcessor);
-//# sourceMappingURL=reports.processor.js.map

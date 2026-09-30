@@ -126,4 +126,3 @@ exports.BulkImportController = BulkImportController = __decorate([
     __metadata("design:paramtypes", [transactions_service_1.TransactionsService,
         transaction_import_service_1.TransactionImportService])
 ], BulkImportController);
-//# sourceMappingURL=bulk-import.controller.js.map

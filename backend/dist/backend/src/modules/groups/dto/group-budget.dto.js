@@ -112,4 +112,3 @@ __decorate([
     (0, class_validator_1.Max)(100),
     __metadata("design:type", Number)
 ], UpdateGroupBudgetDto.prototype, "warningThreshold", void 0);
-//# sourceMappingURL=group-budget.dto.js.map

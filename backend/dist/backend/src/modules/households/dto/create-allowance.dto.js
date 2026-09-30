@@ -91,4 +91,3 @@ __decorate([
     (0, class_validator_1.IsDateString)(),
     __metadata("design:type", Date)
 ], CreateAllowanceDto.prototype, "nextPaymentDate", void 0);
-//# sourceMappingURL=create-allowance.dto.js.map

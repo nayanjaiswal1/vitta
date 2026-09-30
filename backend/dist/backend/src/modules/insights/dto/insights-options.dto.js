@@ -60,4 +60,3 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], InsightsOptionsDto.prototype, "includePredictions", void 0);
-//# sourceMappingURL=insights-options.dto.js.map

@@ -118,4 +118,3 @@ exports.Reminder = Reminder = __decorate([
     (0, typeorm_1.Check)(`"notify_days_before" >= 0 AND "notify_days_before" <= 365`),
     (0, typeorm_1.Check)(`"amount" IS NULL OR "amount" >= 0`)
 ], Reminder);
-//# sourceMappingURL=reminder.entity.js.map

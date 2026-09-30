@@ -39,4 +39,3 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], ValidateAccountMatchDto.prototype, "parsedBankName", void 0);
-//# sourceMappingURL=validate-account-match.dto.js.map

@@ -47,4 +47,3 @@ exports.StorageService = StorageService = __decorate([
     __param(0, (0, common_1.Inject)(storage_constants_1.STORAGE_PROVIDER)),
     __metadata("design:paramtypes", [Object])
 ], StorageService);
-//# sourceMappingURL=storage.service.js.map

@@ -62,4 +62,3 @@ grantPremiumSubscription()
     console.error(error);
     process.exit(1);
 });
-//# sourceMappingURL=grant-all-plans.js.map

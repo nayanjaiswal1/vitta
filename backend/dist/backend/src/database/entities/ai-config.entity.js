@@ -85,4 +85,3 @@ exports.AiConfig = AiConfig = __decorate([
     (0, typeorm_1.Index)(['userId']),
     (0, typeorm_1.Unique)(['userId', 'provider'])
 ], AiConfig);
-//# sourceMappingURL=ai-config.entity.js.map

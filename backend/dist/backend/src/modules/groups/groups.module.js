@@ -55,4 +55,3 @@ exports.GroupsModule = GroupsModule = __decorate([
         ],
     })
 ], GroupsModule);
-//# sourceMappingURL=groups.module.js.map

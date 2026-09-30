@@ -205,4 +205,3 @@ exports.TrainingDataController = TrainingDataController = __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     __metadata("design:paramtypes", [training_data_service_1.TrainingDataService])
 ], TrainingDataController);
-//# sourceMappingURL=training-data.controller.js.map

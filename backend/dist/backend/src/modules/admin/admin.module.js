@@ -25,4 +25,3 @@ exports.AdminModule = AdminModule = __decorate([
         exports: [admin_service_1.AdminService, admin_dashboard_service_1.AdminDashboardService],
     })
 ], AdminModule);
-//# sourceMappingURL=admin.module.js.map

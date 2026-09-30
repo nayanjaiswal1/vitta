@@ -192,4 +192,3 @@ exports.StatementProcessingController = StatementProcessingController = __decora
         document_processing_service_1.DocumentProcessingService,
         storage_service_1.StorageService, Object])
 ], StatementProcessingController);
-//# sourceMappingURL=statement-processing.controller.js.map

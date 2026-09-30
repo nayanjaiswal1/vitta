@@ -209,4 +209,3 @@ function shiftDay(isoDay, days) {
     d.setUTCDate(d.getUTCDate() + days);
     return d.toISOString().slice(0, 10);
 }
-//# sourceMappingURL=statement-sync.service.js.map

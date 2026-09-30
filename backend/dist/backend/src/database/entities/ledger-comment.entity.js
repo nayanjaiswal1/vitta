@@ -67,4 +67,3 @@ exports.LedgerComment = LedgerComment = __decorate([
     (0, typeorm_1.Index)(['groupId', 'createdAt']),
     (0, typeorm_1.Index)(['entryId'])
 ], LedgerComment);
-//# sourceMappingURL=ledger-comment.entity.js.map

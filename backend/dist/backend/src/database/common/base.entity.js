@@ -47,4 +47,3 @@ __decorate([
     (0, typeorm_1.VersionColumn)(),
     __metadata("design:type", Number)
 ], VersionedSoftDeletableEntity.prototype, "version", void 0);
-//# sourceMappingURL=base.entity.js.map

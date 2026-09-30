@@ -432,4 +432,3 @@ exports.BankStatementAiParserService = BankStatementAiParserService = BankStatem
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [gemini_service_1.GeminiService])
 ], BankStatementAiParserService);
-//# sourceMappingURL=bank-statement-ai-parser.service.js.map

@@ -43,4 +43,3 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], RecordTransactionSettlementDto.prototype, "recordedAt", void 0);
-//# sourceMappingURL=record-transaction-settlement.dto.js.map

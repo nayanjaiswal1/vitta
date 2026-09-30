@@ -236,4 +236,3 @@ exports.EmailCategorizationService = EmailCategorizationService = EmailCategoriz
     __param(0, (0, typeorm_1.InjectRepository)(entities_1.Category)),
     __metadata("design:paramtypes", [typeorm_2.Repository])
 ], EmailCategorizationService);
-//# sourceMappingURL=email-categorization.service.js.map

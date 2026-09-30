@@ -156,4 +156,3 @@ exports.AccountsController = AccountsController = __decorate([
     (0, common_1.Controller)('accounts'),
     __metadata("design:paramtypes", [accounts_service_1.AccountsService])
 ], AccountsController);
-//# sourceMappingURL=accounts.controller.js.map

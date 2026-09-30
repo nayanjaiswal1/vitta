@@ -85,4 +85,3 @@ exports.BalanceSnapshotsController = BalanceSnapshotsController = __decorate([
     (0, common_1.Controller)('balance-snapshots'),
     __metadata("design:paramtypes", [balance_snapshots_service_1.BalanceSnapshotsService])
 ], BalanceSnapshotsController);
-//# sourceMappingURL=balance-snapshots.controller.js.map

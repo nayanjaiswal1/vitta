@@ -40,4 +40,3 @@ __decorate([
     (0, class_transformer_1.Type)(() => WidgetConfigDto),
     __metadata("design:type", Array)
 ], UpdateDashboardPreferencesDto.prototype, "widgets", void 0);
-//# sourceMappingURL=update-preferences.dto.js.map

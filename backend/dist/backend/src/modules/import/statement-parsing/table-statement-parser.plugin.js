@@ -47,4 +47,3 @@ exports.TableStatementParserPlugin = TableStatementParserPlugin = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [bank_statement_regex_parser_service_1.BankStatementRegexParserService])
 ], TableStatementParserPlugin);
-//# sourceMappingURL=table-statement-parser.plugin.js.map

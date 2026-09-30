@@ -36,4 +36,3 @@ __decorate([
 exports.UserDashboardPreference = UserDashboardPreference = __decorate([
     (0, typeorm_1.Entity)({ name: 'user_dashboard_preferences' })
 ], UserDashboardPreference);
-//# sourceMappingURL=user-dashboard-preference.entity.js.map

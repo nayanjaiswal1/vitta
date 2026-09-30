@@ -291,4 +291,3 @@ exports.SharedExpensesService = SharedExpensesService = __decorate([
         typeorm_2.DataSource,
         transaction_collaboration_service_1.TransactionCollaborationService])
 ], SharedExpensesService);
-//# sourceMappingURL=shared-expenses.service.js.map

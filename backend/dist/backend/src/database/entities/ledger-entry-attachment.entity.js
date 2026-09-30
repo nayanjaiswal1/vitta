@@ -55,4 +55,3 @@ exports.LedgerEntryAttachment = LedgerEntryAttachment = __decorate([
     (0, typeorm_1.Entity)({ name: 'ledger_entry_attachments' }),
     (0, typeorm_1.Index)(['entryId'])
 ], LedgerEntryAttachment);
-//# sourceMappingURL=ledger-entry-attachment.entity.js.map

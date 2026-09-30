@@ -163,4 +163,3 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], UpdateAiConfigDto.prototype, "isActive", void 0);
-//# sourceMappingURL=ai-config.dto.js.map

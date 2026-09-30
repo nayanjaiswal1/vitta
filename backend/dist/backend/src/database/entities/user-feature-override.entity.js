@@ -62,4 +62,3 @@ exports.UserFeatureOverride = UserFeatureOverride = __decorate([
     (0, typeorm_1.Index)(['userId']),
     (0, typeorm_1.Index)(['expiresAt'])
 ], UserFeatureOverride);
-//# sourceMappingURL=user-feature-override.entity.js.map

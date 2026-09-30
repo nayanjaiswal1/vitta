@@ -66,4 +66,3 @@ exports.DataQualityController = DataQualityController = __decorate([
     (0, common_1.Controller)('data-quality'),
     __metadata("design:paramtypes", [data_quality_service_1.DataQualityService])
 ], DataQualityController);
-//# sourceMappingURL=data-quality.controller.js.map

@@ -14,4 +14,3 @@ exports.storageConfig = (0, config_1.registerAs)('storage', () => ({
         forcePathStyle: process.env.STORAGE_S3_FORCE_PATH_STYLE === 'true',
     },
 }));
-//# sourceMappingURL=storage.config.js.map

@@ -140,4 +140,3 @@ exports.SplitwiseController = SplitwiseController = __decorate([
     __param(1, (0, bull_1.InjectQueue)('splitwise')),
     __metadata("design:paramtypes", [splitwise_service_1.SplitwiseService, Object])
 ], SplitwiseController);
-//# sourceMappingURL=splitwise.controller.js.map

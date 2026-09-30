@@ -75,4 +75,3 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Number)
 ], ExportTransactionsDto.prototype, "maxAmount", void 0);
-//# sourceMappingURL=export-transactions.dto.js.map

@@ -29,4 +29,3 @@ exports.LendBorrowModule = LendBorrowModule = __decorate([
         exports: [lend_borrow_service_1.LendBorrowService],
     })
 ], LendBorrowModule);
-//# sourceMappingURL=lend-borrow.module.js.map

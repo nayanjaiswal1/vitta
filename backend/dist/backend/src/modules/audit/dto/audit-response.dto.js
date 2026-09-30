@@ -19,4 +19,3 @@ exports.UserActivityResponseDto = UserActivityResponseDto;
 class AuditStatisticsDto {
 }
 exports.AuditStatisticsDto = AuditStatisticsDto;
-//# sourceMappingURL=audit-response.dto.js.map

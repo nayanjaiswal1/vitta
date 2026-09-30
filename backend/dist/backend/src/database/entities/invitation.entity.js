@@ -97,4 +97,3 @@ exports.Invitation = Invitation = __decorate([
     (0, typeorm_1.Index)(['tokenHash'], { unique: true }),
     (0, typeorm_1.Index)(['targetId'])
 ], Invitation);
-//# sourceMappingURL=invitation.entity.js.map

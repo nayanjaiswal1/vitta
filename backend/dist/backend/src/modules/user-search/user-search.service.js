@@ -161,4 +161,3 @@ exports.UserSearchService = UserSearchService = __decorate([
         typeorm_2.Repository,
         typeorm_2.Repository])
 ], UserSearchService);
-//# sourceMappingURL=user-search.service.js.map

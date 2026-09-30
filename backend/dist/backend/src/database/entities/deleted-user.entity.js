@@ -41,4 +41,3 @@ exports.DeletedUser = DeletedUser = __decorate([
     (0, typeorm_1.Entity)({ name: 'deleted_users' }),
     (0, typeorm_1.Index)(['originalUserId'], { unique: true })
 ], DeletedUser);
-//# sourceMappingURL=deleted-user.entity.js.map

@@ -44,4 +44,3 @@ exports.ReportShare = ReportShare = __decorate([
     (0, typeorm_1.Index)(['reportId']),
     (0, typeorm_1.Unique)(['reportId', 'sharedWithUserId'])
 ], ReportShare);
-//# sourceMappingURL=report-share.entity.js.map

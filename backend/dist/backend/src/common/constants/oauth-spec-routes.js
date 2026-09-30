@@ -15,4 +15,3 @@ function isOAuthSpecPath(path) {
     const bare = path.split('?')[0];
     return exports.OAUTH_SPEC_PATHS.includes(bare);
 }
-//# sourceMappingURL=oauth-spec-routes.js.map

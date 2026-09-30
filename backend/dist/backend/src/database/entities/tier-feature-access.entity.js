@@ -43,4 +43,3 @@ exports.TierFeatureAccess = TierFeatureAccess = __decorate([
     (0, typeorm_1.Unique)('uq_tier_feature_access__feature_flag_id_tier', ['featureFlagId', 'tier']),
     (0, typeorm_1.Index)(['tier'])
 ], TierFeatureAccess);
-//# sourceMappingURL=tier-feature-access.entity.js.map

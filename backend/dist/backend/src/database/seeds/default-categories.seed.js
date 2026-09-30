@@ -294,4 +294,3 @@ async function seedDefaultCategories(dataSource) {
     }
     console.log('Default categories seeded successfully');
 }
-//# sourceMappingURL=default-categories.seed.js.map

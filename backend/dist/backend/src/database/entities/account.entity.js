@@ -182,4 +182,3 @@ exports.Account = Account = __decorate([
     (0, typeorm_1.Check)(`"matching_confidence" BETWEEN 0 AND 100`),
     (0, typeorm_1.Check)(`"currency" = upper("currency") AND length("currency") = 3`)
 ], Account);
-//# sourceMappingURL=account.entity.js.map

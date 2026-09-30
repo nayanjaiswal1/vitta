@@ -203,4 +203,3 @@ exports.BankStatementTrainingData = BankStatementTrainingData = __decorate([
     (0, typeorm_1.Check)(`"training_weight" >= 0`),
     (0, typeorm_1.Check)(`"processing_cost" >= 0`)
 ], BankStatementTrainingData);
-//# sourceMappingURL=bank-statement-training-data.entity.js.map

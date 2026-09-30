@@ -45,4 +45,3 @@ function parseAmount(amountStr) {
     const cleaned = amountStr.replace(/[$,£€₹]/g, '').trim();
     return parseFloat(cleaned) || 0;
 }
-//# sourceMappingURL=credit-card-statement-fields.util.js.map

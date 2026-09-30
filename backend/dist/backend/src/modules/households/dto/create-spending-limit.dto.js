@@ -102,4 +102,3 @@ __decorate([
     (0, class_validator_1.IsDateString)(),
     __metadata("design:type", Date)
 ], CreateSpendingLimitDto.prototype, "endDate", void 0);
-//# sourceMappingURL=create-spending-limit.dto.js.map

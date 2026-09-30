@@ -85,4 +85,3 @@ exports.Job = Job = __decorate([
     (0, typeorm_1.Check)(`"attempts" >= 0`),
     (0, typeorm_1.Check)(`"max_attempts" > 0`)
 ], Job);
-//# sourceMappingURL=job.entity.js.map

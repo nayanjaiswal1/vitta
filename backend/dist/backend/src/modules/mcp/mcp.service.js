@@ -1545,4 +1545,3 @@ exports.McpService = McpService = McpService_1 = __decorate([
         ai_service_1.AiService,
         job_monitor_service_1.JobMonitorService, Object, typeorm_2.Repository])
 ], McpService);
-//# sourceMappingURL=mcp.service.js.map

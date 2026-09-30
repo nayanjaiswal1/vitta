@@ -154,4 +154,3 @@ __decorate([
     (0, class_validator_1.MaxLength)(64),
     __metadata("design:type", String)
 ], UpdateAccountDto.prototype, "ifscCode", void 0);
-//# sourceMappingURL=account.dto.js.map

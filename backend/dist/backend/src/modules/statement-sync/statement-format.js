@@ -262,4 +262,3 @@ function formatDay(y, m, d) {
     }
     return date.toISOString().slice(0, 10);
 }
-//# sourceMappingURL=statement-format.js.map

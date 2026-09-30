@@ -43,4 +43,3 @@ exports.HouseholdMemberGuard = HouseholdMemberGuard = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [membership_service_1.MembershipService])
 ], HouseholdMemberGuard);
-//# sourceMappingURL=household-member.guard.js.map

@@ -12,4 +12,3 @@ exports.appConfig = (0, config_1.registerAs)('app', () => ({
         .map((origin) => origin.trim())
         .filter(Boolean),
 }));
-//# sourceMappingURL=app.config.js.map

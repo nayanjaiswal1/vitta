@@ -20,4 +20,3 @@ __decorate([
     (0, class_validator_1.IsEmail)({}, { message: 'Please provide a valid email address' }),
     __metadata("design:type", String)
 ], PasswordResetRequestDto.prototype, "email", void 0);
-//# sourceMappingURL=password-reset-request.dto.js.map

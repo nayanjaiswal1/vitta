@@ -74,4 +74,3 @@ exports.SplitwiseClient = SplitwiseClient;
 exports.SplitwiseClient = SplitwiseClient = SplitwiseClient_1 = __decorate([
     (0, common_1.Injectable)()
 ], SplitwiseClient);
-//# sourceMappingURL=splitwise.client.js.map

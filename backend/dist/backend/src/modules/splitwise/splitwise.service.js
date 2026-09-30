@@ -220,4 +220,3 @@ exports.SplitwiseService = SplitwiseService = SplitwiseService_1 = __decorate([
         jwt_1.JwtService,
         splitwise_client_1.SplitwiseClient])
 ], SplitwiseService);
-//# sourceMappingURL=splitwise.service.js.map

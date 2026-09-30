@@ -171,4 +171,3 @@ exports.OAuthController = OAuthController = OAuthController_1 = __decorate([
     (0, common_1.Controller)('oauth'),
     __metadata("design:paramtypes", [oauth_service_1.OAuthService])
 ], OAuthController);
-//# sourceMappingURL=oauth.controller.js.map

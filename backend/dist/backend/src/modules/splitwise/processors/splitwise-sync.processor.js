@@ -43,4 +43,3 @@ exports.SplitwiseSyncProcessor = SplitwiseSyncProcessor = SplitwiseSyncProcessor
     (0, bull_1.Processor)('splitwise'),
     __metadata("design:paramtypes", [splitwise_sync_service_1.SplitwiseSyncService])
 ], SplitwiseSyncProcessor);
-//# sourceMappingURL=splitwise-sync.processor.js.map

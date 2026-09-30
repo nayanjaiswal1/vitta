@@ -51,4 +51,3 @@ exports.SplitwiseCronService = SplitwiseCronService = SplitwiseCronService_1 = _
     __param(1, (0, bull_1.InjectQueue)('splitwise')),
     __metadata("design:paramtypes", [typeorm_2.Repository, Object])
 ], SplitwiseCronService);
-//# sourceMappingURL=splitwise-cron.service.js.map

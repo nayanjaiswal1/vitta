@@ -91,4 +91,3 @@ __decorate([
     (0, class_validator_1.MinLength)(6),
     __metadata("design:type", String)
 ], VerifyPhoneSetupDto.prototype, "code", void 0);
-//# sourceMappingURL=phone.dto.js.map

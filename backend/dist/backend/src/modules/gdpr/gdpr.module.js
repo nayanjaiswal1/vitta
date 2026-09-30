@@ -43,4 +43,3 @@ exports.GdprModule = GdprModule = __decorate([
         exports: [gdpr_service_1.GdprService],
     })
 ], GdprModule);
-//# sourceMappingURL=gdpr.module.js.map

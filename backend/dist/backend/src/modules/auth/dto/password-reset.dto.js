@@ -30,4 +30,3 @@ __decorate([
     }),
     __metadata("design:type", String)
 ], PasswordResetDto.prototype, "newPassword", void 0);
-//# sourceMappingURL=password-reset.dto.js.map

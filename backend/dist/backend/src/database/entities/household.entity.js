@@ -60,4 +60,3 @@ exports.Household = Household = __decorate([
     (0, typeorm_1.Check)(`"max_members" BETWEEN 1 AND 50`),
     (0, typeorm_1.Check)(`"currency" = upper("currency") AND length("currency") = 3`)
 ], Household);
-//# sourceMappingURL=household.entity.js.map

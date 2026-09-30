@@ -31,4 +31,3 @@ function detectTransactionSubType(description) {
     }
     return info;
 }
-//# sourceMappingURL=statement-subtype-utils.js.map

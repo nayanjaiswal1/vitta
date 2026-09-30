@@ -92,4 +92,3 @@ exports.Household = Household = __decorate([
     (0, typeorm_1.Index)(['deletedAt']),
     (0, typeorm_1.Check)(`"maxMembers" > 0 AND "maxMembers" <= 50`)
 ], Household);
-//# sourceMappingURL=household.entity.js.map

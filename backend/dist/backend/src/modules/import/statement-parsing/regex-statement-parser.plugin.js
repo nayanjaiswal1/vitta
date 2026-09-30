@@ -47,4 +47,3 @@ exports.RegexStatementParserPlugin = RegexStatementParserPlugin = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [bank_statement_regex_parser_service_1.BankStatementRegexParserService])
 ], RegexStatementParserPlugin);
-//# sourceMappingURL=regex-statement-parser.plugin.js.map

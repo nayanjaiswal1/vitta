@@ -125,4 +125,3 @@ exports.HealthService = HealthService = HealthService_1 = __decorate([
     __metadata("design:paramtypes", [typeorm_2.DataSource,
         cache_service_1.CacheService])
 ], HealthService);
-//# sourceMappingURL=health.service.js.map

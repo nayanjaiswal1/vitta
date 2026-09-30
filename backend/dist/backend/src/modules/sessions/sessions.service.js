@@ -145,4 +145,3 @@ exports.SessionsService = SessionsService = __decorate([
     __param(0, (0, typeorm_1.InjectRepository)(entities_1.Session)),
     __metadata("design:paramtypes", [typeorm_2.Repository])
 ], SessionsService);
-//# sourceMappingURL=sessions.service.js.map

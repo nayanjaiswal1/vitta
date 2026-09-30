@@ -83,4 +83,3 @@ exports.AiCategorizationFeedback = AiCategorizationFeedback = __decorate([
     (0, typeorm_1.Index)(['userId', 'createdAt']),
     (0, typeorm_1.Index)(['transactionId'])
 ], AiCategorizationFeedback);
-//# sourceMappingURL=ai-categorization-feedback.entity.js.map

@@ -190,4 +190,3 @@ exports.User = User = __decorate([
     (0, typeorm_1.Check)(`"email" = lower("email")`),
     (0, typeorm_1.Check)(`length("password_hash") >= 60 AND length("password_hash") <= 200`)
 ], User);
-//# sourceMappingURL=user.entity.js.map

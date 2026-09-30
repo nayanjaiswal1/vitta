@@ -64,4 +64,3 @@ __decorate([
     (0, class_validator_1.Min)(1),
     __metadata("design:type", Number)
 ], AuditFiltersDto.prototype, "limit", void 0);
-//# sourceMappingURL=audit-filters.dto.js.map

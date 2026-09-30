@@ -20,4 +20,3 @@ exports.FeatureAccessModule = FeatureAccessModule = __decorate([
         exports: [feature_access_service_1.FeatureAccessService, unified_feature_guard_1.UnifiedFeatureGuard],
     })
 ], FeatureAccessModule);
-//# sourceMappingURL=feature-access.module.js.map

@@ -45,4 +45,3 @@ __decorate([
     (0, class_transformer_1.Type)(() => Date),
     __metadata("design:type", Date)
 ], CreatePrivacyRuleDto.prototype, "expiresAt", void 0);
-//# sourceMappingURL=create-privacy-rule.dto.js.map

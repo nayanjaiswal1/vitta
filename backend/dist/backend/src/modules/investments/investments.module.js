@@ -23,4 +23,3 @@ exports.InvestmentsModule = InvestmentsModule = __decorate([
         exports: [investments_service_1.InvestmentsService],
     })
 ], InvestmentsModule);
-//# sourceMappingURL=investments.module.js.map

@@ -227,4 +227,3 @@ async function bootstrap() {
     logger.log(`Application is running on: http://localhost:${port}/${apiPrefix}`);
 }
 bootstrap();
-//# sourceMappingURL=main.js.map

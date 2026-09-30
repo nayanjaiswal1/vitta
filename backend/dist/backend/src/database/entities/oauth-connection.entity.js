@@ -82,4 +82,3 @@ exports.OAuthConnection = OAuthConnection = __decorate([
     (0, typeorm_1.Unique)(['userId', 'provider']),
     (0, typeorm_1.Index)(['providerAccountId', 'provider'])
 ], OAuthConnection);
-//# sourceMappingURL=oauth-connection.entity.js.map

@@ -29,4 +29,3 @@ __decorate([
     (0, class_validator_1.IsObject)(),
     __metadata("design:type", Object)
 ], GenerateReportDto.prototype, "overrideConfig", void 0);
-//# sourceMappingURL=generate-report.dto.js.map

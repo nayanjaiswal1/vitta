@@ -47,4 +47,3 @@ exports.LedgerSplitLineItem = LedgerSplitLineItem = __decorate([
     }),
     (0, typeorm_1.Check)(`"share_amount" >= 0`)
 ], LedgerSplitLineItem);
-//# sourceMappingURL=ledger-split-line-item.entity.js.map

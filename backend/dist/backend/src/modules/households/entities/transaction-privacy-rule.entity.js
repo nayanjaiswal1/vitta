@@ -86,4 +86,3 @@ exports.TransactionPrivacyRule = TransactionPrivacyRule = __decorate([
     (0, typeorm_1.Index)(['expiresAt']),
     (0, typeorm_1.Index)('idx_privacy_rules_hidden_from', { synchronize: false })
 ], TransactionPrivacyRule);
-//# sourceMappingURL=transaction-privacy-rule.entity.js.map

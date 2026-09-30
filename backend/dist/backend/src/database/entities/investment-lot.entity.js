@@ -101,4 +101,3 @@ exports.InvestmentLot = InvestmentLot = __decorate([
     (0, typeorm_1.Check)(`"invested_amount" >= 0`),
     (0, typeorm_1.Check)(`"current_value" >= 0`)
 ], InvestmentLot);
-//# sourceMappingURL=investment-lot.entity.js.map

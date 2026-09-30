@@ -56,4 +56,3 @@ exports.LedgerEntrySplit = LedgerEntrySplit = __decorate([
     }),
     (0, typeorm_1.Check)(`"share_amount" >= 0`)
 ], LedgerEntrySplit);
-//# sourceMappingURL=ledger-entry-split.entity.js.map

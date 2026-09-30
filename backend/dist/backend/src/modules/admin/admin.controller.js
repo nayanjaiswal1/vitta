@@ -240,4 +240,3 @@ exports.AdminController = AdminController = __decorate([
     __metadata("design:paramtypes", [admin_service_1.AdminService,
         admin_dashboard_service_1.AdminDashboardService])
 ], AdminController);
-//# sourceMappingURL=admin.controller.js.map

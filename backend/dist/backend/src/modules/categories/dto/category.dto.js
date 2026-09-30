@@ -111,4 +111,3 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], UpdateCategoryDto.prototype, "isActive", void 0);
-//# sourceMappingURL=category.dto.js.map

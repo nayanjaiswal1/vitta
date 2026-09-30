@@ -18,4 +18,3 @@ __exportStar(require("./job-query.dto"), exports);
 __exportStar(require("./retry-job.dto"), exports);
 __exportStar(require("./queue-control.dto"), exports);
 __exportStar(require("./clean-jobs.dto"), exports);
-//# sourceMappingURL=index.js.map

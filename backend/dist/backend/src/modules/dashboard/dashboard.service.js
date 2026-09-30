@@ -174,4 +174,3 @@ exports.DashboardService = DashboardService = __decorate([
         typeorm_2.Repository,
         typeorm_2.Repository])
 ], DashboardService);
-//# sourceMappingURL=dashboard.service.js.map

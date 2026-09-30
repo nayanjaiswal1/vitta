@@ -56,4 +56,3 @@ __decorate([
     (0, class_validator_1.Max)(50),
     __metadata("design:type", Number)
 ], CreateHouseholdDto.prototype, "maxMembers", void 0);
-//# sourceMappingURL=create-household.dto.js.map

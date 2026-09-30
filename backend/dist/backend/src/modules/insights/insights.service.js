@@ -884,4 +884,3 @@ exports.InsightsService = InsightsService = InsightsService_1 = __decorate([
         typeorm_2.Repository,
         typeorm_2.Repository, Object, config_1.ConfigService])
 ], InsightsService);
-//# sourceMappingURL=insights.service.js.map

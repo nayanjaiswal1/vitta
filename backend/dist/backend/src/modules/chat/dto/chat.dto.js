@@ -183,4 +183,3 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Object)
 ], ConfirmProcessedDocumentDto.prototype, "extractedData", void 0);
-//# sourceMappingURL=chat.dto.js.map

@@ -22,4 +22,3 @@ exports.DynamicFeatureModule = DynamicFeatureModule = __decorate([
         exports: [dynamic_feature_access_service_1.DynamicFeatureAccessService],
     })
 ], DynamicFeatureModule);
-//# sourceMappingURL=dynamic-feature.module.js.map

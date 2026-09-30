@@ -164,4 +164,3 @@ exports.WinstonLoggerService = WinstonLoggerService = __decorate([
 function createLogger(context) {
     return new WinstonLoggerService(context);
 }
-//# sourceMappingURL=winston-logger.service.js.map

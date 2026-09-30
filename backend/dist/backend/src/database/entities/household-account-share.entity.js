@@ -53,4 +53,3 @@ exports.HouseholdAccountShare = HouseholdAccountShare = __decorate([
     (0, typeorm_1.Index)('ix_household_account_shares__visible_to_gin', { synchronize: false }),
     (0, typeorm_1.Index)('ix_household_account_shares__hidden_from_gin', { synchronize: false })
 ], HouseholdAccountShare);
-//# sourceMappingURL=household-account-share.entity.js.map

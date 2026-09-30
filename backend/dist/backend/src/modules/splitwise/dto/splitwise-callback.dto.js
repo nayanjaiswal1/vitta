@@ -25,4 +25,3 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], SplitwiseCallbackDto.prototype, "state", void 0);
-//# sourceMappingURL=splitwise-callback.dto.js.map

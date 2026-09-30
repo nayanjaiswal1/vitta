@@ -777,4 +777,3 @@ exports.GroupsService = GroupsService = __decorate([
         notifications_gateway_1.NotificationsGateway,
         transaction_collaboration_service_1.TransactionCollaborationService])
 ], GroupsService);
-//# sourceMappingURL=groups.service.js.map

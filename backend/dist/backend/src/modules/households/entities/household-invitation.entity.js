@@ -102,4 +102,3 @@ exports.HouseholdInvitation = HouseholdInvitation = __decorate([
     (0, typeorm_1.Index)(['expiresAt']),
     (0, typeorm_1.Index)(['status'])
 ], HouseholdInvitation);
-//# sourceMappingURL=household-invitation.entity.js.map

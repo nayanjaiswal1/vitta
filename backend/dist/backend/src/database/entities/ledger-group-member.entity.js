@@ -95,4 +95,3 @@ exports.LedgerGroupMember = LedgerGroupMember = __decorate([
     }),
     (0, typeorm_1.Index)(['groupId', 'role'])
 ], LedgerGroupMember);
-//# sourceMappingURL=ledger-group-member.entity.js.map

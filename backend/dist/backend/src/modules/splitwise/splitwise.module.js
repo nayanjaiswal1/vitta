@@ -68,4 +68,3 @@ exports.SplitwiseModule = SplitwiseModule = __decorate([
         exports: [splitwise_service_1.SplitwiseService],
     })
 ], SplitwiseModule);
-//# sourceMappingURL=splitwise.module.js.map

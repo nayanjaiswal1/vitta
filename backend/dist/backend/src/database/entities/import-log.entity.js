@@ -93,4 +93,3 @@ exports.ImportLog = ImportLog = __decorate([
     (0, typeorm_1.Index)(['userId', 'createdAt']),
     (0, typeorm_1.Index)(['status'])
 ], ImportLog);
-//# sourceMappingURL=import-log.entity.js.map

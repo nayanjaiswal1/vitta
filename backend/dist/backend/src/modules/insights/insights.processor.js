@@ -187,4 +187,3 @@ exports.InsightsProcessor = InsightsProcessor = InsightsProcessor_1 = __decorate
     __metadata("design:paramtypes", [insights_service_1.InsightsService,
         notifications_service_1.NotificationsService])
 ], InsightsProcessor);
-//# sourceMappingURL=insights.processor.js.map

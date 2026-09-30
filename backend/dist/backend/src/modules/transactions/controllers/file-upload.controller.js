@@ -138,4 +138,3 @@ exports.FileUploadController = FileUploadController = __decorate([
     (0, common_1.Controller)('transactions'),
     __metadata("design:paramtypes", [transactions_service_1.TransactionsService])
 ], FileUploadController);
-//# sourceMappingURL=file-upload.controller.js.map

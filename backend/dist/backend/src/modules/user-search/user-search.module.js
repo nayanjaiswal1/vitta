@@ -28,4 +28,3 @@ exports.UserSearchModule = UserSearchModule = __decorate([
         exports: [user_search_service_1.UserSearchService, user_connection_service_1.UserConnectionService],
     })
 ], UserSearchModule);
-//# sourceMappingURL=user-search.module.js.map

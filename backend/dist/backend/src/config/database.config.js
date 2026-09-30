@@ -66,4 +66,3 @@ exports.databaseConfig = (0, config_1.registerAs)('database', () => baseOptions(
 exports.dataSourceOptions = baseOptions();
 const dataSource = new typeorm_1.DataSource(exports.dataSourceOptions);
 exports.default = dataSource;
-//# sourceMappingURL=database.config.js.map

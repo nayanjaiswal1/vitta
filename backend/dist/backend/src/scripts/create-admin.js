@@ -162,4 +162,3 @@ async function createAdminUser() {
     }
 }
 createAdminUser();
-//# sourceMappingURL=create-admin.js.map

@@ -339,4 +339,3 @@ exports.McpOAuthController = McpOAuthController = __decorate([
         api_tokens_service_1.ApiTokensService,
         config_1.ConfigService])
 ], McpOAuthController);
-//# sourceMappingURL=mcp-oauth.controller.js.map

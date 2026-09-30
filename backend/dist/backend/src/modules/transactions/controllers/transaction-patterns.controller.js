@@ -87,4 +87,3 @@ exports.TransactionPatternsController = TransactionPatternsController = __decora
     (0, common_1.Controller)('transactions/patterns'),
     __metadata("design:paramtypes", [transaction_pattern_service_1.TransactionPatternService])
 ], TransactionPatternsController);
-//# sourceMappingURL=transaction-patterns.controller.js.map

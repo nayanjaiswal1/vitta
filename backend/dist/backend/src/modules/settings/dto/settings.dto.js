@@ -133,4 +133,3 @@ __decorate([
     (0, class_validator_1.IsObject)(),
     __metadata("design:type", Object)
 ], ParsingPreferencesDto.prototype, "categories", void 0);
-//# sourceMappingURL=settings.dto.js.map

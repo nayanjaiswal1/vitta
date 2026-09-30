@@ -62,4 +62,3 @@ exports.Report = Report = __decorate([
     (0, typeorm_1.Entity)({ name: 'reports' }),
     (0, typeorm_1.Index)(['userId', 'createdAt'])
 ], Report);
-//# sourceMappingURL=report.entity.js.map

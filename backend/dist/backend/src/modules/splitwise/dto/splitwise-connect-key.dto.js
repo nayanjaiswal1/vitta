@@ -21,4 +21,3 @@ __decorate([
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], SplitwiseConnectKeyDto.prototype, "apiKey", void 0);
-//# sourceMappingURL=splitwise-connect-key.dto.js.map

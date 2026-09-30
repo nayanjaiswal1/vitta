@@ -50,4 +50,3 @@ __decorate([
     (0, class_transformer_1.Type)(() => Number),
     __metadata("design:type", Number)
 ], QueryReportsDto.prototype, "limit", void 0);
-//# sourceMappingURL=query-reports.dto.js.map

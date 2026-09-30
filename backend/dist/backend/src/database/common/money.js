@@ -27,4 +27,3 @@ exports.CURRENCY_LENGTH = 3;
 function isValidCurrencyCode(code) {
     return CURRENCY_PATTERN.test(code);
 }
-//# sourceMappingURL=money.js.map

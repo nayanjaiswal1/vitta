@@ -69,4 +69,3 @@ if (require.main === module) {
         }
     });
 }
-//# sourceMappingURL=index.js.map

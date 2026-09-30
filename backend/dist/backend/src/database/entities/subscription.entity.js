@@ -115,4 +115,3 @@ exports.Subscription = Subscription = __decorate([
     (0, typeorm_1.Check)(`"price" IS NULL OR "price" >= 0`),
     (0, typeorm_1.Check)(`"currency" = upper("currency") AND length("currency") = 3`)
 ], Subscription);
-//# sourceMappingURL=subscription.entity.js.map

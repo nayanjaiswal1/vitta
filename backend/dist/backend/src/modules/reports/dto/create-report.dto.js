@@ -42,4 +42,3 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateReportDto.prototype, "recurrenceRuleId", void 0);
-//# sourceMappingURL=create-report.dto.js.map

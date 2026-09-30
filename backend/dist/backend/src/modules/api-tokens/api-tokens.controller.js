@@ -174,4 +174,3 @@ exports.ApiTokensController = ApiTokensController = __decorate([
     (0, common_1.Controller)('api-tokens'),
     __metadata("design:paramtypes", [api_tokens_service_1.ApiTokensService])
 ], ApiTokensController);
-//# sourceMappingURL=api-tokens.controller.js.map

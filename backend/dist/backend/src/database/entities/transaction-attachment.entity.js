@@ -59,4 +59,3 @@ exports.TransactionAttachment = TransactionAttachment = __decorate([
     (0, typeorm_1.Entity)({ name: 'transaction_attachments' }),
     (0, typeorm_1.Index)(['transactionId'])
 ], TransactionAttachment);
-//# sourceMappingURL=transaction-attachment.entity.js.map

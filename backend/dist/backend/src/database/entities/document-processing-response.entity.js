@@ -124,4 +124,3 @@ exports.DocumentProcessingResponse = DocumentProcessingResponse = __decorate([
     (0, typeorm_1.Check)(`"confidence" IS NULL OR ("confidence" BETWEEN 0 AND 1)`),
     (0, typeorm_1.Check)(`"processing_cost" >= 0`)
 ], DocumentProcessingResponse);
-//# sourceMappingURL=document-processing-response.entity.js.map

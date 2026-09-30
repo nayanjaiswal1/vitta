@@ -57,4 +57,3 @@ exports.TransactionLineItem = TransactionLineItem = __decorate([
     (0, typeorm_1.Index)(['transactionId', 'sortOrder']),
     (0, typeorm_1.Check)(`"amount" >= 0`)
 ], TransactionLineItem);
-//# sourceMappingURL=transaction-line-item.entity.js.map

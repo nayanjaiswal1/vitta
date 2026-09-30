@@ -80,4 +80,3 @@ async function makeSuperAdmin() {
     }
 }
 makeSuperAdmin();
-//# sourceMappingURL=make-super-admin.js.map

@@ -274,4 +274,3 @@ exports.AiController = AiController = __decorate([
         ai_categorization_feedback_service_1.AiCategorizationFeedbackService,
         ai_provider_service_1.AiProviderService])
 ], AiController);
-//# sourceMappingURL=ai.controller.js.map

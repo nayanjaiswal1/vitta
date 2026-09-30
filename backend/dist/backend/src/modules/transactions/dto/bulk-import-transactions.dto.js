@@ -175,4 +175,3 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], BulkImportTransactionsDto.prototype, "statementTagName", void 0);
-//# sourceMappingURL=bulk-import-transactions.dto.js.map

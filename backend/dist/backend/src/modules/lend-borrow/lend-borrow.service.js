@@ -292,4 +292,3 @@ exports.LendBorrowService = LendBorrowService = __decorate([
         groups_service_1.GroupsService,
         invitations_service_1.InvitationsService])
 ], LendBorrowService);
-//# sourceMappingURL=lend-borrow.service.js.map

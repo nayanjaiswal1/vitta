@@ -62,4 +62,3 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], InviteUserDto.prototype, "message", void 0);
-//# sourceMappingURL=user-search.dto.js.map

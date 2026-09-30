@@ -182,4 +182,3 @@ exports.LendBorrowController = LendBorrowController = __decorate([
     (0, common_1.Controller)('lend-borrow'),
     __metadata("design:paramtypes", [lend_borrow_service_1.LendBorrowService])
 ], LendBorrowController);
-//# sourceMappingURL=lend-borrow.controller.js.map

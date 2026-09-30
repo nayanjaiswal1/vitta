@@ -66,4 +66,3 @@ function overlap(a, b) {
             shared++;
     return shared / Math.min(a.size, b.size);
 }
-//# sourceMappingURL=statement-matcher.js.map

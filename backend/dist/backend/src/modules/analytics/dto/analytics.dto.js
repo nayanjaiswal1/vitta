@@ -64,4 +64,3 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], AccountAnalyticsQueryDto.prototype, "accountId", void 0);
-//# sourceMappingURL=analytics.dto.js.map

@@ -65,4 +65,3 @@ exports.DashboardPreferencesController = DashboardPreferencesController = __deco
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     __metadata("design:paramtypes", [dashboard_preferences_service_1.DashboardPreferencesService])
 ], DashboardPreferencesController);
-//# sourceMappingURL=dashboard-preferences.controller.js.map

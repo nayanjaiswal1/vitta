@@ -131,4 +131,3 @@ exports.NotificationsGateway = NotificationsGateway = NotificationsGateway_1 = _
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     __metadata("design:paramtypes", [notifications_service_1.NotificationsService])
 ], NotificationsGateway);
-//# sourceMappingURL=notifications.gateway.js.map

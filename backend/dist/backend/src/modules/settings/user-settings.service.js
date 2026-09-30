@@ -100,4 +100,3 @@ exports.UserSettingsService = UserSettingsService = UserSettingsService_1 = __de
     __param(0, (0, typeorm_1.InjectRepository)(entities_1.UserSetting)),
     __metadata("design:paramtypes", [typeorm_2.Repository])
 ], UserSettingsService);
-//# sourceMappingURL=user-settings.service.js.map

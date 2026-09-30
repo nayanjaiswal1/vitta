@@ -75,4 +75,3 @@ exports.HouseholdMember = HouseholdMember = __decorate([
     }),
     (0, typeorm_1.Check)(`("role" <> 'guest') OR ("guest_expires_at" IS NOT NULL)`)
 ], HouseholdMember);
-//# sourceMappingURL=household-member.entity.js.map

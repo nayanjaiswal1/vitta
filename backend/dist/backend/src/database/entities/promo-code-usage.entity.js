@@ -65,4 +65,3 @@ exports.PromoCodeUsage = PromoCodeUsage = __decorate([
     (0, typeorm_1.Index)(['promoCodeId', 'userId']),
     (0, typeorm_1.Check)(`"discount_applied" >= 0 AND "original_amount" >= 0 AND "final_amount" >= 0`)
 ], PromoCodeUsage);
-//# sourceMappingURL=promo-code-usage.entity.js.map

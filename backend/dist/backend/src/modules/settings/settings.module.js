@@ -23,4 +23,3 @@ exports.SettingsModule = SettingsModule = __decorate([
         exports: [user_settings_service_1.UserSettingsService],
     })
 ], SettingsModule);
-//# sourceMappingURL=settings.module.js.map

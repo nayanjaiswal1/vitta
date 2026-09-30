@@ -82,4 +82,3 @@ exports.SettingsController = SettingsController = SettingsController_1 = __decor
     (0, swagger_1.ApiBearerAuth)(),
     __metadata("design:paramtypes", [user_settings_service_1.UserSettingsService])
 ], SettingsController);
-//# sourceMappingURL=settings.controller.js.map

@@ -105,4 +105,3 @@ exports.TransactionJobsProcessor = TransactionJobsProcessor = TransactionJobsPro
         transaction_pattern_service_1.TransactionPatternService,
         audit_service_1.AuditService])
 ], TransactionJobsProcessor);
-//# sourceMappingURL=transaction-jobs.processor.js.map

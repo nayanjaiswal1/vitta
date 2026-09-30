@@ -23,4 +23,3 @@ exports.TagsModule = TagsModule = __decorate([
         exports: [tags_service_1.TagsService],
     })
 ], TagsModule);
-//# sourceMappingURL=tags.module.js.map

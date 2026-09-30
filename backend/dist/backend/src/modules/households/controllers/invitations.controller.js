@@ -110,4 +110,3 @@ exports.InvitationsController = InvitationsController = __decorate([
     (0, common_1.Controller)(),
     __metadata("design:paramtypes", [invitation_service_1.InvitationService])
 ], InvitationsController);
-//# sourceMappingURL=invitations.controller.js.map

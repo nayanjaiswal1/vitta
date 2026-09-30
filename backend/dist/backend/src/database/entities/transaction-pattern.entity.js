@@ -122,4 +122,3 @@ exports.TransactionPattern = TransactionPattern = __decorate([
     (0, typeorm_1.Index)(['userId']),
     (0, typeorm_1.Index)(['userId', 'isActive'])
 ], TransactionPattern);
-//# sourceMappingURL=transaction-pattern.entity.js.map

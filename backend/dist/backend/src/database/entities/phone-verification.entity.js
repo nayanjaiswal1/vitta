@@ -59,4 +59,3 @@ exports.PhoneVerification = PhoneVerification = __decorate([
     (0, typeorm_1.Index)(['phone', 'kind']),
     (0, typeorm_1.Index)(['expiresAt'])
 ], PhoneVerification);
-//# sourceMappingURL=phone-verification.entity.js.map

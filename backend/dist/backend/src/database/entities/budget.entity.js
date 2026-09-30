@@ -136,4 +136,3 @@ exports.Budget = Budget = __decorate([
    ("scope" = 'group' AND "ledger_group_id" IS NOT NULL) OR
    ("scope" = 'overall' AND "category_id" IS NULL AND "tag_id" IS NULL AND "account_id" IS NULL AND "ledger_group_id" IS NULL)`)
 ], Budget);
-//# sourceMappingURL=budget.entity.js.map

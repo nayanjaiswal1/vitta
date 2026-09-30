@@ -61,4 +61,3 @@ exports.TransactionPrivacyRule = TransactionPrivacyRule = __decorate([
     (0, typeorm_1.Index)(['householdId', 'userId', 'isActive']),
     (0, typeorm_1.Index)('ix_transaction_privacy_rules__hidden_from_gin', { synchronize: false })
 ], TransactionPrivacyRule);
-//# sourceMappingURL=transaction-privacy-rule.entity.js.map

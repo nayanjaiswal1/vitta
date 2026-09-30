@@ -176,4 +176,3 @@ exports.AddonsService = AddonsService = AddonsService_1 = __decorate([
         typeorm_2.Repository,
         stripe_service_1.StripeService])
 ], AddonsService);
-//# sourceMappingURL=addons.service.js.map

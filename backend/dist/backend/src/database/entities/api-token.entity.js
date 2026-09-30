@@ -69,4 +69,3 @@ exports.ApiToken = ApiToken = __decorate([
     (0, typeorm_1.Unique)(['tokenHash']),
     (0, typeorm_1.Index)(['userId', 'revokedAt'])
 ], ApiToken);
-//# sourceMappingURL=api-token.entity.js.map

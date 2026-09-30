@@ -58,4 +58,3 @@ exports.FeatureFlag = FeatureFlag = __decorate([
     (0, typeorm_1.Index)(['key'], { unique: true }),
     (0, typeorm_1.Index)(['category'])
 ], FeatureFlag);
-//# sourceMappingURL=feature-flag.entity.js.map

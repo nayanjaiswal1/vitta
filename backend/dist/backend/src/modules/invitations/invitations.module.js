@@ -22,4 +22,3 @@ exports.InvitationsModule = InvitationsModule = __decorate([
         exports: [invitations_service_1.InvitationsService],
     })
 ], InvitationsModule);
-//# sourceMappingURL=invitations.module.js.map

@@ -165,4 +165,3 @@ exports.InvestmentsService = InvestmentsService = __decorate([
     __param(0, (0, typeorm_1.InjectRepository)(entities_1.InvestmentLot)),
     __metadata("design:paramtypes", [typeorm_2.Repository])
 ], InvestmentsService);
-//# sourceMappingURL=investments.service.js.map

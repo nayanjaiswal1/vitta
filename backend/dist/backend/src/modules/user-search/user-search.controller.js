@@ -263,4 +263,3 @@ exports.UserSearchController = UserSearchController = __decorate([
         user_connection_service_1.UserConnectionService,
         invitations_service_1.InvitationsService])
 ], UserSearchController);
-//# sourceMappingURL=user-search.controller.js.map

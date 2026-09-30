@@ -259,4 +259,3 @@ exports.JobMonitorController = JobMonitorController = __decorate([
     __param(5, (0, bull_1.InjectQueue)('statement-processing')),
     __metadata("design:paramtypes", [job_monitor_service_1.JobMonitorService, Object, Object, Object, Object, Object])
 ], JobMonitorController);
-//# sourceMappingURL=job-monitor.controller.js.map

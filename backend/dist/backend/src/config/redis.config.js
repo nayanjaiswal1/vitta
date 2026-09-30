@@ -10,4 +10,3 @@ exports.redisConfig = (0, config_1.registerAs)('redis', () => ({
     db: parseInt(process.env.REDIS_DB || '0', 10),
     ttl: 3600,
 }));
-//# sourceMappingURL=redis.config.js.map

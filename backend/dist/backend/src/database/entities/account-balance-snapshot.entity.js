@@ -51,4 +51,3 @@ exports.AccountBalanceSnapshot = AccountBalanceSnapshot = __decorate([
     (0, typeorm_1.Unique)('uq_account_balance_snapshots__account_id_snapshot_date', ['accountId', 'snapshotDate']),
     (0, typeorm_1.Index)(['accountId', 'snapshotDate'])
 ], AccountBalanceSnapshot);
-//# sourceMappingURL=account-balance-snapshot.entity.js.map

@@ -9,4 +9,3 @@ const OwnerParam = (paramName) => (0, common_1.SetMetadata)(exports.OWNERSHIP_KE
 exports.OwnerParam = OwnerParam;
 const OwnerField = (fieldName) => (0, common_1.SetMetadata)(exports.OWNERSHIP_KEY + ':field', fieldName);
 exports.OwnerField = OwnerField;
-//# sourceMappingURL=ownership.decorator.js.map

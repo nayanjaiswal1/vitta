@@ -326,4 +326,3 @@ exports.CategoriesController = CategoriesController = __decorate([
         ai_service_1.AiService,
         job_monitor_service_1.JobMonitorService, Object])
 ], CategoriesController);
-//# sourceMappingURL=categories.controller.js.map

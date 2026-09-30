@@ -93,4 +93,3 @@ exports.LedgerGroup = LedgerGroup = __decorate([
     (0, typeorm_1.Check)(`"currency" = upper("currency") AND length("currency") = 3`),
     (0, typeorm_1.Check)(`("type" = 'one_to_one' AND "participant_count" = 2) OR ("type" <> 'one_to_one' AND "participant_count" >= 2)`)
 ], LedgerGroup);
-//# sourceMappingURL=ledger-group.entity.js.map

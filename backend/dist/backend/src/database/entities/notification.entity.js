@@ -64,4 +64,3 @@ exports.Notification = Notification = __decorate([
     (0, typeorm_1.Index)(['userId', 'createdAt']),
     (0, typeorm_1.Index)(['userId', 'status'])
 ], Notification);
-//# sourceMappingURL=notification.entity.js.map

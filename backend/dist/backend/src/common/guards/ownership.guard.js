@@ -55,4 +55,3 @@ exports.OwnershipGuard = OwnershipGuard = __decorate([
     __metadata("design:paramtypes", [core_1.Reflector,
         typeorm_1.DataSource])
 ], OwnershipGuard);
-//# sourceMappingURL=ownership.guard.js.map

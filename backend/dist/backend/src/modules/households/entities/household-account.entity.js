@@ -99,4 +99,3 @@ exports.HouseholdAccount = HouseholdAccount = __decorate([
     (0, typeorm_1.Index)('idx_household_accounts_visible_to', { synchronize: false }),
     (0, typeorm_1.Index)('idx_household_accounts_hidden_from', { synchronize: false })
 ], HouseholdAccount);
-//# sourceMappingURL=household-account.entity.js.map

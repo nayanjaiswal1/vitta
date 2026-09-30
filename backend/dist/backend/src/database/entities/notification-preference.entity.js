@@ -50,4 +50,3 @@ exports.NotificationPreference = NotificationPreference = __decorate([
     (0, typeorm_1.Entity)({ name: 'notification_preferences' }),
     (0, typeorm_1.Unique)(['userId', 'kind'])
 ], NotificationPreference);
-//# sourceMappingURL=notification-preference.entity.js.map

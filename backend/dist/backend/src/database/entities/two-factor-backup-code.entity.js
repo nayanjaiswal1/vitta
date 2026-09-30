@@ -37,4 +37,3 @@ exports.TwoFactorBackupCode = TwoFactorBackupCode = __decorate([
     (0, typeorm_1.Entity)({ name: 'two_factor_backup_codes' }),
     (0, typeorm_1.Index)(['userId', 'consumedAt'])
 ], TwoFactorBackupCode);
-//# sourceMappingURL=two-factor-backup-code.entity.js.map

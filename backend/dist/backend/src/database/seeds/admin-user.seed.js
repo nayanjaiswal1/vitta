@@ -81,4 +81,3 @@ async function seedAdminUser(dataSource) {
     console.log('⚠️  IMPORTANT: Change the admin password after first login!');
     return adminUser;
 }
-//# sourceMappingURL=admin-user.seed.js.map

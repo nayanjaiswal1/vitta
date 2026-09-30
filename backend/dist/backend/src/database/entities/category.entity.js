@@ -93,4 +93,3 @@ exports.Category = Category = __decorate([
     (0, typeorm_1.Index)(['userId', 'kind']),
     (0, typeorm_1.Index)('ix_categories__path_gist', { synchronize: false })
 ], Category);
-//# sourceMappingURL=category.entity.js.map

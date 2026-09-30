@@ -45,4 +45,3 @@ exports.ChatConversation = ChatConversation = __decorate([
     (0, typeorm_1.Entity)({ name: 'chat_conversations' }),
     (0, typeorm_1.Index)(['userId', 'createdAt'])
 ], ChatConversation);
-//# sourceMappingURL=chat-conversation.entity.js.map

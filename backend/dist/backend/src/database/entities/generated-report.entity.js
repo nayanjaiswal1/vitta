@@ -78,4 +78,3 @@ exports.GeneratedReport = GeneratedReport = __decorate([
     (0, typeorm_1.Index)(['userId', 'createdAt']),
     (0, typeorm_1.Index)(['reportId'])
 ], GeneratedReport);
-//# sourceMappingURL=generated-report.entity.js.map

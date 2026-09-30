@@ -544,4 +544,3 @@ exports.BankStatementRegexParserService = BankStatementRegexParserService;
 exports.BankStatementRegexParserService = BankStatementRegexParserService = BankStatementRegexParserService_1 = __decorate([
     (0, common_1.Injectable)()
 ], BankStatementRegexParserService);
-//# sourceMappingURL=bank-statement-regex-parser.service.js.map

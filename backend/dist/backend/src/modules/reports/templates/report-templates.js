@@ -227,4 +227,3 @@ function getTemplatesByCategory(category) {
 function getAllTemplates() {
     return exports.REPORT_TEMPLATES;
 }
-//# sourceMappingURL=report-templates.js.map

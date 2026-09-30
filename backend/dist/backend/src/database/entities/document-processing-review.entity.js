@@ -86,4 +86,3 @@ exports.DocumentProcessingReview = DocumentProcessingReview = __decorate([
     (0, typeorm_1.Index)(['responseId']),
     (0, typeorm_1.Index)(['userId', 'status'])
 ], DocumentProcessingReview);
-//# sourceMappingURL=document-processing-review.entity.js.map

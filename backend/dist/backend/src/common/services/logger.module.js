@@ -27,4 +27,3 @@ exports.LoggerModule = LoggerModule = __decorate([
         exports: ['LOGGER_SERVICE', winston_logger_service_1.WinstonLoggerService],
     })
 ], LoggerModule);
-//# sourceMappingURL=logger.module.js.map

@@ -113,4 +113,3 @@ exports.McpJsonRpcController = McpJsonRpcController = __decorate([
     (0, common_1.Controller)('mcp'),
     __metadata("design:paramtypes", [mcp_service_1.McpService])
 ], McpJsonRpcController);
-//# sourceMappingURL=mcp-jsonrpc.controller.js.map

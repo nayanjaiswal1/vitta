@@ -51,4 +51,3 @@ exports.InvoiceLineItem = InvoiceLineItem = __decorate([
     (0, typeorm_1.Index)(['invoiceId', 'sortOrder']),
     (0, typeorm_1.Check)(`"quantity" > 0 AND "unit_price" >= 0 AND "amount" >= 0`)
 ], InvoiceLineItem);
-//# sourceMappingURL=invoice-line-item.entity.js.map

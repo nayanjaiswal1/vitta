@@ -228,4 +228,3 @@ exports.InsightsController = InsightsController = __decorate([
     (0, swagger_1.ApiBearerAuth)(),
     __metadata("design:paramtypes", [insights_service_1.InsightsService])
 ], InsightsController);
-//# sourceMappingURL=insights.controller.js.map

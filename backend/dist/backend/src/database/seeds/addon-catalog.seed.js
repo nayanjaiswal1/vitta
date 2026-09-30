@@ -233,4 +233,3 @@ async function seedAddonCatalog(dataSource) {
     }
     console.log('✓ Addon catalog seeded successfully!');
 }
-//# sourceMappingURL=addon-catalog.seed.js.map

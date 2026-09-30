@@ -91,4 +91,3 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], AddMemberDto.prototype, "role", void 0);
-//# sourceMappingURL=group.dto.js.map

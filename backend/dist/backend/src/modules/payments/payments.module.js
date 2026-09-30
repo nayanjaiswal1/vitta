@@ -34,4 +34,3 @@ exports.PaymentsModule = PaymentsModule = __decorate([
         exports: [stripe_service_1.StripeService],
     })
 ], PaymentsModule);
-//# sourceMappingURL=payments.module.js.map

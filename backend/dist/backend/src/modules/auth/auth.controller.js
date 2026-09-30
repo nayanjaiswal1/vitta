@@ -448,4 +448,3 @@ exports.AuthController = AuthController = AuthController_1 = __decorate([
     __param(1, (0, bull_1.InjectQueue)(auth_jobs_processor_1.AUTH_JOBS_QUEUE)),
     __metadata("design:paramtypes", [auth_service_1.AuthService, Object])
 ], AuthController);
-//# sourceMappingURL=auth.controller.js.map

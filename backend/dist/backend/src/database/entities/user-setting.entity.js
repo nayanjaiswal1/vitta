@@ -52,4 +52,3 @@ __decorate([
 exports.UserSetting = UserSetting = __decorate([
     (0, typeorm_1.Entity)({ name: 'user_settings' })
 ], UserSetting);
-//# sourceMappingURL=user-setting.entity.js.map

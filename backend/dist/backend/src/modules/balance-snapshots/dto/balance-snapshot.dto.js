@@ -60,4 +60,3 @@ __decorate([
     (0, class_validator_1.IsNumber)(),
     __metadata("design:type", Number)
 ], CalculateSnapshotsDto.prototype, "month", void 0);
-//# sourceMappingURL=balance-snapshot.dto.js.map

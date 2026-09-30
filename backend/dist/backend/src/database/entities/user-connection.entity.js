@@ -67,4 +67,3 @@ exports.UserConnection = UserConnection = __decorate([
     (0, typeorm_1.Index)(['userIdHigh', 'status']),
     (0, typeorm_1.Check)(`"user_id_low" < "user_id_high"`)
 ], UserConnection);
-//# sourceMappingURL=user-connection.entity.js.map

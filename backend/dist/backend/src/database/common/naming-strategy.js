@@ -55,4 +55,3 @@ class SnakeNamingStrategy extends typeorm_1.DefaultNamingStrategy {
     }
 }
 exports.SnakeNamingStrategy = SnakeNamingStrategy;
-//# sourceMappingURL=naming-strategy.js.map

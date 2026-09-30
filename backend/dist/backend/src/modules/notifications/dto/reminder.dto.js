@@ -147,4 +147,3 @@ __decorate([
     (0, class_validator_1.Min)(0),
     __metadata("design:type", Number)
 ], UpdateReminderDto.prototype, "notifyDaysBefore", void 0);
-//# sourceMappingURL=reminder.dto.js.map

@@ -150,4 +150,3 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], UpdateBudgetDto.prototype, "notes", void 0);
-//# sourceMappingURL=budget.dto.js.map

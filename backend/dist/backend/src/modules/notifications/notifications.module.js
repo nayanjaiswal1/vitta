@@ -45,4 +45,3 @@ exports.NotificationsModule = NotificationsModule = NotificationsModule_1 = __de
     (0, common_1.Global)(),
     (0, common_1.Module)({})
 ], NotificationsModule);
-//# sourceMappingURL=notifications.module.js.map

@@ -570,4 +570,3 @@ exports.DocumentProcessingController = DocumentProcessingController = DocumentPr
     __metadata("design:paramtypes", [document_processing_service_1.DocumentProcessingService,
         job_monitor_service_1.JobMonitorService, Object])
 ], DocumentProcessingController);
-//# sourceMappingURL=document-processing.controller.js.map

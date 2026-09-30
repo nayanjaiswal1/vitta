@@ -79,4 +79,3 @@ exports.HouseholdsModule = HouseholdsModule = __decorate([
         exports: [household_service_1.HouseholdService, membership_service_1.MembershipService, privacy_service_1.PrivacyService],
     })
 ], HouseholdsModule);
-//# sourceMappingURL=households.module.js.map

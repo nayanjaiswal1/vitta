@@ -462,4 +462,3 @@ exports.GroupsController = GroupsController = __decorate([
         recurring_group_transactions_service_1.RecurringGroupTransactionsService,
         group_budgets_service_1.GroupBudgetsService])
 ], GroupsController);
-//# sourceMappingURL=groups.controller.js.map

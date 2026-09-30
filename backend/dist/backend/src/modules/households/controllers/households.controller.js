@@ -268,4 +268,3 @@ exports.HouseholdsController = HouseholdsController = __decorate([
         allowance_service_1.AllowanceService,
         privacy_service_1.PrivacyService])
 ], HouseholdsController);
-//# sourceMappingURL=households.controller.js.map

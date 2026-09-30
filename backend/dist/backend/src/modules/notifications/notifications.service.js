@@ -142,4 +142,3 @@ exports.NotificationsService = NotificationsService = __decorate([
     __param(0, (0, typeorm_1.InjectRepository)(entities_1.Notification)),
     __metadata("design:paramtypes", [typeorm_2.Repository])
 ], NotificationsService);
-//# sourceMappingURL=notifications.service.js.map

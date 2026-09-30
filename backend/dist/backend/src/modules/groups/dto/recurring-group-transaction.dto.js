@@ -129,4 +129,3 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], UpdateRecurringGroupTransactionDto.prototype, "status", void 0);
-//# sourceMappingURL=recurring-group-transaction.dto.js.map

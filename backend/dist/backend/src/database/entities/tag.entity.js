@@ -46,4 +46,3 @@ exports.Tag = Tag = __decorate([
     (0, typeorm_1.Unique)('uq_tags__user_id_name', ['userId', 'name']),
     (0, typeorm_1.Index)(['userId'])
 ], Tag);
-//# sourceMappingURL=tag.entity.js.map

@@ -88,4 +88,3 @@ exports.RecurrenceRule = RecurrenceRule = __decorate([
     (0, typeorm_1.Index)(['userId', 'status', 'nextRunAt']),
     (0, typeorm_1.Check)(`"interval" >= 1 AND ("max_occurrences" IS NULL OR "max_occurrences" >= 1) AND ("occurrences_completed" >= 0)`)
 ], RecurrenceRule);
-//# sourceMappingURL=recurrence-rule.entity.js.map

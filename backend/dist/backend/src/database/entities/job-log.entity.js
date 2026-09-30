@@ -46,4 +46,3 @@ exports.JobLog = JobLog = __decorate([
     (0, typeorm_1.Entity)({ name: 'job_logs' }),
     (0, typeorm_1.Index)(['jobId', 'createdAt'])
 ], JobLog);
-//# sourceMappingURL=job-log.entity.js.map

@@ -133,4 +133,3 @@ exports.GroupCommentsService = GroupCommentsService = __decorate([
         typeorm_2.Repository,
         notifications_gateway_1.NotificationsGateway])
 ], GroupCommentsService);
-//# sourceMappingURL=group-comments.service.js.map

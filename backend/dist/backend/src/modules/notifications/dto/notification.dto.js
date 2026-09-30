@@ -83,4 +83,3 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Boolean)
 ], NotificationPreferencesDto.prototype, "aiInsights", void 0);
-//# sourceMappingURL=notification.dto.js.map

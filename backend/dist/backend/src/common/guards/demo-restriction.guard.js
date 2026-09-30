@@ -38,4 +38,3 @@ exports.DemoRestrictionGuard = DemoRestrictionGuard = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [core_1.Reflector])
 ], DemoRestrictionGuard);
-//# sourceMappingURL=demo-restriction.guard.js.map

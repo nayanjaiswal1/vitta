@@ -23,4 +23,3 @@ exports.DashboardPreferencesModule = DashboardPreferencesModule = __decorate([
         exports: [dashboard_preferences_service_1.DashboardPreferencesService],
     })
 ], DashboardPreferencesModule);
-//# sourceMappingURL=dashboard-preferences.module.js.map

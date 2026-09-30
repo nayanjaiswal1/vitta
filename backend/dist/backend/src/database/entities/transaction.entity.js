@@ -247,4 +247,3 @@ exports.Transaction = Transaction = __decorate([
     (0, typeorm_1.Check)(`"transfer_to_account_id" IS NULL OR "type" = 'transfer'`),
     (0, typeorm_1.Check)(`("type" = 'transfer') = ("transfer_to_account_id" IS NOT NULL)`)
 ], Transaction);
-//# sourceMappingURL=transaction.entity.js.map

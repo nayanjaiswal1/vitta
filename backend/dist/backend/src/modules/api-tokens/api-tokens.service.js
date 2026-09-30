@@ -167,4 +167,3 @@ exports.ApiTokensService = ApiTokensService = ApiTokensService_1 = __decorate([
     __param(0, (0, typeorm_1.InjectRepository)(entities_1.ApiToken)),
     __metadata("design:paramtypes", [typeorm_2.Repository])
 ], ApiTokensService);
-//# sourceMappingURL=api-tokens.service.js.map

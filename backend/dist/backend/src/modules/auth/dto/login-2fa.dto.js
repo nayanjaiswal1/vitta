@@ -32,4 +32,3 @@ __decorate([
     (0, class_validator_1.Length)(6, 6, { message: '2FA code must be exactly 6 digits' }),
     __metadata("design:type", String)
 ], Login2FADto.prototype, "twoFactorCode", void 0);
-//# sourceMappingURL=login-2fa.dto.js.map

@@ -145,4 +145,3 @@ exports.NotificationsController = NotificationsController = __decorate([
     (0, common_1.Controller)('notifications'),
     __metadata("design:paramtypes", [notifications_service_1.NotificationsService])
 ], NotificationsController);
-//# sourceMappingURL=notifications.controller.js.map

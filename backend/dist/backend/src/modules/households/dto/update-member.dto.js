@@ -6,4 +6,3 @@ const update_member_role_dto_1 = require("./update-member-role.dto");
 class UpdateMemberDto extends (0, swagger_1.PartialType)(update_member_role_dto_1.UpdateMemberRoleDto) {
 }
 exports.UpdateMemberDto = UpdateMemberDto;
-//# sourceMappingURL=update-member.dto.js.map

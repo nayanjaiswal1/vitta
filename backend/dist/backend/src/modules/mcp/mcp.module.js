@@ -65,4 +65,3 @@ exports.McpModule = McpModule = __decorate([
         exports: [mcp_service_1.McpService],
     })
 ], McpModule);
-//# sourceMappingURL=mcp.module.js.map
