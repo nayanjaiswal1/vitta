@@ -1,14 +1,11 @@
 import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { transactionsApi, accountsApi, categoriesApi } from '@services/api';
 import { Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ElegantTransactionTable } from '@/features/transactions/components/ElegantTransactionTable';
-import { toast } from 'react-hot-toast';
-import { useTags } from '@/features/tags/hooks/useTags';
+import { TransactionTable } from '@/features/transactions/components/TransactionTable';
 import { extractArrayData } from '@/utils/response';
 import type { Account } from '@/types/entities';
-import { useDeleteTransaction } from '@/features/transactions/hooks/useTransactionMutations';
 
 interface TransactionsTabProps {
   accountId: string;
@@ -17,7 +14,6 @@ interface TransactionsTabProps {
 type FilterType = 'all' | 'income' | 'expense';
 
 export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
-  const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<FilterType>('all');
 
@@ -52,50 +48,9 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
     queryFn: () => categoriesApi.getAll(),
   });
 
-  // Fetch tags
-  const { data: tagsResponse } = useTags();
-
   const allTransactions = extractArrayData(transactionsResponse);
   const accounts = extractArrayData(accountsResponse) as Account[];
   const categories = extractArrayData(categoriesResponse);
-  const tags = extractArrayData(tagsResponse);
-
-  // Mutations
-  const deleteTransaction = useDeleteTransaction();
-
-  const handleEdit = (_transaction: any) => {
-    // Edit handled inline in table
-  };
-
-  const handleDelete = (id: string) => {
-    if (window.confirm('Are you sure you want to delete this transaction?')) {
-      deleteTransaction.mutate(id);
-    }
-  };
-
-  const handleBulkUpdate = async (changes: { id: string; data: any }[]) => {
-    try {
-      const versionById = new Map(
-        allTransactions.map((transaction: any) => [transaction.id, transaction.version]),
-      );
-
-      await Promise.all(
-        changes.map(({ id, data }) =>
-          transactionsApi.update(id, {
-            ...data,
-            version: data.version ?? versionById.get(id),
-          }),
-        ),
-      );
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['account', accountId] });
-      toast.success('Transactions updated successfully');
-    } catch (error) {
-      console.error('Bulk update failed', error);
-      toast.error('Failed to update some transactions');
-      throw error;
-    }
-  };
 
   if (isLoadingTransactions) {
     return (
@@ -147,18 +102,13 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
         </div>
       </div>
 
-      {/* Elegant Table */}
-      <ElegantTransactionTable
+      {/* Transactions table */}
+      <TransactionTable
         transactions={allTransactions}
         accounts={accounts}
         categories={categories}
-        tags={tags}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
-        onBulkUpdate={handleBulkUpdate}
         loading={isLoadingTransactions}
-        hiddenColumns={['accountId']}
-        accountId={accountId}
+        defaultAccountId={accountId}
       />
     </div>
   );

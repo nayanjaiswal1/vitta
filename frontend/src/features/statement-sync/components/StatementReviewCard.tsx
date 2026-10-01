@@ -22,6 +22,7 @@ import {
   isSelected,
   linkableApps,
   newAccountDraft,
+  LineEdit,
   ReviewChoices,
   ReviewItem,
 } from '../review-model';
@@ -59,6 +60,8 @@ interface StatementReviewCardProps {
   pendingActions: number;
   onApply: () => void;
   isBusy: boolean;
+  /** The user's categories, for filling in lines that will be added. */
+  categories: { id: string; name: string; type?: string }[];
 }
 
 export function StatementReviewCard({
@@ -72,6 +75,7 @@ export function StatementReviewCard({
   pendingActions,
   onApply,
   isBusy,
+  categories,
 }: StatementReviewCardProps) {
   const { account, source } = statement;
   const { newAccount } = choices;
@@ -96,6 +100,11 @@ export function StatementReviewCard({
     });
   const setLink = (row: number, appId: string | null) =>
     onChoicesChange({ ...choices, links: { ...choices.links, [row]: appId } });
+  const setEdit = (row: number, patch: LineEdit) =>
+    onChoicesChange({
+      ...choices,
+      edits: { ...choices.edits, [row]: { ...choices.edits[row], ...patch } },
+    });
   const setTransfer = (row: number, accountId: string | null) =>
     onChoicesChange({ ...choices, transfers: { ...choices.transfers, [row]: accountId } });
   const accountName = (id?: string) => accounts.find((a) => a.id === id)?.name ?? 'another account';
@@ -341,6 +350,14 @@ export function StatementReviewCard({
                         Same payment as a line in the {accountName(item.transfer.accountId)}{' '}
                         statement — saved once
                       </p>
+                    ) : item.kind === 'new' && !item.transfer ? (
+                      <NewTxFields
+                        tx={item.tx}
+                        edit={choices.edits[item.tx.row] ?? {}}
+                        categories={categories}
+                        disabled={isBusy}
+                        onChange={(patch) => setEdit(item.tx.row, patch)}
+                      />
                     ) : (
                       <NoTx />
                     )}
@@ -413,6 +430,57 @@ export function StatementReviewCard({
         </p>
       )}
     </section>
+  );
+}
+
+/** The rest of a transaction that will be added: name, category and notes. */
+function NewTxFields({
+  tx,
+  edit,
+  categories,
+  disabled,
+  onChange,
+}: {
+  tx: PreviewStatement['lines'][number]['tx'];
+  edit: LineEdit;
+  categories: StatementReviewCardProps['categories'];
+  disabled: boolean;
+  onChange: (patch: LineEdit) => void;
+}) {
+  // Income lines offer income categories, everything else expense ones (untyped fit both).
+  const options = categories.filter((c) => !c.type || c.type === tx.type);
+  return (
+    <div className="grid max-w-sm gap-1.5">
+      <Input
+        value={edit.description ?? tx.description}
+        disabled={disabled}
+        onChange={(e) => onChange({ description: e.target.value })}
+        aria-label="Description"
+        className="h-8 text-xs"
+      />
+      <select
+        value={edit.categoryId ?? ''}
+        disabled={disabled}
+        onChange={(e) => onChange({ categoryId: e.target.value || undefined })}
+        aria-label="Category"
+        className={selectClassName({ size: 'sm', className: 'w-full text-xs' })}
+      >
+        <option value="">No category</option>
+        {options.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.name}
+          </option>
+        ))}
+      </select>
+      <Input
+        value={edit.notes ?? tx.notes ?? ''}
+        disabled={disabled}
+        onChange={(e) => onChange({ notes: e.target.value })}
+        placeholder="Notes"
+        aria-label="Notes"
+        className="h-8 text-xs"
+      />
+    </div>
   );
 }
 

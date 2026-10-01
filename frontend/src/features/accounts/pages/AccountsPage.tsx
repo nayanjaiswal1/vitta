@@ -14,7 +14,6 @@ import AccountModal from '../components/AccountModal';
 import { useAccountModal } from '../hooks/useAccountModal';
 import { AccountStackedView } from '../components/AccountStackedView';
 import { useDebounce } from '@/hooks/useDebounce';
-import { StatementSyncModal } from '@features/statement-sync/components/StatementSyncModal';
 
 function getErrorMessage(error: unknown, fallback: string): string {
   const message = (error as any)?.response?.data?.message;
@@ -41,8 +40,6 @@ export default function AccountsPage() {
     includeArchived: false,
   });
   const [archiveTarget, setArchiveTarget] = useState<{ id: string; name: string } | null>(null);
-  // undefined = closed; null = opened from the header (no account preselected).
-  const [syncAccountId, setSyncAccountId] = useState<string | null | undefined>(undefined);
 
   const debouncedFilters = useDebounce(filters, 300);
 
@@ -136,14 +133,12 @@ export default function AccountsPage() {
   const handleActionEdit = (acc: AccountWithStatus) => navigate(`/accounts/edit/${acc.id}`);
   const handleActionDelete = (id: string, name: string) => setArchiveTarget({ id, name });
   const handleActionRestore = (id: string) => restoreMutation.mutate(id);
-  const handleActionSyncStatement = (account: AccountWithStatus) => setSyncAccountId(account.id);
 
   const actions = {
     onView: handleActionView,
     onEdit: handleActionEdit,
     onDelete: handleActionDelete,
     onRestore: handleActionRestore,
-    onSyncStatement: handleActionSyncStatement,
   };
 
   // Infinite scroll sentinel
@@ -162,7 +157,6 @@ export default function AccountsPage() {
           viewMode={ui.viewMode}
           onViewModeChange={(mode) => setUI((prev) => ({ ...prev, viewMode: mode }))}
           onAddAccount={() => navigate('/accounts/new')}
-          onSyncStatements={() => setSyncAccountId(null)}
           isFetching={isFetching}
         />
 
@@ -228,12 +222,6 @@ export default function AccountsPage() {
         account={modalState.mode === 'edit' ? accountData : null}
         isOpen={modalState.mode !== 'closed'}
         onClose={handleModalClose}
-      />
-
-      <StatementSyncModal
-        isOpen={syncAccountId !== undefined}
-        onClose={() => setSyncAccountId(undefined)}
-        defaultAccountId={syncAccountId ?? undefined}
       />
 
       <ConfirmDialog

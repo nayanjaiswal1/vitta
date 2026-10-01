@@ -12,6 +12,7 @@ import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { Repository, In, IsNull, DataSource, EntityManager } from 'typeorm';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import { format } from 'date-fns';
 import {
   Transaction,
   Account,
@@ -22,6 +23,8 @@ import {
   AuditLog,
   Tag,
   TransactionTag,
+  ChangeRecord,
+  ChangeSet,
 } from '@database/entities';
 import { TRANSACTION_CONSTANTS } from '../../shared/constants/auth.constants';
 import { AccountsService } from '../accounts/accounts.service';
@@ -46,6 +49,9 @@ import { RecordTransactionSettlementDto } from './dto/record-transaction-settlem
 import { TransactionCollaborationService } from './transaction-collaboration.service';
 import { amountError, applyBalanceEffects } from './balance-effects';
 import { buildLineItems } from './line-items';
+
+/** The change-history `source` of AI bulk edits (UI and MCP). */
+export const BULK_EDIT_CHANGE_SOURCE = 'ai_bulk_edit';
 
 export interface CanonicalTransactionCreateInput {
   type: string;
@@ -104,6 +110,8 @@ export class TransactionsService {
     private documentProcessingResponseRepository: Repository<DocumentProcessingResponse>,
     @InjectRepository(AuditLog)
     private auditLogRepository: Repository<AuditLog>,
+    @InjectRepository(ChangeSet)
+    private changeSetRepository: Repository<ChangeSet>,
     private accountsService: AccountsService,
     private auditService: AuditService,
     private dataSource: DataSource,
@@ -977,22 +985,55 @@ export class TransactionsService {
   /**
    * Applies many patches + deletes in one call (AI bulk edit / MCP). Each item runs through
    * the normal `update`/`remove` path in its own DB transaction, so one bad row is reported
-   * in `errors` instead of rolling back the rest.
+   * in `errors` instead of rolling back the rest. The run is saved to the change history
+   * (`change_sets`), so it can be reverted from "Past changes".
    */
   async bulkApply(
     userId: string,
     {
       updates = [],
       deleteIds = [],
-    }: { updates?: ({ id: string } & UpdateTransactionDto)[]; deleteIds?: string[] },
+      label = 'AI bulk edit',
+    }: {
+      updates?: ({ id: string } & UpdateTransactionDto)[];
+      deleteIds?: string[];
+      label?: string;
+    },
   ) {
     const updatedIds: string[] = [];
     const errors: { id: string; error: string }[] = [];
+    const changes: ChangeRecord[] = [];
+
+    // Everything an AI edit may change, so a revert puts the row back exactly.
+    const before = new Map(
+      (updates.length
+        ? await this.transactionRepository.find({
+            where: { userId, id: In(updates.map((u) => u.id)) },
+            select: ['id', 'description', 'notes', 'categoryId', 'date', 'amount', 'type'],
+          })
+        : []
+      ).map((t) => [
+        t.id,
+        {
+          description: t.description,
+          notes: t.notes,
+          categoryId: t.categoryId,
+          // Same day the user saw, as the YYYY-MM-DD string `update` takes.
+          date:
+            typeof t.date === 'string'
+              ? (t.date as string).slice(0, 10)
+              : format(t.date as Date, 'yyyy-MM-dd'),
+          amount: Number(t.amount),
+          type: t.type,
+        },
+      ]),
+    );
 
     for (const { id, ...patch } of updates) {
       try {
         await this.update(id, userId, patch);
         updatedIds.push(id);
+        changes.push({ entity: 'transaction', id, action: 'update', before: before.get(id) });
       } catch (error) {
         errors.push({ id, error: error.message });
       }
@@ -1000,7 +1041,20 @@ export class TransactionsService {
 
     const deleted = deleteIds.length
       ? await this.bulkRemove(userId, deleteIds)
-      : { deletedCount: 0, ids: [], errors: undefined };
+      : { deletedCount: 0, ids: [] as string[], errors: undefined };
+    for (const id of deleted.ids) changes.push({ entity: 'transaction', id, action: 'delete' });
+
+    const changeSet = changes.length
+      ? await this.changeSetRepository.save(
+          this.changeSetRepository.create({
+            userId,
+            source: BULK_EDIT_CHANGE_SOURCE,
+            label: label.slice(0, 255),
+            changes,
+            summary: { updated: updatedIds.length, deleted: deleted.deletedCount },
+          }),
+        )
+      : null;
 
     const allErrors = [...errors, ...(deleted.errors || [])];
     return {
@@ -1009,6 +1063,7 @@ export class TransactionsService {
       deletedCount: deleted.deletedCount,
       deletedIds: deleted.ids,
       errors: allErrors.length > 0 ? allErrors : undefined,
+      changeSetId: changeSet?.id ?? null,
     };
   }
 
@@ -1731,6 +1786,9 @@ export class TransactionsService {
         (metadata.reviewRequired as boolean) ??
         metadata.status === TransactionStatus.PENDING_REVIEW,
       reviewNotes: (metadata.reviewNotes as string | null) || null,
+      /** Set by Statement Sync when a bank statement confirmed this transaction. */
+      statementVerification:
+        (metadata.statementVerification as { at: string; label: string } | undefined) ?? null,
       ownerUserId: transaction.userId,
       merchantName: documentSummary?.merchantName || (metadata.merchantName as string) || null,
       paidBy: this.buildPaidBy(transaction),
@@ -1884,6 +1942,9 @@ export class TransactionsService {
         (metadata.reviewRequired as boolean) ??
         metadata.status === TransactionStatus.PENDING_REVIEW,
       reviewNotes: (metadata.reviewNotes as string | null) || null,
+      /** Set by Statement Sync when a bank statement confirmed this transaction. */
+      statementVerification:
+        (metadata.statementVerification as { at: string; label: string } | undefined) ?? null,
       ownerUserId: transaction.userId,
       merchantName:
         (resolvedDocumentSummary as Record<string, unknown>)?.merchantName ||

@@ -64,6 +64,18 @@ export class StatementSyncService {
     private readonly changeHistoryService: ChangeHistoryService,
   ) {}
 
+  private async markVerified(userId: string, ids: string[], label: string) {
+    if (!ids.length) return;
+    const stamp = { statementVerification: { at: new Date().toISOString(), label } };
+    await this.transactionRepository
+      .createQueryBuilder()
+      .update(Transaction)
+      .set({ metadata: () => `COALESCE(metadata, '{}'::jsonb) || :stamp::jsonb` })
+      .where('id IN (:...ids) AND user_id = :userId', { ids, userId })
+      .setParameter('stamp', JSON.stringify(stamp))
+      .execute();
+  }
+
   async getKit(userId: string) {
     const [accounts, categories] = await Promise.all([
       this.syncableAccounts(userId),
@@ -133,6 +145,7 @@ export class StatementSyncService {
             type: c.type,
             referenceNumber: c.referenceNumber ?? null,
             notes: c.notes,
+            categoryId: c.categoryId,
             // Invoice items → categorised line items fitted to the amount (line-items.ts).
             lineItems: c.items,
             source: TransactionSource.IMPORT_FILE,
@@ -241,6 +254,18 @@ export class StatementSyncService {
         });
       }
     }
+
+    // Everything now in line with the statement — matched, fixed or added from it — is marked
+    // "verified by statement" (shown on the transaction's detail page).
+    // ponytail: a revert doesn't clear the mark; track it in `before` if that ever matters.
+    await this.markVerified(
+      userId,
+      [
+        ...(dto.verifiedIds ?? []),
+        ...changes.filter((c) => c.entity === 'transaction').map((c) => c.id),
+      ].filter((id, i, all) => all.indexOf(id) === i && !dto.deletes.includes(id)),
+      dto.label || 'Statement sync',
+    );
 
     const changeSet = await this.changeHistoryService.record(
       userId,

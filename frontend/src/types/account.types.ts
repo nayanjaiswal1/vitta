@@ -108,8 +108,6 @@ export interface AccountActions {
   onDelete: (accountId: string, accountName: string) => void;
   /** Restores a previously archived account. */
   onRestore: (accountId: string, accountName: string) => void;
-  /** Opens Statement Sync with this account preselected for statements that don't name one. */
-  onSyncStatement: (account: AccountWithStatus) => void;
 }
 
 /**

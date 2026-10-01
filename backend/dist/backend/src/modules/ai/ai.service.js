@@ -42,7 +42,10 @@ let AiService = AiService_1 = class AiService {
                 baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
                 maxRetries: 3,
             });
-            this.model = this.configService.get('GEMINI_MODEL', 'gemini-2.0-flash');
+            this.model = this.configService.get('GEMINI_MODEL', 'gemini-3.5-flash-lite');
+            const completions = this.openai.chat.completions;
+            const create = completions.create.bind(completions);
+            completions.create = ((body, options) => create({ reasoning_effort: 'minimal', ...body }, options));
         }
     }
     sanitizeForPrompt(input) {

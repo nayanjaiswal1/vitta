@@ -20,6 +20,7 @@ import {
   Filter,
   ShieldCheck,
   Sparkles,
+  PenLine,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -33,11 +34,11 @@ import TransactionHistoryModal from '../components/TransactionHistoryModal';
 import TransactionCards from '../components/TransactionCards';
 import FilterModal from '../components/FilterModal';
 import FileUploadModal from '../components/FileUploadModal';
-import { ElegantTransactionTable } from '../components/ElegantTransactionTable';
+import { TransactionTable } from '../components/TransactionTable';
 import TransactionDetailDrawer from '../components/TransactionDetailDrawer';
 import { LinkTransactionModal } from '../components/LinkTransactionModal';
 import { SplitTransactionModal } from '../components/SplitTransactionModal';
-import { AiBulkEditModal } from '../components/AiBulkEditModal';
+import { AiSyncMode, AiSyncModal } from '@/features/statement-sync/components/AiSyncModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useUrlParams } from '@/hooks/useUrlParams';
@@ -58,7 +59,8 @@ interface ModalState {
   historyTransaction: Transaction | null;
   linkTransaction: Transaction | null;
   isFileUploadOpen: boolean;
-  isAiBulkEditOpen: boolean;
+  /** The AI sync & edit modal's opening mode; null = closed. */
+  aiSyncMode: AiSyncMode | null;
 }
 
 export default function TransactionsPage() {
@@ -68,11 +70,12 @@ export default function TransactionsPage() {
   const queryClient = useQueryClient();
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [isTableEditing, setIsTableEditing] = useState(false);
   const [modals, setModals] = useState<ModalState>({
     historyTransaction: null,
     linkTransaction: null,
     isFileUploadOpen: false,
-    isAiBulkEditOpen: false,
+    aiSyncMode: null,
   });
   const isMobile = useIsMobile();
   const { handleTransactionClick } = useTransactionNavigation();
@@ -490,9 +493,9 @@ export default function TransactionsPage() {
       {/* Usage Limit Warning */}
       <UsageLimitBanner resource="maxTransactionsPerMonth" />
 
-      {/* Page Header - Single Row - hidden when there's nothing to search/filter yet, so
-          the empty state below is the only place offering to add the first transaction */}
-      {!hasNoTransactions && (
+      {/* Page Header - Single Row - hidden on mobile when there's nothing to search/filter yet,
+          so the empty state below is the only place offering to add the first transaction */}
+      {(!hasNoTransactions || !isMobile) && (
         <PageHeader
           showSearch={true}
           searchValue={searchTerm || ''}
@@ -557,11 +560,17 @@ export default function TransactionsPage() {
                       Import Invoice
                     </DropdownMenuItem>
                     <DropdownMenuItem
-                      onClick={() => setModals((prev) => ({ ...prev, isAiBulkEditOpen: true }))}
+                      onClick={() => setModals((prev) => ({ ...prev, aiSyncMode: 'statement' }))}
                     >
                       <Sparkles className="mr-2 h-4 w-4" />
-                      AI bulk edit
+                      AI sync &amp; edit
                     </DropdownMenuItem>
+                    {!isMobile && (
+                      <DropdownMenuItem onClick={() => setIsTableEditing((on) => !on)}>
+                        <PenLine className="mr-2 h-4 w-4" />
+                        {isTableEditing ? 'Done editing table' : 'Edit table'}
+                      </DropdownMenuItem>
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
@@ -615,7 +624,7 @@ export default function TransactionsPage() {
           </span>
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <Button
-              onClick={() => setModals((prev) => ({ ...prev, isAiBulkEditOpen: true }))}
+              onClick={() => setModals((prev) => ({ ...prev, aiSyncMode: 'edit' }))}
               variant="outline"
               className="flex-1 sm:flex-none"
             >
@@ -668,23 +677,14 @@ export default function TransactionsPage() {
           fullPageEmptyState={hasNoTransactions}
         />
       ) : (
-        <ElegantTransactionTable
-          accountId={filters.accountId}
+        <TransactionTable
           transactions={transactions || []}
           accounts={extractArrayData(accounts)}
           categories={categories || []}
-          tags={tags || []}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onHistory={handleHistory}
-          onUnmerge={handleUnmerge}
-          onVerify={handleVerify}
-          fullPageEmptyState={hasNoTransactions}
-          onBulkUpdate={handleBulkUpdate}
-          onAddAttachment={handleAddAttachment}
+          defaultAccountId={filters.accountId}
           onRowClick={handleRowClick}
-          onSplit={handleOpenSplit}
           loading={isLoading}
+          editing={isTableEditing}
         />
       )}
       <TransactionModal
@@ -749,10 +749,11 @@ export default function TransactionsPage() {
         transaction={modals.linkTransaction}
       />
 
-      <AiBulkEditModal
-        isOpen={modals.isAiBulkEditOpen}
+      <AiSyncModal
+        isOpen={modals.aiSyncMode !== null}
+        initialMode={modals.aiSyncMode ?? 'statement'}
         onClose={() => {
-          setModals((prev) => ({ ...prev, isAiBulkEditOpen: false }));
+          setModals((prev) => ({ ...prev, aiSyncMode: null }));
           setSelectedIds([]);
         }}
         transactions={

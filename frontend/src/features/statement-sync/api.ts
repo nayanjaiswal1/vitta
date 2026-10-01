@@ -103,6 +103,8 @@ export interface ApplyPayload {
     type: StatementTxType;
     referenceNumber?: string;
     notes?: string;
+    /** One of the user's categories, picked in review or suggested by AI. */
+    categoryId?: string;
     items?: StatementItem[];
     /** Save as a transfer with this account instead of an expense/income. */
     transferAccountId?: string;
@@ -117,6 +119,8 @@ export interface ApplyPayload {
     items?: StatementItem[];
   }[];
   deletes: string[];
+  /** App transactions the statement confirms as they are; marked "verified by statement". */
+  verifiedIds: string[];
   reconciledAccountIds: string[];
 }
 
@@ -131,9 +135,6 @@ export interface ApplyResult {
   /** The upload's entry in the change history, for undo; null when nothing changed. */
   changeSetId: string | null;
 }
-
-/** The `source` of statement-sync uploads in the change history. */
-export const CHANGE_SOURCE = 'statement_sync';
 
 export const statementSyncApi = {
   getKit: () =>

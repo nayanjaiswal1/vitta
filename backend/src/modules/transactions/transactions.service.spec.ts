@@ -3,7 +3,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { getQueueToken } from '@nestjs/bull';
 import { ConflictException } from '@nestjs/common';
 import { TransactionsService } from './transactions.service';
-import { Transaction, TransactionLineItem, Account, AuditLog } from '@database/entities';
+import { Transaction, TransactionLineItem, Account, AuditLog, ChangeSet } from '@database/entities';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
 import { AccountsService } from '../accounts/accounts.service';
 import { AuditService } from '../audit/audit.service';
@@ -210,6 +210,10 @@ describe('TransactionsService', () => {
         {
           provide: getRepositoryToken(AuditLog),
           useValue: mockAuditLogRepository,
+        },
+        {
+          provide: getRepositoryToken(ChangeSet),
+          useValue: { create: jest.fn((x) => x), save: jest.fn(async (x) => ({ id: 'cs', ...x })) },
         },
         {
           provide: AccountsService,

@@ -24,6 +24,13 @@ export type Transfer = Pick<
   'accountId' | 'existingTransactionId' | 'existingDescription' | 'pair'
 >;
 
+/** What the user filled in for a line that will be added; blank keeps the file's value. */
+export interface LineEdit {
+  description?: string;
+  notes?: string;
+  categoryId?: string;
+}
+
 /** The user's edits to one statement's review; everything else is derived. */
 export interface ReviewChoices {
   /** Statement row → app transaction id it's linked to, or null to force "no match". */
@@ -33,6 +40,8 @@ export interface ReviewChoices {
   /** Statement row → account it's a transfer with, or null for "not a transfer"; absent means
    * the server's suggestion. */
   transfers: Record<number, string | null>;
+  /** Statement row → fields filled in for the transaction it adds. */
+  edits: Record<number, LineEdit>;
   /** Set when the user chose to create the file's account instead of picking an existing one. */
   newAccount?: { name: string; type: NewAccountType };
 }
@@ -53,7 +62,12 @@ export function newAccountDraft(statement: PreviewStatement): {
 export const hasTarget = (statement: PreviewStatement, choices: ReviewChoices) =>
   !!statement.account || !!choices.newAccount?.name.trim();
 
-export const emptyChoices = (): ReviewChoices => ({ links: {}, selected: {}, transfers: {} });
+export const emptyChoices = (): ReviewChoices => ({
+  links: {},
+  selected: {},
+  transfers: {},
+  edits: {},
+});
 
 /** The user's transfer choice for a line, falling back to the server's suggestion. */
 function transferFor(
@@ -153,6 +167,7 @@ export function buildApplyPayload(
     creates: [],
     updates: [],
     deletes: [],
+    verifiedIds: [],
     reconciledAccountIds: [],
   };
   const itemsOf = new Map(statements.map((s) => [s.index, buildItems(s.statement, s.choices)]));
@@ -193,7 +208,10 @@ export function buildApplyPayload(
 
     let leftovers = statement.errors.length;
     for (const item of itemsOf.get(index)!) {
-      if (item.kind === 'matched') continue;
+      if (item.kind === 'matched') {
+        if (account) payload.verifiedIds.push(item.app.id);
+        continue;
+      }
       if (!isSelected(item, choices)) {
         leftovers++;
         continue;
@@ -201,14 +219,17 @@ export function buildApplyPayload(
       if (item.kind === 'new') {
         if (account && sentBySender(item, account.id)) continue;
         const { date, description, amount, type, referenceNumber, notes, items } = item.tx;
+        const edit = choices.edits[item.tx.row] ?? {};
         payload.creates.push({
           ...target,
           date,
-          description,
+          description: edit.description?.trim() || description,
           amount,
           type,
           referenceNumber,
-          notes,
+          notes: edit.notes?.trim() || notes,
+          // A transfer moves money between accounts; it isn't spending in a category.
+          ...(!item.transfer && edit.categoryId && { categoryId: edit.categoryId }),
           // A transfer isn't a purchase, so it carries no line items.
           ...(!item.transfer && items?.length && { items }),
           ...(item.transfer && {

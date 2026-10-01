@@ -119,6 +119,11 @@ export class SyncCreateDto {
   @MaxLength(1000)
   notes?: string;
 
+  /** Chosen in review (by hand or AI-suggested); must be one of the user's categories. */
+  @IsOptional()
+  @IsUUID('4')
+  categoryId?: string;
+
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(MAX_LINE_ITEMS)
@@ -199,6 +204,13 @@ export class ApplyStatementSyncDto {
   @ArrayMaxSize(MAX_STATEMENT_ROWS)
   @IsUUID('4', { each: true })
   deletes: string[];
+
+  /** App transactions the statement confirms as they are (matched lines); marked verified. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_STATEMENT_ROWS * MAX_STATEMENTS)
+  @IsUUID('4', { each: true })
+  verifiedIds?: string[];
 
   /** Accounts the client has fully aligned with their statement; they get marked reconciled. */
   @IsArray()

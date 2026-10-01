@@ -28,6 +28,13 @@ function setup(existing: Record<string, unknown>[] = []) {
     // Per-account previews see nothing; the cross-account candidate lookup sees `existing`.
     find: jest.fn(async ({ where }) => (Array.isArray(where) ? [] : existing)),
     findOne: jest.fn(async ({ where }) => existing.find((t) => t.id === where.id) ?? null),
+    // The "verified by statement" stamp.
+    createQueryBuilder: jest.fn(() => {
+      const qb: any = {};
+      for (const m of ['update', 'set', 'where', 'setParameter']) qb[m] = () => qb;
+      qb.execute = jest.fn(async () => ({}));
+      return qb;
+    }),
   };
   const transactionsService = {
     createBatchFromIngestion: jest.fn(async (_u: string, inputs: unknown[]) => inputs),

@@ -40,6 +40,18 @@ let StatementSyncService = class StatementSyncService {
         this.transactionsService = transactionsService;
         this.changeHistoryService = changeHistoryService;
     }
+    async markVerified(userId, ids, label) {
+        if (!ids.length)
+            return;
+        const stamp = { statementVerification: { at: new Date().toISOString(), label } };
+        await this.transactionRepository
+            .createQueryBuilder()
+            .update(entities_1.Transaction)
+            .set({ metadata: () => `COALESCE(metadata, '{}'::jsonb) || :stamp::jsonb` })
+            .where('id IN (:...ids) AND user_id = :userId', { ids, userId })
+            .setParameter('stamp', JSON.stringify(stamp))
+            .execute();
+    }
     async getKit(userId) {
         const [accounts, categories] = await Promise.all([
             this.syncableAccounts(userId),
@@ -92,6 +104,7 @@ let StatementSyncService = class StatementSyncService {
                     type: c.type,
                     referenceNumber: c.referenceNumber ?? null,
                     notes: c.notes,
+                    categoryId: c.categoryId,
                     lineItems: c.items,
                     source: entities_1.TransactionSource.IMPORT_FILE,
                 })));
@@ -185,6 +198,10 @@ let StatementSyncService = class StatementSyncService {
                 });
             }
         }
+        await this.markVerified(userId, [
+            ...(dto.verifiedIds ?? []),
+            ...changes.filter((c) => c.entity === 'transaction').map((c) => c.id),
+        ].filter((id, i, all) => all.indexOf(id) === i && !dto.deletes.includes(id)), dto.label || 'Statement sync');
         const changeSet = await this.changeHistoryService.record(userId, exports.CHANGE_SOURCE, dto.label || 'Statement sync', changes, { created, updated, deleted, accountsCreated: newAccountIds.size });
         return {
             created,

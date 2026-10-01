@@ -129,6 +129,11 @@ __decorate([
 ], SyncCreateDto.prototype, "notes", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)('4'),
+    __metadata("design:type", String)
+], SyncCreateDto.prototype, "categoryId", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsArray)(),
     (0, class_validator_1.ArrayMaxSize)(line_items_1.MAX_LINE_ITEMS),
     (0, class_validator_1.ValidateNested)({ each: true }),
@@ -214,6 +219,13 @@ __decorate([
     (0, class_validator_1.IsUUID)('4', { each: true }),
     __metadata("design:type", Array)
 ], ApplyStatementSyncDto.prototype, "deletes", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMaxSize)(statement_format_1.MAX_STATEMENT_ROWS * statement_format_1.MAX_STATEMENTS),
+    (0, class_validator_1.IsUUID)('4', { each: true }),
+    __metadata("design:type", Array)
+], ApplyStatementSyncDto.prototype, "verifiedIds", void 0);
 __decorate([
     (0, class_validator_1.IsArray)(),
     (0, class_validator_1.ArrayMaxSize)(statement_format_1.MAX_STATEMENTS),

@@ -5,8 +5,7 @@ import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { downloadFile } from '@/utils/download.utils';
-import { ChangeHistoryList } from '@/features/change-history/ChangeHistoryList';
-import { CHANGE_SOURCE, statementSyncApi } from '../api';
+import { statementSyncApi } from '../api';
 
 const ACCEPT = '.json,.xlsx,.xls,.csv';
 
@@ -70,7 +69,7 @@ export function PrepareStep({ onFile, isParsing }: PrepareStepProps) {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="space-y-6">
       <label
         className={`flex cursor-pointer flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-14 text-center transition-colors focus-within:ring-2 focus-within:ring-ring ${
           isDragging ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/40'
@@ -177,10 +176,6 @@ export function PrepareStep({ onFile, isParsing }: PrepareStepProps) {
             </button>
           </p>
         )}
-      </div>
-
-      <div className="border-t border-border pt-5">
-        <ChangeHistoryList source={CHANGE_SOURCE} title="Past uploads" />
       </div>
     </div>
   );

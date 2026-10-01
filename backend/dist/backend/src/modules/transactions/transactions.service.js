@@ -13,12 +13,13 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 var TransactionsService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.TransactionsService = void 0;
+exports.TransactionsService = exports.BULK_EDIT_CHANGE_SOURCE = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const bull_1 = require("@nestjs/bull");
 const typeorm_2 = require("typeorm");
 const schedule_1 = require("@nestjs/schedule");
+const date_fns_1 = require("date-fns");
 const entities_1 = require("../../database/entities");
 const auth_constants_1 = require("../../shared/constants/auth.constants");
 const accounts_service_1 = require("../accounts/accounts.service");
@@ -32,12 +33,14 @@ const document_processing_response_entity_1 = require("../../database/entities/d
 const transaction_collaboration_service_1 = require("./transaction-collaboration.service");
 const balance_effects_1 = require("./balance-effects");
 const line_items_1 = require("./line-items");
+exports.BULK_EDIT_CHANGE_SOURCE = 'ai_bulk_edit';
 let TransactionsService = TransactionsService_1 = class TransactionsService {
-    constructor(transactionRepository, lineItemRepository, documentProcessingResponseRepository, auditLogRepository, accountsService, auditService, dataSource, storageService, collaborationService, patternService, transactionJobsQueue) {
+    constructor(transactionRepository, lineItemRepository, documentProcessingResponseRepository, auditLogRepository, changeSetRepository, accountsService, auditService, dataSource, storageService, collaborationService, patternService, transactionJobsQueue) {
         this.transactionRepository = transactionRepository;
         this.lineItemRepository = lineItemRepository;
         this.documentProcessingResponseRepository = documentProcessingResponseRepository;
         this.auditLogRepository = auditLogRepository;
+        this.changeSetRepository = changeSetRepository;
         this.accountsService = accountsService;
         this.auditService = auditService;
         this.dataSource = dataSource;
@@ -595,13 +598,33 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             errors: errors.length > 0 ? errors : undefined,
         };
     }
-    async bulkApply(userId, { updates = [], deleteIds = [], }) {
+    async bulkApply(userId, { updates = [], deleteIds = [], label = 'AI bulk edit', }) {
         const updatedIds = [];
         const errors = [];
+        const changes = [];
+        const before = new Map((updates.length
+            ? await this.transactionRepository.find({
+                where: { userId, id: (0, typeorm_2.In)(updates.map((u) => u.id)) },
+                select: ['id', 'description', 'notes', 'categoryId', 'date', 'amount', 'type'],
+            })
+            : []).map((t) => [
+            t.id,
+            {
+                description: t.description,
+                notes: t.notes,
+                categoryId: t.categoryId,
+                date: typeof t.date === 'string'
+                    ? t.date.slice(0, 10)
+                    : (0, date_fns_1.format)(t.date, 'yyyy-MM-dd'),
+                amount: Number(t.amount),
+                type: t.type,
+            },
+        ]));
         for (const { id, ...patch } of updates) {
             try {
                 await this.update(id, userId, patch);
                 updatedIds.push(id);
+                changes.push({ entity: 'transaction', id, action: 'update', before: before.get(id) });
             }
             catch (error) {
                 errors.push({ id, error: error.message });
@@ -610,6 +633,17 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
         const deleted = deleteIds.length
             ? await this.bulkRemove(userId, deleteIds)
             : { deletedCount: 0, ids: [], errors: undefined };
+        for (const id of deleted.ids)
+            changes.push({ entity: 'transaction', id, action: 'delete' });
+        const changeSet = changes.length
+            ? await this.changeSetRepository.save(this.changeSetRepository.create({
+                userId,
+                source: exports.BULK_EDIT_CHANGE_SOURCE,
+                label: label.slice(0, 255),
+                changes,
+                summary: { updated: updatedIds.length, deleted: deleted.deletedCount },
+            }))
+            : null;
         const allErrors = [...errors, ...(deleted.errors || [])];
         return {
             updatedCount: updatedIds.length,
@@ -617,6 +651,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             deletedCount: deleted.deletedCount,
             deletedIds: deleted.ids,
             errors: allErrors.length > 0 ? allErrors : undefined,
+            changeSetId: changeSet?.id ?? null,
         };
     }
     async addAttachments(id, userId, files) {
@@ -1092,6 +1127,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             reviewRequired: metadata.reviewRequired ??
                 metadata.status === transaction_dto_1.TransactionStatus.PENDING_REVIEW,
             reviewNotes: metadata.reviewNotes || null,
+            statementVerification: metadata.statementVerification ?? null,
             ownerUserId: transaction.userId,
             merchantName: documentSummary?.merchantName || metadata.merchantName || null,
             paidBy: this.buildPaidBy(transaction),
@@ -1204,6 +1240,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             reviewRequired: metadata.reviewRequired ??
                 metadata.status === transaction_dto_1.TransactionStatus.PENDING_REVIEW,
             reviewNotes: metadata.reviewNotes || null,
+            statementVerification: metadata.statementVerification ?? null,
             ownerUserId: transaction.userId,
             merchantName: resolvedDocumentSummary?.merchantName ||
                 metadata.merchantName ||
@@ -1342,9 +1379,11 @@ exports.TransactionsService = TransactionsService = TransactionsService_1 = __de
     __param(1, (0, typeorm_1.InjectRepository)(entities_1.TransactionLineItem)),
     __param(2, (0, typeorm_1.InjectRepository)(document_processing_response_entity_1.DocumentProcessingResponse)),
     __param(3, (0, typeorm_1.InjectRepository)(entities_1.AuditLog)),
-    __param(9, (0, common_1.Inject)((0, common_1.forwardRef)(() => transaction_pattern_service_1.TransactionPatternService))),
-    __param(10, (0, bull_1.InjectQueue)(transaction_jobs_processor_1.TRANSACTION_JOBS_QUEUE)),
+    __param(4, (0, typeorm_1.InjectRepository)(entities_1.ChangeSet)),
+    __param(10, (0, common_1.Inject)((0, common_1.forwardRef)(() => transaction_pattern_service_1.TransactionPatternService))),
+    __param(11, (0, bull_1.InjectQueue)(transaction_jobs_processor_1.TRANSACTION_JOBS_QUEUE)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
+        typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,

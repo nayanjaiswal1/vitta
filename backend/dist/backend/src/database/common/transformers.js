@@ -39,7 +39,12 @@ exports.encryptedTransformer = {
         const decipher = (0, crypto_1.createDecipheriv)('aes-256-gcm', getKey(), iv);
         decipher.setAAD(AAD);
         decipher.setAuthTag(tag);
-        return Buffer.concat([decipher.update(enc), decipher.final()]).toString('utf8');
+        try {
+            return Buffer.concat([decipher.update(enc), decipher.final()]).toString('utf8');
+        }
+        catch {
+            return null;
+        }
     },
 };
 function sha256Hex(value) {
