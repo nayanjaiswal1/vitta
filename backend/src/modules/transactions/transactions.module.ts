@@ -29,7 +29,6 @@ import { DocumentProcessingResponse } from '@database/entities/document-processi
 import { AccountsModule } from '../accounts/accounts.module';
 import { AuditModule } from '../audit/audit.module';
 import { DocumentProcessingModule } from '../document-processing/document-processing.module';
-import { AiModule } from '../ai/ai.module';
 import { GroupsModule } from '../groups/groups.module';
 
 @Module({
@@ -75,7 +74,6 @@ import { GroupsModule } from '../groups/groups.module';
     ),
     AccountsModule,
     AuditModule,
-    AiModule,
     forwardRef(() => DocumentProcessingModule),
     forwardRef(() => GroupsModule),
   ],

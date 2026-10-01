@@ -519,7 +519,8 @@ export class EmailService {
         type: (t.transactionType === 'income' || t.type === 'credit' ? 'income' : 'expense') as
           | 'income'
           | 'expense',
-        merchant: result.bankName,
+        // The bank issued the statement; it isn't who each line paid. The merchant is read from
+        // each line's description when the transaction is saved.
         confidence: Math.min(result.confidence, 100) / 100,
         emailMessageId,
       }));
@@ -820,14 +821,14 @@ export class EmailService {
           currency: extracted.currency || 'INR',
           description: extracted.description,
           date: new Date(extracted.date),
-          notes: `Auto-imported from email. Merchant: ${extracted.merchant || 'Unknown'}. Confidence: ${extracted.confidence}`,
+          notes: `Auto-imported from email. Confidence: ${extracted.confidence}`,
+          merchantName: extracted.merchant || null,
           categoryId: categorization.categoryId, // Auto-assigned category
           sourceKind: TransactionSource.IMPORT_EMAIL,
           metadata: {
             source: 'email',
             emailMessageId: extracted.emailMessageId, // Link to email message
             ...extracted.contextSnapshot,
-            merchant: extracted.merchant,
             confidence: extracted.confidence,
             categoryConfidence: categorization.confidence, // Store categorization confidence
           },

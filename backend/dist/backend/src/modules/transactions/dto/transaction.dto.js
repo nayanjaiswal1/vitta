@@ -221,6 +221,16 @@ __decorate([
 ], CreateTransactionDto.prototype, "idempotencyKey", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({
+        description: 'Who was paid / who paid ("Swiggy", "Sharma Store"). Optional: a known brand is read from the description when omitted, and stored by its canonical name.',
+        maxLength: 255,
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(255),
+    __metadata("design:type", String)
+], CreateTransactionDto.prototype, "merchantName", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
         description: 'Clean, human-friendly display name, distinct from the raw description. Set by the caller (e.g. an MCP client) that already has context — the app never auto-generates this on create.',
         maxLength: 120,
     }),
@@ -290,6 +300,35 @@ __decorate([
     (0, class_validator_1.MaxLength)(200, { message: 'Description must not exceed 200 characters' }),
     __metadata("design:type", String)
 ], UpdateTransactionDto.prototype, "description", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Who was paid / who paid; null clears it (a known brand in the description then fills it)',
+        maxLength: 255,
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateIf)((o) => o.merchantName !== null),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(255),
+    __metadata("design:type", String)
+], UpdateTransactionDto.prototype, "merchantName", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Clean, human-friendly display name; the raw description is kept as it is',
+        maxLength: 120,
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateIf)((o) => o.aiDisplayName !== null),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(120),
+    __metadata("design:type", String)
+], UpdateTransactionDto.prototype, "aiDisplayName", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Icon key for aiDisplayName', enum: ai_dto_1.AI_ICON_KEYS }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateIf)((o) => o.aiIconKey !== null),
+    (0, class_validator_1.IsIn)(ai_dto_1.AI_ICON_KEYS),
+    __metadata("design:type", String)
+], UpdateTransactionDto.prototype, "aiIconKey", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({ description: 'Transaction date' }),
     (0, class_validator_1.IsOptional)(),

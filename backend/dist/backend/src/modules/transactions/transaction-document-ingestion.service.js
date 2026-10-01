@@ -208,6 +208,7 @@ let TransactionDocumentIngestionService = class TransactionDocumentIngestionServ
                 ? entities_1.TransactionType.INCOME
                 : entities_1.TransactionType.EXPENSE,
             categoryId: extractedData.categoryId || null,
+            merchantName: extractedData.merchantName || extractedData.vendorName || null,
             notes: extractedData.notes ? String(extractedData.notes) : undefined,
             source: entities_1.TransactionSource.IMPORT_DOCUMENT,
             statementId: request.id,
@@ -217,7 +218,6 @@ let TransactionDocumentIngestionService = class TransactionDocumentIngestionServ
                 documentKind: 'invoice',
                 documentRequestId: request.id,
                 documentResponseId: response.id,
-                merchantName: extractedData.merchantName || extractedData.vendorName || null,
                 documentSummary: {
                     merchantName: extractedData.merchantName || extractedData.vendorName || null,
                     invoiceNumber: extractedData.invoiceNumber || extractedData.receiptNumber || null,

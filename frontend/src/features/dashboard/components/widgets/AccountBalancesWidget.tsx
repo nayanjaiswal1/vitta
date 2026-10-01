@@ -1,23 +1,16 @@
 import { Fragment } from 'react';
-import { Wallet, ArrowRight, CreditCard, Landmark, Banknote } from 'lucide-react';
+import { Wallet, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { Account } from '@/types/entities';
 import { Button } from '@/components/ui/button';
 import { isInvestmentAccount } from '@/features/accounts/config/account-type-config';
+import { AccountIcon } from '@/features/accounts/components/AccountIcon';
 
 interface Props {
   accounts?: Account[];
   config?: Record<string, any>;
 }
-
-const getAccountIcon = (type: string) => {
-  const normalizedType = type?.toUpperCase() || '';
-  if (normalizedType.includes('CARD') || normalizedType.includes('CREDIT')) return CreditCard;
-  if (normalizedType.includes('BANK') || normalizedType.includes('SAVINGS')) return Landmark;
-  if (normalizedType.includes('CASH')) return Banknote;
-  return Wallet;
-};
 
 export function AccountBalancesWidget({ accounts = [], config }: Props) {
   const navigate = useNavigate();
@@ -63,8 +56,6 @@ export function AccountBalancesWidget({ accounts = [], config }: Props) {
 
       <div className="flex-1 overflow-y-auto pr-1 custom-scrollbar">
         {accounts.slice(0, 4).map((account, index) => {
-          const Icon = getAccountIcon(account.type);
-
           return (
             <Fragment key={account.id}>
               {index > 0 && <div className="h-px bg-border/50 mx-2 my-1" />}
@@ -72,9 +63,7 @@ export function AccountBalancesWidget({ accounts = [], config }: Props) {
                 className="group flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
                 onClick={() => navigate(`/accounts/${account.id}`)}
               >
-                <div className="p-2 rounded-md bg-muted/50 text-muted-foreground group-hover:text-foreground transition-colors">
-                  <Icon className="h-4 w-4" />
-                </div>
+                <AccountIcon account={account} size="sm" />
 
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-foreground truncate">{account.name}</p>

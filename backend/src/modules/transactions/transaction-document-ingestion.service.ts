@@ -310,6 +310,7 @@ export class TransactionDocumentIngestionService {
           ? TransactionType.INCOME
           : TransactionType.EXPENSE,
       categoryId: extractedData.categoryId || null,
+      merchantName: extractedData.merchantName || extractedData.vendorName || null,
       notes: extractedData.notes ? String(extractedData.notes) : undefined,
       source: TransactionSource.IMPORT_DOCUMENT,
       statementId: request.id,
@@ -319,7 +320,6 @@ export class TransactionDocumentIngestionService {
         documentKind: 'invoice',
         documentRequestId: request.id,
         documentResponseId: response.id,
-        merchantName: extractedData.merchantName || extractedData.vendorName || null,
         documentSummary: {
           merchantName: extractedData.merchantName || extractedData.vendorName || null,
           invoiceNumber: extractedData.invoiceNumber || extractedData.receiptNumber || null,

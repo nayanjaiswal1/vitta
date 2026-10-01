@@ -83,7 +83,8 @@ export class TransactionPatternService {
 
     const userId = transaction.userId;
     const keywords = this.extractKeywords(transaction.description.toLowerCase());
-    const merchantName = this.extractMerchantName(transaction.description);
+    const merchantName =
+      transaction.merchantName ?? this.extractMerchantName(transaction.description);
 
     const pattern = await this.findMatchingPattern(userId, transaction.description, merchantName);
 

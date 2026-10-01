@@ -59,11 +59,6 @@ export const transactionsApi = {
     api.post(`/transactions/patterns/${patternId}/disable`),
   deletePattern: (patternId: string): ApiResponse<void> =>
     api.delete(`/transactions/patterns/${patternId}`),
-  // AI display name + icon
-  generateAiName: (
-    id: string,
-  ): ApiResponse<{ aiDisplayName: string | null; aiIconKey: string | null }> =>
-    api.post(`/transactions/${id}/ai-name`),
   // Splitwise-style split (whole-amount or itemized) with a group or one-to-one participant
   splitTransaction: (id: string, data: any): ApiResponse<any> =>
     api.post(`/transactions/${id}/split`, data),

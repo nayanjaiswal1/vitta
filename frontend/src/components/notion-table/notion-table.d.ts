@@ -13,7 +13,8 @@ export type ColorName =
 export interface Column {
   key: string;
   label?: string;
-  type?: 'text' | 'number';
+  /** `image`: the value is a URL shown as a small picture, not editable. */
+  type?: 'text' | 'number' | 'image';
   /** Width in px; omitted = flexible. */
   width?: number;
   /** Text alignment; number columns are right-aligned by default. */

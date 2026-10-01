@@ -32,7 +32,7 @@ Both transports share the same tool implementations and the same redaction/scope
 #### Transactions
 
 - `transactions_list` — list with filters (account, category, type, date range).
-- `transaction_create` — pass fields directly for a single transaction (use `lineItems` to record one invoice as one transaction with categorized line items, instead of one transaction per line), or `{ transactions: [...] }` to create many at once.
+- `transaction_create` — pass fields directly for a single transaction (use `lineItems` to record one invoice as one transaction with categorized line items, instead of one transaction per line), or `{ transactions: [...] }` to create many at once. `merchantName` is optional: a well-known brand in the description is used when it's left out, and a known brand is stored by its canonical name (e.g. "Swiggy").
 - `transaction_get_stats` — income/expense stats for a date range.
 - `statement_import` — one call for a whole parsed statement/invoice/mailbox: `{ account: {...match fields}, transactions: [...] }` resolves-or-creates the account and inserts every transaction against it. `account.closingBalance` (+ optional `closingDate`, default the last transaction's date) sets the account's balance on that day, later transactions on top.
 

@@ -572,11 +572,6 @@ export default function TransactionModal({
                       <span className="font-medium">Subject:</span> {transaction.metadata.subject}
                     </p>
                   )}
-                  {transaction.metadata.merchant && (
-                    <p>
-                      <span className="font-medium">Merchant:</span> {transaction.metadata.merchant}
-                    </p>
-                  )}
                   {transaction.metadata.confidence && (
                     <p>
                       <span className="font-medium">Confidence:</span>{' '}

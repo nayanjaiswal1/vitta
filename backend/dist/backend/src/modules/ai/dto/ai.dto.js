@@ -12,29 +12,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.GenerateBudgetDto = exports.SmartSuggestionsDto = exports.BulkEditPromptDto = exports.NaturalLanguageQueryDto = exports.GenerateInsightsDto = exports.DetectDuplicatesDto = exports.ParseReceiptDto = exports.AutoCategorizeDto = exports.CATEGORY_ICON_VOCABULARY = exports.AI_ICON_KEYS = void 0;
 const class_validator_1 = require("class-validator");
 const swagger_1 = require("@nestjs/swagger");
-exports.AI_ICON_KEYS = [
-    'shopping',
-    'home',
-    'transport',
-    'food',
-    'coffee',
-    'phone',
-    'health',
-    'work',
-    'gift',
-    'utilities',
-    'salary',
-    'groceries',
-    'travel',
-    'entertainment',
-    'fuel',
-    'pharmacy',
-    'education',
-    'subscription',
-    'rent',
-    'insurance',
-    'misc',
-];
+var ai_icons_1 = require("../../../../../shared/constants/ai-icons");
+Object.defineProperty(exports, "AI_ICON_KEYS", { enumerable: true, get: function () { return ai_icons_1.AI_ICON_KEYS; } });
 exports.CATEGORY_ICON_VOCABULARY = [
     'Wallet',
     'Briefcase',

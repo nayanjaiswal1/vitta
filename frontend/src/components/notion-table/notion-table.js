@@ -57,6 +57,7 @@ const CSS = `
 .cell:focus { box-shadow: inset 0 0 0 2px var(--_focus); }
 .head .cell { opacity: .65; font-size: .875em; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
+.img { display: block; width: 1.4em; height: 1.4em; object-fit: contain; border-radius: 4px; background: #fff; }
 .add { all: unset; box-sizing: border-box; display: block; width: 100%; padding: var(--_pad); opacity: .65; cursor: pointer; }
 .add:hover, .add:focus-visible { background: var(--_hover); opacity: 1; }
 .handle { all: unset; position: absolute; z-index: 2; width: 18px; height: 18px; display: grid; place-items: center;
@@ -452,6 +453,11 @@ function cell(text, col, c, role, edit = true) {
   if (col.align) el.style.textAlign = col.align;
   el.setAttribute('role', role);
   el.setAttribute('part', 'cell');
+  // An image cell holds a URL and is display-only (e.g. a logo).
+  if (col.type === 'image' && role === 'cell') {
+    if (text) el.append(Object.assign(document.createElement('img'), { src: text, alt: '', loading: 'lazy', className: 'img' }));
+    return el;
+  }
   if (edit) el.setAttribute('contenteditable', 'plaintext-only');
   if (col.type === 'number' && role === 'cell') el.setAttribute('inputmode', 'decimal');
   el.textContent = text;

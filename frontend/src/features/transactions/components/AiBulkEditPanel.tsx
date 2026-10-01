@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Copy, HelpCircle, Loader2, Sparkles } from 'lucide-react';
+import { Check, ChevronDown, Copy, HelpCircle, Loader2, Sparkles } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { accountsApi, aiApi, categoriesApi, groupsApi, transactionsApi } from '@services/api';
 import { useAuthStore } from '@/stores/authStore';
@@ -13,11 +14,13 @@ import { queryKeys } from '@/lib/queryKeys';
 import {
   AiBulkPlan,
   AiBulkSource,
+  AiNewAccount,
   AiSplit,
   buildAiBulkPrompt,
   buildAiSplitPayload,
   currentValue,
   EditableField,
+  FIELD_LABELS,
   parseAiBulkResponse,
 } from '../ai-bulk-edit';
 
@@ -33,15 +36,35 @@ interface AiBulkEditPanelProps {
   categories: Category[];
   /** Called after a successful apply. */
   onApplied: () => void;
+  /** Prefills step 1. */
+  initialInstruction?: string;
+  /** Runs the app's AI as soon as everything the prompt needs has loaded. */
+  autoRun?: boolean;
 }
 
 /** The "Edit transactions" mode of the AI sync & edit modal. */
-export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkEditPanelProps) {
+export function AiBulkEditPanel({
+  transactions,
+  categories,
+  onApplied,
+  initialInstruction = '',
+  autoRun = false,
+}: AiBulkEditPanelProps) {
   const queryClient = useQueryClient();
-  const [instruction, setInstruction] = useState('');
-  const [reply, setReply] = useState('');
+  const [instruction, setInstruction] = useState(initialInstruction);
+  const [reply, setReplyText] = useState('');
   const [answers, setAnswers] = useState('');
   const [copied, setCopied] = useState(false);
+  // Review rows the user unticked (keys from `changeKey`); every new reply starts all ticked.
+  const [excluded, setExcluded] = useState<Set<string>>(new Set());
+  // A reply from "Run with AI" hides its raw JSON behind a toggle; a pasted one stays visible.
+  const [showRaw, setShowRaw] = useState(true);
+  const reviewRef = useRef<HTMLElement>(null);
+  const setReply = (text: string, fromAi = false) => {
+    setReplyText(text);
+    setExcluded(new Set());
+    setShowRaw(!fromAi);
+  };
 
   const { data: accountsData } = useQuery({
     queryKey: ['accounts'],
@@ -76,6 +99,9 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
       type: t.type,
       amount: t.amount,
       description: t.description,
+      displayName: t.aiDisplayName,
+      icon: t.aiIconKey,
+      merchantName: t.merchantName,
       notes: t.notes,
       categoryName: t.category?.name ?? nameById.get(t.categoryId) ?? null,
       account: accountName.get(t.accountId) ?? t.account?.name ?? null,
@@ -99,6 +125,27 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
   }, [plan, accounts]);
   const questions = plan?.questions ?? [];
 
+  // Only what's still ticked in the review is applied.
+  const toggle = (key: string) =>
+    setExcluded((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  const chosen = useMemo(() => {
+    if (!plan) return undefined;
+    const on = (key: string) => !excluded.has(key);
+    return {
+      plan: {
+        ...plan,
+        updates: plan.updates.filter((u) => on(`update:${u.id}`)),
+        deletes: plan.deletes.filter((d) => on(`delete:${d.id}`)),
+        splits: plan.splits.filter((sp) => on(`split:${sp.source.id}`)),
+      },
+      newAccounts: newAccounts.filter((a) => on(`account:${a.name}`)),
+    };
+  }, [plan, newAccounts, excluded]);
+
   const prompt = (withAnswers = false) =>
     buildAiBulkPrompt(
       sources,
@@ -117,12 +164,24 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
   const runMutation = useMutation({
     mutationFn: (withAnswers: boolean) => aiApi.bulkEdit(prompt(withAnswers)),
     onSuccess: (result: any) => {
-      setReply(result?.reply ?? '');
+      setReply(result?.reply ?? '', true);
       setAnswers('');
+      requestAnimationFrame(() =>
+        reviewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }),
+      );
     },
     onError: (error: any) =>
       toast.error(error?.response?.data?.message || 'The AI could not process these transactions'),
   });
+
+  // The prompt carries the accounts, people and money rules, so wait for them before running.
+  const promptReady = !!accountsData && !!groupsData && !!kit;
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (!autoRun || !promptReady || autoRan.current || sources.length === 0) return;
+    autoRan.current = true;
+    runMutation.mutate(false);
+  }, [autoRun, promptReady, sources.length, runMutation]);
 
   const copyPrompt = async () => {
     try {
@@ -135,7 +194,13 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
   };
 
   const applyMutation = useMutation({
-    mutationFn: async (p: AiBulkPlan) => {
+    mutationFn: async ({
+      plan: p,
+      newAccounts,
+    }: {
+      plan: AiBulkPlan;
+      newAccounts: AiNewAccount[];
+    }) => {
       // Category names → ids, creating any the AI invented (same as the MCP tools do).
       const idByName = new Map(categories.map((c) => [c.name.toLowerCase(), c.id]));
       const accountIdByName = new Map(accounts.map((a) => [a.name.toLowerCase(), a.id]));
@@ -145,11 +210,13 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
       }
       const updates = [];
       for (const change of p.updates) {
-        const { category, account, toAccount, ...fields } = change.fields;
+        const { category, account, toAccount, displayName, icon, ...fields } = change.fields;
         const patch: Record<string, unknown> = {
           id: change.id,
           version: change.version,
           ...fields,
+          ...(displayName !== undefined && { aiDisplayName: String(displayName) }),
+          ...(icon !== undefined && { aiIconKey: String(icon) }),
         };
         if (fields.amount !== undefined) patch.amount = Number(fields.amount);
         // Account names → ids; an unknown name is dropped rather than guessed.
@@ -247,11 +314,12 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
       toast.error(error?.response?.data?.message || 'Failed to apply AI changes'),
   });
 
-  const actionCount =
-    (plan?.updates.length ?? 0) +
-    (plan?.deletes.length ?? 0) +
-    (plan?.splits.length ?? 0) +
-    newAccounts.length;
+  const countOf = (c?: { plan: AiBulkPlan; newAccounts: AiNewAccount[] }) =>
+    c
+      ? c.plan.updates.length + c.plan.deletes.length + c.plan.splits.length + c.newAccounts.length
+      : 0;
+  const suggestedCount = countOf(plan && { plan, newAccounts });
+  const actionCount = countOf(chosen);
 
   return (
     <div className="space-y-5">
@@ -292,17 +360,27 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
       </section>
 
       <section className="space-y-2 border-t border-border pt-5">
-        <label htmlFor="ai-bulk-reply" className="text-sm font-medium text-foreground">
-          2. AI reply (filled in by Run with AI, or paste one)
-        </label>
-        <Textarea
-          id="ai-bulk-reply"
-          rows={5}
-          className="font-mono text-xs"
-          value={reply}
-          onChange={(e) => setReply(e.target.value)}
-          placeholder='{"update":[{"ref":1,"category":"Groceries"}],"delete":[4]}'
-        />
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="ai-bulk-reply" className="text-sm font-medium text-foreground">
+            2. AI reply (filled in by Run with AI, or paste one)
+          </label>
+          {!showRaw && (
+            <Button size="sm" variant="ghost" onClick={() => setShowRaw(true)}>
+              <ChevronDown className="h-4 w-4" />
+              Show raw reply
+            </Button>
+          )}
+        </div>
+        {showRaw && (
+          <Textarea
+            id="ai-bulk-reply"
+            rows={5}
+            className="font-mono text-xs"
+            value={reply}
+            onChange={(e) => setReply(e.target.value)}
+            placeholder='{"update":[{"ref":1,"category":"Groceries"}],"delete":[4]}'
+          />
+        )}
         {parseError && <p className="text-sm text-destructive">{parseError}</p>}
         {plan && plan.unknownRefs.length > 0 && (
           <p className="text-sm text-warning">
@@ -344,81 +422,139 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
         </section>
       )}
 
-      {plan && actionCount > 0 && (
-        <section className="space-y-2">
+      {plan && (
+        <section ref={reviewRef} className="space-y-2">
           <h3 className="flex items-center gap-2 text-sm font-medium text-foreground">
             <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
-            Review
+            {suggestedCount === 0
+              ? 'Review'
+              : `Review — ${actionCount} of ${suggestedCount} change${suggestedCount === 1 ? '' : 's'} selected`}
           </h3>
-          <ul className="max-h-72 divide-y divide-border overflow-y-auto rounded-lg border border-border text-sm">
-            {newAccounts.map((a) => (
-              <li key={a.name} className="px-3 py-2 text-primary">
-                New account · {a.name} ({a.type})
-              </li>
-            ))}
-            {plan.updates.map((u) => (
-              <li key={u.id} className="px-3 py-2">
-                <div className="truncate text-muted-foreground">
-                  {String(u.source.date).slice(0, 10)} · {u.source.description} · {u.source.amount}
-                </div>
-                <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
-                  {Object.entries(u.fields).map(([field, value]) => {
-                    const before = currentValue(u.source, field as EditableField);
-                    return (
-                      <div key={field} className="contents">
-                        <dt className="text-muted-foreground">{field}</dt>
-                        <dd className="min-w-0 break-words">
-                          {before ? (
-                            <span className="text-muted-foreground line-through">{before}</span>
-                          ) : (
-                            <span className="italic text-muted-foreground">empty</span>
-                          )}
-                          <span className="mx-1.5 text-muted-foreground" aria-label="changed to">
-                            →
-                          </span>
-                          <span className="font-medium text-foreground">{String(value)}</span>
-                        </dd>
-                      </div>
-                    );
-                  })}
-                </dl>
-              </li>
-            ))}
-            {plan.splits.map((sp) => (
-              <li key={`split-${sp.source.id}`} className="px-3 py-2">
-                <div className="truncate text-muted-foreground">
-                  {String(sp.source.date).slice(0, 10)} · {sp.source.description} ·{' '}
-                  {sp.source.amount}
-                </div>
-                <div className="font-medium text-foreground">
-                  {sp.source.type === 'income' ? 'From' : 'Split with'} {sp.with.join(', ')}
-                  {sp.group ? ` in ${sp.group}` : ''}
-                  {sp.source.type !== 'income' && sp.myShare !== undefined
-                    ? sp.myShare === 0
-                      ? ' · lent in full'
-                      : ` · my share ${sp.myShare}`
-                    : ''}
-                </div>
-              </li>
-            ))}
-            {plan.deletes.map((d) => (
-              <li key={d.id} className="px-3 py-2 text-destructive">
-                Delete · {String(d.date).slice(0, 10)} · {d.description} · {d.amount}
-              </li>
-            ))}
-          </ul>
+          {suggestedCount === 0 ? (
+            !questions.length && (
+              <p className="rounded-lg border border-border px-3 py-2 text-sm text-muted-foreground">
+                The AI found nothing to change in these transactions.
+              </p>
+            )
+          ) : (
+            <ul className="max-h-[50vh] divide-y divide-border overflow-y-auto rounded-lg border border-border text-sm">
+              {newAccounts.map((a) => (
+                <ReviewRow
+                  key={a.name}
+                  checked={!excluded.has(`account:${a.name}`)}
+                  onToggle={() => toggle(`account:${a.name}`)}
+                >
+                  <span className="text-primary">
+                    New account · {a.name} ({a.type})
+                  </span>
+                </ReviewRow>
+              ))}
+              {plan.updates.map((u) => (
+                <ReviewRow
+                  key={u.id}
+                  checked={!excluded.has(`update:${u.id}`)}
+                  onToggle={() => toggle(`update:${u.id}`)}
+                >
+                  <div className="truncate text-muted-foreground">
+                    {String(u.source.date).slice(0, 10)} · {u.source.description} ·{' '}
+                    {u.source.amount}
+                  </div>
+                  <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
+                    {Object.entries(u.fields).map(([field, value]) => {
+                      const before = currentValue(u.source, field as EditableField);
+                      return (
+                        <div key={field} className="contents">
+                          <dt className="text-muted-foreground">
+                            {FIELD_LABELS[field as EditableField]}
+                          </dt>
+                          <dd className="min-w-0 break-words">
+                            {before ? (
+                              <span className="text-muted-foreground line-through">{before}</span>
+                            ) : (
+                              <span className="italic text-muted-foreground">empty</span>
+                            )}
+                            <span className="mx-1.5 text-muted-foreground" aria-label="changed to">
+                              →
+                            </span>
+                            <span className="font-medium text-foreground">{String(value)}</span>
+                          </dd>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                </ReviewRow>
+              ))}
+              {plan.splits.map((sp) => (
+                <ReviewRow
+                  key={`split-${sp.source.id}`}
+                  checked={!excluded.has(`split:${sp.source.id}`)}
+                  onToggle={() => toggle(`split:${sp.source.id}`)}
+                >
+                  <div className="truncate text-muted-foreground">
+                    {String(sp.source.date).slice(0, 10)} · {sp.source.description} ·{' '}
+                    {sp.source.amount}
+                  </div>
+                  <div className="font-medium text-foreground">
+                    {sp.source.type === 'income' ? 'From' : 'Split with'} {sp.with.join(', ')}
+                    {sp.group ? ` in ${sp.group}` : ''}
+                    {sp.source.type !== 'income' && sp.myShare !== undefined
+                      ? sp.myShare === 0
+                        ? ' · lent in full'
+                        : ` · my share ${sp.myShare}`
+                      : ''}
+                  </div>
+                </ReviewRow>
+              ))}
+              {plan.deletes.map((d) => (
+                <ReviewRow
+                  key={d.id}
+                  checked={!excluded.has(`delete:${d.id}`)}
+                  onToggle={() => toggle(`delete:${d.id}`)}
+                >
+                  <span className="text-destructive">
+                    Delete · {String(d.date).slice(0, 10)} · {d.description} · {d.amount}
+                  </span>
+                </ReviewRow>
+              ))}
+            </ul>
+          )}
         </section>
       )}
 
       <div className="flex justify-end">
         <Button
-          disabled={!plan || actionCount === 0 || applyMutation.isPending}
-          onClick={() => plan && applyMutation.mutate(plan)}
+          disabled={!chosen || actionCount === 0 || applyMutation.isPending}
+          onClick={() => chosen && applyMutation.mutate(chosen)}
         >
           {applyMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
           Apply {actionCount > 0 ? `${actionCount} change${actionCount === 1 ? '' : 's'}` : ''}
         </Button>
       </div>
     </div>
+  );
+}
+
+/** One suggested change in the review, with a tick box to keep or skip it. */
+function ReviewRow({
+  checked,
+  onToggle,
+  children,
+}: {
+  checked: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <li className={`px-3 py-2 ${checked ? '' : 'opacity-50'}`}>
+      <label className="flex cursor-pointer items-start gap-3">
+        <Checkbox
+          checked={checked}
+          onCheckedChange={onToggle}
+          className="mt-0.5"
+          aria-label={checked ? 'Skip this change' : 'Keep this change'}
+        />
+        <div className="min-w-0 flex-1">{children}</div>
+      </label>
+    </li>
   );
 }

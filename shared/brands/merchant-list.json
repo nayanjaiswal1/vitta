@@ -1,0 +1,254 @@
+[
+  {
+    "slug": "swiggy",
+    "name": "Swiggy",
+    "domain": "swiggy.com",
+    "aliases": ["instamart", "bundl technologies"]
+  },
+  { "slug": "zomato", "name": "Zomato", "domain": "zomato.com", "aliases": ["eternal limited"] },
+  { "slug": "blinkit", "name": "Blinkit", "domain": "blinkit.com", "aliases": ["grofers"] },
+  {
+    "slug": "zepto",
+    "name": "Zepto",
+    "domain": "zeptonow.com",
+    "aliases": ["zeptonow", "kiranakart"]
+  },
+  {
+    "slug": "bigbasket",
+    "name": "BigBasket",
+    "domain": "bigbasket.com",
+    "aliases": ["big basket", "bbnow", "supermarket grocery supplies"]
+  },
+  {
+    "slug": "dmart",
+    "name": "DMart",
+    "domain": "dmart.in",
+    "aliases": ["d mart", "avenue supermarts"]
+  },
+  {
+    "slug": "dominos",
+    "name": "Domino's",
+    "domain": "dominos.co.in",
+    "aliases": ["dominos", "domino s", "jubilant foodworks"]
+  },
+  { "slug": "pizzahut", "name": "Pizza Hut", "domain": "pizzahut.co.in", "aliases": ["pizzahut"] },
+  {
+    "slug": "mcdonalds",
+    "name": "McDonald's",
+    "domain": "mcdonalds.com",
+    "aliases": ["mcdonalds", "mcdonald s", "mcd"]
+  },
+  { "slug": "kfc", "name": "KFC", "domain": "kfc.co.in", "aliases": [] },
+  {
+    "slug": "burgerking",
+    "name": "Burger King",
+    "domain": "burgerking.in",
+    "aliases": ["burgerking"]
+  },
+  {
+    "slug": "starbucks",
+    "name": "Starbucks",
+    "domain": "starbucks.in",
+    "aliases": ["tata starbucks"]
+  },
+
+  {
+    "slug": "amazon",
+    "name": "Amazon",
+    "domain": "amazon.in",
+    "aliases": ["amzn", "amazon pay", "amazon in", "amazon seller"]
+  },
+  {
+    "slug": "flipkart",
+    "name": "Flipkart",
+    "domain": "flipkart.com",
+    "aliases": ["fkrt", "flipkart internet"]
+  },
+  { "slug": "myntra", "name": "Myntra", "domain": "myntra.com", "aliases": [] },
+  { "slug": "meesho", "name": "Meesho", "domain": "meesho.com", "aliases": [] },
+  { "slug": "nykaa", "name": "Nykaa", "domain": "nykaa.com", "aliases": ["fsn e commerce"] },
+  { "slug": "tatacliq", "name": "Tata CLiQ", "domain": "tatacliq.com", "aliases": ["tatacliq"] },
+  { "slug": "croma", "name": "Croma", "domain": "croma.com", "aliases": ["infiniti retail"] },
+  {
+    "slug": "reliancesmart",
+    "name": "Reliance Smart",
+    "domain": "relianceretail.com",
+    "aliases": ["reliance fresh", "reliance retail", "smart bazaar", "jiomart"]
+  },
+  { "slug": "ikea", "name": "IKEA", "domain": "ikea.com", "aliases": [] },
+  { "slug": "decathlon", "name": "Decathlon", "domain": "decathlon.in", "aliases": [] },
+  { "slug": "lenskart", "name": "Lenskart", "domain": "lenskart.com", "aliases": [] },
+  { "slug": "firstcry", "name": "FirstCry", "domain": "firstcry.com", "aliases": ["first cry"] },
+
+  { "slug": "uber", "name": "Uber", "domain": "uber.com", "aliases": ["uber india", "uber trip"] },
+  { "slug": "ubereats", "name": "Uber Eats", "domain": "ubereats.com", "aliases": ["ubereats"] },
+  {
+    "slug": "rapido",
+    "name": "Rapido",
+    "domain": "rapido.bike",
+    "aliases": ["roppen transportation"]
+  },
+  {
+    "slug": "makemytrip",
+    "name": "MakeMyTrip",
+    "domain": "makemytrip.com",
+    "aliases": ["make my trip", "mmt"]
+  },
+  { "slug": "goibibo", "name": "Goibibo", "domain": "goibibo.com", "aliases": [] },
+  { "slug": "cleartrip", "name": "Cleartrip", "domain": "cleartrip.com", "aliases": [] },
+  {
+    "slug": "indigo",
+    "name": "IndiGo",
+    "domain": "goindigo.in",
+    "aliases": ["interglobe aviation", "goindigo"]
+  },
+  { "slug": "airindia", "name": "Air India", "domain": "airindia.com", "aliases": ["airindia"] },
+  { "slug": "akasa", "name": "Akasa Air", "domain": "akasaair.com", "aliases": ["akasa"] },
+  {
+    "slug": "oyo",
+    "name": "OYO",
+    "domain": "oyorooms.com",
+    "aliases": ["oyo rooms", "oravel stays"]
+  },
+  { "slug": "airbnb", "name": "Airbnb", "domain": "airbnb.com", "aliases": [] },
+  { "slug": "booking", "name": "Booking.com", "domain": "booking.com", "aliases": ["booking com"] },
+  {
+    "slug": "indianoil",
+    "name": "Indian Oil",
+    "domain": "iocl.com",
+    "aliases": ["iocl", "indianoil"]
+  },
+  {
+    "slug": "bpcl",
+    "name": "Bharat Petroleum",
+    "domain": "bharatpetroleum.in",
+    "aliases": ["bpcl"]
+  },
+  { "slug": "shell", "name": "Shell", "domain": "shell.com", "aliases": [] },
+
+  { "slug": "netflix", "name": "Netflix", "domain": "netflix.com", "aliases": [] },
+  { "slug": "spotify", "name": "Spotify", "domain": "spotify.com", "aliases": [] },
+  {
+    "slug": "youtube",
+    "name": "YouTube",
+    "domain": "youtube.com",
+    "aliases": ["youtube premium", "yt premium"]
+  },
+  {
+    "slug": "primevideo",
+    "name": "Prime Video",
+    "domain": "primevideo.com",
+    "aliases": ["amazon prime", "prime membership"]
+  },
+  {
+    "slug": "hotstar",
+    "name": "JioHotstar",
+    "domain": "hotstar.com",
+    "aliases": ["hotstar", "jio hotstar", "disney hotstar", "novi digital"]
+  },
+  { "slug": "sonyliv", "name": "SonyLIV", "domain": "sonyliv.com", "aliases": ["sony liv"] },
+  { "slug": "zee5", "name": "ZEE5", "domain": "zee5.com", "aliases": [] },
+  { "slug": "jiosaavn", "name": "JioSaavn", "domain": "jiosaavn.com", "aliases": ["saavn"] },
+  {
+    "slug": "bookmyshow",
+    "name": "BookMyShow",
+    "domain": "bookmyshow.com",
+    "aliases": ["book my show", "bigtree entertainment"]
+  },
+  { "slug": "pvr", "name": "PVR INOX", "domain": "pvrcinemas.com", "aliases": ["pvr", "inox"] },
+  {
+    "slug": "apple",
+    "name": "Apple",
+    "domain": "apple.com",
+    "aliases": ["apple com bill", "itunes", "apple services"]
+  },
+  {
+    "slug": "google",
+    "name": "Google",
+    "domain": "google.com",
+    "aliases": ["google play", "google one", "google cloud", "google workspace", "google storage"]
+  },
+  {
+    "slug": "microsoft",
+    "name": "Microsoft",
+    "domain": "microsoft.com",
+    "aliases": ["msft", "xbox", "office 365"]
+  },
+  { "slug": "adobe", "name": "Adobe", "domain": "adobe.com", "aliases": [] },
+  { "slug": "openai", "name": "OpenAI", "domain": "openai.com", "aliases": ["chatgpt"] },
+  { "slug": "anthropic", "name": "Anthropic", "domain": "anthropic.com", "aliases": ["claude ai"] },
+  { "slug": "github", "name": "GitHub", "domain": "github.com", "aliases": [] },
+  { "slug": "linkedin", "name": "LinkedIn", "domain": "linkedin.com", "aliases": [] },
+  { "slug": "zoom", "name": "Zoom", "domain": "zoom.us", "aliases": ["zoom us", "zoom video"] },
+  { "slug": "canva", "name": "Canva", "domain": "canva.com", "aliases": [] },
+  {
+    "slug": "notion",
+    "name": "Notion",
+    "domain": "notion.so",
+    "aliases": ["notion so", "notion labs"]
+  },
+  { "slug": "dropbox", "name": "Dropbox", "domain": "dropbox.com", "aliases": [] },
+  { "slug": "audible", "name": "Audible", "domain": "audible.in", "aliases": [] },
+
+  {
+    "slug": "airtel",
+    "name": "Airtel",
+    "domain": "airtel.in",
+    "aliases": ["bharti airtel", "airtel recharge", "airtel postpaid", "airtel broadband"]
+  },
+  {
+    "slug": "jio",
+    "name": "Jio",
+    "domain": "jio.com",
+    "aliases": ["reliance jio", "jio recharge", "jio fiber", "jiofiber"]
+  },
+  {
+    "slug": "vi",
+    "name": "Vi (Vodafone Idea)",
+    "domain": "myvi.in",
+    "aliases": ["vodafone", "vodafone idea", "vi recharge", "idea cellular"]
+  },
+
+  { "slug": "zerodha", "name": "Zerodha", "domain": "zerodha.com", "aliases": ["kite zerodha"] },
+  { "slug": "groww", "name": "Groww", "domain": "groww.in", "aliases": ["nextbillion technology"] },
+  { "slug": "upstox", "name": "Upstox", "domain": "upstox.com", "aliases": ["rksv"] },
+  { "slug": "cred", "name": "CRED", "domain": "cred.club", "aliases": ["dreamplug"] },
+  {
+    "slug": "lic",
+    "name": "LIC",
+    "domain": "licindia.in",
+    "aliases": ["life insurance corporation"]
+  },
+  {
+    "slug": "policybazaar",
+    "name": "Policybazaar",
+    "domain": "policybazaar.com",
+    "aliases": ["policy bazaar"]
+  },
+
+  {
+    "slug": "apollo",
+    "name": "Apollo Pharmacy",
+    "domain": "apollo247.com",
+    "aliases": ["apollo", "apollo 247", "apollo hospitals"]
+  },
+  { "slug": "pharmeasy", "name": "PharmEasy", "domain": "pharmeasy.in", "aliases": ["pharm easy"] },
+  { "slug": "tata1mg", "name": "Tata 1mg", "domain": "1mg.com", "aliases": ["1mg"] },
+  { "slug": "practo", "name": "Practo", "domain": "practo.com", "aliases": [] },
+  {
+    "slug": "cultfit",
+    "name": "cult.fit",
+    "domain": "cult.fit",
+    "aliases": ["cult fit", "cultfit", "curefit"]
+  },
+  {
+    "slug": "urbancompany",
+    "name": "Urban Company",
+    "domain": "urbancompany.com",
+    "aliases": ["urbanclap", "urban clap"]
+  },
+
+  { "slug": "walmart", "name": "Walmart", "domain": "walmart.com", "aliases": [] },
+  { "slug": "doordash", "name": "DoorDash", "domain": "doordash.com", "aliases": ["door dash"] },
+  { "slug": "lyft", "name": "Lyft", "domain": "lyft.com", "aliases": [] }
+]

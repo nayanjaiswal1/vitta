@@ -5,8 +5,12 @@
  * the AI's reply back into per-transaction patches + deletes keyed by the real ids.
  */
 
+// `description` is the bank's / receipt's own text and is never edited (statement matching and
+// duplicate checks rely on it); a readable name goes in `displayName` instead.
 export const AI_EDITABLE_FIELDS = [
-  'description',
+  'displayName',
+  'icon',
+  'merchantName',
   'category',
   'notes',
   'date',
@@ -17,6 +21,20 @@ export const AI_EDITABLE_FIELDS = [
 ] as const;
 export type EditableField = (typeof AI_EDITABLE_FIELDS)[number];
 
+/** How each field is named in the review list. */
+export const FIELD_LABELS: Record<EditableField, string> = {
+  displayName: 'Display name',
+  icon: 'Icon',
+  merchantName: 'Merchant',
+  category: 'Category',
+  notes: 'Notes',
+  date: 'Date',
+  amount: 'Amount',
+  type: 'Type',
+  account: 'Account',
+  toAccount: 'To account',
+};
+
 export interface AiBulkSource {
   id: string;
   version?: number;
@@ -24,6 +42,11 @@ export interface AiBulkSource {
   type: string;
   amount: number | string;
   description?: string | null;
+  /** aiDisplayName */
+  displayName?: string | null;
+  /** aiIconKey */
+  icon?: string | null;
+  merchantName?: string | null;
   notes?: string | null;
   categoryName?: string | null;
   /** Account name; for a transfer, the account the money left. */
@@ -39,6 +62,7 @@ export interface AiBulkChange {
   fields: Partial<Record<EditableField, string | number>>;
 }
 
+import { AI_ICON_KEYS } from '@shared/constants/ai-icons';
 import { memberDisplayName, round2, splitEqually } from './utils/splitMath';
 
 /** Account types the AI may propose for a new account (same list as statement sync). */
@@ -84,7 +108,9 @@ export interface AiBulkPlan {
 /** The transaction's current value for an AI-editable field, as text (for diffing). */
 export function currentValue(source: AiBulkSource, field: EditableField): string {
   const value = {
-    description: source.description,
+    displayName: source.displayName,
+    icon: source.icon,
+    merchantName: source.merchantName,
     category: source.categoryName,
     notes: source.notes,
     date: String(source.date).slice(0, 10),
@@ -133,6 +159,8 @@ export function buildAiBulkPrompt(
       t.type,
       t.amount,
       t.description,
+      t.displayName,
+      t.merchantName,
       t.categoryName,
       t.notes,
       t.account,
@@ -144,7 +172,7 @@ export function buildAiBulkPrompt(
 
   return [
     'Edit my transactions.',
-    `Task: ${instruction.trim() || 'Fix categories, clean up descriptions, and flag obvious duplicates for deletion.'}`,
+    `Task: ${instruction.trim() || 'Fix categories, give each a readable display name, and flag obvious duplicates for deletion.'}`,
     '',
     `Existing categories (prefer these; a new name is created automatically): ${categoryNames.join(', ')}`,
     ...(accounts.length
@@ -158,7 +186,7 @@ export function buildAiBulkPrompt(
         ]
       : []),
     '',
-    `tx[${rows.length}]{ref,date,type,amount,description,category,notes,account,toAccount}:`,
+    `tx[${rows.length}]{ref,date,type,amount,description,displayName,merchantName,category,notes,account,toAccount}:`,
     ...rows,
     '',
     ...(answered
@@ -172,7 +200,7 @@ export function buildAiBulkPrompt(
     'If we are chatting, ask me your questions first and wait for my answers; then reply with ONLY this JSON, no prose, no code fence:',
     '{"update":[{"ref":1,"category":"Groceries"}],"delete":[4],"split":[{"ref":6,"with":["Rahul"],"myShare":0},{"ref":7,"with":["Rahul","Amit"],"group":"Goa Trip"}],"newAccounts":[{"name":"Zerodha","type":"investment"}],"questions":["Is ref 3 (ACH ZERODHA 5000) an investment? You have no Zerodha account — create it?"]}',
     `newAccounts: only accounts that don't exist yet but a change needs (type: ${AI_NEW_ACCOUNT_TYPES.join(', ')}); use the same name in account/toAccount. questions: what you are unsure about — leave those transactions out of update/delete until I answer. split: a transaction with people — with = their names, group = the group name (omit for a one-to-one with one person; a new name creates it), myShare = my part of an expense (omit = equal split, 0 = I lent it all); money received from a person needs no myShare. Omit empty lists.`,
-    `Rules: list only transactions that change, and only the fields that change. Fields: ${AI_EDITABLE_FIELDS.join(', ')}. date is YYYY-MM-DD, type is income, expense or transfer, amount is a positive number except for refunds. account/toAccount: EXACTLY one of my account names (for a transfer, from = account and to = toAccount). Use "delete" only for transactions that should be removed.`,
+    `Rules: list only transactions that change, and only the fields that change. Fields: ${AI_EDITABLE_FIELDS.join(', ')}. description is the bank's own text: never change it — put a short readable name (max 8 words, no store numbers or UPI ids) in displayName, and pick icon from: ${AI_ICON_KEYS.join(', ')}. date is YYYY-MM-DD, type is income, expense or transfer, amount is a positive number except for refunds. account/toAccount: EXACTLY one of my account names (for a transfer, from = account and to = toAccount). merchantName: who was paid (or who paid) — the shop or brand, e.g. "Swiggy", "Sharma Medical"; set it when the description names one, never for a transfer or a payment to a person. Use "delete" only for transactions that should be removed.`,
     ...(moneyRules ? ['How money moves:', moneyRules] : []),
   ].join('\n');
 }
@@ -197,6 +225,8 @@ export function parseAiBulkResponse(text: string, transactions: AiBulkSource[]):
     const fields: AiBulkChange['fields'] = {};
     for (const field of AI_EDITABLE_FIELDS) {
       const next = entry[field];
+      // An icon outside the list has nothing to show, so it's dropped.
+      if (field === 'icon' && !(AI_ICON_KEYS as readonly unknown[]).includes(next)) continue;
       // AIs often echo unchanged fields back; only keep real changes.
       if (next !== undefined && next !== null && !sameValue(source, field, next)) {
         fields[field] = next;

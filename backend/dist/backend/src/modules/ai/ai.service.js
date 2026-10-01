@@ -711,61 +711,6 @@ Use only categories and tags from the provided lists. Ensure all category names 
             throw new common_1.BadRequestException('Failed to generate budget: ' + error.message);
         }
     }
-    async generateTransactionDisplayName(userId, transactionId) {
-        this.checkOpenAIAvailability();
-        const transaction = await this.transactionRepository.findOne({
-            where: { id: transactionId, userId },
-            relations: ['category', 'lineItems'],
-        });
-        if (!transaction) {
-            throw new common_1.NotFoundException('Transaction not found');
-        }
-        const lineItemList = (transaction.lineItems || [])
-            .slice(0, 20)
-            .map((item) => `- ${this.sanitizeForPrompt(item.description)}`)
-            .join('\n');
-        const prompt = `You are naming a financial transaction for a personal finance app. Given the raw details below, produce a short, human-friendly display name (max 8 words, no merchant boilerplate like store numbers) and pick the single best-matching icon key.
-
-Transaction:
-- Raw description: ${this.sanitizeForPrompt(transaction.description)}
-${transaction.merchantName ? `- Merchant: ${this.sanitizeForPrompt(transaction.merchantName)}` : ''}
-- Amount: ${transaction.amount} ${transaction.currency}
-${transaction.category ? `- Category: ${this.sanitizeForPrompt(transaction.category.name)}` : ''}
-${lineItemList ? `- Items:\n${lineItemList}` : ''}
-
-Allowed icon keys (pick exactly one): ${ai_dto_1.AI_ICON_KEYS.join(', ')}
-
-Return ONLY a JSON object: { "displayName": string, "iconKey": string }`;
-        try {
-            const completion = await this.openai.chat.completions.create({
-                model: this.model,
-                messages: [{ role: 'user', content: prompt }],
-                temperature: 0.3,
-                max_tokens: 100,
-            });
-            const responseText = completion.choices[0]?.message?.content?.trim();
-            const jsonMatch = responseText?.match(/\{[\s\S]*\}/);
-            if (!jsonMatch) {
-                throw new Error('No response from AI');
-            }
-            const parsed = JSON.parse(jsonMatch[0]);
-            const displayName = (parsed.displayName || '').trim().slice(0, 120) || null;
-            const iconKey = ai_dto_1.AI_ICON_KEYS.includes(parsed.iconKey)
-                ? parsed.iconKey
-                : null;
-            transaction.aiDisplayName = displayName;
-            transaction.aiIconKey = iconKey;
-            await this.transactionRepository.save(transaction);
-            return { aiDisplayName: displayName, aiIconKey: iconKey };
-        }
-        catch (error) {
-            this.logger.error('Failed to generate transaction display name', {
-                error: error.message,
-                transactionId,
-            });
-            throw new common_1.BadRequestException('Failed to generate a display name. Please try again.');
-        }
-    }
     async analyzeCategories(userId) {
         this.checkOpenAIAvailability();
         const categories = await this.categoryRepository.find({

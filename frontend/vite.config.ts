@@ -42,7 +42,20 @@ export default defineConfig({
       workbox: {
         // Workbox options for service worker
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+        // Bank/merchant logos are cached when first shown instead of all being downloaded up front.
+        globIgnores: ['**/logos/**'],
         runtimeCaching: [
+          {
+            urlPattern: /\/logos\/(banks|merchants)\/.*\.svg$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'brand-logos-cache',
+              expiration: {
+                maxEntries: 200,
+                maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
+              },
+            },
+          },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: 'CacheFirst',
@@ -103,6 +116,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      '@shared': path.resolve(__dirname, '../shared'),
       '@components': path.resolve(__dirname, './src/components'),
       '@config': path.resolve(__dirname, './src/config'),
       '@features': path.resolve(__dirname, './src/features'),

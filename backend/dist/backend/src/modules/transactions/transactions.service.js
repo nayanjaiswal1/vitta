@@ -147,6 +147,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             sourceRef: input.sourceId || input.statementId || null,
             referenceNumber: input.referenceNumber || null,
             transferToAccountId,
+            merchantName: input.merchantName ?? null,
             aiDisplayName: input.aiDisplayName || null,
             aiIconKey: input.aiIconKey || null,
             metadata: {
@@ -1203,7 +1204,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             reviewNotes: metadata.reviewNotes || null,
             statementVerification: metadata.statementVerification ?? null,
             ownerUserId: transaction.userId,
-            merchantName: documentSummary?.merchantName || metadata.merchantName || null,
+            merchantName: transaction.merchantName,
             paidBy: this.buildPaidBy(transaction),
             documentSummary,
             collaboration,
@@ -1316,9 +1317,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             reviewNotes: metadata.reviewNotes || null,
             statementVerification: metadata.statementVerification ?? null,
             ownerUserId: transaction.userId,
-            merchantName: resolvedDocumentSummary?.merchantName ||
-                metadata.merchantName ||
-                null,
+            merchantName: transaction.merchantName,
             paidBy: this.buildPaidBy(transaction),
             documentSummary: resolvedDocumentSummary,
             collaboration,

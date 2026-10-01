@@ -35,10 +35,12 @@ import {
   KeyRound,
   Shield,
   Tag,
+  type LucideIcon,
 } from 'lucide-react';
+import type { AiIconKey } from '@shared/constants/ai-icons';
 
-// Keep in sync with backend AI_ICON_KEYS (backend/src/modules/ai/dto/ai.dto.ts)
-export const categoryIconMap: Record<string, any> = {
+/** An icon for every AI icon key (`aiIconKey`); typed against the shared list. */
+export const categoryIconMap: Record<AiIconKey, LucideIcon> = {
   shopping: ShoppingCart,
   home: Home,
   transport: Car,
@@ -115,7 +117,9 @@ export const sourceTypeColors: Record<string, string> = {
  */
 export function getCategoryIcon(iconName: string | null) {
   if (!iconName) return null;
-  return categoryIconMap[iconName.toLowerCase()] || null;
+  return (
+    (categoryIconMap as Record<string, LucideIcon | undefined>)[iconName.toLowerCase()] ?? null
+  );
 }
 
 /**
@@ -126,22 +130,4 @@ export function getAccountIcon(account: { icon?: string | null; type?: string })
     return accountIconMap[account.icon.toLowerCase()] || accountIconMap.default;
   }
   return accountIconMap[account.type?.toLowerCase() || 'default'] || accountIconMap.default;
-}
-
-/**
- * Icon for a transaction: prefers the AI-picked icon key, falls back to the category's icon.
- */
-export function getTransactionIcon(transaction: {
-  aiIconKey?: string | null;
-  category?: { icon?: string | null } | null;
-}) {
-  if (transaction.aiIconKey) {
-    const icon = categoryIconMap[transaction.aiIconKey.toLowerCase()];
-    if (icon) return icon;
-  }
-  if (transaction.category?.icon) {
-    const icon = categoryIconMap[transaction.category.icon.toLowerCase()];
-    if (icon) return icon;
-  }
-  return Tag;
 }

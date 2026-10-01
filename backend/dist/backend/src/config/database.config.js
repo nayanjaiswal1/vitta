@@ -46,6 +46,7 @@ const baseOptions = () => ({
     password: process.env.DATABASE_PASSWORD || 'fms_password',
     database: process.env.DATABASE_NAME || 'fms_db',
     entities: [path.join(__dirname, '../database/entities/**/*.entity{.ts,.js}')],
+    subscribers: [path.join(__dirname, '../database/subscribers/**/*.subscriber{.ts,.js}')],
     migrations: [path.join(__dirname, '../database/migrations/**/*{.ts,.js}')],
     migrationsRun: false,
     migrationsTableName: 'typeorm_migrations',

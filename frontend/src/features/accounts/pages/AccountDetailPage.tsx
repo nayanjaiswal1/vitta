@@ -5,9 +5,6 @@ import { accountsApi } from '@services/api';
 import { useAccountById } from '../hooks/useAccountById';
 import {
   Wallet,
-  CreditCard,
-  DollarSign,
-  Banknote,
   Edit2,
   X,
   Save,
@@ -30,7 +27,8 @@ import type { CurrencyCode } from '@/utils/currency';
 import { Helmet } from 'react-helmet-async';
 import { toast } from 'react-hot-toast';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
-import { AccountTypeCode, isCashAccount } from '../config/account-type-config';
+import { isCashAccount } from '../config/account-type-config';
+import { AccountIcon } from '../components/AccountIcon';
 
 type TabValue = 'transactions' | 'statements';
 
@@ -159,22 +157,6 @@ export default function AccountDetailPage() {
     setEditedBalance('');
   };
 
-  const getAccountIcon = (type: string) => {
-    switch (type as AccountTypeCode) {
-      case AccountTypeCode.BANK:
-        return Banknote;
-      case AccountTypeCode.CARD:
-        return CreditCard;
-      case AccountTypeCode.WALLET:
-        return Wallet;
-      case AccountTypeCode.CASH:
-        return DollarSign;
-      default:
-        return Wallet;
-    }
-  };
-
-  const Icon = getAccountIcon(account?.type);
   const isArchived = account?.isActive === false;
 
   const detailMenuActions: MenuActionItem[] = isArchived
@@ -244,9 +226,7 @@ export default function AccountDetailPage() {
             <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-5 py-4">
               {/* Left: Icon + Name + Badge + Subtitle */}
               <div className="flex items-center gap-4">
-                <div className="h-11 w-11 bg-primary-foreground/10 backdrop-blur-md rounded-xl flex items-center justify-center border border-primary-foreground/10 flex-shrink-0">
-                  <Icon className="w-5 h-5 text-primary-foreground" />
-                </div>
+                <AccountIcon account={account} variant="inverse" />
                 <div>
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <h1 className="text-lg font-bold tracking-tight text-primary-foreground leading-none">

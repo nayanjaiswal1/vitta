@@ -48,7 +48,7 @@ export const AccountStackedView = memo<AccountStackedViewProps>(({ accounts, act
             {/* Card Header */}
             <div className="p-6 border-b border-border-subtle bg-gradient-to-br from-muted/50 to-card">
               <div className="flex items-start justify-between mb-4">
-                <AccountIcon type={account.type as AccountType} size="lg" />
+                <AccountIcon account={account} size="lg" />
                 <div onClick={(e) => e.stopPropagation()}>
                   <AccountActions account={account} actions={actions} variant="dropdown" />
                 </div>

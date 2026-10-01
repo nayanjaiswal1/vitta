@@ -205,6 +205,16 @@ export class CreateTransactionDto {
 
   @ApiPropertyOptional({
     description:
+      'Who was paid / who paid ("Swiggy", "Sharma Store"). Optional: a known brand is read from the description when omitted, and stored by its canonical name.',
+    maxLength: 255,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  merchantName?: string;
+
+  @ApiPropertyOptional({
+    description:
       'Clean, human-friendly display name, distinct from the raw description. Set by the caller (e.g. an MCP client) that already has context — the app never auto-generates this on create.',
     maxLength: 120,
   })
@@ -265,6 +275,33 @@ export class UpdateTransactionDto {
   @IsString({ message: 'Description must be a string' })
   @MaxLength(200, { message: 'Description must not exceed 200 characters' })
   description?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Who was paid / who paid; null clears it (a known brand in the description then fills it)',
+    maxLength: 255,
+  })
+  @IsOptional()
+  @ValidateIf((o) => o.merchantName !== null)
+  @IsString()
+  @MaxLength(255)
+  merchantName?: string | null;
+
+  @ApiPropertyOptional({
+    description: 'Clean, human-friendly display name; the raw description is kept as it is',
+    maxLength: 120,
+  })
+  @IsOptional()
+  @ValidateIf((o) => o.aiDisplayName !== null)
+  @IsString()
+  @MaxLength(120)
+  aiDisplayName?: string | null;
+
+  @ApiPropertyOptional({ description: 'Icon key for aiDisplayName', enum: AI_ICON_KEYS })
+  @IsOptional()
+  @ValidateIf((o) => o.aiIconKey !== null)
+  @IsIn(AI_ICON_KEYS)
+  aiIconKey?: string | null;
 
   @ApiPropertyOptional({ description: 'Transaction date' })
   @IsOptional()

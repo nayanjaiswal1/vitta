@@ -10,6 +10,7 @@ import type {
   RowClickDetail,
 } from '@/components/notion-table/notion-table.js';
 import { transactionsApi } from '@services/api';
+import { getMerchantLogo } from '@/lib/brand-logos';
 import { Button } from '@/components/ui/button';
 import { LoadingState } from '@/components/ui/EmptyState';
 import type { Transaction, Category, Account } from '@/types/entities';
@@ -26,6 +27,7 @@ declare global {
 }
 
 const COLUMNS: Column[] = [
+  { key: 'logo', label: '', type: 'image', width: 40 },
   { key: 'date', label: 'Date', width: 120 },
   { key: 'description', label: 'Description' },
   { key: 'category', label: 'Category', width: 160 },
@@ -93,6 +95,7 @@ export function TransactionTable({
     const to = t.transferToAccountId ? (accountName.get(t.transferToAccountId) ?? '') : '';
     return {
       id: t.id,
+      logo: (t.type !== 'transfer' && getMerchantLogo(t.merchantName)?.src) || '',
       date: String(t.date).slice(0, 10),
       description: t.description ?? '',
       category: t.category?.name ?? categoryName.get(t.categoryId) ?? '',

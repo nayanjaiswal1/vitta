@@ -10,7 +10,17 @@
  * - Extends with conditional actions based on transaction state
  */
 
-import { Edit, History, Trash2, Users, Link2, Upload, Repeat, ShieldCheck } from 'lucide-react';
+import {
+  Edit,
+  History,
+  Trash2,
+  Users,
+  Link2,
+  Upload,
+  Repeat,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 /**
@@ -27,6 +37,7 @@ export enum TransactionActionId {
   MARK = 'mark',
   DUPLICATE = 'duplicate',
   VERIFY = 'verify',
+  AI_FILL = 'ai_fill',
 }
 
 /**
@@ -191,6 +202,13 @@ export const TRANSACTION_DETAIL_ACTIONS: TransactionAction[] = [
     variant: 'outline',
     showLabel: true,
     condition: (tx: any) => !tx.paidBy || tx.paidBy.kind !== 'participant',
+  },
+  {
+    id: TransactionActionId.AI_FILL,
+    label: 'AI fill',
+    icon: Sparkles,
+    variant: 'outline',
+    showLabel: true,
   },
 ];
 

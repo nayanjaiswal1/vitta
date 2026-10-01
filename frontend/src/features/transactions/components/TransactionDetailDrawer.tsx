@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { accountsApi } from '@services/api';
+import { accountsApi, categoriesApi } from '@services/api';
 import { extractArrayData } from '@/utils/response';
 import { formatDistanceToNow } from 'date-fns';
 import {
@@ -11,6 +11,7 @@ import {
   Calendar,
   FileText,
   ArrowRight,
+  Store,
   Tag,
   Building,
   ExternalLink,
@@ -19,8 +20,12 @@ import {
   BadgePercent,
   ShieldCheck,
   ShieldQuestion,
+  Sparkles,
+  X,
 } from 'lucide-react';
 import { sourceTypeIconMap, sourceTypeLabels, sourceTypeColors } from '../utils/transactionIcons';
+import { TransactionIcon } from './TransactionIcon';
+import { AiBulkEditPanel } from './AiBulkEditPanel';
 import { useUpdateTransaction } from '../hooks/useTransactionMutations';
 import {
   accountLabel,
@@ -57,6 +62,9 @@ const KIND_BADGE_CLASS = {
   transfer: 'bg-info/10 text-info',
 } as const;
 
+const AI_FILL_INSTRUCTION =
+  "Fill in what's missing: display name, icon, merchant and category. If this is really money moved to my own account, an investment (SIP, broker, FD, PPF…) or a card bill payment, make it a transfer to that account — and propose a new account when it doesn't exist yet. Ask me if you're not sure.";
+
 export default function TransactionDetailDrawer({
   transaction,
   open,
@@ -69,6 +77,9 @@ export default function TransactionDetailDrawer({
   const navigate = useNavigate();
   const [splitMethod, setSplitMethod] = useState('equal');
   const [participants, setParticipants] = useState<any[]>([]);
+  // The AI's suggestions for this transaction, shown inline; closed when another one opens.
+  const [aiFillFor, setAiFillFor] = useState<string | null>(null);
+  const aiFillOpen = !!transaction && aiFillFor === transaction.id;
 
   const updateTransaction = useUpdateTransaction();
   const { formatLocale } = useCurrency();
@@ -76,6 +87,11 @@ export default function TransactionDetailDrawer({
   const { data: accounts } = useQuery({
     queryKey: ['accounts'],
     queryFn: () => accountsApi.getAll(),
+  });
+  const { data: categories } = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => categoriesApi.getAll(),
+    enabled: aiFillOpen,
   });
   const accountName = (id: string) =>
     extractArrayData<{ id: string; name: string }>(accounts).find((a) => a.id === id)?.name ||
@@ -160,7 +176,8 @@ export default function TransactionDetailDrawer({
                 return (
                   <div className="px-5 py-4">
                     <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
+                      <TransactionIcon transaction={transaction} />
+                      <div className="min-w-0 flex-1">
                         <SheetTitle className="line-clamp-2 text-lg leading-tight">
                           {displayName}
                         </SheetTitle>
@@ -180,6 +197,12 @@ export default function TransactionDetailDrawer({
                             <Tag className="h-3 w-3" />
                             {transaction.category?.name || 'Uncategorized'}
                           </span>
+                          {transaction.merchantName && (
+                            <span className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                              <Store className="h-3 w-3" />
+                              {transaction.merchantName}
+                            </span>
+                          )}
                         </div>
                       </div>
 
@@ -310,6 +333,31 @@ export default function TransactionDetailDrawer({
 
             {/* Content */}
             <div className="flex-1 divide-y divide-border overflow-y-auto p-5">
+              {aiFillOpen && (
+                <section className="pb-5" aria-label="AI suggestions">
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                      <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+                      AI suggestions
+                    </h3>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setAiFillFor(null)}
+                      aria-label="Close AI suggestions"
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <AiBulkEditPanel
+                    transactions={[transaction]}
+                    categories={extractArrayData(categories)}
+                    onApplied={() => setAiFillFor(null)}
+                    initialInstruction={AI_FILL_INSTRUCTION}
+                    autoRun
+                  />
+                </section>
+              )}
               {/* Linked Entity Section */}
               {isLinked && (
                 <div className="py-4">
@@ -600,6 +648,9 @@ export default function TransactionDetailDrawer({
                       break;
                     case 'split':
                       onSplit?.(transaction);
+                      break;
+                    case 'ai_fill':
+                      setAiFillFor(transaction.id);
                       break;
                   }
                 }}

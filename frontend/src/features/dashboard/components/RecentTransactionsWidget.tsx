@@ -1,8 +1,9 @@
-import { ArrowUpRight, ArrowDownRight, ArrowRight, Clock } from 'lucide-react';
+import { ArrowRight, Clock } from 'lucide-react';
 import { format } from 'date-fns';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { Transaction } from '@/types/entities';
 import { Button } from '@/components/ui/button';
+import { TransactionIcon } from '@/features/transactions/components/TransactionIcon';
 
 interface Props {
   transactions: Transaction[];
@@ -32,19 +33,7 @@ export function RecentTransactionsWidget({ transactions, onViewAll }: Props) {
             className="group flex items-center justify-between p-2.5 rounded-lg hover:bg-muted/50 transition-colors border border-transparent hover:border-border/50"
           >
             <div className="flex items-center gap-3">
-              <div
-                className={`p-2 rounded-full ${
-                  transaction.type === 'income'
-                    ? 'bg-success/10 text-success'
-                    : 'bg-destructive/10 text-destructive'
-                }`}
-              >
-                {transaction.type === 'income' ? (
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                ) : (
-                  <ArrowDownRight className="h-3.5 w-3.5" />
-                )}
-              </div>
+              <TransactionIcon transaction={transaction} size="sm" />
               <div>
                 <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
                   {transaction.description}

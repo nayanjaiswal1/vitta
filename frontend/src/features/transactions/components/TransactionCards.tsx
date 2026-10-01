@@ -1,15 +1,10 @@
 import { format } from 'date-fns';
-import {
-  ArrowUpRight,
-  ArrowDownRight,
-  ArrowLeftRight,
-  CheckCircle,
-  AlertCircle,
-} from 'lucide-react';
+import { CheckCircle, AlertCircle } from 'lucide-react';
 import { accountLabel, isInflow, netAmount, transactionKind } from '../utils/transactionKind';
 import { VirtualCardList } from '@/components/virtual';
 import { useCurrency } from '@/hooks/useCurrency';
 import { QuickMarkDropdown } from './QuickMarkDropdown';
+import { TransactionIcon } from './TransactionIcon';
 import { ConfigDrivenActionMenu } from '@/components/transaction/ConfigDrivenActionMenu';
 import { getFilteredActions, TRANSACTION_CARD_ACTIONS } from '@/config/transaction-actions.config';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -95,24 +90,7 @@ export default function TransactionCards({
               />
             )}
 
-            {/* Type Icon */}
-            <div
-              className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full ${
-                kind === 'transfer'
-                  ? 'bg-info/10'
-                  : isIncome
-                    ? 'bg-success/10'
-                    : 'bg-destructive/10'
-              }`}
-            >
-              {kind === 'transfer' ? (
-                <ArrowLeftRight className="h-5 w-5 text-info" />
-              ) : isIncome ? (
-                <ArrowUpRight className="h-5 w-5 text-success" />
-              ) : (
-                <ArrowDownRight className="h-5 w-5 text-destructive" />
-              )}
-            </div>
+            <TransactionIcon transaction={transaction} />
 
             {/* Transaction Info */}
             <div

@@ -89,6 +89,8 @@ export interface TransactionFormData {
   /** Refunds only: the purchase this cashback/refund came back from. */
   refundOfTransactionId?: string;
   description: string;
+  /** Who was paid; blank = detected from the description by the server. */
+  merchantName?: string;
   date: string;
   accountId: string;
   categoryId?: string;

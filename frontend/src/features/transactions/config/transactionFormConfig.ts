@@ -26,6 +26,7 @@ export const transactionSchema = z
       .positive('Amount must be positive')
       .optional(),
     description: z.string().min(1, 'Description is required').max(200),
+    merchantName: z.string().max(255).optional(),
     date: z.string().min(1, 'Date is required'),
     accountId: z.string().min(1, 'Account is required'),
     categoryId: z.string().optional(),
@@ -108,8 +109,15 @@ export function getTransactionFormConfig(
                   required: true,
                   placeholder: 'What was this transaction for?',
                 },
+                {
+                  name: 'merchantName',
+                  label: 'Merchant',
+                  type: 'text',
+                  placeholder: 'Who you paid — filled in for known brands',
+                  description: 'Leave blank to detect it from the description (Swiggy, Amazon…)',
+                },
               ],
-              columns: 1,
+              columns: 2,
             },
           ] as FormConfig<TransactionFormData>['sections'])
         : []),
@@ -184,6 +192,7 @@ export function getTransactionFormConfig(
       transferToAccountId: transaction?.transferToAccountId || '',
       refundOfTransactionId: transaction?.refundOf?.id || '',
       description: transaction?.description || '',
+      merchantName: transaction?.merchantName || '',
       date: transaction?.date
         ? format(new Date(transaction.date), 'yyyy-MM-dd')
         : format(new Date(), 'yyyy-MM-dd'),

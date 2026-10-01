@@ -14,7 +14,6 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { TransactionsService } from './transactions.service';
-import { AiService } from '../ai/ai.service';
 import { GroupsService } from '../groups/groups.service';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
@@ -36,7 +35,6 @@ import { SplitTransactionDto } from '../groups/dto/split-transaction.dto';
 export class TransactionsController {
   constructor(
     private readonly transactionsService: TransactionsService,
-    private readonly aiService: AiService,
     @Inject(forwardRef(() => GroupsService))
     private readonly groupsService: GroupsService,
   ) {}
@@ -111,13 +109,6 @@ export class TransactionsController {
     @Body() settlementDto: RecordTransactionSettlementDto,
   ) {
     return this.transactionsService.recordSettlement(id, userId, settlementDto);
-  }
-
-  @Post(':id/ai-name')
-  @Ownership(Transaction)
-  @ApiOperation({ summary: 'Generate an AI display name + icon for a transaction' })
-  generateAiName(@Param('id') id: string, @CurrentUser('id') userId: string) {
-    return this.aiService.generateTransactionDisplayName(userId, id);
   }
 
   @Post(':id/split')

@@ -97,6 +97,7 @@ export interface CanonicalTransactionCreateInput {
   lendBorrowId?: string | null;
   groupTransactionId?: string | null;
   idempotencyKey?: string;
+  merchantName?: string | null;
   aiDisplayName?: string | null;
   aiIconKey?: string | null;
 }
@@ -270,6 +271,7 @@ export class TransactionsService {
       sourceRef: input.sourceId || input.statementId || null,
       referenceNumber: input.referenceNumber || null,
       transferToAccountId,
+      merchantName: input.merchantName ?? null,
       aiDisplayName: input.aiDisplayName || null,
       aiIconKey: input.aiIconKey || null,
       metadata: {
@@ -1894,7 +1896,7 @@ export class TransactionsService {
       statementVerification:
         (metadata.statementVerification as { at: string; label: string } | undefined) ?? null,
       ownerUserId: transaction.userId,
-      merchantName: documentSummary?.merchantName || (metadata.merchantName as string) || null,
+      merchantName: transaction.merchantName,
       paidBy: this.buildPaidBy(transaction),
       documentSummary,
       collaboration,
@@ -2050,10 +2052,7 @@ export class TransactionsService {
       statementVerification:
         (metadata.statementVerification as { at: string; label: string } | undefined) ?? null,
       ownerUserId: transaction.userId,
-      merchantName:
-        (resolvedDocumentSummary as Record<string, unknown>)?.merchantName ||
-        (metadata.merchantName as string) ||
-        null,
+      merchantName: transaction.merchantName,
       paidBy: this.buildPaidBy(transaction),
       documentSummary: resolvedDocumentSummary,
       collaboration,
