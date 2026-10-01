@@ -3,6 +3,7 @@ import { Check, Copy, Download, Loader2, Upload } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import { downloadFile } from '@/utils/download.utils';
 import { statementSyncApi } from '../api';
 
@@ -16,6 +17,7 @@ interface PrepareStepProps {
 export function PrepareStep({ onFile, isParsing }: PrepareStepProps) {
   const [copied, setCopied] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [pasted, setPasted] = useState('');
 
   // Prefetched so the copy runs inside the click itself — Safari rejects clipboard writes
   // that happen after an await.
@@ -53,6 +55,17 @@ export function PrepareStep({ onFile, isParsing }: PrepareStepProps) {
 
   const pick = (files: FileList | null) => {
     if (files?.[0]) onFile(files[0]);
+  };
+
+  // ponytail: pasted text goes through the same upload path as a file; the server tolerates
+  // AI-wrapped JSON, so anything with a brace is JSON and the rest is treated as CSV.
+  const submitPasted = () => {
+    const text = pasted.trim();
+    if (!text) return;
+    const ext = /[{[]/.test(text) ? 'json' : 'csv';
+    onFile(
+      new File([text], `pasted.${ext}`, { type: ext === 'json' ? 'application/json' : 'text/csv' }),
+    );
   };
 
   return (
@@ -105,11 +118,32 @@ export function PrepareStep({ onFile, isParsing }: PrepareStepProps) {
         />
       </label>
 
+      <div className="space-y-2">
+        <Textarea
+          value={pasted}
+          onChange={(e) => setPasted(e.target.value)}
+          placeholder="…or paste the AI's JSON reply (or CSV rows) here"
+          rows={5}
+          disabled={isParsing}
+          className="font-mono text-xs"
+        />
+        <div className="flex justify-end">
+          <Button
+            type="button"
+            size="sm"
+            onClick={submitPasted}
+            disabled={isParsing || !pasted.trim()}
+          >
+            Compare pasted content
+          </Button>
+        </div>
+      </div>
+
       <div className="space-y-3 border-t border-border pt-5">
         <p className="text-sm text-muted-foreground">
           <span className="font-medium text-foreground">Only have a PDF?</span> Paste the prompt
-          into ChatGPT, Claude or Gemini along with it, then upload the file it gives back. To fill
-          one in by hand, start from a template.
+          into ChatGPT, Claude or Gemini along with it, then upload or paste what it gives back. To
+          fill one in by hand, start from a template.
         </p>
         <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" onClick={copyPrompt} disabled={!kit}>
