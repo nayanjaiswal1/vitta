@@ -13,7 +13,7 @@ export type Diff = 'amount' | 'date' | 'type' | 'items';
 export type ReviewItem =
   | { key: string; kind: 'matched'; tx: StatementTx; app: AppTx }
   | { key: string; kind: 'differs'; tx: StatementTx; app: AppTx; diffs: Diff[] }
-  | { key: string; kind: 'new'; tx: StatementTx; transfer?: Transfer }
+  | { key: string; kind: 'new'; tx: StatementTx; transfer?: Transfer; refund?: boolean }
   | { key: string; kind: 'missing'; app: AppTx };
 
 export type ActionableItem = Exclude<ReviewItem, { kind: 'matched' }>;
@@ -125,7 +125,10 @@ export function buildItems(statement: PreviewStatement, choices: ReviewChoices):
     const { tx } = line;
     const key = `row:${tx.row}`;
     const app = matchOf.get(tx.row);
-    if (!app) return { key, kind: 'new', tx, transfer: transferFor(line, choices) };
+    if (!app) {
+      const transfer = transferFor(line, choices);
+      return { key, kind: 'new', tx, transfer, refund: !transfer && line.refund };
+    }
     const diffs = diffsBetween(tx, app);
     return diffs.length
       ? { key, kind: 'differs', tx, app, diffs }

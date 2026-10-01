@@ -36,6 +36,8 @@ export interface StatementMatch {
   /** The app transaction this statement line is the same real-world event as, if any. */
   match: AppTx | null;
   transfer?: TransferSuggestion;
+  /** Money in on a card that isn't the bill payment: saved as a refund (negative expense). */
+  refund?: boolean;
 }
 
 export interface MatchResult {

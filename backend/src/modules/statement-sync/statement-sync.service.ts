@@ -20,6 +20,7 @@ import {
 } from '../change-history/change-history.service';
 import {
   buildPrompt,
+  CARD_PAYMENT_PATTERN,
   JSON_TEMPLATE,
   NewAccountType,
   ParsedStatement,
@@ -131,6 +132,19 @@ export class StatementSyncService {
       if (c.transferAccountId) continue; // applied below, one transfer at a time
       createsByAccount.set(c.accountId, [...(createsByAccount.get(c.accountId) ?? []), c]);
     }
+    // On a credit card, money in that isn't the bill payment is a refund/cashback: a negative
+    // expense, so it nets out of spending instead of counting as income.
+    const cardIds = new Set(
+      (
+        await this.accountRepository.find({
+          where: { userId, id: In([...createsByAccount.keys()]), type: AccountType.CARD },
+          select: ['id'],
+        })
+      ).map((a) => a.id),
+    );
+    const asRefund = (c: (typeof creates)[number]) =>
+      cardIds.has(c.accountId) && c.type === 'income' && !CARD_PAYMENT_PATTERN.test(c.description);
+
     let created = 0;
     let updated = 0;
     for (const [accountId, group] of createsByAccount) {
@@ -141,8 +155,9 @@ export class StatementSyncService {
             accountId,
             date: toLocalDate(c.date),
             description: c.description,
-            amount: c.amount,
-            type: c.type,
+            ...(asRefund(c)
+              ? { amount: -c.amount, type: TransactionType.EXPENSE }
+              : { amount: c.amount, type: c.type }),
             referenceNumber: c.referenceNumber ?? null,
             notes: c.notes,
             categoryId: c.categoryId,
@@ -497,6 +512,40 @@ export class StatementSyncService {
         existingDescription: c.description,
       } satisfies TransferSuggestion;
     }
+
+    // A card bill payment whose bank side isn't in the app yet: still a transfer, from the
+    // bank that paid this card before (or the only bank account). The user can change it.
+    const typeOf = new Map(accounts.map((a) => [a.id, a.type]));
+    for (const o of rest) {
+      if (
+        o.line.transfer ||
+        o.line.tx.type !== 'income' ||
+        typeOf.get(o.side.accountId) !== AccountType.CARD ||
+        !CARD_PAYMENT_PATTERN.test(o.line.tx.description)
+      )
+        continue;
+      const payer = await this.cardPayer(userId, o.side.accountId, accounts);
+      if (payer) o.line.transfer = { accountId: payer.id, accountName: payer.name };
+    }
+    // Mirrors asRefund() in apply(), so the review shows what will be saved.
+    for (const o of open) {
+      o.line.refund =
+        !o.line.transfer &&
+        o.line.tx.type === 'income' &&
+        typeOf.get(o.side.accountId) === AccountType.CARD &&
+        !CARD_PAYMENT_PATTERN.test(o.line.tx.description);
+    }
+  }
+
+  /** The account that usually pays this card: its last transfer source, else the only bank. */
+  private async cardPayer(userId: string, cardId: string, accounts: Account[]) {
+    const last = await this.transactionRepository.findOne({
+      where: { userId, type: TransactionType.TRANSFER, transferToAccountId: cardId },
+      order: { date: 'DESC' },
+      select: ['id', 'accountId'],
+    });
+    const banks = accounts.filter((a) => a.type === AccountType.BANK);
+    return accounts.find((a) => a.id === last?.accountId) ?? (banks.length === 1 ? banks[0] : null);
   }
 
   /** Saves one transfer line; returns what it did, for the change history. */

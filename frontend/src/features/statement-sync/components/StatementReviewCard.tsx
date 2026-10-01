@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeftRight, CheckCircle2, Unlink } from 'lucide-react';
+import { AlertTriangle, ArrowLeftRight, CheckCircle2, Undo2, Unlink } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -304,8 +304,21 @@ export function StatementReviewCard({
                         title="Saved as one transfer between your accounts — not spending, not income"
                       >
                         <ArrowLeftRight className="h-3 w-3" />
-                        Transfer {item.tx.type === 'expense' ? 'to' : 'from'}{' '}
+                        {item.tx.type === 'expense'
+                          ? 'Transfer to'
+                          : account?.type === 'card'
+                            ? 'Card payment from'
+                            : 'Transfer from'}{' '}
                         {accountName(item.transfer.accountId)}
+                      </Badge>
+                    ) : item.kind === 'new' && item.refund ? (
+                      <Badge
+                        variant="success"
+                        className="whitespace-nowrap"
+                        title="Money back on the card for a purchase — saved as a refund, so it reduces spending instead of counting as income"
+                      >
+                        <Undo2 className="h-3 w-3" />
+                        Refund
                       </Badge>
                     ) : (
                       <Badge variant={KIND_UI[item.kind].variant} className="whitespace-nowrap">

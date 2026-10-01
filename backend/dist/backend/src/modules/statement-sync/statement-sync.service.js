@@ -92,6 +92,11 @@ let StatementSyncService = class StatementSyncService {
                 continue;
             createsByAccount.set(c.accountId, [...(createsByAccount.get(c.accountId) ?? []), c]);
         }
+        const cardIds = new Set((await this.accountRepository.find({
+            where: { userId, id: (0, typeorm_2.In)([...createsByAccount.keys()]), type: entities_1.AccountType.CARD },
+            select: ['id'],
+        })).map((a) => a.id));
+        const asRefund = (c) => cardIds.has(c.accountId) && c.type === 'income' && !statement_format_1.CARD_PAYMENT_PATTERN.test(c.description);
         let created = 0;
         let updated = 0;
         for (const [accountId, group] of createsByAccount) {
@@ -100,8 +105,9 @@ let StatementSyncService = class StatementSyncService {
                     accountId,
                     date: toLocalDate(c.date),
                     description: c.description,
-                    amount: c.amount,
-                    type: c.type,
+                    ...(asRefund(c)
+                        ? { amount: -c.amount, type: entities_1.TransactionType.EXPENSE }
+                        : { amount: c.amount, type: c.type }),
                     referenceNumber: c.referenceNumber ?? null,
                     notes: c.notes,
                     categoryId: c.categoryId,
@@ -373,6 +379,33 @@ let StatementSyncService = class StatementSyncService {
                 existingDescription: c.description,
             };
         }
+        const typeOf = new Map(accounts.map((a) => [a.id, a.type]));
+        for (const o of rest) {
+            if (o.line.transfer ||
+                o.line.tx.type !== 'income' ||
+                typeOf.get(o.side.accountId) !== entities_1.AccountType.CARD ||
+                !statement_format_1.CARD_PAYMENT_PATTERN.test(o.line.tx.description))
+                continue;
+            const payer = await this.cardPayer(userId, o.side.accountId, accounts);
+            if (payer)
+                o.line.transfer = { accountId: payer.id, accountName: payer.name };
+        }
+        for (const o of open) {
+            o.line.refund =
+                !o.line.transfer &&
+                    o.line.tx.type === 'income' &&
+                    typeOf.get(o.side.accountId) === entities_1.AccountType.CARD &&
+                    !statement_format_1.CARD_PAYMENT_PATTERN.test(o.line.tx.description);
+        }
+    }
+    async cardPayer(userId, cardId, accounts) {
+        const last = await this.transactionRepository.findOne({
+            where: { userId, type: entities_1.TransactionType.TRANSFER, transferToAccountId: cardId },
+            order: { date: 'DESC' },
+            select: ['id', 'accountId'],
+        });
+        const banks = accounts.filter((a) => a.type === entities_1.AccountType.BANK);
+        return accounts.find((a) => a.id === last?.accountId) ?? (banks.length === 1 ? banks[0] : null);
     }
     async applyTransfer(userId, c) {
         const other = c.transferAccountId;

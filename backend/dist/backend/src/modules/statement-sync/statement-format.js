@@ -33,7 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.JSON_TEMPLATE = exports.SHEET_COLUMNS = exports.StatementFormatError = exports.NEW_ACCOUNT_TYPES = exports.MAX_AMOUNT = exports.MAX_STATEMENTS = exports.MAX_STATEMENT_ROWS = void 0;
+exports.JSON_TEMPLATE = exports.SHEET_COLUMNS = exports.CARD_PAYMENT_PATTERN = exports.StatementFormatError = exports.NEW_ACCOUNT_TYPES = exports.MAX_AMOUNT = exports.MAX_STATEMENTS = exports.MAX_STATEMENT_ROWS = void 0;
 exports.buildTemplateWorkbook = buildTemplateWorkbook;
 exports.buildPrompt = buildPrompt;
 exports.parseStatementFile = parseStatementFile;
@@ -51,6 +51,8 @@ exports.NEW_ACCOUNT_TYPES = ['bank', 'card', 'wallet', 'loan', 'investment', 'ot
 class StatementFormatError extends Error {
 }
 exports.StatementFormatError = StatementFormatError;
+exports.CARD_PAYMENT_PATTERN = /\b(paid|payment|bbps|autopay|auto debit|thank you)\b/i;
+const CHARGES_SUFFIX = /^(.+?)\s*\(([^()]*\b(?:fee|gst|igst|cgst|sgst|tax|markup|forex)\b[^()]*)\)\s*$/i;
 exports.SHEET_COLUMNS = [
     'account_name',
     'account_last4',
@@ -150,7 +152,7 @@ Transactions:
 11. amount: positive number only, no currency symbol or thousands separators.
 12. type: "expense" when money left the account (purchase, debit, fee, interest, EMI, withdrawal, transfer out).
     "income" when money came in (credit, salary, refund, cashback, transfer in, payment received on a credit card).
-13. description: as printed. referenceNumber: UPI/UTR/cheque/reference/invoice number if printed, else omit.
+13. description: the merchant/payee as printed, WITHOUT fee/tax/forex breakdowns like "(Forex Fee = 22.59, GST = 4.06)" — put those in notes. referenceNumber: UPI/UTR/cheque/reference/invoice number if printed, else omit.
 14. Include every transaction exactly once. Do NOT add opening/closing balance lines, totals, subtotals or summary rows as transactions, and never split one invoice into several transactions (its lines go in items).
 15. Never invent data: if a value is unreadable, omit that field rather than guess.
 
@@ -331,13 +333,18 @@ function addRow(statement, row, raw) {
     statement.transactions.push({
         row,
         date: date,
-        description: text(raw.description, 500) ?? '(no description)',
+        ...splitCharges(text(raw.description, 500) ?? '(no description)', text(raw.notes, 1000)),
         amount: round2(Math.abs(signed)),
         type: type,
         referenceNumber: text(raw.reference, 120),
-        notes: text(raw.notes, 1000),
         ...(Array.isArray(raw.items) && raw.items.length && { items: (0, line_items_1.readLineItems)(raw.items) }),
     });
+}
+function splitCharges(description, notes) {
+    const m = CHARGES_SUFFIX.exec(description);
+    if (!m)
+        return { description, notes };
+    return { description: m[1], notes: [m[2], notes].filter(Boolean).join('\n') };
 }
 function itemsProblem(items) {
     if (items === undefined || items === null)

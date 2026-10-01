@@ -57,6 +57,13 @@ export interface RowError {
 
 export class StatementFormatError extends Error {}
 
+/** A credit on a card that is the bill being paid (a transfer from a bank), not a refund. */
+export const CARD_PAYMENT_PATTERN = /\b(paid|payment|bbps|autopay|auto debit|thank you)\b/i;
+
+/** "Claude.AI (Forex Fee = 23.99, GST @ 18% = 4.32)": the charges breakdown that cards append. */
+const CHARGES_SUFFIX =
+  /^(.+?)\s*\(([^()]*\b(?:fee|gst|igst|cgst|sgst|tax|markup|forex)\b[^()]*)\)\s*$/i;
+
 /** Excel/CSV columns, in template order. Account columns repeat per row so one sheet can hold many accounts. */
 export const SHEET_COLUMNS = [
   'account_name',
@@ -171,7 +178,7 @@ Transactions:
 11. amount: positive number only, no currency symbol or thousands separators.
 12. type: "expense" when money left the account (purchase, debit, fee, interest, EMI, withdrawal, transfer out).
     "income" when money came in (credit, salary, refund, cashback, transfer in, payment received on a credit card).
-13. description: as printed. referenceNumber: UPI/UTR/cheque/reference/invoice number if printed, else omit.
+13. description: the merchant/payee as printed, WITHOUT fee/tax/forex breakdowns like "(Forex Fee = 22.59, GST = 4.06)" — put those in notes. referenceNumber: UPI/UTR/cheque/reference/invoice number if printed, else omit.
 14. Include every transaction exactly once. Do NOT add opening/closing balance lines, totals, subtotals or summary rows as transactions, and never split one invoice into several transactions (its lines go in items).
 15. Never invent data: if a value is unreadable, omit that field rather than guess.
 
@@ -398,13 +405,19 @@ function addRow(
   statement.transactions.push({
     row,
     date: date!,
-    description: text(raw.description, 500) ?? '(no description)',
+    ...splitCharges(text(raw.description, 500) ?? '(no description)', text(raw.notes, 1000)),
     amount: round2(Math.abs(signed!)),
     type: type!,
     referenceNumber: text(raw.reference, 120),
-    notes: text(raw.notes, 1000),
     ...(Array.isArray(raw.items) && raw.items.length && { items: readLineItems(raw.items) }),
   });
+}
+
+/** Moves a card's appended charges breakdown out of the description into notes. */
+function splitCharges(description: string, notes: string | undefined) {
+  const m = CHARGES_SUFFIX.exec(description);
+  if (!m) return { description, notes };
+  return { description: m[1], notes: [m[2], notes].filter(Boolean).join('\n') };
 }
 
 /** Items are all-or-nothing: one unusable item rejects the row rather than skewing the split. */

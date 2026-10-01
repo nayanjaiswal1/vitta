@@ -68,7 +68,13 @@ export interface PreviewStatement {
   account: { id: string; name: string; type: string; currency: string } | null;
   matchReason: string | null;
   errors: { row: number; message: string }[];
-  lines: { tx: StatementTx; match: AppTx | null; transfer?: TransferSuggestion }[];
+  lines: {
+    tx: StatementTx;
+    match: AppTx | null;
+    transfer?: TransferSuggestion;
+    /** Money in on a card that isn't the bill payment: saved as a refund. */
+    refund?: boolean;
+  }[];
   onlyInApp: AppTx[];
 }
 
