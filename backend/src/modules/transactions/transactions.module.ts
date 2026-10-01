@@ -22,6 +22,7 @@ import {
   TransactionPattern,
   AuditLog,
   LedgerEntry,
+  ChangeSet,
 } from '@database/entities';
 import { DocumentProcessingRequest } from '@database/entities';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
@@ -44,6 +45,7 @@ import { GroupsModule } from '../groups/groups.module';
       LedgerEntry,
       DocumentProcessingRequest,
       DocumentProcessingResponse,
+      ChangeSet,
     ]),
     BullModule.registerQueue(
       {

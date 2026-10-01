@@ -263,6 +263,11 @@ export const queryKeys = {
   // Statements
   // ============================================
 
+  changeHistory: {
+    all: ['change-history'] as const,
+    list: (source?: string) => [...queryKeys.changeHistory.all, source ?? 'all'] as const,
+  },
+
   statements: {
     all: ['statements'] as const,
     byAccount: (accountId: string) =>

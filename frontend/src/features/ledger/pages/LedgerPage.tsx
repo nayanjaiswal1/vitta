@@ -1,12 +1,13 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { format, startOfMonth, endOfMonth } from 'date-fns';
+import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { transactionsApi, accountsApi, categoriesApi } from '@services/api';
 import { extractArrayData, getErrorMessage } from '@/utils/response';
 import { formatCurrency } from '@/utils/currency';
 
 // ponytail: one page, backend data only — expenses, income, transfers, accounts, monthly stats.
 const PAGE_LIMIT = 200;
+const DEFAULT_MONTHS = 3;
 const TYPES = ['expense', 'income', 'transfer'] as const;
 type TxType = (typeof TYPES)[number];
 
@@ -26,7 +27,10 @@ const input =
 
 export default function LedgerPage() {
   const qc = useQueryClient();
-  const [from, setFrom] = useState(format(startOfMonth(new Date()), 'yyyy-MM-dd'));
+  // Last 3 months, so the page isn't blank early in a month.
+  const [from, setFrom] = useState(
+    format(startOfMonth(subMonths(new Date(), DEFAULT_MONTHS - 1)), 'yyyy-MM-dd'),
+  );
   const [to, setTo] = useState(format(endOfMonth(new Date()), 'yyyy-MM-dd'));
   const [type, setType] = useState<'' | TxType>('');
   const [accountId, setAccountId] = useState('');

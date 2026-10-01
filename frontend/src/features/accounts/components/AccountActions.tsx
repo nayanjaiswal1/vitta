@@ -4,11 +4,10 @@
  */
 
 import { memo } from 'react';
-import { Edit2, RefreshCcw, Archive, ArchiveRestore } from 'lucide-react';
+import { Edit2, Archive, ArchiveRestore } from 'lucide-react';
 import { AccountWithStatus, AccountActions as AccountActionsType } from '@/types/account.types';
 import { Button } from '@/components/ui/button';
 import { ConfigDrivenMenu, MenuActionItem } from '@/components/shared/ConfigDrivenMenu';
-import { isCashAccount } from '../config/account-type-config';
 
 interface AccountActionsProps {
   account: AccountWithStatus;
@@ -38,22 +37,8 @@ interface AccountActionsProps {
 export const AccountActions = memo<AccountActionsProps>(
   ({ account, actions, variant = 'dropdown', className = '' }) => {
     const isArchived = account.isActive === false;
-    // Cash has no statement, and archived accounts can't receive transactions.
-    const canSync = !isCashAccount(account.type) && !isArchived;
 
     const menuActions: MenuActionItem[] = [
-      ...(!canSync
-        ? []
-        : [
-            {
-              id: 'sync-statement',
-              icon: RefreshCcw,
-              label: 'Sync Statement',
-              onClick: () => {
-                actions.onSyncStatement(account);
-              },
-            },
-          ]),
       {
         id: 'edit',
         icon: Edit2,
@@ -102,18 +87,6 @@ export const AccountActions = memo<AccountActionsProps>(
         className={`flex items-center justify-end gap-2 ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
-        {canSync && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => actions.onSyncStatement(account)}
-            className="text-primary hover:bg-primary/10"
-            aria-label={`Sync statement for ${account.name}`}
-            title="Sync statement"
-          >
-            <RefreshCcw className="h-4 w-4" strokeWidth={2} />
-          </Button>
-        )}
         <Button
           variant="ghost"
           size="icon"

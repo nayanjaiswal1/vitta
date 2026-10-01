@@ -39,7 +39,13 @@ export const encryptedTransformer: ValueTransformer = {
     const decipher = createDecipheriv('aes-256-gcm', getKey(), iv);
     decipher.setAAD(AAD);
     decipher.setAuthTag(tag);
-    return Buffer.concat([decipher.update(enc), decipher.final()]).toString('utf8');
+    try {
+      return Buffer.concat([decipher.update(enc), decipher.final()]).toString('utf8');
+    } catch {
+      // ponytail: written under a different ENCRYPTION_KEY — unreadable, so treat as unset
+      // instead of failing every query that loads the row.
+      return null;
+    }
   },
 };
 

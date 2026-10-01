@@ -33,13 +33,21 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.JSON_TEMPLATE = exports.SHEET_COLUMNS = exports.StatementFormatError = exports.MAX_STATEMENT_ROWS = void 0;
+exports.JSON_TEMPLATE = exports.SHEET_COLUMNS = exports.StatementFormatError = exports.NEW_ACCOUNT_TYPES = exports.MAX_AMOUNT = exports.MAX_STATEMENTS = exports.MAX_STATEMENT_ROWS = void 0;
 exports.buildTemplateWorkbook = buildTemplateWorkbook;
 exports.buildPrompt = buildPrompt;
 exports.parseStatementFile = parseStatementFile;
+exports.extractJson = extractJson;
+exports.parseAmount = parseAmount;
 exports.parseDate = parseDate;
 const xlsx = __importStar(require("xlsx"));
+const line_items_1 = require("../transactions/line-items");
 exports.MAX_STATEMENT_ROWS = 5000;
+exports.MAX_STATEMENTS = 50;
+exports.MAX_AMOUNT = 1_000_000_000_000;
+const MIN_YEAR = 1900;
+const MAX_DAYS_AHEAD = 366;
+exports.NEW_ACCOUNT_TYPES = ['bank', 'card', 'wallet', 'loan', 'investment', 'other'];
 class StatementFormatError extends Error {
 }
 exports.StatementFormatError = StatementFormatError;
@@ -52,11 +60,20 @@ exports.SHEET_COLUMNS = [
     'amount',
     'type',
     'reference',
+    'notes',
+    'account_type',
+    'currency',
 ];
 exports.JSON_TEMPLATE = {
     statements: [
         {
-            account: { name: 'HDFC Savings', accountNumberLast4: '1234', bankName: 'HDFC Bank' },
+            account: {
+                name: 'HDFC Savings',
+                accountNumberLast4: '1234',
+                bankName: 'HDFC Bank',
+                type: 'bank',
+                currency: 'INR',
+            },
             transactions: [
                 {
                     date: '2026-09-01',
@@ -66,6 +83,18 @@ exports.JSON_TEMPLATE = {
                     referenceNumber: '412345678901',
                 },
                 { date: '2026-09-03', description: 'SALARY SEP', amount: 85000, type: 'income' },
+                {
+                    date: '2026-09-05',
+                    description: 'Croma - invoice',
+                    amount: 12999,
+                    type: 'expense',
+                    referenceNumber: 'INV-20931',
+                    items: [
+                        { description: 'Headphones', quantity: 1, amount: 10999, category: 'Electronics' },
+                        { description: 'USB cable', quantity: 2, amount: 800, category: 'Electronics' },
+                        { description: 'GST', amount: 1200, category: 'Taxes' },
+                    ],
+                },
             ],
         },
     ],
@@ -81,35 +110,54 @@ function buildTemplateWorkbook() {
         tx.amount,
         tx.type,
         tx.referenceNumber ?? '',
+        '',
+        example.account.type,
+        example.account.currency,
     ]);
     const book = xlsx.utils.book_new();
     xlsx.utils.book_append_sheet(book, xlsx.utils.aoa_to_sheet([[...exports.SHEET_COLUMNS], ...rows]), 'Transactions');
     return xlsx.write(book, { type: 'buffer', bookType: 'xlsx' });
 }
-function buildPrompt(accounts) {
+function buildPrompt(accounts, categoryNames = []) {
     const accountList = accounts.length
         ? accounts
             .map((a) => `- ${a.name}${a.bankName ? ` (${a.bankName})` : ''}${a.accountNumberLast4 ? `, ending ${a.accountNumberLast4}` : ''}`)
             .join('\n')
         : '- (none yet)';
-    return `Convert the attached bank / credit card statement(s) into JSON for my finance app.
+    return `Convert the attached financial document(s) into JSON for my finance app. They can be any mix of:
+bank or credit card statements, invoices, bills, receipts, payment screenshots, UPI/wallet histories, salary slips.
 
-Return ONLY valid JSON (no markdown, no comments) with exactly this shape:
+Return ONLY valid JSON (no markdown fences, no comments, no text before or after) with exactly this shape:
 ${JSON.stringify(exports.JSON_TEMPLATE, null, 2)}
 
-Rules:
-1. One entry in "statements" per account. Several statements for the same account go into one entry.
-2. account.name: use EXACTLY one of my account names below when the statement belongs to it; otherwise use the account name printed on the statement.
-3. account.accountNumberLast4: last 4 digits of the account/card number if printed.
-4. date: YYYY-MM-DD (the transaction date, not the posting date if both exist).
-5. amount: positive number only, no currency symbol or thousands separators.
-6. type: "expense" when money left the account (purchase, debit, fee, interest, EMI, withdrawal, transfer out).
-   "income" when money came in (credit, salary, refund, cashback, transfer in, payment received on a credit card).
-7. description: as printed on the statement. referenceNumber: UPI/UTR/cheque/reference number if printed, else omit.
-8. Include every transaction exactly once. Do NOT include opening/closing balance lines, totals or summary rows.
+Accounts:
+1. One entry in "statements" per account (bank account, card, wallet, loan...). Several documents for the same account go into one entry.
+2. account.name: use EXACTLY one of my account names below when the document belongs to it. If it is an account I don't have yet, use a clear new name (e.g. "ICICI Credit Card") — I can create it on import.
+3. account.accountNumberLast4: last 4 digits of the account/card number if printed. account.bankName: the bank/issuer if known.
+4. account.type (only matters for a new account): one of ${exports.NEW_ACCOUNT_TYPES.map((t) => `"${t}"`).join(', ')} ("card" = credit card).
+   account.currency: 3-letter code (e.g. "INR", "USD"). account.openingBalance: the statement's opening balance as a number, if printed (negative if it is an amount owed on a card).
+
+Invoices, bills and receipts:
+5. Each invoice/bill/receipt is ONE transaction (its grand total), type "expense" (or "income" for an invoice I issued and got paid).
+6. Put it under the account that paid it (a card's last 4 digits, UPI app, bank shown on the receipt). If the payer isn't shown, use account.name "Unassigned" — I'll pick the account.
+7. description: the merchant/vendor name. referenceNumber: the invoice/bill/order number.
+8. items: every line of the invoice as { description, quantity, amount (the line total), category }. Put taxes, delivery and service charges as their own items. Do NOT describe items in notes.
+   category: EXACTLY one of my categories below that fits the item best; omit it if none fits. Different items of one invoice can have different categories.
+9. If the same purchase appears on both a receipt and a statement, include it once — on the statement's account, with the invoice number and items.
+
+Transactions:
+10. date: YYYY-MM-DD (the transaction date, not the posting date if both exist).
+11. amount: positive number only, no currency symbol or thousands separators.
+12. type: "expense" when money left the account (purchase, debit, fee, interest, EMI, withdrawal, transfer out).
+    "income" when money came in (credit, salary, refund, cashback, transfer in, payment received on a credit card).
+13. description: as printed. referenceNumber: UPI/UTR/cheque/reference/invoice number if printed, else omit.
+14. Include every transaction exactly once. Do NOT add opening/closing balance lines, totals, subtotals or summary rows as transactions, and never split one invoice into several transactions (its lines go in items).
+15. Never invent data: if a value is unreadable, omit that field rather than guess.
 
 My accounts:
-${accountList}`;
+${accountList}
+
+My categories: ${categoryNames.length ? categoryNames.join(', ') : '(none yet — omit category)'}`;
 }
 function parseStatementFile(buffer, fileName) {
     const ext = fileName.toLowerCase().split('.').pop();
@@ -122,36 +170,75 @@ function parseStatementFile(buffer, fileName) {
         throw new StatementFormatError('Upload a .json, .xlsx, .xls or .csv file');
     if (!statements.length)
         throw new StatementFormatError('The file has no statements');
+    if (statements.length > exports.MAX_STATEMENTS) {
+        throw new StatementFormatError(`Too many accounts (${statements.length}); the limit is ${exports.MAX_STATEMENTS} per file`);
+    }
     const rowCount = statements.reduce((n, s) => n + s.transactions.length + s.errors.length, 0);
     if (rowCount > exports.MAX_STATEMENT_ROWS) {
         throw new StatementFormatError(`Too many rows (${rowCount}); the limit is ${exports.MAX_STATEMENT_ROWS}`);
     }
+    for (const statement of statements)
+        flagRepeatedReferences(statement);
     return statements;
 }
-function parseJson(buffer) {
-    let data;
+function extractJson(text) {
+    const clean = text.replace(/^﻿/, '').trim();
     try {
-        data = JSON.parse(buffer.toString('utf8').replace(/^﻿/, ''));
+        return JSON.parse(clean);
     }
     catch {
-        throw new StatementFormatError('The file is not valid JSON');
+        const start = clean.search(/[[{]/);
+        const end = Math.max(clean.lastIndexOf('}'), clean.lastIndexOf(']'));
+        if (start < 0 || end <= start)
+            throw new StatementFormatError('The file is not valid JSON');
+        try {
+            return JSON.parse(clean.slice(start, end + 1));
+        }
+        catch {
+            throw new StatementFormatError('The file is not valid JSON');
+        }
     }
-    const list = Array.isArray(data) ? data : data?.statements;
-    if (!Array.isArray(list)) {
+}
+function parseJson(buffer) {
+    const data = extractJson(buffer.toString('utf8'));
+    const list = Array.isArray(data)
+        ? data
+        : isObject(data) && Array.isArray(data.statements)
+            ? data.statements
+            : isObject(data) && Array.isArray(data.transactions)
+                ? [data]
+                : null;
+    if (!list) {
         throw new StatementFormatError('Expected a "statements" array at the top level');
     }
     let row = 0;
-    return list.map((raw) => {
-        const s = (raw ?? {});
+    return list.map((raw, index) => {
+        const s = isObject(raw) ? raw : {};
+        const a = isObject(s.account) ? s.account : {};
         const statement = {
-            account: toAccountRef(s.account?.name, s.account?.accountNumberLast4, s.account?.bankName),
+            account: toAccountRef(a.name, a.accountNumberLast4, a.bankName, a.type, a.currency, a.openingBalance),
             transactions: [],
             errors: [],
         };
-        for (const tx of Array.isArray(s.transactions) ? s.transactions : []) {
+        if (!Array.isArray(s.transactions)) {
+            statement.errors.push({ row: 0, message: `Statement ${index + 1} has no transactions list` });
+            return statement;
+        }
+        for (const tx of s.transactions) {
             row += 1;
-            const t = (tx ?? {});
-            addRow(statement, row, t.date, t.description, t.amount, t.type, t.referenceNumber);
+            if (!isObject(tx)) {
+                statement.errors.push({ row, message: 'not a transaction object' });
+                continue;
+            }
+            addRow(statement, row, {
+                date: tx.date,
+                description: tx.description,
+                amount: tx.amount,
+                type: tx.type,
+                reference: tx.referenceNumber,
+                notes: tx.notes,
+                items: tx.items,
+            });
         }
         return statement;
     });
@@ -165,13 +252,15 @@ function parseSheet(buffer) {
         throw new StatementFormatError('Could not read the spreadsheet');
     }
     const sheet = book.Sheets['Transactions'] ?? book.Sheets[book.SheetNames[0]];
+    if (!sheet)
+        throw new StatementFormatError('The spreadsheet has no sheets');
     const records = xlsx.utils.sheet_to_json(sheet, { defval: '' });
     const byAccount = new Map();
     records.forEach((record, i) => {
         const r = {};
         for (const [k, v] of Object.entries(record))
             r[k.toLowerCase().replace(/[^a-z0-9]/g, '')] = v;
-        const account = toAccountRef(r.accountname, r.accountlast4, r.bankname);
+        const account = toAccountRef(r.accountname, r.accountlast4, r.bankname, r.accounttype, r.currency, undefined);
         const key = [account.name, account.accountNumberLast4, account.bankName]
             .join('|')
             .toLowerCase();
@@ -180,36 +269,61 @@ function parseSheet(buffer) {
             statement = { account, transactions: [], errors: [] };
             byAccount.set(key, statement);
         }
-        addRow(statement, i + 2, r.date, r.description, r.amount, r.type, r.reference);
+        const debit = str(r.debit ?? r.withdrawal);
+        const credit = str(r.credit ?? r.deposit);
+        const split = !str(r.amount) && (debit || credit);
+        addRow(statement, i + 2, {
+            date: r.date,
+            description: r.description ?? r.narration,
+            amount: split ? (debit ?? credit) : r.amount,
+            type: split ? (debit ? 'expense' : 'income') : r.type,
+            reference: r.reference ?? r.referencenumber,
+            notes: r.notes,
+        });
     });
     return [...byAccount.values()];
 }
-function toAccountRef(name, last4, bank) {
+function toAccountRef(name, last4, bank, type, currency, openingBalance) {
     const digits = str(last4)?.replace(/\D/g, '');
+    const typeText = str(type)
+        ?.toLowerCase()
+        .replace(/[^a-z]/g, '');
+    const accountType = typeText?.includes('card')
+        ? 'card'
+        : exports.NEW_ACCOUNT_TYPES.find((t) => t === typeText);
+    const code = str(currency)?.toUpperCase();
+    const opening = parseAmount(openingBalance);
     return {
-        name: str(name),
+        name: text(name, 100),
         accountNumberLast4: digits ? digits.slice(-4) : undefined,
-        bankName: str(bank),
+        bankName: text(bank, 100),
+        ...(accountType && { type: accountType }),
+        ...(code && /^[A-Z]{3}$/.test(code) && { currency: code }),
+        ...(opening !== null && Math.abs(opening) < exports.MAX_AMOUNT && { openingBalance: round2(opening) }),
     };
 }
-function addRow(statement, row, rawDate, rawDescription, rawAmount, rawType, rawReference) {
-    const date = parseDate(rawDate);
-    const signed = parseAmount(rawAmount);
-    const typeText = str(rawType)?.toLowerCase();
-    const type = typeText === 'income' || typeText === 'credit' || typeText === 'cr'
+const INCOME_WORDS = new Set(['income', 'credit', 'cr', 'deposit', 'refund', 'cashback']);
+const EXPENSE_WORDS = new Set(['expense', 'debit', 'dr', 'withdrawal', 'payment', 'purchase']);
+function addRow(statement, row, raw) {
+    const date = parseDate(raw.date);
+    const signed = parseAmount(raw.amount);
+    const typeText = str(raw.type)?.toLowerCase();
+    const type = typeText && INCOME_WORDS.has(typeText)
         ? 'income'
-        : typeText === 'expense' || typeText === 'debit' || typeText === 'dr'
+        : typeText && EXPENSE_WORDS.has(typeText)
             ? 'expense'
             : !typeText && signed !== null && signed < 0
                 ? 'expense'
                 : undefined;
     const problem = !date
-        ? 'date is missing or not YYYY-MM-DD'
+        ? 'date is missing, not YYYY-MM-DD, or implausible'
         : signed === null || signed === 0
-            ? 'amount is missing or zero'
-            : !type
-                ? 'type must be "income" or "expense"'
-                : null;
+            ? 'amount is missing, zero or not a number'
+            : Math.abs(signed) >= exports.MAX_AMOUNT
+                ? 'amount is too large'
+                : !type
+                    ? 'type must be "income" or "expense"'
+                    : itemsProblem(raw.items);
     if (problem) {
         statement.errors.push({ row, message: problem });
         return;
@@ -217,43 +331,97 @@ function addRow(statement, row, rawDate, rawDescription, rawAmount, rawType, raw
     statement.transactions.push({
         row,
         date: date,
-        description: (str(rawDescription) ?? '(no description)').slice(0, 500),
-        amount: Math.round(Math.abs(signed) * 100) / 100,
+        description: text(raw.description, 500) ?? '(no description)',
+        amount: round2(Math.abs(signed)),
         type: type,
-        referenceNumber: str(rawReference)?.slice(0, 120),
+        referenceNumber: text(raw.reference, 120),
+        notes: text(raw.notes, 1000),
+        ...(Array.isArray(raw.items) && raw.items.length && { items: (0, line_items_1.readLineItems)(raw.items) }),
     });
 }
+function itemsProblem(items) {
+    if (items === undefined || items === null)
+        return null;
+    if (!Array.isArray(items))
+        return '"items" must be a list';
+    if (items.length > line_items_1.MAX_LINE_ITEMS)
+        return `more than ${line_items_1.MAX_LINE_ITEMS} items`;
+    const usable = (0, line_items_1.readLineItems)(items).length;
+    return usable === items.length
+        ? null
+        : `${items.length - usable} item(s) have no amount — each item needs a positive amount`;
+}
+function flagRepeatedReferences(statement) {
+    const seen = new Map();
+    statement.transactions = statement.transactions.filter((tx) => {
+        if (!tx.referenceNumber)
+            return true;
+        const key = `${tx.referenceNumber}|${tx.amount}|${tx.type}`;
+        const first = seen.get(key);
+        if (first === undefined) {
+            seen.set(key, tx.row);
+            return true;
+        }
+        statement.errors.push({ row: tx.row, message: `repeats row ${first} (same reference)` });
+        return false;
+    });
+}
+function isObject(value) {
+    return !!value && typeof value === 'object' && !Array.isArray(value);
+}
 function str(value) {
-    if (value === null || value === undefined)
+    if (value === null || value === undefined || typeof value === 'object')
         return undefined;
     const s = String(value).trim();
     return s || undefined;
 }
+function text(value, max) {
+    const s = str(value)
+        ?.replace(/[\u0000-\u001F\u007F]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    return s ? s.slice(0, max) : undefined;
+}
+function round2(n) {
+    return Math.round(n * 100) / 100;
+}
 function parseAmount(value) {
     if (typeof value === 'number')
         return Number.isFinite(value) ? value : null;
-    const s = str(value)?.replace(/[^0-9.\-]/g, '');
-    if (!s)
-        return null;
-    const n = Number(s);
-    return Number.isFinite(n) ? n : null;
-}
-function parseDate(value) {
-    if (value instanceof Date) {
-        if (Number.isNaN(value.getTime()))
-            return null;
-        return formatDay(value.getFullYear(), value.getMonth() + 1, value.getDate());
-    }
     const s = str(value);
     if (!s)
         return null;
-    let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-    if (m)
-        return formatDay(+m[1], +m[2], +m[3]);
-    m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
-    if (m)
-        return formatDay(+m[3], +m[2], +m[1]);
-    return null;
+    const negative = /^\(.*\)$/.test(s) || s.startsWith('-') || /dr\.?$/i.test(s);
+    const digits = s.replace(/[^0-9.]/g, '');
+    if (!digits || digits.split('.').length > 2)
+        return null;
+    const n = Number(digits);
+    if (!Number.isFinite(n))
+        return null;
+    return negative ? -n : n;
+}
+function parseDate(value) {
+    let day = null;
+    if (value instanceof Date) {
+        if (Number.isNaN(value.getTime()))
+            return null;
+        day = formatDay(value.getFullYear(), value.getMonth() + 1, value.getDate());
+    }
+    else {
+        const s = str(value);
+        if (!s)
+            return null;
+        const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        const dayFirst = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
+        if (iso)
+            day = formatDay(+iso[1], +iso[2], +iso[3]);
+        else if (dayFirst)
+            day = formatDay(+dayFirst[3], +dayFirst[2], +dayFirst[1]);
+    }
+    if (!day)
+        return null;
+    const latest = new Date(Date.now() + MAX_DAYS_AHEAD * 86_400_000).toISOString().slice(0, 10);
+    return day >= `${MIN_YEAR}-01-01` && day <= latest ? day : null;
 }
 function formatDay(y, m, d) {
     const date = new Date(Date.UTC(y, m - 1, d));

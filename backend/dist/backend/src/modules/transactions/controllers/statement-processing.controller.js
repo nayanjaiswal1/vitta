@@ -95,20 +95,10 @@ let StatementProcessingController = class StatementProcessingController {
     }
     async confirmParsed(userId, dto) {
         const { accountId, extractedData, status = 'confirmed' } = dto;
-        const items = extractedData.items || extractedData.lineItems;
-        let totalAmount = Math.abs(extractedData.amount);
-        let lineItems = [];
-        if (Array.isArray(items) && items.length > 0) {
-            totalAmount = items.reduce((sum, item) => sum + Math.abs(Number(item.amount) || 0), 0);
-            lineItems = items.map((item) => ({
-                categoryId: item.categoryId,
-                description: item.description || item.name,
-                amount: Math.abs(item.amount),
-            }));
-        }
+        const total = Math.abs(Number(extractedData.total ?? extractedData.amount));
         const createDto = {
             type: extractedData.type === 'income' ? transaction_dto_1.TransactionType.INCOME : transaction_dto_1.TransactionType.EXPENSE,
-            amount: totalAmount,
+            amount: (Number.isFinite(total) && total > 0 ? total : undefined),
             description: extractedData.description || extractedData.merchantName || 'Document import',
             date: extractedData.date ? new Date(extractedData.date) : new Date(),
             accountId,
@@ -116,9 +106,9 @@ let StatementProcessingController = class StatementProcessingController {
             notes: extractedData.merchantName ? `Merchant: ${extractedData.merchantName}` : undefined,
             status: status === 'pending' ? transaction_dto_1.TransactionStatus.PENDING_REVIEW : transaction_dto_1.TransactionStatus.CONFIRMED,
         };
-        if (lineItems.length > 0) {
-            createDto.lineItems = lineItems;
-        }
+        const items = extractedData.items || extractedData.lineItems;
+        if (Array.isArray(items) && items.length > 0)
+            createDto.lineItems = items;
         const transaction = await this.transactionsService.create(userId, createDto);
         return {
             success: true,

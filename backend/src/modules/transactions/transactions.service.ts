@@ -12,6 +12,7 @@ import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { Repository, In, IsNull, DataSource, EntityManager } from 'typeorm';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import { format } from 'date-fns';
 import {
   Transaction,
   Account,
@@ -22,6 +23,8 @@ import {
   AuditLog,
   Tag,
   TransactionTag,
+  ChangeRecord,
+  ChangeSet,
 } from '@database/entities';
 import { TRANSACTION_CONSTANTS } from '../../shared/constants/auth.constants';
 import { AccountsService } from '../accounts/accounts.service';
@@ -45,6 +48,10 @@ import { DocumentProcessingResponse } from '@database/entities/document-processi
 import { RecordTransactionSettlementDto } from './dto/record-transaction-settlement.dto';
 import { TransactionCollaborationService } from './transaction-collaboration.service';
 import { amountError, applyBalanceEffects } from './balance-effects';
+import { buildLineItems } from './line-items';
+
+/** The change-history `source` of AI bulk edits (UI and MCP). */
+export const BULK_EDIT_CHANGE_SOURCE = 'ai_bulk_edit';
 
 export interface CanonicalTransactionCreateInput {
   type: string;
@@ -62,7 +69,17 @@ export interface CanonicalTransactionCreateInput {
   scope?: TransactionScope;
   reviewRequired?: boolean;
   reviewNotes?: string | null;
-  lineItems?: { amount: number; categoryId?: string; description?: string }[];
+  /**
+   * Invoice items, in any extractor's shape (see line-items.ts). A category may be given by name
+   * (`category`). When `amount` is also set, the items are fitted to it (tax/discount).
+   */
+  lineItems?: {
+    amount: number;
+    categoryId?: string;
+    category?: string;
+    description?: string;
+    quantity?: number;
+  }[];
   sourceType?: TransactionSource;
   sourceId?: string | null;
   source?: TransactionSource;
@@ -93,6 +110,8 @@ export class TransactionsService {
     private documentProcessingResponseRepository: Repository<DocumentProcessingResponse>,
     @InjectRepository(AuditLog)
     private auditLogRepository: Repository<AuditLog>,
+    @InjectRepository(ChangeSet)
+    private changeSetRepository: Repository<ChangeSet>,
     private accountsService: AccountsService,
     private auditService: AuditService,
     private dataSource: DataSource,
@@ -190,17 +209,28 @@ export class TransactionsService {
       );
     }
 
-    if (input.type === TransactionType.TRANSFER && input.lineItems?.length) {
+    // Items from every source go through the one line-item pipeline: categories by name,
+    // fitted to the charged amount. The UI sends no amount with items, so theirs is the sum.
+    const lineItems = input.lineItems?.length
+      ? await buildLineItems(
+          manager,
+          userId,
+          input.lineItems,
+          input.amount ?? input.lineItems.reduce((sum, item) => sum + Number(item.amount), 0),
+        )
+      : [];
+
+    if (input.type === TransactionType.TRANSFER && lineItems.length) {
       throw new BadRequestException('Transfer transactions cannot have line items');
     }
 
     await this.assertCategoriesExist(manager, userId, [
       input.categoryId,
-      ...(input.lineItems?.map((item) => item.categoryId) || []),
+      ...lineItems.map((item) => item.categoryId),
     ]);
 
-    const totalAmount = input.lineItems?.length
-      ? input.lineItems.reduce((sum: number, item) => sum + Number(item.amount), 0)
+    const totalAmount = lineItems.length
+      ? lineItems.reduce((sum: number, item) => sum + Number(item.amount), 0)
       : input.amount;
     const invalidAmount = amountError(input.type as TransactionType, Number(totalAmount));
     if (invalidAmount) throw new BadRequestException(invalidAmount);
@@ -269,17 +299,18 @@ export class TransactionsService {
       }
     }
 
-    if (input.lineItems?.length) {
-      const lineItems = input.lineItems.map((item, index: number) =>
+    if (lineItems.length) {
+      const lineItemRows = lineItems.map((item, index: number) =>
         manager.create(TransactionLineItem, {
           transactionId: saved.id,
           categoryId: item.categoryId,
           description: item.description,
           amount: item.amount,
+          ...(item.quantity && { quantity: String(item.quantity) }),
           sortOrder: index,
         }),
       );
-      await manager.save(lineItems);
+      await manager.save(lineItemRows);
     }
 
     await applyBalanceEffects(manager, saved, 1);
@@ -654,13 +685,25 @@ export class TransactionsService {
 
       const newType = updateDto.type !== undefined ? updateDto.type : transaction.type;
 
-      if (newType === TransactionType.TRANSFER && updateDto.lineItems?.length) {
+      // Same line-item pipeline as create; an explicit [] still clears the items.
+      const lineItemsPatch =
+        updateDto.lineItems === undefined
+          ? undefined
+          : await buildLineItems(
+              manager,
+              userId,
+              updateDto.lineItems,
+              updateDto.amount ??
+                updateDto.lineItems.reduce((sum, item) => sum + Number(item.amount), 0),
+            );
+
+      if (newType === TransactionType.TRANSFER && lineItemsPatch?.length) {
         throw new BadRequestException('Transfer transactions cannot have line items');
       }
 
       await this.assertCategoriesExist(manager, userId, [
         updateDto.categoryId,
-        ...(updateDto.lineItems?.map((item) => item.categoryId) || []),
+        ...(lineItemsPatch?.map((item) => item.categoryId) || []),
       ]);
 
       // Store old values for audit log
@@ -669,8 +712,8 @@ export class TransactionsService {
       // When lineItems are provided, the transaction amount is derived from their sum (same
       // rule as create) rather than taken from the caller's `amount` field — an explicit empty
       // array clears line items and falls back to `amount`/the existing amount.
-      const newAmount = updateDto.lineItems?.length
-        ? updateDto.lineItems.reduce((sum, item) => sum + Number(item.amount), 0)
+      const newAmount = lineItemsPatch?.length
+        ? lineItemsPatch.reduce((sum, item) => sum + Number(item.amount), 0)
         : updateDto.amount !== undefined
           ? updateDto.amount
           : transaction.amount;
@@ -740,7 +783,7 @@ export class TransactionsService {
         sourceType,
         sourceId,
         tagIds,
-        lineItems: lineItemsPatch,
+        lineItems: _rawLineItems,
         amount: _amountFromDto,
         ...transactionPatch
       } = updateDto;
@@ -779,6 +822,7 @@ export class TransactionsService {
               categoryId: item.categoryId || null,
               description: item.description,
               amount: item.amount,
+              ...(item.quantity && { quantity: String(item.quantity) }),
               sortOrder: index,
             }),
           );
@@ -941,22 +985,55 @@ export class TransactionsService {
   /**
    * Applies many patches + deletes in one call (AI bulk edit / MCP). Each item runs through
    * the normal `update`/`remove` path in its own DB transaction, so one bad row is reported
-   * in `errors` instead of rolling back the rest.
+   * in `errors` instead of rolling back the rest. The run is saved to the change history
+   * (`change_sets`), so it can be reverted from "Past changes".
    */
   async bulkApply(
     userId: string,
     {
       updates = [],
       deleteIds = [],
-    }: { updates?: ({ id: string } & UpdateTransactionDto)[]; deleteIds?: string[] },
+      label = 'AI bulk edit',
+    }: {
+      updates?: ({ id: string } & UpdateTransactionDto)[];
+      deleteIds?: string[];
+      label?: string;
+    },
   ) {
     const updatedIds: string[] = [];
     const errors: { id: string; error: string }[] = [];
+    const changes: ChangeRecord[] = [];
+
+    // Everything an AI edit may change, so a revert puts the row back exactly.
+    const before = new Map(
+      (updates.length
+        ? await this.transactionRepository.find({
+            where: { userId, id: In(updates.map((u) => u.id)) },
+            select: ['id', 'description', 'notes', 'categoryId', 'date', 'amount', 'type'],
+          })
+        : []
+      ).map((t) => [
+        t.id,
+        {
+          description: t.description,
+          notes: t.notes,
+          categoryId: t.categoryId,
+          // Same day the user saw, as the YYYY-MM-DD string `update` takes.
+          date:
+            typeof t.date === 'string'
+              ? (t.date as string).slice(0, 10)
+              : format(t.date as Date, 'yyyy-MM-dd'),
+          amount: Number(t.amount),
+          type: t.type,
+        },
+      ]),
+    );
 
     for (const { id, ...patch } of updates) {
       try {
         await this.update(id, userId, patch);
         updatedIds.push(id);
+        changes.push({ entity: 'transaction', id, action: 'update', before: before.get(id) });
       } catch (error) {
         errors.push({ id, error: error.message });
       }
@@ -964,7 +1041,20 @@ export class TransactionsService {
 
     const deleted = deleteIds.length
       ? await this.bulkRemove(userId, deleteIds)
-      : { deletedCount: 0, ids: [], errors: undefined };
+      : { deletedCount: 0, ids: [] as string[], errors: undefined };
+    for (const id of deleted.ids) changes.push({ entity: 'transaction', id, action: 'delete' });
+
+    const changeSet = changes.length
+      ? await this.changeSetRepository.save(
+          this.changeSetRepository.create({
+            userId,
+            source: BULK_EDIT_CHANGE_SOURCE,
+            label: label.slice(0, 255),
+            changes,
+            summary: { updated: updatedIds.length, deleted: deleted.deletedCount },
+          }),
+        )
+      : null;
 
     const allErrors = [...errors, ...(deleted.errors || [])];
     return {
@@ -973,6 +1063,7 @@ export class TransactionsService {
       deletedCount: deleted.deletedCount,
       deletedIds: deleted.ids,
       errors: allErrors.length > 0 ? allErrors : undefined,
+      changeSetId: changeSet?.id ?? null,
     };
   }
 
@@ -1695,6 +1786,9 @@ export class TransactionsService {
         (metadata.reviewRequired as boolean) ??
         metadata.status === TransactionStatus.PENDING_REVIEW,
       reviewNotes: (metadata.reviewNotes as string | null) || null,
+      /** Set by Statement Sync when a bank statement confirmed this transaction. */
+      statementVerification:
+        (metadata.statementVerification as { at: string; label: string } | undefined) ?? null,
       ownerUserId: transaction.userId,
       merchantName: documentSummary?.merchantName || (metadata.merchantName as string) || null,
       paidBy: this.buildPaidBy(transaction),
@@ -1848,6 +1942,9 @@ export class TransactionsService {
         (metadata.reviewRequired as boolean) ??
         metadata.status === TransactionStatus.PENDING_REVIEW,
       reviewNotes: (metadata.reviewNotes as string | null) || null,
+      /** Set by Statement Sync when a bank statement confirmed this transaction. */
+      statementVerification:
+        (metadata.statementVerification as { at: string; label: string } | undefined) ?? null,
       ownerUserId: transaction.userId,
       merchantName:
         (resolvedDocumentSummary as Record<string, unknown>)?.merchantName ||

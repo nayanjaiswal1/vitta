@@ -6,6 +6,7 @@ import {
   countKinds,
   emptyChoices,
   linkableApps,
+  newAccountDraft,
 } from './review-model';
 
 const tx = (
@@ -158,5 +159,76 @@ describe('statement sync review model', () => {
       });
       expect(countKinds(buildItems(s, emptyChoices())).matched).toBe(1);
     });
+  });
+});
+
+describe('creating the file’s account', () => {
+  const unknown = statement({
+    source: { name: 'ICICI Card', currency: 'INR', type: 'card', openingBalance: -500 },
+    account: null,
+    matchReason: null,
+    lines: [
+      { tx: tx(1, 100), match: null },
+      { tx: tx(2, 40), match: null },
+    ],
+    onlyInApp: [],
+  });
+
+  it('skips the statement until the user chooses to create the account', () => {
+    const payload = buildApplyPayload([{ index: 0, statement: unknown, choices: emptyChoices() }]);
+    expect(payload.creates).toEqual([]);
+    expect(payload.newAccounts).toEqual([]);
+  });
+
+  it('sends the new account once and points every line at it by key', () => {
+    const choices = { ...emptyChoices(), newAccount: newAccountDraft(unknown) };
+    const payload = buildApplyPayload([{ index: 3, statement: unknown, choices }]);
+    expect(payload.newAccounts).toEqual([
+      {
+        key: 'new:3',
+        name: 'ICICI Card',
+        type: 'card',
+        currency: 'INR',
+        bankName: undefined,
+        accountNumberLast4: undefined,
+        openingBalance: -500,
+      },
+    ]);
+    expect(payload.creates.map((c) => [c.newAccountKey, c.accountId, c.amount])).toEqual([
+      ['new:3', undefined, 100],
+      ['new:3', undefined, 40],
+    ]);
+    expect(payload.reconciledAccountIds).toEqual([]);
+  });
+});
+
+describe('invoice items', () => {
+  const items = [
+    { description: 'Headphones', amount: 90, category: 'Electronics' },
+    { description: 'GST', amount: 10, category: 'Taxes' },
+  ];
+  const itemised = (appHasItems: boolean) =>
+    statement({
+      lines: [
+        { tx: { ...tx(1, 100), items }, match: { ...app('same', 100), hasItems: appHasItems } },
+        { tx: { ...tx(2, 40), items }, match: null },
+      ],
+      onlyInApp: [],
+    });
+
+  it('adds items to new lines and itemises a matched row that has none', () => {
+    const payload = buildApplyPayload([
+      { index: 0, statement: itemised(false), choices: emptyChoices() },
+    ]);
+    expect(payload.updates).toEqual([{ transactionId: 'same', items }]);
+    expect(payload.creates[0].items).toEqual(items);
+  });
+
+  it('never overwrites items the app already has', () => {
+    const s = itemised(true);
+    expect(countKinds(buildItems(s, emptyChoices())).matched).toBe(1);
+    expect(
+      buildApplyPayload([{ index: 0, statement: s, choices: emptyChoices() }]).updates,
+    ).toEqual([]);
   });
 });

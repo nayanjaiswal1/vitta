@@ -12,25 +12,52 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.StatementSyncService = void 0;
+exports.StatementSyncService = exports.CHANGE_SOURCE = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const entities_1 = require("../../database/entities");
 const account_matching_service_1 = require("../accounts/account-matching.service");
 const transactions_service_1 = require("../transactions/transactions.service");
+const line_items_1 = require("../transactions/line-items");
+const change_history_service_1 = require("../change-history/change-history.service");
 const statement_format_1 = require("./statement-format");
 const statement_matcher_1 = require("./statement-matcher");
+exports.CHANGE_SOURCE = 'statement_sync';
+const NEW_ACCOUNT_TYPE = {
+    bank: entities_1.AccountType.BANK,
+    card: entities_1.AccountType.CARD,
+    wallet: entities_1.AccountType.WALLET,
+    loan: entities_1.AccountType.LOAN,
+    investment: entities_1.AccountType.INVESTMENT,
+    other: entities_1.AccountType.OTHER,
+};
 let StatementSyncService = class StatementSyncService {
-    constructor(accountRepository, transactionRepository, accountMatchingService, transactionsService) {
+    constructor(accountRepository, transactionRepository, accountMatchingService, transactionsService, changeHistoryService) {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
         this.accountMatchingService = accountMatchingService;
         this.transactionsService = transactionsService;
+        this.changeHistoryService = changeHistoryService;
+    }
+    async markVerified(userId, ids, label) {
+        if (!ids.length)
+            return;
+        const stamp = { statementVerification: { at: new Date().toISOString(), label } };
+        await this.transactionRepository
+            .createQueryBuilder()
+            .update(entities_1.Transaction)
+            .set({ metadata: () => `COALESCE(metadata, '{}'::jsonb) || :stamp::jsonb` })
+            .where('id IN (:...ids) AND user_id = :userId', { ids, userId })
+            .setParameter('stamp', JSON.stringify(stamp))
+            .execute();
     }
     async getKit(userId) {
-        const accounts = await this.syncableAccounts(userId);
-        return { prompt: (0, statement_format_1.buildPrompt)(accounts), jsonTemplate: statement_format_1.JSON_TEMPLATE };
+        const [accounts, categories] = await Promise.all([
+            this.syncableAccounts(userId),
+            (0, line_items_1.itemCategoryNames)(this.transactionRepository.manager, userId),
+        ]);
+        return { prompt: (0, statement_format_1.buildPrompt)(accounts, categories), jsonTemplate: statement_format_1.JSON_TEMPLATE };
     }
     async preview(userId, file, accountOverrides) {
         let parsed;
@@ -53,34 +80,47 @@ let StatementSyncService = class StatementSyncService {
     }
     async apply(userId, dto) {
         const failures = [];
+        const changes = [];
+        const newAccountIds = await this.createNewAccounts(userId, dto, changes, failures);
+        const creates = dto.creates.flatMap((c) => {
+            const accountId = c.accountId ?? (c.newAccountKey && newAccountIds.get(c.newAccountKey));
+            return accountId ? [{ ...c, accountId }] : [];
+        });
         const createsByAccount = new Map();
-        for (const c of dto.creates) {
+        for (const c of creates) {
             if (c.transferAccountId)
                 continue;
             createsByAccount.set(c.accountId, [...(createsByAccount.get(c.accountId) ?? []), c]);
         }
         let created = 0;
         let updated = 0;
-        for (const [accountId, creates] of createsByAccount) {
+        for (const [accountId, group] of createsByAccount) {
             try {
-                const rows = await this.transactionsService.createBatchFromIngestion(userId, creates.map((c) => ({
+                const rows = await this.transactionsService.createBatchFromIngestion(userId, group.map((c) => ({
                     accountId,
                     date: toLocalDate(c.date),
                     description: c.description,
                     amount: c.amount,
                     type: c.type,
                     referenceNumber: c.referenceNumber ?? null,
+                    notes: c.notes,
+                    categoryId: c.categoryId,
+                    lineItems: c.items,
                     source: entities_1.TransactionSource.IMPORT_FILE,
                 })));
                 created += rows.length;
+                for (const row of rows)
+                    changes.push({ entity: 'transaction', id: row.id, action: 'create' });
             }
             catch (error) {
                 failures.push({ kind: 'create', id: accountId, message: messageOf(error) });
             }
         }
-        for (const c of dto.creates.filter((x) => x.transferAccountId)) {
+        for (const c of creates.filter((x) => x.transferAccountId)) {
             try {
-                if (await this.applyTransfer(userId, c))
+                const change = await this.applyTransfer(userId, c);
+                changes.push(change);
+                if (change.action === 'update')
                     updated++;
                 else
                     created++;
@@ -92,14 +132,33 @@ let StatementSyncService = class StatementSyncService {
         const rowsToUpdate = new Map((dto.updates.length
             ? await this.transactionRepository.find({
                 where: { userId, id: (0, typeorm_2.In)(dto.updates.map((u) => u.transactionId)) },
-                select: ['id', 'type', 'amount'],
+                select: ['id', 'type', 'amount', 'date', 'accountId', 'transferToAccountId'],
             })
             : []).map((t) => [t.id, t]));
+        const itemised = await this.itemisedIds(dto.updates.filter((u) => u.items?.length).map((u) => u.transactionId));
         for (const u of dto.updates) {
+            const row = rowsToUpdate.get(u.transactionId);
             try {
+                if (!row)
+                    throw new common_1.BadRequestException('Transaction not found');
+                const fields = statementFieldsToRow(u, row);
+                const addItems = !!u.items?.length;
+                if (addItems && itemised.has(row.id)) {
+                    throw new common_1.BadRequestException('This transaction already has line items');
+                }
                 await this.transactionsService.update(u.transactionId, userId, {
                     ...(u.date && { date: toLocalDate(u.date) }),
-                    ...statementFieldsToRow(u, rowsToUpdate.get(u.transactionId)),
+                    ...fields,
+                    ...(addItems && {
+                        lineItems: u.items,
+                        amount: fields.amount ?? Number(row.amount),
+                    }),
+                });
+                changes.push({
+                    entity: 'transaction',
+                    id: row.id,
+                    action: 'update',
+                    before: { ...(0, change_history_service_1.transactionSnapshot)(row), ...(addItems && { lineItems: [] }) },
                 });
                 updated++;
             }
@@ -108,9 +167,10 @@ let StatementSyncService = class StatementSyncService {
             }
         }
         let deleted = 0;
-        for (const id of dto.deletes) {
+        for (const id of new Set(dto.deletes)) {
             try {
                 await this.transactionsService.remove(id, userId);
+                changes.push({ entity: 'transaction', id, action: 'delete' });
                 deleted++;
             }
             catch (error) {
@@ -118,12 +178,88 @@ let StatementSyncService = class StatementSyncService {
             }
         }
         if (dto.reconciledAccountIds.length && failures.length === 0) {
-            await this.accountRepository.update({ id: (0, typeorm_2.In)(dto.reconciledAccountIds), userId }, {
+            const accounts = await this.accountRepository.find({
+                where: { id: (0, typeorm_2.In)(dto.reconciledAccountIds), userId },
+                select: ['id', 'reconciliationStatus', 'lastReconciledAt'],
+            });
+            await this.accountRepository.update({ id: (0, typeorm_2.In)(accounts.map((a) => a.id)), userId }, {
                 reconciliationStatus: entities_1.AccountReconciliationStatus.RECONCILED,
                 lastReconciledAt: new Date(),
             });
+            for (const a of accounts) {
+                changes.push({
+                    entity: 'account',
+                    id: a.id,
+                    action: 'update',
+                    before: {
+                        reconciliationStatus: a.reconciliationStatus,
+                        lastReconciledAt: a.lastReconciledAt,
+                    },
+                });
+            }
         }
-        return { created, updated, deleted, failures };
+        await this.markVerified(userId, [
+            ...(dto.verifiedIds ?? []),
+            ...changes.filter((c) => c.entity === 'transaction').map((c) => c.id),
+        ].filter((id, i, all) => all.indexOf(id) === i && !dto.deletes.includes(id)), dto.label || 'Statement sync');
+        const changeSet = await this.changeHistoryService.record(userId, exports.CHANGE_SOURCE, dto.label || 'Statement sync', changes, { created, updated, deleted, accountsCreated: newAccountIds.size });
+        return {
+            created,
+            updated,
+            deleted,
+            accountsCreated: newAccountIds.size,
+            newAccountIds: Object.fromEntries(newAccountIds),
+            failures,
+            changeSetId: changeSet?.id ?? null,
+        };
+    }
+    async createNewAccounts(userId, dto, changes, failures) {
+        const ids = new Map();
+        const wanted = (dto.newAccounts ?? []).filter((a, i, all) => all.findIndex((b) => b.key === a.key) === i &&
+            dto.creates.some((c) => !c.accountId && c.newAccountKey === a.key));
+        if (!wanted.length)
+            return ids;
+        const existing = await this.accountRepository.find({
+            where: { userId },
+            withDeleted: true,
+            select: ['name', 'currency', 'isActive'],
+        });
+        const taken = new Set(existing.map((a) => a.name.trim().toLowerCase()));
+        const defaultCurrency = existing.find((a) => a.isActive)?.currency;
+        for (const a of wanted) {
+            let name = a.name.trim();
+            for (let n = 2; taken.has(name.toLowerCase()); n++)
+                name = `${a.name.trim()} (${n})`;
+            taken.add(name.toLowerCase());
+            try {
+                const saved = await this.accountRepository.save(this.accountRepository.create({
+                    userId,
+                    name,
+                    type: NEW_ACCOUNT_TYPE[a.type],
+                    currency: a.currency ?? defaultCurrency ?? 'USD',
+                    balance: a.openingBalance ?? 0,
+                    bankName: a.bankName ?? null,
+                    accountNumberLast4: a.accountNumberLast4 ?? null,
+                }));
+                ids.set(a.key, saved.id);
+                changes.push({ entity: 'account', id: saved.id, action: 'create' });
+            }
+            catch (error) {
+                failures.push({ kind: 'account', id: a.key, message: messageOf(error) });
+            }
+        }
+        return ids;
+    }
+    async itemisedIds(ids) {
+        if (!ids.length)
+            return new Set();
+        const rows = await this.transactionRepository.manager
+            .getRepository(entities_1.TransactionLineItem)
+            .createQueryBuilder('li')
+            .select('DISTINCT li.transaction_id', 'id')
+            .where('li.transaction_id IN (:...ids)', { ids })
+            .getRawMany();
+        return new Set(rows.map((r) => r.id));
     }
     syncableAccounts(userId) {
         return this.accountRepository.find({
@@ -170,7 +306,11 @@ let StatementSyncService = class StatementSyncService {
             ],
             order: { date: 'ASC' },
         });
-        const appTxs = existing.map((t) => toAppTx(t, account.id));
+        const itemised = await this.itemisedIds(existing.map((t) => t.id));
+        const appTxs = existing.map((t) => ({
+            ...toAppTx(t, account.id),
+            hasItems: itemised.has(t.id),
+        }));
         return { ...base, ...(0, statement_matcher_1.matchStatement)(statement.transactions, appTxs) };
     }
     async suggestTransfers(userId, statements, accounts) {
@@ -246,23 +386,29 @@ let StatementSyncService = class StatementSyncService {
         if (c.existingTransactionId) {
             const existing = await this.transactionRepository.findOne({
                 where: { id: c.existingTransactionId, userId, accountId: other },
-                select: ['id'],
+                select: ['id', 'type', 'amount', 'date', 'accountId', 'transferToAccountId'],
             });
             if (!existing)
                 throw new common_1.BadRequestException('The matching transaction no longer exists');
             await this.transactionsService.update(existing.id, userId, transfer);
-            return true;
+            return {
+                entity: 'transaction',
+                id: existing.id,
+                action: 'update',
+                before: (0, change_history_service_1.transactionSnapshot)(existing),
+            };
         }
-        await this.transactionsService.createBatchFromIngestion(userId, [
+        const [row] = await this.transactionsService.createBatchFromIngestion(userId, [
             {
                 ...transfer,
                 date: toLocalDate(c.date),
                 description: c.description,
                 referenceNumber: c.referenceNumber ?? null,
+                notes: c.notes,
                 source: entities_1.TransactionSource.IMPORT_FILE,
             },
         ]);
-        return false;
+        return { entity: 'transaction', id: row.id, action: 'create' };
     }
     async resolveAccount(userId, statement, accounts, overrideAccountId) {
         if (overrideAccountId) {
@@ -295,7 +441,8 @@ exports.StatementSyncService = StatementSyncService = __decorate([
     __metadata("design:paramtypes", [typeorm_2.Repository,
         typeorm_2.Repository,
         account_matching_service_1.AccountMatchingService,
-        transactions_service_1.TransactionsService])
+        transactions_service_1.TransactionsService,
+        change_history_service_1.ChangeHistoryService])
 ], StatementSyncService);
 function toAppTx(t, accountId) {
     const amount = Number(t.amount);

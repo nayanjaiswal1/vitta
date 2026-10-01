@@ -59,6 +59,7 @@ const audit_module_1 = require("./modules/audit/audit.module");
 const insights_module_1 = require("./modules/insights/insights.module");
 const households_module_1 = require("./modules/households/households.module");
 const statement_sync_module_1 = require("./modules/statement-sync/statement-sync.module");
+const change_history_module_1 = require("./modules/change-history/change-history.module");
 const dashboard_preferences_module_1 = require("./modules/dashboard-preferences/dashboard-preferences.module");
 const reports_module_1 = require("./modules/reports/reports.module");
 const training_data_module_1 = require("./modules/training-data/training-data.module");
@@ -150,6 +151,7 @@ exports.AppModule = AppModule = __decorate([
             export_module_1.ExportModule,
             audit_module_1.AuditModule,
             statement_sync_module_1.StatementSyncModule,
+            change_history_module_1.ChangeHistoryModule,
             dashboard_preferences_module_1.DashboardPreferencesModule,
             reports_module_1.ReportsModule,
             training_data_module_1.TrainingDataModule,

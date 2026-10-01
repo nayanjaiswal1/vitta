@@ -8,7 +8,12 @@ import { StatementSyncController } from './statement-sync.controller';
 import { StatementSyncService } from './statement-sync.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Account, Transaction]), AccountsModule, TransactionsModule, ChangeHistoryModule],
+  imports: [
+    TypeOrmModule.forFeature([Account, Transaction]),
+    AccountsModule,
+    TransactionsModule,
+    ChangeHistoryModule,
+  ],
   controllers: [StatementSyncController],
   providers: [StatementSyncService],
 })

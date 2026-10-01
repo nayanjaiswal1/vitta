@@ -11,6 +11,30 @@ export interface StatementTx {
   amount: number;
   type: StatementTxType;
   referenceNumber?: string;
+  notes?: string;
+  /** Invoice items; saved as the transaction's line items (never as notes). */
+  items?: StatementItem[];
+}
+
+/** One invoice line; the server matches `category` to the user's categories by name. */
+export interface StatementItem {
+  description: string;
+  amount: number;
+  quantity?: number;
+  category?: string;
+}
+
+export const NEW_ACCOUNT_TYPES = ['bank', 'card', 'wallet', 'loan', 'investment', 'other'] as const;
+export type NewAccountType = (typeof NEW_ACCOUNT_TYPES)[number];
+
+/** The account as the file describes it; the hints are used when creating it as a new account. */
+export interface SourceAccount {
+  name?: string;
+  accountNumberLast4?: string;
+  bankName?: string;
+  type?: NewAccountType;
+  currency?: string;
+  openingBalance?: number;
 }
 
 /** An app transaction as this statement's account sees it: direction + positive amount. */
@@ -24,6 +48,8 @@ export interface AppTx {
   /** For a transfer: the account on the other side. */
   counterAccountId?: string;
   referenceNumber: string | null;
+  /** Already itemised, so the file's invoice items won't be added. */
+  hasItems?: boolean;
 }
 
 /** The server's guess that a statement line is one side of a transfer with another account. */
@@ -38,7 +64,7 @@ export interface TransferSuggestion {
 }
 
 export interface PreviewStatement {
-  source: { name?: string; accountNumberLast4?: string; bankName?: string };
+  source: SourceAccount;
   account: { id: string; name: string; type: string; currency: string } | null;
   matchReason: string | null;
   errors: { row: number; message: string }[];
@@ -52,20 +78,49 @@ export interface SyncPreview {
   accounts: { id: string; name: string; type: string }[];
 }
 
+export interface NewAccountPayload {
+  /** `new:<statement index>`; creates for this account refer to it by this key. */
+  key: string;
+  name: string;
+  type: NewAccountType;
+  currency?: string;
+  bankName?: string;
+  accountNumberLast4?: string;
+  openingBalance?: number;
+}
+
 export interface ApplyPayload {
+  /** Shown in the upload history. */
+  label?: string;
+  newAccounts: NewAccountPayload[];
   creates: {
-    accountId: string;
+    /** An existing account, or `newAccountKey` for one created in the same apply. */
+    accountId?: string;
+    newAccountKey?: string;
     date: string;
     description: string;
     amount: number;
     type: StatementTxType;
     referenceNumber?: string;
+    notes?: string;
+    /** One of the user's categories, picked in review or suggested by AI. */
+    categoryId?: string;
+    items?: StatementItem[];
     /** Save as a transfer with this account instead of an expense/income. */
     transferAccountId?: string;
     existingTransactionId?: string;
   }[];
-  updates: { transactionId: string; date?: string; amount?: number; type?: StatementTxType }[];
+  updates: {
+    transactionId: string;
+    date?: string;
+    amount?: number;
+    type?: StatementTxType;
+    /** Itemise a transaction that has no line items yet. */
+    items?: StatementItem[];
+  }[];
   deletes: string[];
+  /** App transactions the statement confirms as they are; marked "verified by statement". */
+  verifiedIds: string[];
   reconciledAccountIds: string[];
 }
 
@@ -73,7 +128,12 @@ export interface ApplyResult {
   created: number;
   updated: number;
   deleted: number;
-  failures: { kind: 'create' | 'update' | 'delete'; id: string; message: string }[];
+  accountsCreated: number;
+  /** New-account key (`new:<statement index>`) → the id of the account created for it. */
+  newAccountIds: Record<string, string>;
+  failures: { kind: 'account' | 'create' | 'update' | 'delete'; id: string; message: string }[];
+  /** The upload's entry in the change history, for undo; null when nothing changed. */
+  changeSetId: string | null;
 }
 
 export const statementSyncApi = {

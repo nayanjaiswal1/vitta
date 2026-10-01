@@ -5,6 +5,7 @@ import {
   IsEnum,
   IsDate,
   IsOptional,
+  Max,
   Min,
   NotEquals,
   MaxLength,
@@ -60,6 +61,13 @@ export class TransactionLineItemDto {
   @IsString({ message: 'Line item description must be a string' })
   @MaxLength(500, { message: 'Line item description must not exceed 500 characters' })
   description: string;
+
+  @ApiPropertyOptional({ description: 'Quantity (defaults to 1)', minimum: 0.0001 })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 4 }, { message: 'Line item quantity must be a number' })
+  @Min(0.0001)
+  @Max(999999)
+  quantity?: number;
 }
 
 export class CreateTransactionDto {

@@ -22,7 +22,7 @@ import { AI_CONSTANTS } from '../../shared/constants/auth.constants';
  *
  * Configurable via environment variables (OpenAI takes priority if both are set):
  * - OPENAI_API_KEY / OPENAI_MODEL (default: gpt-4o-mini)
- * - GEMINI_API_KEY / GEMINI_MODEL (default: gemini-2.0-flash), via Gemini's
+ * - GEMINI_API_KEY / GEMINI_MODEL (default: gemini-3.5-flash-lite), via Gemini's
  *   OpenAI-compatible endpoint
  *
  * Supported models (ordered by recommendation):
@@ -68,7 +68,14 @@ export class AiService {
         baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
         maxRetries: 3,
       });
-      this.model = this.configService.get<string>('GEMINI_MODEL', 'gemini-2.0-flash');
+      this.model = this.configService.get<string>('GEMINI_MODEL', 'gemini-3.5-flash-lite');
+      // Gemini 2.5 "thinks" by default and the thinking counts against max_tokens, so the small
+      // limits used here came back empty. These are short extraction tasks: minimal thinking
+      // ("none" is rejected by 3.5 Flash-Lite; "minimal" works across 2.5 / 3.1 / 3.5).
+      const completions = this.openai.chat.completions;
+      const create = completions.create.bind(completions);
+      completions.create = ((body: any, options?: any) =>
+        create({ reasoning_effort: 'minimal', ...body }, options)) as typeof completions.create;
     }
   }
 

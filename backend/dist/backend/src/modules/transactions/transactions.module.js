@@ -47,6 +47,7 @@ exports.TransactionsModule = TransactionsModule = __decorate([
                 entities_1.LedgerEntry,
                 entities_2.DocumentProcessingRequest,
                 document_processing_response_entity_1.DocumentProcessingResponse,
+                entities_1.ChangeSet,
             ]),
             bull_1.BullModule.registerQueue({
                 name: transaction_jobs_processor_1.TRANSACTION_JOBS_QUEUE,

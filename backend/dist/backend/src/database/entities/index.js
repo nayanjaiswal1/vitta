@@ -27,6 +27,7 @@ __exportStar(require("./audit-log.entity"), exports);
 __exportStar(require("./bank-statement-training-data.entity"), exports);
 __exportStar(require("./budget.entity"), exports);
 __exportStar(require("./category.entity"), exports);
+__exportStar(require("./change-set.entity"), exports);
 __exportStar(require("./chat-conversation.entity"), exports);
 __exportStar(require("./chat-message.entity"), exports);
 __exportStar(require("./deleted-user.entity"), exports);

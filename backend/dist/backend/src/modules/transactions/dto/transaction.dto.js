@@ -60,6 +60,14 @@ __decorate([
     (0, class_validator_1.MaxLength)(500, { message: 'Line item description must not exceed 500 characters' }),
     __metadata("design:type", String)
 ], TransactionLineItemDto.prototype, "description", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Quantity (defaults to 1)', minimum: 0.0001 }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 4 }, { message: 'Line item quantity must be a number' }),
+    (0, class_validator_1.Min)(0.0001),
+    (0, class_validator_1.Max)(999999),
+    __metadata("design:type", Number)
+], TransactionLineItemDto.prototype, "quantity", void 0);
 class CreateTransactionDto {
 }
 exports.CreateTransactionDto = CreateTransactionDto;

@@ -17,6 +17,8 @@ import {
   Link2,
   StickyNote,
   BadgePercent,
+  ShieldCheck,
+  ShieldQuestion,
 } from 'lucide-react';
 import { sourceTypeIconMap, sourceTypeLabels, sourceTypeColors } from '../utils/transactionIcons';
 import { useUpdateTransaction } from '../hooks/useTransactionMutations';
@@ -210,35 +212,50 @@ export default function TransactionDetailDrawer({
                     </div>
 
                     {/* Badges */}
-                    {((transaction.scope && transaction.scope !== 'personal') ||
-                      (transaction.status && transaction.status !== 'confirmed') ||
-                      isLinked) && (
-                      <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                        {transaction.scope && transaction.scope !== 'personal' && (
-                          <span className="rounded-full bg-muted/10 px-3 py-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                            {transaction.scope}
-                          </span>
-                        )}
+                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                      {transaction.statementVerification ? (
+                        <span
+                          className="inline-flex items-center gap-1 rounded-full bg-success/10 px-3 py-1 text-xs font-medium text-success"
+                          title={`Matched in ${transaction.statementVerification.label}`}
+                        >
+                          <ShieldCheck className="h-3 w-3" />
+                          Verified by statement ·{' '}
+                          {new Date(transaction.statementVerification.at).toLocaleDateString()}
+                        </span>
+                      ) : (
+                        <span
+                          className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground"
+                          title="Not yet seen on a bank statement — sync one from Transactions → AI sync & edit"
+                        >
+                          <ShieldQuestion className="h-3 w-3" />
+                          Not on a statement yet
+                        </span>
+                      )}
 
-                        {transaction.status && transaction.status !== 'confirmed' && (
-                          <span className="rounded-full bg-warning/10 px-3 py-1 text-xs font-medium uppercase tracking-wide text-warning">
-                            {transaction.status}
-                          </span>
-                        )}
+                      {transaction.scope && transaction.scope !== 'personal' && (
+                        <span className="rounded-full bg-muted/10 px-3 py-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                          {transaction.scope}
+                        </span>
+                      )}
 
-                        {isLinked && (
-                          <Button
-                            onClick={handleNavigateToSource}
-                            variant="ghost"
-                            className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium uppercase tracking-wide transition hover:opacity-80 ${linkedColorClass}`}
-                          >
-                            <Link2 className="h-3 w-3" />
-                            {linkedLabel}
-                            <ExternalLink className="h-3 w-3" />
-                          </Button>
-                        )}
-                      </div>
-                    )}
+                      {transaction.status && transaction.status !== 'confirmed' && (
+                        <span className="rounded-full bg-warning/10 px-3 py-1 text-xs font-medium uppercase tracking-wide text-warning">
+                          {transaction.status}
+                        </span>
+                      )}
+
+                      {isLinked && (
+                        <Button
+                          onClick={handleNavigateToSource}
+                          variant="ghost"
+                          className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium uppercase tracking-wide transition hover:opacity-80 ${linkedColorClass}`}
+                        >
+                          <Link2 className="h-3 w-3" />
+                          {linkedLabel}
+                          <ExternalLink className="h-3 w-3" />
+                        </Button>
+                      )}
+                    </div>
 
                     {/* Date & Paid by */}
                     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">

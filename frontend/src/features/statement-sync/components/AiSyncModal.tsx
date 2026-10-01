@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Loader2, Sparkles } from 'lucide-react';
+import { api } from '@services/api';
 import { toast } from 'react-hot-toast';
 import Modal from '@/components/ui/Modal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -16,14 +17,21 @@ import {
   emptyChoices,
   ReviewChoices,
 } from '../review-model';
+import { ChangeHistoryList } from '@/features/change-history/ChangeHistoryList';
+import { AiBulkEditPanel } from '@/features/transactions/components/AiBulkEditPanel';
 import { PrepareStep } from './PrepareStep';
 import { ReviewFilter, StatementReviewCard } from './StatementReviewCard';
 
-interface StatementSyncModalProps {
+export type AiSyncMode = 'statement' | 'edit';
+
+interface AiSyncModalProps {
   isOpen: boolean;
   onClose: () => void;
-  /** Used for a single-account file whose account couldn't be recognised. */
-  defaultAccountId?: string;
+  /** The mode it opens in. */
+  initialMode: AiSyncMode;
+  /** For "Edit transactions": the selection, or the filtered list. */
+  transactions: any[];
+  categories: { id: string; name: string; type?: string }[];
 }
 
 function errorMessage(error: unknown, fallback: string): string {
@@ -31,8 +39,23 @@ function errorMessage(error: unknown, fallback: string): string {
   return typeof message === 'string' ? message : fallback;
 }
 
-export function StatementSyncModal({ isOpen, onClose, defaultAccountId }: StatementSyncModalProps) {
+/**
+ * One place for both AI round trips: "From a statement" (upload/paste a statement → match it
+ * against the app → add/fix/delete) and "Edit transactions" (AI bulk edit of existing rows).
+ * Both land in the same revertible change history.
+ */
+export function AiSyncModal({
+  isOpen,
+  onClose,
+  initialMode,
+  transactions,
+  categories,
+}: AiSyncModalProps) {
   const queryClient = useQueryClient();
+  const [mode, setMode] = useState<AiSyncMode>(initialMode);
+  useEffect(() => {
+    if (isOpen) setMode(initialMode);
+  }, [isOpen, initialMode]);
   const [file, setFile] = useState<File | null>(null);
   const [overrides, setOverrides] = useState<Record<number, string>>({});
   const [preview, setPreview] = useState<SyncPreview | null>(null);
@@ -42,19 +65,8 @@ export function StatementSyncModal({ isOpen, onClose, defaultAccountId }: Statem
 
   const previewMutation = useMutation({
     mutationFn: async (vars: { file: File; overrides: Record<number, string> }) => {
-      let result = await statementSyncApi.preview(vars.file, vars.overrides);
-      let used = vars.overrides;
-      const [only] = result.statements;
-      if (
-        defaultAccountId &&
-        result.statements.length === 1 &&
-        !only.account &&
-        result.accounts.some((a) => a.id === defaultAccountId)
-      ) {
-        used = { 0: defaultAccountId };
-        result = await statementSyncApi.preview(vars.file, used);
-      }
-      return { result, used };
+      const result = await statementSyncApi.preview(vars.file, vars.overrides);
+      return { result, used: vars.overrides };
     },
     onError: (error) => toast.error(errorMessage(error, 'Could not read the file')),
   });
@@ -80,11 +92,15 @@ export function StatementSyncModal({ isOpen, onClose, defaultAccountId }: Statem
     mutationFn: statementSyncApi.apply,
     onSuccess: async (result) => {
       const done = [
+        result.accountsCreated &&
+          `${result.accountsCreated} account${result.accountsCreated > 1 ? 's' : ''} created`,
         result.created && `${result.created} added`,
         result.updated && `${result.updated} fixed`,
         result.deleted && `${result.deleted} deleted`,
       ].filter(Boolean);
-      if (done.length) toast.success(done.join(', '));
+      if (done.length) {
+        toast.success(`${done.join(', ')}. You can revert this upload from its history.`);
+      }
       if (result.failures.length) {
         toast.error(
           `${result.failures.length} change${result.failures.length > 1 ? 's' : ''} failed: ${result.failures[0].message}`,
@@ -93,10 +109,66 @@ export function StatementSyncModal({ isOpen, onClose, defaultAccountId }: Statem
       }
       queryClient.invalidateQueries({ queryKey: queryKeys.accounts.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.changeHistory.all });
       // Re-compare against the updated data, so each account shows where it now stands.
-      if (file) await runPreview(file, overrides, () => false).catch(() => undefined);
+      // Statements whose account was just created are pinned to it (its name may have changed).
+      const created = Object.fromEntries(
+        Object.entries(result.newAccountIds).map(([key, id]) => [Number(key.slice(4)), id]),
+      );
+      if (file) {
+        await runPreview(file, { ...overrides, ...created }, () => false).catch(() => undefined);
+      }
     },
     onError: (error) => toast.error(errorMessage(error, 'Could not apply the changes')),
+  });
+
+  // Asks the AI for a category for every line that will be added and has none yet; the user can
+  // still change any of them before applying.
+  const detectCategories = useMutation({
+    mutationFn: async () => {
+      const targets = itemsPerStatement.flatMap((items, index) =>
+        items.flatMap((item) =>
+          item.kind === 'new' && !item.transfer && !choices[index]?.edits[item.tx.row]?.categoryId
+            ? [
+                {
+                  index,
+                  row: item.tx.row,
+                  description: item.tx.description,
+                  amount: item.tx.amount,
+                },
+              ]
+            : [],
+        ),
+      );
+      if (!targets.length) return { targets, results: [] };
+      const { results } = (await api.post('/ai/categorize-bulk', {
+        transactions: targets.map(({ description, amount }) => ({ description, amount })),
+      })) as { results: { success: boolean; categoryId?: string | null }[] };
+      return { targets, results };
+    },
+    onSuccess: ({ targets, results }) => {
+      if (!targets.length) {
+        toast('Every line to add already has a category');
+        return;
+      }
+      const found = targets.flatMap((t, i) =>
+        results[i]?.success && results[i].categoryId
+          ? [{ ...t, categoryId: results[i].categoryId! }]
+          : [],
+      );
+      setChoices((prev) =>
+        prev.map((c, index) => {
+          const mine = found.filter((f) => f.index === index);
+          if (!mine.length) return c;
+          const edits = { ...c.edits };
+          for (const f of mine) edits[f.row] = { ...edits[f.row], categoryId: f.categoryId };
+          return { ...c, edits };
+        }),
+      );
+      if (found.length) toast.success(`Categorised ${found.length} of ${targets.length} lines`);
+      else toast.error('The AI could not match any line to your categories');
+    },
+    onError: (error) => toast.error(errorMessage(error, 'AI categorisation is unavailable')),
   });
 
   const itemsPerStatement = useMemo(
@@ -104,14 +176,16 @@ export function StatementSyncModal({ isOpen, onClose, defaultAccountId }: Statem
     [preview, choices],
   );
 
-  const payloadFor = (indexes: number[]) =>
-    buildApplyPayload(
+  const payloadFor = (indexes: number[]): ApplyPayload => ({
+    label: preview!.fileName,
+    ...buildApplyPayload(
       indexes.map((i) => ({
         index: i,
         statement: preview!.statements[i],
         choices: choices[i] ?? emptyChoices(),
       })),
-    );
+    ),
+  });
 
   const allIndexes = preview?.statements.map((_, i) => i) ?? [];
   const totalPayload = preview ? payloadFor(allIndexes) : null;
@@ -152,11 +226,13 @@ export function StatementSyncModal({ isOpen, onClose, defaultAccountId }: Statem
       isOpen={isOpen}
       onClose={close}
       size="full"
-      title="Sync statements"
+      title="AI sync & edit"
       description={
         preview
           ? `${preview.fileName} — review what differs between your statements and the app`
-          : 'Bring any number of accounts in line with their bank statements'
+          : mode === 'statement'
+            ? 'Bring any number of accounts in line with their bank statements'
+            : 'Let an AI clean up, categorise or delete your transactions'
       }
       footer={
         preview && totalPayload ? (
@@ -183,10 +259,32 @@ export function StatementSyncModal({ isOpen, onClose, defaultAccountId }: Statem
       }
     >
       {!preview ? (
-        <PrepareStep
-          isParsing={previewMutation.isPending}
-          onFile={(f) => runPreview(f, {}, () => false).catch(() => undefined)}
-        />
+        <div className="mx-auto max-w-2xl space-y-6">
+          <Tabs
+            tabs={[
+              { id: 'statement', label: 'From a statement' },
+              { id: 'edit', label: 'Edit transactions' },
+            ]}
+            activeTab={mode}
+            onTabChange={(id) => setMode(id as AiSyncMode)}
+            variant="pills"
+          />
+          {mode === 'statement' ? (
+            <PrepareStep
+              isParsing={previewMutation.isPending}
+              onFile={(f) => runPreview(f, {}, () => false).catch(() => undefined)}
+            />
+          ) : (
+            <AiBulkEditPanel
+              transactions={transactions}
+              categories={categories}
+              onApplied={close}
+            />
+          )}
+          <div className="border-t border-border pt-5">
+            <ChangeHistoryList title="Past changes" />
+          </div>
+        </div>
       ) : (
         <div className="space-y-4">
           <Tabs
@@ -199,6 +297,23 @@ export function StatementSyncModal({ isOpen, onClose, defaultAccountId }: Statem
             onTabChange={(id) => setFilter(id as ReviewFilter)}
             variant="pills"
           />
+          <div className="flex justify-end">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={isBusy || detectCategories.isPending}
+              onClick={() => detectCategories.mutate()}
+              title="Ask the AI to pick a category for each line that will be added"
+            >
+              {detectCategories.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Sparkles className="h-4 w-4" />
+              )}
+              Auto-detect categories
+            </Button>
+          </div>
           {preview.statements.map((statement, i) => (
             <StatementReviewCard
               key={i}
@@ -219,6 +334,7 @@ export function StatementSyncModal({ isOpen, onClose, defaultAccountId }: Statem
               pendingActions={actionCount(payloadFor([i]))}
               onApply={() => apply([i])}
               isBusy={isBusy}
+              categories={categories}
             />
           ))}
         </div>

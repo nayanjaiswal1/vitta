@@ -159,17 +159,21 @@ export class TransactionDocumentIngestionService {
     );
 
     const result = await this.transactionRepository.manager.transaction(async (manager) => {
+      // Invoice items become real, categorised line items fitted to the charged total (see
+      // line-items.ts) — never text in notes. Any extractor's item shape is accepted.
       const createdTransaction = await this.transactionsService.createCanonicalInManager(
         manager,
         params.userId,
-        normalizedTransaction,
+        {
+          ...normalizedTransaction,
+          lineItems: extractedData.expenseItems ?? extractedData.lineItems ?? extractedData.items,
+        },
       );
 
-      const lineItems = await this.createLineItemsInManager(
-        manager,
-        createdTransaction,
-        extractedData,
-      );
+      const lineItems = await manager.getRepository(TransactionLineItem).find({
+        where: { transactionId: createdTransaction.id },
+        order: { sortOrder: 'ASC' },
+      });
 
       response.userEditedData = extractedData;
       response.wasEdited = true;
@@ -306,7 +310,7 @@ export class TransactionDocumentIngestionService {
           ? TransactionType.INCOME
           : TransactionType.EXPENSE,
       categoryId: extractedData.categoryId || null,
-      notes: this.buildDocumentNotes(extractedData),
+      notes: extractedData.notes ? String(extractedData.notes) : undefined,
       source: TransactionSource.IMPORT_DOCUMENT,
       statementId: request.id,
       status: TransactionStatus.CONFIRMED,
@@ -336,29 +340,6 @@ export class TransactionDocumentIngestionService {
     };
   }
 
-  private async createLineItemsInManager(
-    manager: EntityManager,
-    transaction: Transaction,
-    extractedData: Record<string, any>,
-  ): Promise<TransactionLineItem[]> {
-    const items = Array.isArray(extractedData.expenseItems) ? extractedData.expenseItems : null;
-
-    if (!items || items.length === 0) {
-      return [];
-    }
-
-    const rows = items.map((item: Record<string, any>, index: number) =>
-      manager.create(TransactionLineItem, {
-        transactionId: transaction.id,
-        description: String(item.description || item.name || `Item ${index + 1}`),
-        amount: this.normalizeExpenseAmount(item.amount, transaction.amount),
-        sortOrder: index,
-      }),
-    );
-
-    return manager.getRepository(TransactionLineItem).save(rows);
-  }
-
   private async getDocumentResponse(userId: string, requestId: string, responseId?: string) {
     const where = responseId ? { id: responseId, requestId } : { requestId };
     const response = await this.responseRepository.findOne({
@@ -374,31 +355,11 @@ export class TransactionDocumentIngestionService {
     return response;
   }
 
-  private buildDocumentNotes(extractedData: Record<string, any>) {
-    if (!Array.isArray(extractedData.items) || extractedData.items.length === 0) {
-      return extractedData.notes || undefined;
-    }
-
-    const itemNotes = extractedData.items
-      .map((item: unknown) => String(item))
-      .filter(Boolean)
-      .join(', ');
-
-    return extractedData.notes
-      ? `${extractedData.notes}\nItems: ${itemNotes}`
-      : `Items: ${itemNotes}`;
-  }
-
   private normalizeDateValue(value: string | Date, context: string) {
     const parsed = value instanceof Date ? value : new Date(value);
     if (Number.isNaN(parsed.getTime())) {
       throw new BadRequestException(`Invalid date provided for ${context}`);
     }
     return parsed;
-  }
-
-  private normalizeExpenseAmount(value: unknown, fallback: number) {
-    const amount = Number(value);
-    return Number.isFinite(amount) && amount > 0 ? amount : Number(fallback);
   }
 }

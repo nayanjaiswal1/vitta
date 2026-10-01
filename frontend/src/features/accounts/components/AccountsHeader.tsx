@@ -1,4 +1,4 @@
-import { Search, Filter, LayoutGrid, List, Plus, Loader2, FileCheck2 } from 'lucide-react';
+import { Search, Filter, LayoutGrid, List, Plus, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs } from '@components/tabs';
 
@@ -10,7 +10,6 @@ interface AccountsHeaderProps {
   viewMode: 'list' | 'grid';
   onViewModeChange: (mode: 'list' | 'grid') => void;
   onAddAccount: () => void;
-  onSyncStatements: () => void;
   isFetching?: boolean;
 }
 
@@ -22,7 +21,6 @@ export function AccountsHeader({
   viewMode,
   onViewModeChange,
   onAddAccount,
-  onSyncStatements,
   isFetching,
 }: AccountsHeaderProps) {
   return (
@@ -63,11 +61,6 @@ export function AccountsHeader({
           variant="pills"
           iconOnly
         />
-
-        <Button type="button" variant="outline" size="sm" onClick={onSyncStatements}>
-          <FileCheck2 className="w-4 h-4" />
-          Sync statements
-        </Button>
 
         <Button type="button" variant="default" size="sm" onClick={onAddAccount}>
           <Plus className="w-4 h-4" />

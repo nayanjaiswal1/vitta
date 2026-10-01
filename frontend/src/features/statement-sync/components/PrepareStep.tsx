@@ -69,7 +69,7 @@ export function PrepareStep({ onFile, isParsing }: PrepareStepProps) {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="space-y-6">
       <label
         className={`flex cursor-pointer flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-14 text-center transition-colors focus-within:ring-2 focus-within:ring-ring ${
           isDragging ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/40'
@@ -141,9 +141,12 @@ export function PrepareStep({ onFile, isParsing }: PrepareStepProps) {
 
       <div className="space-y-3 border-t border-border pt-5">
         <p className="text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">Only have a PDF?</span> Paste the prompt
-          into ChatGPT, Claude or Gemini along with it, then upload or paste what it gives back. To
-          fill one in by hand, start from a template.
+          <span className="font-medium text-foreground">
+            Have PDFs, invoices, receipts or screenshots?
+          </span>{' '}
+          Paste the prompt into ChatGPT, Claude or Gemini with them attached, then upload or paste
+          the JSON it gives back. Accounts you don’t have yet can be created during review. To fill
+          one in by hand, start from a template.
         </p>
         <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" onClick={copyPrompt} disabled={!kit}>

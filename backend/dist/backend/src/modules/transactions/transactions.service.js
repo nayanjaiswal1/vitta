@@ -13,12 +13,13 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 var TransactionsService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.TransactionsService = void 0;
+exports.TransactionsService = exports.BULK_EDIT_CHANGE_SOURCE = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const bull_1 = require("@nestjs/bull");
 const typeorm_2 = require("typeorm");
 const schedule_1 = require("@nestjs/schedule");
+const date_fns_1 = require("date-fns");
 const entities_1 = require("../../database/entities");
 const auth_constants_1 = require("../../shared/constants/auth.constants");
 const accounts_service_1 = require("../accounts/accounts.service");
@@ -31,12 +32,15 @@ const storage_service_1 = require("../../common/storage/storage.service");
 const document_processing_response_entity_1 = require("../../database/entities/document-processing-response.entity");
 const transaction_collaboration_service_1 = require("./transaction-collaboration.service");
 const balance_effects_1 = require("./balance-effects");
+const line_items_1 = require("./line-items");
+exports.BULK_EDIT_CHANGE_SOURCE = 'ai_bulk_edit';
 let TransactionsService = TransactionsService_1 = class TransactionsService {
-    constructor(transactionRepository, lineItemRepository, documentProcessingResponseRepository, auditLogRepository, accountsService, auditService, dataSource, storageService, collaborationService, patternService, transactionJobsQueue) {
+    constructor(transactionRepository, lineItemRepository, documentProcessingResponseRepository, auditLogRepository, changeSetRepository, accountsService, auditService, dataSource, storageService, collaborationService, patternService, transactionJobsQueue) {
         this.transactionRepository = transactionRepository;
         this.lineItemRepository = lineItemRepository;
         this.documentProcessingResponseRepository = documentProcessingResponseRepository;
         this.auditLogRepository = auditLogRepository;
+        this.changeSetRepository = changeSetRepository;
         this.accountsService = accountsService;
         this.auditService = auditService;
         this.dataSource = dataSource;
@@ -107,15 +111,18 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
         if (!account.isActive) {
             throw new common_1.BadRequestException(`Account "${account.name}" is archived and cannot receive new transactions. Restore it first.`);
         }
-        if (input.type === entities_1.TransactionType.TRANSFER && input.lineItems?.length) {
+        const lineItems = input.lineItems?.length
+            ? await (0, line_items_1.buildLineItems)(manager, userId, input.lineItems, input.amount ?? input.lineItems.reduce((sum, item) => sum + Number(item.amount), 0))
+            : [];
+        if (input.type === entities_1.TransactionType.TRANSFER && lineItems.length) {
             throw new common_1.BadRequestException('Transfer transactions cannot have line items');
         }
         await this.assertCategoriesExist(manager, userId, [
             input.categoryId,
-            ...(input.lineItems?.map((item) => item.categoryId) || []),
+            ...lineItems.map((item) => item.categoryId),
         ]);
-        const totalAmount = input.lineItems?.length
-            ? input.lineItems.reduce((sum, item) => sum + Number(item.amount), 0)
+        const totalAmount = lineItems.length
+            ? lineItems.reduce((sum, item) => sum + Number(item.amount), 0)
             : input.amount;
         const invalidAmount = (0, balance_effects_1.amountError)(input.type, Number(totalAmount));
         if (invalidAmount)
@@ -158,15 +165,16 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
                 await tagTagRepository.save(tags.map((tag) => tagTagRepository.create({ transactionId: saved.id, tagId: tag.id })));
             }
         }
-        if (input.lineItems?.length) {
-            const lineItems = input.lineItems.map((item, index) => manager.create(entities_1.TransactionLineItem, {
+        if (lineItems.length) {
+            const lineItemRows = lineItems.map((item, index) => manager.create(entities_1.TransactionLineItem, {
                 transactionId: saved.id,
                 categoryId: item.categoryId,
                 description: item.description,
                 amount: item.amount,
+                ...(item.quantity && { quantity: String(item.quantity) }),
                 sortOrder: index,
             }));
-            await manager.save(lineItems);
+            await manager.save(lineItemRows);
         }
         await (0, balance_effects_1.applyBalanceEffects)(manager, saved, 1);
         return saved;
@@ -413,16 +421,20 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
                 throw new common_1.BadRequestException(`Invalid transaction type: ${updateDto.type}`);
             }
             const newType = updateDto.type !== undefined ? updateDto.type : transaction.type;
-            if (newType === entities_1.TransactionType.TRANSFER && updateDto.lineItems?.length) {
+            const lineItemsPatch = updateDto.lineItems === undefined
+                ? undefined
+                : await (0, line_items_1.buildLineItems)(manager, userId, updateDto.lineItems, updateDto.amount ??
+                    updateDto.lineItems.reduce((sum, item) => sum + Number(item.amount), 0));
+            if (newType === entities_1.TransactionType.TRANSFER && lineItemsPatch?.length) {
                 throw new common_1.BadRequestException('Transfer transactions cannot have line items');
             }
             await this.assertCategoriesExist(manager, userId, [
                 updateDto.categoryId,
-                ...(updateDto.lineItems?.map((item) => item.categoryId) || []),
+                ...(lineItemsPatch?.map((item) => item.categoryId) || []),
             ]);
             const oldValues = this.serializeTransaction(transaction);
-            const newAmount = updateDto.lineItems?.length
-                ? updateDto.lineItems.reduce((sum, item) => sum + Number(item.amount), 0)
+            const newAmount = lineItemsPatch?.length
+                ? lineItemsPatch.reduce((sum, item) => sum + Number(item.amount), 0)
                 : updateDto.amount !== undefined
                     ? updateDto.amount
                     : transaction.amount;
@@ -456,7 +468,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
                 accountId: newAccountId,
                 transferToAccountId: newTransferToAccountId,
             }, 1);
-            const { version: _unusedVersion, sourceType, sourceId, tagIds, lineItems: lineItemsPatch, amount: _amountFromDto, ...transactionPatch } = updateDto;
+            const { version: _unusedVersion, sourceType, sourceId, tagIds, lineItems: _rawLineItems, amount: _amountFromDto, ...transactionPatch } = updateDto;
             Object.assign(transaction, {
                 ...transactionPatch,
                 amount: newAmount,
@@ -480,6 +492,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
                         categoryId: item.categoryId || null,
                         description: item.description,
                         amount: item.amount,
+                        ...(item.quantity && { quantity: String(item.quantity) }),
                         sortOrder: index,
                     }));
                     await lineItemRepo.save(newLineItems);
@@ -549,6 +562,23 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             return this.serializeTransactionView(deleted);
         });
     }
+    async restore(id, userId) {
+        return this.dataSource.transaction(async (manager) => {
+            const transactionRepo = manager.getRepository(entities_1.Transaction);
+            const row = await transactionRepo.findOne({
+                where: { id, userId },
+                withDeleted: true,
+                lock: { mode: 'pessimistic_write' },
+            });
+            if (!row)
+                throw new common_1.NotFoundException('Transaction not found');
+            if (!row.deletedAt)
+                return;
+            await transactionRepo.restore(id);
+            await (0, balance_effects_1.applyBalanceEffects)(manager, row, 1);
+            await this.auditService.logTransactionChange(userId, entities_2.AuditAction.CREATE, id, null, null, `Restored transaction: ${row.description || 'Untitled'}`);
+        });
+    }
     async bulkRemove(userId, ids) {
         const uniqueIds = [...new Set(ids)];
         const results = [];
@@ -568,13 +598,33 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             errors: errors.length > 0 ? errors : undefined,
         };
     }
-    async bulkApply(userId, { updates = [], deleteIds = [], }) {
+    async bulkApply(userId, { updates = [], deleteIds = [], label = 'AI bulk edit', }) {
         const updatedIds = [];
         const errors = [];
+        const changes = [];
+        const before = new Map((updates.length
+            ? await this.transactionRepository.find({
+                where: { userId, id: (0, typeorm_2.In)(updates.map((u) => u.id)) },
+                select: ['id', 'description', 'notes', 'categoryId', 'date', 'amount', 'type'],
+            })
+            : []).map((t) => [
+            t.id,
+            {
+                description: t.description,
+                notes: t.notes,
+                categoryId: t.categoryId,
+                date: typeof t.date === 'string'
+                    ? t.date.slice(0, 10)
+                    : (0, date_fns_1.format)(t.date, 'yyyy-MM-dd'),
+                amount: Number(t.amount),
+                type: t.type,
+            },
+        ]));
         for (const { id, ...patch } of updates) {
             try {
                 await this.update(id, userId, patch);
                 updatedIds.push(id);
+                changes.push({ entity: 'transaction', id, action: 'update', before: before.get(id) });
             }
             catch (error) {
                 errors.push({ id, error: error.message });
@@ -583,6 +633,17 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
         const deleted = deleteIds.length
             ? await this.bulkRemove(userId, deleteIds)
             : { deletedCount: 0, ids: [], errors: undefined };
+        for (const id of deleted.ids)
+            changes.push({ entity: 'transaction', id, action: 'delete' });
+        const changeSet = changes.length
+            ? await this.changeSetRepository.save(this.changeSetRepository.create({
+                userId,
+                source: exports.BULK_EDIT_CHANGE_SOURCE,
+                label: label.slice(0, 255),
+                changes,
+                summary: { updated: updatedIds.length, deleted: deleted.deletedCount },
+            }))
+            : null;
         const allErrors = [...errors, ...(deleted.errors || [])];
         return {
             updatedCount: updatedIds.length,
@@ -590,6 +651,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             deletedCount: deleted.deletedCount,
             deletedIds: deleted.ids,
             errors: allErrors.length > 0 ? allErrors : undefined,
+            changeSetId: changeSet?.id ?? null,
         };
     }
     async addAttachments(id, userId, files) {
@@ -1065,6 +1127,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             reviewRequired: metadata.reviewRequired ??
                 metadata.status === transaction_dto_1.TransactionStatus.PENDING_REVIEW,
             reviewNotes: metadata.reviewNotes || null,
+            statementVerification: metadata.statementVerification ?? null,
             ownerUserId: transaction.userId,
             merchantName: documentSummary?.merchantName || metadata.merchantName || null,
             paidBy: this.buildPaidBy(transaction),
@@ -1177,6 +1240,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             reviewRequired: metadata.reviewRequired ??
                 metadata.status === transaction_dto_1.TransactionStatus.PENDING_REVIEW,
             reviewNotes: metadata.reviewNotes || null,
+            statementVerification: metadata.statementVerification ?? null,
             ownerUserId: transaction.userId,
             merchantName: resolvedDocumentSummary?.merchantName ||
                 metadata.merchantName ||
@@ -1315,9 +1379,11 @@ exports.TransactionsService = TransactionsService = TransactionsService_1 = __de
     __param(1, (0, typeorm_1.InjectRepository)(entities_1.TransactionLineItem)),
     __param(2, (0, typeorm_1.InjectRepository)(document_processing_response_entity_1.DocumentProcessingResponse)),
     __param(3, (0, typeorm_1.InjectRepository)(entities_1.AuditLog)),
-    __param(9, (0, common_1.Inject)((0, common_1.forwardRef)(() => transaction_pattern_service_1.TransactionPatternService))),
-    __param(10, (0, bull_1.InjectQueue)(transaction_jobs_processor_1.TRANSACTION_JOBS_QUEUE)),
+    __param(4, (0, typeorm_1.InjectRepository)(entities_1.ChangeSet)),
+    __param(10, (0, common_1.Inject)((0, common_1.forwardRef)(() => transaction_pattern_service_1.TransactionPatternService))),
+    __param(11, (0, bull_1.InjectQueue)(transaction_jobs_processor_1.TRANSACTION_JOBS_QUEUE)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
+        typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,

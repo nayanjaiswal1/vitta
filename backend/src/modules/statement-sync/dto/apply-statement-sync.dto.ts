@@ -7,18 +7,92 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
+  Max,
   MaxLength,
   Min,
+  MinLength,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { MAX_STATEMENT_ROWS } from '../statement-format';
+import {
+  MAX_AMOUNT,
+  MAX_STATEMENTS,
+  MAX_STATEMENT_ROWS,
+  NEW_ACCOUNT_TYPES,
+} from '../statement-format';
+
+import { MAX_LINE_ITEMS } from '../../transactions/line-items';
 
 const TX_TYPES = ['income', 'expense'] as const;
 
+/** An invoice item; becomes a line item (category matched by name, fitted to the amount). */
+export class SyncItemDto {
+  @IsString()
+  @MaxLength(500)
+  description: string;
+
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0.01)
+  @Max(MAX_AMOUNT)
+  amount: number;
+
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 4 })
+  @Min(0.0001)
+  @Max(999999)
+  quantity?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  category?: string;
+}
+const KEY_PATTERN = /^new:\d{1,3}$/;
+
+/** An account the file names that the user chose to create; creates refer to it by `key`. */
+export class SyncNewAccountDto {
+  @Matches(KEY_PATTERN)
+  key: string;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(100)
+  name: string;
+
+  @IsIn(NEW_ACCOUNT_TYPES)
+  type: (typeof NEW_ACCOUNT_TYPES)[number];
+
+  @IsOptional()
+  @Matches(/^[A-Z]{3}$/)
+  currency?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  bankName?: string;
+
+  @IsOptional()
+  @Matches(/^\d{1,4}$/)
+  accountNumberLast4?: string;
+
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(-MAX_AMOUNT)
+  @Max(MAX_AMOUNT)
+  openingBalance?: number;
+}
+
 export class SyncCreateDto {
+  /** An existing account — or omit it and set `newAccountKey` for one created in this apply. */
+  @ValidateIf((o) => !o.newAccountKey)
   @IsUUID('4')
-  accountId: string;
+  accountId?: string;
+
+  @ValidateIf((o) => !o.accountId)
+  @Matches(KEY_PATTERN)
+  newAccountKey?: string;
 
   @IsDateString({ strict: true })
   date: string;
@@ -29,6 +103,7 @@ export class SyncCreateDto {
 
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0.01)
+  @Max(MAX_AMOUNT)
   amount: number;
 
   @IsIn(TX_TYPES)
@@ -38,6 +113,23 @@ export class SyncCreateDto {
   @IsString()
   @MaxLength(120)
   referenceNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  notes?: string;
+
+  /** Chosen in review (by hand or AI-suggested); must be one of the user's categories. */
+  @IsOptional()
+  @IsUUID('4')
+  categoryId?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_LINE_ITEMS)
+  @ValidateNested({ each: true })
+  @Type(() => SyncItemDto)
+  items?: SyncItemDto[];
 
   /**
    * The line is one side of a transfer with this account (e.g. a card bill paid from the bank):
@@ -66,14 +158,36 @@ export class SyncUpdateDto {
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0.01)
+  @Max(MAX_AMOUNT)
   amount?: number;
 
   @IsOptional()
   @IsIn(TX_TYPES)
   type?: (typeof TX_TYPES)[number];
+
+  /** Itemise a transaction that has no line items yet (e.g. its invoice arrived later). */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_LINE_ITEMS)
+  @ValidateNested({ each: true })
+  @Type(() => SyncItemDto)
+  items?: SyncItemDto[];
 }
 
 export class ApplyStatementSyncDto {
+  /** Shown in the upload history, usually the file name. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  label?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_STATEMENTS)
+  @ValidateNested({ each: true })
+  @Type(() => SyncNewAccountDto)
+  newAccounts?: SyncNewAccountDto[];
+
   @IsArray()
   @ArrayMaxSize(MAX_STATEMENT_ROWS)
   @ValidateNested({ each: true })
@@ -91,8 +205,16 @@ export class ApplyStatementSyncDto {
   @IsUUID('4', { each: true })
   deletes: string[];
 
+  /** App transactions the statement confirms as they are (matched lines); marked verified. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_STATEMENT_ROWS * MAX_STATEMENTS)
+  @IsUUID('4', { each: true })
+  verifiedIds?: string[];
+
   /** Accounts the client has fully aligned with their statement; they get marked reconciled. */
   @IsArray()
+  @ArrayMaxSize(MAX_STATEMENTS)
   @IsUUID('4', { each: true })
   reconciledAccountIds: string[];
 }
