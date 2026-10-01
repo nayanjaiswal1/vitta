@@ -270,7 +270,7 @@ export default function TransactionDetailDrawer({
 
                       {transaction.status && transaction.status !== 'confirmed' && (
                         <span className="rounded-full bg-warning/10 px-3 py-1 text-xs font-medium uppercase tracking-wide text-warning">
-                          {transaction.status}
+                          {transaction.status.replace(/_/g, ' ')}
                         </span>
                       )}
 

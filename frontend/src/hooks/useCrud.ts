@@ -57,7 +57,8 @@ export function useCrud<T extends { id?: string }>({
 
   // Create mutation with optimistic updates
   const createMutation = useMutation({
-    mutationFn: api.create,
+    // Wrapped: React Query passes a context object as a second argument.
+    mutationFn: (data: Partial<T>) => api.create(data),
     onMutate: async (newItem) => {
       if (!enableOptimistic) return;
 
@@ -147,7 +148,7 @@ export function useCrud<T extends { id?: string }>({
 
   // Delete mutation with optimistic updates
   const deleteMutation = useMutation({
-    mutationFn: api.delete,
+    mutationFn: (id: string) => api.delete(id),
     onMutate: async (id) => {
       if (!enableOptimistic) return;
 

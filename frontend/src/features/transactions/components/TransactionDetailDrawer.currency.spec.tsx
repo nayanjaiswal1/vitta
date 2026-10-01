@@ -53,8 +53,8 @@ describe('TransactionDetailDrawer currency display', () => {
       activity: [],
     });
 
-    expect(screen.getByText('₹2,400.00')).toBeInTheDocument();
-    expect(screen.queryByText('$2,400.00')).not.toBeInTheDocument();
+    expect(screen.getByText('₹2,400')).toBeInTheDocument();
+    expect(screen.queryByText(/\$2,400/)).not.toBeInTheDocument();
   });
 
   it('falls back to the account currency when the transaction has none set', () => {

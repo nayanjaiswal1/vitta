@@ -206,11 +206,11 @@ describe('useCrud', () => {
 
       const createPromise = result.current.create({ name: 'New Item', value: 300 });
 
-      expect(result.current.isCreating).toBe(true);
+      await waitFor(() => expect(result.current.isCreating).toBe(true));
 
       await createPromise;
 
-      expect(result.current.isCreating).toBe(false);
+      await waitFor(() => expect(result.current.isCreating).toBe(false));
     });
   });
 
@@ -253,11 +253,11 @@ describe('useCrud', () => {
 
       const updatePromise = result.current.update({ id: '1', data: { name: 'Updated' } });
 
-      expect(result.current.isUpdating).toBe(true);
+      await waitFor(() => expect(result.current.isUpdating).toBe(true));
 
       await updatePromise;
 
-      expect(result.current.isUpdating).toBe(false);
+      await waitFor(() => expect(result.current.isUpdating).toBe(false));
     });
   });
 
@@ -297,11 +297,11 @@ describe('useCrud', () => {
 
       const deletePromise = result.current.delete('1');
 
-      expect(result.current.isDeleting).toBe(true);
+      await waitFor(() => expect(result.current.isDeleting).toBe(true));
 
       await deletePromise;
 
-      expect(result.current.isDeleting).toBe(false);
+      await waitFor(() => expect(result.current.isDeleting).toBe(false));
     });
   });
 
@@ -353,11 +353,11 @@ describe('useCrud', () => {
 
       const createPromise = result.current.create({ name: 'New Item', value: 300 });
 
-      expect(result.current.isMutating).toBe(true);
+      await waitFor(() => expect(result.current.isMutating).toBe(true));
 
       await createPromise;
 
-      expect(result.current.isMutating).toBe(false);
+      await waitFor(() => expect(result.current.isMutating).toBe(false));
     });
   });
 

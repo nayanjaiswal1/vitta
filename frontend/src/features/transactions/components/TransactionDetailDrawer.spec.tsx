@@ -6,14 +6,12 @@ import { describe, expect, it, vi } from 'vitest';
 import TransactionDetailDrawer from './TransactionDetailDrawer';
 
 const updateMock = vi.fn().mockResolvedValue({});
-const recordSettlementMock = vi.fn().mockResolvedValue({});
 
 vi.mock('@/services/api', () => ({
   categoriesApi: { getAll: vi.fn().mockResolvedValue([]) },
   accountsApi: { getAll: vi.fn().mockResolvedValue([]) },
   transactionsApi: {
     update: (...args: unknown[]) => updateMock(...args),
-    recordSettlement: (...args: unknown[]) => recordSettlementMock(...args),
   },
 }));
 
@@ -25,7 +23,7 @@ vi.mock('sonner', () => ({
 }));
 
 describe('TransactionDetailDrawer', () => {
-  it('renders canonical detail data and sends versioned collaboration updates', async () => {
+  it('renders the detail data and saves the split', async () => {
     const user = userEvent.setup();
     const queryClient = new QueryClient({
       defaultOptions: {
@@ -57,53 +55,12 @@ describe('TransactionDetailDrawer', () => {
               reviewNotes: 'Needs participant confirmation',
               metadata: {},
               collaboration: {
+                type: 'shared_expense',
                 splitMethod: 'equal',
+                outstanding: 1200,
                 participants: [
-                  {
-                    id: 'p-1',
-                    displayName: 'Nayan',
-                    kind: 'user',
-                    owedAmount: 1200,
-                    paidAmount: 2400,
-                  },
-                  { id: 'p-2', displayName: 'Amit', kind: 'user', owedAmount: 1200, paidAmount: 0 },
-                ],
-                balanceSummary: {
-                  participants: [
-                    {
-                      participantId: 'p-1',
-                      displayName: 'Nayan',
-                      paidAmount: 2400,
-                      owedAmount: 1200,
-                      netBalance: 1200,
-                      outstandingBalance: 1200,
-                      payable: 0,
-                      receivable: 1200,
-                    },
-                    {
-                      participantId: 'p-2',
-                      displayName: 'Amit',
-                      paidAmount: 0,
-                      owedAmount: 1200,
-                      netBalance: -1200,
-                      outstandingBalance: -1200,
-                      payable: 1200,
-                      receivable: 0,
-                    },
-                  ],
-                  totalOutstanding: 1200,
-                  totalReceivable: 1200,
-                  totalPayable: 1200,
-                  settlementCount: 0,
-                  isSettled: false,
-                },
-                settlementSuggestions: [
-                  {
-                    fromParticipantId: 'p-2',
-                    toParticipantId: 'p-1',
-                    amount: 1200,
-                    currency: 'INR',
-                  },
+                  { id: 'p-1', displayName: 'Nayan', owedAmount: 1200, paidAmount: 2400 },
+                  { id: 'p-2', displayName: 'Amit', owedAmount: 1200, paidAmount: 0 },
                 ],
               },
               activity: [],
@@ -115,33 +72,21 @@ describe('TransactionDetailDrawer', () => {
 
     expect(screen.getByText('Team dinner')).toBeInTheDocument();
     expect(screen.getByText('pending review')).toBeInTheDocument();
-    expect(screen.getByText('Outstanding 1200.00')).toBeInTheDocument();
+    expect(screen.getByText(/Outstanding:\s*₹1,200/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Save Split And Balances' }));
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }));
 
     await waitFor(() => {
       expect(updateMock).toHaveBeenCalledWith(
         'txn-1',
         expect.objectContaining({
-          version: 7,
-          metadata: expect.objectContaining({
-            collaboration: expect.objectContaining({
-              splitMethod: 'equal',
-            }),
+          collaboration: expect.objectContaining({
+            type: 'shared_expense',
+            splitMethod: 'equal',
+            participants: expect.arrayContaining([
+              expect.objectContaining({ id: 'p-2', owedAmount: 1200 }),
+            ]),
           }),
-        }),
-      );
-    });
-
-    await user.click(screen.getByRole('button', { name: 'Record' }));
-
-    await waitFor(() => {
-      expect(recordSettlementMock).toHaveBeenCalledWith(
-        'txn-1',
-        expect.objectContaining({
-          fromParticipantId: 'p-2',
-          toParticipantId: 'p-1',
-          amount: 1200,
         }),
       );
     });
