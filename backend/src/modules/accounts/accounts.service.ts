@@ -28,6 +28,9 @@ export interface AccountFilters {
   includeArchived?: boolean;
 }
 
+/** Part of the total balance sitting in investment accounts (money put in, not spendable). */
+const INVESTED_BALANCE_SQL = `COALESCE(SUM(account.balance) FILTER (WHERE account.type = '${AccountType.INVESTMENT}'), 0)`;
+
 @Injectable()
 export class AccountsService {
   private readonly logger = new Logger(AccountsService.name);
@@ -140,6 +143,7 @@ export class AccountsService {
       .select([
         'COUNT(*) AS "totalAccounts"',
         'COALESCE(SUM(account.balance), 0) AS "totalBalance"',
+        `${INVESTED_BALANCE_SQL} AS "investedBalance"`,
       ]);
     const summaryRaw = await summaryQb.getRawOne();
 
@@ -156,6 +160,7 @@ export class AccountsService {
       summary: {
         totalAccounts: parseInt(summaryRaw?.totalAccounts ?? '0', 10),
         totalBalance: parseFloat(summaryRaw?.totalBalance ?? '0'),
+        investedBalance: parseFloat(summaryRaw?.investedBalance ?? '0'),
       },
       pagination: {
         page,
@@ -318,11 +323,13 @@ export class AccountsService {
       .where('account.userId = :userId', { userId })
       .select('COUNT(*)', 'totalAccounts')
       .addSelect('COALESCE(SUM(account.balance), 0)', 'totalBalance')
+      .addSelect(INVESTED_BALANCE_SQL, 'investedBalance')
       .getRawOne();
 
     return {
       totalAccounts: parseInt(result?.totalAccounts ?? '0', 10),
       totalBalance: parseFloat(result?.totalBalance ?? '0'),
+      investedBalance: parseFloat(result?.investedBalance ?? '0'),
     };
   }
 

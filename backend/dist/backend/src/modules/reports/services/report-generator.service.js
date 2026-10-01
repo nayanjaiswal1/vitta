@@ -461,8 +461,9 @@ let ReportGeneratorService = ReportGeneratorService_1 = class ReportGeneratorSer
         const investments = await this.investmentRepository.find({
             where: { userId },
         });
+        const valuedByLots = new Set(investments.map((i) => i.accountId));
         const totalAssets = accounts
-            .filter((a) => Number(a.balance) > 0)
+            .filter((a) => Number(a.balance) > 0 && !valuedByLots.has(a.id))
             .reduce((sum, a) => sum + Number(a.balance), 0);
         const investmentValue = investments.reduce((sum, i) => sum + Number(i.currentValue), 0);
         const totalLiabilities = accounts

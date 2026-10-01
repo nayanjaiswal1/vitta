@@ -592,8 +592,11 @@ export class ReportGeneratorService {
       where: { userId },
     });
 
+    // An account whose holdings are tracked as investment lots is valued by those lots
+    // (current value), not by its balance (money put in) — counting both doubles it.
+    const valuedByLots = new Set(investments.map((i) => i.accountId));
     const totalAssets = accounts
-      .filter((a) => Number(a.balance) > 0)
+      .filter((a) => Number(a.balance) > 0 && !valuedByLots.has(a.id))
       .reduce((sum, a) => sum + Number(a.balance), 0);
 
     const investmentValue = investments.reduce((sum, i) => sum + Number(i.currentValue), 0);

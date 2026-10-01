@@ -49,9 +49,13 @@ import { RecordTransactionSettlementDto } from './dto/record-transaction-settlem
 import { TransactionCollaborationService } from './transaction-collaboration.service';
 import { amountError, applyBalanceEffects } from './balance-effects';
 import { buildLineItems } from './line-items';
+import { transactionSnapshot } from '../change-history/change-history.service';
 
 /** The change-history `source` of AI bulk edits (UI and MCP). */
 export const BULK_EDIT_CHANGE_SOURCE = 'ai_bulk_edit';
+
+/** The change-history `source` of trading settlements (settleTrades). */
+export const TRADING_CHANGE_SOURCE = 'trading';
 
 export interface CanonicalTransactionCreateInput {
   type: string;
@@ -428,7 +432,7 @@ export class TransactionsService {
 
     if (filters?.statementId) {
       queryBuilder.andWhere('transaction.sourceRef = :statementId', {
-        importLogId: filters.statementId,
+        statementId: filters.statementId,
       });
     }
 
@@ -440,6 +444,17 @@ export class TransactionsService {
       queryBuilder.andWhere('transaction.type != :transferType', {
         transferType: TransactionType.TRANSFER,
       });
+    }
+
+    // Amount filters go by size, so a refund (negative) matches like its purchase would.
+    // hideBelow is the saved "hide small" preference; minAmount/maxAmount the Filters range.
+    const minAmount = Math.max(Number(filters?.hideBelow) || 0, Number(filters?.minAmount) || 0);
+    if (minAmount > 0) {
+      queryBuilder.andWhere('ABS(transaction.amount) >= :minAmount', { minAmount });
+    }
+    const maxAmount = Number(filters?.maxAmount);
+    if (maxAmount > 0) {
+      queryBuilder.andWhere('ABS(transaction.amount) <= :maxAmount', { maxAmount });
     }
 
     if (filters?.search) {
@@ -1064,6 +1079,95 @@ export class TransactionsService {
       deletedIds: deleted.ids,
       errors: allErrors.length > 0 ? allErrors : undefined,
       changeSetId: changeSet?.id ?? null,
+    };
+  }
+
+  /**
+   * Trading: money sent to a broker and received back is neither spending nor income — only the
+   * profit/loss is. Each selected row becomes a transfer with the trading account (out of the
+   * bank = to the broker, into the bank = from it), and when the trades are closed the net
+   * (received − sent) is booked once on the trading account as income (profit) or expense
+   * (loss), which also brings that account back to zero. Saved as one revertible change set.
+   */
+  async settleTrades(
+    userId: string,
+    {
+      transactionIds,
+      tradingAccountId,
+      bookProfitLoss = false,
+    }: { transactionIds: string[]; tradingAccountId: string; bookProfitLoss?: boolean },
+  ) {
+    const trading = await this.dataSource
+      .getRepository(Account)
+      .findOne({ where: { id: tradingAccountId, userId }, select: ['id', 'name'] });
+    if (!trading) throw new NotFoundException('Trading account not found');
+
+    const rows = await this.transactionRepository.find({
+      where: { userId, id: In(transactionIds), mergedIntoId: IsNull() },
+      select: ['id', 'type', 'amount', 'date', 'accountId', 'transferToAccountId', 'categoryId'],
+    });
+    const invalid = rows.find(
+      (t) => t.type === TransactionType.TRANSFER || t.accountId === tradingAccountId,
+    );
+    if (rows.length !== new Set(transactionIds).size || invalid) {
+      throw new BadRequestException(
+        'Select only income/expense rows of your other accounts (not transfers, not the trading account itself)',
+      );
+    }
+
+    const changes: ChangeRecord[] = [];
+    let net = 0;
+    for (const t of rows) {
+      const amount = Math.abs(Number(t.amount));
+      // A refund (negative expense) is money in, like income.
+      const inflow = t.type === TransactionType.INCOME || Number(t.amount) < 0;
+      net += inflow ? amount : -amount;
+      await this.update(t.id, userId, {
+        type: TransactionType.TRANSFER,
+        amount,
+        accountId: inflow ? tradingAccountId : t.accountId,
+        transferToAccountId: inflow ? t.accountId : tradingAccountId,
+        categoryId: null,
+      } as UpdateTransactionDto);
+      changes.push({
+        entity: 'transaction',
+        id: t.id,
+        action: 'update',
+        before: { ...transactionSnapshot(t), categoryId: t.categoryId },
+      });
+    }
+
+    net = Math.round(net * 100) / 100;
+    if (bookProfitLoss && net !== 0) {
+      const lastDate = rows.map((t) => new Date(t.date)).sort((a, b) => +b - +a)[0];
+      const [row] = await this.createBatchFromIngestion(userId, [
+        {
+          accountId: tradingAccountId,
+          type: net > 0 ? TransactionType.INCOME : TransactionType.EXPENSE,
+          amount: Math.abs(net),
+          date: lastDate,
+          description: net > 0 ? 'Trading profit' : 'Trading loss',
+          notes: `Net of ${rows.length} trading transfers`,
+          source: TransactionSource.MANUAL,
+        },
+      ]);
+      changes.push({ entity: 'transaction', id: row.id, action: 'create' });
+    }
+
+    const changeSet = await this.changeSetRepository.save(
+      this.changeSetRepository.create({
+        userId,
+        source: TRADING_CHANGE_SOURCE,
+        label: `Trading via ${trading.name}`.slice(0, 255),
+        changes,
+        summary: { updated: rows.length, created: changes.length - rows.length },
+      }),
+    );
+    return {
+      converted: rows.length,
+      profitLoss: net,
+      booked: bookProfitLoss && net !== 0,
+      changeSetId: changeSet.id,
     };
   }
 

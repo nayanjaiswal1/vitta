@@ -91,6 +91,15 @@ export class UpdateSettingsDto {
   @IsArray()
   @IsString({ each: true })
   fixedExpenses?: string[];
+
+  @ApiPropertyOptional({
+    description: 'Transactions page: hide transactions smaller than this amount (0 = show all)',
+    minimum: 0,
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  hideAmountsBelow?: number;
 }
 
 export class ParsingPreferencesDto {

@@ -8,7 +8,7 @@ import { BulkImportTransactionsDto } from '../dto/bulk-import-transactions.dto';
 import { Ownership } from '@common/decorators/ownership.decorator';
 import { Transaction } from '@database/entities';
 import { MergeTransactionsDto, MarkNotDuplicateDto } from '../dto/merge-transactions.dto';
-import { BulkApplyTransactionsDto } from '../dto/transaction.dto';
+import { BulkApplyTransactionsDto, SettleTradesDto } from '../dto/transaction.dto';
 
 @ApiTags('Bulk Operations')
 @ApiBearerAuth()
@@ -36,6 +36,14 @@ export class BulkImportController {
       throw new BadRequestException('Provide updates and/or deleteIds');
     }
     return this.transactionsService.bulkApply(userId, dto);
+  }
+
+  @Post('settle-trades')
+  @ApiOperation({
+    summary: 'Turn trading rows into transfers with a trading account; optionally book the net P/L',
+  })
+  settleTrades(@CurrentUser('id') userId: string, @Body() dto: SettleTradesDto) {
+    return this.transactionsService.settleTrades(userId, dto);
   }
 
   @Post('bulk-import')

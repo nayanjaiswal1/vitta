@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useUserSettings } from '@/hooks/useUserSettings';
+import { settingsApi } from '@services/api';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { FormInput } from '@/components/ui/form-input';
 import { PageTitle } from '@/components/ui/PageTitle';
-import { settingsApi } from '@services/api';
 import { ArrowLeft, ArrowRight, Plus, Trash2, PartyPopper, AlertTriangle } from 'lucide-react';
 
 const CATEGORY_DEFAULTS: Record<string, number> = {
@@ -63,10 +64,7 @@ export default function PaydayPlannerPage() {
   const [categoryAmounts, setCategoryAmounts] = useState<Record<string, number | ''>>({});
 
   // Prefill salary & fixed bills from what was saved in a previous budget setup
-  const { data: savedSettings } = useQuery({
-    queryKey: ['settings'],
-    queryFn: () => settingsApi.get(),
-  });
+  const { data: savedSettings } = useUserSettings();
   useEffect(() => {
     if (!savedSettings) return;
     const prefs = savedSettings.preferences || {};

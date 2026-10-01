@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import { AccountWithStatus, AccountActions as AccountActionsType } from '@/types/account.types';
 import { AccountRow } from './AccountRow';
+import { isInvestmentAccount } from '../config/account-type-config';
 
 interface AccountsListProps {
   accounts: AccountWithStatus[];
@@ -100,8 +101,22 @@ export function AccountsList({
       <table className="w-full text-left border-collapse">
         {thead}
         <tbody className="bg-card">
-          {safeAccounts.map((account) => (
-            <AccountRow key={account.id} account={account} onClick={onRowClick} actions={actions} />
+          {safeAccounts.map((account, i) => (
+            <Fragment key={account.id}>
+              {/* Accounts arrive with investment ones last: label where that section starts. */}
+              {isInvestmentAccount(account.type) &&
+                (i === 0 || !isInvestmentAccount(safeAccounts[i - 1].type)) && (
+                  <tr className="border-b border-border bg-muted/10">
+                    <td
+                      colSpan={3}
+                      className="px-4 py-2 text-[11px] font-bold tracking-wider text-muted-foreground uppercase"
+                    >
+                      Investments
+                    </td>
+                  </tr>
+                )}
+              <AccountRow account={account} onClick={onRowClick} actions={actions} />
+            </Fragment>
           ))}
 
           {safeAccounts.length === 0 && (

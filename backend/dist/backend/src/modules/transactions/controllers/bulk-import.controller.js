@@ -41,6 +41,9 @@ let BulkImportController = class BulkImportController {
         }
         return this.transactionsService.bulkApply(userId, dto);
     }
+    settleTrades(userId, dto) {
+        return this.transactionsService.settleTrades(userId, dto);
+    }
     async bulkImport(userId, dto) {
         return this.transactionImportService.bulkImport({
             userId,
@@ -83,6 +86,17 @@ __decorate([
     __metadata("design:paramtypes", [String, transaction_dto_1.BulkApplyTransactionsDto]),
     __metadata("design:returntype", void 0)
 ], BulkImportController.prototype, "bulkApply", null);
+__decorate([
+    (0, common_1.Post)('settle-trades'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Turn trading rows into transfers with a trading account; optionally book the net P/L',
+    }),
+    __param(0, (0, current_user_decorator_1.CurrentUser)('id')),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, transaction_dto_1.SettleTradesDto]),
+    __metadata("design:returntype", void 0)
+], BulkImportController.prototype, "settleTrades", null);
 __decorate([
     (0, common_1.Post)('bulk-import'),
     (0, swagger_1.ApiOperation)({ summary: 'Bulk import transactions from parsed statement' }),

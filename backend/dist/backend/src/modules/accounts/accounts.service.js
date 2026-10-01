@@ -21,6 +21,7 @@ const entities_1 = require("../../database/entities");
 const encryption_util_1 = require("../../common/utils/encryption.util");
 const audit_service_1 = require("../audit/audit.service");
 const entities_2 = require("../../database/entities");
+const INVESTED_BALANCE_SQL = `COALESCE(SUM(account.balance) FILTER (WHERE account.type = '${entities_1.AccountType.INVESTMENT}'), 0)`;
 let AccountsService = AccountsService_1 = class AccountsService {
     constructor(accountRepository, dataSource, auditService) {
         this.accountRepository = accountRepository;
@@ -100,6 +101,7 @@ let AccountsService = AccountsService_1 = class AccountsService {
             .select([
             'COUNT(*) AS "totalAccounts"',
             'COALESCE(SUM(account.balance), 0) AS "totalBalance"',
+            `${INVESTED_BALANCE_SQL} AS "investedBalance"`,
         ]);
         const summaryRaw = await summaryQb.getRawOne();
         const offset = (page - 1) * limit;
@@ -111,6 +113,7 @@ let AccountsService = AccountsService_1 = class AccountsService {
             summary: {
                 totalAccounts: parseInt(summaryRaw?.totalAccounts ?? '0', 10),
                 totalBalance: parseFloat(summaryRaw?.totalBalance ?? '0'),
+                investedBalance: parseFloat(summaryRaw?.investedBalance ?? '0'),
             },
             pagination: {
                 page,
@@ -234,10 +237,12 @@ let AccountsService = AccountsService_1 = class AccountsService {
             .where('account.userId = :userId', { userId })
             .select('COUNT(*)', 'totalAccounts')
             .addSelect('COALESCE(SUM(account.balance), 0)', 'totalBalance')
+            .addSelect(INVESTED_BALANCE_SQL, 'investedBalance')
             .getRawOne();
         return {
             totalAccounts: parseInt(result?.totalAccounts ?? '0', 10),
             totalBalance: parseFloat(result?.totalBalance ?? '0'),
+            investedBalance: parseFloat(result?.investedBalance ?? '0'),
         };
     }
     async updateBalance(accountId, amount, userId) {

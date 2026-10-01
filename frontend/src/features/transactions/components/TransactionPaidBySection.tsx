@@ -6,7 +6,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Button } from '@/components/ui/button';
 import { AddParticipantForm } from './AddParticipantForm';
-import { splitEqually } from '../utils/splitMath';
+import { memberDisplayName, splitEqually } from '../utils/splitMath';
 
 interface NewParticipant {
   key: string; // "new:<index>"
@@ -78,13 +78,7 @@ export function TransactionPaidBySection({
       const members = (selectedGroup as any).members || [];
       return members.map((m: any) => ({
         key: m.userId === currentUser?.id ? currentUser?.id : m.id,
-        name:
-          m.userId === currentUser?.id
-            ? 'You'
-            : m.displayName ||
-              m.externalName ||
-              [m.user?.firstName, m.user?.lastName].filter(Boolean).join(' ') ||
-              'Member',
+        name: m.userId === currentUser?.id ? 'You' : memberDisplayName(m),
       }));
     }
     return [];

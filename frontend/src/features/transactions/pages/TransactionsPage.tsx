@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useUserSettings } from '@/hooks/useUserSettings';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { transactionsApi, accountsApi, categoriesApi, budgetsApi } from '@services/api';
@@ -21,6 +22,7 @@ import {
   ShieldCheck,
   Sparkles,
   PenLine,
+  TrendingUp,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -39,6 +41,8 @@ import TransactionDetailDrawer from '../components/TransactionDetailDrawer';
 import { LinkTransactionModal } from '../components/LinkTransactionModal';
 import { SplitTransactionModal } from '../components/SplitTransactionModal';
 import { AiSyncMode, AiSyncModal } from '@/features/statement-sync/components/AiSyncModal';
+import { TradingModal } from '../components/TradingModal';
+import { HideSmallAmounts } from '../components/HideSmallAmounts';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useUrlParams } from '@/hooks/useUrlParams';
@@ -61,6 +65,7 @@ interface ModalState {
   isFileUploadOpen: boolean;
   /** The AI sync & edit modal's opening mode; null = closed. */
   aiSyncMode: AiSyncMode | null;
+  isTradingOpen: boolean;
 }
 
 export default function TransactionsPage() {
@@ -76,6 +81,7 @@ export default function TransactionsPage() {
     linkTransaction: null,
     isFileUploadOpen: false,
     aiSyncMode: null,
+    isTradingOpen: false,
   });
   const isMobile = useIsMobile();
   const { handleTransactionClick } = useTransactionNavigation();
@@ -116,13 +122,20 @@ export default function TransactionsPage() {
     return getParams(filterKeys);
   }, [getParams]);
 
+  // Saved "hide transactions below X" preference (0 = show all).
+  const { data: settings, isLoading: settingsLoading } = useUserSettings();
+  const hideBelow = Number(settings?.preferences?.hideAmountsBelow) || 0;
+
   const { data: transactions, isLoading } = useQuery({
-    queryKey: ['transactions', filters, searchTerm],
+    queryKey: ['transactions', filters, searchTerm, hideBelow],
     queryFn: () =>
       transactionsApi.getAll({
         ...filters,
         search: searchTerm || undefined,
+        hideBelow: hideBelow || undefined,
       }),
+    // Wait for the preference so the list doesn't flash small rows then hide them.
+    enabled: !settingsLoading,
   });
 
   const { data: accounts } = useQuery({
@@ -400,6 +413,7 @@ export default function TransactionsPage() {
 
   // Calculate metrics for status bar
   const transactionData = extractArrayData(transactions);
+  const selectedTransactions = transactionData.filter((t: any) => selectedIds.includes(t.id));
 
   const hasNoTransactions = hasNoDataYet(
     isLoading,
@@ -512,6 +526,8 @@ export default function TransactionsPage() {
                   </span>
                 )}
               </Button>
+
+              <HideSmallAmounts value={hideBelow} />
 
               {hasEmailConnections && (
                 <Button
@@ -630,6 +646,15 @@ export default function TransactionsPage() {
             >
               <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span>AI edit</span>
+            </Button>
+            <Button
+              onClick={() => setModals((prev) => ({ ...prev, isTradingOpen: true }))}
+              variant="outline"
+              className="flex-1 sm:flex-none"
+              title="Money put into an investment or sent to / received from a broker: a transfer, not income or expense"
+            >
+              <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span>Invest / Trading</span>
             </Button>
             <Button onClick={handleBulkVerify} variant="default" className="flex-1 sm:flex-none">
               <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -756,13 +781,22 @@ export default function TransactionsPage() {
           setModals((prev) => ({ ...prev, aiSyncMode: null }));
           setSelectedIds([]);
         }}
-        transactions={
-          selectedIds.length > 0
-            ? transactionData.filter((t: any) => selectedIds.includes(t.id))
-            : transactionData
-        }
+        transactions={selectedIds.length > 0 ? selectedTransactions : transactionData}
         categories={categories || []}
       />
+
+      {modals.isTradingOpen && (
+        <TradingModal
+          isOpen
+          onClose={() => setModals((prev) => ({ ...prev, isTradingOpen: false }))}
+          transactions={selectedTransactions}
+          accounts={extractArrayData(accounts)}
+          onDone={() => {
+            setModals((prev) => ({ ...prev, isTradingOpen: false }));
+            setSelectedIds([]);
+          }}
+        />
+      )}
 
       <SplitTransactionModal
         isOpen={!!splitTransactionId}

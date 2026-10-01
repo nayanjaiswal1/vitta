@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsNumber, IsArray } from 'class-validator';
+import { IsString, IsOptional, IsNumber, IsArray, MaxLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 /**
@@ -157,6 +157,15 @@ export class NaturalLanguageQueryDto {
   @ApiProperty({ example: 'How much did I spend on food this month?' })
   @IsString()
   query: string;
+}
+
+export class BulkEditPromptDto {
+  @ApiProperty({
+    description: 'The AI bulk-edit prompt built by the client (transactions table + task)',
+  })
+  @IsString()
+  @MaxLength(200_000)
+  prompt: string;
 }
 
 export class SmartSuggestionsDto {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useUserSettings } from '@/hooks/useUserSettings';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -85,10 +86,7 @@ export default function AIBudgetWizardPage() {
   const createBudget = useCreateBudget();
 
   // Prefill income & fixed expenses from what the user saved last time
-  const { data: savedSettings } = useQuery({
-    queryKey: ['settings'],
-    queryFn: () => settingsApi.get(),
-  });
+  const { data: savedSettings } = useUserSettings();
   const [hasPrefilled, setHasPrefilled] = useState(false);
   useEffect(() => {
     if (hasPrefilled || !savedSettings) return;

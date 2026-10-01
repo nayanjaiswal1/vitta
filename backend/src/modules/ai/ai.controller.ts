@@ -1,3 +1,4 @@
+import { Throttle } from '@nestjs/throttler';
 import { Controller, Post, Get, Body, UseGuards, Query, Patch } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { AiService } from './ai.service';
@@ -13,6 +14,7 @@ import {
   NaturalLanguageQueryDto,
   SmartSuggestionsDto,
   GenerateBudgetDto,
+  BulkEditPromptDto,
 } from './dto/ai.dto';
 import { CreateAiConfigDto, UpdateAiConfigDto } from './dto/ai-config.dto';
 import { AiProviderService } from './ai-provider.service';
@@ -75,6 +77,13 @@ export class AiController {
   })
   detectDuplicates(@CurrentUser('id') userId: string, @Query() dto: DetectDuplicatesDto) {
     return this.aiService.detectDuplicates(userId, dto);
+  }
+
+  @Post('bulk-edit')
+  @Throttle({ default: { ttl: 60000, limit: 10 } })
+  @ApiOperation({ summary: 'Run the AI bulk-edit prompt in-app; returns the raw JSON reply' })
+  runBulkEdit(@CurrentUser('id') userId: string, @Body() dto: BulkEditPromptDto) {
+    return this.aiService.runBulkEditPrompt(userId, dto.prompt);
   }
 
   @Post('insights')

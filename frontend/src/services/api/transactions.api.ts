@@ -22,6 +22,12 @@ export const transactionsApi = {
     deletedCount: number;
     errors?: { id: string; error: string }[];
   }> => api.post('/transactions/bulk-apply', data),
+  settleTrades: (data: {
+    transactionIds: string[];
+    tradingAccountId: string;
+    bookProfitLoss: boolean;
+  }): ApiResponse<{ converted: number; profitLoss: number; booked: boolean }> =>
+    api.post('/transactions/settle-trades', data),
   mergeTransactions: (primaryId: string, duplicateIds: string[]): ApiResponse<any> =>
     api.post(`/transactions/${primaryId}/merge`, { duplicateIds }),
   unmergeTransaction: (id: string): ApiResponse<any> => api.post(`/transactions/${id}/unmerge`),

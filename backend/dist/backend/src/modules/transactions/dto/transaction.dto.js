@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.BulkApplyTransactionsDto = exports.BulkTransactionPatchDto = exports.MAX_BULK_APPLY = exports.GetStatsDto = exports.UpdateTransactionDto = exports.CreateTransactionDto = exports.TransactionLineItemDto = exports.TransactionScope = exports.TransactionStatus = exports.TransactionType = void 0;
+exports.SettleTradesDto = exports.BulkApplyTransactionsDto = exports.BulkTransactionPatchDto = exports.MAX_BULK_APPLY = exports.GetStatsDto = exports.UpdateTransactionDto = exports.CreateTransactionDto = exports.TransactionLineItemDto = exports.TransactionScope = exports.TransactionStatus = exports.TransactionType = void 0;
 const class_validator_1 = require("class-validator");
 const class_transformer_1 = require("class-transformer");
 const swagger_1 = require("@nestjs/swagger");
@@ -438,3 +438,30 @@ __decorate([
     (0, class_validator_1.IsUUID)('4', { each: true }),
     __metadata("design:type", Array)
 ], BulkApplyTransactionsDto.prototype, "deleteIds", void 0);
+class SettleTradesDto {
+}
+exports.SettleTradesDto = SettleTradesDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        type: [String],
+        description: 'Bank-side income/expense rows of trading: money sent to and received from the broker',
+    }),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMinSize)(1),
+    (0, class_validator_1.ArrayMaxSize)(exports.MAX_BULK_APPLY),
+    (0, class_validator_1.IsUUID)('4', { each: true }),
+    __metadata("design:type", Array)
+], SettleTradesDto.prototype, "transactionIds", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ format: 'uuid', description: 'The trading/demat account the money moved to/from' }),
+    (0, class_validator_1.IsUUID)('4'),
+    __metadata("design:type", String)
+], SettleTradesDto.prototype, "tradingAccountId", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'The trades are closed: record received − sent as one profit (income) or loss (expense)',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], SettleTradesDto.prototype, "bookProfitLoss", void 0);

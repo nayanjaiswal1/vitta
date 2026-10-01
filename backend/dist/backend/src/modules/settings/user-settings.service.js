@@ -73,6 +73,8 @@ let UserSettingsService = UserSettingsService_1 = class UserSettingsService {
             prefs.monthlyIncome = dto.monthlyIncome;
         if (dto.fixedExpenses !== undefined)
             prefs.fixedExpenses = dto.fixedExpenses;
+        if (dto.hideAmountsBelow !== undefined)
+            prefs.hideAmountsBelow = dto.hideAmountsBelow;
         settings.preferences = prefs;
         await this.userSettingsRepository.save(settings);
         this.logger.log(`Updated settings for user ${userId}`);

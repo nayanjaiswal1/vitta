@@ -1128,6 +1128,36 @@ Only reference category ids from the list above — never invent one. Omit an ar
   }
 
   /**
+   * Run the AI bulk-edit prompt (built by the client, same one users can paste into any AI)
+   * on the server's model, so the round trip happens in-app. Returns the raw reply; the
+   * client parses and reviews it exactly as a pasted reply.
+   */
+  async runBulkEditPrompt(userId: string, prompt: string) {
+    this.checkOpenAIAvailability();
+    try {
+      const completion = await this.openai.chat.completions.create({
+        model: this.model,
+        messages: [
+          {
+            role: 'system',
+            content:
+              'You edit a personal finance transaction list. Reply with ONLY the JSON object the user asks for, no prose, no code fence.',
+          },
+          { role: 'user', content: prompt },
+        ],
+        temperature: 0.2,
+        response_format: { type: 'json_object' },
+      });
+      return { reply: completion.choices[0]?.message?.content?.trim() ?? '' };
+    } catch (error) {
+      this.logger.error('AI bulk edit failed', { error: error.message, userId });
+      throw new BadRequestException(
+        'The AI could not process these transactions. Please try again.',
+      );
+    }
+  }
+
+  /**
    * Helper: Check if OpenAI is configured
    */
   private checkOpenAIAvailability() {

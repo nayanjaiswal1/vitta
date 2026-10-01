@@ -14,6 +14,7 @@ import AccountModal from '../components/AccountModal';
 import { useAccountModal } from '../hooks/useAccountModal';
 import { AccountStackedView } from '../components/AccountStackedView';
 import { useDebounce } from '@/hooks/useDebounce';
+import { isInvestmentAccount } from '../config/account-type-config';
 
 function getErrorMessage(error: unknown, fallback: string): string {
   const message = (error as any)?.response?.data?.message;
@@ -76,11 +77,14 @@ export default function AccountsPage() {
     navigate('/accounts');
   }, [navigate]);
 
-  // Flatten all pages into a single accounts array
-  const accounts: AccountWithStatus[] = (data?.pages ?? []).flatMap((page: any) => {
-    const raw = page?.accounts ?? page;
-    return Array.isArray(raw) ? raw : [];
-  });
+  // Flatten all pages into a single accounts array; investment accounts go last, in their own
+  // section (ponytail: sorts only the loaded pages — fine at PAGE_SIZE 50, server sort if it isn't)
+  const accounts: AccountWithStatus[] = (data?.pages ?? [])
+    .flatMap((page: any) => {
+      const raw = page?.accounts ?? page;
+      return Array.isArray(raw) ? raw : [];
+    })
+    .sort((a, b) => Number(isInvestmentAccount(a.type)) - Number(isInvestmentAccount(b.type)));
 
   const firstPage = data?.pages?.[0] as any;
   const apiSummary = firstPage?.summary;
@@ -209,6 +213,7 @@ export default function AccountsPage() {
         <AccountsFooter
           totalAccounts={apiSummary?.totalAccounts ?? accounts.length}
           totalBalance={totalBalance}
+          investedBalance={Number(apiSummary?.investedBalance) || 0}
           reconciledCount={reconciledCount}
           onExport={handleExport}
         />

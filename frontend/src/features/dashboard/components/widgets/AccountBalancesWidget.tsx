@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { Account } from '@/types/entities';
 import { Button } from '@/components/ui/button';
+import { isInvestmentAccount } from '@/features/accounts/config/account-type-config';
 
 interface Props {
   accounts?: Account[];
@@ -22,7 +23,14 @@ export function AccountBalancesWidget({ accounts = [], config }: Props) {
   const navigate = useNavigate();
   const { symbol } = useCurrency();
 
-  const totalBalance = accounts.reduce((sum, acc) => sum + (Number(acc.balance) || 0), 0);
+  // Money in investment accounts isn't spendable — shown apart from the balance.
+  let totalBalance = 0;
+  let invested = 0;
+  for (const acc of accounts) {
+    const balance = Number(acc.balance) || 0;
+    if (isInvestmentAccount(acc.type)) invested += balance;
+    else totalBalance += balance;
+  }
 
   return (
     <div className="flex flex-col h-full bg-card p-4">
@@ -43,6 +51,12 @@ export function AccountBalancesWidget({ accounts = [], config }: Props) {
           {symbol()}
           {totalBalance.toFixed(2)}
         </p>
+        {invested !== 0 && (
+          <p className="text-xs text-muted-foreground mt-0.5">
+            + {symbol()}
+            {invested.toFixed(2)} invested
+          </p>
+        )}
       </div>
 
       <div className="h-px bg-border mb-4" />

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 interface AccountsFooterProps {
   totalAccounts: number;
   totalBalance: number;
+  investedBalance: number;
   reconciledCount: number;
   onExport: () => void;
 }
@@ -12,6 +13,7 @@ interface AccountsFooterProps {
 export function AccountsFooter({
   totalAccounts,
   totalBalance,
+  investedBalance,
   reconciledCount,
   onExport,
 }: AccountsFooterProps) {
@@ -37,6 +39,14 @@ export function AccountsFooter({
           Total Balance:{' '}
           <span className="font-semibold text-muted-foreground">{formatLocale(totalBalance)}</span>
         </span>
+        {investedBalance !== 0 && (
+          <span>
+            of which Invested:{' '}
+            <span className="font-semibold text-muted-foreground">
+              {formatLocale(investedBalance)}
+            </span>
+          </span>
+        )}
         <span>
           Reconciled:{' '}
           <span className="font-semibold text-muted-foreground">

@@ -1,3 +1,13 @@
+/** A group member's name as shown in split pickers (external name, else the user's name). */
+export function memberDisplayName(m: any): string {
+  return (
+    m.displayName ||
+    m.externalName ||
+    [m.user?.firstName, m.user?.lastName].filter(Boolean).join(' ') ||
+    'Member'
+  );
+}
+
 export function round2(n: number) {
   return Math.round(n * 100) / 100;
 }

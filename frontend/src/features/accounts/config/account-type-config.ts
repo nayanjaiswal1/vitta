@@ -139,6 +139,11 @@ export function isCashAccount(type: string | AccountType | null | undefined): bo
   return normalizeAccountType(type) === AccountTypeCode.CASH;
 }
 
+/** Where invested money sits (Zerodha, PPF, an FD…) — counted in net worth, not in spendable cash. */
+export function isInvestmentAccount(type: string | AccountType | null | undefined): boolean {
+  return normalizeAccountType(type) === AccountTypeCode.INVESTMENT;
+}
+
 /**
  * The bank/institution name shown under an account's name in lists and cards —
  * omitted when it's blank or just repeats the name (e.g. a "Cash" account whose

@@ -1,14 +1,25 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Copy, Loader2, Sparkles } from 'lucide-react';
+import { Check, Copy, HelpCircle, Loader2, Sparkles } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { accountsApi, categoriesApi, transactionsApi } from '@services/api';
+import { accountsApi, aiApi, categoriesApi, groupsApi, transactionsApi } from '@services/api';
+import { useAuthStore } from '@/stores/authStore';
+import { memberDisplayName } from '../utils/splitMath';
 import { extractArrayData } from '@/utils/response';
 import { statementSyncApi } from '@/features/statement-sync/api';
 import { queryKeys } from '@/lib/queryKeys';
-import { AiBulkPlan, AiBulkSource, buildAiBulkPrompt, parseAiBulkResponse } from '../ai-bulk-edit';
+import {
+  AiBulkPlan,
+  AiBulkSource,
+  AiSplit,
+  buildAiBulkPrompt,
+  buildAiSplitPayload,
+  currentValue,
+  EditableField,
+  parseAiBulkResponse,
+} from '../ai-bulk-edit';
 
 interface Category {
   id: string;
@@ -29,6 +40,7 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
   const queryClient = useQueryClient();
   const [instruction, setInstruction] = useState('');
   const [reply, setReply] = useState('');
+  const [answers, setAnswers] = useState('');
   const [copied, setCopied] = useState(false);
 
   const { data: accountsData } = useQuery({
@@ -38,6 +50,15 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
   const accounts = useMemo(
     () => extractArrayData<{ id: string; name: string; type?: string }>(accountsData),
     [accountsData],
+  );
+  const me = useAuthStore((state) => state.user?.id) ?? '';
+  const { data: groupsData } = useQuery({
+    queryKey: ['groups'],
+    queryFn: () => groupsApi.getAll(),
+  });
+  const groups = useMemo(
+    () => extractArrayData<{ id: string; name: string; type?: string }>(groupsData),
+    [groupsData],
   );
   // Same query as the statement prompt; it carries the shared transfer/refund/fee rules.
   const { data: kit } = useQuery({
@@ -71,17 +92,41 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
     }
   }, [reply, sources]);
 
+  // Accounts the AI wants that the user doesn't have yet (it may propose an existing one).
+  const newAccounts = useMemo(() => {
+    const existing = new Set(accounts.map((a) => a.name.toLowerCase()));
+    return (plan?.newAccounts ?? []).filter((a) => !existing.has(a.name.toLowerCase()));
+  }, [plan, accounts]);
+  const questions = plan?.questions ?? [];
+
+  const prompt = (withAnswers = false) =>
+    buildAiBulkPrompt(
+      sources,
+      categories.map((c) => c.name),
+      instruction,
+      {
+        accounts,
+        groups,
+        moneyRules: kit?.moneyRules,
+        answered:
+          withAnswers && questions.length && answers.trim() ? { questions, answers } : undefined,
+      },
+    );
+
+  // Same prompt, run on the app's AI; the reply lands in the paste box for the usual review.
+  const runMutation = useMutation({
+    mutationFn: (withAnswers: boolean) => aiApi.bulkEdit(prompt(withAnswers)),
+    onSuccess: (result: any) => {
+      setReply(result?.reply ?? '');
+      setAnswers('');
+    },
+    onError: (error: any) =>
+      toast.error(error?.response?.data?.message || 'The AI could not process these transactions'),
+  });
+
   const copyPrompt = async () => {
     try {
-      await navigator.clipboard.writeText(
-        buildAiBulkPrompt(
-          sources,
-          categories.map((c) => c.name),
-          instruction,
-          accounts,
-          kit?.moneyRules,
-        ),
-      );
+      await navigator.clipboard.writeText(prompt());
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -94,6 +139,10 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
       // Category names → ids, creating any the AI invented (same as the MCP tools do).
       const idByName = new Map(categories.map((c) => [c.name.toLowerCase(), c.id]));
       const accountIdByName = new Map(accounts.map((a) => [a.name.toLowerCase(), a.id]));
+      for (const account of newAccounts) {
+        const created = await accountsApi.create({ ...account, balance: 0 });
+        accountIdByName.set(account.name.toLowerCase(), created.id);
+      }
       const updates = [];
       for (const change of p.updates) {
         const { category, account, toAccount, ...fields } = change.fields;
@@ -122,36 +171,94 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
         }
         updates.push(patch);
       }
-      return transactionsApi.bulkApply({
-        updates,
-        deleteIds: p.deletes.map((d) => d.id),
-      });
+      const result: any =
+        updates.length || p.deletes.length
+          ? await transactionsApi.bulkApply({ updates, deleteIds: p.deletes.map((d) => d.id) })
+          : {};
+
+      // Splits go through the regular split endpoint, after the edits (amount/type may change).
+      // ponytail: not part of the revertible change set — undo one with "Remove split".
+      const fullGroups = new Map<string, any>();
+      const loadGroup = async (id: string) => {
+        if (!fullGroups.has(id)) fullGroups.set(id, await groupsApi.getOne(id));
+        return fullGroups.get(id);
+      };
+      const findGroup = async (split: AiSplit) => {
+        if (split.group) {
+          const named = groups.find((g) => g.name.toLowerCase() === split.group!.toLowerCase());
+          return named && loadGroup(named.id);
+        }
+        if (split.with.length !== 1) return undefined;
+        // The one-to-one whose other member is this person (its name may be anything).
+        for (const g of groups.filter((g) => g.type === 'one_to_one')) {
+          const full = await loadGroup(g.id);
+          const person = split.with[0].toLowerCase();
+          if (
+            full?.members?.some(
+              (m: any) => m.userId !== me && memberDisplayName(m).toLowerCase() === person,
+            )
+          ) {
+            return full;
+          }
+        }
+        return undefined;
+      };
+      const splitErrors: string[] = [];
+      for (const split of p.splits) {
+        const edited = p.updates.find((u) => u.id === split.source.id)?.fields ?? {};
+        const type = String(edited.type ?? split.source.type);
+        try {
+          if (type === 'transfer') throw new Error('a transfer cannot be split');
+          const payload = buildAiSplitPayload(
+            split,
+            Math.abs(Number(edited.amount ?? split.source.amount)),
+            type === 'income',
+            me,
+            await findGroup(split),
+          );
+          await transactionsApi.splitTransaction(split.source.id, payload);
+        } catch (error: any) {
+          splitErrors.push(
+            `${split.source.description || 'Transaction'}: ${error?.response?.data?.message || error.message}`,
+          );
+        }
+      }
+      return { ...result, splitCount: p.splits.length - splitErrors.length, splitErrors };
     },
     onSuccess: (result: any) => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({ queryKey: ['accounts'] });
       queryClient.invalidateQueries({ queryKey: ['categories'] });
+      queryClient.invalidateQueries({ queryKey: ['groups'] });
       queryClient.invalidateQueries({ queryKey: queryKeys.changeHistory.all });
-      const failed = result?.errors?.length ?? 0;
-      const summary = `${result?.updatedCount ?? 0} updated, ${result?.deletedCount ?? 0} deleted`;
-      if (failed) toast.error(`${summary}, ${failed} failed: ${result.errors[0].error}`);
+      const failed = (result?.errors?.length ?? 0) + result.splitErrors.length;
+      const firstError = result?.errors?.[0]?.error ?? result.splitErrors[0];
+      const summary =
+        `${result?.updatedCount ?? 0} updated, ${result?.deletedCount ?? 0} deleted` +
+        (result.splitCount ? `, ${result.splitCount} split with people` : '');
+      if (failed) toast.error(`${summary}, ${failed} failed: ${firstError}`);
       else toast.success(`${summary}. You can revert this from Past changes.`);
       setReply('');
       setInstruction('');
+      setAnswers('');
       onApplied();
     },
     onError: (error: any) =>
       toast.error(error?.response?.data?.message || 'Failed to apply AI changes'),
   });
 
-  const actionCount = (plan?.updates.length ?? 0) + (plan?.deletes.length ?? 0);
+  const actionCount =
+    (plan?.updates.length ?? 0) +
+    (plan?.deletes.length ?? 0) +
+    (plan?.splits.length ?? 0) +
+    newAccounts.length;
 
   return (
     <div className="space-y-5">
       <p className="text-sm text-muted-foreground">
         {sources.length} transaction{sources.length === 1 ? '' : 's'} (your selection, or the
-        current filtered list). Copy the prompt into ChatGPT, Claude or Gemini, then paste its reply
-        below.
+        current filtered list). Run it here with AI, or copy the prompt into ChatGPT, Claude or
+        Gemini and paste its reply below.
       </p>
       <section className="space-y-2">
         <label htmlFor="ai-bulk-instruction" className="text-sm font-medium text-foreground">
@@ -164,15 +271,29 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
           onChange={(e) => setInstruction(e.target.value)}
           placeholder="e.g. Categorise everything, rename card merchants to readable names, delete duplicates"
         />
-        <Button size="sm" onClick={copyPrompt} disabled={sources.length === 0}>
-          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-          {copied ? 'Copied' : 'Copy AI prompt'}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            onClick={() => runMutation.mutate(false)}
+            disabled={sources.length === 0 || runMutation.isPending}
+          >
+            {runMutation.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="h-4 w-4" />
+            )}
+            {runMutation.isPending ? 'AI is working…' : 'Run with AI'}
+          </Button>
+          <Button size="sm" variant="outline" onClick={copyPrompt} disabled={sources.length === 0}>
+            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            {copied ? 'Copied' : 'Copy prompt for another AI'}
+          </Button>
+        </div>
       </section>
 
       <section className="space-y-2 border-t border-border pt-5">
         <label htmlFor="ai-bulk-reply" className="text-sm font-medium text-foreground">
-          2. Paste the AI&apos;s reply
+          2. AI reply (filled in by Run with AI, or paste one)
         </label>
         <Textarea
           id="ai-bulk-reply"
@@ -190,6 +311,39 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
         )}
       </section>
 
+      {questions.length > 0 && (
+        <section className="space-y-2 rounded-lg border border-warning/40 bg-warning/5 p-3">
+          <h3 className="flex items-center gap-2 text-sm font-medium text-foreground">
+            <HelpCircle className="h-4 w-4 text-warning" aria-hidden="true" />
+            The AI needs your answer first
+          </h3>
+          <ul className="list-disc space-y-1 pl-5 text-sm">
+            {questions.map((q) => (
+              <li key={q}>{q}</li>
+            ))}
+          </ul>
+          <Textarea
+            aria-label="Your answers"
+            rows={2}
+            value={answers}
+            onChange={(e) => setAnswers(e.target.value)}
+            placeholder="e.g. Yes, ref 3 is a SIP — create Zerodha as an investment account. Ref 5 is a personal expense."
+          />
+          <Button
+            size="sm"
+            onClick={() => runMutation.mutate(true)}
+            disabled={!answers.trim() || runMutation.isPending}
+          >
+            {runMutation.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="h-4 w-4" />
+            )}
+            Run again with my answers
+          </Button>
+        </section>
+      )}
+
       {plan && actionCount > 0 && (
         <section className="space-y-2">
           <h3 className="flex items-center gap-2 text-sm font-medium text-foreground">
@@ -197,17 +351,53 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
             Review
           </h3>
           <ul className="max-h-72 divide-y divide-border overflow-y-auto rounded-lg border border-border text-sm">
+            {newAccounts.map((a) => (
+              <li key={a.name} className="px-3 py-2 text-primary">
+                New account · {a.name} ({a.type})
+              </li>
+            ))}
             {plan.updates.map((u) => (
               <li key={u.id} className="px-3 py-2">
                 <div className="truncate text-muted-foreground">
                   {String(u.source.date).slice(0, 10)} · {u.source.description} · {u.source.amount}
                 </div>
-                <div className="text-foreground">
-                  {Object.entries(u.fields).map(([field, value]) => (
-                    <span key={field} className="mr-3">
-                      {field}: <span className="font-medium">{String(value)}</span>
-                    </span>
-                  ))}
+                <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
+                  {Object.entries(u.fields).map(([field, value]) => {
+                    const before = currentValue(u.source, field as EditableField);
+                    return (
+                      <div key={field} className="contents">
+                        <dt className="text-muted-foreground">{field}</dt>
+                        <dd className="min-w-0 break-words">
+                          {before ? (
+                            <span className="text-muted-foreground line-through">{before}</span>
+                          ) : (
+                            <span className="italic text-muted-foreground">empty</span>
+                          )}
+                          <span className="mx-1.5 text-muted-foreground" aria-label="changed to">
+                            →
+                          </span>
+                          <span className="font-medium text-foreground">{String(value)}</span>
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </li>
+            ))}
+            {plan.splits.map((sp) => (
+              <li key={`split-${sp.source.id}`} className="px-3 py-2">
+                <div className="truncate text-muted-foreground">
+                  {String(sp.source.date).slice(0, 10)} · {sp.source.description} ·{' '}
+                  {sp.source.amount}
+                </div>
+                <div className="font-medium text-foreground">
+                  {sp.source.type === 'income' ? 'From' : 'Split with'} {sp.with.join(', ')}
+                  {sp.group ? ` in ${sp.group}` : ''}
+                  {sp.source.type !== 'income' && sp.myShare !== undefined
+                    ? sp.myShare === 0
+                      ? ' · lent in full'
+                      : ` · my share ${sp.myShare}`
+                    : ''}
                 </div>
               </li>
             ))}

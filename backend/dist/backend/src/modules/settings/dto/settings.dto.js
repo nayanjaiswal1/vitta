@@ -104,6 +104,16 @@ __decorate([
     (0, class_validator_1.IsString)({ each: true }),
     __metadata("design:type", Array)
 ], UpdateSettingsDto.prototype, "fixedExpenses", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Transactions page: hide transactions smaller than this amount (0 = show all)',
+        minimum: 0,
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.Min)(0),
+    __metadata("design:type", Number)
+], UpdateSettingsDto.prototype, "hideAmountsBelow", void 0);
 class ParsingPreferencesDto {
 }
 exports.ParsingPreferencesDto = ParsingPreferencesDto;

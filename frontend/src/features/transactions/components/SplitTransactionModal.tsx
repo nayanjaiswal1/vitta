@@ -9,7 +9,7 @@ import Modal from '@/components/ui/Modal';
 import { Button } from '@/components/ui/button';
 import { selectClassName } from '@/components/ui/select';
 import { AddParticipantForm } from './AddParticipantForm';
-import { round2, splitEqually } from '../utils/splitMath';
+import { memberDisplayName, round2, splitEqually } from '../utils/splitMath';
 
 interface LineItem {
   id: string;
@@ -94,13 +94,7 @@ export function SplitTransactionModal({
       const members = (selectedGroup as any)?.members || [];
       return members.map((m: any) => ({
         key: m.userId === currentUser?.id ? currentUser?.id : m.id,
-        name:
-          m.userId === currentUser?.id
-            ? 'You'
-            : m.displayName ||
-              m.externalName ||
-              [m.user?.firstName, m.user?.lastName].filter(Boolean).join(' ') ||
-              'Member',
+        name: m.userId === currentUser?.id ? 'You' : memberDisplayName(m),
       }));
     }
     return [you, ...newParticipants];

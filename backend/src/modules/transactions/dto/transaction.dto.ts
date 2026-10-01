@@ -16,6 +16,8 @@ import {
   IsArray,
   IsIn,
   ArrayMaxSize,
+  ArrayMinSize,
+  IsBoolean,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -373,6 +375,10 @@ export interface TransactionFilters {
   statementId?: string;
   source?: TransactionSource | string;
   hideSelfTransfers?: boolean | string;
+  /** Hide transactions whose size (ignoring sign, so refunds too) is below this. */
+  hideBelow?: number | string;
+  minAmount?: number | string;
+  maxAmount?: number | string;
   limit?: number;
   offset?: number;
   search?: string;
@@ -406,4 +412,29 @@ export class BulkApplyTransactionsDto {
   @ArrayMaxSize(MAX_BULK_APPLY)
   @IsUUID('4', { each: true })
   deleteIds?: string[];
+}
+
+export class SettleTradesDto {
+  @ApiProperty({
+    type: [String],
+    description:
+      'Bank-side income/expense rows of trading: money sent to and received from the broker',
+  })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(MAX_BULK_APPLY)
+  @IsUUID('4', { each: true })
+  transactionIds: string[];
+
+  @ApiProperty({ format: 'uuid', description: 'The trading/demat account the money moved to/from' })
+  @IsUUID('4')
+  tradingAccountId: string;
+
+  @ApiPropertyOptional({
+    description:
+      'The trades are closed: record received − sent as one profit (income) or loss (expense)',
+  })
+  @IsOptional()
+  @IsBoolean()
+  bookProfitLoss?: boolean;
 }

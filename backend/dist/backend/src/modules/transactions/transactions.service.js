@@ -13,7 +13,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 var TransactionsService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.TransactionsService = exports.BULK_EDIT_CHANGE_SOURCE = void 0;
+exports.TransactionsService = exports.TRADING_CHANGE_SOURCE = exports.BULK_EDIT_CHANGE_SOURCE = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const bull_1 = require("@nestjs/bull");
@@ -33,7 +33,9 @@ const document_processing_response_entity_1 = require("../../database/entities/d
 const transaction_collaboration_service_1 = require("./transaction-collaboration.service");
 const balance_effects_1 = require("./balance-effects");
 const line_items_1 = require("./line-items");
+const change_history_service_1 = require("../change-history/change-history.service");
 exports.BULK_EDIT_CHANGE_SOURCE = 'ai_bulk_edit';
+exports.TRADING_CHANGE_SOURCE = 'trading';
 let TransactionsService = TransactionsService_1 = class TransactionsService {
     constructor(transactionRepository, lineItemRepository, documentProcessingResponseRepository, auditLogRepository, changeSetRepository, accountsService, auditService, dataSource, storageService, collaborationService, patternService, transactionJobsQueue) {
         this.transactionRepository = transactionRepository;
@@ -251,7 +253,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
         }
         if (filters?.statementId) {
             queryBuilder.andWhere('transaction.sourceRef = :statementId', {
-                importLogId: filters.statementId,
+                statementId: filters.statementId,
             });
         }
         if (filters?.source) {
@@ -261,6 +263,14 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             queryBuilder.andWhere('transaction.type != :transferType', {
                 transferType: entities_1.TransactionType.TRANSFER,
             });
+        }
+        const minAmount = Math.max(Number(filters?.hideBelow) || 0, Number(filters?.minAmount) || 0);
+        if (minAmount > 0) {
+            queryBuilder.andWhere('ABS(transaction.amount) >= :minAmount', { minAmount });
+        }
+        const maxAmount = Number(filters?.maxAmount);
+        if (maxAmount > 0) {
+            queryBuilder.andWhere('ABS(transaction.amount) <= :maxAmount', { maxAmount });
         }
         if (filters?.search) {
             queryBuilder.andWhere('(transaction.description ILIKE :search OR category.name ILIKE :search OR account.name ILIKE :search)', { search: `%${filters.search}%` });
@@ -652,6 +662,70 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             deletedIds: deleted.ids,
             errors: allErrors.length > 0 ? allErrors : undefined,
             changeSetId: changeSet?.id ?? null,
+        };
+    }
+    async settleTrades(userId, { transactionIds, tradingAccountId, bookProfitLoss = false, }) {
+        const trading = await this.dataSource
+            .getRepository(entities_1.Account)
+            .findOne({ where: { id: tradingAccountId, userId }, select: ['id', 'name'] });
+        if (!trading)
+            throw new common_1.NotFoundException('Trading account not found');
+        const rows = await this.transactionRepository.find({
+            where: { userId, id: (0, typeorm_2.In)(transactionIds), mergedIntoId: (0, typeorm_2.IsNull)() },
+            select: ['id', 'type', 'amount', 'date', 'accountId', 'transferToAccountId', 'categoryId'],
+        });
+        const invalid = rows.find((t) => t.type === entities_1.TransactionType.TRANSFER || t.accountId === tradingAccountId);
+        if (rows.length !== new Set(transactionIds).size || invalid) {
+            throw new common_1.BadRequestException('Select only income/expense rows of your other accounts (not transfers, not the trading account itself)');
+        }
+        const changes = [];
+        let net = 0;
+        for (const t of rows) {
+            const amount = Math.abs(Number(t.amount));
+            const inflow = t.type === entities_1.TransactionType.INCOME || Number(t.amount) < 0;
+            net += inflow ? amount : -amount;
+            await this.update(t.id, userId, {
+                type: entities_1.TransactionType.TRANSFER,
+                amount,
+                accountId: inflow ? tradingAccountId : t.accountId,
+                transferToAccountId: inflow ? t.accountId : tradingAccountId,
+                categoryId: null,
+            });
+            changes.push({
+                entity: 'transaction',
+                id: t.id,
+                action: 'update',
+                before: { ...(0, change_history_service_1.transactionSnapshot)(t), categoryId: t.categoryId },
+            });
+        }
+        net = Math.round(net * 100) / 100;
+        if (bookProfitLoss && net !== 0) {
+            const lastDate = rows.map((t) => new Date(t.date)).sort((a, b) => +b - +a)[0];
+            const [row] = await this.createBatchFromIngestion(userId, [
+                {
+                    accountId: tradingAccountId,
+                    type: net > 0 ? entities_1.TransactionType.INCOME : entities_1.TransactionType.EXPENSE,
+                    amount: Math.abs(net),
+                    date: lastDate,
+                    description: net > 0 ? 'Trading profit' : 'Trading loss',
+                    notes: `Net of ${rows.length} trading transfers`,
+                    source: entities_1.TransactionSource.MANUAL,
+                },
+            ]);
+            changes.push({ entity: 'transaction', id: row.id, action: 'create' });
+        }
+        const changeSet = await this.changeSetRepository.save(this.changeSetRepository.create({
+            userId,
+            source: exports.TRADING_CHANGE_SOURCE,
+            label: `Trading via ${trading.name}`.slice(0, 255),
+            changes,
+            summary: { updated: rows.length, created: changes.length - rows.length },
+        }));
+        return {
+            converted: rows.length,
+            profitLoss: net,
+            booked: bookProfitLoss && net !== 0,
+            changeSetId: changeSet.id,
         };
     }
     async addAttachments(id, userId, files) {

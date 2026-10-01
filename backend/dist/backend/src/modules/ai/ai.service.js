@@ -839,6 +839,28 @@ Only reference category ids from the list above — never invent one. Omit an ar
             throw new common_1.BadRequestException('Failed to analyze categories. Please try again.');
         }
     }
+    async runBulkEditPrompt(userId, prompt) {
+        this.checkOpenAIAvailability();
+        try {
+            const completion = await this.openai.chat.completions.create({
+                model: this.model,
+                messages: [
+                    {
+                        role: 'system',
+                        content: 'You edit a personal finance transaction list. Reply with ONLY the JSON object the user asks for, no prose, no code fence.',
+                    },
+                    { role: 'user', content: prompt },
+                ],
+                temperature: 0.2,
+                response_format: { type: 'json_object' },
+            });
+            return { reply: completion.choices[0]?.message?.content?.trim() ?? '' };
+        }
+        catch (error) {
+            this.logger.error('AI bulk edit failed', { error: error.message, userId });
+            throw new common_1.BadRequestException('The AI could not process these transactions. Please try again.');
+        }
+    }
     checkOpenAIAvailability() {
         if (!this.openai) {
             throw new common_1.BadRequestException('AI features are not available. Configure OPENAI_API_KEY or GEMINI_API_KEY.');

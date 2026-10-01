@@ -13,6 +13,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AiController = void 0;
+const throttler_1 = require("@nestjs/throttler");
 const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
 const ai_service_1 = require("./ai.service");
@@ -48,6 +49,9 @@ let AiController = class AiController {
     }
     detectDuplicates(userId, dto) {
         return this.aiService.detectDuplicates(userId, dto);
+    }
+    runBulkEdit(userId, dto) {
+        return this.aiService.runBulkEditPrompt(userId, dto.prompt);
     }
     generateInsights(userId, dto) {
         return this.aiService.generateInsights(userId, dto);
@@ -136,6 +140,16 @@ __decorate([
     __metadata("design:paramtypes", [String, ai_dto_1.DetectDuplicatesDto]),
     __metadata("design:returntype", void 0)
 ], AiController.prototype, "detectDuplicates", null);
+__decorate([
+    (0, common_1.Post)('bulk-edit'),
+    (0, throttler_1.Throttle)({ default: { ttl: 60000, limit: 10 } }),
+    (0, swagger_1.ApiOperation)({ summary: 'Run the AI bulk-edit prompt in-app; returns the raw JSON reply' }),
+    __param(0, (0, current_user_decorator_1.CurrentUser)('id')),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, ai_dto_1.BulkEditPromptDto]),
+    __metadata("design:returntype", void 0)
+], AiController.prototype, "runBulkEdit", null);
 __decorate([
     (0, common_1.Post)('insights'),
     (0, swagger_1.ApiOperation)({ summary: 'Generate AI-powered financial insights' }),

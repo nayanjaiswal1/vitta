@@ -188,6 +188,8 @@ Transactions:
     "income" when money came in (credit, salary, refund, cashback, transfer in, payment received on a credit card).
     The app turns these into transfers/refunds itself, so keep the words that tell them apart:
     - A credit card bill payment: keep "Paid via UPI" / "BBPS" / "Payment received" in the description, on the card (income) and on the bank (expense, e.g. "Credit card bill payment").
+    - Money put into an investment (SIP, mutual fund, stocks/broker, FD/RD, PPF, NPS, gold): description = the platform or fund (e.g. "Zerodha", "HDFC MF SIP", "SBI FD") so it can be moved to that investment account.
+    - A dividend or interest credit: type "income", description = who paid it (e.g. "ITC dividend", "SBI FD interest").
     - A refund, cashback or cancelled order: description = the SAME merchant name as the purchase (e.g. "Meesho"), type "income". Never merge it into or net it against the purchase.
 13. ${MONEY_RULES.fees} referenceNumber: UPI/UTR/cheque/reference/invoice number if printed, else omit.
 14. Include every transaction exactly once. Do NOT add opening/closing balance lines, totals, subtotals or summary rows as transactions, and never split one invoice into several transactions (its lines go in items).

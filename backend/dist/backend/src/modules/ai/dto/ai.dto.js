@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.GenerateBudgetDto = exports.SmartSuggestionsDto = exports.NaturalLanguageQueryDto = exports.GenerateInsightsDto = exports.DetectDuplicatesDto = exports.ParseReceiptDto = exports.AutoCategorizeDto = exports.CATEGORY_ICON_VOCABULARY = exports.AI_ICON_KEYS = void 0;
+exports.GenerateBudgetDto = exports.SmartSuggestionsDto = exports.BulkEditPromptDto = exports.NaturalLanguageQueryDto = exports.GenerateInsightsDto = exports.DetectDuplicatesDto = exports.ParseReceiptDto = exports.AutoCategorizeDto = exports.CATEGORY_ICON_VOCABULARY = exports.AI_ICON_KEYS = void 0;
 const class_validator_1 = require("class-validator");
 const swagger_1 = require("@nestjs/swagger");
 exports.AI_ICON_KEYS = [
@@ -171,6 +171,17 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], NaturalLanguageQueryDto.prototype, "query", void 0);
+class BulkEditPromptDto {
+}
+exports.BulkEditPromptDto = BulkEditPromptDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'The AI bulk-edit prompt built by the client (transactions table + task)',
+    }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(200_000),
+    __metadata("design:type", String)
+], BulkEditPromptDto.prototype, "prompt", void 0);
 class SmartSuggestionsDto {
 }
 exports.SmartSuggestionsDto = SmartSuggestionsDto;
