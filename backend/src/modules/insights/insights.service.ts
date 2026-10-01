@@ -17,11 +17,14 @@ import {
   PredictionDto,
 } from './dto/insights-response.dto';
 import { v4 as uuidv4 } from 'uuid';
+import { format, getDaysInMonth, startOfMonth, subMonths } from 'date-fns';
 
 /** Matches the frontend's fallback when the user hasn't picked a currency. */
 const DEFAULT_CURRENCY = 'INR';
 /** Bump when insight output changes so cached results from the old format aren't served. */
 const CACHE_PREFIX = 'insights:v2:';
+/** Cards shown on the insights page. */
+const MAX_INSIGHTS = 10;
 
 @Injectable()
 export class InsightsService {
@@ -122,25 +125,24 @@ export class InsightsService {
       insights.push(...aiInsights);
     }
 
+    const shown = this.curate(insights);
+
     // Build summary
     const byType: Record<string, number> = {};
     const bySeverity: Record<string, number> = {};
 
-    insights.forEach((insight) => {
+    shown.forEach((insight) => {
       byType[insight.type] = (byType[insight.type] || 0) + 1;
       bySeverity[insight.severity] = (bySeverity[insight.severity] || 0) + 1;
     });
 
     const response: InsightsResponseDto = {
       summary: {
-        totalInsights: insights.length,
+        totalInsights: shown.length,
         byType,
         bySeverity,
       },
-      insights: insights.sort((a, b) => {
-        const severityOrder = { error: 0, warning: 1, info: 2, success: 3 };
-        return severityOrder[a.severity] - severityOrder[b.severity];
-      }),
+      insights: shown,
       financialHealth,
       savingsOpportunities,
       categoryTrends,
@@ -196,29 +198,65 @@ export class InsightsService {
     const currentByCategory = this.groupByCategory(transactions);
     const prevByCategory = this.groupByCategory(prevTransactions);
 
-    for (const [category, currentAmount] of Object.entries(currentByCategory)) {
-      const prevAmount = prevByCategory[category] || 0;
-      const change = currentAmount - prevAmount;
-      const changePercentage = prevAmount > 0 ? (change / prevAmount) * 100 : 100;
-
-      if (Math.abs(changePercentage) > 20 && Math.abs(change) > 50) {
-        insights.push({
-          id: uuidv4(),
-          type: 'spending',
-          severity: changePercentage > 0 ? InsightSeverity.WARNING : InsightSeverity.SUCCESS,
-          title: `${category} Spending ${changePercentage > 0 ? 'Increased' : 'Decreased'}`,
-          description: `You spent ${changePercentage > 0 ? changePercentage.toFixed(1) + '% more' : Math.abs(changePercentage).toFixed(1) + '% less'} on ${category} this period compared to last period (${money(currentAmount)} vs ${money(prevAmount)})`,
-          actionable:
-            changePercentage > 0
-              ? `Consider reviewing your ${category} expenses to identify areas for reduction`
-              : `Great job reducing ${category} expenses! Keep up the good work`,
-          impact: `${changePercentage > 0 ? 'Increased costs' : 'Savings'} of ${money(Math.abs(change))}`,
+    // Only categories with spending in both periods are compared (no "+100%" for new ones),
+    // and only the biggest moves are shown so the list doesn't repeat itself per category.
+    const changes = Object.entries(currentByCategory)
+      .filter(([category]) => (prevByCategory[category] || 0) > 0)
+      .map(([category, currentAmount]) => {
+        const prevAmount = prevByCategory[category];
+        const change = currentAmount - prevAmount;
+        return {
           category,
-          amount: change,
-          percentage: changePercentage,
-          createdAt: new Date(),
-        });
-      }
+          currentAmount,
+          prevAmount,
+          change,
+          changePercentage: (change / prevAmount) * 100,
+        };
+      })
+      .filter((c) => Math.abs(c.changePercentage) > 20 && Math.abs(c.change) > 50)
+      .sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
+    const shown = [
+      ...changes.filter((c) => c.change > 0).slice(0, 3),
+      ...changes.filter((c) => c.change < 0).slice(0, 2),
+    ];
+
+    for (const { category, currentAmount, prevAmount, change, changePercentage } of shown) {
+      insights.push({
+        id: uuidv4(),
+        type: 'spending',
+        severity: changePercentage > 0 ? InsightSeverity.WARNING : InsightSeverity.SUCCESS,
+        title: `${category} Spending ${changePercentage > 0 ? 'Increased' : 'Decreased'}`,
+        description: `You spent ${changePercentage > 0 ? changePercentage.toFixed(1) + '% more' : Math.abs(changePercentage).toFixed(1) + '% less'} on ${category} this period compared to last period (${money(currentAmount)} vs ${money(prevAmount)})`,
+        actionable:
+          changePercentage > 0
+            ? `Consider reviewing your ${category} expenses to identify areas for reduction`
+            : `Great job reducing ${category} expenses! Keep up the good work`,
+        impact: `${changePercentage > 0 ? 'Increased costs' : 'Savings'} of ${money(Math.abs(change))}`,
+        category,
+        amount: change,
+        percentage: changePercentage,
+        createdAt: new Date(),
+      });
+    }
+
+    const newCategories = Object.entries(currentByCategory)
+      .filter(([category]) => !prevByCategory[category])
+      .sort((a, b) => b[1] - a[1]);
+    if (newCategories.length > 0) {
+      const total = newCategories.reduce((sum, [, amount]) => sum + amount, 0);
+      insights.push({
+        id: uuidv4(),
+        type: 'spending',
+        severity: InsightSeverity.INFO,
+        title: `New Spending in ${newCategories.length} ${newCategories.length === 1 ? 'Category' : 'Categories'}`,
+        description: `Nothing was spent on these last period: ${newCategories
+          .slice(0, 5)
+          .map(([category, amount]) => `${category} ${money(amount)}`)
+          .join(', ')}${newCategories.length > 5 ? ` and ${newCategories.length - 5} more` : ''}`,
+        actionable: 'Check these are expected, one-off costs',
+        amount: total,
+        createdAt: new Date(),
+      });
     }
 
     // Day of week analysis
@@ -232,7 +270,7 @@ export class InsightsService {
         type: 'spending',
         severity: InsightSeverity.INFO,
         title: 'Highest Spending Day Identified',
-        description: `Your highest spending day is ${maxDay[0]} with average spending of ${money(Number(maxDay[1]))}`,
+        description: `Your highest spending day is ${maxDay[0]} with ${money(Number(maxDay[1]))} spent this period`,
         actionable: `Plan ahead for ${maxDay[0]}s to avoid impulsive purchases`,
         category: 'Pattern',
         amount: Number(maxDay[1]),
@@ -285,7 +323,12 @@ export class InsightsService {
 
     const now = new Date();
 
+    const healthy: string[] = [];
+    const seen = new Set<string>();
     for (const budget of budgets) {
+      // Duplicate budgets (same name + period) would otherwise show identical cards.
+      if (seen.has(budget.name)) continue;
+      seen.add(budget.name);
       const startDate = new Date(budget.startDate);
       const endDate = new Date(budget.endDate);
       const totalDays = Math.ceil(
@@ -297,36 +340,19 @@ export class InsightsService {
       // Get spent amount from map
       const spent = budgetSpentMap.get(budget.id) || 0;
       const percentageUsed = (Number(spent) / Number(budget.amount)) * 100;
-      const percentageTimeElapsed = (daysElapsed / totalDays) * 100;
+      const percentageTimeElapsed = Math.min(100, Math.max(0, (daysElapsed / totalDays) * 100));
 
-      // Budget on track
-      if (
-        percentageUsed <= percentageTimeElapsed + 10 &&
-        percentageUsed >= percentageTimeElapsed - 10
-      ) {
-        insights.push({
-          id: uuidv4(),
-          type: 'budget',
-          severity: InsightSeverity.SUCCESS,
-          title: `${budget.name} Budget On Track`,
-          description: `You've used ${percentageUsed.toFixed(1)}% of your budget with ${percentageTimeElapsed.toFixed(1)}% of the period elapsed`,
-          actionable: 'Keep maintaining your current spending pace',
-          category: budget.name,
-          percentage: percentageUsed,
-          createdAt: new Date(),
-        });
-      }
+      const projectedSpending = (Number(spent) / Math.max(1, daysElapsed)) * totalDays;
+      const overspend = projectedSpending - Number(budget.amount);
+
       // Budget at risk
-      else if (percentageUsed > percentageTimeElapsed + 10) {
-        const projectedSpending = (Number(spent) / daysElapsed) * totalDays;
-        const overspend = projectedSpending - Number(budget.amount);
-
+      if (percentageUsed > percentageTimeElapsed + 10 && overspend > 0) {
         insights.push({
           id: uuidv4(),
           type: 'budget',
           severity: percentageUsed > 90 ? InsightSeverity.ERROR : InsightSeverity.WARNING,
           title: `${budget.name} Budget Will Exceed Limit`,
-          description: `At current pace, you'll spend ${money(projectedSpending)} (${overspend > 0 ? money(overspend) : ''} over budget)`,
+          description: `At current pace, you'll spend ${money(projectedSpending)} (${money(overspend)} over budget)`,
           actionable: `Reduce ${budget.name} spending by ${money(overspend / daysRemaining)}/day to stay on budget`,
           impact: `Potential overspend of ${money(overspend)}`,
           category: budget.name,
@@ -335,36 +361,20 @@ export class InsightsService {
           createdAt: new Date(),
         });
       }
-      // Under budget
-      else if (percentageUsed < percentageTimeElapsed - 20) {
-        insights.push({
-          id: uuidv4(),
-          type: 'budget',
-          severity: InsightSeverity.SUCCESS,
-          title: `Excellent Budget Management: ${budget.name}`,
-          description: `You're ${(percentageTimeElapsed - percentageUsed).toFixed(1)}% under your expected spending`,
-          actionable: 'Consider reallocating unused budget to savings',
-          category: budget.name,
-          percentage: percentageUsed,
-          createdAt: new Date(),
-        });
+      // On track or under: summarised in one card below
+      else {
+        healthy.push(budget.name);
       }
     }
 
-    // Check for consistent budget adherence
-    const budgetsOverLimit = budgets.filter(
-      (b) => Number(budgetSpentMap.get(b.id) || 0) > Number(b.amount),
-    ).length;
-
-    if (budgets.length >= 3 && budgetsOverLimit === 0) {
+    if (healthy.length > 0) {
       insights.push({
         id: uuidv4(),
         type: 'budget',
         severity: InsightSeverity.SUCCESS,
-        title: 'Outstanding Budget Discipline',
-        description: `You've stayed within budget across all ${budgets.length} categories!`,
-        actionable: 'Keep up the excellent financial discipline',
-        impact: 'Strong financial health',
+        title: `${healthy.length} ${healthy.length === 1 ? 'Budget' : 'Budgets'} On Track`,
+        description: `Within pace: ${healthy.slice(0, 6).join(', ')}${healthy.length > 6 ? ` and ${healthy.length - 6} more` : ''}`,
+        actionable: 'Keep your current spending pace',
         createdAt: new Date(),
       });
     }
@@ -817,18 +827,19 @@ export class InsightsService {
     const now = new Date();
     const trends: CategoryTrendDto[] = [];
 
-    // Get last 3 months
-    const months = [0, 1, 2].map((offset) => {
-      const date = new Date(now);
-      date.setMonth(date.getMonth() - offset);
-      return date;
-    });
+    // Last 3 calendar months, matched by year-month (getMonth() alone mixes years).
+    const monthKey = (d: Date | string) => format(new Date(d), 'yyyy-MM');
+    const [thisMonth, prevMonth] = [0, 1].map((offset) => monthKey(subMonths(now, offset)));
+    // The current month is partial, so it's projected to a full month before comparing —
+    // otherwise on the 1st every category looks like it fell 100%. Too early to tell in week 1.
+    const dayOfMonth = now.getDate();
+    const projection = getDaysInMonth(now) / dayOfMonth;
 
     const allTransactions = await this.transactionRepository.find({
       where: {
         userId,
         type: TransactionType.EXPENSE,
-        date: MoreThanOrEqual(months[2]),
+        date: MoreThanOrEqual(startOfMonth(subMonths(now, 2))),
       },
       relations: ['category'],
     });
@@ -843,18 +854,19 @@ export class InsightsService {
       );
 
       const currentMonth = categoryTransactions
-        .filter((t) => new Date(t.date).getMonth() === months[0].getMonth())
+        .filter((t) => monthKey(t.date) === thisMonth)
         .reduce((sum, t) => sum + Number(t.amount), 0);
 
       const lastMonth = categoryTransactions
-        .filter((t) => new Date(t.date).getMonth() === months[1].getMonth())
+        .filter((t) => monthKey(t.date) === prevMonth)
         .reduce((sum, t) => sum + Number(t.amount), 0);
 
       const threeMonthSum = categoryTransactions.reduce((sum, t) => sum + Number(t.amount), 0);
       const threeMonthAvg = threeMonthSum / 3;
 
-      const change = currentMonth - lastMonth;
-      const changePercentage = lastMonth > 0 ? (change / lastMonth) * 100 : 0;
+      const change = currentMonth * projection - lastMonth;
+      const changePercentage =
+        lastMonth > 0 && dayOfMonth >= 7 ? Math.round((change / lastMonth) * 1000) / 10 : 0;
 
       let trend: 'increasing' | 'decreasing' | 'stable';
       if (changePercentage > 10) trend = 'increasing';
@@ -1180,6 +1192,30 @@ Focus on unique insights not covered in existing analysis. Be specific and actio
   /**
    * Calculate spent amount for a budget from transactions
    */
+  /**
+   * The list the page shows: most important first (severity, then size), at most one card per
+   * category, capped at MAX_INSIGHTS — generators work independently and would otherwise
+   * repeat the same category under different titles.
+   */
+  private curate(insights: InsightDto[]): InsightDto[] {
+    const severityOrder: Record<string, number> = { error: 0, warning: 1, info: 2, success: 3 };
+    const ranked = [...insights].sort(
+      (a, b) =>
+        severityOrder[a.severity] - severityOrder[b.severity] ||
+        Math.abs(Number(b.amount) || 0) - Math.abs(Number(a.amount) || 0),
+    );
+    const seen = new Set<string>();
+    return ranked
+      .filter((insight) => {
+        if (!insight.category) return true;
+        const key = insight.category.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .slice(0, MAX_INSIGHTS);
+  }
+
   /**
    * Budgets whose period covers today (same rule as the Budgets page). Past months' budgets
    * would otherwise each produce their own "will exceed" insight.
