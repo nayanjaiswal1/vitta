@@ -49,7 +49,7 @@ import { RecordTransactionSettlementDto } from './dto/record-transaction-settlem
 import { TransactionCollaborationService } from './transaction-collaboration.service';
 import { amountError, applyBalanceEffects } from './balance-effects';
 import { buildLineItems } from './line-items';
-import { transactionSnapshot } from '../change-history/change-history.service';
+import { transactionSnapshot } from '../change-history/snapshot';
 
 /** The change-history `source` of AI bulk edits (UI and MCP). */
 export const BULK_EDIT_CHANGE_SOURCE = 'ai_bulk_edit';

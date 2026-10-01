@@ -33,7 +33,7 @@ const document_processing_response_entity_1 = require("../../database/entities/d
 const transaction_collaboration_service_1 = require("./transaction-collaboration.service");
 const balance_effects_1 = require("./balance-effects");
 const line_items_1 = require("./line-items");
-const change_history_service_1 = require("../change-history/change-history.service");
+const snapshot_1 = require("../change-history/snapshot");
 exports.BULK_EDIT_CHANGE_SOURCE = 'ai_bulk_edit';
 exports.TRADING_CHANGE_SOURCE = 'trading';
 let TransactionsService = TransactionsService_1 = class TransactionsService {
@@ -695,7 +695,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
                 entity: 'transaction',
                 id: t.id,
                 action: 'update',
-                before: { ...(0, change_history_service_1.transactionSnapshot)(t), categoryId: t.categoryId },
+                before: { ...(0, snapshot_1.transactionSnapshot)(t), categoryId: t.categoryId },
             });
         }
         net = Math.round(net * 100) / 100;

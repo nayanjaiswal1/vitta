@@ -13,23 +13,12 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ChangeHistoryService = void 0;
-exports.transactionSnapshot = transactionSnapshot;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const entities_1 = require("../../database/entities");
 const transactions_service_1 = require("../transactions/transactions.service");
 const LIST_LIMIT = 50;
-function transactionSnapshot(t) {
-    const date = typeof t.date === 'string' ? t.date.slice(0, 10) : isoDay(t.date);
-    return {
-        accountId: t.accountId,
-        transferToAccountId: t.transferToAccountId,
-        type: t.type,
-        amount: Number(t.amount),
-        date,
-    };
-}
 let ChangeHistoryService = class ChangeHistoryService {
     constructor(changeSetRepository, accountRepository, transactionRepository, transactionsService) {
         this.changeSetRepository = changeSetRepository;
@@ -136,10 +125,6 @@ exports.ChangeHistoryService = ChangeHistoryService = __decorate([
         typeorm_2.Repository,
         transactions_service_1.TransactionsService])
 ], ChangeHistoryService);
-function isoDay(d) {
-    const pad = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
 function messageOf(error) {
     const response = error?.response?.message;
     if (typeof response === 'string')

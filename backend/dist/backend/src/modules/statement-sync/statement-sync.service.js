@@ -23,6 +23,7 @@ const line_items_1 = require("../transactions/line-items");
 const balance_effects_1 = require("../transactions/balance-effects");
 const money_rules_1 = require("../transactions/money-rules");
 const change_history_service_1 = require("../change-history/change-history.service");
+const snapshot_1 = require("../change-history/snapshot");
 const statement_format_1 = require("./statement-format");
 const statement_matcher_1 = require("./statement-matcher");
 exports.CHANGE_SOURCE = 'statement_sync';
@@ -170,7 +171,7 @@ let StatementSyncService = class StatementSyncService {
                     entity: 'transaction',
                     id: row.id,
                     action: 'update',
-                    before: { ...(0, change_history_service_1.transactionSnapshot)(row), ...(addItems && { lineItems: [] }) },
+                    before: { ...(0, snapshot_1.transactionSnapshot)(row), ...(addItems && { lineItems: [] }) },
                 });
                 updated++;
             }
@@ -455,7 +456,7 @@ let StatementSyncService = class StatementSyncService {
                 entity: 'transaction',
                 id: existing.id,
                 action: 'update',
-                before: (0, change_history_service_1.transactionSnapshot)(existing),
+                before: (0, snapshot_1.transactionSnapshot)(existing),
             };
         }
         const [row] = await this.transactionsService.createBatchFromIngestion(userId, [

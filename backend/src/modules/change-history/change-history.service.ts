@@ -6,21 +6,6 @@ import { TransactionsService } from '../transactions/transactions.service';
 
 const LIST_LIMIT = 50;
 
-/** The transaction fields a batch change may overwrite — enough to put a row back as it was. */
-export function transactionSnapshot(
-  t: Pick<Transaction, 'accountId' | 'transferToAccountId' | 'type' | 'amount' | 'date'>,
-): Record<string, unknown> {
-  const date =
-    typeof t.date === 'string' ? (t.date as string).slice(0, 10) : isoDay(t.date as Date);
-  return {
-    accountId: t.accountId,
-    transferToAccountId: t.transferToAccountId,
-    type: t.type,
-    amount: Number(t.amount),
-    date,
-  };
-}
-
 export interface RevertResult {
   reverted: string[];
   failures: { changeSetId: string; entity: string; id: string; message: string }[];
@@ -135,11 +120,6 @@ export class ChangeHistoryService {
       await this.accountRepository.restore({ id, userId });
     }
   }
-}
-
-function isoDay(d: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 function messageOf(error: unknown): string {

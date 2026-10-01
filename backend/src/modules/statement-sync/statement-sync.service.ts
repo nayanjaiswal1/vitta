@@ -16,10 +16,8 @@ import { TransactionsService } from '../transactions/transactions.service';
 import { itemCategoryNames } from '../transactions/line-items';
 import { balanceOn, setBalanceAsOf } from '../transactions/balance-effects';
 import { MONEY_RULES_TEXT } from '../transactions/money-rules';
-import {
-  ChangeHistoryService,
-  transactionSnapshot,
-} from '../change-history/change-history.service';
+import { ChangeHistoryService } from '../change-history/change-history.service';
+import { transactionSnapshot } from '../change-history/snapshot';
 import {
   buildPrompt,
   isCardPayment,
