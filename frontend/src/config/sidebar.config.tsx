@@ -11,6 +11,7 @@ import {
   Settings,
   Server,
   Database,
+  GitBranch,
 } from 'lucide-react';
 import { FeatureFlag } from '@/types/settings.types';
 
@@ -35,6 +36,12 @@ export interface SidebarMenuGroup {
  * Core navigation items (always visible at the top)
  */
 export const coreMenuItems: SidebarMenuItem[] = [
+  {
+    id: 'salary-flow',
+    label: 'Salary Flow',
+    href: '/salary-flow',
+    icon: GitBranch,
+  },
   {
     id: 'dashboard',
     label: 'Dashboard',

@@ -622,6 +622,9 @@ export default function TransactionModal({
         {/* Suggestions container */}
         <div className="relative">
           <ConfigurableForm
+            // useForm reads defaultValues once; remount when the saved row changes so a
+            // refetch after an edit shows the new values instead of the cached ones.
+            key={transaction ? `${transaction.id}:${transaction.version}` : 'new'}
             {...({
               config: formConfig,
               onSubmit: handleSubmit,

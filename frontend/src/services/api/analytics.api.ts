@@ -1,4 +1,5 @@
 import { api, ApiResponse } from './core';
+import type { SalaryFlow } from '@shared/types/salary-flow';
 
 export const analyticsApi = {
   getSummary: (params: { startDate: string; endDate: string }): ApiResponse<any> =>
@@ -11,4 +12,6 @@ export const analyticsApi = {
   getAccountHistory: (accountId: string, params: any): ApiResponse<any[]> =>
     api.get(`/analytics/account-history/${accountId}`, { params }),
   getNetWorth: (): ApiResponse<any> => api.get('/analytics/net-worth'),
+  getSalaryFlow: (params: { month?: string; accountId?: string }): ApiResponse<SalaryFlow> =>
+    api.get('/analytics/salary-flow', { params }),
 };

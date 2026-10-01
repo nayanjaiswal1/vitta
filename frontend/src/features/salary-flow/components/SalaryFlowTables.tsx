@@ -1,0 +1,167 @@
+import { useNavigate } from 'react-router-dom';
+import { format } from 'date-fns';
+import { ArrowRight } from 'lucide-react';
+import type { SalaryFlowData, SalaryFlowRow } from '@shared/types/salary-flow';
+import {
+  MainTable,
+  MainTableAction,
+  MainTableAmount,
+  MainTableCategoryBadge,
+  type MainColumn,
+} from '@/components/table';
+import { BrandLogo } from '@/components/ui/BrandLogo';
+import { getMerchantLogo } from '@/lib/brand-logos';
+import { useMoney } from '../useSalaryFlow';
+
+const day = (iso: string, pattern = 'd MMM yyyy') => format(new Date(`${iso}T00:00:00`), pattern);
+
+/** Transactions list filtered to this month (and optionally more). */
+function useOpenTransactions(data: SalaryFlowData) {
+  const navigate = useNavigate();
+  const [year, month] = data.month.split('-').map(Number);
+  const range = {
+    startDate: `${data.month}-01`,
+    endDate: format(new Date(year, month, 0), 'yyyy-MM-dd'),
+  };
+  return {
+    list: (extra: Record<string, string> = {}) =>
+      navigate(`/transactions?${new URLSearchParams({ ...range, ...extra })}`),
+    one: (id: string) => navigate(`/transactions?transactionId=${id}`),
+  };
+}
+
+function Description({ row }: { row: SalaryFlowRow }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-2 text-[13px]">
+      <BrandLogo
+        logo={getMerchantLogo(row.merchantName)}
+        className="h-6 w-6 p-0.5"
+        fallback={null}
+      />
+      <span className="max-w-[12rem] truncate sm:max-w-[16rem]">{row.description}</span>
+    </span>
+  );
+}
+
+const dateColumn: MainColumn = {
+  key: 'date',
+  label: 'Date',
+  render: (v) => <span className="whitespace-nowrap text-[13px]">{day(v)}</span>,
+};
+const descriptionColumn: MainColumn = {
+  key: 'description',
+  label: 'Description',
+  render: (_v, row: SalaryFlowRow) => <Description row={row} />,
+};
+const accountColumn: MainColumn = {
+  key: 'account',
+  label: 'Account',
+  render: (v) => <span className="text-[13px]">{v}</span>,
+};
+const amountColumn: MainColumn = {
+  key: 'amount',
+  label: 'Amount',
+  align: 'right',
+  render: (v) => <MainTableAmount value={v} />,
+};
+
+export function TransferDetailsTable({ data }: { data: SalaryFlowData }) {
+  const open = useOpenTransactions(data);
+  const money = useMoney(data.currency);
+  const columns: MainColumn[] = [
+    { key: 'from', label: 'From', render: (v) => <span className="text-[13px]">{v}</span> },
+    {
+      key: 'to',
+      label: 'To',
+      render: (v) => (
+        <span className="inline-flex items-center gap-1.5 text-[13px]">
+          <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+          {v}
+        </span>
+      ),
+    },
+    {
+      key: 'amount',
+      label: 'Amount',
+      render: (v) => <span className="text-[13px] font-semibold tabular-nums">{money(v)}</span>,
+    },
+    {
+      key: 'date',
+      label: 'Date',
+      render: (v) => <span className="text-[13px]">{day(v, 'd MMM')}</span>,
+    },
+  ];
+  return (
+    <MainTable
+      title="Account Transfer Details"
+      headerLink={{
+        label: 'View Transactions',
+        onClick: () => open.list({ accountId: data.salaryAccount.accountId, type: 'transfer' }),
+      }}
+      columns={columns}
+      data={data.transferDetails}
+      keyExtractor={(r) => r.id}
+      onRowClick={(r) => open.one(r.id)}
+      emptyMessage="No transfers to your other accounts this month"
+      className="h-full"
+    />
+  );
+}
+
+export function RecentTransactionsTable({ data }: { data: SalaryFlowData }) {
+  const open = useOpenTransactions(data);
+  const columns: MainColumn[] = [
+    dateColumn,
+    descriptionColumn,
+    accountColumn,
+    {
+      key: 'category',
+      label: 'Category',
+      render: (v) => <MainTableCategoryBadge label={v ?? 'Uncategorized'} />,
+    },
+    amountColumn,
+  ];
+  return (
+    <MainTable
+      title="Recent Transactions"
+      subtitle="(This Month)"
+      headerLink={{ label: 'View All', onClick: () => open.list() }}
+      columns={columns}
+      data={data.recentTransactions}
+      keyExtractor={(r) => r.id}
+      onRowClick={(r) => open.one(r.id)}
+      emptyMessage="No transactions this month"
+      className="h-full"
+    />
+  );
+}
+
+export function NeedsAttentionTable({ data }: { data: SalaryFlowData }) {
+  const open = useOpenTransactions(data);
+  const columns: MainColumn[] = [
+    dateColumn,
+    descriptionColumn,
+    accountColumn,
+    amountColumn,
+    {
+      key: 'id',
+      label: 'Action',
+      align: 'right',
+      render: (id) => <MainTableAction onClick={() => open.one(id)} />,
+    },
+  ];
+  return (
+    <MainTable
+      title="Needs Attention"
+      subtitle="(Unlabelled Transactions)"
+      badgeCount={data.needsAttention.count}
+      headerLink={{ label: 'View All', onClick: () => open.list() }}
+      columns={columns}
+      data={data.needsAttention.items}
+      keyExtractor={(r) => r.id}
+      onRowClick={(r) => open.one(r.id)}
+      emptyMessage="All transactions are categorized"
+      className="h-full"
+    />
+  );
+}

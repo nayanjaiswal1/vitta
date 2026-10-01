@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, searchForWorkspaceRoot } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -136,6 +136,8 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
+    // `@shared` (the repo's shared/ folder) sits outside the frontend root.
+    fs: { allow: [searchForWorkspaceRoot(process.cwd()), path.resolve(__dirname, '../shared')] },
     proxy: {
       '/api': {
         // ponytail: VITE_PROXY_TARGET lets a dev point locally at the deployed backend
@@ -228,5 +230,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.ts',
+    // each jsdom worker holds ~0.5-1GB; uncapped it is one per core
+    poolOptions: { threads: { maxThreads: 4, minThreads: 1 } },
   },
 });

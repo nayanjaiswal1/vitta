@@ -19,6 +19,8 @@ const typeorm_2 = require("typeorm");
 const entities_1 = require("../../database/entities");
 const analytics_dto_1 = require("./dto/analytics.dto");
 const balance_effects_1 = require("../transactions/balance-effects");
+const category_spend_1 = require("./category-spend");
+const salary_flow_1 = require("./salary-flow");
 let AnalyticsService = class AnalyticsService {
     constructor(transactionRepository, budgetRepository, accountRepository, investmentRepository, lendBorrowRepository) {
         this.transactionRepository = transactionRepository;
@@ -27,30 +29,25 @@ let AnalyticsService = class AnalyticsService {
         this.investmentRepository = investmentRepository;
         this.lendBorrowRepository = lendBorrowRepository;
     }
-    accumulateCategorySpend(map, transaction) {
-        const entries = transaction.lineItems?.length
-            ? transaction.lineItems.map((item) => ({
-                categoryId: item.categoryId,
-                categoryName: item.category?.name,
-                amount: Number(item.amount),
-            }))
-            : [
-                {
-                    categoryId: transaction.categoryId,
-                    categoryName: transaction.category?.name,
-                    amount: Number(transaction.amount),
-                },
-            ];
-        for (const entry of entries) {
-            const key = entry.categoryId || 'uncategorized';
-            const name = entry.categoryName || 'Uncategorized';
-            if (!map.has(key)) {
-                map.set(key, { name, amount: 0, count: 0 });
-            }
-            const bucket = map.get(key);
-            bucket.amount += entry.amount;
-            bucket.count += 1;
-        }
+    async getSalaryFlow(userId, month = (0, salary_flow_1.defaultSalaryMonth)(), accountId) {
+        const [year, mon] = month.split('-').map(Number);
+        const next = mon === 12 ? `${year + 1}-01` : `${year}-${String(mon + 1).padStart(2, '0')}`;
+        const [accounts, transactions] = await Promise.all([
+            this.accountRepository.find({ where: { userId } }),
+            this.transactionRepository
+                .createQueryBuilder('transaction')
+                .leftJoinAndSelect('transaction.category', 'category')
+                .leftJoinAndSelect('transaction.lineItems', 'lineItems')
+                .leftJoinAndSelect('lineItems.category', 'lineItemCategory')
+                .where('transaction.userId = :userId', { userId })
+                .andWhere('transaction.date >= :start AND transaction.date < :end', {
+                start: `${month}-01`,
+                end: `${next}-01`,
+            })
+                .andWhere('transaction.deletedAt IS NULL')
+                .getMany(),
+        ]);
+        return (0, salary_flow_1.buildSalaryFlow)({ month, accounts, transactions, accountId });
     }
     categoryAmountForTransaction(transaction, categoryId) {
         if (transaction.lineItems?.length) {
@@ -134,7 +131,7 @@ let AnalyticsService = class AnalyticsService {
         };
         const categoryMap = new Map();
         for (const transaction of currentTransactions.filter((t) => t.type === entities_1.TransactionType.EXPENSE)) {
-            this.accumulateCategorySpend(categoryMap, transaction);
+            (0, category_spend_1.addCategorySpend)(categoryMap, transaction);
         }
         const totalCategorySpent = Array.from(categoryMap.values()).reduce((sum, cat) => sum + cat.amount, 0);
         const categoryBreakdown = Array.from(categoryMap.entries())
@@ -270,7 +267,7 @@ let AnalyticsService = class AnalyticsService {
             .getMany();
         const categoryMap = new Map();
         for (const transaction of transactions) {
-            this.accumulateCategorySpend(categoryMap, transaction);
+            (0, category_spend_1.addCategorySpend)(categoryMap, transaction);
         }
         const totalSpent = Array.from(categoryMap.values()).reduce((sum, cat) => sum + cat.amount, 0);
         const categories = Array.from(categoryMap.entries())
@@ -308,7 +305,7 @@ let AnalyticsService = class AnalyticsService {
             .getMany();
         const categoryMap = new Map();
         for (const transaction of transactions) {
-            this.accumulateCategorySpend(categoryMap, transaction);
+            (0, category_spend_1.addCategorySpend)(categoryMap, transaction);
         }
         const totalIncome = Array.from(categoryMap.values()).reduce((sum, cat) => sum + cat.amount, 0);
         const categories = Array.from(categoryMap.entries())

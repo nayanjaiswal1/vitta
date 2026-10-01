@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AccountAnalyticsQueryDto = exports.CategoryAnalyticsQueryDto = exports.DateRangeQueryDto = exports.DateRangePreset = void 0;
+exports.SalaryFlowQueryDto = exports.AccountAnalyticsQueryDto = exports.CategoryAnalyticsQueryDto = exports.DateRangeQueryDto = exports.DateRangePreset = void 0;
 const class_validator_1 = require("class-validator");
 const swagger_1 = require("@nestjs/swagger");
 var DateRangePreset;
@@ -64,3 +64,24 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], AccountAnalyticsQueryDto.prototype, "accountId", void 0);
+class SalaryFlowQueryDto {
+}
+exports.SalaryFlowQueryDto = SalaryFlowQueryDto;
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Month (YYYY-MM); defaults to the current month',
+        example: '2026-09',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.Matches)(/^\d{4}-(0[1-9]|1[0-2])$/, { message: 'month must be YYYY-MM' }),
+    __metadata("design:type", String)
+], SalaryFlowQueryDto.prototype, "month", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Salary account; defaults to the account that received the most income that month',
+        format: 'uuid',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)('4'),
+    __metadata("design:type", String)
+], SalaryFlowQueryDto.prototype, "accountId", void 0);

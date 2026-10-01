@@ -1,4 +1,4 @@
-import { IsDateString, IsOptional, IsEnum, IsString } from 'class-validator';
+import { IsDateString, IsOptional, IsEnum, IsString, IsUUID, Matches } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export enum DateRangePreset {
@@ -42,5 +42,23 @@ export class AccountAnalyticsQueryDto extends DateRangeQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  accountId?: string;
+}
+
+export class SalaryFlowQueryDto {
+  @ApiPropertyOptional({
+    description: 'Month (YYYY-MM); defaults to the current month',
+    example: '2026-09',
+  })
+  @IsOptional()
+  @Matches(/^\d{4}-(0[1-9]|1[0-2])$/, { message: 'month must be YYYY-MM' })
+  month?: string;
+
+  @ApiPropertyOptional({
+    description: 'Salary account; defaults to the account that received the most income that month',
+    format: 'uuid',
+  })
+  @IsOptional()
+  @IsUUID('4')
   accountId?: string;
 }

@@ -26,6 +26,9 @@ let AnalyticsController = class AnalyticsController {
     getOverview(userId, queryDto) {
         return this.analyticsService.getFinancialOverview(userId, queryDto);
     }
+    getSalaryFlow(userId, { month, accountId }) {
+        return this.analyticsService.getSalaryFlow(userId, month, accountId);
+    }
     getAnalyticsSummary(userId, queryDto) {
         return this.analyticsService.getAnalyticsSummary(userId, queryDto);
     }
@@ -62,6 +65,17 @@ __decorate([
     __metadata("design:paramtypes", [String, analytics_dto_1.DateRangeQueryDto]),
     __metadata("design:returntype", void 0)
 ], AnalyticsController.prototype, "getOverview", null);
+__decorate([
+    (0, common_1.Get)('salary-flow'),
+    (0, swagger_1.ApiOperation)({
+        summary: "Where a month's salary went: transfers to other accounts, spending, investing, what's left",
+    }),
+    __param(0, (0, current_user_decorator_1.CurrentUser)('id')),
+    __param(1, (0, common_1.Query)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, analytics_dto_1.SalaryFlowQueryDto]),
+    __metadata("design:returntype", void 0)
+], AnalyticsController.prototype, "getSalaryFlow", null);
 __decorate([
     (0, common_1.Get)('summary'),
     (0, swagger_1.ApiOperation)({ summary: 'Get unified analytics summary (KPIs, trends, category breakdown)' }),

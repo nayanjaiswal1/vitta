@@ -9,6 +9,7 @@ const DashboardPage = lazy(() => import('@features/dashboard/pages/DashboardPage
 const LedgerPage = lazy(() => import('@features/ledger/pages/LedgerPage'));
 const TransactionsPage = lazy(() => import('@features/transactions/pages/TransactionsPage'));
 const DuplicatesPage = lazy(() => import('@features/transactions/pages/DuplicatesPage'));
+const AiSyncPage = lazy(() => import('@features/statement-sync/pages/AiSyncPage'));
 const AccountsPage = lazy(() => import('@features/accounts/pages/AccountsPage'));
 const AccountDetailPage = lazy(() => import('@features/accounts/pages/AccountDetailPage'));
 const BudgetsPage = lazy(() => import('@features/budgets/pages/BudgetsPage'));
@@ -41,6 +42,7 @@ const DataQualityPage = lazy(() => import('@features/data-quality/pages/DataQual
 const JobsPage = lazy(() => import('@features/admin/pages/JobsPage'));
 const SuperAdminPage = lazy(() => import('@features/admin/pages/SuperAdminPage'));
 const McpConsentPage = lazy(() => import('@features/mcp/pages/McpConsentPage'));
+const SalaryFlowPage = lazy(() => import('@features/salary-flow/pages/SalaryFlowPage'));
 
 // Settings tab components
 const AppearanceTab = lazy(() => import('@features/settings/components/AppearanceTab'));
@@ -64,6 +66,10 @@ export const protectedRoutes: RouteObject[] = [
     element: <DashboardPage />,
   },
   {
+    path: '/salary-flow',
+    element: <SalaryFlowPage />,
+  },
+  {
     path: '/ledger',
     element: <LedgerPage />,
   },
@@ -82,6 +88,10 @@ export const protectedRoutes: RouteObject[] = [
   {
     path: '/transactions/duplicates',
     element: <DuplicatesPage />,
+  },
+  {
+    path: '/transactions/ai-sync',
+    element: <AiSyncPage />,
   },
   {
     path: '/accounts',

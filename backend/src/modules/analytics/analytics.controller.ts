@@ -1,7 +1,7 @@
 import { Controller, Get, Query, UseGuards, Param } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { AnalyticsService } from './analytics.service';
-import { DateRangeQueryDto } from './dto/analytics.dto';
+import { DateRangeQueryDto, SalaryFlowQueryDto } from './dto/analytics.dto';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 
@@ -17,6 +17,18 @@ export class AnalyticsController {
   @ApiResponse({ status: 200, description: 'Returns complete financial summary with trends' })
   getOverview(@CurrentUser('id') userId: string, @Query() queryDto: DateRangeQueryDto) {
     return this.analyticsService.getFinancialOverview(userId, queryDto);
+  }
+
+  @Get('salary-flow')
+  @ApiOperation({
+    summary:
+      "Where a month's salary went: transfers to other accounts, spending, investing, what's left",
+  })
+  getSalaryFlow(
+    @CurrentUser('id') userId: string,
+    @Query() { month, accountId }: SalaryFlowQueryDto,
+  ) {
+    return this.analyticsService.getSalaryFlow(userId, month, accountId);
   }
 
   @Get('summary')

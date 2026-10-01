@@ -143,7 +143,7 @@ export function buildAiBulkPrompt(
     moneyRules = '',
     answered,
   }: {
-    accounts?: { name: string; type?: string }[];
+    accounts?: { name: string; type?: string; currency?: string }[];
     /** Existing people (one-to-ones) and groups. */
     groups?: { name: string; type?: string }[];
     /** Transfer/refund/fee rules, from the server (backend money-rules.ts). */
@@ -177,7 +177,12 @@ export function buildAiBulkPrompt(
     `Existing categories (prefer these; a new name is created automatically): ${categoryNames.join(', ')}`,
     ...(accounts.length
       ? [
-          `My accounts: ${accounts.map((a) => (a.type ? `${a.name} (${a.type})` : a.name)).join(', ')}`,
+          `My accounts: ${accounts
+            .map((a) => {
+              const info = [a.type, a.currency].filter(Boolean).join(', ');
+              return info ? `${a.name} (${info})` : a.name;
+            })
+            .join(', ')}`,
         ]
       : []),
     ...(groups.length

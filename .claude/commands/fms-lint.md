@@ -8,7 +8,7 @@ For **both** `backend/` and `frontend/`:
 1. `npm run lint`
 2. `npm run format:check`
 
-You can run all four commands in parallel (Bash calls in a single message — they're independent).
+Run the two `lint` commands one after the other, not in parallel: backend ESLint is type-aware and loads the whole TS program, so two at once can exhaust RAM. The `format:check` commands are light and can run alongside.
 
 After all four finish:
 - If everything passes, say so in one line.

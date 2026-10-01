@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import TransactionDetailDrawer from './TransactionDetailDrawer';
 
 vi.mock('@/services/api', () => ({
+  categoriesApi: { getAll: vi.fn().mockResolvedValue([]) },
+  accountsApi: { getAll: vi.fn().mockResolvedValue([]) },
   transactionsApi: {
     update: vi.fn().mockResolvedValue({}),
     recordSettlement: vi.fn().mockResolvedValue({}),

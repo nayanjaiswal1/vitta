@@ -1,49 +1,59 @@
-import { format } from 'date-fns';
-import { CheckCircle, AlertCircle } from 'lucide-react';
+import { format, isToday, isYesterday } from 'date-fns';
+import { useRef } from 'react';
+import { AlertCircle, Check, ChevronRight } from 'lucide-react';
 import { accountLabel, isInflow, netAmount, transactionKind } from '../utils/transactionKind';
 import { VirtualCardList } from '@/components/virtual';
 import { useCurrency } from '@/hooks/useCurrency';
-import { QuickMarkDropdown } from './QuickMarkDropdown';
 import { TransactionIcon } from './TransactionIcon';
-import { ConfigDrivenActionMenu } from '@/components/transaction/ConfigDrivenActionMenu';
-import { getFilteredActions, TRANSACTION_CARD_ACTIONS } from '@/config/transaction-actions.config';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { cn } from '@/lib/utils';
 import type { Transaction } from '@/types/entities';
 
 interface TransactionCardsProps {
   transactions: Transaction[];
   getCategoryName: (categoryId: string) => string;
   getAccountName: (accountId: string) => string;
-  onEdit: (transaction: Transaction) => void;
-  onDelete: (id: string) => void;
-  onHistory: (transaction: Transaction) => void;
-  onUnmerge?: (id: string) => void;
-  onVerify?: (transaction: Transaction) => void;
-  onRowClick?: (transaction: Transaction) => void;
-  selectable?: boolean;
-  selectedIds?: string[];
-  onSelectOne?: (id: string) => void;
+  /** Opens the detail drawer, which holds every per-transaction action. */
+  onRowClick: (transaction: Transaction) => void;
+  /** Long-press a row to start selecting; while anything is selected, a tap toggles. */
+  selectedIds: string[];
+  onToggleSelect: (id: string) => void;
   onAddFirst?: () => void;
   fullPageEmptyState?: boolean;
 }
 
+const dayKey = (t: Transaction) => format(new Date(t.date), 'yyyy-MM-dd');
+
+function dayLabel(date: Date): string {
+  if (isToday(date)) return 'Today';
+  if (isYesterday(date)) return 'Yesterday';
+  return format(
+    date,
+    date.getFullYear() === new Date().getFullYear() ? 'EEE, d MMM' : 'd MMM yyyy',
+  );
+}
+
+/**
+ * The phone list: one compact row per transaction, grouped under day headings. No checkboxes or
+ * inline buttons — tapping a row opens the drawer with Verify, Edit, Split, Mark, Delete…, and a
+ * long-press starts a selection for the bulk actions.
+ */
 export default function TransactionCards({
   transactions,
   getCategoryName,
   getAccountName,
-  onEdit,
-  onDelete,
-  onHistory,
-  onUnmerge,
-  onVerify,
   onRowClick,
-  selectable,
-  selectedIds = [],
-  onSelectOne,
+  selectedIds,
+  onToggleSelect,
   onAddFirst,
   fullPageEmptyState,
 }: TransactionCardsProps) {
   const { formatLocale } = useCurrency();
+  // ponytail: plain timer long-press; the click that follows a long-press is swallowed.
+  const pressTimer = useRef<ReturnType<typeof setTimeout>>();
+  const longPressed = useRef(false);
+  const selecting = selectedIds.length > 0;
+  const cancelPress = () => clearTimeout(pressTimer.current);
 
   if (transactions.length === 0) {
     return (
@@ -59,183 +69,125 @@ export default function TransactionCards({
     );
   }
 
-  // Use virtual scrolling for large datasets (>50 items on mobile)
-  const useVirtualScrolling = transactions.length > 50;
-
-  // Render card content
-  const renderCard = (transaction: Transaction) => {
+  const renderRow = (transaction: Transaction, index: number) => {
     const kind = transactionKind(transaction);
     const isIncome = isInflow(kind);
     const isSelected = selectedIds.includes(transaction.id);
-    const isMerged = transaction.isMerged;
+    const showDay = index === 0 || dayKey(transactions[index - 1]) !== dayKey(transaction);
+    const lastOfDay =
+      index === transactions.length - 1 || dayKey(transactions[index + 1]) !== dayKey(transaction);
+    const subtitle = [
+      kind === 'transfer'
+        ? accountLabel(transaction, getAccountName)
+        : getCategoryName(transaction.categoryId || ''),
+      kind === 'transfer' ? null : getAccountName(transaction.accountId),
+    ]
+      .filter(Boolean)
+      .join(' · ');
 
     return (
-      <div
-        className={`rounded-lg border bg-card p-4 shadow-card transition-all ${
-          isSelected ? 'border-primary ring-2 ring-primary/20' : 'border-border'
-        }`}
-      >
-        {/* Main Content */}
-        <div className="flex items-start justify-between gap-3">
-          {/* Left: Checkbox + Icon + Info */}
-          <div className="flex items-start gap-3 flex-1 min-w-0">
-            {/* Checkbox for selection */}
-            {selectable && onSelectOne && (
-              <input
-                type="checkbox"
-                checked={isSelected}
-                onChange={() => onSelectOne(transaction.id)}
-                className="mt-1 h-5 w-5 flex-shrink-0 rounded border-border text-primary focus:ring-ring"
-                aria-label={`Select transaction ${transaction.description}`}
-              />
-            )}
-
+      <>
+        {showDay && (
+          <h3 className="px-1 pb-2 pt-5 text-xs font-semibold uppercase tracking-wide text-muted-foreground first:pt-0">
+            {dayLabel(new Date(transaction.date))}
+          </h3>
+        )}
+        <button
+          type="button"
+          aria-pressed={selecting ? isSelected : undefined}
+          onPointerDown={() => {
+            longPressed.current = false;
+            pressTimer.current = setTimeout(() => {
+              longPressed.current = true;
+              onToggleSelect(transaction.id);
+              navigator.vibrate?.(10);
+            }, 450);
+          }}
+          onPointerUp={cancelPress}
+          onPointerLeave={cancelPress}
+          onPointerCancel={cancelPress}
+          onContextMenu={(e) => e.preventDefault()}
+          onClick={() => {
+            if (longPressed.current) return;
+            if (selecting) onToggleSelect(transaction.id);
+            else onRowClick(transaction);
+          }}
+          className={cn(
+            'flex min-h-[64px] w-full select-none items-center gap-3 px-3 py-2.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [-webkit-touch-callout:none]',
+            isSelected ? 'bg-primary/10' : 'bg-card hover:bg-muted/50 active:bg-muted',
+            // One card per day: rounded at the day's ends, hairline dividers in between.
+            showDay ? 'rounded-t-xl' : 'border-t border-border/60',
+            lastOfDay && 'rounded-b-xl',
+          )}
+        >
+          {isSelected ? (
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <Check className="h-5 w-5" aria-hidden="true" />
+            </span>
+          ) : (
             <TransactionIcon transaction={transaction} />
-
-            {/* Transaction Info */}
-            <div
-              className="flex-1 min-w-0 cursor-pointer"
-              onClick={() => onRowClick?.(transaction)}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-medium text-foreground truncate">
-                    {transaction.description}
-                  </h3>
-                  <p className="text-sm text-muted-foreground truncate">
-                    {getCategoryName(transaction.categoryId || '')}
-                  </p>
-                </div>
-
-                {/* Amount */}
-                <div className="text-right flex-shrink-0">
-                  <p
-                    className={`text-lg font-semibold ${
-                      kind === 'transfer'
-                        ? 'text-muted-foreground'
-                        : isIncome
-                          ? 'text-success'
-                          : 'text-destructive'
-                    }`}
-                  >
-                    {kind === 'transfer' ? '' : isIncome ? '+' : '-'}
-                    {formatLocale(Math.abs(netAmount(transaction)), transaction.currency as any)}
-                  </p>
-                  {!!transaction.refundedAmount && (
-                    <p className="text-xs text-muted-foreground">
-                      <span className="line-through">
-                        {formatLocale(Number(transaction.amount), transaction.currency as any)}
-                      </span>{' '}
-                      after cashback
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Secondary Info */}
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                <span>{accountLabel(transaction, getAccountName)}</span>
-                {kind === 'refund' && (
-                  <>
-                    <span>•</span>
-                    <span className="text-success">
-                      {transaction.refundOf
-                        ? `Cashback on ${transaction.refundOf.description}`
-                        : 'Refund'}
-                    </span>
-                  </>
-                )}
-                <span>•</span>
-                <span>{format(new Date(transaction.date), 'MMM dd, yyyy')}</span>
-                {isMerged && transaction.mergedTransactions && (
-                  <>
-                    <span>•</span>
-                    <span className="flex items-center gap-1 text-primary">
-                      <CheckCircle className="h-3 w-3" />
-                      Merged ({transaction.mergedTransactions.length})
-                    </span>
-                  </>
-                )}
-                {transaction.reviewRequired && (
-                  <>
-                    <span>•</span>
-                    <span className="flex items-center gap-1 text-warning">
-                      <AlertCircle className="h-3 w-3" />
-                      Needs verification
-                    </span>
-                  </>
-                )}
-              </div>
-            </div>
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-medium text-foreground">
+              {transaction.description}
+            </p>
+            <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
+              {transaction.reviewRequired && (
+                <AlertCircle
+                  className="h-3.5 w-3.5 shrink-0 text-warning"
+                  aria-label="Needs verification"
+                />
+              )}
+              <span className="truncate">{subtitle}</span>
+            </p>
           </div>
-        </div>
-
-        {/* Actions */}
-        <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
-          {/* Quick Mark */}
-          <QuickMarkDropdown transaction={transaction as any} variant="button" />
-
-          {/* Config-driven action menu */}
-          <ConfigDrivenActionMenu
-            actions={getFilteredActions(TRANSACTION_CARD_ACTIONS, transaction, {
-              onHistory: !!transaction.hasHistory && !!onHistory,
-              onUnmerge: isMerged && !!onUnmerge,
-            })}
-            transaction={transaction}
-            onAction={(actionId: string) => {
-              switch (actionId) {
-                case 'verify':
-                  onVerify?.(transaction);
-                  break;
-                case 'edit':
-                  onEdit(transaction);
-                  break;
-                case 'delete':
-                  onDelete(transaction.id);
-                  break;
-                case 'history':
-                  onHistory?.(transaction);
-                  break;
-                case 'unmerge':
-                  onUnmerge?.(transaction.id);
-                  break;
-              }
-            }}
-            variant="button"
-            size="sm"
-          />
-        </div>
-      </div>
+          <div className="shrink-0 text-right">
+            <p
+              className={cn(
+                'text-[15px] font-semibold tabular-nums',
+                kind === 'transfer'
+                  ? 'text-muted-foreground'
+                  : isIncome
+                    ? 'text-success'
+                    : 'text-foreground',
+              )}
+            >
+              {kind === 'transfer' ? '' : isIncome ? '+' : '−'}
+              {formatLocale(Math.abs(netAmount(transaction)), transaction.currency as any)}
+            </p>
+            {kind === 'refund' && <p className="text-xs text-success">Refund</p>}
+          </div>
+          {!selecting && (
+            <ChevronRight
+              className="h-4 w-4 shrink-0 text-muted-foreground/60"
+              aria-hidden="true"
+            />
+          )}
+        </button>
+      </>
     );
   };
 
-  // Use VirtualCardList for large datasets
-  if (useVirtualScrolling) {
+  // Virtual scrolling only pays off on long lists.
+  if (transactions.length > 50) {
     return (
       <VirtualCardList
         items={transactions}
-        renderCard={renderCard}
+        renderCard={renderRow}
         keyExtractor={(transaction) => transaction.id}
-        cardHeight={180}
-        height="calc(100vh - 300px)"
+        cardHeight={72}
+        height="calc(100vh - 220px)"
         enableDynamicSize={true}
-        overscan={5}
-        gap={12}
-        selectable={selectable}
-        selectedIds={selectedIds}
-        onSelectCard={onSelectOne}
-        className="space-y-3"
+        overscan={8}
+        gap={0}
       />
     );
   }
 
-  const safeTransactions = Array.isArray(transactions) ? transactions : [];
-
-  // Regular rendering for smaller datasets
   return (
-    <div className="space-y-3">
-      {safeTransactions.map((transaction) => (
-        <div key={transaction.id}>{renderCard(transaction)}</div>
+    <div>
+      {transactions.map((transaction, index) => (
+        <div key={transaction.id}>{renderRow(transaction, index)}</div>
       ))}
     </div>
   );

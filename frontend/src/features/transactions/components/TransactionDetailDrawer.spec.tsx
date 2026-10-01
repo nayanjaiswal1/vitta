@@ -9,6 +9,8 @@ const updateMock = vi.fn().mockResolvedValue({});
 const recordSettlementMock = vi.fn().mockResolvedValue({});
 
 vi.mock('@/services/api', () => ({
+  categoriesApi: { getAll: vi.fn().mockResolvedValue([]) },
+  accountsApi: { getAll: vi.fn().mockResolvedValue([]) },
   transactionsApi: {
     update: (...args: unknown[]) => updateMock(...args),
     recordSettlement: (...args: unknown[]) => recordSettlementMock(...args),

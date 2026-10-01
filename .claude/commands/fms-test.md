@@ -4,7 +4,7 @@ description: Run the test suites for backend and frontend, report pass/fail conc
 
 Run all FMS tests.
 
-In parallel:
+One after the other (not in parallel: each suite spawns its own worker pool and running both at once can exhaust RAM):
 1. `cd backend && npm test`
 2. `cd frontend && npm run test`
 

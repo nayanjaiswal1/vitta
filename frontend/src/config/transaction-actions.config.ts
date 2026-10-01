@@ -126,50 +126,6 @@ export const TRANSACTION_TABLE_ACTIONS: TransactionAction[] = [
 ];
 
 /**
- * Card context actions - Edit, History, Delete with labels visible
- */
-export const TRANSACTION_CARD_ACTIONS: TransactionAction[] = [
-  {
-    id: TransactionActionId.VERIFY,
-    label: 'Verify',
-    icon: ShieldCheck,
-    variant: 'default',
-    showLabel: true,
-    condition: (tx: any) => !!tx.reviewRequired,
-  },
-  {
-    id: TransactionActionId.EDIT,
-    label: 'Edit',
-    icon: Edit,
-    variant: 'default',
-    showLabel: true,
-  },
-  {
-    id: TransactionActionId.HISTORY,
-    label: 'History',
-    icon: History,
-    variant: 'secondary',
-    showLabel: true,
-    condition: (tx: any) => !!tx.hasHistory,
-  },
-  {
-    id: TransactionActionId.UNMERGE,
-    label: 'Unmerge',
-    icon: Repeat,
-    variant: 'secondary',
-    showLabel: true,
-    condition: (tx: any) => !!tx.isMerged,
-  },
-  {
-    id: TransactionActionId.DELETE,
-    label: 'Delete',
-    icon: Trash2,
-    variant: 'destructive',
-    showLabel: true,
-  },
-];
-
-/**
  * Detail drawer context actions
  */
 export const TRANSACTION_DETAIL_ACTIONS: TransactionAction[] = [
@@ -208,6 +164,29 @@ export const TRANSACTION_DETAIL_ACTIONS: TransactionAction[] = [
     label: 'AI fill',
     icon: Sparkles,
     variant: 'outline',
+    showLabel: true,
+  },
+  {
+    id: TransactionActionId.HISTORY,
+    label: 'History',
+    icon: History,
+    variant: 'outline',
+    showLabel: true,
+    condition: (tx: any) => !!tx.hasHistory,
+  },
+  {
+    id: TransactionActionId.UNMERGE,
+    label: 'Unmerge',
+    icon: Repeat,
+    variant: 'outline',
+    showLabel: true,
+    condition: (tx: any) => !!tx.isMerged,
+  },
+  {
+    id: TransactionActionId.DELETE,
+    label: 'Delete',
+    icon: Trash2,
+    variant: 'destructive',
     showLabel: true,
   },
 ];

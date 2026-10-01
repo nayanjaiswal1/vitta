@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, ChevronDown, Copy, HelpCircle, Loader2, Sparkles } from 'lucide-react';
+import { AlertCircle, Check, ChevronDown, Copy, HelpCircle, Loader2, Sparkles } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -42,7 +42,7 @@ interface AiBulkEditPanelProps {
   autoRun?: boolean;
 }
 
-/** The "Edit transactions" mode of the AI sync & edit modal. */
+/** The "Edit transactions" mode of the AI sync & edit page. */
 export function AiBulkEditPanel({
   transactions,
   categories,
@@ -59,10 +59,16 @@ export function AiBulkEditPanel({
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
   // A reply from "Run with AI" hides its raw JSON behind a toggle; a pasted one stays visible.
   const [showRaw, setShowRaw] = useState(true);
+  // After an apply with failures the page stays: what went through leaves the review, what failed
+  // stays with its error (keys from `changeKey`), so it can be unticked or fixed and applied again.
+  const [applied, setApplied] = useState<Set<string>>(new Set());
+  const [failures, setFailures] = useState<Record<string, string>>({});
   const reviewRef = useRef<HTMLElement>(null);
   const setReply = (text: string, fromAi = false) => {
     setReplyText(text);
     setExcluded(new Set());
+    setApplied(new Set());
+    setFailures({});
     setShowRaw(!fromAi);
   };
 
@@ -71,7 +77,10 @@ export function AiBulkEditPanel({
     queryFn: () => accountsApi.getAll(),
   });
   const accounts = useMemo(
-    () => extractArrayData<{ id: string; name: string; type?: string }>(accountsData),
+    () =>
+      extractArrayData<{ id: string; name: string; type?: string; currency?: string }>(
+        accountsData,
+      ),
     [accountsData],
   );
   const me = useAuthStore((state) => state.user?.id) ?? '';
@@ -112,11 +121,19 @@ export function AiBulkEditPanel({
   const { plan, parseError } = useMemo((): { plan?: AiBulkPlan; parseError?: string } => {
     if (!reply.trim()) return {};
     try {
-      return { plan: parseAiBulkResponse(reply, sources) };
+      const parsed = parseAiBulkResponse(reply, sources);
+      return {
+        plan: {
+          ...parsed,
+          updates: parsed.updates.filter((u) => !applied.has(`update:${u.id}`)),
+          deletes: parsed.deletes.filter((d) => !applied.has(`delete:${d.id}`)),
+          splits: parsed.splits.filter((sp) => !applied.has(`split:${sp.source.id}`)),
+        },
+      };
     } catch (error) {
       return { parseError: (error as Error).message };
     }
-  }, [reply, sources]);
+  }, [reply, sources, applied]);
 
   // Accounts the AI wants that the user doesn't have yet (it may propose an existing one).
   const newAccounts = useMemo(() => {
@@ -270,7 +287,7 @@ export function AiBulkEditPanel({
         }
         return undefined;
       };
-      const splitErrors: string[] = [];
+      const splitErrors: { id: string; error: string }[] = [];
       for (const split of p.splits) {
         const edited = p.updates.find((u) => u.id === split.source.id)?.fields ?? {};
         const type = String(edited.type ?? split.source.type);
@@ -285,26 +302,46 @@ export function AiBulkEditPanel({
           );
           await transactionsApi.splitTransaction(split.source.id, payload);
         } catch (error: any) {
-          splitErrors.push(
-            `${split.source.description || 'Transaction'}: ${error?.response?.data?.message || error.message}`,
-          );
+          splitErrors.push({
+            id: split.source.id,
+            error: error?.response?.data?.message || error.message,
+          });
         }
       }
       return { ...result, splitCount: p.splits.length - splitErrors.length, splitErrors };
     },
-    onSuccess: (result: any) => {
+    onSuccess: (result: any, { plan: p }) => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({ queryKey: ['accounts'] });
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       queryClient.invalidateQueries({ queryKey: ['groups'] });
       queryClient.invalidateQueries({ queryKey: queryKeys.changeHistory.all });
-      const failed = (result?.errors?.length ?? 0) + result.splitErrors.length;
-      const firstError = result?.errors?.[0]?.error ?? result.splitErrors[0];
+      const deleteIds = new Set(p.deletes.map((d) => d.id));
+      const failed: Record<string, string> = {};
+      for (const e of (result?.errors ?? []) as { id: string; error: string }[]) {
+        failed[`${deleteIds.has(e.id) ? 'delete' : 'update'}:${e.id}`] = e.error;
+      }
+      for (const e of result.splitErrors) failed[`split:${e.id}`] = e.error;
+      const failedCount = Object.keys(failed).length;
       const summary =
         `${result?.updatedCount ?? 0} updated, ${result?.deletedCount ?? 0} deleted` +
         (result.splitCount ? `, ${result.splitCount} split with people` : '');
-      if (failed) toast.error(`${summary}, ${failed} failed: ${firstError}`);
-      else toast.success(`${summary}. You can revert this from Past changes.`);
+      if (failedCount) {
+        // Stay here: the failed changes remain in the review with their reason.
+        const keys = [
+          ...p.updates.map((u) => `update:${u.id}`),
+          ...p.deletes.map((d) => `delete:${d.id}`),
+          ...p.splits.map((sp) => `split:${sp.source.id}`),
+        ];
+        setApplied((prev) => new Set([...prev, ...keys.filter((k) => !failed[k])]));
+        setFailures(failed);
+        toast.error(`${summary}. ${failedCount} could not be applied — see the review below.`);
+        requestAnimationFrame(() =>
+          reviewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }),
+        );
+        return;
+      }
+      toast.success(`${summary}. You can revert this from Past changes.`);
       setReply('');
       setInstruction('');
       setAnswers('');
@@ -454,6 +491,7 @@ export function AiBulkEditPanel({
                   key={u.id}
                   checked={!excluded.has(`update:${u.id}`)}
                   onToggle={() => toggle(`update:${u.id}`)}
+                  error={failures[`update:${u.id}`]}
                 >
                   <div className="truncate text-muted-foreground">
                     {String(u.source.date).slice(0, 10)} · {u.source.description} ·{' '}
@@ -489,6 +527,7 @@ export function AiBulkEditPanel({
                   key={`split-${sp.source.id}`}
                   checked={!excluded.has(`split:${sp.source.id}`)}
                   onToggle={() => toggle(`split:${sp.source.id}`)}
+                  error={failures[`split:${sp.source.id}`]}
                 >
                   <div className="truncate text-muted-foreground">
                     {String(sp.source.date).slice(0, 10)} · {sp.source.description} ·{' '}
@@ -510,6 +549,7 @@ export function AiBulkEditPanel({
                   key={d.id}
                   checked={!excluded.has(`delete:${d.id}`)}
                   onToggle={() => toggle(`delete:${d.id}`)}
+                  error={failures[`delete:${d.id}`]}
                 >
                   <span className="text-destructive">
                     Delete · {String(d.date).slice(0, 10)} · {d.description} · {d.amount}
@@ -538,10 +578,13 @@ export function AiBulkEditPanel({
 function ReviewRow({
   checked,
   onToggle,
+  error,
   children,
 }: {
   checked: boolean;
   onToggle: () => void;
+  /** Why the last apply of this change failed. */
+  error?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -553,7 +596,15 @@ function ReviewRow({
           className="mt-0.5"
           aria-label={checked ? 'Skip this change' : 'Keep this change'}
         />
-        <div className="min-w-0 flex-1">{children}</div>
+        <div className="min-w-0 flex-1">
+          {children}
+          {error && (
+            <p role="alert" className="mt-1 flex items-start gap-1.5 text-destructive">
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {error}
+            </p>
+          )}
+        </div>
       </label>
     </li>
   );

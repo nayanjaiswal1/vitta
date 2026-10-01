@@ -20,6 +20,7 @@ interface ConfigDrivenActionMenuProps {
   size?: 'sm' | 'md' | 'lg' | 'default';
   layout?: 'horizontal' | 'vertical';
   isLoading?: boolean;
+  className?: string;
 }
 
 /**
@@ -41,7 +42,8 @@ function mapActionVariantToButton(variant?: string): any {
  */
 function getActionColorClasses(variant?: string): string {
   const colorMap: Record<string, string> = {
-    default: 'text-primary hover:bg-primary/10',
+    // Filled primary button: keep its own foreground (text-primary here made the label invisible).
+    default: '',
     destructive: 'text-destructive hover:bg-destructive/10',
     secondary: 'text-muted-foreground hover:bg-muted',
     ghost: 'text-foreground hover:bg-muted/50',
@@ -60,16 +62,17 @@ export const ConfigDrivenActionMenu: React.FC<ConfigDrivenActionMenuProps> = ({
   size = 'sm',
   layout = 'horizontal',
   isLoading = false,
+  className,
 }) => {
   if (actions.length === 0) {
     return null;
   }
 
   const containerClass =
-    layout === 'vertical' ? 'flex flex-col gap-2' : 'flex gap-2 items-center justify-end';
+    layout === 'vertical' ? 'flex flex-col gap-2' : 'flex flex-wrap gap-2 items-center justify-end';
 
   return (
-    <div className={containerClass}>
+    <div className={className ?? containerClass}>
       {actions.map((action) => {
         const Icon = action.icon;
         const buttonVariant = mapActionVariantToButton(action.variant);

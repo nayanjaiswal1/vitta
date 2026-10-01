@@ -11,6 +11,8 @@ import {
 } from '@database/entities';
 import { DateRangeQueryDto, DateRangePreset } from './dto/analytics.dto';
 import { balanceEffects } from '../transactions/balance-effects';
+import { addCategorySpend, type CategorySpend } from './category-spend';
+import { buildSalaryFlow, defaultSalaryMonth } from './salary-flow';
 
 @Injectable()
 export class AnalyticsService {
@@ -27,39 +29,30 @@ export class AnalyticsService {
     private lendBorrowRepository: Repository<LedgerEntry>,
   ) {}
 
-  /** A transaction with line items attributes its amount to each line item's own category
-   * instead of the transaction's single categoryId — used everywhere category totals are
-   * built so split/multi-item transactions aren't lumped under one category (or ignored). */
-  private accumulateCategorySpend(
-    map: Map<string, { name: string; amount: number; count: number }>,
-    transaction: Transaction,
-  ): void {
-    const entries = transaction.lineItems?.length
-      ? transaction.lineItems.map((item) => ({
-          categoryId: item.categoryId,
-          categoryName: item.category?.name,
-          amount: Number(item.amount),
-        }))
-      : [
-          {
-            categoryId: transaction.categoryId,
-            categoryName: transaction.category?.name,
-            amount: Number(transaction.amount),
-          },
-        ];
-
-    for (const entry of entries) {
-      const key = entry.categoryId || 'uncategorized';
-      const name = entry.categoryName || 'Uncategorized';
-
-      if (!map.has(key)) {
-        map.set(key, { name, amount: 0, count: 0 });
-      }
-
-      const bucket = map.get(key)!;
-      bucket.amount += entry.amount;
-      bucket.count += 1;
-    }
+  /**
+   * Where one month's salary went (`month` is YYYY-MM); see buildSalaryFlow. Without a month,
+   * the current one — or last month during the first few days, before the salary is in.
+   */
+  async getSalaryFlow(userId: string, month = defaultSalaryMonth(), accountId?: string) {
+    const [year, mon] = month.split('-').map(Number);
+    const next = mon === 12 ? `${year + 1}-01` : `${year}-${String(mon + 1).padStart(2, '0')}`;
+    const [accounts, transactions] = await Promise.all([
+      this.accountRepository.find({ where: { userId } }),
+      // `date` is a DATE column, so plain YYYY-MM-DD bounds are timezone-safe.
+      this.transactionRepository
+        .createQueryBuilder('transaction')
+        .leftJoinAndSelect('transaction.category', 'category')
+        .leftJoinAndSelect('transaction.lineItems', 'lineItems')
+        .leftJoinAndSelect('lineItems.category', 'lineItemCategory')
+        .where('transaction.userId = :userId', { userId })
+        .andWhere('transaction.date >= :start AND transaction.date < :end', {
+          start: `${month}-01`,
+          end: `${next}-01`,
+        })
+        .andWhere('transaction.deletedAt IS NULL')
+        .getMany(),
+    ]);
+    return buildSalaryFlow({ month, accounts, transactions, accountId });
   }
 
   /** Amount of `transaction` attributable to `categoryId` — sums matching line items when
@@ -165,11 +158,11 @@ export class AnalyticsService {
     };
 
     // Category breakdown for expenses
-    const categoryMap = new Map<string, { name: string; amount: number; count: number }>();
+    const categoryMap = new Map<string, CategorySpend>();
     for (const transaction of currentTransactions.filter(
       (t) => t.type === TransactionType.EXPENSE,
     )) {
-      this.accumulateCategorySpend(categoryMap, transaction);
+      addCategorySpend(categoryMap, transaction);
     }
 
     const totalCategorySpent = Array.from(categoryMap.values()).reduce(
@@ -337,10 +330,10 @@ export class AnalyticsService {
       .getMany();
 
     // LedgerGroup by category
-    const categoryMap = new Map<string, { name: string; amount: number; count: number }>();
+    const categoryMap = new Map<string, CategorySpend>();
 
     for (const transaction of transactions) {
-      this.accumulateCategorySpend(categoryMap, transaction);
+      addCategorySpend(categoryMap, transaction);
     }
 
     const totalSpent = Array.from(categoryMap.values()).reduce((sum, cat) => sum + cat.amount, 0);
@@ -385,10 +378,10 @@ export class AnalyticsService {
       .andWhere('transaction.deletedAt IS NULL')
       .getMany();
 
-    const categoryMap = new Map<string, { name: string; amount: number; count: number }>();
+    const categoryMap = new Map<string, CategorySpend>();
 
     for (const transaction of transactions) {
-      this.accumulateCategorySpend(categoryMap, transaction);
+      addCategorySpend(categoryMap, transaction);
     }
 
     const totalIncome = Array.from(categoryMap.values()).reduce((sum, cat) => sum + cat.amount, 0);

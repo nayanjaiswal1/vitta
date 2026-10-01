@@ -56,7 +56,7 @@ import { TransactionTable } from '../components/TransactionTable';
 import TransactionDetailDrawer from '../components/TransactionDetailDrawer';
 import { LinkTransactionModal } from '../components/LinkTransactionModal';
 import { SplitTransactionModal } from '../components/SplitTransactionModal';
-import { AiSyncMode, AiSyncModal } from '@/features/statement-sync/components/AiSyncModal';
+import type { AiSyncMode, AiSyncState } from '@/features/statement-sync/pages/AiSyncPage';
 import { TradingModal } from '../components/TradingModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -72,14 +72,12 @@ import { Button } from '@/components/ui/button';
 import { extractArrayData } from '@/utils/response';
 import { hasNoDataYet } from '@/lib/utils';
 import type { Transaction } from '@/types/entities';
-import { useDeleteTransaction, useVerifyTransaction } from '../hooks/useTransactionMutations';
+import { useDeleteTransaction } from '../hooks/useTransactionMutations';
 
 interface ModalState {
   historyTransaction: Transaction | null;
   linkTransaction: Transaction | null;
   isFileUploadOpen: boolean;
-  /** The AI sync & edit modal's opening mode; null = closed. */
-  aiSyncMode: AiSyncMode | null;
   isTradingOpen: boolean;
 }
 
@@ -95,7 +93,6 @@ export default function TransactionsPage() {
     historyTransaction: null,
     linkTransaction: null,
     isFileUploadOpen: false,
-    aiSyncMode: null,
     isTradingOpen: false,
   });
   const isMobile = useIsMobile();
@@ -176,7 +173,6 @@ export default function TransactionsPage() {
   const { data: splitTransactionData } = useTransactionById(splitTransactionId!);
 
   const deleteTransaction = useDeleteTransaction();
-  const verifyTransaction = useVerifyTransaction();
 
   const bulkDeleteMutation = useMutation({
     mutationFn: transactionsApi.bulkDelete,
@@ -216,10 +212,6 @@ export default function TransactionsPage() {
       toast.error(error.response?.data?.message || 'Failed to upload attachments');
     },
   });
-
-  const handleEdit = (transaction: any) => {
-    navigate(`/transactions/edit/${transaction.id}`);
-  };
 
   const handleRowClick = (transaction: any) => {
     // Use the navigation hook to handle click - navigates to source if available
@@ -275,6 +267,7 @@ export default function TransactionsPage() {
       confirmLabel: 'Delete',
       onConfirm: async () => {
         await deleteTransaction.mutateAsync(id);
+        removeParam('transactionId');
       },
     });
   };
@@ -289,10 +282,6 @@ export default function TransactionsPage() {
         await bulkDeleteMutation.mutateAsync(selectedIds);
       },
     });
-  };
-
-  const handleVerify = (transaction: Transaction) => {
-    verifyTransaction.mutate({ id: transaction.id, version: transaction.version });
   };
 
   const handleBulkVerify = async () => {
@@ -398,6 +387,12 @@ export default function TransactionsPage() {
   // Calculate metrics for status bar
   const transactionData = extractArrayData(transactions);
   const selectedTransactions = transactionData.filter((t: any) => selectedIds.includes(t.id));
+  const openAiSync = (mode: AiSyncMode) =>
+    navigate(`/transactions/ai-sync?mode=${mode}`, {
+      state: {
+        transactions: selectedIds.length > 0 ? selectedTransactions : transactionData,
+      } satisfies AiSyncState,
+    });
 
   const hasNoTransactions = hasNoDataYet(
     isLoading,
@@ -557,9 +552,7 @@ export default function TransactionsPage() {
                       <Upload className="mr-2 h-4 w-4" />
                       Import Invoice
                     </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => setModals((prev) => ({ ...prev, aiSyncMode: 'statement' }))}
-                    >
+                    <DropdownMenuItem onClick={() => openAiSync('statement')}>
                       <Sparkles className="mr-2 h-4 w-4" />
                       AI sync &amp; edit
                     </DropdownMenuItem>
@@ -579,7 +572,7 @@ export default function TransactionsPage() {
 
       {/* Filter chips: quick dropdowns plus any other active filters */}
       {!hasNoTransactions && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>*]:shrink-0">
           <QuickFilterChips
             filters={filters}
             accounts={extractArrayData(accounts as any)}
@@ -621,49 +614,49 @@ export default function TransactionsPage() {
         </div>
       )}
 
-      {/* Bulk Actions - Responsive */}
+      {/* Bulk actions: a sticky bar on phones (long-press a row to select), inline on desktop */}
       {selectedIds.length > 0 && (
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-lg bg-primary/10 px-3 sm:px-4 py-3">
-          <span className="text-xs sm:text-sm font-medium text-foreground">
-            {selectedIds.length} transaction(s) selected
-          </span>
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <Button
-              onClick={() => setModals((prev) => ({ ...prev, aiSyncMode: 'edit' }))}
-              variant="outline"
-              className="flex-1 sm:flex-none"
-            >
-              <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              <span>AI edit</span>
-            </Button>
-            <Button
-              onClick={() => setModals((prev) => ({ ...prev, isTradingOpen: true }))}
-              variant="outline"
-              className="flex-1 sm:flex-none"
-              title="Money put into an investment or sent to / received from a broker: a transfer, not income or expense"
-            >
-              <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              <span>Invest / Trading</span>
-            </Button>
-            <Button onClick={handleBulkVerify} variant="default" className="flex-1 sm:flex-none">
-              <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              <span>Verify Selected</span>
-            </Button>
-            <Button
-              onClick={handleBulkDelete}
-              variant="destructive"
-              className="flex-1 sm:flex-none"
-            >
-              <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              <span>Delete Selected</span>
-            </Button>
+        <div className="sticky top-0 z-20 -mx-4 border-b border-border bg-background/95 px-4 py-2.5 backdrop-blur sm:static sm:mx-0 sm:rounded-lg sm:border-0 sm:bg-primary/10 sm:px-4 sm:py-3">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-sm font-medium text-foreground">
+              {selectedIds.length} selected
+            </span>
             <Button
               onClick={() => setSelectedIds([])}
-              variant="outline"
-              className="flex-1 sm:flex-none"
+              variant="ghost"
+              size="sm"
+              aria-label="Clear selection"
             >
-              Cancel
+              <X className="h-4 w-4" />
+              <span className="hidden sm:inline">Cancel</span>
             </Button>
+          </div>
+          <div className="mt-2 grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
+            {[
+              { label: 'AI edit', icon: Sparkles, onClick: () => openAiSync('edit') },
+              {
+                label: 'Invest',
+                icon: TrendingUp,
+                onClick: () => setModals((prev) => ({ ...prev, isTradingOpen: true })),
+                title:
+                  'Money put into an investment or sent to / received from a broker: a transfer, not income or expense',
+              },
+              { label: 'Verify', icon: ShieldCheck, onClick: handleBulkVerify },
+              { label: 'Delete', icon: Trash2, onClick: handleBulkDelete, danger: true },
+            ].map(({ label, icon: Icon, onClick, title, danger }) => (
+              <Button
+                key={label}
+                onClick={onClick}
+                variant="outline"
+                title={title}
+                className={`h-auto flex-col gap-1 px-1 py-2 text-xs sm:h-9 sm:flex-row sm:px-3 sm:text-sm ${
+                  danger ? 'text-destructive hover:bg-destructive/10' : ''
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </Button>
+            ))}
           </div>
         </div>
       )}
@@ -674,15 +667,9 @@ export default function TransactionsPage() {
           transactions={transactions || []}
           getCategoryName={getCategoryName}
           getAccountName={getAccountName}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onHistory={handleHistory}
-          onUnmerge={handleUnmerge}
-          onVerify={handleVerify}
           onRowClick={handleRowClick}
-          selectable
           selectedIds={selectedIds}
-          onSelectOne={handleSelectOne}
+          onToggleSelect={handleSelectOne}
           onAddFirst={() =>
             navigate('/transactions/new', {
               state: filters.accountId ? { defaultAccountId: filters.accountId } : undefined,
@@ -738,6 +725,9 @@ export default function TransactionsPage() {
         open={!!selectedTransactionId}
         onClose={handleCloseDrawer}
         onEdit={(transaction) => navigate(`/transactions/edit/${transaction.id}`)}
+        onDelete={handleDelete}
+        onHistory={handleHistory}
+        onUnmerge={handleUnmerge}
         onAddRefund={(purchase) =>
           navigate('/transactions/new', {
             state: {
@@ -764,17 +754,6 @@ export default function TransactionsPage() {
         transaction={modals.linkTransaction}
       />
 
-      <AiSyncModal
-        isOpen={modals.aiSyncMode !== null}
-        initialMode={modals.aiSyncMode ?? 'statement'}
-        onClose={() => {
-          setModals((prev) => ({ ...prev, aiSyncMode: null }));
-          setSelectedIds([]);
-        }}
-        transactions={selectedIds.length > 0 ? selectedTransactions : transactionData}
-        categories={categories || []}
-      />
-
       {modals.isTradingOpen && (
         <TradingModal
           isOpen
@@ -795,7 +774,7 @@ export default function TransactionsPage() {
       />
 
       {/* Excel-style Status Bar */}
-      {transactionData.length > 0 && <StatusBar items={statusBarItems} />}
+      {transactionData.length > 0 && !isMobile && <StatusBar items={statusBarItems} />}
     </div>
   );
 }

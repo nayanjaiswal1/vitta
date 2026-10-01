@@ -27,7 +27,7 @@ export interface UsePrefetchOptions<T> {
  * @example
  * ```ts
  * const prefetchTransaction = usePrefetchQuery({
- *   queryKey: ['transaction', id],
+ *   queryKey: ['transactions', 'detail', id],
  *   queryFn: () => transactionsApi.getById(id),
  * });
  *
@@ -122,7 +122,7 @@ export interface UsePrefetchOnHoverOptions<T> extends Omit<UsePrefetchOptions<T>
  * @example
  * ```ts
  * const { prefetch, onMouseEnter, onMouseLeave } = usePrefetchOnHover({
- *   queryKey: ['transaction', id],
+ *   queryKey: ['transactions', 'detail', id],
  *   queryFn: () => transactionsApi.getById(id),
  *   delay: 200, // ms to wait before prefetching
  * });

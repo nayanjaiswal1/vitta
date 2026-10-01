@@ -24,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { sourceTypeIconMap, sourceTypeLabels, sourceTypeColors } from '../utils/transactionIcons';
+import { QuickMarkDropdown } from './QuickMarkDropdown';
 import { TransactionIcon } from './TransactionIcon';
 import { AiBulkEditPanel } from './AiBulkEditPanel';
 import { useUpdateTransaction } from '../hooks/useTransactionMutations';
@@ -53,6 +54,9 @@ interface TransactionDetailDrawerProps {
   onSplit?: (transaction: any) => void;
   /** Record cashback/a refund against this purchase (offered on expenses). */
   onAddRefund?: (transaction: any) => void;
+  onDelete?: (id: string) => void;
+  onHistory?: (transaction: any) => void;
+  onUnmerge?: (id: string) => void;
 }
 
 const KIND_BADGE_CLASS = {
@@ -73,6 +77,9 @@ export default function TransactionDetailDrawer({
   onLink,
   onSplit,
   onAddRefund,
+  onDelete,
+  onHistory,
+  onUnmerge,
 }: TransactionDetailDrawerProps) {
   const navigate = useNavigate();
   const [splitMethod, setSplitMethod] = useState('equal');
@@ -620,12 +627,16 @@ export default function TransactionDetailDrawer({
             </div>
 
             {/* Actions footer */}
-            <div className="shrink-0 border-t border-border bg-card p-4">
+            <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border bg-card p-4">
+              <QuickMarkDropdown transaction={transaction} variant="button" />
               <ConfigDrivenActionMenu
                 actions={getFilteredActions(TRANSACTION_DETAIL_ACTIONS, transaction, {
                   onEdit: true,
                   onLink: !!onLink,
                   onSplit: !!onSplit,
+                  onDelete: !!onDelete,
+                  onHistory: !!onHistory,
+                  onUnmerge: !!onUnmerge,
                 })}
                 transaction={transaction}
                 onAction={(actionId: string) => {
@@ -652,10 +663,19 @@ export default function TransactionDetailDrawer({
                     case 'ai_fill':
                       setAiFillFor(transaction.id);
                       break;
+                    case 'history':
+                      onHistory?.(transaction);
+                      break;
+                    case 'unmerge':
+                      onUnmerge?.(transaction.id);
+                      break;
+                    case 'delete':
+                      onDelete?.(transaction.id);
+                      break;
                   }
                 }}
                 variant="button"
-                layout="horizontal"
+                className="contents"
               />
             </div>
           </>
