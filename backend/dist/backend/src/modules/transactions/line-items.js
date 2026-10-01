@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CHARGES_LINE = exports.MAX_LINE_ITEMS = void 0;
+exports.round2 = exports.CHARGES_LINE = exports.MAX_LINE_ITEMS = void 0;
 exports.buildLineItems = buildLineItems;
 exports.fitLineItemsToTotal = fitLineItemsToTotal;
 exports.readLineItems = readLineItems;
@@ -11,6 +11,7 @@ exports.MAX_LINE_ITEMS = 200;
 exports.CHARGES_LINE = 'Tax & other charges';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const round2 = (n) => Math.round(n * 100) / 100;
+exports.round2 = round2;
 const normalizeName = (name) => name
     .toLowerCase()
     .replace(/&/g, 'and')
@@ -27,17 +28,17 @@ async function buildLineItems(manager, userId, raw, total) {
     return fitLineItemsToTotal(resolved, total);
 }
 function fitLineItemsToTotal(items, total) {
-    const target = round2(total);
+    const target = (0, exports.round2)(total);
     if (!items.length || !(target > 0))
         return [];
-    const sum = round2(items.reduce((s, i) => s + i.amount, 0));
+    const sum = (0, exports.round2)(items.reduce((s, i) => s + i.amount, 0));
     if (Math.abs(sum - target) < 0.005)
         return items;
     if (sum < target)
-        return [...items, { description: exports.CHARGES_LINE, amount: round2(target - sum) }];
-    const scaled = items.map((i) => ({ ...i, amount: round2((i.amount * target) / sum) }));
+        return [...items, { description: exports.CHARGES_LINE, amount: (0, exports.round2)(target - sum) }];
+    const scaled = items.map((i) => ({ ...i, amount: (0, exports.round2)((i.amount * target) / sum) }));
     const largest = scaled.reduce((a, b) => (b.amount > a.amount ? b : a));
-    largest.amount = round2(largest.amount + target - scaled.reduce((s, i) => s + i.amount, 0));
+    largest.amount = (0, exports.round2)(largest.amount + target - scaled.reduce((s, i) => s + i.amount, 0));
     return scaled.filter((i) => i.amount >= 0.01);
 }
 function readLineItems(raw) {
@@ -58,7 +59,7 @@ function readLineItems(raw) {
                 description: String(i.description ?? i.name ?? '')
                     .trim()
                     .slice(0, 500) || `Item ${index + 1}`,
-                amount: round2(amount),
+                amount: (0, exports.round2)(amount),
                 ...(Number.isFinite(quantity) && quantity > 0 && { quantity }),
                 ...(typeof i.categoryId === 'string' &&
                     UUID_RE.test(i.categoryId) && {

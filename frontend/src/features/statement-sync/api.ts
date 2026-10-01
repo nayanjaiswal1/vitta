@@ -68,6 +68,11 @@ export interface PreviewStatement {
   account: { id: string; name: string; type: string; currency: string } | null;
   matchReason: string | null;
   errors: { row: number; message: string }[];
+  /**
+   * The statement's balance at the end of `date`; `app` is what the app shows for that day
+   * (null for an account that doesn't exist yet). Applying sets the account to match.
+   */
+  balance?: { date: string; amount: number; app: number | null };
   lines: {
     tx: StatementTx;
     match: AppTx | null;
@@ -125,6 +130,8 @@ export interface ApplyPayload {
     items?: StatementItem[];
   }[];
   deletes: string[];
+  /** Statement balances on a date; the account's balance is set to match (later rows on top). */
+  balances: { accountId?: string; newAccountKey?: string; date: string; amount: number }[];
   /** App transactions the statement confirms as they are; marked "verified by statement". */
   verifiedIds: string[];
   reconciledAccountIds: string[];
@@ -137,7 +144,11 @@ export interface ApplyResult {
   accountsCreated: number;
   /** New-account key (`new:<statement index>`) → the id of the account created for it. */
   newAccountIds: Record<string, string>;
-  failures: { kind: 'account' | 'create' | 'update' | 'delete'; id: string; message: string }[];
+  failures: {
+    kind: 'account' | 'create' | 'update' | 'delete' | 'balance';
+    id: string;
+    message: string;
+  }[];
   /** The upload's entry in the change history, for undo; null when nothing changed. */
   changeSetId: string | null;
 }

@@ -218,6 +218,10 @@ export function StatementReviewCard({
         </p>
       )}
 
+      {statement.balance && target && (
+        <BalanceNote balance={statement.balance} currency={currency} />
+      )}
+
       {!target && (
         <p
           role="alert"
@@ -571,5 +575,31 @@ function TxSummary({
         {formatCurrency(amount, currency)}
       </span>
     </div>
+  );
+}
+
+/** The statement's balance on its date vs. the app's; applying sets the account to match. */
+function BalanceNote({
+  balance: { date, amount, app },
+  currency,
+}: {
+  balance: NonNullable<PreviewStatement['balance']>;
+  currency: string;
+}) {
+  const statementBalance = formatCurrency(amount, currency);
+  if (app !== null && Math.abs(app - amount) < 0.005) {
+    return (
+      <p className="flex items-center gap-2 border-b border-border px-4 py-3 text-sm text-muted-foreground">
+        <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
+        Balance on {date} matches the statement ({statementBalance}).
+      </p>
+    );
+  }
+  return (
+    <p className="border-b border-border bg-info/10 px-4 py-3 text-sm text-info">
+      Statement balance on {date}: <span className="font-medium">{statementBalance}</span>
+      {app !== null && <> (the app shows {formatCurrency(app, currency)})</>}. Applying sets the
+      account’s balance to this on that day; transactions after it are added on top.
+    </p>
   );
 }

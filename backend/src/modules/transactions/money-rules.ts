@@ -16,6 +16,8 @@ export const MONEY_RULES = {
     'Most payees are merchants or businesses. A payment to or from a person I know (the name of a person, e.g. in a UPI line — not a shop) is money between us, not my spending: money I sent that they owe back is a loan to them, a bill we shared is split with them (my part only is my spending), and money they sent me is them paying me back or lending to me. Put it in our one-to-one or the right group (create it if missing). Ask me if you are not sure whether a name is a person or a merchant.',
   unclear:
     'When you cannot tell whether a payment is spending, a transfer or an investment, or which of my accounts it belongs to, ask me instead of guessing. If it needs an account I do not have yet (e.g. an investment platform), ask whether to create it and with which type — never silently put it on another account.',
+  balance:
+    'A balance printed on a statement (opening, closing, available) is the account\'s real balance at the end of that date, negative when money is owed (credit card, loan). It is never a transaction: do not record it as one, and never add a "balance adjustment" transaction to make a balance match — the app sets the account to the statement\'s closing balance on its date, with later transactions added on top.',
   fees: 'description is the merchant/payee only; fee or tax breakdowns like "(Forex Fee = 22.59, GST = 4.06)" go in notes.',
 } as const;
 

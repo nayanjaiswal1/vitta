@@ -31,6 +31,9 @@ import {
   StatementProcessingMethod,
 } from './dto/process-statement-with-password.dto';
 import { encrypt, decrypt } from '@/common/utils/encryption.util';
+import { setBalanceAsOf } from '../transactions/balance-effects';
+import { parseDate } from '../statement-sync/statement-format';
+import { ParsedTransaction } from '../import/bank-statement-regex-parser.service';
 import { StorageService } from '@common/storage/storage.service';
 import { createHash, randomUUID } from 'crypto';
 import * as fs from 'fs';
@@ -84,6 +87,45 @@ interface StatementProcessingExecutionOptions {
 }
 
 const REVIEW_CONFIDENCE_THRESHOLD = 75;
+
+/**
+ * The balance a parsed statement proves, and the day it's for: its closing balance on the
+ * period's last day (else its last line's), else the running balance of its latest line.
+ * Card/loan statements print the amount owed, which is a negative balance in the app.
+ */
+function closingBalanceAnchor(
+  parsed: {
+    closingBalance?: number;
+    statementPeriod?: { to?: string | Date };
+    transactions?: ParsedTransaction[];
+  },
+  accountType: AccountType | undefined,
+): { date: string; amount: number } | null {
+  const lines = (parsed.transactions ?? [])
+    .map((t) => ({ date: parseDate(t.date), balance: t.balance }))
+    .filter((t): t is { date: string; balance: number | undefined } => !!t.date);
+  // Latest day wins; on a tie the later line (statements list a day's lines in order).
+  const latest = (list: typeof lines) =>
+    list.reduce<(typeof lines)[number] | undefined>(
+      (a, t) => (!a || t.date >= a.date ? t : a),
+      undefined,
+    );
+
+  let anchor: { date: string; amount: number } | null = null;
+  const closing = Number(parsed.closingBalance);
+  if (parsed.closingBalance != null && Number.isFinite(closing)) {
+    const date = parseDate(parsed.statementPeriod?.to) ?? latest(lines)?.date;
+    if (date) anchor = { date, amount: closing };
+  } else {
+    const last = latest(
+      lines.filter((t) => Number.isFinite(Number(t.balance)) && t.balance != null),
+    );
+    if (last) anchor = { date: last.date, amount: Number(last.balance) };
+  }
+  if (!anchor) return null;
+  const owed = accountType === AccountType.CARD || accountType === AccountType.LOAN;
+  return owed ? { ...anchor, amount: -Math.abs(anchor.amount) } : anchor;
+}
 const ESSENTIAL_DOCUMENT_FIELDS = ['merchantName', 'amount', 'date'];
 
 @Injectable()
@@ -1118,10 +1160,18 @@ export class DocumentProcessingService {
             },
           );
 
+        // The statement's closing balance is the account's real balance on that day: set it,
+        // with anything recorded after that day added on top.
+        const anchor = closingBalanceAnchor(parseResult, account?.type);
+        const balanceSet =
+          anchor &&
+          (await setBalanceAsOf(manager, userId, dto.accountId!, anchor.date, anchor.amount));
+
         response.extractedData = {
           ...response.extractedData,
           importedTransactionIds: importedTransactions.map((transaction) => transaction.id),
           importedTransactionCount: importedTransactions.length,
+          ...(anchor && { balanceAnchor: { ...anchor, changed: !!balanceSet } }),
         };
         response.errorMessage = this.getStatementProcessingMessage(
           parseResult.validationIssues as

@@ -387,7 +387,11 @@ export default function AccountDetailPage() {
             <div className="p-6 bg-muted/30 min-h-[500px]">
               {activeTab === 'transactions' && <TransactionsTab accountId={account.id ?? id!} />}
               {activeTab === 'statements' && !isCashAccount(account.type) && (
-                <StatementsTab accountId={account.id ?? id!} accountName={account.name} />
+                <StatementsTab
+                  accountId={account.id ?? id!}
+                  accountName={account.name}
+                  currency={account.currency}
+                />
               )}
             </div>
           </div>

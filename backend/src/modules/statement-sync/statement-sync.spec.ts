@@ -22,6 +22,8 @@ describe('parseStatementFile', () => {
       bankName: 'HDFC Bank',
       type: 'bank',
       currency: 'INR',
+      closingBalance: 71651.5,
+      closingDate: '2026-09-30',
     });
     expect(statement.transactions).toHaveLength(3);
     // Invoice items stay structured (they become line items), never text in notes.

@@ -170,6 +170,7 @@ export function buildApplyPayload(
     creates: [],
     updates: [],
     deletes: [],
+    balances: [],
     verifiedIds: [],
     reconciledAccountIds: [],
   };
@@ -207,6 +208,11 @@ export function buildApplyPayload(
         accountNumberLast4: source.accountNumberLast4,
         openingBalance: source.openingBalance,
       });
+    }
+
+    const { balance } = statement;
+    if (balance && (balance.app === null || Math.abs(balance.app - balance.amount) >= 0.005)) {
+      payload.balances.push({ ...target, date: balance.date, amount: balance.amount });
     }
 
     let leftovers = statement.errors.length;
@@ -258,4 +264,4 @@ export function buildApplyPayload(
 }
 
 export const actionCount = (p: ApplyPayload) =>
-  p.creates.length + p.updates.length + p.deletes.length;
+  p.creates.length + p.updates.length + p.deletes.length + p.balances.length;

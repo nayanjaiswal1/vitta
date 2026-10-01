@@ -14,6 +14,7 @@ import {
 import { AccountMatchingService } from '../accounts/account-matching.service';
 import { TransactionsService } from '../transactions/transactions.service';
 import { itemCategoryNames } from '../transactions/line-items';
+import { balanceOn, setBalanceAsOf } from '../transactions/balance-effects';
 import { MONEY_RULES_TEXT } from '../transactions/money-rules';
 import {
   ChangeHistoryService,
@@ -51,7 +52,7 @@ const NEW_ACCOUNT_TYPE: Record<NewAccountType, AccountType> = {
 };
 
 export interface SyncFailure {
-  kind: 'account' | 'create' | 'update' | 'delete';
+  kind: 'account' | 'create' | 'update' | 'delete' | 'balance';
   /** New-account key, accountId for creates (applied per account), transactionId otherwise. */
   id: string;
   message: string;
@@ -249,6 +250,32 @@ export class StatementSyncService {
       }
     }
 
+    // The statement's balance on its date is the truth: the account's balance becomes that
+    // plus whatever is recorded after that date. Last, so a revert restores it first.
+    for (const b of dto.balances ?? []) {
+      const accountId = b.accountId ?? (b.newAccountKey && newAccountIds.get(b.newAccountKey));
+      if (!accountId) continue;
+      try {
+        const set = await setBalanceAsOf(
+          this.accountRepository.manager,
+          userId,
+          accountId,
+          b.date,
+          b.amount,
+        );
+        if (set) {
+          changes.push({
+            entity: 'account',
+            id: accountId,
+            action: 'update',
+            before: { balance: set.before },
+          });
+        }
+      } catch (error) {
+        failures.push({ kind: 'balance', id: accountId, message: messageOf(error) });
+      }
+    }
+
     // Update/delete failures aren't attributable to an account without another lookup, so any
     // failure at all withholds the "reconciled" mark — the user re-runs the sync to finish.
     if (dto.reconciledAccountIds.length && failures.length === 0) {
@@ -398,6 +425,13 @@ export class StatementSyncService {
       },
       matchReason,
       errors: statement.errors,
+      // The statement's balance, and what the app shows for that same day (before applying).
+      balance: statement.balance && {
+        ...statement.balance,
+        app: account
+          ? await balanceOn(this.accountRepository.manager, account, statement.balance.date)
+          : null,
+      },
     };
 
     if (!account || !statement.transactions.length) {

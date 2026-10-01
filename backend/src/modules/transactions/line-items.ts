@@ -24,7 +24,7 @@ export const MAX_LINE_ITEMS = 200;
 export const CHARGES_LINE = 'Tax & other charges';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
+export const round2 = (n: number) => Math.round(n * 100) / 100;
 const normalizeName = (name: string) =>
   name
     .toLowerCase()

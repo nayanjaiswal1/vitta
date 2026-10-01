@@ -20,6 +20,7 @@ const entities_1 = require("../../database/entities");
 const account_matching_service_1 = require("../accounts/account-matching.service");
 const transactions_service_1 = require("../transactions/transactions.service");
 const line_items_1 = require("../transactions/line-items");
+const balance_effects_1 = require("../transactions/balance-effects");
 const money_rules_1 = require("../transactions/money-rules");
 const change_history_service_1 = require("../change-history/change-history.service");
 const statement_format_1 = require("./statement-format");
@@ -188,6 +189,25 @@ let StatementSyncService = class StatementSyncService {
                 failures.push({ kind: 'delete', id, message: messageOf(error) });
             }
         }
+        for (const b of dto.balances ?? []) {
+            const accountId = b.accountId ?? (b.newAccountKey && newAccountIds.get(b.newAccountKey));
+            if (!accountId)
+                continue;
+            try {
+                const set = await (0, balance_effects_1.setBalanceAsOf)(this.accountRepository.manager, userId, accountId, b.date, b.amount);
+                if (set) {
+                    changes.push({
+                        entity: 'account',
+                        id: accountId,
+                        action: 'update',
+                        before: { balance: set.before },
+                    });
+                }
+            }
+            catch (error) {
+                failures.push({ kind: 'balance', id: accountId, message: messageOf(error) });
+            }
+        }
         if (dto.reconciledAccountIds.length && failures.length === 0) {
             const accounts = await this.accountRepository.find({
                 where: { id: (0, typeorm_2.In)(dto.reconciledAccountIds), userId },
@@ -290,6 +310,12 @@ let StatementSyncService = class StatementSyncService {
             },
             matchReason,
             errors: statement.errors,
+            balance: statement.balance && {
+                ...statement.balance,
+                app: account
+                    ? await (0, balance_effects_1.balanceOn)(this.accountRepository.manager, account, statement.balance.date)
+                    : null,
+            },
         };
         if (!account || !statement.transactions.length) {
             return {

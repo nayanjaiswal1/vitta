@@ -16,10 +16,12 @@ import {
 } from 'lucide-react';
 import { StatementUploadFlow, type StatementUploadFlowHandle } from './StatementUploadFlow';
 import { toast } from 'react-hot-toast';
+import { formatCurrency } from '@/lib/utils';
 
 interface StatementsTabProps {
   accountId: string;
   accountName?: string;
+  currency?: string;
 }
 
 interface StatementItem {
@@ -41,6 +43,8 @@ interface StatementItem {
       bankName?: string;
       openingBalance?: number;
       closingBalance?: number;
+      /** The statement's closing balance the account was set to, on that day. */
+      balanceAnchor?: { date: string; amount: number; changed: boolean };
       statementPeriod?: {
         from: string;
         to: string;
@@ -58,7 +62,11 @@ interface StatementItem {
 
 type StatusFilter = 'all' | 'completed' | 'processing' | 'failed';
 
-export const StatementsTab = ({ accountId, accountName = 'Account' }: StatementsTabProps) => {
+export const StatementsTab = ({
+  accountId,
+  accountName = 'Account',
+  currency = 'USD',
+}: StatementsTabProps) => {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [showUpload, setShowUpload] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -447,6 +455,18 @@ export const StatementsTab = ({ accountId, accountName = 'Account' }: Statements
                           </div>
                         </div>
                       </div>
+                    )}
+
+                    {extractedData?.balanceAnchor && (
+                      <p className="pt-3 border-t border-border text-xs text-muted-foreground">
+                        Balance on {extractedData.balanceAnchor.date}:{' '}
+                        <span className="font-medium text-foreground">
+                          {formatCurrency(extractedData.balanceAnchor.amount, currency)}
+                        </span>
+                        {extractedData.balanceAnchor.changed
+                          ? ' — account balance updated to match, later transactions added on top'
+                          : ' — matched the account'}
+                      </p>
                     )}
 
                     {/* Processing Message */}

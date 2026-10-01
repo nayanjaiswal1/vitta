@@ -67,12 +67,36 @@ const transaction_document_ingestion_service_1 = require("../transactions/transa
 const transactions_service_1 = require("../transactions/transactions.service");
 const process_statement_with_password_dto_1 = require("./dto/process-statement-with-password.dto");
 const encryption_util_1 = require("../../common/utils/encryption.util");
+const balance_effects_1 = require("../transactions/balance-effects");
+const statement_format_1 = require("../statement-sync/statement-format");
 const storage_service_1 = require("../../common/storage/storage.service");
 const crypto_1 = require("crypto");
 const fs = __importStar(require("fs"));
 const os = __importStar(require("os"));
 const path = __importStar(require("path"));
 const REVIEW_CONFIDENCE_THRESHOLD = 75;
+function closingBalanceAnchor(parsed, accountType) {
+    const lines = (parsed.transactions ?? [])
+        .map((t) => ({ date: (0, statement_format_1.parseDate)(t.date), balance: t.balance }))
+        .filter((t) => !!t.date);
+    const latest = (list) => list.reduce((a, t) => (!a || t.date >= a.date ? t : a), undefined);
+    let anchor = null;
+    const closing = Number(parsed.closingBalance);
+    if (parsed.closingBalance != null && Number.isFinite(closing)) {
+        const date = (0, statement_format_1.parseDate)(parsed.statementPeriod?.to) ?? latest(lines)?.date;
+        if (date)
+            anchor = { date, amount: closing };
+    }
+    else {
+        const last = latest(lines.filter((t) => Number.isFinite(Number(t.balance)) && t.balance != null));
+        if (last)
+            anchor = { date: last.date, amount: Number(last.balance) };
+    }
+    if (!anchor)
+        return null;
+    const owed = accountType === enums_1.AccountType.CARD || accountType === enums_1.AccountType.LOAN;
+    return owed ? { ...anchor, amount: -Math.abs(anchor.amount) } : anchor;
+}
 const ESSENTIAL_DOCUMENT_FIELDS = ['merchantName', 'amount', 'date'];
 let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProcessingService {
     constructor(requestRepository, reviewRepository, responseRepository, userRepository, trainingDataRepository, accountRepository, dataSource, aiService, geminiService, ocrSpaceService, bankStatementParser, statementMetadataExtractor, accountMatchingService, transactionDocumentIngestionService, transactionsService, storageService) {
@@ -747,10 +771,14 @@ let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProc
                     response,
                     parsedTransactions: parseResult.transactions || [],
                 });
+                const anchor = closingBalanceAnchor(parseResult, account?.type);
+                const balanceSet = anchor &&
+                    (await (0, balance_effects_1.setBalanceAsOf)(manager, userId, dto.accountId, anchor.date, anchor.amount));
                 response.extractedData = {
                     ...response.extractedData,
                     importedTransactionIds: importedTransactions.map((transaction) => transaction.id),
                     importedTransactionCount: importedTransactions.length,
+                    ...(anchor && { balanceAnchor: { ...anchor, changed: !!balanceSet } }),
                 };
                 response.errorMessage = this.getStatementProcessingMessage(parseResult.validationIssues, importedTransactions.length, parseResult.transactions.length);
                 response.documentSummary = this.buildDocumentSummary(response.extractedData, response.provider, response.confidence);

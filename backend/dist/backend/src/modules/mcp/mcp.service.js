@@ -18,6 +18,8 @@ const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const transactions_service_1 = require("../transactions/transactions.service");
 const money_rules_1 = require("../transactions/money-rules");
+const balance_effects_1 = require("../transactions/balance-effects");
+const statement_format_1 = require("../statement-sync/statement-format");
 const transaction_import_service_1 = require("../transactions/transaction-import.service");
 const accounts_service_1 = require("../accounts/accounts.service");
 const account_matching_service_1 = require("../accounts/account-matching.service");
@@ -50,6 +52,10 @@ const MAX_BULK_TRANSACTIONS = 200;
 const MAX_BULK_BUDGETS = 50;
 const MAX_PAGE_SIZE = 1000;
 const isoDate = { type: 'string', description: 'ISO 8601 date' };
+const balance = {
+    type: 'number',
+    description: 'An account balance; negative when money is owed (credit card, loan).',
+};
 function slugify(value) {
     return (value
         .trim()
@@ -102,14 +108,15 @@ exports.MCP_TOOLS = [
     {
         name: 'account_update_balance',
         category: 'accounts',
-        description: 'Overwrite an account’s cached balance directly.',
+        description: 'Set an account’s balance. With `asOf` (e.g. a statement’s closing date) `amount` is the balance at the end of that day and every transaction dated after it is added on top — use this for a balance printed on a statement. Without `asOf` it overwrites the current balance.',
         scopes: [entities_1.ApiTokenScope.ADMIN],
         inputSchema: {
             type: 'object',
             required: ['id', 'amount'],
             properties: {
                 id: { type: 'string', description: 'Account id or slug (from context_list)' },
-                amount: money,
+                amount: balance,
+                asOf: { type: 'string', description: 'YYYY-MM-DD: the day `amount` is the balance for' },
                 reason: { type: 'string' },
             },
         },
@@ -399,7 +406,10 @@ exports.MCP_TOOLS = [
             type: 'object',
             required: ['transactions'],
             properties: {
-                account: { type: 'object', description: 'Same shape as account_resolve match fields' },
+                account: {
+                    type: 'object',
+                    description: 'Same shape as account_resolve match fields, plus optional `closingBalance` (the balance printed on the statement; negative if owed on a card/loan) and `closingDate` (YYYY-MM-DD, defaults to the last transaction date). When given, the account balance is set to it on that day, with later transactions added on top.',
+                },
                 transactions: { type: 'array', items: { type: 'object' } },
             },
         },
@@ -887,7 +897,8 @@ let McpService = McpService_1 = class McpService {
         if ((data.transactions?.length || 0) > MAX_BULK_TRANSACTIONS) {
             throw new common_1.HttpException(`Too many transactions in one call (${data.transactions.length}, max ${MAX_BULK_TRANSACTIONS}). Split into multiple statement_import calls.`, common_1.HttpStatus.BAD_REQUEST);
         }
-        const accountResult = await this.accountMatchOrCreate(userId, data.account || {});
+        const { closingBalance, closingDate, ...match } = data.account || {};
+        const accountResult = await this.accountMatchOrCreate(userId, match);
         const results = [];
         let merged = 0;
         for (const tx of data.transactions || []) {
@@ -907,12 +918,27 @@ let McpService = McpService_1 = class McpService {
                 }));
             }
         }
+        const lastDay = (data.transactions || [])
+            .map((tx) => (0, statement_format_1.parseDate)(tx.date))
+            .filter((d) => !!d)
+            .sort()
+            .pop();
+        const balanceDate = (0, statement_format_1.parseDate)(closingDate) ?? lastDay;
+        const balanceSet = Number.isFinite(Number(closingBalance)) && closingBalance != null && balanceDate
+            ? {
+                date: balanceDate,
+                amount: Number(closingBalance),
+                changed: !!(await (0, balance_effects_1.setBalanceAsOf)(this.userRepository.manager, userId, accountResult.account.id, balanceDate, Number(closingBalance))),
+            }
+            : undefined;
         await this.auditAction(userId, {
             accountId: accountResult.account.id,
             accountCreated: accountResult.created,
             count: results.length,
+            ...(balanceSet && { balanceSet }),
         });
         return {
+            ...(balanceSet && { balance: balanceSet }),
             account: accountResult.account,
             accountCreated: accountResult.created,
             accountConfidence: accountResult.confidence,
@@ -922,6 +948,21 @@ let McpService = McpService_1 = class McpService {
         };
     }
     async accountUpdateBalance(userId, data) {
+        if (data.asOf) {
+            const day = (0, statement_format_1.parseDate)(data.asOf);
+            if (!day)
+                throw new common_1.HttpException('asOf must be a date (YYYY-MM-DD)', common_1.HttpStatus.BAD_REQUEST);
+            const id = (await this.resolveAccountId(userId, data.id));
+            const set = await (0, balance_effects_1.setBalanceAsOf)(this.userRepository.manager, userId, id, day, data.amount);
+            await this.auditAction(userId, {
+                accountId: id,
+                asOf: day,
+                balanceOnDay: data.amount,
+                ...(set && { previousBalance: set.before, newBalance: set.after }),
+                reason: data.reason,
+            });
+            return this.accountsService.findOne(id, userId);
+        }
         const id = (await this.resolveAccountId(userId, data.id));
         const current = await this.accountsService.findOne(id, userId);
         const delta = data.amount - Number(current.balance ?? 0);

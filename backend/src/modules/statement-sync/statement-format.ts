@@ -1,5 +1,5 @@
 import * as xlsx from 'xlsx';
-import { LineItemDraft, MAX_LINE_ITEMS, readLineItems } from '../transactions/line-items';
+import { LineItemDraft, MAX_LINE_ITEMS, readLineItems, round2 } from '../transactions/line-items';
 import { MONEY_RULES } from '../transactions/money-rules';
 
 /**
@@ -29,6 +29,9 @@ export interface StatementAccountRef {
   type?: NewAccountType;
   currency?: string;
   openingBalance?: number;
+  /** The balance printed at the end of the statement, on `closingDate`. */
+  closingBalance?: number;
+  closingDate?: string; // YYYY-MM-DD
 }
 
 export interface StatementTx {
@@ -45,10 +48,17 @@ export interface StatementTx {
   items?: LineItemDraft[];
 }
 
+/** The account's real balance at the end of `date` (after that day's transactions). */
+export interface BalanceAnchor {
+  date: string; // YYYY-MM-DD
+  amount: number;
+}
+
 export interface ParsedStatement {
   account: StatementAccountRef;
   transactions: StatementTx[];
   errors: RowError[];
+  balance?: BalanceAnchor;
 }
 
 export interface RowError {
@@ -85,6 +95,7 @@ export const SHEET_COLUMNS = [
   'notes',
   'account_type',
   'currency',
+  'balance',
 ] as const;
 
 export const JSON_TEMPLATE = {
@@ -96,6 +107,8 @@ export const JSON_TEMPLATE = {
         bankName: 'HDFC Bank',
         type: 'bank',
         currency: 'INR',
+        closingBalance: 71651.5,
+        closingDate: '2026-09-30',
       },
       transactions: [
         {
@@ -125,6 +138,11 @@ export const JSON_TEMPLATE = {
 
 export function buildTemplateWorkbook(): Buffer {
   const example = JSON_TEMPLATE.statements[0];
+  // Running balance per row, ending on the example's closing balance.
+  let balance = example.transactions.reduce(
+    (b, tx) => b - (tx.type === 'income' ? tx.amount : -tx.amount),
+    example.account.closingBalance,
+  );
   const rows = example.transactions.map((tx) => [
     example.account.name,
     example.account.accountNumberLast4,
@@ -137,6 +155,7 @@ export function buildTemplateWorkbook(): Buffer {
     '', // notes; itemised invoices need the JSON format
     example.account.type,
     example.account.currency,
+    (balance = round2(balance + (tx.type === 'income' ? tx.amount : -tx.amount))),
   ]);
   const book = xlsx.utils.book_new();
   xlsx.utils.book_append_sheet(
@@ -172,6 +191,7 @@ Accounts:
 3. account.accountNumberLast4: last 4 digits of the account/card number if printed. account.bankName: the bank/issuer if known.
 4. account.type (only matters for a new account): one of ${NEW_ACCOUNT_TYPES.map((t) => `"${t}"`).join(', ')} ("card" = credit card).
    account.currency: 3-letter code (e.g. "INR", "USD"). account.openingBalance: the statement's opening balance as a number, if printed (negative if it is an amount owed on a card).
+   account.closingBalance: the closing/available balance printed on the statement (negative if owed on a card), and account.closingDate: the date it is for (YYYY-MM-DD, usually the statement end date). Omit both if not printed.
 
 Invoices, bills and receipts:
 5. Each invoice/bill/receipt is ONE transaction (its grand total), type "expense" (or "income" for an invoice I issued and got paid).
@@ -223,7 +243,10 @@ export function parseStatementFile(buffer: Buffer, fileName: string): ParsedStat
       `Too many rows (${rowCount}); the limit is ${MAX_STATEMENT_ROWS}`,
     );
   }
-  for (const statement of statements) flagRepeatedReferences(statement);
+  for (const statement of statements) {
+    flagRepeatedReferences(statement);
+    statement.balance = balanceAnchor(statement);
+  }
   return statements;
 }
 
@@ -266,14 +289,17 @@ function parseJson(buffer: Buffer): ParsedStatement[] {
     const s = isObject(raw) ? raw : {};
     const a = isObject(s.account) ? s.account : {};
     const statement: ParsedStatement = {
-      account: toAccountRef(
-        a.name,
-        a.accountNumberLast4,
-        a.bankName,
-        a.type,
-        a.currency,
-        a.openingBalance,
-      ),
+      account: {
+        ...toAccountRef(
+          a.name,
+          a.accountNumberLast4,
+          a.bankName,
+          a.type,
+          a.currency,
+          a.openingBalance,
+        ),
+        ...closing(a.closingBalance, a.closingDate),
+      },
       transactions: [],
       errors: [],
     };
@@ -347,6 +373,12 @@ function parseSheet(buffer: Buffer): ParsedStatement[] {
       reference: r.reference ?? r.referencenumber,
       notes: r.notes,
     });
+    // A running "balance" column: the latest dated row's balance is the closing balance
+    // (on a tie, the later row — exports list a day's lines in order).
+    const end = closing(r.balance, r.date);
+    if (end.closingDate && !(end.closingDate < (statement.account.closingDate ?? ''))) {
+      Object.assign(statement.account, end);
+    }
   });
   return [...byAccount.values()];
 }
@@ -376,6 +408,35 @@ function toAccountRef(
     ...(code && /^[A-Z]{3}$/.test(code) && { currency: code }),
     ...(opening !== null && Math.abs(opening) < MAX_AMOUNT && { openingBalance: round2(opening) }),
   };
+}
+
+/** A closing balance and, when readable, its date. */
+function closing(
+  balance: unknown,
+  date: unknown,
+): Pick<StatementAccountRef, 'closingBalance' | 'closingDate'> {
+  const amount = parseAmount(balance);
+  const day = parseDate(date);
+  return amount !== null && Math.abs(amount) < MAX_AMOUNT
+    ? { closingBalance: round2(amount), ...(day && { closingDate: day }) }
+    : {};
+}
+
+/**
+ * The statement's known balance: its closing balance (on its date, else its last line's), else
+ * its opening balance as of the day before its first line (nothing happened in between, or it
+ * would be a line).
+ */
+function balanceAnchor({ account, transactions }: ParsedStatement): BalanceAnchor | undefined {
+  const days = transactions.map((tx) => tx.date).sort();
+  const closingDate = account.closingDate ?? days[days.length - 1];
+  if (account.closingBalance !== undefined && closingDate) {
+    return { date: closingDate, amount: account.closingBalance };
+  }
+  if (account.openingBalance === undefined || !days.length) return undefined;
+  const before = new Date(`${days[0]}T00:00:00Z`);
+  before.setUTCDate(before.getUTCDate() - 1);
+  return { date: before.toISOString().slice(0, 10), amount: account.openingBalance };
 }
 
 const INCOME_WORDS = new Set(['income', 'credit', 'cr', 'deposit', 'refund', 'cashback']);
@@ -478,10 +539,6 @@ function text(value: unknown, max: number): string | undefined {
     .replace(/\s+/g, ' ')
     .trim();
   return s ? s.slice(0, max) : undefined;
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
 }
 
 export function parseAmount(value: unknown): number | null {

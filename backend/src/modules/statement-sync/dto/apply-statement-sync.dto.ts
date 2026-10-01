@@ -174,6 +174,25 @@ export class SyncUpdateDto {
   items?: SyncItemDto[];
 }
 
+/** The statement's balance at the end of `date`; the account's balance is set to match it. */
+export class SyncBalanceDto {
+  @ValidateIf((o) => !o.newAccountKey)
+  @IsUUID('4')
+  accountId?: string;
+
+  @ValidateIf((o) => !o.accountId)
+  @Matches(KEY_PATTERN)
+  newAccountKey?: string;
+
+  @IsDateString({ strict: true })
+  date: string;
+
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(-MAX_AMOUNT)
+  @Max(MAX_AMOUNT)
+  amount: number;
+}
+
 export class ApplyStatementSyncDto {
   /** Shown in the upload history, usually the file name. */
   @IsOptional()
@@ -211,6 +230,13 @@ export class ApplyStatementSyncDto {
   @ArrayMaxSize(MAX_STATEMENT_ROWS * MAX_STATEMENTS)
   @IsUUID('4', { each: true })
   verifiedIds?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_STATEMENTS)
+  @ValidateNested({ each: true })
+  @Type(() => SyncBalanceDto)
+  balances?: SyncBalanceDto[];
 
   /** Accounts the client has fully aligned with their statement; they get marked reconciled. */
   @IsArray()

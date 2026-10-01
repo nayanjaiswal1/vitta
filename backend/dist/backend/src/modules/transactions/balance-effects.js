@@ -3,7 +3,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.balanceEffects = balanceEffects;
 exports.applyBalanceEffects = applyBalanceEffects;
 exports.amountError = amountError;
+exports.balanceEffectAfter = balanceEffectAfter;
+exports.balanceOn = balanceOn;
+exports.setBalanceAsOf = setBalanceAsOf;
 const entities_1 = require("../../database/entities");
+const line_items_1 = require("./line-items");
 function balanceEffects(tx) {
     const amount = Number(tx.amount);
     if (tx.type === entities_1.TransactionType.TRANSFER && tx.transferToAccountId) {
@@ -28,4 +32,39 @@ function amountError(type, amount) {
         return 'Only an expense can have a negative amount (a refund or cashback)';
     }
     return null;
+}
+async function balanceEffectAfter(manager, userId, accountId, isoDay) {
+    const rows = await manager
+        .getRepository(entities_1.Transaction)
+        .createQueryBuilder('t')
+        .select(['t.id', 't.type', 't.amount', 't.accountId', 't.transferToAccountId'])
+        .where('t.userId = :userId AND t.mergedIntoId IS NULL AND t.date > :isoDay', {
+        userId,
+        isoDay,
+    })
+        .andWhere('(t.accountId = :accountId OR t.transferToAccountId = :accountId)', { accountId })
+        .getMany();
+    const total = rows
+        .flatMap(balanceEffects)
+        .reduce((sum, [id, delta]) => (id === accountId ? sum + delta : sum), 0);
+    return (0, line_items_1.round2)(total);
+}
+async function balanceOn(manager, account, isoDay) {
+    const later = await balanceEffectAfter(manager, account.userId, account.id, isoDay);
+    return (0, line_items_1.round2)(Number(account.balance) - later);
+}
+async function setBalanceAsOf(manager, userId, accountId, isoDay, amount) {
+    const repo = manager.getRepository(entities_1.Account);
+    const account = await repo.findOne({
+        where: { id: accountId, userId },
+        select: ['id', 'balance'],
+    });
+    if (!account)
+        return null;
+    const before = Number(account.balance);
+    const after = (0, line_items_1.round2)(amount + (await balanceEffectAfter(manager, userId, accountId, isoDay)));
+    if (Math.abs(after - before) < 0.005)
+        return null;
+    await repo.update({ id: accountId, userId }, { balance: after });
+    return { before, after };
 }

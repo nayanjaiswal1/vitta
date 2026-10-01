@@ -27,14 +27,14 @@ Both transports share the same tool implementations and the same redaction/scope
 #### Accounts
 
 - `account_resolve` — one tool for every account lookup: no args → list all; `id` → get one; statement/email fields (`bankName`, `accountNumberLast4`, `ifscCode`, `accountHolderName`, `branchName`, `keywords`) → fuzzy-match against existing accounts and auto-create one if nothing matches closely enough (reuses `AccountMatchingService`, the same logic used for statement uploads).
-- `account_update_balance` *(admin scope)* — overwrite the cached balance directly.
+- `account_update_balance` *(admin scope)* — set the balance. With `asOf` (YYYY-MM-DD) `amount` is the balance at the end of that day (e.g. a statement's closing balance) and later transactions are added on top; without it, overwrites the current balance.
 
 #### Transactions
 
 - `transactions_list` — list with filters (account, category, type, date range).
 - `transaction_create` — pass fields directly for a single transaction (use `lineItems` to record one invoice as one transaction with categorized line items, instead of one transaction per line), or `{ transactions: [...] }` to create many at once.
 - `transaction_get_stats` — income/expense stats for a date range.
-- `statement_import` — one call for a whole parsed statement/invoice/mailbox: `{ account: {...match fields}, transactions: [...] }` resolves-or-creates the account and inserts every transaction against it.
+- `statement_import` — one call for a whole parsed statement/invoice/mailbox: `{ account: {...match fields}, transactions: [...] }` resolves-or-creates the account and inserts every transaction against it. `account.closingBalance` (+ optional `closingDate`, default the last transaction's date) sets the account's balance on that day, later transactions on top.
 
 #### Categories
 

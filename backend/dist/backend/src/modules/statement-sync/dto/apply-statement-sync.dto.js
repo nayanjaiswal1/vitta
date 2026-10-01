@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ApplyStatementSyncDto = exports.SyncUpdateDto = exports.SyncCreateDto = exports.SyncNewAccountDto = exports.SyncItemDto = void 0;
+exports.ApplyStatementSyncDto = exports.SyncBalanceDto = exports.SyncUpdateDto = exports.SyncCreateDto = exports.SyncNewAccountDto = exports.SyncItemDto = void 0;
 const class_validator_1 = require("class-validator");
 const class_transformer_1 = require("class-transformer");
 const statement_format_1 = require("../statement-format");
@@ -182,6 +182,29 @@ __decorate([
     (0, class_transformer_1.Type)(() => SyncItemDto),
     __metadata("design:type", Array)
 ], SyncUpdateDto.prototype, "items", void 0);
+class SyncBalanceDto {
+}
+exports.SyncBalanceDto = SyncBalanceDto;
+__decorate([
+    (0, class_validator_1.ValidateIf)((o) => !o.newAccountKey),
+    (0, class_validator_1.IsUUID)('4'),
+    __metadata("design:type", String)
+], SyncBalanceDto.prototype, "accountId", void 0);
+__decorate([
+    (0, class_validator_1.ValidateIf)((o) => !o.accountId),
+    (0, class_validator_1.Matches)(KEY_PATTERN),
+    __metadata("design:type", String)
+], SyncBalanceDto.prototype, "newAccountKey", void 0);
+__decorate([
+    (0, class_validator_1.IsDateString)({ strict: true }),
+    __metadata("design:type", String)
+], SyncBalanceDto.prototype, "date", void 0);
+__decorate([
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 2 }),
+    (0, class_validator_1.Min)(-statement_format_1.MAX_AMOUNT),
+    (0, class_validator_1.Max)(statement_format_1.MAX_AMOUNT),
+    __metadata("design:type", Number)
+], SyncBalanceDto.prototype, "amount", void 0);
 class ApplyStatementSyncDto {
 }
 exports.ApplyStatementSyncDto = ApplyStatementSyncDto;
@@ -226,6 +249,14 @@ __decorate([
     (0, class_validator_1.IsUUID)('4', { each: true }),
     __metadata("design:type", Array)
 ], ApplyStatementSyncDto.prototype, "verifiedIds", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMaxSize)(statement_format_1.MAX_STATEMENTS),
+    (0, class_validator_1.ValidateNested)({ each: true }),
+    (0, class_transformer_1.Type)(() => SyncBalanceDto),
+    __metadata("design:type", Array)
+], ApplyStatementSyncDto.prototype, "balances", void 0);
 __decorate([
     (0, class_validator_1.IsArray)(),
     (0, class_validator_1.ArrayMaxSize)(statement_format_1.MAX_STATEMENTS),

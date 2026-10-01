@@ -69,6 +69,7 @@ exports.SHEET_COLUMNS = [
     'notes',
     'account_type',
     'currency',
+    'balance',
 ];
 exports.JSON_TEMPLATE = {
     statements: [
@@ -79,6 +80,8 @@ exports.JSON_TEMPLATE = {
                 bankName: 'HDFC Bank',
                 type: 'bank',
                 currency: 'INR',
+                closingBalance: 71651.5,
+                closingDate: '2026-09-30',
             },
             transactions: [
                 {
@@ -107,6 +110,7 @@ exports.JSON_TEMPLATE = {
 };
 function buildTemplateWorkbook() {
     const example = exports.JSON_TEMPLATE.statements[0];
+    let balance = example.transactions.reduce((b, tx) => b - (tx.type === 'income' ? tx.amount : -tx.amount), example.account.closingBalance);
     const rows = example.transactions.map((tx) => [
         example.account.name,
         example.account.accountNumberLast4,
@@ -119,6 +123,7 @@ function buildTemplateWorkbook() {
         '',
         example.account.type,
         example.account.currency,
+        (balance = (0, line_items_1.round2)(balance + (tx.type === 'income' ? tx.amount : -tx.amount))),
     ]);
     const book = xlsx.utils.book_new();
     xlsx.utils.book_append_sheet(book, xlsx.utils.aoa_to_sheet([[...exports.SHEET_COLUMNS], ...rows]), 'Transactions');
@@ -142,6 +147,7 @@ Accounts:
 3. account.accountNumberLast4: last 4 digits of the account/card number if printed. account.bankName: the bank/issuer if known.
 4. account.type (only matters for a new account): one of ${exports.NEW_ACCOUNT_TYPES.map((t) => `"${t}"`).join(', ')} ("card" = credit card).
    account.currency: 3-letter code (e.g. "INR", "USD"). account.openingBalance: the statement's opening balance as a number, if printed (negative if it is an amount owed on a card).
+   account.closingBalance: the closing/available balance printed on the statement (negative if owed on a card), and account.closingDate: the date it is for (YYYY-MM-DD, usually the statement end date). Omit both if not printed.
 
 Invoices, bills and receipts:
 5. Each invoice/bill/receipt is ONE transaction (its grand total), type "expense" (or "income" for an invoice I issued and got paid).
@@ -188,8 +194,10 @@ function parseStatementFile(buffer, fileName) {
     if (rowCount > exports.MAX_STATEMENT_ROWS) {
         throw new StatementFormatError(`Too many rows (${rowCount}); the limit is ${exports.MAX_STATEMENT_ROWS}`);
     }
-    for (const statement of statements)
+    for (const statement of statements) {
         flagRepeatedReferences(statement);
+        statement.balance = balanceAnchor(statement);
+    }
     return statements;
 }
 function extractJson(text) {
@@ -227,7 +235,10 @@ function parseJson(buffer) {
         const s = isObject(raw) ? raw : {};
         const a = isObject(s.account) ? s.account : {};
         const statement = {
-            account: toAccountRef(a.name, a.accountNumberLast4, a.bankName, a.type, a.currency, a.openingBalance),
+            account: {
+                ...toAccountRef(a.name, a.accountNumberLast4, a.bankName, a.type, a.currency, a.openingBalance),
+                ...closing(a.closingBalance, a.closingDate),
+            },
             transactions: [],
             errors: [],
         };
@@ -291,6 +302,10 @@ function parseSheet(buffer) {
             reference: r.reference ?? r.referencenumber,
             notes: r.notes,
         });
+        const end = closing(r.balance, r.date);
+        if (end.closingDate && !(end.closingDate < (statement.account.closingDate ?? ''))) {
+            Object.assign(statement.account, end);
+        }
     });
     return [...byAccount.values()];
 }
@@ -310,8 +325,27 @@ function toAccountRef(name, last4, bank, type, currency, openingBalance) {
         bankName: text(bank, 100),
         ...(accountType && { type: accountType }),
         ...(code && /^[A-Z]{3}$/.test(code) && { currency: code }),
-        ...(opening !== null && Math.abs(opening) < exports.MAX_AMOUNT && { openingBalance: round2(opening) }),
+        ...(opening !== null && Math.abs(opening) < exports.MAX_AMOUNT && { openingBalance: (0, line_items_1.round2)(opening) }),
     };
+}
+function closing(balance, date) {
+    const amount = parseAmount(balance);
+    const day = parseDate(date);
+    return amount !== null && Math.abs(amount) < exports.MAX_AMOUNT
+        ? { closingBalance: (0, line_items_1.round2)(amount), ...(day && { closingDate: day }) }
+        : {};
+}
+function balanceAnchor({ account, transactions }) {
+    const days = transactions.map((tx) => tx.date).sort();
+    const closingDate = account.closingDate ?? days[days.length - 1];
+    if (account.closingBalance !== undefined && closingDate) {
+        return { date: closingDate, amount: account.closingBalance };
+    }
+    if (account.openingBalance === undefined || !days.length)
+        return undefined;
+    const before = new Date(`${days[0]}T00:00:00Z`);
+    before.setUTCDate(before.getUTCDate() - 1);
+    return { date: before.toISOString().slice(0, 10), amount: account.openingBalance };
 }
 const INCOME_WORDS = new Set(['income', 'credit', 'cr', 'deposit', 'refund', 'cashback']);
 const EXPENSE_WORDS = new Set(['expense', 'debit', 'dr', 'withdrawal', 'payment', 'purchase']);
@@ -343,7 +377,7 @@ function addRow(statement, row, raw) {
         row,
         date: date,
         ...splitCharges(text(raw.description, 500) ?? '(no description)', text(raw.notes, 1000)),
-        amount: round2(Math.abs(signed)),
+        amount: (0, line_items_1.round2)(Math.abs(signed)),
         type: type,
         referenceNumber: text(raw.reference, 120),
         ...(Array.isArray(raw.items) && raw.items.length && { items: (0, line_items_1.readLineItems)(raw.items) }),
@@ -397,9 +431,6 @@ function text(value, max) {
         .replace(/\s+/g, ' ')
         .trim();
     return s ? s.slice(0, max) : undefined;
-}
-function round2(n) {
-    return Math.round(n * 100) / 100;
 }
 function parseAmount(value) {
     if (typeof value === 'number')

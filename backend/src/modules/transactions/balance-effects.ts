@@ -1,5 +1,6 @@
 import { EntityManager } from 'typeorm';
 import { Account, Transaction, TransactionType } from '@database/entities';
+import { round2 } from './line-items';
 
 type BalanceSource = Pick<Transaction, 'type' | 'amount' | 'accountId' | 'transferToAccountId'>;
 
@@ -45,4 +46,63 @@ export function amountError(type: TransactionType, amount: number): string | nul
     return 'Only an expense can have a negative amount (a refund or cashback)';
   }
   return null;
+}
+
+/** What the account's transactions dated after `isoDay` (YYYY-MM-DD) add to its balance. */
+export async function balanceEffectAfter(
+  manager: EntityManager,
+  userId: string,
+  accountId: string,
+  isoDay: string,
+): Promise<number> {
+  // `date` is a plain date column, so comparing with the day string has no timezone shift.
+  const rows = await manager
+    .getRepository(Transaction)
+    .createQueryBuilder('t')
+    .select(['t.id', 't.type', 't.amount', 't.accountId', 't.transferToAccountId'])
+    .where('t.userId = :userId AND t.mergedIntoId IS NULL AND t.date > :isoDay', {
+      userId,
+      isoDay,
+    })
+    .andWhere('(t.accountId = :accountId OR t.transferToAccountId = :accountId)', { accountId })
+    .getMany();
+  const total = rows
+    .flatMap(balanceEffects)
+    .reduce((sum, [id, delta]) => (id === accountId ? sum + delta : sum), 0);
+  return round2(total);
+}
+
+/** The account's balance at the end of `isoDay`, as the app has it now. */
+export async function balanceOn(
+  manager: EntityManager,
+  account: Pick<Account, 'id' | 'userId' | 'balance'>,
+  isoDay: string,
+): Promise<number> {
+  const later = await balanceEffectAfter(manager, account.userId, account.id, isoDay);
+  return round2(Number(account.balance) - later);
+}
+
+/**
+ * Makes the account's balance `amount` at the end of `isoDay` (a statement's closing balance),
+ * with every transaction dated after it added on top. Returns the balance before and after,
+ * or null when it already matched (or the account isn't the user's).
+ */
+export async function setBalanceAsOf(
+  manager: EntityManager,
+  userId: string,
+  accountId: string,
+  isoDay: string,
+  amount: number,
+): Promise<{ before: number; after: number } | null> {
+  const repo = manager.getRepository(Account);
+  const account = await repo.findOne({
+    where: { id: accountId, userId },
+    select: ['id', 'balance'],
+  });
+  if (!account) return null;
+  const before = Number(account.balance);
+  const after = round2(amount + (await balanceEffectAfter(manager, userId, accountId, isoDay)));
+  if (Math.abs(after - before) < 0.005) return null;
+  await repo.update({ id: accountId, userId }, { balance: after });
+  return { before, after };
 }
