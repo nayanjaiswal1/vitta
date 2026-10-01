@@ -1,4 +1,5 @@
 import * as xlsx from 'xlsx';
+import { LineItemDraft, MAX_LINE_ITEMS, readLineItems } from '../transactions/line-items';
 
 /**
  * The one definition of the statement-sync file format. The parser, the downloadable
@@ -37,8 +38,10 @@ export interface StatementTx {
   amount: number; // always positive
   type: StatementTxType;
   referenceNumber?: string;
-  /** Free text, e.g. an invoice's number and items. */
+  /** Free text that isn't an item (items go in `items`). */
   notes?: string;
+  /** Invoice/receipt items; saved as the transaction's line items, fitted to `amount`. */
+  items?: LineItemDraft[];
 }
 
 export interface ParsedStatement {
@@ -94,7 +97,11 @@ export const JSON_TEMPLATE = {
           amount: 12999,
           type: 'expense',
           referenceNumber: 'INV-20931',
-          notes: 'Invoice INV-20931: Headphones x1',
+          items: [
+            { description: 'Headphones', quantity: 1, amount: 10999, category: 'Electronics' },
+            { description: 'USB cable', quantity: 2, amount: 800, category: 'Electronics' },
+            { description: 'GST', amount: 1200, category: 'Taxes' },
+          ],
         },
       ],
     },
@@ -112,7 +119,7 @@ export function buildTemplateWorkbook(): Buffer {
     tx.amount,
     tx.type,
     tx.referenceNumber ?? '',
-    tx.notes ?? '',
+    '', // notes; itemised invoices need the JSON format
     example.account.type,
     example.account.currency,
   ]);
@@ -127,6 +134,7 @@ export function buildTemplateWorkbook(): Buffer {
 
 export function buildPrompt(
   accounts: { name: string; accountNumberLast4?: string | null; bankName?: string | null }[],
+  categoryNames: string[] = [],
 ): string {
   const accountList = accounts.length
     ? accounts
@@ -153,20 +161,24 @@ Accounts:
 Invoices, bills and receipts:
 5. Each invoice/bill/receipt is ONE transaction (its grand total), type "expense" (or "income" for an invoice I issued and got paid).
 6. Put it under the account that paid it (a card's last 4 digits, UPI app, bank shown on the receipt). If the payer isn't shown, use account.name "Unassigned" — I'll pick the account.
-7. description: the merchant/vendor name. referenceNumber: the invoice/bill/order number. notes: a short summary of the items (e.g. "Headphones x1, Cable x2"), max 300 characters.
-8. If the same purchase appears on both a receipt and a statement, include it once — on the statement's account, with the invoice number and notes.
+7. description: the merchant/vendor name. referenceNumber: the invoice/bill/order number.
+8. items: every line of the invoice as { description, quantity, amount (the line total), category }. Put taxes, delivery and service charges as their own items. Do NOT describe items in notes.
+   category: EXACTLY one of my categories below that fits the item best; omit it if none fits. Different items of one invoice can have different categories.
+9. If the same purchase appears on both a receipt and a statement, include it once — on the statement's account, with the invoice number and items.
 
 Transactions:
-9. date: YYYY-MM-DD (the transaction date, not the posting date if both exist).
-10. amount: positive number only, no currency symbol or thousands separators.
-11. type: "expense" when money left the account (purchase, debit, fee, interest, EMI, withdrawal, transfer out).
+10. date: YYYY-MM-DD (the transaction date, not the posting date if both exist).
+11. amount: positive number only, no currency symbol or thousands separators.
+12. type: "expense" when money left the account (purchase, debit, fee, interest, EMI, withdrawal, transfer out).
     "income" when money came in (credit, salary, refund, cashback, transfer in, payment received on a credit card).
-12. description: as printed. referenceNumber: UPI/UTR/cheque/reference/invoice number if printed, else omit.
-13. Include every transaction exactly once. Do NOT include opening/closing balance lines, totals, subtotals, taxes as separate lines, or summary rows.
-14. Never invent data: if a value is unreadable, omit that field rather than guess.
+13. description: as printed. referenceNumber: UPI/UTR/cheque/reference/invoice number if printed, else omit.
+14. Include every transaction exactly once. Do NOT add opening/closing balance lines, totals, subtotals or summary rows as transactions, and never split one invoice into several transactions (its lines go in items).
+15. Never invent data: if a value is unreadable, omit that field rather than guess.
 
 My accounts:
-${accountList}`;
+${accountList}
+
+My categories: ${categoryNames.length ? categoryNames.join(', ') : '(none yet — omit category)'}`;
 }
 
 export function parseStatementFile(buffer: Buffer, fileName: string): ParsedStatement[] {
@@ -179,6 +191,11 @@ export function parseStatementFile(buffer: Buffer, fileName: string): ParsedStat
         : null;
   if (!statements) throw new StatementFormatError('Upload a .json, .xlsx, .xls or .csv file');
   if (!statements.length) throw new StatementFormatError('The file has no statements');
+  if (statements.length > MAX_STATEMENTS) {
+    throw new StatementFormatError(
+      `Too many accounts (${statements.length}); the limit is ${MAX_STATEMENTS} per file`,
+    );
+  }
 
   const rowCount = statements.reduce((n, s) => n + s.transactions.length + s.errors.length, 0);
   if (rowCount > MAX_STATEMENT_ROWS) {
@@ -186,33 +203,79 @@ export function parseStatementFile(buffer: Buffer, fileName: string): ParsedStat
       `Too many rows (${rowCount}); the limit is ${MAX_STATEMENT_ROWS}`,
     );
   }
+  for (const statement of statements) flagRepeatedReferences(statement);
   return statements;
 }
 
-function parseJson(buffer: Buffer): ParsedStatement[] {
-  let data: unknown;
+/**
+ * AI replies often wrap the JSON in a ```json fence or add a sentence around it, so the JSON
+ * is taken from the first `{`/`[` to the last `}`/`]`.
+ */
+export function extractJson(text: string): unknown {
+  const clean = text.replace(/^﻿/, '').trim();
   try {
-    data = JSON.parse(buffer.toString('utf8').replace(/^﻿/, ''));
+    return JSON.parse(clean);
   } catch {
-    throw new StatementFormatError('The file is not valid JSON');
+    const start = clean.search(/[[{]/);
+    const end = Math.max(clean.lastIndexOf('}'), clean.lastIndexOf(']'));
+    if (start < 0 || end <= start) throw new StatementFormatError('The file is not valid JSON');
+    try {
+      return JSON.parse(clean.slice(start, end + 1));
+    } catch {
+      throw new StatementFormatError('The file is not valid JSON');
+    }
   }
-  const list = Array.isArray(data) ? data : (data as { statements?: unknown })?.statements;
-  if (!Array.isArray(list)) {
+}
+
+function parseJson(buffer: Buffer): ParsedStatement[] {
+  const data = extractJson(buffer.toString('utf8'));
+  // Accept {statements: [...]}, a bare array of statements, or a single statement object.
+  const list = Array.isArray(data)
+    ? data
+    : isObject(data) && Array.isArray(data.statements)
+      ? data.statements
+      : isObject(data) && Array.isArray(data.transactions)
+        ? [data]
+        : null;
+  if (!list) {
     throw new StatementFormatError('Expected a "statements" array at the top level');
   }
 
   let row = 0;
-  return list.map((raw) => {
-    const s = (raw ?? {}) as { account?: Record<string, unknown>; transactions?: unknown };
+  return list.map((raw, index) => {
+    const s = isObject(raw) ? raw : {};
+    const a = isObject(s.account) ? s.account : {};
     const statement: ParsedStatement = {
-      account: toAccountRef(s.account?.name, s.account?.accountNumberLast4, s.account?.bankName),
+      account: toAccountRef(
+        a.name,
+        a.accountNumberLast4,
+        a.bankName,
+        a.type,
+        a.currency,
+        a.openingBalance,
+      ),
       transactions: [],
       errors: [],
     };
-    for (const tx of Array.isArray(s.transactions) ? s.transactions : []) {
+    if (!Array.isArray(s.transactions)) {
+      statement.errors.push({ row: 0, message: `Statement ${index + 1} has no transactions list` });
+      return statement;
+    }
+    for (const tx of s.transactions) {
       row += 1;
-      const t = (tx ?? {}) as Record<string, unknown>;
-      addRow(statement, row, t.date, t.description, t.amount, t.type, t.referenceNumber);
+      if (!isObject(tx)) {
+        statement.errors.push({ row, message: 'not a transaction object' });
+        continue;
+      }
+      addRow(statement, row, {
+        date: tx.date,
+        description: tx.description,
+        amount: tx.amount,
+        type: tx.type,
+        reference: tx.referenceNumber,
+        notes: tx.notes,
+        items: tx.items,
+      });
     }
     return statement;
   });
@@ -226,6 +289,7 @@ function parseSheet(buffer: Buffer): ParsedStatement[] {
     throw new StatementFormatError('Could not read the spreadsheet');
   }
   const sheet = book.Sheets['Transactions'] ?? book.Sheets[book.SheetNames[0]];
+  if (!sheet) throw new StatementFormatError('The spreadsheet has no sheets');
   const records = xlsx.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '' });
 
   const byAccount = new Map<string, ParsedStatement>();
@@ -234,7 +298,14 @@ function parseSheet(buffer: Buffer): ParsedStatement[] {
     const r: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(record)) r[k.toLowerCase().replace(/[^a-z0-9]/g, '')] = v;
 
-    const account = toAccountRef(r.accountname, r.accountlast4, r.bankname);
+    const account = toAccountRef(
+      r.accountname,
+      r.accountlast4,
+      r.bankname,
+      r.accounttype,
+      r.currency,
+      undefined,
+    );
     const key = [account.name, account.accountNumberLast4, account.bankName]
       .join('|')
       .toLowerCase();
@@ -243,50 +314,82 @@ function parseSheet(buffer: Buffer): ParsedStatement[] {
       statement = { account, transactions: [], errors: [] };
       byAccount.set(key, statement);
     }
+    // Bank exports often split money into debit/credit (withdrawal/deposit) columns.
+    const debit = str(r.debit ?? r.withdrawal);
+    const credit = str(r.credit ?? r.deposit);
+    const split = !str(r.amount) && (debit || credit);
     // +2: 1-based, plus the header row — matches the row number the user sees in Excel.
-    addRow(statement, i + 2, r.date, r.description, r.amount, r.type, r.reference);
+    addRow(statement, i + 2, {
+      date: r.date,
+      description: r.description ?? r.narration,
+      amount: split ? (debit ?? credit) : r.amount,
+      type: split ? (debit ? 'expense' : 'income') : r.type,
+      reference: r.reference ?? r.referencenumber,
+      notes: r.notes,
+    });
   });
   return [...byAccount.values()];
 }
 
-function toAccountRef(name: unknown, last4: unknown, bank: unknown): StatementAccountRef {
+function toAccountRef(
+  name: unknown,
+  last4: unknown,
+  bank: unknown,
+  type: unknown,
+  currency: unknown,
+  openingBalance: unknown,
+): StatementAccountRef {
   const digits = str(last4)?.replace(/\D/g, '');
+  const typeText = str(type)
+    ?.toLowerCase()
+    .replace(/[^a-z]/g, '');
+  const accountType = typeText?.includes('card')
+    ? 'card'
+    : NEW_ACCOUNT_TYPES.find((t) => t === typeText);
+  const code = str(currency)?.toUpperCase();
+  const opening = parseAmount(openingBalance);
   return {
-    name: str(name),
+    name: text(name, 100),
     accountNumberLast4: digits ? digits.slice(-4) : undefined,
-    bankName: str(bank),
+    bankName: text(bank, 100),
+    ...(accountType && { type: accountType }),
+    ...(code && /^[A-Z]{3}$/.test(code) && { currency: code }),
+    ...(opening !== null && Math.abs(opening) < MAX_AMOUNT && { openingBalance: round2(opening) }),
   };
 }
+
+const INCOME_WORDS = new Set(['income', 'credit', 'cr', 'deposit', 'refund', 'cashback']);
+const EXPENSE_WORDS = new Set(['expense', 'debit', 'dr', 'withdrawal', 'payment', 'purchase']);
 
 function addRow(
   statement: ParsedStatement,
   row: number,
-  rawDate: unknown,
-  rawDescription: unknown,
-  rawAmount: unknown,
-  rawType: unknown,
-  rawReference: unknown,
+  raw: Record<'date' | 'description' | 'amount' | 'type' | 'reference' | 'notes', unknown> & {
+    items?: unknown;
+  },
 ) {
-  const date = parseDate(rawDate);
-  const signed = parseAmount(rawAmount);
-  const typeText = str(rawType)?.toLowerCase();
+  const date = parseDate(raw.date);
+  const signed = parseAmount(raw.amount);
+  const typeText = str(raw.type)?.toLowerCase();
   // A negative amount with no type is an unambiguous debit; anything else needs a type.
   const type: StatementTxType | undefined =
-    typeText === 'income' || typeText === 'credit' || typeText === 'cr'
+    typeText && INCOME_WORDS.has(typeText)
       ? 'income'
-      : typeText === 'expense' || typeText === 'debit' || typeText === 'dr'
+      : typeText && EXPENSE_WORDS.has(typeText)
         ? 'expense'
         : !typeText && signed !== null && signed < 0
           ? 'expense'
           : undefined;
 
   const problem = !date
-    ? 'date is missing or not YYYY-MM-DD'
+    ? 'date is missing, not YYYY-MM-DD, or implausible'
     : signed === null || signed === 0
-      ? 'amount is missing or zero'
-      : !type
-        ? 'type must be "income" or "expense"'
-        : null;
+      ? 'amount is missing, zero or not a number'
+      : Math.abs(signed) >= MAX_AMOUNT
+        ? 'amount is too large'
+        : !type
+          ? 'type must be "income" or "expense"'
+          : itemsProblem(raw.items);
   if (problem) {
     statement.errors.push({ row, message: problem });
     return;
@@ -295,41 +398,97 @@ function addRow(
   statement.transactions.push({
     row,
     date: date!,
-    description: (str(rawDescription) ?? '(no description)').slice(0, 500),
-    amount: Math.round(Math.abs(signed!) * 100) / 100,
+    description: text(raw.description, 500) ?? '(no description)',
+    amount: round2(Math.abs(signed!)),
     type: type!,
-    referenceNumber: str(rawReference)?.slice(0, 120),
+    referenceNumber: text(raw.reference, 120),
+    notes: text(raw.notes, 1000),
+    ...(Array.isArray(raw.items) && raw.items.length && { items: readLineItems(raw.items) }),
   });
 }
 
+/** Items are all-or-nothing: one unusable item rejects the row rather than skewing the split. */
+function itemsProblem(items: unknown): string | null {
+  if (items === undefined || items === null) return null;
+  if (!Array.isArray(items)) return '"items" must be a list';
+  if (items.length > MAX_LINE_ITEMS) return `more than ${MAX_LINE_ITEMS} items`;
+  const usable = readLineItems(items).length;
+  return usable === items.length
+    ? null
+    : `${items.length - usable} item(s) have no amount — each item needs a positive amount`;
+}
+
+/** Two lines of one account with the same reference, amount and direction are one line listed twice. */
+function flagRepeatedReferences(statement: ParsedStatement) {
+  const seen = new Map<string, number>();
+  statement.transactions = statement.transactions.filter((tx) => {
+    if (!tx.referenceNumber) return true;
+    const key = `${tx.referenceNumber}|${tx.amount}|${tx.type}`;
+    const first = seen.get(key);
+    if (first === undefined) {
+      seen.set(key, tx.row);
+      return true;
+    }
+    statement.errors.push({ row: tx.row, message: `repeats row ${first} (same reference)` });
+    return false;
+  });
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
 function str(value: unknown): string | undefined {
-  if (value === null || value === undefined) return undefined;
+  if (value === null || value === undefined || typeof value === 'object') return undefined;
   const s = String(value).trim();
   return s || undefined;
 }
 
-function parseAmount(value: unknown): number | null {
+/** A display string: control characters removed, whitespace collapsed, length capped. */
+function text(value: unknown, max: number): string | undefined {
+  const s = str(value)
+    // eslint-disable-next-line no-control-regex
+    ?.replace(/[\u0000-\u001F\u007F]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return s ? s.slice(0, max) : undefined;
+}
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+export function parseAmount(value: unknown): number | null {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
-  const s = str(value)?.replace(/[^0-9.\-]/g, '');
+  const s = str(value);
   if (!s) return null;
-  const n = Number(s);
-  return Number.isFinite(n) ? n : null;
+  // "(1,250.00)" is how accounting exports write a negative; "1,250.00 Dr" is a debit.
+  const negative = /^\(.*\)$/.test(s) || s.startsWith('-') || /dr\.?$/i.test(s);
+  const digits = s.replace(/[^0-9.]/g, '');
+  if (!digits || digits.split('.').length > 2) return null;
+  const n = Number(digits);
+  if (!Number.isFinite(n)) return null;
+  return negative ? -n : n;
 }
 
 export function parseDate(value: unknown): string | null {
+  let day: string | null = null;
   if (value instanceof Date) {
     if (Number.isNaN(value.getTime())) return null;
     // xlsx builds cell dates in local time; format from local parts so no TZ shift.
-    return formatDay(value.getFullYear(), value.getMonth() + 1, value.getDate());
+    day = formatDay(value.getFullYear(), value.getMonth() + 1, value.getDate());
+  } else {
+    const s = str(value);
+    if (!s) return null;
+    const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    // Day-first, as printed on Indian/UK statements. US month-first dates aren't guessed.
+    const dayFirst = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
+    if (iso) day = formatDay(+iso[1], +iso[2], +iso[3]);
+    else if (dayFirst) day = formatDay(+dayFirst[3], +dayFirst[2], +dayFirst[1]);
   }
-  const s = str(value);
-  if (!s) return null;
-  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (m) return formatDay(+m[1], +m[2], +m[3]);
-  // Day-first, as printed on Indian/UK statements. US month-first dates aren't guessed.
-  m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
-  if (m) return formatDay(+m[3], +m[2], +m[1]);
-  return null;
+  if (!day) return null;
+  const latest = new Date(Date.now() + MAX_DAYS_AHEAD * 86_400_000).toISOString().slice(0, 10);
+  return day >= `${MIN_YEAR}-01-01` && day <= latest ? day : null;
 }
 
 function formatDay(y: number, m: number, d: number): string | null {

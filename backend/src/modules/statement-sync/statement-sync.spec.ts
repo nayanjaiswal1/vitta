@@ -2,6 +2,7 @@ import * as xlsx from 'xlsx';
 import {
   buildTemplateWorkbook,
   JSON_TEMPLATE,
+  parseAmount,
   parseDate,
   parseStatementFile,
   SHEET_COLUMNS,
@@ -19,9 +20,46 @@ describe('parseStatementFile', () => {
       name: 'HDFC Savings',
       accountNumberLast4: '1234',
       bankName: 'HDFC Bank',
+      type: 'bank',
+      currency: 'INR',
     });
-    expect(statement.transactions).toHaveLength(2);
+    expect(statement.transactions).toHaveLength(3);
+    // Invoice items stay structured (they become line items), never text in notes.
+    expect(statement.transactions[2]).toMatchObject({
+      referenceNumber: 'INV-20931',
+      items: [
+        { description: 'Headphones', quantity: 1, amount: 10999, category: 'Electronics' },
+        { description: 'USB cable', quantity: 2, amount: 800, category: 'Electronics' },
+        { description: 'GST', amount: 1200, category: 'Taxes' },
+      ],
+    });
+    expect(statement.transactions[2].notes).toBeUndefined();
     expect(statement.errors).toEqual([]);
+  });
+
+  it('rejects a row whose items are unusable instead of guessing a split', () => {
+    const [statement] = parseStatementFile(
+      json({
+        statements: [
+          {
+            account: { name: 'A' },
+            transactions: [
+              { date: '2026-09-01', description: 'x', amount: 5, type: 'expense', items: 'a, b' },
+              {
+                date: '2026-09-01',
+                description: 'y',
+                amount: 5,
+                type: 'expense',
+                items: [{ description: 'no amount' }],
+              },
+            ],
+          },
+        ],
+      }),
+      's.json',
+    );
+    expect(statement.transactions).toEqual([]);
+    expect(statement.errors.map((e) => e.row)).toEqual([1, 2]);
   });
 
   it('round-trips the Excel template', () => {
@@ -30,6 +68,7 @@ describe('parseStatementFile', () => {
     expect(statement.transactions.map((t) => [t.row, t.date, t.amount, t.type])).toEqual([
       [2, '2026-09-01', 349.5, 'expense'],
       [3, '2026-09-03', 85000, 'income'],
+      [4, '2026-09-05', 12999, 'expense'],
     ]);
   });
 
@@ -73,6 +112,88 @@ describe('parseStatementFile', () => {
       ['negative', 1250, 'expense'],
       ['ok', 7, 'income'],
     ]);
+  });
+
+  it('accepts an AI reply wrapped in a code fence, or a single bare statement', () => {
+    const body = JSON.stringify({
+      account: { name: 'A', type: 'Credit Card', currency: 'inr', openingBalance: '(1,000)' },
+      transactions: [{ date: '2026-09-01', description: 'x', amount: 5, type: 'debit' }],
+    });
+    const fence = '`'.repeat(3);
+    const [statement] = parseStatementFile(
+      Buffer.from(`Here is your JSON:\n${fence}json\n${body}\n${fence}\nLet me know!`),
+      'reply.json',
+    );
+    expect(statement.account).toMatchObject({
+      type: 'card',
+      currency: 'INR',
+      openingBalance: -1000,
+    });
+    expect(statement.transactions).toHaveLength(1);
+  });
+
+  it('survives junk values instead of crashing or storing them', () => {
+    const tx = (description: string, extra: Record<string, unknown> = {}) => ({
+      date: '2026-09-01',
+      description,
+      amount: 5,
+      type: 'expense',
+      ...extra,
+    });
+    const [statement, noList] = parseStatementFile(
+      json({
+        statements: [
+          {
+            account: { name: { evil: true }, accountNumberLast4: 'XXXX-9876', currency: 'rupees' },
+            transactions: [
+              null,
+              'text',
+              tx('a\u0000b\n  c'),
+              tx('future', { date: '2999-01-01' }),
+              tx('huge', { amount: 1e15 }),
+              tx('nan', { amount: '1.2.3' }),
+              tx('d', { referenceNumber: 'R' }),
+              tx('d', { referenceNumber: 'R' }),
+            ],
+          },
+          { account: { name: 'no list' } },
+        ],
+      }),
+      's.json',
+    );
+    expect(statement.account).toEqual({
+      name: undefined,
+      accountNumberLast4: '9876',
+      bankName: undefined,
+    });
+    expect(statement.transactions.map((t) => t.description)).toEqual(['a b c', 'd']);
+    expect(statement.errors.map((e) => e.row)).toEqual([1, 2, 4, 5, 6, 8]);
+    expect(noList.errors).toHaveLength(1);
+  });
+
+  it('reads debit/credit columns from bank-style sheets', () => {
+    const sheet = xlsx.utils.aoa_to_sheet([
+      ['Account Name', 'Date', 'Narration', 'Debit', 'Credit'],
+      ['Savings', '2026-09-01', 'ATM', '500', ''],
+      ['Savings', '2026-09-02', 'NEFT IN', '', '1,200.50'],
+    ]);
+    const book = xlsx.utils.book_new();
+    xlsx.utils.book_append_sheet(book, sheet, 'Sheet1');
+    const [statement] = parseStatementFile(
+      xlsx.write(book, { type: 'buffer', bookType: 'xlsx' }),
+      'bank.xlsx',
+    );
+    expect(statement.transactions.map((t) => [t.description, t.amount, t.type])).toEqual([
+      ['ATM', 500, 'expense'],
+      ['NEFT IN', 1200.5, 'income'],
+    ]);
+  });
+
+  it('parses accounting-style amounts', () => {
+    expect(parseAmount('(1,250.00)')).toBe(-1250);
+    expect(parseAmount('₹1,250.00 Dr')).toBe(-1250);
+    expect(parseAmount('1,250.00 Cr')).toBe(1250);
+    expect(parseAmount('abc')).toBeNull();
   });
 
   it('rejects unsupported and malformed files', () => {

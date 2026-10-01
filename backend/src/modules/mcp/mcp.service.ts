@@ -221,7 +221,7 @@ export const MCP_TOOLS: McpToolDef[] = [
     name: 'transaction_create',
     category: 'transactions',
     description:
-      "Create a transaction. Pass fields directly for a single transaction — use `lineItems` (each with amount, description, optional categoryId) to record one invoice as ONE transaction with categorized line items, not several transactions. Or pass { transactions: [...] } to create many independent transactions in one call. Every `categoryId` (top-level and per line item) also accepts a plain category name — it is resolved against the user's categories or created if it doesn't exist yet, so you don't need categories_list/category_create first. Before inserting, each transaction is matched against existing ones on the same account (same date, amount, and a similar description) — a match is treated as the same real-world purchase: any fields it's missing (category, notes, lineItems, aiDisplayName/aiIconKey) get filled in and any `attachment` gets attached, instead of creating a second row. The response for a matched one carries `duplicate: true` and `matchedTransactionId` — check for that rather than assuming a fresh id means a new row was made. Safe to retry with the same details after a failed call.",
+      "Create a transaction. Pass fields directly for a single transaction — use `lineItems` (each with amount, description, optional categoryId) to record one invoice as ONE transaction with categorized line items, not several transactions (never list items in notes). If `amount` (the charged total) is also given and the items don't add up to it, a \"Tax & other charges\" line is added or a discount is spread across the items. Or pass { transactions: [...] } to create many independent transactions in one call. Every `categoryId` (top-level and per line item) also accepts a plain category name — it is resolved against the user's categories or created if it doesn't exist yet, so you don't need categories_list/category_create first. Before inserting, each transaction is matched against existing ones on the same account (same date, amount, and a similar description) — a match is treated as the same real-world purchase: any fields it's missing (category, notes, lineItems, aiDisplayName/aiIconKey) get filled in and any `attachment` gets attached, instead of creating a second row. The response for a matched one carries `duplicate: true` and `matchedTransactionId` — check for that rather than assuming a fresh id means a new row was made. Safe to retry with the same details after a failed call.",
     scopes: [ApiTokenScope.WRITE],
     inputSchema: {
       type: 'object',
@@ -385,7 +385,7 @@ export const MCP_TOOLS: McpToolDef[] = [
         lineItems: {
           type: 'array',
           description:
-            'Replaces all line items (invoice items) — amount becomes their sum. Pass [] to clear. Use this, never notes, to itemize a transaction.',
+            'Replaces all line items (invoice items). The amount becomes their sum, or pass `amount` too and the items are fitted to it (tax/charges line or spread discount). Pass [] to clear. Use this, never notes, to itemize a transaction.',
           items: {
             type: 'object',
             required: ['amount', 'description'],

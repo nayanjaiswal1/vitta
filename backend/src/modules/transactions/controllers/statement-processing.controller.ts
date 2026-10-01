@@ -151,27 +151,12 @@ export class StatementProcessingController {
   ) {
     const { accountId, extractedData, status = 'confirmed' } = dto;
 
-    // Check if there are multiple items (line items from invoice)
-    const items = extractedData.items || extractedData.lineItems;
-    let totalAmount = Math.abs(extractedData.amount);
-    let lineItems: any[] = [];
-
-    if (Array.isArray(items) && items.length > 0) {
-      // Calculate total from line items
-      totalAmount = items.reduce(
-        (sum: number, item: any) => sum + Math.abs(Number(item.amount) || 0),
-        0,
-      );
-      lineItems = items.map((item: any) => ({
-        categoryId: item.categoryId,
-        description: item.description || item.name,
-        amount: Math.abs(item.amount),
-      }));
-    }
-
+    // The charged total; invoice items are fitted to it by the line-item pipeline. Without a
+    // total, the items' sum is the amount.
+    const total = Math.abs(Number(extractedData.total ?? extractedData.amount));
     const createDto: CreateTransactionDto = {
       type: extractedData.type === 'income' ? TransactionType.INCOME : TransactionType.EXPENSE,
-      amount: totalAmount,
+      amount: (Number.isFinite(total) && total > 0 ? total : undefined) as number,
       description: extractedData.description || extractedData.merchantName || 'Document import',
       date: extractedData.date ? new Date(extractedData.date) : new Date(),
       accountId,
@@ -180,10 +165,8 @@ export class StatementProcessingController {
       status: status === 'pending' ? TransactionStatus.PENDING_REVIEW : TransactionStatus.CONFIRMED,
     };
 
-    // Add line items if present
-    if (lineItems.length > 0) {
-      (createDto as any).lineItems = lineItems;
-    }
+    const items = extractedData.items || extractedData.lineItems;
+    if (Array.isArray(items) && items.length > 0) createDto.lineItems = items;
 
     const transaction = await this.transactionsService.create(userId, createDto);
 

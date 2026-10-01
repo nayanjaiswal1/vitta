@@ -16,6 +16,8 @@ export interface AppTx {
   /** For a transfer: the account on the other side. */
   counterAccountId?: string;
   referenceNumber: string | null;
+  /** Already itemised (has line items), so a file's invoice items won't be added to it. */
+  hasItems?: boolean;
 }
 
 /** A statement line whose other side is (or should become) a transfer with another account. */

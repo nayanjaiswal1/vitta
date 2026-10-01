@@ -80,11 +80,15 @@ export function StatementSyncModal({ isOpen, onClose, defaultAccountId }: Statem
     mutationFn: statementSyncApi.apply,
     onSuccess: async (result) => {
       const done = [
+        result.accountsCreated &&
+          `${result.accountsCreated} account${result.accountsCreated > 1 ? 's' : ''} created`,
         result.created && `${result.created} added`,
         result.updated && `${result.updated} fixed`,
         result.deleted && `${result.deleted} deleted`,
       ].filter(Boolean);
-      if (done.length) toast.success(done.join(', '));
+      if (done.length) {
+        toast.success(`${done.join(', ')}. You can revert this upload from its history.`);
+      }
       if (result.failures.length) {
         toast.error(
           `${result.failures.length} change${result.failures.length > 1 ? 's' : ''} failed: ${result.failures[0].message}`,
@@ -93,8 +97,15 @@ export function StatementSyncModal({ isOpen, onClose, defaultAccountId }: Statem
       }
       queryClient.invalidateQueries({ queryKey: queryKeys.accounts.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.changeHistory.all });
       // Re-compare against the updated data, so each account shows where it now stands.
-      if (file) await runPreview(file, overrides, () => false).catch(() => undefined);
+      // Statements whose account was just created are pinned to it (its name may have changed).
+      const created = Object.fromEntries(
+        Object.entries(result.newAccountIds).map(([key, id]) => [Number(key.slice(4)), id]),
+      );
+      if (file) {
+        await runPreview(file, { ...overrides, ...created }, () => false).catch(() => undefined);
+      }
     },
     onError: (error) => toast.error(errorMessage(error, 'Could not apply the changes')),
   });
@@ -104,14 +115,16 @@ export function StatementSyncModal({ isOpen, onClose, defaultAccountId }: Statem
     [preview, choices],
   );
 
-  const payloadFor = (indexes: number[]) =>
-    buildApplyPayload(
+  const payloadFor = (indexes: number[]): ApplyPayload => ({
+    label: preview!.fileName,
+    ...buildApplyPayload(
       indexes.map((i) => ({
         index: i,
         statement: preview!.statements[i],
         choices: choices[i] ?? emptyChoices(),
       })),
-    );
+    ),
+  });
 
   const allIndexes = preview?.statements.map((_, i) => i) ?? [];
   const totalPayload = preview ? payloadFor(allIndexes) : null;

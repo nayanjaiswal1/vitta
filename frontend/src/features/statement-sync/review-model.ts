@@ -1,6 +1,14 @@
-import type { AppTx, ApplyPayload, PreviewStatement, StatementTx, TransferSuggestion } from './api';
+import type {
+  AppTx,
+  ApplyPayload,
+  NewAccountType,
+  PreviewStatement,
+  StatementTx,
+  TransferSuggestion,
+} from './api';
 
-export type Diff = 'amount' | 'date' | 'type';
+/** `items`: the file itemises a transaction that has no line items in the app yet. */
+export type Diff = 'amount' | 'date' | 'type' | 'items';
 
 export type ReviewItem =
   | { key: string; kind: 'matched'; tx: StatementTx; app: AppTx }
@@ -25,7 +33,25 @@ export interface ReviewChoices {
   /** Statement row → account it's a transfer with, or null for "not a transfer"; absent means
    * the server's suggestion. */
   transfers: Record<number, string | null>;
+  /** Set when the user chose to create the file's account instead of picking an existing one. */
+  newAccount?: { name: string; type: NewAccountType };
 }
+
+/** The file's own description of its account, as the starting point for creating it. */
+export function newAccountDraft(statement: PreviewStatement): {
+  name: string;
+  type: NewAccountType;
+} {
+  const { name, bankName, accountNumberLast4, type } = statement.source;
+  const fallback = [bankName, accountNumberLast4 && `••${accountNumberLast4}`]
+    .filter(Boolean)
+    .join(' ');
+  return { name: (name || fallback || 'Imported account').slice(0, 100), type: type ?? 'bank' };
+}
+
+/** A statement's lines can be applied: it has an existing account, or one to be created. */
+export const hasTarget = (statement: PreviewStatement, choices: ReviewChoices) =>
+  !!statement.account || !!choices.newAccount?.name.trim();
 
 export const emptyChoices = (): ReviewChoices => ({ links: {}, selected: {}, transfers: {} });
 
@@ -53,6 +79,8 @@ export function diffsBetween(tx: StatementTx, app: AppTx): Diff[] {
   if (tx.date !== app.date) diffs.push('date');
   // A transfer's direction is fixed by its two accounts; don't "correct" it.
   if (app.kind !== 'transfer' && app.type !== tx.type) diffs.push('type');
+  // Items only fill a gap; a transfer has none and existing items are never overwritten.
+  if (tx.items?.length && !app.hasItems && app.kind !== 'transfer') diffs.push('items');
   return diffs;
 }
 
@@ -120,7 +148,13 @@ export function linkableApps(items: ReviewItem[]): AppTx[] {
 export function buildApplyPayload(
   statements: { index: number; statement: PreviewStatement; choices: ReviewChoices }[],
 ): ApplyPayload {
-  const payload: ApplyPayload = { creates: [], updates: [], deletes: [], reconciledAccountIds: [] };
+  const payload: ApplyPayload = {
+    newAccounts: [],
+    creates: [],
+    updates: [],
+    deletes: [],
+    reconciledAccountIds: [],
+  };
   const itemsOf = new Map(statements.map((s) => [s.index, buildItems(s.statement, s.choices)]));
 
   const sentBySender = (item: Extract<ReviewItem, { kind: 'new' }>, accountId: string) => {
@@ -140,7 +174,22 @@ export function buildApplyPayload(
 
   for (const { index, statement, choices } of statements) {
     const account = statement.account;
-    if (!account) continue;
+    if (!hasTarget(statement, choices)) continue;
+    // A new account has no app rows yet, so every line is "new" and it's never reconciled here.
+    const newKey = account ? undefined : `new:${index}`;
+    const target = account ? { accountId: account.id } : { newAccountKey: newKey };
+    if (newKey) {
+      const { source } = statement;
+      payload.newAccounts.push({
+        key: newKey,
+        name: choices.newAccount!.name.trim(),
+        type: choices.newAccount!.type,
+        currency: source.currency,
+        bankName: source.bankName,
+        accountNumberLast4: source.accountNumberLast4,
+        openingBalance: source.openingBalance,
+      });
+    }
 
     let leftovers = statement.errors.length;
     for (const item of itemsOf.get(index)!) {
@@ -150,15 +199,18 @@ export function buildApplyPayload(
         continue;
       }
       if (item.kind === 'new') {
-        if (sentBySender(item, account.id)) continue;
-        const { date, description, amount, type, referenceNumber } = item.tx;
+        if (account && sentBySender(item, account.id)) continue;
+        const { date, description, amount, type, referenceNumber, notes, items } = item.tx;
         payload.creates.push({
-          accountId: account.id,
+          ...target,
           date,
           description,
           amount,
           type,
           referenceNumber,
+          notes,
+          // A transfer isn't a purchase, so it carries no line items.
+          ...(!item.transfer && items?.length && { items }),
           ...(item.transfer && {
             transferAccountId: item.transfer.accountId,
             existingTransactionId: item.transfer.existingTransactionId,
@@ -170,12 +222,13 @@ export function buildApplyPayload(
           ...(item.diffs.includes('amount') && { amount: item.tx.amount }),
           ...(item.diffs.includes('date') && { date: item.tx.date }),
           ...(item.diffs.includes('type') && { type: item.tx.type }),
+          ...(item.diffs.includes('items') && { items: item.tx.items }),
         });
       } else {
         payload.deletes.push(item.app.id);
       }
     }
-    if (leftovers === 0) payload.reconciledAccountIds.push(account.id);
+    if (account && leftovers === 0) payload.reconciledAccountIds.push(account.id);
   }
   return payload;
 }

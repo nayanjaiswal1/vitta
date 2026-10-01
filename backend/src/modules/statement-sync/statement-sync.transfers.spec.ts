@@ -33,13 +33,21 @@ function setup(existing: Record<string, unknown>[] = []) {
     createBatchFromIngestion: jest.fn(async (_u: string, inputs: unknown[]) => inputs),
     update: jest.fn(async () => ({})),
   };
+  const accountRepository = {
+    find: jest.fn(async () => [BANK, CARD]),
+    update: jest.fn(),
+    create: jest.fn((a) => a),
+    save: jest.fn(async (a) => ({ ...a, id: 'n0000000-0000-4000-8000-000000000009' })),
+  };
+  const changeHistoryService = { record: jest.fn(async () => ({ id: 'set-1' })) };
   const service = new StatementSyncService(
-    { find: jest.fn(async () => [BANK, CARD]), update: jest.fn() } as any,
+    accountRepository as any,
     transactionRepository as any,
     { findBestMatchingAccount: jest.fn() } as any,
     transactionsService as any,
+    changeHistoryService as any,
   );
-  return { service, transactionsService };
+  return { service, transactionsService, accountRepository, changeHistoryService };
 }
 
 describe('StatementSyncService transfers', () => {
@@ -107,7 +115,16 @@ describe('StatementSyncService transfers', () => {
 
   it('converts the existing bank expense into the transfer instead of adding a row', async () => {
     const existingId = 'e0000000-0000-4000-8000-000000000003';
-    const { service, transactionsService } = setup([{ id: existingId }]);
+    const { service, transactionsService, changeHistoryService } = setup([
+      {
+        id: existingId,
+        accountId: BANK.id,
+        transferToAccountId: null,
+        type: TransactionType.EXPENSE,
+        amount: 5000,
+        date: '2026-09-10',
+      },
+    ]);
     const result = await service.apply('user', {
       creates: [
         {
@@ -129,5 +146,45 @@ describe('StatementSyncService transfers', () => {
       amount: 5000,
     });
     expect(transactionsService.createBatchFromIngestion).not.toHaveBeenCalled();
+    // Recorded with what it was, so the upload can be reverted.
+    expect(changeHistoryService.record).toHaveBeenCalledWith(
+      'user',
+      'statement_sync',
+      'Statement sync',
+      [
+        {
+          entity: 'transaction',
+          id: existingId,
+          action: 'update',
+          before: {
+            accountId: BANK.id,
+            transferToAccountId: null,
+            type: TransactionType.EXPENSE,
+            amount: 5000,
+            date: '2026-09-10',
+          },
+        },
+      ],
+      expect.anything(),
+    );
+  });
+
+  it('creates a new account from the file and adds its lines to it', async () => {
+    const { service, transactionsService, accountRepository } = setup();
+    const result = await service.apply('user', {
+      newAccounts: [{ key: 'new:0', name: BANK.name, type: 'card', currency: 'INR' }],
+      creates: [{ newAccountKey: 'new:0', ...bankLine } as any],
+      updates: [],
+      deletes: [],
+      reconciledAccountIds: [],
+    });
+    expect(result).toMatchObject({ created: 1, accountsCreated: 1, changeSetId: 'set-1' });
+    // The name is taken, so it gets a free one.
+    expect(accountRepository.save).toHaveBeenCalledWith(
+      expect.objectContaining({ name: `${BANK.name} (2)`, type: 'card', currency: 'INR' }),
+    );
+    expect(transactionsService.createBatchFromIngestion).toHaveBeenCalledWith('user', [
+      expect.objectContaining({ accountId: 'n0000000-0000-4000-8000-000000000009' }),
+    ]);
   });
 });

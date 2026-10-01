@@ -12,6 +12,7 @@ const typeorm_1 = require("@nestjs/typeorm");
 const entities_1 = require("../../database/entities");
 const accounts_module_1 = require("../accounts/accounts.module");
 const transactions_module_1 = require("../transactions/transactions.module");
+const change_history_module_1 = require("../change-history/change-history.module");
 const statement_sync_controller_1 = require("./statement-sync.controller");
 const statement_sync_service_1 = require("./statement-sync.service");
 let StatementSyncModule = class StatementSyncModule {
@@ -19,7 +20,12 @@ let StatementSyncModule = class StatementSyncModule {
 exports.StatementSyncModule = StatementSyncModule;
 exports.StatementSyncModule = StatementSyncModule = __decorate([
     (0, common_1.Module)({
-        imports: [typeorm_1.TypeOrmModule.forFeature([entities_1.Account, entities_1.Transaction]), accounts_module_1.AccountsModule, transactions_module_1.TransactionsModule],
+        imports: [
+            typeorm_1.TypeOrmModule.forFeature([entities_1.Account, entities_1.Transaction]),
+            accounts_module_1.AccountsModule,
+            transactions_module_1.TransactionsModule,
+            change_history_module_1.ChangeHistoryModule,
+        ],
         controllers: [statement_sync_controller_1.StatementSyncController],
         providers: [statement_sync_service_1.StatementSyncService],
     })

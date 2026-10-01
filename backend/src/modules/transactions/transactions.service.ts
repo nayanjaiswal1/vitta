@@ -45,6 +45,7 @@ import { DocumentProcessingResponse } from '@database/entities/document-processi
 import { RecordTransactionSettlementDto } from './dto/record-transaction-settlement.dto';
 import { TransactionCollaborationService } from './transaction-collaboration.service';
 import { amountError, applyBalanceEffects } from './balance-effects';
+import { buildLineItems } from './line-items';
 
 export interface CanonicalTransactionCreateInput {
   type: string;
@@ -62,7 +63,17 @@ export interface CanonicalTransactionCreateInput {
   scope?: TransactionScope;
   reviewRequired?: boolean;
   reviewNotes?: string | null;
-  lineItems?: { amount: number; categoryId?: string; description?: string }[];
+  /**
+   * Invoice items, in any extractor's shape (see line-items.ts). A category may be given by name
+   * (`category`). When `amount` is also set, the items are fitted to it (tax/discount).
+   */
+  lineItems?: {
+    amount: number;
+    categoryId?: string;
+    category?: string;
+    description?: string;
+    quantity?: number;
+  }[];
   sourceType?: TransactionSource;
   sourceId?: string | null;
   source?: TransactionSource;
@@ -190,17 +201,28 @@ export class TransactionsService {
       );
     }
 
-    if (input.type === TransactionType.TRANSFER && input.lineItems?.length) {
+    // Items from every source go through the one line-item pipeline: categories by name,
+    // fitted to the charged amount. The UI sends no amount with items, so theirs is the sum.
+    const lineItems = input.lineItems?.length
+      ? await buildLineItems(
+          manager,
+          userId,
+          input.lineItems,
+          input.amount ?? input.lineItems.reduce((sum, item) => sum + Number(item.amount), 0),
+        )
+      : [];
+
+    if (input.type === TransactionType.TRANSFER && lineItems.length) {
       throw new BadRequestException('Transfer transactions cannot have line items');
     }
 
     await this.assertCategoriesExist(manager, userId, [
       input.categoryId,
-      ...(input.lineItems?.map((item) => item.categoryId) || []),
+      ...lineItems.map((item) => item.categoryId),
     ]);
 
-    const totalAmount = input.lineItems?.length
-      ? input.lineItems.reduce((sum: number, item) => sum + Number(item.amount), 0)
+    const totalAmount = lineItems.length
+      ? lineItems.reduce((sum: number, item) => sum + Number(item.amount), 0)
       : input.amount;
     const invalidAmount = amountError(input.type as TransactionType, Number(totalAmount));
     if (invalidAmount) throw new BadRequestException(invalidAmount);
@@ -269,17 +291,18 @@ export class TransactionsService {
       }
     }
 
-    if (input.lineItems?.length) {
-      const lineItems = input.lineItems.map((item, index: number) =>
+    if (lineItems.length) {
+      const lineItemRows = lineItems.map((item, index: number) =>
         manager.create(TransactionLineItem, {
           transactionId: saved.id,
           categoryId: item.categoryId,
           description: item.description,
           amount: item.amount,
+          ...(item.quantity && { quantity: String(item.quantity) }),
           sortOrder: index,
         }),
       );
-      await manager.save(lineItems);
+      await manager.save(lineItemRows);
     }
 
     await applyBalanceEffects(manager, saved, 1);
@@ -654,13 +677,25 @@ export class TransactionsService {
 
       const newType = updateDto.type !== undefined ? updateDto.type : transaction.type;
 
-      if (newType === TransactionType.TRANSFER && updateDto.lineItems?.length) {
+      // Same line-item pipeline as create; an explicit [] still clears the items.
+      const lineItemsPatch =
+        updateDto.lineItems === undefined
+          ? undefined
+          : await buildLineItems(
+              manager,
+              userId,
+              updateDto.lineItems,
+              updateDto.amount ??
+                updateDto.lineItems.reduce((sum, item) => sum + Number(item.amount), 0),
+            );
+
+      if (newType === TransactionType.TRANSFER && lineItemsPatch?.length) {
         throw new BadRequestException('Transfer transactions cannot have line items');
       }
 
       await this.assertCategoriesExist(manager, userId, [
         updateDto.categoryId,
-        ...(updateDto.lineItems?.map((item) => item.categoryId) || []),
+        ...(lineItemsPatch?.map((item) => item.categoryId) || []),
       ]);
 
       // Store old values for audit log
@@ -669,8 +704,8 @@ export class TransactionsService {
       // When lineItems are provided, the transaction amount is derived from their sum (same
       // rule as create) rather than taken from the caller's `amount` field — an explicit empty
       // array clears line items and falls back to `amount`/the existing amount.
-      const newAmount = updateDto.lineItems?.length
-        ? updateDto.lineItems.reduce((sum, item) => sum + Number(item.amount), 0)
+      const newAmount = lineItemsPatch?.length
+        ? lineItemsPatch.reduce((sum, item) => sum + Number(item.amount), 0)
         : updateDto.amount !== undefined
           ? updateDto.amount
           : transaction.amount;
@@ -740,7 +775,7 @@ export class TransactionsService {
         sourceType,
         sourceId,
         tagIds,
-        lineItems: lineItemsPatch,
+        lineItems: _rawLineItems,
         amount: _amountFromDto,
         ...transactionPatch
       } = updateDto;
@@ -779,6 +814,7 @@ export class TransactionsService {
               categoryId: item.categoryId || null,
               description: item.description,
               amount: item.amount,
+              ...(item.quantity && { quantity: String(item.quantity) }),
               sortOrder: index,
             }),
           );

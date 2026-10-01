@@ -2,6 +2,7 @@ import { AlertTriangle, ArrowLeftRight, CheckCircle2, Unlink } from 'lucide-reac
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import { Select, selectClassName } from '@/components/ui/select';
 import {
   Table,
@@ -12,17 +13,30 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formatCurrency } from '@/lib/utils';
-import type { AppTx, PreviewStatement, SyncPreview } from '../api';
+import { NEW_ACCOUNT_TYPES, NewAccountType } from '../api';
+import type { AppTx, PreviewStatement, StatementItem, SyncPreview } from '../api';
 import {
   ActionableItem,
   countKinds,
+  hasTarget,
   isSelected,
   linkableApps,
+  newAccountDraft,
   ReviewChoices,
   ReviewItem,
 } from '../review-model';
 
 export type ReviewFilter = 'all' | 'action' | 'matched';
+
+const NEW_ACCOUNT = '__new__';
+const NEW_ACCOUNT_TYPE_LABEL: Record<NewAccountType, string> = {
+  bank: 'Bank account',
+  card: 'Credit card',
+  wallet: 'Wallet',
+  loan: 'Loan',
+  investment: 'Investment',
+  other: 'Other',
+};
 
 const KIND_UI: Record<
   ReviewItem['kind'],
@@ -60,7 +74,9 @@ export function StatementReviewCard({
   isBusy,
 }: StatementReviewCardProps) {
   const { account, source } = statement;
-  const currency = account?.currency ?? 'USD';
+  const { newAccount } = choices;
+  const target = hasTarget(statement, choices);
+  const currency = account?.currency ?? source.currency ?? 'USD';
   const counts = countKinds(items);
   const actionable = items.filter((i): i is ActionableItem => i.kind !== 'matched');
   const linkable = linkableApps(items);
@@ -94,20 +110,64 @@ export function StatementReviewCard({
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <Select
-              value={account?.id ?? ''}
-              onValueChange={(id) => id && onAccountChange(id)}
+              value={account?.id ?? (newAccount ? NEW_ACCOUNT : '')}
+              onValueChange={(id) => {
+                if (id === NEW_ACCOUNT) {
+                  onChoicesChange({ ...choices, newAccount: newAccountDraft(statement) });
+                } else if (id) {
+                  onChoicesChange({ ...choices, newAccount: undefined });
+                  onAccountChange(id);
+                }
+              }}
               disabled={isBusy}
-              error={!account}
+              error={!target}
               aria-label={`Account for ${sourceLabel}`}
               className="min-w-[12rem] font-medium"
             >
-              {!account && <option value="">Choose account…</option>}
+              {!account && !newAccount && <option value="">Choose account…</option>}
+              {!account && <option value={NEW_ACCOUNT}>+ Create as a new account</option>}
               {accounts.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name}
                 </option>
               ))}
             </Select>
+            {!account && newAccount && (
+              <>
+                <Input
+                  inputSize="sm"
+                  value={newAccount.name}
+                  maxLength={100}
+                  error={!newAccount.name.trim()}
+                  disabled={isBusy}
+                  aria-label="New account name"
+                  className="w-48"
+                  onChange={(e) =>
+                    onChoicesChange({
+                      ...choices,
+                      newAccount: { ...newAccount, name: e.target.value },
+                    })
+                  }
+                />
+                <Select
+                  value={newAccount.type}
+                  disabled={isBusy}
+                  aria-label="New account type"
+                  onValueChange={(type) =>
+                    onChoicesChange({
+                      ...choices,
+                      newAccount: { ...newAccount, type: type as NewAccountType },
+                    })
+                  }
+                >
+                  {NEW_ACCOUNT_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {NEW_ACCOUNT_TYPE_LABEL[t]}
+                    </option>
+                  ))}
+                </Select>
+              </>
+            )}
             {statement.matchReason && (
               <span className="text-xs text-muted-foreground">
                 Matched by {statement.matchReason.toLowerCase()}
@@ -131,7 +191,7 @@ export function StatementReviewCard({
           type="button"
           size="sm"
           variant={pendingActions ? 'default' : 'outline'}
-          disabled={!account || pendingActions === 0 || isBusy}
+          disabled={!target || pendingActions === 0 || isBusy}
           onClick={onApply}
         >
           {pendingActions
@@ -140,13 +200,23 @@ export function StatementReviewCard({
         </Button>
       </header>
 
-      {!account && (
+      {!account && newAccount && (
+        <p className="border-b border-border bg-info/10 px-4 py-3 text-sm text-info">
+          The account is created when you apply
+          {source.openingBalance !== undefined &&
+            `, with an opening balance of ${formatCurrency(source.openingBalance, currency)}`}
+          . Every line below is added to it.
+        </p>
+      )}
+
+      {!target && (
         <p
           role="alert"
           className="flex items-center gap-2 border-b border-border bg-warning/10 px-4 py-3 text-sm text-warning"
         >
           <AlertTriangle className="h-4 w-4 shrink-0" />
-          Couldn’t tell which account this is. Choose one above to see the comparison.
+          Couldn’t tell which account this is. Choose one above to see the comparison, or create it
+          as a new account.
         </p>
       )}
 
@@ -166,7 +236,7 @@ export function StatementReviewCard({
         </details>
       )}
 
-      {account && visible.length > 0 && (
+      {target && visible.length > 0 && (
         <Table>
           <TableHeader className="bg-muted/40">
             <TableRow className="hover:bg-transparent">
@@ -238,7 +308,12 @@ export function StatementReviewCard({
                   </TableCell>
                   <TableCell className="px-2 py-3">
                     {'tx' in item ? (
-                      <TxSummary {...item.tx} currency={currency} highlight={differs} />
+                      <TxSummary
+                        {...item.tx}
+                        currency={currency}
+                        highlight={differs}
+                        items={item.tx.items}
+                      />
                     ) : (
                       <NoTx />
                     )}
@@ -325,7 +400,7 @@ export function StatementReviewCard({
         </Table>
       )}
 
-      {account && visible.length === 0 && (
+      {target && visible.length === 0 && (
         <p className="flex items-center justify-center gap-2 px-4 py-8 text-sm text-muted-foreground">
           {filter === 'action' ? (
             <>
@@ -358,12 +433,14 @@ function TxSummary({
   highlight,
   muted = false,
   note,
+  items,
 }: Pick<AppTx, 'date' | 'description' | 'amount' | 'type'> & {
   currency: string;
   highlight: string[];
   muted?: boolean;
   /** e.g. "transfer from HDFC" or "refund" — what the app row is beyond its direction. */
   note?: string;
+  items?: StatementItem[];
 }) {
   const mark = (field: string) =>
     highlight.includes(field)
@@ -382,6 +459,27 @@ function TxSummary({
           <span className={mark('date')}>{date}</span>
           {note && ` · ${note}`}
         </p>
+        {items?.length ? (
+          <details className="mt-1 text-xs">
+            <summary className={`cursor-pointer text-muted-foreground ${mark('items')}`}>
+              {items.length} item{items.length > 1 ? 's' : ''}
+            </summary>
+            <ul className="mt-1 space-y-0.5">
+              {items.map((it, i) => (
+                <li key={i} className="flex justify-between gap-3">
+                  <span className="min-w-0 truncate text-foreground" title={it.description}>
+                    {it.quantity && it.quantity !== 1 ? `${it.quantity} × ` : ''}
+                    {it.description}
+                    {it.category && <span className="text-muted-foreground"> · {it.category}</span>}
+                  </span>
+                  <span className="shrink-0 tabular-nums">
+                    {formatCurrency(it.amount, currency)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
       </div>
       <span
         className={`shrink-0 whitespace-nowrap tabular-nums ${

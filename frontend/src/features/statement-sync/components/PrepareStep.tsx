@@ -4,7 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { downloadFile } from '@/utils/download.utils';
-import { statementSyncApi } from '../api';
+import { ChangeHistoryList } from '@/features/change-history/ChangeHistoryList';
+import { CHANGE_SOURCE, statementSyncApi } from '../api';
 
 const ACCEPT = '.json,.xlsx,.xls,.csv';
 
@@ -107,9 +108,12 @@ export function PrepareStep({ onFile, isParsing }: PrepareStepProps) {
 
       <div className="space-y-3 border-t border-border pt-5">
         <p className="text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">Only have a PDF?</span> Paste the prompt
-          into ChatGPT, Claude or Gemini along with it, then upload the file it gives back. To fill
-          one in by hand, start from a template.
+          <span className="font-medium text-foreground">
+            Have PDFs, invoices, receipts or screenshots?
+          </span>{' '}
+          Paste the prompt into ChatGPT, Claude or Gemini with them attached, then upload the JSON
+          it gives back. Accounts you don’t have yet can be created during review. To fill one in by
+          hand, start from a template.
         </p>
         <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" onClick={copyPrompt} disabled={!kit}>
@@ -139,6 +143,10 @@ export function PrepareStep({ onFile, isParsing }: PrepareStepProps) {
             </button>
           </p>
         )}
+      </div>
+
+      <div className="border-t border-border pt-5">
+        <ChangeHistoryList source={CHANGE_SOURCE} title="Past uploads" />
       </div>
     </div>
   );
