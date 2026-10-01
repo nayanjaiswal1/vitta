@@ -55,6 +55,9 @@ api.interceptors.request.use(
 const normalizeArrayResponse = (data: any): any => {
   if (Array.isArray(data)) return data;
   if (data && typeof data === 'object') {
+    // Only a list wrapper ({items, total, page}) is unwrapped; a response holding several
+    // arrays (e.g. statement-sync preview: statements + accounts) is a real object.
+    if (Object.values(data).filter(Array.isArray).length > 1) return data;
     if (Array.isArray(data.data)) return data.data;
     if (Array.isArray(data.accounts)) return data.accounts;
     if (Array.isArray(data.items)) return data.items;
