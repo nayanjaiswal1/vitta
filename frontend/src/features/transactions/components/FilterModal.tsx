@@ -5,15 +5,24 @@ import Modal from '@components/ui/Modal';
 import { FilterForm } from '@/components/form/FilterForm';
 import { getFilterFormConfig } from '../config/filterFormConfig';
 import { extractArrayData } from '@/utils/response';
+import { HideSmallAmounts } from './HideSmallAmounts';
 
 interface FilterModalProps {
   filters: any;
+  /** Saved "hide transactions below" threshold (0 = show all). */
+  hideBelow: number;
   isOpen: boolean;
   onApply: (filters: any) => void;
   onClose: () => void;
 }
 
-export default function FilterModal({ filters, isOpen, onApply, onClose }: FilterModalProps) {
+export default function FilterModal({
+  filters,
+  hideBelow,
+  isOpen,
+  onApply,
+  onClose,
+}: FilterModalProps) {
   const { data: accounts } = useQuery({
     queryKey: ['accounts'],
     queryFn: () => accountsApi.getAll(),
@@ -40,6 +49,7 @@ export default function FilterModal({ filters, isOpen, onApply, onClose }: Filte
       description="Apply filters to find specific transactions"
       size="xl"
     >
+      <HideSmallAmounts value={hideBelow} />
       <FilterForm config={formConfig} onApply={onApply} onClose={onClose} initialValues={filters} />
     </Modal>
   );

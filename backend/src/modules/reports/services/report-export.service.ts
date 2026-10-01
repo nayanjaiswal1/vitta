@@ -5,17 +5,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { ReportFormat } from '@database/entities';
 import { Report } from '@database/entities';
-
-interface ReportData {
-  summary: Record<string, any>;
-  details: any[];
-  charts?: any[];
-  metadata: {
-    generatedAt: Date;
-    dataRange: { start: Date; end: Date };
-    recordCount: number;
-  };
-}
+import type { ReportData } from './report-generator.service';
 
 @Injectable()
 export class ReportExportService {
@@ -110,6 +100,19 @@ export class ReportExportService {
         });
 
         doc.moveDown(2);
+
+        if (reportData.review) {
+          const { score, rating, highlights, suggestions } = reportData.review;
+          doc.fontSize(16).text('Financial Health', { underline: true });
+          doc.moveDown();
+          doc.fontSize(12).text(`Score: ${score}/100 (${rating})`);
+          highlights.forEach((line) => doc.text(`• ${line}`));
+          doc.moveDown();
+          doc.fontSize(14).text('Suggestions');
+          doc.fontSize(12);
+          suggestions.forEach((line) => doc.text(`• ${line}`));
+          doc.moveDown(2);
+        }
 
         // Details Section
         if (reportData.details && reportData.details.length > 0) {

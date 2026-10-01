@@ -183,10 +183,27 @@ export interface QueryReportsDto {
   limit?: number;
 }
 
+/** Monthly summary: rule-based health score and advice for the month. */
+export interface MonthlyReview {
+  score: number;
+  rating: 'Excellent' | 'Good' | 'Fair' | 'Needs attention';
+  highlights: string[];
+  suggestions: string[];
+}
+
 export interface ReportData {
   summary: Record<string, any>;
   details: any[];
   charts?: any[];
+  review?: MonthlyReview;
+  /** Monthly summary: every expense of the month, newest first. */
+  expenses?: Array<{
+    date: string;
+    description: string;
+    category: string;
+    account: string;
+    amount: number;
+  }>;
   metadata: {
     generatedAt: Date;
     dataRange: { start: Date; end: Date };

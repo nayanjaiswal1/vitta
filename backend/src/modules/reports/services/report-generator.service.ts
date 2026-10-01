@@ -8,7 +8,9 @@ import {
   Account,
   LedgerEntry,
   Report,
+  RecurrencePeriod,
 } from '@database/entities';
+import { reviewMonth, CategoryMonth, MonthlyReview } from './monthly-review';
 
 type ReportConfig = Record<string, any>;
 type ReportMetric = 'sum' | 'average' | 'count' | 'min' | 'max';
@@ -22,12 +24,16 @@ import {
   subQuarters,
   startOfQuarter,
   endOfQuarter,
+  format,
 } from 'date-fns';
 
-interface ReportData {
+export interface ReportData {
   summary: Record<string, any>;
   details: any; // Can be array or object depending on report type
   charts?: any[];
+  /** Monthly summary only: health score + suggestions, and every expense of the month. */
+  review?: MonthlyReview;
+  expenses?: Array<Record<string, unknown>>;
   metadata: {
     generatedAt: Date;
     dataRange: { start: Date; end: Date };
@@ -107,7 +113,16 @@ export class ReportGeneratorService {
     return reportData;
   }
 
+  /**
+   * The report's period. A fixed `filters.dateRange` wins; otherwise it is relative to today
+   * (`period: 'year'` → this year, else this month), so a saved report stays current.
+   * `month` (YYYY-MM) picks a specific month instead.
+   */
   private getDateRange(config: ReportConfig): { start: Date; end: Date } {
+    if (typeof config.month === 'string' && /^\d{4}-\d{2}$/.test(config.month)) {
+      const month = new Date(`${config.month}-01T00:00:00`);
+      return { start: startOfMonth(month), end: endOfMonth(month) };
+    }
     if (config.filters?.dateRange) {
       return {
         start: new Date(config.filters.dateRange.start),
@@ -115,12 +130,10 @@ export class ReportGeneratorService {
       };
     }
 
-    // Default to current month
     const now = new Date();
-    return {
-      start: startOfMonth(now),
-      end: endOfMonth(now),
-    };
+    return config.period === 'year'
+      ? { start: startOfYear(now), end: endOfYear(now) }
+      : { start: startOfMonth(now), end: endOfMonth(now) };
   }
 
   private async generateMonthlySummary(
@@ -128,19 +141,70 @@ export class ReportGeneratorService {
     config: ReportConfig,
     dateRange: { start: Date; end: Date },
   ): Promise<ReportData> {
-    const transactions = await this.getTransactions(userId, config, dateRange);
+    const previousMonth = subMonths(dateRange.start, 1);
+    const [transactions, previous, budgets] = await Promise.all([
+      this.getTransactions(userId, config, dateRange),
+      this.getTransactions(userId, config, {
+        start: startOfMonth(previousMonth),
+        end: endOfMonth(previousMonth),
+      }),
+      this.budgetRepository.find({
+        where: { userId, isActive: true, period: RecurrencePeriod.MONTHLY },
+        relations: ['category'],
+      }),
+    ]);
 
-    const income = transactions
-      .filter((t) => t.type === 'income')
-      .reduce((sum, t) => sum + Number(t.amount), 0);
+    const sumOf = (list: Transaction[], type: string) =>
+      list.filter((t) => t.type === type).reduce((sum, t) => sum + Number(t.amount), 0);
+    const income = sumOf(transactions, 'income');
+    const expenses = sumOf(transactions, 'expense');
+    const expenseRows = transactions.filter((t) => t.type === 'expense');
 
-    const expenses = transactions
-      .filter((t) => t.type === 'expense')
-      .reduce((sum, t) => sum + Number(t.amount), 0);
-
-    const categoryBreakdown = this.groupByCategory(
-      transactions.filter((t) => t.type === 'expense'),
+    const previousByCategory = new Map<string, number>(
+      this.groupByCategory(previous.filter((t) => t.type === 'expense')).map((c) => [
+        c.category,
+        c.amount,
+      ]),
     );
+    const categoryBreakdown: CategoryMonth[] = this.groupByCategory(expenseRows).map((c) => {
+      const previousAmount = previousByCategory.get(c.category) ?? 0;
+      return {
+        category: c.category,
+        amount: c.amount,
+        count: c.count,
+        previousAmount,
+        changePercent:
+          previousAmount > 0
+            ? Math.round(((c.amount - previousAmount) / previousAmount) * 100)
+            : null,
+      };
+    });
+
+    // Category budgets that cover this month, with what was spent in that category.
+    const monthStart = format(dateRange.start, 'yyyy-MM-dd');
+    const monthEnd = format(dateRange.end, 'yyyy-MM-dd');
+    const budgetUse = budgets
+      .filter(
+        (b) =>
+          b.categoryId &&
+          String(b.startDate) <= monthEnd &&
+          (!b.endDate || String(b.endDate) >= monthStart),
+      )
+      .map((b) => ({
+        name: b.category?.name || b.name,
+        limit: Number(b.amount),
+        spent: expenseRows
+          .filter((t) => t.categoryId === b.categoryId)
+          .reduce((sum, t) => sum + Number(t.amount), 0),
+      }));
+
+    const review = reviewMonth({
+      income,
+      expenses,
+      previousExpenses: sumOf(previous, 'expense'),
+      categories: categoryBreakdown,
+      budgets: budgetUse,
+    });
 
     return {
       summary: {
@@ -148,9 +212,20 @@ export class ReportGeneratorService {
         expenses,
         netSavings: income - expenses,
         savingsRate: income > 0 ? ((income - expenses) / income) * 100 : 0,
+        healthScore: review.score,
         transactionCount: transactions.length,
       },
       details: categoryBreakdown,
+      review,
+      expenses: expenseRows
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+        .map((t) => ({
+          date: t.date,
+          description: t.description,
+          category: t.category?.name || 'Uncategorized',
+          account: t.account?.name ?? '',
+          amount: Number(t.amount),
+        })),
       charts: [
         {
           type: 'pie',

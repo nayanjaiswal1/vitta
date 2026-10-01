@@ -7,7 +7,13 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Report, GeneratedReport, ReportFormat, GeneratedReportStatus } from '@database/entities';
+import {
+  Report,
+  GeneratedReport,
+  ReportFormat,
+  GeneratedReportStatus,
+  ReportKind,
+} from '@database/entities';
 import { CreateReportDto } from './dto/create-report.dto';
 import { UpdateReportDto } from './dto/update-report.dto';
 import { GenerateReportDto } from './dto/generate-report.dto';
@@ -18,6 +24,9 @@ import { ReportSchedulerService } from './services/report-scheduler.service';
 import { getAllTemplates, getTemplateByType } from './templates/report-templates';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
+
+/** Name of the report every user gets by default. */
+export const DEFAULT_MONTHLY_REVIEW_NAME = 'Monthly Review';
 
 @Injectable()
 export class ReportsService {
@@ -57,6 +66,7 @@ export class ReportsService {
     userId: string,
   ): Promise<{ reports: Report[]; total: number }> {
     const { kind, isScheduled, search, page = 1, limit = 20 } = query;
+    await this.ensureDefaultMonthlyReview(userId);
 
     const queryBuilder = this.reportRepository
       .createQueryBuilder('report')
@@ -82,6 +92,24 @@ export class ReportsService {
       .getManyAndCount();
 
     return { reports, total };
+  }
+
+  /**
+   * Every user starts with a "Monthly Review" report: no fixed dates, so it always covers the
+   * current month (or any month picked in the preview). Only added while the user has no
+   * reports at all, so deleting it sticks once they have others.
+   */
+  private async ensureDefaultMonthlyReview(userId: string): Promise<void> {
+    if ((await this.reportRepository.count({ where: { userId } })) > 0) return;
+    await this.reportRepository.save(
+      this.reportRepository.create({
+        userId,
+        name: DEFAULT_MONTHLY_REVIEW_NAME,
+        kind: ReportKind.MONTHLY_SUMMARY,
+        format: ReportFormat.PDF,
+        config: { period: 'month', includeCharts: true },
+      }),
+    );
   }
 
   async findOne(id: string, userId: string): Promise<Report> {
@@ -267,17 +295,22 @@ export class ReportsService {
     await this.generatedReportRepository.remove(generatedReport);
   }
 
-  async previewReport(id: string, userId: string): Promise<any> {
+  /** `month` (YYYY-MM) previews a monthly summary for that month instead of the current one. */
+  async previewReport(id: string, userId: string, month?: string): Promise<any> {
     const report = await this.findOne(id, userId);
+    const isMonthly = report.kind === ReportKind.MONTHLY_SUMMARY;
 
-    const previewConfig = { ...report.config, limit: 10 };
+    const previewConfig = { ...report.config, limit: 10, ...(isMonthly && month ? { month } : {}) };
     const previewReport = { ...report, config: previewConfig };
 
     const reportData = await this.reportGeneratorService.generateReportData(previewReport, userId);
 
     return {
       summary: reportData.summary,
-      details: reportData.details.slice(0, 10),
+      // The monthly review shows every category and expense; other reports a sample.
+      details: isMonthly ? reportData.details : reportData.details.slice(0, 10),
+      review: reportData.review,
+      expenses: reportData.expenses,
       charts: reportData.charts,
       metadata: reportData.metadata,
     };

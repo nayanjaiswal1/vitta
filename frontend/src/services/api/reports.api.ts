@@ -14,7 +14,9 @@ export const reportsApi = {
   // Report generation
   generateReport: (id: string, data: any): ApiResponse<any> =>
     api.post(`/reports/${id}/generate`, data),
-  previewReport: (id: string): ApiResponse<ReportData> => api.get(`/reports/${id}/preview`),
+  /** `month` (YYYY-MM) applies to monthly summaries; omitted = current month. */
+  previewReport: (id: string, month?: string): ApiResponse<ReportData> =>
+    api.get(`/reports/${id}/preview`, { params: month ? { month } : undefined }),
 
   // Generated reports
   getGeneratedReports: (reportId: string): ApiResponse<GeneratedReport[]> =>

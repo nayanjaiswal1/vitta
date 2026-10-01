@@ -137,7 +137,7 @@ export const useReports = (query?: QueryReportsDto) => {
 /**
  * Hook for managing a single report with generate and preview functionality
  */
-export const useReport = (id: string) => {
+export const useReport = (id: string, month?: string) => {
   const queryClient = useQueryClient();
 
   const {
@@ -165,8 +165,8 @@ export const useReport = (id: string) => {
   });
 
   const previewQuery = useQuery({
-    queryKey: ['reportPreview', id],
-    queryFn: () => reportsApi.previewReport(id),
+    queryKey: ['reportPreview', id, month],
+    queryFn: () => reportsApi.previewReport(id, month),
     enabled: false, // Manual trigger
     staleTime: 2 * 60 * 1000, // 2 minutes
   });

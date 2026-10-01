@@ -13,6 +13,7 @@ import {
   HttpStatus,
   Res,
   StreamableFile,
+  BadRequestException,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { Throttle } from '@nestjs/throttler';
@@ -97,8 +98,11 @@ export class ReportsController {
 
   @Get(':id/preview')
   @Throttle({ default: { limit: 10, ttl: 60000 } })
-  async previewReport(@Param('id') id: string, @Request() req) {
-    return this.reportsService.previewReport(id, req.user.userId);
+  async previewReport(@Param('id') id: string, @Query('month') month: string, @Request() req) {
+    if (month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+      throw new BadRequestException('month must be YYYY-MM');
+    }
+    return this.reportsService.previewReport(id, req.user.userId, month);
   }
 
   @Get(':id/generated')

@@ -90,8 +90,11 @@ let ReportsController = class ReportsController {
     async generateReport(id, generateReportDto, req) {
         return this.reportsService.generateReport(id, generateReportDto, req.user.userId);
     }
-    async previewReport(id, req) {
-        return this.reportsService.previewReport(id, req.user.userId);
+    async previewReport(id, month, req) {
+        if (month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+            throw new common_1.BadRequestException('month must be YYYY-MM');
+        }
+        return this.reportsService.previewReport(id, req.user.userId, month);
     }
     async getGeneratedReports(id, req) {
         return this.reportsService.getGeneratedReports(id, req.user.userId);
@@ -222,9 +225,10 @@ __decorate([
     (0, common_1.Get)(':id/preview'),
     (0, throttler_1.Throttle)({ default: { limit: 10, ttl: 60000 } }),
     __param(0, (0, common_1.Param)('id')),
-    __param(1, (0, common_1.Request)()),
+    __param(1, (0, common_1.Query)('month')),
+    __param(2, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:paramtypes", [String, String, Object]),
     __metadata("design:returntype", Promise)
 ], ReportsController.prototype, "previewReport", null);
 __decorate([

@@ -5,12 +5,6 @@ exports.getTemplateByType = getTemplateByType;
 exports.getTemplatesByCategory = getTemplatesByCategory;
 exports.getAllTemplates = getAllTemplates;
 const entities_1 = require("../../../database/entities");
-const date_fns_1 = require("date-fns");
-const now = new Date();
-const currentMonthStart = (0, date_fns_1.startOfMonth)(now);
-const currentMonthEnd = (0, date_fns_1.endOfMonth)(now);
-const currentYearStart = (0, date_fns_1.startOfYear)(now);
-const currentYearEnd = (0, date_fns_1.endOfYear)(now);
 exports.REPORT_TEMPLATES = [
     {
         kind: entities_1.ReportKind.MONTHLY_SUMMARY,
@@ -18,12 +12,7 @@ exports.REPORT_TEMPLATES = [
         description: 'Comprehensive overview of income, expenses, and savings for the current month',
         category: 'financial',
         defaultConfig: {
-            filters: {
-                dateRange: {
-                    start: currentMonthStart.toISOString(),
-                    end: currentMonthEnd.toISOString(),
-                },
-            },
+            period: 'month',
             groupBy: ['category'],
             includeCharts: true,
             chartTypes: ['pie', 'bar'],
@@ -35,12 +24,7 @@ exports.REPORT_TEMPLATES = [
         description: 'Income and deductible expenses by category for tax preparation',
         category: 'financial',
         defaultConfig: {
-            filters: {
-                dateRange: {
-                    start: currentYearStart.toISOString(),
-                    end: currentYearEnd.toISOString(),
-                },
-            },
+            period: 'year',
             groupBy: ['category'],
             includeCharts: true,
             chartTypes: ['bar'],
@@ -52,12 +36,7 @@ exports.REPORT_TEMPLATES = [
         description: 'Compare financial performance with the previous year',
         category: 'comparison',
         defaultConfig: {
-            filters: {
-                dateRange: {
-                    start: currentYearStart.toISOString(),
-                    end: currentYearEnd.toISOString(),
-                },
-            },
+            period: 'year',
             comparison: { type: 'year_over_year', periods: 2 },
             includeCharts: true,
             chartTypes: ['bar', 'line'],
@@ -69,12 +48,7 @@ exports.REPORT_TEMPLATES = [
         description: 'Track monthly trends in income and expenses',
         category: 'comparison',
         defaultConfig: {
-            filters: {
-                dateRange: {
-                    start: currentMonthStart.toISOString(),
-                    end: currentMonthEnd.toISOString(),
-                },
-            },
+            period: 'month',
             comparison: { type: 'month_over_month', periods: 6 },
             includeCharts: true,
             chartTypes: ['line'],
@@ -86,12 +60,7 @@ exports.REPORT_TEMPLATES = [
         description: 'Quarterly financial performance analysis',
         category: 'comparison',
         defaultConfig: {
-            filters: {
-                dateRange: {
-                    start: currentYearStart.toISOString(),
-                    end: currentYearEnd.toISOString(),
-                },
-            },
+            period: 'year',
             comparison: { type: 'quarter_over_quarter', periods: 4 },
             includeCharts: true,
             chartTypes: ['bar'],
@@ -103,12 +72,7 @@ exports.REPORT_TEMPLATES = [
         description: 'Compare actual spending against budgeted amounts by category',
         category: 'analysis',
         defaultConfig: {
-            filters: {
-                dateRange: {
-                    start: currentMonthStart.toISOString(),
-                    end: currentMonthEnd.toISOString(),
-                },
-            },
+            period: 'month',
             comparison: { type: 'budget_vs_actual' },
             groupBy: ['category'],
             includeCharts: true,
@@ -121,11 +85,8 @@ exports.REPORT_TEMPLATES = [
         description: 'Detailed breakdown of expenses by category',
         category: 'analysis',
         defaultConfig: {
+            period: 'month',
             filters: {
-                dateRange: {
-                    start: currentMonthStart.toISOString(),
-                    end: currentMonthEnd.toISOString(),
-                },
                 transactionTypes: ['expense'],
             },
             groupBy: ['category'],
@@ -141,12 +102,7 @@ exports.REPORT_TEMPLATES = [
         description: 'Track returns and performance of all investments',
         category: 'investment',
         defaultConfig: {
-            filters: {
-                dateRange: {
-                    start: currentYearStart.toISOString(),
-                    end: currentYearEnd.toISOString(),
-                },
-            },
+            period: 'year',
             includeCharts: true,
             chartTypes: ['bar', 'line'],
         },
@@ -157,12 +113,7 @@ exports.REPORT_TEMPLATES = [
         description: 'Summary of shared expenses and settlement status',
         category: 'group',
         defaultConfig: {
-            filters: {
-                dateRange: {
-                    start: currentMonthStart.toISOString(),
-                    end: currentMonthEnd.toISOString(),
-                },
-            },
+            period: 'month',
             includeCharts: true,
             chartTypes: ['bar'],
         },
@@ -173,12 +124,7 @@ exports.REPORT_TEMPLATES = [
         description: 'Track cash inflows and outflows over time',
         category: 'financial',
         defaultConfig: {
-            filters: {
-                dateRange: {
-                    start: currentMonthStart.toISOString(),
-                    end: currentMonthEnd.toISOString(),
-                },
-            },
+            period: 'month',
             groupBy: ['type'],
             includeCharts: true,
             chartTypes: ['line', 'bar'],
@@ -190,12 +136,7 @@ exports.REPORT_TEMPLATES = [
         description: 'Comprehensive view of assets, liabilities, and net worth',
         category: 'financial',
         defaultConfig: {
-            filters: {
-                dateRange: {
-                    start: now.toISOString(),
-                    end: now.toISOString(),
-                },
-            },
+            period: 'month',
             includeCharts: true,
             chartTypes: ['pie', 'bar'],
         },
@@ -206,12 +147,7 @@ exports.REPORT_TEMPLATES = [
         description: 'Income statement showing revenue, expenses, and net profit',
         category: 'financial',
         defaultConfig: {
-            filters: {
-                dateRange: {
-                    start: currentMonthStart.toISOString(),
-                    end: currentMonthEnd.toISOString(),
-                },
-            },
+            period: 'month',
             groupBy: ['category', 'type'],
             includeCharts: true,
             chartTypes: ['bar'],

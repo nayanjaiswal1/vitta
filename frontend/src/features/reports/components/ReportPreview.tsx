@@ -1,9 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useReport } from '../hooks/useReports';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/design-system';
-import { Skeleton } from '@/design-system';
+import { Skeleton, Badge, Input } from '@/design-system';
+import { useCurrency } from '@/hooks/useCurrency';
+import type { MonthlyReview } from '../types';
 import { RefreshCw, AlertCircle } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/design-system';
 
@@ -11,16 +13,27 @@ interface ReportPreviewProps {
   reportId: string;
 }
 
+const RATING_VARIANT: Record<MonthlyReview['rating'], 'success' | 'info' | 'warning' | 'error'> = {
+  Excellent: 'success',
+  Good: 'info',
+  Fair: 'warning',
+  'Needs attention': 'error',
+};
+
 export default function ReportPreview({ reportId }: ReportPreviewProps) {
-  const { preview, loadPreview, isLoadingPreview } = useReport(reportId);
+  // Monthly summaries can be viewed for any month; '' = current month.
+  const [month, setMonth] = useState('');
+  const { preview, loadPreview, isLoadingPreview } = useReport(reportId, month || undefined);
+  const { formatLocale } = useCurrency();
 
   useEffect(() => {
     if (reportId) {
       loadPreview();
     }
-  }, [reportId]);
+  }, [reportId, month]);
 
   const formatValue = (value: any): string => {
+    if (value === null || value === undefined) return '—';
     if (typeof value === 'number') {
       return new Intl.NumberFormat('en-US', {
         minimumFractionDigits: 2,
@@ -40,7 +53,7 @@ export default function ReportPreview({ reportId }: ReportPreviewProps) {
       .trim();
   };
 
-  if (isLoadingPreview) {
+  if (isLoadingPreview && !preview) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-48 w-full" />
@@ -69,11 +82,58 @@ export default function ReportPreview({ reportId }: ReportPreviewProps) {
             Showing limited results for preview purposes
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => loadPreview()}>
-          <RefreshCw className="h-4 w-4 mr-2" />
-          Refresh
-        </Button>
+        <div className="flex items-center gap-2">
+          {preview.review && (
+            <Input
+              type="month"
+              aria-label="Month"
+              className="h-9 w-40"
+              value={month || String(preview.metadata?.dataRange?.start ?? '').slice(0, 7)}
+              onChange={(e) => setMonth(e.target.value)}
+            />
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => loadPreview()}
+            disabled={isLoadingPreview}
+          >
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Refresh
+          </Button>
+        </div>
       </div>
+
+      {preview.review && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-3">
+              Financial health
+              <span className="text-2xl font-bold">{preview.review.score}/100</span>
+              <Badge variant={RATING_VARIANT[preview.review.rating]}>{preview.review.rating}</Badge>
+            </CardTitle>
+            <CardDescription>How this month went, and what to do next</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-6 md:grid-cols-2">
+            <div>
+              <h4 className="mb-2 text-sm font-medium">Review</h4>
+              <ul className="list-disc space-y-1 pl-5 text-sm">
+                {preview.review.highlights.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h4 className="mb-2 text-sm font-medium">Suggestions</h4>
+              <ul className="list-disc space-y-1 pl-5 text-sm">
+                {preview.review.suggestions.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {preview.summary && Object.keys(preview.summary).length > 0 && (
         <Card>
@@ -125,6 +185,45 @@ export default function ReportPreview({ reportId }: ReportPreviewProps) {
                 </Table>
               </div>
             )}
+          </CardContent>
+        </Card>
+      )}
+
+      {preview.expenses && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Every expense</CardTitle>
+            <CardDescription>{preview.expenses.length} expenses this month</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="max-h-[480px] overflow-auto rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Description</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Account</TableHead>
+                    <TableHead className="text-right">Amount</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {preview.expenses.map((e, i) => (
+                    <TableRow key={i}>
+                      <TableCell className="whitespace-nowrap">
+                        {new Date(e.date).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell>{e.description}</TableCell>
+                      <TableCell>{e.category}</TableCell>
+                      <TableCell>{e.account}</TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatLocale(e.amount)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           </CardContent>
         </Card>
       )}

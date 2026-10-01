@@ -35,6 +35,22 @@ import type { TransactionFormData } from '@/types/transaction.types';
 import TransactionHistoryModal from '../components/TransactionHistoryModal';
 import TransactionCards from '../components/TransactionCards';
 import FilterModal from '../components/FilterModal';
+import { hideBelowFrom } from '../components/HideSmallAmounts';
+import { QuickFilterChips, type FilterPatch } from '../components/QuickFilterChips';
+
+/** Transaction filters kept in the URL. */
+const FILTER_KEYS = [
+  'type',
+  'accountId',
+  'categoryId',
+  'tagId',
+  'startDate',
+  'endDate',
+  'minAmount',
+  'maxAmount',
+];
+/** Filters that have their own quick chip, so they aren't repeated as removable chips. */
+const QUICK_FILTER_KEYS = new Set(['type', 'accountId', 'categoryId', 'startDate', 'endDate']);
 import FileUploadModal from '../components/FileUploadModal';
 import { TransactionTable } from '../components/TransactionTable';
 import TransactionDetailDrawer from '../components/TransactionDetailDrawer';
@@ -42,7 +58,6 @@ import { LinkTransactionModal } from '../components/LinkTransactionModal';
 import { SplitTransactionModal } from '../components/SplitTransactionModal';
 import { AiSyncMode, AiSyncModal } from '@/features/statement-sync/components/AiSyncModal';
 import { TradingModal } from '../components/TradingModal';
-import { HideSmallAmounts } from '../components/HideSmallAmounts';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useUrlParams } from '@/hooks/useUrlParams';
@@ -109,22 +124,12 @@ export default function TransactionsPage() {
 
   // Parse filters from URL using the hook
   const filters = useMemo(() => {
-    const filterKeys = [
-      'type',
-      'accountId',
-      'categoryId',
-      'tagId',
-      'startDate',
-      'endDate',
-      'minAmount',
-      'maxAmount',
-    ];
-    return getParams(filterKeys);
+    return getParams(FILTER_KEYS);
   }, [getParams]);
 
   // Saved "hide transactions below X" preference (0 = show all).
   const { data: settings, isLoading: settingsLoading } = useUserSettings();
-  const hideBelow = Number(settings?.preferences?.hideAmountsBelow) || 0;
+  const hideBelow = hideBelowFrom(settings?.preferences);
 
   const { data: transactions, isLoading } = useQuery({
     queryKey: ['transactions', filters, searchTerm, hideBelow],
@@ -240,17 +245,6 @@ export default function TransactionsPage() {
   };
 
   const handleApplyFilters = (newFilters: any) => {
-    const filterKeys = [
-      'type',
-      'accountId',
-      'categoryId',
-      'tagId',
-      'startDate',
-      'endDate',
-      'minAmount',
-      'maxAmount',
-    ];
-
     // Convert filters to the right format
     const cleanedFilters: Record<string, string | null> = {};
     Object.entries(newFilters).forEach(([key, value]) => {
@@ -258,7 +252,7 @@ export default function TransactionsPage() {
     });
 
     // Set all new filters and remove 'filter' modal param and old filter keys in one operation
-    setParams(cleanedFilters, { removeKeys: ['filter', ...filterKeys] });
+    setParams(cleanedFilters, { removeKeys: ['filter', ...FILTER_KEYS] });
   };
 
   const handleSearchChange = (value: string) => {
@@ -270,17 +264,7 @@ export default function TransactionsPage() {
   };
 
   const handleClearAllFilters = () => {
-    const filterKeys = [
-      'type',
-      'accountId',
-      'categoryId',
-      'tagId',
-      'startDate',
-      'endDate',
-      'minAmount',
-      'maxAmount',
-    ];
-    removeParams(filterKeys);
+    removeParams(FILTER_KEYS);
   };
 
   const handleDelete = async (id: string) => {
@@ -417,7 +401,7 @@ export default function TransactionsPage() {
 
   const hasNoTransactions = hasNoDataYet(
     isLoading,
-    Boolean(searchTerm) || activeFiltersCount > 0,
+    Boolean(searchTerm) || activeFiltersCount > 0 || hideBelow > 0,
     transactionData.length,
   );
   const unverifiedCount = transactionData.filter((t) => t.reviewRequired).length;
@@ -520,14 +504,12 @@ export default function TransactionsPage() {
               <Button onClick={handleOpenFilterModal} variant="outline" size="sm">
                 <Filter className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden xs:inline">Filters</span>
-                {activeFiltersCount > 0 && (
+                {activeFiltersCount + (hideBelow > 0 ? 1 : 0) > 0 && (
                   <span className="rounded-full bg-primary px-1.5 py-0.5 text-xs text-primary-foreground">
-                    {activeFiltersCount}
+                    {activeFiltersCount + (hideBelow > 0 ? 1 : 0)}
                   </span>
                 )}
               </Button>
-
-              <HideSmallAmounts value={hideBelow} />
 
               {hasEmailConnections && (
                 <Button
@@ -595,12 +577,17 @@ export default function TransactionsPage() {
         />
       )}
 
-      {/* Active Filters - Responsive */}
-      {activeFiltersCount > 0 && (
+      {/* Filter chips: quick dropdowns plus any other active filters */}
+      {!hasNoTransactions && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs sm:text-sm text-muted-foreground">Active filters:</span>
+          <QuickFilterChips
+            filters={filters}
+            accounts={extractArrayData(accounts as any)}
+            categories={extractArrayData(categories as any)}
+            onChange={(patch: FilterPatch) => setParams(patch)}
+          />
           {Object.entries(filters).map(([key, value]: [string, any]) => {
-            if (!value) return null;
+            if (!value || QUICK_FILTER_KEYS.has(key)) return null;
             return (
               <span
                 key={key}
@@ -621,14 +608,16 @@ export default function TransactionsPage() {
               </span>
             );
           })}
-          <Button
-            onClick={handleClearAllFilters}
-            variant="link"
-            size="sm"
-            className="h-auto p-0 text-xs sm:text-sm whitespace-nowrap"
-          >
-            Clear all
-          </Button>
+          {activeFiltersCount > 0 && (
+            <Button
+              onClick={handleClearAllFilters}
+              variant="link"
+              size="sm"
+              className="h-auto p-0 text-xs sm:text-sm whitespace-nowrap"
+            >
+              Clear all
+            </Button>
+          )}
         </div>
       )}
 
@@ -723,6 +712,7 @@ export default function TransactionsPage() {
 
       <FilterModal
         filters={filters}
+        hideBelow={hideBelow}
         isOpen={filterMode === 'open'}
         onApply={handleApplyFilters}
         onClose={handleCloseFilterModal}

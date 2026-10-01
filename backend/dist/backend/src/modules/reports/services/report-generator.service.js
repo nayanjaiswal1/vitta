@@ -18,6 +18,7 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const entities_1 = require("../../../database/entities");
+const monthly_review_1 = require("./monthly-review");
 const date_fns_1 = require("date-fns");
 let ReportGeneratorService = ReportGeneratorService_1 = class ReportGeneratorService {
     constructor(transactionRepository, budgetRepository, investmentRepository, accountRepository, groupTransactionRepository) {
@@ -79,6 +80,10 @@ let ReportGeneratorService = ReportGeneratorService_1 = class ReportGeneratorSer
         return reportData;
     }
     getDateRange(config) {
+        if (typeof config.month === 'string' && /^\d{4}-\d{2}$/.test(config.month)) {
+            const month = new Date(`${config.month}-01T00:00:00`);
+            return { start: (0, date_fns_1.startOfMonth)(month), end: (0, date_fns_1.endOfMonth)(month) };
+        }
         if (config.filters?.dateRange) {
             return {
                 start: new Date(config.filters.dateRange.start),
@@ -86,29 +91,83 @@ let ReportGeneratorService = ReportGeneratorService_1 = class ReportGeneratorSer
             };
         }
         const now = new Date();
-        return {
-            start: (0, date_fns_1.startOfMonth)(now),
-            end: (0, date_fns_1.endOfMonth)(now),
-        };
+        return config.period === 'year'
+            ? { start: (0, date_fns_1.startOfYear)(now), end: (0, date_fns_1.endOfYear)(now) }
+            : { start: (0, date_fns_1.startOfMonth)(now), end: (0, date_fns_1.endOfMonth)(now) };
     }
     async generateMonthlySummary(userId, config, dateRange) {
-        const transactions = await this.getTransactions(userId, config, dateRange);
-        const income = transactions
-            .filter((t) => t.type === 'income')
-            .reduce((sum, t) => sum + Number(t.amount), 0);
-        const expenses = transactions
-            .filter((t) => t.type === 'expense')
-            .reduce((sum, t) => sum + Number(t.amount), 0);
-        const categoryBreakdown = this.groupByCategory(transactions.filter((t) => t.type === 'expense'));
+        const previousMonth = (0, date_fns_1.subMonths)(dateRange.start, 1);
+        const [transactions, previous, budgets] = await Promise.all([
+            this.getTransactions(userId, config, dateRange),
+            this.getTransactions(userId, config, {
+                start: (0, date_fns_1.startOfMonth)(previousMonth),
+                end: (0, date_fns_1.endOfMonth)(previousMonth),
+            }),
+            this.budgetRepository.find({
+                where: { userId, isActive: true, period: entities_1.RecurrencePeriod.MONTHLY },
+                relations: ['category'],
+            }),
+        ]);
+        const sumOf = (list, type) => list.filter((t) => t.type === type).reduce((sum, t) => sum + Number(t.amount), 0);
+        const income = sumOf(transactions, 'income');
+        const expenses = sumOf(transactions, 'expense');
+        const expenseRows = transactions.filter((t) => t.type === 'expense');
+        const previousByCategory = new Map(this.groupByCategory(previous.filter((t) => t.type === 'expense')).map((c) => [
+            c.category,
+            c.amount,
+        ]));
+        const categoryBreakdown = this.groupByCategory(expenseRows).map((c) => {
+            const previousAmount = previousByCategory.get(c.category) ?? 0;
+            return {
+                category: c.category,
+                amount: c.amount,
+                count: c.count,
+                previousAmount,
+                changePercent: previousAmount > 0
+                    ? Math.round(((c.amount - previousAmount) / previousAmount) * 100)
+                    : null,
+            };
+        });
+        const monthStart = (0, date_fns_1.format)(dateRange.start, 'yyyy-MM-dd');
+        const monthEnd = (0, date_fns_1.format)(dateRange.end, 'yyyy-MM-dd');
+        const budgetUse = budgets
+            .filter((b) => b.categoryId &&
+            String(b.startDate) <= monthEnd &&
+            (!b.endDate || String(b.endDate) >= monthStart))
+            .map((b) => ({
+            name: b.category?.name || b.name,
+            limit: Number(b.amount),
+            spent: expenseRows
+                .filter((t) => t.categoryId === b.categoryId)
+                .reduce((sum, t) => sum + Number(t.amount), 0),
+        }));
+        const review = (0, monthly_review_1.reviewMonth)({
+            income,
+            expenses,
+            previousExpenses: sumOf(previous, 'expense'),
+            categories: categoryBreakdown,
+            budgets: budgetUse,
+        });
         return {
             summary: {
                 income,
                 expenses,
                 netSavings: income - expenses,
                 savingsRate: income > 0 ? ((income - expenses) / income) * 100 : 0,
+                healthScore: review.score,
                 transactionCount: transactions.length,
             },
             details: categoryBreakdown,
+            review,
+            expenses: expenseRows
+                .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+                .map((t) => ({
+                date: t.date,
+                description: t.description,
+                category: t.category?.name || 'Uncategorized',
+                account: t.account?.name ?? '',
+                amount: Number(t.amount),
+            })),
             charts: [
                 {
                     type: 'pie',

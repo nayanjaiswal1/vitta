@@ -119,6 +119,18 @@ let ReportExportService = ReportExportService_1 = class ReportExportService {
                     doc.text(`${formattedKey}: ${formattedValue}`);
                 });
                 doc.moveDown(2);
+                if (reportData.review) {
+                    const { score, rating, highlights, suggestions } = reportData.review;
+                    doc.fontSize(16).text('Financial Health', { underline: true });
+                    doc.moveDown();
+                    doc.fontSize(12).text(`Score: ${score}/100 (${rating})`);
+                    highlights.forEach((line) => doc.text(`• ${line}`));
+                    doc.moveDown();
+                    doc.fontSize(14).text('Suggestions');
+                    doc.fontSize(12);
+                    suggestions.forEach((line) => doc.text(`• ${line}`));
+                    doc.moveDown(2);
+                }
                 if (reportData.details && reportData.details.length > 0) {
                     doc.fontSize(16).text('Details', { underline: true });
                     doc.moveDown();

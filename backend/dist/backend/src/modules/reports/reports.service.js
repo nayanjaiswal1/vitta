@@ -13,7 +13,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 var ReportsService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ReportsService = void 0;
+exports.ReportsService = exports.DEFAULT_MONTHLY_REVIEW_NAME = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
@@ -23,6 +23,7 @@ const report_export_service_1 = require("./services/report-export.service");
 const report_scheduler_service_1 = require("./services/report-scheduler.service");
 const report_templates_1 = require("./templates/report-templates");
 const bull_1 = require("@nestjs/bull");
+exports.DEFAULT_MONTHLY_REVIEW_NAME = 'Monthly Review';
 let ReportsService = ReportsService_1 = class ReportsService {
     constructor(reportRepository, generatedReportRepository, reportQueue, reportGeneratorService, reportExportService, reportSchedulerService) {
         this.reportRepository = reportRepository;
@@ -47,6 +48,7 @@ let ReportsService = ReportsService_1 = class ReportsService {
     }
     async findAll(query, userId) {
         const { kind, isScheduled, search, page = 1, limit = 20 } = query;
+        await this.ensureDefaultMonthlyReview(userId);
         const queryBuilder = this.reportRepository
             .createQueryBuilder('report')
             .where('report.userId = :userId', { userId });
@@ -65,6 +67,17 @@ let ReportsService = ReportsService_1 = class ReportsService {
             .take(limit)
             .getManyAndCount();
         return { reports, total };
+    }
+    async ensureDefaultMonthlyReview(userId) {
+        if ((await this.reportRepository.count({ where: { userId } })) > 0)
+            return;
+        await this.reportRepository.save(this.reportRepository.create({
+            userId,
+            name: exports.DEFAULT_MONTHLY_REVIEW_NAME,
+            kind: entities_1.ReportKind.MONTHLY_SUMMARY,
+            format: entities_1.ReportFormat.PDF,
+            config: { period: 'month', includeCharts: true },
+        }));
     }
     async findOne(id, userId) {
         const report = await this.reportRepository.findOne({
@@ -197,14 +210,17 @@ let ReportsService = ReportsService_1 = class ReportsService {
         }
         await this.generatedReportRepository.remove(generatedReport);
     }
-    async previewReport(id, userId) {
+    async previewReport(id, userId, month) {
         const report = await this.findOne(id, userId);
-        const previewConfig = { ...report.config, limit: 10 };
+        const isMonthly = report.kind === entities_1.ReportKind.MONTHLY_SUMMARY;
+        const previewConfig = { ...report.config, limit: 10, ...(isMonthly && month ? { month } : {}) };
         const previewReport = { ...report, config: previewConfig };
         const reportData = await this.reportGeneratorService.generateReportData(previewReport, userId);
         return {
             summary: reportData.summary,
-            details: reportData.details.slice(0, 10),
+            details: isMonthly ? reportData.details : reportData.details.slice(0, 10),
+            review: reportData.review,
+            expenses: reportData.expenses,
             charts: reportData.charts,
             metadata: reportData.metadata,
         };

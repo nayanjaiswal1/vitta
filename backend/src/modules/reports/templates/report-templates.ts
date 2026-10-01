@@ -1,19 +1,13 @@
 import { ReportKind } from '@database/entities';
-import { startOfMonth, endOfMonth, startOfYear, endOfYear } from 'date-fns';
 
 export interface ReportTemplate {
   kind: ReportKind;
   name: string;
   description: string;
+  /** `period` ('month' | 'year') is relative to the day the report runs. */
   defaultConfig: Record<string, any>;
   category: 'financial' | 'comparison' | 'analysis' | 'investment' | 'group';
 }
-
-const now = new Date();
-const currentMonthStart = startOfMonth(now);
-const currentMonthEnd = endOfMonth(now);
-const currentYearStart = startOfYear(now);
-const currentYearEnd = endOfYear(now);
 
 export const REPORT_TEMPLATES: ReportTemplate[] = [
   {
@@ -22,12 +16,7 @@ export const REPORT_TEMPLATES: ReportTemplate[] = [
     description: 'Comprehensive overview of income, expenses, and savings for the current month',
     category: 'financial',
     defaultConfig: {
-      filters: {
-        dateRange: {
-          start: currentMonthStart.toISOString(),
-          end: currentMonthEnd.toISOString(),
-        },
-      },
+      period: 'month',
       groupBy: ['category'],
       includeCharts: true,
       chartTypes: ['pie', 'bar'],
@@ -39,12 +28,7 @@ export const REPORT_TEMPLATES: ReportTemplate[] = [
     description: 'Income and deductible expenses by category for tax preparation',
     category: 'financial',
     defaultConfig: {
-      filters: {
-        dateRange: {
-          start: currentYearStart.toISOString(),
-          end: currentYearEnd.toISOString(),
-        },
-      },
+      period: 'year',
       groupBy: ['category'],
       includeCharts: true,
       chartTypes: ['bar'],
@@ -56,12 +40,7 @@ export const REPORT_TEMPLATES: ReportTemplate[] = [
     description: 'Compare financial performance with the previous year',
     category: 'comparison',
     defaultConfig: {
-      filters: {
-        dateRange: {
-          start: currentYearStart.toISOString(),
-          end: currentYearEnd.toISOString(),
-        },
-      },
+      period: 'year',
       comparison: { type: 'year_over_year', periods: 2 },
       includeCharts: true,
       chartTypes: ['bar', 'line'],
@@ -73,12 +52,7 @@ export const REPORT_TEMPLATES: ReportTemplate[] = [
     description: 'Track monthly trends in income and expenses',
     category: 'comparison',
     defaultConfig: {
-      filters: {
-        dateRange: {
-          start: currentMonthStart.toISOString(),
-          end: currentMonthEnd.toISOString(),
-        },
-      },
+      period: 'month',
       comparison: { type: 'month_over_month', periods: 6 },
       includeCharts: true,
       chartTypes: ['line'],
@@ -90,12 +64,7 @@ export const REPORT_TEMPLATES: ReportTemplate[] = [
     description: 'Quarterly financial performance analysis',
     category: 'comparison',
     defaultConfig: {
-      filters: {
-        dateRange: {
-          start: currentYearStart.toISOString(),
-          end: currentYearEnd.toISOString(),
-        },
-      },
+      period: 'year',
       comparison: { type: 'quarter_over_quarter', periods: 4 },
       includeCharts: true,
       chartTypes: ['bar'],
@@ -107,12 +76,7 @@ export const REPORT_TEMPLATES: ReportTemplate[] = [
     description: 'Compare actual spending against budgeted amounts by category',
     category: 'analysis',
     defaultConfig: {
-      filters: {
-        dateRange: {
-          start: currentMonthStart.toISOString(),
-          end: currentMonthEnd.toISOString(),
-        },
-      },
+      period: 'month',
       comparison: { type: 'budget_vs_actual' },
       groupBy: ['category'],
       includeCharts: true,
@@ -125,11 +89,8 @@ export const REPORT_TEMPLATES: ReportTemplate[] = [
     description: 'Detailed breakdown of expenses by category',
     category: 'analysis',
     defaultConfig: {
+      period: 'month',
       filters: {
-        dateRange: {
-          start: currentMonthStart.toISOString(),
-          end: currentMonthEnd.toISOString(),
-        },
         transactionTypes: ['expense'],
       },
       groupBy: ['category'],
@@ -145,12 +106,7 @@ export const REPORT_TEMPLATES: ReportTemplate[] = [
     description: 'Track returns and performance of all investments',
     category: 'investment',
     defaultConfig: {
-      filters: {
-        dateRange: {
-          start: currentYearStart.toISOString(),
-          end: currentYearEnd.toISOString(),
-        },
-      },
+      period: 'year',
       includeCharts: true,
       chartTypes: ['bar', 'line'],
     },
@@ -161,12 +117,7 @@ export const REPORT_TEMPLATES: ReportTemplate[] = [
     description: 'Summary of shared expenses and settlement status',
     category: 'group',
     defaultConfig: {
-      filters: {
-        dateRange: {
-          start: currentMonthStart.toISOString(),
-          end: currentMonthEnd.toISOString(),
-        },
-      },
+      period: 'month',
       includeCharts: true,
       chartTypes: ['bar'],
     },
@@ -177,12 +128,7 @@ export const REPORT_TEMPLATES: ReportTemplate[] = [
     description: 'Track cash inflows and outflows over time',
     category: 'financial',
     defaultConfig: {
-      filters: {
-        dateRange: {
-          start: currentMonthStart.toISOString(),
-          end: currentMonthEnd.toISOString(),
-        },
-      },
+      period: 'month',
       groupBy: ['type'],
       includeCharts: true,
       chartTypes: ['line', 'bar'],
@@ -194,12 +140,7 @@ export const REPORT_TEMPLATES: ReportTemplate[] = [
     description: 'Comprehensive view of assets, liabilities, and net worth',
     category: 'financial',
     defaultConfig: {
-      filters: {
-        dateRange: {
-          start: now.toISOString(),
-          end: now.toISOString(),
-        },
-      },
+      period: 'month',
       includeCharts: true,
       chartTypes: ['pie', 'bar'],
     },
@@ -210,12 +151,7 @@ export const REPORT_TEMPLATES: ReportTemplate[] = [
     description: 'Income statement showing revenue, expenses, and net profit',
     category: 'financial',
     defaultConfig: {
-      filters: {
-        dateRange: {
-          start: currentMonthStart.toISOString(),
-          end: currentMonthEnd.toISOString(),
-        },
-      },
+      period: 'month',
       groupBy: ['category', 'type'],
       includeCharts: true,
       chartTypes: ['bar'],
