@@ -3,7 +3,7 @@ import {
   AlertTriangle,
   CheckCircle,
   Info,
-  DollarSign,
+  Banknote,
   Target,
   PiggyBank,
   Activity,
@@ -46,7 +46,7 @@ export const InsightCard: React.FC<InsightCardProps> = ({ insight, onActionClick
   const getTypeIcon = (type: string) => {
     switch (type.toLowerCase()) {
       case 'spending':
-        return DollarSign;
+        return Banknote;
       case 'budget':
         return Target;
       case 'savings':

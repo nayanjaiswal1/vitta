@@ -1,4 +1,4 @@
-import { TrendingUp, AlertTriangle, Target, DollarSign } from 'lucide-react';
+import { TrendingUp, AlertTriangle, Target, Banknote } from 'lucide-react';
 import {
   BarChart,
   Bar,
@@ -80,7 +80,7 @@ export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
               </p>
             </div>
             <div className="p-3 bg-info/20 rounded-full">
-              <DollarSign className="w-6 h-6 text-info" />
+              <Banknote className="w-6 h-6 text-info" />
             </div>
           </div>
         </div>

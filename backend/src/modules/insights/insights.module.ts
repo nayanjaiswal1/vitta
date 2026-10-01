@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BullModule } from '@nestjs/bull';
-import { Transaction, Budget, Category } from '@database/entities';
+import { Transaction, Budget, Category, UserSetting } from '@database/entities';
 import { InsightsController } from './insights.controller';
 import { InsightsService } from './insights.service';
 import { InsightsProcessor } from './insights.processor';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Transaction, Budget, Category]),
+    TypeOrmModule.forFeature([Transaction, Budget, Category, UserSetting]),
     BullModule.registerQueue({
       name: 'insights',
     }),

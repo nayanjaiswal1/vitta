@@ -20,7 +20,7 @@ exports.InsightsModule = InsightsModule;
 exports.InsightsModule = InsightsModule = __decorate([
     (0, common_1.Module)({
         imports: [
-            typeorm_1.TypeOrmModule.forFeature([entities_1.Transaction, entities_1.Budget, entities_1.Category]),
+            typeorm_1.TypeOrmModule.forFeature([entities_1.Transaction, entities_1.Budget, entities_1.Category, entities_1.UserSetting]),
             bull_1.BullModule.registerQueue({
                 name: 'insights',
             }),

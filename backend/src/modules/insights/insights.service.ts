@@ -1,11 +1,11 @@
 import { Injectable, Inject, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between, MoreThanOrEqual } from 'typeorm';
+import { Repository, Between, MoreThanOrEqual, LessThanOrEqual } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
 import { OpenAI } from 'openai';
-import { Transaction, TransactionType, Budget, Category } from '@database/entities';
+import { Transaction, TransactionType, Budget, Category, UserSetting } from '@database/entities';
 import { InsightsOptionsDto, InsightType } from './dto/insights-options.dto';
 import {
   InsightsResponseDto,
@@ -17,6 +17,11 @@ import {
   PredictionDto,
 } from './dto/insights-response.dto';
 import { v4 as uuidv4 } from 'uuid';
+
+/** Matches the frontend's fallback when the user hasn't picked a currency. */
+const DEFAULT_CURRENCY = 'INR';
+/** Bump when insight output changes so cached results from the old format aren't served. */
+const CACHE_PREFIX = 'insights:v2:';
 
 @Injectable()
 export class InsightsService {
@@ -30,6 +35,8 @@ export class InsightsService {
     private budgetRepository: Repository<Budget>,
     @InjectRepository(Category)
     private categoryRepository: Repository<Category>,
+    @InjectRepository(UserSetting)
+    private userSettingsRepository: Repository<UserSetting>,
     @Inject(CACHE_MANAGER)
     private cacheManager: Cache,
     private configService: ConfigService,
@@ -48,7 +55,7 @@ export class InsightsService {
     options: InsightsOptionsDto = {},
   ): Promise<InsightsResponseDto> {
     // Check cache first
-    const cacheKey = `insights:${userId}:${JSON.stringify(options)}`;
+    const cacheKey = `${CACHE_PREFIX}${userId}:${JSON.stringify(options)}`;
     const cached = await this.cacheManager.get<InsightsResponseDto>(cacheKey);
     if (cached) {
       return cached;
@@ -85,8 +92,10 @@ export class InsightsService {
     }
 
     if (types.includes(InsightType.TREND)) {
+      // A category already flagged for this period's change isn't repeated as a 3-month trend.
+      const covered = new Set(insights.filter((i) => i.type === 'spending').map((i) => i.category));
       const trendInsights = await this.getCategoryTrendsInsights(userId);
-      insights.push(...trendInsights);
+      insights.push(...trendInsights.filter((i) => !covered.has(i.category)));
     }
 
     // Get additional data
@@ -153,6 +162,7 @@ export class InsightsService {
    * Get spending pattern insights
    */
   async getSpendingInsights(userId: string, startDate: Date, endDate: Date): Promise<InsightDto[]> {
+    const money = await this.moneyFormatter(userId);
     const insights: InsightDto[] = [];
 
     const transactions = await this.transactionRepository.find({
@@ -197,12 +207,12 @@ export class InsightsService {
           type: 'spending',
           severity: changePercentage > 0 ? InsightSeverity.WARNING : InsightSeverity.SUCCESS,
           title: `${category} Spending ${changePercentage > 0 ? 'Increased' : 'Decreased'}`,
-          description: `You spent ${changePercentage > 0 ? changePercentage.toFixed(1) + '% more' : Math.abs(changePercentage).toFixed(1) + '% less'} on ${category} this period compared to last period ($${currentAmount.toFixed(2)} vs $${prevAmount.toFixed(2)})`,
+          description: `You spent ${changePercentage > 0 ? changePercentage.toFixed(1) + '% more' : Math.abs(changePercentage).toFixed(1) + '% less'} on ${category} this period compared to last period (${money(currentAmount)} vs ${money(prevAmount)})`,
           actionable:
             changePercentage > 0
               ? `Consider reviewing your ${category} expenses to identify areas for reduction`
               : `Great job reducing ${category} expenses! Keep up the good work`,
-          impact: `${changePercentage > 0 ? 'Increased costs' : 'Savings'} of $${Math.abs(change).toFixed(2)}`,
+          impact: `${changePercentage > 0 ? 'Increased costs' : 'Savings'} of ${money(Math.abs(change))}`,
           category,
           amount: change,
           percentage: changePercentage,
@@ -222,7 +232,7 @@ export class InsightsService {
         type: 'spending',
         severity: InsightSeverity.INFO,
         title: 'Highest Spending Day Identified',
-        description: `Your highest spending day is ${maxDay[0]} with average spending of $${Number(maxDay[1]).toFixed(2)}`,
+        description: `Your highest spending day is ${maxDay[0]} with average spending of ${money(Number(maxDay[1]))}`,
         actionable: `Plan ahead for ${maxDay[0]}s to avoid impulsive purchases`,
         category: 'Pattern',
         amount: Number(maxDay[1]),
@@ -261,9 +271,10 @@ export class InsightsService {
    * Get budget performance insights
    */
   async getBudgetInsights(userId: string): Promise<InsightDto[]> {
+    const money = await this.moneyFormatter(userId);
     const insights: InsightDto[] = [];
 
-    const budgets = await this.budgetRepository.find({ where: { userId } });
+    const budgets = await this.currentBudgets(userId);
 
     // Calculate spent amounts for all budgets upfront
     const budgetSpentMap = new Map<string, number>();
@@ -281,7 +292,7 @@ export class InsightsService {
         (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24),
       );
       const daysElapsed = Math.ceil((now.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-      const daysRemaining = totalDays - daysElapsed;
+      const daysRemaining = Math.max(1, totalDays - daysElapsed);
 
       // Get spent amount from map
       const spent = budgetSpentMap.get(budget.id) || 0;
@@ -315,9 +326,9 @@ export class InsightsService {
           type: 'budget',
           severity: percentageUsed > 90 ? InsightSeverity.ERROR : InsightSeverity.WARNING,
           title: `${budget.name} Budget Will Exceed Limit`,
-          description: `At current pace, you'll spend $${projectedSpending.toFixed(2)} (${overspend > 0 ? '+$' + overspend.toFixed(2) : ''} over budget)`,
-          actionable: `Reduce ${budget.name} spending by $${(overspend / daysRemaining).toFixed(2)}/day to stay on budget`,
-          impact: `Potential overspend of $${overspend.toFixed(2)}`,
+          description: `At current pace, you'll spend ${money(projectedSpending)} (${overspend > 0 ? money(overspend) : ''} over budget)`,
+          actionable: `Reduce ${budget.name} spending by ${money(overspend / daysRemaining)}/day to stay on budget`,
+          impact: `Potential overspend of ${money(overspend)}`,
           category: budget.name,
           amount: overspend,
           percentage: percentageUsed,
@@ -365,6 +376,7 @@ export class InsightsService {
    * Get savings opportunity insights
    */
   async getSavingsInsights(userId: string, startDate: Date, endDate: Date): Promise<InsightDto[]> {
+    const money = await this.moneyFormatter(userId);
     const insights: InsightDto[] = [];
 
     const transactions = await this.transactionRepository.find({
@@ -398,7 +410,7 @@ export class InsightsService {
         title: 'Low Savings Rate',
         description: `Your savings rate is ${savingsRate.toFixed(1)}%. Financial experts recommend 20% or higher`,
         actionable: 'Try to increase savings by reducing discretionary spending',
-        impact: `Increasing to 20% would save an additional $${((totalIncome * 0.2 - savings) / 30).toFixed(2)}/day`,
+        impact: `Increasing to 20% would save an additional ${money((totalIncome * 0.2 - savings) / 30)}/day`,
         percentage: savingsRate,
         createdAt: new Date(),
       });
@@ -410,7 +422,7 @@ export class InsightsService {
         title: 'Excellent Savings Rate',
         description: `You're saving ${savingsRate.toFixed(1)}% of your income - above the recommended 20%!`,
         actionable: 'Consider investing excess savings for long-term growth',
-        impact: `You've saved $${savings.toFixed(2)} this period`,
+        impact: `You've saved ${money(savings)} this period`,
         amount: savings,
         percentage: savingsRate,
         createdAt: new Date(),
@@ -427,9 +439,9 @@ export class InsightsService {
         type: 'savings',
         severity: InsightSeverity.WARNING,
         title: 'High Subscription Costs',
-        description: `Recurring subscriptions cost you $${subscriptionTotal.toFixed(2)}/month (${((subscriptionTotal / totalExpenses) * 100).toFixed(1)}% of expenses)`,
+        description: `Recurring subscriptions cost you ${money(subscriptionTotal)}/month (${((subscriptionTotal / totalExpenses) * 100).toFixed(1)}% of expenses)`,
         actionable: 'Review and cancel unused subscriptions',
-        impact: `Potential savings of $${(subscriptionTotal * 0.3).toFixed(2)}/month by eliminating 30% of subscriptions`,
+        impact: `Potential savings of ${money(subscriptionTotal * 0.3)}/month by eliminating 30% of subscriptions`,
         amount: subscriptionTotal,
         createdAt: new Date(),
       });
@@ -442,6 +454,7 @@ export class InsightsService {
    * Detect anomalies and unusual patterns
    */
   async getAnomalyDetection(userId: string, startDate: Date, endDate: Date): Promise<InsightDto[]> {
+    const money = await this.moneyFormatter(userId);
     const insights: InsightDto[] = [];
 
     const transactions = await this.transactionRepository.find({
@@ -469,7 +482,8 @@ export class InsightsService {
     // Calculate category averages and standard deviations
     const categoryStats = this.calculateCategoryStats(historicalTransactions);
 
-    // Detect unusual transactions
+    // Detect unusual transactions; reported as one insight so the page doesn't repeat itself.
+    const unusual: Array<{ transaction: Transaction; categoryName: string; mean: number }> = [];
     for (const transaction of transactions) {
       const categoryName = transaction.category?.name || 'Uncategorized';
       const stats = categoryStats[categoryName];
@@ -478,25 +492,36 @@ export class InsightsService {
         const zScore = (Number(transaction.amount) - stats.mean) / stats.stdDev;
 
         // Transaction is more than 2 standard deviations above mean
-        if (zScore > 2) {
-          insights.push({
-            id: uuidv4(),
-            type: 'anomaly',
-            severity: InsightSeverity.WARNING,
-            title: 'Unusual Transaction Detected',
-            description: `$${Number(transaction.amount).toFixed(2)} on ${categoryName} is significantly higher than your average of $${stats.mean.toFixed(2)}`,
-            actionable: 'Verify this transaction is correct and not fraudulent',
-            category: categoryName,
-            amount: Number(transaction.amount),
-            relatedData: {
-              transactionId: transaction.id,
-              date: transaction.date,
-              description: transaction.description,
-            },
-            createdAt: new Date(),
-          });
-        }
+        if (zScore > 2) unusual.push({ transaction, categoryName, mean: stats.mean });
       }
+    }
+    if (unusual.length > 0) {
+      unusual.sort((a, b) => Number(b.transaction.amount) - Number(a.transaction.amount));
+      const top = unusual.slice(0, 3);
+      insights.push({
+        id: uuidv4(),
+        type: 'anomaly',
+        severity: InsightSeverity.WARNING,
+        title:
+          unusual.length === 1
+            ? 'Unusual Transaction Detected'
+            : `${unusual.length} Unusual Transactions Detected`,
+        description:
+          top
+            .map(
+              ({ transaction, categoryName, mean }) =>
+                `${money(Number(transaction.amount))} on ${categoryName} (${transaction.description}; usual ${money(mean)})`,
+            )
+            .join('; ') +
+          (unusual.length > top.length ? ` and ${unusual.length - top.length} more` : ''),
+        actionable: 'Verify these are correct and not fraudulent',
+        category: top[0].categoryName,
+        amount: Number(top[0].transaction.amount),
+        relatedData: {
+          transactionIds: unusual.map((u) => u.transaction.id),
+        },
+        createdAt: new Date(),
+      });
     }
 
     // Detect daily transaction spike
@@ -505,19 +530,22 @@ export class InsightsService {
       transactions.length /
       Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
 
-    for (const [date, dayTransactions] of Object.entries(transactionsByDate)) {
-      if (dayTransactions.length > avgDailyTransactions * 2) {
-        insights.push({
-          id: uuidv4(),
-          type: 'anomaly',
-          severity: InsightSeverity.INFO,
-          title: 'High Transaction Activity',
-          description: `You made ${dayTransactions.length} transactions on ${date}, which is higher than usual (avg: ${Math.round(avgDailyTransactions)})`,
-          actionable: 'Review these transactions to ensure they were all necessary',
-          relatedData: { date, count: dayTransactions.length },
-          createdAt: new Date(),
-        });
-      }
+    // Only the busiest such day — one card, not one per day.
+    const busiest = Object.entries(transactionsByDate)
+      .filter(([, dayTransactions]) => dayTransactions.length > avgDailyTransactions * 2)
+      .sort((a, b) => b[1].length - a[1].length)
+      .slice(0, 1);
+    for (const [date, dayTransactions] of busiest) {
+      insights.push({
+        id: uuidv4(),
+        type: 'anomaly',
+        severity: InsightSeverity.INFO,
+        title: 'High Transaction Activity',
+        description: `You made ${dayTransactions.length} transactions on ${date}, which is higher than usual (avg: ${Math.round(avgDailyTransactions)})`,
+        actionable: 'Review these transactions to ensure they were all necessary',
+        relatedData: { date, count: dayTransactions.length },
+        createdAt: new Date(),
+      });
     }
 
     return insights;
@@ -568,7 +596,7 @@ export class InsightsService {
           date: Between(threeMonthsAgo, now),
         },
       }),
-      this.budgetRepository.find({ where: { userId } }),
+      this.currentBudgets(userId),
     ]);
 
     const income = transactions
@@ -691,6 +719,7 @@ export class InsightsService {
     startDate: Date,
     endDate: Date,
   ): Promise<SavingsOpportunityDto[]> {
+    const money = await this.moneyFormatter(userId);
     const opportunities: SavingsOpportunityDto[] = [];
 
     const transactions = await this.transactionRepository.find({
@@ -716,7 +745,7 @@ export class InsightsService {
           opportunities.push({
             id: uuidv4(),
             category,
-            description: `You spent $${amount.toFixed(2)} on ${category.toLowerCase()}`,
+            description: `You spent ${money(amount)} on ${category.toLowerCase()}`,
             potentialSavings: amount * 0.3,
             difficulty: 'easy',
             timeframe: 'immediate',
@@ -734,7 +763,7 @@ export class InsightsService {
           opportunities.push({
             id: uuidv4(),
             category,
-            description: `${category} expenses are $${amount.toFixed(2)}/month`,
+            description: `${category} expenses are ${money(amount)}/month`,
             potentialSavings: amount * 0.2,
             difficulty: 'medium',
             timeframe: 'short_term',
@@ -753,7 +782,7 @@ export class InsightsService {
           opportunities.push({
             id: uuidv4(),
             category,
-            description: `Transportation costs are $${amount.toFixed(2)}/month`,
+            description: `Transportation costs are ${money(amount)}/month`,
             potentialSavings: amount * 0.15,
             difficulty: 'medium',
             timeframe: 'long_term',
@@ -770,7 +799,7 @@ export class InsightsService {
       opportunities.push({
         id: uuidv4(),
         category: 'Subscriptions',
-        description: `You have ${recurring.length} recurring subscriptions totaling $${total.toFixed(2)}/month`,
+        description: `You have ${recurring.length} recurring subscriptions totaling ${money(total)}/month`,
         potentialSavings: total * 0.3,
         difficulty: 'easy',
         timeframe: 'immediate',
@@ -850,6 +879,7 @@ export class InsightsService {
    * Get predictions for next month
    */
   async getPredictions(userId: string): Promise<any> {
+    const money = await this.moneyFormatter(userId);
     const now = new Date();
     const threeMonthsAgo = new Date(now);
     threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
@@ -896,14 +926,14 @@ export class InsightsService {
     const expectedSavings = monthlyIncome - predictedExpenses;
 
     // Budget risks
-    const budgets = await this.budgetRepository.find({ where: { userId } });
+    const budgets = await this.currentBudgets(userId);
 
     const budgetRisks: string[] = [];
     for (const budget of budgets) {
       const categoryPrediction = byCategory.find((p) => p.category === budget.name);
       if (categoryPrediction && categoryPrediction.predictedAmount > Number(budget.amount)) {
         budgetRisks.push(
-          `${budget.name} budget at risk (predicted: $${categoryPrediction.predictedAmount.toFixed(2)}, budget: $${budget.amount})`,
+          `${budget.name} budget at risk (predicted: ${money(categoryPrediction.predictedAmount)}, budget: ${money(Number(budget.amount))})`,
         );
       }
     }
@@ -926,6 +956,7 @@ export class InsightsService {
     endDate: Date,
     _existingInsights: InsightDto[],
   ): Promise<InsightDto[]> {
+    const money = await this.moneyFormatter(userId);
     if (!this.openai) {
       return [];
     }
@@ -939,7 +970,7 @@ export class InsightsService {
           },
           relations: ['category'],
         }),
-        this.budgetRepository.find({ where: { userId } }),
+        this.currentBudgets(userId),
       ]);
 
       const income = transactions
@@ -959,14 +990,14 @@ export class InsightsService {
         .slice(0, 5)
         .map(
           ([name, amount]) =>
-            `${name}: $${amount.toFixed(2)} (${((amount / expenses) * 100).toFixed(1)}%)`,
+            `${name}: ${money(amount)} (${((amount / expenses) * 100).toFixed(1)}%)`,
         );
 
       const prompt = `Analyze this user's financial data and provide 3 unique, actionable insights in JSON format.
 
-Income: $${income.toFixed(2)}
-Expenses: $${expenses.toFixed(2)}
-Net: $${(income - expenses).toFixed(2)}
+Income: ${money(income)}
+Expenses: ${money(expenses)}
+Net: ${money(income - expenses)}
 Savings Rate: ${income > 0 ? (((income - expenses) / income) * 100).toFixed(1) : 0}%
 
 Top Spending Categories:
@@ -1027,7 +1058,7 @@ Focus on unique insights not covered in existing analysis. Be specific and actio
    * Invalidate insights cache for a user
    */
   async invalidateCache(userId: string): Promise<void> {
-    const keys = [`insights:${userId}:*`];
+    const keys = [`${CACHE_PREFIX}${userId}:*`];
     for (const key of keys) {
       await this.cacheManager.del(key);
     }
@@ -1149,6 +1180,37 @@ Focus on unique insights not covered in existing analysis. Be specific and actio
   /**
    * Calculate spent amount for a budget from transactions
    */
+  /**
+   * Budgets whose period covers today (same rule as the Budgets page). Past months' budgets
+   * would otherwise each produce their own "will exceed" insight.
+   */
+  private currentBudgets(userId: string): Promise<Budget[]> {
+    const now = new Date();
+    return this.budgetRepository.find({
+      where: {
+        userId,
+        isActive: true,
+        startDate: LessThanOrEqual(now),
+        endDate: MoreThanOrEqual(now),
+      },
+    });
+  }
+
+  /** Formats amounts in the user's currency (settings), for insight text. */
+  private async moneyFormatter(userId: string): Promise<(amount: number) => string> {
+    const settings = await this.userSettingsRepository.findOne({
+      where: { userId },
+      select: ['currency'],
+    });
+    const currency = settings?.currency || DEFAULT_CURRENCY;
+    const format = new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en-US', {
+      style: 'currency',
+      currency,
+      maximumFractionDigits: 2,
+    });
+    return (amount: number) => format.format(amount);
+  }
+
   private async calculateBudgetSpent(budget: Budget, userId: string): Promise<number> {
     const where: any = {
       userId,
