@@ -1,6 +1,7 @@
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TransactionsService } from '@modules/transactions/transactions.service';
+import { MONEY_RULES_TEXT } from '@modules/transactions/money-rules';
 import { TransactionImportService } from '@modules/transactions/transaction-import.service';
 import { AccountsService } from '@modules/accounts/accounts.service';
 import { AccountMatchingService } from '@modules/accounts/account-matching.service';
@@ -406,7 +407,8 @@ export const MCP_TOOLS: McpToolDef[] = [
     name: 'transactions_bulk_apply',
     category: 'transactions',
     description:
-      'Update and/or delete many transactions in ONE call — use this instead of looping transaction_update/transaction_delete. Each entry in `updates` is { id, ...only the fields that change } with the same fields and slug/name resolution as transaction_update. `deleteIds` needs an admin-scoped token. Per-item failures are returned in `errors`; the other items still apply.',
+      'Update and/or delete many transactions in ONE call — use this instead of looping transaction_update/transaction_delete. Each entry in `updates` is { id, ...only the fields that change } with the same fields and slug/name resolution as transaction_update. `deleteIds` needs an admin-scoped token. Per-item failures are returned in `errors`; the other items still apply. For a transfer, from = accountId and to = transferToAccountId.\n' +
+      MONEY_RULES_TEXT,
     scopes: [ApiTokenScope.WRITE],
     inputSchema: {
       type: 'object',

@@ -20,6 +20,7 @@ const entities_1 = require("../../database/entities");
 const account_matching_service_1 = require("../accounts/account-matching.service");
 const transactions_service_1 = require("../transactions/transactions.service");
 const line_items_1 = require("../transactions/line-items");
+const money_rules_1 = require("../transactions/money-rules");
 const change_history_service_1 = require("../change-history/change-history.service");
 const statement_format_1 = require("./statement-format");
 const statement_matcher_1 = require("./statement-matcher");
@@ -57,7 +58,11 @@ let StatementSyncService = class StatementSyncService {
             this.syncableAccounts(userId),
             (0, line_items_1.itemCategoryNames)(this.transactionRepository.manager, userId),
         ]);
-        return { prompt: (0, statement_format_1.buildPrompt)(accounts, categories), jsonTemplate: statement_format_1.JSON_TEMPLATE };
+        return {
+            prompt: (0, statement_format_1.buildPrompt)(accounts, categories),
+            jsonTemplate: statement_format_1.JSON_TEMPLATE,
+            moneyRules: money_rules_1.MONEY_RULES_TEXT,
+        };
     }
     async preview(userId, file, accountOverrides) {
         let parsed;
@@ -92,11 +97,11 @@ let StatementSyncService = class StatementSyncService {
                 continue;
             createsByAccount.set(c.accountId, [...(createsByAccount.get(c.accountId) ?? []), c]);
         }
-        const cardIds = new Set((await this.accountRepository.find({
-            where: { userId, id: (0, typeorm_2.In)([...createsByAccount.keys()]), type: entities_1.AccountType.CARD },
-            select: ['id'],
-        })).map((a) => a.id));
-        const asRefund = (c) => cardIds.has(c.accountId) && c.type === 'income' && !statement_format_1.CARD_PAYMENT_PATTERN.test(c.description);
+        const typeOf = new Map((await this.accountRepository.find({
+            where: { userId, id: (0, typeorm_2.In)([...createsByAccount.keys()]) },
+            select: ['id', 'type'],
+        })).map((a) => [a.id, a.type]));
+        const asRefund = (c) => (0, statement_format_1.isCardRefund)(typeOf.get(c.accountId), c);
         let created = 0;
         let updated = 0;
         for (const [accountId, group] of createsByAccount) {
@@ -384,18 +389,14 @@ let StatementSyncService = class StatementSyncService {
             if (o.line.transfer ||
                 o.line.tx.type !== 'income' ||
                 typeOf.get(o.side.accountId) !== entities_1.AccountType.CARD ||
-                !statement_format_1.CARD_PAYMENT_PATTERN.test(o.line.tx.description))
+                !(0, statement_format_1.isCardPayment)(o.line.tx.description))
                 continue;
             const payer = await this.cardPayer(userId, o.side.accountId, accounts);
             if (payer)
                 o.line.transfer = { accountId: payer.id, accountName: payer.name };
         }
         for (const o of open) {
-            o.line.refund =
-                !o.line.transfer &&
-                    o.line.tx.type === 'income' &&
-                    typeOf.get(o.side.accountId) === entities_1.AccountType.CARD &&
-                    !statement_format_1.CARD_PAYMENT_PATTERN.test(o.line.tx.description);
+            o.line.refund = !o.line.transfer && (0, statement_format_1.isCardRefund)(typeOf.get(o.side.accountId), o.line.tx);
         }
     }
     async cardPayer(userId, cardId, accounts) {

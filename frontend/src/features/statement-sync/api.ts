@@ -144,7 +144,12 @@ export interface ApplyResult {
 
 export const statementSyncApi = {
   getKit: () =>
-    api.get('/statement-sync/kit') as Promise<{ prompt: string; jsonTemplate: unknown }>,
+    api.get('/statement-sync/kit') as Promise<{
+      prompt: string;
+      jsonTemplate: unknown;
+      /** Transfer/refund/fee rules for any AI that edits transactions (backend money-rules.ts). */
+      moneyRules: string;
+    }>,
 
   downloadExcelTemplate: () =>
     api.get('/statement-sync/template.xlsx', { responseType: 'blob' }) as Promise<Blob>,

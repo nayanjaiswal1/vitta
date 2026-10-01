@@ -12,6 +12,8 @@ export const AI_EDITABLE_FIELDS = [
   'date',
   'amount',
   'type',
+  'account',
+  'toAccount',
 ] as const;
 type EditableField = (typeof AI_EDITABLE_FIELDS)[number];
 
@@ -24,6 +26,10 @@ export interface AiBulkSource {
   description?: string | null;
   notes?: string | null;
   categoryName?: string | null;
+  /** Account name; for a transfer, the account the money left. */
+  account?: string | null;
+  /** For a transfer: the account the money went to. */
+  toAccount?: string | null;
 }
 
 export interface AiBulkChange {
@@ -49,9 +55,22 @@ export function buildAiBulkPrompt(
   transactions: AiBulkSource[],
   categoryNames: string[],
   instruction: string,
+  accounts: { name: string; type?: string }[] = [],
+  /** Transfer/refund/fee rules, from the server (backend money-rules.ts). */
+  moneyRules = '',
 ): string {
   const rows = transactions.map((t, i) =>
-    [i + 1, String(t.date).slice(0, 10), t.type, t.amount, t.description, t.categoryName, t.notes]
+    [
+      i + 1,
+      String(t.date).slice(0, 10),
+      t.type,
+      t.amount,
+      t.description,
+      t.categoryName,
+      t.notes,
+      t.account,
+      t.toAccount,
+    ]
       .map(cell)
       .join(','),
   );
@@ -61,13 +80,19 @@ export function buildAiBulkPrompt(
     `Task: ${instruction.trim() || 'Fix categories, clean up descriptions, and flag obvious duplicates for deletion.'}`,
     '',
     `Existing categories (prefer these; a new name is created automatically): ${categoryNames.join(', ')}`,
+    ...(accounts.length
+      ? [
+          `My accounts: ${accounts.map((a) => (a.type ? `${a.name} (${a.type})` : a.name)).join(', ')}`,
+        ]
+      : []),
     '',
-    `tx[${rows.length}]{ref,date,type,amount,description,category,notes}:`,
+    `tx[${rows.length}]{ref,date,type,amount,description,category,notes,account,toAccount}:`,
     ...rows,
     '',
     'Reply with ONLY this JSON, no prose, no code fence:',
     '{"update":[{"ref":1,"category":"Groceries"}],"delete":[4]}',
-    `Rules: list only transactions that change, and only the fields that change. Fields: ${AI_EDITABLE_FIELDS.join(', ')}. date is YYYY-MM-DD, type is income or expense, amount is a positive number. Use "delete" only for transactions that should be removed.`,
+    `Rules: list only transactions that change, and only the fields that change. Fields: ${AI_EDITABLE_FIELDS.join(', ')}. date is YYYY-MM-DD, type is income, expense or transfer, amount is a positive number except for refunds. account/toAccount: EXACTLY one of my account names (for a transfer, from = account and to = toAccount). Use "delete" only for transactions that should be removed.`,
+    ...(moneyRules ? ['How money moves:', moneyRules] : []),
   ].join('\n');
 }
 

@@ -17,6 +17,7 @@ exports.McpService = exports.TOOL_PERMISSIONS = exports.MCP_TOOLS = void 0;
 const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const transactions_service_1 = require("../transactions/transactions.service");
+const money_rules_1 = require("../transactions/money-rules");
 const transaction_import_service_1 = require("../transactions/transaction-import.service");
 const accounts_service_1 = require("../accounts/accounts.service");
 const account_matching_service_1 = require("../accounts/account-matching.service");
@@ -348,7 +349,8 @@ exports.MCP_TOOLS = [
     {
         name: 'transactions_bulk_apply',
         category: 'transactions',
-        description: 'Update and/or delete many transactions in ONE call — use this instead of looping transaction_update/transaction_delete. Each entry in `updates` is { id, ...only the fields that change } with the same fields and slug/name resolution as transaction_update. `deleteIds` needs an admin-scoped token. Per-item failures are returned in `errors`; the other items still apply.',
+        description: 'Update and/or delete many transactions in ONE call — use this instead of looping transaction_update/transaction_delete. Each entry in `updates` is { id, ...only the fields that change } with the same fields and slug/name resolution as transaction_update. `deleteIds` needs an admin-scoped token. Per-item failures are returned in `errors`; the other items still apply. For a transfer, from = accountId and to = transferToAccountId.\n' +
+            money_rules_1.MONEY_RULES_TEXT,
         scopes: [entities_1.ApiTokenScope.WRITE],
         inputSchema: {
             type: 'object',

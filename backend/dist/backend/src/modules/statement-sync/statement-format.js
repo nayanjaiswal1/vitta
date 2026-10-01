@@ -33,7 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.JSON_TEMPLATE = exports.SHEET_COLUMNS = exports.CARD_PAYMENT_PATTERN = exports.StatementFormatError = exports.NEW_ACCOUNT_TYPES = exports.MAX_AMOUNT = exports.MAX_STATEMENTS = exports.MAX_STATEMENT_ROWS = void 0;
+exports.JSON_TEMPLATE = exports.SHEET_COLUMNS = exports.isCardRefund = exports.isCardPayment = exports.StatementFormatError = exports.NEW_ACCOUNT_TYPES = exports.MAX_AMOUNT = exports.MAX_STATEMENTS = exports.MAX_STATEMENT_ROWS = void 0;
 exports.buildTemplateWorkbook = buildTemplateWorkbook;
 exports.buildPrompt = buildPrompt;
 exports.parseStatementFile = parseStatementFile;
@@ -42,6 +42,7 @@ exports.parseAmount = parseAmount;
 exports.parseDate = parseDate;
 const xlsx = __importStar(require("xlsx"));
 const line_items_1 = require("../transactions/line-items");
+const money_rules_1 = require("../transactions/money-rules");
 exports.MAX_STATEMENT_ROWS = 5000;
 exports.MAX_STATEMENTS = 50;
 exports.MAX_AMOUNT = 1_000_000_000_000;
@@ -51,7 +52,10 @@ exports.NEW_ACCOUNT_TYPES = ['bank', 'card', 'wallet', 'loan', 'investment', 'ot
 class StatementFormatError extends Error {
 }
 exports.StatementFormatError = StatementFormatError;
-exports.CARD_PAYMENT_PATTERN = /\b(paid|payment|bbps|autopay|auto debit|thank you)\b/i;
+const isCardPayment = (description) => /\b(paid|payment|bbps|autopay|auto debit|thank you)\b/i.test(description);
+exports.isCardPayment = isCardPayment;
+const isCardRefund = (accountType, tx) => accountType === 'card' && tx.type === 'income' && !(0, exports.isCardPayment)(tx.description);
+exports.isCardRefund = isCardRefund;
 const CHARGES_SUFFIX = /^(.+?)\s*\(([^()]*\b(?:fee|gst|igst|cgst|sgst|tax|markup|forex)\b[^()]*)\)\s*$/i;
 exports.SHEET_COLUMNS = [
     'account_name',
@@ -152,7 +156,10 @@ Transactions:
 11. amount: positive number only, no currency symbol or thousands separators.
 12. type: "expense" when money left the account (purchase, debit, fee, interest, EMI, withdrawal, transfer out).
     "income" when money came in (credit, salary, refund, cashback, transfer in, payment received on a credit card).
-13. description: the merchant/payee as printed, WITHOUT fee/tax/forex breakdowns like "(Forex Fee = 22.59, GST = 4.06)" — put those in notes. referenceNumber: UPI/UTR/cheque/reference/invoice number if printed, else omit.
+    The app turns these into transfers/refunds itself, so keep the words that tell them apart:
+    - A credit card bill payment: keep "Paid via UPI" / "BBPS" / "Payment received" in the description, on the card (income) and on the bank (expense, e.g. "Credit card bill payment").
+    - A refund, cashback or cancelled order: description = the SAME merchant name as the purchase (e.g. "Meesho"), type "income". Never merge it into or net it against the purchase.
+13. ${money_rules_1.MONEY_RULES.fees} referenceNumber: UPI/UTR/cheque/reference/invoice number if printed, else omit.
 14. Include every transaction exactly once. Do NOT add opening/closing balance lines, totals, subtotals or summary rows as transactions, and never split one invoice into several transactions (its lines go in items).
 15. Never invent data: if a value is unreadable, omit that field rather than guess.
 

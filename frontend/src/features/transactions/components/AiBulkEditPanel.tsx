@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy, Loader2, Sparkles } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { categoriesApi, transactionsApi } from '@services/api';
+import { accountsApi, categoriesApi, transactionsApi } from '@services/api';
+import { extractArrayData } from '@/utils/response';
+import { statementSyncApi } from '@/features/statement-sync/api';
 import { queryKeys } from '@/lib/queryKeys';
 import { AiBulkPlan, AiBulkSource, buildAiBulkPrompt, parseAiBulkResponse } from '../ai-bulk-edit';
 
@@ -29,8 +31,23 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
   const [reply, setReply] = useState('');
   const [copied, setCopied] = useState(false);
 
+  const { data: accountsData } = useQuery({
+    queryKey: ['accounts'],
+    queryFn: () => accountsApi.getAll(),
+  });
+  const accounts = useMemo(
+    () => extractArrayData<{ id: string; name: string; type?: string }>(accountsData),
+    [accountsData],
+  );
+  // Same query as the statement prompt; it carries the shared transfer/refund/fee rules.
+  const { data: kit } = useQuery({
+    queryKey: ['statement-sync', 'kit'],
+    queryFn: statementSyncApi.getKit,
+  });
+
   const sources: AiBulkSource[] = useMemo(() => {
     const nameById = new Map(categories.map((c) => [c.id, c.name]));
+    const accountName = new Map(accounts.map((a) => [a.id, a.name]));
     return transactions.map((t) => ({
       id: t.id,
       version: t.version,
@@ -40,8 +57,10 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
       description: t.description,
       notes: t.notes,
       categoryName: t.category?.name ?? nameById.get(t.categoryId) ?? null,
+      account: accountName.get(t.accountId) ?? t.account?.name ?? null,
+      toAccount: t.transferToAccountId ? (accountName.get(t.transferToAccountId) ?? null) : null,
     }));
-  }, [transactions, categories]);
+  }, [transactions, categories, accounts]);
 
   const { plan, parseError } = useMemo((): { plan?: AiBulkPlan; parseError?: string } => {
     if (!reply.trim()) return {};
@@ -59,6 +78,8 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
           sources,
           categories.map((c) => c.name),
           instruction,
+          accounts,
+          kit?.moneyRules,
         ),
       );
       setCopied(true);
@@ -72,15 +93,22 @@ export function AiBulkEditPanel({ transactions, categories, onApplied }: AiBulkE
     mutationFn: async (p: AiBulkPlan) => {
       // Category names → ids, creating any the AI invented (same as the MCP tools do).
       const idByName = new Map(categories.map((c) => [c.name.toLowerCase(), c.id]));
+      const accountIdByName = new Map(accounts.map((a) => [a.name.toLowerCase(), a.id]));
       const updates = [];
       for (const change of p.updates) {
-        const { category, ...fields } = change.fields;
+        const { category, account, toAccount, ...fields } = change.fields;
         const patch: Record<string, unknown> = {
           id: change.id,
           version: change.version,
           ...fields,
         };
         if (fields.amount !== undefined) patch.amount = Number(fields.amount);
+        // Account names → ids; an unknown name is dropped rather than guessed.
+        const accountId = (name: unknown) => accountIdByName.get(String(name).toLowerCase());
+        if (account !== undefined && accountId(account)) patch.accountId = accountId(account);
+        if (toAccount !== undefined && accountId(toAccount)) {
+          patch.transferToAccountId = accountId(toAccount);
+        }
         if (category !== undefined) {
           const key = String(category).toLowerCase();
           if (!idByName.has(key)) {

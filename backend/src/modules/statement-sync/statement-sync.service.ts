@@ -14,13 +14,15 @@ import {
 import { AccountMatchingService } from '../accounts/account-matching.service';
 import { TransactionsService } from '../transactions/transactions.service';
 import { itemCategoryNames } from '../transactions/line-items';
+import { MONEY_RULES_TEXT } from '../transactions/money-rules';
 import {
   ChangeHistoryService,
   transactionSnapshot,
 } from '../change-history/change-history.service';
 import {
   buildPrompt,
-  CARD_PAYMENT_PATTERN,
+  isCardPayment,
+  isCardRefund,
   JSON_TEMPLATE,
   NewAccountType,
   ParsedStatement,
@@ -82,7 +84,12 @@ export class StatementSyncService {
       this.syncableAccounts(userId),
       itemCategoryNames(this.transactionRepository.manager, userId),
     ]);
-    return { prompt: buildPrompt(accounts, categories), jsonTemplate: JSON_TEMPLATE };
+    return {
+      prompt: buildPrompt(accounts, categories),
+      jsonTemplate: JSON_TEMPLATE,
+      // The "Edit transactions" prompt is built in the browser; it takes the rules from here.
+      moneyRules: MONEY_RULES_TEXT,
+    };
   }
 
   async preview(
@@ -134,16 +141,15 @@ export class StatementSyncService {
     }
     // On a credit card, money in that isn't the bill payment is a refund/cashback: a negative
     // expense, so it nets out of spending instead of counting as income.
-    const cardIds = new Set(
+    const typeOf = new Map(
       (
         await this.accountRepository.find({
-          where: { userId, id: In([...createsByAccount.keys()]), type: AccountType.CARD },
-          select: ['id'],
+          where: { userId, id: In([...createsByAccount.keys()]) },
+          select: ['id', 'type'],
         })
-      ).map((a) => a.id),
+      ).map((a) => [a.id, a.type]),
     );
-    const asRefund = (c: (typeof creates)[number]) =>
-      cardIds.has(c.accountId) && c.type === 'income' && !CARD_PAYMENT_PATTERN.test(c.description);
+    const asRefund = (c: (typeof creates)[number]) => isCardRefund(typeOf.get(c.accountId), c);
 
     let created = 0;
     let updated = 0;
@@ -521,19 +527,15 @@ export class StatementSyncService {
         o.line.transfer ||
         o.line.tx.type !== 'income' ||
         typeOf.get(o.side.accountId) !== AccountType.CARD ||
-        !CARD_PAYMENT_PATTERN.test(o.line.tx.description)
+        !isCardPayment(o.line.tx.description)
       )
         continue;
       const payer = await this.cardPayer(userId, o.side.accountId, accounts);
       if (payer) o.line.transfer = { accountId: payer.id, accountName: payer.name };
     }
-    // Mirrors asRefund() in apply(), so the review shows what will be saved.
+    // Same rule as apply(), so the review shows what will be saved.
     for (const o of open) {
-      o.line.refund =
-        !o.line.transfer &&
-        o.line.tx.type === 'income' &&
-        typeOf.get(o.side.accountId) === AccountType.CARD &&
-        !CARD_PAYMENT_PATTERN.test(o.line.tx.description);
+      o.line.refund = !o.line.transfer && isCardRefund(typeOf.get(o.side.accountId), o.line.tx);
     }
   }
 
