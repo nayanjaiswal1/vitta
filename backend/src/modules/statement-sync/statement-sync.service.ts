@@ -10,6 +10,7 @@ import {
   TransactionLineItem,
   TransactionSource,
   TransactionType,
+  UserSetting,
 } from '@database/entities';
 import { AccountMatchingService } from '../accounts/account-matching.service';
 import { TransactionsService } from '../transactions/transactions.service';
@@ -61,6 +62,7 @@ export class StatementSyncService {
   constructor(
     @InjectRepository(Account) private readonly accountRepository: Repository<Account>,
     @InjectRepository(Transaction) private readonly transactionRepository: Repository<Transaction>,
+    @InjectRepository(UserSetting) private readonly userSettingRepository: Repository<UserSetting>,
     private readonly accountMatchingService: AccountMatchingService,
     private readonly transactionsService: TransactionsService,
     private readonly changeHistoryService: ChangeHistoryService,
@@ -354,7 +356,13 @@ export class StatementSyncService {
       select: ['name', 'currency', 'isActive'],
     });
     const taken = new Set(existing.map((a) => a.name.trim().toLowerCase()));
-    const defaultCurrency = existing.find((a) => a.isActive)?.currency;
+    // AI-detected currency first, then the user's profile currency, then their first account's.
+    const settings = await this.userSettingRepository.findOne({
+      where: { userId },
+      select: ['currency'],
+    });
+    const defaultCurrency =
+      settings?.currency || existing.find((a) => a.isActive)?.currency || 'USD';
 
     for (const a of wanted) {
       let name = a.name.trim();
@@ -366,7 +374,7 @@ export class StatementSyncService {
             userId,
             name,
             type: NEW_ACCOUNT_TYPE[a.type],
-            currency: a.currency ?? defaultCurrency ?? 'USD',
+            currency: a.currency ?? defaultCurrency,
             balance: a.openingBalance ?? 0,
             bankName: a.bankName ?? null,
             accountNumberLast4: a.accountNumberLast4 ?? null,
@@ -660,12 +668,15 @@ export class StatementSyncService {
 }
 
 /** An app row as the given account's statement shows it (see AppTx). */
-/** Imported from a statement/document, or confirmed by a statement upload (statement sync). */
+/**
+ * Vouched for by something other than this statement: an invoice/receipt, or an earlier statement
+ * sync. A row from a plain file import is not: one loaded into the wrong account has to show up
+ * as "only in app" when that account's statement doesn't list it.
+ */
 function isFromStatement(t: Transaction): boolean {
   return (
     !!t.metadata?.statementVerification ||
     !!t.documentRequestId ||
-    t.sourceKind === TransactionSource.IMPORT_FILE ||
     t.sourceKind === TransactionSource.IMPORT_DOCUMENT
   );
 }

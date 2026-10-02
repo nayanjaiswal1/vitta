@@ -36,9 +36,10 @@ const NEW_ACCOUNT_TYPE = {
     other: entities_1.AccountType.OTHER,
 };
 let StatementSyncService = class StatementSyncService {
-    constructor(accountRepository, transactionRepository, accountMatchingService, transactionsService, changeHistoryService) {
+    constructor(accountRepository, transactionRepository, userSettingRepository, accountMatchingService, transactionsService, changeHistoryService) {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
+        this.userSettingRepository = userSettingRepository;
         this.accountMatchingService = accountMatchingService;
         this.transactionsService = transactionsService;
         this.changeHistoryService = changeHistoryService;
@@ -257,7 +258,11 @@ let StatementSyncService = class StatementSyncService {
             select: ['name', 'currency', 'isActive'],
         });
         const taken = new Set(existing.map((a) => a.name.trim().toLowerCase()));
-        const defaultCurrency = existing.find((a) => a.isActive)?.currency;
+        const settings = await this.userSettingRepository.findOne({
+            where: { userId },
+            select: ['currency'],
+        });
+        const defaultCurrency = settings?.currency || existing.find((a) => a.isActive)?.currency || 'USD';
         for (const a of wanted) {
             let name = a.name.trim();
             for (let n = 2; taken.has(name.toLowerCase()); n++)
@@ -268,7 +273,7 @@ let StatementSyncService = class StatementSyncService {
                     userId,
                     name,
                     type: NEW_ACCOUNT_TYPE[a.type],
-                    currency: a.currency ?? defaultCurrency ?? 'USD',
+                    currency: a.currency ?? defaultCurrency,
                     balance: a.openingBalance ?? 0,
                     bankName: a.bankName ?? null,
                     accountNumberLast4: a.accountNumberLast4 ?? null,
@@ -502,7 +507,9 @@ exports.StatementSyncService = StatementSyncService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, typeorm_1.InjectRepository)(entities_1.Account)),
     __param(1, (0, typeorm_1.InjectRepository)(entities_1.Transaction)),
+    __param(2, (0, typeorm_1.InjectRepository)(entities_1.UserSetting)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
+        typeorm_2.Repository,
         typeorm_2.Repository,
         account_matching_service_1.AccountMatchingService,
         transactions_service_1.TransactionsService,
@@ -511,7 +518,6 @@ exports.StatementSyncService = StatementSyncService = __decorate([
 function isFromStatement(t) {
     return (!!t.metadata?.statementVerification ||
         !!t.documentRequestId ||
-        t.sourceKind === entities_1.TransactionSource.IMPORT_FILE ||
         t.sourceKind === entities_1.TransactionSource.IMPORT_DOCUMENT);
 }
 function toAppTx(t, accountId) {

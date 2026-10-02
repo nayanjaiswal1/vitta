@@ -346,9 +346,10 @@ export default function AiSyncPage() {
               <p className="mb-4 text-sm text-muted-foreground">
                 {passed
                   ? `Working on ${plural(transactions.length, 'transaction')} from your list.`
-                  : `Working on your ${plural(transactions.length, 'recent transaction')}. Select rows on the Transactions page to edit just those.`}
+                  : 'Select rows on the Transactions page to edit just those, or describe the change and the AI finds the rows.'}
               </p>
               <AiBulkEditPanel
+                searchFirst={!passed}
                 transactions={transactions}
                 categories={categories}
                 onApplied={backToTransactions}

@@ -21,6 +21,8 @@ const COLUMNS: Column[] = [
   { key: 'logo', label: '', type: 'image', width: 40 },
   { key: 'date', label: 'Date', width: 120 },
   { key: 'description', label: 'Description' },
+  // The AI's friendly name; the bank's own text stays editable in Description.
+  { key: 'name', label: 'Name', width: 160, readonly: true },
   { key: 'category', label: 'Category', width: 160, type: 'select' },
   { key: 'account', label: 'Account', width: 160 },
   // Text, not number: the leading '+' that marks income must survive editing.
@@ -83,6 +85,7 @@ export function TransactionTable({
       logo: (t.type !== 'transfer' && getMerchantLogo(t.merchantName)?.src) || '',
       date: String(t.date).slice(0, 10),
       description: t.description ?? '',
+      name: t.aiDisplayName ?? '',
       category: t.category?.name ?? categoryName.get(t.categoryId) ?? '',
       account: t.type === 'transfer' && to ? `${from} → ${to}` : from,
       amount: `${t.type === 'income' ? '+' : ''}${Number(t.amount)}`,

@@ -1,5 +1,5 @@
 import { invalidateTransactionData } from '@config/queryClient';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, Check, ChevronDown, Copy, HelpCircle, Loader2, Sparkles } from 'lucide-react';
 import { toast } from 'react-hot-toast';
@@ -24,6 +24,7 @@ import {
   FIELD_LABELS,
   parseAiBulkResponse,
 } from '../ai-bulk-edit';
+import { findTransactions } from '../ai-find';
 
 interface Category {
   id: string;
@@ -41,6 +42,8 @@ interface AiBulkEditPanelProps {
   initialInstruction?: string;
   /** Runs the app's AI as soon as everything the prompt needs has loaded. */
   autoRun?: boolean;
+  /** Nothing selected: "Run with AI" first finds the rows the instruction is about. */
+  searchFirst?: boolean;
 }
 
 /** The "Edit transactions" mode of the AI sync & edit page. */
@@ -50,6 +53,7 @@ export function AiBulkEditPanel({
   onApplied,
   initialInstruction = '',
   autoRun = false,
+  searchFirst = false,
 }: AiBulkEditPanelProps) {
   const queryClient = useQueryClient();
   const [instruction, setInstruction] = useState(initialInstruction);
@@ -100,25 +104,32 @@ export function AiBulkEditPanel({
     queryFn: statementSyncApi.getKit,
   });
 
-  const sources: AiBulkSource[] = useMemo(() => {
-    const nameById = new Map(categories.map((c) => [c.id, c.name]));
-    const accountName = new Map(accounts.map((a) => [a.id, a.name]));
-    return transactions.map((t) => ({
-      id: t.id,
-      version: t.version,
-      date: t.date,
-      type: t.type,
-      amount: t.amount,
-      description: t.description,
-      displayName: t.aiDisplayName,
-      icon: t.aiIconKey,
-      merchantName: t.merchantName,
-      notes: t.notes,
-      categoryName: t.category?.name ?? nameById.get(t.categoryId) ?? null,
-      account: accountName.get(t.accountId) ?? t.account?.name ?? null,
-      toAccount: t.transferToAccountId ? (accountName.get(t.transferToAccountId) ?? null) : null,
-    }));
-  }, [transactions, categories, accounts]);
+  // Rows found for the instruction; they replace `transactions` until the next search.
+  const [found, setFound] = useState<any[] | null>(null);
+  const rows = found ?? transactions;
+  const toSources = useCallback(
+    (list: any[]): AiBulkSource[] => {
+      const nameById = new Map(categories.map((c) => [c.id, c.name]));
+      const accountName = new Map(accounts.map((a) => [a.id, a.name]));
+      return list.map((t) => ({
+        id: t.id,
+        version: t.version,
+        date: t.date,
+        type: t.type,
+        amount: t.amount,
+        description: t.description,
+        displayName: t.aiDisplayName,
+        icon: t.aiIconKey,
+        merchantName: t.merchantName,
+        notes: t.notes,
+        categoryName: t.category?.name ?? nameById.get(t.categoryId) ?? null,
+        account: accountName.get(t.accountId) ?? t.account?.name ?? null,
+        toAccount: t.transferToAccountId ? (accountName.get(t.transferToAccountId) ?? null) : null,
+      }));
+    },
+    [categories, accounts],
+  );
+  const sources = useMemo(() => toSources(rows), [toSources, rows]);
 
   const { plan, parseError } = useMemo((): { plan?: AiBulkPlan; parseError?: string } => {
     if (!reply.trim()) return {};
@@ -165,9 +176,9 @@ export function AiBulkEditPanel({
     };
   }, [plan, newAccounts, excluded]);
 
-  const prompt = (withAnswers = false) =>
+  const prompt = (withAnswers = false, from = sources) =>
     buildAiBulkPrompt(
-      sources,
+      from,
       categories.map((c) => c.name),
       instruction,
       {
@@ -182,7 +193,14 @@ export function AiBulkEditPanel({
 
   // Same prompt, run on the app's AI; the reply lands in the paste box for the usual review.
   const runMutation = useMutation({
-    mutationFn: (withAnswers: boolean) => aiApi.bulkEdit(prompt(withAnswers)),
+    mutationFn: async (withAnswers: boolean) => {
+      // Answering its questions re-runs on the same rows; a fresh run searches again.
+      if (!searchFirst || (withAnswers && found)) return aiApi.bulkEdit(prompt(withAnswers));
+      const matches = await findTransactions(instruction);
+      if (!matches.length) throw new Error('No transactions match that request');
+      setFound(matches);
+      return aiApi.bulkEdit(prompt(false, toSources(matches)));
+    },
     onSuccess: (result: any) => {
       setReply(result?.reply ?? '', true);
       setAnswers('');
@@ -191,7 +209,11 @@ export function AiBulkEditPanel({
       );
     },
     onError: (error: any) =>
-      toast.error(error?.response?.data?.message || 'The AI could not process these transactions'),
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          'The AI could not process these transactions',
+      ),
   });
 
   // The prompt carries the accounts, people and money rules, so wait for them before running.
@@ -363,9 +385,11 @@ export function AiBulkEditPanel({
   return (
     <div className="space-y-5">
       <p className="text-sm text-muted-foreground">
-        {sources.length} transaction{sources.length === 1 ? '' : 's'} (your selection, or the
-        current filtered list). Run it here with AI, or copy the prompt into ChatGPT, Claude or
-        Gemini and paste its reply below.
+        {searchFirst && !found
+          ? 'Describe the change. The AI finds the matching transactions itself, then proposes the edits.'
+          : `${sources.length} transaction${sources.length === 1 ? '' : 's'} ${found ? 'found for your request' : '(your selection, or the current filtered list)'}.`}{' '}
+        Run it here with AI, or copy the prompt into ChatGPT, Claude or Gemini and paste its reply
+        below.
       </p>
       <section className="space-y-2">
         <label htmlFor="ai-bulk-instruction" className="text-sm font-medium text-foreground">
@@ -382,7 +406,9 @@ export function AiBulkEditPanel({
           <Button
             size="sm"
             onClick={() => runMutation.mutate(false)}
-            disabled={sources.length === 0 || runMutation.isPending}
+            disabled={
+              (searchFirst ? !instruction.trim() : sources.length === 0) || runMutation.isPending
+            }
           >
             {runMutation.isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />

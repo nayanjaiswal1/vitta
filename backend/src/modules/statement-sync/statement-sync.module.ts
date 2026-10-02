@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Account, DocumentUpload, Transaction, User } from '@database/entities';
+import { Account, DocumentUpload, Transaction, User, UserSetting } from '@database/entities';
 import { AccountsModule } from '../accounts/accounts.module';
 import { TransactionsModule } from '../transactions/transactions.module';
 import { ChangeHistoryModule } from '../change-history/change-history.module';
@@ -12,7 +12,7 @@ import { ImportModule } from '../import/import.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Account, Transaction, DocumentUpload, User]),
+    TypeOrmModule.forFeature([Account, Transaction, DocumentUpload, User, UserSetting]),
     AiModule,
     ImportModule,
     AccountsModule,

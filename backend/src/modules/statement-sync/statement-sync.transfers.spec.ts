@@ -50,6 +50,7 @@ function setup(existing: Record<string, unknown>[] = []) {
   const service = new StatementSyncService(
     accountRepository as any,
     transactionRepository as any,
+    { findOne: jest.fn(async () => null) } as any,
     { findBestMatchingAccount: jest.fn() } as any,
     transactionsService as any,
     changeHistoryService as any,

@@ -129,7 +129,7 @@ export default function TransactionCards({
           )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-[15px] font-medium text-foreground">
-              {transaction.description}
+              {transaction.aiDisplayName || transaction.description}
             </p>
             <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
               {transaction.reviewRequired && (

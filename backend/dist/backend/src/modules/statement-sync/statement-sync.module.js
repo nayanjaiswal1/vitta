@@ -24,7 +24,7 @@ exports.StatementSyncModule = StatementSyncModule;
 exports.StatementSyncModule = StatementSyncModule = __decorate([
     (0, common_1.Module)({
         imports: [
-            typeorm_1.TypeOrmModule.forFeature([entities_1.Account, entities_1.Transaction, entities_1.DocumentUpload, entities_1.User]),
+            typeorm_1.TypeOrmModule.forFeature([entities_1.Account, entities_1.Transaction, entities_1.DocumentUpload, entities_1.User, entities_1.UserSetting]),
             ai_module_1.AiModule,
             import_module_1.ImportModule,
             accounts_module_1.AccountsModule,
