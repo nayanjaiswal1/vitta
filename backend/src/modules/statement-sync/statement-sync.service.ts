@@ -460,6 +460,9 @@ export class StatementSyncService {
         'accountId',
         'transferToAccountId',
         'referenceNumber',
+        'sourceKind',
+        'documentRequestId',
+        'metadata',
       ],
       order: { date: 'ASC' },
     });
@@ -655,6 +658,16 @@ export class StatementSyncService {
 }
 
 /** An app row as the given account's statement shows it (see AppTx). */
+/** Imported from a statement/document, or confirmed by a statement upload (statement sync). */
+function isFromStatement(t: Transaction): boolean {
+  return (
+    !!t.metadata?.statementVerification ||
+    !!t.documentRequestId ||
+    t.sourceKind === TransactionSource.IMPORT_FILE ||
+    t.sourceKind === TransactionSource.IMPORT_DOCUMENT
+  );
+}
+
 function toAppTx(t: Transaction, accountId: string): AppTx {
   const amount = Number(t.amount);
   const base = {
@@ -663,6 +676,7 @@ function toAppTx(t: Transaction, accountId: string): AppTx {
     description: t.description,
     amount: Math.abs(amount),
     referenceNumber: t.referenceNumber,
+    fromStatement: isFromStatement(t),
   };
   if (t.type === TransactionType.TRANSFER) {
     const incoming = t.transferToAccountId === accountId;

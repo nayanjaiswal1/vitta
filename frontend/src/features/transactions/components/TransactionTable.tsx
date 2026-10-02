@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import { Check, Save, X } from 'lucide-react';
 import '@/components/notion-table/notion-table.js';
+import { NOTION_TABLE_THEME } from '@/components/notion-table/react';
 import type {
   NotionTable,
   Column,
@@ -15,35 +16,17 @@ import { Button } from '@/components/ui/button';
 import { LoadingState } from '@/components/ui/EmptyState';
 import type { Transaction, Category, Account } from '@/types/entities';
 
-declare global {
-  // eslint-disable-next-line @typescript-eslint/no-namespace
-  namespace JSX {
-    interface IntrinsicElements {
-      'notion-table': React.DetailedHTMLProps<React.HTMLAttributes<NotionTable>, NotionTable> & {
-        readonly?: string;
-      };
-    }
-  }
-}
-
 const COLUMNS: Column[] = [
   { key: 'logo', label: '', type: 'image', width: 40 },
   { key: 'date', label: 'Date', width: 120 },
   { key: 'description', label: 'Description' },
-  { key: 'category', label: 'Category', width: 160 },
+  { key: 'category', label: 'Category', width: 160, type: 'select' },
   { key: 'account', label: 'Account', width: 160 },
   // Text, not number: the leading '+' that marks income must survive editing.
   { key: 'amount', label: 'Amount', width: 120, align: 'right' },
 ];
 // A transfer's account cell reads "From → To" ("->" is accepted when typing).
 const ARROW = /\s*(?:→|->)\s*/;
-// Map the app's theme tokens onto the table's CSS variables.
-const THEME = {
-  '--nt-line': 'hsl(var(--border))',
-  '--nt-hover': 'hsl(var(--muted) / 0.5)',
-  '--nt-focus': 'hsl(var(--primary))',
-  '--nt-menu-bg': 'hsl(var(--popover))',
-} as React.CSSProperties;
 
 interface TransactionTableProps {
   transactions: Transaction[];
@@ -89,6 +72,7 @@ export function TransactionTable({
   // blank just because the (paginated) accounts list hasn't loaded or doesn't include it.
   const accountName = new Map(accounts.map((a) => [a.id, a.name]));
   const categoryName = new Map(categories.map((c) => [c.id, c.name]));
+  const categoryNames = categories.map((c) => c.name).sort((a, b) => a.localeCompare(b));
 
   const toRow = (t: Transaction): Row => {
     const from = t.account?.name ?? accountName.get(t.accountId) ?? t.paidBy?.name ?? '';
@@ -110,7 +94,10 @@ export function TransactionTable({
 
   const load = () => {
     if (!ref.current) return;
-    ref.current.columns = COLUMNS.map((c) => ({ ...c }));
+    ref.current.columns = COLUMNS.map((c) =>
+      c.key === 'category' ? { ...c, options: categoryNames } : { ...c },
+    );
+    ref.current.rowKey = 'id';
     ref.current.newRow = () => ({ date: today(), account: accountName.get(newAccountId) ?? '' });
     ref.current.rows = JSON.parse(snapshot);
     setDirty(false);
@@ -119,7 +106,7 @@ export function TransactionTable({
   // Server data only replaces the grid while there are no unsaved edits.
   useEffect(() => {
     if (!dirty) load();
-  }, [snapshot, loading]);
+  }, [snapshot, loading, categoryNames.join('|')]);
 
   useEffect(() => {
     const el = ref.current;
@@ -130,12 +117,10 @@ export function TransactionTable({
       const t = byId.get((e as CustomEvent<RowClickDetail>).detail.row.id as string);
       if (t) onRowClick?.(t);
     };
-    el.addEventListener('cell-change', markDirty);
-    el.addEventListener('table-change', markDirty);
+    el.addEventListener('change', markDirty);
     el.addEventListener('row-click', open);
     return () => {
-      el.removeEventListener('cell-change', markDirty);
-      el.removeEventListener('table-change', markDirty);
+      el.removeEventListener('change', markDirty);
       el.removeEventListener('row-click', open);
     };
   }, [byId, onRowClick, loading]);
@@ -153,9 +138,9 @@ export function TransactionTable({
     el.rows.forEach((row, i) => {
       const cell = (k: string) => String(row[k] ?? '').trim();
       const line = `Row ${i + 1}`;
+      // rowKey = 'id': added and duplicated rows have no id, so any id is an original.
       const id = row.id as string | undefined;
-      // Duplicated rows copy the id, so only its first occurrence is the original.
-      const original = id && !kept.has(id) ? byId.get(id) : undefined;
+      const original = id ? byId.get(id) : undefined;
       if (original) kept.add(id!);
       const before = original && toRow(original);
       // Only touched cells are parsed: a missing key (deleted column) or unchanged text is
@@ -252,7 +237,7 @@ export function TransactionTable({
       <div className="px-4 py-3">
         <notion-table
           ref={ref}
-          style={THEME}
+          style={NOTION_TABLE_THEME}
           aria-label="Transactions"
           readonly={editing ? undefined : ''}
         />

@@ -2,6 +2,11 @@ import { api } from '@services/api';
 
 // Mirrors backend/src/modules/statement-sync — the file format itself lives only there.
 
+export function errorMessage(error: unknown, fallback: string): string {
+  const message = (error as any)?.response?.data?.message;
+  return typeof message === 'string' ? message : fallback;
+}
+
 export type StatementTxType = 'income' | 'expense';
 
 export interface StatementTx {
@@ -153,6 +158,26 @@ export interface ApplyResult {
   changeSetId: string | null;
 }
 
+/** A statement as the server stores an extraction: the JSON file format (plus parse errors). */
+export interface ExtractedStatement {
+  account: SourceAccount & { closingBalance?: number; closingDate?: string };
+  transactions: StatementTx[];
+  errors?: { row: number; message: string }[];
+}
+
+/** One file read by "Upload files" (history row). */
+export interface DocumentUpload {
+  id: string;
+  fileName: string;
+  sizeBytes: number;
+  status: 'done' | 'needs_password' | 'failed';
+  error: string | null;
+  statements: ExtractedStatement[];
+  createdAt: string;
+  /** This exact file was read before; its earlier extraction was reused. */
+  cached?: boolean;
+}
+
 export const statementSyncApi = {
   getKit: () =>
     api.get('/statement-sync/kit') as Promise<{
@@ -174,6 +199,21 @@ export const statementSyncApi = {
       headers: { 'Content-Type': 'multipart/form-data' },
     }) as Promise<SyncPreview>;
   },
+
+  listUploads: () => api.get('/statement-sync/uploads') as Promise<DocumentUpload[]>,
+
+  /** Reads one file; `passwords` are tried on a locked PDF (never stored). */
+  extractUpload: (file: File, passwords: string[], reread = false) => {
+    const form = new FormData();
+    form.append('file', file);
+    form.append('passwords', JSON.stringify(passwords));
+    form.append('reread', String(reread));
+    return api.post('/statement-sync/uploads', form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }) as Promise<DocumentUpload>;
+  },
+
+  removeUpload: (id: string) => api.delete(`/statement-sync/uploads/${id}`),
 
   apply: (payload: ApplyPayload) =>
     api.post('/statement-sync/apply', payload) as Promise<ApplyResult>,

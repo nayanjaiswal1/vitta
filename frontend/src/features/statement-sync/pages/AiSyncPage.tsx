@@ -6,13 +6,13 @@ import {
   ArrowLeft,
   Check,
   CheckCircle2,
-  FileText,
   Loader2,
   PenLine,
   Plus,
   ShieldCheck,
   Sparkles,
   Trash2,
+  Upload,
   Wand2,
 } from 'lucide-react';
 import { api, categoriesApi, transactionsApi } from '@services/api';
@@ -25,7 +25,7 @@ import { cn } from '@/lib/utils';
 import { useBreadcrumbLabel } from '@/context/BreadcrumbContext';
 import { Tabs } from '@components/tabs';
 import { queryKeys } from '@/lib/queryKeys';
-import { ApplyPayload, ApplyResult, statementSyncApi, SyncPreview } from '../api';
+import { ApplyPayload, ApplyResult, errorMessage, statementSyncApi, SyncPreview } from '../api';
 import {
   actionCount,
   buildApplyPayload,
@@ -37,19 +37,14 @@ import {
 import { ChangeHistoryList } from '@/features/change-history/ChangeHistoryList';
 import { AiBulkEditPanel } from '@/features/transactions/components/AiBulkEditPanel';
 import { extractArrayData } from '@/utils/response';
-import { PrepareStep } from '../components/PrepareStep';
+import { UploadFilesPanel } from '../components/UploadFilesPanel';
 import { ReviewFilter, StatementReviewCard } from '../components/StatementReviewCard';
 
-export type AiSyncMode = 'statement' | 'edit';
+export type AiSyncMode = 'files' | 'edit';
 
 /** Router state the Transactions page passes: the selection, or the filtered list. */
 export interface AiSyncState {
   transactions?: any[];
-}
-
-function errorMessage(error: unknown, fallback: string): string {
-  const message = (error as any)?.response?.data?.message;
-  return typeof message === 'string' ? message : fallback;
 }
 
 const STEPS = ['Prepare', 'Review', 'Apply'];
@@ -104,7 +99,8 @@ export default function AiSyncPage() {
   const navigate = useNavigate();
   const passed = (useLocation().state as AiSyncState | null)?.transactions;
   const [params, setParams] = useSearchParams();
-  const mode: AiSyncMode = params.get('mode') === 'edit' ? 'edit' : 'statement';
+  // Anything but `edit` (incl. old `?mode=statement` links) is the files mode.
+  const mode: AiSyncMode = params.get('mode') === 'edit' ? 'edit' : 'files';
   const setMode = (next: AiSyncMode) => setParams({ mode: next }, { replace: true });
 
   // Opened directly (no list passed from the Transactions page): edit the default list.
@@ -133,6 +129,8 @@ export default function AiSyncPage() {
   const [pendingDelete, setPendingDelete] = useState<ApplyPayload | null>(null);
   // The last apply's failures, shown on the page; the lines stay in the review to fix or skip.
   const [failures, setFailures] = useState<ApplyResult['failures']>([]);
+  // The combined grid of "From files" takes the full width; the side panel moves below it.
+  const [wide, setWide] = useState(false);
 
   const previewMutation = useMutation({
     mutationFn: async (vars: { file: File; overrides: Record<number, string> }) => {
@@ -307,8 +305,8 @@ export default function AiSyncPage() {
             <p className="text-sm text-muted-foreground">
               {preview
                 ? `Reviewing ${preview.fileName}`
-                : mode === 'statement'
-                  ? 'Bring any number of accounts in line with their bank statements.'
+                : mode === 'files'
+                  ? 'Bring your accounts in line with statements, invoices and receipts.'
                   : 'Let an AI clean up, categorise or delete your transactions.'}
             </p>
           </div>
@@ -316,11 +314,7 @@ export default function AiSyncPage() {
         {!hasPreview && (
           <Tabs
             tabs={[
-              {
-                id: 'statement',
-                label: 'From a statement',
-                icon: <FileText className="h-4 w-4" />,
-              },
+              { id: 'files', label: 'From files', icon: <Upload className="h-4 w-4" /> },
               { id: 'edit', label: 'Edit transactions', icon: <Wand2 className="h-4 w-4" /> },
             ]}
             activeTab={mode}
@@ -330,46 +324,54 @@ export default function AiSyncPage() {
         )}
       </header>
 
-      {mode === 'statement' && <Stepper current={step} />}
+      {mode !== 'edit' && <Stepper current={step} />}
 
-      {!preview || !totalPayload ? (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="min-w-0">
-            {mode === 'statement' ? (
-              <PrepareStep
-                isParsing={previewMutation.isPending}
-                onFile={(f) => runPreview(f, {}, () => false).catch(() => undefined)}
-              />
-            ) : (
-              <Card className="p-4 sm:p-6">
-                <p className="mb-4 text-sm text-muted-foreground">
-                  {passed
-                    ? `Working on ${plural(transactions.length, 'transaction')} from your list.`
-                    : `Working on your ${plural(transactions.length, 'recent transaction')}. Select rows on the Transactions page to edit just those.`}
-                </p>
-                <AiBulkEditPanel
-                  transactions={transactions}
-                  categories={categories}
-                  onApplied={backToTransactions}
-                />
-              </Card>
-            )}
-          </div>
-          <aside className="min-w-0 space-y-4 lg:sticky lg:top-4 lg:self-start">
-            <Card className="p-4">
-              <h2 className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-foreground">
-                <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
-                Nothing changes until you apply
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                You review every add, fix and delete first. Each apply is saved under past changes
-                and can be reverted in one click.
+      {/* Kept mounted (just hidden) during review, so "Back" returns to the combined data. */}
+      <div
+        className={cn(
+          'grid grid-cols-1 gap-5',
+          !(wide && mode === 'files') && 'lg:grid-cols-[minmax(0,1fr)_340px]',
+          hasPreview && 'hidden',
+        )}
+      >
+        <div className="min-w-0">
+          {mode === 'files' ? (
+            <UploadFilesPanel
+              isComparing={previewMutation.isPending}
+              onWideChange={setWide}
+              onReview={(f) => runPreview(f, {}, () => false).catch(() => undefined)}
+            />
+          ) : (
+            <Card className="p-4 sm:p-6">
+              <p className="mb-4 text-sm text-muted-foreground">
+                {passed
+                  ? `Working on ${plural(transactions.length, 'transaction')} from your list.`
+                  : `Working on your ${plural(transactions.length, 'recent transaction')}. Select rows on the Transactions page to edit just those.`}
               </p>
+              <AiBulkEditPanel
+                transactions={transactions}
+                categories={categories}
+                onApplied={backToTransactions}
+              />
             </Card>
-            <ChangeHistoryList title="Past changes" />
-          </aside>
+          )}
         </div>
-      ) : (
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-4 lg:self-start">
+          <Card className="p-4">
+            <h2 className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-foreground">
+              <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+              Nothing changes until you apply
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              You review every add, fix and delete first. Each apply is saved under past changes and
+              can be reverted in one click.
+            </p>
+          </Card>
+          <ChangeHistoryList title="Past changes" />
+        </aside>
+      </div>
+
+      {hasPreview && (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <StatTile label="Matched" value={totals.matched} tone="success" icon={CheckCircle2} />

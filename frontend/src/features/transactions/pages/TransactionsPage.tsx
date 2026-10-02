@@ -552,7 +552,7 @@ export default function TransactionsPage() {
                       <Upload className="mr-2 h-4 w-4" />
                       Import Invoice
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => openAiSync('statement')}>
+                    <DropdownMenuItem onClick={() => openAiSync('files')}>
                       <Sparkles className="mr-2 h-4 w-4" />
                       AI sync &amp; edit
                     </DropdownMenuItem>

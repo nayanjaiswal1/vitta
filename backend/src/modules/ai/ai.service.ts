@@ -1089,6 +1089,38 @@ Only reference category ids from the list above — never invent one. Omit an ar
     }
   }
 
+  /** Reads one document (its text, or an image as a data URL) into the JSON `prompt` asks for. */
+  async readDocument(
+    userId: string,
+    prompt: string,
+    doc: { text: string } | { imageDataUrl: string },
+  ): Promise<string> {
+    this.checkOpenAIAvailability();
+    try {
+      const completion = await this.openai.chat.completions.create({
+        model: this.model,
+        messages: [
+          {
+            role: 'user',
+            content:
+              'text' in doc
+                ? `${prompt}\n\nThe document's text:\n${doc.text}`
+                : [
+                    { type: 'text', text: prompt },
+                    { type: 'image_url', image_url: { url: doc.imageDataUrl } },
+                  ],
+          },
+        ],
+        temperature: 0.1,
+        response_format: { type: 'json_object' },
+      });
+      return completion.choices[0]?.message?.content?.trim() ?? '';
+    } catch (error) {
+      this.logger.error('AI document read failed', { error: error.message, userId });
+      throw new BadRequestException('The AI could not read this document. Please try again.');
+    }
+  }
+
   /**
    * Helper: Check if OpenAI is configured
    */

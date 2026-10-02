@@ -57,6 +57,10 @@ const CSS = `
 .cell:focus { box-shadow: inset 0 0 0 2px var(--_focus); }
 .head .cell { opacity: .65; font-size: .875em; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
+.ro { cursor: default; }
+.cell:has(> .pick) { padding: 0; }
+.pick { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 100%; padding: var(--_pad); cursor: pointer; }
+.pick:focus-visible { box-shadow: inset 0 0 0 2px var(--_focus); }
 .img { display: block; width: 1.4em; height: 1.4em; object-fit: contain; border-radius: 4px; background: #fff; }
 .add { all: unset; box-sizing: border-box; display: block; width: 100%; padding: var(--_pad); opacity: .65; cursor: pointer; }
 .add:hover, .add:focus-visible { background: var(--_hover); opacity: 1; }
@@ -126,9 +130,10 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
 
     // Edits write straight into the row object, with no re-render, so the caret never jumps.
     this.#wrap.addEventListener('input', (e) => {
-      const cell = e.target;
+      const pick = e.target.tagName === 'SELECT' ? e.target : null;
+      const cell = pick ? pick.parentNode : e.target;
       const col = this.#cols[cell.dataset.c];
-      const text = cell.textContent;
+      const text = pick ? pick.value : cell.textContent;
       if (cell.parentNode === this.#head) {
         col.label = text;
         return this.#emit('table-change', { action: 'rename', target: 'column', key: col.key });
@@ -141,16 +146,18 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
     });
 
     this.#wrap.addEventListener('keydown', (e) => {
-      const cell = e.target;
+      const pick = e.target.tagName === 'SELECT';
+      const cell = pick ? e.target.parentNode : e.target;
       if (e.isComposing || !cell.classList.contains('cell')) return;
       const row = cell.parentNode;
       const isHead = row === this.#head;
-      if (e.key === 'Escape') return cell.blur();
+      if (e.key === 'Escape') return e.target.blur();
       if ((e.ctrlKey || e.metaKey) && e.key === 'd' && !isHead) {
         e.preventDefault();
         this.#target = { type: 'row', el: row };
         return this.#act('dup');
       }
+      if (pick) return; // arrows and Enter belong to the dropdown
       const down = (e.key === 'Enter' && !e.shiftKey) || e.key === 'ArrowDown';
       const up = (e.key === 'Enter' && e.shiftKey) || e.key === 'ArrowUp';
       if (!down && !up) return;
@@ -233,7 +240,7 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
     }
   }
 
-  /** @param {{key: string, label?: string, type?: 'text'|'number', width?: number, align?: 'left'|'center'|'right', color?: string}[]} cols */
+  /** @param {{key: string, label?: string, type?: 'text'|'number'|'image'|'select', options?: string[], width?: number, align?: 'left'|'center'|'right', color?: string, readonly?: boolean}[]} cols */
   set columns(cols) { this.#cols = cols; this.#render(); }
   get columns() { return this.#cols; }
 
@@ -244,6 +251,9 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
   /** Optional `() => row` used to prefill rows added with + New / Enter on the last row. */
   newRow = null;
 
+  /** Optional identity field (e.g. 'id'): a duplicated row doesn't copy it, so rows without it are new. */
+  rowKey = null;
+
   addRow(data = this.newRow?.() ?? {}) {
     this.#rows.push(data);
     const el = this.#row(data);
@@ -251,7 +261,11 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
     return el;
   }
 
-  #emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
+  // Every edit (a cell or the table's shape) also emits `change`, so "save on any edit" needs one listener.
+  #emit(type, detail) {
+    this.dispatchEvent(new CustomEvent(type, { detail }));
+    if (type === 'cell-change' || type === 'table-change') this.dispatchEvent(new CustomEvent('change', { detail: { type, ...detail } }));
+  }
 
   #render() {
     this.style.setProperty('--nt-cols', this.#cols.map((c) => (c.width ? `${c.width}px` : DEFAULT_COL)).join(' '));
@@ -425,13 +439,18 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
       el.className = `row ${color}`;
     } else if (act === 'before' || act === 'after' || act === 'dup') {
       const obj = act === 'dup' ? { ...data } : {};
+      if (this.rowKey) delete obj[this.rowKey];
       this.#rows.splice(act === 'before' ? i : i + 1, 0, obj);
       const nel = this.#row(obj);
       if (act === 'before') el.before(nel); else el.after(nel);
       this.#hot = nel.children[this.#hot?.dataset.c ?? 0];
     } else if (act === 'clear') {
       for (const col of this.#cols) data[col.key] = '';
-      for (const td of el.children) td.textContent = '';
+      for (const td of el.children) {
+        const pick = td.querySelector('select');
+        if (pick) pick.value = '';
+        else td.textContent = '';
+      }
     } else if (act === 'del') {
       this.#rows.splice(i, 1);
       el.remove();
@@ -458,13 +477,29 @@ function cell(text, col, c, role, edit = true) {
     if (text) el.append(Object.assign(document.createElement('img'), { src: text, alt: '', loading: 'lazy', className: 'img' }));
     return el;
   }
-  if (edit) el.setAttribute('contenteditable', 'plaintext-only');
+  // A select cell picks its value from `col.options` with a native <select>; a value that isn't
+  // one of them (old data) is kept as an extra choice, so just showing a row never changes it.
+  if (col.type === 'select' && role === 'cell' && edit && !col.readonly) {
+    const pick = document.createElement('select');
+    pick.className = 'pick';
+    pick.setAttribute('aria-label', col.label || col.key);
+    const choices = [...new Set(['', ...(col.options ?? []), String(text)])];
+    pick.append(...choices.map((o) => new Option(o, o)));
+    pick.value = String(text);
+    el.append(pick);
+    return el;
+  }
+  // A `readonly` column shows its values but can't be typed into (its header can be renamed).
+  if (col.readonly && role === 'cell') el.classList.add('ro');
+  else if (edit) el.setAttribute('contenteditable', 'plaintext-only');
   if (col.type === 'number' && role === 'cell') el.setAttribute('inputmode', 'decimal');
   el.textContent = text;
   return el;
 }
 
 function focusEnd(el) {
+  const pick = el.querySelector('select');
+  if (pick) return pick.focus();
   el.focus();
   const sel = getSelection();
   sel.selectAllChildren(el);

@@ -13,13 +13,20 @@ export type ColorName =
 export interface Column {
   key: string;
   label?: string;
-  /** `image`: the value is a URL shown as a small picture, not editable. */
-  type?: 'text' | 'number' | 'image';
+  /**
+   * `image`: the value is a URL shown as a small picture, not editable.
+   * `select`: the value is picked from `options` in a dropdown.
+   */
+  type?: 'text' | 'number' | 'image' | 'select';
+  /** The choices of a `select` column. A row's value that isn't listed is still shown. */
+  options?: string[];
   /** Width in px; omitted = flexible. */
   width?: number;
   /** Text alignment; number columns are right-aligned by default. */
   align?: 'left' | 'center' | 'right';
   color?: ColorClass;
+  /** Values are shown but can't be edited (e.g. computed or source columns). */
+  readonly?: boolean;
 }
 
 /** A row is your own object; the table edits it in place. Its color lives under `_color`. */
@@ -41,6 +48,10 @@ export interface TableChangeDetail {
   key?: string;
 }
 
+export type ChangeDetail =
+  | ({ type: 'cell-change' } & CellChangeDetail)
+  | ({ type: 'table-change' } & TableChangeDetail);
+
 export declare class NotionTable extends HTMLElement {
   columns: Column[];
   rows: Row[];
@@ -48,10 +59,18 @@ export declare class NotionTable extends HTMLElement {
   readOnly: boolean;
   /** Prefills rows added with + New / Enter on the last row. */
   newRow: (() => Row) | null;
+  /** Identity field (e.g. 'id'): a duplicated row doesn't copy it, so rows without it are new. */
+  rowKey: string | null;
   addRow(data?: Row): HTMLElement;
   addEventListener(
     type: 'cell-change',
     listener: (e: CustomEvent<CellChangeDetail>) => void,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  /** Fired after every `cell-change` and `table-change`, with `type` saying which. */
+  addEventListener(
+    type: 'change',
+    listener: (e: CustomEvent<ChangeDetail>) => void,
     options?: boolean | AddEventListenerOptions,
   ): void;
   addEventListener(

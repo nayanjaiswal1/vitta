@@ -18,6 +18,12 @@ export interface AppTx {
   referenceNumber: string | null;
   /** Already itemised (has line items), so a file's invoice items won't be added to it. */
   hasItems?: boolean;
+  /**
+   * Came from (or was confirmed by) another statement or document. It can still match a line,
+   * but is never offered for deletion: a line missing from this file doesn't outweigh another
+   * statement saying it happened.
+   */
+  fromStatement?: boolean;
 }
 
 /** A statement line whose other side is (or should become) a transfer with another account. */
@@ -42,7 +48,10 @@ export interface StatementMatch {
 
 export interface MatchResult {
   lines: StatementMatch[];
-  /** App transactions inside the statement's date range that no statement line claimed. */
+  /**
+   * App transactions inside the statement's date range that no statement line claimed (and
+   * that no other statement vouches for); the review offers to delete them.
+   */
   onlyInApp: AppTx[];
 }
 
@@ -106,7 +115,9 @@ export function matchStatement(statement: StatementTx[], app: AppTx[]): MatchRes
   const [first, last] = [days[0], days[days.length - 1]];
   return {
     lines: statement.map((tx, s) => ({ tx, match: matchOf.get(s) ?? null })),
-    onlyInApp: app.filter((a) => !claimed.has(a.id) && a.date >= first && a.date <= last),
+    onlyInApp: app.filter(
+      (a) => !claimed.has(a.id) && !a.fromStatement && a.date >= first && a.date <= last,
+    ),
   };
 }
 
