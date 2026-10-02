@@ -1,3 +1,4 @@
+import { invalidateTransactionData } from '@config/queryClient';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { accountsApi, chatApi } from '@services/api';
@@ -126,7 +127,7 @@ export default function AIChatbot() {
         extractedData: data.extractedData,
       }),
     onSuccess: (response) => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      invalidateTransactionData(queryClient);
       const successMessage: Message = {
         role: 'assistant',
         content: response.message || 'Transaction added successfully.',

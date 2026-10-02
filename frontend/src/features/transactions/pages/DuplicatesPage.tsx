@@ -1,3 +1,4 @@
+import { invalidateTransactionData } from '@config/queryClient';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { aiApi, transactionsApi } from '@services/api';
@@ -41,7 +42,7 @@ export default function DuplicatesPage() {
       transactionsApi.mergeTransactions(primaryId, duplicateIds),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['duplicates'] });
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      invalidateTransactionData(queryClient);
       toast.success('Transactions merged successfully');
       setShowMergeModal(false);
       setMergeData(null);

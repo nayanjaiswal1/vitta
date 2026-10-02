@@ -1,3 +1,4 @@
+import { invalidateTransactionData } from '@config/queryClient';
 import { useState, useRef, useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -64,7 +65,7 @@ export function QuickMarkDropdown({
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      invalidateTransactionData(queryClient);
       toast.success('Added to group expense');
       setIsOpen(false);
       onSuccess?.();
@@ -86,7 +87,7 @@ export function QuickMarkDropdown({
       });
     },
     onSuccess: (_, { type }) => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      invalidateTransactionData(queryClient);
       queryClient.invalidateQueries({ queryKey: ['lend-borrow'] });
       toast.success(`Marked as ${type}`);
       setIsOpen(false);

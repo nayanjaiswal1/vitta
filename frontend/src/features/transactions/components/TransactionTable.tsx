@@ -1,3 +1,4 @@
+import { invalidateTransactionData } from '@config/queryClient';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
@@ -219,8 +220,7 @@ export function TransactionTable({
       if (failed) toast.error(`${summary}, ${failed} failed: ${result.errors[0].error}`);
       else toast.success(summary);
       setDirty(false);
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      invalidateTransactionData(queryClient);
       queryClient.invalidateQueries({ queryKey: ['account'] });
     } catch (error: any) {
       const data = error?.response?.data;

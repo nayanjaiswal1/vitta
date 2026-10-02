@@ -1,3 +1,4 @@
+import { invalidateTransactionData } from '@config/queryClient';
 import { useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { TrendingUp } from 'lucide-react';
@@ -63,8 +64,7 @@ export function TradingModal({
         bookProfitLoss: closed && hasReturns,
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      invalidateTransactionData(queryClient);
       queryClient.invalidateQueries({ queryKey: queryKeys.changeHistory.all });
       toast.success('Moved to the investment account. You can revert this from Past changes.');
       onDone();

@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from 'react';
+import { invalidateTransactionData } from '@config/queryClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { X, FileText, Loader2, Eye, Check, RefreshCw } from 'lucide-react';
 import { transactionsApi } from '@services/api';
@@ -54,7 +55,7 @@ export default function DocumentHistoryModal({ isOpen, onClose }: DocumentHistor
       transactionsApi.confirmParsed(data),
     onSuccess: () => {
       toast.success('Transaction created successfully!');
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      invalidateTransactionData(queryClient);
       queryClient.invalidateQueries({ queryKey: ['documentProcessingHistory'] });
       setSelectedRequest(null);
     },

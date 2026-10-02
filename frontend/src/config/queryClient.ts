@@ -191,6 +191,49 @@ export function getCacheConfig(queryKey: string) {
   );
 }
 
+// Every query root whose data is derived from transactions (lists, balances, totals, reports).
+// Add a new root here when a new screen reads transaction-derived data.
+const TRANSACTION_DERIVED_ROOTS: ReadonlySet<unknown> = new Set([
+  'transactions',
+  'transaction-source',
+  'duplicates',
+  'ledger',
+  'accounts',
+  'account',
+  'unified-balances',
+  'balance-snapshots',
+  'dashboard',
+  'analytics',
+  'analytics-overview',
+  'trends',
+  'comparison',
+  'category-stats',
+  'insights',
+  'budgets',
+  'budget-progress',
+  'budget-alerts',
+  'budgets-by-month',
+  'monthly-summaries',
+  'reports',
+  'reportPreview',
+  'generatedReports',
+  'investments',
+  'data-quality-metrics',
+  'lend-borrow-summary',
+  'group-balances',
+  'groups',
+]);
+
+/**
+ * Refresh everything that depends on transactions. Call after ANY transaction write
+ * (create/update/delete/bulk/import/revert/split/transfer) instead of invalidating keys by hand.
+ */
+export function invalidateTransactionData(queryClient: QueryClient) {
+  return queryClient.invalidateQueries({
+    predicate: (query) => TRANSACTION_DERIVED_ROOTS.has(query.queryKey[0]),
+  });
+}
+
 /**
  * Invalidate related queries
  * Smart invalidation to minimize unnecessary refetches
@@ -201,13 +244,7 @@ export function invalidateRelatedQueries(
 ) {
   switch (mutationType) {
     case 'transaction':
-      // Invalidate transaction-related queries
-      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.insights.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.accounts.all }); // Balance changes
-      queryClient.invalidateQueries({ queryKey: queryKeys.budgets.all }); // Spending changes
+      invalidateTransactionData(queryClient);
       break;
 
     case 'account':

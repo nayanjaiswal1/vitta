@@ -1,3 +1,4 @@
+import { invalidateTransactionData } from '@config/queryClient';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { oauthApi } from '@services/oauth.api';
@@ -30,7 +31,7 @@ export default function EmailTab() {
     mutationFn: oauthApi.sync,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['oauth-connections'] });
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      invalidateTransactionData(queryClient);
     },
   });
 

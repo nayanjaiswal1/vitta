@@ -1,3 +1,4 @@
+import { invalidateTransactionData } from '@config/queryClient';
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Equal, Receipt, X } from 'lucide-react';
@@ -145,7 +146,7 @@ export function SplitTransactionModal({
   const splitMutation = useMutation({
     mutationFn: (payload: any) => transactionsApi.splitTransaction(transaction!.id, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      invalidateTransactionData(queryClient);
       queryClient.invalidateQueries({ queryKey: ['groups'] });
       toast.success('Transaction split');
       onClose();

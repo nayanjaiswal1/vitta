@@ -1,3 +1,4 @@
+import { invalidateTransactionData } from '@config/queryClient';
 import { useState, useMemo } from 'react';
 import { useUserSettings } from '@/hooks/useUserSettings';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
@@ -177,8 +178,7 @@ export default function TransactionsPage() {
   const bulkDeleteMutation = useMutation({
     mutationFn: transactionsApi.bulkDelete,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      invalidateTransactionData(queryClient);
       setSelectedIds([]);
     },
   });
@@ -186,8 +186,7 @@ export default function TransactionsPage() {
   const unmergeMutation = useMutation({
     mutationFn: transactionsApi.unmergeTransaction,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      invalidateTransactionData(queryClient);
       queryClient.invalidateQueries({ queryKey: ['duplicates'] });
       toast.success('Transaction unmerged successfully');
     },
@@ -205,7 +204,7 @@ export default function TransactionsPage() {
       return transactionsApi.addAttachments(id, formData);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      invalidateTransactionData(queryClient);
       toast.success('Attachments uploaded successfully');
     },
     onError: (error: any) => {
@@ -292,7 +291,7 @@ export default function TransactionsPage() {
           transactionsApi.update(id, { reviewRequired: false, status: 'confirmed' }),
         ),
       );
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      invalidateTransactionData(queryClient);
       toast.success(
         `${selectedIds.length} transaction${selectedIds.length > 1 ? 's' : ''} verified`,
       );
@@ -337,8 +336,7 @@ export default function TransactionsPage() {
           }),
         ),
       );
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      invalidateTransactionData(queryClient);
       toast.success(
         `${changes.length} transaction${changes.length > 1 ? 's' : ''} updated successfully`,
       );

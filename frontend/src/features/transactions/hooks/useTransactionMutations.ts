@@ -1,3 +1,4 @@
+import { invalidateTransactionData } from '@config/queryClient';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { transactionsApi } from '@services/api';
 import { toast } from 'react-hot-toast';
@@ -9,8 +10,7 @@ export function useCreateTransaction() {
   return useMutation({
     mutationFn: (data: any) => transactionsApi.create(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      invalidateTransactionData(queryClient);
       toast.success('Transaction created successfully');
     },
     onError: (error) => {
@@ -25,8 +25,7 @@ export function useUpdateTransaction() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) => transactionsApi.update(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      invalidateTransactionData(queryClient);
       toast.success('Transaction updated successfully');
     },
     onError: (error) => {
@@ -42,7 +41,7 @@ export function useVerifyTransaction() {
     mutationFn: ({ id, version }: { id: string; version?: number }) =>
       transactionsApi.update(id, { reviewRequired: false, status: 'confirmed', version }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      invalidateTransactionData(queryClient);
       toast.success('Transaction verified');
     },
     onError: (error) => {
@@ -57,8 +56,7 @@ export function useDeleteTransaction() {
   return useMutation({
     mutationFn: (id: string) => transactionsApi.delete(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      invalidateTransactionData(queryClient);
       toast.success('Transaction deleted successfully');
     },
     onError: (error) => {

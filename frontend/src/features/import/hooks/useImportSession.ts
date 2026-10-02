@@ -1,3 +1,4 @@
+import { invalidateTransactionData } from '@config/queryClient';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { importApi } from '@services/api';
 import { v4 as uuidv4 } from 'uuid';
@@ -163,7 +164,7 @@ export function useImportSession() {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      invalidateTransactionData(queryClient);
       queryClient.invalidateQueries({ queryKey: ['import', 'history'] });
       toast.success('Import completed successfully');
     },

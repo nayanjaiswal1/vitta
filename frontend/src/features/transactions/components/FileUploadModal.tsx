@@ -1,4 +1,5 @@
 ﻿import { useState, useCallback, useEffect, useRef } from 'react';
+import { invalidateTransactionData } from '@config/queryClient';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -163,7 +164,7 @@ export default function FileUploadModal({
       } else {
         toast.success('Transaction created successfully!');
       }
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      invalidateTransactionData(queryClient);
       resetAndClose();
     },
     onError: (error: any) => {

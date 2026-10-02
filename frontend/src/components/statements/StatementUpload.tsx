@@ -1,3 +1,4 @@
+import { invalidateTransactionData } from '@config/queryClient';
 import { cn } from '@/lib/utils';
 import React, { useState, useCallback, useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -89,7 +90,7 @@ export function StatementUpload({
 
       // Invalidate related queries
       queryClient.invalidateQueries({ queryKey: ['accounts', accountId] });
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      invalidateTransactionData(queryClient);
       queryClient.invalidateQueries({ queryKey: ['statements'] });
       queryClient.invalidateQueries({ queryKey: ['statements', accountId] });
 
@@ -160,7 +161,7 @@ export function StatementUpload({
 
         // Invalidate related queries
         queryClient.invalidateQueries({ queryKey: ['accounts', accountId] });
-        queryClient.invalidateQueries({ queryKey: ['transactions'] });
+        invalidateTransactionData(queryClient);
         queryClient.invalidateQueries({ queryKey: ['statements'] });
         queryClient.invalidateQueries({ queryKey: ['statements', accountId] });
 
