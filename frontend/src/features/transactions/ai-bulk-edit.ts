@@ -141,6 +141,7 @@ export function buildAiBulkPrompt(
     accounts = [],
     groups = [],
     moneyRules = '',
+    myName = '',
     answered,
   }: {
     accounts?: { name: string; type?: string; currency?: string }[];
@@ -148,6 +149,8 @@ export function buildAiBulkPrompt(
     groups?: { name: string; type?: string }[];
     /** Transfer/refund/fee rules, from the server (backend money-rules.ts). */
     moneyRules?: string;
+    /** The user's own name, so a payment to themselves reads as a transfer. */
+    myName?: string;
     /** The AI's questions from the previous run and the user's answers to them. */
     answered?: { questions: string[]; answers: string };
   } = {},
@@ -174,6 +177,7 @@ export function buildAiBulkPrompt(
     'Edit my transactions.',
     `Task: ${instruction.trim() || 'Fix categories, give each a readable display name, and flag obvious duplicates for deletion.'}`,
     '',
+    ...(myName.trim() ? [`I am: ${myName.trim()}`] : []),
     `Existing categories (prefer these; a new name is created automatically): ${categoryNames.join(', ')}`,
     ...(accounts.length
       ? [
@@ -204,7 +208,7 @@ export function buildAiBulkPrompt(
       : []),
     'If we are chatting, ask me your questions first and wait for my answers; then reply with ONLY this JSON, no prose, no code fence:',
     '{"update":[{"ref":1,"category":"Groceries"}],"delete":[4],"split":[{"ref":6,"with":["Rahul"],"myShare":0},{"ref":7,"with":["Rahul","Amit"],"group":"Goa Trip"}],"newAccounts":[{"name":"Zerodha","type":"investment"}],"questions":["Is ref 3 (ACH ZERODHA 5000) an investment? You have no Zerodha account — create it?"]}',
-    `newAccounts: only accounts that don't exist yet but a change needs (type: ${AI_NEW_ACCOUNT_TYPES.join(', ')}); use the same name in account/toAccount. questions: what you are unsure about — leave those transactions out of update/delete until I answer. split: a transaction with people — with = their names, group = the group name (omit for a one-to-one with one person; a new name creates it), myShare = my part of an expense (omit = equal split, 0 = I lent it all); money received from a person needs no myShare. Omit empty lists.`,
+    `newAccounts: only accounts that don't exist yet but a change needs (type: ${AI_NEW_ACCOUNT_TYPES.join(', ')}); use the same name in account/toAccount, and in the same reply include the updates that move transactions onto it (they are applied after the account is created). questions: what you are unsure about — leave out only the transactions a question is about, until I answer; return every other change now. split: a transaction with people — with = their names, group = the group name (omit for a one-to-one with one person; a new name creates it), myShare = my part of an expense (omit = equal split, 0 = I lent it all); money received from a person needs no myShare. Omit empty lists.`,
     `Rules: list only transactions that change, and only the fields that change. Fields: ${AI_EDITABLE_FIELDS.join(', ')}. description is the bank's own text: never change it — put a short readable name (max 8 words, no store numbers or UPI ids) in displayName, and pick icon from: ${AI_ICON_KEYS.join(', ')}. date is YYYY-MM-DD, type is income, expense or transfer, amount is a positive number except for refunds. account/toAccount: EXACTLY one of my account names (for a transfer, from = account and to = toAccount). merchantName: who was paid (or who paid) — the shop or brand, e.g. "Swiggy", "Sharma Medical"; set it when the description names one, never for a transfer or a payment to a person. Use "delete" only for transactions that should be removed.`,
     ...(moneyRules ? ['How money moves:', moneyRules] : []),
   ].join('\n');

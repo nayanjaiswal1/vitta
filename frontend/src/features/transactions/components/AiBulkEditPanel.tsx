@@ -83,7 +83,8 @@ export function AiBulkEditPanel({
       ),
     [accountsData],
   );
-  const me = useAuthStore((state) => state.user?.id) ?? '';
+  const user = useAuthStore((state) => state.user);
+  const me = user?.id ?? '';
   const { data: groupsData } = useQuery({
     queryKey: ['groups'],
     queryFn: () => groupsApi.getAll(),
@@ -172,6 +173,7 @@ export function AiBulkEditPanel({
         accounts,
         groups,
         moneyRules: kit?.moneyRules,
+        myName: [user?.firstName, user?.lastName].filter(Boolean).join(' '),
         answered:
           withAnswers && questions.length && answers.trim() ? { questions, answers } : undefined,
       },

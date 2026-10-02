@@ -1026,7 +1026,20 @@ export class TransactionsService {
       (updates.length
         ? await this.transactionRepository.find({
             where: { userId, id: In(updates.map((u) => u.id)) },
-            select: ['id', 'description', 'notes', 'categoryId', 'date', 'amount', 'type'],
+            select: [
+              'id',
+              'description',
+              'notes',
+              'categoryId',
+              'date',
+              'amount',
+              'type',
+              'accountId',
+              'transferToAccountId',
+              'aiDisplayName',
+              'aiIconKey',
+              'merchantName',
+            ],
           })
         : []
       ).map((t) => [
@@ -1042,6 +1055,11 @@ export class TransactionsService {
               : format(t.date as Date, 'yyyy-MM-dd'),
           amount: Number(t.amount),
           type: t.type,
+          accountId: t.accountId,
+          transferToAccountId: t.transferToAccountId,
+          aiDisplayName: t.aiDisplayName,
+          aiIconKey: t.aiIconKey,
+          merchantName: t.merchantName,
         },
       ]),
     );

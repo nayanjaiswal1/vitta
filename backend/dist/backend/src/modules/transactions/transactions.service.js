@@ -616,7 +616,20 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
         const before = new Map((updates.length
             ? await this.transactionRepository.find({
                 where: { userId, id: (0, typeorm_2.In)(updates.map((u) => u.id)) },
-                select: ['id', 'description', 'notes', 'categoryId', 'date', 'amount', 'type'],
+                select: [
+                    'id',
+                    'description',
+                    'notes',
+                    'categoryId',
+                    'date',
+                    'amount',
+                    'type',
+                    'accountId',
+                    'transferToAccountId',
+                    'aiDisplayName',
+                    'aiIconKey',
+                    'merchantName',
+                ],
             })
             : []).map((t) => [
             t.id,
@@ -629,6 +642,11 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
                     : (0, date_fns_1.format)(t.date, 'yyyy-MM-dd'),
                 amount: Number(t.amount),
                 type: t.type,
+                accountId: t.accountId,
+                transferToAccountId: t.transferToAccountId,
+                aiDisplayName: t.aiDisplayName,
+                aiIconKey: t.aiIconKey,
+                merchantName: t.merchantName,
             },
         ]));
         for (const { id, ...patch } of updates) {
