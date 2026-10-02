@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   FileText,
   Loader2,
-  LucideIcon,
   PenLine,
   Plus,
   ShieldCheck,
@@ -21,6 +20,7 @@ import { toast } from 'react-hot-toast';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { StatTile } from '@/components/ui/StatTile';
 import { cn } from '@/lib/utils';
 import { useBreadcrumbLabel } from '@/context/BreadcrumbContext';
 import { Tabs } from '@components/tabs';
@@ -91,39 +91,6 @@ function Stepper({ current }: { current: number }) {
         );
       })}
     </ol>
-  );
-}
-
-const TONE = {
-  success: 'bg-success/10 text-success',
-  primary: 'bg-primary/10 text-primary',
-  warning: 'bg-warning/10 text-warning',
-  destructive: 'bg-destructive/10 text-destructive',
-};
-
-function StatTile({
-  label,
-  value,
-  tone,
-  icon: Icon,
-}: {
-  label: string;
-  value: number;
-  tone: keyof typeof TONE;
-  icon: LucideIcon;
-}) {
-  return (
-    <Card className="flex items-center gap-3 p-3 sm:p-4">
-      <span
-        className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', TONE[tone])}
-      >
-        <Icon className="h-4 w-4" aria-hidden="true" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-xl font-semibold tabular-nums text-foreground">{value}</p>
-        <p className="truncate text-xs text-muted-foreground">{label}</p>
-      </div>
-    </Card>
   );
 }
 
