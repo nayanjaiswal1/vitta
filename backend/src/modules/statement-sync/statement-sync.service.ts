@@ -32,6 +32,7 @@ import {
 import {
   AppTx,
   dayNumber,
+  descriptionSimilarity,
   matchStatement,
   MATCH_WINDOW_DAYS,
   StatementMatch,
@@ -599,6 +600,19 @@ export class StatementSyncService {
       const payer = await this.cardPayer(userId, o.side.accountId, accounts);
       if (payer) o.line.transfer = { accountId: payer.id, accountName: payer.name };
     }
+    // A statement uploaded alone has no other side to pair with, so the line would be saved as
+    // plain spending/income. If its text names another of the user's own accounts, it's a transfer.
+    // ponytail: name/bank/last-4 text match only, add UPI-handle/phone matching if it misses.
+    for (const o of rest) {
+      if (o.line.transfer) continue;
+      const text = o.line.tx.description.toLowerCase();
+      const own = accounts.find(
+        (a) =>
+          a.id !== o.side.accountId &&
+          ownAccountTerms(a).some((term) => text.includes(term)),
+      );
+      if (own) o.line.transfer = { accountId: own.id, accountName: own.name };
+    }
     // Same rule as apply(), so the review shows what will be saved.
     for (const o of open) {
       o.line.refund = !o.line.transfer && isCardRefund(typeOf.get(o.side.accountId), o.line.tx);
@@ -659,7 +673,9 @@ export class StatementSyncService {
             !claimed.has(t.id) &&
             !used.has(t.id) &&
             a.type === line.tx.type &&
-            a.amount === line.tx.amount
+            a.amount === line.tx.amount &&
+            // same amount alone is a coincidence ("Anand dairy" vs "Amazon"); need a shared word
+            descriptionSimilarity(line.tx.description, t.description) > 0
           );
         })
         .map((t) => ({
@@ -835,6 +851,13 @@ interface Side {
 }
 
 /** Two movements that are the two ends of one transfer between accounts. */
+/** Lower-cased words a statement line uses to name this account (its name, bank names). */
+function ownAccountTerms(a: Account): string[] {
+  return [a.name, a.bankName, ...(a.alternateBankNames ?? [])]
+    .map((t) => t?.trim().toLowerCase() ?? '')
+    .filter((t) => t.length >= 4);
+}
+
 function isOtherSide(a: Side, b: Side): boolean {
   return (
     a.accountId !== b.accountId &&

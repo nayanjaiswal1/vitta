@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.MATCH_WINDOW_DAYS = void 0;
 exports.matchStatement = matchStatement;
 exports.dayNumber = dayNumber;
+exports.descriptionSimilarity = descriptionSimilarity;
 exports.MATCH_WINDOW_DAYS = 3;
 const DAY_MS = 86_400_000;
 function matchStatement(statement, app) {
@@ -54,6 +55,9 @@ function matchStatement(statement, app) {
 }
 function dayNumber(isoDay) {
     return Math.round(Date.parse(`${isoDay}T00:00:00Z`) / DAY_MS);
+}
+function descriptionSimilarity(a, b) {
+    return overlap(tokenize(a), tokenize(b));
 }
 function tokenize(text) {
     return new Set(text.toLowerCase().match(/[a-z]{3,}/g) ?? []);

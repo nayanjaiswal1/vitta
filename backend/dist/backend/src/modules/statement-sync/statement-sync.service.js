@@ -452,6 +452,15 @@ let StatementSyncService = class StatementSyncService {
             if (payer)
                 o.line.transfer = { accountId: payer.id, accountName: payer.name };
         }
+        for (const o of rest) {
+            if (o.line.transfer)
+                continue;
+            const text = o.line.tx.description.toLowerCase();
+            const own = accounts.find((a) => a.id !== o.side.accountId &&
+                ownAccountTerms(a).some((term) => text.includes(term)));
+            if (own)
+                o.line.transfer = { accountId: own.id, accountName: own.name };
+        }
         for (const o of open) {
             o.line.refund = !o.line.transfer && (0, statement_format_1.isCardRefund)(typeOf.get(o.side.accountId), o.line.tx);
         }
@@ -492,7 +501,8 @@ let StatementSyncService = class StatementSyncService {
                     !claimed.has(t.id) &&
                     !used.has(t.id) &&
                     a.type === line.tx.type &&
-                    a.amount === line.tx.amount);
+                    a.amount === line.tx.amount &&
+                    (0, statement_matcher_1.descriptionSimilarity)(line.tx.description, t.description) > 0);
             })
                 .map((t) => ({
                 t,
@@ -636,6 +646,11 @@ function statementFieldsToRow(u, row) {
         ...(u.amount !== undefined && { amount: u.amount }),
         ...(u.type && { type: u.type }),
     };
+}
+function ownAccountTerms(a) {
+    return [a.name, a.bankName, ...(a.alternateBankNames ?? [])]
+        .map((t) => t?.trim().toLowerCase() ?? '')
+        .filter((t) => t.length >= 4);
 }
 function isOtherSide(a, b) {
     return (a.accountId !== b.accountId &&

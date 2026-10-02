@@ -136,6 +136,11 @@ export function dayNumber(isoDay: string): number {
   return Math.round(Date.parse(`${isoDay}T00:00:00Z`) / DAY_MS);
 }
 
+/** 0..1 word overlap between two descriptions. */
+export function descriptionSimilarity(a: string, b: string): number {
+  return overlap(tokenize(a), tokenize(b));
+}
+
 /** Words of 3+ letters; digits are dropped because bank descriptions are full of volatile ids. */
 function tokenize(text: string): Set<string> {
   return new Set(text.toLowerCase().match(/[a-z]{3,}/g) ?? []);
