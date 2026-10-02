@@ -192,6 +192,7 @@ Accounts:
 4. account.type (only matters for a new account): one of ${NEW_ACCOUNT_TYPES.map((t) => `"${t}"`).join(', ')} ("card" = credit card).
    account.currency: 3-letter code (e.g. "INR", "USD"). account.openingBalance: the statement's opening balance as a number, if printed (negative if it is an amount owed on a card).
    account.closingBalance: the closing/available balance printed on the statement (negative if owed on a card), and account.closingDate: the date it is for (YYYY-MM-DD, usually the statement end date). Omit both if not printed.
+   UPI Lite: payments marked "UPI Lite" (in a UPI app history or a UPI Lite statement) are their own entry with account.type "wallet" and account.name "UPI Lite" (or my UPI Lite account's name below), even though the linked bank's account number is printed on them. Only the bank's "UPI Lite load / add money / top-up" line stays on the bank account.
 
 Invoices, bills and receipts:
 5. Each invoice/bill/receipt is ONE transaction (its grand total), type "expense" (or "income" for an invoice I issued and got paid).

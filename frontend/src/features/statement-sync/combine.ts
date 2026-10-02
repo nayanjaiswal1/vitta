@@ -56,7 +56,9 @@ export function combineUploads(uploads: Pick<DocumentUpload, 'fileName' | 'state
   const accounts: Record<string, AccountHints> = {};
   const nameByKey = new Map<string, string>();
   const accountName = (a: AccountHints) => {
-    const keys = [a.accountNumberLast4 && `#${a.accountNumberLast4}`, norm(a.name)].filter(
+    // A wallet (UPI Lite) prints its linked bank's number, so only its name tells them apart.
+    const last4 = a.type !== 'wallet' && a.accountNumberLast4;
+    const keys = [last4 && `#${last4}`, norm(a.name)].filter(
       Boolean,
     ) as string[];
     const name =

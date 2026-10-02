@@ -48,7 +48,7 @@ function matchStatement(statement, app) {
     const [first, last] = [days[0], days[days.length - 1]];
     return {
         lines: statement.map((tx, s) => ({ tx, match: matchOf.get(s) ?? null })),
-        onlyInApp: app.filter((a) => !claimed.has(a.id) && a.date >= first && a.date <= last),
+        onlyInApp: app.filter((a) => !claimed.has(a.id) && !a.fromStatement && a.date >= first && a.date <= last),
     };
 }
 function dayNumber(isoDay) {

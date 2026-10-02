@@ -341,6 +341,9 @@ let StatementSyncService = class StatementSyncService {
                 'accountId',
                 'transferToAccountId',
                 'referenceNumber',
+                'sourceKind',
+                'documentRequestId',
+                'metadata',
             ],
             order: { date: 'ASC' },
         });
@@ -478,11 +481,11 @@ let StatementSyncService = class StatementSyncService {
                 throw new common_1.BadRequestException('Selected account not found');
             return { account, matchReason: 'Chosen by you' };
         }
-        const { name, accountNumberLast4, bankName } = statement.account;
+        const { name, accountNumberLast4, bankName, type } = statement.account;
         const byName = name && accounts.find((a) => a.name.trim().toLowerCase() === name.toLowerCase());
         if (byName)
             return { account: byName, matchReason: 'Account name' };
-        if (accountNumberLast4 || bankName) {
+        if (type !== 'wallet' && (accountNumberLast4 || bankName)) {
             const best = await this.accountMatchingService.findBestMatchingAccount(userId, {
                 accountNumberLast4,
                 bankName,
@@ -505,6 +508,12 @@ exports.StatementSyncService = StatementSyncService = __decorate([
         transactions_service_1.TransactionsService,
         change_history_service_1.ChangeHistoryService])
 ], StatementSyncService);
+function isFromStatement(t) {
+    return (!!t.metadata?.statementVerification ||
+        !!t.documentRequestId ||
+        t.sourceKind === entities_1.TransactionSource.IMPORT_FILE ||
+        t.sourceKind === entities_1.TransactionSource.IMPORT_DOCUMENT);
+}
 function toAppTx(t, accountId) {
     const amount = Number(t.amount);
     const base = {
@@ -513,6 +522,7 @@ function toAppTx(t, accountId) {
         description: t.description,
         amount: Math.abs(amount),
         referenceNumber: t.referenceNumber,
+        fromStatement: isFromStatement(t),
     };
     if (t.type === entities_1.TransactionType.TRANSFER) {
         const incoming = t.transferToAccountId === accountId;

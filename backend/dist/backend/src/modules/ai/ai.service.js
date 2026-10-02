@@ -806,6 +806,32 @@ Only reference category ids from the list above — never invent one. Omit an ar
             throw new common_1.BadRequestException('The AI could not process these transactions. Please try again.');
         }
     }
+    async readDocument(userId, prompt, doc) {
+        this.checkOpenAIAvailability();
+        try {
+            const completion = await this.openai.chat.completions.create({
+                model: this.model,
+                messages: [
+                    {
+                        role: 'user',
+                        content: 'text' in doc
+                            ? `${prompt}\n\nThe document's text:\n${doc.text}`
+                            : [
+                                { type: 'text', text: prompt },
+                                { type: 'image_url', image_url: { url: doc.imageDataUrl } },
+                            ],
+                    },
+                ],
+                temperature: 0.1,
+                response_format: { type: 'json_object' },
+            });
+            return completion.choices[0]?.message?.content?.trim() ?? '';
+        }
+        catch (error) {
+            this.logger.error('AI document read failed', { error: error.message, userId });
+            throw new common_1.BadRequestException('The AI could not read this document. Please try again.');
+        }
+    }
     checkOpenAIAvailability() {
         if (!this.openai) {
             throw new common_1.BadRequestException('AI features are not available. Configure OPENAI_API_KEY or GEMINI_API_KEY.');

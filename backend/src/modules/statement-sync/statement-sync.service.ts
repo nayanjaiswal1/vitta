@@ -639,11 +639,13 @@ export class StatementSyncService {
       return { account, matchReason: 'Chosen by you' };
     }
 
-    const { name, accountNumberLast4, bankName } = statement.account;
+    const { name, accountNumberLast4, bankName, type } = statement.account;
     const byName = name && accounts.find((a) => a.name.trim().toLowerCase() === name.toLowerCase());
     if (byName) return { account: byName, matchReason: 'Account name' };
 
-    if (accountNumberLast4 || bankName) {
+    // A wallet (UPI Lite) shows its linked bank's number and bank name — matching on those
+    // would land it on the bank account, so an unknown wallet is offered as a new account.
+    if (type !== 'wallet' && (accountNumberLast4 || bankName)) {
       const best = await this.accountMatchingService.findBestMatchingAccount(userId, {
         accountNumberLast4,
         bankName,

@@ -15,18 +15,23 @@ const transactions_module_1 = require("../transactions/transactions.module");
 const change_history_module_1 = require("../change-history/change-history.module");
 const statement_sync_controller_1 = require("./statement-sync.controller");
 const statement_sync_service_1 = require("./statement-sync.service");
+const statement_uploads_service_1 = require("./statement-uploads.service");
+const ai_module_1 = require("../ai/ai.module");
+const import_module_1 = require("../import/import.module");
 let StatementSyncModule = class StatementSyncModule {
 };
 exports.StatementSyncModule = StatementSyncModule;
 exports.StatementSyncModule = StatementSyncModule = __decorate([
     (0, common_1.Module)({
         imports: [
-            typeorm_1.TypeOrmModule.forFeature([entities_1.Account, entities_1.Transaction]),
+            typeorm_1.TypeOrmModule.forFeature([entities_1.Account, entities_1.Transaction, entities_1.DocumentUpload, entities_1.User]),
+            ai_module_1.AiModule,
+            import_module_1.ImportModule,
             accounts_module_1.AccountsModule,
             transactions_module_1.TransactionsModule,
             change_history_module_1.ChangeHistoryModule,
         ],
         controllers: [statement_sync_controller_1.StatementSyncController],
-        providers: [statement_sync_service_1.StatementSyncService],
+        providers: [statement_sync_service_1.StatementSyncService, statement_uploads_service_1.StatementUploadsService],
     })
 ], StatementSyncModule);
