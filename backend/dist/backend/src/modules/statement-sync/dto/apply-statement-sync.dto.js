@@ -150,6 +150,11 @@ __decorate([
     (0, class_validator_1.IsUUID)('4'),
     __metadata("design:type", String)
 ], SyncCreateDto.prototype, "existingTransactionId", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)('4'),
+    __metadata("design:type", String)
+], SyncCreateDto.prototype, "moveTransactionId", void 0);
 class SyncUpdateDto {
 }
 exports.SyncUpdateDto = SyncUpdateDto;

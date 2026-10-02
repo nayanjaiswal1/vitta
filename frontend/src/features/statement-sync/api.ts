@@ -68,6 +68,15 @@ export interface TransferSuggestion {
   pair?: { statement: number; row: number };
 }
 
+/** The line's twin, recorded on another account: applying can move it here. */
+export interface ElsewhereSuggestion {
+  transactionId: string;
+  accountId: string;
+  accountName: string;
+  description: string;
+  date: string;
+}
+
 export interface PreviewStatement {
   source: SourceAccount;
   account: { id: string; name: string; type: string; currency: string } | null;
@@ -82,6 +91,7 @@ export interface PreviewStatement {
     tx: StatementTx;
     match: AppTx | null;
     transfer?: TransferSuggestion;
+    elsewhere?: ElsewhereSuggestion;
     /** Money in on a card that isn't the bill payment: saved as a refund. */
     refund?: boolean;
   }[];
@@ -125,6 +135,8 @@ export interface ApplyPayload {
     /** Save as a transfer with this account instead of an expense/income. */
     transferAccountId?: string;
     existingTransactionId?: string;
+    /** Move this transaction here (it was recorded on another account) instead of adding. */
+    moveTransactionId?: string;
   }[];
   updates: {
     transactionId: string;

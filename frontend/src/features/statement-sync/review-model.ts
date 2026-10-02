@@ -1,4 +1,5 @@
 import type {
+  ElsewhereSuggestion,
   AppTx,
   ApplyPayload,
   NewAccountType,
@@ -13,7 +14,16 @@ export type Diff = 'amount' | 'date' | 'type' | 'items';
 export type ReviewItem =
   | { key: string; kind: 'matched'; tx: StatementTx; app: AppTx }
   | { key: string; kind: 'differs'; tx: StatementTx; app: AppTx; diffs: Diff[] }
-  | { key: string; kind: 'new'; tx: StatementTx; transfer?: Transfer; refund?: boolean }
+  | {
+      key: string;
+      kind: 'new';
+      tx: StatementTx;
+      transfer?: Transfer;
+      refund?: boolean;
+      /** The line's twin on another account; `move` says whether applying moves it here. */
+      elsewhere?: ElsewhereSuggestion;
+      move?: boolean;
+    }
   | { key: string; kind: 'missing'; app: AppTx };
 
 export type ActionableItem = Exclude<ReviewItem, { kind: 'matched' }>;
@@ -40,6 +50,8 @@ export interface ReviewChoices {
   /** Statement row → account it's a transfer with, or null for "not a transfer"; absent means
    * the server's suggestion. */
   transfers: Record<number, string | null>;
+  /** Statement row → whether to move its twin from another account; absent means yes. */
+  moves: Record<number, boolean>;
   /** Statement row → fields filled in for the transaction it adds. */
   edits: Record<number, LineEdit>;
   /** Set when the user chose to create the file's account instead of picking an existing one. */
@@ -66,6 +78,7 @@ export const emptyChoices = (): ReviewChoices => ({
   links: {},
   selected: {},
   transfers: {},
+  moves: {},
   edits: {},
 });
 
@@ -127,7 +140,16 @@ export function buildItems(statement: PreviewStatement, choices: ReviewChoices):
     const app = matchOf.get(tx.row);
     if (!app) {
       const transfer = transferFor(line, choices);
-      return { key, kind: 'new', tx, transfer, refund: !transfer && line.refund };
+      const elsewhere = transfer ? undefined : line.elsewhere;
+      return {
+        key,
+        kind: 'new',
+        tx,
+        transfer,
+        refund: !transfer && line.refund,
+        elsewhere,
+        move: !!elsewhere && (choices.moves[tx.row] ?? true),
+      };
     }
     const diffs = diffsBetween(tx, app);
     return diffs.length
@@ -238,6 +260,7 @@ export function buildApplyPayload(
           referenceNumber,
           notes: edit.notes?.trim() || notes,
           // A transfer moves money between accounts; it isn't spending in a category.
+          ...(item.move && item.elsewhere && { moveTransactionId: item.elsewhere.transactionId }),
           ...(!item.transfer && edit.categoryId && { categoryId: edit.categoryId }),
           // A transfer isn't a purchase, so it carries no line items.
           ...(!item.transfer && items?.length && { items }),

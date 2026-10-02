@@ -144,6 +144,11 @@ export class SyncCreateDto {
   @IsOptional()
   @IsUUID('4')
   existingTransactionId?: string;
+
+  /** The line's twin was recorded on another account: move that row here instead of adding. */
+  @IsOptional()
+  @IsUUID('4')
+  moveTransactionId?: string;
 }
 
 /** Only the fields a statement is authoritative for; description/category stay the user's. */

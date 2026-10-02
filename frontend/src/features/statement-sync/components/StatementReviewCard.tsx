@@ -100,6 +100,8 @@ export function StatementReviewCard({
     });
   const setLink = (row: number, appId: string | null) =>
     onChoicesChange({ ...choices, links: { ...choices.links, [row]: appId } });
+  const setMove = (row: number, move: boolean) =>
+    onChoicesChange({ ...choices, moves: { ...choices.moves, [row]: move } });
   const setEdit = (row: number, patch: LineEdit) =>
     onChoicesChange({
       ...choices,
@@ -296,7 +298,9 @@ export function StatementReviewCard({
                         />
                         {item.kind === 'new' && item.transfer?.existingTransactionId
                           ? 'Convert'
-                          : KIND_UI[item.kind].action}
+                          : item.kind === 'new' && item.move
+                            ? 'Move'
+                            : KIND_UI[item.kind].action}
                       </label>
                     )}
                   </TableCell>
@@ -367,14 +371,40 @@ export function StatementReviewCard({
                         Same payment as a line in the {accountName(item.transfer.accountId)}{' '}
                         statement — saved once
                       </p>
+                    ) : item.kind === 'new' && item.move && item.elsewhere ? (
+                      <label className="flex max-w-sm cursor-pointer items-start gap-2 text-xs text-muted-foreground">
+                        <Checkbox
+                          checked
+                          disabled={isBusy}
+                          onCheckedChange={() => setMove(item.tx.row, false)}
+                        />
+                        <span>
+                          Already in <strong>{item.elsewhere.accountName}</strong> (
+                          {item.elsewhere.date}, “{item.elsewhere.description}”) — moved here
+                          instead of added. Untick to add it as new.
+                        </span>
+                      </label>
                     ) : item.kind === 'new' && !item.transfer ? (
-                      <NewTxFields
-                        tx={item.tx}
-                        edit={choices.edits[item.tx.row] ?? {}}
-                        categories={categories}
-                        disabled={isBusy}
-                        onChange={(patch) => setEdit(item.tx.row, patch)}
-                      />
+                      <>
+                        {item.elsewhere && (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => setMove(item.tx.row, true)}
+                            className="mb-1 text-xs text-primary underline"
+                          >
+                            Move “{item.elsewhere.description}” from {item.elsewhere.accountName}{' '}
+                            instead
+                          </button>
+                        )}
+                        <NewTxFields
+                          tx={item.tx}
+                          edit={choices.edits[item.tx.row] ?? {}}
+                          categories={categories}
+                          disabled={isBusy}
+                          onChange={(patch) => setEdit(item.tx.row, patch)}
+                        />
+                      </>
                     ) : (
                       <NoTx />
                     )}

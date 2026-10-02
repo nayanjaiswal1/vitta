@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MATCH_WINDOW_DAYS = void 0;
 exports.matchStatement = matchStatement;
+exports.dayNumber = dayNumber;
 exports.MATCH_WINDOW_DAYS = 3;
 const DAY_MS = 86_400_000;
 function matchStatement(statement, app) {

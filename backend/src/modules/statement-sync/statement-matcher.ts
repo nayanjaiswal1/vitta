@@ -37,11 +37,22 @@ export interface TransferSuggestion {
   pair?: { statement: number; row: number };
 }
 
+/** A line with no match here whose twin is already in the app, but under another account. */
+export interface ElsewhereSuggestion {
+  transactionId: string;
+  accountId: string;
+  accountName: string;
+  description: string;
+  date: string;
+}
+
 export interface StatementMatch {
   tx: StatementTx;
   /** The app transaction this statement line is the same real-world event as, if any. */
   match: AppTx | null;
   transfer?: TransferSuggestion;
+  /** Same amount, direction and about the same day, recorded on another account: move it here. */
+  elsewhere?: ElsewhereSuggestion;
   /** Money in on a card that isn't the bill payment: saved as a refund (negative expense). */
   refund?: boolean;
 }
@@ -121,7 +132,7 @@ export function matchStatement(statement: StatementTx[], app: AppTx[]): MatchRes
   };
 }
 
-function dayNumber(isoDay: string): number {
+export function dayNumber(isoDay: string): number {
   return Math.round(Date.parse(`${isoDay}T00:00:00Z`) / DAY_MS);
 }
 

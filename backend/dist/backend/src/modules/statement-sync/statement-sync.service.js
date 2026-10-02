@@ -80,6 +80,7 @@ let StatementSyncService = class StatementSyncService {
         const accounts = await this.syncableAccounts(userId);
         const statements = await Promise.all(parsed.map((statement, index) => this.previewStatement(userId, statement, accounts, accountOverrides[index])));
         await this.suggestTransfers(userId, statements, accounts);
+        await this.suggestMoves(userId, statements);
         return {
             fileName: file.originalname,
             statements,
@@ -96,7 +97,7 @@ let StatementSyncService = class StatementSyncService {
         });
         const createsByAccount = new Map();
         for (const c of creates) {
-            if (c.transferAccountId)
+            if (c.transferAccountId || c.moveTransactionId)
                 continue;
             createsByAccount.set(c.accountId, [...(createsByAccount.get(c.accountId) ?? []), c]);
         }
@@ -128,6 +129,27 @@ let StatementSyncService = class StatementSyncService {
             }
             catch (error) {
                 failures.push({ kind: 'create', id: accountId, message: messageOf(error) });
+            }
+        }
+        for (const c of creates.filter((x) => x.moveTransactionId && !x.transferAccountId)) {
+            try {
+                const row = await this.transactionRepository.findOne({
+                    where: { id: c.moveTransactionId, userId, accountId: (0, typeorm_2.Not)(c.accountId) },
+                    select: ['id', 'type', 'amount', 'date', 'accountId', 'transferToAccountId'],
+                });
+                if (!row)
+                    throw new common_1.BadRequestException('The transaction to move no longer exists');
+                await this.transactionsService.update(row.id, userId, { accountId: c.accountId });
+                changes.push({
+                    entity: 'transaction',
+                    id: row.id,
+                    action: 'update',
+                    before: (0, snapshot_1.transactionSnapshot)(row),
+                });
+                updated++;
+            }
+            catch (error) {
+                failures.push({ kind: 'create', id: c.accountId, message: messageOf(error) });
             }
         }
         for (const c of creates.filter((x) => x.transferAccountId)) {
@@ -432,6 +454,62 @@ let StatementSyncService = class StatementSyncService {
         }
         for (const o of open) {
             o.line.refund = !o.line.transfer && (0, statement_format_1.isCardRefund)(typeOf.get(o.side.accountId), o.line.tx);
+        }
+    }
+    async suggestMoves(userId, statements) {
+        const open = statements.flatMap((st) => st.account
+            ? st.lines
+                .filter((line) => !line.match && !line.transfer)
+                .map((line) => ({ line, accountId: st.account.id }))
+            : []);
+        if (!open.length)
+            return;
+        const claimed = new Set(statements.flatMap((st) => st.lines.flatMap((l) => (l.match ? [l.match.id] : []))));
+        const days = open.map((o) => o.line.tx.date).sort();
+        const amounts = [...new Set(open.map((o) => o.line.tx.amount))];
+        const candidates = await this.transactionRepository.find({
+            where: {
+                userId,
+                mergedIntoId: (0, typeorm_2.IsNull)(),
+                type: (0, typeorm_2.In)([entities_1.TransactionType.INCOME, entities_1.TransactionType.EXPENSE]),
+                amount: (0, typeorm_2.In)([...amounts, ...amounts.map((a) => -a)]),
+                date: (0, typeorm_2.Between)(shiftDay(days[0], -statement_matcher_1.MATCH_WINDOW_DAYS), shiftDay(days[days.length - 1], statement_matcher_1.MATCH_WINDOW_DAYS)),
+            },
+            select: ['id', 'date', 'description', 'amount', 'type', 'accountId'],
+        });
+        if (!candidates.length)
+            return;
+        const names = new Map((await this.accountRepository.find({
+            where: { userId, id: (0, typeorm_2.In)([...new Set(candidates.map((t) => t.accountId))]) },
+            select: ['id', 'name'],
+        })).map((a) => [a.id, a.name]));
+        const used = new Set();
+        for (const { line, accountId } of open) {
+            const best = candidates
+                .filter((t) => {
+                const a = toAppTx(t, t.accountId);
+                return (t.accountId !== accountId &&
+                    !claimed.has(t.id) &&
+                    !used.has(t.id) &&
+                    a.type === line.tx.type &&
+                    a.amount === line.tx.amount);
+            })
+                .map((t) => ({
+                t,
+                gap: Math.abs((0, statement_matcher_1.dayNumber)(toIsoDay(t.date)) - (0, statement_matcher_1.dayNumber)(line.tx.date)),
+            }))
+                .filter((x) => x.gap <= statement_matcher_1.MATCH_WINDOW_DAYS)
+                .sort((x, y) => x.gap - y.gap)[0]?.t;
+            if (!best)
+                continue;
+            used.add(best.id);
+            line.elsewhere = {
+                transactionId: best.id,
+                accountId: best.accountId,
+                accountName: names.get(best.accountId) ?? '',
+                description: best.description,
+                date: toIsoDay(best.date),
+            };
         }
     }
     async cardPayer(userId, cardId, accounts) {
