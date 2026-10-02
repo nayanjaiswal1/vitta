@@ -863,8 +863,9 @@ export class DocumentProcessingService {
     for (const request of requests) {
       for (const response of request.responses || []) {
         if (response.extractedData) {
-          const { transactions, importedTransactionIds, ...summary } =
-            response.extractedData as Record<string, unknown>;
+          const summary = { ...(response.extractedData as Record<string, unknown>) };
+          delete summary.transactions;
+          delete summary.importedTransactionIds;
           response.extractedData = summary;
         }
       }
@@ -1175,8 +1176,7 @@ export class DocumentProcessingService {
         };
         response.errorMessage = this.getStatementProcessingMessage(
           parseResult.validationIssues as
-            | Array<{ severity?: string; message?: string }>
-            | undefined,
+            Array<{ severity?: string; message?: string }> | undefined,
           importedTransactions.length,
           parseResult.transactions.length,
         );

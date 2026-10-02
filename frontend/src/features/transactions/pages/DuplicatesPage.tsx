@@ -355,9 +355,9 @@ export default function DuplicatesPage() {
             setMergeData(null);
           }}
           onConfirm={confirmMerge}
-          primaryTransaction={
-            mergeData.group.transactions.find((t) => t.id === mergeData.primaryId)!
-          }
+          primaryTransaction={mergeData.group.transactions.find(
+            (t) => t.id === mergeData.primaryId,
+          )!}
           duplicateTransactions={mergeData.group.transactions.filter(
             (t) => t.id !== mergeData.primaryId,
           )}

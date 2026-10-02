@@ -1,12 +1,4 @@
-import {
-  IsString,
-  IsNumber,
-  IsEnum,
-  IsOptional,
-  IsArray,
-  IsISO8601,
-  MaxLength,
-} from 'class-validator';
+import { IsString, IsNumber, IsEnum, IsOptional, IsArray, MaxLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AccountType } from '../../../database/entities/enums';
 

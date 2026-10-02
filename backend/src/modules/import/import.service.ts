@@ -354,11 +354,7 @@ export class ImportService {
 
     // Convert to JSON with header: 1 to get raw array of arrays first to find header
     const rawData = xlsx.utils.sheet_to_json(worksheet, { header: 1 }) as (
-      | string
-      | number
-      | boolean
-      | null
-      | undefined
+      string | number | boolean | null | undefined
     )[][];
 
     // Find header row

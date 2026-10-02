@@ -27,13 +27,7 @@ export type ExportFormat = 'csv' | 'excel' | 'pdf';
  * Entity types that can be exported
  */
 export type ExportEntity =
-  | 'transactions'
-  | 'budgets'
-  | 'analytics'
-  | 'accounts'
-  | 'groups'
-  | 'tags'
-  | 'categories';
+  'transactions' | 'budgets' | 'analytics' | 'accounts' | 'groups' | 'tags' | 'categories';
 
 export interface ExportOptions {
   entityType: ExportEntity;
@@ -370,8 +364,7 @@ export interface ValidationResult {
  * Modal state discriminated union
  */
 export type ModalState<T extends string = string> =
-  | { mode: 'closed' }
-  | { mode: T; data?: Record<string, any> };
+  { mode: 'closed' } | { mode: T; data?: Record<string, any> };
 
 /**
  * Confirm dialog options
@@ -406,12 +399,7 @@ export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
  * Common component variant options
  */
 export type ComponentVariant =
-  | 'default'
-  | 'primary'
-  | 'secondary'
-  | 'destructive'
-  | 'outline'
-  | 'ghost';
+  'default' | 'primary' | 'secondary' | 'destructive' | 'outline' | 'ghost';
 
 /**
  * Common color tokens
@@ -445,15 +433,7 @@ export type BadgeSeverity = 'info' | 'success' | 'warning' | 'error';
  * Generic filter value type
  */
 export type FilterValue =
-  | string
-  | number
-  | boolean
-  | string[]
-  | number[]
-  | DateRange
-  | NumberRange
-  | null
-  | undefined;
+  string | number | boolean | string[] | number[] | DateRange | NumberRange | null | undefined;
 
 /**
  * Generic search/filter state

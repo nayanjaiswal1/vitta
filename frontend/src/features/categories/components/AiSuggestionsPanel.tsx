@@ -18,8 +18,7 @@ interface AiSuggestionsPanelProps {
 function CategoryIcon({ name, className }: { name?: string | null; className?: string }) {
   if (!name) return <span className={className}>—</span>;
   const Icon = (LucideIcons as any)[name] as
-    | React.ComponentType<{ className?: string }>
-    | undefined;
+    React.ComponentType<{ className?: string }> | undefined;
   return Icon ? <Icon className={className} /> : <span className={className}>{name}</span>;
 }
 

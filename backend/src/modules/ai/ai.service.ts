@@ -101,12 +101,13 @@ export class AiService {
 
 Transaction Details:
 - Description: ${this.sanitizeForPrompt(dto.description)}
-- Amount: $${dto.amount}
+- Amount: ${dto.amount}
 ${dto.merchantName ? `- Merchant: ${this.sanitizeForPrompt(dto.merchantName)}` : ''}
 
 Available Categories:
 ${categoryList}
 
+Use what the merchant sells, not the words in its name (e.g. a petroleum/petrol pump/HPCL/BPCL/IOCL is fuel; a "medical" or "pharmacy" is health). Indian bank descriptions often carry UPI/POS prefixes; ignore them.
 Return ONLY the exact category name that best matches this transaction. If no category fits well, return "Uncategorized".`;
 
     try {
@@ -118,9 +119,8 @@ Return ONLY the exact category name that best matches this transaction. If no ca
       });
 
       const suggestedCategoryName = completion.choices[0]?.message?.content?.trim();
-      const matchedCategory = categories.find(
-        (c) => c.name.toLowerCase() === suggestedCategoryName?.toLowerCase(),
-      );
+      const answer = suggestedCategoryName?.replace(/^["'\s-]+|["'.\s]+$/g, '').toLowerCase();
+      const matchedCategory = categories.find((c) => c.name.toLowerCase() === answer);
 
       return {
         suggestedCategory: matchedCategory?.name || 'Uncategorized',

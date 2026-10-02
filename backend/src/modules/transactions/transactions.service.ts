@@ -468,7 +468,11 @@ export class TransactionsService {
 
     const sortField = filters?.sortBy || 'date';
     const sortOrder = filters?.sortOrder || 'DESC';
-    queryBuilder.orderBy(`transaction.${sortField}`, sortOrder as 'ASC' | 'DESC');
+    queryBuilder
+      .orderBy(`transaction.${sortField}`, sortOrder as 'ASC' | 'DESC')
+      // Same-day rows: newest entry first, id keeps offset paging stable.
+      .addOrderBy('transaction.createdAt', sortOrder as 'ASC' | 'DESC')
+      .addOrderBy('transaction.id', 'ASC');
 
     queryBuilder
       .take(Math.min(filters?.limit || DEFAULT_LIMIT, MAX_LIMIT))
@@ -794,7 +798,7 @@ export class TransactionsService {
       // Update transaction (exclude version field - it's used for concurrency check but not stored;
       // sourceType/sourceId map onto the entity's sourceKind/sourceRef columns below; tagIds and
       // lineItems are relations, handled separately below; amount is derived above as newAmount)
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      /* eslint-disable @typescript-eslint/no-unused-vars -- omit-pattern: excluded keys are intentionally dropped from the patch */
       const {
         version: _unusedVersion,
         sourceType,
@@ -804,6 +808,7 @@ export class TransactionsService {
         amount: _amountFromDto,
         ...transactionPatch
       } = updateDto;
+      /* eslint-enable @typescript-eslint/no-unused-vars */
 
       Object.assign(transaction, {
         ...transactionPatch,
@@ -1767,8 +1772,7 @@ export class TransactionsService {
 
     if (metadataPatch.collaboration !== undefined || current?.collaboration) {
       const scope = (dto.scope || current?.scope || this.mapTypeToScope(transactionType)) as
-        | TransactionScope
-        | undefined;
+        TransactionScope | undefined;
 
       delete nextMetadata.collaboration;
 

@@ -128,9 +128,11 @@ export function UploadFilesPanel({ onReview, isComparing, onWideChange }: Upload
   };
 
   const addFiles = async (list: FileList | File[] | null) => {
-    const added = [...(list ?? [])].map(
-      (file): Task => ({ key: crypto.randomUUID(), file, status: 'queued' }),
-    );
+    const added = [...(list ?? [])].map((file): Task => ({
+      key: crypto.randomUUID(),
+      file,
+      status: 'queued',
+    }));
     if (!added.length) return;
     setTasks((prev) => [...added, ...prev]);
     const queue = [...added];

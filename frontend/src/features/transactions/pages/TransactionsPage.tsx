@@ -137,7 +137,7 @@ export default function TransactionsPage() {
     isFetchingNextPage,
     fetchNextPage,
   } = useInfiniteQuery({
-    queryKey: ['transactions', filters, searchTerm, hideBelow],
+    queryKey: ['transactions', 'list', filters, searchTerm, hideBelow],
     queryFn: ({ pageParam }) =>
       transactionsApi.getAll({
         ...filters,

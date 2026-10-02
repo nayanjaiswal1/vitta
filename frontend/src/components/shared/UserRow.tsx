@@ -96,10 +96,7 @@ function SelectionIndicator({ isSelected, size = 'md' }: SelectionIndicatorProps
 
 // Status badge for user search results
 export type UserStatus =
-  | 'EXISTING_FRIEND'
-  | 'USER_EXISTS_NOT_FRIEND'
-  | 'USER_INACTIVE'
-  | 'USER_NOT_FOUND_INVITED';
+  'EXISTING_FRIEND' | 'USER_EXISTS_NOT_FRIEND' | 'USER_INACTIVE' | 'USER_NOT_FOUND_INVITED';
 
 interface StatusBadgeProps {
   status: UserStatus;

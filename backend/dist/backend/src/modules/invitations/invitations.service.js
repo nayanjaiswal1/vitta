@@ -21,6 +21,7 @@ const typeorm_2 = require("typeorm");
 const entities_1 = require("../../database/entities");
 const InvitationType = entities_1.InvitationKind;
 const mail_service_1 = require("../mail/mail.service");
+const crypto_1 = require("crypto");
 let InvitationsService = InvitationsService_1 = class InvitationsService {
     constructor(invitationRepository, userRepository, configService, mailService) {
         this.invitationRepository = invitationRepository;
@@ -47,7 +48,7 @@ let InvitationsService = InvitationsService_1 = class InvitationsService {
             metadata: inviteDto.contextSnapshot || null,
             message: inviteDto.message,
             expiresAt,
-            tokenHash: require('crypto').randomBytes(32).toString('hex'),
+            tokenHash: (0, crypto_1.randomBytes)(32).toString('hex'),
         });
         const savedInvitation = (await this.invitationRepository.save(invitation));
         await this.sendInvitationEmail(savedInvitation);

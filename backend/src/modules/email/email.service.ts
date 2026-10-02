@@ -517,8 +517,7 @@ export class EmailService {
         description: t.description,
         date: t.date,
         type: (t.transactionType === 'income' || t.type === 'credit' ? 'income' : 'expense') as
-          | 'income'
-          | 'expense',
+          'income' | 'expense',
         // The bank issued the statement; it isn't who each line paid. The merchant is read from
         // each line's description when the transaction is saved.
         confidence: Math.min(result.confidence, 100) / 100,

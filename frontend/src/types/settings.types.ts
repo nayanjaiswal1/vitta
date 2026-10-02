@@ -253,8 +253,4 @@ export interface Notification {
 }
 
 export type NotificationType =
-  | 'budget_alert'
-  | 'bill_reminder'
-  | 'group_invite'
-  | 'payment_received'
-  | 'system';
+  'budget_alert' | 'bill_reminder' | 'group_invite' | 'payment_received' | 'system';

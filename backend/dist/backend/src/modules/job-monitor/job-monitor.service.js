@@ -27,9 +27,7 @@ const QUEUE_NAME_BY_KIND = {
     [entities_1.JobKind.CATEGORY_RECALIBRATION]: 'category-recalibration',
 };
 function toApiJob(job) {
-    const duration = job.startedAt && job.completedAt
-        ? job.completedAt.getTime() - job.startedAt.getTime()
-        : 0;
+    const duration = job.startedAt && job.completedAt ? job.completedAt.getTime() - job.startedAt.getTime() : 0;
     return {
         id: job.id,
         bullJobId: job.id,
@@ -139,7 +137,12 @@ let JobMonitorService = JobMonitorService_1 = class JobMonitorService {
             qb.clone().andWhere('job.status = :s', { s: entities_1.JobStatus.FAILED }).getCount(),
             qb.clone().andWhere('job.status = :s', { s: entities_1.JobStatus.DELAYED }).getCount(),
             qb.clone().andWhere('job.status = :s', { s: entities_1.JobStatus.PAUSED }).getCount(),
-            qb.clone().select('job.kind', 'kind').addSelect('COUNT(*)', 'count').groupBy('job.kind').getRawMany(),
+            qb
+                .clone()
+                .select('job.kind', 'kind')
+                .addSelect('COUNT(*)', 'count')
+                .groupBy('job.kind')
+                .getRawMany(),
             qb
                 .clone()
                 .andWhere('job.status = :s', { s: entities_1.JobStatus.COMPLETED })

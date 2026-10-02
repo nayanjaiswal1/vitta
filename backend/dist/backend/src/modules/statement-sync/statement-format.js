@@ -168,7 +168,7 @@ Transactions:
     - Money put into an investment (SIP, mutual fund, stocks/broker, FD/RD, PPF, NPS, gold): description = the platform or fund (e.g. "Zerodha", "HDFC MF SIP", "SBI FD") so it can be moved to that investment account.
     - A dividend or interest credit: type "income", description = who paid it (e.g. "ITC dividend", "SBI FD interest").
     - A refund, cashback or cancelled order: description = the SAME merchant name as the purchase (e.g. "Meesho"), type "income". Never merge it into or net it against the purchase.
-13. ${money_rules_1.MONEY_RULES.fees} referenceNumber: UPI/UTR/cheque/reference/invoice number if printed, else omit.
+13. ${money_rules_1.MONEY_RULES.fees} ${money_rules_1.MONEY_RULES.merchants} referenceNumber: UPI/UTR/cheque/reference/invoice number if printed, else omit.
 14. Include every transaction exactly once. Do NOT add opening/closing balance lines, totals, subtotals or summary rows as transactions, and never split one invoice into several transactions (its lines go in items).
 15. Never invent data: if a value is unreadable, omit that field rather than guess.
 

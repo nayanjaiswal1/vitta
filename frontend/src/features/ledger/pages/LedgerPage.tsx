@@ -117,8 +117,7 @@ export default function LedgerPage() {
     [accounts],
   );
   const stats = statsQuery.data as
-    | { income: number; expense: number; savings: number; transactionCount: number }
-    | undefined;
+    { income: number; expense: number; savings: number; transactionCount: number } | undefined;
 
   // Day groups, in the order the API returns (newest first).
   const days = useMemo(() => {

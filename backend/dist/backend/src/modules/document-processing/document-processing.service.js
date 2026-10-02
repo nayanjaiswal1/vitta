@@ -565,7 +565,9 @@ let DocumentProcessingService = DocumentProcessingService_1 = class DocumentProc
         for (const request of requests) {
             for (const response of request.responses || []) {
                 if (response.extractedData) {
-                    const { transactions, importedTransactionIds, ...summary } = response.extractedData;
+                    const summary = { ...response.extractedData };
+                    delete summary.transactions;
+                    delete summary.importedTransactionIds;
                     response.extractedData = summary;
                 }
             }

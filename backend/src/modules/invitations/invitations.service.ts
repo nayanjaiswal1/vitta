@@ -7,6 +7,7 @@ import { Invitation, InvitationStatus, InvitationKind, User } from '@database/en
 const InvitationType = InvitationKind;
 import { InviteUserDto } from '../user-search/dto/user-search.dto';
 import { MailService } from '../mail/mail.service';
+import { randomBytes } from 'crypto';
 
 @Injectable()
 export class InvitationsService {
@@ -47,7 +48,7 @@ export class InvitationsService {
       message: inviteDto.message,
       expiresAt,
       // tokenHash required by entity — generate a placeholder token
-      tokenHash: require('crypto').randomBytes(32).toString('hex'),
+      tokenHash: randomBytes(32).toString('hex'),
     } as any);
 
     const savedInvitation = (await this.invitationRepository.save(

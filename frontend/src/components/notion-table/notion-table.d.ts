@@ -1,14 +1,6 @@
 export type ColorClass = '' | `t-${ColorName}` | `b-${ColorName}`;
 export type ColorName =
-  | 'gray'
-  | 'brown'
-  | 'orange'
-  | 'yellow'
-  | 'green'
-  | 'blue'
-  | 'purple'
-  | 'pink'
-  | 'red';
+  'gray' | 'brown' | 'orange' | 'yellow' | 'green' | 'blue' | 'purple' | 'pink' | 'red';
 
 export interface Column {
   key: string;
@@ -49,8 +41,7 @@ export interface TableChangeDetail {
 }
 
 export type ChangeDetail =
-  | ({ type: 'cell-change' } & CellChangeDetail)
-  | ({ type: 'table-change' } & TableChangeDetail);
+  ({ type: 'cell-change' } & CellChangeDetail) | ({ type: 'table-change' } & TableChangeDetail);
 
 export declare class NotionTable extends HTMLElement {
   columns: Column[];

@@ -86,13 +86,7 @@ export interface AsyncState<T> extends LoadingState {
 // ==================== Common Button Variants ====================
 
 export type ButtonVariant =
-  | 'default'
-  | 'secondary'
-  | 'outline'
-  | 'ghost'
-  | 'danger'
-  | 'success'
-  | 'info';
+  'default' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success' | 'info';
 
 export type ButtonSize = 'sm' | 'md' | 'lg';
 

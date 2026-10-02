@@ -278,7 +278,10 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
         }
         const sortField = filters?.sortBy || 'date';
         const sortOrder = filters?.sortOrder || 'DESC';
-        queryBuilder.orderBy(`transaction.${sortField}`, sortOrder);
+        queryBuilder
+            .orderBy(`transaction.${sortField}`, sortOrder)
+            .addOrderBy('transaction.createdAt', sortOrder)
+            .addOrderBy('transaction.id', 'ASC');
         queryBuilder
             .take(Math.min(filters?.limit || DEFAULT_LIMIT, MAX_LIMIT))
             .skip(filters?.offset || 0);

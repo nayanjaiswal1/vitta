@@ -24,9 +24,7 @@ const QUEUE_NAME_BY_KIND: Partial<Record<JobKind, string>> = {
  */
 function toApiJob(job: Job) {
   const duration =
-    job.startedAt && job.completedAt
-      ? job.completedAt.getTime() - job.startedAt.getTime()
-      : 0;
+    job.startedAt && job.completedAt ? job.completedAt.getTime() - job.startedAt.getTime() : 0;
 
   return {
     id: job.id,
@@ -167,7 +165,12 @@ export class JobMonitorService {
         qb.clone().andWhere('job.status = :s', { s: JobStatus.FAILED }).getCount(),
         qb.clone().andWhere('job.status = :s', { s: JobStatus.DELAYED }).getCount(),
         qb.clone().andWhere('job.status = :s', { s: JobStatus.PAUSED }).getCount(),
-        qb.clone().select('job.kind', 'kind').addSelect('COUNT(*)', 'count').groupBy('job.kind').getRawMany(),
+        qb
+          .clone()
+          .select('job.kind', 'kind')
+          .addSelect('COUNT(*)', 'count')
+          .groupBy('job.kind')
+          .getRawMany(),
         qb
           .clone()
           .andWhere('job.status = :s', { s: JobStatus.COMPLETED })

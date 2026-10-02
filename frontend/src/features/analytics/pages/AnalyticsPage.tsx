@@ -128,9 +128,7 @@ export default function AnalyticsPageRedesigned() {
                 change,
                 changePercentage,
                 trend: (change > 0.01 ? 'UP' : change < -0.01 ? 'DOWN' : 'FLAT') as
-                  | 'UP'
-                  | 'DOWN'
-                  | 'FLAT',
+                  'UP' | 'DOWN' | 'FLAT',
               };
             })(),
           },

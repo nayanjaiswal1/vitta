@@ -58,9 +58,7 @@ export function combineUploads(uploads: Pick<DocumentUpload, 'fileName' | 'state
   const accountName = (a: AccountHints) => {
     // A wallet (UPI Lite) prints its linked bank's number, so only its name tells them apart.
     const last4 = a.type !== 'wallet' && a.accountNumberLast4;
-    const keys = [last4 && `#${last4}`, norm(a.name)].filter(
-      Boolean,
-    ) as string[];
+    const keys = [last4 && `#${last4}`, norm(a.name)].filter(Boolean) as string[];
     const name =
       keys.map((k) => nameByKey.get(k)).find(Boolean) ??
       (a.name?.trim() || (a.accountNumberLast4 ? `Account ${a.accountNumberLast4}` : UNASSIGNED));
