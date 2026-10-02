@@ -1,8 +1,8 @@
 import { invalidateTransactionData } from '@config/queryClient';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { useUserSettings } from '@/hooks/useUserSettings';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { transactionsApi, accountsApi, categoriesApi, budgetsApi } from '@services/api';
 import { useTags } from '@/features/tags/hooks/useTags';
 import { useTransactionById } from '../hooks/useTransactionById';
@@ -50,6 +50,7 @@ const FILTER_KEYS = [
   'minAmount',
   'maxAmount',
 ];
+const TRANSACTIONS_PAGE_SIZE = 50;
 /** Filters that have their own quick chip, so they aren't repeated as removable chips. */
 const QUICK_FILTER_KEYS = new Set(['type', 'accountId', 'categoryId', 'startDate', 'endDate']);
 import FileUploadModal from '../components/FileUploadModal';
@@ -129,17 +130,47 @@ export default function TransactionsPage() {
   const { data: settings, isLoading: settingsLoading } = useUserSettings();
   const hideBelow = hideBelowFrom(settings?.preferences);
 
-  const { data: transactions, isLoading } = useQuery({
+  const {
+    data: transactionPages,
+    isLoading,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useInfiniteQuery({
     queryKey: ['transactions', filters, searchTerm, hideBelow],
-    queryFn: () =>
+    queryFn: ({ pageParam }) =>
       transactionsApi.getAll({
         ...filters,
         search: searchTerm || undefined,
         hideBelow: hideBelow || undefined,
+        limit: TRANSACTIONS_PAGE_SIZE,
+        offset: pageParam,
       }),
+    initialPageParam: 0,
+    // The API returns a bare array, so a full page means there may be more.
+    getNextPageParam: (lastPage, allPages) =>
+      extractArrayData(lastPage).length === TRANSACTIONS_PAGE_SIZE
+        ? allPages.length * TRANSACTIONS_PAGE_SIZE
+        : undefined,
     // Wait for the preference so the list doesn't flash small rows then hide them.
     enabled: !settingsLoading,
   });
+  const transactions = useMemo(
+    () => transactionPages?.pages.flatMap((page) => extractArrayData(page)),
+    [transactionPages],
+  );
+
+  // Load the next page when the sentinel below the list scrolls into view.
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = loadMoreRef.current;
+    if (!node || !hasNextPage || isFetchingNextPage) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) fetchNextPage();
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage, transactions]);
 
   const { data: accounts } = useQuery({
     queryKey: ['accounts'],
@@ -685,6 +716,10 @@ export default function TransactionsPage() {
           loading={isLoading}
           editing={isTableEditing}
         />
+      )}
+      <div ref={loadMoreRef} className="h-1" />
+      {isFetchingNextPage && (
+        <p className="py-3 text-center text-sm text-muted-foreground">Loading more…</p>
       )}
       <TransactionModal
         transaction={modalMode === 'edit' ? selectedTransactionData : null}

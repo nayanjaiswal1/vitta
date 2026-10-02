@@ -82,10 +82,19 @@ export function buildSalaryFlow({
       add(incomeByAccount, t.accountId, Number(t.amount));
     }
   }
-  // Accounts a salary can land in, the ones that received income this month first.
+  // Money leaving each account, so a month with no income still lands on the account in use.
+  const outgoingByAccount = new Map<string, number>();
+  for (const t of transactions) {
+    if (t.type !== TransactionType.INCOME) add(outgoingByAccount, t.accountId, Number(t.amount));
+  }
+  // Accounts a salary can land in: most income this month first, then most spending.
   const salaryAccounts = accounts
     .filter((a) => a.isActive !== false && SALARY_ACCOUNT_TYPES.has(a.type))
-    .sort((a, b) => (incomeByAccount.get(b.id) ?? 0) - (incomeByAccount.get(a.id) ?? 0))
+    .sort(
+      (a, b) =>
+        (incomeByAccount.get(b.id) ?? 0) - (incomeByAccount.get(a.id) ?? 0) ||
+        (outgoingByAccount.get(b.id) ?? 0) - (outgoingByAccount.get(a.id) ?? 0),
+    )
     .map((a) => ({ ...ref(a), incomeThisMonth: round2(incomeByAccount.get(a.id) ?? 0) }));
 
   const salaryAccount = accountById.get(accountId ?? salaryAccounts[0]?.accountId ?? '');

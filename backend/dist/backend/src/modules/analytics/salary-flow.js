@@ -48,9 +48,15 @@ function buildSalaryFlow({ month, accounts, transactions, accountId, }) {
             add(incomeByAccount, t.accountId, Number(t.amount));
         }
     }
+    const outgoingByAccount = new Map();
+    for (const t of transactions) {
+        if (t.type !== entities_1.TransactionType.INCOME)
+            add(outgoingByAccount, t.accountId, Number(t.amount));
+    }
     const salaryAccounts = accounts
         .filter((a) => a.isActive !== false && SALARY_ACCOUNT_TYPES.has(a.type))
-        .sort((a, b) => (incomeByAccount.get(b.id) ?? 0) - (incomeByAccount.get(a.id) ?? 0))
+        .sort((a, b) => (incomeByAccount.get(b.id) ?? 0) - (incomeByAccount.get(a.id) ?? 0) ||
+        (outgoingByAccount.get(b.id) ?? 0) - (outgoingByAccount.get(a.id) ?? 0))
         .map((a) => ({ ...ref(a), incomeThisMonth: round2(incomeByAccount.get(a.id) ?? 0) }));
     const salaryAccount = accountById.get(accountId ?? salaryAccounts[0]?.accountId ?? '');
     const base = { month, salaryAccounts };
