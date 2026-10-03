@@ -66,7 +66,7 @@ export const hashedTokenTransformer: ValueTransformer = {
 export const numericTransformer: ValueTransformer = {
   to(value: number | string | null | undefined): string | null | undefined {
     // undefined must stay undefined so TypeORM emits DEFAULT instead of an explicit NULL
-    if (value === null || value === undefined) return value;
+    if (value === null || value === undefined) return value as null | undefined;
     return String(value);
   },
   from(value: string | null | undefined): number | null {
