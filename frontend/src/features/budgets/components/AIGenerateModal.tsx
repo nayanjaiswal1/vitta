@@ -23,7 +23,7 @@ export function AIGenerateModal({
 }: AIGenerateModalProps) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="AI Budget Generator" size="lg">
-      <div className="pt-4">
+      <div>
         <div className="mb-8">
           <div className="relative w-16 h-16 mb-5">
             <div className="absolute inset-0 bg-gradient-to-br from-brand/20 to-primary/20 rounded-card blur-xl"></div>

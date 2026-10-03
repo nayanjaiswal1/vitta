@@ -240,8 +240,7 @@ export interface GroupMember {
     firstName: string;
     lastName: string;
   };
-  isExternalContact?: boolean;
-  externalName?: string;
+  displayName?: string | null;
 }
 
 // ==================== Merge Operation Types ====================

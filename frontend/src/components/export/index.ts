@@ -1,10 +1,8 @@
 export { default as ExportButton } from './ExportButton';
-export { default as ExportMenu } from './ExportMenu';
 export type { ExportFormat, ExportEntity } from './ExportButton';
-export type { ExportOptions } from './ExportMenu';
 
 // Re-export consolidated export types from api.types for convenience
-// (ExportFormat/ExportEntity/ExportOptions come from the component modules above)
+// (ExportFormat/ExportEntity come from ExportButton above)
 export type {
   ExportFilters,
   ExportExtendedOptions,

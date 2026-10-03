@@ -1,5 +1,4 @@
 import React from 'react';
-import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 // Canonical native-<select> styling, shared by every select in the app so they all
@@ -39,28 +38,16 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
 export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
   ({ children, value, onValueChange, error, fullWidth, className = '', ...props }, ref) => {
     return (
-      <div className={`relative ${fullWidth ? 'w-full' : ''}`}>
-        <select
-          ref={ref}
-          value={value}
-          onChange={(e) => onValueChange?.(e.target.value)}
-          className={selectClassName({
-            error,
-            className: cn(
-              'flex items-center justify-between pr-10 appearance-none',
-              fullWidth && 'w-full',
-              className,
-            ),
-          })}
-          {...props}
-        >
-          {children}
-        </select>
-        <ChevronDown
-          className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none"
-          aria-hidden="true"
-        />
-      </div>
+      // Chevron comes from the global select rule in index.css.
+      <select
+        ref={ref}
+        value={value}
+        onChange={(e) => onValueChange?.(e.target.value)}
+        className={selectClassName({ error, className: cn(fullWidth && 'w-full', className) })}
+        {...props}
+      >
+        {children}
+      </select>
     );
   },
 );

@@ -46,12 +46,7 @@ export function AccountsHeader({
           Filter
         </Button>
 
-        <Button
-          type="button"
-          size="sm"
-          onClick={onAddAccount}
-          className="bg-teal-300 text-black hover:bg-teal-200"
-        >
+        <Button type="button" size="sm" onClick={onAddAccount}>
           <Plus className="w-4 h-4" />
           Add Account
         </Button>

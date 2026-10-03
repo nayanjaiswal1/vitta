@@ -1,12 +1,25 @@
-import { LoadingSpinner, Button, EmptyState } from '@/design-system';
+import { LoadingSpinner, Button, Badge } from '@/design-system';
 import { useSessionsManagement } from '../hooks/useSessions';
 import type { DeviceInfo } from '@/types/auth.types';
-import { Monitor, Smartphone, Tablet, MapPin, Clock, AlertTriangle, LogOut } from 'lucide-react';
+import { Monitor, Smartphone, Tablet, LogOut } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { getAxiosErrorMessage } from '@/utils/response';
 import { useEntityModal } from '@/hooks/useEntityModal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { SettingsSection, SettingsListItem } from './SettingsSection';
 
+const DEVICE_ICONS = { Mobile: Smartphone, Tablet } as Record<string, typeof Monitor>;
+
+const deviceInfoObject = (d: DeviceInfo | string | undefined): DeviceInfo | null =>
+  d && typeof d !== 'string' ? d : null;
+
+const deviceName = (d: DeviceInfo | string | undefined): string => {
+  if (!d) return 'Unknown device';
+  if (typeof d === 'string') return d || 'Unknown device';
+  return `${d.browser} on ${d.os}`;
+};
+
+/** Signed-in devices; rendered as a section of the Security page. */
 export default function SessionsTab() {
   const revokeAllModal = useEntityModal<void>();
   const revokeSessionModal = useEntityModal<{ sessionId: string }>();
@@ -22,14 +35,11 @@ export default function SessionsTab() {
     isRevokingAll,
   } = useSessionsManagement();
 
-  const handleRevokeSessionClick = (sessionId: string) => {
-    revokeSessionModal.openEdit({ sessionId });
-  };
+  const list = Array.isArray(sessions) ? sessions : [];
+  const hasOthers = list.some((s) => !s.isCurrent);
 
   const confirmRevokeSession = () => {
-    if (revokeSessionModal.entity?.sessionId) {
-      revokeSession(revokeSessionModal.entity.sessionId);
-    }
+    if (revokeSessionModal.entity?.sessionId) revokeSession(revokeSessionModal.entity.sessionId);
     revokeSessionModal.close();
   };
 
@@ -38,205 +48,109 @@ export default function SessionsTab() {
     revokeAllModal.close();
   };
 
-  const getDeviceIcon = (deviceType: string) => {
-    switch (deviceType) {
-      case 'Mobile':
-        return <Smartphone className="h-6 w-6" />;
-      case 'Tablet':
-        return <Tablet className="h-6 w-6" />;
-      default:
-        return <Monitor className="h-6 w-6" />;
-    }
-  };
-
-  const getDeviceName = (deviceInfo: DeviceInfo | string | undefined): string => {
-    if (!deviceInfo) return 'Unknown device';
-    if (typeof deviceInfo === 'string') return deviceInfo || 'Unknown device';
-    return `${deviceInfo.browser} on ${deviceInfo.os}`;
-  };
-
-  const getDeviceInfoObject = (deviceInfo: DeviceInfo | string | undefined): DeviceInfo | null => {
-    if (!deviceInfo || typeof deviceInfo === 'string') return null;
-    return deviceInfo;
-  };
-
-  const otherSessions = Array.isArray(sessions) ? sessions.filter((s) => !s.isCurrent) : [];
-
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h3 className="text-lg font-semibold text-foreground">Active Sessions</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Manage and monitor devices that are currently logged in to your account
-          </p>
-        </div>
-
-        {otherSessions.length > 0 && (
-          <Button
-            variant="destructive"
-            onClick={() => revokeAllModal.openCreate()}
-            disabled={isRevokingAll}
-            className="sm:flex-shrink-0"
-          >
-            <span className="hidden sm:inline">Logout All Other Devices</span>
-            <span className="sm:hidden">Logout Other Devices</span>
-          </Button>
-        )}
-      </div>
-
-      {/* Loading State */}
-      {isLoading && (
-        <div className="flex items-center justify-center py-12">
-          <LoadingSpinner size="md" />
-        </div>
-      )}
-
-      {/* Error State */}
-      {error && (
-        <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
-          <div className="flex gap-3">
-            <AlertTriangle className="h-5 w-5 flex-shrink-0 text-destructive" />
-            <div>
-              <h4 className="font-medium text-destructive">Error loading sessions</h4>
-              <p className="mt-1 text-sm text-destructive/80">
-                {getAxiosErrorMessage(error, 'Failed to load sessions')}
-              </p>
-              <Button
-                onClick={() => refetch()}
-                variant="link"
-                className="mt-2 h-auto p-0 text-sm font-medium text-destructive underline hover:text-destructive/80"
-              >
-                Try again
-              </Button>
-            </div>
+    <>
+      <SettingsSection
+        title="Signed-in devices"
+        description="Log out any device you don't recognise."
+        flush
+        action={
+          hasOthers && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => revokeAllModal.openCreate()}
+              disabled={isRevokingAll}
+              className="border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            >
+              Log out other devices
+            </Button>
+          )
+        }
+      >
+        {isLoading ? (
+          <div className="flex justify-center py-6">
+            <LoadingSpinner size="sm" />
           </div>
-        </div>
-      )}
-
-      {/* Sessions List */}
-      {!isLoading && !error && (
-        <div className="space-y-4">
-          {Array.isArray(sessions) &&
-            sessions.map((session) => (
-              <div
-                key={session.id}
-                className={`rounded-lg border p-4 ${
-                  session.isCurrent ? 'border-primary/50 bg-primary/5' : 'border-border bg-card'
-                }`}
-              >
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="flex gap-3 md:gap-4">
-                    <div
-                      className={`flex h-10 w-10 md:h-12 md:w-12 flex-shrink-0 items-center justify-center rounded-full ${
-                        session.isCurrent
-                          ? 'bg-primary/10 text-primary'
-                          : 'bg-muted text-muted-foreground'
-                      }`}
-                    >
-                      {getDeviceIcon(
-                        getDeviceInfoObject(session.deviceInfo)?.deviceType ?? 'Desktop',
-                      )}
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="font-semibold text-foreground break-words">
-                          {getDeviceName(session.deviceInfo)}
-                        </h4>
-                        {session.isCurrent && (
-                          <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground whitespace-nowrap">
-                            Current Session
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="mt-2 space-y-1 text-sm text-muted-foreground">
-                        <div className="flex items-center gap-2">
-                          <Monitor className="h-4 w-4 flex-shrink-0" />
-                          <span className="break-words">
-                            {getDeviceInfoObject(session.deviceInfo)?.browser}{' '}
-                            {getDeviceInfoObject(session.deviceInfo)?.browserVersion}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <MapPin className="h-4 w-4 flex-shrink-0" />
-                          <span className="break-all">{session.ipAddress}</span>
-                          {session.location && (
-                            <span className="break-words"> • {session.location}</span>
-                          )}
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <Clock className="h-4 w-4 flex-shrink-0" />
-                          <span>
-                            Last active{' '}
-                            {formatDistanceToNow(new Date(session.lastActive), {
-                              addSuffix: true,
-                            })}
-                          </span>
-                        </div>
-
-                        <div className="text-xs text-muted-foreground/70">
-                          Signed in{' '}
-                          {formatDistanceToNow(new Date(session.createdAt), { addSuffix: true })}
-                        </div>
-                      </div>
-                    </div>
+        ) : error ? (
+          <p className="px-4 py-3 text-sm text-destructive">
+            {getAxiosErrorMessage(error, 'Failed to load sessions')}{' '}
+            <Button variant="link" size="sm" className="h-auto p-0" onClick={() => refetch()}>
+              Try again
+            </Button>
+          </p>
+        ) : list.length === 0 ? (
+          <p className="px-4 py-3 text-sm text-muted-foreground">No active sessions.</p>
+        ) : (
+          list.map((session) => {
+            const info = deviceInfoObject(session.deviceInfo);
+            const Icon = DEVICE_ICONS[info?.deviceType ?? ''] ?? Monitor;
+            return (
+              <SettingsListItem key={session.id}>
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                    <Icon className="h-4 w-4" />
                   </div>
-
-                  {!session.isCurrent && (
-                    <Button
-                      onClick={() => handleRevokeSessionClick(session.id)}
-                      disabled={isRevoking}
-                      variant="outline"
-                      size="sm"
-                      className="sm:flex-shrink-0"
-                    >
-                      <LogOut className="h-4 w-4" />
-                      Revoke
-                    </Button>
-                  )}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="truncate text-sm font-medium text-foreground">
+                        {deviceName(session.deviceInfo)}
+                      </p>
+                      {session.isCurrent && <Badge variant="success">This device</Badge>}
+                    </div>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {[
+                        session.ipAddress,
+                        session.location,
+                        session.lastActiveAt &&
+                          `active ${formatDistanceToNow(new Date(session.lastActiveAt), { addSuffix: true })}`,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
+                {!session.isCurrent && (
+                  <Button
+                    onClick={() => revokeSessionModal.openEdit({ sessionId: session.id })}
+                    disabled={isRevoking}
+                    variant="ghost"
+                    size="sm"
+                    className="self-start sm:self-auto"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Log out
+                  </Button>
+                )}
+              </SettingsListItem>
+            );
+          })
+        )}
+      </SettingsSection>
 
-          {(!Array.isArray(sessions) || sessions.length === 0) && (
-            <EmptyState
-              icon={Monitor}
-              title="No active sessions"
-              description="You don't have any active sessions at the moment"
-            />
-          )}
-        </div>
-      )}
-
-      {/* Revoke Session Confirmation Modal */}
       <ConfirmDialog
         isOpen={revokeSessionModal.open}
         onClose={revokeSessionModal.close}
         onConfirm={confirmRevokeSession}
-        title="Revoke Session"
-        message="Are you sure you want to revoke this session? The device will be logged out immediately."
-        confirmLabel="Revoke Session"
-        loadingLabel="Revoking..."
+        title="Log out device"
+        message="The device will be logged out immediately."
+        confirmLabel="Log out"
+        loadingLabel="Logging out..."
         variant="danger"
         isLoading={isRevoking}
       />
 
-      {/* Revoke All Sessions Confirmation Modal */}
       <ConfirmDialog
         isOpen={revokeAllModal.open}
         onClose={revokeAllModal.close}
         onConfirm={handleRevokeAll}
-        title="Logout All Other Devices"
-        message="This will log you out from all other devices. You will remain logged in on this device. Are you sure you want to continue?"
-        confirmLabel="Logout All Devices"
+        title="Log out other devices"
+        message="Every other device will be logged out. You stay signed in here."
+        confirmLabel="Log out all"
         loadingLabel="Logging out..."
         variant="danger"
         isLoading={isRevokingAll}
       />
-    </div>
+    </>
   );
 }

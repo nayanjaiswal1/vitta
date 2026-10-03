@@ -1,10 +1,11 @@
-import { invalidateTransactionData } from '@config/queryClient';
+import { clearAllCache, invalidateTransactionData } from '@config/queryClient';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useUserSettings } from '@/hooks/useUserSettings';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { transactionsApi, accountsApi, categoriesApi, budgetsApi } from '@services/api';
 import { useTransactionById } from '../hooks/useTransactionById';
+import { useTags, type Tag } from '@/features/tags/hooks/useTags';
 import { useEmailConnectionsManagement } from '@/features/email/hooks/useEmailConnections';
 import {
   Plus,
@@ -161,6 +162,8 @@ export default function TransactionsPage() {
   });
   const accountList = useMemo(() => extractArrayData<Account>(accounts as any), [accounts]);
   const categoryList = useMemo(() => extractArrayData<Category>(categories as any), [categories]);
+  const { data: tags } = useTags();
+  const tagList = useMemo(() => extractArrayData<Tag>(tags as any), [tags]);
   const listsLoaded = Boolean(accounts && categories);
 
   // Parse filters from URL; ?account=/?category= hold names, turned back into ids here.
@@ -197,6 +200,7 @@ export default function TransactionsPage() {
   const {
     data: transactionPages,
     isLoading,
+    isFetching,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
@@ -671,7 +675,9 @@ export default function TransactionsPage() {
                 className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 sm:px-3 py-0.5 sm:py-1 text-xs sm:text-sm text-primary"
               >
                 <span className="truncate max-w-[120px] sm:max-w-md">
-                  {key}: {typeof value === 'object' ? JSON.stringify(value) : value}
+                  {key === 'tagId'
+                    ? `Tag: ${tagList.find((t) => t.id === value)?.name ?? '…'}`
+                    : `${key}: ${typeof value === 'object' ? JSON.stringify(value) : value}`}
                 </span>
                 <Button
                   onClick={() => handleRemoveFilter(key)}
@@ -695,6 +701,16 @@ export default function TransactionsPage() {
               Clear all
             </Button>
           )}
+          <Button
+            onClick={() => clearAllCache(queryClient)}
+            variant="ghost"
+            size="icon"
+            aria-label="Clear cache and refresh"
+            title="Clear cache and refresh"
+            className="ml-auto h-7 w-7 text-muted-foreground"
+          >
+            <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+          </Button>
         </div>
       )}
 

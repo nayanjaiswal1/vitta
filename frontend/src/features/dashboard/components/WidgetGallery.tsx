@@ -57,7 +57,7 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Widget Gallery" size="4xl">
-      <div className="sticky top-0 bg-card pt-4 z-10">
+      <div className="sticky top-0 bg-card z-10">
         {/* Search */}
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />

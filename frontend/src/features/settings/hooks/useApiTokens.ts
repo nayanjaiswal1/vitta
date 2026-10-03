@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiRequest } from '@/lib/api';
+import { api, type ApiResponse } from '@/services/api/core';
 import type { ApiToken, CreateTokenDto, UpdateTokenDto } from '@/types/settings.types';
 export type { CreateTokenDto } from '@/types/settings.types';
 
@@ -16,8 +16,7 @@ export function useApiTokens() {
   return useQuery({
     queryKey: tokenKeys.list(),
     queryFn: async () => {
-      const response = await apiRequest<ApiToken[]>('/api-tokens');
-      return response;
+      return api.get('/api-tokens') as ApiResponse<ApiToken[]>;
     },
   });
 }
@@ -26,8 +25,7 @@ export function useApiToken(id: string) {
   return useQuery({
     queryKey: tokenKeys.detail(id),
     queryFn: async () => {
-      const response = await apiRequest<ApiToken>(`/api-tokens/${id}`);
-      return response;
+      return api.get(`/api-tokens/${id}`) as ApiResponse<ApiToken>;
     },
     enabled: !!id,
   });
@@ -37,10 +35,11 @@ export function useTokenStats() {
   return useQuery({
     queryKey: tokenKeys.stats(),
     queryFn: async () => {
-      const response = await apiRequest<{ total: number; active: number; expired: number }>(
-        '/api-tokens/stats',
-      );
-      return response;
+      return api.get('/api-tokens/stats') as ApiResponse<{
+        total: number;
+        active: number;
+        expired: number;
+      }>;
     },
   });
 }
@@ -50,11 +49,7 @@ export function useCreateToken() {
 
   return useMutation({
     mutationFn: async (dto: CreateTokenDto) => {
-      const response = await apiRequest<ApiToken>('/api-tokens', {
-        method: 'POST',
-        body: JSON.stringify(dto),
-      });
-      return response;
+      return api.post('/api-tokens', dto) as ApiResponse<ApiToken & { token: string }>;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: tokenKeys.all });
@@ -67,11 +62,7 @@ export function useUpdateToken() {
 
   return useMutation({
     mutationFn: async ({ id, ...dto }: UpdateTokenDto & { id: string }) => {
-      const response = await apiRequest<ApiToken>(`/api-tokens/${id}`, {
-        method: 'PATCH',
-        body: JSON.stringify(dto),
-      });
-      return response;
+      return api.patch(`/api-tokens/${id}`, dto) as ApiResponse<ApiToken>;
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: tokenKeys.all });
@@ -85,8 +76,19 @@ export function useDeleteToken() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest(`/api-tokens/${id}`, { method: 'DELETE' });
+      await api.delete(`/api-tokens/${id}`);
     },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: tokenKeys.all });
+    },
+  });
+}
+
+export function useRevokeAllTokens() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => api.post('/api-tokens/revoke-all') as ApiResponse<{ revoked: number }>,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: tokenKeys.all });
     },
@@ -98,7 +100,7 @@ export function useRevokeToken() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest(`/api-tokens/${id}/revoke`, { method: 'POST' });
+      await api.post(`/api-tokens/${id}/revoke`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: tokenKeys.all });

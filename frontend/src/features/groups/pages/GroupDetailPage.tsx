@@ -23,6 +23,15 @@ import { toast } from 'react-hot-toast';
 import { AddExpenseModal } from '../components/AddExpenseModal';
 import { AddMemberModal } from '../components/AddMemberModal';
 import { useAuthStore } from '@stores/authStore';
+import { formatDate } from '@/lib/utils';
+import GroupModal from '../components/GroupModal';
+import {
+  balanceText,
+  isPersonGroup,
+  memberName,
+  myBalance,
+  useSharedFinanceBreadcrumb,
+} from '../utils/groupMembers';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 import { Tabs } from '@components/tabs';
 import { useUrlTab } from '@hooks/useUrlTab';
@@ -34,13 +43,15 @@ export default function GroupDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
-  const { symbol, formatLocale } = useCurrency();
+  const { formatLocale } = useCurrency();
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const [activeTab, setActiveTab] = useUrlTab(TABS);
   const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false);
   const [isAddExpenseModalOpen, setIsAddExpenseModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const currentUser = useAuthStore((state) => state.user);
   const { setLabel, clearLabel } = useBreadcrumbContext();
+  useSharedFinanceBreadcrumb();
 
   // Determine base path for navigation
   const basePath = location.pathname.includes('/shared-finance')
@@ -89,18 +100,37 @@ export default function GroupDetailPage() {
 
   const groupData = group;
   const isSplitwiseSynced = !!groupData?.splitwiseId;
+  const isPerson = isPersonGroup(groupData);
   const totalMembers = groupData?.members?.length || 0;
-  const totalExpenses = groupData?.totalExpenses || 0;
+  const expenseEntries = useMemo(
+    () => (expenses ?? []).filter((e: any) => e.kind === 'expense'),
+    [expenses],
+  );
+  const totalExpenses = expenseEntries.reduce((sum: number, e: any) => sum + Number(e.amount), 0);
+  const memberById = useMemo(
+    () => new Map((groupData?.members ?? []).map((m: any) => [m.id, m])),
+    [groupData],
+  );
+  // "You" for the signed-in user, their name for everyone else.
+  const nameOf = (memberId: string) => {
+    const member: any = memberById.get(memberId);
+    return member?.userId === currentUser?.id ? 'You' : memberName(member);
+  };
 
   // Get existing member IDs for the add member modal
   const existingMemberIds = useMemo(() => {
     return groupData?.members?.map((m: any) => m.userId || m.user?.id).filter(Boolean) || [];
   }, [groupData]);
-  const yourBalance = groupData?.yourBalance || 0;
+  const yourBalance = myBalance(groupData?.members, currentUser?.id);
+  const balanceLabel = balanceText(
+    yourBalance,
+    formatLocale,
+    isPerson ? groupData?.name : undefined,
+  );
 
   const statusBarItems = useMemo(() => {
     if (!groupData) return [];
-    return [
+    const items = [
       {
         id: 'members',
         label: 'Members',
@@ -123,22 +153,21 @@ export default function GroupDetailPage() {
         color: 'hsl(var(--success))',
         details: [
           { label: 'Total Amount', value: formatLocale(totalExpenses) },
-          { label: 'Number of Expenses', value: groupData.expenseCount || 0 },
+          { label: 'Number of Expenses', value: expenseEntries.length },
         ],
       },
       {
         id: 'balance',
-        label: yourBalance >= 0 ? 'You are owed' : 'You owe',
-        value: formatLocale(Math.abs(yourBalance)),
+        label: 'Balance',
+        value: balanceLabel,
         icon: TrendingUp,
         color: yourBalance >= 0 ? 'hsl(var(--success))' : 'hsl(var(--destructive))',
-        details: [
-          { label: 'Your Balance', value: formatLocale(yourBalance) },
-          { label: 'Status', value: yourBalance >= 0 ? 'Owed to you' : 'You owe' },
-        ],
+        details: [{ label: 'Your Balance', value: formatLocale(yourBalance) }],
       },
     ];
-  }, [totalMembers, totalExpenses, yourBalance, groupData, formatLocale, symbol]);
+    // A person isn't shown as a group, so there's no member count to report.
+    return isPerson ? items.filter((item) => item.id !== 'members') : items;
+  }, [totalMembers, totalExpenses, yourBalance, balanceLabel, isPerson, groupData, formatLocale]);
 
   if (isLoading) {
     return <LoadingSpinner size="lg" centered message="Loading group details..." />;
@@ -147,9 +176,9 @@ export default function GroupDetailPage() {
   if (!group) {
     return (
       <div className="text-center py-12">
-        <p className="text-muted-foreground">Group not found</p>
+        <p className="text-muted-foreground">Not found</p>
         <Button variant="link" onClick={() => navigate(basePath)} className="mt-4">
-          Back to Groups
+          Back
         </Button>
       </div>
     );
@@ -165,6 +194,8 @@ export default function GroupDetailPage() {
           </Button>
           <div>
             <div className="flex items-center gap-2">
+              <h1 className="text-xl font-semibold text-foreground">{groupData.name}</h1>
+              {isPerson && <Badge variant="info">Person</Badge>}
               {isSplitwiseSynced && <Badge variant="info">Splitwise</Badge>}
             </div>
             {groupData.description && (
@@ -174,13 +205,13 @@ export default function GroupDetailPage() {
         </div>
         <div className="flex gap-2">
           <Button
-            onClick={() => navigate(`/groups/edit/${id}`)}
+            onClick={() => setIsEditModalOpen(true)}
             variant="outline"
             disabled={isSplitwiseSynced}
             title={isSplitwiseSynced ? 'Synced from Splitwise — edit it there instead' : undefined}
           >
             <Settings className="h-4 w-4" />
-            Settings
+            {isPerson ? 'Edit' : 'Settings'}
           </Button>
           <Button
             onClick={() => setIsAddExpenseModalOpen(true)}
@@ -206,7 +237,7 @@ export default function GroupDetailPage() {
         tabs={[
           { id: 'expenses', label: 'Expenses' },
           { id: 'balances', label: 'Balances' },
-          { id: 'members', label: 'Members' },
+          ...(isPerson ? [] : [{ id: 'members', label: 'Members' }]),
         ]}
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -238,20 +269,21 @@ export default function GroupDetailPage() {
                         <div className="mt-1 flex items-center gap-4 text-sm text-muted-foreground">
                           <span className="flex items-center gap-1">
                             <User className="h-3.5 w-3.5" />
-                            {expense.paidBy?.name || 'Unknown'}
+                            {nameOf(expense.paidByMemberId)} paid
                           </span>
                           <span className="flex items-center gap-1">
                             <Calendar className="h-3.5 w-3.5" />
-                            {new Date(expense.date).toLocaleDateString()}
+                            {formatDate(expense.date)}
                           </span>
                         </div>
                       </div>
                       <div className="text-right">
                         <p className="text-lg font-semibold text-foreground">
-                          {symbol()}
-                          {Number(expense.amount).toFixed(2)}
+                          {formatLocale(Number(expense.amount))}
                         </p>
-                        <p className="text-xs text-muted-foreground">Split {expense.splitType}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {expense.splitType === 'equal' ? 'Split equally' : 'Custom split'}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -274,16 +306,13 @@ export default function GroupDetailPage() {
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="font-medium text-foreground">
-                          {balance.from} → {balance.to}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {balance.from} owes {balance.to}
+                          {nameOf(balance.fromId)}{' '}
+                          {nameOf(balance.fromId) === 'You' ? 'owe' : 'owes'} {nameOf(balance.toId)}
                         </p>
                       </div>
                       <div className="text-right">
                         <p className="text-lg font-semibold text-foreground">
-                          {symbol()}
-                          {Number(balance.amount).toFixed(2)}
+                          {formatLocale(Number(balance.amount))}
                         </p>
                         <Button
                           variant="link"
@@ -292,7 +321,7 @@ export default function GroupDetailPage() {
                           onClick={() => {
                             confirm({
                               title: 'Settle Up',
-                              message: `Mark ${balance.from} as having paid ${balance.to} ${symbol()}${Number(balance.amount).toFixed(2)}?`,
+                              message: `Record that ${nameOf(balance.fromId)} paid ${nameOf(balance.toId)} ${formatLocale(Number(balance.amount))}?`,
                               variant: 'info',
                               confirmLabel: 'Settle',
                               onConfirm: async () => {
@@ -317,7 +346,7 @@ export default function GroupDetailPage() {
           </div>
         )}
 
-        {activeTab === 'members' && (
+        {activeTab === 'members' && !isPerson && (
           <div className="space-y-4">
             <div className="flex justify-end">
               <Button
@@ -340,7 +369,7 @@ export default function GroupDetailPage() {
                       <User className="h-6 w-6 text-primary" />
                     </div>
                     <div className="flex-1">
-                      <p className="font-medium text-foreground">{member.name}</p>
+                      <p className="font-medium text-foreground">{memberName(member)}</p>
                       <p className="text-sm text-muted-foreground capitalize">{member.role}</p>
                     </div>
                   </div>
@@ -359,6 +388,12 @@ export default function GroupDetailPage() {
         onClose={() => setIsAddMemberModalOpen(false)}
         groupId={id!}
         existingMemberIds={existingMemberIds}
+      />
+
+      <GroupModal
+        group={groupData}
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
       />
 
       {/* Add Expense Modal */}

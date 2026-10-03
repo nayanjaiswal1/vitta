@@ -70,21 +70,26 @@ export function ConfirmDialog({
       isOpen={isOpen}
       onClose={onClose}
       title={title}
-      size="md"
+      size="sm"
       footer={
         <>
-          <Button variant="outline" onClick={onClose} disabled={isLoading}>
+          <Button variant="outline" size="sm" onClick={onClose} disabled={isLoading}>
             {cancelLabel}
           </Button>
-          <Button variant={config.buttonVariant} onClick={handleConfirm} disabled={isLoading}>
+          <Button
+            variant={config.buttonVariant}
+            size="sm"
+            onClick={handleConfirm}
+            disabled={isLoading}
+          >
             {isLoading ? loadingLabel : confirmLabel}
           </Button>
         </>
       }
     >
-      <div className="flex items-start gap-4 pt-4">
-        <div className={cn('flex-shrink-0 rounded-full p-3', config.iconBg)}>
-          <Icon className={cn('h-6 w-6', config.iconColor)} />
+      <div className="flex items-center gap-3">
+        <div className={cn('flex-shrink-0 rounded-full p-2', config.iconBg)}>
+          <Icon className={cn('h-5 w-5', config.iconColor)} />
         </div>
         <p className="flex-1 text-sm text-muted-foreground">{message}</p>
       </div>

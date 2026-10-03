@@ -116,6 +116,14 @@ export class ApiTokensController {
     await this.apiTokensService.delete(id, user.id);
   }
 
+  @Post('revoke-all')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Revoke all active API tokens' })
+  @ApiResponse({ status: 200, description: 'Tokens revoked' })
+  async revokeAll(@CurrentUser() user: User) {
+    return { revoked: await this.apiTokensService.revokeAll(user.id) };
+  }
+
   @Post(':id/revoke')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Revoke an API token' })

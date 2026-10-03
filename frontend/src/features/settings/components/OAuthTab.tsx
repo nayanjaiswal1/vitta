@@ -5,6 +5,7 @@ import { Chrome, CheckCircle, ExternalLink, Info } from 'lucide-react';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { oauthApi } from '@services/oauth.api';
+import { toast } from 'react-hot-toast';
 import { Button } from '@/design-system';
 
 export default function OAuthTab() {
@@ -30,7 +31,7 @@ export default function OAuthTab() {
     const { clientId, redirectUri, scope, authUrl } = API_CONFIG.oauth.google;
 
     if (!clientId) {
-      alert(
+      toast.error(
         'Google OAuth is not configured. Please add VITE_GOOGLE_CLIENT_ID to your environment variables.',
       );
       return;
@@ -75,7 +76,7 @@ export default function OAuthTab() {
       } else if (event.data.type === 'GOOGLE_OAUTH_ERROR') {
         clearInterval(popupCheckInterval.current!);
         setIsConnecting(false);
-        alert('Failed to connect Google account. Please try again.');
+        toast.error('Failed to connect Google account. Please try again.');
         window.removeEventListener('message', handleMessage);
         popup?.close();
       }

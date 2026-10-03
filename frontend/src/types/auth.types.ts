@@ -221,7 +221,6 @@ export interface Session {
   ipAddress?: string;
   userAgent?: string;
   location?: string;
-  lastActive?: string;
   lastActiveAt?: string;
   expiresAt?: string;
   createdAt: string;

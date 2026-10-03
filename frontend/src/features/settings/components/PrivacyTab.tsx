@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Download, Trash2, AlertTriangle, Clock } from 'lucide-react';
+import { Download, Trash2 } from 'lucide-react';
 import { gdprApi } from '@/services/api';
 import toast from 'react-hot-toast';
 import DeleteAccountModal from './DeleteAccountModal';
 import { Button } from '@/design-system';
+import ExportTab from './ExportTab';
+import { SettingsSection } from './SettingsSection';
 
 export default function PrivacyTab() {
   const [isExporting, setIsExporting] = useState(false);
@@ -47,109 +49,37 @@ export default function PrivacyTab() {
     }
   };
 
-  const estimateDataSize = () => {
-    // This is a rough estimate - in a real app, you might want to calculate this server-side
-    return '~2-5 MB';
-  };
-
   return (
-    <div className="space-y-6">
-      {/* Data Export Section */}
-      <div className="rounded-lg border border-border bg-card p-6">
-        <div className="mb-4 flex items-start justify-between">
-          <div>
-            <h3 className="text-lg font-semibold text-foreground">Export Your Data</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Download all your data in JSON format. This includes your profile, transactions,
-              accounts, budgets, investments, and more.
-            </p>
-          </div>
-          <Download className="h-6 w-6 text-muted-foreground" />
-        </div>
+    <div className="space-y-4">
+      <ExportTab />
 
-        <div className="mb-4 space-y-2">
-          <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-            <span className="font-medium">Estimated size:</span>
-            <span>{estimateDataSize()}</span>
-          </div>
+      <SettingsSection
+        title="Full backup"
+        description={
+          lastExportTime
+            ? `Everything in one JSON file. Last downloaded ${lastExportTime.toLocaleString()}.`
+            : 'Everything in one JSON file — profile, transactions, accounts, budgets, investments. Once per hour.'
+        }
+        action={
+          <Button onClick={handleExportData} disabled={isExporting} variant="outline" size="sm">
+            <Download className="h-4 w-4" />
+            {isExporting ? 'Preparing…' : 'Download JSON'}
+          </Button>
+        }
+      />
 
-          {lastExportTime && (
-            <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-              <Clock className="h-4 w-4" />
-              <span>Last exported: {lastExportTime.toLocaleString()}</span>
-            </div>
-          )}
-        </div>
+      <SettingsSection
+        tone="danger"
+        title="Delete account"
+        description="Permanently removes your account, transactions, accounts, budgets, investments, groups, categories and tags. This can't be undone — download a backup first."
+        action={
+          <Button onClick={() => setIsDeleteModalOpen(true)} variant="destructive" size="sm">
+            <Trash2 className="h-4 w-4" />
+            Delete account
+          </Button>
+        }
+      />
 
-        <div className="rounded-lg bg-primary/5 border border-primary/20 p-3 mb-4">
-          <p className="text-xs text-muted-foreground">
-            Rate limit: You can export your data once per hour. The download will be in JSON format
-            and can be opened with any text editor.
-          </p>
-        </div>
-
-        <Button onClick={handleExportData} disabled={isExporting} variant="default">
-          <Download className="h-4 w-4" />
-          <span>{isExporting ? 'Exporting...' : 'Export Data'}</span>
-        </Button>
-      </div>
-
-      {/* Account Deletion Section */}
-      <div className="rounded-lg border border-destructive/50 bg-destructive/5 p-6">
-        <div className="mb-4 flex items-start justify-between">
-          <div>
-            <h3 className="text-lg font-semibold text-destructive">Delete Account</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Permanently delete your account and all associated data.
-            </p>
-          </div>
-          <Trash2 className="h-6 w-6 text-destructive" />
-        </div>
-
-        <div className="mb-4 rounded-lg bg-destructive/10 p-4">
-          <div className="flex items-start space-x-3">
-            <AlertTriangle className="h-5 w-5 flex-shrink-0 text-destructive" />
-            <div className="space-y-2 text-sm text-foreground">
-              <p className="font-semibold">This action cannot be undone!</p>
-              <p>When you delete your account, the following will be permanently removed:</p>
-              <ul className="ml-4 list-disc space-y-1">
-                <li>All transactions and financial records</li>
-                <li>All accounts and balances</li>
-                <li>All budgets and financial goals</li>
-                <li>All investments and portfolio data</li>
-                <li>All groups (you'll be removed from all groups)</li>
-                <li>All personal data and preferences</li>
-                <li>All custom categories and tags</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-lg bg-warning/10 border border-warning/30 p-3 mb-4">
-          <p className="text-xs text-muted-foreground">
-            We recommend exporting your data before deleting your account if you want to keep a copy
-            of your financial records.
-          </p>
-        </div>
-
-        <Button onClick={() => setIsDeleteModalOpen(true)} variant="destructive">
-          <Trash2 className="h-4 w-4" />
-          <span>Delete My Account</span>
-        </Button>
-      </div>
-
-      {/* GDPR Compliance Notice */}
-      <div className="rounded-lg border border-border bg-muted p-4">
-        <h4 className="mb-2 text-sm font-semibold text-foreground">GDPR Compliance</h4>
-        <p className="text-xs text-muted-foreground">
-          In accordance with GDPR regulations, you have the right to access and delete your personal
-          data. We ensure that all your data is handled securely and in compliance with data
-          protection laws. If you have any questions about your data or our privacy practices,
-          please contact our support team.
-        </p>
-      </div>
-
-      {/* Delete Account Modal */}
       <DeleteAccountModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} />
     </div>
   );

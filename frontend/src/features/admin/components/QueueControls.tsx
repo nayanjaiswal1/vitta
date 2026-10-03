@@ -1,28 +1,14 @@
 import { useQueues, useQueueStatus, useControlQueue } from '../hooks/useJobs';
 import { QueueAction } from '../types';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/design-system';
+import { Button, Card, CardContent, CardHeader, CardTitle } from '@/design-system';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { useConfirm } from '@/hooks/useConfirm';
 import { Badge } from '@/design-system';
 import { Pause, Play, Trash2, Loader2 } from 'lucide-react';
-import { useState } from 'react';
 
 export default function QueueControls() {
   const { data: queues, isLoading } = useQueues();
-  const [selectedQueue, setSelectedQueue] = useState<string>('');
-  const [showCleanDialog, setShowCleanDialog] = useState(false);
+  const { confirmState, confirm, closeConfirm } = useConfirm();
   const { mutate: controlQueue, isPending } = useControlQueue();
 
   const handlePauseResume = (queueName: string, isPaused: boolean) => {
@@ -32,22 +18,20 @@ export default function QueueControls() {
     });
   };
 
-  const handleClean = (queueName: string) => {
-    setSelectedQueue(queueName);
-    setShowCleanDialog(true);
-  };
-
-  const confirmClean = () => {
-    if (selectedQueue) {
-      controlQueue({
-        queueName: selectedQueue,
-        action: QueueAction.CLEAN,
-        grace: 24 * 60 * 60 * 1000, // Clean jobs older than 24 hours
-      });
-    }
-    setShowCleanDialog(false);
-    setSelectedQueue('');
-  };
+  const handleClean = (queueName: string) =>
+    confirm({
+      title: 'Clean Queue',
+      message:
+        'This will remove all completed and failed jobs older than 24 hours from the queue. This action cannot be undone.',
+      variant: 'danger',
+      confirmLabel: 'Clean Queue',
+      onConfirm: () =>
+        controlQueue({
+          queueName,
+          action: QueueAction.CLEAN,
+          grace: 24 * 60 * 60 * 1000, // Clean jobs older than 24 hours
+        }),
+    });
 
   if (isLoading) {
     return (
@@ -81,21 +65,7 @@ export default function QueueControls() {
         </CardContent>
       </Card>
 
-      <AlertDialog open={showCleanDialog} onOpenChange={setShowCleanDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Clean Queue</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will remove all completed and failed jobs older than 24 hours from the queue.
-              This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmClean}>Clean Queue</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog {...confirmState} onClose={closeConfirm} />
     </>
   );
 }

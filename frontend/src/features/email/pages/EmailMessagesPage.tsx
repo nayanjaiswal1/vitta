@@ -6,6 +6,8 @@ import { toast } from 'react-hot-toast';
 import api from '@/services/api';
 import { Link } from 'react-router-dom';
 import { PageTitle } from '@/components/ui/PageTitle';
+import { useConfirm } from '@/hooks/useConfirm';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 interface EmailMessage {
   id: string;
@@ -116,6 +118,7 @@ const EmailMessagesPage: React.FC = () => {
   });
 
   const totalPages = data ? Math.ceil(data.total / limit) : 0;
+  const { confirmState, confirm, closeConfirm } = useConfirm();
 
   return (
     <div className="p-6 max-w-7xl mx-auto">
@@ -275,11 +278,15 @@ const EmailMessagesPage: React.FC = () => {
                     <Button
                       size="sm"
                       variant="destructive"
-                      onClick={() => {
-                        if (confirm('Are you sure you want to delete this email?')) {
-                          deleteMutation.mutate(email.id);
-                        }
-                      }}
+                      onClick={() =>
+                        confirm({
+                          title: 'Delete email',
+                          message: 'This email will be removed from the synced list.',
+                          variant: 'danger',
+                          confirmLabel: 'Delete',
+                          onConfirm: () => deleteMutation.mutate(email.id),
+                        })
+                      }
                       disabled={deleteMutation.isPending}
                     >
                       Delete
@@ -316,6 +323,12 @@ const EmailMessagesPage: React.FC = () => {
           </Button>
         </div>
       )}
+
+      <ConfirmDialog
+        {...confirmState}
+        onClose={closeConfirm}
+        isLoading={deleteMutation.isPending}
+      />
     </div>
   );
 };

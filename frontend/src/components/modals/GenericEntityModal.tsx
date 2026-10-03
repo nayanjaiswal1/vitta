@@ -4,7 +4,9 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/design-system';
+import Modal from '@/components/ui/Modal';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { useConfirm } from '@/hooks/useConfirm';
 import { ConfigurableForm } from '@/components/form/ConfigurableForm';
 import { FormConfig } from '@/types/form.types';
 import { AlertCircle } from 'lucide-react';
@@ -156,31 +158,26 @@ export function GenericEntityModal<T extends Record<string, unknown>>({
     }
   };
 
+  const { confirmState, confirm, closeConfirm } = useConfirm();
   const handleClose = () => {
     if (warnUnsavedChanges && hasUnsavedChanges) {
-      const confirmed = window.confirm('You have unsaved changes. Are you sure you want to close?');
-      if (!confirmed) return;
+      confirm({
+        title: 'Discard changes?',
+        message: 'You have unsaved changes that will be lost.',
+        confirmLabel: 'Discard',
+        variant: 'warning',
+        onConfirm: onClose,
+      });
+      return;
     }
     onClose();
-  };
-
-  const widthClasses = {
-    sm: 'max-w-sm',
-    md: 'max-w-md',
-    lg: 'max-w-lg',
-    xl: 'max-w-xl',
-    full: 'max-w-full',
   };
 
   const displayError = error || localError;
 
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className={widthClasses[width]}>
-        <DialogHeader>
-          <DialogTitle>{modalTitle}</DialogTitle>
-        </DialogHeader>
-
+    <>
+      <Modal isOpen={open} onClose={handleClose} title={modalTitle} size={width}>
         {headerContent && <div className="mb-4">{headerContent}</div>}
 
         {displayError && (
@@ -203,7 +200,8 @@ export function GenericEntityModal<T extends Record<string, unknown>>({
         />
 
         {footerContent && <div className="mt-4">{footerContent}</div>}
-      </DialogContent>
-    </Dialog>
+      </Modal>
+      <ConfirmDialog {...confirmState} onClose={closeConfirm} />
+    </>
   );
 }

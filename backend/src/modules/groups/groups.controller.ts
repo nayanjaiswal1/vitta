@@ -57,7 +57,8 @@ export class GroupsController {
     @Query('offset') offset?: number,
     @Query('sortByRecent') sortByRecent?: string,
   ) {
-    return this.groupsService.findAll(userId, {
+    // Members are needed by the list to name 1-1 people and show your balance.
+    return this.groupsService.findAllWithMembers(userId, {
       search,
       limit,
       offset,

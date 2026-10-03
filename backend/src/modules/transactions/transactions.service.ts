@@ -418,11 +418,20 @@ export class TransactionsService {
       .where('transaction.userId = :userId', { userId })
       .andWhere('transaction.deletedAt IS NULL');
 
-    if (filters?.startDate && filters?.endDate) {
-      queryBuilder.andWhere('transaction.date BETWEEN :startDate AND :endDate', {
+    if (filters?.startDate) {
+      queryBuilder.andWhere('transaction.date >= :startDate', {
         startDate: new Date(filters.startDate),
-        endDate: new Date(filters.endDate),
       });
+    }
+    if (filters?.endDate) {
+      queryBuilder.andWhere('transaction.date <= :endDate', { endDate: new Date(filters.endDate) });
+    }
+
+    if (filters?.tagId) {
+      queryBuilder.andWhere(
+        'EXISTS (SELECT 1 FROM transaction_tags tt WHERE tt.transaction_id = transaction.id AND tt.tag_id IN (:...tagIds))',
+        { tagIds: filters.tagId.split(',').filter(Boolean) },
+      );
     }
 
     if (filters?.type) {
@@ -486,11 +495,35 @@ export class TransactionsService {
       queryBuilder.andWhere('ABS(transaction.amount) <= :maxAmount', { maxAmount });
     }
 
-    if (filters?.search) {
-      queryBuilder.andWhere(
-        "(transaction.name ILIKE :search OR transaction.metadata->>'statementText' ILIKE :search OR category.name ILIKE :search OR account.name ILIKE :search OR ABS(transaction.amount)::text ILIKE :search)",
-        { search: `%${filters.search}%` },
+    const search = filters?.search?.trim();
+    if (search) {
+      // Tags/line items via EXISTS so the joined rows used for display aren't filtered too.
+      const textMatch = [
+        'transaction.name',
+        "transaction.metadata->>'statementText'",
+        'transaction.notes',
+        'transaction.merchantName',
+        'transaction.referenceNumber',
+        'transaction.location',
+        'category.name',
+        'account.name',
+        'transferToAccount.name',
+      ].map((col) => `${col} ILIKE :search`);
+      textMatch.push(
+        'EXISTS (SELECT 1 FROM transaction_tags tt JOIN tags tg ON tg.id = tt.tag_id WHERE tt.transaction_id = transaction.id AND tg.name ILIKE :search)',
+        'EXISTS (SELECT 1 FROM transaction_line_items li WHERE li.transaction_id = transaction.id AND li.description ILIKE :search)',
       );
+      // "₹1,250.5" / "-1250" should find 1250.50: match the bare digits against the amount.
+      const amountDigits = search.replace(/[^\d.]/g, '');
+      if (/\d/.test(search) && /^[-+\s\p{Sc},.\d]+$/u.test(search)) {
+        textMatch.push('ABS(transaction.amount)::text LIKE :amount');
+      }
+      queryBuilder
+        .leftJoin('transaction.transferToAccount', 'transferToAccount')
+        .andWhere(`(${textMatch.join(' OR ')})`, {
+          search: `%${search.replace(/[\\%_]/g, '\\$&')}%`,
+          amount: `%${amountDigits}%`,
+        });
     }
 
     const sortField = filters?.sortBy === 'description' ? 'name' : filters?.sortBy || 'date';

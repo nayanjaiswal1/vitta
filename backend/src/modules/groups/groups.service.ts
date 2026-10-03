@@ -6,7 +6,7 @@ import {
   Optional,
 } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
-import { DataSource, EntityManager, In, Repository } from 'typeorm';
+import { DataSource, EntityManager, In, IsNull, Repository } from 'typeorm';
 import {
   LedgerGroup,
   LedgerGroupMember,
@@ -58,8 +58,26 @@ export class GroupsService {
   }
 
   async create(userId: string, createDto: CreateGroupDto) {
+    const { type, contactEmail, ...fields } = createDto;
+    if (type === LedgerGroupType.ONE_TO_ONE) {
+      // A person is a 2-member group: the creator plus them as an external participant.
+      const groupId = await this.dataSource.transaction(async (manager) => {
+        const { group } = await this.createGroupForSplit(manager, userId, {
+          name: fields.name,
+          type,
+          participants: [{ displayName: fields.name, email: contactEmail }],
+        });
+        await manager.update(LedgerGroup, group.id, {
+          currency: fields.currency,
+          description: fields.description,
+        });
+        return group.id;
+      });
+      return this.findOne(groupId, userId);
+    }
+
     const group = this.groupRepository.create({
-      ...createDto,
+      ...fields,
       type: LedgerGroupType.GROUP,
       ownerUserId: userId,
     });
@@ -132,7 +150,7 @@ export class GroupsService {
    */
   async findAllWithMembers(
     userId: string,
-    filters?: { search?: string; limit?: number; sortByRecent?: boolean },
+    filters?: { search?: string; limit?: number; offset?: number; sortByRecent?: boolean },
   ) {
     const groups = await this.findAll(userId, filters);
     if (groups.length === 0) return [];
@@ -172,6 +190,14 @@ export class GroupsService {
       throw new NotFoundException('LedgerGroup not found');
     }
     assertGroupNotSplitwiseSynced(group);
+
+    // A person's ledger is named after them, so a rename renames the person too.
+    if (group.type === LedgerGroupType.ONE_TO_ONE && updateDto.name) {
+      await this.memberRepository.update(
+        { groupId: id, userId: IsNull() },
+        { displayName: updateDto.name },
+      );
+    }
 
     Object.assign(group, updateDto);
     return this.groupRepository.save(group);
@@ -596,99 +622,6 @@ export class GroupsService {
     }
 
     return member;
-  }
-
-  async createWithExternalContact(
-    userId: string,
-    data: {
-      name: string;
-      description?: string;
-      currency?: string;
-      externalContact: {
-        name: string;
-        email?: string;
-        phone?: string;
-      };
-      initialTransaction?: {
-        description: string;
-        amount: number;
-        date: Date;
-        paidBy: string;
-        notes?: string;
-        attachments?: string[];
-      };
-    },
-  ) {
-    // Create group
-    const group = this.groupRepository.create({
-      name: data.name,
-      description: data.description,
-      currency: data.currency || 'USD',
-      ownerUserId: userId,
-      type: 'one_to_one' as any,
-    });
-    const savedGroup = await this.groupRepository.save(group);
-
-    // Add user as admin
-    await this.memberRepository.save({
-      groupId: savedGroup.id,
-      userId,
-      role: LedgerMemberRole.ADMIN,
-    } as any);
-
-    // Add external contact as member (displayName covers external name)
-    const externalMember = await this.memberRepository.save({
-      groupId: savedGroup.id,
-      userId: null,
-      displayName: data.externalContact.name,
-      externalEmail: data.externalContact.email,
-      externalPhone: data.externalContact.phone,
-      role: LedgerMemberRole.MEMBER,
-    } as any);
-
-    // Create initial transaction if provided
-    if (data.initialTransaction) {
-      const paidByMemberId =
-        data.initialTransaction.paidBy === 'external'
-          ? externalMember.id
-          : data.initialTransaction.paidBy;
-
-      const selfMember = await this.memberRepository.findOneOrFail({
-        where: { groupId: savedGroup.id, userId },
-      });
-      const memberById = new Map([
-        [selfMember.id, selfMember],
-        [externalMember.id, externalMember],
-      ]);
-      const memberByUserId = new Map([[userId, selfMember]]);
-      const half = Math.round((data.initialTransaction.amount / 2) * 100) / 100;
-      const equalSplits = {
-        [selfMember.id]: half,
-        [externalMember.id]: Number((data.initialTransaction.amount - half).toFixed(2)),
-      };
-
-      await this.dataSource.transaction(async (manager) => {
-        const transaction = manager.create(LedgerEntry, {
-          groupId: savedGroup.id,
-          description: data.initialTransaction!.description,
-          amount: data.initialTransaction!.amount,
-          date: data.initialTransaction!.date,
-          currency: data.currency || 'USD',
-          paidByMemberId,
-          splitType: LedgerSplitType.EQUAL,
-          kind: LedgerEntryKind.EXPENSE,
-          notes: data.initialTransaction!.notes,
-          createdByUserId: userId,
-        } as any);
-
-        const savedEntry = await manager.save(LedgerEntry, transaction);
-        await this.persistSplits(manager, savedEntry.id, equalSplits, memberById, memberByUserId);
-      });
-
-      await this.recalculateMemberBalances(savedGroup.id);
-    }
-
-    return this.findOne(savedGroup.id, userId);
   }
 
   /**

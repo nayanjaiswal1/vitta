@@ -1,12 +1,6 @@
 import { useJobById, useJobLogs } from '../hooks/useJobs';
 import { JobLogLevel, JobDetailsProps } from '@/types/admin.types';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/design-system';
+import Modal from '@/components/ui/Modal';
 import { Badge } from '@/design-system';
 import { Card, CardContent, CardHeader, CardTitle } from '@/design-system';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design-system';
@@ -42,239 +36,236 @@ export default function JobDetails({ job, open, onClose }: JobDetailsProps) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
-        <DialogHeader>
-          <DialogTitle>Job Details</DialogTitle>
-          <DialogDescription>
-            {currentJob.type.replace(/_/g, ' ')} - {currentJob.id}
-          </DialogDescription>
-        </DialogHeader>
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      title="Job Details"
+      description={`${currentJob.type.replace(/_/g, ' ')} - ${currentJob.id}`}
+      size="4xl"
+    >
+      {isLoading ? (
+        <div className="flex items-center justify-center h-48">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      ) : (
+        <Tabs defaultValue="overview" className="flex-1 overflow-hidden flex flex-col">
+          <TabsList>
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="data">Data</TabsTrigger>
+            <TabsTrigger value="logs">Logs</TabsTrigger>
+            <TabsTrigger value="error">Error</TabsTrigger>
+          </TabsList>
 
-        {isLoading ? (
-          <div className="flex items-center justify-center h-48">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          </div>
-        ) : (
-          <Tabs defaultValue="overview" className="flex-1 overflow-hidden flex flex-col">
-            <TabsList>
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="data">Data</TabsTrigger>
-              <TabsTrigger value="logs">Logs</TabsTrigger>
-              <TabsTrigger value="error">Error</TabsTrigger>
-            </TabsList>
+          <ScrollArea className="flex-1 mt-4">
+            <TabsContent value="overview" className="space-y-4 mt-0">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Status</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Status</span>
+                    <Badge>{currentJob.status}</Badge>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Priority</span>
+                    <Badge variant="outline">{currentJob.priority}</Badge>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Attempts</span>
+                    <span className="text-sm">
+                      {currentJob.attempts} / {currentJob.maxAttempts}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Duration</span>
+                    <span className="text-sm">
+                      {currentJob.duration > 0 ? formatDuration(currentJob.duration) : '-'}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
 
-            <ScrollArea className="flex-1 mt-4">
-              <TabsContent value="overview" className="space-y-4 mt-0">
+              {currentJob.progress && (
                 <Card>
                   <CardHeader>
-                    <CardTitle>Status</CardTitle>
+                    <CardTitle>Progress</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2">
                     <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">Status</span>
-                      <Badge>{currentJob.status}</Badge>
+                      <span className="text-sm text-muted-foreground">Percentage</span>
+                      <span className="text-sm">{currentJob.progress.percentage}%</span>
+                    </div>
+                    <div className="w-full h-2 bg-muted/10 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-primary/10"
+                        style={{ width: `${currentJob.progress.percentage}%` }}
+                      />
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">Priority</span>
-                      <Badge variant="outline">{currentJob.priority}</Badge>
+                      <span className="text-sm text-muted-foreground">Current Step</span>
+                      <span className="text-sm">{currentJob.progress.currentStep}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">Attempts</span>
+                      <span className="text-sm text-muted-foreground">Steps</span>
                       <span className="text-sm">
-                        {currentJob.attempts} / {currentJob.maxAttempts}
+                        {currentJob.progress.completedSteps} / {currentJob.progress.totalSteps}
                       </span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">Duration</span>
-                      <span className="text-sm">
-                        {currentJob.duration > 0 ? formatDuration(currentJob.duration) : '-'}
-                      </span>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {currentJob.progress && (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Progress</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2">
+                    {currentJob.progress.message && (
                       <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Percentage</span>
-                        <span className="text-sm">{currentJob.progress.percentage}%</span>
-                      </div>
-                      <div className="w-full h-2 bg-muted/10 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-primary/10"
-                          style={{ width: `${currentJob.progress.percentage}%` }}
-                        />
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Current Step</span>
-                        <span className="text-sm">{currentJob.progress.currentStep}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Steps</span>
-                        <span className="text-sm">
-                          {currentJob.progress.completedSteps} / {currentJob.progress.totalSteps}
-                        </span>
-                      </div>
-                      {currentJob.progress.message && (
-                        <div className="flex justify-between">
-                          <span className="text-sm text-muted-foreground">Message</span>
-                          <span className="text-sm">{currentJob.progress.message}</span>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                )}
-
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Timestamps</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-2">
-                    <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">Created</span>
-                      <span className="text-sm">
-                        {format(new Date(currentJob.createdAt), 'MMM dd, yyyy HH:mm:ss')}
-                      </span>
-                    </div>
-                    {currentJob.startedAt && (
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Started</span>
-                        <span className="text-sm">
-                          {format(new Date(currentJob.startedAt), 'MMM dd, yyyy HH:mm:ss')}
-                        </span>
-                      </div>
-                    )}
-                    {currentJob.completedAt && (
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Completed</span>
-                        <span className="text-sm">
-                          {format(new Date(currentJob.completedAt), 'MMM dd, yyyy HH:mm:ss')}
-                        </span>
-                      </div>
-                    )}
-                    {currentJob.failedAt && (
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Failed</span>
-                        <span className="text-sm">
-                          {format(new Date(currentJob.failedAt), 'MMM dd, yyyy HH:mm:ss')}
-                        </span>
+                        <span className="text-sm text-muted-foreground">Message</span>
+                        <span className="text-sm">{currentJob.progress.message}</span>
                       </div>
                     )}
                   </CardContent>
                 </Card>
-              </TabsContent>
+              )}
 
-              <TabsContent value="data" className="mt-0">
-                <Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Timestamps</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Created</span>
+                    <span className="text-sm">
+                      {format(new Date(currentJob.createdAt), 'MMM dd, yyyy HH:mm:ss')}
+                    </span>
+                  </div>
+                  {currentJob.startedAt && (
+                    <div className="flex justify-between">
+                      <span className="text-sm text-muted-foreground">Started</span>
+                      <span className="text-sm">
+                        {format(new Date(currentJob.startedAt), 'MMM dd, yyyy HH:mm:ss')}
+                      </span>
+                    </div>
+                  )}
+                  {currentJob.completedAt && (
+                    <div className="flex justify-between">
+                      <span className="text-sm text-muted-foreground">Completed</span>
+                      <span className="text-sm">
+                        {format(new Date(currentJob.completedAt), 'MMM dd, yyyy HH:mm:ss')}
+                      </span>
+                    </div>
+                  )}
+                  {currentJob.failedAt && (
+                    <div className="flex justify-between">
+                      <span className="text-sm text-muted-foreground">Failed</span>
+                      <span className="text-sm">
+                        {format(new Date(currentJob.failedAt), 'MMM dd, yyyy HH:mm:ss')}
+                      </span>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="data" className="mt-0">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Job Data</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <pre className="text-xs bg-muted p-4 rounded-lg overflow-auto">
+                    {JSON.stringify(currentJob.data, null, 2)}
+                  </pre>
+                </CardContent>
+              </Card>
+
+              {currentJob.result && (
+                <Card className="mt-4">
                   <CardHeader>
-                    <CardTitle>Job Data</CardTitle>
+                    <CardTitle>Job Result</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <pre className="text-xs bg-muted p-4 rounded-lg overflow-auto">
-                      {JSON.stringify(currentJob.data, null, 2)}
+                      {JSON.stringify(currentJob.result, null, 2)}
                     </pre>
                   </CardContent>
                 </Card>
+              )}
+            </TabsContent>
 
-                {currentJob.result && (
-                  <Card className="mt-4">
-                    <CardHeader>
-                      <CardTitle>Job Result</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <pre className="text-xs bg-muted p-4 rounded-lg overflow-auto">
-                        {JSON.stringify(currentJob.result, null, 2)}
-                      </pre>
-                    </CardContent>
-                  </Card>
-                )}
-              </TabsContent>
-
-              <TabsContent value="logs" className="mt-0">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Job Logs</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    {logsLoading ? (
-                      <div className="flex items-center justify-center h-24">
-                        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        {logs?.map((log) => (
-                          <div
-                            key={log.id}
-                            className="flex items-start gap-2 p-2 rounded-lg bg-muted"
-                          >
-                            {getLogIcon(log.level)}
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-sm font-medium">{log.message}</span>
-                                <span className="text-xs text-muted-foreground whitespace-nowrap">
-                                  {format(new Date(log.createdAt), 'HH:mm:ss')}
-                                </span>
-                              </div>
-                              {log.context && (
-                                <pre className="text-xs text-muted-foreground mt-1 overflow-auto">
-                                  {JSON.stringify(log.context, null, 2)}
-                                </pre>
-                              )}
+            <TabsContent value="logs" className="mt-0">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Job Logs</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {logsLoading ? (
+                    <div className="flex items-center justify-center h-24">
+                      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {logs?.map((log) => (
+                        <div
+                          key={log.id}
+                          className="flex items-start gap-2 p-2 rounded-lg bg-muted"
+                        >
+                          {getLogIcon(log.level)}
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-sm font-medium">{log.message}</span>
+                              <span className="text-xs text-muted-foreground whitespace-nowrap">
+                                {format(new Date(log.createdAt), 'HH:mm:ss')}
+                              </span>
                             </div>
+                            {log.context && (
+                              <pre className="text-xs text-muted-foreground mt-1 overflow-auto">
+                                {JSON.stringify(log.context, null, 2)}
+                              </pre>
+                            )}
                           </div>
-                        ))}
-                        {!logs ||
-                          (logs.length === 0 && (
-                            <p className="text-sm text-muted-foreground text-center py-4">
-                              No logs available
-                            </p>
-                          ))}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              <TabsContent value="error" className="mt-0">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Error Details</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    {currentJob.error ? (
-                      <div className="space-y-4">
-                        <div>
-                          <h4 className="text-sm font-medium mb-2">Error Message</h4>
-                          <p className="text-sm text-destructive bg-destructive/10 p-3 rounded-lg">
-                            {currentJob.error}
-                          </p>
                         </div>
-                        {currentJob.stackTrace && (
-                          <div>
-                            <h4 className="text-sm font-medium mb-2">Stack Trace</h4>
-                            <pre className="text-xs bg-muted p-4 rounded-lg overflow-auto">
-                              {currentJob.stackTrace}
-                            </pre>
-                          </div>
-                        )}
+                      ))}
+                      {!logs ||
+                        (logs.length === 0 && (
+                          <p className="text-sm text-muted-foreground text-center py-4">
+                            No logs available
+                          </p>
+                        ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="error" className="mt-0">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Error Details</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {currentJob.error ? (
+                    <div className="space-y-4">
+                      <div>
+                        <h4 className="text-sm font-medium mb-2">Error Message</h4>
+                        <p className="text-sm text-destructive bg-destructive/10 p-3 rounded-lg">
+                          {currentJob.error}
+                        </p>
                       </div>
-                    ) : (
-                      <p className="text-sm text-muted-foreground text-center py-4">
-                        No error information available
-                      </p>
-                    )}
-                  </CardContent>
-                </Card>
-              </TabsContent>
-            </ScrollArea>
-          </Tabs>
-        )}
-      </DialogContent>
-    </Dialog>
+                      {currentJob.stackTrace && (
+                        <div>
+                          <h4 className="text-sm font-medium mb-2">Stack Trace</h4>
+                          <pre className="text-xs bg-muted p-4 rounded-lg overflow-auto">
+                            {currentJob.stackTrace}
+                          </pre>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground text-center py-4">
+                      No error information available
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </ScrollArea>
+        </Tabs>
+      )}
+    </Modal>
   );
 }

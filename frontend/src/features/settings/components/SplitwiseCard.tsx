@@ -83,27 +83,23 @@ export default function SplitwiseCard() {
   const connected = status?.connected;
 
   return (
-    <div className="rounded-lg border bg-card p-4 md:p-6">
+    <div className="py-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <p className="font-semibold text-foreground">Splitwise</p>
             {connected && status?.isActive && (
               <Badge variant="success">
                 <CheckCircle className="h-3 w-3" /> Connected
               </Badge>
             )}
             {connected && !status?.isActive && <Badge variant="muted">Disconnected</Badge>}
+            {!connected && <p className="text-sm text-muted-foreground">Not connected.</p>}
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Pull your Splitwise groups and expenses into FMS (read-only for now — edit them in
-            Splitwise).
-          </p>
           {connected && status?.email && (
-            <p className="mt-1 text-sm text-muted-foreground break-all">{status.email}</p>
+            <p className="mt-1 text-sm text-foreground break-all">{status.email}</p>
           )}
           {connected && status?.lastSyncedAt && (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Last synced {new Date(status.lastSyncedAt).toLocaleString()}
             </p>
           )}
@@ -115,6 +111,7 @@ export default function SplitwiseCard() {
               onClick={() => syncMutation.mutate()}
               disabled={syncMutation.isPending}
               variant="outline"
+              size="sm"
             >
               <RefreshCw className={`h-4 w-4 ${syncMutation.isPending ? 'animate-spin' : ''}`} />
               Sync Now
@@ -122,6 +119,7 @@ export default function SplitwiseCard() {
             <Button
               onClick={handleDisconnect}
               variant="outline"
+              size="sm"
               className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
               <Trash2 className="h-4 w-4" />

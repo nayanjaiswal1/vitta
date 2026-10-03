@@ -1,13 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/design-system';
+import Modal from '@/components/ui/Modal';
 import { useCreateHousehold } from '../hooks/useHouseholds';
 import type { CreateHouseholdDto } from '../types';
 import { ConfigurableForm } from '@/components/form/ConfigurableForm';
@@ -36,28 +28,20 @@ export default function CreateHouseholdDialog({ open, onOpenChange }: CreateHous
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle>Create Household</DialogTitle>
-          <DialogDescription>
-            Set up a new household to manage finances together with family members.
-          </DialogDescription>
-        </DialogHeader>
-
-        <ConfigurableForm
-          config={createHouseholdConfig}
-          onSubmit={onSubmit}
-          submitLabel="Create Household"
-          showCancel={false}
-        />
-
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <Modal
+      isOpen={open}
+      onClose={() => onOpenChange(false)}
+      title="Create Household"
+      description="Set up a new household to manage finances together with family members."
+      size="lg"
+    >
+      <ConfigurableForm
+        config={createHouseholdConfig}
+        onSubmit={onSubmit}
+        submitLabel="Create Household"
+        showCancel
+        onCancel={() => onOpenChange(false)}
+      />
+    </Modal>
   );
 }

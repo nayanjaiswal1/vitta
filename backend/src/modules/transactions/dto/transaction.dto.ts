@@ -397,6 +397,8 @@ export interface TransactionFilters {
   type?: TransactionType | string;
   /** Comma-separated for several categories. */
   categoryId?: string;
+  /** Comma-separated for several tags. */
+  tagId?: string;
   accountId?: string;
   /** Comma-separated account ids; matches the money's own account only (no incoming transfers). */
   accountIds?: string;

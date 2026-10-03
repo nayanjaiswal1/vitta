@@ -72,10 +72,9 @@ export interface GroupWithMembers {
   currency?: string;
   isActive?: boolean;
   createdBy: string;
+  /** 'one_to_one' is a ledger with a single person — shown as that person, never as a group. */
+  type?: 'one_to_one' | 'group' | 'trip' | 'household';
   members: GroupMember[];
-  totalExpenses?: number;
-  yourBalance?: number;
-  expenseCount?: number;
   createdAt?: string;
   updatedAt?: string;
   /** Splitwise group id when pulled in via Splitwise sync; read-only in the FMS UI when set. */

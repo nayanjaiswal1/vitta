@@ -296,11 +296,11 @@ export async function prefetchDashboardData(
 }
 
 /**
- * Clear all cache
+ * Drop the persisted cache and refetch whatever is on screen.
  */
 export function clearAllCache(queryClient: QueryClient) {
-  queryClient.clear();
   localStorage.removeItem('fms-query-cache');
+  return queryClient.resetQueries();
 }
 
 export default queryClient;

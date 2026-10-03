@@ -32,8 +32,6 @@ const AIConfigPage = lazy(() => import('@features/settings/pages/AIConfigPage'))
 const SplitwiseCallbackPage = lazy(() => import('@features/settings/pages/SplitwiseCallbackPage'));
 // NotificationsPage removed - using floating notification bell instead
 const SettingsPage = lazy(() => import('@features/settings/pages/SettingsPage'));
-const CategoryDetailPage = lazy(() => import('@features/settings/pages/CategoryDetailPage'));
-const TagDetailPage = lazy(() => import('@features/settings/pages/TagDetailPage'));
 const ActivityLogPage = lazy(() => import('@features/audit/pages/ActivityLogPage'));
 const BalanceTrackerPage = lazy(() => import('@features/balance-tracker/pages/BalanceTrackerPage'));
 const JobsPage = lazy(() => import('@features/admin/pages/JobsPage'));
@@ -46,9 +44,7 @@ const CategoriesTab = lazy(() => import('@features/settings/components/Categorie
 const TagsTab = lazy(() => import('@features/settings/components/TagsTab'));
 const RemindersTab = lazy(() => import('@features/settings/components/RemindersTab'));
 const EmailTab = lazy(() => import('@features/settings/components/EmailTab'));
-const ExportTab = lazy(() => import('@features/settings/components/ExportTab'));
 const SecurityTab = lazy(() => import('@features/settings/components/SecurityTab'));
-const SessionsTab = lazy(() => import('@features/settings/components/SessionsTab'));
 const PrivacyTab = lazy(() => import('@features/settings/components/PrivacyTab'));
 const ApiTokensTab = lazy(() => import('@features/settings/components/ApiTokensTab'));
 
@@ -310,11 +306,11 @@ export const protectedRoutes: RouteObject[] = [
 
   {
     path: '/categories/:id',
-    element: <CategoryDetailPage />,
+    element: <RedirectWithParams to="/transactions?categoryId=:id" />,
   },
   {
     path: '/tags/:id',
-    element: <TagDetailPage />,
+    element: <RedirectWithParams to="/transactions?tagId=:id" />,
   },
   // Test autocomplete route removed - component doesn't exist
   {
@@ -346,21 +342,17 @@ export const protectedRoutes: RouteObject[] = [
         element: <EmailTab />,
       },
       {
-        path: 'export',
-        element: <ExportTab />,
-      },
-      {
         path: 'security',
         element: <SecurityTab />,
       },
       {
-        path: 'sessions',
-        element: <SessionsTab />,
-      },
-      {
-        path: 'privacy',
+        path: 'data',
         element: <PrivacyTab />,
       },
+      // Old tab URLs, folded into Security / Export & privacy
+      { path: 'sessions', element: <Navigate to="/settings/security" replace /> },
+      { path: 'export', element: <Navigate to="/settings/data" replace /> },
+      { path: 'privacy', element: <Navigate to="/settings/data" replace /> },
       {
         path: 'api-tokens',
         element: <ApiTokensTab />,

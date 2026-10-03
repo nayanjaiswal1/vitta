@@ -9,7 +9,10 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Button } from '@/design-system';
 import { QueryBoundary } from '@/design-system';
+import { SettingsSection, SettingsListItem } from './SettingsSection';
 import { useQueryArray } from '@/hooks/useQueryArray';
+import { toast } from 'react-hot-toast';
+import { getAxiosErrorMessage } from '@/utils/response';
 
 export default function RemindersTab() {
   const { symbol } = useCurrency();
@@ -34,9 +37,8 @@ export default function RemindersTab() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['reminders'] });
     },
-    onError: (error: any) => {
-      console.error('Failed to delete reminder:', error);
-      alert(error?.response?.data?.message || 'Failed to delete reminder. Please try again.');
+    onError: (error) => {
+      toast.error(getAxiosErrorMessage(error, 'Failed to delete reminder. Please try again.'));
     },
   });
 
@@ -45,9 +47,8 @@ export default function RemindersTab() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['reminders'] });
     },
-    onError: (error: any) => {
-      console.error('Failed to dismiss reminder:', error);
-      alert(error?.response?.data?.message || 'Failed to dismiss reminder. Please try again.');
+    onError: (error) => {
+      toast.error(getAxiosErrorMessage(error, 'Failed to dismiss reminder. Please try again.'));
     },
   });
 
@@ -73,96 +74,90 @@ export default function RemindersTab() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-lg font-semibold text-foreground">Reminders</h2>
-          <p className="text-sm text-muted-foreground">Set up payment and bill reminders</p>
-        </div>
-        <Button
-          onClick={() => {
-            setSelectedReminder(null);
-            setIsModalOpen(true);
-          }}
-          variant="default"
-        >
-          <Plus className="h-4 w-4" />
-          Add Reminder
-        </Button>
-      </div>
-
-      <QueryBoundary
-        isLoading={isLoading}
-        isFetching={isFetching}
-        isError={isError}
-        data={reminders}
-        onRetry={refetch}
-        loadingMessage="Loading reminders..."
-        errorTitle="Failed to load reminders"
-        empty={{ icon: Bell, title: 'No reminders yet. Add your first reminder!' }}
+    <>
+      <SettingsSection
+        title={reminders?.length ? `${reminders.length} reminders` : 'Reminders'}
+        flush
+        action={
+          <Button
+            onClick={() => {
+              setSelectedReminder(null);
+              setIsModalOpen(true);
+            }}
+            size="sm"
+          >
+            <Plus className="h-4 w-4" />
+            Add reminder
+          </Button>
+        }
       >
-        {(list) => (
-          <div className="mt-4 space-y-3">
-            {list.map((reminder: any) => (
-              <div
-                key={reminder.id}
-                className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 hover:bg-accent/50 sm:flex-row sm:items-center sm:justify-between transition-colors"
-              >
-                <div className="flex items-start gap-3 sm:gap-4">
-                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                    {reminder.frequency === 'once' ? (
-                      <Bell className="h-5 w-5 text-primary" />
-                    ) : (
-                      <Clock className="h-5 w-5 text-primary" />
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-foreground break-words">{reminder.title}</p>
-                    <div className="mt-1 flex flex-wrap gap-2 text-sm text-muted-foreground">
-                      <span>{format(new Date(reminder.reminderDate), 'MMM dd, yyyy')}</span>
-                      <span className="hidden sm:inline">•</span>
-                      <span className="capitalize">{reminder.frequency}</span>
-                      {reminder.amount && (
-                        <>
-                          <span className="hidden sm:inline">•</span>
-                          <span>
-                            {symbol()}
-                            {Number(reminder.amount).toFixed(2)}
-                          </span>
-                        </>
+        <QueryBoundary
+          isLoading={isLoading}
+          isFetching={isFetching}
+          isError={isError}
+          data={reminders}
+          onRetry={refetch}
+          loadingMessage="Loading reminders..."
+          errorTitle="Failed to load reminders"
+          empty={{ icon: Bell, title: 'No reminders yet. Add your first reminder!' }}
+        >
+          {(list) => (
+            <div>
+              {list.map((reminder: any) => (
+                <SettingsListItem key={reminder.id}>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                      {reminder.frequency === 'once' ? (
+                        <Bell className="h-4 w-4" />
+                      ) : (
+                        <Clock className="h-4 w-4" />
                       )}
                     </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-foreground">
+                        {reminder.title}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {format(new Date(reminder.reminderDate), 'MMM dd, yyyy')} ·{' '}
+                        <span className="capitalize">{reminder.frequency}</span>
+                        {reminder.amount && ` · ${symbol()}${Number(reminder.amount).toFixed(2)}`}
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <div className="flex flex-wrap gap-2 sm:flex-shrink-0">
-                  {reminder.status === 'active' && (
-                    <Button onClick={() => handleDismiss(reminder.id)} variant="outline" size="sm">
-                      Dismiss
+                  <div className="flex gap-1">
+                    {reminder.status === 'active' && (
+                      <Button
+                        onClick={() => handleDismiss(reminder.id)}
+                        variant="outline"
+                        size="sm"
+                      >
+                        Dismiss
+                      </Button>
+                    )}
+                    <Button
+                      onClick={() => handleEdit(reminder)}
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Edit reminder"
+                    >
+                      <Edit className="h-4 w-4" />
                     </Button>
-                  )}
-                  <Button
-                    onClick={() => handleEdit(reminder)}
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Edit reminder"
-                  >
-                    <Edit className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    onClick={() => handleDelete(reminder.id)}
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Delete reminder"
-                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </QueryBoundary>
+                    <Button
+                      onClick={() => handleDelete(reminder.id)}
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Delete reminder"
+                      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </SettingsListItem>
+              ))}
+            </div>
+          )}
+        </QueryBoundary>
+      </SettingsSection>
 
       <ReminderModal
         isOpen={isModalOpen}
@@ -174,6 +169,6 @@ export default function RemindersTab() {
       />
 
       <ConfirmDialog {...confirmState} onClose={closeConfirm} />
-    </div>
+    </>
   );
 }

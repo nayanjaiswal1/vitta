@@ -16,6 +16,7 @@ import { useAuthStore } from '@stores/authStore';
 import { useEntityModal } from '@/hooks/useEntityModal';
 import { Button } from '@/design-system';
 import { QueryBoundary } from '@/design-system';
+import { SettingsSection } from './SettingsSection';
 import { useQueryArray } from '@/hooks/useQueryArray';
 
 // Turns a usage/blockers count object into readable phrases, e.g. ["19 transactions", "2 sub-categories"].
@@ -133,64 +134,60 @@ export default function CategoriesTab() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-lg font-semibold text-foreground">Categories</h2>
-          <p className="text-sm text-muted-foreground">
-            Organize your transactions with categories
-          </p>
-        </div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          {isAdmin && categories?.length === 0 && (
+    <>
+      <SettingsSection
+        title={categories?.length ? `${categories.length} categories` : 'Categories'}
+        description="Click a category to see its transactions and spend."
+        action={
+          <>
+            {isAdmin && categories?.length === 0 && (
+              <Button
+                onClick={() => seedCategoriesMutation.mutate()}
+                disabled={seedCategoriesMutation.isPending}
+                variant="outline"
+                size="sm"
+              >
+                <Sparkles className="h-4 w-4" />
+                {seedCategoriesMutation.isPending ? 'Creating...' : 'Add defaults'}
+              </Button>
+            )}
             <Button
-              onClick={() => seedCategoriesMutation.mutate()}
-              disabled={seedCategoriesMutation.isPending}
+              onClick={() => setIsToolsOpen(true)}
+              variant="outline"
+              size="sm"
+              title="Merge duplicates, change icons, and review optional AI suggestions"
             >
               <Sparkles className="h-4 w-4" />
-              <span className="hidden sm:inline">
-                {seedCategoriesMutation.isPending ? 'Creating...' : 'Create Default Categories'}
-              </span>
-              <span className="sm:hidden">
-                {seedCategoriesMutation.isPending ? 'Creating...' : 'Seed Defaults'}
-              </span>
+              Tools
             </Button>
-          )}
-          <Button onClick={() => categoryModal.openCreate()} variant="default">
-            <Plus className="h-4 w-4" />
-            Add Category
-          </Button>
-          <Button
-            onClick={() => setIsToolsOpen(true)}
-            variant="outline"
-            title="Merge duplicates, change icons, and review optional AI suggestions"
-          >
-            <Sparkles className="h-4 w-4" />
-            Category Tools
-          </Button>
-        </div>
-      </div>
-
-      <QueryBoundary
-        isLoading={isLoading}
-        isFetching={isFetching}
-        isError={isError}
-        data={categories}
-        onRetry={refetch}
-        loadingMessage="Loading categories..."
-        errorTitle="Failed to load categories"
-        empty={{ title: 'No categories yet. Add your first category!' }}
+            <Button onClick={() => categoryModal.openCreate()} size="sm">
+              <Plus className="h-4 w-4" />
+              Add category
+            </Button>
+          </>
+        }
       >
-        <div className="mt-4">
-          <CategoryList
-            categories={categories}
-            onEdit={(category) => categoryModal.openEdit(category)}
-            onDelete={handleDelete}
-            onOpen={(id) => navigate(`/categories/${id}`)}
-            spendStats={spendStats}
-          />
-        </div>
-      </QueryBoundary>
+        <QueryBoundary
+          isLoading={isLoading}
+          isFetching={isFetching}
+          isError={isError}
+          data={categories}
+          onRetry={refetch}
+          loadingMessage="Loading categories..."
+          errorTitle="Failed to load categories"
+          empty={{ title: 'No categories yet. Add your first category!' }}
+        >
+          <div className="py-3">
+            <CategoryList
+              categories={categories}
+              onEdit={(category) => categoryModal.openEdit(category)}
+              onDelete={handleDelete}
+              onOpen={(id) => navigate(`/transactions?categoryId=${id}`)}
+              spendStats={spendStats}
+            />
+          </div>
+        </QueryBoundary>
+      </SettingsSection>
 
       <CategoryModal
         isOpen={categoryModal.open}
@@ -205,6 +202,6 @@ export default function CategoriesTab() {
       />
 
       <ConfirmDialog {...confirmState} onClose={closeConfirm} />
-    </div>
+    </>
   );
 }

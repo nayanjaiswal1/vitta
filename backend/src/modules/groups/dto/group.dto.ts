@@ -1,10 +1,25 @@
-import { IsString, IsOptional, IsBoolean } from 'class-validator';
+import { IsString, IsOptional, IsBoolean, IsIn, IsEmail, IsNotEmpty } from 'class-validator';
+import { LedgerGroupType } from '../../../database/entities/enums';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateGroupDto {
   @ApiProperty({ example: 'Weekend Trip 2025' })
   @IsString()
+  @IsNotEmpty()
   name: string;
+
+  @ApiPropertyOptional({
+    enum: [LedgerGroupType.GROUP, LedgerGroupType.ONE_TO_ONE],
+    description: 'one_to_one creates a ledger with a single person, named after them',
+  })
+  @IsOptional()
+  @IsIn([LedgerGroupType.GROUP, LedgerGroupType.ONE_TO_ONE])
+  type?: LedgerGroupType.GROUP | LedgerGroupType.ONE_TO_ONE;
+
+  @ApiPropertyOptional({ description: 'Email of the person (one_to_one only)' })
+  @IsOptional()
+  @IsEmail()
+  contactEmail?: string;
 
   @ApiPropertyOptional({ example: 'Shared expenses for our weekend trip' })
   @IsOptional()

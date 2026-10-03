@@ -52,7 +52,7 @@ export default function Modal({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent
-        className={`${sizeClasses[size]} max-h-[90vh] overflow-hidden flex flex-col`}
+        className={`${sizeClasses[size]} max-h-[90vh] overflow-hidden flex flex-col gap-0 p-0`}
         onBeforeClose={onBeforeClose}
         onPointerDownOutside={(e) => {
           if (!closeOnOverlayClick) {
@@ -60,7 +60,7 @@ export default function Modal({
           }
         }}
       >
-        <DialogHeader className="flex-shrink-0 px-5 pt-4">
+        <DialogHeader className="flex-shrink-0 px-5 py-3.5">
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
@@ -69,13 +69,13 @@ export default function Modal({
         <div className="border-t border-border/50 flex-shrink-0" />
 
         {/* Scrollable content area */}
-        <div className="flex-1 overflow-y-auto px-5 pb-5 min-h-0">{children}</div>
+        <div className="flex-1 overflow-y-auto px-5 py-4 min-h-0">{children}</div>
 
         {/* Fixed footer at bottom */}
         {footer && (
           <>
             <div className="border-t border-border/50 flex-shrink-0" />
-            <DialogFooter className="flex-shrink-0 px-5 py-4 bg-muted/30">{footer}</DialogFooter>
+            <DialogFooter className="flex-shrink-0 px-5 py-3 bg-muted/30">{footer}</DialogFooter>
           </>
         )}
       </DialogContent>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Users, DollarSign, TrendingUp, ArrowRight } from 'lucide-react';
+import { Plus, Users, TrendingUp, ArrowRight } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import GroupModal from '../components/GroupModal';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -7,6 +7,14 @@ import { Badge, QueryBoundary } from '@/design-system';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useGroups } from '../hooks/useGroups';
 import { hasNoDataYet } from '@/lib/utils';
+import { useAuthStore } from '@stores/authStore';
+import {
+  balanceText,
+  balanceTone as toneFor,
+  isPersonGroup,
+  myBalance,
+  useSharedFinanceBreadcrumb,
+} from '../utils/groupMembers';
 
 const createGroupPath = (pathname: string) =>
   pathname.includes('/shared-finance') ? '/shared-finance/groups' : '/groups';
@@ -14,7 +22,9 @@ const createGroupPath = (pathname: string) =>
 export default function GroupsPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { symbol } = useCurrency();
+  const { formatLocale } = useCurrency();
+  const currentUserId = useAuthStore((state) => state.user?.id);
+  useSharedFinanceBreadcrumb();
   const [searchTerm, setSearchTerm] = useState('');
 
   // Detect modal state from URL path
@@ -51,10 +61,10 @@ export default function GroupsPage() {
           showSearch={true}
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
-          searchPlaceholder="Search groups..."
+          searchPlaceholder="Search people and groups..."
           buttons={[
             {
-              label: 'Create Group',
+              label: 'Add',
               icon: Plus,
               onClick: goToNewGroup,
               variant: 'primary' as const,
@@ -74,17 +84,18 @@ export default function GroupsPage() {
         errorTitle="Failed to load groups"
         empty={{
           icon: Users,
-          title: 'No groups yet',
-          description: 'Create a group to start sharing expenses with others',
-          action: { label: 'Create Your First Group', onClick: goToNewGroup },
+          title: 'No one here yet',
+          description: 'Add a person to track money between you, or a group to split expenses',
+          action: { label: 'Add person or group', onClick: goToNewGroup },
         }}
       >
         {(groups) => (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {(groups as any[]).map((group: any) => {
+              const person = isPersonGroup(group);
               const totalMembers = group.members?.length || 0;
-              const totalExpenses = group.totalExpenses || 0;
-              const yourBalance = group.yourBalance || 0;
+              const yourBalance = myBalance(group.members, currentUserId);
+              const balanceTone = toneFor(yourBalance);
 
               return (
                 <div
@@ -98,7 +109,7 @@ export default function GroupsPage() {
                       <div className="flex items-center gap-2">
                         <h3 className="text-lg font-semibold text-foreground">{group.name}</h3>
                         {group.splitwiseId && <Badge variant="info">Splitwise</Badge>}
-                        {group.type === 'one_to_one' && <Badge variant="info">Person</Badge>}
+                        {person && <Badge variant="info">Person</Badge>}
                       </div>
                       {group.description && (
                         <p className="mt-1 text-sm text-muted-foreground">{group.description}</p>
@@ -109,53 +120,37 @@ export default function GroupsPage() {
 
                   {/* Stats */}
                   <div className="mt-4 space-y-3">
-                    <div className="flex items-center gap-3 text-sm">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-                        <Users className="h-4 w-4 text-primary" />
+                    {!person && (
+                      <div className="flex items-center gap-3 text-sm">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                          <Users className="h-4 w-4 text-primary" />
+                        </div>
+                        <div>
+                          <p className="font-medium text-foreground">{totalMembers} members</p>
+                          <p className="text-xs text-muted-foreground">In this group</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="font-medium text-foreground">{totalMembers} members</p>
-                        <p className="text-xs text-muted-foreground">In this group</p>
-                      </div>
-                    </div>
+                    )}
 
-                    <div className="flex items-center gap-3 text-sm">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-success/10">
-                        <DollarSign className="h-4 w-4 text-success" />
-                      </div>
-                      <div>
-                        <p className="font-medium text-foreground">
-                          {symbol()}
-                          {Number(totalExpenses).toFixed(2)}
-                        </p>
-                        <p className="text-xs text-muted-foreground">Total expenses</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-3 text-sm">
-                      <div
-                        className={`flex h-8 w-8 items-center justify-center rounded-lg ${
-                          yourBalance >= 0 ? 'bg-success/10' : 'bg-destructive/10'
-                        }`}
-                      >
-                        <TrendingUp
-                          className={`h-4 w-4 ${
-                            yourBalance >= 0 ? 'text-success' : 'text-destructive'
-                          }`}
-                        />
-                      </div>
-                      <div>
-                        <p
-                          className={`font-medium ${
-                            yourBalance >= 0 ? 'text-success' : 'text-destructive'
-                          }`}
+                    {group.members && (
+                      <div className="flex items-center gap-3 text-sm">
+                        <div
+                          className={`flex h-8 w-8 items-center justify-center rounded-lg ${balanceTone.bg}`}
                         >
-                          {yourBalance >= 0 ? 'You are owed' : 'You owe'} {symbol()}
-                          {Math.abs(yourBalance).toFixed(2)}
-                        </p>
-                        <p className="text-xs text-muted-foreground">Your balance</p>
+                          <TrendingUp className={`h-4 w-4 ${balanceTone.text}`} />
+                        </div>
+                        <div>
+                          <p className={`font-medium ${balanceTone.text}`}>
+                            {balanceText(
+                              yourBalance,
+                              formatLocale,
+                              person ? group.name : undefined,
+                            )}
+                          </p>
+                          <p className="text-xs text-muted-foreground">Your balance</p>
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
 
                   {/* Created date */}

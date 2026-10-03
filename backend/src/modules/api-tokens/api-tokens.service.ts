@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 import { ApiToken, ApiTokenScope } from '@database/entities';
 import { CreateApiTokenDto, UpdateApiTokenDto } from './dto/api-token.dto';
 import * as crypto from 'crypto';
@@ -87,6 +87,16 @@ export class ApiTokensService {
     token.revokedAt = new Date();
     await this.apiTokenRepository.save(token);
     this.logger.log(`Revoked API token ${id} for user ${userId}`);
+  }
+
+  /** Revokes every still-active token of the user; returns how many were revoked. */
+  async revokeAll(userId: string): Promise<number> {
+    const { affected } = await this.apiTokenRepository.update(
+      { userId, revokedAt: IsNull() },
+      { revokedAt: new Date() },
+    );
+    this.logger.log(`Revoked ${affected ?? 0} API tokens for user ${userId}`);
+    return affected ?? 0;
   }
 
   /** Revokes a token by its raw value (holder proves ownership by presenting it), e.g. OAuth /revoke. */

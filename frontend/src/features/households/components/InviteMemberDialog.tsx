@@ -1,14 +1,6 @@
 import { useState } from 'react';
-import {
-  Button,
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/design-system';
+import { Button } from '@/design-system';
+import Modal from '@/components/ui/Modal';
 import { toast } from 'react-hot-toast';
 import { createInvitation } from '@/features/households/api/households.api';
 import { HouseholdRole } from '@/types/group.types';
@@ -46,31 +38,29 @@ export default function InviteMemberDialog({
   };
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Invite Member</AlertDialogTitle>
-          <AlertDialogDescription>
-            Enter the email address of the person you want to invite to this household.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <div className="py-4">
-          <ConfigurableForm
-            config={inviteMemberConfig}
-            onSubmit={onSubmit}
-            submitLabel="Send Invitation"
-            cancelLabel="Cancel"
-            showCancel={false}
-            hideButtons
-          />
-        </div>
-        <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => onOpenChange(false)}>Cancel</AlertDialogCancel>
-          <Button form="configurable-form" type="submit" disabled={isLoading}>
+    <Modal
+      isOpen={open}
+      onClose={() => onOpenChange(false)}
+      title="Invite Member"
+      description="Enter the email address of the person you want to invite to this household."
+      footer={
+        <>
+          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button size="sm" form="configurable-form" type="submit" disabled={isLoading}>
             {isLoading ? 'Sending...' : 'Send Invitation'}
           </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+        </>
+      }
+    >
+      <ConfigurableForm
+        config={inviteMemberConfig}
+        onSubmit={onSubmit}
+        submitLabel="Send Invitation"
+        showCancel={false}
+        hideButtons
+      />
+    </Modal>
   );
 }

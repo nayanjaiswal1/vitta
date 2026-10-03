@@ -1,16 +1,8 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, QueryBoundary } from '@/design-system';
 import { Badge } from '@/design-system';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/design-system';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { useConfirm } from '@/hooks/useConfirm';
 import {
   useMembers,
   useRemoveMember,
@@ -51,88 +43,49 @@ const ROLE_COLORS = {
 };
 
 export default function MembersSection({ householdId, isAdmin }: MembersSectionProps) {
-  const [selectedMember, setSelectedMember] = useState<string | null>(null);
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [removeDialogOpen, setRemoveDialogOpen] = useState(false);
-  const [memberToRemove, setMemberToRemove] = useState<string | null>(null);
-  const [confirmDialogState, setConfirmDialogState] = useState<{
-    open: boolean;
-    action: MemberActionType | null;
-    memberId: string | null;
-  }>({ open: false, action: null, memberId: null });
+  const [roleEdit, setRoleEdit] = useState<{ id: string; role: HouseholdRole } | null>(null);
+  const { confirmState, confirm, closeConfirm } = useConfirm();
 
   const { data: members, isLoading, isFetching, isError, refetch } = useMembers(householdId);
   const removeMutation = useRemoveMember(householdId);
   const suspendMutation = useSuspendMember(householdId);
   const unsuspendMutation = useUnsuspendMember(householdId);
 
-  const handleRemoveMember = async () => {
-    if (memberToRemove) {
-      await removeMutation.mutateAsync(memberToRemove);
-      setRemoveDialogOpen(false);
-      setMemberToRemove(null);
-    }
-  };
-
-  const handleSuspendMember = async (memberId: string) => {
-    await suspendMutation.mutateAsync({ memberId });
-  };
-
-  const handleUnsuspendMember = async (memberId: string) => {
-    await unsuspendMutation.mutateAsync(memberId);
-  };
-
-  const handleAction = (actionType: MemberActionType, memberId: string, isSuspended: boolean) => {
-    const actionConfig = getActionConfig(actionType);
-
-    // Handle conditional actions
-    if (actionConfig.isConditional && !actionConfig.condition?.(isSuspended)) {
-      return;
-    }
-
-    // Handle actions that require confirmation
-    if (actionConfig.confirmRequired) {
-      setConfirmDialogState({ open: true, action: actionType, memberId });
-      return;
-    }
-
-    // Handle immediate actions
+  const runAction = (actionType: MemberActionType, memberId: string, role: HouseholdRole) => {
     switch (actionType) {
       case MemberActionType.CHANGE_ROLE:
-        setSelectedMember(memberId);
-        setEditDialogOpen(true);
-        break;
+        return setRoleEdit({ id: memberId, role });
       case MemberActionType.SUSPEND:
-        handleSuspendMember(memberId);
-        break;
+        return suspendMutation.mutateAsync({ memberId });
       case MemberActionType.UNSUSPEND:
-        handleUnsuspendMember(memberId);
-        break;
+        return unsuspendMutation.mutateAsync(memberId);
       case MemberActionType.REMOVE:
-        setMemberToRemove(memberId);
-        setRemoveDialogOpen(true);
-        break;
+        return removeMutation.mutateAsync(memberId);
     }
   };
 
-  const handleConfirmAction = async () => {
-    const { action, memberId } = confirmDialogState;
+  const handleAction = (
+    actionType: MemberActionType,
+    memberId: string,
+    isSuspended: boolean,
+    role: HouseholdRole,
+  ) => {
+    const actionConfig = getActionConfig(actionType);
+    if (actionConfig.isConditional && !actionConfig.condition?.(isSuspended)) return;
 
-    if (!action || !memberId) return;
-
-    try {
-      switch (action) {
-        case MemberActionType.SUSPEND:
-          await handleSuspendMember(memberId);
-          break;
-        case MemberActionType.REMOVE:
-          setMemberToRemove(memberId);
-          setRemoveDialogOpen(true);
-          break;
-      }
-    } finally {
-      setConfirmDialogState({ open: false, action: null, memberId: null });
+    if (!actionConfig.confirmRequired) {
+      runAction(actionType, memberId, role);
+      return;
     }
+    confirm({
+      title: actionConfig.confirmTitle ?? actionConfig.label,
+      message: actionConfig.confirmMessage ?? '',
+      confirmLabel: actionConfig.label,
+      variant: 'danger',
+      onConfirm: async () => {
+        await runAction(actionType, memberId, role);
+      },
+    });
   };
 
   return (
@@ -202,7 +155,12 @@ export default function MembersSection({ householdId, isAdmin }: MembersSectionP
                                 icon: actionConfig.icon,
                                 label: actionConfig.label,
                                 onClick: () =>
-                                  handleAction(actionType, member.id, member.isSuspended),
+                                  handleAction(
+                                    actionType,
+                                    member.id,
+                                    member.isSuspended,
+                                    member.role,
+                                  ),
                                 className: isDestructive
                                   ? 'text-destructive focus:text-destructive focus:bg-destructive/10'
                                   : '',
@@ -228,77 +186,21 @@ export default function MembersSection({ householdId, isAdmin }: MembersSectionP
         </CardContent>
       </Card>
 
-      {/* Edit Member Role Dialog */}
-      {selectedMember && (
+      {roleEdit && (
         <EditMemberRoleDialog
           householdId={householdId}
-          memberId={selectedMember}
-          open={editDialogOpen}
-          onOpenChange={(open) => {
-            setEditDialogOpen(open);
-            if (!open) setSelectedMember(null);
-          }}
+          memberId={roleEdit.id}
+          currentRole={roleEdit.role}
+          open
+          onOpenChange={(open) => !open && setRoleEdit(null)}
         />
       )}
 
-      {/* Remove Confirmation Dialog */}
-      <AlertDialog open={removeDialogOpen} onOpenChange={setRemoveDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Remove Member</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to remove this member from the household? This action cannot be
-              undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleRemoveMember}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              Remove
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* Generic Action Confirmation Dialog */}
-      {confirmDialogState.action && (
-        <AlertDialog
-          open={confirmDialogState.open}
-          onOpenChange={(open) => {
-            if (!open) {
-              setConfirmDialogState({ open: false, action: null, memberId: null });
-            }
-          }}
-        >
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>
-                {getActionConfig(confirmDialogState.action).confirmTitle}
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                {getActionConfig(confirmDialogState.action).confirmMessage}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                onClick={handleConfirmAction}
-                className={
-                  confirmDialogState.action === MemberActionType.REMOVE ||
-                  confirmDialogState.action === MemberActionType.SUSPEND
-                    ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
-                    : ''
-                }
-              >
-                {getActionConfig(confirmDialogState.action).label}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      )}
+      <ConfirmDialog
+        {...confirmState}
+        onClose={closeConfirm}
+        isLoading={removeMutation.isPending || suspendMutation.isPending}
+      />
     </>
   );
 }

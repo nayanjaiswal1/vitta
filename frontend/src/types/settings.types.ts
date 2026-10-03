@@ -215,7 +215,8 @@ export interface CurrencyInfo {
 export interface ApiToken {
   id: string;
   name: string;
-  token: string;
+  /** First characters of the token; the full value is only shown once, on create. */
+  tokenPrefix?: string;
   scopes: string[];
   expiresAt: string | null;
   isActive: boolean;

@@ -4,7 +4,7 @@ import Modal from '@components/ui/Modal';
 import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { useFormProtection } from '@hooks/useFormProtection';
 import { usePreferencesStore } from '@stores/preferencesStore';
-import { getGroupFormConfig, GroupFormData } from '../config/groupFormConfig';
+import { getGroupFormConfig, GroupFormData, GROUP_TYPE } from '../config/groupFormConfig';
 
 interface GroupModalProps {
   group?: any;
@@ -41,21 +41,35 @@ export default function GroupModal({ group, isOpen, onClose, onSuccess }: GroupM
     mutationFn: (data: GroupFormData) => groupsApi.update(group.id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['groups'] });
+      queryClient.invalidateQueries({ queryKey: ['group', group.id] });
       reset(); // Clear dirty state on successful submit
       onClose();
     },
   });
 
   const handleSubmit = async (data: GroupFormData) => {
-    // Ensure currency is always set from user preference
-    const dataWithCurrency = {
-      ...data,
-      currency: data.currency || userCurrency,
-    };
-
-    return isEditMode
-      ? updateMutation.mutateAsync(dataWithCurrency)
-      : createMutation.mutateAsync(dataWithCurrency);
+    const currency = data.currency || userCurrency;
+    if (isEditMode) {
+      return updateMutation.mutateAsync({
+        name: data.name,
+        description: data.description,
+        currency,
+      });
+    }
+    // A person is stored as a two-member group named after them; the user never sees that.
+    if (data.type === GROUP_TYPE.ONE_TO_ONE) {
+      return createMutation.mutateAsync({
+        type: data.type,
+        name: data.contactName!.trim(),
+        contactEmail: data.contactEmail || undefined,
+        currency,
+      });
+    }
+    return createMutation.mutateAsync({
+      name: data.name!.trim(),
+      description: data.description,
+      currency,
+    });
   };
 
   const isLoading = createMutation.isPending || updateMutation.isPending;
@@ -74,7 +88,7 @@ export default function GroupModal({ group, isOpen, onClose, onSuccess }: GroupM
         onSubmit={handleSubmit}
         isLoading={isLoading}
         onCancel={onClose}
-        submitLabel={group ? 'Update Group' : 'Create Group'}
+        submitLabel={group ? 'Save' : 'Create'}
         onDirtyChange={setIsDirty}
       />
     </Modal>

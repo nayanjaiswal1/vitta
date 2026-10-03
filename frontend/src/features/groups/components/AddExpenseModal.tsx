@@ -4,7 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { groupsApi } from '@services/api';
-import { DollarSign, Users, Check, Percent, Hash, Equal, Calculator } from 'lucide-react';
+import { Users, Check, Percent, Hash, Equal, Calculator } from 'lucide-react';
+import { memberName } from '../utils/groupMembers';
 import { useCurrency } from '@/hooks/useCurrency';
 import Modal from '@components/ui/Modal';
 import { toast } from 'react-hot-toast';
@@ -200,12 +201,9 @@ export function AddExpenseModal({
     );
   };
 
-  const getMemberName = (member: GroupMember) => {
-    if (member.isExternalContact) {
-      return member.externalName || 'External Contact';
-    }
-    return member.user ? `${member.user.firstName} ${member.user.lastName}` : 'Unknown';
-  };
+  const isMe = (member: GroupMember) =>
+    member.userId === currentUserId || member.user?.id === currentUserId;
+  const getMemberName = (member: GroupMember) => (isMe(member) ? 'You' : memberName(member));
 
   const presets = [10, 20, 50, 100, 200, 500];
 
@@ -228,8 +226,7 @@ export function AddExpenseModal({
             step="0.01"
             min="0"
             {...register('amount')}
-            placeholder="0.00"
-            leftIcon={DollarSign}
+            placeholder={`${symbol()} 0.00`}
             inputSize="lg"
             className="text-xl font-semibold"
             errorMessage={errors.amount?.message}
@@ -268,7 +265,7 @@ export function AddExpenseModal({
         <div>
           <input type="hidden" {...register('paidBy')} />
           <label className="mb-1.5 block text-sm font-medium text-foreground">Paid by</label>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div className={`grid grid-cols-2 gap-2 ${members.length > 2 ? 'sm:grid-cols-3' : ''}`}>
             {members.map((member) => {
               const memberId = member.userId || member.id;
               const isSelected = paidBy === memberId;

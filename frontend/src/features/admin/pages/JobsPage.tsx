@@ -6,17 +6,9 @@ import JobList from '../components/JobList';
 import JobDetails from '../components/JobDetails';
 import QueueControls from '../components/QueueControls';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design-system';
-import { AlertCircle, Trash2, RefreshCw, Activity, ListChecks, Settings2 } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/design-system';
+import { AlertCircle, Trash2, Activity, ListChecks, Settings2 } from 'lucide-react';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { useConfirm } from '@/hooks/useConfirm';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useUrlTab } from '@hooks/useUrlTab';
 
@@ -26,9 +18,7 @@ export default function JobsPageRedesigned() {
   const [tab, setTab] = useUrlTab(TABS);
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [showDetails, setShowDetails] = useState(false);
-  const [showRetryDialog, setShowRetryDialog] = useState(false);
-  const [showCancelDialog, setShowCancelDialog] = useState(false);
-  const [showCleanDialog, setShowCleanDialog] = useState(false);
+  const { confirmState, confirm, closeConfirm } = useConfirm();
 
   const { mutate: retryJob, isPending: isRetrying } = useRetryJob();
   const { mutate: cancelJob, isPending: isCanceling } = useCancelJob();
@@ -40,40 +30,33 @@ export default function JobsPageRedesigned() {
     setShowDetails(true);
   };
 
-  const handleRetryJob = (job: Job) => {
-    setSelectedJob(job);
-    setShowRetryDialog(true);
-  };
+  const handleRetryJob = (job: Job) =>
+    confirm({
+      title: 'Retry Job',
+      message: 'This will reset the attempt count and requeue the job for processing.',
+      confirmLabel: 'Retry',
+      variant: 'info',
+      onConfirm: () => retryJob({ id: job.id, resetAttempts: true }),
+    });
 
-  const handleCancelJob = (job: Job) => {
-    setSelectedJob(job);
-    setShowCancelDialog(true);
-  };
+  const handleCancelJob = (job: Job) =>
+    confirm({
+      title: 'Cancel Job',
+      message: 'Are you sure you want to cancel this job? This action cannot be undone.',
+      confirmLabel: 'Cancel Job',
+      variant: 'danger',
+      onConfirm: () => cancelJob(job.id),
+    });
 
-  const confirmRetry = () => {
-    if (selectedJob) {
-      retryJob({ id: selectedJob.id, resetAttempts: true });
-    }
-    setShowRetryDialog(false);
-    setSelectedJob(null);
-  };
-
-  const confirmCancel = () => {
-    if (selectedJob) {
-      cancelJob(selectedJob.id);
-    }
-    setShowCancelDialog(false);
-    setSelectedJob(null);
-  };
-
-  const handleCleanOldJobs = () => {
-    setShowCleanDialog(true);
-  };
-
-  const confirmClean = () => {
-    cleanJobs({ olderThanDays: 30 });
-    setShowCleanDialog(false);
-  };
+  const handleCleanOldJobs = () =>
+    confirm({
+      title: 'Clean Old Jobs',
+      message:
+        'This will permanently delete all jobs older than 30 days from the database. This action cannot be undone.',
+      confirmLabel: 'Clean Jobs',
+      variant: 'danger',
+      onConfirm: () => cleanJobs({ olderThanDays: 30 }),
+    });
 
   return (
     <div className="space-y-6">
@@ -149,82 +132,11 @@ export default function JobsPageRedesigned() {
       {/* Job Details Dialog */}
       <JobDetails job={selectedJob} open={showDetails} onClose={() => setShowDetails(false)} />
 
-      {/* Retry Job Confirmation */}
-      <AlertDialog open={showRetryDialog} onOpenChange={setShowRetryDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Retry Job</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to retry this job? This will reset the attempt count and requeue
-              the job for processing.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isRetrying}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmRetry} disabled={isRetrying}>
-              {isRetrying ? (
-                <>
-                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                  Retrying...
-                </>
-              ) : (
-                'Retry'
-              )}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* Cancel Job Confirmation */}
-      <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Cancel Job</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to cancel this job? This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isCanceling}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmCancel} disabled={isCanceling}>
-              {isCanceling ? (
-                <>
-                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                  Canceling...
-                </>
-              ) : (
-                'Cancel Job'
-              )}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* Clean Old Jobs Confirmation */}
-      <AlertDialog open={showCleanDialog} onOpenChange={setShowCleanDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Clean Old Jobs</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete all jobs older than 30 days from the database. This
-              action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isCleaning}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmClean} disabled={isCleaning}>
-              {isCleaning ? (
-                <>
-                  <Trash2 className="h-4 w-4 mr-2 animate-spin" />
-                  Cleaning...
-                </>
-              ) : (
-                'Clean Jobs'
-              )}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        {...confirmState}
+        onClose={closeConfirm}
+        isLoading={isRetrying || isCanceling || isCleaning}
+      />
     </div>
   );
 }
