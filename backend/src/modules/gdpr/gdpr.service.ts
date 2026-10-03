@@ -27,6 +27,7 @@ import {
   AuditLog,
   DeletedUser,
   LedgerMemberRole,
+  TransactionTag,
 } from '@database/entities';
 
 @Injectable()
@@ -52,8 +53,6 @@ export class GdprService {
     private groupTransactionRepository: Repository<LedgerEntry>,
     @InjectRepository(InvestmentLot)
     private investmentRepository: Repository<InvestmentLot>,
-    @InjectRepository(LedgerEntry)
-    private lendBorrowRepository: Repository<LedgerEntry>,
     @InjectRepository(Notification)
     private notificationRepository: Repository<Notification>,
     @InjectRepository(Reminder)
@@ -89,7 +88,6 @@ export class GdprService {
       budgets,
       groupMemberships,
       investments,
-      lendBorrowRecords,
       notifications,
       reminders,
       emailConnections,
@@ -100,7 +98,7 @@ export class GdprService {
       this.accountRepository.find({ where: { user: { id: userId } } }),
       this.transactionRepository.find({
         where: { user: { id: userId } },
-        relations: ['account', 'category', 'tags'],
+        relations: ['account', 'category'],
       }),
       this.categoryRepository.find({ where: { user: { id: userId } } }),
       this.tagRepository.find({ where: { user: { id: userId } } }),
@@ -113,7 +111,6 @@ export class GdprService {
         relations: ['group'],
       }),
       this.investmentRepository.find({ where: { user: { id: userId } } }),
-      this.lendBorrowRepository.find({ where: { paidByUserId: userId } as any }),
       this.notificationRepository.find({ where: { userId } }),
       this.reminderRepository.find({ where: { userId } }),
       this.emailConnectionRepository.find({ where: { userId } }),
@@ -121,6 +118,18 @@ export class GdprService {
       this.sessionRepository.find({ where: { userId } }),
       this.auditLogRepository.find({ where: { userId } }),
     ]);
+
+    // Transaction has no tags relation; tags live in the transaction_tags join table.
+    const transactionTags = await this.dataSource.getRepository(TransactionTag).find({
+      where: { transaction: { userId } },
+      relations: ['tag'],
+    });
+    const tagsByTransaction = new Map<string, { id: string; name: string }[]>();
+    for (const tt of transactionTags) {
+      const list = tagsByTransaction.get(tt.transactionId) ?? [];
+      list.push({ id: tt.tag.id, name: tt.tag.name });
+      tagsByTransaction.set(tt.transactionId, list);
+    }
 
     // Fetch group transactions for groups user is a member of
     const groupIds = groupMemberships.map((gm) => gm.group.id);
@@ -180,7 +189,7 @@ export class GdprService {
         accountId: (t as any).account?.id,
         categoryId: (t as any).category?.id,
         categoryName: (t as any).category?.name,
-        tags: (t as any).tags?.map((tag: any) => ({ id: tag.id, name: tag.name })),
+        tags: tagsByTransaction.get(t.id) ?? [],
         source: t.sourceKind,
         notes: t.notes,
         location: t.location,
@@ -246,18 +255,6 @@ export class GdprService {
         purchaseDate: (i as any).purchaseDate,
         createdAt: i.createdAt,
         updatedAt: i.updatedAt,
-      })),
-      lendBorrowRecords: lendBorrowRecords.map((lb) => ({
-        id: lb.id,
-        type: (lb as any).type,
-        amount: lb.amount,
-        partyName: (lb as any).partyName,
-        description: lb.description,
-        dueDate: (lb as any).dueDate,
-        status: (lb as any).status,
-        paidAmount: (lb as any).paidAmount,
-        createdAt: lb.createdAt,
-        updatedAt: lb.updatedAt,
       })),
       notifications: notifications.map((n) => ({
         id: n.id,
