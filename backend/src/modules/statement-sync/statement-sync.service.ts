@@ -815,7 +815,10 @@ function toAppTx(t: Transaction, accountId: string): AppTx {
   if (t.type === TransactionType.EXPENSE && amount < 0) {
     return { ...base, type: 'income', kind: 'refund' };
   }
-  return { ...base, type: t.type === TransactionType.INCOME ? 'income' : 'expense' };
+  // A settlement's sign is its direction: negative = money received from the person.
+  const incoming =
+    t.type === TransactionType.INCOME || (t.type === TransactionType.SETTLEMENT && amount < 0);
+  return { ...base, type: incoming ? 'income' : 'expense' };
 }
 
 /**
@@ -830,10 +833,15 @@ function statementFieldsToRow(
   if (row?.type === TransactionType.TRANSFER) {
     return u.amount !== undefined ? { amount: u.amount } : {};
   }
-  if (row?.type === TransactionType.EXPENSE && Number(row.amount) < 0) {
+  // A refund (negative expense) or a settlement keeps its type; the statement's direction is the sign.
+  if (
+    (row?.type === TransactionType.EXPENSE && Number(row.amount) < 0) ||
+    row?.type === TransactionType.SETTLEMENT
+  ) {
     if (u.amount === undefined && !u.type) return {};
     const abs = u.amount ?? Math.abs(Number(row.amount));
-    return { amount: (u.type ?? 'income') === 'income' ? -abs : abs };
+    const incoming = u.type ? u.type === 'income' : Number(row.amount) < 0;
+    return { amount: incoming ? -abs : abs };
   }
   return {
     ...(u.amount !== undefined && { amount: u.amount }),

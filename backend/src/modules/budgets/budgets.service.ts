@@ -6,6 +6,7 @@ import {
   ConflictException,
   Optional,
 } from '@nestjs/common';
+import { countedFrom } from '../transactions/date-window';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between, LessThanOrEqual, MoreThanOrEqual, In } from 'typeorm';
 import {
@@ -44,6 +45,39 @@ export class BudgetsService {
     private auditService: AuditService,
     private cacheService: CacheService,
   ) {}
+
+  /** Copy a budget into the following month; the start date is clamped to the month's length. */
+  async duplicateToNextMonth(id: string, userId: string) {
+    const b = await this.budgetRepository.findOne({ where: { id, userId } });
+    if (!b) throw new NotFoundException('Budget not found');
+
+    const shift = (value: Date | string) => {
+      const [y, m, d] = String(value).slice(0, 10).split('-').map(Number);
+      // m is 1-based, so Date.UTC's month index m is already the next month.
+      const nextLast = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      const wasMonthEnd = d === new Date(Date.UTC(y, m, 0)).getUTCDate();
+      return new Date(Date.UTC(y, m, wasMonthEnd ? nextLast : Math.min(d, nextLast)))
+        .toISOString()
+        .slice(0, 10);
+    };
+
+    return this.create(userId, {
+      name: b.name,
+      amount: Number(b.amount),
+      period: b.period,
+      type: b.scope,
+      startDate: shift(b.startDate),
+      endDate: b.endDate ? shift(b.endDate) : (undefined as unknown as string),
+      currency: b.currency,
+      categoryId: b.categoryId ?? undefined,
+      tagId: b.tagId ?? undefined,
+      accountId: b.accountId ?? undefined,
+      groupId: b.ledgerGroupId ?? undefined,
+      alertEnabled: b.alertEnabled,
+      alertThreshold: b.alertThresholdPercent,
+      notes: b.notes ?? undefined,
+    });
+  }
 
   async create(userId: string, createDto: CreateBudgetDto) {
     if (createDto.idempotencyKey) {
@@ -584,6 +618,9 @@ export class BudgetsService {
     if (budgets.length === 0) return spentMap;
 
     const userId = budgets[0].userId;
+    // Spend before the user's tracking start never counts against a budget.
+    const from = (budget: Budget) =>
+      countedFrom(this.transactionRepository.manager, userId, budget.startDate);
 
     // Calculate individually for each budget type to properly handle date ranges
     // This approach trades some efficiency for correctness, as each budget can have different date ranges
@@ -622,7 +659,7 @@ export class BudgetsService {
             AND t.deleted_at IS NULL
         ) sub
         `,
-        [userId, budget.categoryId, budget.startDate, budget.endDate],
+        [userId, budget.categoryId, await from(budget), budget.endDate],
       );
 
       const total = result?.[0]?.total;
@@ -638,7 +675,7 @@ export class BudgetsService {
         .where('t.userId = :userId', { userId })
         .andWhere('t.type = :type', { type: TransactionType.EXPENSE })
         .andWhere('tagLink.tagId = :tagId', { tagId: budget.tagId })
-        .andWhere('t.date >= :startDate', { startDate: budget.startDate })
+        .andWhere('t.date >= :startDate', { startDate: await from(budget) })
         .andWhere('t.date <= :endDate', { endDate: budget.endDate })
         .andWhere('t.deletedAt IS NULL')
         .getRawOne();
@@ -653,7 +690,7 @@ export class BudgetsService {
         .select('COALESCE(SUM(t.amount), 0)', 'total')
         .where('t.userId = :userId', { userId })
         .andWhere('t.type = :type', { type: TransactionType.EXPENSE })
-        .andWhere('t.date >= :startDate', { startDate: budget.startDate })
+        .andWhere('t.date >= :startDate', { startDate: await from(budget) })
         .andWhere('t.date <= :endDate', { endDate: budget.endDate })
         .getRawOne();
       return { budgetId: budget.id, spent: Number(result?.total) || 0 };

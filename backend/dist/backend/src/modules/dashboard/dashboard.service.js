@@ -34,6 +34,7 @@ var __param =
 Object.defineProperty(exports, '__esModule', { value: true });
 exports.DashboardService = void 0;
 const common_1 = require('@nestjs/common');
+const date_window_1 = require('../transactions/date-window');
 const typeorm_1 = require('@nestjs/typeorm');
 const typeorm_2 = require('typeorm');
 const transaction_entity_1 = require('../../database/entities/transaction.entity');
@@ -58,7 +59,11 @@ let DashboardService = class DashboardService {
       .where('t.userId = :userId', { userId })
       .andWhere('t.type = :type', { type: enums_1.TransactionType.EXPENSE })
       .andWhere('t.date BETWEEN :startDate AND :endDate', {
-        startDate: startDate.toISOString().split('T')[0],
+        startDate: await (0, date_window_1.countedFrom)(
+          this.transactionRepository.manager,
+          userId,
+          startDate,
+        ),
         endDate: endDate.toISOString().split('T')[0],
       })
       .groupBy('t.categoryId, c.name')
@@ -123,7 +128,11 @@ let DashboardService = class DashboardService {
       .addSelect("SUM(CASE WHEN t.type = 'expense' THEN t.amount ELSE 0 END)", 'expenses')
       .where('t.userId = :userId', { userId })
       .andWhere('t.date BETWEEN :startDate AND :endDate', {
-        startDate: startDate.toISOString().split('T')[0],
+        startDate: await (0, date_window_1.countedFrom)(
+          this.transactionRepository.manager,
+          userId,
+          startDate,
+        ),
         endDate: endDate.toISOString().split('T')[0],
       })
       .groupBy('DATE(t.date)')

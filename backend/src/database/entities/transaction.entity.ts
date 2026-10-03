@@ -24,8 +24,8 @@ import { User } from './user.entity';
 @Index('ix_transactions__account_active', ['accountId', 'date'], {
   where: '"deleted_at" IS NULL',
 })
-// A negative amount is only valid on an expense: a refund/cashback credited back against a purchase.
-@Check(`"amount" >= 0 OR "type" = 'expense'`)
+// A negative amount means money in: a refund/cashback on an expense, or a person paying me back.
+@Check(`"amount" >= 0 OR "type"::text IN ('expense', 'settlement')`)
 @Check(`"currency" = upper("currency") AND length("currency") = 3`)
 @Check(`"transfer_to_account_id" IS NULL OR "type" = 'transfer'`)
 @Check(`("type" = 'transfer') = ("transfer_to_account_id" IS NOT NULL)`)

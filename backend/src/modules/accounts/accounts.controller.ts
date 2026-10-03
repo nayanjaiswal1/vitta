@@ -75,7 +75,7 @@ export class AccountsController {
   @Get(':id')
   @ApiOperation({ summary: 'Get a specific account (including archived ones)' })
   findOne(@Param('id') id: string, @CurrentUser('id') userId: string) {
-    return this.accountsService.findOne(id, userId, { includeInactive: true });
+    return this.accountsService.findDetail(id, userId);
   }
 
   @Patch(':id')

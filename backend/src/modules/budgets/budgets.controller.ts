@@ -104,6 +104,12 @@ export class BudgetsController {
     return this.budgetsService.remove(id, userId);
   }
 
+  @Post(':id/duplicate-next-month')
+  @ApiOperation({ summary: 'Copy a budget into the following month' })
+  duplicateToNextMonth(@Param('id') id: string, @CurrentUser('id') userId: string) {
+    return this.budgetsService.duplicateToNextMonth(id, userId);
+  }
+
   @Post(':id/refresh')
   @ApiOperation({ summary: 'Refresh budget spending calculation' })
   refreshSpending(@Param('id') id: string, @CurrentUser('id') _userId: string) {

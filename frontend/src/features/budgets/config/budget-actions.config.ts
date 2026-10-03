@@ -33,9 +33,9 @@ export const BUDGET_ACTIONS: Record<string, BudgetActionConfig> = {
   },
   DUPLICATE: {
     id: 'duplicate',
-    label: 'Duplicate Budget',
+    label: 'Copy to Next Month',
     icon: Copy,
-    description: 'Create a copy of this budget',
+    description: 'Create the same budget for the following month',
     variant: 'default',
     shortcut: '⌘D',
   },

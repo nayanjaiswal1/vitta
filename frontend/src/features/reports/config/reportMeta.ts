@@ -82,6 +82,10 @@ export const isMonthly = (report: Report) =>
   report.config?.period !== 'year' &&
   !report.config?.filters?.dateRange;
 
+/** Snapshots and fixed date ranges have no month/year choice. */
+export const canChangePeriod = (report: Report) =>
+  !KIND_META[report.kind]?.snapshot && !report.config?.filters?.dateRange;
+
 export function periodLabel(report: Report): string {
   if (KIND_META[report.kind]?.snapshot) return 'As of today';
   const range = report.config?.filters?.dateRange;

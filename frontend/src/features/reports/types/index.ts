@@ -65,6 +65,8 @@ export interface GenerateReportDto {
   format: ReportFormat;
   /** YYYY-MM: run a monthly report for that month. */
   month?: string;
+  /** One-off period for this file only; the saved report is unchanged. */
+  overrideConfig?: { period: ReportPeriod };
 }
 
 /** Monthly summary: rule-based health score and advice for the month. */

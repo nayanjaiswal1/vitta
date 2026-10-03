@@ -98,11 +98,24 @@ export class ReportsController {
 
   @Get(':id/preview')
   @Throttle({ default: { limit: 10, ttl: 60000 } })
-  async previewReport(@Param('id') id: string, @Query('month') month: string, @Request() req) {
+  async previewReport(
+    @Param('id') id: string,
+    @Query('month') month: string,
+    @Query('period') period: string,
+    @Request() req,
+  ) {
     if (month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
       throw new BadRequestException('month must be YYYY-MM');
     }
-    return this.reportsService.previewReport(id, req.user.userId, month);
+    if (period && period !== 'month' && period !== 'year') {
+      throw new BadRequestException('period must be month or year');
+    }
+    return this.reportsService.previewReport(
+      id,
+      req.user.userId,
+      month,
+      period as 'month' | 'year' | undefined,
+    );
   }
 
   @Get(':id/generated')

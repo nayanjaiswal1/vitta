@@ -13,6 +13,7 @@ import {
   AiBulkPlan,
   AiBulkSource,
   AiNewAccount,
+  AiTheyPaid,
   buildAiBulkPrompt,
   currentValue,
   EditableField,
@@ -26,6 +27,37 @@ interface Category {
   name: string;
   type?: string;
   parentId?: string | null;
+}
+
+/** Review/failure key of a "they paid for me" entry (it has no transaction id). */
+const theyPaidKey = (t: AiTheyPaid) => `theyPaid:${t.paidBy}|${t.name}|${t.amount}|${t.date}`;
+
+/** One-line identity of a transaction for review rows: date, name, category, account, amount. */
+function sourceSummary(s: AiBulkSource): string {
+  return [
+    String(s.date).slice(0, 10),
+    s.description || s.name || s.merchantName,
+    s.categoryName,
+    s.toAccount ? `${s.account} → ${s.toAccount}` : s.account,
+    s.amount,
+  ]
+    .filter((v) => v !== null && v !== undefined && v !== '')
+    .join(' · ');
+}
+
+/** A split's type/amount once the same reply's update to it is applied. */
+function afterUpdate(sp: AiBulkPlan['splits'][number], plan: AiBulkPlan) {
+  const fields = plan.updates.find((u) => u.id === sp.source.id)?.fields;
+  return {
+    type: String(fields?.type ?? sp.source.type),
+    amount: Number(fields?.amount ?? sp.source.amount),
+  };
+}
+
+function splitLabel(sp: AiBulkPlan['splits'][number], plan: AiBulkPlan) {
+  const { type, amount } = afterUpdate(sp, plan);
+  if (type === 'settlement') return amount < 0 ? 'Settlement from' : 'Settlement to';
+  return type === 'income' ? 'From' : 'Split with';
 }
 
 interface AiBulkEditPanelProps {
@@ -143,6 +175,7 @@ export function AiBulkEditPanel({
           updates: parsed.updates.filter((u) => !applied.has(`update:${u.id}`)),
           deletes: parsed.deletes.filter((d) => !applied.has(`delete:${d.id}`)),
           splits: parsed.splits.filter((sp) => !applied.has(`split:${sp.source.id}`)),
+          theyPaid: parsed.theyPaid.filter((t) => !applied.has(theyPaidKey(t))),
         },
       };
     } catch (error) {
@@ -173,6 +206,7 @@ export function AiBulkEditPanel({
         updates: plan.updates.filter((u) => on(`update:${u.id}`)),
         deletes: plan.deletes.filter((d) => on(`delete:${d.id}`)),
         splits: plan.splits.filter((sp) => on(`split:${sp.source.id}`)),
+        theyPaid: plan.theyPaid.filter((t) => on(theyPaidKey(t))),
       },
       newAccounts: newAccounts.filter((a) => on(`account:${a.name}`)),
     };
@@ -263,6 +297,7 @@ export function AiBulkEditPanel({
           group,
           myShare,
         })),
+        theyPaid: p.theyPaid,
         newAccounts,
         newCategories: p.newCategories,
       });
@@ -282,7 +317,11 @@ export function AiBulkEditPanel({
       for (const e of (result?.errors ?? []) as { id: string; error: string }[]) {
         failed[`${deleteIds.has(e.id) ? 'delete' : 'update'}:${e.id}`] = e.error;
       }
-      for (const e of result.splitErrors) failed[`split:${e.id}`] = e.error;
+      for (const e of result.splitErrors as { id: string; error: string }[]) {
+        // A theyPaid entry's error id is its position in the submitted list.
+        const index = e.id.startsWith('theyPaid:') ? Number(e.id.slice('theyPaid:'.length)) : -1;
+        failed[index >= 0 ? theyPaidKey(p.theyPaid[index]) : `split:${e.id}`] = e.error;
+      }
       const failedCount = Object.keys(failed).length;
       const summary =
         `${result?.updatedCount ?? 0} updated, ${result?.deletedCount ?? 0} deleted` +
@@ -293,6 +332,7 @@ export function AiBulkEditPanel({
           ...p.updates.map((u) => `update:${u.id}`),
           ...p.deletes.map((d) => `delete:${d.id}`),
           ...p.splits.map((sp) => `split:${sp.source.id}`),
+          ...p.theyPaid.map(theyPaidKey),
         ];
         setApplied((prev) => new Set([...prev, ...keys.filter((k) => !failed[k])]));
         setFailures(failed);
@@ -314,7 +354,11 @@ export function AiBulkEditPanel({
 
   const countOf = (c?: { plan: AiBulkPlan; newAccounts: AiNewAccount[] }) =>
     c
-      ? c.plan.updates.length + c.plan.deletes.length + c.plan.splits.length + c.newAccounts.length
+      ? c.plan.updates.length +
+        c.plan.deletes.length +
+        c.plan.splits.length +
+        c.plan.theyPaid.length +
+        c.newAccounts.length
       : 0;
   const suggestedCount = countOf(plan && { plan, newAccounts });
   const actionCount = countOf(chosen);
@@ -475,29 +519,24 @@ export function AiBulkEditPanel({
                   onToggle={() => toggle(`update:${u.id}`)}
                   error={failures[`update:${u.id}`]}
                 >
-                  <div className="truncate text-muted-foreground">
-                    {String(u.source.date).slice(0, 10)} · {u.source.description} ·{' '}
-                    {u.source.amount}
-                  </div>
-                  <div className="mt-1.5 overflow-hidden rounded-md border border-border font-mono text-xs">
+                  <div className="truncate text-muted-foreground">{sourceSummary(u.source)}</div>
+                  <div className="mt-1.5 space-y-0.5 text-xs">
                     {Object.entries(u.fields).map(([field, value]) => {
                       const before = currentValue(u.source, field as EditableField);
                       return (
-                        <div key={field}>
-                          <div className="flex gap-2 bg-destructive/10 px-2 py-0.5 text-destructive">
-                            <span aria-hidden="true">−</span>
-                            <span className="w-24 shrink-0 opacity-70">
-                              {FIELD_LABELS[field as EditableField]}
-                            </span>
-                            <span className="min-w-0 break-words">{before || '(empty)'}</span>
-                          </div>
-                          <div className="flex gap-2 bg-success/10 px-2 py-0.5 text-success">
-                            <span aria-hidden="true">+</span>
-                            <span className="w-24 shrink-0 opacity-70">
-                              {FIELD_LABELS[field as EditableField]}
-                            </span>
-                            <span className="min-w-0 break-words">{String(value)}</span>
-                          </div>
+                        <div key={field} className="flex flex-wrap items-baseline gap-x-2">
+                          <span className="w-24 shrink-0 text-muted-foreground">
+                            {FIELD_LABELS[field as EditableField]}
+                          </span>
+                          <span className="break-words text-destructive underline decoration-destructive/60 underline-offset-2">
+                            {before || '(empty)'}
+                          </span>
+                          <span aria-hidden="true" className="text-muted-foreground">
+                            →
+                          </span>
+                          <span className="break-words text-success underline decoration-success/60 underline-offset-2">
+                            {String(value)}
+                          </span>
                         </div>
                       );
                     })}
@@ -511,17 +550,32 @@ export function AiBulkEditPanel({
                   onToggle={() => toggle(`split:${sp.source.id}`)}
                   error={failures[`split:${sp.source.id}`]}
                 >
-                  <div className="truncate text-muted-foreground">
-                    {String(sp.source.date).slice(0, 10)} · {sp.source.description} ·{' '}
-                    {sp.source.amount}
-                  </div>
+                  <div className="truncate text-muted-foreground">{sourceSummary(sp.source)}</div>
                   <div className="font-medium text-foreground">
-                    {sp.source.type === 'income' ? 'From' : 'Split with'} {sp.with.join(', ')}
+                    {splitLabel(sp, plan)} {sp.with.join(', ')}
                     {sp.group ? ` in ${sp.group}` : ''}
-                    {sp.source.type !== 'income' && sp.myShare !== undefined
+                    {afterUpdate(sp, plan).type === 'expense' && sp.myShare !== undefined
                       ? sp.myShare === 0
                         ? ' · lent in full'
                         : ` · my share ${sp.myShare}`
+                      : ''}
+                  </div>
+                </ReviewRow>
+              ))}
+              {plan.theyPaid.map((t) => (
+                <ReviewRow
+                  key={theyPaidKey(t)}
+                  checked={!excluded.has(theyPaidKey(t))}
+                  onToggle={() => toggle(theyPaidKey(t))}
+                  error={failures[theyPaidKey(t)]}
+                >
+                  <div className="truncate text-muted-foreground">
+                    {t.date} · {t.name} · {t.amount}
+                  </div>
+                  <div className="font-medium text-foreground">
+                    Paid by {t.paidBy} for me{t.group ? ` in ${t.group}` : ''}
+                    {t.myShare !== undefined && t.myShare !== t.amount
+                      ? ` · my share ${t.myShare}`
                       : ''}
                   </div>
                 </ReviewRow>

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { countedFrom } from '../transactions/date-window';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
 import { Transaction } from '../../database/entities/transaction.entity';
@@ -64,7 +65,7 @@ export class DashboardService {
       .where('t.userId = :userId', { userId })
       .andWhere('t.type = :type', { type: TransactionType.EXPENSE })
       .andWhere('t.date BETWEEN :startDate AND :endDate', {
-        startDate: startDate.toISOString().split('T')[0],
+        startDate: await countedFrom(this.transactionRepository.manager, userId, startDate),
         endDate: endDate.toISOString().split('T')[0],
       })
       .groupBy('t.categoryId, c.name')
@@ -155,7 +156,7 @@ export class DashboardService {
       .addSelect("SUM(CASE WHEN t.type = 'expense' THEN t.amount ELSE 0 END)", 'expenses')
       .where('t.userId = :userId', { userId })
       .andWhere('t.date BETWEEN :startDate AND :endDate', {
-        startDate: startDate.toISOString().split('T')[0],
+        startDate: await countedFrom(this.transactionRepository.manager, userId, startDate),
         endDate: endDate.toISOString().split('T')[0],
       })
       .groupBy('DATE(t.date)')

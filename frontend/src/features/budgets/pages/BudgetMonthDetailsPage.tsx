@@ -33,7 +33,7 @@ import {
   TableRow,
   QueryBoundary,
 } from '@/design-system';
-import { useDeleteBudget } from '../hooks/useBudgetMutations';
+import { useDeleteBudget, useDuplicateBudget } from '../hooks/useBudgetMutations';
 import { useEntityModal } from '@/hooks/useEntityModal';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 
@@ -84,6 +84,8 @@ export default function BudgetMonthDetailsPage() {
   });
 
   const deleteBudget = useDeleteBudget();
+  const duplicateBudget = useDuplicateBudget();
+  const handleDuplicate = (budget: { id: string }) => duplicateBudget.mutate(budget.id);
 
   const handleDelete = (id: string) => {
     confirm({
@@ -303,6 +305,7 @@ export default function BudgetMonthDetailsPage() {
                             budget={budget}
                             onEdit={() => budgetModal.openEdit(budget)}
                             onDelete={handleDelete}
+                            onDuplicate={handleDuplicate}
                           />
                         </div>
                       </div>
@@ -512,6 +515,7 @@ export default function BudgetMonthDetailsPage() {
                                   budget={budget}
                                   onEdit={() => budgetModal.openEdit(budget)}
                                   onDelete={handleDelete}
+                                  onDuplicate={handleDuplicate}
                                 />
                               </div>
                             </TableCell>

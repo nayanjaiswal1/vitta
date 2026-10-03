@@ -56,6 +56,7 @@ const storage_service_1 = require('../../common/storage/storage.service');
 const document_processing_response_entity_1 = require('../../database/entities/document-processing-response.entity');
 const transaction_collaboration_service_1 = require('./transaction-collaboration.service');
 const balance_effects_1 = require('./balance-effects');
+const date_window_1 = require('./date-window');
 const line_items_1 = require('./line-items');
 const snapshot_1 = require('../change-history/snapshot');
 exports.BULK_EDIT_CHANGE_SOURCE = 'ai_bulk_edit';
@@ -135,6 +136,7 @@ let TransactionsService = (TransactionsService_1 = class TransactionsService {
     if (!input.lineItems?.length && (input.amount === undefined || input.amount === null)) {
       throw new common_1.BadRequestException('amount is required');
     }
+    await (0, date_window_1.assertDatesEditable)(manager, userId, input.date);
     let account = accountCache?.get(input.accountId);
     if (!account) {
       account = await accountRepository.findOne({
@@ -250,7 +252,7 @@ let TransactionsService = (TransactionsService_1 = class TransactionsService {
     const createdIds = await this.dataSource.transaction(async (manager) => {
       const accountCache = new Map();
       const savedTransactions = [];
-      for (const input of inputs) {
+      for (const input of await this.unlockedOnly(manager, userId, inputs)) {
         const saved = await this.createCanonicalInManager(manager, userId, input, accountCache);
         savedTransactions.push(saved);
       }
@@ -259,6 +261,10 @@ let TransactionsService = (TransactionsService_1 = class TransactionsService {
     const created = await this.loadTransactionsForSideEffects(userId, createdIds);
     await this.runPostCreateSideEffects(userId, created);
     return Promise.all(created.map((transaction) => this.serializeTransactionView(transaction)));
+  }
+  async unlockedOnly(manager, userId, inputs) {
+    const window = await (0, date_window_1.loadDateWindow)(manager, userId);
+    return inputs.filter((input) => !(0, date_window_1.lockError)(window, input.date));
   }
   async removeStatementTransactions(userId, importLogId) {
     const removedTransactions = await this.dataSource.transaction(async (manager) => {
@@ -368,7 +374,7 @@ let TransactionsService = (TransactionsService_1 = class TransactionsService {
     }
     if (filters?.search) {
       queryBuilder.andWhere(
-        "(transaction.name ILIKE :search OR transaction.metadata->>'statementText' ILIKE :search OR category.name ILIKE :search OR account.name ILIKE :search)",
+        "(transaction.name ILIKE :search OR transaction.metadata->>'statementText' ILIKE :search OR category.name ILIKE :search OR account.name ILIKE :search OR ABS(transaction.amount)::text ILIKE :search)",
         { search: `%${filters.search}%` },
       );
     }
@@ -534,6 +540,12 @@ let TransactionsService = (TransactionsService_1 = class TransactionsService {
         relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
       });
       this.assertVersionCompatibility(transaction, updateDto.version);
+      await (0, date_window_1.assertDatesEditable)(
+        manager,
+        userId,
+        transaction.date,
+        ...(updateDto.date ? [updateDto.date] : []),
+      );
       if (
         updateDto.type !== undefined &&
         !Object.values(entities_1.TransactionType).includes(updateDto.type)
@@ -728,6 +740,7 @@ let TransactionsService = (TransactionsService_1 = class TransactionsService {
         where: { id: lockedRow.id },
         relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
       });
+      await (0, date_window_1.assertDatesEditable)(manager, userId, transaction.date);
       const oldValues = this.serializeTransaction(transaction);
       await (0, balance_effects_1.applyBalanceEffects)(manager, transaction, -1);
       await transactionRepo.softDelete(id);
@@ -753,6 +766,7 @@ let TransactionsService = (TransactionsService_1 = class TransactionsService {
       });
       if (!row) throw new common_1.NotFoundException('Transaction not found');
       if (!row.deletedAt) return;
+      await (0, date_window_1.assertDatesEditable)(manager, userId, row.date);
       await transactionRepo.restore(id);
       await (0, balance_effects_1.applyBalanceEffects)(manager, row, 1);
       await this.auditService.logTransactionChange(

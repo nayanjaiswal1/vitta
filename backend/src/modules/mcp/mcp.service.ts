@@ -23,7 +23,14 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { InjectQueue } from '@nestjs/bull';
 import { Repository } from 'typeorm';
 import { Queue } from 'bull';
-import { AccountType, ApiToken, ApiTokenScope, JobKind, User } from '@database/entities';
+import {
+  AccountType,
+  ApiToken,
+  ApiTokenScope,
+  JobKind,
+  TransactionType,
+  User,
+} from '@database/entities';
 import { AuditAction } from '@database/entities';
 import { redactMcpResult } from '@common/utils/redact';
 
@@ -247,7 +254,7 @@ export const MCP_TOOLS: McpToolDef[] = [
         amount: money,
         description: { type: 'string' },
         date: isoDate,
-        type: { type: 'string', enum: ['income', 'expense', 'transfer'] },
+        type: { type: 'string', enum: Object.values(TransactionType) },
         transferToAccountId,
         refundOfTransactionId: {
           type: 'string',
@@ -338,6 +345,11 @@ export const MCP_TOOLS: McpToolDef[] = [
               description:
                 'Who paid: a memberId, userId, or "new:<index>" into newGroup.participants. Defaults to the caller.',
             },
+            withMemberId: {
+              type: 'string',
+              description:
+                'For type "settlement" only (money lent/repaid to or from a person): the person, as a memberId, userId or "new:<index>". No splits needed.',
+            },
             splitType: {
               type: 'string',
               enum: ['equal', 'exact', 'percentage', 'shares', 'itemized'],
@@ -372,7 +384,7 @@ export const MCP_TOOLS: McpToolDef[] = [
         amount: money,
         description: { type: 'string' },
         date: isoDate,
-        type: { type: 'string', enum: ['income', 'expense', 'transfer'] },
+        type: { type: 'string', enum: Object.values(TransactionType) },
         transferToAccountId,
         refundOfTransactionId: {
           type: 'string',

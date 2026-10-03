@@ -71,7 +71,7 @@ export default function TransactionCards({
 
   const renderRow = (transaction: Transaction, index: number) => {
     const kind = transactionKind(transaction);
-    const isIncome = isInflow(kind);
+    const isIncome = isInflow(transaction);
     const isSelected = selectedIds.includes(transaction.id);
     const showDay = index === 0 || dayKey(transactions[index - 1]) !== dayKey(transaction);
     const lastOfDay =

@@ -15,7 +15,7 @@ export interface Transaction {
   description: string;
   amount: number;
   currency?: string;
-  type: 'income' | 'expense' | 'transfer' | 'lend' | 'borrow' | 'group';
+  type: 'income' | 'expense' | 'transfer' | 'settlement' | 'lend' | 'borrow' | 'group';
   direction?: TransactionDirection;
   scope?: TransactionScope;
   status?: TransactionStatus;
@@ -83,7 +83,7 @@ export interface TransactionLineItem {
   category?: Category;
 }
 
-export type TransactionType = 'income' | 'expense' | 'transfer';
+export type TransactionType = 'income' | 'expense' | 'transfer' | 'settlement';
 export type TransactionSource = 'manual' | 'email' | 'file_import' | 'api' | 'chat';
 export type TransactionSourceType = 'manual' | 'investment' | 'shared_expense' | 'recurring';
 export type TransactionDirection = 'income' | 'expense' | 'transfer';
@@ -515,7 +515,11 @@ export interface Notification {
 }
 
 export type NotificationType =
-  'budget_alert' | 'bill_reminder' | 'group_invite' | 'payment_received' | 'system';
+  | 'budget_alert'
+  | 'bill_reminder'
+  | 'group_invite'
+  | 'payment_received'
+  | 'system';
 
 // ==================== Investment Types ====================
 

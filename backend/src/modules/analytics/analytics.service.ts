@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
+import { countedFrom, findCounted } from '../transactions/date-window';
 import {
   Transaction,
   TransactionType,
@@ -38,6 +39,7 @@ export class AnalyticsService {
   async getSalaryFlow(userId: string, month = defaultSalaryMonth(), accountId?: string) {
     const [year, mon] = month.split('-').map(Number);
     const next = mon === 12 ? `${year + 1}-01` : `${year}-${String(mon + 1).padStart(2, '0')}`;
+    const start = await countedFrom(this.transactionRepository.manager, userId, `${month}-01`);
     const [accounts, budgets, transactions] = await Promise.all([
       this.accountRepository.find({ where: { userId } }),
       this.budgetRepository.find({
@@ -52,7 +54,7 @@ export class AnalyticsService {
         .leftJoinAndSelect('lineItems.category', 'lineItemCategory')
         .where('transaction.userId = :userId', { userId })
         .andWhere('transaction.date >= :start AND transaction.date < :end', {
-          start: `${month}-01`,
+          start,
           end: `${next}-01`,
         })
         .andWhere('transaction.deletedAt IS NULL')
@@ -95,11 +97,11 @@ export class AnalyticsService {
 
     // Fetch current and previous period transactions in parallel
     const [currentTransactions, previousTransactions] = await Promise.all([
-      this.transactionRepository.find({
+      findCounted(this.transactionRepository, {
         where: { userId, date: Between(currentStart, currentEnd) },
         relations: ['category', 'lineItems', 'lineItems.category'],
       }),
-      this.transactionRepository.find({
+      findCounted(this.transactionRepository, {
         where: { userId, date: Between(previousStart, previousEnd) },
       }),
     ]);
@@ -229,7 +231,7 @@ export class AnalyticsService {
     const { startDate, endDate } = this.getDateRange(queryDto);
 
     const [transactions, budgets, accounts, investments, lendBorrowRaw] = await Promise.all([
-      this.transactionRepository.find({
+      findCounted(this.transactionRepository, {
         where: {
           userId,
           date: Between(startDate, endDate),
@@ -348,7 +350,10 @@ export class AnalyticsService {
       ])
       .where('transaction.userId = :userId', { userId })
       .andWhere('transaction.type = :type', { type })
-      .andWhere('transaction.date BETWEEN :startDate AND :endDate', { startDate, endDate })
+      .andWhere('transaction.date BETWEEN :startDate AND :endDate', {
+        startDate: await countedFrom(this.transactionRepository.manager, userId, startDate),
+        endDate,
+      })
       .andWhere('transaction.deletedAt IS NULL')
       .getMany();
 
@@ -425,7 +430,7 @@ export class AnalyticsService {
     const startDate = new Date();
     startDate.setMonth(startDate.getMonth() - months);
 
-    const transactions = await this.transactionRepository.find({
+    const transactions = await findCounted(this.transactionRepository, {
       where: {
         userId,
         date: Between(startDate, endDate),
@@ -485,7 +490,7 @@ export class AnalyticsService {
 
     // Filtered in-memory (not via a `categoryId` WHERE) so a transaction whose own categoryId
     // differs but that has a matching line item still counts — for its matching portion only.
-    const transactions = await this.transactionRepository.find({
+    const transactions = await findCounted(this.transactionRepository, {
       where: {
         userId,
         date: Between(startDate, endDate),
@@ -542,7 +547,7 @@ export class AnalyticsService {
     startDate.setMonth(startDate.getMonth() - months);
 
     // Incoming transfers (this account as the destination) move its balance too.
-    const transactions = await this.transactionRepository.find({
+    const transactions = await findCounted(this.transactionRepository, {
       where: [
         { userId, accountId, date: Between(startDate, endDate) },
         { userId, transferToAccountId: accountId, date: Between(startDate, endDate) },
@@ -633,13 +638,13 @@ export class AnalyticsService {
     previousEnd.setDate(previousEnd.getDate() - 1);
 
     const [currentTransactions, previousTransactions] = await Promise.all([
-      this.transactionRepository.find({
+      findCounted(this.transactionRepository, {
         where: {
           userId,
           date: Between(currentStart, currentEnd),
         },
       }),
-      this.transactionRepository.find({
+      findCounted(this.transactionRepository, {
         where: {
           userId,
           date: Between(previousStart, previousEnd),
@@ -763,7 +768,7 @@ export class AnalyticsService {
     // We need transactions to reverse-engineer account balances
     // Only account balance effects are walked back, so with no accounts there is nothing to read.
     const transactions = accountBalances.size
-      ? await this.transactionRepository.find({
+      ? await findCounted(this.transactionRepository, {
           where: {
             userId,
             date: Between(startDate, endDate),

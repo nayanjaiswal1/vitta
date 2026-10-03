@@ -325,7 +325,7 @@ describe('TransactionsService', () => {
           getRepository: jest.fn().mockImplementation((entity) => {
             if (entity === Transaction) return transactionRepo;
             if (entity === Account) return accountRepo;
-            return {};
+            return { findOne: jest.fn().mockResolvedValue(null) };
           }),
         }),
       );

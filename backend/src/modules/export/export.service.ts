@@ -146,7 +146,7 @@ export class ExportService {
 
     summarySheet.addRow({ metric: 'Total Transactions', value: transactions.length });
     summarySheet.addRow({ metric: 'Total Income', value: totalIncome });
-    summarySheet.addRow({ metric: 'Total LedgerEntry', value: totalExpense });
+    summarySheet.addRow({ metric: 'Total Expense', value: totalExpense });
     summarySheet.addRow({ metric: 'Net Amount', value: totalIncome - totalExpense });
 
     summarySheet.getColumn('value').numFmt = '#,##0.00';
@@ -168,7 +168,7 @@ export class ExportService {
   ): Promise<{ buffer: Buffer; filename: string }> {
     const transactions = await this.getFilteredTransactions(userId, filters);
 
-    const doc = new PDFDocument({ margin: 50, size: 'A4' });
+    const doc = new PDFDocument({ margin: 50, size: 'A4', bufferPages: true });
     const chunks: Buffer[] = [];
 
     doc.on('data', (chunk) => chunks.push(chunk));
@@ -203,7 +203,7 @@ export class ExportService {
     doc.fontSize(10);
     doc.text(`Total Transactions: ${transactions.length}`);
     doc.text(`Total Income: $${totalIncome.toFixed(2)}`);
-    doc.text(`Total LedgerEntry: $${totalExpense.toFixed(2)}`);
+    doc.text(`Total Expense: $${totalExpense.toFixed(2)}`);
     doc.text(`Net Amount: $${(totalIncome - totalExpense).toFixed(2)}`);
     doc.moveDown();
 
@@ -389,7 +389,7 @@ export class ExportService {
   ): Promise<{ buffer: Buffer; filename: string }> {
     const budgets = await this.getFilteredBudgets(userId, filters);
 
-    const doc = new PDFDocument({ margin: 50, size: 'A4' });
+    const doc = new PDFDocument({ margin: 50, size: 'A4', bufferPages: true });
     const chunks: Buffer[] = [];
 
     doc.on('data', (chunk) => chunks.push(chunk));
@@ -500,7 +500,7 @@ export class ExportService {
       csvData.push({
         Month: month.month,
         Income: month.income,
-        LedgerEntry: month.expense,
+        Expense: month.expense,
         Net: month.net,
       });
     });
@@ -530,7 +530,7 @@ export class ExportService {
   ): Promise<{ buffer: Buffer; filename: string }> {
     const analytics = await this.getAnalyticsData(userId, filters);
 
-    const doc = new PDFDocument({ margin: 50, size: 'A4' });
+    const doc = new PDFDocument({ margin: 50, size: 'A4', bufferPages: true });
     const chunks: Buffer[] = [];
 
     doc.on('data', (chunk) => chunks.push(chunk));
@@ -556,7 +556,7 @@ export class ExportService {
     doc.moveDown(0.5);
     doc.fontSize(10);
     doc.text(`Total Income: $${analytics.totalIncome.toFixed(2)}`);
-    doc.text(`Total LedgerEntry: $${analytics.totalExpense.toFixed(2)}`);
+    doc.text(`Total Expense: $${analytics.totalExpense.toFixed(2)}`);
     doc.text(`Net Amount: $${(analytics.totalIncome - analytics.totalExpense).toFixed(2)}`);
     doc.text(`Savings Rate: ${analytics.savingsRate.toFixed(2)}%`);
     doc.moveDown();
@@ -571,7 +571,7 @@ export class ExportService {
     doc.fontSize(9).font('Helvetica-Bold');
     doc.text('Month', 50, tableTop, { width: 100 });
     doc.text('Income', 150, tableTop, { width: 100, align: 'right' });
-    doc.text('LedgerEntry', 250, tableTop, { width: 100, align: 'right' });
+    doc.text('Expense', 250, tableTop, { width: 100, align: 'right' });
     doc.text('Net', 350, tableTop, { width: 100, align: 'right' });
 
     let y = tableTop + itemHeight;
@@ -668,7 +668,7 @@ export class ExportService {
       order: { name: 'ASC' },
     });
 
-    const doc = new PDFDocument({ margin: 50, size: 'A4' });
+    const doc = new PDFDocument({ margin: 50, size: 'A4', bufferPages: true });
     const chunks: Buffer[] = [];
 
     doc.on('data', (chunk) => chunks.push(chunk));

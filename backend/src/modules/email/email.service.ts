@@ -20,6 +20,7 @@ import { EmailCategorizationService } from './email-categorization.service';
 import { AiProviderService } from '@modules/ai/ai-provider.service';
 import { MailService } from '../mail/mail.service';
 import { BankStatementParserService } from '../import/bank-statement-parser.service';
+import { lockError, loadDateWindow } from '../transactions/date-window';
 import * as fs from 'fs/promises';
 import * as os from 'os';
 import * as path from 'path';
@@ -517,7 +518,8 @@ export class EmailService {
         description: t.description,
         date: t.date,
         type: (t.transactionType === 'income' || t.type === 'credit' ? 'income' : 'expense') as
-          'income' | 'expense',
+          | 'income'
+          | 'expense',
         // The bank issued the statement; it isn't who each line paid. The merchant is read from
         // each line's description when the transaction is saved.
         confidence: Math.min(result.confidence, 100) / 100,
@@ -766,8 +768,9 @@ export class EmailService {
       }
     }
 
-    // Process transactions, skipping duplicates
+    // Process transactions, skipping duplicates and rows in the locked range
     const savedTransactions: Transaction[] = [];
+    const dateWindow = await loadDateWindow(this.transactionRepository.manager, userId);
 
     for (const extracted of extractedTransactions) {
       try {
@@ -797,6 +800,8 @@ export class EmailService {
           );
           continue;
         }
+
+        if (lockError(dateWindow, extracted.date)) continue;
 
         // Auto-categorize transaction
         const categorization = await this.emailCategorizationService.categorizeTransaction(

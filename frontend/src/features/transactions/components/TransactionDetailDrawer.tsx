@@ -214,9 +214,9 @@ export default function TransactionDetailDrawer({
                       <div className="shrink-0 text-right">
                         <SheetDescription
                           id="transaction-detail-summary"
-                          className={`text-xl font-semibold ${isInflow(kind) ? 'text-success' : 'text-foreground'}`}
+                          className={`text-xl font-semibold ${isInflow(transaction) ? 'text-success' : 'text-foreground'}`}
                         >
-                          {isInflow(kind) && '+'}
+                          {isInflow(transaction) && '+'}
                           {formatLocale(Math.abs(netAmount(transaction)), txnCurrency)}
                         </SheetDescription>
                         {!!transaction.refundedAmount && (

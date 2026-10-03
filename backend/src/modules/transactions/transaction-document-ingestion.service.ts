@@ -96,7 +96,11 @@ export class TransactionDocumentIngestionService {
       return existing;
     }
 
-    const normalizedInputs = this.normalizeStatementTransactions(params);
+    const normalizedInputs = await this.transactionsService.unlockedOnly(
+      manager,
+      params.userId,
+      this.normalizeStatementTransactions(params),
+    );
     const accountCache = new Map<string, Account>();
     const created: Transaction[] = [];
 

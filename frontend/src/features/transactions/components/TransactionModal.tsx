@@ -53,15 +53,17 @@ const KIND_HINTS: Partial<Record<TransactionKind, string>> = {
     'Money moving between your own accounts, like paying a credit card bill from your bank. Counts as neither spending nor income.',
   refund:
     "Cashback or a refund on a purchase. Pick the purchase's category so it lowers that spending instead of counting as income.",
+  settlement:
+    'Money lent to, repaid to or received from a person. Counts as neither spending nor income — split it with them to track who owes whom.',
 };
 
 /** Form values → API payload: a refund becomes a negative expense; only transfers keep a destination. */
-function toApiPayload(data: TransactionFormData, isMultiItem: boolean) {
+function toApiPayload(data: TransactionFormData, isMultiItem: boolean, received = false) {
   const { type, transferToAccountId, refundOfTransactionId, ...rest } = data;
   if (isMultiItem) return { ...rest, type: type === 'income' ? 'income' : 'expense' };
   return {
     ...rest,
-    ...kindToApi(type, Number(data.amount) || 0),
+    ...kindToApi(type, Number(data.amount) || 0, received),
     transferToAccountId: type === 'transfer' ? transferToAccountId : null,
     // The purchase this cashback belongs to; the server drops the link if it's no longer a refund.
     ...(type === 'refund' && refundOfTransactionId && { refundOfTransactionId }),
@@ -532,7 +534,14 @@ export default function TransactionModal({
               categoryId: undefined,
               amount: undefined,
             }
-          : { ...toApiPayload(data, false), version: transaction?.version };
+          : {
+              ...toApiPayload(
+                data,
+                false,
+                transaction?.type === 'settlement' && Number(transaction.amount) < 0,
+              ),
+              version: transaction?.version,
+            };
         return updateTransaction.mutateAsync({ id: String(id), data: payload });
       },
     },

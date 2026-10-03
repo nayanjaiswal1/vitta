@@ -349,27 +349,20 @@ let GroupsService = class GroupsService {
     if (settleDto.fromUserId === settleDto.toUserId) {
       throw new common_1.BadRequestException('Cannot settle up with yourself');
     }
-    const saved = await this.dataSource.transaction(async (manager) => {
-      const settlement = manager.create(entities_1.LedgerEntry, {
+    const group = await this.groupRepository.findOneOrFail({ where: { id: groupId } });
+    const saved = await this.dataSource.transaction((manager) =>
+      this.saveSettlement(manager, {
         groupId,
-        description: `Settlement: ${settleDto.fromUserId} → ${settleDto.toUserId}`,
+        description: `Settlement: ${fromMember.displayLabel} → ${toMember.displayLabel}`,
         amount: settleDto.amount,
-        date: settleDto.date || new Date(),
-        paidByMemberId: toMember.id,
-        splitType: entities_1.LedgerSplitType.EXACT,
-        kind: entities_1.LedgerEntryKind.SETTLEMENT,
-        currency: 'USD',
+        date: settleDto.date ? new Date(settleDto.date) : new Date(),
+        currency: group.currency,
+        fromMemberId: fromMember.id,
+        toMemberId: toMember.id,
         notes: settleDto.notes || 'Settlement payment',
-        createdByUserId: userId,
-      });
-      const savedEntry = await manager.save(entities_1.LedgerEntry, settlement);
-      await manager.save(entities_1.LedgerEntrySplit, {
-        entryId: savedEntry.id,
-        memberId: fromMember.id,
-        shareAmount: settleDto.amount,
-      });
-      return savedEntry;
-    });
+        userId,
+      }),
+    );
     await this.recalculateMemberBalances(groupId);
     await this.broadcastGroupEvent(groupId, 'settlement:recorded', {
       settlement: saved,
@@ -377,6 +370,30 @@ let GroupsService = class GroupsService {
       timestamp: new Date().toISOString(),
     });
     return saved;
+  }
+  async saveSettlement(manager, s) {
+    const savedEntry = await manager.save(
+      entities_1.LedgerEntry,
+      manager.create(entities_1.LedgerEntry, {
+        groupId: s.groupId,
+        description: s.description,
+        amount: s.amount,
+        date: s.date,
+        paidByMemberId: s.toMemberId,
+        splitType: entities_1.LedgerSplitType.EXACT,
+        kind: entities_1.LedgerEntryKind.SETTLEMENT,
+        currency: s.currency,
+        notes: s.notes ?? null,
+        transactionId: s.transactionId ?? null,
+        createdByUserId: s.userId,
+      }),
+    );
+    await manager.save(entities_1.LedgerEntrySplit, {
+      entryId: savedEntry.id,
+      memberId: s.fromMemberId,
+      shareAmount: s.amount,
+    });
+    return savedEntry;
   }
   async getBalances(groupId, userId) {
     await this.checkMemberAccess(groupId, userId);
@@ -505,9 +522,6 @@ let GroupsService = class GroupsService {
     return this.findOne(savedGroup.id, userId);
   }
   async splitTransaction(userId, transactionId, dto) {
-    if (!dto.groupId === !dto.newGroup) {
-      throw new common_1.BadRequestException('Provide exactly one of groupId or newGroup');
-    }
     const transaction = await this.sourceTransactionRepository.findOne({
       where: { id: transactionId, userId },
       relations: ['lineItems'],
@@ -518,22 +532,63 @@ let GroupsService = class GroupsService {
     if (transaction.ledgerEntryId) {
       throw new common_1.BadRequestException('Transaction is already split');
     }
+    return this.recordEntry(userId, dto, {
+      description: transaction.description,
+      amount: Number(transaction.amount),
+      currency: transaction.currency,
+      date: transaction.date,
+      categoryId: transaction.categoryId,
+      lineItems: transaction.lineItems,
+      transactionId: transaction.id,
+      settlement: transaction.type === entities_1.TransactionType.SETTLEMENT,
+    });
+  }
+  addEntry(userId, dto, source) {
+    return this.recordEntry(userId, dto, { ...source, categoryId: null, lineItems: [] });
+  }
+  async recordEntry(userId, dto, source) {
+    if (!dto.groupId === !dto.newGroup) {
+      throw new common_1.BadRequestException('Provide exactly one of groupId or newGroup');
+    }
     const saved = await this.dataSource.transaction(async (manager) => {
       const { group, memberById, memberByUserId } = dto.groupId
         ? await this.loadExistingGroupForSplit(dto.groupId, userId)
         : await this.createGroupForSplit(manager, userId, dto.newGroup);
       (0, assert_group_not_splitwise_synced_util_1.assertGroupNotSplitwiseSynced)(group);
-      const paidByMemberId = this.resolveGroupParticipantId(
-        dto.paidByMemberId || userId,
-        memberById,
-        memberByUserId,
-      );
-      const amount = Number(transaction.amount);
+      const resolve = (ref) => this.resolveGroupParticipantId(ref, memberById, memberByUserId);
+      if (source.settlement) {
+        if (!dto.withMemberId) {
+          throw new common_1.BadRequestException(
+            'A settlement needs the person it was paid to or from',
+          );
+        }
+        const [me, other] = [resolve(userId), resolve(dto.withMemberId)];
+        const paidOut = source.amount > 0;
+        const savedEntry = await this.saveSettlement(manager, {
+          groupId: group.id,
+          description: source.description,
+          amount: Math.abs(source.amount),
+          date: source.date,
+          currency: source.currency,
+          fromMemberId: paidOut ? me : other,
+          toMemberId: paidOut ? other : me,
+          userId,
+          transactionId: source.transactionId,
+        });
+        await manager.update(
+          entities_1.Transaction,
+          { id: source.transactionId },
+          { ledgerEntryId: savedEntry.id },
+        );
+        return savedEntry;
+      }
+      const paidByMemberId = resolve(dto.paidByMemberId || userId);
+      const amount = source.amount;
       let splits;
       let allocationRows = [];
       if (dto.splitType === entities_1.LedgerSplitType.ITEMIZED) {
         const result = this.computeItemizedSplit(
-          transaction.lineItems,
+          source.lineItems,
           dto.allocations,
           memberById,
           memberByUserId,
@@ -547,20 +602,22 @@ let GroupsService = class GroupsService {
         splits = dto.splits;
       }
       this.assertSplitsSumToAmount(splits, amount);
-      const entry = manager.create(entities_1.LedgerEntry, {
-        groupId: group.id,
-        description: transaction.description,
-        amount,
-        currency: transaction.currency,
-        date: transaction.date,
-        paidByMemberId,
-        kind: entities_1.LedgerEntryKind.EXPENSE,
-        splitType: dto.splitType,
-        categoryId: dto.categoryId || transaction.categoryId || null,
-        transactionId: transaction.id,
-        createdByUserId: userId,
-      });
-      const savedEntry = await manager.save(entities_1.LedgerEntry, entry);
+      const savedEntry = await manager.save(
+        entities_1.LedgerEntry,
+        manager.create(entities_1.LedgerEntry, {
+          groupId: group.id,
+          description: source.description,
+          amount,
+          currency: source.currency,
+          date: source.date,
+          paidByMemberId,
+          kind: entities_1.LedgerEntryKind.EXPENSE,
+          splitType: dto.splitType,
+          categoryId: dto.categoryId || source.categoryId || null,
+          transactionId: source.transactionId ?? null,
+          createdByUserId: userId,
+        }),
+      );
       const savedSplits = await this.persistSplits(
         manager,
         savedEntry.id,
@@ -577,11 +634,13 @@ let GroupsService = class GroupsService {
         }));
         await manager.save(entities_1.LedgerSplitLineItem, lineItemRows);
       }
-      await manager.update(
-        entities_1.Transaction,
-        { id: transaction.id },
-        { ledgerEntryId: savedEntry.id },
-      );
+      if (source.transactionId) {
+        await manager.update(
+          entities_1.Transaction,
+          { id: source.transactionId },
+          { ledgerEntryId: savedEntry.id },
+        );
+      }
       return savedEntry;
     });
     await this.recalculateMemberBalances(saved.groupId);

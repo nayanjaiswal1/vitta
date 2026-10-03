@@ -56,6 +56,9 @@ const HIDDEN_WIDGET_TYPES = new Set([
   'recent-transactions',
   'savings-rate',
   'top-spending',
+  'budget-overview',
+  // The sticky month/account bar replaced it.
+  'salary-header',
   // The diagram already shows these: totals, per-account transfers and the invested amount.
   'salary-stats',
   'salary-transfers',

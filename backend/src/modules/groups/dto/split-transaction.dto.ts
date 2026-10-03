@@ -97,6 +97,14 @@ export class SplitTransactionDto {
   @IsString()
   paidByMemberId?: string;
 
+  @ApiPropertyOptional({
+    description:
+      'Settlement transactions only: the person paid or paying (memberId, userId or "new:<index>")',
+  })
+  @IsOptional()
+  @IsString()
+  withMemberId?: string;
+
   @ApiProperty({ enum: LedgerSplitType })
   @IsEnum(LedgerSplitType)
   splitType: LedgerSplitType;

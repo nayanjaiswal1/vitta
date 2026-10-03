@@ -90,12 +90,7 @@ export default function AccountDetailPage() {
 
   // Update balance mutation
   const updateBalanceMutation = useMutation({
-    mutationFn: (newBalance: number) =>
-      accountsApi.update(account.id, {
-        balance: newBalance,
-        lastReconciledAt: new Date().toISOString(),
-        lastReconciledBalance: newBalance,
-      }),
+    mutationFn: (newBalance: number) => accountsApi.update(account.id, { balance: newBalance }),
     onSuccess: () => {
       toast.success('Balance updated successfully!');
       queryClient.invalidateQueries({ queryKey: ['account', account.id] });
@@ -157,6 +152,8 @@ export default function AccountDetailPage() {
   };
 
   const isArchived = account?.isActive === false;
+  // Money the stored balance holds that no recorded transaction explains (opening balance, gaps).
+  const balanceGap = Number(account?.balance ?? 0) - Number(account?.calculatedBalance ?? 0);
 
   const detailMenuActions: MenuActionItem[] = isArchived
     ? [
@@ -308,6 +305,30 @@ export default function AccountDetailPage() {
                       />
                     </div>
                   </div>
+                )}
+                {account.calculatedBalance != null && !isEditingBalance && (
+                  <p
+                    className="text-xs text-primary-foreground/80 mt-1"
+                    title="Sum of this account's transactions. A gap from the current balance is money not explained by recorded transactions (opening balance or missing entries)."
+                  >
+                    Calculated{' '}
+                    <span className="font-semibold">
+                      {formatLocale(
+                        Number(account.calculatedBalance),
+                        account.currency as CurrencyCode | undefined,
+                      )}
+                    </span>
+                    {Math.abs(balanceGap) >= 0.01 && (
+                      <>
+                        {' · '}
+                        {formatLocale(
+                          balanceGap,
+                          account.currency as CurrencyCode | undefined,
+                        )}{' '}
+                        unexplained
+                      </>
+                    )}
+                  </p>
                 )}
                 {account.lastReconciledAt && !isEditingBalance && (
                   <p className="text-[10px] text-primary-foreground/70 mt-1">

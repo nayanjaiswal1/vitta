@@ -36,6 +36,7 @@ exports.AnalyticsService = void 0;
 const common_1 = require('@nestjs/common');
 const typeorm_1 = require('@nestjs/typeorm');
 const typeorm_2 = require('typeorm');
+const date_window_1 = require('../transactions/date-window');
 const entities_1 = require('../../database/entities');
 const analytics_dto_1 = require('./dto/analytics.dto');
 const balance_effects_1 = require('../transactions/balance-effects');
@@ -58,6 +59,11 @@ let AnalyticsService = class AnalyticsService {
   async getSalaryFlow(userId, month = (0, salary_flow_1.defaultSalaryMonth)(), accountId) {
     const [year, mon] = month.split('-').map(Number);
     const next = mon === 12 ? `${year + 1}-01` : `${year}-${String(mon + 1).padStart(2, '0')}`;
+    const start = await (0, date_window_1.countedFrom)(
+      this.transactionRepository.manager,
+      userId,
+      `${month}-01`,
+    );
     const [accounts, budgets, transactions] = await Promise.all([
       this.accountRepository.find({ where: { userId } }),
       this.budgetRepository.find({
@@ -71,7 +77,7 @@ let AnalyticsService = class AnalyticsService {
         .leftJoinAndSelect('lineItems.category', 'lineItemCategory')
         .where('transaction.userId = :userId', { userId })
         .andWhere('transaction.date >= :start AND transaction.date < :end', {
-          start: `${month}-01`,
+          start,
           end: `${next}-01`,
         })
         .andWhere('transaction.deletedAt IS NULL')
@@ -109,11 +115,11 @@ let AnalyticsService = class AnalyticsService {
     const previousEnd = new Date(currentStart);
     previousEnd.setDate(previousEnd.getDate() - 1);
     const [currentTransactions, previousTransactions] = await Promise.all([
-      this.transactionRepository.find({
+      (0, date_window_1.findCounted)(this.transactionRepository, {
         where: { userId, date: (0, typeorm_2.Between)(currentStart, currentEnd) },
         relations: ['category', 'lineItems', 'lineItems.category'],
       }),
-      this.transactionRepository.find({
+      (0, date_window_1.findCounted)(this.transactionRepository, {
         where: { userId, date: (0, typeorm_2.Between)(previousStart, previousEnd) },
       }),
     ]);
@@ -222,7 +228,7 @@ let AnalyticsService = class AnalyticsService {
   async getFinancialOverview(userId, queryDto) {
     const { startDate, endDate } = this.getDateRange(queryDto);
     const [transactions, budgets, accounts, investments, lendBorrowRaw] = await Promise.all([
-      this.transactionRepository.find({
+      (0, date_window_1.findCounted)(this.transactionRepository, {
         where: {
           userId,
           date: (0, typeorm_2.Between)(startDate, endDate),
@@ -317,7 +323,14 @@ let AnalyticsService = class AnalyticsService {
       ])
       .where('transaction.userId = :userId', { userId })
       .andWhere('transaction.type = :type', { type })
-      .andWhere('transaction.date BETWEEN :startDate AND :endDate', { startDate, endDate })
+      .andWhere('transaction.date BETWEEN :startDate AND :endDate', {
+        startDate: await (0, date_window_1.countedFrom)(
+          this.transactionRepository.manager,
+          userId,
+          startDate,
+        ),
+        endDate,
+      })
       .andWhere('transaction.deletedAt IS NULL')
       .getMany();
     const categoryMap = new Map();
@@ -373,7 +386,7 @@ let AnalyticsService = class AnalyticsService {
     const endDate = new Date();
     const startDate = new Date();
     startDate.setMonth(startDate.getMonth() - months);
-    const transactions = await this.transactionRepository.find({
+    const transactions = await (0, date_window_1.findCounted)(this.transactionRepository, {
       where: {
         userId,
         date: (0, typeorm_2.Between)(startDate, endDate),
@@ -419,7 +432,7 @@ let AnalyticsService = class AnalyticsService {
     const endDate = new Date();
     const startDate = new Date();
     startDate.setMonth(startDate.getMonth() - months);
-    const transactions = await this.transactionRepository.find({
+    const transactions = await (0, date_window_1.findCounted)(this.transactionRepository, {
       where: {
         userId,
         date: (0, typeorm_2.Between)(startDate, endDate),
@@ -463,7 +476,7 @@ let AnalyticsService = class AnalyticsService {
     const endDate = new Date();
     const startDate = new Date();
     startDate.setMonth(startDate.getMonth() - months);
-    const transactions = await this.transactionRepository.find({
+    const transactions = await (0, date_window_1.findCounted)(this.transactionRepository, {
       where: [
         { userId, accountId, date: (0, typeorm_2.Between)(startDate, endDate) },
         {
@@ -536,13 +549,13 @@ let AnalyticsService = class AnalyticsService {
     const previousEnd = new Date(currentStart);
     previousEnd.setDate(previousEnd.getDate() - 1);
     const [currentTransactions, previousTransactions] = await Promise.all([
-      this.transactionRepository.find({
+      (0, date_window_1.findCounted)(this.transactionRepository, {
         where: {
           userId,
           date: (0, typeorm_2.Between)(currentStart, currentEnd),
         },
       }),
-      this.transactionRepository.find({
+      (0, date_window_1.findCounted)(this.transactionRepository, {
         where: {
           userId,
           date: (0, typeorm_2.Between)(previousStart, previousEnd),
@@ -642,7 +655,7 @@ let AnalyticsService = class AnalyticsService {
     currentLiabilities += totalBorrowed;
     const currentNetWorth = currentAssets - currentLiabilities;
     const transactions = accountBalances.size
-      ? await this.transactionRepository.find({
+      ? await (0, date_window_1.findCounted)(this.transactionRepository, {
           where: {
             userId,
             date: (0, typeorm_2.Between)(startDate, endDate),

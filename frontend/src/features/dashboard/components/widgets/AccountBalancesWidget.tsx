@@ -53,32 +53,35 @@ export function AccountBalancesWidget({ accounts = [], config }: Props) {
 
       <div className="h-px bg-border mb-4" />
 
-      <div className="min-h-0 flex-1 overflow-y-auto pr-1 custom-scrollbar">
-        {accounts.map((account, index) => {
-          return (
-            <Fragment key={account.id}>
-              {index > 0 && <div className="h-px bg-border/50 mx-2 my-1" />}
-              <div
-                className="group flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
-                onClick={() => navigate(`/accounts/${account.id}`)}
-              >
-                <AccountIcon account={account} size="sm" />
+      {/* Absolute list: the card takes its row's height from its neighbours and scrolls the rest. */}
+      <div className="relative min-h-[12rem] flex-1">
+        <div className="absolute inset-0 overflow-y-auto pr-1 custom-scrollbar">
+          {accounts.map((account, index) => {
+            return (
+              <Fragment key={account.id}>
+                {index > 0 && <div className="h-px bg-border/50 mx-2 my-1" />}
+                <div
+                  className="group flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
+                  onClick={() => navigate(`/accounts/${account.id}`)}
+                >
+                  <AccountIcon account={account} size="sm" />
 
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-foreground truncate">{account.name}</p>
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mt-0.5">
-                    {account.type}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-foreground truncate">{account.name}</p>
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mt-0.5">
+                      {account.type}
+                    </p>
+                  </div>
+
+                  <p className="text-sm font-semibold text-foreground font-mono">
+                    {symbol()}
+                    {(Number(account.balance) || 0).toFixed(2)}
                   </p>
                 </div>
-
-                <p className="text-sm font-semibold text-foreground font-mono">
-                  {symbol()}
-                  {(Number(account.balance) || 0).toFixed(2)}
-                </p>
-              </div>
-            </Fragment>
-          );
-        })}
+              </Fragment>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

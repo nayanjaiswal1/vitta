@@ -10,6 +10,8 @@ type BalanceSource = Pick<Transaction, 'type' | 'amount' | 'accountId' | 'transf
  *
  * - income: +amount on its account
  * - expense: -amount on its account; a negative amount is a refund/cashback, so it adds money back
+ * - settlement: same as expense (positive = paid to a person, negative = received from one), but
+ *   it is never spending or income — the person's group ledger holds what it means
  * - transfer: one row for the whole movement — -amount on `accountId` (from), +amount on
  *   `transferToAccountId` (to). Paying a credit card from a bank is a transfer, never income.
  */
@@ -21,7 +23,7 @@ export function balanceEffects(tx: BalanceSource): Array<[accountId: string, del
       [tx.transferToAccountId, amount],
     ];
   }
-  return [[tx.accountId, tx.type === TransactionType.EXPENSE ? -amount : amount]];
+  return [[tx.accountId, tx.type === TransactionType.INCOME ? amount : -amount]];
 }
 
 /** Applies (`sign` 1) or reverses (`sign` -1) a transaction's balance effects. */
@@ -38,12 +40,13 @@ export async function applyBalanceEffects(
 
 /**
  * Amount rule: positive, except an expense may be negative (a refund/cashback credited back
- * against a purchase, which nets it out of spending instead of inflating income).
+ * against a purchase, which nets it out of spending instead of inflating income) and a
+ * settlement is negative when the person paid me.
  */
 export function amountError(type: TransactionType, amount: number): string | null {
   if (!Number.isFinite(amount) || amount === 0) return 'Amount must not be zero';
-  if (amount < 0 && type !== TransactionType.EXPENSE) {
-    return 'Only an expense can have a negative amount (a refund or cashback)';
+  if (amount < 0 && type !== TransactionType.EXPENSE && type !== TransactionType.SETTLEMENT) {
+    return 'Only an expense (refund) or a settlement (money received) can be negative';
   }
   return null;
 }

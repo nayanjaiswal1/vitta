@@ -26,12 +26,12 @@ export const TransactionIcon = memo<TransactionIconProps>(({ transaction, size =
   const tone =
     kind === 'transfer'
       ? 'bg-info/10 text-info'
-      : isInflow(kind)
+      : isInflow(transaction)
         ? 'bg-success/10 text-success'
         : 'bg-destructive/10 text-destructive';
 
   const Arrow =
-    kind === 'transfer' ? ArrowLeftRight : isInflow(kind) ? ArrowUpRight : ArrowDownRight;
+    kind === 'transfer' ? ArrowLeftRight : isInflow(transaction) ? ArrowUpRight : ArrowDownRight;
   const icon = transaction.category?.icon ? (
     <DynamicIcon name={transaction.category.icon} fallback="Tag" className={s.icon} />
   ) : (

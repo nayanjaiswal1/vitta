@@ -19,6 +19,7 @@ import {
   LedgerGroupType,
   Transaction,
   TransactionLineItem,
+  TransactionType,
 } from '@database/entities';
 import { CreateGroupDto, UpdateGroupDto, AddMemberDto } from './dto/group.dto';
 import {
@@ -448,30 +449,20 @@ export class GroupsService {
       throw new BadRequestException('Cannot settle up with yourself');
     }
 
-    const saved = await this.dataSource.transaction(async (manager) => {
-      const settlement = manager.create(LedgerEntry, {
+    const group = await this.groupRepository.findOneOrFail({ where: { id: groupId } });
+    const saved = await this.dataSource.transaction((manager) =>
+      this.saveSettlement(manager, {
         groupId,
-        description: `Settlement: ${settleDto.fromUserId} → ${settleDto.toUserId}`,
+        description: `Settlement: ${fromMember.displayLabel} → ${toMember.displayLabel}`,
         amount: settleDto.amount,
-        date: settleDto.date || new Date(),
-        // The payee is recorded as payer of the settlement (they received the money).
-        paidByMemberId: toMember.id,
-        splitType: LedgerSplitType.EXACT,
-        kind: LedgerEntryKind.SETTLEMENT,
-        currency: 'USD',
+        date: settleDto.date ? new Date(settleDto.date) : new Date(),
+        currency: group.currency,
+        fromMemberId: fromMember.id,
+        toMemberId: toMember.id,
         notes: settleDto.notes || 'Settlement payment',
-        createdByUserId: userId,
-      } as any);
-
-      const savedEntry = await manager.save(LedgerEntry, settlement);
-      // The split records the payer's debt being paid off.
-      await manager.save(LedgerEntrySplit, {
-        entryId: savedEntry.id,
-        memberId: fromMember.id,
-        shareAmount: settleDto.amount,
-      });
-      return savedEntry;
-    });
+        userId,
+      }),
+    );
 
     await this.recalculateMemberBalances(groupId);
 
@@ -483,6 +474,48 @@ export class GroupsService {
     });
 
     return saved;
+  }
+
+  /** One settlement entry: `fromMemberId` paid `toMemberId` (optionally via a bank transaction). */
+  private async saveSettlement(
+    manager: EntityManager,
+    s: {
+      groupId: string;
+      description: string;
+      amount: number;
+      date: Date;
+      currency: string;
+      fromMemberId: string;
+      toMemberId: string;
+      notes?: string | null;
+      userId: string;
+      transactionId?: string;
+    },
+  ) {
+    const savedEntry = await manager.save(
+      LedgerEntry,
+      manager.create(LedgerEntry, {
+        groupId: s.groupId,
+        description: s.description,
+        amount: s.amount,
+        date: s.date,
+        // The payee is recorded as payer of the settlement (they received the money).
+        paidByMemberId: s.toMemberId,
+        splitType: LedgerSplitType.EXACT,
+        kind: LedgerEntryKind.SETTLEMENT,
+        currency: s.currency,
+        notes: s.notes ?? null,
+        transactionId: s.transactionId ?? null,
+        createdByUserId: s.userId,
+      }),
+    );
+    // The split records the payer's debt being paid off.
+    await manager.save(LedgerEntrySplit, {
+      entryId: savedEntry.id,
+      memberId: s.fromMemberId,
+      shareAmount: s.amount,
+    });
+    return savedEntry;
   }
 
   async getBalances(groupId: string, userId: string) {
@@ -665,10 +698,6 @@ export class GroupsService {
    * convertToGroupExpense/convertToLendBorrow redirects.
    */
   async splitTransaction(userId: string, transactionId: string, dto: SplitTransactionDto) {
-    if (!dto.groupId === !dto.newGroup) {
-      throw new BadRequestException('Provide exactly one of groupId or newGroup');
-    }
-
     const transaction = await this.sourceTransactionRepository.findOne({
       where: { id: transactionId, userId },
       relations: ['lineItems'],
@@ -679,6 +708,48 @@ export class GroupsService {
     if (transaction.ledgerEntryId) {
       throw new BadRequestException('Transaction is already split');
     }
+    return this.recordEntry(userId, dto, {
+      description: transaction.description,
+      amount: Number(transaction.amount),
+      currency: transaction.currency,
+      date: transaction.date,
+      categoryId: transaction.categoryId,
+      lineItems: transaction.lineItems,
+      transactionId: transaction.id,
+      settlement: transaction.type === TransactionType.SETTLEMENT,
+    });
+  }
+
+  /**
+   * An expense someone else paid, with no bank transaction of mine — e.g. a friend's card buying
+   * something for me. My later payments to them settle it.
+   */
+  addEntry(
+    userId: string,
+    dto: SplitTransactionDto,
+    source: { description: string; amount: number; currency: string; date: Date },
+  ) {
+    return this.recordEntry(userId, dto, { ...source, categoryId: null, lineItems: [] });
+  }
+
+  private async recordEntry(
+    userId: string,
+    dto: SplitTransactionDto,
+    source: {
+      description: string;
+      amount: number;
+      currency: string;
+      date: Date;
+      categoryId: string | null;
+      lineItems: TransactionLineItem[];
+      transactionId?: string;
+      /** A settlement bank row: money paid to (positive) or received from (negative) a person. */
+      settlement?: boolean;
+    },
+  ) {
+    if (!dto.groupId === !dto.newGroup) {
+      throw new BadRequestException('Provide exactly one of groupId or newGroup');
+    }
 
     // One DB transaction, so a failure never leaves a half-created group behind.
     const saved = await this.dataSource.transaction(async (manager) => {
@@ -686,20 +757,43 @@ export class GroupsService {
         ? await this.loadExistingGroupForSplit(dto.groupId, userId)
         : await this.createGroupForSplit(manager, userId, dto.newGroup!);
       assertGroupNotSplitwiseSynced(group);
+      const resolve = (ref: string) =>
+        this.resolveGroupParticipantId(ref, memberById, memberByUserId);
 
-      const paidByMemberId = this.resolveGroupParticipantId(
-        dto.paidByMemberId || userId,
-        memberById,
-        memberByUserId,
-      );
+      if (source.settlement) {
+        if (!dto.withMemberId) {
+          throw new BadRequestException('A settlement needs the person it was paid to or from');
+        }
+        const [me, other] = [resolve(userId), resolve(dto.withMemberId)];
+        const paidOut = source.amount > 0;
+        const savedEntry = await this.saveSettlement(manager, {
+          groupId: group.id,
+          description: source.description,
+          amount: Math.abs(source.amount),
+          date: source.date,
+          currency: source.currency,
+          fromMemberId: paidOut ? me : other,
+          toMemberId: paidOut ? other : me,
+          userId,
+          transactionId: source.transactionId,
+        });
+        await manager.update(
+          Transaction,
+          { id: source.transactionId },
+          { ledgerEntryId: savedEntry.id },
+        );
+        return savedEntry;
+      }
 
-      const amount = Number(transaction.amount);
+      const paidByMemberId = resolve(dto.paidByMemberId || userId);
+
+      const amount = source.amount;
       let splits: Record<string, number>;
       let allocationRows: { memberId: string; lineItemId: string; shareAmount: number }[] = [];
 
       if (dto.splitType === LedgerSplitType.ITEMIZED) {
         const result = this.computeItemizedSplit(
-          transaction.lineItems,
+          source.lineItems,
           dto.allocations,
           memberById,
           memberByUserId,
@@ -714,20 +808,22 @@ export class GroupsService {
       }
       this.assertSplitsSumToAmount(splits, amount);
 
-      const entry = manager.create(LedgerEntry, {
-        groupId: group.id,
-        description: transaction.description,
-        amount,
-        currency: transaction.currency,
-        date: transaction.date,
-        paidByMemberId,
-        kind: LedgerEntryKind.EXPENSE,
-        splitType: dto.splitType,
-        categoryId: dto.categoryId || transaction.categoryId || null,
-        transactionId: transaction.id,
-        createdByUserId: userId,
-      } as any);
-      const savedEntry = await manager.save(LedgerEntry, entry);
+      const savedEntry = await manager.save(
+        LedgerEntry,
+        manager.create(LedgerEntry, {
+          groupId: group.id,
+          description: source.description,
+          amount,
+          currency: source.currency,
+          date: source.date,
+          paidByMemberId,
+          kind: LedgerEntryKind.EXPENSE,
+          splitType: dto.splitType,
+          categoryId: dto.categoryId || source.categoryId || null,
+          transactionId: source.transactionId ?? null,
+          createdByUserId: userId,
+        }),
+      );
 
       const savedSplits = await this.persistSplits(
         manager,
@@ -747,8 +843,13 @@ export class GroupsService {
         await manager.save(LedgerSplitLineItem, lineItemRows);
       }
 
-      await manager.update(Transaction, { id: transaction.id }, { ledgerEntryId: savedEntry.id });
-
+      if (source.transactionId) {
+        await manager.update(
+          Transaction,
+          { id: source.transactionId },
+          { ledgerEntryId: savedEntry.id },
+        );
+      }
       return savedEntry;
     });
 

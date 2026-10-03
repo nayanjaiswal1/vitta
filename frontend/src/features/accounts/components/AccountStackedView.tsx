@@ -44,9 +44,6 @@ export const AccountStackedView = memo<AccountStackedViewProps>(({ accounts, act
             onKeyDown={(e) => openOnKey(e, account.id)}
             className={`group relative cursor-pointer rounded-xl border border-border bg-card p-3 shadow-sm transition-all duration-200 motion-reduce:transition-none hover:border-border-strong hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isArchived ? 'opacity-60' : ''}`}
           >
-            <div className="absolute -top-2.5 right-4 bg-card px-1.5">
-              <AccountBadge type={account.type as AccountType} showIcon={false} />
-            </div>
             <div className="flex items-center gap-2.5">
               <div className="relative shrink-0">
                 <AccountIcon account={account} size="sm" />
@@ -75,8 +72,9 @@ export const AccountStackedView = memo<AccountStackedViewProps>(({ accounts, act
               </div>
             </div>
 
-            <div className="mt-2 flex items-end justify-between gap-3 border-t border-border pt-2">
+            <div className="mt-2 flex items-center justify-between gap-3 border-t border-border pt-2">
               <AccountBalance amount={account.balance} currency={account.currency} size="md" />
+              <AccountBadge type={account.type as AccountType} />
             </div>
           </div>
         );

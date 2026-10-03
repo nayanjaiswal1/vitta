@@ -12,18 +12,19 @@ const SALARY_DIAGRAM_WIDGETS: Array<{ type: string; size: WidgetSize }> = [
   { type: 'salary-expenses', size: 'large' },
 ];
 
-// Salary Flow's sections lead; the rest are the widgets the dashboard page renders.
+// Salary Flow's sections lead; the rest pair a 2-column widget with a 1-column one per row so
+// the 3-column grid has no holes. The month/account picker lives in the page's sticky bar.
 const DEFAULT_WIDGETS: Array<{ type: string; size: WidgetSize }> = [
-  { type: 'salary-header', size: 'full-width' },
-  ...SALARY_DIAGRAM_WIDGETS,
+  { type: 'salary-credit', size: 'medium' },
+  { type: 'salary-sent', size: 'medium' },
+  { type: 'salary-used', size: 'medium' },
+  { type: 'salary-expenses', size: 'large' },
+  { type: 'net-worth', size: 'medium' },
   { type: 'salary-recent', size: 'large' },
   { type: 'salary-attention', size: 'medium' },
-  { type: 'budget-overview', size: 'large' },
-  { type: 'account-balances', size: 'medium' },
-  { type: 'net-worth', size: 'medium' },
   { type: 'cash-flow', size: 'large' },
+  { type: 'account-balances', size: 'medium' },
 ];
-
 @Injectable()
 export class DashboardPreferencesService {
   constructor(

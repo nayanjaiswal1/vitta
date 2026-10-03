@@ -1,7 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import { reportsApi } from '@services/api';
-import type { GeneratedReport, Report, ReportFormat, UpdateReportDto } from '../types';
+import type {
+  GeneratedReport,
+  Report,
+  ReportFormat,
+  ReportPeriod,
+  UpdateReportDto,
+} from '../types';
 import { FORMAT_LABEL, fileNameFor } from '../config/reportMeta';
 
 const REPORTS_KEY = ['reports'] as const;
@@ -80,10 +86,13 @@ export function useReportTemplates() {
   return data ?? [];
 }
 
-/** `month` (YYYY-MM) applies to monthly reports; undefined = current month. */
-export function useReportPreview(id: string, month?: string) {
+/**
+ * `month` (YYYY-MM) applies to monthly reports; undefined = current month. `period` is the saved
+ * choice, only part of the key so each choice caches separately and a switch doesn't refetch twice.
+ */
+export function useReportPreview(id: string, month?: string, period?: string) {
   return useQuery({
-    queryKey: ['reportPreview', id, month],
+    queryKey: ['reportPreview', id, period, month],
     queryFn: () => reportsApi.previewReport(id, month),
     enabled: !!id,
     placeholderData: (previous) => previous,
@@ -99,14 +108,20 @@ export function useDownloadReport() {
       report,
       format,
       month,
+      period,
     }: {
       report: Report;
       format: ReportFormat;
       month?: string;
+      period?: ReportPeriod;
     }) => {
       const toastId = toast.loading(`Preparing ${FORMAT_LABEL[format]}…`);
       try {
-        let job: GeneratedReport = await reportsApi.generateReport(report.id, { format, month });
+        let job: GeneratedReport = await reportsApi.generateReport(report.id, {
+          format,
+          month,
+          overrideConfig: period ? { period } : undefined,
+        });
         const deadline = Date.now() + POLL_TIMEOUT_MS;
         while (job.status === 'pending' || job.status === 'generating') {
           if (Date.now() > deadline) {

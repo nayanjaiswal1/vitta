@@ -13,6 +13,7 @@ import { encrypt, decrypt } from '@common/utils/encryption.util';
 import { AuditService } from '../audit/audit.service';
 import { AuditAction } from '@database/entities';
 import { CreateAccountDto, UpdateAccountDto } from './dto/account.dto';
+import { balanceEffectAfter } from '../transactions/balance-effects';
 
 export interface AccountFilters {
   searchTerm?: string;
@@ -185,6 +186,19 @@ export class AccountsService {
     return this.decryptAccountPassword(account);
   }
 
+  /** Detail-page read: the account plus the balance its transactions alone add up to. */
+  async findDetail(id: string, userId: string) {
+    const account = await this.findOne(id, userId, { includeInactive: true });
+    // Every transaction is dated after day 1, so this sums them all through balance-effects.
+    const calculatedBalance = await balanceEffectAfter(
+      this.accountRepository.manager,
+      userId,
+      id,
+      '0001-01-01',
+    );
+    return { ...account, calculatedBalance };
+  }
+
   async update(id: string, userId: string, updateDto: UpdateAccountDto) {
     const account = await this.accountRepository.findOne({ where: { id, userId } });
     if (!account) throw new NotFoundException('Account not found');
@@ -199,7 +213,12 @@ export class AccountsService {
     const updateData: Partial<Account> = {
       ...(updateDto.name !== undefined && { name: updateDto.name }),
       ...(updateDto.type !== undefined && { type: updateDto.type }),
-      ...(updateDto.balance !== undefined && { balance: updateDto.balance }),
+      // Setting the balance by hand is a reconciliation: stamp when and to what.
+      ...(updateDto.balance !== undefined && {
+        balance: updateDto.balance,
+        lastReconciledAt: new Date(),
+        lastReconciledBalance: updateDto.balance,
+      }),
       ...(updateDto.currency !== undefined && { currency: updateDto.currency }),
       ...(updateDto.institution !== undefined && { bankName: updateDto.institution }),
       ...(updateDto.accountNumber !== undefined && {

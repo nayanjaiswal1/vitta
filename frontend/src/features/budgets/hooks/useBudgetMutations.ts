@@ -41,6 +41,23 @@ export function useUpdateBudget() {
   });
 }
 
+export function useDuplicateBudget() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => budgetsApi.duplicateToNextMonth(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.budgets.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.monthlySummaries.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.budgetsByMonth.all });
+      toast.success('Budget copied to next month');
+    },
+    onError: (error) => {
+      handleMutationError(error, 'Failed to duplicate budget');
+    },
+  });
+}
+
 export function useDeleteBudget() {
   const queryClient = useQueryClient();
 

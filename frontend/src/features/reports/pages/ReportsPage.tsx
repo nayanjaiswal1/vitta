@@ -3,7 +3,7 @@ import { Check, Plus } from 'lucide-react';
 import { Button, Input, Label, Modal, Skeleton } from '@/design-system';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useReports, useReportTemplates } from '../hooks/useReports';
-import { KIND_META } from '../config/reportMeta';
+import { KIND_META, canChangePeriod } from '../config/reportMeta';
 import ReportList from '../components/ReportList';
 import ReportPreview from '../components/ReportPreview';
 import DownloadHistory from '../components/DownloadHistory';
@@ -24,8 +24,7 @@ function EditReportForm({
 }) {
   const [name, setName] = useState(report.name);
   const [period, setPeriod] = useState<ReportPeriod>(report.config?.period ?? 'month');
-  const fixedRange = !!report.config?.filters?.dateRange;
-  const showPeriod = !KIND_META[report.kind]?.snapshot && !fixedRange;
+  const showPeriod = canChangePeriod(report);
 
   return (
     <form

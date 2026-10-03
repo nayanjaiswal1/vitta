@@ -1,4 +1,5 @@
 import { Injectable, BadRequestException, Logger } from '@nestjs/common';
+import { findCounted } from '../transactions/date-window';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
@@ -553,7 +554,7 @@ Return ONLY the JSON object.`;
 
     // Get user's financial data with pagination to prevent memory issues
     const [transactions, budgets] = await Promise.all([
-      this.transactionRepository.find({
+      findCounted(this.transactionRepository, {
         where: {
           userId,
           date: Between(startDate, endDate),
@@ -761,7 +762,7 @@ Provide a clear, concise answer to the user's question. If you need to calculate
     threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
 
     const [transactions, budgets] = await Promise.all([
-      this.transactionRepository.find({
+      findCounted(this.transactionRepository, {
         where: {
           userId,
           date: Between(threeMonthsAgo, new Date()),

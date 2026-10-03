@@ -17,16 +17,13 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsBoolean,
+  IsDateString,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { TransactionSource } from '@database/entities';
+import { TransactionSource, TransactionType } from '@database/entities';
 
-export enum TransactionType {
-  INCOME = 'income',
-  EXPENSE = 'expense',
-  TRANSFER = 'transfer',
-}
+export { TransactionType };
 
 export enum TransactionStatus {
   DRAFT = 'draft',
@@ -72,7 +69,9 @@ export class TransactionLineItemDto {
 
 export class CreateTransactionDto {
   @ApiProperty({ enum: TransactionType, description: 'Type of transaction' })
-  @IsEnum(TransactionType, { message: 'Type must be one of: income, expense, transfer' })
+  @IsEnum(TransactionType, {
+    message: 'Type must be one of: income, expense, transfer, settlement',
+  })
   type: TransactionType;
 
   @ApiProperty({
@@ -234,7 +233,9 @@ export class UpdateTransactionDto {
 
   @ApiPropertyOptional({ enum: TransactionType, description: 'Type of transaction' })
   @IsOptional()
-  @IsEnum(TransactionType, { message: 'Type must be one of: income, expense, transfer' })
+  @IsEnum(TransactionType, {
+    message: 'Type must be one of: income, expense, transfer, settlement',
+  })
   type?: TransactionType;
 
   @ApiPropertyOptional({
@@ -484,6 +485,38 @@ export class BulkSplitDto {
   myShare?: number;
 }
 
+/** An expense someone else paid for me (no bank row of mine), e.g. bought on a friend's card. */
+export class BulkTheyPaidDto {
+  @ApiProperty({ description: 'Who paid (one person, not the caller)' })
+  @IsString()
+  paidBy: string;
+
+  @ApiPropertyOptional({ description: 'Group name; omitted → the one-to-one with that person' })
+  @IsOptional()
+  @IsString()
+  group?: string;
+
+  @ApiProperty({ description: 'What was bought' })
+  @IsString()
+  @MaxLength(500)
+  name: string;
+
+  @ApiProperty()
+  @IsNumber()
+  @Min(0.01)
+  amount: number;
+
+  @ApiProperty({ example: '2026-08-15' })
+  @IsDateString()
+  date: string;
+
+  @ApiPropertyOptional({ description: "The caller's part; omitted → all of it" })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  myShare?: number;
+}
+
 export class BulkApplyTransactionsDto {
   @ApiPropertyOptional({
     type: [BulkTransactionPatchDto],
@@ -527,6 +560,17 @@ export class BulkApplyTransactionsDto {
   @ValidateNested({ each: true })
   @Type(() => BulkSplitDto)
   splits?: BulkSplitDto[];
+
+  @ApiPropertyOptional({
+    type: [BulkTheyPaidDto],
+    description: 'Expenses people paid for me, added to our one-to-one or group',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_BULK_APPLY)
+  @ValidateNested({ each: true })
+  @Type(() => BulkTheyPaidDto)
+  theyPaid?: BulkTheyPaidDto[];
 }
 
 export class SettleTradesDto {

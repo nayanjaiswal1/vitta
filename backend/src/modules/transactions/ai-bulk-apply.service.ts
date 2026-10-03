@@ -1,13 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
-import { AccountType, CategoryKind, LedgerSplitType, Transaction } from '@database/entities';
+import {
+  AccountType,
+  CategoryKind,
+  LedgerSplitType,
+  Transaction,
+  TransactionType,
+  User,
+} from '@database/entities';
 import { round2 } from '@database/common';
 import { AccountsService } from '../accounts/accounts.service';
 import { CategoriesService } from '../categories/categories.service';
 import { GroupsService } from '../groups/groups.service';
 import { TransactionsService } from './transactions.service';
-import { BulkApplyTransactionsDto, BulkSplitDto } from './dto/transaction.dto';
+import { BulkApplyTransactionsDto, BulkSplitDto, BulkTheyPaidDto } from './dto/transaction.dto';
 
 /** Parent for a new category the AI gave none for (mirrors the frontend's AI-edit rule). */
 const FALLBACK_PARENT_CATEGORY = 'Other';
@@ -28,7 +35,7 @@ type GroupWithMembers = Awaited<ReturnType<GroupsService['findAllWithMembers']>>
 /**
  * Everything "AI sync & edit" applies, in one request: creates the new accounts/categories the
  * AI proposed, turns account/category names into ids with one lookup each (not one per row),
- * runs the edits + deletes through `bulkApply`, then the splits with people.
+ * runs the edits + deletes through `bulkApply`, then the splits and settlements with people.
  */
 @Injectable()
 export class AiBulkApplyService {
@@ -83,12 +90,12 @@ export class AiBulkApplyService {
       deleteIds: dto.deleteIds,
     });
     // Splits run after the edits (amount/type may have changed); not part of the change set.
-    const splitErrors = await this.applySplits(userId, dto.splits ?? []);
+    const splitErrors = await this.applyPeople(userId, dto.splits ?? [], dto.theyPaid ?? []);
     const allErrors = [...errors, ...(result.errors ?? [])];
     return {
       ...result,
       errors: allErrors.length ? allErrors : undefined,
-      splitCount: (dto.splits?.length ?? 0) - splitErrors.length,
+      splitCount: (dto.splits?.length ?? 0) + (dto.theyPaid?.length ?? 0) - splitErrors.length,
       splitErrors,
     };
   }
@@ -145,43 +152,90 @@ export class AiBulkApplyService {
     return idByName.get(k);
   }
 
-  private async applySplits(userId: string, splits: BulkSplitDto[]) {
+  /**
+   * The splits, then the expenses people paid for me. Each reuses the person's one-to-one (or the
+   * named group) or creates it; the group list is re-read after a create so the next row with
+   * that person lands in the same group.
+   */
+  private async applyPeople(userId: string, splits: BulkSplitDto[], theyPaid: BulkTheyPaidDto[]) {
     const errors: { id: string; error: string }[] = [];
-    if (!splits.length) return errors;
-    const [groups, rows] = await Promise.all([
-      this.groupsService.findAllWithMembers(userId, { limit: MAX_GROUPS }),
-      this.transactionRepository.find({
-        where: { userId, id: In(splits.map((s) => s.transactionId)) },
-        select: ['id', 'type', 'amount'],
-      }),
-    ]);
-    const byId = new Map(rows.map((t) => [t.id, t]));
-
-    for (const split of splits) {
+    if (!splits.length && !theyPaid.length) return errors;
+    let groups = await this.groupsService.findAllWithMembers(userId, { limit: MAX_GROUPS });
+    const run = async (
+      id: string,
+      people: string[],
+      groupName: string | undefined,
+      write: (target: GroupTarget) => Promise<unknown>,
+    ) => {
       try {
+        const group = this.findGroup(groups, people, groupName, userId);
+        await write(this.groupTarget(people, groupName, userId, group));
+        if (!group) {
+          groups = await this.groupsService.findAllWithMembers(userId, { limit: MAX_GROUPS });
+        }
+      } catch (error) {
+        errors.push({ id, error: (error as Error).message });
+      }
+    };
+
+    const rows = splits.length
+      ? await this.transactionRepository.find({
+          where: { userId, id: In(splits.map((s) => s.transactionId)) },
+          select: ['id', 'type', 'amount'],
+        })
+      : [];
+    const byId = new Map(rows.map((t) => [t.id, t]));
+    for (const split of splits) {
+      await run(split.transactionId, split.with, split.group, (target) => {
         const tx = byId.get(split.transactionId);
         if (!tx) throw new Error('Transaction not found');
-        if (tx.type === 'transfer') throw new Error('a transfer cannot be split');
-        const payload = this.splitPayload(
-          split,
-          Math.abs(Number(tx.amount)),
-          tx.type === 'income',
+        if (tx.type === TransactionType.TRANSFER) throw new Error('a transfer cannot be split');
+        return this.groupsService.splitTransaction(
           userId,
-          this.findGroup(groups, split, userId),
+          tx.id,
+          splitPayload(split, tx, userId, target),
         );
-        await this.groupsService.splitTransaction(userId, split.transactionId, payload);
-      } catch (error) {
-        errors.push({ id: split.transactionId, error: (error as Error).message });
+      });
+    }
+
+    if (theyPaid.length) {
+      const { currency } = await this.transactionRepository.manager.findOneOrFail(User, {
+        where: { id: userId },
+        select: ['id', 'currency'],
+      });
+      for (const [index, entry] of theyPaid.entries()) {
+        await run(`theyPaid:${index}`, [entry.paidBy], entry.group, ({ base, refs }) => {
+          const mine = round2(Math.min(Math.max(entry.myShare ?? entry.amount, 0), entry.amount));
+          const theirs = round2(entry.amount - mine);
+          return this.groupsService.addEntry(
+            userId,
+            {
+              ...base,
+              paidByMemberId: refs[0],
+              splitType: LedgerSplitType.EXACT,
+              splits: {
+                ...(mine > 0 ? { [userId]: mine } : {}),
+                ...(theirs > 0 ? { [refs[0]]: theirs } : {}),
+              },
+            },
+            { description: entry.name, amount: entry.amount, currency, date: new Date(entry.date) },
+          );
+        });
       }
     }
     return errors;
   }
 
   /** The named group, else the one-to-one whose other member is this person. */
-  private findGroup(groups: GroupWithMembers[], split: BulkSplitDto, me: string) {
-    if (split.group) return groups.find((g) => key(g.name) === key(split.group));
-    if (split.with.length !== 1) return undefined;
-    const person = key(split.with[0]);
+  private findGroup(
+    groups: GroupWithMembers[],
+    people: string[],
+    groupName: string | undefined,
+    me: string,
+  ) {
+    if (groupName) return groups.find((g) => key(g.name) === key(groupName));
+    if (people.length !== 1) return undefined;
+    const person = key(people[0]);
     return groups.find(
       (g) =>
         g.type === 'one_to_one' &&
@@ -189,50 +243,73 @@ export class AiBulkApplyService {
     );
   }
 
-  private splitPayload(
-    split: BulkSplitDto,
-    amount: number,
-    isIncome: boolean,
+  /** The group to write to (existing, or created with these people) and each person's member ref. */
+  private groupTarget(
+    people: string[],
+    groupName: string | undefined,
     me: string,
     group?: GroupWithMembers,
-  ) {
-    let base: { groupId: string } | { newGroup: { name: string; participants: object[] } };
-    let refs: string[];
-    if (group) {
-      const idByName = new Map(
-        group.members.filter((m) => m.userId !== me).map((m) => [key(m.displayLabel), m.id]),
-      );
-      refs = split.with.map((name) => {
-        const id = idByName.get(key(name));
-        if (!id) throw new Error(`${name} isn't in ${group.name}`);
-        return id;
-      });
-      base = { groupId: group.id };
-    } else {
-      refs = split.with.map((_, i) => `new:${i}`);
-      base = {
-        newGroup: {
-          name: split.group || split.with.join(', '),
-          participants: split.with.map((displayName) => ({ displayName })),
+  ): GroupTarget {
+    if (!group) {
+      return {
+        refs: people.map((_, i) => `new:${i}`),
+        base: {
+          newGroup: {
+            name: groupName || people.join(', '),
+            participants: people.map((displayName) => ({ displayName })),
+          },
         },
       };
     }
-
-    if (isIncome) {
-      if (refs.length !== 1) throw new Error('Money received can only come from one person');
-      return {
-        ...base,
-        paidByMemberId: refs[0],
-        splitType: LedgerSplitType.EXACT,
-        splits: { [me]: amount },
-      };
-    }
-    const mine = round2(Math.min(Math.max(split.myShare ?? amount / (refs.length + 1), 0), amount));
+    const idByName = new Map(
+      group.members.filter((m) => m.userId !== me).map((m) => [key(m.displayLabel), m.id]),
+    );
     return {
-      ...base,
-      paidByMemberId: me,
-      splitType: LedgerSplitType.EXACT,
-      splits: { ...(mine > 0 ? { [me]: mine } : {}), ...splitEqually(round2(amount - mine), refs) },
+      refs: people.map((name) => {
+        const id = idByName.get(key(name));
+        if (!id) throw new Error(`${name} isn't in ${group.name}`);
+        return id;
+      }),
+      base: { groupId: group.id },
     };
   }
+}
+
+type GroupTarget = {
+  base: { groupId: string } | { newGroup: { name: string; participants: object[] } };
+  refs: string[];
+};
+
+/**
+ * A settlement row links to the person as a payment (its sign says which way); money received
+ * as income was paid by them for me; an expense is split with my share (0 = I lent it all).
+ */
+function splitPayload(
+  split: BulkSplitDto,
+  tx: Pick<Transaction, 'type' | 'amount'>,
+  me: string,
+  { base, refs }: GroupTarget,
+) {
+  const amount = Math.abs(Number(tx.amount));
+  if (tx.type === TransactionType.SETTLEMENT || tx.type === TransactionType.INCOME) {
+    if (refs.length !== 1) throw new Error('Money paid to or from people needs one person');
+  }
+  if (tx.type === TransactionType.SETTLEMENT) {
+    return { ...base, withMemberId: refs[0], splitType: LedgerSplitType.EXACT };
+  }
+  if (tx.type === TransactionType.INCOME) {
+    return {
+      ...base,
+      paidByMemberId: refs[0],
+      splitType: LedgerSplitType.EXACT,
+      splits: { [me]: amount },
+    };
+  }
+  const mine = round2(Math.min(Math.max(split.myShare ?? amount / (refs.length + 1), 0), amount));
+  return {
+    ...base,
+    paidByMemberId: me,
+    splitType: LedgerSplitType.EXACT,
+    splits: { ...(mine > 0 ? { [me]: mine } : {}), ...splitEqually(round2(amount - mine), refs) },
+  };
 }

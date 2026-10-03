@@ -12,6 +12,8 @@ import {
 } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
 export class UpdateSettingsDto {
   @ApiPropertyOptional()
   @IsOptional()
@@ -101,6 +103,20 @@ export class UpdateSettingsDto {
   @IsNumber()
   @Min(0)
   hideAmountsBelow?: number;
+
+  @ApiPropertyOptional({
+    description: 'Tracking starts here (YYYY-MM-DD): older rows are skipped/refused; null clears',
+  })
+  @IsOptional()
+  @Matches(DAY, { message: 'trackingStartDate must be YYYY-MM-DD' })
+  trackingStartDate?: string | null;
+
+  @ApiPropertyOptional({
+    description: 'Transactions up to and including this day (YYYY-MM-DD) are locked; null clears',
+  })
+  @IsOptional()
+  @Matches(DAY, { message: 'lockedUntil must be YYYY-MM-DD' })
+  lockedUntil?: string | null;
 }
 
 export class ParsingPreferencesDto {

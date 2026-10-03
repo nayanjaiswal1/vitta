@@ -20,6 +20,7 @@ import { useCurrency } from '@/hooks/useCurrency';
 import { useDownloadReport, useReportPreview } from '../hooks/useReports';
 import {
   DOWNLOAD_FORMATS,
+  canChangePeriod,
   KIND_META,
   formatValue,
   humanize,
@@ -28,7 +29,7 @@ import {
   valueKind,
 } from '../config/reportMeta';
 import ReportChart from './ReportChart';
-import type { MonthlyReview, Report } from '../types';
+import type { MonthlyReview, Report, ReportPeriod } from '../types';
 
 const RATING_VARIANT: Record<MonthlyReview['rating'], 'success' | 'info' | 'warning' | 'error'> = {
   Excellent: 'success',
@@ -47,10 +48,12 @@ const fmtDate = (d: string) =>
 export function DownloadMenu({
   report,
   month,
+  period,
   size = 'sm',
 }: {
   report: Report;
   month?: string;
+  period?: ReportPeriod;
   size?: 'sm' | 'default';
 }) {
   const download = useDownloadReport();
@@ -66,7 +69,7 @@ export function DownloadMenu({
         {DOWNLOAD_FORMATS.map((f) => (
           <DropdownMenuItem
             key={f.value}
-            onClick={() => download.mutate({ report, format: f.value, month })}
+            onClick={() => download.mutate({ report, format: f.value, month, period })}
           >
             {f.label}
           </DropdownMenuItem>
@@ -76,16 +79,28 @@ export function DownloadMenu({
   );
 }
 
-export default function ReportPreview({ report }: { report: Report }) {
+const COVERS: { value: ReportPeriod; label: string }[] = [
+  { value: 'month', label: 'One month' },
+  { value: 'year', label: 'This year' },
+];
+
+export default function ReportPreview({ report: saved }: { report: Report }) {
+  // View-only: the choice applies to this preview and its downloads, never to the saved report.
+  const [period, setPeriod] = useState<ReportPeriod>(saved.config?.period ?? 'month');
+  const report: Report = { ...saved, config: { ...saved.config, period } };
   const monthly = isMonthly(report);
   const [month, setMonth] = useState('');
-  const { data, isLoading, isFetching, error } = useReportPreview(report.id, month || undefined);
+  const { data, isLoading, isFetching, error } = useReportPreview(
+    report.id,
+    month || undefined,
+    period,
+  );
   const { formatLocale } = useCurrency();
   const fmt = (key: string, value: unknown) => formatValue(key, value, formatLocale);
 
   if (isLoading) {
     return (
-      <div className="space-y-3">
+      <div className="min-h-[70vh] space-y-3">
         <Skeleton className="h-20 w-full" />
         <Skeleton className="h-64 w-full" />
       </div>
@@ -111,13 +126,39 @@ export default function ReportPreview({ report }: { report: Report }) {
   );
 
   return (
-    <div className={`space-y-5 transition-opacity ${isFetching ? 'opacity-60' : ''}`}>
+    // min-h keeps the modal one size while data swaps; the fade covers the content change.
+    <div
+      className={`min-h-[70vh] space-y-5 transition-opacity duration-200 ${
+        isFetching ? 'opacity-60' : ''
+      }`}
+    >
       <div className="flex flex-wrap items-center gap-2">
         <p className="mr-auto text-sm text-muted-foreground">
           {KIND_META[report.kind]?.snapshot
             ? 'As of today'
             : range && `${fmtDate(range.start)} – ${fmtDate(range.end)}`}
         </p>
+        {canChangePeriod(report) && (
+          <div
+            role="group"
+            aria-label="Covers"
+            className="flex overflow-hidden rounded-md border text-sm"
+          >
+            {COVERS.map((c) => (
+              <button
+                key={c.value}
+                type="button"
+                aria-pressed={period === c.value}
+                onClick={() => setPeriod(c.value)}
+                className={`px-2.5 py-1 ${
+                  period === c.value ? 'bg-primary text-primary-foreground' : 'hover:bg-muted/50'
+                }`}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+        )}
         {monthly && (
           <MonthInput
             aria-label="Month"
@@ -125,7 +166,11 @@ export default function ReportPreview({ report }: { report: Report }) {
             onChange={setMonth}
           />
         )}
-        <DownloadMenu report={report} month={monthly ? month || undefined : undefined} />
+        <DownloadMenu
+          report={report}
+          month={monthly ? month || undefined : undefined}
+          period={canChangePeriod(report) ? period : undefined}
+        />
       </div>
 
       {summary.length > 0 && (

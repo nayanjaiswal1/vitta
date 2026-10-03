@@ -12,6 +12,8 @@
  * - API response types: BulkImportResponse, ParsedTransaction variants
  */
 
+import type { TransactionKind } from '@/features/transactions/utils/transactionKind';
+
 // ==================== Core Entity Types (Re-exported from Shared) ====================
 
 export type {
@@ -82,7 +84,7 @@ export interface TransactionSourceLink {
  */
 export interface TransactionFormData {
   /** 'refund' is sent to the API as an expense with a negative amount. */
-  type: 'expense' | 'income' | 'transfer' | 'refund';
+  type: TransactionKind;
   amount?: number;
   /** Transfers only: the account the money goes to. */
   transferToAccountId?: string;

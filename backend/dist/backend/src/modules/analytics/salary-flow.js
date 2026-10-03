@@ -166,7 +166,11 @@ function buildSalaryFlow({ month, accounts, transactions, budgets = [], accountI
     (a, b) => isoDay(b.date).localeCompare(isoDay(a.date)) || Number(b.amount) - Number(a.amount),
   );
   const uncategorised = newestFirst.filter(
-    (t) => t.type !== entities_1.TransactionType.TRANSFER && !t.categoryId && !t.lineItems?.length,
+    (t) =>
+      (t.type === entities_1.TransactionType.EXPENSE ||
+        t.type === entities_1.TransactionType.INCOME) &&
+      !t.categoryId &&
+      !t.lineItems?.length,
   );
   return {
     ...base,

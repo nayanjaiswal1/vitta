@@ -49,6 +49,7 @@ import { DocumentProcessingResponse } from '@database/entities/document-processi
 import { RecordTransactionSettlementDto } from './dto/record-transaction-settlement.dto';
 import { TransactionCollaborationService } from './transaction-collaboration.service';
 import { amountError, applyBalanceEffects } from './balance-effects';
+import { assertDatesEditable, lockError, loadDateWindow } from './date-window';
 import { buildLineItems } from './line-items';
 import { transactionSnapshot } from '../change-history/snapshot';
 
@@ -193,6 +194,7 @@ export class TransactionsService {
     if (!input.lineItems?.length && (input.amount === undefined || input.amount === null)) {
       throw new BadRequestException('amount is required');
     }
+    await assertDatesEditable(manager, userId, input.date);
 
     let account = accountCache?.get(input.accountId);
 
@@ -331,7 +333,7 @@ export class TransactionsService {
       const accountCache = new Map<string, Account>();
       const savedTransactions: Transaction[] = [];
 
-      for (const input of inputs) {
+      for (const input of await this.unlockedOnly(manager, userId, inputs)) {
         const saved = await this.createCanonicalInManager(manager, userId, input, accountCache);
         savedTransactions.push(saved);
       }
@@ -344,6 +346,16 @@ export class TransactionsService {
     return Promise.all(
       created.map((transaction) => this.serializeTransactionView(transaction)),
     ) as unknown as Transaction[];
+  }
+
+  /** Imports skip rows inside the locked range instead of failing the whole batch. */
+  async unlockedOnly<T extends { date: Date | string }>(
+    manager: EntityManager,
+    userId: string,
+    inputs: T[],
+  ): Promise<T[]> {
+    const window = await loadDateWindow(manager, userId);
+    return inputs.filter((input) => !lockError(window, input.date));
   }
 
   async removeStatementTransactions(userId: string, importLogId: string): Promise<number> {
@@ -476,7 +488,7 @@ export class TransactionsService {
 
     if (filters?.search) {
       queryBuilder.andWhere(
-        "(transaction.name ILIKE :search OR transaction.metadata->>'statementText' ILIKE :search OR category.name ILIKE :search OR account.name ILIKE :search)",
+        "(transaction.name ILIKE :search OR transaction.metadata->>'statementText' ILIKE :search OR category.name ILIKE :search OR account.name ILIKE :search OR ABS(transaction.amount)::text ILIKE :search)",
         { search: `%${filters.search}%` },
       );
     }
@@ -717,6 +729,12 @@ export class TransactionsService {
       })) as Transaction;
 
       this.assertVersionCompatibility(transaction, updateDto.version);
+      await assertDatesEditable(
+        manager,
+        userId,
+        transaction.date,
+        ...(updateDto.date ? [updateDto.date] : []),
+      );
 
       if (
         updateDto.type !== undefined &&
@@ -960,6 +978,8 @@ export class TransactionsService {
         relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
       })) as Transaction;
 
+      await assertDatesEditable(manager, userId, transaction.date);
+
       // Store old values for audit log
       const oldValues = this.serializeTransaction(transaction);
 
@@ -993,6 +1013,7 @@ export class TransactionsService {
       });
       if (!row) throw new NotFoundException('Transaction not found');
       if (!row.deletedAt) return;
+      await assertDatesEditable(manager, userId, row.date);
 
       await transactionRepo.restore(id);
       await applyBalanceEffects(manager, row, 1);

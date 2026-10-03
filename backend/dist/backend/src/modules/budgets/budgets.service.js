@@ -34,6 +34,7 @@ var __param =
 Object.defineProperty(exports, '__esModule', { value: true });
 exports.BudgetsService = void 0;
 const common_1 = require('@nestjs/common');
+const date_window_1 = require('../transactions/date-window');
 const typeorm_1 = require('@nestjs/typeorm');
 const typeorm_2 = require('typeorm');
 const entities_1 = require('../../database/entities');
@@ -64,6 +65,34 @@ let BudgetsService = class BudgetsService {
     this.subscriptionsService = subscriptionsService;
     this.auditService = auditService;
     this.cacheService = cacheService;
+  }
+  async duplicateToNextMonth(id, userId) {
+    const b = await this.budgetRepository.findOne({ where: { id, userId } });
+    if (!b) throw new common_1.NotFoundException('Budget not found');
+    const shift = (value) => {
+      const [y, m, d] = String(value).slice(0, 10).split('-').map(Number);
+      const nextLast = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      const wasMonthEnd = d === new Date(Date.UTC(y, m, 0)).getUTCDate();
+      return new Date(Date.UTC(y, m, wasMonthEnd ? nextLast : Math.min(d, nextLast)))
+        .toISOString()
+        .slice(0, 10);
+    };
+    return this.create(userId, {
+      name: b.name,
+      amount: Number(b.amount),
+      period: b.period,
+      type: b.scope,
+      startDate: shift(b.startDate),
+      endDate: b.endDate ? shift(b.endDate) : undefined,
+      currency: b.currency,
+      categoryId: b.categoryId ?? undefined,
+      tagId: b.tagId ?? undefined,
+      accountId: b.accountId ?? undefined,
+      groupId: b.ledgerGroupId ?? undefined,
+      alertEnabled: b.alertEnabled,
+      alertThreshold: b.alertThresholdPercent,
+      notes: b.notes ?? undefined,
+    });
   }
   async create(userId, createDto) {
     if (createDto.idempotencyKey) {
@@ -470,6 +499,8 @@ let BudgetsService = class BudgetsService {
     const spentMap = new Map();
     if (budgets.length === 0) return spentMap;
     const userId = budgets[0].userId;
+    const from = (budget) =>
+      (0, date_window_1.countedFrom)(this.transactionRepository.manager, userId, budget.startDate);
     const categoryBudgets = budgets.filter((b) => b.scope === 'category' && b.categoryId);
     const tagBudgets = budgets.filter((b) => b.scope === 'tag' && b.tagId);
     const overallBudgets = budgets.filter((b) => b.scope !== 'category' && b.scope !== 'tag');
@@ -500,7 +531,7 @@ let BudgetsService = class BudgetsService {
             AND t.deleted_at IS NULL
         ) sub
         `,
-        [userId, budget.categoryId, budget.startDate, budget.endDate],
+        [userId, budget.categoryId, await from(budget), budget.endDate],
       );
       const total = result?.[0]?.total;
       return { budgetId: budget.id, spent: total ? Number(total) : 0 };
@@ -513,7 +544,7 @@ let BudgetsService = class BudgetsService {
         .where('t.userId = :userId', { userId })
         .andWhere('t.type = :type', { type: entities_1.TransactionType.EXPENSE })
         .andWhere('tagLink.tagId = :tagId', { tagId: budget.tagId })
-        .andWhere('t.date >= :startDate', { startDate: budget.startDate })
+        .andWhere('t.date >= :startDate', { startDate: await from(budget) })
         .andWhere('t.date <= :endDate', { endDate: budget.endDate })
         .andWhere('t.deletedAt IS NULL')
         .getRawOne();
@@ -525,7 +556,7 @@ let BudgetsService = class BudgetsService {
         .select('COALESCE(SUM(t.amount), 0)', 'total')
         .where('t.userId = :userId', { userId })
         .andWhere('t.type = :type', { type: entities_1.TransactionType.EXPENSE })
-        .andWhere('t.date >= :startDate', { startDate: budget.startDate })
+        .andWhere('t.date >= :startDate', { startDate: await from(budget) })
         .andWhere('t.date <= :endDate', { endDate: budget.endDate })
         .getRawOne();
       return { budgetId: budget.id, spent: Number(result?.total) || 0 };

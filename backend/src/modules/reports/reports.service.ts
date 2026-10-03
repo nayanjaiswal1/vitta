@@ -308,9 +308,16 @@ export class ReportsService {
   }
 
   /** `month` (YYYY-MM) previews a monthly report for that month instead of the current one. */
-  async previewReport(id: string, userId: string, month?: string): Promise<any> {
+  /** `period` is a one-off view choice; it is never written to the saved report. */
+  async previewReport(
+    id: string,
+    userId: string,
+    month?: string,
+    period?: 'month' | 'year',
+  ): Promise<any> {
     const report = await this.findOne(id, userId);
-    const previewReport = { ...report, config: withMonth(report.config, month) };
+    const config = period ? { ...report.config, period } : report.config;
+    const previewReport = { ...report, config: withMonth(config, month) };
 
     // Totals cover the whole period; only the row list is capped.
     const reportData = await this.reportGeneratorService.generateReportData(previewReport, userId);

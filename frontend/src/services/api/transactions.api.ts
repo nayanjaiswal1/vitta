@@ -18,6 +18,7 @@ export const transactionsApi = {
     updates?: Record<string, unknown>[];
     deleteIds?: string[];
     splits?: Record<string, unknown>[];
+    theyPaid?: object[];
     newAccounts?: { name: string; type: string }[];
     newCategories?: { name: string; parent?: string }[];
   }): ApiResponse<{

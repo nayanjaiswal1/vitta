@@ -62,6 +62,8 @@ export class UserSettingsService {
     if (dto.monthlyIncome !== undefined) prefs.monthlyIncome = dto.monthlyIncome;
     if (dto.fixedExpenses !== undefined) prefs.fixedExpenses = dto.fixedExpenses;
     if (dto.hideAmountsBelow !== undefined) prefs.hideAmountsBelow = dto.hideAmountsBelow;
+    if (dto.trackingStartDate !== undefined) prefs.trackingStartDate = dto.trackingStartDate;
+    if (dto.lockedUntil !== undefined) prefs.lockedUntil = dto.lockedUntil;
 
     settings.preferences = prefs;
     await this.userSettingsRepository.save(settings);

@@ -50,6 +50,8 @@ export enum TransactionType {
   INCOME = 'income',
   EXPENSE = 'expense',
   TRANSFER = 'transfer',
+  /** Money paid to (positive) or received from (negative) a person, settled in their group. */
+  SETTLEMENT = 'settlement',
 }
 
 export enum TransactionStatus {

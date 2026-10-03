@@ -226,7 +226,10 @@ export function buildSalaryFlow({
     (a, b) => isoDay(b.date).localeCompare(isoDay(a.date)) || Number(b.amount) - Number(a.amount),
   );
   const uncategorised = newestFirst.filter(
-    (t) => t.type !== TransactionType.TRANSFER && !t.categoryId && !t.lineItems?.length,
+    (t) =>
+      (t.type === TransactionType.EXPENSE || t.type === TransactionType.INCOME) &&
+      !t.categoryId &&
+      !t.lineItems?.length,
   );
 
   return {

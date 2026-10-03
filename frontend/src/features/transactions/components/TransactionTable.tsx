@@ -90,7 +90,11 @@ export function TransactionTable({
       name: t.name ?? '',
       category: t.category?.name ?? categoryName.get(t.categoryId) ?? '',
       account: t.type === 'transfer' && to ? `${from} → ${to}` : from,
-      amount: `${t.type === 'income' ? '+' : ''}${Number(t.amount)}`,
+      // A settlement's sign is its direction: received (negative) shows as "+".
+      amount:
+        t.type === 'settlement'
+          ? `${Number(t.amount) < 0 ? '+' : ''}${Math.abs(Number(t.amount))}`
+          : `${t.type === 'income' ? '+' : ''}${Number(t.amount)}`,
     };
   };
 
@@ -190,10 +194,19 @@ export function TransactionTable({
       }
       if (touched('amount') || touched('account')) {
         // "+500" is income, a plain number is an expense; "A → B" in Account is a transfer.
+        // A settlement stays one: "+" is money received from the person (a negative amount).
         const amount = Number(cell('amount').replace(/^\+/, ''));
+        const plus = cell('amount').startsWith('+');
+        const settlement = !transfer && original?.type === 'settlement';
         if (!cell('amount') || isNaN(amount)) errors.push(`${line}: amount must be a number`);
-        else fields.amount = amount;
-        fields.type = transfer ? 'transfer' : cell('amount').startsWith('+') ? 'income' : 'expense';
+        else fields.amount = settlement && plus ? -Math.abs(amount) : amount;
+        fields.type = transfer
+          ? 'transfer'
+          : settlement
+            ? 'settlement'
+            : plus
+              ? 'income'
+              : 'expense';
       }
 
       if (original) {

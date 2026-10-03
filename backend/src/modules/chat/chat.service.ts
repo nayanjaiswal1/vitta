@@ -1,4 +1,5 @@
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import { findCounted } from '../transactions/date-window';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
@@ -339,7 +340,7 @@ export class ChatService {
 
     const endDate = params.endDate || new Date();
 
-    const transactions = await this.transactionRepository.find({
+    const transactions = await findCounted(this.transactionRepository, {
       where: {
         userId,
         type: TransactionType.EXPENSE,
@@ -468,7 +469,7 @@ export class ChatService {
       }
     }
 
-    const transactions = await this.transactionRepository.find({
+    const transactions = await findCounted(this.transactionRepository, {
       where,
       take: 20,
       order: { date: 'DESC' },

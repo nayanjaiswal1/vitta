@@ -1,6 +1,7 @@
 import { Injectable, Inject, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between, MoreThanOrEqual, LessThanOrEqual } from 'typeorm';
+import { findCounted } from '../transactions/date-window';
 import { ConfigService } from '@nestjs/config';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
@@ -172,7 +173,7 @@ export class InsightsService {
     const money = await this.moneyFormatter(userId);
     const insights: InsightDto[] = [];
 
-    const transactions = await this.transactionRepository.find({
+    const transactions = await findCounted(this.transactionRepository, {
       where: {
         userId,
         type: TransactionType.EXPENSE,
@@ -190,7 +191,7 @@ export class InsightsService {
     const prevStartDate = new Date(startDate.getTime() - periodLength);
     const prevEndDate = startDate;
 
-    const prevTransactions = await this.transactionRepository.find({
+    const prevTransactions = await findCounted(this.transactionRepository, {
       where: {
         userId,
         type: TransactionType.EXPENSE,
@@ -394,7 +395,7 @@ export class InsightsService {
     const money = await this.moneyFormatter(userId);
     const insights: InsightDto[] = [];
 
-    const transactions = await this.transactionRepository.find({
+    const transactions = await findCounted(this.transactionRepository, {
       where: {
         userId,
         type: TransactionType.EXPENSE,
@@ -403,7 +404,7 @@ export class InsightsService {
       relations: ['category'],
     });
 
-    const income = await this.transactionRepository.find({
+    const income = await findCounted(this.transactionRepository, {
       where: {
         userId,
         type: TransactionType.INCOME,
@@ -472,7 +473,7 @@ export class InsightsService {
     const money = await this.moneyFormatter(userId);
     const insights: InsightDto[] = [];
 
-    const transactions = await this.transactionRepository.find({
+    const transactions = await findCounted(this.transactionRepository, {
       where: {
         userId,
         type: TransactionType.EXPENSE,
@@ -485,7 +486,7 @@ export class InsightsService {
     const historicalStartDate = new Date(startDate);
     historicalStartDate.setMonth(historicalStartDate.getMonth() - 3);
 
-    const historicalTransactions = await this.transactionRepository.find({
+    const historicalTransactions = await findCounted(this.transactionRepository, {
       where: {
         userId,
         type: TransactionType.EXPENSE,
@@ -605,7 +606,7 @@ export class InsightsService {
     threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
 
     const [transactions, budgets] = await Promise.all([
-      this.transactionRepository.find({
+      findCounted(this.transactionRepository, {
         where: {
           userId,
           date: Between(threeMonthsAgo, now),
@@ -737,7 +738,7 @@ export class InsightsService {
     const money = await this.moneyFormatter(userId);
     const opportunities: SavingsOpportunityDto[] = [];
 
-    const transactions = await this.transactionRepository.find({
+    const transactions = await findCounted(this.transactionRepository, {
       where: {
         userId,
         type: TransactionType.EXPENSE,
@@ -840,7 +841,7 @@ export class InsightsService {
     const dayOfMonth = now.getDate();
     const projection = getDaysInMonth(now) / dayOfMonth;
 
-    const allTransactions = await this.transactionRepository.find({
+    const allTransactions = await findCounted(this.transactionRepository, {
       where: {
         userId,
         type: TransactionType.EXPENSE,
@@ -901,7 +902,7 @@ export class InsightsService {
     const threeMonthsAgo = new Date(now);
     threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
 
-    const transactions = await this.transactionRepository.find({
+    const transactions = await findCounted(this.transactionRepository, {
       where: {
         userId,
         date: Between(threeMonthsAgo, now),
@@ -980,7 +981,7 @@ export class InsightsService {
 
     try {
       const [transactions, budgets] = await Promise.all([
-        this.transactionRepository.find({
+        findCounted(this.transactionRepository, {
           where: {
             userId,
             date: Between(startDate, endDate),
@@ -1264,7 +1265,7 @@ Focus on unique insights not covered in existing analysis. Be specific and actio
       where.categoryId = budget.categoryId;
     }
 
-    const transactions = await this.transactionRepository.find({ where });
+    const transactions = await findCounted(this.transactionRepository, { where });
     return transactions.reduce((sum, t) => sum + Number(t.amount), 0);
   }
 }

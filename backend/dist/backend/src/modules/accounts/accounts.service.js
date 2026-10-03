@@ -41,6 +41,7 @@ const entities_1 = require('../../database/entities');
 const encryption_util_1 = require('../../common/utils/encryption.util');
 const audit_service_1 = require('../audit/audit.service');
 const entities_2 = require('../../database/entities');
+const balance_effects_1 = require('../transactions/balance-effects');
 const INVESTED_BALANCE_SQL = `COALESCE(SUM(account.balance) FILTER (WHERE account.type = '${entities_1.AccountType.INVESTMENT}'), 0)`;
 let AccountsService = (AccountsService_1 = class AccountsService {
   constructor(accountRepository, dataSource, auditService) {
@@ -161,6 +162,16 @@ let AccountsService = (AccountsService_1 = class AccountsService {
     }
     return this.decryptAccountPassword(account);
   }
+  async findDetail(id, userId) {
+    const account = await this.findOne(id, userId, { includeInactive: true });
+    const calculatedBalance = await (0, balance_effects_1.balanceEffectAfter)(
+      this.accountRepository.manager,
+      userId,
+      id,
+      '0001-01-01',
+    );
+    return { ...account, calculatedBalance };
+  }
   async update(id, userId, updateDto) {
     const account = await this.accountRepository.findOne({ where: { id, userId } });
     if (!account) throw new common_1.NotFoundException('Account not found');
@@ -173,7 +184,11 @@ let AccountsService = (AccountsService_1 = class AccountsService {
     const updateData = {
       ...(updateDto.name !== undefined && { name: updateDto.name }),
       ...(updateDto.type !== undefined && { type: updateDto.type }),
-      ...(updateDto.balance !== undefined && { balance: updateDto.balance }),
+      ...(updateDto.balance !== undefined && {
+        balance: updateDto.balance,
+        lastReconciledAt: new Date(),
+        lastReconciledBalance: updateDto.balance,
+      }),
       ...(updateDto.currency !== undefined && { currency: updateDto.currency }),
       ...(updateDto.institution !== undefined && { bankName: updateDto.institution }),
       ...(updateDto.accountNumber !== undefined && {

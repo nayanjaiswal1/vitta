@@ -13,7 +13,7 @@ const CURRENCY_OPTIONS = Object.values(SUPPORTED_CURRENCIES).map((c) => ({
 
 export const transactionSchema = z
   .object({
-    type: z.enum(['expense', 'income', 'transfer', 'refund'], {
+    type: z.enum(['expense', 'income', 'transfer', 'refund', 'settlement'], {
       required_error: 'Transaction type is required',
     }),
     transferToAccountId: z.string().optional(),

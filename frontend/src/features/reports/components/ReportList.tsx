@@ -2,7 +2,6 @@ import { Copy, Eye, History, Pencil, Trash2 } from 'lucide-react';
 import { ConfigDrivenMenu, type MenuActionItem } from '@/components/shared/ConfigDrivenMenu';
 import { KIND_META, periodLabel } from '../config/reportMeta';
 import type { Report } from '../types';
-import { DownloadMenu } from './ReportPreview';
 
 export interface ReportActions {
   onOpen: (report: Report) => void;
@@ -14,7 +13,7 @@ export interface ReportActions {
 
 export default function ReportList({ reports, ...actions }: { reports: Report[] } & ReportActions) {
   return (
-    <ul className="divide-y overflow-hidden rounded-lg border bg-card">
+    <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
       {reports.map((report) => {
         const meta = KIND_META[report.kind] ?? KIND_META.custom;
         const Icon = meta.icon;
@@ -44,7 +43,10 @@ export default function ReportList({ reports, ...actions }: { reports: Report[] 
         ];
 
         return (
-          <li key={report.id} className="flex items-center gap-3 px-3 py-2.5 hover:bg-muted/40">
+          <li
+            key={report.id}
+            className="flex items-center gap-2 rounded-lg border bg-card p-3 transition-colors hover:border-primary/50 hover:bg-primary/5"
+          >
             <button
               type="button"
               onClick={() => actions.onOpen(report)}
@@ -60,9 +62,6 @@ export default function ReportList({ reports, ...actions }: { reports: Report[] 
                 </span>
               </span>
             </button>
-            <div className="hidden sm:block">
-              <DownloadMenu report={report} />
-            </div>
             <ConfigDrivenMenu
               label="Report"
               actions={menu}

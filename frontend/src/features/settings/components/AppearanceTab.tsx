@@ -1,12 +1,76 @@
 import ThemeToggle from '@/components/theme/ThemeToggle';
 import { useTheme } from '@/contexts/ThemeContext';
-import { Sun, Moon, Monitor, Globe, Languages, Coins } from 'lucide-react';
+import { Sun, Moon, Monitor, Globe, Languages, Coins, CalendarClock, Lock } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { SUPPORTED_CURRENCIES, usePreferencesStore } from '@/stores/preferencesStore';
-import { useUpdateUserSettings } from '@/hooks/useUserSettings';
+import { useUpdateUserSettings, useUserSettings } from '@/hooks/useUserSettings';
+import { DatePicker } from '@/components/ui/date-picker';
+import { Button } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 import { useLocale } from '@/hooks/useLocale';
 import { useTranslation } from 'react-i18next';
+
+const DATE_SETTINGS = [
+  {
+    key: 'trackingStartDate',
+    icon: CalendarClock,
+    label: 'Start tracking from',
+    hint: 'Older transactions are kept and listed, but left out of totals, budgets, reports and insights. Account balances stay real.',
+  },
+  {
+    key: 'lockedUntil',
+    icon: Lock,
+    label: 'Lock transactions up to',
+    hint: 'Transactions on or before this day can’t be added, edited or deleted (imports skip them), so closed months stay put.',
+  },
+] as const;
+
+/** Tracking start (calculations ignore older rows) + lock date (no writes); both server-side. */
+function TransactionDates() {
+  const { data: settings } = useUserSettings();
+  const saveSettings = useUpdateUserSettings();
+  const save = (key: string, value: string | null) =>
+    saveSettings.mutate(
+      { [key]: value },
+      { onError: () => toast.error('Could not save this date') },
+    );
+
+  return (
+    <div className="space-y-4">
+      {DATE_SETTINGS.map(({ key, icon: Icon, label, hint }) => {
+        const value: string = settings?.preferences?.[key] ?? '';
+        return (
+          <div key={key}>
+            <label className="mb-3 flex items-center gap-2 text-sm font-medium text-foreground">
+              <Icon className="h-4 w-4" />
+              {label}
+            </label>
+            <div className="flex items-center gap-2">
+              <DatePicker
+                value={value}
+                onChange={(v) => save(key, v)}
+                placeholder="Not set"
+                disabled={saveSettings.isPending}
+                aria-label={label}
+              />
+              {value && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={saveSettings.isPending}
+                  onClick={() => save(key, null)}
+                >
+                  Clear
+                </Button>
+              )}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function AppearanceTab() {
   const { theme, actualTheme } = useTheme();
@@ -94,6 +158,8 @@ export default function AppearanceTab() {
           </div>
         )}
       </div>
+
+      <TransactionDates />
 
       {/* Theme Settings */}
       <div className="space-y-4">

@@ -4,6 +4,7 @@ import { useCurrency } from '@/hooks/useCurrency';
 import type { Transaction } from '@/types/entities';
 import { Button } from '@/design-system';
 import { TransactionIcon } from '@/features/transactions/components/TransactionIcon';
+import { isInflow } from '@/features/transactions/utils/transactionKind';
 
 interface Props {
   transactions: Transaction[];
@@ -51,10 +52,10 @@ export function RecentTransactionsWidget({ transactions, onViewAll }: Props) {
             </div>
             <p
               className={`text-sm font-semibold font-mono ${
-                transaction.type === 'income' ? 'text-success' : 'text-foreground'
+                isInflow(transaction) ? 'text-success' : 'text-foreground'
               }`}
             >
-              {transaction.type === 'income' ? '+' : '-'}
+              {isInflow(transaction) ? '+' : '-'}
               {symbol()}
               {Math.abs(Number(transaction.amount) || 0).toFixed(2)}
             </p>
