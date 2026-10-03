@@ -37,7 +37,6 @@ const CategoryDetailPage = lazy(() => import('@features/settings/pages/CategoryD
 const TagDetailPage = lazy(() => import('@features/settings/pages/TagDetailPage'));
 const ActivityLogPage = lazy(() => import('@features/audit/pages/ActivityLogPage'));
 const BalanceTrackerPage = lazy(() => import('@features/balance-tracker/pages/BalanceTrackerPage'));
-const DataQualityPage = lazy(() => import('@features/data-quality/pages/DataQualityPage'));
 const JobsPage = lazy(() => import('@features/admin/pages/JobsPage'));
 const SuperAdminPage = lazy(() => import('@features/admin/pages/SuperAdminPage'));
 const McpConsentPage = lazy(() => import('@features/mcp/pages/McpConsentPage'));
@@ -270,7 +269,7 @@ export const protectedRoutes: RouteObject[] = [
   },
   {
     path: '/data-quality',
-    element: <DataQualityPage />,
+    element: <Navigate to="/analytics?tab=data-quality" replace />,
   },
   {
     path: '/import',

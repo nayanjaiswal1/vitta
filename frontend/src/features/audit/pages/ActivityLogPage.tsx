@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useAuditLogs, useAuditStatistics, useRefreshAuditLogs } from '../hooks/useAudit';
-import { FieldDiff } from '@components/audit/FieldDiff';
+import { FieldDiff, diffText } from '@components/audit/FieldDiff';
 import { Activity, Search, Download, AlertCircle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs } from '@components/tabs';
+import { useUrlTab } from '@hooks/useUrlTab';
 import { selectClassName } from '@/components/ui/select';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -20,10 +21,10 @@ interface AuditLog {
   createdAt: string;
 }
 
-type TabType = 'overview' | 'logs';
+const TABS = ['logs', 'overview'] as const;
 
 export const ActivityLogPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<TabType>('logs');
+  const [activeTab, setActiveTab] = useUrlTab(TABS);
   const [page, setPage] = useState(1);
   const limit = 50;
 
@@ -92,7 +93,10 @@ export const ActivityLogPage: React.FC = () => {
       log.entityType,
       log.description || '',
       Object.keys(log.changes || {})
-        .map((key) => `${key}: ${log.changes[key].before} → ${log.changes[key].after}`)
+        .map(
+          (key) =>
+            `${key}: ${diffText(log.changes[key].before)} → ${diffText(log.changes[key].after)}`,
+        )
         .join('; '),
     ]);
 
@@ -271,7 +275,7 @@ export const ActivityLogPage: React.FC = () => {
               { id: 'logs', label: 'Activity Logs' },
             ]}
             activeTab={activeTab}
-            onTabChange={(id) => setActiveTab(id as TabType)}
+            onTabChange={setActiveTab}
             variant="underline"
             className="!border-b-0"
           />

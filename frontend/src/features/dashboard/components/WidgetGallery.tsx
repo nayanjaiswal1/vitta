@@ -12,6 +12,7 @@ interface Props {
 }
 
 const categoryLabels: Record<WidgetCategory, string> = {
+  'salary-flow': 'Salary Flow',
   financial: 'Financial',
   budgets: 'Budgets',
   analytics: 'Analytics',

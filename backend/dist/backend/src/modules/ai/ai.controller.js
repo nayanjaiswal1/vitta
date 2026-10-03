@@ -33,16 +33,7 @@ let AiController = class AiController {
         return this.aiService.autoCategorize(userId, dto);
     }
     async autoCategorBulk(userId, dto) {
-        const results = await Promise.all(dto.transactions.map(async (tx) => {
-            try {
-                const result = await this.aiService.autoCategorize(userId, tx);
-                return { success: true, ...result };
-            }
-            catch (error) {
-                return { success: false, error: error.message };
-            }
-        }));
-        return { results };
+        return this.aiService.categorizeBulk(userId, dto.transactions);
     }
     parseReceipt(dto) {
         return this.aiService.parseReceipt(dto);

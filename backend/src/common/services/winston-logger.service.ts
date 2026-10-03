@@ -47,8 +47,8 @@ export class WinstonLoggerService implements LoggerService {
       }),
     );
 
-    // File transports (production only)
-    if (!isDevelopment) {
+    // File transports (all environments, so dev errors are readable without the terminal)
+    {
       // Combined logs
       transports.push(
         new DailyRotateFile({

@@ -125,6 +125,24 @@ if not exist "frontend\node_modules" (
     echo [OK] Frontend dependencies installed
 )
 
+REM --- Prod data + migrations (before the API starts) -----------------------
+REM Dumps prod (falls back to the last saved dump), loads it into local postgres,
+REM then runs every migration. Needs bash (Git Bash) on PATH.
+where bash >nul 2>&1
+if errorlevel 1 (
+    echo [ERROR] bash not found in PATH ^(install Git for Windows^). Needed for scripts\sync-prod-db.sh.
+    pause
+    exit /b 1
+)
+echo.
+echo [^>] Loading prod data and running migrations...
+bash scripts/sync-prod-db.sh --db-only
+if errorlevel 1 (
+    echo [ERROR] Prod data load / migrations failed. See output above.
+    pause
+    exit /b 1
+)
+
 REM --- 3/4 Backend (own window so logs stay visible and it survives) ---------
 echo.
 echo [2/3] Starting Backend (NestJS) in a new window...

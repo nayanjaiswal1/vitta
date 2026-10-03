@@ -16,5 +16,12 @@ export class UserDashboardPreference extends BaseEntity {
     default: () => "'[]'::jsonb",
     comment: 'Ordered array of widget config objects',
   })
-  widgets!: Array<{ id: string; kind: string; position: number; config?: Record<string, unknown> }>;
+  widgets!: Array<{
+    id: string;
+    type: string;
+    position: number;
+    size: 'small' | 'medium' | 'large' | 'full-width';
+    visible: boolean;
+    config?: Record<string, unknown>;
+  }>;
 }

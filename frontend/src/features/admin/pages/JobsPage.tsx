@@ -18,8 +18,12 @@ import {
   AlertDialogTitle,
 } from '@/design-system';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { useUrlTab } from '@hooks/useUrlTab';
+
+const TABS = ['overview', 'jobs', 'queues'] as const;
 
 export default function JobsPageRedesigned() {
+  const [tab, setTab] = useUrlTab(TABS);
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [showDetails, setShowDetails] = useState(false);
   const [showRetryDialog, setShowRetryDialog] = useState(false);
@@ -94,7 +98,7 @@ export default function JobsPageRedesigned() {
       />
 
       {/* Tabs */}
-      <Tabs defaultValue="overview" className="space-y-6">
+      <Tabs value={tab} onValueChange={setTab} className="space-y-6">
         <div className="rounded-xl border border-border bg-card shadow-card overflow-hidden">
           <div className="p-4 border-b border-border bg-muted/30">
             <TabsList className="inline-flex p-1 bg-muted rounded-lg">

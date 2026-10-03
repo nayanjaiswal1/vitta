@@ -11,9 +11,20 @@ import { StatCards } from '../components/StatCards';
 import { RecentTransactionsWidget } from '../components/RecentTransactionsWidget';
 import { BudgetProgressWidget } from '../components/BudgetProgressWidget';
 import { InvestmentsWidget } from '../components/InvestmentsWidget';
+import {
+  SalaryAttentionWidget,
+  SalaryDiagramWidget,
+  SalaryExpensesWidget,
+  SalaryFlowHeaderWidget,
+  SalaryInvestmentsWidget,
+  SalaryRecentWidget,
+  SalaryStatsWidget,
+  SalaryTransfersWidget,
+} from '../../salary-flow/widgets/SalaryFlowWidgets';
 
 export type WidgetSize = 'small' | 'medium' | 'large' | 'full-width';
-export type WidgetCategory = 'financial' | 'budgets' | 'analytics' | 'goals' | 'investments';
+export type WidgetCategory =
+  'salary-flow' | 'financial' | 'budgets' | 'analytics' | 'goals' | 'investments';
 
 export interface WidgetDefinition {
   id: string;
@@ -28,9 +39,107 @@ export interface WidgetDefinition {
   requiresData?: string[];
   minWidth?: number;
   maxWidth?: number;
+  /** Fetches its own data, so the dashboard renders it without props. */
+  selfContained?: boolean;
+  /** Draws its own panel, so the wrapper adds no card around it. */
+  bare?: boolean;
 }
 
+const salaryWidget = (
+  type: string,
+  name: string,
+  description: string,
+  component: React.ComponentType,
+  defaultSize: WidgetSize,
+  allowedSizes: WidgetSize[],
+): WidgetDefinition => ({
+  id: type,
+  type,
+  name,
+  description,
+  category: 'salary-flow',
+  defaultSize,
+  allowedSizes,
+  component,
+  icon: 'Wallet',
+  selfContained: true,
+  bare: true,
+});
+
+const FULL: WidgetSize[] = ['full-width'];
+const FLEX: WidgetSize[] = ['medium', 'large', 'full-width'];
+
+const salaryFlowWidgets = Object.fromEntries(
+  [
+    salaryWidget(
+      'salary-header',
+      'Salary Flow: Month & Account',
+      'Pick the month and the salary account for every Salary Flow widget',
+      SalaryFlowHeaderWidget,
+      'full-width',
+      FULL,
+    ),
+    salaryWidget(
+      'salary-stats',
+      'Salary Flow: Summary',
+      'Salary received, transferred, spent, invested and remaining',
+      SalaryStatsWidget,
+      'full-width',
+      FULL,
+    ),
+    salaryWidget(
+      'salary-diagram',
+      'Salary Flow: Diagram',
+      'Salary to accounts, categories and what is left',
+      SalaryDiagramWidget,
+      'full-width',
+      FULL,
+    ),
+    salaryWidget(
+      'salary-transfers',
+      'Salary Flow: Transfers',
+      'Where your salary account moved money to',
+      SalaryTransfersWidget,
+      'medium',
+      FLEX,
+    ),
+    salaryWidget(
+      'salary-expenses',
+      'Salary Flow: Expenses',
+      'Spending by category or account',
+      SalaryExpensesWidget,
+      'medium',
+      FLEX,
+    ),
+    salaryWidget(
+      'salary-investments',
+      'Salary Flow: Investments',
+      'Money moved into investment accounts',
+      SalaryInvestmentsWidget,
+      'medium',
+      FLEX,
+    ),
+    salaryWidget(
+      'salary-recent',
+      'Salary Flow: Recent Transactions',
+      'Latest activity on the flow accounts',
+      SalaryRecentWidget,
+      'large',
+      FLEX,
+    ),
+    salaryWidget(
+      'salary-attention',
+      'Salary Flow: Needs Attention',
+      'Uncategorised transactions to sort out',
+      SalaryAttentionWidget,
+      'medium',
+      FLEX,
+    ),
+  ].map((w) => [w.type, w]),
+);
+
 export const widgetRegistry: Record<string, WidgetDefinition> = {
+  ...salaryFlowWidgets,
   'total-balance': {
     id: 'total-balance',
     type: 'total-balance',
@@ -246,7 +355,7 @@ export const getSizeClass = (size: WidgetSize): string => {
     case 'large':
       return 'col-span-1 md:col-span-2';
     case 'full-width':
-      return 'col-span-1 md:col-span-3';
+      return 'col-span-1 md:col-span-2 lg:col-span-3';
     default:
       return 'col-span-1';
   }

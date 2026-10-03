@@ -110,7 +110,7 @@ export interface Report {
   id: string;
   name: string;
   description?: string;
-  type: ReportType;
+  kind: ReportType;
   config: ReportConfig;
   schedule?: ReportSchedule;
   isFavorite: boolean;
@@ -139,7 +139,7 @@ export interface GeneratedReport {
 }
 
 export interface ReportTemplate {
-  type: ReportType;
+  kind: ReportType;
   name: string;
   description: string;
   defaultConfig: ReportConfig;
@@ -149,7 +149,7 @@ export interface ReportTemplate {
 export interface CreateReportDto {
   name: string;
   description?: string;
-  type: ReportType;
+  kind: ReportType;
   config: ReportConfig;
   schedule?: ReportSchedule;
   isFavorite?: boolean;
@@ -160,7 +160,7 @@ export interface CreateReportDto {
 export interface UpdateReportDto {
   name?: string;
   description?: string;
-  type?: ReportType;
+  kind?: ReportType;
   config?: ReportConfig;
   schedule?: ReportSchedule;
   isFavorite?: boolean;
@@ -175,7 +175,7 @@ export interface GenerateReportDto {
 }
 
 export interface QueryReportsDto {
-  type?: ReportType;
+  kind?: ReportType;
   isFavorite?: boolean;
   isShared?: boolean;
   search?: string;

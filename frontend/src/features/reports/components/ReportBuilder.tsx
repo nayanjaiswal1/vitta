@@ -28,7 +28,7 @@ import { cn } from '@/lib/utils';
 const reportSchema = z.object({
   name: z.string().min(1, 'Report name is required'),
   description: z.string().optional(),
-  type: z.nativeEnum(ReportType),
+  kind: z.nativeEnum(ReportType),
   config: z.object({
     dataSources: z.array(z.nativeEnum(ReportDataSource)).optional(),
     metrics: z.array(z.nativeEnum(ReportMetric)).optional(),
@@ -60,7 +60,7 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
     defaultValues: {
       name: report?.name || '',
       description: report?.description || '',
-      type: report?.type || ReportType.CUSTOM,
+      kind: report?.kind || ReportType.CUSTOM,
       config: report?.config || {
         dataSources: [ReportDataSource.TRANSACTIONS],
         metrics: [ReportMetric.SUM],
@@ -86,7 +86,7 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
     const submitData: CreateReportDto = {
       name: data.name,
       description: data.description,
-      type: data.type,
+      kind: data.kind,
       config: {
         dataSources: data.config.dataSources ?? [],
         metrics: data.config.metrics ?? [],
@@ -152,10 +152,10 @@ export default function ReportBuilder({ report, onSave, onCancel, isLoading }: R
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="type">Report Type</Label>
+            <Label htmlFor="kind">Report Type</Label>
             <Select
-              value={watch('type')}
-              onValueChange={(value) => setValue('type', value as ReportType)}
+              value={watch('kind')}
+              onValueChange={(value) => setValue('kind', value as ReportType)}
             >
               <SelectTrigger>
                 <SelectValue />

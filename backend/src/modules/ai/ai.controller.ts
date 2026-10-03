@@ -48,17 +48,7 @@ export class AiController {
     @CurrentUser('id') userId: string,
     @Body() dto: { transactions: AutoCategorizeDto[] },
   ) {
-    const results = await Promise.all(
-      dto.transactions.map(async (tx) => {
-        try {
-          const result = await this.aiService.autoCategorize(userId, tx);
-          return { success: true, ...result };
-        } catch (error) {
-          return { success: false, error: error.message };
-        }
-      }),
-    );
-    return { results };
+    return this.aiService.categorizeBulk(userId, dto.transactions);
   }
 
   @Post('parse-receipt')

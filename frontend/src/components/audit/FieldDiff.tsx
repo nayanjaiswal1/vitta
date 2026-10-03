@@ -4,12 +4,7 @@ import { getCurrencySymbol } from '@/stores/preferencesStore';
 import { HStack } from '@/components/ui/Stack';
 import { FieldDiffProps } from '@/types/admin.types';
 
-export const FieldDiff: React.FC<FieldDiffProps> = ({
-  fieldName,
-  before,
-  after,
-  type = 'text',
-}) => {
+export const FieldDiff: React.FC<FieldDiffProps> = ({ fieldName, before, after, type }) => {
   // Auto-detect type if not provided
   const detectedType = type || detectType(before, after);
 
@@ -41,7 +36,7 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
   const renderTextValue = (value: unknown, isOld: boolean) => {
     return (
       <span className={isOld ? 'line-through text-destructive' : 'text-success font-medium'}>
-        {String(value)}
+        {diffText(value)}
       </span>
     );
   };
@@ -191,6 +186,15 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({
     </HStack>
   );
 };
+
+/** Readable text for a logged value; objects show their name (e.g. a category) or JSON. */
+export function diffText(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'object') {
+    return 'name' in value ? String((value as { name: unknown }).name) : JSON.stringify(value);
+  }
+  return String(value);
+}
 
 // Helper function to detect type
 function detectType(

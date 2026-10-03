@@ -11,6 +11,7 @@ import cookieParser from 'cookie-parser';
 import * as express from 'express';
 import * as path from 'path';
 import { AppModule } from './app.module';
+import { WinstonLoggerService } from '@common/services/winston-logger.service';
 import { ValidationPipe } from '@common/pipes/validation.pipe';
 import { AllExceptionsFilter } from '@common/filters/http-exception.filter';
 import { TransformInterceptor } from '@common/interceptors/transform.interceptor';
@@ -29,6 +30,8 @@ async function bootstrap() {
     bodyParser: false,
     logger: ['error', 'warn', 'log', 'debug', 'verbose'],
   });
+  // Console + rotating files in logs/ (errors with stack traces land in error-<date>.log).
+  app.useLogger(new WinstonLoggerService('Nest'));
   app.useBodyParser('json', { limit: '2mb' });
   app.useBodyParser('urlencoded', { extended: true, limit: '2mb' });
 

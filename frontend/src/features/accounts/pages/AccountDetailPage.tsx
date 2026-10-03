@@ -214,15 +214,6 @@ export default function AccountDetailPage() {
             <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-primary-foreground/5 blur-3xl pointer-events-none" />
             <div className="absolute bottom-0 left-0 w-64 h-64 rounded-full bg-primary-foreground/10 blur-3xl pointer-events-none" />
 
-            <div className="absolute top-3 right-3 z-20 bg-primary-foreground/10 rounded-lg">
-              <ConfigDrivenMenu
-                label="Account Actions"
-                actions={detailMenuActions}
-                triggerAriaLabel={`Actions for ${account.name}`}
-                size="sm"
-              />
-            </div>
-
             <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-5 py-4">
               {/* Left: Icon + Name + Badge + Subtitle */}
               <div className="flex items-center gap-4">
@@ -282,6 +273,14 @@ export default function AccountDetailPage() {
                     >
                       <X className="w-3.5 h-3.5" />
                     </Button>
+                    <div className="rounded-lg text-primary-foreground transition-colors hover:bg-primary-foreground/15 [&_button]:text-primary-foreground [&_button:hover]:bg-transparent [&_svg]:!text-primary-foreground">
+                      <ConfigDrivenMenu
+                        label="Account Actions"
+                        actions={detailMenuActions}
+                        triggerAriaLabel={`Actions for ${account.name}`}
+                        size="sm"
+                      />
+                    </div>
                   </div>
                 ) : (
                   <div className="group flex items-center gap-2">
@@ -295,11 +294,19 @@ export default function AccountDetailPage() {
                       variant="ghost"
                       size="icon"
                       onClick={handleEditBalance}
-                      className="group-reveal p-1.5 text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10 rounded-lg transition-all"
+                      className="group-reveal rounded-lg p-1.5 !text-primary-foreground/80 transition-colors hover:!bg-primary-foreground/15 hover:!text-primary-foreground"
                       title="Edit Balance"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </Button>
+                    <div className="rounded-lg text-primary-foreground transition-colors hover:bg-primary-foreground/15 [&_button]:text-primary-foreground [&_button:hover]:bg-transparent [&_svg]:!text-primary-foreground">
+                      <ConfigDrivenMenu
+                        label="Account Actions"
+                        actions={detailMenuActions}
+                        triggerAriaLabel={`Actions for ${account.name}`}
+                        size="sm"
+                      />
+                    </div>
                   </div>
                 )}
                 {account.lastReconciledAt && !isEditingBalance && (

@@ -65,6 +65,7 @@ services:
       - ./shared:/shared:ro
       - backend_node_modules:/app/node_modules
       - uploads:/app/uploads
+      - ./backend/logs:/app/logs
     # shared is mounted at /shared (not ../shared), so tsc's common root is / and output lands in dist/app/src
     command: npx nest start --watch --entryFile app/src/main
 

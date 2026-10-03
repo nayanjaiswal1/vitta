@@ -1,7 +1,8 @@
 import { Tabs } from '@components/tabs';
 import { ErrorBoundary } from '@/components/error-boundary';
-import { BarChart3, BookOpen, Lightbulb, FileText, Download } from 'lucide-react';
+import { BarChart3, BookOpen, Lightbulb, FileText, Download, Database } from 'lucide-react';
 import { useUrlParams } from '@hooks/useUrlParams';
+import { useUrlTab } from '@hooks/useUrlTab';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { exportApi } from '@services/api';
 import { toast } from 'react-hot-toast';
@@ -17,12 +18,14 @@ import AnalyticsPage from './AnalyticsPage';
 import InsightsDashboardPage from '@features/insights/pages/InsightsDashboardPage';
 import ReportsPage from '@features/reports/pages/ReportsPage';
 import LedgerPage from '@features/ledger/pages/LedgerPage';
+import DataQualityPage from '@features/data-quality/pages/DataQualityPage';
 
-type AnalyticsTab = 'analytics' | 'insights' | 'reports' | 'ledger';
+const TABS = ['analytics', 'insights', 'reports', 'ledger', 'data-quality'] as const;
+type AnalyticsTab = (typeof TABS)[number];
 
 export default function CombinedAnalyticsPage() {
-  const { getParam, setParam } = useUrlParams();
-  const activeTab = (getParam('tab', 'analytics') as AnalyticsTab) || 'analytics';
+  const { getParam } = useUrlParams();
+  const [activeTab, handleTabChange] = useUrlTab(TABS);
 
   const startDate = getParam('startDate') || format(startOfMonth(new Date()), 'yyyy-MM-dd');
   const endDate = getParam('endDate') || format(endOfMonth(new Date()), 'yyyy-MM-dd');
@@ -48,11 +51,12 @@ export default function CombinedAnalyticsPage() {
       label: 'Ledger',
       icon: <BookOpen className="h-5 w-5" />,
     },
+    {
+      id: 'data-quality' as AnalyticsTab,
+      label: 'Data Quality',
+      icon: <Database className="h-5 w-5" />,
+    },
   ];
-
-  const handleTabChange = (tabId: string) => {
-    setParam('tab', tabId);
-  };
 
   const handleExport = async (format: ExportFormat) => {
     try {
@@ -118,6 +122,7 @@ export default function CombinedAnalyticsPage() {
         {activeTab === 'insights' && <InsightsDashboardPage />}
         {activeTab === 'reports' && <ReportsPage />}
         {activeTab === 'ledger' && <LedgerPage />}
+        {activeTab === 'data-quality' && <DataQualityPage />}
       </ErrorBoundary>
     </div>
   );

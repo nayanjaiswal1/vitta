@@ -4,7 +4,6 @@ import { useUserSettings } from '@/hooks/useUserSettings';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { transactionsApi, accountsApi, categoriesApi, budgetsApi } from '@services/api';
-import { useTags } from '@/features/tags/hooks/useTags';
 import { useTransactionById } from '../hooks/useTransactionById';
 import { useEmailConnectionsManagement } from '@/features/email/hooks/useEmailConnections';
 import {
@@ -201,8 +200,6 @@ export default function TransactionsPage() {
     queryKey: ['categories'],
     queryFn: () => categoriesApi.getAll(),
   });
-
-  const { data: tags } = useTags();
 
   // Budget context for the status bar — only fetched (and only shown) when the list is
   // filtered down to a single category, since a budget comparison is only meaningful then.
@@ -743,7 +740,6 @@ export default function TransactionsPage() {
           transactions={transactions || []}
           accounts={extractArrayData(accounts)}
           categories={categories || []}
-          tags={extractArrayData(tags)}
           defaultAccountId={filters.accountId}
           onRowClick={handleRowClick}
           selectedIds={selectedIds}

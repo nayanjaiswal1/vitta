@@ -49,6 +49,7 @@ const cookie_parser_1 = __importDefault(require("cookie-parser"));
 const express = __importStar(require("express"));
 const path = __importStar(require("path"));
 const app_module_1 = require("./app.module");
+const winston_logger_service_1 = require("./common/services/winston-logger.service");
 const validation_pipe_1 = require("./common/pipes/validation.pipe");
 const http_exception_filter_1 = require("./common/filters/http-exception.filter");
 const transform_interceptor_1 = require("./common/interceptors/transform.interceptor");
@@ -61,6 +62,7 @@ async function bootstrap() {
         bodyParser: false,
         logger: ['error', 'warn', 'log', 'debug', 'verbose'],
     });
+    app.useLogger(new winston_logger_service_1.WinstonLoggerService('Nest'));
     app.useBodyParser('json', { limit: '2mb' });
     app.useBodyParser('urlencoded', { extended: true, limit: '2mb' });
     app.getHttpAdapter().getInstance().set('trust proxy', 1);

@@ -2,7 +2,24 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { UserDashboardPreference } from '@database/entities';
-import { UpdateDashboardPreferencesDto } from './dto/update-preferences.dto';
+import { UpdateDashboardPreferencesDto, WidgetSize } from './dto/update-preferences.dto';
+
+// Salary Flow's sections lead; the rest are the widgets the dashboard page renders.
+const DEFAULT_WIDGETS: Array<{ type: string; size: WidgetSize }> = [
+  { type: 'salary-header', size: 'full-width' },
+  { type: 'salary-stats', size: 'full-width' },
+  { type: 'salary-diagram', size: 'full-width' },
+  { type: 'salary-transfers', size: 'medium' },
+  { type: 'salary-expenses', size: 'medium' },
+  { type: 'salary-investments', size: 'medium' },
+  { type: 'salary-recent', size: 'large' },
+  { type: 'salary-attention', size: 'medium' },
+  { type: 'budget-overview', size: 'large' },
+  { type: 'account-balances', size: 'medium' },
+  { type: 'net-worth', size: 'medium' },
+  { type: 'top-spending', size: 'medium' },
+  { type: 'cash-flow', size: 'large' },
+];
 
 @Injectable()
 export class DashboardPreferencesService {
@@ -12,8 +29,15 @@ export class DashboardPreferencesService {
   ) {}
 
   async getPreferences(userId: string): Promise<UserDashboardPreference> {
-    let preferences = await this.dashboardPrefRepository.findOne({ where: { userId } });
-    if (!preferences) preferences = await this.createDefaultPreferences(userId);
+    const preferences = await this.dashboardPrefRepository.findOne({ where: { userId } });
+    if (!preferences) return this.createDefaultPreferences(userId);
+    // Rows from before the type/size/visible shape could never be saved by the UI, so they only
+    // ever held the old defaults; the short-lived single 'salary-flow' widget was replaced by its
+    // sections. Rebuild both from the current defaults.
+    if (preferences.widgets.some((w) => !w.type || w.type === 'salary-flow')) {
+      await this.dashboardPrefRepository.remove(preferences);
+      return this.createDefaultPreferences(userId);
+    }
     return preferences;
   }
 
@@ -39,23 +63,15 @@ export class DashboardPreferencesService {
   }
 
   private async createDefaultPreferences(userId: string): Promise<UserDashboardPreference> {
-    const defaultWidgets = [
-      { id: 'total-balance', kind: 'total-balance', position: 0 },
-      { id: 'income-expense', kind: 'income-expense', position: 1 },
-      {
-        id: 'recent-transactions',
-        kind: 'recent-transactions',
-        position: 2,
-        config: { title: 'Recent Transactions' },
-      },
-      { id: 'spending-by-category', kind: 'spending-by-category', position: 3 },
-      { id: 'budget-overview', kind: 'budget-overview', position: 4 },
-      { id: 'monthly-trend', kind: 'monthly-trend', position: 5 },
-      { id: 'account-balances', kind: 'account-balances', position: 6 },
-      { id: 'net-worth', kind: 'net-worth', position: 7 },
-    ];
-
-    const preferences = this.dashboardPrefRepository.create({ userId, widgets: defaultWidgets });
+    const preferences = this.dashboardPrefRepository.create({
+      userId,
+      widgets: DEFAULT_WIDGETS.map((w, position) => ({
+        ...w,
+        id: w.type,
+        position,
+        visible: true,
+      })),
+    });
     return this.dashboardPrefRepository.save(preferences);
   }
 }

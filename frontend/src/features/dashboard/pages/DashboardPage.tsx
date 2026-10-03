@@ -25,13 +25,12 @@ import { useCategoryStats } from '../../analytics/hooks/useCategoryStats';
 import { DashboardCustomizer } from '../components/DashboardCustomizer';
 import { WidgetWrapper } from '../components/WidgetWrapper';
 import { WidgetConfigModal } from '../components/WidgetConfigModal';
-import { getWidgetDefinition } from '../config/widgetRegistry';
+import { getSizeClass, getWidgetDefinition } from '../config/widgetRegistry';
 import { WidgetConfig } from '../api/dashboard-preferences.api';
 import { extractArrayData } from '@/utils/response';
 import type { ExportFormat } from '@/types/common.types';
 import type { Account } from '@/types/entities';
-
-import SalaryFlowPage from '../../salary-flow/pages/SalaryFlowPage';
+import type { CategoryStat } from '@/types/api.types';
 
 // Widget Components
 import { AccountBalancesWidget } from '../components/widgets/AccountBalancesWidget';
@@ -45,6 +44,17 @@ import { CashFlowWidget } from '../components/widgets/CashFlowWidget';
 import { NetWorthTrackerWidget } from '../components/widgets/NetWorthTrackerWidget';
 import { RecentTransactionsWidget } from '../components/RecentTransactionsWidget';
 import { BudgetProgressWidget } from '../components/BudgetProgressWidget';
+
+// Types with no renderer below (they drew empty cards) or already shown by Salary Flow above.
+const HIDDEN_WIDGET_TYPES = new Set([
+  'total-balance',
+  'income-expense',
+  'spending-by-category',
+  'monthly-trend',
+  'investments-summary',
+  'recent-transactions',
+  'savings-rate',
+]);
 
 interface ModalState {
   isCustomizing: boolean;
@@ -60,8 +70,12 @@ export default function DashboardPage() {
   });
 
   const { removeWidget, toggleWidgetVisibility } = useWidgetPreferences();
-  const { visibleWidgets, isDragging, handleDragStart, handleDragEnd, handleDragCancel } =
-    useDashboardLayout();
+  const layout = useDashboardLayout();
+  const { isDragging, handleDragStart, handleDragEnd, handleDragCancel } = layout;
+  const visibleWidgets = useMemo(
+    () => layout.visibleWidgets.filter((w) => !HIDDEN_WIDGET_TYPES.has(w.type)),
+    [layout.visibleWidgets],
+  );
 
   // Only enable drag sensors when in customizing mode
   const sensors = useSensors(
@@ -181,7 +195,8 @@ export default function DashboardPage() {
       budgets: budgets || [],
       portfolio: portfolio || {},
       netWorth: netWorth?.trends || [],
-      categoryStats: categoryStats || [],
+      categoryStats:
+        (categoryStats as { categories?: CategoryStat[] } | undefined)?.categories ?? [],
       healthMetrics: {
         score: 75,
         savingsRate: stats?.income
@@ -259,7 +274,7 @@ export default function DashboardPage() {
           />
         );
       default:
-        return null;
+        return definition.selfContained ? <definition.component /> : null;
     }
   };
 
@@ -268,17 +283,16 @@ export default function DashboardPage() {
     currentHour < 12 ? 'Good morning' : currentHour < 18 ? 'Good afternoon' : 'Good evening';
 
   return (
-    <div className="space-y-8 pb-8">
+    <div className="space-y-4 pb-4">
       {/* Hero Section */}
-      <div className="rounded-card border border-border bg-card p-5 shadow-card">
+      <div className="rounded-card border border-border bg-card px-4 py-3 shadow-card">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div>
             <h1 className="mb-1">
               {greeting}, {user?.firstName ?? 'there'}
             </h1>
             <p className="text-muted-foreground text-sm max-w-2xl">
-              Here's your financial overview for {format(new Date(), 'MMMM yyyy')}. You're on track
-              with your budget goals this month.
+              Here's your financial overview for {format(new Date(), 'MMMM yyyy')}.
             </p>
           </div>
           <div className="flex gap-2">
@@ -291,8 +305,6 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
-
-      <SalaryFlowPage />
 
       {/* Customizable Widget Grid */}
       {modal.isCustomizing ? (
@@ -310,7 +322,7 @@ export default function DashboardPage() {
               }`}
             >
               {visibleWidgets.map((widget) => (
-                <div key={widget.id} className="h-full">
+                <div key={widget.id} className={`h-full min-w-0 ${getSizeClass(widget.size)}`}>
                   <WidgetWrapper
                     widget={widget}
                     isCustomizing={modal.isCustomizing}
@@ -328,7 +340,7 @@ export default function DashboardPage() {
       ) : (
         <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
           {visibleWidgets.map((widget) => (
-            <div key={widget.id} className="h-full">
+            <div key={widget.id} className={`h-full min-w-0 ${getSizeClass(widget.size)}`}>
               <WidgetWrapper
                 widget={widget}
                 isCustomizing={modal.isCustomizing}

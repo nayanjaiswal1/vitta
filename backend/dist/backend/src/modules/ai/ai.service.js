@@ -22,6 +22,8 @@ const openai_1 = require("openai");
 const entities_1 = require("../../database/entities");
 const ai_dto_1 = require("./dto/ai.dto");
 const auth_constants_1 = require("../../shared/constants/auth.constants");
+const BULK_CATEGORIZE_BATCH = 40;
+const normalizeName = (name) => name.replace(/^["'\s*-]+|["'.\s*]+$/g, '').toLowerCase();
 let AiService = AiService_1 = class AiService {
     constructor(transactionRepository, categoryRepository, budgetRepository, tagRepository, configService) {
         this.transactionRepository = transactionRepository;
@@ -96,6 +98,62 @@ Return ONLY the exact category name that best matches this transaction. If no ca
             });
             throw new common_1.BadRequestException('Failed to categorize transaction. Please try again.');
         }
+    }
+    async categorizeBulk(userId, items) {
+        this.checkOpenAIAvailability();
+        const categories = await this.categoryRepository.find({
+            where: [{ userId }, { isDefault: true }],
+        });
+        const byName = new Map(categories.map((c) => [normalizeName(c.name), c]));
+        const categoryList = categories
+            .map((c) => `- ${c.name}: ${c.description || 'No description'}`)
+            .join('\n');
+        const results = items.map(() => ({ success: false, error: 'No category returned' }));
+        for (let start = 0; start < items.length; start += BULK_CATEGORIZE_BATCH) {
+            const batch = items.slice(start, start + BULK_CATEGORIZE_BATCH);
+            const lines = batch
+                .map((tx, i) => `${i + 1}. ${this.sanitizeForPrompt(tx.description)} | amount ${tx.amount}${tx.merchantName ? ` | merchant ${this.sanitizeForPrompt(tx.merchantName)}` : ''}`)
+                .join('\n');
+            const prompt = `You are a financial categorization assistant. Categorize each numbered transaction into one of the available categories.
+
+Available Categories:
+${categoryList}
+
+Transactions:
+${lines}
+
+Use what the merchant sells, not the words in its name (e.g. a petroleum/petrol pump/HPCL/BPCL/IOCL is fuel; a "medical" or "pharmacy" is health). Indian bank descriptions often carry UPI/POS prefixes; ignore them.
+Reply with exactly one line per transaction, in the form "<number>: <exact category name>", nothing else. If no category fits well, use "Uncategorized".`;
+            try {
+                const completion = await this.openai.chat.completions.create({
+                    model: this.model,
+                    messages: [{ role: 'user', content: prompt }],
+                    temperature: 0.2,
+                    max_tokens: 1500,
+                });
+                const reply = completion.choices[0]?.message?.content ?? '';
+                for (const line of reply.split('\n')) {
+                    const m = line.match(/^\s*(\d+)\s*[:.)\-]\s*(.+?)\s*$/);
+                    const row = m ? Number(m[1]) - 1 : -1;
+                    if (!m || row < 0 || row >= batch.length)
+                        continue;
+                    const matched = byName.get(normalizeName(m[2]));
+                    results[start + row] = {
+                        success: true,
+                        suggestedCategory: matched?.name || 'Uncategorized',
+                        categoryId: matched?.id || null,
+                        confidence: matched ? 'high' : 'low',
+                    };
+                }
+            }
+            catch (error) {
+                this.logger.error('Failed to categorize batch', { error: error.message, userId });
+                batch.forEach((_, i) => {
+                    results[start + i] = { success: false, error: 'AI categorisation failed' };
+                });
+            }
+        }
+        return { results };
     }
     async parseReceipt(dto) {
         this.checkOpenAIAvailability();
@@ -805,6 +863,9 @@ Only reference category ids from the list above — never invent one. Omit an ar
         }
         catch (error) {
             this.logger.error('AI bulk edit failed', { error: error.message, userId });
+            if (error?.status === 429) {
+                throw new common_1.BadRequestException('The AI provider is rate-limited or out of quota. Wait a minute and try again, or check the API key/plan.');
+            }
             throw new common_1.BadRequestException('The AI could not process these transactions. Please try again.');
         }
     }

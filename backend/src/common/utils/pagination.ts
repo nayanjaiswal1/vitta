@@ -19,6 +19,7 @@ export interface PagePaginationOptions {
  * previously copy-pasted across budgets/tags/groups/investments services.
  */
 export function clampLimit(requested?: number): number {
+  requested = Number(requested);
   if (!requested || !Number.isFinite(requested) || requested <= 0) {
     return DEFAULT_LIMIT;
   }
@@ -34,7 +35,8 @@ export function applyOffsetPagination<T>(
   options?: OffsetPaginationOptions,
 ): SelectQueryBuilder<T> {
   qb.take(clampLimit(options?.limit));
-  qb.skip(Math.max(0, options?.offset ?? 0));
+  const offset = Number(options?.offset);
+  qb.skip(Number.isFinite(offset) ? Math.max(0, Math.floor(offset)) : 0);
   return qb;
 }
 

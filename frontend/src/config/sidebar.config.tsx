@@ -8,7 +8,6 @@ import {
   Activity,
   Settings,
   Server,
-  Database,
 } from 'lucide-react';
 import { FeatureFlag } from '@/types/settings.types';
 
@@ -61,6 +60,13 @@ export const coreMenuItems: SidebarMenuItem[] = [
     icon: Target,
     feature: FeatureFlag.BASIC_BUDGETS,
   },
+  {
+    id: 'analytics',
+    label: 'Analytics & Reports',
+    href: '/analytics',
+    icon: BarChart3,
+    feature: FeatureFlag.ADVANCED_ANALYTICS,
+  },
 ];
 
 /**
@@ -78,26 +84,6 @@ export const menuGroups: SidebarMenuGroup[] = [
         href: '/shared-finance/groups',
         icon: Users,
         feature: FeatureFlag.GROUPS,
-      },
-    ],
-  },
-  {
-    id: 'analysis',
-    label: 'Analysis',
-    defaultOpen: false,
-    items: [
-      {
-        id: 'analytics',
-        label: 'Analytics & Reports',
-        href: '/analytics',
-        icon: BarChart3,
-        feature: FeatureFlag.ADVANCED_ANALYTICS,
-      },
-      {
-        id: 'data-quality',
-        label: 'Data Quality',
-        href: '/data-quality',
-        icon: Database,
       },
     ],
   },

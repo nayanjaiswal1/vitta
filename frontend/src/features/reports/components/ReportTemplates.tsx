@@ -49,7 +49,7 @@ export default function ReportTemplates({ onClose }: { onClose?: () => void }) {
   const handleCreateFromTemplate = () => {
     if (selectedTemplate) {
       createFromTemplate(
-        { type: selectedTemplate.type, name: customName || selectedTemplate.name },
+        { type: selectedTemplate.kind, name: customName || selectedTemplate.name },
         {
           onSuccess: () => {
             setSelectedTemplate(null);
@@ -89,7 +89,7 @@ export default function ReportTemplates({ onClose }: { onClose?: () => void }) {
                 const Icon = categoryIcons[template.category] || FileText;
                 return (
                   <Card
-                    key={template.type}
+                    key={template.kind}
                     className="hover:shadow-card transition-shadow cursor-pointer"
                     onClick={() => setSelectedTemplate(template)}
                   >

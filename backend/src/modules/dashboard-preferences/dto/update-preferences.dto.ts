@@ -1,10 +1,24 @@
-import { IsArray, IsOptional, ValidateNested, IsString, IsNumber, IsObject } from 'class-validator';
+import {
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsNumber,
+  IsObject,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from 'class-validator';
 import { Type } from 'class-transformer';
+
+export const WIDGET_SIZES = ['small', 'medium', 'large', 'full-width'] as const;
+export type WidgetSize = (typeof WIDGET_SIZES)[number];
 
 export type WidgetConfig = {
   id: string;
-  kind: string;
+  type: string;
   position: number;
+  size: WidgetSize;
+  visible: boolean;
   config?: Record<string, unknown>;
 };
 
@@ -13,10 +27,16 @@ class WidgetConfigDto implements WidgetConfig {
   id: string;
 
   @IsString()
-  kind: string;
+  type: string;
 
   @IsNumber()
   position: number;
+
+  @IsIn(WIDGET_SIZES)
+  size: WidgetSize;
+
+  @IsBoolean()
+  visible: boolean;
 
   @IsOptional()
   @IsObject()
@@ -28,4 +48,8 @@ export class UpdateDashboardPreferencesDto {
   @ValidateNested({ each: true })
   @Type(() => WidgetConfigDto)
   widgets: WidgetConfig[];
+
+  @IsOptional()
+  @IsNumber()
+  gridColumns?: number;
 }

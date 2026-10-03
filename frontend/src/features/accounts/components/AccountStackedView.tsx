@@ -1,108 +1,82 @@
 /**
- * AccountStackedView - Modern card-based layout
+ * AccountStackedView - card grid (light + dark), one card per account
  */
 
 import { memo } from 'react';
-import {
-  AccountWithStatus,
-  AccountActions as AccountActionsType,
-  ReconciliationStatus,
-} from '@/types/account.types';
+import type { KeyboardEvent } from 'react';
+import { AccountWithStatus, AccountActions as AccountActionsType } from '@/types/account.types';
+import type { ReconciliationStatus } from '@/types/account.types';
 import type { AccountType } from '@/types/entities';
 import { AccountIcon } from './AccountIcon';
 import { AccountBalance } from './AccountBalance';
 import { ReconciliationStatusBadge } from './ReconciliationStatusBadge';
 import { AccountActions } from './AccountActions';
 import { AccountBadge } from './AccountBadge';
-import { ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { isCashAccount, getAccountSubtitle } from '../config/account-type-config';
+import { getAccountSubtitle } from '../config/account-type-config';
 
 interface AccountStackedViewProps {
   accounts: AccountWithStatus[];
   actions: AccountActionsType;
 }
 
-/**
- * Professional card grid layout
- *
- * Features:
- * - Responsive grid (1-2-3 columns)
- * - Hover effects with elevation
- * - Card-based design
- * - Action menu integration
- */
 export const AccountStackedView = memo<AccountStackedViewProps>(({ accounts, actions }) => {
+  const openOnKey = (e: KeyboardEvent, id: string) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      actions.onView(id);
+    }
+  };
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
       {accounts.map((account) => {
         const isArchived = account.isActive === false;
-        const isCash = isCashAccount(account.type);
         const subtitle = getAccountSubtitle(account);
+        const last4 = account.accountNumber?.slice(-4) ?? account.id.slice(-4);
         return (
           <div
             key={account.id}
-            className={`group bg-card rounded-card shadow-card border border-border hover:shadow-card-hover hover:border-border-strong transition-all duration-200 overflow-hidden cursor-pointer ${isArchived ? 'opacity-60' : ''}`}
+            role="button"
+            tabIndex={0}
+            aria-label={`${account.name}, view details`}
             onClick={() => actions.onView(account.id)}
+            onKeyDown={(e) => openOnKey(e, account.id)}
+            className={`group relative cursor-pointer rounded-xl border border-border bg-card p-3 shadow-sm transition-all duration-200 motion-reduce:transition-none hover:border-border-strong hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isArchived ? 'opacity-60' : ''}`}
           >
-            {/* Card Header */}
-            <div className="p-6 border-b border-border-subtle bg-gradient-to-br from-muted/50 to-card">
-              <div className="flex items-start justify-between mb-4">
-                <AccountIcon account={account} size="lg" />
-                <div onClick={(e) => e.stopPropagation()}>
-                  <AccountActions account={account} actions={actions} variant="dropdown" />
-                </div>
+            <div className="absolute -top-2.5 right-4 bg-card px-1.5">
+              <AccountBadge type={account.type as AccountType} showIcon={false} />
+            </div>
+            <div className="flex items-center gap-2.5">
+              <div className="relative shrink-0">
+                <AccountIcon account={account} size="sm" />
+                <ReconciliationStatusBadge
+                  status={account.reconciliationStatus as ReconciliationStatus}
+                  iconOnly
+                  className="absolute -bottom-1 -right-1"
+                />
               </div>
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors">
-                    {account.name}
-                  </h3>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <h3 className="truncate text-sm font-semibold text-foreground">{account.name}</h3>
                   {isArchived && (
-                    <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide rounded border border-border bg-muted/30 text-muted-foreground">
+                    <span className="rounded border border-border bg-muted/30 px-1 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                       Archived
                     </span>
                   )}
                 </div>
-                {subtitle && <p className="text-sm text-muted-foreground mb-2">{subtitle}</p>}
-                <p className="text-xs text-muted-foreground font-mono">
-                  •••• {account.id.slice(-4)}
+                <p className="truncate text-xs text-muted-foreground">
+                  {subtitle ? `${subtitle} · ` : ''}
+                  <span className="font-mono">•••• {last4}</span>
                 </p>
+              </div>
+              <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                <AccountActions account={account} actions={actions} variant="dropdown" />
               </div>
             </div>
 
-            {/* Card Body */}
-            <div className="p-6 space-y-4">
-              {/* Balance */}
-              <div>
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
-                  Balance
-                </p>
-                <AccountBalance amount={account.balance} currency={account.currency} size="lg" />
-              </div>
-
-              {/* Type & Status */}
-              <div className="flex items-center gap-3 pt-2">
-                <AccountBadge type={account.type as AccountType} />
-                {!isCash && (
-                  <ReconciliationStatusBadge
-                    status={account.reconciliationStatus as ReconciliationStatus}
-                  />
-                )}
-              </div>
-
-              {/* View Details Link */}
-              <div className="pt-2 border-t border-border-subtle">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="text-primary hover:text-primary-hover gap-1 group-hover:gap-2 transition-all px-0"
-                >
-                  <span>View Details</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
+            <div className="mt-2 flex items-end justify-between gap-3 border-t border-border pt-2">
+              <AccountBalance amount={account.balance} currency={account.currency} size="md" />
             </div>
           </div>
         );

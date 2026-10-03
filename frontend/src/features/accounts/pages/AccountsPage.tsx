@@ -7,7 +7,6 @@ import { toast } from 'react-hot-toast';
 import { accountsApi, exportApi } from '@services/api';
 import { AccountWithStatus, AccountFilters } from '@/types/account.types';
 import { AccountsHeader } from '../components/AccountsHeader';
-import { AccountsList } from '../components/AccountsList';
 import { AccountsFooter } from '../components/AccountsFooter';
 import { AccountFiltersPanel } from '../components/AccountFiltersPanel';
 import AccountModal from '../components/AccountModal';
@@ -24,7 +23,6 @@ function getErrorMessage(error: unknown, fallback: string): string {
 const PAGE_SIZE = 50;
 
 interface UIState {
-  viewMode: 'list' | 'grid';
   showFilters: boolean;
 }
 
@@ -33,7 +31,7 @@ export default function AccountsPage() {
   const location = useLocation();
   const params = useParams<{ id?: string }>();
   const queryClient = useQueryClient();
-  const [ui, setUI] = useState<UIState>({ viewMode: 'list', showFilters: false });
+  const [ui, setUI] = useState<UIState>({ showFilters: false });
   const [filters, setFilters] = useState<AccountFilters>({
     searchTerm: '',
     accountType: '',
@@ -44,18 +42,17 @@ export default function AccountsPage() {
 
   const debouncedFilters = useDebounce(filters, 300);
 
-  const { data, isLoading, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useInfiniteQuery({
-      queryKey: ['accounts', debouncedFilters],
-      queryFn: ({ pageParam = 1 }) =>
-        accountsApi.getAll({ ...debouncedFilters, page: pageParam as number, limit: PAGE_SIZE }),
-      initialPageParam: 1,
-      getNextPageParam: (lastPage: any) => {
-        const pagination = lastPage?.pagination;
-        if (!pagination) return undefined;
-        return pagination.hasNextPage ? pagination.page + 1 : undefined;
-      },
-    });
+  const { data, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
+    queryKey: ['accounts', debouncedFilters],
+    queryFn: ({ pageParam = 1 }) =>
+      accountsApi.getAll({ ...debouncedFilters, page: pageParam as number, limit: PAGE_SIZE }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage: any) => {
+      const pagination = lastPage?.pagination;
+      if (!pagination) return undefined;
+      return pagination.hasNextPage ? pagination.page + 1 : undefined;
+    },
+  });
 
   const { modalState, accountData, openCreateModal, openEditModalById, closeModal } =
     useAccountModal();
@@ -91,7 +88,9 @@ export default function AccountsPage() {
 
   const { totalBalance, reconciledCount } = useMemo(
     () => ({
-      totalBalance: Number(apiSummary?.totalBalance) || 0,
+      totalBalance: apiSummary
+        ? Number(apiSummary.totalBalance) || 0
+        : accounts.reduce((sum, a) => sum + Number(a.balance || 0), 0),
       reconciledCount: accounts.filter((a) => a.reconciliationStatus === 'reconciled').length,
     }),
     [apiSummary, accounts],
@@ -115,7 +114,6 @@ export default function AccountsPage() {
     onError: (error) => toast.error(getErrorMessage(error, 'Failed to restore account')),
   });
 
-  const handleRowClick = (id: string) => navigate(`/accounts/${id}`);
   const handleExport = async () => {
     try {
       const response = await exportApi.exportAccountsCSV();
@@ -158,8 +156,6 @@ export default function AccountsPage() {
           onSearchChange={(val) => setFilters((f) => ({ ...f, searchTerm: val }))}
           showFilters={ui.showFilters}
           onToggleFilters={() => setUI((prev) => ({ ...prev, showFilters: !prev.showFilters }))}
-          viewMode={ui.viewMode}
-          onViewModeChange={(mode) => setUI((prev) => ({ ...prev, viewMode: mode }))}
           onAddAccount={() => navigate('/accounts/new')}
           isFetching={isFetching}
         />
@@ -181,34 +177,22 @@ export default function AccountsPage() {
           </div>
         )}
 
-        {ui.viewMode === 'list' ? (
-          <AccountsList
-            accounts={accounts}
-            isLoading={isLoading}
-            onRowClick={handleRowClick}
-            onLoadMore={handleLoadMore}
-            hasNextPage={hasNextPage}
-            isFetchingNextPage={isFetchingNextPage}
-            actions={actions}
-          />
-        ) : (
-          <div className="p-6 bg-muted/10/50">
-            <AccountStackedView accounts={accounts} actions={actions} />
-            {hasNextPage && (
-              <div className="flex justify-center mt-4">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleLoadMore}
-                  disabled={isFetchingNextPage}
-                  className="text-primary border-primary hover:bg-primary/5"
-                >
-                  {isFetchingNextPage ? 'Loading...' : 'Load More'}
-                </Button>
-              </div>
-            )}
-          </div>
-        )}
+        <div className="p-6 bg-muted/10/50">
+          <AccountStackedView accounts={accounts} actions={actions} />
+          {hasNextPage && (
+            <div className="flex justify-center mt-4">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleLoadMore}
+                disabled={isFetchingNextPage}
+                className="text-primary border-primary hover:bg-primary/5"
+              >
+                {isFetchingNextPage ? 'Loading...' : 'Load More'}
+              </Button>
+            </div>
+          )}
+        </div>
 
         <AccountsFooter
           totalAccounts={apiSummary?.totalAccounts ?? accounts.length}

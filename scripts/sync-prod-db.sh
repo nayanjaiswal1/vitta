@@ -9,6 +9,8 @@
 # Usage:
 #   ./scripts/sync-prod-db.sh             # fresh dump from prod, load, start stack
 #   ./scripts/sync-prod-db.sh --no-dump   # load the last saved dump (offline)
+#   ./scripts/sync-prod-db.sh --db-only   # load + migrate on the host, don't start the docker stack
+#                                         # (used by start-all.bat, which runs the dev servers itself)
 #
 # If the dump fails, the last saved dump is loaded instead; with no dump at all
 # the local DB is left untouched. Secrets that were encrypted with prod's
@@ -31,6 +33,14 @@ LOCAL_DB_PASSWORD="${POSTGRES_PASSWORD:-fms_password}"
 LOCAL_DB_NAME="${POSTGRES_DB:-fms_db}"
 LOCAL_DB_PORT="${POSTGRES_HOST_PORT:-5433}"
 
+NO_DUMP=0; DB_ONLY=0
+for arg in "$@"; do
+  case "$arg" in
+    --no-dump) NO_DUMP=1 ;;
+    --db-only) DB_ONLY=1 ;;
+  esac
+done
+
 log() { echo "[sync-prod-db] $*"; }
 
 mkdir -p "$DUMP_DIR"
@@ -43,7 +53,7 @@ for _ in $(seq 1 30); do
 done
 docker-compose ps postgres | grep -q "(healthy)" || { log "postgres not healthy"; exit 1; }
 
-if [ "${1:-}" != "--no-dump" ]; then
+if [ "$NO_DUMP" = 0 ]; then
   PROD_DATABASE_URL="${PROD_DATABASE_URL:-$(cat "$SECRET_FILE" 2>/dev/null | tr -d '\r\n' || true)}"
   if [ -z "$PROD_DATABASE_URL" ]; then
     log "no prod URL (set PROD_DATABASE_URL or create $SECRET_FILE) — skipping dump"
@@ -71,9 +81,8 @@ else
   docker-compose stop backend >/dev/null 2>&1 || true
   docker-compose exec -T postgres psql -q -v ON_ERROR_STOP=1 -U "$LOCAL_DB_USER" -d "$LOCAL_DB_NAME" \
     -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
-  PGPASSWORD="$LOCAL_DB_PASSWORD" docker run --rm -i -e PGPASSWORD "$PG_CLIENT_IMAGE" \
-    pg_restore --no-owner --no-acl --exit-on-error \
-    -h host.docker.internal -p "$LOCAL_DB_PORT" -U "$LOCAL_DB_USER" -d "$LOCAL_DB_NAME" <"$DUMP_FILE"
+  # pg17 tools emit `SET transaction_timeout`, unknown to the local pg16 server: restore via SQL minus that line
+  docker run --rm -i "$PG_CLIENT_IMAGE" pg_restore --no-owner --no-acl -f - <"$DUMP_FILE"     | grep -v '^SET transaction_timeout'     | docker-compose exec -T postgres psql -q -v ON_ERROR_STOP=1 -U "$LOCAL_DB_USER" -d "$LOCAL_DB_NAME" >/dev/null
 
   log "wiping prod-encrypted secrets"
   docker-compose exec -T postgres psql -q -v ON_ERROR_STOP=1 -U "$LOCAL_DB_USER" -d "$LOCAL_DB_NAME" <<'SQL'
@@ -97,9 +106,15 @@ END $$;
 UPDATE users SET two_factor_enabled = false WHERE two_factor_enabled;
 SQL
 
-  log "running local migrations newer than prod"
-  docker-compose run --rm --no-deps backend npm run migration:run >/dev/null
 fi
+
+log "running local migrations newer than prod"
+if [ "$DB_ONLY" = 1 ]; then
+  (cd backend && DATABASE_HOST=localhost DATABASE_PORT="$LOCAL_DB_PORT" DATABASE_USER="$LOCAL_DB_USER" DATABASE_PASSWORD="$LOCAL_DB_PASSWORD" DATABASE_NAME="$LOCAL_DB_NAME" npm run migration:run)
+  log "done — database ready"
+  exit 0
+fi
+docker-compose run --rm --no-deps backend npm run migration:run >/dev/null
 
 log "starting full stack"
 docker-compose up -d

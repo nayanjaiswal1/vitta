@@ -26,6 +26,9 @@ import { useAuthStore } from '@stores/authStore';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 import { Button } from '@/components/ui/button';
 import { Tabs } from '@components/tabs';
+import { useUrlTab } from '@hooks/useUrlTab';
+
+const TABS = ['expenses', 'balances', 'members'] as const;
 
 export default function GroupDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -34,7 +37,7 @@ export default function GroupDetailPage() {
   const queryClient = useQueryClient();
   const { symbol, formatLocale } = useCurrency();
   const { confirmState, confirm, closeConfirm } = useConfirm();
-  const [activeTab, setActiveTab] = useState<'expenses' | 'balances' | 'members'>('expenses');
+  const [activeTab, setActiveTab] = useUrlTab(TABS);
   const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false);
   const [isAddExpenseModalOpen, setIsAddExpenseModalOpen] = useState(false);
   const currentUser = useAuthStore((state) => state.user);
@@ -207,7 +210,7 @@ export default function GroupDetailPage() {
           { id: 'members', label: 'Members' },
         ]}
         activeTab={activeTab}
-        onTabChange={(id) => setActiveTab(id as 'expenses' | 'balances' | 'members')}
+        onTabChange={setActiveTab}
         variant="underline"
       />
 

@@ -3,7 +3,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, X, Settings, Eye, EyeOff } from 'lucide-react';
 import { WidgetConfig } from '../api/dashboard-preferences.api';
-import { getSizeClass } from '../config/widgetRegistry';
+import { getWidgetDefinition } from '../config/widgetRegistry';
 import { Button } from '@/components/ui/button';
 
 interface Props {
@@ -28,6 +28,8 @@ export function WidgetWrapper({
     disabled: !isCustomizing,
   });
 
+  const bare = getWidgetDefinition(widget.type)?.bare;
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -36,13 +38,11 @@ export function WidgetWrapper({
   };
 
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className={`${getSizeClass(widget.size)} h-full transition-all duration-200`}
-    >
+    <div ref={setNodeRef} style={style} className="h-full transition-all duration-200">
       <div
-        className={`relative h-full rounded-card bg-card border border-border/50 shadow-card overflow-hidden transition-all duration-200 ${
+        className={`relative h-full rounded-card transition-all duration-200 ${
+          bare ? '' : 'bg-card border border-border/50 shadow-card overflow-hidden'
+        } ${
           isCustomizing
             ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
             : 'hover:shadow-card'

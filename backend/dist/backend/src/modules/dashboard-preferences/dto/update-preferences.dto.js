@@ -9,9 +9,10 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdateDashboardPreferencesDto = void 0;
+exports.UpdateDashboardPreferencesDto = exports.WIDGET_SIZES = void 0;
 const class_validator_1 = require("class-validator");
 const class_transformer_1 = require("class-transformer");
+exports.WIDGET_SIZES = ['small', 'medium', 'large', 'full-width'];
 class WidgetConfigDto {
 }
 __decorate([
@@ -21,11 +22,19 @@ __decorate([
 __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
-], WidgetConfigDto.prototype, "kind", void 0);
+], WidgetConfigDto.prototype, "type", void 0);
 __decorate([
     (0, class_validator_1.IsNumber)(),
     __metadata("design:type", Number)
 ], WidgetConfigDto.prototype, "position", void 0);
+__decorate([
+    (0, class_validator_1.IsIn)(exports.WIDGET_SIZES),
+    __metadata("design:type", String)
+], WidgetConfigDto.prototype, "size", void 0);
+__decorate([
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], WidgetConfigDto.prototype, "visible", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsObject)(),
@@ -40,3 +49,8 @@ __decorate([
     (0, class_transformer_1.Type)(() => WidgetConfigDto),
     __metadata("design:type", Array)
 ], UpdateDashboardPreferencesDto.prototype, "widgets", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Number)
+], UpdateDashboardPreferencesDto.prototype, "gridColumns", void 0);

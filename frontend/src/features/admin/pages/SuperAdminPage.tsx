@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Users, CreditCard, ListChecks, Settings2 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design-system';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { useUrlTab } from '@hooks/useUrlTab';
 import { UsersTab } from '../components/UsersTab';
 import { SubscriptionsTab } from '../components/SubscriptionsTab';
 import { FeaturesTab } from '../components/FeaturesTab';
@@ -18,7 +19,10 @@ import { useSystemSettings, useUpdateSystemSettings } from '../hooks/useSystemSe
 import { SubscriptionTier } from '@/types/settings.types';
 import type { AdminUser } from '@/types/auth.types';
 
+const TABS = ['users', 'subscriptions', 'features', 'settings'] as const;
+
 export default function SuperAdminPage() {
+  const [tab, setTab] = useUrlTab(TABS);
   const [page, setPage] = useState(1);
   const usersQuery = useAdminUsers(page);
   const settingsQuery = useSystemSettings();
@@ -80,7 +84,7 @@ export default function SuperAdminPage() {
     <div className="space-y-6">
       <PageHeader description="Manage users, subscriptions, features, and system settings." />
 
-      <Tabs defaultValue="users">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           <TabsTrigger value="users">
             <Users className="mr-2 h-4 w-4" />

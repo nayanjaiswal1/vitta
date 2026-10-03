@@ -23,7 +23,6 @@ const COLUMNS: Column[] = [
   { key: 'date', label: 'Date', width: 120 },
   { key: 'name', label: 'Name' },
   { key: 'category', label: 'Category', width: 160, type: 'select' },
-  { key: 'tags', label: 'Tags', width: 160, type: 'multiselect' },
   { key: 'account', label: 'Account', width: 160 },
   // Text, not number: the leading '+' that marks income must survive editing.
   { key: 'amount', label: 'Amount', width: 120, align: 'right' },
@@ -35,7 +34,6 @@ interface TransactionTableProps {
   transactions: Transaction[];
   accounts: Account[];
   categories: Category[];
-  tags?: { id: string; name: string }[];
   loading?: boolean;
   /** Account prefilled on new rows (falls back to the first account). */
   defaultAccountId?: string;
@@ -49,15 +47,12 @@ interface TransactionTableProps {
 
 const byName = (list: { id: string; name: string }[]) =>
   new Map(list.map((x) => [x.name.trim().toLowerCase(), x.id]));
-const sameSet = (a: string[], b: string[]) =>
-  a.length === b.length && a.every((x) => b.includes(x));
 const today = () => new Date().toISOString().slice(0, 10);
 
 export function TransactionTable({
   transactions,
   accounts,
   categories,
-  tags = [],
   loading,
   defaultAccountId,
   onRowClick,
@@ -84,8 +79,6 @@ export function TransactionTable({
   // blank just because the (paginated) accounts list hasn't loaded or doesn't include it.
   const accountName = new Map(accounts.map((a) => [a.id, a.name]));
   const categoryName = new Map(categories.map((c) => [c.id, c.name]));
-  const tagName = new Map(tags.map((t) => [t.id, t.name]));
-  const tagNames = tags.map((t) => t.name).sort((a, b) => a.localeCompare(b));
   const categoryNames = categories.map((c) => c.name).sort((a, b) => a.localeCompare(b));
 
   const toRow = (t: Transaction): Row => {
@@ -97,7 +90,6 @@ export function TransactionTable({
       date: String(t.date).slice(0, 10),
       name: t.name ?? '',
       category: t.category?.name ?? categoryName.get(t.categoryId) ?? '',
-      tags: (t.tags ?? []).map((x) => tagName.get(x.id) ?? x.name),
       account: t.type === 'transfer' && to ? `${from} → ${to}` : from,
       amount: `${t.type === 'income' ? '+' : ''}${Number(t.amount)}`,
     };
@@ -109,7 +101,7 @@ export function TransactionTable({
 
   const load = () => {
     if (!ref.current) return;
-    const options: Record<string, string[]> = { category: categoryNames, tags: tagNames };
+    const options: Record<string, string[]> = { category: categoryNames };
     ref.current.columns = COLUMNS.map((c) => ({ ...c, options: options[c.key] }));
     ref.current.rowKey = 'id';
     ref.current.newRow = () => ({ date: today(), account: accountName.get(newAccountId) ?? '' });
@@ -121,7 +113,7 @@ export function TransactionTable({
   // Server data only replaces the grid while there are no unsaved edits.
   useEffect(() => {
     if (!dirty) load();
-  }, [snapshot, loading, categoryNames.join('|'), tagNames.join('|')]);
+  }, [snapshot, loading, categoryNames.join('|')]);
 
   useEffect(() => {
     const el = ref.current;
@@ -155,7 +147,6 @@ export function TransactionTable({
     const el = ref.current;
     if (!el) return;
     const catIds = byName(categories);
-    const tagIds = byName(tags);
     const accIds = byName(accounts);
     const errors: string[] = [];
     const updates: Record<string, unknown>[] = [];
@@ -164,7 +155,6 @@ export function TransactionTable({
 
     el.rows.forEach((row, i) => {
       const cell = (k: string) => String(row[k] ?? '').trim();
-      const pickedTags = (row.tags as string[] | undefined) ?? [];
       const line = `Row ${i + 1}`;
       // rowKey = 'id': added and duplicated rows have no id, so any id is an original.
       const id = row.id as string | undefined;
@@ -173,10 +163,7 @@ export function TransactionTable({
       const before = original && toRow(original);
       // Only touched cells are parsed: a missing key (deleted column) or unchanged text is
       // left alone, so a name we can't resolve never blocks saving other edits.
-      const touched = (k: string) =>
-        row[k] !== undefined &&
-        (!before ||
-          (k === 'tags' ? !sameSet(pickedTags, before.tags as string[]) : cell(k) !== before[k]));
+      const touched = (k: string) => row[k] !== undefined && (!before || cell(k) !== before[k]);
       const accountId = (name: string) => {
         const found = accIds.get(name.toLowerCase());
         if (!found) errors.push(`${line}: unknown account "${name}"`);
@@ -196,8 +183,6 @@ export function TransactionTable({
         else if (catIds.has(name.toLowerCase())) fields.categoryId = catIds.get(name.toLowerCase());
         else errors.push(`${line}: unknown category "${name}"`);
       }
-      if (touched('tags'))
-        fields.tagIds = pickedTags.map((n) => tagIds.get(n.toLowerCase())).filter(Boolean);
       const [from, to] = cell('account').split(ARROW);
       const transfer = to !== undefined;
       if (touched('account') && from) {
@@ -221,7 +206,6 @@ export function TransactionTable({
           transferToAccountId: original.transferToAccountId ?? null,
           amount: Number(original.amount),
           type: original.type,
-          tagIds: (original.tags ?? []).map((x) => x.id),
         };
         const patch: Record<string, unknown> = {};
         for (const [k, v] of Object.entries(fields))

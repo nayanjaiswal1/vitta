@@ -17,14 +17,33 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const entities_1 = require("../../database/entities");
+const DEFAULT_WIDGETS = [
+    { type: 'salary-header', size: 'full-width' },
+    { type: 'salary-stats', size: 'full-width' },
+    { type: 'salary-diagram', size: 'full-width' },
+    { type: 'salary-transfers', size: 'medium' },
+    { type: 'salary-expenses', size: 'medium' },
+    { type: 'salary-investments', size: 'medium' },
+    { type: 'salary-recent', size: 'large' },
+    { type: 'salary-attention', size: 'medium' },
+    { type: 'budget-overview', size: 'large' },
+    { type: 'account-balances', size: 'medium' },
+    { type: 'net-worth', size: 'medium' },
+    { type: 'top-spending', size: 'medium' },
+    { type: 'cash-flow', size: 'large' },
+];
 let DashboardPreferencesService = class DashboardPreferencesService {
     constructor(dashboardPrefRepository) {
         this.dashboardPrefRepository = dashboardPrefRepository;
     }
     async getPreferences(userId) {
-        let preferences = await this.dashboardPrefRepository.findOne({ where: { userId } });
+        const preferences = await this.dashboardPrefRepository.findOne({ where: { userId } });
         if (!preferences)
-            preferences = await this.createDefaultPreferences(userId);
+            return this.createDefaultPreferences(userId);
+        if (preferences.widgets.some((w) => !w.type || w.type === 'salary-flow')) {
+            await this.dashboardPrefRepository.remove(preferences);
+            return this.createDefaultPreferences(userId);
+        }
         return preferences;
     }
     async updatePreferences(userId, dto) {
@@ -44,22 +63,15 @@ let DashboardPreferencesService = class DashboardPreferencesService {
         return this.createDefaultPreferences(userId);
     }
     async createDefaultPreferences(userId) {
-        const defaultWidgets = [
-            { id: 'total-balance', kind: 'total-balance', position: 0 },
-            { id: 'income-expense', kind: 'income-expense', position: 1 },
-            {
-                id: 'recent-transactions',
-                kind: 'recent-transactions',
-                position: 2,
-                config: { title: 'Recent Transactions' },
-            },
-            { id: 'spending-by-category', kind: 'spending-by-category', position: 3 },
-            { id: 'budget-overview', kind: 'budget-overview', position: 4 },
-            { id: 'monthly-trend', kind: 'monthly-trend', position: 5 },
-            { id: 'account-balances', kind: 'account-balances', position: 6 },
-            { id: 'net-worth', kind: 'net-worth', position: 7 },
-        ];
-        const preferences = this.dashboardPrefRepository.create({ userId, widgets: defaultWidgets });
+        const preferences = this.dashboardPrefRepository.create({
+            userId,
+            widgets: DEFAULT_WIDGETS.map((w, position) => ({
+                ...w,
+                id: w.type,
+                position,
+                visible: true,
+            })),
+        });
         return this.dashboardPrefRepository.save(preferences);
     }
 };

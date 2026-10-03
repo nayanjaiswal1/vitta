@@ -115,8 +115,8 @@ export default function ReportCard({
       <CardContent>
         <div className="space-y-3">
           <div className="flex flex-wrap gap-2">
-            <Badge className={getTypeBadgeColor(report.type)} variant="secondary">
-              {getTypeLabel(report.type)}
+            <Badge className={getTypeBadgeColor(report.kind)} variant="secondary">
+              {getTypeLabel(report.kind)}
             </Badge>
             {report.schedule?.enabled && (
               <Badge variant="outline" className="flex items-center gap-1">

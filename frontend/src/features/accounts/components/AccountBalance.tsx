@@ -86,11 +86,6 @@ export const AccountBalance = memo<AccountBalanceProps>(
             </span>
           )}
         </div>
-        {currency && currency !== 'USD' && (
-          <div className="text-[12px] leading-[16px] font-normal text-muted-foreground mt-1">
-            {currency}
-          </div>
-        )}
       </div>
     );
   },

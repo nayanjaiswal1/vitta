@@ -1,13 +1,16 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useUrlTab } from '@hooks/useUrlTab';
 import { Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/design-system';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SharedExpensesList } from '../components/SharedExpensesList';
 
+const TABS = ['all', 'debts', 'groups'] as const;
+
 export function SharedExpensesPage() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'all' | 'debts' | 'groups'>('all');
+  const [activeTab, setActiveTab] = useUrlTab(TABS);
 
   return (
     <div className="space-y-6">
@@ -24,7 +27,7 @@ export function SharedExpensesPage() {
       />
 
       {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="space-y-4">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList className="bg-muted/50 p-1 rounded-lg">
           <TabsTrigger value="all" className="rounded-md">
             All

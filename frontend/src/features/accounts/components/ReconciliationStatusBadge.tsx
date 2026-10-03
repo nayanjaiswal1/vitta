@@ -9,6 +9,7 @@ import { ReconciliationStatus } from '@/types/account.types';
 interface ReconciliationStatusBadgeProps {
   status?: ReconciliationStatus;
   showIcon?: boolean;
+  iconOnly?: boolean;
   size?: 'sm' | 'md';
   className?: string;
 }
@@ -28,17 +29,17 @@ interface StatusConfig {
  * Design system: semantic tokens only (theme-/dark-mode-aware).
  * - Reconciled: text-success on bg-success/10
  * - In Progress: text-warning on bg-warning/10
- * - Not Reconciled: text-foreground on bg-muted/10
+ * - Not Reconciled: amber on bg-amber-500/10
  */
 export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
-  ({ status = 'none', showIcon = true, size = 'md', className = '' }) => {
+  ({ status = 'none', showIcon = true, iconOnly = false, size = 'md', className = '' }) => {
     const configs: Record<string, StatusConfig> = {
       reconciled: {
         label: 'Reconciled',
         icon: CheckCircle2,
-        bgColor: 'bg-success/10',
-        textColor: 'text-success',
-        borderColor: 'border-success/30',
+        bgColor: 'bg-emerald-500/10',
+        textColor: 'text-emerald-400',
+        borderColor: 'border-emerald-500/20',
         ariaLabel: 'Account is reconciled with statements',
       },
       in_progress: {
@@ -52,17 +53,17 @@ export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
       none: {
         label: 'Not Reconciled',
         icon: AlertCircle,
-        bgColor: 'bg-muted/10',
-        textColor: 'text-foreground', // WCAG AA: 4.9:1
-        borderColor: 'border-border',
+        bgColor: 'bg-amber-500/10',
+        textColor: 'text-amber-400',
+        borderColor: 'border-amber-500/20',
         ariaLabel: 'Account not yet reconciled',
       },
       not_started: {
         label: 'Not Reconciled',
         icon: AlertCircle,
-        bgColor: 'bg-muted/10',
-        textColor: 'text-foreground',
-        borderColor: 'border-border',
+        bgColor: 'bg-amber-500/10',
+        textColor: 'text-amber-400',
+        borderColor: 'border-amber-500/20',
         ariaLabel: 'Account not yet reconciled',
       },
     };
@@ -90,12 +91,19 @@ export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
 
     return (
       <span
-        className={`inline-flex items-center gap-1.5 rounded-md font-semibold ${config.bgColor} ${config.textColor} border ${config.borderColor} ${sizeClasses[size]} ${className}`}
+        className={`inline-flex items-center gap-1.5 rounded-md font-semibold ${config.bgColor} ${config.textColor} border ${config.borderColor} ${iconOnly ? 'h-4 w-4 justify-center !border-transparent !bg-transparent' : sizeClasses[size]} ${className}`}
+        title={iconOnly ? config.label : undefined}
         aria-label={config.ariaLabel}
         role="status"
       >
-        {showIcon && <Icon className={iconSizes[size]} strokeWidth={2.5} aria-hidden="true" />}
-        {config.label}
+        {(showIcon || iconOnly) && (
+          <Icon
+            className={iconOnly ? 'h-2.5 w-2.5' : iconSizes[size]}
+            strokeWidth={2.5}
+            aria-hidden="true"
+          />
+        )}
+        {!iconOnly && config.label}
       </span>
     );
   },

@@ -3,7 +3,16 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { SalaryFlowData } from '@shared/types/salary-flow';
-import SalaryFlowPage from './SalaryFlowPage';
+import {
+  SalaryAttentionWidget,
+  SalaryDiagramWidget,
+  SalaryExpensesWidget,
+  SalaryFlowHeaderWidget,
+  SalaryInvestmentsWidget,
+  SalaryRecentWidget,
+  SalaryStatsWidget,
+  SalaryTransfersWidget,
+} from './SalaryFlowWidgets';
 
 vi.stubGlobal(
   'ResizeObserver',
@@ -41,12 +50,19 @@ vi.mock('@services/api', () => ({
   analyticsApi: { getSalaryFlow: vi.fn(async () => flow) },
 }));
 
-describe('SalaryFlowPage', () => {
-  it('renders the full salary flow screen from the API', async () => {
+describe('Salary Flow widgets', () => {
+  it('renders every section from the API', async () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter initialEntries={['/salary-flow?month=2026-09']}>
-          <SalaryFlowPage />
+          <SalaryFlowHeaderWidget />
+          <SalaryStatsWidget />
+          <SalaryDiagramWidget />
+          <SalaryTransfersWidget />
+          <SalaryExpensesWidget />
+          <SalaryInvestmentsWidget />
+          <SalaryRecentWidget />
+          <SalaryAttentionWidget />
         </MemoryRouter>
       </QueryClientProvider>,
     );

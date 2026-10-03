@@ -67,7 +67,7 @@ let WinstonLoggerService = class WinstonLoggerService {
         transports.push(new winston.transports.Console({
             format: isDevelopment ? consoleFormat : logFormat,
         }));
-        if (!isDevelopment) {
+        {
             transports.push(new DailyRotateFile({
                 filename: path.join('logs', 'application-%DATE%.log'),
                 datePattern: 'YYYY-MM-DD',
