@@ -1,7 +1,12 @@
 import { format, subDays, startOfMonth, endOfMonth, startOfYear } from 'date-fns';
 
 export type DatePreset =
-  'last7days' | 'last30days' | 'thisMonth' | 'lastMonth' | 'thisYear' | 'custom';
+  | 'last7days'
+  | 'last30days'
+  | 'thisMonth'
+  | 'lastMonth'
+  | 'thisYear'
+  | 'custom';
 
 export interface DateRange {
   start: string;

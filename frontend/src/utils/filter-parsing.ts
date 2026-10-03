@@ -13,7 +13,14 @@ import type { DateRange } from '@/config/datePresets.config';
  * Kept locally for backwards compatibility with existing utilities
  */
 export type FilterValue =
-  string | number | boolean | string[] | DateRange | NumberRange | undefined | null;
+  | string
+  | number
+  | boolean
+  | string[]
+  | DateRange
+  | NumberRange
+  | undefined
+  | null;
 
 export interface NumberRange {
   min?: number;

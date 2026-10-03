@@ -850,7 +850,8 @@ export interface SuccessResponse<T = any> {
  * @template E - Type of error in error case
  */
 export type ApiResponse<T = any, E extends ErrorResponse = ErrorResponse> =
-  { success: true; data: T; statusCode: number } | { success: false; error: E; statusCode: number };
+  | { success: true; data: T; statusCode: number }
+  | { success: false; error: E; statusCode: number };
 
 /**
  * Async operation result wrapper
@@ -859,7 +860,8 @@ export type ApiResponse<T = any, E extends ErrorResponse = ErrorResponse> =
  * @template T - Type of data in success case
  */
 export type OperationResult<T = any> =
-  { ok: true; data: T } | { ok: false; error: Error; message: string };
+  | { ok: true; data: T }
+  | { ok: false; error: Error; message: string };
 
 /**
  * Request/response metadata for API calls

@@ -26,7 +26,12 @@ import {
 
 export type WidgetSize = 'small' | 'medium' | 'large' | 'full-width';
 export type WidgetCategory =
-  'salary-flow' | 'financial' | 'budgets' | 'analytics' | 'goals' | 'investments';
+  | 'salary-flow'
+  | 'financial'
+  | 'budgets'
+  | 'analytics'
+  | 'goals'
+  | 'investments';
 
 export interface WidgetDefinition {
   id: string;

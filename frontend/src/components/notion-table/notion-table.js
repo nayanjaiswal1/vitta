@@ -5,8 +5,16 @@
 const DEFAULT_COL = 'minmax(120px, 1fr)';
 const ROW_COLOR = '_color'; // key on a row object holding its color class
 const TEXT = {
-  add: '+ New', search: 'Search actions…', color: 'Color', textColor: 'Text color', bgColor: 'Background color',
-  default: 'Default', dup: 'Duplicate', dupKey: 'Ctrl+D', clear: 'Clear contents', del: 'Delete',
+  add: '+ New',
+  search: 'Search actions…',
+  color: 'Color',
+  textColor: 'Text color',
+  bgColor: 'Background color',
+  default: 'Default',
+  dup: 'Duplicate',
+  dupKey: 'Ctrl+D',
+  clear: 'Clear contents',
+  del: 'Delete',
   col: { before: 'Insert left', after: 'Insert right', handle: 'Column actions' },
   row: { before: 'Insert above', after: 'Insert below', handle: 'Row actions' },
 };
@@ -35,9 +43,13 @@ const ICON = {
   clear: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M9 9l6 6 M15 9l-6 6',
   del: 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6',
 };
-const svg = (d) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-const dots = (cols, rows) => `<svg width="${cols * 4 + 2}" height="${rows * 4 + 2}" fill="currentColor">${
-  Array.from({ length: cols * rows }, (_, i) => `<circle cx="${(i % cols) * 4 + 3}" cy="${Math.floor(i / cols) * 4 + 3}" r="1.2"/>`).join('')}</svg>`;
+const svg = (d) =>
+  `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const dots = (cols, rows) =>
+  `<svg width="${cols * 4 + 2}" height="${rows * 4 + 2}" fill="currentColor">${Array.from(
+    { length: cols * rows },
+    (_, i) => `<circle cx="${(i % cols) * 4 + 3}" cy="${Math.floor(i / cols) * 4 + 3}" r="1.2"/>`,
+  ).join('')}</svg>`;
 
 const CSS = `
 :host { display: block; font: inherit; color: inherit;
@@ -98,14 +110,23 @@ kbd { font: inherit; font-size: .8em; opacity: .5; }
 .item:hover > .sub, .item:focus-within > .sub { display: block; }
 .sub h4 { margin: 4px 8px; font-size: .75em; font-weight: 500; opacity: .6; }
 .sw { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--_line); border-radius: 4px; font-weight: 600; }
-${Object.entries(COLORS).map(([n, [t, td, b, bd]]) =>
-  `.t-${n}{color:light-dark(${t},${td})}.b-${n}{background:light-dark(${b},${bd})}`).join('')}
+${Object.entries(COLORS)
+  .map(
+    ([n, [t, td, b, bd]]) =>
+      `.t-${n}{color:light-dark(${t},${td})}.b-${n}{background:light-dark(${b},${bd})}`,
+  )
+  .join('')}
 `;
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
-const swatch = (cls, label) => `<button data-act="color" data-color="${cls}"><b class="sw ${cls}">A</b>${label}</button>`;
-const COLOR_MENU = `<h4>${TEXT.textColor}</h4>${swatch('', TEXT.default)}${Object.keys(COLORS).map((n) => swatch(`t-${n}`, cap(n))).join('')}
-  <h4>${TEXT.bgColor}</h4>${swatch('', TEXT.default)}${Object.keys(COLORS).map((n) => swatch(`b-${n}`, `${cap(n)} background`)).join('')}`;
+const swatch = (cls, label) =>
+  `<button data-act="color" data-color="${cls}"><b class="sw ${cls}">A</b>${label}</button>`;
+const COLOR_MENU = `<h4>${TEXT.textColor}</h4>${swatch('', TEXT.default)}${Object.keys(COLORS)
+  .map((n) => swatch(`t-${n}`, cap(n)))
+  .join('')}
+  <h4>${TEXT.bgColor}</h4>${swatch('', TEXT.default)}${Object.keys(COLORS)
+    .map((n) => swatch(`b-${n}`, `${cap(n)} background`))
+    .join('')}`;
 
 // Importing on a server (SSR) must not crash: there is no HTMLElement there.
 export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
@@ -116,7 +137,15 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
   #target = null; // what the open menu acts on
   #drag = null; // active handle drag
   #noClick = false; // swallow the click that ends a drag
-  #wrap; #head; #body; #colH; #rowH; #sel; #drop; #menu; #opts;
+  #wrap;
+  #head;
+  #body;
+  #colH;
+  #rowH;
+  #sel;
+  #drop;
+  #menu;
+  #opts;
   #picked = new Set(); // row objects selected with Ctrl/Alt+click
   #anchor = null; // last row toggled, where an Alt+click range starts
   #multi = null; // the multiselect cell whose checkbox popover is open
@@ -137,7 +166,15 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
       <div class="menu" part="menu" popover role="menu"></div>
       <div class="opts" part="menu" popover></div>`;
     const $ = (s) => root.querySelector(s);
-    [this.#wrap, this.#head, this.#body, this.#sel, this.#drop, this.#menu, this.#opts] = ['.wrap', '.head', '.body', '.sel', '.drop', '.menu', '.opts'].map($);
+    [this.#wrap, this.#head, this.#body, this.#sel, this.#drop, this.#menu, this.#opts] = [
+      '.wrap',
+      '.head',
+      '.body',
+      '.sel',
+      '.drop',
+      '.menu',
+      '.opts',
+    ].map($);
     [this.#colH, this.#rowH] = root.querySelectorAll('.handle');
 
     // Edits write straight into the row object, with no re-render, so the caret never jumps.
@@ -175,15 +212,21 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
       if (!down && !up) return;
       e.preventDefault();
       let next = down
-        ? (isHead ? this.#body.firstElementChild : row.nextElementSibling)
-        : (isHead ? null : row.previousElementSibling ?? this.#head);
+        ? isHead
+          ? this.#body.firstElementChild
+          : row.nextElementSibling
+        : isHead
+          ? null
+          : (row.previousElementSibling ?? this.#head);
       if (!next && e.key === 'Enter' && down) next = this.addRow();
       if (next) focusEnd(next.children[cell.dataset.c]);
     });
 
     // Ctrl/Cmd+click toggles a row, Shift+click selects from the anchor row (Ctrl+Shift adds the range), as in a file manager; no caret, no editing, no row-click.
     const modified = (e) => e.ctrlKey || e.metaKey || e.shiftKey;
-    this.#wrap.addEventListener('mousedown', (e) => { if (modified(e) && e.target.closest?.('.body .row')) e.preventDefault(); });
+    this.#wrap.addEventListener('mousedown', (e) => {
+      if (modified(e) && e.target.closest?.('.body .row')) e.preventDefault();
+    });
     this.#wrap.addEventListener('click', (e) => {
       const hit = modified(e) && e.target.closest?.('.body .row');
       if (hit) return this.#pick(hit, e.shiftKey, e.ctrlKey || e.metaKey);
@@ -209,8 +252,13 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
         if (!this.#hot || e.button !== 0) return;
         h.setPointerCapture(e.pointerId);
         const type = h.dataset.type;
-        this.#drag = { type, x: e.clientX, y: e.clientY, moved: false,
-          src: type === 'col' ? +this.#hot.dataset.c : this.#hot.parentNode };
+        this.#drag = {
+          type,
+          x: e.clientX,
+          y: e.clientY,
+          moved: false,
+          src: type === 'col' ? +this.#hot.dataset.c : this.#hot.parentNode,
+        };
       });
       h.addEventListener('pointermove', (e) => {
         const d = this.#drag;
@@ -239,15 +287,23 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
       td.firstElementChild.textContent = value.join(', ');
       this.#emit('cell-change', { row, index: this.#rows.indexOf(row), key: col.key, value });
     });
-    this.#opts.addEventListener('toggle', (e) => { if (e.newState === 'closed' && this.#multi?.isConnected) this.#multi.firstElementChild.focus(); });
+    this.#opts.addEventListener('toggle', (e) => {
+      if (e.newState === 'closed' && this.#multi?.isConnected)
+        this.#multi.firstElementChild.focus();
+    });
     this.#menu.addEventListener('input', (e) => {
       const q = e.target.value.trim().toLowerCase();
-      for (const it of this.#menu.querySelectorAll('.item')) it.hidden = !it.textContent.toLowerCase().includes(q);
+      for (const it of this.#menu.querySelectorAll('.item'))
+        it.hidden = !it.textContent.toLowerCase().includes(q);
     });
     this.#menu.addEventListener('keydown', (e) => this.#menuKey(e));
-    this.#menu.addEventListener('toggle', (e) => { if (e.newState === 'closed') this.#sel.hidden = true; });
+    this.#menu.addEventListener('toggle', (e) => {
+      if (e.newState === 'closed') this.#sel.hidden = true;
+    });
 
-    root.querySelector('.add').addEventListener('click', () => focusEnd(this.addRow().firstElementChild));
+    root
+      .querySelector('.add')
+      .addEventListener('click', () => focusEnd(this.addRow().firstElementChild));
   }
 
   // `readonly` attribute: plain view, no editing, no handles, no + New; clicking a row emits `row-click`.
@@ -258,24 +314,44 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
     this.#render(); // rows keep any unsaved edits; only the DOM is rebuilt
   }
 
-  get readOnly() { return this.hasAttribute('readonly'); }
-  set readOnly(v) { this.toggleAttribute('readonly', !!v); }
+  get readOnly() {
+    return this.hasAttribute('readonly');
+  }
+  set readOnly(v) {
+    this.toggleAttribute('readonly', !!v);
+  }
 
   connectedCallback() {
     this.setAttribute('role', 'table');
     // Frameworks can set properties before this script defines the element; re-apply them through the setters.
     for (const p of ['columns', 'rows', 'readOnly']) {
-      if (Object.hasOwn(this, p)) { const v = this[p]; delete this[p]; this[p] = v; }
+      if (Object.hasOwn(this, p)) {
+        const v = this[p];
+        delete this[p];
+        this[p] = v;
+      }
     }
   }
 
   /** @param {{key: string, label?: string, type?: 'text'|'number'|'image'|'select'|'multiselect', options?: string[], width?: number, align?: 'left'|'center'|'right', color?: string, readonly?: boolean}[]} cols */
-  set columns(cols) { this.#cols = cols; this.#render(); }
-  get columns() { return this.#cols; }
+  set columns(cols) {
+    this.#cols = cols;
+    this.#render();
+  }
+  get columns() {
+    return this.#cols;
+  }
 
   /** Rows are mutated in place as the user types. A row's color class lives under row._color. */
-  set rows(rows) { this.#rows = rows; this.#picked.clear(); this.#anchor = null; this.#render(); }
-  get rows() { return this.#rows; }
+  set rows(rows) {
+    this.#rows = rows;
+    this.#picked.clear();
+    this.#anchor = null;
+    this.#render();
+  }
+  get rows() {
+    return this.#rows;
+  }
 
   /** Optional `() => row` used to prefill rows added with + New / Enter on the last row. */
   newRow = null;
@@ -293,13 +369,19 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
   // Every edit (a cell or the table's shape) also emits `change`, so "save on any edit" needs one listener.
   #emit(type, detail) {
     this.dispatchEvent(new CustomEvent(type, { detail }));
-    if (type === 'cell-change' || type === 'table-change') this.dispatchEvent(new CustomEvent('change', { detail: { type, ...detail } }));
+    if (type === 'cell-change' || type === 'table-change')
+      this.dispatchEvent(new CustomEvent('change', { detail: { type, ...detail } }));
   }
 
   #render() {
-    this.style.setProperty('--nt-cols', this.#cols.map((c) => (c.width ? `${c.width}px` : DEFAULT_COL)).join(' '));
+    this.style.setProperty(
+      '--nt-cols',
+      this.#cols.map((c) => (c.width ? `${c.width}px` : DEFAULT_COL)).join(' '),
+    );
     const edit = !this.readOnly;
-    this.#head.replaceChildren(...this.#cols.map((col, c) => cell(col.label ?? col.key, col, c, 'columnheader', edit)));
+    this.#head.replaceChildren(
+      ...this.#cols.map((col, c) => cell(col.label ?? col.key, col, c, 'columnheader', edit)),
+    );
     const frag = document.createDocumentFragment();
     for (const r of this.#rows) frag.append(this.#row(r));
     this.#body.replaceChildren(frag);
@@ -320,7 +402,9 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
   }
 
   /** Rows selected with Ctrl/Alt+click, in table order. */
-  get selectedRows() { return this.#rows.filter((r) => this.#picked.has(r)); }
+  get selectedRows() {
+    return this.#rows.filter((r) => this.#picked.has(r));
+  }
 
   clearSelection() {
     this.#picked.clear();
@@ -349,7 +433,8 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
   }
 
   #paint() {
-    for (const el of this.#body.children) el.classList.toggle('picked', this.#picked.has(this.#data.get(el)));
+    for (const el of this.#body.children)
+      el.classList.toggle('picked', this.#picked.has(this.#data.get(el)));
   }
 
   // One shared checkbox popover under the clicked multiselect cell; value = checked options, in option order.
@@ -359,12 +444,18 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
     const have = new Set(row[col.key] ?? []);
     const choices = [...new Set([...(col.options ?? []), ...have])];
     this.#multi = td;
-    this.#opts.replaceChildren(...choices.map((o) => {
-      const label = document.createElement('label');
-      const box = Object.assign(document.createElement('input'), { type: 'checkbox', value: o, checked: have.has(o) });
-      label.append(box, o);
-      return label;
-    }));
+    this.#opts.replaceChildren(
+      ...choices.map((o) => {
+        const label = document.createElement('label');
+        const box = Object.assign(document.createElement('input'), {
+          type: 'checkbox',
+          value: o,
+          checked: have.has(o),
+        });
+        label.append(box, o);
+        return label;
+      }),
+    );
     this.#opts.showPopover();
     const r = td.getBoundingClientRect();
     const below = r.bottom + 4 + this.#opts.offsetHeight <= innerHeight;
@@ -400,7 +491,12 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
       const r = cells[i].getBoundingClientRect();
       const before = x < r.left + r.width / 2;
       d.to = before ? i : i + 1;
-      Object.assign(line, { left: `${(before ? r.left : r.right) - w.left - 1}px`, top: '0', width: '2px', height: `${w.height}px` });
+      Object.assign(line, {
+        left: `${(before ? r.left : r.right) - w.left - 1}px`,
+        top: '0',
+        width: '2px',
+        height: `${w.height}px`,
+      });
     } else {
       // ponytail: auto-scroll only steps on pointer moves; add a rAF loop if holding still at the edge must keep scrolling.
       if (y < 40) scrollBy(0, -12);
@@ -410,7 +506,12 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
       const r = row.getBoundingClientRect();
       d.target = row;
       d.before = y < r.top + r.height / 2;
-      Object.assign(line, { left: '0', top: `${(d.before ? r.top : r.bottom) - w.top - 1}px`, width: `${w.width}px`, height: '2px' });
+      Object.assign(line, {
+        left: '0',
+        top: `${(d.before ? r.top : r.bottom) - w.top - 1}px`,
+        width: `${w.width}px`,
+        height: '2px',
+      });
     }
     this.#drop.hidden = false;
   }
@@ -434,7 +535,8 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
       this.#rows.splice(this.#rows.indexOf(data), 1);
       const ti = this.#rows.indexOf(this.#data.get(d.target));
       this.#rows.splice(d.before ? ti : ti + 1, 0, data);
-      if (d.before) d.target.before(d.src); else d.target.after(d.src);
+      if (d.before) d.target.before(d.src);
+      else d.target.after(d.src);
       this.#track(this.#hot);
     }
     this.#emit('table-change', { action: 'move', target: d.type === 'col' ? 'column' : 'row' });
@@ -445,7 +547,8 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
     const c = +this.#hot.dataset.c;
     this.#target = type === 'col' ? { type, c } : { type, el: this.#hot.parentNode };
     const L = TEXT[type];
-    const item = (act, label, extra = '') => `<div class="item"><button data-act="${act}">${svg(ICON[act] ?? ICON[`${type}-${act}`])}<span>${label}</span>${extra}</button></div>`;
+    const item = (act, label, extra = '') =>
+      `<div class="item"><button data-act="${act}">${svg(ICON[act] ?? ICON[`${type}-${act}`])}<span>${label}</span>${extra}</button></div>`;
     this.#menu.innerHTML = `<input class="search" placeholder="${TEXT.search}" aria-label="${TEXT.search}">
       <div class="item"><button>${svg(ICON.color)}<span>${TEXT.color}</span>${svg(ICON.chev)}</button><div class="sub">${COLOR_MENU}</div></div>
       ${item('before', L.before)}${item('after', L.after)}${item('dup', TEXT.dup, `<kbd>${TEXT.dupKey}</kbd>`)}
@@ -454,9 +557,12 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
     // Outline the column or row being acted on (one overlay, not a class on every cell).
     const w = this.#wrap.getBoundingClientRect();
     const r = (type === 'col' ? this.#head.children[c] : this.#target.el).getBoundingClientRect();
-    Object.assign(this.#sel.style, type === 'col'
-      ? { left: `${r.left - w.left}px`, top: '0', width: `${r.width}px`, height: `${w.height}px` }
-      : { left: '0', top: `${r.top - w.top}px`, width: `${w.width}px`, height: `${r.height}px` });
+    Object.assign(
+      this.#sel.style,
+      type === 'col'
+        ? { left: `${r.left - w.left}px`, top: '0', width: `${r.width}px`, height: `${w.height}px` }
+        : { left: '0', top: `${r.top - w.top}px`, width: `${w.width}px`, height: `${r.height}px` },
+    );
     this.#sel.hidden = false;
 
     const m = this.#menu;
@@ -476,7 +582,10 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
       return this.#menu.querySelector('[data-act="dup"]').click();
     }
     if (e.key === 'Escape' && this.#hot?.isConnected) return focusEnd(this.#hot);
-    const list = [this.#menu.querySelector('.search'), ...this.#menu.querySelectorAll('.item:not([hidden]) > button')];
+    const list = [
+      this.#menu.querySelector('.search'),
+      ...this.#menu.querySelectorAll('.item:not([hidden]) > button'),
+    ];
     const i = list.indexOf(this.shadowRoot.activeElement);
     if (e.key === 'Enter' && i === 0) {
       e.preventDefault();
@@ -500,7 +609,8 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
     const cols = this.#cols;
     const col = cols[c];
     if (act === 'color') col.color = color;
-    else if (act === 'before' || act === 'after') cols.splice(act === 'after' ? c + 1 : c, 0, { key: this.#newKey(), label: '' });
+    else if (act === 'before' || act === 'after')
+      cols.splice(act === 'after' ? c + 1 : c, 0, { key: this.#newKey(), label: '' });
     else if (act === 'dup') {
       const key = this.#newKey();
       for (const r of this.#rows) r[key] = r[col.key];
@@ -526,7 +636,8 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
       if (this.rowKey) delete obj[this.rowKey];
       this.#rows.splice(act === 'before' ? i : i + 1, 0, obj);
       const nel = this.#row(obj);
-      if (act === 'before') el.before(nel); else el.after(nel);
+      if (act === 'before') el.before(nel);
+      else el.after(nel);
       this.#hot = nel.children[this.#hot?.dataset.c ?? 0];
     } else if (act === 'clear') {
       for (const col of this.#cols) data[col.key] = blank(col);
@@ -561,7 +672,15 @@ function cell(text, col, c, role, edit = true) {
   el.setAttribute('part', 'cell');
   // An image cell holds a URL and is display-only (e.g. a logo).
   if (col.type === 'image' && role === 'cell') {
-    if (text) el.append(Object.assign(document.createElement('img'), { src: text, alt: '', loading: 'lazy', className: 'img' }));
+    if (text)
+      el.append(
+        Object.assign(document.createElement('img'), {
+          src: text,
+          alt: '',
+          loading: 'lazy',
+          className: 'img',
+        }),
+      );
     return el;
   }
   // A select cell picks its value from `col.options` with a native <select>; a value that isn't
@@ -579,7 +698,13 @@ function cell(text, col, c, role, edit = true) {
   // A multiselect cell is a button showing the picked values; clicking opens the checkbox popover.
   const shown = Array.isArray(text) ? text.join(', ') : text;
   if (col.type === 'multiselect' && role === 'cell' && edit && !col.readonly) {
-    el.append(Object.assign(document.createElement('button'), { className: 'multi', type: 'button', textContent: shown }));
+    el.append(
+      Object.assign(document.createElement('button'), {
+        className: 'multi',
+        type: 'button',
+        textContent: shown,
+      }),
+    );
     el.firstElementChild.setAttribute('aria-label', col.label || col.key);
     return el;
   }
@@ -600,4 +725,5 @@ function focusEnd(el) {
   sel.collapseToEnd();
 }
 
-if (globalThis.customElements && !customElements.get('notion-table')) customElements.define('notion-table', NotionTable);
+if (globalThis.customElements && !customElements.get('notion-table'))
+  customElements.define('notion-table', NotionTable);

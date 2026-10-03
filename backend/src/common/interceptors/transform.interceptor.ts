@@ -17,10 +17,9 @@ export interface Response<T> {
 }
 
 @Injectable()
-export class TransformInterceptor<T> implements NestInterceptor<
-  T,
-  Response<T> | T | StreamableFile
-> {
+export class TransformInterceptor<T>
+  implements NestInterceptor<T, Response<T> | T | StreamableFile>
+{
   intercept(
     context: ExecutionContext,
     next: CallHandler,

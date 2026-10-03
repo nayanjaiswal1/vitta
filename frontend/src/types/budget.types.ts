@@ -273,7 +273,12 @@ export interface InsightsOptions {
 // ==================== Date Range Types ====================
 
 export type DatePreset =
-  'last7days' | 'last30days' | 'thisMonth' | 'lastMonth' | 'thisYear' | 'custom';
+  | 'last7days'
+  | 'last30days'
+  | 'thisMonth'
+  | 'lastMonth'
+  | 'thisYear'
+  | 'custom';
 
 export interface DateRange {
   start: string;
